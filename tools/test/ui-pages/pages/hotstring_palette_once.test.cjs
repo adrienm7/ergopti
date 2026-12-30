@@ -139,8 +139,21 @@ test('a ligature and a barred letter are found by the letters they read like', (
 test('a pause is read with its unit, from one minute, and nothing after it', () => {
 	const minutes = (query) => Search.pauseMinutes(query, ['pause']);
 	assert.deepEqual(['pause 1', 'pause 5m', 'pause 5min', 'pause 2h'].map(minutes), [1, 5, 5, 120]);
-	for (const query of ['pause 0', 'pause 15 please', 'pause', 'lunch 15'])
+	assert.deepEqual(['pause 1440', 'pause 1441', 'pause 25h'].map(minutes), [1440, null, null]);
+	for (const query of ['pause soon', 'pause 0', 'pause 15 please', 'pause', 'lunch 15'])
 		assert.equal(minutes(query), null, query);
+});
+
+test('a trigger is remembered by its word, and the last twenty searches are kept', () => {
+	assert.equal(Search.triggerWord(',Sig★ é-2'), 'sige2');
+	const last = Array.from({ length: 21 }, (_, at) => `q${at}`).reduce(Search.remember, []);
+	assert.deepEqual([last.length, last[0], last.at(-1)], [20, 'q20', 'q1']);
+	assert.deepEqual(
+		[...Search.remember(['a', '  ', 5], undefined)],
+		['a'],
+		'a damaged list is mended'
+	);
+	assert.deepEqual([...Search.remember(['a'], '')], ['a'], 'nothing typed is no search');
 });
 
 run();

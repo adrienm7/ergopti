@@ -135,5 +135,6 @@ test('a layout without its identity or its rows is refused', () => {
 	];
 	for (const layout of refused)
 		assert.throws(() => Typing.create(layout), /a layout needs an id and its rows/);
-	assert.equal(plain(Typing.create({ id: 'a', rows: {} }).press('KeyE')).owned, false);
+	const { press } = Typing.create({ id: 'a', rows: {} });
+	assert.deepEqual(plain(press('KeyE')), { owned: false, text: '', pending: null });
 });
