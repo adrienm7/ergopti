@@ -57,8 +57,8 @@ test('one inert choice wrong in one ordering is enough', async () => {
 	});
 	assert.equal(
 		detail,
-		'digits: the edge-keys choice reads "three edge keys", expected ticked, gr' +
-			'eyed and suffixed'
+		'digits: the edge-keys choice reads "three edge keys", expected ' +
+			'ticked, grayed and suffixed'
 	);
 });
 

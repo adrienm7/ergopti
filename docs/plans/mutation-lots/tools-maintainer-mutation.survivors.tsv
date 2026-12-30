@@ -718,7 +718,7 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-list.cjs	589	uncovered	return	pass(`the chord is read and harness typing keeps its order ("${typed}")`)	undefined
 {tools.maintainer}/windows-live-checks-list.cjs	589	uncovered	string	`the chord is read and harness typing keeps its order ("${typed}")`	``
 {tools.maintainer}/windows-live-checks-list.cjs	593	uncovered	string	'number-row-inert-choice'	''
-{tools.maintainer}/windows-live-checks-list.cjs	594	uncovered	string	'Number row: a choice that has no effect is shown ticked, greyed and suffixed'	''
+{tools.maintainer}/windows-live-checks-list.cjs	594	uncovered	string	'Number row: a choice that has no effect is shown ticked, grayed and suffixed'	''
 {tools.maintainer}/windows-live-checks-list.cjs	598	uncovered	string	'digits'	''
 {tools.maintainer}/windows-live-checks-list.cjs	598	uncovered	string	'symbols'	''
 {tools.maintainer}/windows-live-checks-list.cjs	601	uncovered	string	`row-${order}`	``
@@ -754,8 +754,8 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-list.cjs	612	uncovered	logic	||	&&
 {tools.maintainer}/windows-live-checks-list.cjs	613	uncovered	negation	!	
 {tools.maintainer}/windows-live-checks-list.cjs	613	uncovered	string	/\[disabled\]/	/(?!)/
-{tools.maintainer}/windows-live-checks-list.cjs	615	uncovered	statement	problems.push( `${order}: the chosen order reads "${wanted}", expected ticked, greyed and suffixed` )	void 0
-{tools.maintainer}/windows-live-checks-list.cjs	616	uncovered	string	`${order}: the chosen order reads "${wanted}", expected ticked, greyed and suffixed`	``
+{tools.maintainer}/windows-live-checks-list.cjs	615	uncovered	statement	problems.push( `${order}: the chosen order reads "${wanted}", expected ticked, grayed and suffixed` )	void 0
+{tools.maintainer}/windows-live-checks-list.cjs	616	uncovered	string	`${order}: the chosen order reads "${wanted}", expected ticked, grayed and suffixed`	``
 {tools.maintainer}/windows-live-checks-list.cjs	618	uncovered	condition	/\[checked\]/.test(other)	true
 {tools.maintainer}/windows-live-checks-list.cjs	618	uncovered	condition	/\[checked\]/.test(other)	false
 {tools.maintainer}/windows-live-checks-list.cjs	618	uncovered	string	/\[checked\]/	/(?!)/
@@ -776,8 +776,8 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-list.cjs	622	uncovered	logic	||	&&
 {tools.maintainer}/windows-live-checks-list.cjs	622	uncovered	negation	!	
 {tools.maintainer}/windows-live-checks-list.cjs	622	uncovered	string	/\[disabled\]/	/(?!)/
-{tools.maintainer}/windows-live-checks-list.cjs	623	uncovered	statement	problems.push( `${order}: the edge-keys choice reads "${edges}", expected ticked, greyed and suffixed` )	void 0
-{tools.maintainer}/windows-live-checks-list.cjs	624	uncovered	string	`${order}: the edge-keys choice reads "${edges}", expected ticked, greyed and suffixed`	``
+{tools.maintainer}/windows-live-checks-list.cjs	623	uncovered	statement	problems.push( `${order}: the edge-keys choice reads "${edges}", expected ticked, grayed and suffixed` )	void 0
+{tools.maintainer}/windows-live-checks-list.cjs	624	uncovered	string	`${order}: the edge-keys choice reads "${edges}", expected ticked, grayed and suffixed`	``
 {tools.maintainer}/windows-live-checks-list.cjs	626	uncovered	statement	seen.push(wanted.replace(/^.*> /, ''))	void 0
 {tools.maintainer}/windows-live-checks-list.cjs	626	uncovered	string	/^.*> /	/(?!)/
 {tools.maintainer}/windows-live-checks-list.cjs	626	uncovered	string	''	'mutated'
@@ -788,8 +788,8 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-list.cjs	629	uncovered	comparison	>	<=
 {tools.maintainer}/windows-live-checks-list.cjs	629	uncovered	number	0	1
 {tools.maintainer}/windows-live-checks-list.cjs	629	uncovered	return	fail(problems.join('; '))	undefined
-{tools.maintainer}/windows-live-checks-list.cjs	630	uncovered	return	pass(`the inert choices are ticked, greyed and suffixed: ${seen.join(' | ')}`)	undefined
-{tools.maintainer}/windows-live-checks-list.cjs	630	uncovered	string	`the inert choices are ticked, greyed and suffixed: ${seen.join(' | ')}`	``
+{tools.maintainer}/windows-live-checks-list.cjs	630	uncovered	return	pass(`the inert choices are ticked, grayed and suffixed: ${seen.join(' | ')}`)	undefined
+{tools.maintainer}/windows-live-checks-list.cjs	630	uncovered	string	`the inert choices are ticked, grayed and suffixed: ${seen.join(' | ')}`	``
 {tools.maintainer}/windows-live-checks-list.cjs	630	uncovered	string	' | '	''
 {tools.maintainer}/windows-live-checks-list.cjs	634	uncovered	string	'keycombo-pair-saved'	''
 {tools.maintainer}/windows-live-checks-list.cjs	635	uncovered	string	'A key-combination pair assignment shows at once and still after a new start'	''

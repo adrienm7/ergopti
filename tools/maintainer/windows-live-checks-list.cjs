@@ -592,7 +592,7 @@ const CHECKS = [
 	},
 	{
 		id: 'number-row-inert-choice',
-		title: 'Number row: a choice that has no effect is shown ticked, greyed and suffixed',
+		title: 'Number row: a choice that has no effect is shown ticked, grayed and suffixed',
 		async run(context) {
 			const problems = [];
 			const seen = [];
@@ -614,7 +614,7 @@ const CHECKS = [
 					!/\[disabled\]/.test(wanted)
 				)
 					problems.push(
-						`${order}: the chosen order reads "${wanted}", expected ticked, greyed and suffixed`
+						`${order}: the chosen order reads "${wanted}", expected ticked, grayed and suffixed`
 					);
 				if (/\[checked\]/.test(other))
 					problems.push(`${order}: the other order is ticked too: "${other}"`);
@@ -622,13 +622,13 @@ const CHECKS = [
 					problems.push(`${order}: Native order is still ticked: "${native}"`);
 				if (!/No effect/.test(edges) || !/\[checked\]/.test(edges) || !/\[disabled\]/.test(edges))
 					problems.push(
-						`${order}: the edge-keys choice reads "${edges}", expected ticked, greyed and suffixed`
+						`${order}: the edge-keys choice reads "${edges}", expected ticked, grayed and suffixed`
 					);
 				seen.push(wanted.replace(/^.*> /, ''));
 				await session.stop();
 			}
 			if (problems.length > 0) return fail(problems.join('; '));
-			return pass(`the inert choices are ticked, greyed and suffixed: ${seen.join(' | ')}`);
+			return pass(`the inert choices are ticked, grayed and suffixed: ${seen.join(' | ')}`);
 		}
 	},
 	{
