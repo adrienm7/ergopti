@@ -24,6 +24,8 @@ import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 const DATA = path.join('packages', 'features/touch-keyboard/catalog/common/emoji');
 const TOOL = repoPaths.abs('ergoptia.android', 'tools', 'make-emoji.mjs');
 const LANGUAGES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl'];
+/** A language of the application that the search does not read, and whose files name no flag. */
+const OTHER = 'da';
 const LIST = `# emoji-test.txt
 # group: Smileys & Emotion
 # subgroup: heart
@@ -35,6 +37,8 @@ const LIST = `# emoji-test.txt
 1F44B 1F3FF                                            ; fully-qualified     # 👋🏿 E1.0 waving hand: dark skin tone
 1F9D1 200D 1F9B0                                       ; fully-qualified     # 🧑‍🦰 E12.1 person: red hair
 1F9D1 1F3FB 200D 1F9B0                                 ; fully-qualified     # 🧑🏻‍🦰 E12.1 person: light skin tone, red hair
+# group: Flags
+1F1E9 1F1F0                                            ; fully-qualified     # 🇩🇰 E2.0 flag: Denmark
 # group: Component
 1F3FB                                                  ; component           # 🏻 E1.0 light skin tone
 `;
@@ -46,16 +50,45 @@ const NAMES = {
 			default: language === 'fr' ? ['Cœur', 'aimé', 'rouge vif'] : ['heart'],
 			tts: [language === 'fr' ? 'Cœur rouge' : 'red heart']
 		},
-		'👋': { default: ['hand', 'Straße', 'curriculæ'], tts: ['waving hand'] }
+		'👋': { default: ['hand', 'Straße', 'curriculæ'], tts: ['waving hand'] },
+		...(language === OTHER ? {} : { '🇩🇰': { default: [], tts: [`flag ${language}`] } })
 	}),
 	annotationsDerived: () => ({ '🧑‍🦰': { default: ['hair'], tts: ['red hair'] } })
 };
+
+/** What the other packages of CLDR say of the language that names no flag. */
+const COMPOSED = {
+	misc: ['characterLabels.json', { characterLabels: { flag: 'flag', keycap: 'tast' } }],
+	localenames: ['territories.json', { localeDisplayNames: { territories: { DK: 'Danmark' } } }]
+};
+
+/** Unpacks one package: each language in a file of its own. */
+function unpack(kind, to, names) {
+	const write = (parts, value) => {
+		const file = path.join(to, 'package', ...parts);
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, JSON.stringify(value));
+	};
+	for (const language of [...LANGUAGES, OTHER])
+		if (names[kind])
+			write([kind, language, 'annotations.json'], {
+				[kind]: { annotations: names[kind](language) }
+			});
+		else if (COMPOSED[kind]) {
+			const [file, said] = COMPOSED[kind];
+			write(['main', language, file], { main: { [language]: said } });
+		} else
+			write(['subdivisions', language, `${language}.json`], {
+				subdivisions: { localeDisplayNames: { subdivisions: {} } }
+			});
+}
 
 /** Runs the tool; `changed` is a source whose bytes are no longer those it pins. */
 async function made(t, { list = LIST, names = NAMES, changed } = {}) {
 	const box = sandbox(t);
 	const kept = { 'list.txt': 'old\n', 'words.txt': 'old\n' };
 	for (const [name, text] of Object.entries(kept)) box.plant(path.join(DATA, name), text);
+	for (const locale of [OTHER, 'fr']) box.plant(`i18n.package/locales/${locale}.json`, {});
 	const asked = [];
 	const execFileSync = (program, args) => {
 		if (program === 'curl') {
@@ -69,16 +102,9 @@ async function made(t, { list = LIST, names = NAMES, changed } = {}) {
 		}
 		assert.deepEqual([program, args[0], args[2]], ['tar', '-xzf', '-C']);
 		const kind = path.basename(args[3]);
-		assert.match(
-			args[1],
-			kind === 'annotations' ? /annotations-full-/ : /annotations-derived-full-/
-		);
-		for (const language of LANGUAGES) {
-			const folder = path.join(args[3], 'package', kind, language);
-			fs.mkdirSync(folder, { recursive: true });
-			const said = { [kind]: { annotations: names[kind](language) } };
-			fs.writeFileSync(path.join(folder, 'annotations.json'), JSON.stringify(said));
-		}
+		const files = kind === 'annotationsDerived' ? 'annotations-derived' : kind;
+		assert.ok(path.basename(args[1]).startsWith(`cldr-${files}-full-`), args[1]);
+		unpack(kind, args[3], names);
 	};
 	// The digests pinned in the tool are those of the real sources: ours answer to them in turn.
 	const pinned = [...fs.readFileSync(TOOL, 'utf8').matchAll(/hash: 'sha512-([^']+)'/g)];
@@ -95,14 +121,19 @@ async function made(t, { list = LIST, names = NAMES, changed } = {}) {
 			'#paths': { default: box.paths }
 		}
 	});
-	const left = fs.readdirSync(box.at()).filter((name) => name !== 'packages');
+	const left = fs
+		.readdirSync(box.at())
+		.filter((name) => !['packages', 'i18n.package'].includes(name));
 	assert.deepEqual(left, [], 'what was downloaded is removed, whatever happened');
 	const files = Object.keys(kept).map((name) => box.read(path.join(DATA, name)));
-	return { ...said, asked, files };
+	const named = box.at(DATA, 'names');
+	const read = (file) => [file, fs.readFileSync(path.join(named, file), 'utf8').split('\n')];
+	const written = fs.existsSync(named) ? fs.readdirSync(named).map(read) : [];
+	return { ...said, asked, files, locales: Object.fromEntries(written) };
 }
 
 test('each emoji has its French name, its skin tones and the words of a search', async (t) => {
-	const { files, out, error, asked } = await made(t);
+	const { files, out, error, asked, locales } = await made(t);
 	assert.equal(error, undefined);
 	const [list, words] = files.map((text) => text.split('\n'));
 	assert.match(list[0], /^# Unicode [\d.]+, CLDR [\d.]+$/);
@@ -112,26 +143,34 @@ test('each emoji has its French name, its skin tones and the words of a search',
 		'# People & Body',
 		'👋\twaving hand\t👋🏻 👋🏿',
 		'🧑‍🦰\tred hair\t🧑🏻‍🦰',
+		'# Flags',
+		'🇩🇰\tflag fr',
 		''
 	]);
 	assert.deepEqual(words, [
 		'coeur rouge;red heart|aime vif',
 		'waving hand|strasse curriculae',
 		'red hair|',
+		`${LANGUAGES.map((language) => `flag ${language}`).join(';')}|`,
 		''
 	]);
-	assert.deepEqual(out, ['3 emojis in 2 groups.']);
+	// What the search holds as it is written is not written again; another language adds its own words.
+	assert.deepEqual(locales, {
+		'da.txt': ['red heart|', 'waving hand|', 'red hair|', 'flag: Danmark|', ''],
+		'fr.txt': ['# 0', 'Cœur rouge', 'waving hand', 'red hair', '', '']
+	});
+	assert.deepEqual(out, ['4 emojis in 3 groups.']);
 	assert.deepEqual(
 		asked.map((url) => new URL(url).host),
-		['unicode.org', 'registry.npmjs.org', 'registry.npmjs.org']
+		['unicode.org', ...Array(5).fill('registry.npmjs.org')]
 	);
 });
 
 test('a source that changed, or an emoji nobody names, writes nothing', async (t) => {
 	const refused = async (options, message) => {
-		const { error, files } = await made(t, options);
+		const { error, files, locales } = await made(t, options);
 		assert.match(error.message, message);
-		assert.deepEqual(files, ['old\n', 'old\n']);
+		assert.deepEqual([files, locales], [['old\n', 'old\n'], {}]);
 	};
 	await refused(
 		{ changed: 0 },
