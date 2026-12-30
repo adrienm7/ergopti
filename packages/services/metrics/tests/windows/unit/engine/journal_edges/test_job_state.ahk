@@ -65,6 +65,7 @@ _JST_Bare(Home) {
 	Report := Map("final", false, "total_bytes", 10, "done_bytes", 4, "run_bytes", 2, "elapsed_ms", 4)
 	AssertEqual("1 0", Publisher.PublishProgress(Report) . " " . Publisher.PublishProgress(Map()), "a report comes too soon whatever it says")
 	AssertEqual("out mutated", KLPF_WorkerDiagnostic("out", "mutated"), "two outputs are two words")
+	AssertEqual("mutated err", KLPF_WorkerDiagnostic("mutated", "err"), "whatever the first one says")
 }
 Test("Job state: what a job leaves out has its first value (job-state-bare)", PrefetchHome_Run.Bind(_JST_Bare))
 
