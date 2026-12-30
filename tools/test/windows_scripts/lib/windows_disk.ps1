@@ -26,7 +26,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Real = System.IO;
 public static class Drive {
-	class Refusal { public string Call, Ending; public int Left, Error; }
+	class Refusal { public string Call, Ending; public int Left, Error, Skipped; }
 	static List<Refusal> refusals = new List<Refusal>();
 	public static string Root;
 	public static long Free;
@@ -41,11 +41,14 @@ public static class Drive {
 		Root = root; Free = 1L << 40; Held.Clear(); Calls.Clear(); refusals.Clear(); Lists.Clear(); Before = null; marked.Clear();
 	}
 	/// The next « times » calls of this name on a path with this ending fail with a number of Windows; -1 for all.
-	public static void Refuse(string call, string ending, int times, int error) { refusals.Add(new Refusal { Call = call, Ending = ending, Left = times, Error = error }); }
+	public static void Refuse(string call, string ending, int times, int error) { Refuse(call, ending, times, error, 0); }
+	/// The same, once so many of them went well.
+	public static void Refuse(string call, string ending, int times, int error, int skipped) { refusals.Add(new Refusal { Call = call, Ending = ending, Left = times, Error = error, Skipped = skipped }); }
 	public static void Allow() { refusals.Clear(); }
 	public static bool Refuses(string call, string path) {
 		foreach (var refusal in refusals) {
 			if (refusal.Call != call || refusal.Left == 0 || !path.EndsWith(refusal.Ending)) continue;
+			if (refusal.Skipped-- > 0) continue;
 			refusal.Left--;
 			Marshal.SetLastPInvokeError(refusal.Error);
 			return true;

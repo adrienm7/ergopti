@@ -29,6 +29,8 @@ function New-Release([Collections.IDictionary]$Entries = [ordered]@{ 'ollama.exe
 	foreach ($Name in $Entries.Keys) {
 		$Entry = $Zip.CreateEntry($Name)
 		$Entry.ExternalAttributes = [int]$Attributes[$Name]
+		# The time of an entry is in its bytes: a digest must not change with the clock.
+		$Entry.LastWriteTime = [System.DateTimeOffset]::new(2030, 1, 2, 3, 4, 6, [System.TimeSpan]::Zero)
 		$Stream = $Entry.Open(); $Bytes = [System.Text.Encoding]::UTF8.GetBytes($Entries[$Name]); $Stream.Write($Bytes, 0, $Bytes.Length); $Stream.Dispose()
 	}
 	$Zip.Dispose()

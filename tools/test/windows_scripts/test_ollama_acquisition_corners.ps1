@@ -87,4 +87,24 @@ Test-Case 'each line is given at once, and nothing is kept of the watch' {
 	Assert-Equal @($Said, $World.Watcher.stop.SafeWaitHandle.IsClosed) @('PSObjectDisposedException', $true)
 }
 
+$Unproved = 'Archive refusal cannot prove its final creation journal image.'
+$Owed = 'Archive cleanup retains exact physical debt.'
+
+Test-Case 'a journal that cannot be read again is said, beside the first failure' {
+	$Said = Get-Archive { [Drive]::Refuse('digest', '.jsonl', -1, 0); throw 'first' }
+	Assert-Equal @($Said.Message, $Said.Data.Contains('ollama_creation_receipt'), @([Spoken]::Error().Trim().Split("`n") | ForEach-Object { $_.Trim() })) @('first', $false, @($Unproved, $Owed))
+	# Read for the receipt, then once more when all is closed.
+	$Said = Get-Archive { [Drive]::Refuse('digest', '.jsonl', -1, 0, 2) }
+	Assert-Equal @(($Said.Message -match 'It cannot be read'), $Said.Data.Contains('ollama_creation_receipt')) @($true, $false) 'a whole download is no success then'
+}
+
+Test-Case 'a journal that breaks as it is closed is told, unless something else came first' {
+	$Break = { [Drive]::Refuse('break', '.jsonl', 1, 0) }
+	Assert-Equal ((Get-Archive $Break).Message -match 'It broke while it was closed') $true
+	$Said = Get-Archive { & $Break; [Drive]::Refuse('close', [System.IO.Path]::GetFileName($World.State.OwnedCaptureDirectory.Replace('\', '/')), 1, 6) }
+	Assert-Equal $Said.Message 'Archive capture retains exact directory close debt.'
+	$Said = Get-Archive { [Drive]::Refuse('digest', '.jsonl', -1, 0, 2); & $Break; [Drive]::Refuse('close', [System.IO.Path]::GetFileName($World.State.OwnedCaptureDirectory.Replace('\', '/')), 1, 6) }
+	Assert-Equal ($Said.Message -match 'It cannot be read') $true
+}
+
 Complete-Test

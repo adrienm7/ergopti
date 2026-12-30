@@ -173,4 +173,12 @@ Test-Case 'an earlier version that is kept names what stays open, and only that'
 	}
 }
 
+Test-Case 'the program lets go of the release when it has nothing to compare it with' {
+	New-Disk
+	Use-Root { }
+	$World.Loose = $null
+	$Run = Invoke-Last 'retire_versions'
+	Assert-Equal @($Run.code, $Run.lines[0].error, $World.Kept, $World.Loose) @(1, 'Earlier versions are retired only beside the published pinned version.', @(), $null)
+}
+
 Complete-Test

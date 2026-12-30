@@ -94,4 +94,14 @@ Test-Case 'what it prints is text that refuses what is none' {
 	Assert-Equal $Said 'DecoderFallbackException'
 }
 
+Test-Case 'a file that breaks as it is closed is owed too' {
+	foreach ($File in 'releases.json', 'policy.json', 'ergopti_network_pac.ps1') {
+		New-Program
+		$World.File = $File
+		$World.Transfer = { [Drive]::Refuse('break', $World.File, 1, 0); throw 'first' }
+		$Run = Invoke-Program
+		Assert-Equal @($Run.code, $Run.said) @(1, 'Archive entry retains exact final closure debt.') $File
+	}
+}
+
 Complete-Test
