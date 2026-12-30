@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { readBounded } = require('../runner/bounded-image.cjs');
 const { selectLanes, verifyManualJobs } = require('../scope/manual-ci-lanes.cjs');
+const { COMPLETE, narrowing } = require('../scope/run-level.cjs');
 const { loadChannels } = require('../../build/release-channel.cjs');
 const UnitScope = require('../scope/unit-scope.cjs');
 
@@ -46,29 +47,25 @@ const CONTEXT = Object.freeze([
 	'producer_attempt',
 	'event',
 	'ref',
-	'selection'
+	'selection',
+	'scope'
 ]);
 
 /**
  * Whether the plan left one native lane out because the changes do not affect
- * it (change-impact.cjs): only a dev push that publishes nothing or a pull
- * request may; every other plan selects its lanes from the event and the
- * manual choice alone.
+ * it (change-impact.cjs): only a run that may narrow does; every other plan
+ * selects its lanes from the event and the manual choice alone.
  */
 function laneLeftOut(c, p, os) {
 	return narrows(c, p) && p['lane_' + os] === 'false';
 }
 
 /**
- * Whether the plan may narrow by the changed files (change-impact.cjs): only
- * a dev push that publishes nothing or a pull request. Leaving a lane out,
- * scoping a lane's Unit rows and skipping Common's site chain all need it.
+ * Whether the plan may narrow by the changed files (run-level.cjs). Leaving a
+ * lane out, scoping a lane's Unit rows and skipping Common's site chain all need it.
  */
 function narrows(c, p) {
-	return (
-		p.release === 'false' &&
-		(c.event === 'pull_request' || (c.event === 'push' && c.ref === 'refs/heads/dev'))
-	);
+	return narrowing({ event: c.event, ref: c.ref, release: p.release, scope: c.scope }).narrow;
 }
 
 /**
@@ -136,7 +133,8 @@ function context(env) {
 		producer_attempt: env.GITHUB_RUN_ATTEMPT,
 		event: env.GITHUB_EVENT_NAME,
 		ref: env.GITHUB_REF,
-		selection: env.CI_OS_SELECTION || 'all'
+		selection: env.CI_OS_SELECTION || 'all',
+		scope: env.CI_SCOPE || COMPLETE
 	};
 	for (const key of CONTEXT)
 		assert.ok(
@@ -167,7 +165,8 @@ function validate(record) {
 		GITHUB_RUN_ATTEMPT: c.producer_attempt,
 		GITHUB_EVENT_NAME: c.event,
 		GITHUB_REF: c.ref,
-		CI_OS_SELECTION: c.selection
+		CI_OS_SELECTION: c.selection,
+		CI_SCOPE: c.scope
 	});
 	const p = record.plan;
 	for (const key of FIELDS)
@@ -240,10 +239,12 @@ function receive(record, env, jobs) {
 		);
 		// Common can succeed only after the validation producer succeeded. Its
 		// scheduler result and the persisted plan retain the old five-job verdict.
-		verifyManualJobs(current.event, current.selection, {
-			...lanes,
-			validate: { result: 'success', outputs }
-		});
+		verifyManualJobs(
+			current.event,
+			current.selection,
+			{ ...lanes, validate: { result: 'success', outputs } },
+			['windows', 'macos', 'linux'].filter((os) => laneLeftOut(record.context, record.plan, os))
+		);
 	} else {
 		for (const [name, job] of Object.entries(lanes))
 			if (laneLeftOut(record.context, record.plan, name))

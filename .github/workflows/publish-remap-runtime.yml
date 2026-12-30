@@ -132,7 +132,7 @@ jobs:
           [ -z "$taken" ] || { echo "::error::$TAG already exists; bump RUNTIME_VERSION for a new artifact."; exit 1; }
           gh release create "$TAG" "$FILE" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
               --title "Remap runtime $VERSION" --prerelease --latest=false \
-              --notes "Ergopti's owned Karabiner runtime (ADR 011): the signed installer helper of remap runtime build run $RUN_ID."
+              --notes "Ergoptia's owned Karabiner runtime (ADR 011): the signed installer helper of remap runtime build run $RUN_ID."
           echo "Published $TAG from run $RUN_ID."
 
       - name: Check the published asset

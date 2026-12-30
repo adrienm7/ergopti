@@ -8,7 +8,7 @@
 --- spawned apps/encryptor.lua child through the session keyboard (xdotool):
 --- 1. The row starts the child and writes the desktop entry and its launcher,
 ---    the Linux drop target.
---- 2. With no file given, the child opens Ergopti's own GTK file chooser; the
+--- 2. With no file given, the child opens the app's own GTK file chooser; the
 ---    proof types the fixture's path, the password twice, and closes the
 ---    success question without revealing the folder.
 --- 3. `<file>.enc` is written, is not the plain text, and openssl decrypts it
@@ -91,7 +91,7 @@ local function turn()
 	os.execute("sleep " .. WAIT_SECONDS)
 end
 
---- Waits for an Ergopti dialog the window manager focused that was not
+--- Waits for an app dialog the window manager focused that was not
 --- focused before (each dialog is its own host process and window).
 --- Keyed by process: the X server hands a new client the window ids of one
 --- that left, so the next dialog can reuse the last one's id.

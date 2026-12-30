@@ -119,12 +119,14 @@
 		{
 			"id": "app.former_file_stem",
 			"class": "app",
+			"defer": "The Swift target of the macOS launcher, its file names and classes, the names 1.1.x updates still download and the log tags the field reports are searched by. The target is renamed with a signed build tried on a Mac, never from another system alone.",
 			"segment": "^(?:{app.former.file_stem})",
 			"why": "The application's former file stem in names, classes, test targets, logs."
 		},
 		{
 			"id": "app.former_slug",
 			"class": "app",
+			"defer": "Mostly the C++ namespace compiled into the pinned Karabiner runtime: it changes with the next runtime build, whose digest every driver then pins. The rest is lock files, stages and settings that installed versions share, and the layout's own ids.",
 			"segment": "^(?:{app.former.slug}|{app.former.tarball_stem}|{app.former.route})(?![a-z])",
 			"flags": "i",
 			"why": "The application's former slugs."
@@ -132,12 +134,14 @@
 		{
 			"id": "app.former_env_prefix",
 			"class": "app",
+			"defer": "The identifiers of the layout's plus variant: the layout keeps its name.",
 			"segment": "^(?:{app.former.env_prefix})",
 			"why": "The application's former environment prefix."
 		},
 		{
 			"id": "app.former_display",
 			"class": "app",
+			"defer": "What is left names the layout with its hotstring extension with no layout word nearby, the application's former name in release notes and stored data, or the sample title of a test. None is shown as the application's name.",
 			"segment": "^Ergopti(?:\\+|➕)$",
 			"why": "The plus variant name without a layout word nearby: the application's former display name until reviewed."
 		},
@@ -190,6 +194,7 @@
 		{
 			"id": "app.former_folder_paths",
 			"class": "app",
+			"defer": "The installed folder of the Linux packages (usr/lib): packages, services, the AppImage and the self-update of installed versions agree on it. It moves with a package migration tried on each distribution.",
 			"segment": "^ergopti$",
 			"span": "(?:lib|opt|share|config|state|cache|tmp|Logs|Caches|Application Support|LOCALAPPDATA%|APPDATA%|bin|libexec)[/\\\\]+ergopti(?:[/\\\\]|$)|^/?ergopti/bin",
 			"flags": "i",
@@ -198,6 +203,7 @@
 		{
 			"id": "app.go_module",
 			"class": "app",
+			"defer": "Recorded output of the native network build on Windows and macOS: it changes when that build is recorded again with its module renamed.",
 			"span": "ergopti/(?:nativehttp|native)",
 			"why": "The Go module of the application native network bootstrap."
 		},
@@ -239,12 +245,14 @@
 		{
 			"id": "app.code_identifier",
 			"class": "app",
+			"defer": "Names nobody reads on screen: functions, constants, native exports, environment variables, commands and stored formats. They cross every open branch and, for the exports, the commands and the formats, what is already installed. They are renamed area by area in one scripted commit each, while no other branch is open, after the application's folder has moved (restructure batch M6).",
 			"segment": "^(?:Ergopti[A-Z_]|ergopti[A-Z_]|ERGOPTI_|ergopti-(?!\\d))",
 			"why": "A code identifier, file or command of the application (ErgoptiNav_*, ERGOPTI_*, ergopti_nav_owner, ergopti-hotstrings, ...)."
 		},
 		{
 			"id": "app.dotted_identifier",
 			"class": "app",
+			"defer": "Keys of the settings store, lock names, schema ids and native class names that installed versions wrote or load: each needs a migration that reads the former name.",
 			"segment": "^[Ee]rgopti$",
 			"span": "^(?:[Ee]rgopti\\.[A-Za-z_]|[\\w.]*\\.[Ee]rgopti\\.)",
 			"why": "A dotted namespace of the application (Ergopti.Ollama.*, ergopti.lock, ergopti.metrics)."
@@ -252,6 +260,7 @@
 		{
 			"id": "app.prose",
 			"class": "app",
+			"defer": "What is left names the layout's hotstring extension or installer with no layout word nearby, a sample title or path of a test, or a source whose digest is pinned and which changes with its owner.",
 			"segment": "^Ergopti(?:'s|s)?$",
 			"line": "(?:driver|\\bapp\\b|application|Ergopti's own|runtime|menu|tray|quit|launch|\\blogs?\\b|dialog|uninstall|field test|focus|extension|daemon|starts?|update|config|folder|notification|window|Karabiner|Ollama|Hammerspoon|AutoHotkey|crash|restart|reload|setting)",
 			"flags": "i",

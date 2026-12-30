@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: A Disable That Does Not Complete
 --- DESCRIPTION:
---- Turning « Ergopti uses Karabiner » off stops the rules, retires the guardian,
+--- Turning « The app uses Karabiner » off stops the rules, retires the guardian,
 --- saves the choice, then removes the rules. A refusal at any step before the
 --- save brings the rules back, leaves the switch on in memory and on disk, and
 --- answers every caller once with the step that failed.

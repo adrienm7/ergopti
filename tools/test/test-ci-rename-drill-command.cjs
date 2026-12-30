@@ -22,77 +22,12 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const products = require('../lib/product/products.cjs');
-const { drillTarget, parseArgs } = require('../ci/drills/rename-drill.cjs');
-const { preloadPatch } = require('./lib/preload-patch.cjs');
+const { parseArgs } = require('../ci/drills/rename-drill.cjs');
+const { drillTarget, fixedRoots } = require('../ci/drills/rename-drill-roots.cjs');
+const { SCRIPT, drill } = require('./lib/rename-drill-fixture.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
-const SCRIPT = require.resolve('../ci/drills/rename-drill.cjs');
 const ROOT = repoPaths.REPO_ROOT;
-const GENERATORS = require.resolve('../build/generators.cjs');
-
-/** Records every command and stands in for the archive and the extraction. */
-const FAKE_SPAWN = `(() => {
-	const fs = require('node:fs');
-	const path = require('node:path');
-	const real = require('node:child_process').spawnSync;
-	return { spawnSync: (cmd, args, options) => {
-		// Only the drill's own commands inherit the console; the generators read Git.
-		if (options?.stdio !== 'inherit') return real(cmd, args, options);
-		fs.appendFileSync(process.env.DRILL_LOG, JSON.stringify({ cmd, args, cwd: options.cwd, lua: options.env.LUA, git: options.env.GIT_DIR, shell: options.shell }) + '\\n');
-		if (args[0] === 'archive') fs.writeFileSync(args[args.indexOf('-o') + 1], 'tar');
-		if (cmd === 'git' && args[0] === 'init') fs.mkdirSync(path.join(options.cwd, '.git', 'info'), { recursive: true });
-		if (cmd === 'tar') {
-			const manifest = path.join(options.cwd, ${JSON.stringify(repoPaths.MANIFEST_REL)});
-			fs.mkdirSync(path.dirname(manifest), { recursive: true });
-			fs.copyFileSync(path.join(${JSON.stringify(ROOT)}, ${JSON.stringify(repoPaths.MANIFEST_REL)}), manifest);
-		}
-		const call = [cmd, ...args].join(' ');
-		if (process.env.DRILL_FAIL && call.includes(process.env.DRILL_FAIL)) return { status: 3 };
-		if (process.env.DRILL_BROKEN && call.includes(process.env.DRILL_BROKEN)) return { error: new Error('spawn ENOENT') };
-		return { status: 0 };
-	} };
-})()`;
-
-/** Runs the drill; `files` maps each scanned file to its text. */
-function drill(work, args, { files = {}, env = {}, extra = '', given = true } = {}) {
-	const run = fs.mkdtempSync(path.join(work, 'run-'));
-	const log = path.join(run, 'calls');
-	const preload = path.join(run, 'preload.cjs');
-	fs.writeFileSync(
-		preload,
-		`Object.assign(require('node:child_process'), ${FAKE_SPAWN});\n` +
-			// Listing every generated file reads the whole checkout, and the planted list replaces the scan.
-			`require.cache[${JSON.stringify(GENERATORS)}] = { loaded: true, exports: { allOutputs: () => [] } };\n` +
-			preloadPatch([
-				[
-					require.resolve('../lib/host/git-paths.cjs'),
-					`{ gitPaths: () => ${JSON.stringify(Object.keys(files))} }`
-				],
-				[
-					require.resolve('../lib/quality/literal-ratchet.cjs'),
-					`{ readText: (file) => (${JSON.stringify(files)})[file] }`
-				]
-			]) +
-			extra
-	);
-	const scratch = path.join(run, 'scratch');
-	const done = childProcess.spawnSync(
-		process.execPath,
-		['--require', preload, SCRIPT, ...args, ...(given ? ['--scratch', scratch] : [])],
-		{
-			encoding: 'utf8',
-			env: { ...process.env, GITHUB_RUN_ID: '', AHK: '', DRILL_LOG: log, GIT_DIR: 'hooked', ...env }
-		}
-	);
-	const calls = fs.existsSync(log)
-		? fs
-				.readFileSync(log, 'utf8')
-				.trim()
-				.split('\n')
-				.map((line) => JSON.parse(line))
-		: [];
-	return { ...done, calls, scratch, run };
-}
 
 const words = (call) => [path.basename(call.cmd), ...call.args].join(' ');
 const gitOf = (call) =>
@@ -109,17 +44,20 @@ const served = movable.filter((id) =>
 	repoPaths.rel(id).startsWith(`${repoPaths.rel('site.assets')}/`)
 );
 
+const first = (ids) => `Roots that move with the manifest alone: ${ids.join(', ')}`;
+const STAYS = Object.entries(fixedRoots()).map(([id, why]) => `  stays: ${id} (${why})`);
+
 function theReadyRootsAreListed(work) {
 	const all = drill(work, ['--list']);
 	assert.equal(all.status, 0, all.stderr);
-	assert.equal(all.stdout, `Movable roots ready for the drill: ${movable.join(', ')}\n`);
+	assert.equal(all.stdout, [first(movable), ...STAYS].join('\n') + '\n');
 	assert.deepEqual(all.calls, []);
 	const holder = movable[movable.length - 1];
 	const spelled = `const at = '${repoPaths.rel(holder)}/a.js';\n`;
 	const inside = drill(work, ['--list'], { files: { 'x.js': spelled } });
 	assert.match(
 		inside.stdout,
-		new RegExp(`^  not yet: ${holder} \\(\\d+ literal\\(s\\) left\\)$`, 'm')
+		new RegExp(`^  moves with its literals rewritten: ${holder} \\(\\d+ left\\)$`, 'm')
 	);
 	assert.doesNotMatch(inside.stdout.split('\n')[0], new RegExp(`(: |, )${holder}(,|$)`));
 }
@@ -137,7 +75,7 @@ function aFolderMoveRunsEveryGate(work) {
 	assert.match(lines[1], /^tar -xf rename-drill-\d+\.tar$/);
 	assert.deepEqual(done.calls.slice(2, 5).map(gitOf), [
 		'git init -q',
-		'git add -A',
+		'git add -Af',
 		'git commit -q -m drill base'
 	]);
 	assert.ok(done.calls[4].args.includes('core.hooksPath=/dev/null'));
@@ -148,12 +86,13 @@ function aFolderMoveRunsEveryGate(work) {
 		lines[5],
 		`${node} ${mover} --plan ${path.join(done.scratch, '..', path.basename(plan))} --apply --allow-remote-break`
 	);
-	const moved = JSON.parse(fs.readFileSync(plan, 'utf8'));
+	const moved = done.calls[5].plan;
+	assert.ok(!fs.existsSync(plan), 'the plan is no leftover beside the copy');
 	assert.deepEqual(
 		moved.map((entry) => entry.id),
 		movable
 	);
-	assert.ok(moved.every((entry) => entry.to.endsWith('_77')));
+	assert.ok(moved.every((entry) => entry.to.includes('_77')));
 	const gate = (file, ...args) =>
 		[node, path.join(done.scratch, repoPaths.rel('tools.test', file)), ...args].join(' ');
 	assert.deepEqual(lines.slice(6, 13), [
@@ -185,14 +124,16 @@ function aFolderMoveRunsEveryGate(work) {
 }
 
 function theBuildRunsWhenNoServedRootMoves(work) {
-	const files = Object.fromEntries(
-		served.map((id, index) => [`x${index}.js`, `const at = '${repoPaths.rel(id)}/a';\n`])
-	);
-	const built = drill(work, [], { files });
+	// A layout whose movable roots lie outside the folder the site serves.
+	const layout = JSON.stringify(require.resolve('../lib/repo-paths.cjs'));
+	const extra =
+		`{ const layout = require(${layout}); require.cache[${layout}].exports = { ...layout, ` +
+		`rel: (id, ...rest) => (id === 'site.assets' ? 'elsewhere' : layout.rel(id, ...rest)) }; }\n`;
+	const built = drill(work, [], { extra });
 	assert.equal(built.status, 0, built.stderr);
 	assert.equal(words(built.calls.at(-1)), 'npm run build');
 	assert.doesNotMatch(built.stdout, /Site build skipped/);
-	const skipped = drill(work, ['--skip-build'], { files });
+	const skipped = drill(work, ['--skip-build'], { extra });
 	assert.equal(skipped.status, 0, skipped.stderr);
 	assert.ok(!skipped.calls.map(words).includes('npm run build'));
 	// Without --emit nothing is committed after the move.
@@ -384,26 +325,49 @@ const APP = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.w
 const APP_ROOT = APP.split('.')[0];
 const APP_LINUX = `${APP_ROOT}.linux`;
 
+/** Each call of the mover: the roots of its plan, and its options after the common ones. */
+const movesOf = (done) =>
+	done.calls
+		.filter((call) => call.plan)
+		.map(({ plan, args }) => [
+			plan.map(({ id }) => id),
+			args.slice(args.indexOf('--allow-remote-break') + 1)
+		]);
+
+/** The roots at zero move first, alone, so that a reader which spells one again breaks. */
+function theSpelledRootsMoveAfterTheOthers(work) {
+	const [last, ...others] = [...movable].reverse();
+	const files = { 'x.js': `const at = '${repoPaths.rel(last)}/a';\n` };
+	const done = drill(work, ['--skip-build'], { files });
+	assert.equal(done.status, 0, done.stderr);
+	assert.deepEqual(movesOf(done), [
+		[others.reverse(), ['--no-gen']],
+		[[last], ['--rewrite-literals']]
+	]);
+	const at = done.calls.findIndex((call) => call.plan);
+	assert.equal(gitOf(done.calls[at + 1]), 'git commit -q -m drill: roots at zero');
+}
+
 /** A literal or a climb in one file, and which roots it keeps from moving. */
 function onlyRealLiteralsBlock(work) {
 	const spelled = movable.map((id) => `const at = '${repoPaths.rel(id)}/a';`).join('\n');
-	const every = `Movable roots ready for the drill: ${movable.join(', ')}\n`;
 	const names = ['x.md', `${path.posix.dirname(repoPaths.MANIFEST_REL)}/x.json`];
 	names.push('a/package-lock.json', 'uv.lock', '.claude/x.js');
 	const exempt = Object.fromEntries(names.map((name) => [name, spelled]));
-	assert.equal(drill(work, ['--list'], { files: exempt }).stdout, every);
+	const untouched = drill(work, ['--list'], { files: exempt }).stdout;
+	assert.equal(untouched.split('\n')[0], first(movable));
 	const blocked = drill(work, [], { files: { 'x.js': spelled } });
 	assert.equal(blocked.status, 0, blocked.stderr);
-	assert.ok(blocked.stdout.startsWith('Movable roots ready for the drill: (none)\n'));
-	assert.ok(blocked.stdout.endsWith('No root is ready yet; the drill has nothing to move.\n'));
-	assert.deepEqual(blocked.calls, []);
+	assert.ok(blocked.stdout.startsWith(first(['(none)']) + '\n'));
+	// Every root is spelled: one move, which rewrites the literals and regenerates.
+	assert.deepEqual(movesOf(blocked), [[movable, ['--rewrite-literals']]]);
 	// A climb out of its own root keeps that root, and no other, from moving.
 	const home = repoPaths.rel(APP_ROOT);
 	const climbing = drill(work, ['--list'], {
 		files: { [`${home}/src/x.js`]: `require('${'../'.repeat(2)}x');\n` }
 	});
 	const rest = movable.filter((id) => id !== APP_ROOT).join(', ');
-	assert.equal(climbing.stdout.split('\n')[0], `Movable roots ready for the drill: ${rest}`);
+	assert.equal(climbing.stdout.split('\n')[0], first([rest]));
 }
 
 function theLayoutIsChecked(work) {
@@ -465,6 +429,7 @@ try {
 	aProductRenameRunsItsGates(work);
 	theArgumentsAreClosed(work);
 	onlyRealLiteralsBlock(work);
+	theSpelledRootsMoveAfterTheOthers(work);
 	theLayoutIsChecked(work);
 	theLinuxDriverAndTheNameAreRead(work);
 	theTargetsAreNamedAfterTheirRoot();

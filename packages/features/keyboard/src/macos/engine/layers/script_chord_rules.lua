@@ -32,7 +32,7 @@
 ---    Backspace is the Delete slot on a Mac keyboard without the key.
 --- 6. Paused, the chords keep the real Option key with no sequence rule (the
 ---    maintainer's decision of 2026-11-17): once Karabiner is bundled with
----    Ergopti, pausing Ergopti pauses Karabiner and the chord key goes back to
+---    the app, pausing the app pauses Karabiner and the chord key goes back to
 ---    the physical Alt (Option) position.
 --- ==============================================================================
 

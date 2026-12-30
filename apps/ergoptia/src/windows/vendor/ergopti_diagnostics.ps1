@@ -546,7 +546,7 @@ try {
 	Write-CollectionJson 'results.json' ([ordered]@{schema_version=1; session_id=$taskId; results=@($taskRows.ToArray())})
 	$taskIdentity.ended_at=[DateTime]::UtcNow.ToString('o')
 	Write-CollectionJson 'manifest.json' $taskIdentity
-	$taskSummary = "# Ergopti Windows diagnostic`n`nSession: $taskId`nEvidence origin: $($taskIdentity.build_kind)`nInstalled binary evidence: $($taskIdentity.build_kind -ceq 'installed_binary')`nNo production or physical cohort qualification is granted by collection.`n`n"
+	$taskSummary = "# The app's Windows diagnostic`n`nSession: $taskId`nEvidence origin: $($taskIdentity.build_kind)`nInstalled binary evidence: $($taskIdentity.build_kind -ceq 'installed_binary')`nNo production or physical cohort qualification is granted by collection.`n`n"
 	if ($null -ne $taskFailure) { $taskSummary += "Collection failed: $($taskFailure.reason) (HRESULT $($taskFailure.error_code)). Review failure.json before using any partial evidence.`n`n" }
 	foreach($taskRow in $taskRows){$taskSummary += "$($taskRow.id): $($taskRow.status) [$($taskRow.evidence_class)] $($taskRow.reason)`n"}
 	if ($null -ne $taskResidentReceipt) {

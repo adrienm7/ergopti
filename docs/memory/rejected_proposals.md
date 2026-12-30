@@ -267,6 +267,9 @@ Accessibility read that no Hammerspoon API makes asynchronous and that the
 0.5 s messaging timeout and the shared unanswered cooldown already bound. The
 TTL is the fail-closed fence for a missed focus or title event in a password
 context, so a longer cache trades that safety for less main-thread time.
+What a key pays is lowered the other way (issue 122): `typing_pause.lua` brings
+the read of an answer older than 60 % of its TTL forward to a pause of 0.4 s in
+the typing, and the TTL timer stays the deadline.
 Reconsider only with a native asynchronous focused-window source.
 
 ## Smaller packages through minified JSON, larger squashfs blocks or a packer

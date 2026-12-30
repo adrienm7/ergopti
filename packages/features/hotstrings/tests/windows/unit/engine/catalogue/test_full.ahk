@@ -312,11 +312,11 @@ TestCS_TwoCharCommaInside() {
     CreateCaseSensitiveHotstrings("*?", "a,", "x")
     ; lowercase "a," — 1
     ; uppercase variants of "A,": ["A,", "A"+nnbsp;, "A"+nnbsp:, "A"+nbsp;, "A"+nbsp:] — 5
-    ; titlecase: first char "a" letter, register "A," — 1
-    ; Total: 7
-    AssertEqual(7, _Stub_HotstringRegistrations.Length)
+    ; titlecase: "A,", the first uppercase text, is not registered twice — 0
+    ; Total: 6
+    AssertEqual(6, _Stub_HotstringRegistrations.Length)
 }
-Test("CreateCaseSensitiveHotstrings: 2-char comma-inside abbr produces 7 variants",
+Test("CreateCaseSensitiveHotstrings: 2-char comma-inside abbr produces 6 variants",
     TestCS_TwoCharCommaInside)
 
 TestCS_ThreeCharAllLetters() {

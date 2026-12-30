@@ -4,7 +4,7 @@
 --- MODULE: Ollama Endpoint Owner
 --- DESCRIPTION:
 --- Resolves the one loopback Ollama endpoint shared by HTTP clients, readiness
---- probes and daemon launchers: the port of the Ollama Ergopti installs and pins
+--- probes and daemon launchers: the port of the Ollama the app installs and pins
 --- itself (llm_ollama_owned_port), never a user's own Ollama on 11434. A
 --- persisted user override wins; otherwise the already-loaded shared LLM
 --- defaults remain authoritative. Also names the
@@ -20,7 +20,7 @@ local Storage = require("core.fs.adapters.storage")
 local LOG = "llm.ollama_endpoint"
 local HOST = "127.0.0.1"
 local PORT_SETTING_KEY = "llm.ollama_owned_port"
--- Before Ergopti owned its daemon it shared the stock Ollama port, under this key.
+-- Before the app owned its daemon it shared the stock Ollama port, under this key.
 local LEGACY_PORT_SETTING_KEY = "llm.ollama_port"
 local PORT_MIN, PORT_MAX = 1024, 65535
 -- Used only when the shared defaults are not loaded yet, as before ownership.
@@ -61,7 +61,7 @@ end
 
 --- Moves the pre-owned override once. An override naming the stock Ollama port
 --- (11434) is dropped, since the user's own Ollama keeps that port, and the
---- owned default applies; any other value was chosen for Ergopti's daemon and
+--- owned default applies; any other value was chosen for the app's daemon and
 --- moves to the owned key. Logged once.
 --- @return boolean settled True once no legacy value remains.
 function M.migrate_legacy_port()
@@ -84,9 +84,9 @@ function M.migrate_legacy_port()
 	end
 	_legacy_port_migrated = true
 	if port ~= nil and port ~= user_ollama_port() then
-		Logger.info(LOG, "Moved the Ollama port override %d to Ergopti's own daemon setting.", port)
+		Logger.info(LOG, "Moved the Ollama port override %d to the app's own daemon setting.", port)
 	else
-		Logger.info(LOG, "Dropped the former Ollama port %s: Ergopti's own daemon now uses its own port %d.",
+		Logger.info(LOG, "Dropped the former Ollama port %s: the app's own daemon now uses its own port %d.",
 			tostring(legacy), M.get_default_port())
 	end
 	return true
@@ -99,7 +99,7 @@ function M.read_port_override()
 	local ok, value = pcall(Storage.get, PORT_SETTING_KEY)
 	if not ok then return nil end
 	value = valid_port(value)
-	-- Never the stock port: Ergopti's daemon must not meet a user's own Ollama.
+	-- Never the stock port: the app's daemon must not meet a user's own Ollama.
 	if value == nil or value == user_ollama_port() then return nil end
 	return value
 end

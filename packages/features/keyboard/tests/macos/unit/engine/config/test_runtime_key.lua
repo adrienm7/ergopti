@@ -4,7 +4,7 @@
 --- MODULE: Hidden Karabiner Runtime Key
 --- DESCRIPTION:
 --- Pins `[karabiner] runtime` of tap_hold.toml (ADR 011): absent means
---- Ergopti's own runtime, `shared` keeps the official application by hand,
+--- the app's own runtime, `shared` keeps the official application by hand,
 --- anything else refuses the file, and an ordinary save keeps the key the user
 --- wrote by hand and writes none for the default.
 ---
@@ -48,7 +48,7 @@ local function with_file(source, body)
 end
 
 helpers.describe("Karabiner runtime key", function()
-	helpers.it("defaults to Ergopti's own runtime for a file that names none", function()
+	helpers.it("defaults to the app's own runtime for a file that names none", function()
 		with_file("[karabiner]\nintegration_enabled = true\n", function(f)
 			local state, status = f.load()
 			helpers.assert_eq(status, "ok")

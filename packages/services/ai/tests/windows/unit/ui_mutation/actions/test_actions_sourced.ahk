@@ -176,6 +176,33 @@ _AMA_SourcedSettersCommit() {
 }
 Test("ai-actions: the sourced setters write through the admitted lease", _AMA_SourcedSettersCommit)
 
+; A file another program holds takes no write: the row must not read as saved.
+_AMA_SourcedSettersReportAHeldFile() {
+	global _LLM_Menu
+	H := _AMA_Open()
+	Held := 0
+	try {
+		_AMA_Admit(H)
+		Before := FSReadUtf8Exact(H.Path)
+		Held := FileOpen(H.Path, "r-wd")
+		AssertTrue(IsObject(Held), "precondition: the file is held against writes")
+		AssertEqual(false, LLM_Menu_SetInfoBar(false, _LLM_Menu_InfoBarSnapshot()), "the Info Bar")
+		AssertTrue(_LLM_Menu["show_info_bar"], "the Info Bar keeps its state")
+		AssertEqual(false, LLM_Menu_SetPrivacy("disable_url_bars", true, _LLM_Menu_PrivacySnapshot("disable_url_bars")),
+			"the address bar filter")
+		AssertFalse(_LLM_Menu["disable_url_bars"], "the address bar filter keeps its state")
+		AssertEqual(false, LLM_Menu_SetIndent(3, _LLM_Menu_IndentSnapshot()), "the indentation")
+		AssertEqual(1, _LLM_Menu["pred_indent"], "the indentation keeps its state")
+		AssertEqual(3, H.Notices.Length, "each refusal is told to the user")
+		AssertEqual(Before, FSReadUtf8Exact(H.Path))
+	} finally {
+		if IsObject(Held)
+			Held.Close()
+		_AMA_Close(H)
+	}
+}
+Test("ai-actions: a sourced setter reports a file it could not write", _AMA_SourcedSettersReportAHeldFile)
+
 _AMA_IndentNeedsSourceOnlyWhenHeld() {
 	global _LLM_Menu
 	H := _AMA_Open()

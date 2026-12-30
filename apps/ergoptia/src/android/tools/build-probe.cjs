@@ -23,9 +23,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { manifest } = require('#products');
-const { OUT, TEST_APK, run, testKey } = require('./build-apk.cjs');
-const { TEST_APKS, testApks } = require('./build-bundle.cjs');
+const { TEST_APK, testKey } = require('./build-apk.cjs');
+const { testApks } = require('./build-bundle.cjs');
+const { TEST_APKS } = require('./bundletool.cjs');
 const libraries = require('./libraries.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const SOURCES = repoPaths.abs('ergoptia.android', 'tests', 'device');
 const PROBE_APK = 'probe.apk';

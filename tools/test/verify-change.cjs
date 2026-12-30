@@ -52,6 +52,7 @@ const Ios = require('../lib/ios-app.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
+const { withManifestReach } = require('./lib/manifest-change.cjs');
 const { checksScanning } = require('./lib/check-scans.cjs');
 const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
@@ -63,6 +64,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
+const { DEV_PUSH_COMMANDS, RENAME_DRILL_RULE, withSiteGate } = require('./lib/dev-push-gates.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -429,6 +431,7 @@ function isSharedAhkSource(f) {
 }
 
 const RULES = [
+	RENAME_DRILL_RULE,
 	{
 		gate: 'format',
 		why: 'CI checks actual Prettier/Ruff formatting before suites; formatter self-tests do not validate source files',
@@ -1378,6 +1381,8 @@ function selectGates(files, options = {}) {
 		: scopeGates(selected, files, options.changedText, inventory);
 }
 
+const selectPushGates = withSiteGate(selectGates, Impact);
+
 /**
  * The JS checks a change needs, whichever gate carries them: the checks that
  * read a changed file, those of the touched features and the repository-wide
@@ -1422,7 +1427,7 @@ function scopeGates(selected, files, changedText, inventory) {
 		// without them a change the js rule matched ran no ratchet at all.
 		const ids = new Set([
 			...(selected.get('feature-js')?.checks || []),
-			...jsChecksForFiles(inventory, files),
+			...jsChecksForFiles(inventory, withManifestReach(files, changedText)),
 			...Features.alwaysCheckIds(inventory)
 		]);
 		js.checks = inventory.checks.filter((check) => ids.has(check.id)).map((check) => check.id);
@@ -1552,6 +1557,7 @@ const GATE_COMMANDS = {
 		deferral: Android.NETWORK_EXIT
 	},
 	ios: { npm: 'test:ios', unavailable: Ios.unavailable },
+	...DEV_PUSH_COMMANDS,
 	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
 	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },
@@ -1876,7 +1882,7 @@ function main() {
 		console.log('verify-change: silent-failure pre-checks passed.');
 	}
 
-	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
+	const changeGates = selectPushGates(files, { changedText: diffTextReader(range) });
 	const suite = changeGates.get('ahk-suite');
 	if (suite?.files) suite.files = nearestAhkTests(suite.files, range);
 	let gates = all
@@ -1974,7 +1980,7 @@ const carriedSelection = () =>
 		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
 		changedFiles,
 		diffTextReader,
-		selectGates,
+		selectPushGates,
 		changeCheckIds
 	});
 
@@ -2363,6 +2369,7 @@ module.exports = {
 	parseChangedPaths,
 	classifyGateResult,
 	selectGates,
+	selectPushGates,
 	diffTextReader,
 	changedFeatures,
 	FEATURE_DRIVER_GATES,

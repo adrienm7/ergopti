@@ -59,6 +59,22 @@ public class CasesTest extends Bench {
 		Assert.assertEquals(1, v.shift);
 	}
 
+	/** « ß » has two capitals: the cursor stays between the same letters. */
+	@Test
+	public void theCursorFollowsAWordThatGetsLonger() throws Exception {
+		start(1080);
+		text("eine Straße hier", 10, 10);
+		for (String word : new String[] { "STRASSE", "strasse" }) {
+			hold();
+			eq("eine " + word + " hier");
+			Assert.assertEquals("before the last letter", 11, Selection.getSelectionEnd(k.f.e));
+		}
+		text("ΟΔΟΣ", 2, 2);
+		hold();
+		eq("οδος");
+		Assert.assertEquals(2, Selection.getSelectionEnd(k.f.e));
+	}
+
 	@Test
 	public void aSelectionStaysSelected() throws Exception {
 		start(1080);

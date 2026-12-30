@@ -6,7 +6,7 @@
 --- CFD-1 (decided by the maintainer on 2026-11-11): Linux names each staging
 --- file after its process (pid and kernel start tick), so a stage a killed
 --- process left never blocks a later write, and reaps at start the stages of
---- a dead Ergopti process, as Windows does; a foreign stage is never touched.
+--- a dead app process, as Windows does; a foreign stage is never touched.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -47,7 +47,7 @@ helpers.describe("CFD-1: per-process stages and their reaping (cfd1-stage-owner)
 		Owner._set_reader_for_test(nil)
 	end)
 
-	helpers.it("reaps only old stages of a dead Ergopti process (cfd1-stage-owner)", function()
+	helpers.it("reaps only old stages of a dead app process (cfd1-stage-owner)", function()
 		local Owner = require("core.lifecycle.engine.stage_owner")
 		Owner._set_reader_for_test(reader({
 			["/proc/self/stat"] = SELF_STAT,

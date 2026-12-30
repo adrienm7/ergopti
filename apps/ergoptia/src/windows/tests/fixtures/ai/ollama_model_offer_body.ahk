@@ -155,7 +155,7 @@ _LOMV_Installed() {
 	_LOMV_Reset()
 	_LLM_ManagedBootstrap := OllamaManagedBootstrap(true)
 	LLM_LocalModelOffer(_LOMV_Missing())
-	_LOCH_Equal(_LOMV_Ask() . " | managed pull q:1", _LOCH_Take(), "Ergopti's own runtime downloads for itself")
+	_LOCH_Equal(_LOMV_Ask() . " | managed pull q:1", _LOCH_Take(), "The app's own runtime downloads for itself")
 	_LOCH_Equal(true, _LOMV_Set.Current.Call())
 	_LOCH_Equal("built", _LOMV_Set.Done.Call(0))
 	_LOCH_Equal("build managed_post_pull", _LOCH_Take(), "and the menu is rebuilt once")

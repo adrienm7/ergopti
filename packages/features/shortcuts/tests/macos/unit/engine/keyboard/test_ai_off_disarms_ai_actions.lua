@@ -200,7 +200,6 @@ helpers.describe("The action picker grays the agent's manual actions (ai-off-pic
 				parameter_prompt = function() return "" end, parameter_error = function() return "" end,
 				send_vocabulary = function() return {} end, llm_prompt_choices = function() return {} end,
 				llm_prompt_default_count = function() return 1 end, llm_vision_choices = function() return {} end,
-				llm_language_choices = function() return {} end,
 			}
 			local function rows()
 				local items = {

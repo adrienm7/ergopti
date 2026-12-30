@@ -2,7 +2,7 @@
 
 # What is left for V2
 
-Open work only, checked against `dev` `97e6c51dca` on 29 December 2026. A finished item leaves this file with its
+Open work only, checked on the joined branches (`batch-5`) on 30 December 2026. A finished item leaves this file with its
 proof in the commit message; its history stays in Git (`git log --follow -p -- TODO.md`; the long form before this
 pass is `git show 97e6c51dca:TODO.md`). Conventions and tags:
 [workflow and verification memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
@@ -25,50 +25,48 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **Prerelease `v2.0.0-dev.1`:** published by the first complete green run of `dev`. Until then sessions only
       finish, repair and merge (decided on 28 December): no new feature lands. It also proves the update of the
       published macOS applications, which Release makes when it publishes. (orchestrator)
-- [ ] **The next push to `dev` (`batch-4`):** `ci-green-33` (order of a Linux statistics test),
-      `keyboard-swap-bar-ends` (the ends of the phone bar swapped), `grammar-default` (grammar on by default in French
-      and English), `mutation/integration-6`. (orchestrator)
 - [ ] **The restructuring, second part** (the rename of `_shared` to `common`, the kept scripts and the shared-core study
       landed first). What is left and why each move waited: section 6b of
       [restructure-final.md](docs/plans/restructure-final.md).
   - [ ] load the modules from their packages, put the packages in the bundles, then delete the mount copies one module at
         a time, each proven on a real Windows and macOS build;
   - [ ] the application's own `catalog/`, `module.json` and `package.json`;
-  - [ ] the drivers' tests beside their modules (about 8,900 files);
+  - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
-        Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
+        Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
+- [ ] **`ahk-reload-prepared` fails now and then** until the hotkeys are created from the script
+      (« Small repairs », Windows). The other tests that did are repaired
+      (`unstable-tests-causes`).
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
 
 ## Remaining code work
 
-Eleven themes, one session each, in the order advised. Two themes share no folder. « Rename » is `_shared` → `common`:
-a theme marked « after the rename » would conflict with it. Size: S under half a day, M a day, L several days of one
-session.
+Eleven themes, one session each, in the order advised. Two themes share no folder. The rename
+`_shared` → `common` is on `dev`. Size: S under half a day, M a day, L several days of one session.
 
-| Theme                                         | Size | Folders owned                                                                                                | When                               |
-| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
-| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                |
-| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now, after `batch-4`               |
-| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now, after `batch-4`               |
-| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now, after `batch-4`               |
-| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2 |
-| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | after the rename                   |
-| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after the rename, 4 and 6          |
-| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | after the rename                   |
-| 9. Clipboard history and emojis on computers  | L    | two new shared pages, `src/{windows,macos,linux}/clipboard`                                                  | after the rename and a decision    |
-| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
-| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
+| Theme                                         | Size | Folders owned                                                                                                | When                                |
+| --------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| 1. CI, dependencies, test tools               | M    | `.github`, `tools/ci`, `tools/dev`, `tools/data`, the lockfiles                                              | now                                 |
+| 2. Android keyboard                           | L    | `apps/ergoptia/src/android`, `packages/features/touch-keyboard`, `packages/services/clipboard`               | now                                 |
+| 3. Site and user documentation                | M    | `apps/site`, `docs/ERGOPTI_PLUS.md`                                                                          | now                                 |
+| 4. Word engine, grammar, next word            | L    | `packages/features/dictionary`: `catalog`, `src/common`, `src/android`, `src/ios`, `tests`, `docs`           | now                                 |
+| 5. iOS keyboard                               | L    | `apps/ergoptia/src/ios`                                                                                      | now; its shared rows after theme 2  |
+| 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | now                                 |
+| 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after 4 and 6                       |
+| 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | now                                 |
+| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | in progress (`computers-clipboard`) |
+| 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                 |
+| 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                         |
 
 ## CI acceptance
 
-Theme 1. Nothing here waits for the rename; land it first, since every other theme gains from it.
+Theme 1. Land it first, since every other theme gains from it.
 
-- [ ] **Dependencies:** Vite 8.4.5 asked by the Dependabot pull request 121 (`dev` has 8.4.4).
-- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.1.0 asks for less than 5.23,
-      which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open flaw has no fixed
-      release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
+- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.2.1 asks for less than 5.23,
+      whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
+      5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
 - [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
   - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
@@ -76,30 +74,17 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
         others;
   - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
         « bonjour »).
-- [ ] **Android test runner:** remove `out/coverage-*.exec` at the start of a run: a record cut by a full disk breaks
-      the later reports.
-- [ ] **The AutoHotkey gate leaves files behind:** `test_terminal_route_metadata.ahk` writes
-      `.ergopti_native_retirement_child_*.ahk` in the test folder and does not remove them.
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
 - [ ] **Narrowed runs of `dev`:** read the first ones: the summary table and the Release preflight of a skipped lane.
+      None is narrowed while a `Dev-Prerelease` request is pending.
 - [ ] **[CI] macOS release cells:** the lane of item 31 (owned Karabiner runtime) runs once its runtime build is
       green.
 - [ ] **macOS 26 on Apple silicon required again** once GitHub serves it in 10 complete runs in a row. It runs beside
       every run and holds none back meanwhile (`macos-apple-verdict.cjs`, `OPTIONAL_HOST`).
 - [ ] **Windows reload that held a key for 3 to 4 s** (one hosted machine out of 13 runs, 2026-12-26). On its next
       red, read whether the stall names `GameKeys.Send`. It does not block a release.
-- [ ] **Left by the mutation lot `tools-diagnostics-python`:**
-  - [ ] `hs274_native_build.py`: a missing directory raises `FileNotFoundError` in three places, not a typed refusal
-        (sealed by digest in `tools/build`);
-  - [ ] stale source pins with no command to pin again after review: `number_row_current_network_causal.py`
-        (`FIXED_SOURCE_PINS`, `CURRENT_NETWORK_ROLES`), the number-row preparer, generator and fixtures, `INPUTS` of
-        `run_installed_sdk_software_controls.py`. Keep the frozen fixtures of run 38086232014.
-- [ ] **Left by the mutation lot `tools-dev-bench`** (once `mutation/integration-6` is on `dev`):
-  - [ ] the redaction of a field report keeps the second word of another person's profile folder that holds a space,
-        and running it twice changes its own output;
-  - [ ] `hotstring-collisions.py` needs Python 3.11, which the system Python of a Mac may not be.
 - [ ] **Supply chain, once 2.0.0 is on `main`:** `ergoptia-sbom.cdx.json` is among the files of the release, and the
       first Scorecard run fills the badge.
 
@@ -114,88 +99,49 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 ### Android
 
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
-in the shared settings: its rows go in a last commit, on whichever side of the rename that falls.
+in the shared settings: its rows go in a last commit.
 
-- [ ] **A page made anew by a turn of the screen hides the keyboard** on Android 14 to 16 until its field is touched
-      (`34-remade` of `type-on-systems.cjs`; three buttons above all, 5 or 6 times of 8 with gestures against 8 of 8
-      for Google's). It was 8 of 8 on `keyboard-more-4`: look for a question to the page, or slow work, added to the
-      opening (`Clavier.onStartInputView`, `turning`, `turned`). Untested idea: wait until the turned keyboard is
-      shown before the first look in `measure()`. The repairs of `829c8b058d`, `b54be18b2b` and `f8d810f883` were not
-      enough.
 - [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
-      has two defaults; declare both in `pages.json`. Then, once `shared-core-study` is on `dev`, move every read that
-      copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
+      has two defaults; declare both in `pages.json`. Then move every read that copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
       `CAPS_WORD`): `test-phone-setting-defaults.cjs` sees only literal keys.
 - [ ] **One source for the 30 days of the clipboard:** `clipDays` of `pages.json` and `usualDays` of `clipboard.json`
       both say 30.
-- [ ] **One casing rule:** `Selected.turned` capitalizes after an apostrophe, follows the language of the device and
-      uses the title form; use `Words.recased`. Then Shift on a word with the complete Unicode mappings (straße →
-      STRASSE, final ς), and empty `phone_differences` in `text_case/vectors.json`.
-- [ ] **Replace `Keylayout.java` by the canonical reader.** On `keylayout/edge_cases.json` it reads no key of the
-      fixture that has every feature, and reads 3 of the 9 files the canonical reader refuses.
-- [ ] **A letter touched in place of Enter or ★** is not repaired as one touched in place of Backspace or the comma
-      is; measure first which neighbor was meant.
 - [ ] **An application's own « Send » button** does not tell the keyboard, so only the Enter key corrects the last
       word.
 - [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with
       cases (`Capitals`, shared with iOS).
-- [ ] **Space bar as a cursor:** up and down, faster when the finger is faster, a selection with Shift. It only goes
-      left and right.
-- [ ] **Slide from ?123 to a sign,** then the letters come back.
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
-- [ ] **Several pictures chosen together** in the history of copies: `ClipPage.choose` takes texts only.
-- [ ] **Dates in words beyond French and English** (`parts` of `clipboard.json`, five languages).
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Physical keyboard:** actions on Ctrl or Alt with a key, and on two modifiers together, as on the computers.
-- [ ] **Actions with a parameter:** open an application or a link, run a workflow, wrap in parentheses, select a line,
-      Page Up and Down, Ctrl F, moves by paragraph.
+- [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
+- [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
-- [ ] **Keys of several letters:** order the words with the sentence before (`Guess.java`, `WordEngine.rank`), kept
-      only if `MeasureKeys.java` finds more first words than today (93.2 % French and 94.6 % English on nine keys).
-- [ ] **Drawn letters:** measure `Pen.java` with the words of the phone; only two letters of context were (94.2 % in
-      French). `train-pen.cjs` takes the UJI Pen Characters 2 file (CC BY 4.0), not in the repository.
-- [ ] **Braille:** contracted French and the English code; `braille.json` has the uncontracted French code only.
-- [ ] **Speed and weight:** the first opening after an install (window 51 of 123 ms, languages 14 ms: start their
-      network watch after the first drawing), the preparation of the words (0.6 to 0.8 s on another thread), the names
-      of the emojis (175 KiB packed) and the objects of their page.
+- [ ] **First opening after an install:** the window, 51 of 123 ms.
+- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
+      now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
+      demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
+      weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
+      code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): `phone_features` is empty. Rows with their evidence for clipboard,
-      emojis, GIF, sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language,
-      country spelling, a letter erased twice, « Masquer les gros mots ».
+- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
+      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
 ### iOS
 
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
-it only shrinks. Sizes, casing with Shift, sums, wrapping a selection, drawn words, Backspace slides, saved addresses,
-learned words and picture copies are done.
+it only shrinks.
 
-- [ ] **Text faults:** a capital after « etc. » (`KeyboardModel.startsSentence` takes every « . » for an end); the two
-      spaces of a period given back by Backspace (`Typist`); a letter erased twice trusted as typed; the space lent
-      after a picked word, by the language of the sentence.
-- [ ] **Correction by language,** each on or off (`wordsFix_`), and the spelling of the country (`wordsEnglish`,
-      `wordsFrench`, `wordsGerman`).
-- [ ] **Coarse words** (`wordsMild`): carry `never_suggested.txt`, hold a word back by language as Java's `setCoarse`
-      does, then the row.
-- [ ] **Fields:** keys of a site and an address (`fieldKeys`), the letters back after a sign (`lettersBack`), what
-      Enter does (`enterSign`), hotstrings in the fields without help (`hotCode`).
-- [ ] **Backspace held:** its speed, by words after a while (`backSpeed`, `backWords`), a gap before it (`backGap`).
-      `backSlide` is still listed as missing though the slide exists as `slideBack`: keep one id.
-- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`), wider aim while walking (`walk`).
-- [ ] **Bar and selection:** the button of the tools (`barMore`), acting on the selected text (`selected`),
-      « Laisser mon texte tranquille » (`quiet`), the margins of the offers (`tipGap`), two words at once
-      (`wordsWhole`).
-- [ ] **Options off at first:** lists as the line before, no-break spaces for units and French signs, selection
-      dropped after a copy, words spelled slowly left alone, held signs by use, the color of a language.
-- [ ] **Look:** key shapes and motion, ready-made themes, a theme for the dark mode, a theme shared as text.
-- [ ] **VoiceOver:** what a long press on a key offers is among its actions (`long-press-signs`).
-- [ ] **Settings pages:** search, « Plus de réglages », profiles, long press key by key, sizes of a wide screen on an
-      iPad.
-- [ ] **Boards of big keys,** Morse, braille, drawn letters and scanning: the data in `catalog/common/boards/` is not
-      read, and `pages.json` names Android alone.
+- [ ] **Fields:** hotstrings in the fields without help (`hotCode`).
+- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
+- [ ] **Bar and selection:** acting on the selected text (`selected`), two words at once (`wordsWhole`), a prediction by
+      a model (`slot:ai`).
+- [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
+      (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
+- [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
+      `board-braille.json` already names the English code on both phones.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **The completion in gray after the cursor,** accepted by a key.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
@@ -203,22 +149,12 @@ learned words and picture copies are done.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
       key to letter and memory in a release build, with a picture behind the keys too.
 
-Dates, CapsWord and typography while typing on iOS wait for the decision « Rules iOS lacks » below.
+Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
 
 ## Site and user documentation
 
-Theme 3.
-
-- [ ] **Phone page and home page:** take their feature texts from the `user-features.json` files instead of their own
-      copies in `en.json` and `fr.json`, keeping the order, the pictures and every assertion of
-      `test-site-phone-page.cjs`.
-- [ ] **Scan the macOS, Linux and iOS feature pages for accessibility:** only the comparison, Windows and Android
-      pages are in `test-site-accessibility-ratchet.cjs`.
-- [ ] **Pictures** of the boards of big keys, Morse, braille, drawn letters and one button, which have none; look at
-      `accents` and `physical` again after `keyboard-swap-bar-ends`.
-- [ ] **French `llms-full.txt` is 1,994,326 of 2,000,000 bytes:** make room before the next page.
-- [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
-      point to what replaced them.
+Theme 3. Nothing is open here; what is being finished is on the branches `site-v2-rest`, `site-old-style` and
+`site-comparisons`.
 
 ## Words
 
@@ -227,23 +163,13 @@ Theme 3.
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Two rules still missing in the ports:** `setCoarse` in Lua, `languageOf` in Lua and Swift. Then run
-      `test:word-context` again.
-- [ ] **Grammar, after `grammar-default`:** the subjunctive, « nous » and « vous », the gender of a participle, slips
-      of the person in the mistake generator, and what the two neighbors do not show (« j’ai manger », « vous aver »),
-      measured on text kept aside.
-- [ ] **Grammar in every other language** from the same rule data, and agreement in a group in German, Italian and
-      Dutch (`agreed_*`), whose articles mark gender and case.
-- [ ] **« les voiture son rouge » in one go:** each mistake alone is corrected.
-- [ ] **The word at the cursor offers its other forms:** plural, endings.
-- [ ] **Canadian English** (« colour » with « realize ») has no list in `context.toml`; `en-CA` writes as the American
-      dictionary.
+- [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
+      them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
 - [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
       language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
       was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 4 to 4.7 ms warm today, 0.75 ms in LuaJIT.
-- [ ] **Say in `dictionary-autocorrect.md`** that the Lua port is the engine of the computers for 2.0, and that the
-      Rust core replaces Lua, Java and Swift later by passing the same shared cases.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
+      about 4 ms on the same benchmark.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.
@@ -258,7 +184,7 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       correction at Space applied only if nothing was typed since, completion, learning, Backspace keeps. ShellRunner
       gives a running child no stdin and ignores OnChunk.
 - [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
-      `wordsBold`, `learn`, `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
+      `wordsBold`, `learn` (on), `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
       « Masquer les gros mots » (off), and the switch of the grammar.
 - [ ] **Enter, Tab or the shortcut that sends corrects the last word,** and the Backspace that follows gives it back.
       A letter erased twice at the same place is trusted as typed; a site, a file or the start of an address keeps its
@@ -274,23 +200,15 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
 
 ## Small repairs on the computers
 
-Theme 6. Paths are those of before the rename.
-
-### All systems
-
-- [ ] **Stop sending the action picker texts it no longer reads** (`languageChoices`, `languageLabel`, `llm_language`
-      prompt and error). `test-windows-rewrite-prompt-wiring.cjs` and `test_keyboard_slots_row_data.lua` still require
-      them; the input box keeps the prompt and error strings.
-- [ ] **A sequence and a target:** `shortcut_sequences_engine.js` blocks a sequence over a longer one of another
-      application; `auto_click_matcher.ahk` ignores a target no scale can search without saying why.
+Theme 6.
 
 ### Windows
 
-- [ ] **`enabled = 1` under `[home_row]` turns the home row on under Windows only.** macOS and Linux want a boolean
-      and report the number. `HomeRowSections` hands Windows the booleans as 1 and 0. Add the case to
-      `home_row/settings.json`.
-- [ ] **The shared network client refuses every request while the boot suspends the keys.** The updater now waits;
-      check the other users of the network at boot.
+- [ ] **A key struck while the driver starts can leave it without hotkeys.** AutoHotkey 2.0.26 arms the 750 hotkeys
+      written under `#HotIf` before the first statement; a key then makes it read a null pointer
+      ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Decided on
+      2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
+      `ahk-reload-prepared`.
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
       declares a frame. After the mutation lot `menu-windows`.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
@@ -298,53 +216,32 @@ Theme 6. Paths are those of before the rename.
       measure on a PC short of memory.
 - [ ] **A held Ctrl that is synthetic** (left Ctrl or Caps Lock as a tap-hold) is pressed only when its thread runs:
       the V of a firmware macro struck within that delay finds no Ctrl and types « v ».
-- [ ] **Tests that read source instead of behavior,** for 2.0.0 only those that guard lost settings, stuck keys and
-      wrong typed text; `tools/test/source-read-baseline.json` only shrinks. Guards that would send keys, paste or
-      move the cursor when broken need a seam first.
+- [ ] **Tests that read source instead of behavior:** the ones for lost settings, stuck keys and wrong text are
+      converted, except tap-hold and the guards listed in `tools/test/source-read-baseline.json`; the others are for
+      after 2.0.0. The file only shrinks.
 
 ### macOS
 
-- [ ] **GitHub issue 122:** « The pill's image is too narrow… » is logged as an error at `canvas_badge.lua:206` on
-      macOS 27.3 with v1.2.1-dev.7. The code has not changed since.
-- [ ] **Reinstall the right thing:** every identity refusal offers the remap runtime again. Offer it for `runtime`
-      only, and the application for the bundle proofs. The helper's `vhid-print-status-<n>` note ships with the next
-      runtime build.
-
-### Linux
-
-- [ ] **A cloned process that starts again is taken for another copy:** the repair `2ef1a05351` of `fix-ci-reds-b24`
-      is not on `dev`; bring it with its test.
-- [ ] **An error window while the daemon stops:** Windows opened its own then and was repaired; Linux was never
-      measured.
+- [ ] **The note `vhid-print-status-<n>` of the helper** ships with the next build of the owned runtime.
 
 ## Parity audit
 
 Theme 8. The [register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026) and the
 reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 
-- [ ] **Four shared tables to replay** (`to_replay` of `tools/test/corpus-replay-ledger.json`): `wpm_vectors.json` and
-      `owner_vectors.json` on Windows, `ollama_pull_error_vectors.json` and `live_wpm_produced_text_vectors.json` on
-      macOS. Then the eleven of `to_decide`, as decided below.
 - [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
       rule file in the simulator is owed.
-- [ ] **`layout_formats.js` outside the parity gates:** its own KLC and XKB readers, and a dead-key composition unlike
-      the `.keylayout` one (`composeAccent`, `accentedKeysym`). Give them the shared cases or route them through the
-      shared readers.
-- [ ] **Two finger tables for the same-finger streaks:** `walker.lua` takes the finger from the azerty catalog,
-      `events.ahk` from a QWERTY table (`KLW_VK_FINGER`).
+- [ ] **One shared table to replay:** `sum_vectors.json` of the phones on the three computers, which replay their own
+      `typed_sum_vectors.json`. The one Rust core for sums (« After 2.0 ») would close it too.
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
       `packages/<group>/`.
 
-## Clipboard history and emojis on the computers
+## Clipboard history on the computers
 
-Theme 9. When, and with which code, is the decision « History of copies on the computers » below; the content was
-decided on 2026-12-27.
+Theme 9, in 2.0 (decided on 2026-12-29); the content was decided on 2026-12-27.
 
-- [ ] **Emoji picker:** the shared page, its module (`emoji_catalogue.js`) and its data generator were built on 27
-      December but not kept: build them again, then the three hosts of `emoji_picker_bridge` (ready, pick, tone,
-      close; 24 recent emojis and the tone in the state file) and the action `emoji_picker`.
 - [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
       used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
       together.
@@ -363,10 +260,9 @@ decided on 2026-12-27.
 Theme 10, alone on the tree: it touches every folder.
 
 - [ ] **Every « Ergopti » that means the application takes its name.** `node tools/audit/product-name-occurrences.cjs`
-      classifies them by the rules of `tools/audit/product-name-occurrences.rules.json`. The tool counts 33,862 of
-      class `app` on `dev` where the record says 26,983, and leaves 2,298 unclassified: repair the rules first, their
-      paths have moved. Then texts the user sees, identifiers, file names, log tags and variables by area. Done at 0,
-      or when each rule left states its `defer` reason.
+      classifies them by the rules of `tools/audit/product-name-occurrences.rules.json`. The tool counts 33,116 of
+      them and leaves 3,325 unclassified: complete the rules first. Then texts the user sees, identifiers,
+      file names, log tags and variables by area. Done at 0, or when each rule left states its `defer` reason.
 - [ ] **American English in names and comments:** the surfaces of `npm run lint:american-english` are clean; `--all`
       still finds about 9,200 British forms elsewhere (macOS, Windows, shared code, packages, tests, tools).
 
@@ -379,7 +275,7 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       tap-hold, clipboard, dictionary, keyboard, the statistics windows) and the tests of the drivers. Each move
       brings its gates and its locales beside the code that shows them, under a gate that refuses the same text in two
       folders.
-- [ ] **Sort `tools/build` (245 entries) and `tools/diagnostics` (445) into folders,** then `tools/test` (1,523) by
+- [ ] **Sort `tools/build` (330 files at its root) and `tools/diagnostics` (440) into folders,** then `tools/test` (1,658) by
       area. The branch `reorg/tools-build-diagnostics` replayed the paths; the builds on a real Mac and Windows were
       not run.
 - [ ] **Runtime module roots through the module mount:** `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` stay out
@@ -397,8 +293,7 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
 
 Target: WCAG 2.2 AAA on the site, the Studio and every window of the application. Every automatic part is a
 [gate at zero](docs/audits/accessibility/README.md#twenty-seventh-pass-every-baseline-at-zero-2026-12-16-paris-time);
-a new finding fails CI. What only a person can check is in the TODO-tests files. The one automatic gap is the scan
-named under « Site and user documentation ».
+a new finding fails CI. What only a person can check is in the TODO-tests files.
 
 ## Mutation and coverage
 
@@ -549,7 +444,6 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
 
 ## Maintainer decisions pending
 
@@ -560,30 +454,12 @@ Each names the default kept meanwhile; an answer moves into the item or into
       meanwhile.
 - [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005`): rounded to 301
       ms on the three systems, the file left as written. The other option is to refuse it on the three.
-- [ ] **111. A key struck while the driver starts can leave it without hotkeys.** AutoHotkey 2.0.26 arms the 750
-      hotkeys written under `#HotIf` before the first statement; a key then makes it read a null pointer. About one
-      reload in 400 under Wine, not measured on a real Windows
-      ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Cures: register
-      these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
-      repaired version; or let the previous driver start a dead successor again (prepared reload only). Meanwhile:
-      nothing, and the measure on the PC is in TODO-local.md.
-- [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
-      `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
-      tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
-      terminal, which it does not do. Kept meanwhile, with their tests.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
-- [ ] **115. Do the computers learn words by default?** The rows of the menus wait for it; the phone does.
-- [ ] **116. History of copies on the computers:** before 2.0 with rules written again for each system, or after with
-      the Rust core.
-- [ ] **117. Rules iOS lacks** (dates, CapsWord, typography while typing, personal information): from the Rust core
-      after 2.0, or in Swift before.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:
       before or after 2.0.
-- [ ] **119. The eleven tables of `to_decide`** in `corpus-replay-ledger.json`: replay each on the system named, or
-      write why not.
 - [ ] **120. Choices made by an agent and never confirmed:** the workflow entries of 2026-11-25 marked « to review »
       in [maintainer decisions](docs/memory/maintainer-decisions.md), and the three left in section 15 of the
       [analyzer study](packages/analysis/analyzer/docs/layout-analysers/report.md) (left pinky for the ISO key and Z,
@@ -591,13 +467,19 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **121. Phone keyboard on Google Play:** publish or not, with or without access to the photos, and our signing
       key given to Google or not ([Publish on Google Play](docs/howto/publish-on-google-play.md)).
 - [ ] **122. Keys of the GIF services:** does the application bring its own, or does each user bring one?
-- [ ] **123. TestFlight for the iOS keyboard:** a workflow that signs and sends it needs a paid Apple account. No
-      certificate or key in the repository.
+- [ ] **123. The iOS keyboard on real devices, free ways first,** with no certificate or key in the repository. TestFlight
+      waits for one of them, or for a paid account.
+      (a) The `.ipa` anyone signs with a free account (`ios-keyboard.yml`, `what: ipa`): try it on a device with SideStore,
+      then Sideloadly, after [the guide](apps/ergoptia/docs/research/ios-try.fr.md).
+      (b) Apple's [fee waiver](https://developer.apple.com/support/fee-waiver/) for nonprofit organizations, through the
+      Ergodis association (bépo): the maintainer raises it with its board. It takes an officially recognized
+      association, a D-U-N-S number, a public site and an e-mail address on the association's domain, a person entitled
+      to bind it, and no paid application or in-app purchase. The App Store would show the association as the seller.
 
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the Dependabot and code scanning alerts.
+- [ ] Add the Android signing secrets; read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,

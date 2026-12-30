@@ -206,7 +206,7 @@ end
 --- This is intentionally broader than `is_runtime_variable_name`: producers
 --- must fail closed instead of treating a mistyped Ergopti prefix as personal.
 --- @param name any Variable name candidate.
---- @return boolean reserved Whether the name claims an Ergopti runtime prefix.
+--- @return boolean reserved Whether the name claims an app runtime prefix.
 function M.is_runtime_variable_namespace_name(name)
 	if type(name) ~= "string" then return false end
 	for logical_name in pairs(RUNTIME_LOGICAL_NAMES) do

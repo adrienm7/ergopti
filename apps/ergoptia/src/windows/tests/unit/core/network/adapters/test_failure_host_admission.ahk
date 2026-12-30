@@ -140,6 +140,26 @@ _FailHost_Production(*) {
 }
 Test("failure host: the production ports are complete", () => _FailHost_In(_FailHost_Production, false))
 
+; A failure judged while the start holds the hotkeys back keeps its actions.
+_FailHost_BootWindow(*) {
+	ManagedNetworkFailureWindows_Init()
+	Window := _BootHotkeyWindowState()
+	Saved := Window.Clone()
+	Window["stage"] := "idle", Window["took_suspend"] := false
+	try {
+		BootHotkeyWindowOpen()
+		AssertTrue(_ManagedNetworkWindows_Current(_FailHost_Live), "the start's own suspension is no pause")
+		BootHotkeyWindowClose()
+		Suspend(true)
+		AssertFalse(_ManagedNetworkWindows_Current(_FailHost_Live), "a pause of the user still refuses")
+	} finally {
+		Suspend(false)
+		for Name, Value in Saved
+			Window[Name] := Value
+	}
+}
+Test("failure host: the start's own suspension is no pause (boot-window-failures)", () => _FailHost_In(_FailHost_BootWindow, false))
+
 _FailHost_Timeouts() {
 	Policy := (Value) => Map("presentation", Map("render_ack_timeout_ms", Value))
 	for Value in [1, 2147483647]

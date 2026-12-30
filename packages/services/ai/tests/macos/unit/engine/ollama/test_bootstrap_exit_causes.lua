@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Issue #104 showed "Ollama bootstrap failed (exit=64) — Erreur inconnue".
 --- Exit 64 (EX_USAGE) is the launcher's managed PTY worker, or the managed
---- runtime receiver, refusing the installer request Ergopti built itself; exit
+--- runtime receiver, refusing the installer request the app built itself; exit
 --- 78 (EX_CONFIG) is the pinned runtime's catalogue or admission refusing it.
 --- Neither prints a marker, so the user saw no cause. Each now has its own
 --- localized words; any other code keeps the script's own tail

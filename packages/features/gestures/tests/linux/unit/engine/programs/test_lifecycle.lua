@@ -603,30 +603,8 @@ helpers.describe("private user program durable parameter receipts", function()
 	end
 end)
 
-helpers.describe("private program lossless shared parameter corpus", function()
-	helpers.it("checks every executable syntax against independently declared literal vectors", function()
-		local Json, Program = require("core.text.engine.json"), require("settings.engine.program_parameter")
-		local file = assert(io.open(require("core.fs.engine.paths").shared("tests/corpus/action_parameters/program_vectors.json"), "rb"))
-		local corpus = assert(Json.decode_lossless(file:read("*a"))); file:close()
-		local count = 0
-		for _, vector in ipairs(corpus.cases) do
-			for _, syntax in ipairs(vector.syntaxes) do
-				local actual = Program.parse(vector.value, syntax)
-				if Json.is_null(vector.expected) then
-					helpers.assert_eq(actual, nil, vector.id .. "/" .. syntax)
-				else
-					helpers.assert_not_nil(actual, vector.id .. "/" .. syntax)
-					if actual then
-						helpers.assert_eq(actual.executable, vector.expected.executable)
-						helpers.assert_eq(actual.arguments, vector.expected.arguments)
-					end
-				end
-				count = count + 1
-			end
-		end
-		helpers.assert_eq(count, 42, "the whole independent cross-syntax vector census executes")
-	end)
-end)
+require("tests.lua.apps.program_parameter_contract")(helpers,
+	require("core.fs.engine.paths").shared("tests/corpus/action_parameters/program_vectors.json"))
 
 helpers.describe("private native program execution refusal", function()
 	helpers.it("reports a nonzero child exit without retaining or publishing private streams", function()

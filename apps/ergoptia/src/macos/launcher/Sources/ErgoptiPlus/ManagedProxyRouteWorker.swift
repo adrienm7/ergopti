@@ -5,7 +5,7 @@ import CFNetwork
 import Foundation
 import Network
 
-/// An Ollama daemon Ergopti starts cannot evaluate a PAC: it reads only
+/// An Ollama daemon the app starts cannot evaluate a PAC: it reads only
 /// HTTPS_PROXY. This role resolves the origin through the same native lookup
 /// the managed downloader uses and prints the first reachable route, so the
 /// shell that starts the daemon can hand it that one variable. A relay with

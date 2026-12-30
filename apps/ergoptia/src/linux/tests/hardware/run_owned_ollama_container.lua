@@ -43,7 +43,7 @@ Native.start = function(executable, arguments, options, callback)
 	return operation
 end
 
--- The refusal dialog: pick the row the user would click to start Ergopti's Ollama.
+-- The refusal dialog: pick the row the user would click to start the app's Ollama.
 local dialog_rows = {}
 package.loaded["ai.ui.enable_refusal"] = { show = function(_, rows)
 	local wanted = require("core.i18n.engine.i18n").get("ollama.runtime_start")

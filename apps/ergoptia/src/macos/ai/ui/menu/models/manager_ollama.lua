@@ -1458,7 +1458,7 @@ function M.new(deps, presets, ram_getter)
 		local managed_handle
 		local pull_executable, pull_arguments, pull_command
 		if managed ~= true then
-			-- `ollama pull` only asks the daemon to fetch. A daemon Ergopti did not
+			-- `ollama pull` only asks the daemon to fetch. A daemon the app did not
 			-- start (Ollama.app, Homebrew, PATH) downloads with its own network
 			-- settings, so refusing a PAC or WPAD route here only guaranteed that the
 			-- model never came (issue #100); its own failure is reported instead.
@@ -1467,7 +1467,7 @@ function M.new(deps, presets, ram_getter)
 			if foreign_daemon then
 				network, network_err = NetworkEnv.prelude("OLLAMA-PULL")
 			else
-				-- The daemon Ergopti started runs without its proxy after a refused
+				-- The daemon the app started runs without its proxy after a refused
 				-- sign-in: the models on disk work, and only the pull is refused.
 				local refusal_key, refusal = require("ai.engine.api.proxy_relay_receipt").pull_refusal()
 				if refusal_key then
@@ -1476,7 +1476,7 @@ function M.new(deps, presets, ram_getter)
 					settle_cancel("proxy_relay_refused")
 					return false
 				end
-				-- The daemon Ergopti started reads only HTTPS_PROXY: a company PAC is
+				-- The daemon the app started reads only HTTPS_PROXY: a company PAC is
 				-- resolved for the registry by the launcher instead of refusing the pull.
 				network, network_err = NetworkEnv.opaque_prelude("OLLAMA-PULL",
 					{ pac_probe_client = "ollama" })
@@ -2269,7 +2269,7 @@ function M.new(deps, presets, ram_getter)
 			end
 			return false
 		end
-		-- Only Ergopti's own runtime is ever used: the notice carries the click
+		-- Only the app's own runtime is ever used: the notice carries the click
 		-- that offers its install, never the stock Ollama download page
 		-- (owned-runtimes row "Ollama", PIN).
 		local ok, err = pcall(function()

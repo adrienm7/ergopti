@@ -3,7 +3,8 @@
 	"description": "Cross-driver regression corpus for hotstring expansion logic. Every vector must pass in both the AHK and Hammerspoon driver test suites without modification. 'vectors' covers single-trigger matching/arithmetic; 'collision_vectors' covers multi-trigger collision resolution (priority > length > group order > first-registered, maintainer decision 2026-12-04).",
 	"field_semantics": {
 		"terminator": "The character typed after the trigger. The UNIT replays do not feed it — they match on the buffer tail as the last trigger character is typed, and take the only bit they need from terminator_consumed — but all three E2E runners DO inject it (tests/e2e/run_e2e.lua on macOS and Linux, run_e2e.ahk on Windows), so it is a real input at that layer. Changing it changes what the e2e harnesses type.",
-		"backspace_count": "LOGICAL count: how many codepoints of already-typed text the expansion replaces (trigger length, plus 1 when terminator_consumed is true). It is NOT the number of backspace keystrokes a driver emits. macOS keeps the longest common prefix shared by trigger and replacement, so for 'btw' -> 'by the way' it emits 2 backspaces and types 'y the way' where Windows and Linux emit 3 and type the whole replacement; 6 of the 13 matched vectors below differ this way. All three drivers replace the same codepoints, which is what this field asserts and what makes it portable. A driver conforms by replacing that many codepoints, however few keystrokes it takes to do it.",
+		"backspace_count": "LOGICAL count: how many codepoints of already-typed text the expansion replaces (the length of typed_trigger, or of trigger when it is absent, plus 1 when terminator_consumed is true). It is NOT the number of backspace keystrokes a driver emits. macOS keeps the longest common prefix shared by trigger and replacement, so for 'btw' -> 'by the way' it emits 2 backspaces and types 'y the way' where Windows and Linux emit 3 and type the whole replacement; 6 of the 13 matched vectors below differ this way. All three drivers replace the same codepoints, which is what this field asserts and what makes it portable. A driver conforms by replacing that many codepoints, however few keystrokes it takes to do it.",
+		"typed_trigger": "The trigger as the user typed it, when that form has another length: the French Shift level types a sign as a no-break space and another sign. Absent, the typed form is as long as the trigger. backspace_count counts this form.",
 		"is_case_sensitive": "Registration shape, NOT comparison: true registers the trigger literally (no lower/Title/UPPER family). Matching still folds case unless is_case_sensitive_strict is also set. The name is inherited from the TOML schema and is the opposite of what it suggests.",
 		"is_case_sensitive_strict": "Comparison: true means only the casing written in the TOML matches. This is the flag the domain spec calls is_case_sensitive.",
 		"driver_specific": "Present when the vector's expected outcome depends on a constant that is deliberately per-driver. A driver whose constant differs must SKIP the vector rather than assert it, and say which constant. Absent means the vector is a cross-driver contract.",
@@ -1252,6 +1253,204 @@
 				"matched": true,
 				"replacement": "THE",
 				"backspace_count": 3
+			}
+		},
+		{
+			"id": "capital_sign_comma_as_it_is_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the comma as it is, with capitals locked or on a layout without the French Shift level.",
+			"trigger": ",d",
+			"replacement": "ds",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": ",D",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "DS",
+				"backspace_count": 2
+			}
+		},
+		{
+			"id": "capital_sign_comma_shifted_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the comma as the Ergopti Shift level types it, a narrow no-break space and a semicolon.",
+			"trigger": ",d",
+			"typed_trigger": " ;D",
+			"replacement": "ds",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": " ;D",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "DS",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "capital_sign_comma_shifted_title",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: a shifted comma before a small letter gives the Title form.",
+			"trigger": ",d",
+			"typed_trigger": " ;d",
+			"replacement": "ds",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": " ;d",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "Ds",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "capital_sign_comma_other_space_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the other no-break space and the colon are accepted for a comma too.",
+			"trigger": ",d",
+			"typed_trigger": " :D",
+			"replacement": "ds",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": " :D",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "DS",
+				"backspace_count": 3
+			}
+		},
+		{
+			"id": "capital_sign_comma_plain_space_blocked",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: a plain space and a colon are the start of an emoticon, never a shifted comma.",
+			"trigger": ",d",
+			"replacement": "ds",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "mot :D",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "capital_sign_apostrophe_as_it_is_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the apostrophe as it is, inside a trigger in capitals.",
+			"trigger": "m'apprete",
+			"replacement": "m’apprête",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "M'APPRETE",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "M’APPRÊTE",
+				"backspace_count": 9
+			}
+		},
+		{
+			"id": "capital_sign_apostrophe_shifted_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the apostrophe as the Ergopti Shift level types it, a narrow no-break space and a question mark.",
+			"trigger": "m'apprete",
+			"typed_trigger": "M ?APPRETE",
+			"replacement": "m’apprête",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "M ?APPRETE",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "M’APPRÊTE",
+				"backspace_count": 10
+			}
+		},
+		{
+			"id": "capital_sign_mixed_forms_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: Shift released for one of two signs, the first as it is and the second shifted.",
+			"trigger": "a't'i",
+			"typed_trigger": "A'T ?I",
+			"replacement": "a-t-i",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A'T ?I",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "A-T-I",
+				"backspace_count": 6
+			}
+		},
+		{
+			"id": "capital_sign_mixed_forms_other_order_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: Shift released for one of two signs, the first shifted and the second as it is.",
+			"trigger": "a't'i",
+			"typed_trigger": "A ?T'I",
+			"replacement": "a-t-i",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A ?T'I",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "A-T-I",
+				"backspace_count": 6
+			}
+		},
+		{
+			"id": "capital_sign_five_signs_shifted_blocked",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: beyond four signs the forms are too many to list, so only the signs as they are fire.",
+			"trigger": "a','.'z",
+			"replacement": "listed",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A ? ; ? : ?Z",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
+			"id": "capital_sign_one_letter_and_apostrophe_title",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: one letter and a sign have the same Title and UPPER form, which is the Title one.",
+			"trigger": "c'",
+			"replacement": "cela",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "C'",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "Cela",
+				"backspace_count": 2
+			}
+		},
+		{
+			"id": "capital_sign_period_as_it_is_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the period as it is, at the end of a trigger in capitals.",
+			"trigger": "etc.",
+			"replacement": "et cetera",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "ETC.",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "ET CETERA",
+				"backspace_count": 4
+			}
+		},
+		{
+			"id": "capital_sign_period_shifted_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: the period as the Ergopti Shift level types it, a no-break space and a colon.",
+			"trigger": "etc.",
+			"typed_trigger": "ETC :",
+			"replacement": "et cetera",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "ETC :",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "ET CETERA",
+				"backspace_count": 5
 			}
 		}
 	],

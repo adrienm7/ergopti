@@ -1,7 +1,7 @@
 // packages/features/hotstrings/web/tests/web/unit/vectors.test.ts
 
 /**
- * Replays Ergopti's own cross-driver hotstring corpus against this engine.
+ * Replays the app's own cross-driver hotstring corpus against this engine.
  * The vectors are read live from apps/ergoptia/src/common/tests/corpus/
  * hotstrings/, the files the Lua (macOS, Linux) and AutoHotkey (Windows) test
  * suites replay, so a change of contract there reaches this package's tests.

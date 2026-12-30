@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2274,
-		"total": 10675,
-		"app": 10110,
+		"files": 2273,
+		"total": 10665,
+		"app": 10100,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -2260,7 +2260,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_watchdog_no_prefix_keywait.ahk": {
-			"app": 5
+			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_appstate_orphaned_parallel_state.ahk": {
 			"app": 6
@@ -2358,9 +2358,6 @@
 		"apps/ergoptia/src/windows/tests/meta/keyboard/altgr/test_script_altgr_hotkeys.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/tests/meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/src/windows/tests/meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk": {
 			"app": 6
 		},
@@ -2432,9 +2429,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_is_category_all_enabled_loop.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_savefullconfig_no_delete.ahk": {
-			"app": 5
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/test_transition_integration.ahk": {
 			"app": 1
@@ -6861,7 +6855,7 @@
 			"app": 5
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-windows-key-combination-cohorts.cjs": {
 			"app": 10
@@ -6924,9 +6918,6 @@
 			"app": 1
 		},
 		"tools/test/test-windows-sendinput-consumers.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {

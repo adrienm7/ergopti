@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed-Rule Removal Tests
 --- DESCRIPTION:
---- « Ergopti uses Karabiner » off must leave no ErgoptiPlus rule in
+--- « The app uses Karabiner » off must leave no ErgoptiPlus rule in
 --- karabiner.json while every personal rule stays byte-identical: the removal
 --- cuts exact spans instead of re-encoding the user's file, and refuses any
 --- document it cannot prove.

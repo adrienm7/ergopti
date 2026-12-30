@@ -128,14 +128,16 @@ TomlSectionIsDynamicPersonalNamespace(SectionPath) {
 ; in one of these sections remains a configuration error instead of inheriting
 ; a broad section-level exemption.
 TomlConfigForeignOwnershipRegistry() {
-	Registry := TomlConfigStaticForeignOwnershipRegistry()
-	; Language packs add category gates through the same catalog FeatureState
-	; seeds at boot. These are owned settings, never unused configuration keys.
-	for _, Pack in HotstringsLanguageCategories() {
-		for _, Category in Pack["categories"]
-			Registry[ConfigLeaf.CATEGORY_ENABLED][Category["v2"]] := "FeatureState"
-	}
-	return Registry
+	static Registry
+	; Asked about every key of the file: what the menu manifest lists is added once.
+	if IsSet(Registry)
+		return Registry
+	Known := TomlConfigStaticForeignOwnershipRegistry()
+	; FeatureState seeds these category gates at boot and the driver saves them.
+	; They are owned settings, never unused configuration keys.
+	for Gate in HotstringsUndeclaredCategoryGates()
+		Known[ConfigLeaf.CATEGORY_ENABLED][Gate] := "FeatureState"
+	return Registry := Known
 }
 
 ; The keys of a key combination, as a regex alternation: the Windows column of

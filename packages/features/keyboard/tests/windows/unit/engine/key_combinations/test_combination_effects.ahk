@@ -140,13 +140,15 @@ _KCEF_AltGrPairPressesTheOthers() {
 	KCX_World(_KCEF_AltGrPairPressesBody)
 }
 _KCEF_AltGrPairPressesBody() {
+	global _KeyCombinationTaken
+	_KeyCombinationTaken["alt_gr"] := "caps_lock"
 	Owner := Map("TapHoldOwnImmediateModifier", "held")
 	Press := (Ports) => KCX_Play(Owner, () => Ports["own_modifier"].Call("alt_gr", "LShift", 0.25))
-	Whole := "'held' | TapHoldOwnImmediateModifier('alt_gr', 'SC138', 'LShift', 0.25"
-	AssertEqual(Whole . ", , , , , , , '" . KS_AltGrKeyName() . "')", Press(_KeyCombinationAltGrSuffixPorts(true)),
+	Whole := "'held' | TapHoldOwnImmediateModifier('alt_gr', 'SC138', 'LShift', 0.25, <function>, 0, 0, 0, 0, <function>"
+	AssertEqual(Whole . ", '" . KS_AltGrKeyName() . "')", Press(_KeyCombinationAltGrSuffixPorts(true)),
 		"passed through, the owner is told the key holds AltGr itself")
-	AssertEqual(Whole . ")", Press(_KeyCombinationAltGrSuffixPorts(false)), "held, it presses the whole hold")
-	AssertEqual(Whole . ")", Press(_KeyCombinationPorts()), "and the other pairs keep their own way")
+	AssertEqual(Whole . ", 0)", Press(_KeyCombinationAltGrSuffixPorts(false)), "held, it presses the whole hold")
+	AssertEqual(Whole . ", 0)", Press(_KeyCombinationPorts()), "and the other pairs keep their own way")
 }
 Test("combination effects: an AltGr passed through presses only the other modifiers", _KCEF_AltGrPairPressesTheOthers)
 

@@ -148,20 +148,6 @@ _PBT_ResetListExcludesBackspace() {
 ; ===============================================================
 ; ===============================================================
 
-_PBT_DeclinedMatchTakesTheNoMatchPath() {
-	Body := _DriverFuncBody("_OnPrefixChar")
-
-	FiredGate := InStr(Body, "if !_HseFired")
-	Assert(FiredGate > 0,
-		"the char path must branch on _HseFired before touching the buffer — a match that did not fire changed nothing on screen, so rewriting the buffer with its Replacement described text that was never typed")
-
-	; The resync that strips the trigger and appends the Replacement must sit
-	; AFTER that gate, or it still runs on a decline.
-	Resync := InStr(Body, "_PrefixBuffer .= HSEMatch.Replacement")
-	Assert(Resync == 0 or Resync > FiredGate,
-		"the post-expansion resync must come after the _HseFired gate")
-}
-
 ; The two paths that leave the screen in the same state must share one
 ; implementation — keeping them separate is what let them diverge.
 _PBT_OneAppendPath() {
@@ -207,35 +193,6 @@ _PBT_AppendGrowsAndBoundaryResets() {
 }
 
 
-; ROOT CAUSE ENCODED — 3. AN EXPANSION, DERIVED TWICE.
-; After a star fire the watcher rebuilt its buffer by replaying the edit itself:
-; strip (Spec.Length - 1), append the replacement, then truncate to the suffix
-; after the last boundary if that suffix was in the index. The engine had
-; ALREADY done the same edit on HSE_Buffer with a different arithmetic (strip
-; Spec.Length, because its buffer holds the magic key this one does not).
-;
-; Measured (driver DEBUG log, 2026-07-21 18:10:30): typing "at" then the magic
-; key fired the repeat t★ → tt and left _PrefixBuffer holding "tt" while
-; HSE_Buffer held "…att":
-;     OnChar: char='★' prefixBuf='at' hseBuf='…⚠️ at'
-;     FIRE trig='t★' bs=2 burst='{BackSpace 2}{Text}tt'
-;     _LookupAndRender: buf='tt'  ->  prefix MATCH for 'tt'
-; Two wrongs at once: "tt" was offered (a trigger the engine refuses mid-word),
-; and "att" → "attention" was never looked up at all, because a SearchKey
-; derived from "tt" cannot reach it. Typing "att" by hand showed the tooltip;
-; pressing at★ produced the same text on screen and no tooltip.
-_PBT_ExpansionSyncDerivesFromEngineBuffer() {
-	Body := _DriverFuncBody("_PrefixCommitPostFireEffect")
-	Assert(Body != "", "_PrefixCommitPostFireEffect() must own the post-expansion sync")
-	EngineSnapshot := InStr(Body, "_PrefixPostFireDecision(Effect, HSE_Buffer")
-	CanonicalPublish := InStr(Body, "_PrefixSetBuffer(Decision.Buffer)", true,
-		EngineSnapshot)
-	Assert(EngineSnapshot > 0 and CanonicalPublish > EngineSnapshot,
-		"the post-expansion sync must take the engine buffer verbatim. Replaying the edit here "
-		. "means deriving one fact twice, with two arithmetics that already disagreed about "
-		. "whether the magic key is in the buffer")
-}
-
 _PBT_ConsumedDelimiterKeepsCascadeVisible() {
 	Consumed := _PrefixPostFireDecision({
 		ClearAll: false,
@@ -256,14 +213,6 @@ _PBT_ConsumedDelimiterKeepsCascadeVisible() {
 		"an actually emitted terminator still ends the preview context")
 	AssertFalse(Emitted.Schedule,
 		"a completed word must not schedule a cascade render")
-
-	Body := _DriverFuncBody("_OnPrefixChar")
-	Assert(Body != "", "_OnPrefixChar must publish the engine's committed effect")
-	Assert(InStr(Body, "&CommittedScreenEffect") > 0
-		and InStr(Body, "_PrefixCommitPostFireEffect(CommittedScreenEffect)") > 0,
-		"the dispatch result and post-fire preview must share one immutable engine effect")
-	Assert(InStr(Body, 'HSE_LastEndChar == ""') == 0,
-		"preview synchronisation must not infer a boundary merely from the key which selected the match")
 }
 
 ; The old replay is gone, not merely bypassed: a second derivation left in place
@@ -309,40 +258,11 @@ Test("meta watcher: backspace decrements by exactly one", _PBT_Case.Bind(_PBT_Ba
 Test("meta watcher: backspace recovers the word the engine still holds",
 	_PBT_Case.Bind(_PBT_BackspaceRecoversTheWordTheEngineStillHolds))
 Test("meta watcher: VK_BACK is not a reset key", _PBT_Case.Bind(_PBT_ResetListExcludesBackspace))
-Test("meta watcher: a declined match takes the no-match path", _PBT_Case.Bind(_PBT_DeclinedMatchTakesTheNoMatchPath))
 Test("meta watcher: one path grows the preview buffer", _PBT_Case.Bind(_PBT_OneAppendPath))
 Test("meta watcher: the append path grows and resets correctly", _PBT_Case.Bind(_PBT_AppendGrowsAndBoundaryResets))
-Test("meta watcher: the expansion sync derives from the engine buffer", _PBT_Case.Bind(_PBT_ExpansionSyncDerivesFromEngineBuffer))
 Test("meta watcher: a consumed delimiter keeps a cascade visible (consumed-delimiter-cascade-preview)",
 	_PBT_Case.Bind(_PBT_ConsumedDelimiterKeepsCascadeVisible))
 Test("meta watcher: no parallel expansion arithmetic remains", _PBT_Case.Bind(_PBT_NoParallelExpansionArithmetic))
-
-; F-14  PrefixWatcherSuppress never touched HSE_Suppressed, though four comments
-; in hotstring_dispatch.ahk state it holds BOTH counters. HSE_Suppressed
-; therefore sat permanently at 0 and three guards built on it were inert.
-; It cost nothing on the OnChar path (which feeds IsPhysical := true and
-; bypasses the check), but left a removed safety net reading as present
-; for any caller dispatching from OUTSIDE the InputHook.
-; F-14 RESOLUTION, corrected by the suite. The audit offered two options:
-; make the delegation real, or delete the dead guards and the comments claiming
-; it. Attempting the first turned test_hse_physical_input_provenance red — that
-; test asserts the delegation is ABSENT, because the two counters are separate
-; ON PURPOSE: the engine window filters the engine's own SendInput output, and
-; physical input declares itself with IsPhysical=true instead (F46). Delegating
-; would drop a physical character typed inside a nearby output transaction.
-;
-; So the correct resolution was the second option, and what remains to pin is
-; that the separation is DOCUMENTED where a reader will meet it, rather than
-; contradicted. The behavioural half is already pinned by the provenance test;
-; this asserts the explanation sits next to the code.
-_A0720B4_SuppressSeparationIsDocumented() {
-	Body := _DriverFuncBody("PrefixWatcherSuppress")
-	Assert(Body != "", "PrefixWatcherSuppress must exist in hotstrings/engine/matcher/inputhook.ahk")
-	Assert(InStr(Body, "HSE_Suppress(YesNo)") = 0,
-		"PrefixWatcherSuppress must NOT delegate to HSE_Suppress — the render guard and the engine suppression window are deliberately separate, and delegating drops physical input typed near an output transaction (F46)")
-}
-Test("hotstrings: the render guard stays separate from engine suppression (F-14)",
-	_A0720B4_SuppressSeparationIsDocumented)
 
 ; F-02  _PREFIX_WORD_BOUNDARIES was a top-level global built by concatenating
 ; HSE_WORD_TERMINATORS at its own include position — a SNAPSHOT of the

@@ -4,7 +4,7 @@
 // MODULE: Explicit Login Startup Settings
 // DESCRIPTION:
 // Registers the outer application, never its embedded keyboard driver. Merely
-// starting or updating Ergopti does not register a login item or override consent.
+// starting or updating the app does not register a login item or override consent.
 // ==============================================================================
 
 import Foundation

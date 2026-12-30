@@ -1,0 +1,334 @@
+{
+	"_comment": "The numbers both phone keyboards are tuned by: distances (dp or points), delays (ms, or s where the code says so), limits, shares, short lists, and the patterns that read a layout of macOS. What each one means is said where the code names it. Android compiles this file into Shared.Tuning (make-data.cjs) and iOS into Tuning (codegen-phone-constants-swift.cjs): a number is changed here, for the two at once.",
+	"turns": {
+		"doubt": 20,
+		"memory": 200,
+		"scale": 1000,
+		"least": 200,
+		"shared": 50,
+		"pending": 64,
+		"most": 0.4
+	},
+	"backup": {
+		"shown": 12
+	},
+	"big": {
+		"near": 2,
+		"rim": 0.7,
+		"corner": 0.78,
+		"tight": 0.62,
+		"upright": 2,
+		"gap": 0.02,
+		"globe": 0.3,
+		"sides": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+	},
+	"typist": {
+		"undoMs": 6000,
+		"againMs": 30,
+		"signs": 48,
+		"gestures": 24,
+		"stoppedMs": 100,
+		"calmMs": 300,
+		"before": 80,
+		"casedMost": 2000,
+		"mostNames": 2,
+		"spare": 3,
+		"ahead": 2,
+		"insists": 2,
+		"again": 3,
+		"likely": 20,
+		"shortest": 3,
+		"list": 500,
+		"ms": 2500,
+		"turnedMs": 700,
+		"emojis": 2,
+		"alternatives": 2
+	},
+	"emojiSearch": {
+		"shortest": 3,
+		"keyword": 4
+	},
+	"learned": {
+		"shortest": 3,
+		"most": 3000
+	},
+	"eraser": {
+		"speedUsual": 100,
+		"step": 22,
+		"slowMs": 75,
+		"most": 2000,
+		"letter": 24,
+		"mostGone": 24
+	},
+	"finder": {
+		"forgiven": 5,
+		"most": 40,
+		"begins": 8,
+		"inName": 6,
+		"insideName": 4,
+		"inRest": 2,
+		"insideRest": 1,
+		"singular": 3
+	},
+	"guess": {
+		"most": 8,
+		"againMs": 900
+	},
+	"held": {
+		"most": 8,
+		"full": 64
+	},
+	"motion": {
+		"lastsMs": 180,
+		"most": 8,
+		"smaller": 0.12,
+		"strong": 0.59,
+		"far": 9,
+		"line": 2
+	},
+	"ink": {
+		"near": 1.5,
+		"over": 4
+	},
+	"shape": {
+		"reach": 1.8,
+		"tight": 0.25,
+		"wide": 0.42,
+		"circle": 0.4477
+	},
+	"keyboard": {
+		"round": 6,
+		"trace": 128,
+		"ink": 6,
+		"seen": 170,
+		"toolLeast": 40,
+		"pictureWide": 1.5,
+		"hideWidth": 54,
+		"togetherMs": 70,
+		"tipNarrow": 40,
+		"keyLeast": 26,
+		"height": 54,
+		"mostRecorded": 12,
+		"speedWidth": 40,
+		"shown": 3,
+		"glowTurnUsual": 8,
+		"glowStepMs": 100,
+		"glowInMs": 700,
+		"touched": 27,
+		"chosen": 1.2,
+		"lit": 3,
+		"slidesUsual": 28,
+		"letterDp": 11,
+		"mostLetters": 5,
+		"faint": 90,
+		"grouped": 22,
+		"signal": 54,
+		"around": 14,
+		"close": 12,
+		"middle": 0.42,
+		"ring": 0.25,
+		"group": 0.84,
+		"line": 1,
+		"faintIos": 0.35,
+		"ringed": 2,
+		"lockSeconds": 0.35,
+		"wordJump": 40,
+		"wide": 580,
+		"aimed": 0.3,
+		"bigReach": 26,
+		"heart": 0.25,
+		"rare": 0.001,
+		"sign": 0.03,
+		"farthest": 0.7
+	},
+	"bar": {
+		"button": 44,
+		"inset": 6,
+		"textSize": 16,
+		"hideWidth": 54,
+		"arrowWidth": 34,
+		"nameShare": 0.32,
+		"speedWidth": 40,
+		"text": 16,
+		"margin": 12,
+		"leastMargin": 6,
+		"part": 32,
+		"sign": 20,
+		"capInset": 4,
+		"capCorner": 0.25,
+		"capShadow": 1,
+		"lit": 3
+	},
+	"pen": {
+		"pauseUsual": 600,
+		"grid": 6,
+		"long": 6,
+		"shown": 3,
+		"weight": 0.9,
+		"turns": 8,
+		"cuts": 24,
+		"manyStrokes": 4
+	},
+	"morse": {
+		"pauseUsual": 900,
+		"most": 6,
+		"next": 3,
+		"beep": 60
+	},
+	"scan": {
+		"stepUsual": 1000,
+		"turns": 2,
+		"rest": 5
+	},
+	"stroke": {
+		"sides": 8,
+		"back": 0.45,
+		"step": 0.3
+	},
+	"themeText": {
+		"longest": 1000,
+		"digits": 6,
+		"longestNumber": 3
+	},
+	"walk": {
+		"reach": 45,
+		"shake": 1.2,
+		"soonest": 300,
+		"steps": 4,
+		"period": 0.06,
+		"follows": 0.05,
+		"earth": 9.80665
+	},
+	"words": {
+		"shown": 60
+	},
+	"fields": {
+		"wide": 1.1,
+		"least": 2,
+		"ends": [".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca"]
+	},
+	"downloads": {
+		"listensAfter": 2000
+	},
+	"emojiNames": {
+		"slots": 8,
+		"bits": 7
+	},
+	"hotstrings": {
+		"shortest": 2,
+		"ownPriority": 1000
+	},
+	"macLayout": {
+		"deepest": 8,
+		"shown": 40,
+		"name": "</?([A-Za-z][A-Za-z0-9]*)",
+		"known": "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])",
+		"entity": "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+	},
+	"predictor": {
+		"wholeLeast": 7,
+		"longest": 40,
+		"readTogether": 2,
+		"earlier": 4
+	},
+	"stage": {
+		"button": 48,
+		"step": 100,
+		"soft": 14,
+		"page": 120
+	},
+	"stats": {
+		"room": 64,
+		"value": 15
+	},
+	"pages": {
+		"longestInMenu": 24,
+		"pointed": 2.5,
+		"pointedForce": 0.15
+	},
+	"themes": {
+		"width": 96,
+		"height": 56,
+		"gap": 8,
+		"accent": 14,
+		"ring": 3
+	},
+	"board": {
+		"touching": 0.01,
+		"signWidth": 11,
+		"hand": 5,
+		"core": 10,
+		"leastSpace": 2,
+		"mostSame": 1.3,
+		"mostExtra": 2,
+		"padDigit": 1.5,
+		"leastCenter": 0.5
+	},
+	"clips": {
+		"longestCode": 64,
+		"longestMessage": 1000,
+		"leastOfName": 2,
+		"mostParts": 3,
+		"longest": 60,
+		"shortest": 24
+	},
+	"palette": {
+		"steps": 25,
+		"gray": 0.1,
+		"textContrast": 7,
+		"signContrast": 4.5,
+		"edgeContrast": 3,
+		"deepContrast": 5.5,
+		"ownSpecial": 0.45,
+		"belowDark": 0.55,
+		"belowLight": 0.16,
+		"lightest": 0.35,
+		"enterByDay": 0.66,
+		"shadowDark": 0.55,
+		"shadowLight": 0.28,
+		"glowInk": 0.55,
+		"edgeLighter": 0.12,
+		"edgeDarker": 0.18,
+		"edgeOffer": 0.35,
+		"shadowOffer": 0.45,
+		"swellLight": 0.5,
+		"swellDark": 0.22,
+		"lightFrom": 0.18,
+		"languageFull": 0.55
+	},
+	"loops": {
+		"restUsual": 30,
+		"back": 0.85,
+		"step": 0.125,
+		"chosen": 0.36,
+		"ring": 0.1
+	},
+	"wave": {
+		"volume": 0.35,
+		"edge": 0.005
+	},
+	"links": {
+		"schemes": ["https", "http", "mailto", "tel", "sms", "geo"]
+	},
+	"shortcuts": {
+		"keys": [
+			"space",
+			"enter",
+			"backspace",
+			"delete",
+			"tab",
+			"escape",
+			"ArrowLeft",
+			"ArrowRight",
+			"ArrowUp",
+			"ArrowDown",
+			"Home",
+			"End",
+			"PageUp",
+			"PageDown"
+		]
+	},
+	"braille": {
+		"joined": 2
+	}
+}

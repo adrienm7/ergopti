@@ -516,7 +516,7 @@ local function dispatchAction(method_name, action, ...)
 end
 
 --- Whether macOS runs its own gesture on this slot while it is on in the
---- Trackpad settings: firing Ergopti's too would be a double action. Swipes and
+--- Trackpad settings: firing the app's too would be a double action. Swipes and
 --- taps both ask it before any dispatch.
 --- @param slot string|nil Gesture slot provenance.
 --- @param action string Action that would fire.

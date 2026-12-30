@@ -395,7 +395,7 @@ value, `nil` plus a reason is not; `reason` is one of `unavailable`,
 | `app`               | none          | Focused application: macOS localized name, Windows executable name without extension, Linux application id                |
 | `user`, `host`      | none          | System user name; machine name                                                                                            |
 | `locale`            | none          | System locale as a BCP 47 tag, such as `fr-FR`                                                                            |
-| `lang`              | none          | The Ergopti driver language code, such as `fr`                                                                            |
+| `lang`              | none          | The Ergoptia driver language code, such as `fr`                                                                           |
 | `battery`           | none          | Integer percent as text; `unavailable` without a battery                                                                  |
 | `clipboard_history` | `"N"`         | The N-th previous entry (1 is the latest before the current); `not_supported` where the system keeps none                 |
 | `pi`                | field name    | The personal-information field through the existing reader; `unavailable` when personal information is off                |
@@ -502,7 +502,7 @@ Providers, with what macOS can honestly say:
 
 - `clipboard`: the pasteboard text; empty when it holds no text. While another
   clipboard owner (a paste in flight, a text action) borrows the pasteboard the
-  value would be Ergopti's own temporary payload, so the variable is refused
+  value would be Ergoptia's own temporary payload, so the variable is refused
   with `unavailable`.
 - `selection`: the Accessibility `AXSelectedText` first (no clipboard
   involved); when the focused element exposes none, the Text actions'

@@ -34,11 +34,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sandbox from '../../../test/support/mutant-sandbox.cjs';
+import chromiumOf from '../../../test/lib/chromium-executable.cjs';
 import { InfrastructureError } from './infrastructure.mjs';
 import { bundle } from './bundle.mjs';
 import { toSource } from './values.mjs';
 import { cleanHtml } from './markup.mjs';
 
+const { chromiumExecutable } = chromiumOf;
 const ORIGIN = 'https://site.test';
 const BUNDLE = '/@bundle/';
 /** Long enough for a loaded machine: only a failing wait lasts so long. */
@@ -50,18 +52,10 @@ const TYPES = {
 	'.svg': 'image/svg+xml'
 };
 
-/** Where a Linux machine keeps its own browser: the hosted runners have the first one. */
-const OWN_BROWSERS = ['/usr/bin/google-chrome', '/usr/bin/chromium'];
-
-/** The browser to start: the one named, the one Playwright installed, or the machine's own. */
+/** The browser to start. */
 function executable(chromium) {
-	const { CHROMIUM_EXECUTABLE, PLAYWRIGHT_BROWSERS_PATH } = process.env;
-	if (CHROMIUM_EXECUTABLE) return CHROMIUM_EXECUTABLE;
-	if (fs.existsSync(chromium.executablePath())) return undefined;
-	const shared = path.join(PLAYWRIGHT_BROWSERS_PATH ?? '', 'chromium_headless_shell');
-	if (PLAYWRIGHT_BROWSERS_PATH && fs.existsSync(shared)) return shared;
-	const own = OWN_BROWSERS.find((file) => fs.existsSync(file));
-	if (own) return own;
+	const found = chromiumExecutable(chromium);
+	if (found) return found;
 	throw new InfrastructureError(
 		'No Chromium: run `npx playwright install chromium` or set CHROMIUM_EXECUTABLE'
 	);
