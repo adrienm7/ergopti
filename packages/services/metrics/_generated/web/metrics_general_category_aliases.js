@@ -6,7 +6,7 @@
 // Run: node tools/build/gen-metrics-category-aliases.cjs
 // ==========================================
 
-// Every localised spelling of the metrics default category, as page data.
+// Every localized spelling of the metrics default category, as page data.
 // metrics_apps/helpers.js folds each one into the canonical "general" id.
 (function (global) {
 	'use strict';

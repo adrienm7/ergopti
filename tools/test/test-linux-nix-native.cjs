@@ -418,14 +418,16 @@ for (const [name, result] of [
 	check(name, () => assert.equal(helpReceipt(result), false));
 check('Git index observation does not refresh original locks', () => {
 	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
+	// A long folder breaks a call over lines: the call is the same.
+	const joins = source.replace(/(?<=\()\s+|\s+(?=\))/g, '');
 	assert.ok(
 		source.includes("phase('/usr/bin/git', ['-C', root, ...args], { GIT_OPTIONAL_LOCKS: '0' })")
 	);
 	assert.ok(
-		source.includes("worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py')")
+		joins.includes("worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py')")
 	);
 	assert.ok(
-		source.includes("owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py')")
+		joins.includes("owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py')")
 	);
 	assert.ok(source.includes("LUA_INIT: '@' + path.join(snapshot, PROBE)"));
 	assert.ok(source.includes("const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py'"));
