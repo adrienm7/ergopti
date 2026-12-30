@@ -833,6 +833,11 @@ public class Clavier
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		secret = locked || password;
+		// Made for a field with words, its reader would write some in a password.
+		if (way != null && worded != (plain && !secret)) {
+			way.clear();
+			way = null;
+		}
 		typed.enter(app, password && !locked && learns);
 		counting();
 		if (view != null) view.dead = null;
@@ -974,7 +979,6 @@ public class Clavier
 
 	/** Tells the bar the speed of the moment, when the user wants it there. */
 	private void speed() {
-		if (view == null) return;
 		hand.removeCallbacks(slowed);
 		int now = gauged ? stats.speed(now()) : KeyboardView.NO_SPEED;
 		view.speed(now);
@@ -1446,13 +1450,17 @@ public class Clavier
 
 	/** What makes letters of the signals of this board; null until one gives some. */
 	private Way way;
+	/** Whether that one was made with the words of the dictionary. */
+	private boolean worded;
 
 	private Way way() {
-		if (way == null) way = Way.of(
+		if (way != null) return way;
+		worded = plain && !secret;
+		way = Way.of(
 			layout.big.way,
 			this,
 			view.likely,
-			plain && !secret ? line() : null,
+			worded ? line() : null,
 			new Way.Host() {
 				public void wrote(String text) {
 					Way w = way;
@@ -3002,7 +3010,7 @@ public class Clavier
 			to = m.to();
 		boolean told = false;
 		for (Part p : m.parts) told |= p != last && p.changes();
-		if (!told || last.changes() || !last.typed.equals(last.stood)) return;
+		if (!told || last.changes()) return;
 		String text = before.substring(0, before.length() - from.length()) + to,
 			good = doubtful(text).isEmpty() ? null : mended(text, next);
 		if (good == null) return;
