@@ -92,7 +92,7 @@ end)
 local NumericJson = require("core.text.engine.json")
 local NumericSandbox = require("tests.lua.settings.unused_keys_contract").sandbox
 local NumericRenderer = require("menu.engine.renderer")
-local NumericRoot = helpers.driver_root() .. "/../_shared/"
+local NumericRoot = helpers.driver_root() .. "/../common/"
 --- Reads an independent corpus or locale as exact physical bytes.
 --- @param path string
 --- @return string

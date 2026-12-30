@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layer Editor Model Gate
  * DESCRIPTION:
- * _shared/ui/layer_editor/layer_model.js reads the user's layers.toml, applies
+ * common/ui/layer_editor/layer_model.js reads the user's layers.toml, applies
  * the editor's edits and writes the file back. The drivers read what it writes
  * with their own loaders, so this gate holds the model to the reference loader
  * (tools/lib/layouts/keymap-layers.cjs) and to the editing contract.
@@ -21,7 +21,7 @@
  * 4. Availability: the model offers an action, a shortcut modifier or a repeat
  *    count on an OS exactly when the reference loader resolves it there.
  * 5. End to end: a scripted editing session writes, byte for byte,
- *    _shared/tests/corpus/layer_editor/edited_layers.toml, the file the three
+ *    common/tests/corpus/layer_editor/edited_layers.toml, the file the three
  *    drivers' bridge tests save and turn into their generated layer, and that
  *    file resolves to expected.json on every OS.
  * 6. Words (layer-editor-current-layout-legends): a key that types a
@@ -110,7 +110,7 @@ if (corpus.length < MIN_CORPUS_VECTORS)
 	fail(`only ${corpus.length} corpus vectors read (floor ${MIN_CORPUS_VECTORS})`);
 let tomlInvalid = 0;
 for (const vector of corpus) {
-	// `file` names a shipped layer file under _shared/layouts/data/ in place of `toml`.
+	// `file` names a shipped layer file under common/layouts/data/ in place of `toml`.
 	const text =
 		vector.file !== undefined
 			? fs.readFileSync(shared('layouts', 'data', vector.file), 'utf8')

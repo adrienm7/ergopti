@@ -57,7 +57,7 @@ global _MVSP_RETIREMENT_MS := 40000
 OnError(_MVSP_Error)
 ; The profile owner retries a deletion a descendant still blocks after a
 ; registry delay (webview_profile_cleanup_ms), as the driver does after boot.
-TimingsLoadShared(A_ScriptDir . "\..\..\..\..\_shared")
+TimingsLoadShared(A_ScriptDir . "\..\..\..\..\common")
 OnExit(_MVSP_Exit)
 _MVSP_Main()
 

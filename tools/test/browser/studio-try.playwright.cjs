@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio « Essayer » Browser Regression
  * DESCRIPTION:
- * Drives Ergopti Studio's « Essayer » page (_shared/ui/layout_try, maintainer
+ * Drives Ergopti Studio's « Essayer » page (common/ui/layout_try, maintainer
  * 2026-11-21) in Chromium from a loopback server:
  * 1. It renders ready, its text area named by its label, and types a sample
  *    of Ergopti's keys: base, Shift, AltGr (Right Alt held) and a dead key,

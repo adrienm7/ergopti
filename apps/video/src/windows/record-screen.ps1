@@ -40,7 +40,7 @@ $ReadPredictionMs = 900
 # acceptable at once; alternatives keep arriving after it (final_visible).
 $PredictionTimeoutMs = 30000
 # Today's driver log in the default logs folder, both named by the one
-# declaration of the app's folders (_shared/core/fs/data/paths/app_dirs.toml).
+# declaration of the app's folders (common/core/fs/data/paths/app_dirs.toml).
 function Get-AppDirsValue([string]$Toml, [string]$Section, [string]$Key) {
 	$Pattern = '(?m)^\[' + [regex]::Escape($Section) + '\]\r?\n(?:(?!\[)[^\n]*\n)*?' + $Key + ' = ("[^"]*"|\[[^\]]*\])'
 	if ($Toml -notmatch $Pattern) { throw "app_dirs.toml names no $Section.$Key" }

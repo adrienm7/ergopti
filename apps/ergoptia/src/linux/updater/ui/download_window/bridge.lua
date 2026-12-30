@@ -22,7 +22,7 @@ local _session = nil
 local _failure_serial = 0
 local _contract = nil
 
--- The page's kinds (_shared/ui/download_window/script.js) a Linux producer
+-- The page's kinds (common/ui/download_window/script.js) a Linux producer
 -- uses: its heading and layout, and the line a cancel leaves in the window
 -- (UPD-02: an app update canceled read « Ollama download cancelled »)
 -- An install kind lays the page out as a step line, a detail line and a bar
@@ -72,7 +72,7 @@ end
 
 --- The page call drawing the session's progress: the raw byte counts when a
 --- producer measured its transfer (the shared page words them,
---- _shared/ui/transfer_progress.js), else the bare percentage.
+--- common/ui/transfer_progress.js), else the bare percentage.
 --- @param session table
 --- @return string
 local function progress_code(session)

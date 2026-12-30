@@ -1,4 +1,4 @@
-# _shared/hotstrings/data/catalogue/_index.toml
+# common/hotstrings/data/catalogue/_index.toml
 # ====================
 # ====================
 # ======= Menu =======
@@ -21,7 +21,7 @@ categories_order = ["autocorrection", "magickey"]
 # language-neutral (layout rolls, symbols, brand capitalisation); a category
 # declared here lives at <folder>/<stem>.toml and is loaded as its own group
 # whose id is "<folder>_<stem>". `locale` is the key into
-# _shared/core/i18n/data/locale_names.json that names the menu row, so adding a language
+# common/core/i18n/data/locale_names.json that names the menu row, so adding a language
 # is data only: its folder, one entry here, and its feature rows in the manifest.
 [languages]
 order = ["french", "english"]

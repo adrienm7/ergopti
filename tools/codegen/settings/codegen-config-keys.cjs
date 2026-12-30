@@ -5,8 +5,8 @@
  * MODULE: Config-Key and Menu-Command Constants Codegen
  * DESCRIPTION:
  * Emits one constant per configuration key and per menu command id, for the
- * Lua drivers (macOS and Linux share `_shared/settings/engine/keys.lua`), the shared
- * web UI (`_shared/ui/_generated/config_keys.js`) and the AutoHotkey driver
+ * Lua drivers (macOS and Linux share `common/settings/engine/keys.lua`), the shared
+ * web UI (`common/ui/_generated/config_keys.js`) and the AutoHotkey driver
  * (`windows/_generated/config_keys.ahk`).
  *
  * WHY THIS EXISTS:
@@ -20,13 +20,13 @@
  * class whose missing static property throws).
  *
  * SOURCES, BOTH READ AS DATA:
- * 1. `_shared/settings/data/config_schema/config.schema.json`: every property path,
+ * 1. `common/settings/data/config_schema/config.schema.json`: every property path,
  *    sections included, with `$ref` resolved.
- * 2. `_shared/menu/data/menu_manifest.json`: the `path` of every row that
+ * 2. `common/menu/data/menu_manifest.json`: the `path` of every row that
  *    names a configuration leaf (some are not yet declared in the schema), and
  *    the `id` of every dispatchable row (command, check, toggle, choice).
  *
- * 3. `_shared/settings/data/config_schema/config_key_extras.json`: the few paths code
+ * 3. `common/settings/data/config_schema/config_key_extras.json`: the few paths code
  *    spells that neither source declares (dynamic tables, tap-hold timing).
  *
  * Every ancestor of a key is a key too (`shortcuts.caps_word` for
@@ -48,10 +48,10 @@ const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
-const SCHEMA = 'apps/ergoptia/src/_shared/settings/data/config_schema/config.schema.json';
-const MENU_MANIFEST = 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json';
-const EXTRAS = 'apps/ergoptia/src/_shared/settings/data/config_schema/config_key_extras.json';
-const LUA_OUTPUT = 'apps/ergoptia/src/_shared/settings/engine/keys.lua';
+const SCHEMA = 'apps/ergoptia/src/common/settings/data/config_schema/config.schema.json';
+const MENU_MANIFEST = 'apps/ergoptia/src/common/menu/data/menu_manifest.json';
+const EXTRAS = 'apps/ergoptia/src/common/settings/data/config_schema/config_key_extras.json';
+const LUA_OUTPUT = 'apps/ergoptia/src/common/settings/engine/keys.lua';
 const JS_OUTPUT = repoPaths.rel('lab.ui', '_generated/config_keys.js');
 const CJS_OUTPUT = 'tools/lib/_generated/config_keys.cjs';
 const AHK_OUTPUT = 'apps/ergoptia/src/windows/_generated/config_keys.ahk';
@@ -212,9 +212,9 @@ function emitLua(tables) {
 			'\n})'
 	).join('\n\n');
 	return (
-		'--- _shared/settings/engine/keys.lua\n' +
-		'--- AUTO-GENERATED from _shared/settings/data/config_schema/config.schema.json and\n' +
-		'--- _shared/menu/data/menu_manifest.json.\n' +
+		'--- common/settings/engine/keys.lua\n' +
+		'--- AUTO-GENERATED from common/settings/data/config_schema/config.schema.json and\n' +
+		'--- common/menu/data/menu_manifest.json.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:config-keys` to refresh.\n' +
 		'\n' +
 		'--- ==============================================================================\n' +
@@ -259,7 +259,7 @@ function emitJs(tables) {
 			'\n\t\t})'
 	).join(',\n');
 	return (
-		'// _shared/ui/_generated/config_keys.js\n' +
+		'// common/ui/_generated/config_keys.js\n' +
 		'\n' +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
@@ -352,8 +352,8 @@ function emitAhk(tables) {
 	).join('\n\n');
 	return (
 		'﻿; _generated/config_keys.ahk\n' +
-		'; AUTO-GENERATED from _shared/settings/data/config_schema/config.schema.json and\n' +
-		'; _shared/menu/data/menu_manifest.json.\n' +
+		'; AUTO-GENERATED from common/settings/data/config_schema/config.schema.json and\n' +
+		'; common/menu/data/menu_manifest.json.\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:config-keys` to refresh.\n' +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +

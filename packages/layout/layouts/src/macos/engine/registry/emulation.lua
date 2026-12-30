@@ -8,7 +8,7 @@
 --- Windows driver does: the user keeps ABC, French or any other system layout,
 --- and each physical key-down the keymap tap sees is rewritten to what the
 --- emulated .keylayout types there. The decisions are the shared engine's
---- (_shared/layouts/engine/composer/keylayout_emulation.lua), so the three drivers type
+--- (common/layouts/engine/composer/keylayout_emulation.lua), so the three drivers type
 --- the same text for the same physical keys.
 ---
 --- FEATURES & RATIONALE:

@@ -1,4 +1,4 @@
--- _shared/metrics/data/db/purge_schema.sql
+-- common/metrics/data/db/purge_schema.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — PURGE TOMBSTONES

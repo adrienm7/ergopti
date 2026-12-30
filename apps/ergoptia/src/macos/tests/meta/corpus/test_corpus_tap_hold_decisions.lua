@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tap-Hold Decision Corpus Replay (Hammerspoon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/tap_hold/decision_vectors.json through what
+--- Replays common/tests/corpus/tap_hold/decision_vectors.json through what
 --- decides a tap or a hold on macOS: the real generator builds the Karabiner
 --- rules of each vector's bindings from the shipped catalogues, the Karabiner
 --- v16 model of tests/support/karabiner_model.lua turns the timed key stream

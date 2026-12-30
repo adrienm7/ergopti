@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Renderer Row Data (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/renderer_mut_a_rows.lua under this
+--- Replays common/tests/lua/menu_renderer/renderer_mut_a_rows.lua under this
 --- driver's Lua: the two boundaries where provider rows and native menu rows change shape.
 --- ==============================================================================
 

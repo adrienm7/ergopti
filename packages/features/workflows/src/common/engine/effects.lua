@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/effects.lua
+--- common/shortcuts/engine/workflows/effects.lua
 
 --- ==============================================================================
 --- MODULE: User Workflow Effects (Shared)

@@ -30,7 +30,7 @@ assert(REPO_DRIVER and APP_ROOT and MACHINE_ROOT and HOME and ACTION and ARCH,
 
 local RESOURCES = APP_ROOT .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src"
 local DRIVER = RESOURCES .. "/macos"
-local SHARED = RESOURCES .. "/_shared"
+local SHARED = RESOURCES .. "/common"
 
 -- Production modules resolve only inside the installed copy; test support
 -- modules (the hs stub and this harness) come from the repository.

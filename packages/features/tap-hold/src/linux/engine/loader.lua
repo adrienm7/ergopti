@@ -4,7 +4,7 @@
 --- MODULE: Tap-Hold Configuration (Linux)
 --- DESCRIPTION:
 --- Reads the tap-hold keys from the shared defaults
---- (_shared/tap_hold/data/defaults.toml) and the user's tap_hold.toml, with the
+--- (common/tap_hold/data/defaults.toml) and the user's tap_hold.toml, with the
 --- rules the Windows loader applies to the same files:
 ---   - the user file is laid over the defaults key by key and field by field;
 ---   - choosing a hold modifier drops the default layer and the reverse, so a
@@ -18,7 +18,7 @@
 ---     tap, as the Windows loader refuses an unknown hold where it reads it;
 ---   - a user key no driver has, or a field no key has, is warned once,
 ---     naming tap_hold.toml, and left out; a catalogue key only another driver
----     has (the file is shared, _shared/tap_hold/data/SCHEMA.md) is left out
+---     has (the file is shared, common/tap_hold/data/SCHEMA.md) is left out
 ---     silently; the rest applies;
 ---   - only [tap_hold] inherit_defaults = true lays the user file over the
 ---     shipped keys; otherwise it starts from no keys at all (an empty file is
@@ -34,7 +34,7 @@
 ---     set it, else the timing registry's default. No shipped key carries a
 ---     delay. The per-key delays this build used to ship, copied into a file by
 ---     a rewrite, are removed once by the versioned migration of
----     _shared/tap_hold/data/migrations.toml (tap_hold/engine/migration.lua);
+---     common/tap_hold/data/migrations.toml (tap_hold/engine/migration.lua);
 ---     a file not yet migrated on disk is read as the migration leaves it;
 ---   - a threshold outside 0..10 s falls back to the global delay, a field of
 ---     the wrong type disables its key, and a malformed user file is reported and
@@ -122,7 +122,7 @@ local function read_shared(path)
 	return status == "ok" and type(text) == "string" and text or error("shared tap-hold file unreadable: " .. path, 0)
 end
 
---- The shared file's spec (_shared/tap_hold/data/shared_file.toml).
+--- The shared file's spec (common/tap_hold/data/shared_file.toml).
 --- @return table See tap_hold.shared_file.parse_spec.
 local function shared_file_spec()
 	shared_spec = shared_spec
@@ -463,7 +463,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 		end
 	end
 	local user_fields = {}
-	-- The shared file also holds the keys of the other drivers (_shared/tap_hold/data/SCHEMA.md):
+	-- The shared file also holds the keys of the other drivers (common/tap_hold/data/SCHEMA.md):
 	-- a catalogue key Linux lacks (Fn, the Mac Option and Command keys) is theirs.
 	local catalogued = {}
 	for _, entry in ipairs(defaults.tap_hold.catalog.keys) do catalogued[entry.id] = true end
@@ -499,7 +499,7 @@ function M.load_document(defaults_path, user, user_err, user_path, shapes, confi
 					merged[field] = value
 					user_fields[key_id][field] = true
 				elseif field == "hold_action" then
-					-- The shared file's macOS-only hold (_shared/tap_hold/data/SCHEMA.md).
+					-- The shared file's macOS-only hold (common/tap_hold/data/SCHEMA.md).
 					Outdated.report_in_file(user_file, { "tap_hold", "keys", key_id, field },
 						"a macOS hold action; the key keeps its tap and holds nothing here")
 				elseif DanceConfig.refuses(user_file, key_id, field, M.tap_dance_fields(), translate) then

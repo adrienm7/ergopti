@@ -4,9 +4,9 @@
 ; MODULE: Local Driver Control (reload command)
 ; DESCRIPTION:
 ; A tool run by the same user asks this running driver to reload. The AHK port
-; of _shared/diagnostics/engine/control_driver_control.lua, pinned to it by the corpus under
-; _shared/tests/corpus/control; the declaration is
-; _shared/diagnostics/data/control/driver_control.json.
+; of common/diagnostics/engine/control_driver_control.lua, pinned to it by the corpus under
+; common/tests/corpus/control; the declaration is
+; common/diagnostics/data/control/driver_control.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One endpoint owner. The registered message rings the same

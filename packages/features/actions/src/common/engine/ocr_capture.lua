@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/ocr_capture.lua
+--- common/shortcuts/engine/ocr_capture.lua
 
 --- ==============================================================================
 --- MODULE: OCR Capture to Clipboard — Shared Lua Implementation
@@ -22,7 +22,7 @@
 ---    a password manager or a private message.
 --- 5. The capture file is removed whatever the outcome.
 ---
---- Pinned by _shared/tests/corpus/keep_awake/ocr_capture_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/ocr_capture_vectors.json.
 --- ==============================================================================
 
 local M = {}

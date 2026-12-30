@@ -15,7 +15,7 @@
  * WHY A GENERATED TABLE:
  * The Windows single-owner gate runs before the bundle is extracted, so no
  * locale file can be read there. The sentences still live in
- * _shared/core/i18n/data/locales/*.json, translated like every other string.
+ * common/core/i18n/data/locales/*.json, translated like every other string.
  * macOS reads the same keys from its bundle, and Linux gets the ones it shows
  * through codegen-linux-shell-messages.cjs.
  *
@@ -88,7 +88,7 @@ const list = (values) => `[${[...new Set(values)].map(literal).join(', ')}]`;
 
 // The UTF-8 BOM is the first character: AutoHotkey sources carry it.
 const ahk = `\uFEFF; _generated/second_launch.ahk
-; AUTO-GENERATED from _shared/core/i18n/data/locales/*.json (${PREFIX}* keys).
+; AUTO-GENERATED from common/core/i18n/data/locales/*.json (${PREFIX}* keys).
 ; DO NOT EDIT BY HAND — run \`npm run codegen:second-launch\` to refresh.
 #Requires AutoHotkey v2.0
 

@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Port Contracts JSON Generator
  * DESCRIPTION:
- * Emits apps/ergoptia/src/_shared/core/ports/contracts.json from the authoritative
- * portContract definitions in _shared/core/ports/*.spec.js. This collapses the four
+ * Emits apps/ergoptia/src/common/core/ports/contracts.json from the authoritative
+ * portContract definitions in common/core/ports/*.spec.js. This collapses the four
  * hand-maintained method/arity mirrors (the macOS PORT_CONTRACTS Lua table, the
  * AHK ADAPTER_* maps, and the JS HS_ADAPTERS stubs) into a single machine
  * readable source that every driver's compliance test can read at runtime.
@@ -21,7 +21,7 @@
  * 3. Zero side channels: the specs are plain CommonJS modules, so we require()
  *    them directly rather than eval-parsing — no fragile text scraping.
  * 4. Closed log vocabulary: the `reason`, `phase`, `[TAG]` and evidence-field
- *    enums of _shared/core/logger/data/vocabulary.json are projected beside the
+ *    enums of common/core/logger/data/vocabulary.json are projected beside the
  *    ports as `enums`, so every driver's compliance tooling reads the same
  *    closed sets the logger gate enforces. A malformed, duplicated or unsorted
  *    enum fails here, before any gate could compare a driver against it.

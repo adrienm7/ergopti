@@ -4,7 +4,7 @@
 // MODULE: Native Logger Retention Parity Tests
 // DESCRIPTION:
 // Replays the retention sections of the shared logger parity corpus
-// (_shared/tests/corpus/logger/parity_vectors.json) through the real native
+// (common/tests/corpus/logger/parity_vectors.json) through the real native
 // record sink, as the Windows, macOS Lua and Linux suites replay the same file.
 //
 // FEATURES & RATIONALE:
@@ -38,7 +38,7 @@ final class LoggerRetentionParityTests: XCTestCase {
 	func testRetentionReplaysTheSharedParityCorpus() throws {
 		var root = URL(fileURLWithPath: #filePath)
 		for _ in 0..<5 { root.deleteLastPathComponent() }
-		let corpusURL = root.appendingPathComponent("_shared/tests/corpus/logger/parity_vectors.json")
+		let corpusURL = root.appendingPathComponent("common/tests/corpus/logger/parity_vectors.json")
 		let corpus = try XCTUnwrap(
 			JSONSerialization.jsonObject(with: Data(contentsOf: corpusURL)) as? [String: Any])
 		let dated = try XCTUnwrap((corpus["dated_retention"] as? [String: Any])?["cases"] as? [[String: Any]])

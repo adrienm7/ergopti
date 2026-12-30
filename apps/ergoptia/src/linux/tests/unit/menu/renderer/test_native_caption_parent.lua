@@ -4,7 +4,7 @@
 --- MODULE: Shared Renderer Native Caption Parent on Linux
 --- DESCRIPTION:
 --- Runs the shared renderer contract under the Linux test harness:
---- _shared/tests/lua/menu_renderer/native_caption_parent_contract.lua.
+--- common/tests/lua/menu_renderer/native_caption_parent_contract.lua.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

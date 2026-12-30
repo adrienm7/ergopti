@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Anti-Sleep Presets (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keep_awake/keep_awake_presets_vectors.json,
+; Replays common/tests/corpus/keep_awake/keep_awake_presets_vectors.json,
 ; which the macOS and Linux suites replay through
-; _shared/shortcuts/engine/keep_awake/presets.lua, through
+; common/shortcuts/engine/keep_awake/presets.lua, through
 ; shortcuts/engine/keep_awake_presets.ahk.
 ;
 ; ROOT CAUSE ENCODED:

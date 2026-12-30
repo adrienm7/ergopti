@@ -76,7 +76,7 @@ helpers.describe("metrics apps page probe healthy run", function()
 	helpers.it("opens the frozen page unfocused, in French, inside the screen", function()
 		local _, world = outcome()
 		local options = world.options
-		helpers.assert_eq(options.assets_dir, World.ROOT .. "/_shared/ui/metrics_apps/")
+		helpers.assert_eq(options.assets_dir, World.ROOT .. "/common/ui/metrics_apps/")
 		helpers.assert_eq(options.focus, false)
 		helpers.assert_eq(options.delete_on_close, false)
 		helpers.assert_true(options.usercontent == world.controller)
@@ -86,7 +86,7 @@ helpers.describe("metrics apps page probe healthy run", function()
 		helpers.assert_eq(world.privacy, { "redaction policy" })
 		local root = World.ROOT
 		helpers.assert_eq(world.env.package.path, root .. "/macos/?.lua;" .. root .. "/macos/?/init.lua;"
-			.. root .. "/_shared/?.lua;" .. root .. "/_shared/?/init.lua;kept")
+			.. root .. "/common/?.lua;" .. root .. "/common/?/init.lua;kept")
 		local _, small = outcome({ frame = function() return { x = 0, y = 0, w = 600, h = 500 } end })
 		helpers.assert_eq(small.options.frame, { x = 40, y = 40, w = 520, h = 420 })
 	end)

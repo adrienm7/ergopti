@@ -1,6 +1,6 @@
 """A key pressed inside a dead-key state is composed from the keysym it sends.
 
-The shared conversion vectors (_shared/tests/corpus/keylayout/
+The shared conversion vectors (common/tests/corpus/keylayout/
 xkb_conversion_vectors.json) hold a hand-written layout shaped like Bépo's
 chained dead keys, which the converter used to get wrong in three ways: a dead
 key pressed inside a dead state (^ ^, ^ then ¨) was composed from the character
@@ -9,7 +9,7 @@ a plain "^" and the circumflex dead key collided on one sequence inside a third
 dead key; and an action whose one-character id is not what it types was
 composed from its id. The expected sequences below are written by hand from the
 fixture, not taken from the converter, and the Lua converter replays the same
-vectors (_shared/tests/lua/layouts/xkb_converter_contract.lua).
+vectors (common/tests/lua/layouts/xkb_converter_contract.lua).
 """
 
 from __future__ import annotations

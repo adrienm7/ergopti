@@ -94,8 +94,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 # shellcheck source=field-report-git.sh
 . "$REPO_ROOT/tools/dev/field-report/field-report-git.sh"
 # shellcheck source=linux-field-shell-checks.sh
@@ -108,7 +108,7 @@ set -e
 . "$REPO_ROOT/tools/dev/field-report/machine/linux-field-diagnostics.sh"
 set +e
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
-SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/_shared"
+SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/common"
 # shellcheck source=../../lib/_generated/paths.env
 . "$REPO_ROOT/tools/lib/_generated/paths.env"
 BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"
@@ -220,7 +220,7 @@ report_field_checks() {
 }
 
 # Prints the logs folder the driver resolves and the log file names of
-# _shared/core/fs/engine/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
+# common/core/fs/engine/app_dirs.lua, one per line: folder, unified prefix, errors prefix,
 # extension, bootstrap log, crash reports folder, personal hotstrings file and
 # the Metrics database the guided steps count rows in.
 driver_log_layout() {

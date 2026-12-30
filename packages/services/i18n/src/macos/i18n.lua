@@ -46,8 +46,8 @@ local Labels     = require("menu.engine.labels")
 --- Ordered list of supported locales, in the canonical language-menu order.
 ---
 --- Generated, not written here: the order comes from
---- _shared/core/i18n/data/locale_order.json and the native names from
---- _shared/core/i18n/data/locale_names.json. Three hand-maintained copies is how the Linux
+--- common/core/i18n/data/locale_order.json and the native names from
+--- common/core/i18n/data/locale_names.json. Three hand-maintained copies is how the Linux
 --- table came to hold 16 of the 21 shipped locales, its five missing rows
 --- rendering in the menu as bare two-letter codes. Do not re-sort at runtime.
 local LOCALES = require("_generated.locale_table")
@@ -118,7 +118,7 @@ function M.detect_system_locale()
 		local ok, val = pcall(hs.host.locale.current)
 		if ok and type(val) == "string" then raw = val end
 	end
-	-- Declared once in _shared/core/text/data/identifiers.json (locales.system_fallback).
+	-- Declared once in common/core/text/data/identifiers.json (locales.system_fallback).
 	local fallback = require("core.text.engine.identifiers").locales.system_fallback
 	if not raw then
 		Logger.debug(LOG, "detect_system_locale: API unavailable — falling back to '%s'.", fallback)
@@ -535,7 +535,7 @@ end
 
 --- Returns a shallow copy of LOCALES in canonical display order. LOCALES is
 --- already declared in that order (single-sourced from
---- _shared/core/i18n/data/locale_order.json and pinned by the parity test), so this
+--- common/core/i18n/data/locale_order.json and pinned by the parity test), so this
 --- simply hands back a copy — every surface that lists locales (menubar
 --- language submenu, onboarding step 1, …) shares the one order and can
 --- never desync. The canonical order keeps Latin-script names first and the

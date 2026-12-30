@@ -18,7 +18,7 @@ import sys
 
 
 SOURCE_DIRECTORY = "apps/ergoptia/src"
-ROOTS = tuple(f"{SOURCE_DIRECTORY}/{name}" for name in ("windows", "macos", "linux", "_shared"))
+ROOTS = tuple(f"{SOURCE_DIRECTORY}/{name}" for name in ("windows", "macos", "linux", "common"))
 CODE_SUFFIXES = frozenset(
     ".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 .py .sh .sql .swift".split()
 )
@@ -78,7 +78,7 @@ def census(root, ref):
             kind = "code"
         else:
             continue
-        os_name = "shared" if driver == "_shared" else driver
+        os_name = "shared" if driver == "common" else driver
         area = "/".join(relative[:2]) if relative[0] in GROUPED_COMPONENTS else relative[0]
         vendor = "vendor" in relative[:-1]
         generated = bool({"_generated", "generated"}.intersection(relative[:-1])) or (

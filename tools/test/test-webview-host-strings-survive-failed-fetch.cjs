@@ -33,7 +33,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const I18N_JS = path.join(SHARED, 'ui', 'i18n.js');
 const en = fillCatalogue(
 	JSON.parse(
@@ -212,7 +212,7 @@ function element(id, tag) {
 /**
  * Loads a shared page as the macOS host does: scripts parsed while the document
  * is still loading, every locale fetch refused.
- * @param {string} app Directory under _shared/ui.
+ * @param {string} app Directory under common/ui.
  * @param {string} bridge Message handler name.
  * @param {object|null} seed Strings the host's boot script delivers, or null.
  */
@@ -255,7 +255,7 @@ function loadPage(app, bridge, seed) {
 	sandbox.atob = (text) => Buffer.from(text, 'base64').toString('binary');
 	sandbox.TextDecoder = TextDecoder;
 	sandbox.__i18n_base =
-		'file:///Applications/Ergopti.app/Contents/Resources/_shared/core/i18n/data/locales/';
+		'file:///Applications/Ergopti.app/Contents/Resources/common/core/i18n/data/locales/';
 	sandbox._i18n_locale = 'en';
 	if (seed) sandbox._i18n_strings = seed;
 	sandbox.fetch = (url) => {

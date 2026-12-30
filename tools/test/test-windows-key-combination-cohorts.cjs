@@ -441,12 +441,12 @@ const pacFixture = (callback) => {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'windows91-pac-receiving-'));
 	try {
 		const sourceNames = [
-			'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
-			'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+			'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
+			'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
 			repoPaths.rel('updater', 'data/defaults.json'),
-			'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js',
-			'apps/ergoptia/src/_shared/core/network/native/pac_runtime.c',
-			'apps/ergoptia/src/_shared/core/network/native/pac_runtime.h',
+			'apps/ergoptia/src/common/core/network/data/pac_helpers.js',
+			'apps/ergoptia/src/common/core/network/native/pac_runtime.c',
+			'apps/ergoptia/src/common/core/network/native/pac_runtime.h',
 			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.c',
 			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.h',
 			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c',

@@ -23,7 +23,7 @@
 ---    the session has one and removed when the child settles, whatever the
 ---    outcome; its text never reaches a log.
 --- 5. Languages: the interface language and English, as far as tesseract has
----    them (_shared/shortcuts/data/ocr_languages.json), else every installed
+---    them (common/shortcuts/data/ocr_languages.json), else every installed
 ---    language but the "osd" script detector.
 --- ==============================================================================
 

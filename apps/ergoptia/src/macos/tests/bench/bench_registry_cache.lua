@@ -12,7 +12,7 @@
 --- No benchmark runs in the ordinary unit suite.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;./tests/?.lua;./tests/stubs/?.lua;"
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;./tests/?.lua;./tests/stubs/?.lua;"
 	.. package.path
 local helpers = require("tests.helpers")
 -- The cache reads its payload bound from the registry, as the unit suite does.

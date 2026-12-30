@@ -16,7 +16,7 @@ local reads = {}
 
 local function read_shared(path)
 	reads[#reads + 1] = path
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. path, "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. path, "rb"))
 	local text = handle:read("*a")
 	handle:close()
 	return text

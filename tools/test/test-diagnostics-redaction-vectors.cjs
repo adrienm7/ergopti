@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Diagnostics Redaction Vectors (JS)
  * DESCRIPTION:
- * Replays _shared/tests/corpus/diagnostics/redaction_vectors.json through the
- * page-side redactor _shared/ui/redact.js, with the rules of
- * _shared/diagnostics/data/redaction.json. The diagnostics page builds the
+ * Replays common/tests/corpus/diagnostics/redaction_vectors.json through the
+ * page-side redactor common/ui/redact.js, with the rules of
+ * common/diagnostics/data/redaction.json. The diagnostics page builds the
  * text that leaves the machine (clipboard, saved report, GitHub issue) and the
  * preview of it, so the page must remove exactly what the Lua and AHK ports
  * remove: the three replay the same file, byte for byte.
@@ -21,7 +21,7 @@ const vm = require('vm');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 // The redactor is a page script (it defines window.ErgoptiRedact), so it runs in
 // a sandbox exactly as the page loads it

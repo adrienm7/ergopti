@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Updater Check-Only Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/updater/check_only_vectors.json: the public
+--- Replays common/tests/corpus/updater/check_only_vectors.json: the public
 --- releases Atom feed, read as a release list by updater.release_sources and
 --- classified by updater.check_result. The Linux updater falls back on exactly
 --- this path when api.github.com gives no list, so the answer it shows is the
@@ -14,8 +14,8 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local corpus_dir = helpers.driver_root() .. "/../_shared/tests/corpus/updater/"
-local channels_path = helpers.driver_root() .. "/../_shared/updater/data/channels.json"
+local corpus_dir = helpers.driver_root() .. "/../common/tests/corpus/updater/"
+local channels_path = helpers.driver_root() .. "/../common/updater/data/channels.json"
 
 local function read(path)
 	local handle = assert(io.open(path, "rb"), "cannot open " .. path)

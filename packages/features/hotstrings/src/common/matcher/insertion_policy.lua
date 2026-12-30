@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/insertion_policy.lua
+--- common/hotstrings/engine/matcher/insertion_policy.lua
 
 --- ==============================================================================
 --- MODULE: Insertion Policy
@@ -11,7 +11,7 @@
 --- pins both.
 ---
 --- FEATURES & RATIONALE:
---- 1. One data file: _shared/hotstrings/data/insertion_policy.json holds the
+--- 1. One data file: common/hotstrings/data/insertion_policy.json holds the
 ---    applications (process name on Windows, bundle id on macOS, WM class or
 ---    app_id on Linux) and the thresholds, projected into insertion_policy_data.lua
 ---    so the key path never reads a file.

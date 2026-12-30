@@ -11,7 +11,7 @@ local M = {}
 local Layers = require("layouts.engine.layers.layers")
 local Toml = require("core.text.engine.toml_codec")
 local Files = require("layouts.engine.layers.editor")
-local shared = require("tests.helpers").driver_root() .. "/../_shared"
+local shared = require("tests.helpers").driver_root() .. "/../common"
 
 --- Resolves and compiles the recommended keyboard layer for an engine fixture.
 --- @return table layer Native evdev chord bindings.

@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Error Report Text
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/reports/error_report.lua: what the error window
-; (_shared/ui/error_dialog/) shows, copies and sends to GitHub for one logged
+; AHK port of common/diagnostics/engine/reports/error_report.lua: what the error window
+; (common/ui/error_dialog/) shows, copies and sends to GitHub for one logged
 ; error — the Markdown report and the prefilled fields of the bug form. Both
 ; ports replay
-; _shared/tests/corpus/diagnostics/error_report_vectors.json.
+; common/tests/corpus/diagnostics/error_report_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Built from diagnostics/engine/reports/issue_report.ahk: the same identity table and dump rules

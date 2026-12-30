@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/step_value.lua
+--- common/shortcuts/engine/workflows/step_value.lua
 
 --- ==============================================================================
 --- MODULE: Workflow Step Values

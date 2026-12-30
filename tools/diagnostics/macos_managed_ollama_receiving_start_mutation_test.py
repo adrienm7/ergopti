@@ -131,7 +131,7 @@ class StartTests(Temporary):
                 "session_path": str(self.root / "session"),
                 "remaining_ms": 30000,
                 "home": str(self.root),
-                "network_policy": "/payload/_shared/core/network/data/proxy_policy.json",
+                "network_policy": "/payload/common/core/network/data/proxy_policy.json",
                 "host": f"127.0.0.1:{port}",
                 "bootstrap": 1,
                 "outgoing": 1,

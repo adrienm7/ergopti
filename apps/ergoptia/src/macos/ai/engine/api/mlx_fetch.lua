@@ -29,7 +29,7 @@ local ProgressiveReveal = require("ai.engine.prediction.progressive_reveal")
 -- MLX log channel; every MLX line lands in ErgoptiPlus_mlx.log.
 local LOG            = "llm.api_mlx"
 
--- Retry policy comes from _shared/ai/data/inference.json (see common.lua),
+-- Retry policy comes from common/ai/data/inference.json (see common.lua),
 -- read from the canonical source so the fan-out retry budget is never hardcoded
 -- or duplicated.
 local _RETRY_MAX_MULT, _RETRY_TEMP_STEP, _RETRY_EXTRA_TOKENS = ApiCommon.get_retry_policy()

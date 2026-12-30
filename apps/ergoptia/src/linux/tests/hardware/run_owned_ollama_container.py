@@ -52,7 +52,7 @@ APP_FOLDER = json.loads(
 
 HERE = Path(__file__).resolve().parent
 DRIVER = HERE.parent.parent
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 CONTROL = "linux/tests/hardware/run_owned_ollama_container.lua"
 STAND_IN = HERE / "core/fake_ollama_server.py"
 DEFAULTS = json.loads((SHARED / "ai/data/defaults.json").read_text())

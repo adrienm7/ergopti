@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: User Value Check (AHK port)
 ; DESCRIPTION:
-; AHK port of _shared/settings/data/value_schema/value_check.js: checks one
+; AHK port of common/settings/data/value_schema/value_check.js: checks one
 ; user-entered or stored setting value against its declaration in the shared
 ; value schema (generated into _generated/value_schema.ahk). It replays the
 ; shared value_check_vectors.json (tests/unit/core/lifecycle/engine/test_value_check_vectors.ahk),

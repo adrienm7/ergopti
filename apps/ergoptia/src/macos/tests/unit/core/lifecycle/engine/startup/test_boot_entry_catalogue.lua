@@ -16,7 +16,7 @@ local LANGUAGES = "hotstrings.engine.languages"
 local KEYMAP = "hotstrings.engine.expander"
 local CODEC = "core.text.engine.toml_codec.codec"
 local OWN = "/cfg/HotstringsDirPath/"
-local BUNDLED = helpers.driver_root() .. "../_shared/hotstrings/data/catalogue/"
+local BUNDLED = helpers.driver_root() .. "../common/hotstrings/data/catalogue/"
 
 --- Boots over the given folders. `loads` receives every common load.
 local function boot(options)

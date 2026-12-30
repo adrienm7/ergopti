@@ -19,7 +19,7 @@
  *    min_duration_ms) and rounded half up, as the Lua tracker does.
  * 3. Zero after a pause: past idle_reset_ms without a character it reads 0.
  * 4. Pinned: the unit test replays
- *    _shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json, the
+ *    common/tests/corpus/metrics/live_wpm_produced_text_vectors.json, the
  *    file the Linux and Windows suites replay.
  * 5. One clock, the caller's: every function takes `nowMs`.
  * ==============================================================================

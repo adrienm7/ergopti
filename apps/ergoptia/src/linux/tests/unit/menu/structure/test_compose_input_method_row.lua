@@ -66,11 +66,11 @@ helpers.describe("compose input method row", function()
 			local key = Row.label_key(state, nil)
 			helpers.assert_true(key ~= nil, state)
 		end
-		local manifest = read(driver .. "/../_shared/menu/data/menu.toml")
+		local manifest = read(driver .. "/../common/menu/data/menu.toml")
 		helpers.assert_true(manifest:find('id = "compose_input_method"\nplatforms = ["linux"]', 1, true) ~= nil)
 		local json = require("core.text.engine.json")
 		for _, locale in ipairs({ "en", "fr" }) do
-			local catalogue = require("core.i18n.engine.product_names").fill_catalogue(json.decode(read(driver .. "/../_shared/core/i18n/data/locales/" .. locale .. ".json")))
+			local catalogue = require("core.i18n.engine.product_names").fill_catalogue(json.decode(read(driver .. "/../common/core/i18n/data/locales/" .. locale .. ".json")))
 			for _, key in ipairs({ "menu.layout.compose_ibus", "menu.layout.compose_ibus_next_login",
 				"menu.layout.compose_other_input_method", "menu.layout.compose_single_character" }) do
 				helpers.assert_true(type(catalogue[key]) == "string", locale .. " " .. key)

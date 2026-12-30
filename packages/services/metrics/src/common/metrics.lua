@@ -1,4 +1,4 @@
---- _shared/metrics/engine/metrics.lua
+--- common/metrics/engine/metrics.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Metrics — Shared Pure Functions

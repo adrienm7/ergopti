@@ -38,7 +38,7 @@ const { appPath } = require('../../lib/paths.cjs');
 const { quoteAhk, quoteLua } = require('../../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 
 const order = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'core/i18n/data/locale_order.json'), 'utf8')
@@ -80,8 +80,8 @@ function padToken(token, width) {
 }
 
 const HEADER_WHY = [
-	'The display ORDER comes from _shared/core/i18n/data/locale_order.json and the native',
-	'names from _shared/core/i18n/data/locale_names.json. Both are shared, because three',
+	'The display ORDER comes from common/core/i18n/data/locale_order.json and the native',
+	'names from common/core/i18n/data/locale_names.json. Both are shared, because three',
 	'hand-maintained copies is how the Linux table came to hold 16 of 21 locales',
 	'— its five missing rows rendered as bare two-letter codes in the menu.'
 ];
@@ -95,7 +95,7 @@ function emitMacos() {
 	});
 	return (
 		'--- _generated/locale_table.lua\n' +
-		'--- AUTO-GENERATED from _shared/core/i18n/data/locale_order.json + locale_names.json.\n' +
+		'--- AUTO-GENERATED from common/core/i18n/data/locale_order.json + locale_names.json.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:locale-tables` to refresh.\n' +
 		'\n' +
 		'--- ==============================================================================\n' +
@@ -122,7 +122,7 @@ function emitLinux() {
 	);
 	return (
 		'--- _generated/locale_table.lua\n' +
-		'--- AUTO-GENERATED from _shared/core/i18n/data/locale_order.json + locale_names.json.\n' +
+		'--- AUTO-GENERATED from common/core/i18n/data/locale_order.json + locale_names.json.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:locale-tables` to refresh.\n' +
 		'\n' +
 		'--- ==============================================================================\n' +
@@ -149,7 +149,7 @@ function emitWindows() {
 	);
 	return (
 		'﻿; _generated/locale_table.ahk\n' +
-		'; AUTO-GENERATED from _shared/core/i18n/data/locale_order.json + locale_names.json.\n' +
+		'; AUTO-GENERATED from common/core/i18n/data/locale_order.json + locale_names.json.\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:locale-tables` to refresh.\n' +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +

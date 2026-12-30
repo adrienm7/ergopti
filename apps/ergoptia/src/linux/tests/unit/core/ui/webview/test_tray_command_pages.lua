@@ -3,14 +3,14 @@
 --- ==============================================================================
 --- MODULE: Tray Command Pages
 --- DESCRIPTION:
---- A tray row names the folder of the page it opens, below _shared/ui. A row
+--- A tray row names the folder of the page it opens, below common/ui. A row
 --- naming a folder that does not ship opens an empty window, so every row is
 --- followed to its page, and the rows whose page has another name are pinned.
 --- ==============================================================================
 
 local h = require("tests.helpers")
 local Pages = h.load_module("core.ui.ui.tray_command_pages")
-local UI = h.driver_root():gsub("/$", "") .. "/../_shared/ui/"
+local UI = h.driver_root():gsub("/$", "") .. "/../common/ui/"
 
 h.describe("tray command pages", function()
 	h.it("names a page that ships for every row", function()
