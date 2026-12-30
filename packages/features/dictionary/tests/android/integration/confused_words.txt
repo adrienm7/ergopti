@@ -38,3 +38,6 @@ fr agreement_after est sont était étaient sera seront été suis sommes êtes
 en persons am is are|has have|does do|was were|goes go
 en person_endings 3 - s
 en person_after i you he she it we they
+es persons soy eres es somos son|estoy estás está estamos están|tengo tienes tiene tenemos tienen|voy vas va vamos van|puedo puedes puede podemos pueden|quiero quieres quiere queremos quieren|he has ha hemos han|sé sabes sabe sabemos saben|digo dices dice decimos dicen|hago haces hace hacemos hacen|fui fuiste fue fuimos fueron|era eras éramos eran
+es person_endings 3 o as a amos an|o es e emos en|aba abas ábamos aban|ía ías íamos ían|é aste ó amos aron|í iste ió imos ieron
+es person_after yo tú él ella usted nosotros nosotras ellos ellas ustedes

@@ -2584,6 +2584,8 @@
 				"languages.*.agreed_by[]": ["string"],
 				"languages.*.agreed_endings": ["list"],
 				"languages.*.agreed_endings[]": ["string"],
+				"languages.*.agreed_forms": ["list"],
+				"languages.*.agreed_forms[]": ["string"],
 				"languages.*.articles": ["list"],
 				"languages.*.articles[]": ["string"],
 				"languages.*.between": ["list"],

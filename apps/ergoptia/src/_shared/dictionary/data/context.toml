@@ -485,11 +485,30 @@ margin_homophone = { quiet = 91, normal = 70, eager = 52 }
 margin_real = { quiet = 68, normal = 50, eager = 38 }
 margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
+# « la nuevo casa » is « la nueva casa »: a gender the article tells.
 silent_endings = ["- s", "o ó", "e é", "- n"]
 # « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
-agreed_endings = ["s", "n", "o", "-"]
-agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo", "un una el este esta ese esa aquel aquella mi tu su cada"]
+# « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
+agreed_endings = ["s", "n", "-", "a", "as", "os"]
+agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas aquellos aquellas nuestros nuestras muchos muchas pocos pocas nosotros nosotras dos tres cuatro algunos algunas varios varias has", "ellos ellas ustedes", "un una el del este esta ese esa aquel aquella mi tu su cada nuestro nuestra otro otra", "una nuestra", "las unas estas esas aquellas nuestras muchas pocas algunas varias otras", "los unos estos esos aquellos nuestros muchos pocos algunos varios otros"]
 between = ["no", "me", "te", "se", "le", "les", "nos", "lo", "la", "ya", "también", "siempre", "nunca"]
+# What an article tells of the word after it, and nothing else does.
+agreed_forms = ["r res", "l les", "d des", "ón ones", "z ces", "y yes", "o a", "os as"]
+# Conjugation, as for French. « usted » takes the person of « él ».
+conjugation_persons = ["yo", "tú", "él ella usted", "nosotros nosotras", "ellos ellas ustedes"]
+conjugation_openers = []
+# « con ella », « tú y él son »: none of these is the subject.
+conjugation_not_after = ["a", "ante", "bajo", "con", "contra", "de", "desde", "en", "entre", "hacia", "hasta", "para", "por", "según", "sin", "sobre", "tras", "y", "e", "o", "u", "ni", "excepto", "salvo", "menos", "es", "era", "fue", "soy", "eres", "son", "sea", "fui", "fuiste", "hecho", "dicho"]
+conjugation_between = ["no", "me", "te", "se", "nos", "os", "lo", "la", "los", "las", "ya", "también", "tampoco", "siempre", "nunca", "aún", "todavía"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["soy eres es somos son", "estoy estás está estamos están", "he has ha hemos han", "tengo tienes tiene tenemos tienen", "voy vas va vamos van", "quiero quieres quiere queremos quieren", "puedo puedes puede podemos pueden", "sé sabes sabe sabemos saben", "hago haces hace hacemos hacen", "digo dices dice decimos dicen", "veo ves ve vemos ven", "vengo vienes viene venimos vienen", "doy das da damos dan", "pienso piensas piensa pensamos piensan", "salgo sales sale salimos salen", "pongo pones pone ponemos ponen", "conozco conoces conoce conocemos conocen", "entiendo entiendes entiende entendemos entienden", "siento sientes|sientas siente|sienta sentimos|sentamos sienten|sientan", "prefiero prefieres prefiere preferimos prefieren", "juego juegas juega jugamos juegan", "duermo duermes duerme dormimos duermen", "pido pides pide pedimos piden", "sigo sigues sigue seguimos siguen", "consigo consigues consigue conseguimos consiguen", "vuelvo vuelves vuelve volvemos vuelven", "encuentro encuentras encuentra encontramos encuentran", "recuerdo recuerdas recuerda recordamos recuerdan", "pierdo pierdes pierde perdemos pierden", "oigo oyes oye oímos oyen", "traigo traes trae traemos traen", "empiezo empiezas empieza empezamos empiezan", "comienzo comienzas comienza comenzamos comienzan", "cuento cuentas cuenta contamos cuentan", "muero mueres muere morimos mueren", "parezco pareces parece parecemos parecen", "suelo sueles suele solemos suelen", "sirvo sirves sirve servimos sirven", "caigo caes cae caemos caen", "cierro cierras cierra cerramos cierran", "muestro muestras muestra mostramos muestran", "río ríes ríe reímos ríen", "era eras era éramos eran", "fui fuiste fue fuimos fueron", "estuve estuviste estuvo estuvimos estuvieron", "tuve tuviste tuvo tuvimos tuvieron", "hice hiciste hizo hicimos hicieron", "pude pudiste pudo pudimos pudieron", "quise quisiste quiso quisimos quisieron", "dije dijiste dijo dijimos dijeron", "vine viniste vino vinimos vinieron", "puse pusiste puso pusimos pusieron", "supe supiste supo supimos supieron", "traje trajiste trajo trajimos trajeron", "di diste dio dimos dieron", "?vi viste vio vimos vieron", "iba ibas iba íbamos iban", "leí leíste leyó leímos leyeron", "creí creíste creyó creímos creyeron", "oí oíste oyó oímos oyeron", "caí caíste cayó caímos cayeron", "pedí pediste pidió pedimos pidieron", "sentí sentiste sintió sentimos sintieron", "seguí seguiste siguió seguimos siguieron", "conseguí conseguiste consiguió conseguimos consiguieron", "morí moriste murió morimos murieron", "dormí dormiste durmió dormimos durmieron", "llegué llegaste llegó|llego llegamos llegaron", "jugué jugaste jugó jugamos jugaron", "pagué pagaste pagó|pago pagamos pagaron", "busqué buscaste buscó|busco buscamos buscaron", "saqué sacaste sacó|saco sacamos sacaron", "toqué tocaste tocó|toco tocamos tocaron", "empecé empezaste empezó empezamos empezaron", "comencé comenzaste comenzó comenzamos comenzaron"]
+# The present, the past and the moods of the regular verbs. « ella hablo » is
+# « habla » or « habló »: both are right for that person, so it is left alone.
+conjugation_endings = ["ar o as a amos an", "er o es e emos en", "ir o es e imos en", "ar ?é aste ó|o amos aron", "er í iste ió|io imos ieron", "ir í iste ió|io imos ieron", "ar aba abas aba ábamos aban", "~r é ás á emos án", "* ía ías ía íamos ían", "ar e es e emos en", "er a as a amos an", "ir a as a amos an"]
+conjugation_kept = ["solo", "sola", "solos", "solas", "mismo", "misma", "mismos", "mismas"]
+conjugation_inverted = []
+conjugation_moods_after = []
 sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
 

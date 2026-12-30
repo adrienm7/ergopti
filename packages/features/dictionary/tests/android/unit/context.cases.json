@@ -3980,6 +3980,150 @@
 			"before": "s’il vois",
 			"next": "plaît",
 			"answer": ["edit", "vous"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Yo los vi",
+			"next": "ayer",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "con ella vivo",
+			"next": "en",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ella no puedo",
+			"next": "ir",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ellos habla",
+			"next": "español",
+			"answer": ["grammar", "hablan"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "las casa",
+			"next": "son",
+			"answer": ["edit", "casas"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "las profesor",
+			"next": "de",
+			"answer": ["edit", "profesores"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "los niños",
+			"next": "juegan",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "los veo",
+			"next": "en",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nosotros vamos",
+			"next": "a",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tú tiene",
+			"next": "razón",
+			"answer": ["grammar", "tienes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tú y yo somos",
+			"next": "amigos",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "un problema",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una nuevo",
+			"next": "casa",
+			"answer": ["edit", "nueva"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "usted tienes",
+			"next": "razón",
+			"answer": ["grammar", "tiene"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "yo misma",
+			"next": "lo",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "yo no tiene",
+			"next": "tiempo",
+			"answer": ["grammar", "tengo"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "él hablo",
+			"next": "con",
+			"answer": ["accent", "habló"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una mano",
+			"next": "de",
+			"answer": []
 		}
 	],
 	"join": [
