@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_menu_init_ai_overrides.ahk
+﻿; tests/unit/menu/engine/test_menu_init_ai_overrides.ahk
 
 ; ==============================================================================
 ; MODULE: AI profiles per application at boot
