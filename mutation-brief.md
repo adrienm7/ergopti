@@ -95,3 +95,7 @@ The maintainer wants the 30 containers at work, so a session that still has much
   read the survivors, never beside a measure.
 - Use your four cores: `--workers=4`, several files one after the other in one background command, and read the survivors of
   the first file while the next is measured.
+- **A final proof given to another container** (« measuring only »): `git show origin/coordination:only-equivalents.cjs > <outside the
+  checkout>/only-equivalents.cjs`, then `node -r <that path> tools/mutation/run.cjs <configuration> --check-equivalents ...`. It judges
+  only the mutants the entries name, so the missing cache costs nothing. A test that kills one makes its entry « STALE »: the
+  owner of the lot repairs it, unless your prompt says you do.
