@@ -1,0 +1,1300 @@
+{
+	"features": [
+		"ai",
+		"apps",
+		"clipboard",
+		"diagnostics",
+		"gestures",
+		"hotstrings",
+		"layouts",
+		"menu",
+		"metrics",
+		"onboarding",
+		"keyboard",
+		"settings",
+		"shortcuts",
+		"tap_hold",
+		"tray",
+		"updater"
+	],
+	"coreDomains": [
+		"crypto",
+		"events",
+		"fs",
+		"i18n",
+		"lifecycle",
+		"logger",
+		"network",
+		"process",
+		"text",
+		"timing",
+		"ui"
+	],
+	"platformDomains": ["desktop_focus", "focus", "input", "native", "system"],
+	"subs": ["engine", "adapters", "ui", "data", "native"],
+	"aliases": {
+		"keystats": "metrics",
+		"metrics": "metrics",
+		"wpm": "metrics",
+		"llm": "ai",
+		"config": "settings",
+		"settings": "settings",
+		"scope": "settings",
+		"preferences": "settings",
+		"keymap": "hotstrings",
+		"hotstrings": "hotstrings",
+		"hotstring_engine": "hotstrings",
+		"dynamic_hotstrings": "hotstrings",
+		"layout": "layouts",
+		"layouts": "layouts",
+		"gestures": "gestures",
+		"shortcuts": "shortcuts",
+		"updater": "updater",
+		"diagnostics": "diagnostics",
+		"field_check": "diagnostics",
+		"healthcheck": "diagnostics",
+		"menu": "menu",
+		"tray": "tray",
+		"onboarding": "onboarding",
+		"remap": "keyboard",
+		"tap_hold": "tap_hold",
+		"clipboard": "clipboard",
+		"apps": "apps",
+		"logger": "core/logger",
+		"i18n": "core/i18n",
+		"locale": "core/i18n",
+		"lifecycle": "core/lifecycle",
+		"network": "core/network",
+		"toml": "core/text",
+		"toml_codec": "core/text",
+		"text": "core/text",
+		"text_utils": "core/text",
+		"timings": "core/timing",
+		"timer": "core/timing",
+		"file_system": "core/fs",
+		"storage": "core/fs",
+		"sqlite": "core/fs",
+		"process": "core/process",
+		"processes": "core/process",
+		"crypto": "core/crypto",
+		"webview": "core/ui",
+		"tooltip": "core/ui",
+		"input": "platform/input",
+		"keyboard": "platform/input",
+		"synthetic_input": "platform/input",
+		"keyboard_hook": "platform/input",
+		"system": "platform/system",
+		"runtime": "platform/system",
+		"dispatch": "platform/input",
+		"uia": "platform/focus",
+		"atspi": "platform/focus",
+		"windows": "core/ui",
+		"dialogs": "core/ui",
+		"editors": "core/ui",
+		"ui_builder": "core/ui",
+		"hotstring_windows": "hotstrings",
+		"hotstrings_config": "hotstrings",
+		"composer_check": "layouts",
+		"archive": "updater",
+		"downloads": "updater",
+		"manifest": "menu",
+		"actions": "shortcuts",
+		"contracts": "core/lifecycle",
+		"shared_modules": "core/lifecycle",
+		"native_artifacts": "core/lifecycle",
+		"text_and_paths": "core/text",
+		"personal_files": "settings",
+		"karabiner_isolation": "keyboard",
+		"vscode_bridge": "core/network",
+		"file_watchers": "core/fs",
+		"app_picker": "apps",
+		"control": "diagnostics",
+		"field_run": "diagnostics",
+		"crash_report": "diagnostics",
+		"shell_runner": "core/process",
+		"log_transport": "core/logger",
+		"compositor_focus": "platform/focus",
+		"installed_source": "layouts",
+		"runtime_capture": "diagnostics",
+		"runtime_owner_ports": "diagnostics",
+		"field_check_ports": "diagnostics",
+		"prediction_tooltip_port": "ai",
+		"karabiner_coexistence": "keyboard"
+	},
+	"synonyms": [
+		"keystats",
+		"metrics",
+		"llm",
+		"config",
+		"settings",
+		"hotstrings",
+		"layouts",
+		"gestures",
+		"shortcuts",
+		"updater",
+		"diagnostics",
+		"menu",
+		"tray",
+		"onboarding",
+		"remap",
+		"tap_hold",
+		"clipboard",
+		"apps",
+		"logger",
+		"i18n",
+		"locale",
+		"lifecycle",
+		"network",
+		"text",
+		"timings",
+		"file_system",
+		"process",
+		"processes",
+		"crypto",
+		"input",
+		"system"
+	],
+	"logicFeatures": [
+		[
+			"diagnostics",
+			{
+				"regex": "^(field_(check|run|probe|guided|todo)|startup_smoke|input_probe|diagnostic|error_(report|policy|description|net)|issue_|crash|redact|git_status|healthcheck|log_openers|console_window|adapter_errors)"
+			}
+		],
+		[
+			"tap_hold",
+			{
+				"regex": "^(tap_hold|one_shot_shift)"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^(chord|tap_keys|sticky_modifiers|altgr|script_altgr|script_chord|capsword|caps_word|capslock|key_combination|nav_layer|wrap_pair|wrap_symbols|magic_editor|star_slot|composed_text|suppressive_inputhook|slot_roles|remap|layers_loader|desktop_navigation)"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(layout|keyboard_layout|keylayout|hyprland_|kde_layout|xkb_|composer_check|input_sources|pending_layout|number_row|pause_layout|x11_layout|system_layout|emulation|game_keys|managed_python)"
+			}
+		],
+		[
+			"hotstrings",
+			{
+				"regex": "^(hotstring|personal_hotstrings|user_hotstring|legacy_hotstring|dynamic_hotstrings|common_hotstrings|personal_info|expander|registry_|terminator|tap_copy|magic_key|section_keys|control_sentinels|selftest_gate|extension_packs|text_case|user_code)"
+			}
+		],
+		[
+			"metrics",
+			{
+				"regex": "^(keystats|metrics|wpm|typed_input|phase_stats|hotpath)"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^(llm|ai_|managed_ollama|ollama|mlx|prompt|prediction)"
+			}
+		],
+		[
+			"gestures",
+			{
+				"regex": "^(gesture|touchpad|absolute_motion)"
+			}
+		],
+		[
+			"shortcuts",
+			{
+				"regex": "^(shortcut|personal_shortcuts|program_actions|user_actions?|user_action_parameter|action_parameter|brightness_actions|take_note|keep_awake|apple_shortcuts|physical_shortcut|open_target)"
+			}
+		],
+		[
+			"clipboard",
+			{
+				"regex": "^(clipboard|selection)"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^(updater|update_|release|asset_signature|archive_|version$)"
+			}
+		],
+		[
+			"apps",
+			{
+				"regex": "^(app_picker|app_folders|app_parameter|app_cloner|encryptor|bundled_apps|program_provider|secure_apps|linux_app_identities)"
+			}
+		],
+		[
+			"onboarding",
+			{
+				"regex": "^(onboarding|first_boot|accessibility_wait|start_at_login|privacy_panes)"
+			}
+		],
+		[
+			"tray",
+			{
+				"regex": "^(tray_|appindicator|tray$)"
+			}
+		],
+		[
+			"menu",
+			{
+				"regex": "^(menu_|manifest_|feature_notice|native_presentation|ui_restore)"
+			}
+		],
+		[
+			"settings",
+			{
+				"regex": "^(config|preferences|scope_|.*_scope$|.*_preferences$|script_settings|script_config|script_override|script_scope|global_scope|feature_(io|state)|personal_(features|file|info_mask|info_preview|toml)|factory_reset|registry$|program_parameter|program_binding|owned_programs|send_input_parameter|llm_defaults|llm_context_limit|wpm_constants|metrics_state_keys|features$|legacy_folder|legacy_rules)"
+			}
+		],
+		[
+			"core/logger",
+			{
+				"regex": "^(logger|log_|bootstrap_log|perf|boot_profiler|tick_count|wall_clock|monotonic|.*_evidence$|key_event_health|keystroke_integrity|file_read_activity)"
+			}
+		],
+		[
+			"core/timing",
+			{
+				"regex": "^(timings?($|_)|paced_|native_timer|native_sleep|owned_timer|reload_timing|deferred_work)"
+			}
+		],
+		[
+			"core/i18n",
+			{
+				"regex": "^(i18n|locale)"
+			}
+		],
+		[
+			"core/network",
+			{
+				"regex": "^(http_|managed_http|managed_redirect|proxy_|curl_|external_url|openssl_|fd_sha256|vscode_bridge|route_origins|network)"
+			}
+		],
+		[
+			"core/fs",
+			{
+				"regex": "^(file_|fs_|native_directory|native_path|regular_file|no_replace_move|corrupt_aside|private_sqlite|sqlite|user_private_group|paths$|config_paths|app_dirs|openstep_plist|storage_owned|module_source)"
+			}
+		],
+		[
+			"core/text",
+			{
+				"regex": "^(text_|json|number|source_text_codec|gvariant|toml|identifiers|unicode|table_util)"
+			}
+		],
+		[
+			"core/lifecycle",
+			{
+				"regex": "^(boot|startup_|teardown_|termination_|shutdown_|reload_|quit_|lifecycle|single_instance|instance_admission|suspend_|signal_handlers|restart_|daemon_restart|runtime_guard|launcher_|emergency_exit|session_lock|libuv_|main_thread_hold|uninstall|installation|bundle$|app_state|direct_require|literal_module_loader|bytecode_package|dev_source|master_gates|driver_control|account_name|reload_gate|quit_admission|native_worker_owner|compat|core$|control$)"
+			}
+		],
+		[
+			"core/ui",
+			{
+				"regex": "^(ui_style|webview|native_dialogs?|native_folder_picker|dialog_util|window_utils|window_titles|cursor_window_policy|native_theme|native_app_switcher|notifications|display_server|gui_stack|quit_request|color|file_selection|error_dialog)"
+			}
+		],
+		[
+			"platform/input",
+			{
+				"regex": "^(key_|keycodes|keysym|evdev_codes|hook_dispatcher|input_|device_|send_input)"
+			}
+		],
+		[
+			"platform/focus",
+			{
+				"regex": "^application_notifier"
+			}
+		],
+		[
+			"core/process",
+			{
+				"regex": "^(shell|process)"
+			}
+		]
+	],
+	"adapterFeatures": [
+		[
+			"diagnostics",
+			{
+				"regex": "^(boot_fatal|diagnostics_control|field_\\w+_ports|runtime_\\w+_ports?|event_provenance|foreign_ledger|metadata_command_stats|crash_report|console_window|reload_breadcrumb)"
+			}
+		],
+		[
+			"clipboard",
+			{
+				"regex": "^(clipboard|selection_transaction|wayland_selection|x11_selection|editor_replace|accessibility_copies|unicode_carrier|uia_selection)"
+			}
+		],
+		[
+			"tap_hold",
+			{
+				"regex": "^one_shot_shift"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^(karabiner|remap|system_switcher)"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(keyboard_layout|input_source|installed_physical_source|layout|xkb_|x11_keymap|keyboard_source)"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^(llm_|managed_ollama|ollama_|python_|native_python|native_bootstrap_pty|prediction_tooltip|mlx|source_alias_owner|suspended_image_owner|trusted_native_guardian)"
+			}
+		],
+		[
+			"shortcuts",
+			{
+				"regex": "^(apple_shortcuts|physical_|window_switch|screen_brightness|mouse_control|auto_click_native|screen_text_native)"
+			}
+		],
+		[
+			"metrics",
+			{
+				"regex": "^(wpm_surface|keystats)"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^(updater_|update_launcher|release_stage)"
+			}
+		],
+		[
+			"apps",
+			{
+				"regex": "^(bundled_apps|app_launcher|desktop_opener|desktop_application)"
+			}
+		],
+		[
+			"onboarding",
+			{
+				"regex": "^(accessibility_permission|privacy_settings|tcc_grant)"
+			}
+		],
+		[
+			"tray",
+			{
+				"regex": "^(tray_|notify_icon|appindicator)"
+			}
+		],
+		[
+			"core/logger",
+			{
+				"regex": "^(log_transport|boot_journal)"
+			}
+		],
+		[
+			"core/network",
+			{
+				"regex": "^(http_client|curl_http_client|system_curl|network_|proxy_override|system_proxy|tcp_probe|gio_)"
+			}
+		],
+		[
+			"core/process",
+			{
+				"regex": "^(process_|shell_runner|owned_|program_|task_|sqlite_process_worker|uia_worker|crash_report_worker)"
+			}
+		],
+		[
+			"core/fs",
+			{
+				"regex": "^(storage|sqlite_native|toml_cache|ledger_append|file_|write_lock_path|json_codec|legacy_folder)"
+			}
+		],
+		[
+			"core/crypto",
+			{
+				"regex": "^crypto"
+			}
+		],
+		[
+			"core/events",
+			{
+				"regex": "^(timer_scheduler|event_loop|event_clock|boot_clock|wake_watcher|physical_observation_clock)"
+			}
+		],
+		[
+			"core/ui",
+			{
+				"regex": "^(graphics_renderer|tooltip_renderer|webview_|native_folder_picker|native_text|native_number|spotlight_overlay|own_window|terminal_output)"
+			}
+		],
+		[
+			"platform/focus",
+			{
+				"regex": "^(window_|running_application|atspi_|compositor_focus|cosmic_toplevel|x11_focus|secure_field|application_notifier)"
+			}
+		],
+		[
+			"platform/input",
+			{
+				"regex": "^(keyboard_hook|key_state|hotkey_registrar|text_sender|synthetic_input|modifier_|uinput_writer|evdev_reader|input_probe|keyboard_geometry|send_input)"
+			}
+		],
+		[
+			"platform/system",
+			{
+				"regex": "^(system_|screen_|power_source|notifier|tap_to_click|keyboard_)"
+			}
+		]
+	],
+	"uiFeatures": [
+		[
+			"menu",
+			{
+				"regex": "^(menu|tray_menu)$"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^(changelog|update_check|download_window|release_notes)$"
+			}
+		],
+		[
+			"diagnostics",
+			{
+				"regex": "^(healthcheck|field_check|error_dialog|console_window|log_openers)$"
+			}
+		],
+		[
+			"settings",
+			{
+				"regex": "^(config_cleanup|paths_editor|config_dir_picker|reload_refusal)$"
+			}
+		],
+		[
+			"hotstrings",
+			{
+				"regex": "^(hotstring_editor|hotstring_palette|hotstrings_config_window|personal_info_editor|personal_toml_editor(_webview)?)$"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(layer_editor|layout_manager|layout_composer|layout_editor|emulation_picker)$"
+			}
+		],
+		[
+			"shortcuts",
+			{
+				"regex": "^(action_picker(_webview)?|user_action_editor|user_workflows_bridge)$"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^(model_browser|prompt_editor|llm_enable_refusal|vision_parameter_prompt|owned_runtime_install|python_runtime_offer)$"
+			}
+		],
+		[
+			"metrics",
+			{
+				"regex": "^(metrics_apps|metrics_typing|wpm|metrics_flush_bridge)$"
+			}
+		],
+		[
+			"onboarding",
+			{
+				"regex": "^(onboarding|permission_dialog)$"
+			}
+		],
+		[
+			"gestures",
+			{
+				"regex": "^(gesture_conflicts?|gesture_conflict_notice)$"
+			}
+		],
+		[
+			"apps",
+			{
+				"regex": "^(app_chooser|bundled_apps|app_cloner_python_offer|desktop_application_resolution(_worker)?)$"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^(virtual_hid_update|legacy_rules_cleanup)$"
+			}
+		],
+		[
+			"core/network",
+			{
+				"regex": "^proxy_override$"
+			}
+		],
+		[
+			"core/ui",
+			{
+				"regex": "^(tooltip|spotlight|numeric_prompt|token_prompt|text_prompt|choice_prompt|modal|native_dialog|dialog_host|webview_manager|webkit_host|webview_controller_pool|webview_close_owner|ui_builder|window_toggle|editors)$"
+			}
+		]
+	],
+	"dataFeatures": [
+		[
+			"core/timing",
+			{
+				"regex": "^timings$"
+			}
+		],
+		[
+			"core/logger",
+			{
+				"regex": "^logger$"
+			}
+		],
+		[
+			"core/i18n",
+			{
+				"regex": "^(locales|locale_)"
+			}
+		],
+		[
+			"core/network",
+			{
+				"regex": "^(network|http|owned_runtimes|linux_native_runtime)"
+			}
+		],
+		[
+			"core/fs",
+			{
+				"regex": "^paths$"
+			}
+		],
+		[
+			"core/ui",
+			{
+				"regex": "^(tooltip|native_theme)"
+			}
+		],
+		[
+			"core/text",
+			{
+				"regex": "^identifiers"
+			}
+		],
+		[
+			"core/crypto",
+			{
+				"regex": "^crypto$"
+			}
+		],
+		[
+			"hotstrings",
+			{
+				"regex": "^(hotstrings|personal_info)$"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(layouts|keycodes)$"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^llm$"
+			}
+		],
+		[
+			"menu",
+			{
+				"regex": "^menu$"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^(updater|linux_appimage)"
+			}
+		],
+		[
+			"metrics",
+			{
+				"regex": "^(wpm_widget|keystats_|metrics_|db$)"
+			}
+		],
+		[
+			"shortcuts",
+			{
+				"regex": "^(actions|shortcuts)$"
+			}
+		],
+		[
+			"settings",
+			{
+				"regex": "^(config|features)$"
+			}
+		],
+		[
+			"diagnostics",
+			{
+				"regex": "^(control|diagnostics|field_)"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^wrap_symbols$"
+			}
+		],
+		[
+			"apps",
+			{
+				"regex": "^(app_cloner|encryptor)$"
+			}
+		]
+	],
+	"testDataFeatures": [
+		[
+			"metrics",
+			{
+				"regex": "^(keystats|metrics|wpm|roi|ngram)"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^(llm|ollama|mlx|model|prompt|prediction|agent|translate|vision)"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(layout|keylayout|xkb|xi2|keymap|phys|physical|keyboard|led|magic)"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^(updater|update|release|download|bundle)"
+			}
+		],
+		[
+			"gestures",
+			{
+				"regex": "^(gesture|touchpad|trackpad)"
+			}
+		],
+		[
+			"hotstrings",
+			{
+				"regex": "^(hotstring|personal|terminator|sendinstant|user)"
+			}
+		],
+		[
+			"menu",
+			{
+				"regex": "^(menu|tray|sni)"
+			}
+		],
+		[
+			"settings",
+			{
+				"regex": "^(config|toml|paths|profile|pause|script|scope)"
+			}
+		],
+		[
+			"onboarding",
+			{
+				"regex": "^onboarding"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^(sticky|wrap|chord|tap|caps)"
+			}
+		],
+		[
+			"clipboard",
+			{
+				"regex": "^clipboard"
+			}
+		],
+		[
+			"core",
+			{
+				"regex": "^(input|synthetic|virtual|fake|key|text|plain|native|context|action|webview|ui|tooltip|window|healthcheck|application|screen|wayland|secure|atspi|desktop|system|managed|winhttp|network|proxy|sqlite|session|startup|logger|lib|validate|runner|local|hotpath)"
+			}
+		]
+	],
+	"osBinding": {
+		"regex": "(touchpad|_hid$|^raw_|virtual_desktops|screenshots|pointer_warp|workspace_switcher|window_cycle|native_app_switcher|_native$|_worker(_entry)?$|^x11_|wayland|atspi|^uia_|_watcher$|kc_bridge|network_watcher|topology_watcher|clipboard_telemetry)"
+	},
+	"menuSections": [
+		[
+			"gestures",
+			{
+				"regex": "^gestures?"
+			}
+		],
+		[
+			"hotstrings",
+			{
+				"regex": "^(hotstring|programmatic_hotstrings|magic_key)"
+			}
+		],
+		[
+			"metrics",
+			{
+				"regex": "^(metrics|wpm)"
+			}
+		],
+		[
+			"shortcuts",
+			{
+				"regex": "^(shortcuts?|shortcut_utils|user_workflows)"
+			}
+		],
+		[
+			"apps",
+			{
+				"regex": "^(apps|app_exclusion_rows)"
+			}
+		],
+		[
+			"ai",
+			{
+				"regex": "^(llm|ai_parent|agent|local_server_rows)"
+			}
+		],
+		[
+			"tap_hold",
+			{
+				"regex": "^(tap_holds?|taphold|tap_keys)"
+			}
+		],
+		[
+			"layouts",
+			{
+				"regex": "^(keyboard_layout|layouts?|active_layout_rows|pause_layout_rows|quit_layout|keyboard_slots)"
+			}
+		],
+		[
+			"keyboard",
+			{
+				"regex": "^(caps_word|key_combinations)"
+			}
+		],
+		[
+			"settings",
+			{
+				"regex": "^(paths|configuration|language|scoped_preferences|preferences_transaction|unused_keys_cleanup)"
+			}
+		],
+		[
+			"diagnostics",
+			{
+				"regex": "^debug"
+			}
+		],
+		[
+			"updater",
+			{
+				"regex": "^about"
+			}
+		],
+		[
+			"onboarding",
+			{
+				"regex": "^start_at_login"
+			}
+		]
+	],
+	"splits": {
+		"metrics/engine": {
+			"strip": {
+				"regex": "^keystats_"
+			},
+			"table": [
+				[
+					"reader",
+					{
+						"regex": "^(reader|sqlite_reader|ledger_replay|rebuild|export|ngrams?|frames|partial|query)"
+					}
+				],
+				[
+					"journal",
+					{
+						"regex": "^(journal|llm_journal|hotstring_log|hotstring_units|log_manager|rotation|rollover|sql|sqlite_writer|maintenance|prefetch|buffer_snapshot|event_id|timestamp|ingest|write)"
+					}
+				],
+				[
+					"walker",
+					{
+						"regex": "^walker"
+					}
+				],
+				[
+					"capture",
+					{
+						"regex": "^(hook|mouse|device|clipboard|physical|kc_bridge|sensors|collection|password|av_state|host_signature)"
+					}
+				],
+				[
+					"apps",
+					{
+						"regex": "^(app_categor|apps_editor)"
+					}
+				],
+				[
+					"system",
+					{
+						"regex": "^(system_|session_events|virtual_desktop|window_topology|topology|watchers|network|shutdown|health)"
+					}
+				],
+				[
+					"privacy",
+					{
+						"regex": "^(roi|trigger_roi|privacy|text_cipher|text_migration|text_crypto|token)"
+					}
+				],
+				[
+					"aggregator",
+					{
+						"regex": "^aggregator"
+					}
+				],
+				[
+					"perf",
+					{
+						"regex": "^(hotpath|phase_stats)"
+					}
+				],
+				[
+					"wpm",
+					{
+						"regex": "^(live_wpm|wpm)"
+					}
+				],
+				[
+					"media",
+					{
+						"regex": "^media_"
+					}
+				],
+				[
+					"view",
+					{
+						"regex": "^(ui|webview|private_window|manifest_keys|filters|shortcuts)"
+					}
+				]
+			]
+		},
+		"ai/engine": {
+			"why": "The macOS installers and the shell and Python helpers they reach as \"$SCRIPT_DIR/<name>\" share one folder: the launcher's PTY guardian admits the four ensure-*.sh in a single directory and hands each its own folder as ERGOPTI_BOOTSTRAP_SCRIPT_DIR.",
+			"strip": {
+				"regex": "^llm_(?!request)"
+			},
+			"keep": {
+				"regex": "^(ensure-[a-z-]+\\.sh|network-retry\\.sh|native_python_bootstrap\\.sh|uv-release\\.sh|managed-python-release\\.sh|managed-pyobjc\\.json|managed-python-downloads\\.json|managed_bootstrap_http\\.py)$"
+			},
+			"table": [
+				[
+					"settings",
+					{
+						"regex": "^(profiles?|profile_settings|settings|.*_settings|enable_admission|api_key_migration|api_entries|api_token_store|error_log|display|models)"
+					}
+				],
+				[
+					"api",
+					{
+						"regex": "^(api_|remote_formats|request_plan|option_validation|parser|rs256_signer|streaming_handler|stream_payload|backend_|provider_uses|thinking_families|opaque_network|proxy_relay|network_env|context$)"
+					}
+				],
+				[
+					"ollama",
+					{
+						"regex": "^(ollama|managed_ollama|local_model|ensure-ollama)"
+					}
+				],
+				[
+					"local_servers",
+					{
+						"regex": "^(local_server|warmup|owned_timer|runtime_|inference|model_|mlx|api_mlx|ensure-mlx)"
+					}
+				],
+				[
+					"bootstrap",
+					{
+						"regex": "^(managed_|native_python|boot_cleanup|bootstrap_|dependency_|ensure-|network-retry|uv-release|pty_process|.*-release)"
+					}
+				],
+				[
+					"prediction",
+					{
+						"regex": "^(prediction|prompt_|progressive_reveal|screen_answer|selection_|tone|rewrite|translat|vision|llm_request_latency|app_filter)"
+					}
+				],
+				[
+					"agent",
+					{
+						"regex": "^agent"
+					}
+				],
+				[
+					"policy",
+					{
+						"regex": "(_policy$|_classifier$|^(failure_class|thinking_off|temperature|process_limits|provider_config|config_guard|app_identity|app_profile|process_port|finite_process_port|context_buffer))"
+					}
+				]
+			]
+		},
+		"menu/ui": {
+			"strip": {
+				"regex": "^menu_"
+			},
+			"table": [
+				[
+					"llm",
+					{
+						"regex": "^(llm|ai_parent|agent|local_server_rows|chatgpt_url)"
+					}
+				],
+				[
+					"hotstrings",
+					{
+						"regex": "^(hotstring|programmatic_hotstrings|magic_key)"
+					}
+				],
+				[
+					"keyboard",
+					{
+						"regex": "^(keyboard|layout|tap|taphold|caps_word|active_layout_rows|pause_layout_rows|key_combinations|quit_layout|keymap_lifecycle|base_delay)"
+					}
+				],
+				[
+					"features",
+					{
+						"regex": "^(apps|gestures|metrics|shortcuts|paths|app_exclusion_rows|metrics_scope|gesture_scope|shortcut_utils|shortcuts_scope|hotstrings_scope|llm_scope)"
+					}
+				],
+				[
+					"transactions",
+					{
+						"regex": "_transaction$|^(scoped_preferences|session_demotions|recoverable_file_moves|refresh_scope|global_scope|unused_keys_cleanup|uninstall|start_at_login|profile_editor_request)"
+					}
+				],
+				[
+					"builder",
+					{
+						"regex": "^(builder|engine|init|rebuild|submenus|state|utils|watchers|actions|about|configuration|debug|dialogs|language|quit|reload|branch_rows|canvas_badge|click_gate|rebuild_owner|timed_build|feature_notice|hotstring_switches)"
+					}
+				]
+			]
+		},
+		"ai/ui/menu": {
+			"strip": {
+				"regex": "^menu_"
+			},
+			"table": [
+				[
+					"models",
+					{
+						"regex": "^(models?_|custom_models|mlx_|ollama_|models$)"
+					}
+				],
+				[
+					"panels",
+					{
+						"regex": "_panel$"
+					}
+				]
+			]
+		},
+		"settings/engine": {
+			"strip": null,
+			"table": [
+				[
+					"migration",
+					{
+						"regex": "^(config_(migrate|obsolete|outdated|unused|file_inverse|cleanup|transition)|legacy_)"
+					}
+				],
+				[
+					"publication",
+					{
+						"regex": "(_publication$|^config_(binding|reset|save|write_lease|registry_cache|user_models|defaults|keyboard))"
+					}
+				],
+				[
+					"scope",
+					{
+						"regex": "(_scope$|^scope_|^config_scope|^config_global_scope|^global_scope|^script_scope|^script_)"
+					}
+				],
+				[
+					"preferences",
+					{
+						"regex": "(preferences$|^script_settings|^personal_|^feature_(io|state)|^program_binding|^owned_programs)"
+					}
+				]
+			]
+		},
+		"core/lifecycle/engine": {
+			"strip": null,
+			"table": [
+				[
+					"reload",
+					{
+						"regex": "^(reload|restart|daemon_restart|single_instance|instance_admission|suspend_)"
+					}
+				],
+				[
+					"shutdown",
+					{
+						"regex": "^(quit|shutdown|termination|teardown|signal_handlers|emergency_exit|libuv_exit|session_lock|uninstall)"
+					}
+				]
+			]
+		},
+		"keyboard/engine": {
+			"strip": null,
+			"table": [
+				[
+					"keys",
+					{
+						"regex": "^(altgr|backspace|capslock|delete|enter|escape|lalt|lshift|rctrl|rshift|space|tab|win|key_combination|constants)"
+					}
+				],
+				[
+					"layers",
+					{
+						"regex": "^(nav_layer|layers_loader|scope_layer|script_chord|chord|sticky)"
+					}
+				],
+				[
+					"runtime",
+					{
+						"regex": "^(runtime_|ke_|lease_|deploy_pacing|managed_rule|token_reuse|legacy_release|guardian|generator|action_catalogue|watchers|config|defaults|onboarding|init)"
+					}
+				]
+			]
+		},
+		"hotstrings/engine": {
+			"strip": null,
+			"table": [
+				[
+					"matcher",
+					{
+						"regex": "^(hotstring_|terminator|preview_switches|expander|registry|tap_copy|section_keys|control_sentinels|selftest_gate|state|utils)"
+					}
+				],
+				[
+					"catalogue",
+					{
+						"regex": "^(hotstrings_|personal_|extension_packs|common_autocorrection|programmable|catalogue)"
+					}
+				],
+				[
+					"dynamic",
+					{
+						"regex": "^(dynamic|user_code|date|personal_info|fields)"
+					}
+				]
+			]
+		},
+		"diagnostics/engine": {
+			"strip": null,
+			"table": [
+				[
+					"field_check",
+					{
+						"regex": "^field_(check|probe)"
+					}
+				],
+				[
+					"field_run",
+					{
+						"regex": "^(field_run|field_guided|startup_smoke|input_probe)"
+					}
+				],
+				[
+					"reports",
+					{
+						"regex": "^(crash|diagnostic|error_|issue_|redact|git_status)"
+					}
+				]
+			]
+		},
+		"keyboard/adapters": {
+			"strip": null,
+			"table": [
+				[
+					"runtime",
+					{
+						"regex": "^(runtime_|deploy_pacing|guardian|managed_rule|token_reuse)"
+					}
+				],
+				[
+					"karabiner",
+					{
+						"regex": "^(ke_|lease_|karabiner)"
+					}
+				]
+			]
+		},
+		"core/ui/engine": {
+			"strip": null,
+			"table": [
+				[
+					"webview",
+					{
+						"regex": "^webview"
+					}
+				],
+				[
+					"tooltip",
+					{
+						"regex": "^tooltip"
+					}
+				]
+			]
+		},
+		"core/text/engine": {
+			"strip": null,
+			"table": [
+				[
+					"toml",
+					{
+						"regex": "^toml"
+					}
+				]
+			]
+		},
+		"layouts/engine": {
+			"strip": null,
+			"table": [
+				[
+					"composer",
+					{
+						"regex": "^(composer|source_|xkb_converter|keylayout|extension|catalogue)"
+					}
+				],
+				[
+					"layers",
+					{
+						"regex": "^(layer|control_signals|magic_key|terminators)"
+					}
+				],
+				[
+					"registry",
+					{
+						"regex": "^(layout_registry|registry|layout_rows|layouts?_)"
+					}
+				],
+				[
+					"emulation",
+					{
+						"regex": "^(layout_emulation|emulation|number_row|pause_layout|x11_layout)"
+					}
+				]
+			]
+		}
+	},
+	"osSpecific": {
+		"macos": {
+			"launcher": "the Swift host application of the macOS runtime",
+			"keyboard/data": "Karabiner remap data that only the macOS remap runtime reads",
+			"onboarding/ui": "the macOS privacy (TCC) grant walkthrough lives here"
+		},
+		"linux": {
+			"install": "the shell installers and launcher the Linux package runs before LuaJIT",
+			"platform/desktop_focus": "GNOME Shell and KWin code reading the focused window under Wayland",
+			"updater/native": "the O_TMPFILE/linkat archive publication of the Linux updater"
+		},
+		"windows": {
+			"layouts/native": "the keyboard DLL sources generated from the .keylayout",
+			"platform/native": "the WH_KEYBOARD_LL component owning navigation events"
+		}
+	},
+	"runtimePrefixes": [
+		{
+			"file": "linux/ai/engine/scope.lua",
+			"old": "modules.llm.",
+			"names": [
+				"settings",
+				"trigger_settings",
+				"display_settings",
+				"navigation_settings",
+				"profile_settings",
+				"agent_settings",
+				"profiles"
+			]
+		},
+		{
+			"file": "linux/settings/ui/menu/unused_keys_cleanup.lua",
+			"old": "modules.llm.",
+			"names": [
+				"settings",
+				"trigger_settings",
+				"display_settings",
+				"navigation_settings",
+				"profile_settings"
+			]
+		},
+		{
+			"file": "linux/tests/unit/ai/engine/runtime/test_scope_native_ack.lua",
+			"old": "modules.llm.",
+			"names": ["api_ollama", "api_remote"]
+		},
+		{
+			"file": "macos/tests/support/ai/count_menu_fixture.lua",
+			"old": "ui.menu.menu_llm.",
+			"names": ["temperature_panel", "streaming_panel", "trigger_panel"]
+		},
+		{
+			"file": "macos/tests/support/shortcuts_scope_fixture.lua",
+			"old": "modules.shortcuts.actions.",
+			"names": ["text", "apps", "system"]
+		},
+		{
+			"file": "macos/tests/unit/menu/ui/state/test_boot_saves_read_only.lua",
+			"old": "modules.shortcuts.",
+			"names": ["bindings", "keyboard_shortcuts", "tap_keys", "script_control"]
+		}
+	],
+	"runtimeEdits": [
+		{
+			"file": "macos/tests/meta/boot/test_startup_optimizations.lua",
+			"from": "for _, name in ipairs({ \"gestures\", \"keymap\", \"shortcuts\", \"dynamic_hotstrings\" }) do\n\t\t\tlocal loaded = src:find('require(\"modules.' .. name .. '\")', 1, true)",
+			"to": "for _, name in ipairs({ \"gestures.engine\", \"hotstrings.engine.expander\", \"shortcuts.engine\", \"hotstrings.engine.dynamic\" }) do\n\t\t\tlocal loaded = src:find('require(\"' .. name .. '\")', 1, true)",
+			"expect": [
+				["macos", "modules.gestures", "gestures.engine"],
+				["macos", "modules.keymap", "hotstrings.engine.expander"],
+				["macos", "modules.shortcuts", "shortcuts.engine"],
+				["macos", "modules.dynamic_hotstrings", "hotstrings.engine.dynamic"]
+			],
+			"prefix": "modules."
+		}
+	],
+	"reservedStems": [
+		"init",
+		"index",
+		"main",
+		"_index",
+		"readme",
+		"core",
+		"test",
+		"run",
+		"spec",
+		"fixture"
+	],
+	"renamedExtensions": [".lua", ".ahk"]
+}

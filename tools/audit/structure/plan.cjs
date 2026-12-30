@@ -45,13 +45,13 @@ const PREFIX = `${Census.BASE}/`;
 
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
-// purpose (their tables and fixtures name old paths); rules.cjs is rewritten,
-// since its runtime sites name files that move.
+// purpose (their tables and fixtures name old paths); a migration's rules.json
+// is rewritten, since its runtime sites name files that move.
 const NEVER_REWRITTEN = [
 	/^docs\/audits\//,
-	/^docs\/design\/structure-plan(\/|\.md$)/,
+	/^docs\/design\/structure-plan(\.md$|\/(?!\d{4}-\d{2}\/rules\.json$))/,
 	/^CHANGELOG/,
-	/^tools\/audit\/structure\/(?!rules\.cjs$)/,
+	/^tools\/audit\/structure\//,
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
 	/^apps\/ergoptia\/src\/_shared\/ui\/vendor\/[^/]+\.js$/,
