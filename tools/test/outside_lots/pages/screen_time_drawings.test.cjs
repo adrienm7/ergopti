@@ -14,7 +14,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { read, screenTimePage } = require('../support/screen_time_page.cjs');
+const { read, screenTimePage } = require('../support/statistics_page.cjs');
 const { plain } = require('../support/page_scripts.cjs');
 
 const HOUR = 3600000;

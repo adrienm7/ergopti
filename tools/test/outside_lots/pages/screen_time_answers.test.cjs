@@ -14,7 +14,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { screenTimePage } = require('../support/screen_time_page.cjs');
+const { screenTimePage } = require('../support/statistics_page.cjs');
 const { plain } = require('../support/page_scripts.cjs');
 
 const HOUR = 3600000;
@@ -149,6 +149,12 @@ test('the busiest hour is the first of the longest, and the day turns at midnigh
 		answer('hours', projection({ by_hour: hours({ 0: 5, 23: 5 }) })).drawing.points.length,
 		24
 	);
+	const brief = { by_hour: { '09': { time_ms: 1 } } };
+	assert.equal(
+		answer('hours', projection(brief)).drawing.points.length,
+		1,
+		'a millisecond is used'
+	);
 	assert.deepEqual(answer('hours', projection({ by_hour: hours({ 9: 0 }) })), NOTHING);
 	assert.deepEqual(answer('hours', projection({})), NOTHING);
 });
@@ -175,11 +181,15 @@ test('the focus is the share of the time marked productive', () => {
 			share: '25 %'
 		}
 	});
+	assert.equal(
+		answer('focus', projection(split(995, 5, 0)), marked).title,
+		'ui_apps.answer.focus share=100 %'
+	);
 	const names = (...times) =>
 		answer('focus', projection(split(...times)), marked).drawing.points.map(([name]) =>
 			name.slice(8)
 		);
-	assert.deepEqual(names(HOUR, 0, 0), ['productive'], 'what has no time is no part');
+	assert.deepEqual(names(1, 0, 0), ['productive'], 'what has no time is no part');
 	assert.deepEqual(names(0, HOUR, 0), ['neutral']);
 	assert.deepEqual(names(0, 0, HOUR), ['distracting']);
 	assert.deepEqual(answer('focus', projection(split(0, HOUR, 0)), [app('Mail', 1)]), {
@@ -377,7 +387,7 @@ test('the computer says how long it rested, against the time it was used', () =>
 			share: '25 %'
 		}
 	});
-	const awake = answer('computer', time(HOUR, 0, 0));
+	const awake = answer('computer', time(1, 0, 0));
 	assert.equal(awake.title, 'ui_apps.answer.computer_awake');
 	assert.equal(awake.drawing.points.length, 1);
 	assert.equal(
