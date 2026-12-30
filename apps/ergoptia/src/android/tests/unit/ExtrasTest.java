@@ -58,16 +58,43 @@ public class ExtrasTest extends Bench {
 	}
 
 	/** The cases both phones replay. */
-	@Test
-	public void everyItemOfTheSharedCases() throws Exception {
-		org.json.JSONArray cases = new org.json.JSONObject(
+	private static org.json.JSONArray shared(String file, String list) throws Exception {
+		return new org.json.JSONObject(
 			new String(
-				java.nio.file.Files.readAllBytes(
-					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "list_vectors.json")
-				),
+				java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(System.getProperty("ergopti.touch"), file)),
 				"UTF-8"
 			)
-		).getJSONArray("cases");
+		).getJSONArray(list);
+	}
+
+	@Test
+	public void everyNoBreakSpaceOfTheSharedCases() throws Exception {
+		org.json.JSONArray units = shared("no_break_vectors.json", "units");
+		Assert.assertTrue(units.length() > 15);
+		for (int i = 0; i < units.length(); i++) {
+			org.json.JSONObject x = units.getJSONObject(i);
+			String before = x.getString("before"),
+				key = x.getString("key"),
+				text = Extras.unit(before, key);
+			String made = text == null ? null : before.substring(0, before.length() - text.length() + key.length()) + text;
+			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
+		}
+		org.json.JSONArray signs = shared("no_break_vectors.json", "signs");
+		Assert.assertTrue(signs.length() > 12);
+		for (int i = 0; i < signs.length(); i++) {
+			org.json.JSONObject x = signs.getJSONObject(i);
+			String before = x.getString("before"),
+				key = x.getString("key");
+			char tie = Extras.tie(before, key, Apart.FRENCH);
+			String made =
+				tie == 0 ? null : key.equals(" ") ? before + tie : before.substring(0, before.length() - 1) + tie + key;
+			Assert.assertEquals(x.toString(), x.isNull("after") ? null : x.getString("after"), made);
+		}
+	}
+
+	@Test
+	public void everyItemOfTheSharedCases() throws Exception {
+		org.json.JSONArray cases = shared("list_vectors.json", "cases");
 		Assert.assertTrue(cases.length() > 15);
 		for (int i = 0; i < cases.length(); i++) {
 			org.json.JSONObject x = cases.getJSONObject(i);

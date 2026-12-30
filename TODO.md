@@ -135,10 +135,8 @@ Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/
 it only shrinks.
 
 - [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
-- [ ] **Bar and selection:** acting on the selected text (`selected`), two words at once (`wordsWhole`), a prediction by
-      a model (`slot:ai`).
-- [ ] **Options off at first:** no-break spaces for units and French signs
-      (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
+- [ ] **Bar and selection:** acting on the selected text (`selected`).
+- [ ] **Options off at first:** words spelled slowly left alone (`trustSlow`).
 - [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
       `board-braille.json` already names the English code on both phones.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**

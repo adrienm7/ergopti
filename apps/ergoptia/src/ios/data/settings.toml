@@ -261,6 +261,8 @@ rows = [
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
 	{ id = "starSpace" },
+	{ id = "frenchSpace" },
+	{ id = "unitSpace" },
 	{ id = "hotCode" },
 	{ id = "tipInput" },
 	{ id = "sums" },
@@ -268,6 +270,7 @@ rows = [
 	{ id = "correctSend" },
 	{ id = "grammar" },
 	{ id = "wordsBold" },
+	{ id = "wordsWhole" },
 	{ id = "wordsMild" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
@@ -406,9 +409,6 @@ aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"
 wordsGerman = "the country of German, which has no dictionary here yet"
-wordsWhole = "offering two words at once"
-frenchSpace = "a no-break space before a French sign"
-unitSpace = "a no-break space before a unit"
 trustSlow = "leaving the words typed slowly"
 
 [skipped.after_2_0]

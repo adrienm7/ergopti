@@ -618,7 +618,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Yes |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
-| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
+| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Yes |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
 | [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |

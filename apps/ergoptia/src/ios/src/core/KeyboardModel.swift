@@ -149,6 +149,8 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.expandsCode = settings.flag("hotCode")
+		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
+		typist.options.offersWhole = settings.flag("wordsWhole")
 		typist.options.erasesDrawn = settings.flag("glideBack")
 		typist.options.learns = settings.flag("learn")
 		typist.options.offersNext = settings.flag("learnNext")

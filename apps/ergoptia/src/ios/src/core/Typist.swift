@@ -120,6 +120,10 @@ public final class Typist {
 		public var isProse = true
 		/// Whether hotstrings are written in code too; the star always writes them.
 		public var expandsCode = true
+		/// Whether a no-break space ties a unit to its number, and a French sign to its word.
+		public var (tiesUnits, tiesSigns) = (false, false)
+		/// Whether the last two words are offered as the one they make.
+		public var offersWhole = false
 		/// Whether the field is for a search: what is looked for has no period of its own.
 		public var isSearch = false
 		/// Whether the user asked for the text to stay as it is typed: what the star writes and what the bar offers remain.
@@ -389,7 +393,7 @@ public final class Typist {
 			last = nil
 			return
 		}
-		if writesAddress(key) { return }
+		if writesAddress(key) || tie(key) { return }
 		let line = line
 		if options.takesWords {
 			var edit = hotstrings.match(line, key).flatMap { isInside($0, key) ? nil : $0 }
@@ -426,6 +430,27 @@ public final class Typist {
 	/// Whether two spaces are a period here: neither in a code, nor in what is looked for.
 	private var pointsHere: Bool {
 		options.pointsOnDoubleSpace && options.takesWords && options.takesSpaces && !options.isSearch && !options.isQuiet
+	}
+
+	/// Writes the no-break space that goes with a key, when the user wants it.
+	/// - Returns: Whether the key is written too.
+	private func tie(_ key: String) -> Bool {
+		guard options.isProse, options.takesWords, !options.isQuiet, key != "\n", target?.selected?.isEmpty ?? true else { return false }
+		let line = line
+		if options.tiesUnits, let unit = rules.unit(line, key) {
+			last = nil
+			put(unit.removed.utf16.count, unit.text)
+			return true
+		}
+		guard options.tiesSigns, let space = rules.tie(line, key, words?.spacing(of: line) ?? .none) else { return false }
+		if key == " " {
+			last = nil
+			put(0, space)
+			return true
+		}
+		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		put(1, space)
+		return false
 	}
 
 	// ======= Left as typed =======
@@ -891,6 +916,7 @@ public final class Typist {
 			out.insert(contentsOf: new, at: min(place ?? out.count, out.count))
 		}
 		if let sum = sum(line) { offer([sum]) }
+		if let whole = whole(line) { offer([whole]) }
 		let correction = correction(line)
 		if correction != .off, let word = doubtful(line), let good = words?.correct(line), !good.isSame(as: word) {
 			let isSure = correction == .auto
@@ -922,6 +948,12 @@ public final class Typist {
 			offer(named.map { Tip(label: $0, kind: .emoji, removed: "") }, at: behind)
 		}
 		return out
+	}
+
+	/// The last two words as the one they make: « porte-monnaie », « something ».
+	private func whole(_ line: String) -> Tip? {
+		guard options.offersWhole, let words, let made = words.whole(line, isHyphened: rules.isHyphened) else { return nil }
+		return Tip(label: made.word, kind: .word, removed: made.parts)
 	}
 
 	/// The result of the sum that ends the line, for the page of signs too, which offers no word.

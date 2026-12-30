@@ -341,6 +341,23 @@ public final class WordService {
 		return written(String(decoding: letters.write(WordService.units(made.text), shape), as: UTF16.self), before)
 	}
 
+	/// The word that the last two of a text make when they are one, « some thing », or that a hyphen joins, « porte
+	/// monnaie »; or nil. A short one is an accident: « a way » is not « away ».
+	/// - Parameter isHyphened: Whether a hyphen joins two words in lower case.
+	func whole(_ before: String, isHyphened: (String, String) -> Bool) -> (word: String, parts: String)? {
+		let parts = before.split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).suffix(2)
+		guard parts.count == 2, let start = parts.first, let end = parts.last,
+			parts.allSatisfy({ !$0.isEmpty && $0.unicodeScalars.allSatisfy(\.isLetter) }), before.hasSuffix(start + " " + end)
+		else { return nil }
+		let both = String(start + " " + end)
+		if isHyphened(start.lowercased(), end.lowercased()) { return ("\(start)-\(end.lowercased())", both) }
+		guard let one = letters.toLower(WordService.units(WordService.apart(String(start) + end))), one.count >= Tuning.Predictor.wholeLeast,
+			engine.isListed(one)
+		else { return nil }
+		let shape = letters.shape(WordService.units(start))
+		return (written(String(decoding: letters.write(one, shape), as: UTF16.self), before), both)
+	}
+
 	/// The user parted two words again that a correction had joined.
 	func part(_ both: String) { parted.insert(both.lowercased()) }
 

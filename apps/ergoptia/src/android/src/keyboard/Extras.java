@@ -1,5 +1,6 @@
 package keyboard;
 
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -71,9 +72,9 @@ final class Extras {
 		if (key.equals(" ")) return n > 0 && before.charAt(n - 1) == '«' ? NO_BREAK : 0;
 		if (!apart.contains(key)) return 0;
 		if (n < 2 || before.charAt(n - 1) != ' ' || Character.isWhitespace(before.charAt(n - 2))) return 0;
-		return key.equals(":") || key.equals("»")
+		return Arrays.asList(Shared.Typing.TIED_SIGNS).contains(key)
 			? NO_BREAK
-			: key.equals("?") || key.equals("!") || key.equals(";")
+			: Arrays.asList(Shared.Typing.NARROW_SIGNS).contains(key)
 				? NARROW
 				: 0;
 	}
