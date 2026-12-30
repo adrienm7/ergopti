@@ -88,8 +88,119 @@ class Commands(facts.Folder):
         self.assertEqual((waited, listed), ([8, 9], []), "until none is left")
 
 
+class Watched(facts.Folder):
+    """The command of a phase, each of its waits written down."""
+
+    def watch(self, kernel, cancelled=lambda: True, seconds=30, rounds=20):
+        """The answer of the command, its waits, what it ended and what it read as over."""
+        self.waits, self.killed = [], []
+        clock = {"now": 100.0}
+
+        def sleep(duration):
+            clock["now"] += duration
+            self.waits.append(duration)
+            if len(self.waits) > rounds:
+                raise AssertionError("the phase waits for ever")
+
+        def popen(_arguments, start_new_session):
+            kernel.started = start_new_session
+            return SimpleNamespace(pid=kernel.LEADER, returncode=None)
+
+        def waitpid(pid, _options):
+            self.assertLess(kernel.ends, 0, "a leader that runs is not read as over")
+            kernel.reaped.append(pid)
+            return pid, 0
+
+        times = SimpleNamespace(monotonic=lambda: clock["now"], sleep=sleep)
+        with (
+            mock.patch.object(tool.subprocess, "Popen", popen),
+            mock.patch.object(tool.os, "waitpid", waitpid),
+            mock.patch.object(tool.os, "killpg", lambda *given: self.killed.append(given)),
+            mock.patch.object(tool, "time", times),
+        ):
+            return tool.command(kernel, ["tool"], seconds, cancelled)
+
+    def once_started(self):
+        """A stop that is asked for once the command runs."""
+        asked = iter([False])
+        return lambda: next(asked, True)
+
+    def test_each_reason_to_wait_waits_a_fiftieth_of_a_second(self):
+        # The leader runs, alone.
+        self.assertEqual(self.watch(facts.Kernel(ends=4), self.once_started()), 1)
+        self.assertEqual(self.waits, [0.02])
+        # Another member of its group is left.
+        kernel = facts.Kernel(ends=0)
+        members = [[], [], [7], []]
+        kernel.group_live_members = lambda _group: members.pop(0) if members else []
+        self.assertEqual(self.watch(kernel, self.once_started()), 1)
+        self.assertEqual(self.waits, [0.02])
+        # The kernel refuses an answer.
+        kernel = facts.Kernel(ends=0)
+        answers = [None, facts.Refused("busy")]
+
+        def refuses_once(_group):
+            answer = answers.pop(0) if answers else None
+            if answer:
+                raise answer
+            return []
+
+        kernel.group_live_members = refuses_once
+        self.assertEqual(self.watch(kernel, self.once_started()), 1)
+        self.assertEqual(self.waits, [0.02])
+
+    def test_the_budget_is_over_at_its_very_end(self):
+        exact = 100.01 - 100.0
+        self.assertEqual(self.watch(facts.Kernel(), lambda: False, exact), 1)
+        self.assertEqual(self.watch(facts.Kernel(), lambda: False, exact + 0.001), 0)
+        self.assertEqual(self.waits, [0.01])
+
+    def forever(self, kernel, cancelled):
+        """The leader is no longer ours: it is waited for, and nothing is ended."""
+        with self.assertRaisesRegex(AssertionError, "waits for ever"):
+            self.watch(kernel, cancelled)
+        self.assertEqual((self.killed, kernel.reaped), ([], []))
+
+    def test_a_leader_is_known_before_it_is_first_read(self):
+        kernel = facts.Kernel()
+        observe = kernel.observe_child
+
+        def replaced(pid):
+            kernel.fact["birth"] = 8
+            return observe(pid)
+
+        kernel.observe_child = replaced
+        self.forever(kernel, lambda: False)
+
+    def test_the_group_of_another_leader_is_neither_listed_nor_ended(self):
+        kernel = facts.Kernel()
+        kernel.fact["group"] = 1
+        self.forever(kernel, lambda: False)
+        self.assertNotIn(("group", kernel.LEADER), kernel.calls)
+        kernel = facts.Kernel()
+
+        def members(group):
+            if group != kernel.LEADER:
+                return []
+            kernel.fact["birth"] = 8
+            return [9]
+
+        kernel.group_live_members = members
+        self.forever(kernel, self.once_started())
+
+
 class Receipts(facts.Folder):
     """What a receipt and a cause are held to."""
+
+    def test_what_was_opened_is_known_and_known_as_closed(self):
+        protocol = tool.Protocol(self.receipt, "command")
+        path = self.work / "source"
+        path.write_bytes(b"text")
+        tool.source(path, facts.sha(b"text"), protocol)
+        protocol.publish("started", None, False)
+        for one in protocol.files:
+            self.assertIsInstance(one.get("fd"), int)
+            self.assertEqual(one, {"fd": one["fd"], "state": "closed"})
 
     def test_a_receipt_is_on_the_disk_and_at_its_own_place(self):
         protocol = tool.Protocol(self.receipt, "command")
@@ -208,6 +319,41 @@ class Phases(facts.Phases):
                 self.assertEqual(self.run_fixture(kind, text, name=name)[0], 1)
                 self.assertEqual((self.ran, self.receipts()["closed"]), (False, (1, True)))
             self.empty()
+
+    def test_an_archive_stopped_as_it_is_read_says_so_privately(self):
+        real = tool.source
+
+        def source(path, expected, protocol):
+            data = real(path, expected, protocol)
+            if path != self.owner:
+                os.kill(os.getpid(), signal.SIGTERM)
+            return data
+
+        with (
+            mock.patch.object(tool, "source", source),
+            mock.patch.object(tool, "private_primary", lambda error: str(error)),
+        ):
+            self.run_fixture("archive", "pass\n", name=ARCHIVE)
+        told = (self.receipt / "diagnostic.json").read_text(encoding="ascii")
+        self.assertIn("Owned archive phase cancelled before fixture dispatch", told)
+
+    def test_the_owner_of_processes_has_its_own_name(self):
+        self.owner.write_text(facts.DOUBLE + "tests.kernel = __name__\n")
+        self.assertEqual(self.run_fixture("public30", "pass\n")[0], 0)
+        self.assertEqual(self.kernel, "owned_managed_phase_kernel")
+
+    def test_a_last_receipt_that_may_still_be_open_ends_nothing(self):
+        real = os.close
+
+        def close(descriptor):
+            name = os.readlink(f"/proc/self/fd/{descriptor}")
+            real(descriptor)
+            if name.endswith("closed.json"):
+                raise OSError("unknown")
+
+        with mock.patch.object(tool.os, "close", close):
+            with self.assertRaisesRegex(AssertionError, "waits for ever"):
+                self.run_fixture("public30", "pass\n")
 
     def test_a_stop_ends_a_public_program_where_it_is(self):
         text = (
