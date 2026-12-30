@@ -170,6 +170,12 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
   the language files of the phones, signed with the same key as the stable versions (session phone-language-files).
 - 30 Dec, 14:49: land-14 is in its push to dev (d7adde559a). New session desktop-packages-size (session_01Xt8dDwFaZ4G8LX55HvAsPJ):
   Linux packages over budget because of the emoji words, cured by smaller corpora. Next batch-5: 51a3b5858b, about 16:00.
+- 30 Dec, 15:10: `shared-cases-rest` 46d44a3cf4 is on GitHub (next round of batch-5). Its session now sorts tools/build,
+  tools/diagnostics and tools/test into folders (branch `tools-sorted`, replayable, lands after feature-packages and
+  no-repo-paths). iOS simulator on an Intel Mac: run 52765549495 (ios-boards-rest 1ab162ed22).
+- 30 Dec, 15:05: real fault found on Windows (session unstable-tests): FSMove erases the destination before it moves, the
+  whole typing history can be lost when the statistics read it during a purge. Repair first in the next delivery; say in
+  the 2.0 notes whether the stable version had it. Slow Ubuntu mirror (three tries on the same one): seen-faults-rest.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
