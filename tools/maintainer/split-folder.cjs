@@ -104,7 +104,7 @@ function readRange(range, tracked) {
 		tip
 	]);
 	const renames = [];
-	while (fields.length > 0) {
+	while (fields.length) {
 		const [, from, to] = fields.splice(0, 3);
 		renames.push({ from, to });
 	}

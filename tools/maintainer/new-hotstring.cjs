@@ -97,11 +97,9 @@ function plan(texts, rule) {
 	if (close === -1 || !body.endsWith('}'))
 		throw new Error(`${VECTORS_REL}: the end of the vectors list was not found`);
 	const nextVectors = `${body},\n\t\t${JSON.stringify(vector)}${text.slice(close)}`;
-	const reread = JSON.parse(nextVectors);
-	if (
-		JSON.stringify(reread.vectors.at(-1)) !== JSON.stringify(vector) ||
-		reread.vectors.length !== vectors.vectors.length + 1
-	)
+	// Another list of the file may end like this one.
+	const last = JSON.parse(nextVectors).vectors.at(-1);
+	if (JSON.stringify(last) !== JSON.stringify(vector))
 		throw new Error(`${VECTORS_REL}: the vector was not appended to the vectors list`);
 	return {
 		[rel]: lines.join('\n'),
