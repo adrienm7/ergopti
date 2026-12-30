@@ -5,6 +5,10 @@
 
 /// What both phone keyboards are tuned by.
 public enum Tuning {
+	public enum Waits {
+		public static let sent: Int = 600
+	}
+
 	public enum Turns {
 		public static let doubt: Int = 20
 		public static let memory: Int = 200

@@ -454,10 +454,29 @@ public class Clavier
 		w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
 		// A floating keyboard has the whole screen for its window, whose top is still the application's.
 		w.setStatusBarColor(0);
+		watch(w);
 		if (Build.VERSION.SDK_INT < 30) return;
 		w.setDecorFitsSystemWindows(false);
 		w.setNavigationBarContrastEnforced(false);
 		w.setNavigationBarColor(0);
+	}
+
+	/**
+	 * Asks to be told when a finger touches the application: its own button may send what is typed. Such a touch is no click
+	 * on the keyboard, so there is none to give to a screen reader.
+	 */
+	@android.annotation.SuppressLint("ClickableViewAccessibility")
+	private void watch(android.view.Window w) {
+		w.addFlags(android.view.WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+		w.getDecorView().setOnTouchListener(
+			new View.OnTouchListener() {
+				public boolean onTouch(View v, android.view.MotionEvent e) {
+					if (e.getActionMasked() != android.view.MotionEvent.ACTION_OUTSIDE) return false;
+					touched();
+					return true;
+				}
+			}
+		);
 	}
 
 	/** Removes the strip that was made before we could say so; whether there was one. */
@@ -1004,6 +1023,7 @@ public class Clavier
 	@Override
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
+		settle();
 		closeList();
 		selected.stop();
 		if (autofills != null) autofills.clear();
@@ -1029,6 +1049,10 @@ public class Clavier
 		chosen = s != e;
 		read = null;
 		if (typed.listens()) heard();
+		if (leaving != null) {
+			if (Leaving.isSent(field())) settle();
+			return;
+		}
 		if (spaced != null && !spaced()) spaced = null;
 		if (view == null || !isInputViewShown()) return;
 		// What the keys wrote comes back here: the bar already answers this very text.
@@ -1053,12 +1077,14 @@ public class Clavier
 	/** Where the keys write: the application, or the page over them. Whoever asks for it may write. */
 	@Override
 	public InputConnection getCurrentInputConnection() {
+		settle();
 		read = null;
 		return typing == null ? field() : typing;
 	}
 
 	/** The same, for a question that changes nothing; null while the page is made anew, and answers late or not at all. */
 	private InputConnection connection() {
+		settle();
 		return typing != null ? typing : turning ? null : field();
 	}
 
@@ -3086,15 +3112,72 @@ public class Clavier
 
 	/** Corrects the last word as the end of its sentence, before Enter; whether it changed, and then the line is written. */
 	private boolean sent(String before, String line) {
-		if (siteField || !prose || !Store.prefs(this).getBoolean(CORRECT_SENT, Shared.Defaults.CORRECT_SEND)) return false;
-		int n = before.length();
-		while (n > 0 && SPACES.indexOf(before.charAt(n - 1)) >= 0) n--;
-		String gap = before.substring(n),
-			text = before.substring(0, n);
-		Mend m = gap.isEmpty() ? mend(text, Predictor.END) : late(text, Predictor.END);
+		String gap = gap(before),
+			text = before.substring(0, before.length() - gap.length());
+		Mend m = ending(text, gap);
 		if (m == null) return false;
 		write(m, text, gap + line, gap.length());
 		return true;
+	}
+
+	/** The spaces at the end of a text. */
+	private static String gap(String before) {
+		int n = before.length();
+		while (n > 0 && SPACES.indexOf(before.charAt(n - 1)) >= 0) n--;
+		return before.substring(n);
+	}
+
+	/** What the last words of a message become when it goes, or null when nothing changes. */
+	private Mend ending(String text, String gap) {
+		if (siteField || !prose || !Store.prefs(this).getBoolean(CORRECT_SENT, Shared.Defaults.CORRECT_SEND)) return null;
+		return gap.isEmpty() ? mend(text, Predictor.END) : late(text, Predictor.END);
+	}
+
+	/** The correction lent to a field that the application may be sending, or null. */
+	private Leaving leaving;
+	/** What this correction teaches once the message is gone. */
+	private Runnable onceGone;
+	private final Runnable settling = new Runnable() {
+		public void run() {
+			settle();
+		}
+	};
+
+	/** A finger touches the application, perhaps its « Send » button: only a field of several lines has one of its own. */
+	private void touched() {
+		if (leaving != null || view == null || !isInputViewShown() || typing != null) return;
+		EditorInfo a = getCurrentInputEditorInfo();
+		if (a == null || (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0) return;
+		if (secret || numbers || chosen || mailField || hearing || guessing() || current().indexOf('@') >= 0) return;
+		final String before = before(),
+			gap = gap(before),
+			text = before.substring(0, before.length() - gap.length());
+		final Mend m = ending(text, gap);
+		if (m == null) return;
+		leaving = Leaving.lend(field(), m.from() + gap, m.to() + gap);
+		if (leaving == null) return;
+		onceGone = new Runnable() {
+			public void run() {
+				taught(m, text);
+			}
+		};
+		hand.postDelayed(settling, Leaving.MS);
+	}
+
+	/** The message is gone with its correction, or was not sent and takes back what was typed. */
+	private void settle() {
+		if (leaving == null) return;
+		Leaving lent = leaving;
+		leaving = null;
+		hand.removeCallbacks(settling);
+		InputConnection c = field();
+		if (Leaving.isSent(c)) {
+			ended.clear();
+			last = null;
+			onceGone.run();
+		} else lent.takeBack(c);
+		onceGone = null;
+		turned.run();
 	}
 
 	/** Writes what the end of a text becomes, then what followed it, of which so many characters stood there already. */
@@ -3114,14 +3197,19 @@ public class Clavier
 		for (int i = older.size() - 1; i >= 0; i--) end(older.get(i));
 		// Joined, its halves are no words any more, nor is what holds a sign: nothing judges them again.
 		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
-		Part last = m.parts.getLast();
-		if (last.changes()) view.aims.mended(last.typed, last.good, view.placed(), layout);
-		// A word that Enter had cut began on the line before.
-		String start = m.from().indexOf('\n') < 0 ? text.substring(0, text.length() - m.from().length()) : broken.line;
-		if (studies()) learn(start + m.to());
+		taught(m, text);
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();
+	}
+
+	/** What a correction at the end of a text teaches: where the finger falls, and the word itself. */
+	private void taught(Mend m, String text) {
+		Part end = m.parts.getLast();
+		if (end.changes()) view.aims.mended(end.typed, end.good, view.placed(), layout);
+		// A word that Enter had cut began on the line before.
+		String start = m.from().indexOf('\n') < 0 ? text.substring(0, text.length() - m.from().length()) : broken.line;
+		if (studies()) learn(start + m.to());
 	}
 
 	private void end(Part p) {

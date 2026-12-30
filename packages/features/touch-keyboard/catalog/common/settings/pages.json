@@ -1309,7 +1309,7 @@
 						"type": "switch",
 						"id": "correctSend",
 						"label": "Corriger le dernier mot avant l’envoi",
-						"help": "Avec Entrée ; le bouton d’envoi d’une application n’avertit pas le clavier",
+						"help": "Avec Entrée, ou dès qu’un doigt touche l’application, peut-être son bouton d’envoi ; ce qui n’est pas envoyé redevient comme tapé",
 						"default": true
 					},
 					{

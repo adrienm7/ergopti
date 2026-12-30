@@ -6609,6 +6609,8 @@
 				"typist.stoppedMs": ["number"],
 				"typist.turnedMs": ["number"],
 				"typist.undoMs": ["number"],
+				"waits": ["table"],
+				"waits.sent": ["number"],
 				"walk": ["table"],
 				"walk.earth": ["number"],
 				"walk.follows": ["number"],

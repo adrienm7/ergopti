@@ -113,6 +113,8 @@ By hand, with the maintainer, in short groups. Only emulators and tests have see
 - [ ] **GIF and stickers:** Klipy and GIPHY with real keys, a sticker in WhatsApp and Signal, a picture shared by the
       gallery in « Mes images ».
 - [ ] **Dictation:** does the engine beep at each pause?
+- [ ] **The « Send » button of an application:** in WhatsApp, Signal, Messages and Gmail, type « il faut fiare », then
+      touch their own button: « il faut faire » must go. Scrolling the conversation instead must leave « fiare ».
 - [ ] **Physical keyboard:** a Bluetooth one, a folding case, an Apple ISO one; an action on Ctrl or Alt with a key and
       on two modifiers together, and the other shortcuts still reach the application.
 - [ ] **Slides and actions:** from ?123 to a sign, on Space by letter and by line, fast and slow, with a selection after
