@@ -81,6 +81,7 @@ function validateAhkSuiteManifest(source) {
 	if (footers.length !== 1) errors.push(`expected one terminal footer, found ${footers.length}`);
 	const planned = plans.length === 1 ? plans[0] : 0;
 	if (!Number.isSafeInteger(planned)) errors.push('The TAP plan is not a safe integer.');
+	if (plans.length === 1 && planned === 0) errors.push('The TAP plan holds no test.');
 	// No valid plan can exceed the transcript's actual start/result records.
 	// Bound refusal work by those records, never by an untrusted declared total.
 	const availableRecords = running.size + results.size;
