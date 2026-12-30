@@ -4307,7 +4307,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
 - **Exports in the app.** The app windows keep a strict content policy (no
   `'unsafe-eval'`), so the hosts build XKB and KLC with the native Lua export
   step (`composer/export_step.lua`, `lua_export`): macOS and Linux in process,
-  Windows through the pinned, restricted Lua 5.4 exe `ergopti_lua_export`.
+  Windows through the pinned, restricted Lua 5.4 exe (`lua_host`, which also runs the word engine).
   fengari stays the site's runner.
 - **One format of record.** The Ergopti TOML source is saved and compiled to
   XKB, KLC and `.keylayout`; the export section has one « Format » drop-down and

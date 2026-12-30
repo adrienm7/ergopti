@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Words In Context, The Windows Host's Requests (Shared)
 --- DESCRIPTION:
---- What the Windows words host (words_host.c, beside the export host of the
+--- What the Windows Lua host (lua_host.c, which also runs the export of the
 --- layout editor) answers, one line for one line: the host only
 --- carries them, the decisions are those of the words service (service.lua)
 --- that macOS and Linux call in their own Lua. A request is « name TAB

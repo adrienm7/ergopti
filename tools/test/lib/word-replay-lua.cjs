@@ -26,7 +26,6 @@ const zlib = require('node:zlib');
 
 const publishedWords = require('../../lib/published-words.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { hostUse } = require('./lua-host-use.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const SHARED = repoPaths.abs('ergoptia.shared');
@@ -119,13 +118,9 @@ async function connectPipe(name) {
  */
 async function askPipe(host, folders, input) {
 	const name = `words-test-${crypto.randomUUID()}`;
-	const child = spawn(
-		host,
-		[...hostUse(host, 'words'), '--pipe', name, String(process.pid), ...folders],
-		{
-			stdio: ['ignore', 'ignore', 'pipe']
-		}
-	);
+	const child = spawn(host, ['words', '--pipe', name, String(process.pid), ...folders], {
+		stdio: ['ignore', 'ignore', 'pipe']
+	});
 	const err = [];
 	child.stderr.on('data', (chunk) => err.push(chunk));
 	const ended = new Promise((resolve, reject) => {
@@ -198,7 +193,7 @@ async function askHost(host, lines, names) {
 		...lines.map(({ line }) => `replay\t${line}`)
 	].join('\n');
 	const [opened, ...answers] = (
-		await startWith(host, [...hostUse(host, 'words'), SHARED, CATALOG, CATALOG], `${input}\n`)
+		await startWith(host, ['words', SHARED, CATALOG, CATALOG], `${input}\n`)
 	).split('\n');
 	assert.equal(opened, 'ok', `word engine host: ${opened}`);
 	return answers;
@@ -225,7 +220,7 @@ async function askEveryone(steps, data, words, host) {
 	if (host)
 		askers.push({
 			name: 'the word engine host',
-			run: () => startWith(host, [...hostUse(host, 'words'), SHARED, data, words], input)
+			run: () => startWith(host, ['words', SHARED, data, words], input)
 		});
 	if (host && process.platform === 'win32')
 		askers.push({

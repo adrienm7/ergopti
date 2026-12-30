@@ -264,7 +264,7 @@
 		},
 		{
 			"id": "js-phone-parity",
-			"ordinal": 1345,
+			"ordinal": 1344,
 			"name": "phone parity table (every computer feature answered for Android and iOS, with evidence or reason)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-parity.cjs"],

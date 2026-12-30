@@ -131,9 +131,7 @@
 		"system_fallback": "en"
 	},
 	"windows_vendor": {
-		"lua_export_exe": "ergopti_lua_export.exe",
-		"lua_export_identity": "ergopti_lua_export.json",
-		"words_host_exe": "words_host.exe",
-		"words_host_identity": "words_host.json"
+		"lua_host_exe": "lua_host.exe",
+		"lua_host_identity": "lua_host.json"
 	}
 }

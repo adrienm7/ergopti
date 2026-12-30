@@ -629,17 +629,15 @@ _LayEdWin_PushRefusal(Deps, Code) {
 }
 
 /**
- * The editor's export step host this build ships (windows/platform/script_native/ergopti_lua_export.c,
+ * The editor's export step host this build ships (windows/platform/script_native/lua_host.c, use « export »,
  * committed with its identity in vendor/ by the same path as the PAC evaluator),
  * checked against that identity's SHA-256 before it is offered or run.
  * @param {String} VendorDir - The driver's vendor folder.
  * @returns {Map|String} Map("exe", Path), or why the host is not offered.
  */
 LayoutEditorWindow_LuaExportHost(VendorDir) {
-	; Until the Windows CI's executable is committed, this build has no host: the
-	; page then builds its downloads with fengari, as before.
-	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_EXPORT_EXE,
-		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY)
+	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_HOST_EXE,
+		Identifiers.WindowsVendor.LUA_HOST_IDENTITY)
 }
 
 /**
@@ -710,7 +708,7 @@ LayoutEditorWindow_LuaExport(Payload, Deps) {
 		return Answer(false, Map("code", Failure, "detail", "the export step did not end in time"))
 	}
 	LoggerInfo("LayoutEditorWindow", "Export step {1} started.", Step)
-	State["handle"] := Deps["spawn"].Call(HostExe["exe"], [Deps["shared_dir"], Step, InputPath], Finish)
+	State["handle"] := Deps["spawn"].Call(HostExe["exe"], ["export", Deps["shared_dir"], Step, InputPath], Finish)
 	if !State["handle"].start() {
 		State["done"] := true
 		Deps["remove_input"].Call(InputPath)

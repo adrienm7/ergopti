@@ -46,7 +46,7 @@ const BUILT =
 	process.platform === 'win32'
 		? [
 				path.join(WINDOWS, 'build', 'native', 'lua_export', 'lua_host.exe'),
-				path.join(WINDOWS, 'vendor', 'words_host.exe')
+				path.join(WINDOWS, 'vendor', 'lua_host.exe')
 			]
 		: [];
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Word Engine Host Client
 ; DESCRIPTION:
-; Runs the word engine host (platform/script_native/words_host.c: the shared Lua
+; Runs the word engine host (platform/script_native/lua_host.c, use « words »: the Lua
 ; word engine macOS and Linux run in their own Lua) and asks it requests on its
 ; named pipe. A request is one line, « name TAB fields », and so is its answer
 ; (dictionary.engine.words.host in the shared tree says which); the answers come
@@ -51,7 +51,7 @@ class WordsHost {
 		this.PollFn := ObjBindMethod(this, "_Poll")
 		Name := "words-" . _WordsHost_Unique()
 		this.PipePath := WORDS_HOST_PIPE_PREFIX . Name
-		Args := ["--pipe", Name, String(DllCall("Kernel32\GetCurrentProcessId", "UInt"))]
+		Args := ["words", "--pipe", Name, String(DllCall("Kernel32\GetCurrentProcessId", "UInt"))]
 		Args.Push(Folders*)
 		this.Task := SpawnFn.Call(Executable, Args, ObjBindMethod(this, "_Ended"))
 		if !this.Task.start()

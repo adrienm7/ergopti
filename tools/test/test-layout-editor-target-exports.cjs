@@ -21,7 +21,6 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { hostUse } = require('./lib/lua-host-use.cjs');
 const { generator } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -193,11 +192,11 @@ function hostStep(step, input) {
 // committed executable on Windows once its identity is committed beside it, or a
 // local build named by ERGOPTI_LUA_EXPORT_HOST (tools/build/build-lua-export-host.cjs).
 const WINDOWS_VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
-const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'ergopti_lua_export.json');
+const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'lua_host.json');
 function windowsHostExecutable() {
 	if (process.env.ERGOPTI_LUA_EXPORT_HOST) return process.env.ERGOPTI_LUA_EXPORT_HOST;
 	if (process.platform === 'win32' && fs.existsSync(WINDOWS_HOST_IDENTITY))
-		return path.join(WINDOWS_VENDOR, 'ergopti_lua_export.exe');
+		return path.join(WINDOWS_VENDOR, 'lua_host.exe');
 	return null;
 }
 
@@ -215,15 +214,11 @@ function windowsHostStep(executable, step, input) {
 	try {
 		const inputFile = path.join(folder, 'input.json');
 		fs.writeFileSync(inputFile, JSON.stringify(input));
-		const result = spawnSync(
-			executable,
-			[...hostUse(executable, 'export'), shared(), step, inputFile],
-			{
-				encoding: 'utf8',
-				timeout: HANG_BOUND_MS,
-				maxBuffer: 32 * 1024 * 1024
-			}
-		);
+		const result = spawnSync(executable, ['export', shared(), step, inputFile], {
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS,
+			maxBuffer: 32 * 1024 * 1024
+		});
 		if (result.error) throw new Error(`Windows export host: ${result.error.message}`);
 		// A refusal is one « code<TAB>detail » line on stdout with a non-zero exit code.
 		if (result.status !== 0) throw new Error(`Windows export host: ${result.stdout.trim()}`);

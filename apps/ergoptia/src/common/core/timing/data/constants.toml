@@ -2394,7 +2394,7 @@ word_files_retry_ms = 600000
 # is done. AHK: dictionary/engine/word_files.ahk.
 word_files_poll_ms = 250
 
-# Windows: the word engine host (platform/script_native/words_host.c). How often
+# Windows: the word engine host (platform/script_native/lua_host.c). How often
 # its pipe is read while an answer is awaited, never otherwise: a correction is
 # typed that much later at most, before the next key of a fast typist. How long it
 # may take to open its pipe, then to answer one request: the longest loads the

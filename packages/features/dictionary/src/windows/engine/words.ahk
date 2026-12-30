@@ -519,8 +519,8 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 
 ; The host this build ships, started, or why there is none.
 _WordsOwner_StartHost(VendorDir, Folders, OnFailed) {
-	Program := VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.WORDS_HOST_EXE,
-		Identifiers.WindowsVendor.WORDS_HOST_IDENTITY)
+	Program := VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_HOST_EXE,
+		Identifiers.WindowsVendor.LUA_HOST_IDENTITY)
 	return Program is Map ? WordsHost(Program["exe"], Folders, OnFailed) : Program
 }
 

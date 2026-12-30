@@ -124,7 +124,7 @@
 				"**/common/core/text/engine/utils_core.lua",
 				"**/common/core/text/engine/unicode_case/data.lua"
 			],
-			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them. The word engine and what it requires ship: the word engine host (platform/script_native/words_host.c) loads them from _SharedDir."
+			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them. The word engine and what it requires ship: the word engine host (platform/script_native/lua_host.c) loads them from _SharedDir."
 		},
 		{
 			"name": "documentation",
@@ -420,24 +420,16 @@
 			"dest": "vendor/ergopti_network_pac.LICENSE.txt"
 		},
 		{
-			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.LICENSE.txt",
-			"dest": "vendor/ergopti_lua_export.LICENSE.txt"
+			"source": "{ergoptia.windows}/vendor/lua_host.LICENSE.txt",
+			"dest": "vendor/lua_host.LICENSE.txt"
 		},
 		{
-			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.exe",
-			"dest": "vendor/ergopti_lua_export.exe"
+			"source": "{ergoptia.windows}/vendor/lua_host.exe",
+			"dest": "vendor/lua_host.exe"
 		},
 		{
-			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.json",
-			"dest": "vendor/ergopti_lua_export.json"
-		},
-		{
-			"source": "{ergoptia.windows}/vendor/words_host.exe",
-			"dest": "vendor/words_host.exe"
-		},
-		{
-			"source": "{ergoptia.windows}/vendor/words_host.json",
-			"dest": "vendor/words_host.json"
+			"source": "{ergoptia.windows}/vendor/lua_host.json",
+			"dest": "vendor/lua_host.json"
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.exe",
