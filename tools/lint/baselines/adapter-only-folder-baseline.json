@@ -1,11 +1,11 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2188,
-		"total": 21460,
-		"number_constant": 2785,
+		"files": 2187,
+		"total": 21419,
+		"number_constant": 2783,
 		"word_list": 1036,
-		"text": 15963,
+		"text": 15938,
 		"regex": 1662
 	},
 	"files": {
@@ -4018,7 +4018,7 @@
 		"apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk": {
 			"number_constant": 32,
 			"regex": 6,
-			"text": 67
+			"text": 66
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/system_programs.ahk": {
 			"regex": 1
@@ -4038,7 +4038,7 @@
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk": {
 			"regex": 4,
-			"text": 25
+			"text": 22
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_snapshot.ahk": {
 			"number_constant": 2,
@@ -4582,7 +4582,7 @@
 		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
@@ -5242,7 +5242,7 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/capsword_auto_off.ahk": {
 			"regex": 1,
-			"text": 4,
+			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/capsword_touch.ahk": {
@@ -6372,7 +6372,7 @@
 		"packages/features/keyboard/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
@@ -6427,7 +6427,7 @@
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_auto_off.ahk": {
 			"regex": 1,
-			"text": 4,
+			"text": 3,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_touch.ahk": {

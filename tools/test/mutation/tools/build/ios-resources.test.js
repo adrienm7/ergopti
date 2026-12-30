@@ -114,7 +114,7 @@ function plant(box, { rows, skipped, shared }) {
 	);
 	box.plant(`${TOUCH}/catalog/common/emoji/words.txt`, 'words of the emojis');
 	box.plant('metrics/tests/common/unit/live_wpm_produced_text_vectors.json', 'speed');
-	box.plant('packages/features/hotstrings/tests/common/unit/cascade.cases.json', 'chains');
+	box.plant('hotstrings/tests/common/unit/cascade.cases.json', 'chains');
 	for (const language of ['french', 'english'])
 		box.plant(`dictionary.package/catalog/languages/${language}/never_suggested.txt`, language);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
