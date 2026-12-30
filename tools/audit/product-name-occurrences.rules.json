@@ -223,6 +223,16 @@
 					"file": "identifiers.test.cjs",
 					"from": "^(ERGOPTI_\\w+)=",
 					"to": "^({app.current.env_prefix}?_\\w+)="
+				},
+				{
+					"file": "mutation-ahk/coverage.test.js",
+					"from": "process.env['ERGOPTI_' + name]",
+					"to": "process.env['{app.current.env_prefix}_' + name]"
+				},
+				{
+					"file": "mutation-ahk/lane.test.js",
+					"from": "process.env['ERGOPTI_' + name]",
+					"to": "process.env['{app.current.env_prefix}_' + name]"
 				}
 			]
 		},
