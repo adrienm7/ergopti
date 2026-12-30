@@ -5,7 +5,8 @@
 ; DESCRIPTION:
 ; Everything the two checks do to the window, the keyboard, the clipboard and the
 ; hook, in order; and what they still do when the driver is paused, or the window
-; loses the focus or is closed, at each of these steps.
+; loses the focus or is closed, at each of these steps. The child
+; (platform_child_input_probe.ahk) replaces every one of them, so nothing is sent.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
