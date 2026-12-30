@@ -33,7 +33,7 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
 // The ledger's size. It only goes down: a red test is fixed, never listed.
-const LEDGER_CEILING = 400;
+const LEDGER_CEILING = 398;
 
 // ==================================================
 // ==================================================
