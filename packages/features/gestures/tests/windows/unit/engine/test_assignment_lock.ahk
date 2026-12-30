@@ -97,6 +97,36 @@ _GAL_OwnershipBody(State) {
 Test("gestures: a write claims only its own binding and releases only its own claim (gesture-assignment-lock)",
 	_GAL_Ownership)
 
+; The bindings being written, noting whether another thread could run at each access.
+class _GAL_Owners extends Map {
+	Levels := []
+	Has(Key) {
+		this.Levels.Push(A_IsCritical)
+		return super.Has(Key)
+	}
+	Delete(Key) {
+		this.Levels.Push(A_IsCritical)
+		return super.Delete(Key)
+	}
+}
+
+_GAL_Uninterrupted() {
+	_GAL_With(_GAL_UninterruptedBody)
+}
+_GAL_UninterruptedBody(State) {
+	global GestureBindingWriteOwners
+	Owners := _GAL_Owners()
+	GestureBindingWriteOwners := Owners
+	Before := Critical("Off")
+	try AssertTrue(GestureSaveAssignment("tap_3", "copy", State.Writer, State.Notify))
+	finally Critical(Before)
+	AssertEqual(3, Owners.Levels.Length, "the claim, then the check and the release")
+	for Index, Level in Owners.Levels
+		AssertTrue(Level != 0, "no other thread runs at access " . Index)
+	AssertEqual(0, Owners.Count)
+}
+Test("gestures: a binding is claimed and released uninterrupted (gesture-assignment-lock)", _GAL_Uninterrupted)
+
 
 
 

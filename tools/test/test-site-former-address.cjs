@@ -62,6 +62,12 @@ async function main() {
 	await reach(replaced);
 	assert.equal(replaced.opened, 1);
 
+	// The same error, and nothing shown after it: the site was never judged.
+	const refused = { at: [], says: 'page.goto: WebKit encountered an internal error' };
+	const again = browserOf(refused, { at: [TARGET] });
+	await reach(again);
+	assert.equal(again.opened, 2, 'an opening WebKit gave up is made again');
+
 	const never = browserOf(stuck(), stuck(), stuck());
 	await assert.rejects(reach(never), /Former address \/old#faq never opened[^]*Timeout 15000ms/);
 	assert.equal(never.closed, 3);

@@ -82,31 +82,32 @@ async function browser() {
 async function answer(route, given) {
 	const value = typeof given === 'function' ? await given(route.request()) : given;
 	if (value === 'abort' && typeof given === 'function') return route.abort();
-	if (typeof value === 'string') return route.fulfill({ body: value });
-	const { json, ...rest } = value;
-	return route.fulfill(json === undefined ? rest : { ...rest, json });
+	return route.fulfill(typeof value === 'string' ? { body: value } : value);
 }
 
 /** Serves the page, its bundle and the test's routes. */
 function serve(context, { address, document, files, routes, requests }) {
-	return context.route('**/*', async (route) => {
-		const request = route.request();
-		const url = new URL(request.url());
-		if (url.origin === ORIGIN && url.pathname.startsWith(BUNDLE)) {
-			const file = files[decodeURIComponent(url.pathname.slice(BUNDLE.length))];
-			if (!file) return route.fulfill({ status: 404, body: '' });
-			const contentType = TYPES[path.extname(url.pathname)];
-			return route.fulfill({
-				...(contentType && { contentType }),
-				body: Buffer.from(file.content, file.encoding)
-			});
+	return context.route(
+		() => true,
+		async (route) => {
+			const request = route.request();
+			const url = new URL(request.url());
+			if (url.origin === ORIGIN && url.pathname.startsWith(BUNDLE)) {
+				const file = files[decodeURIComponent(url.pathname.slice(BUNDLE.length))];
+				if (!file) return route.fulfill({ status: 404, body: '' });
+				const contentType = TYPES[path.extname(url.pathname)];
+				return route.fulfill({
+					...(contentType && { contentType }),
+					body: Buffer.from(file.content, file.encoding)
+				});
+			}
+			const given = routes[request.url()] ?? routes[url.pathname];
+			if (given === undefined && request.isNavigationRequest() && url.pathname === address.pathname)
+				return route.fulfill({ body: document });
+			requests.push({ method: request.method(), url: request.url() });
+			return given === undefined ? route.fulfill({ status: 404, body: '' }) : answer(route, given);
 		}
-		const given = routes[request.url()] ?? routes[url.pathname];
-		if (given === undefined && request.isNavigationRequest() && url.pathname === address.pathname)
-			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: document });
-		requests.push({ method: request.method(), url: request.url() });
-		return given === undefined ? route.fulfill({ status: 404, body: '' }) : answer(route, given);
-	});
+	);
 }
 
 /**
@@ -121,11 +122,10 @@ export async function openPage(site, options) {
 	const { target = '#site-root', routes = {}, init, clock, timeout = TIMEOUT_MS } = options;
 	const files = await bundle({ component, modules, stubs: site.stubs, env: site.env });
 	const address = new URL(options.url ?? site.page.url, ORIGIN);
-	const styles = Object.keys(files)
-		.filter((name) => name.endsWith('.css'))
-		.map((name) => `<link rel="stylesheet" href="${BUNDLE}${name}">`);
+	// Every style of the page is in one file.
+	const style = Object.keys(files).find((name) => name.endsWith('.css'));
 	const document =
-		`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>test</title>${styles.join('')}` +
+		`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>test</title>${style ? `<link rel="stylesheet" href="${BUNDLE}${style}">` : ''}` +
 		`</head><body>${html}${component ? '<div id="site-root"></div>' : ''}` +
 		`<script type="module" src="${BUNDLE}entry.js"></script></body></html>`;
 
@@ -144,7 +144,7 @@ export async function openPage(site, options) {
 	const { __stryker__ } = sandbox.withMutant({});
 	const host = { base: site.base, calls: [], client: true, env: site.env, page: site.page };
 	await context.addInitScript(
-		(__stryker__ ? `window.__stryker__ = ${JSON.stringify(__stryker__)};\n` : '') +
+		`window.__stryker__ = ${JSON.stringify(__stryker__)};` +
 			`window.__siteHosts = { 0: ${toSource(host)} };`
 	);
 	if (init) await context.addInitScript(init);
@@ -185,13 +185,13 @@ export async function openPage(site, options) {
 		}
 	};
 	await page.goto(address.href, { waitUntil: 'load' });
-	if (!(await page.evaluate(() => Boolean(window.__site?.modules)))) {
+	if (!(await page.evaluate('Boolean(window.__site?.modules)'))) {
 		if (options.allowErrors) return view;
 		throw new Error('The scripts of the page did not run to their end', { cause: errors[0] });
 	}
 	if (component) {
-		const context = svelteContext ? toSource(svelteContext) : 'undefined';
-		await inPage(`__site.mount(${JSON.stringify(target)}, ${toSource(props)}, ${context})`);
+		const given = [target, props, svelteContext].map(toSource);
+		await inPage(`__site.mount(${given.join()})`);
 	}
 	return view;
 }

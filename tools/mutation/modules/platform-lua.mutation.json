@@ -4393,6 +4393,13 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
+			"source": "if not desired or desired.code ~= ev.code then rows.retire(plan); return false, \"row-plan-refused\" end",
+			"original": "rows.retire(plan)",
+			"replacement": "do end",
+			"reason": "The answer is a refusal, and the one caller of a refused digit gives the same plan back at once."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if not desired or not admitted(ev) then return false, \"row-source-refused\" end",
 			"original": "\"row-source-refused\"",
 			"replacement": "\"\"",

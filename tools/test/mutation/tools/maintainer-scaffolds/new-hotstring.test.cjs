@@ -149,6 +149,7 @@ test('a vectors file whose list cannot be found or extended is refused', () => {
 	at('{"vectors":[{"id":"a"}]}', 'the end of the vectors list was not found');
 	// Without the marker, a text ending in « } » must still not be cut.
 	at('{"vectors":[{"id":"a"}],"x":{}}', 'the end of the vectors list was not found');
+	at('{"vectors":[{"id":"a"}]}\n', 'the end of the vectors list was not found');
 	at('{\n\t"vectors": [\n\t]\n}\n', 'the end of the vectors list was not found');
 	const other = '{\n\t"vectors": [],\n\t"other": [\n\t\t{}\n\t]\n}\n';
 	at(other, 'the vector was not appended to the vectors list');

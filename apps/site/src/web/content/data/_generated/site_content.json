@@ -53113,10 +53113,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1478,
-			"windows_ahk_files": 3897,
-			"macos_lua_files": 5637,
-			"linux_lua_files": 3394,
+			"js_checks": 1479,
+			"windows_ahk_files": 3925,
+			"macos_lua_files": 5695,
+			"linux_lua_files": 3430,
 			"shared_lua_files": 4
 		}
 	},

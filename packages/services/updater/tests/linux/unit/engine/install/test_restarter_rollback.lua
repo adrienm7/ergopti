@@ -47,10 +47,11 @@ local function folder()
 end
 
 --- Restarts under the unit with a watched successor; refused names the
---- commands the service manager turns down.
-local function watched(refused)
+--- commands the service manager turns down, written puts a report in the token.
+local function watched(refused, written)
 	local Restarter, said = restarter()
 	local ran, dir = {}, folder()
+	if written then assert(io.open(dir .. "/ready", "wb")):close() end
 	local how = Restarter.restart({ wrapper = "/opt/bin/app", args = {}, cgroup = UNIT_CGROUP,
 		successor = { root = "/opt/lib", log = "/tmp/watch.log" }, mkdtemp = function() return dir end,
 		run = function(cmd)
@@ -75,6 +76,8 @@ helpers.describe("update watcher under systemd", function()
 			Restarter.cancel("systemd", { run = function(cmd) cancelled[#cancelled + 1] = cmd; return true end })
 			helpers.assert_eq(#cancelled, 1, "there is no watcher to stop")
 		end
+		local _, reported = watched("systemd-run", true)
+		helpers.assert_eq(exists(reported.dir), false, "a token already written goes too")
 		local _, refused = watched("systemd-run")
 		helpers.assert_contains(refused.ran[3], "--user unset-environment ERGOPTI_UPDATER_BOOT_READY")
 	end)

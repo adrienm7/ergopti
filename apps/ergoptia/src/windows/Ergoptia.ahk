@@ -1681,7 +1681,10 @@ BootProfile_Mark("Metrics/keystats started")
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
 ; input is ready (_TrayStartupClick): an open native menu stops this thread.
-if !BuildTrayMenuDeferred()
+; A pause pressed while the root is staged refuses it: the lifecycle keeps the
+; request, and the watchdog armed just below publishes it under the pause. Only a
+; root nobody will build again ends the boot.
+if !BuildTrayMenuDeferred() && _TrayRootRequestedGeneration <= _TrayRootPublishedGeneration
 	throw Error("the configured startup menu could not be published")
 if (_DriverStartupSmokeDir != "" && IsSet(_DriverStartupSmokeInspectShell))
 	_DriverStartupSmokeInspectShell.Call()
@@ -1699,7 +1702,9 @@ if !ConfigTomlBootReadsRelease(ConfigurationFile)
 _DriverReady := true
 if _LLM_Menu_RuntimeActivated
 	_MenuStartupCommands.NotifyReady()
-_MenuPopulationPublished.Start()
+; Absent while the root waits for its watchdog, whose build then starts its own.
+if _MenuPopulationPublished is MenuPopulation
+	_MenuPopulationPublished.Start()
 _DriverBootPhase := "ready"
 ; The layout of the live pause state, as macOS applies once its boot settles. A
 ; quarantined smoke never touches the user's keyboard layout.

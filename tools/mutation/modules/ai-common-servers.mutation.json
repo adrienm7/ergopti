@@ -7,9 +7,10 @@
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
 			"tests": [
+				"{ergoptia.linux}/tests/unit/**/*.lua",
+				"{ai.package}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/network/**/*.lua",
-				"{ergoptia.linux}/tests/unit/menu/llm/*.lua",
-				"{ai.package}/tests/linux/unit/**/*.lua"
+				"{ergoptia.linux}/tests/unit/menu/llm/*.lua"
 			]
 		},
 		{
@@ -18,9 +19,10 @@
 				"{ai.package}/src/common/engine/{api,bootstrap,local_servers,ollama,runtimes}/**/*.lua"
 			],
 			"tests": [
+				"{ergoptia.macos}/tests/unit/**/*.lua",
+				"{ai.package}/tests/macos/unit/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/network/**/*.lua",
-				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/**/*.lua",
-				"{ai.package}/tests/macos/unit/**/*.lua"
+				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/**/*.lua"
 			]
 		}
 	],

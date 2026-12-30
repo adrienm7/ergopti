@@ -313,7 +313,7 @@ local function backup_vectors(helpers)
 			{ "/x.d/config", 3, "/x.d/config.pre-v3-S" }, { "/x/a.b.toml", 12, "/x/a.b.pre-v12-S.toml" },
 			{ "/x/.toml", 3, "/x/.toml.pre-v3-S" }, { "/x/config.toml", 1.5, "/x/config.pre-v1.5-S.toml" },
 			{ "/x/config.toml", "next", "/x/config.pre-vnext-S.toml" }, { "/x/config.toml", 6 / 2, "/x/config.pre-v3-S.toml" },
-			{ "/x/", 3, "/x/.pre-v3-S" },
+			{ "/x/", 3, "/x/.pre-v3-S" }, { "/x.d/", 3, "/x.d/.pre-v3-S" },
 		}) do
 			helpers.assert_eq(Engine.backup_path(case[1], case[2], "S"), case[3])
 		end
