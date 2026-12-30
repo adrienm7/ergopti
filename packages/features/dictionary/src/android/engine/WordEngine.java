@@ -286,7 +286,7 @@ public final class WordEngine {
 
 	/** Whether what was typed is this word with a letter held too long: nobody else's word, the user wrote it. */
 	private static boolean isRepeating(String typed, String word) {
-		if (typed == null || typed.length() <= word.length()) return false;
+		if (typed.length() <= word.length()) return false;
 		int at = 0;
 		for (int i = 0; i < typed.length(); i++) {
 			if (at < word.length() && typed.charAt(i) == word.charAt(at)) at++;
@@ -737,17 +737,10 @@ public final class WordEngine {
 		collectEdits(plain, BASE_LETTERS, null, new Edit() {
 			@Override
 			public void found(char[] word, int length, int cost) {
-				if (length == 0 || isPlain(word, length)) return;
 				for (int i = 0; i < length; i++) prefix[i] = (byte) word[i];
 				int best = likeliest(vocabulary, prefix, length);
 				if (best >= 0) found.keep(best, cost);
 				named.keep(prefix, length, cost, found);
-			}
-
-			private boolean isPlain(char[] word, int length) {
-				if (length != plain.length()) return false;
-				for (int i = 0; i < length; i++) if (word[i] != plain.charAt(i)) return false;
-				return true;
 			}
 		});
 	}
