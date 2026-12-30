@@ -12,7 +12,7 @@
  * 1. One vector table: the canonical order is common/updater/data/
  *    version.js, an ES module a page cannot load as a plain script. This port
  *    replays the same common/updater/data/version_vectors.json in
- *    tools/test/test-version-compare-contract.cjs, like the Lua and AHK ports.
+ *    {tools.test}/test-version-compare-contract.cjs, like the Lua and AHK ports.
  * 2. Fail closed: a tag that is not semver orders as equal (0), so a page never
  *    calls a release older or newer on a guess.
  * 3. Exact cores: parse hands back the three core fields as the digits it read,

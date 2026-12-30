@@ -1,4 +1,4 @@
-# Shortcut-key fixture (tools/test/test-layout-shortcut-keys.cjs): each key's
+# Shortcut-key fixture ({tools.test}/test-layout-shortcut-keys.cjs): each key's
 # shortcut_key carried natively. KeyQ and KeyA name each other (an exact
 # exchange on Windows), KeyZ names KeyC (KeyC's own Windows shortcuts move),
 # KeyX names KeyC too (macOS and XKB carry it, Windows refuses a second claim),

@@ -16,6 +16,21 @@ from pathlib import Path
 import subprocess
 import tempfile
 import tomllib
+import sys
+
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
 
 SOURCE = """[karabiner]
 integration_enabled = false
@@ -76,16 +91,16 @@ EXPECTED = {
     "tap_holds": {"timeout_ms": 1234},
 }
 
-OWNER_PROBE = r"""
+OWNER_PROBE = rf"""
 local root, path = assert(arg[1]), assert(arg[2])
-package.path = root .. "/apps/ergoptia/src/macos/?.lua;"
-    .. root .. "/apps/ergoptia/src/macos/?/init.lua;"
-    .. root .. "/apps/ergoptia/src/macos/tests/stubs/?.lua;"
-    .. root .. "/apps/ergoptia/src/common/?.lua;"
-    .. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
+package.path = root .. "/{rel("ergoptia.macos")}/?.lua;"
+    .. root .. "/{rel("ergoptia.macos")}/?/init.lua;"
+    .. root .. "/{rel("ergoptia.macos")}/tests/stubs/?.lua;"
+    .. root .. "/{rel("ergoptia.shared")}/?.lua;"
+    .. root .. "/{rel("ergoptia.shared")}/?/init.lua;" .. package.path
 local helpers = require("tests.helpers")
 local Config = helpers.load_with_stubs("keyboard.engine.runtime.config")
-local candidate = Config.build_default_state({ { id = "tab" } }, {})
+local candidate = Config.build_default_state({{ {{ id = "tab" }} }}, {{}})
 candidate.enabled = nil
 candidate.tap_hold_timeout_ms = 1234
 local saved, detail, receipt = Config.save_user_config(candidate, path)

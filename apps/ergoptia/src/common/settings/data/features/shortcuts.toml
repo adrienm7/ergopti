@@ -2,7 +2,7 @@
 # Companion manifest defining keyboard shortcut bindings for each driver.
 #
 # ============================== STATUS: UNREAD ==============================
-# NOTHING READS THIS FILE. Its generator `tools/codegen/codegen-shortcuts.cjs`
+# NOTHING READS THIS FILE. Its generator `{tools.codegen}/codegen-shortcuts.cjs`
 # and both of its outputs (`windows/_generated/shortcuts_bindings.ahk`,
 # `macos/_generated/shortcuts_bindings.lua`) were deleted on 2026-06-13 in
 # commit 794204fe6 as dead code; this data file was left behind. A repo-wide

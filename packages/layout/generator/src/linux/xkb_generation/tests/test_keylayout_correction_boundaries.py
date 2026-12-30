@@ -8,7 +8,21 @@ import subprocess
 import sys
 import unittest
 
-SOURCE_REL = "packages/layout/generator/src/macos/keylayout_generation/keylayout_correction.py"
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
+SOURCE_REL = rel("generator", "src/macos/keylayout_generation/keylayout_correction.py")
 ROOT = next(
     parent
     for parent in Path(__file__).resolve().parents

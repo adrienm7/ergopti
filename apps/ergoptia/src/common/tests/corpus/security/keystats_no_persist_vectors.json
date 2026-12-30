@@ -114,7 +114,7 @@
 		{
 			"id": "SEC-007",
 			"category": "normal_field",
-			"description": "Typing ordinary text in a normal field produces a typing entry with n-gram stats. The 'text' column holds the plaintext burst — this is an accepted design trade-off (see docs/security/keystats_privacy.md §3).",
+			"description": "Typing ordinary text in a normal field produces a typing entry with n-gram stats. The 'text' column holds the plaintext burst — this is an accepted design trade-off (see {docs}/security/keystats_privacy.md §3).",
 			"input": {
 				"is_secure_field": false,
 				"is_private_window": false,

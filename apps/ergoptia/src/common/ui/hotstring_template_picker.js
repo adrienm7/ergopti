@@ -16,12 +16,12 @@
  *
  * FEATURES & RATIONALE:
  * 1. One source: nothing is listed by hand; the catalogue covers the registry
- *    exactly (tools/test/test-hotstring-template-picker.cjs fails otherwise).
+ *    exactly ({tools.test}/test-hotstring-template-picker.cjs fails otherwise).
  * 2. Honest availability: a variable the OS cannot provide stays listed, greyed,
  *    with the reason, never silently hidden.
  * 3. Previews use sample values; the user's clipboard and screen are never read.
  *
- * Contract: packages/features/hotstrings/docs/hotstring-templates.md.
+ * Contract: {hotstrings}/docs/hotstring-templates.md.
  * ==============================================================================
  */
 

@@ -54,7 +54,7 @@ install_from() { # tree log
 	cp -r "$1/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
-	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+	cp "$1/${P_TOOLS_BUILD}/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 	as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "$2" 2>&1
 }
@@ -74,7 +74,7 @@ say "=== Reinstall over an older tree ==="
 OLDER="$(mktemp -d)"
 cp -a "${SRC}/." "${OLDER}/"
 printf -- '-- A driver file the newer version no longer ships.\nreturn {}\n' \
-	> "${OLDER}/apps/ergoptia/${EXTRA}"
+	> "${OLDER}/${P_ERGOPTIA}/${EXTRA}"
 check "the older version installs" install_from "${OLDER}" "${RECEIPTS}/reinstall-older.log"
 check "the older tree ships ${EXTRA}" test -f "${LIB_ROOT}/${EXTRA}"
 rm -rf "${OLDER}"

@@ -742,7 +742,7 @@ td > a:only-child {
    1280 px window) has no room for the release list beside the notes: the
    list goes above them, the document grows with its content and scrolls, and
    the release's name and the buttons wrap instead of passing the content's
-   hidden edge (tools/test/browser/app-windows-zoom). */
+   hidden edge ({tools.test}/browser/app-windows-zoom). */
 @media (max-width: 37.5em) {
 	html,
 	body {

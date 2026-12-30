@@ -16,7 +16,7 @@
  *    the model turns them into the same state machine a .keylayout carries.
  * 2. A null cell types nothing on that layer.
  * 3. The ids share the registry's namespace; the registry may not use them
- *    (tools/test/test-layout-composer-model.cjs pins it).
+ *    ({tools.test}/test-layout-composer-model.cjs pins it).
  * ==============================================================================
  */
 

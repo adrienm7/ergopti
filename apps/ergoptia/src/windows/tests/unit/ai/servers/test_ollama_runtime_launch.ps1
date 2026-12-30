@@ -90,7 +90,7 @@ $script:HttpCalls = 0
 $script:LastStart = $null
 
 # The proxy captures are opaque to this model: the lookup itself is replayed
-# by tools/test/test-windows-route-plan.cjs. These stubs record the hand-off.
+# by {tools.test}/test-windows-route-plan.cjs. These stubs record the hand-off.
 $script:VendorDirectory = 'C:\bundled\vendor'
 $script:VendorSha256 = 'd' * 64
 $script:ProxyPolicyPath = 'C:\bundled\proxy_policy.json'

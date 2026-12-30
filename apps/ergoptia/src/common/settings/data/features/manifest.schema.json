@@ -240,7 +240,7 @@
 				},
 				"family": {
 					"enum": ["feature", "setting"],
-					"description": "A feature changes the keyboard or the behavior: its default is neutral and its recommended value is the Ergopti setup. A setting says how a feature works once active: its recommended value equals its default. tools/lib/features/feature-family-rule.cjs holds the rule."
+					"description": "A feature changes the keyboard or the behavior: its default is neutral and its recommended value is the Ergopti setup. A setting says how a feature works once active: its recommended value equals its default. {tools.lib}/features/feature-family-rule.cjs holds the rule."
 				},
 				"rule_exception": {
 					"type": "string",
@@ -328,7 +328,7 @@
 							"uniqueItems": true
 						}
 					},
-					"description": "What the feature needs outside its driver, per OS it is available on (hs = macos, ahk = windows), as ids of requirements.toml; an empty list means nothing external. tools/test/test-feature-requirements.cjs derives the same lists from the drivers and fails on any difference."
+					"description": "What the feature needs outside its driver, per OS it is available on (hs = macos, ahk = windows), as ids of requirements.toml; an empty list means nothing external. {tools.test}/test-feature-requirements.cjs derives the same lists from the drivers and fails on any difference."
 				},
 				"choice_values": {
 					"type": "array",

@@ -189,7 +189,7 @@ cp "${SRC}/package.json" "${E2E_HOME}/ergopti/"
 # Source installs require the reviewed canonical builder, not a host binary.
 # Its explicit source/output arguments need no other tools-tree files.
 mkdir -p "${E2E_HOME}/ergopti/tools/build"
-cp "${SRC}/tools/build/build-linux-native-output.sh" "${E2E_HOME}/ergopti/tools/build/"
+cp "${SRC}/${P_TOOLS_BUILD}/build-linux-native-output.sh" "${E2E_HOME}/ergopti/tools/build/"
 chown -R "${E2E_USER}" "${E2E_HOME}/ergopti"
 
 as_user() {

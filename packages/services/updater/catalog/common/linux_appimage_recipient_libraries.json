@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "The shared libraries an ELF file of the Linux AppImage may need without the image carrying them: the recipient's own. Everything else a bundled ELF file needs must be in the image. tools/build/check-elf-needed-closure.cjs reads this file; a library added here needs a reason a reviewer can check, because the image then stops being self-contained for it.",
+	"description": "The shared libraries an ELF file of the Linux AppImage may need without the image carrying them: the recipient's own. Everything else a bundled ELF file needs must be in the image. {tools.build}/check-elf-needed-closure.cjs reads this file; a library added here needs a reason a reviewer can check, because the image then stops being self-contained for it.",
 	"baseline": {
 		"glibc": "2.35",
 		"reference_image": "ubuntu:22.04",

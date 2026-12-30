@@ -14,7 +14,7 @@
 #      (phys_keyboard.lua, uinput) stand in for the desktop and the hardware;
 #      the unit's only change is a drop-in pinning --device to that keyboard,
 #      because the finder rightly skips uinput sources as synthetic;
-#   3. systemd restart: tools/control/request_driver_reload.sh asks the
+#   3. systemd restart: {tools}/control/request_driver_reload.sh asks the
 #      running unit to reload; the restarter takes the unit path, the real
 #      user manager restarts the unit, and the successor (a new MainPID in the
 #      unit) completes the request; keys flow through the successor;
@@ -114,7 +114,7 @@ mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_RE
 cp -r "${SRC}/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
-cp "${SRC}/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+cp "${SRC}/${P_TOOLS_BUILD}/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
 chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 if as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "${RECEIPTS}/install.log" 2>&1; then
 	ok "install.sh exited 0 with a reachable user manager"
@@ -138,7 +138,7 @@ FIFO="$(mktemp -u /tmp/ergopti-phys-ctl.XXXXXX)"
 mkfifo -m 600 "${FIFO}"
 NODE_FILE="$(mktemp /tmp/ergopti-phys-node.XXXXXX)"
 PROBES="$(mktemp -d /tmp/ergopti-phys-probes.XXXXXX)"
-DRIVER="${SRC}/apps/ergoptia/src/linux"
+DRIVER="${SRC}/${P_ERGOPTIA_LINUX}"
 (cd "${DRIVER}" && LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;' \
 	exec luajit tests/hardware/layouts/phys_keyboard.lua "${NODE_FILE}" "${FIFO}" "${PROBES}") \
 	> "${RECEIPTS}/keyboard.log" 2>&1 &
@@ -182,7 +182,7 @@ say "  ..   baseline: $(probe_wait baseline)"
 check "baseline input latency" probe_holds baseline
 
 request_reload() { # receipt file
-	as_user "sh ${SRC}/tools/control/request_driver_reload.sh ${RELOAD_TIMEOUT_SECONDS}" > "$1" 2>&1
+	as_user "sh ${SRC}/${P_TOOLS}/control/request_driver_reload.sh ${RELOAD_TIMEOUT_SECONDS}" > "$1" 2>&1
 }
 json_field() { sed -n "s/.*\"$2\":\([0-9]*\).*/\1/p" "$1" | head -1; }
 json_state() { LC_ALL=C sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p' "$1" | head -1; }

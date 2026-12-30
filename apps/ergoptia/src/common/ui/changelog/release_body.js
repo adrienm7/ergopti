@@ -28,7 +28,7 @@
 	'use strict';
 
 	// Section names CI may emit, in the order it emits them. The CI workflow is
-	// pinned to this list by tools/test/test-release-notes-assets-are-uploaded.cjs.
+	// pinned to this list by {tools.test}/test-release-notes-assets-are-uploaded.cjs.
 	var SECTION_NAMES = ['intro', 'downloads', 'changelog', 'footer'];
 
 	var FENCE = /^ {0,3}(`{3,}|~{3,})/;

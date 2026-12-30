@@ -46,7 +46,7 @@
 # `repeatable = true` means the repeat count set by repeat_count:<N> applies:
 # the LAST chord of the resolution is sent N times. `catalogue = true` means the
 # id is the same action as [sg_actions.<id>] in common/shortcuts/data/actions/
-# actions.toml; tools/test/test-layer-actions-vocabulary.cjs pins every such
+# actions.toml; {tools.test}/test-layer-actions-vocabulary.cjs pins every such
 # resolution to the keystroke the catalogue emits for that OS. An OS listed in
 # `catalogue_divergence` deliberately resolves differently, and the comment on
 # that action says why.

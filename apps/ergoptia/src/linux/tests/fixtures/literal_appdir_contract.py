@@ -9,6 +9,20 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 source = Path(sys.argv[1]).resolve()
 repo = source.parents[3]
 luajit = shutil.which("luajit")
@@ -115,17 +129,17 @@ test -z "${ERGOPTI_LITERAL_NATIVE_MODULES:-}"
         if path.is_symlink():
             path.unlink()
     shutil.copy2(
-        repo / "tools/build/templates/linux-portable-runtime-env.sh",
+        repo / rel("tools.build", "templates/linux-portable-runtime-env.sh"),
         driver / "network-runtime-env.sh",
     )
     run(
         [
             "node",
-            repo / "tools/build/render-appimage-libc-preflight.cjs",
+            repo / rel("tools.build", "render-appimage-libc-preflight.cjs"),
             driver / "libc-preflight.sh",
         ]
     )
-    builder = (repo / "tools/build/build-linux-appimage.sh").read_text()
+    builder = (repo / rel("tools.build", "build-linux-appimage.sh")).read_text()
     apprun = builder.split("cat > \"$APPDIR/AppRun\" << 'APPRUN_EOF'\n", 1)[1].split(
         "\nAPPRUN_EOF", 1
     )[0]

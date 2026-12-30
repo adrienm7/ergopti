@@ -10,6 +10,21 @@ import sqlite3
 import subprocess
 import tempfile
 import time
+import sys
+
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent
@@ -80,7 +95,7 @@ def main():
     output.mkdir(mode=0o700)
     original_connect = sqlite3.connect
     original_popen = subprocess.Popen
-    source = root / "tools/diagnostics/hs274_persistence_test.py"
+    source = root / rel("tools", "diagnostics/hs274_persistence_test.py")
     spec = importlib.util.spec_from_file_location("rollover_unmodified_sqlite_bridge", source)
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)

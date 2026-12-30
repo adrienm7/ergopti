@@ -20,10 +20,24 @@ import native_fixture_family as policy
 
 from native_fixture_family import Family
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 
 DRIVER = Path(__file__).resolve().parents[3]
 SUPERVISOR = Path(__file__).with_name("native_fixture_family.py")
-WRAPPER = DRIVER.parents[3] / "tools/test/run-linux-window-switch-receipts.cjs"
+WRAPPER = DRIVER.parents[3] / rel("tools.test", "run-linux-window-switch-receipts.cjs")
 
 
 def policy_controls():

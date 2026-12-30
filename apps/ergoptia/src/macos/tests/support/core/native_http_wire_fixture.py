@@ -27,6 +27,20 @@ import threading
 import time
 import uuid
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 
 # An explicit private media type: CFNetwork does not sniff a declared body type.
 WIRE_BODY_TYPE = "application/x-ergopti-native-wire"
@@ -112,9 +126,7 @@ class WireFixture:
             if native:
                 if sys.platform != "darwin":
                     raise FixtureFailure("Native wire acceptance requires macOS")
-                helper = (
-                    Path(__file__).resolve().parents[7] / "tools/diagnostics/macos_owned_process.py"
-                )
+                helper = repo_root() / rel("tools", "diagnostics/macos_owned_process.py")
                 spec = importlib.util.spec_from_file_location("wire_owned_native", helper)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)

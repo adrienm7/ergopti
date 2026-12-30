@@ -7,7 +7,7 @@
  * Carries a layout source's `keys.<physical>.shortcut_key` into a Windows
  * keyboard layout: Windows matches Ctrl, Alt and Win shortcuts on the virtual
  * key a physical key sends, so the key takes the virtual key of the key it
- * names. The KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs) and
+ * names. The KLC generator ({generator}/src/common/windows-keyboard-layout.cjs) and
  * the DLL tables (source.cjs) both apply this one rule.
  *
  * FEATURES & RATIONALE:

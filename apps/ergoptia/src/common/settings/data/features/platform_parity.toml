@@ -1,9 +1,9 @@
 # common/settings/data/features/platform_parity.toml
 # What the platform parity table ({ergoptia.docs}/platform-parity-table.md) cannot derive
-# from the catalogues by itself. tools/lib/features/platform-parity.cjs reads it and
-# tools/test/test-linux-feature-parity.cjs fails on any entry that is missing,
+# from the catalogues by itself. {tools.lib}/features/platform-parity.cjs reads it and
+# {tools.test}/test-linux-feature-parity.cjs fails on any entry that is missing,
 # unused or untrue. Regenerate the table with
-# `node tools/codegen/settings/codegen-platform-parity.cjs`.
+# `node {tools.codegen}/settings/codegen-platform-parity.cjs`.
 #
 # [reasons."<locale key>"]
 #   Every reason key a non-supported cell carries (a feature's reason_key or
@@ -371,15 +371,15 @@ technical = "Linux applies the number-row choice live only where the session let
 # Layer entries are data: each driver's layer engine resolves the keystroke the
 # vocabulary gives for its OS.
 [kind_owners.windows.layer]
-file = "apps/ergoptia/src/windows/keyboard/engine/layers/loader.ahk"
+file = "{ergoptia.windows}/keyboard/engine/layers/loader.ahk"
 token = '== "keystroke:"'
 
 [kind_owners.macos.layer]
-file = "apps/ergoptia/src/common/layouts/engine/layers/layers.lua"
+file = "{ergoptia.shared}/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
 
 [kind_owners.linux.layer]
-file = "apps/ergoptia/src/common/layouts/engine/layers/layers.lua"
+file = "{ergoptia.shared}/layouts/engine/layers/layers.lua"
 token = '== "keystroke:"'
 
 # The kinds of key are the shared policy's: Windows reads the section as a whole.
@@ -390,139 +390,139 @@ token = '_CapsWordAutoOffDeclaredKinds("shortcuts.caps_word.keys")'
 # Hotstring sections are toggled by name: the catalogue loader of each Lua
 # driver asks for any section, so no file spells each one.
 [section_owners.macos."hotstrings.autocorrection"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.distances_reduction"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.sfbs_reduction"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.rolls"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.magic_key"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_distancesreduction"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_autocorrection"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.french_magickey"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.english_autocorrection"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.english_magickey"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.macos."hotstrings.personal"]
-file = "apps/ergoptia/src/macos/hotstrings/engine/expander/registry_index.lua"
+file = "{ergoptia.macos}/hotstrings/engine/expander/registry_index.lua"
 token = "function M.is_section_enabled(group_name, section_name)"
 
 [section_owners.linux."hotstrings.distances_reduction"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.sfbs_reduction"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.rolls"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.magic_key"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_distancesreduction"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_autocorrection"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.french_magickey"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.english_autocorrection"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.english_magickey"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.personal"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 [section_owners.linux."hotstrings.autocorrection"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/catalogue/config.lua"
+file = "{ergoptia.linux}/hotstrings/engine/catalogue/config.lua"
 token = "function M.is_section_enabled(category, section)"
 
 # The Windows driver registers each catalogue section in its file's [_meta]
 # order (2026-12-04), so no file spells the sections one by one either.
 [section_owners.windows."hotstrings.autocorrection"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.french_autocorrection"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.english_autocorrection"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/autocorrection.ahk"
 token = "HotstringsSectionFeature(Category, Section) {"
 
 [section_owners.windows."hotstrings.magic_key"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.french_magickey"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.english_magickey"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/helpers.ahk"
 token = "_RegisterTextExpansionSections() {"
 
 [section_owners.windows."hotstrings.personal"]
-file = "apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal.ahk"
+file = "{ergoptia.windows}/hotstrings/engine/catalogue/personal.ahk"
 token = "HotstringsLoadPersonalSections() {"
 
 # The dynamic families are the manifest's rule families, read in one list.
 [section_owners.linux."hotstrings.dynamic"]
-file = "apps/ergoptia/src/linux/hotstrings/engine/dynamic/manager.lua"
+file = "{ergoptia.linux}/hotstrings/engine/dynamic/manager.lua"
 token = "get_dynamic_hotstring_families()"
 
 # Shortcut slots are named by per-OS prefixes, never one by one.
 [section_owners.windows."shortcuts.keyboard"]
-file = "apps/ergoptia/src/windows/settings/engine/io.ahk"
+file = "{ergoptia.windows}/settings/engine/io.ahk"
 token = "KeyboardShortcutAssignments[Slot] := Action"
 
 [section_owners.macos."shortcuts.keyboard"]
-file = "apps/ergoptia/src/common/shortcuts/engine/slot_roles_data.lua"
+file = "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "macos", prefix = "secondary_", roles = { "secondary" } }'
 
 [section_owners.linux."shortcuts.keyboard"]
-file = "apps/ergoptia/src/common/shortcuts/engine/slot_roles_data.lua"
+file = "{ergoptia.shared}/shortcuts/engine/slot_roles_data.lua"
 token = '{ driver = "linux", prefix = "primary_", roles = { "primary" } }'
 
 # The triggers bound out of the box are read whole, by their section: the shared
@@ -540,37 +540,37 @@ file = "{ergoptia.shared}/shortcuts/engine/sequences/config.lua"
 token = 'manifest_rows(KEY.SHORTCUTS_SEQUENCES)'
 
 [section_owners.macos."shortcuts.tap_keys"]
-file = "apps/ergoptia/src/macos/shortcuts/engine/tap_keys.lua"
+file = "{ergoptia.macos}/shortcuts/engine/tap_keys.lua"
 token = 'keys_rel_path = "shortcuts/data/actions/tap_keys.json",'
 
 [section_owners.linux."shortcuts.tap_keys"]
-file = "apps/ergoptia/src/linux/shortcuts/engine/tap_keys.lua"
+file = "{ergoptia.linux}/shortcuts/engine/tap_keys.lua"
 token = 'keys_rel_path = "shortcuts/data/actions/tap_keys.json",'
 
 [section_owners.windows."shortcuts.key_combination_taps"]
-file = "apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk"
+file = "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk"
 token = 'SectionPath == "shortcuts.key_combination_taps"'
 
 [section_owners.linux."shortcuts.key_combination_taps"]
-file = "apps/ergoptia/src/common/tap_hold/engine/key_combinations.lua"
+file = "{ergoptia.shared}/tap_hold/engine/key_combinations.lua"
 token = 'TAP_SECTION = "shortcuts.key_combination_taps",'
 
 # Gesture slots come from the shared slot catalogue.
 [section_owners.linux.gestures]
-file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
+file = "{ergoptia.linux}/gestures/engine/manager.lua"
 token = "M.SINGLE_SLOTS = copy_list(Catalogue.slots.single)"
 
 [section_owners.linux."gestures.modes"]
-file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
+file = "{ergoptia.linux}/gestures/engine/manager.lua"
 token = "local _modes, _sensitivities = {}, {}"
 
 [section_owners.linux."gestures.sensitivities"]
-file = "apps/ergoptia/src/linux/gestures/engine/manager.lua"
+file = "{ergoptia.linux}/gestures/engine/manager.lua"
 token = "local _modes, _sensitivities = {}, {}"
 
 # The four emulated rows are read by a name built from the row id.
 [owners.windows."layout.pause_switch_enabled"]
-file = "apps/ergoptia/src/windows/layouts/engine/emulation/pause_layout_switch.ahk"
+file = "{ergoptia.windows}/layouts/engine/emulation/pause_layout_switch.ahk"
 token = "PauseSwitchPolicyTarget(PauseLayoutSwitch_Settings(Features), Event)"
 
 

@@ -9,7 +9,7 @@ pass:
    keymap no longer downloads it, and setxkbmap still invalidates what it
    reuses) and layouts/run_keymap_native_dump.lua (a resolve serializes the keymap in
    process instead of forking xkbcomp, parsed alike on five layouts).
-2. tools/bench/linux-session-bench.py --budgets, reduced: spawn to ready, key
+2. {tools}/bench/linux-session-bench.py --budgets, reduced: spawn to ready, key
    press to output, tap-hold release to tap, typing per replacement character,
    and tray submenu and root re-opens, each against its budget.
 

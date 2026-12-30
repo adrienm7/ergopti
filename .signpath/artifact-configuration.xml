@@ -3,7 +3,7 @@
   .signpath/artifact-configuration.xml
 
   SignPath artifact configuration "ergoptiplus-exe", the slug that
-  .github/workflows/ci-windows.yml submits. SignPath stores the active copy in
+  {github.workflows}/ci-windows.yml submits. SignPath stores the active copy in
   its project settings; this file is the reviewed source to paste there. The
   slug keeps the name it was created with on SignPath: renaming it would need
   a new artifact configuration there, while the content below is all that

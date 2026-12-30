@@ -11,10 +11,24 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 
 def run_campaign(root, lua, output, mode):
-    fixture = (
-        root / "apps/ergoptia/src/macos/tests/support/keystats/cold_rollover_context_process.lua"
+    fixture = root / rel(
+        "ergoptia.macos", "tests/support/keystats/cold_rollover_context_process.lua"
     )
     report = dict(verdict="UNVERIFIED", native_receipts=[], warm=None, cold=None)
     temporary = None
@@ -24,7 +38,7 @@ def run_campaign(root, lua, output, mode):
             stream.write(json.dumps(value) + "\n")
 
     spec = importlib.util.spec_from_file_location(
-        "cold_context_sqlite_bridge", root / "tools/diagnostics/hs274_persistence_test.py"
+        "cold_context_sqlite_bridge", root / rel("tools", "diagnostics/hs274_persistence_test.py")
     )
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)

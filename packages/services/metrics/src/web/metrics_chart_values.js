@@ -9,7 +9,7 @@
 // do (WCAG 2.1.1, 1.4.13). This plugin writes, next to every chart, a
 // disclosure listing the same values in the same words, the tooltip's own
 // title and label callbacks, and points the canvas at it
-// (data-keyboard-equivalent, read by tools/test/lib/keyboard-operability.cjs).
+// (data-keyboard-equivalent, read by {tools.test}/lib/keyboard-operability.cjs).
 //
 // FEATURES & RATIONALE:
 // 1. Same words as the tooltip: each value is the text the chart's resolved

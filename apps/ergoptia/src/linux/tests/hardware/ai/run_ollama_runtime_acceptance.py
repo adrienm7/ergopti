@@ -21,6 +21,20 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
+
 # The application's XDG folder, from the products manifest (maintainer decision, 2026-12-16).
 APP_FOLDER = json.loads(
     (
@@ -339,9 +353,9 @@ def build_and_run(repository, hardware, command):
     assert command[1] == str(hardware / "ai/run_ollama_runtime_acceptance.lua")
     assert command[2] == str(repository) and 0 < int(command[3]) < 65536
     _boundary_marker("build-admission")
-    driver = repository / "apps/ergoptia/src/linux"
+    driver = repository / rel("ergoptia.linux")
     source_directory = driver / "updater/native"
-    script = repository / "tools/build/build-linux-native-output.sh"
+    script = repository / rel("tools.build", "build-linux-native-output.sh")
     inputs = [
         script,
         source_directory / "archive_publication.c",
@@ -447,14 +461,14 @@ def build_and_run(repository, hardware, command):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[7])
+    parser.add_argument("--repository", type=Path, default=repo_root())
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--lua", choices=["luajit", "lua5.4"], default="luajit")
     parser.add_argument("--child-command", nargs=argparse.REMAINDER)
     parser.add_argument("--build-and-run", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     repository = args.repository.resolve()
-    hardware = repository / "apps/ergoptia/src/linux/tests/hardware"
+    hardware = repository / rel("ergoptia.linux", "tests/hardware")
     if args.child_command is not None:
         spec = importlib.util.spec_from_file_location(
             "owned_subreaper", hardware / "core/run_native_subreaper.py"
@@ -500,16 +514,14 @@ def main():
         assert os.uname().machine in ("x86_64", "amd64"), (
             "frozen official amd64 expectations required"
         )
-        catalogue = repository / "apps/ergoptia/src/common/ai/data/models.json"
+        catalogue = repository / rel("ai", "data/models.json")
         assert canonical_model(json.loads(catalogue.read_text())), (
             "canonical model identity required"
         )
-        pins = json.loads(
-            (repository / "apps/ergoptia/src/common/ai/data/ollama_release.json").read_text()
-        )
+        pins = json.loads((repository / rel("ai", "data/ollama_release.json")).read_text())
         asset = pins["assets"]["linux-amd64"]
         # unpacked_bytes is the repository's own measure of the archive
-        # (tools/build/pin-ollama-release.cjs, OLL-14), not an official field:
+        # ({tools.build}/pin-ollama-release.cjs, OLL-14), not an official field:
         # it is admitted by shape, the official fields stay frozen here.
         assert (
             pins["version"] == "0.40.6"
@@ -550,20 +562,18 @@ def main():
             OLLAMA_MODELS=str(root / "models"),
             ERGOPTI_MODEL_RECEIPT_DIR=str(root),
         )
-        subjects = set((repository / "apps/ergoptia/src/linux").rglob("*.lua"))
-        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.lua"))
-        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.json"))
-        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.toml"))
-        subjects.update(
-            (repository / "apps/ergoptia/src/common/core/i18n/data/locales").glob("*.json")
-        )
+        subjects = set((repository / rel("ergoptia.linux")).rglob("*.lua"))
+        subjects.update((repository / rel("ergoptia.shared")).rglob("*.lua"))
+        subjects.update((repository / rel("ergoptia.shared")).rglob("*.json"))
+        subjects.update((repository / rel("ergoptia.shared")).rglob("*.toml"))
+        subjects.update((repository / rel("i18n", "data/locales")).glob("*.json"))
         subjects.update(
             [
                 Path(__file__).resolve(),
                 hardware / "core/run_native_subreaper.py",
-                repository / "tools/build/build-linux-native-output.sh",
-                repository / "apps/ergoptia/src/linux/updater/native/archive_publication.c",
-                repository / "apps/ergoptia/src/linux/updater/native/archive_publication.h",
+                repository / rel("tools.build", "build-linux-native-output.sh"),
+                repository / rel("ergoptia.linux", "updater/native/archive_publication.c"),
+                repository / rel("ergoptia.linux", "updater/native/archive_publication.h"),
             ]
         )
 

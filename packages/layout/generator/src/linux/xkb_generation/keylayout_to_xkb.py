@@ -4,7 +4,7 @@ This converter regenerates the shipped Ergopti files (generate_xkb_files.py) and
 is the reference the Linux driver's Lua converter (common/layouts/engine/
 xkb_converter.lua, which installs a registry layout on the user's machine) is
 compared with, byte for byte, on every registry and archived layout
-(tools/test/test-keylayout-canonical-parity.cjs). Change the two together. It
+({tools.test}/test-keylayout-canonical-parity.cjs). Change the two together. It
 must stay standard-library only and importable by the oldest Python the
 installers support (3.8).
 

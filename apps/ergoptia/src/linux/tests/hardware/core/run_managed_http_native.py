@@ -22,6 +22,21 @@ import tempfile
 import threading
 import time
 import unittest
+import sys
+
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel  # noqa: E402  (the generated projection)
+
+sys.path.pop(0)
 
 
 LEGACY_CURL = "/usr/bin/curl"
@@ -280,7 +295,7 @@ def stage_tree(temp):
         raise RuntimeError("Final composition source freeze changed")
     entries = json.loads(manifest.read_text())["files"]
     base = temp / "ergopti_plus"
-    immutable = REPOSITORY / "apps/ergoptia/src"
+    immutable = REPOSITORY / rel("ergoptia", "src")
     receipt = json.loads((REPOSITORY / "SOURCE-RECEIPT.json").read_text())
     if (
         receipt["dependency_commit"] != EXPECTED_DEPENDENCY_COMMIT
@@ -1592,8 +1607,8 @@ if __name__ == "__main__":
     EXPECTED_NATIVE_SHA256 = args.expected_native_sha256
     DEPENDENCY_INVENTORY = args.dependency_inventory.resolve(strict=True)
     CONTROL, REPOSITORY = args.control.resolve(strict=True), args.repository.resolve(strict=True)
-    admitted_control = (
-        REPOSITORY / "apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.lua"
+    admitted_control = REPOSITORY / rel(
+        "ergoptia.linux", "tests/hardware/core/run_managed_http_native.lua"
     )
     if (
         CONTROL != admitted_control

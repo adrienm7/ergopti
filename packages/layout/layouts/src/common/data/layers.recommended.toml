@@ -15,7 +15,7 @@
 # The `all` table reproduces key for key the Windows layer as it was written by
 # hand before the drivers generated it from layer files, frozen in
 # windows/tests/fixtures/nav_layer_golden.json;
-# tools/test/test-nav-layer-recommended-golden.cjs fails on any difference. The
+# {tools.test}/test-nav-layer-recommended-golden.cjs fails on any difference. The
 # number row, Space and Tab mean different things on each OS, so they live in
 # the OS tables: a repeat count on Windows and Linux, F1-F12, Spotlight and
 # window cycling on macOS. macOS also keeps Escape on the right

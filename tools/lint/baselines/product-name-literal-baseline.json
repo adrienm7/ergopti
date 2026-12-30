@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 1667,
-		"total": 7805,
-		"app": 7240,
+		"files": 1650,
+		"total": 7367,
+		"app": 6802,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -57,9 +57,6 @@
 		"apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml": {
 			"app": 18
 		},
-		"apps/ergoptia/src/common/core/logger/data/vocabulary.json": {
-			"app": 4
-		},
 		"apps/ergoptia/src/common/core/logger/engine/init.lua": {
 			"app": 1
 		},
@@ -89,9 +86,6 @@
 		},
 		"apps/ergoptia/src/common/core/ports/TrayMenu.spec.js": {
 			"app": 1
-		},
-		"apps/ergoptia/src/common/core/ports/adapters.json": {
-			"app": 55
 		},
 		"apps/ergoptia/src/common/core/text/data/app_metadata.json": {
 			"app": 1
@@ -130,7 +124,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/common/menu/data/menu.toml": {
-			"app": 4,
+			"app": 3,
 			"lab": 3
 		},
 		"apps/ergoptia/src/common/platform/input/keycodes/core.lua": {
@@ -157,9 +151,6 @@
 		"apps/ergoptia/src/common/settings/data/config_schema/tap_hold.schema.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
-			"app": 218
-		},
 		"apps/ergoptia/src/common/settings/data/features/manifest.schema.json": {
 			"app": 1
 		},
@@ -168,9 +159,6 @@
 		},
 		"apps/ergoptia/src/common/settings/data/features/pause_switch_policy.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/common/settings/data/features/platform_parity.toml": {
-			"app": 44
 		},
 		"apps/ergoptia/src/common/settings/data/features/shortcuts.toml": {
 			"app": 1
@@ -313,9 +301,6 @@
 		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_released_v16_refused/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/common/tests/corpus/contract_conversion_ledger.json": {
-			"app": 50
-		},
 		"apps/ergoptia/src/common/tests/corpus/diagnostics/error_report_vectors.json": {
 			"app": 3
 		},
@@ -451,9 +436,6 @@
 		"apps/ergoptia/src/common/ui/layout_editor_window/style.css": {
 			"lab": 2
 		},
-		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
-			"app": 1
-		},
 		"apps/ergoptia/src/common/ui/onboarding/index.html": {
 			"app": 1
 		},
@@ -524,7 +506,6 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/desktop_activation.py": {
-			"app": 1,
 			"reverse_dns": 1
 		},
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/install.sh": {
@@ -599,7 +580,7 @@
 			"app": 3
 		},
 		"apps/ergoptia/src/linux/tests/distro/run_in_docker.sh": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/linux/tests/fixtures/core/native_logger_dst_retention.lua": {
 			"app": 1
@@ -618,9 +599,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/hardware/ai/run_model_browser_runtime_webkit.sh": {
 			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py": {
-			"app": 11
 		},
 		"apps/ergoptia/src/linux/tests/hardware/clipboard/run_clipboard_owner_wayland.sh": {
 			"app": 1
@@ -659,21 +637,18 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py": {
-			"app": 4
+			"app": 3
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_capture_completion.c": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_native_path_literal_receipts.py": {
 			"app": 2
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_secure_focus_watch.py": {
-			"app": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/core/run_sqlite_kc_hold_consumers.cjs": {
 			"app": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/core/run_sqlite_raw_coherence.py": {
@@ -735,12 +710,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/hardware/layouts/run_typing_live.lua": {
 			"app": 8
-		},
-		"apps/ergoptia/src/linux/tests/hardware/layouts/run_xi2_luajit_diagnostic.py": {
-			"app": 8
-		},
-		"apps/ergoptia/src/linux/tests/hardware/lib/typing_kpi_consumer.cjs": {
-			"app": 4
 		},
 		"apps/ergoptia/src/linux/tests/hardware/menu/run_tray_cached_panel.lua": {
 			"app": 1
@@ -1371,7 +1340,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/pyproject.toml": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/src/macos/settings/engine/paths.lua": {
 			"app": 1
@@ -1462,16 +1431,10 @@
 		"apps/ergoptia/src/macos/tests/support/ai/engine/backends/runtime_selection_install_fixture.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tests/support/check_config_document_preservation.py": {
-			"app": 5
-		},
 		"apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py": {
-			"app": 6
+			"app": 2
 		},
 		"apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift": {
-			"app": 1
-		},
-		"apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py": {
 			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/core/ui/direct_native_window_fixture.lua": {
@@ -1488,9 +1451,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/support/keystats/absent_ledger_file_system.lua": {
 			"lab": 3
-		},
-		"apps/ergoptia/src/macos/tests/support/keystats/historical_rollover_context_campaign.py": {
-			"app": 1
 		},
 		"apps/ergoptia/src/macos/tests/support/lease_controller_fixture.lua": {
 			"app": 2
@@ -1954,9 +1914,6 @@
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json": {
-			"app": 20
 		},
 		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_native_proxy_ex.cs": {
 			"app": 1
@@ -2454,11 +2411,8 @@
 		"apps/lab/src/web/layout_try/try_page.js": {
 			"lab": 1
 		},
-		"apps/site/src/web/lib/js/comparerLink.js": {
-			"app": 1
-		},
 		"apps/site/src/web/lib/js/driverWindowHost.js": {
-			"app": 5
+			"app": 4
 		},
 		"apps/site/src/web/lib/js/frameTheme.js": {
 			"lab": 1
@@ -2466,9 +2420,6 @@
 		"apps/site/src/web/lib/js/siteNavigation.js": {
 			"app": 6,
 			"lab": 3
-		},
-		"apps/site/src/web/lib/js/tryLink.js": {
-			"app": 1
 		},
 		"apps/site/src/web/routes/editeur/+page.svelte": {
 			"lab": 1
@@ -2540,7 +2491,7 @@
 			"lab": 1
 		},
 		"apps/video/src/node/scripts/driver-facts.mjs": {
-			"app": 2
+			"app": 1
 		},
 		"apps/video/src/node/scripts/prepare.mjs": {
 			"app": 1
@@ -2628,9 +2579,6 @@
 		},
 		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
 			"reverse_dns": 1
-		},
-		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/tint_icon.py": {
-			"app": 1
 		},
 		"packages/features/apps/src/macos/Encryptor.app/Contents/Info.plist": {
 			"app": 1

@@ -7,7 +7,7 @@
  * The one owner of the Linux XKB and Windows KLC exports of a layout source:
  * what each export admits or refuses, the converter request it builds, the
  * files it writes and the per-target report. The repository tool
- * (tools/lib/layouts/layout-source-xkb.cjs, layout-source-klc.cjs) and the layout
+ * ({tools.lib}/layouts/layout-source-xkb.cjs, layout-source-klc.cjs) and the layout
  * editor page load this same script; only the Lua step differs in how it
  * runs (the `lua` process for the tool, fengari in the page) and both run the
  * shared Lua adapter common/layouts/engine/composer/source_export.lua.
@@ -17,7 +17,7 @@
  * FEATURES & RATIONALE:
  * 1. Pure classic script: no file, process or DOM access; the caller passes
  *    the target (LayoutTargetCompiler.target), the Lua results, the tables
- *    and the KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs).
+ *    and the KLC generator ({generator}/src/common/windows-keyboard-layout.cjs).
  * 2. Fail fast: a construct an export cannot carry throws a TargetExportError
  *    with a stable reason and its details before any file exists.
  * 3. Same bytes everywhere: the files are returned as text (KLC also as the

@@ -3,7 +3,7 @@
 #
 # Every row of every tray submenu is declared here: its type, label key, order,
 # platforms, checkmark and greying conditions, and the command it runs. The
-# generator tools/build/build-menu-manifest.js (``npm run build:menu``) emits
+# generator {tools.build}/build-menu-manifest.js (``npm run build:menu``) emits
 # menu_manifest.json beside this file, and the three drivers read that JSON at
 # runtime. A driver supplies only the DATA of a named ``list`` provider and the
 # handlers of the declared commands; adding, removing or renaming a row happens
@@ -22,7 +22,7 @@
 # ================================================
 
 # Source of truth for the cross-driver tray-menu tree. Hand-edited here; the
-# codegen tools/build/build-menu-manifest.js emits common/menu/data/
+# codegen {tools.build}/build-menu-manifest.js emits common/menu/data/
 # menu_manifest.json from these [menu.*] tables, and a drift gate keeps the two
 # in sync. Both drivers read the generated JSON at runtime (unchanged). Item
 # types: toggle / feature / action / group / section_header / list / check /
@@ -1221,7 +1221,7 @@ i18n = "menu.configuration.header_accessibility"
 # macOS (styled titles); the label says so. A Linux tray menu crosses the
 # session bus as dbusmenu, whose items carry no font, and the desktop theme
 # draws it: the Linux row names the windows alone and says why (maintainer
-# decision 2026-11-24, docs/memory/maintainer-decisions.md).
+# decision 2026-11-24, {docs.memory}/maintainer-decisions.md).
 [[menu.configuration_menu]]
 type = "choice"
 id = "reading_font"
@@ -2718,7 +2718,7 @@ reason_key = "platform_reason.only_linux_migrates_in_the_background"
 #      on the accented letters and on ★).
 # Then, after a separator and no header, the rows that tune no layout: the
 # physical keyboard Linux decodes and Karabiner presents, and the menu bar icon.
-# docs/memory/maintainer-decisions.md, « The layout menu: input sources,
+# {docs.memory}/maintainer-decisions.md, « The layout menu: input sources,
 # emulation, tuning », says where each row goes and why.
 # Each action has one place. « Create or edit a layout… » left on 2026-11-19:
 # Ergopti Studio, the row right above this menu in the tray root, opens the
@@ -2726,7 +2726,7 @@ reason_key = "platform_reason.only_linux_migrates_in_the_background"
 # on macOS and Linux it listed the registry layouts the input sources list
 # too, with the same switch; on Windows it repeated the emulated layout the
 # « Disposition à émuler » row already names. The layout manager still selects
-# an installed registry layout. tools/test/test-menu-no-duplicate-actions.cjs
+# an installed registry layout. {tools.test}/test-menu-no-duplicate-actions.cjs
 # refuses a second row for one action and holds the section order.
 [[menu.layout_menu]]
 type = "toggle"
@@ -3280,7 +3280,7 @@ i18n = "menu.extensions.header"
 
 # Unrestricted since 2026-08-04. The old "ahk" restriction said the row "scans a
 # Windows extensions directory", which described the reader and not the feature:
-# the directory is apps/ergoptia/src/extensions, it is part of this repository,
+# the directory is {ergoptia.extensions}, it is part of this repository,
 # it ships to all three drivers, and the demo extension in it has carried a
 # shortcuts/menu.lua beside its menu.ahk since it was written. The format was
 # cross-platform from the start and only AHK had a scanner. Both Lua drivers now

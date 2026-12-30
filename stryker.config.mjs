@@ -30,7 +30,7 @@ const sharedRel = (below) => repoPaths.rel('ergoptia.shared', below);
 const config = {
 	testRunner: 'command',
 	commandRunner: {
-		command: 'node tools/test/test-mutation-targets.cjs'
+		command: repoPaths.expand('node {tools.test}/test-mutation-targets.cjs')
 	},
 
 	mutate: [

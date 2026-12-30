@@ -10,7 +10,7 @@
  * with several restarts, under the constraints the user chose. The score of an arrangement is always the
  * engine's own global score (analyse(...).score.total) with the user's
  * weights: this module measures nothing itself. The design note is
- * packages/analysis/optimizer/docs/layout-optimizer.md.
+ * {optimizer}/docs/layout-optimizer.md.
  *
  * FEATURES & RATIONALE:
  * 1. Pure and deterministic: no DOM, no clock unless one is passed, a seeded
@@ -668,7 +668,7 @@ var LAYOUT_OPTIMIZER = (function () {
 	 * characters it moves. The search tells it which layout it keeps
 	 * (objective.accept), and each later layout is scored against that one.
 	 * Equal to engineObjective up to float rounding (the property test of
-	 * tools/test/test-layout-optimizer.cjs).
+	 * {tools.test}/test-layout-optimizer.cjs).
 	 * @param {object} engine - LAYOUT_ANALYSIS.
 	 * @param {object} tables - Counts or prepareNgrams() output.
 	 * @param {object} [analysis] - The analyse() options.

@@ -421,7 +421,7 @@ button {
 /* A window narrowed to 320 CSS px or zoomed to 400 % (WCAG 1.4.10), below
    every size the app opens it at, cannot hold its fixed panes: the document grows with its content and scrolls,
    rather than cutting what passes the window's hidden edge
-   (tools/test/browser/app-windows-zoom). */
+   ({tools.test}/browser/app-windows-zoom). */
 @media (max-width: 25em), (max-height: 18.75em) {
 	html,
 	body {

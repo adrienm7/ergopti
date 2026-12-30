@@ -628,7 +628,7 @@ function findVocabularyEntry(entries, wanted) {
 }
 
 // The rules pinned by common/tests/corpus/action_parameters/send_input_vectors.json,
-// which tools/test/test-action-picker-parameter-editor.cjs replays against this
+// which {tools.test}/test-action-picker-parameter-editor.cjs replays against this
 // page: the drivers validate again, this only spares the user a round trip.
 function parseSendText(value) {
 	const points = Array.from(value);

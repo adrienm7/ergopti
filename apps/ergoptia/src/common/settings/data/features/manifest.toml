@@ -53,7 +53,7 @@
 #                               ``reason_key`` says why. Each list names ids of
 #                               requirements.toml in alphabetical order; ``[]``
 #                               means nothing external. The lists are not chosen
-#                               freely: tools/test/test-feature-requirements.cjs
+#                               freely: {tools.test}/test-feature-requirements.cjs
 #                               derives them from the drivers (the macOS
 #                               Karabiner generator's state fields and remap
 #                               facade callers, and the source signatures of
@@ -67,15 +67,15 @@
 #                               setup (which may leave it off). "setting" says
 #                               how a feature works once active: its recommended
 #                               value equals its default (decision of
-#                               2026-11-02). tools/lib/features/feature-family-rule.cjs
+#                               2026-11-02). {tools.lib}/features/feature-family-rule.cjs
 #                               holds the rule; the generator and
-#                               tools/test/test-feature-family-rule.cjs apply it.
+#                               {tools.test}/test-feature-family-rule.cjs apply it.
 #       rule_exception          Required on a row its family's rule would refuse,
 #                               forbidden on any other: the reason it is one.
 #       active_by_default       Optional, true only on a feature the maintainer
 #                               decided to switch on in an empty configuration:
 #                               its default must equal its recommended value;
-#                               tools/test/test-defaults-single-source.cjs pins
+#                               {tools.test}/test-defaults-single-source.cjs pins
 #                               the approved list.
 #       cleared                 Required with active_by_default, and optional on
 #                               a setting that starts on: the off value a clear
@@ -168,7 +168,7 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.hotstrings.magic_key"
 platforms = ["ahk", "hs", "linux"]
 
-# Ergopti extension: packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml.
+# Ergopti extension: {layouts.registry}/ergopti/hotstrings/suffixes_a.toml.
 [sections.hotstrings.french_distancesreduction]
 description_key = "menu.hotstrings.distances_reduction"
 platforms = ["ahk", "hs", "linux"]
@@ -777,11 +777,11 @@ description_key = "menu.hotstrings.reminder_mode"
 
 # « Je tape aussi en » (maintainer decision of 2026-12-04): the languages the
 # user also types. A bundled entry whose `conflicts` tag (the languages in which
-# a word fires it, written by tools/build/tag-hotstring-conflicts.cjs) meets
+# a word fires it, written by {tools.build}/tag-hotstring-conflicts.cjs) meets
 # them never fires nor previews: `diner` → `dîner` stays off for a user who
 # types English too. Empty by default (nothing excluded). The enum_values are
 # the languages the tags can name, one per word list of
-# tools/data/wordlists/sources.json (the tagger refuses any other list). The
+# {tools}/data/wordlists/sources.json (the tagger refuses any other list). The
 # rule and the per-application lookup are
 # common/hotstrings/engine/catalogue/language_conflicts.lua and its Windows twin
 # hotstrings/engine/catalogue/language_conflicts.ahk, held together by
@@ -5181,7 +5181,7 @@ family = "setting"
 type = "boolean"
 description_key = "menu.layout.emulate_bottom_row"
 
-# The registry layout (packages/layout/layouts/catalog/common, common/layouts/data) the
+# The registry layout ({layouts.registry}, common/layouts/data) the
 # three drivers emulate by reading its .keylayout over whatever system layout is
 # installed, "" for none. While set it supersedes the Ergopti emulation above. A
 # choice, not a switch: no toggle row lists it. Installing a layout as a system
@@ -5670,7 +5670,7 @@ restore_exclude = []
 
 # The shared wizard (common/ui/onboarding) asks, after the language and
 # configuration-folder steps, one question per page in the approved menu order.
-# tools/codegen/settings/codegen-onboarding-catalogue.cjs projects these declarations
+# {tools.codegen}/settings/codegen-onboarding-catalogue.cjs projects these declarations
 # into common/ui/_generated/onboarding_catalogue.{js,json}: the page renders
 # them and every host validates the finished answers against the same data.
 #

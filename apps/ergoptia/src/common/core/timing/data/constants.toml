@@ -12,17 +12,17 @@
 # underlying API works in seconds, e.g. hs.timer.doAfter).
 # Every duration is an integer (maintainer decision, 2026-11-22): the three
 # readers refuse a fraction, and only *_mm distances and *_factor keys hold
-# one (tools/test/test-timings-registry-liveness.cjs).
+# one ({tools.test}/test-timings-registry-liveness.cjs).
 #
 # Editing this file is the single authoritative way to tune timings.
 # Driver-local constants that duplicate a value here should be removed
 # and replaced with a reference to this file.
 #
-# Every key has a reader. tools/test/test-timings-registry-liveness.cjs fails
+# Every key has a reader. {tools.test}/test-timings-registry-liveness.cjs fails
 # on a key that no driver reads at runtime and no gate pins to a driver copy:
 # such a key documents a timing nothing uses, and tuning it changes nothing.
 # Driver copies that cannot read the registry yet are pinned to it by
-# tools/test/test-keystats-timings-single-source.cjs.
+# {tools.test}/test-keystats-timings-single-source.cjs.
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -1203,7 +1203,7 @@ copilot_instant_release_ms = 15
 # A Shift, Alt or AltGr/Option keystroke takes longer finger-path time than a
 # bare letter, and the Ergopti layout is Shift/AltGr-heavy. The expansion delay
 # gate (the gap from the last letter of the input to the expander, see
-# docs/memory/text-input-and-config.md project-hotstring-expansion-delay-definition)
+# {docs.memory}/text-input-and-config.md project-hotstring-expansion-delay-definition)
 # therefore widens its allowed delay by this factor on every driver when the
 # EXPANDER keystroke is complex, or when the REFERENCE keystroke (the last
 # letter) was complex and the gap is at most complex_key_carry_ms. The factor
@@ -1245,7 +1245,7 @@ deferred_registration_gap_ms = 15
 # AHK: hotstrings/engine/dynamic/user_code.ahk UserHotstringWorker.
 user_code_worker_poll_ms = 25
 
-# How long a template hotstring (packages/features/hotstrings/docs/hotstring-templates.md) waits for
+# How long a template hotstring ({hotstrings}/docs/hotstring-templates.md) waits for
 # the values it needs before it gives up: the selected text through a copy, the
 # address of the browser tab, a file. One deadline for the whole prefetch; past
 # it the expansion is refused and the trigger stays as typed. The Linux AT-SPI
@@ -1508,21 +1508,21 @@ bundle_check_pause_ms = 100
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to
 # BULK_SETTLE_SEC of common/core/lifecycle/engine/reload/gate.lua, the macOS
-# and Linux policy, by tools/test/test-reload-gate-single-source.cjs.
+# and Linux policy, by {tools.test}/test-reload-gate-single-source.cjs.
 # AHK: core/lifecycle/engine/dev_source.ahk.
 dev_source_bulk_settle_ms = 3000
 
 # Windows: more distinct saved sources than this in one burst is a bulk write,
 # which waits dev_source_bulk_settle_ms, not a hand edit. Pinned to
 # BULK_THRESHOLD of common/core/lifecycle/engine/reload/gate.lua by
-# tools/test/test-reload-gate-single-source.cjs.
+# {tools.test}/test-reload-gate-single-source.cjs.
 # AHK: core/lifecycle/engine/dev_source.ahk.
 dev_source_bulk_threshold = 3
 
 # Windows: a Git operation that holds the developer reload this long is
 # reported once as a possible stale lock; the hold itself never expires.
 # Pinned to GIT_HOLD_REPORT_SEC of common/core/lifecycle/engine/reload/gate.lua,
-# the macOS and Linux policy, by tools/test/test-reload-gate-single-source.cjs.
+# the macOS and Linux policy, by {tools.test}/test-reload-gate-single-source.cjs.
 # AHK: core/lifecycle/engine/dev_source.ahk.
 dev_source_git_hold_report_ms = 60000
 
@@ -1902,7 +1902,7 @@ healthcheck_probe_yield_ms = 1
 hotstring_meta_prewarm_step_ms = 1
 
 # Page scripts cannot read the registry; their copies are pinned to these keys by
-# tools/test/test-keystats-timings-single-source.cjs.
+# {tools.test}/test-keystats-timings-single-source.cjs.
 # Delay before a field of the hotstring editor takes the focus after its dialog
 # opened.
 hotstring_editor_focus_delay_ms = 80
@@ -1930,7 +1930,7 @@ custom_modifier_settle_poll_ms = 1
 # Web: the edits Ergopti Studio's undo history keeps per editor tab, Comparer and
 # Optimiser (a count, not a delay); the oldest step goes once a new one passes
 # it. Pinned to HISTORY_LIMIT of common/ui/edit_history.js, which a page script
-# cannot read from here, by tools/test/test-keystats-timings-single-source.cjs.
+# cannot read from here, by {tools.test}/test-keystats-timings-single-source.cjs.
 studio_history_steps = 200
 
 
@@ -2044,7 +2044,7 @@ hotpath_statistics_interval_ms = 60000
 #
 # How long one measured operation may take before the driver that measures it
 # logs "Over budget: <what> took N ms (budget B ms)." at WARNING, and before the
-# field log analyser (tools/dev/field-report/field-log-analyse.py) judges it over. Values
+# field log analyzer ({tools}/dev/field-report/field-log-analyse.py) judges it over. Values
 # are taken from the macOS field logs of 2026-10-30 (report
 # mac-2026-10-30_191337: 38 boots, 27 reloads, 54 menu rebuilds), so a healthy
 # day passes and a regression does not. The wording of the warning is
@@ -2384,7 +2384,7 @@ wait_for_poll_ms = 250
 #
 # Caps on what a driver accepts from a child process, a file or a feed before it
 # refuses. Values are bytes, every key ends in _bytes, and
-# tools/test/test-timings-registry-liveness.cjs fails on a *_BYTES constant that
+# {tools.test}/test-timings-registry-liveness.cjs fails on a *_BYTES constant that
 # retypes one of these numbers instead of reading it.
 
 [limits]
@@ -2617,8 +2617,8 @@ metrics_overlay_slack_bytes = 268435456
 
 # Every sleep and poll interval of the Swift launcher (macos/launcher), its
 # fixtures and its tests. The launcher cannot parse this file, so
-# tools/codegen/app/codegen-registry-constants.cjs projects the section onto
-# LauncherTimings.generated.swift; tools/test/test-launcher-sleep-registry.cjs
+# {tools.codegen}/app/codegen-registry-constants.cjs projects the section onto
+# LauncherTimings.generated.swift; {tools.test}/test-launcher-sleep-registry.cjs
 # refuses a literal sleep duration and a key no Swift file reads. macOS only:
 # Windows and Linux have no native launcher.
 

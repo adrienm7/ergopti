@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"_comment": "Cross-driver logger PARITY corpus of the 2026-11-20 logger-engines campaign (docs/audits/platform-parity/2026-11-20-logger-engines/report.md). Each section pins one rule the drivers had drifted on; every driver suite named in a section's `drivers` replays it, and a section a driver cannot replay names why in `not_replayed`. behaviour_vectors.json beside it pins filtering, the ring and both suppression layers; test_vectors.json pins the line format.",
+	"_comment": "Cross-driver logger PARITY corpus of the 2026-11-20 logger-engines campaign ({docs.audits}/platform-parity/2026-11-20-logger-engines/report.md). Each section pins one rule the drivers had drifted on; every driver suite named in a section's `drivers` replays it, and a section a driver cannot replay names why in `not_replayed`. behaviour_vectors.json beside it pins filtering, the ring and both suppression layers; test_vectors.json pins the line format.",
 	"level_setting": {
 		"_comment": "LOG-01. The stored script.log_level value selects the threshold of its declared name, matched without case; anything else selects the manifest default and is refused visibly. `default` must equal the manifest's (test-logger-scalars-single-source.cjs). Replayed through LoggerResolveLevel (Windows) and common/core/logger/engine/level_setting.lua (macOS Logger.apply_level_setting, Linux script_settings).",
 		"drivers": ["windows", "macos", "linux"],

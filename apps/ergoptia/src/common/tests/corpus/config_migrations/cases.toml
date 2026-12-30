@@ -1,6 +1,6 @@
 # common/tests/corpus/config_migrations/cases.toml
 # Index of the config.toml migration corpus, replayed by the Windows, macOS and
-# Linux interpreters and by tools/test/test-config-migrations.cjs.
+# Linux interpreters and by {tools.test}/test-config-migrations.cjs.
 #
 # Every case is a directory holding:
 #   case.toml        [case] description, drivers (the interpreters that replay

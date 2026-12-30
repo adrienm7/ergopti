@@ -11,11 +11,11 @@
 # FEATURES & RATIONALE:
 # 1. One process for the whole session: the C# matcher and capture code is
 #    loaded once from ergopti_screen_vision.dll, which
-#    tools/build/build_windows_screen_vision.ps1 compiles at build time from
+#    {tools.build}/build_windows_screen_vision.ps1 compiles at build time from
 #    native/ergopti_screen_vision_*.cs, and one OCR engine is created once, so
 #    a 700 ms tick pays neither again. Nothing is compiled at run time: a
 #    runtime compiler stage in the bundle is what antivirus engines score
-#    (tools/ci/security/windows-exe-av-surface.json), so framework assemblies are
+#    ({tools.ci}/security/windows-exe-av-surface.json), so framework assemblies are
 #    loaded by strong name as well.
 # 2. A folder protocol: the driver writes <id>.req.json into a private queue
 #    folder and reads <id>.res.json, each written beside and then renamed, so a

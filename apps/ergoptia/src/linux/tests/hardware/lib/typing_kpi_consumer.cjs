@@ -2,6 +2,7 @@
 
 /** Execute the real typing state and data owners with a bounded DOM adapter. */
 'use strict';
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -15,10 +16,7 @@ const vm = require('node:vm');
  */
 function frenchText(root) {
 	const catalogue = JSON.parse(
-		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/common/core/i18n/data/locales/fr.json'),
-			'utf8'
-		)
+		fs.readFileSync(path.join(root, repoPath('{i18n}/data/locales/fr.json')), 'utf8')
 	);
 	return (key) => {
 		if (typeof catalogue[key] !== 'string')
@@ -38,7 +36,7 @@ function createTypingConsumer(root, manifest) {
 	// into this explicitly modeled Linux host/DOM adapter.
 	const state = vm.createContext({ window: {}, KEYCODE_DATA: [] });
 	vm.runInContext(
-		fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/ui/metrics_typing/state.js'), 'utf8'),
+		fs.readFileSync(path.join(root, repoPath('{lab.ui}/metrics_typing/state.js')), 'utf8'),
 		state,
 		{ filename: 'state.js' }
 	);
@@ -69,19 +67,18 @@ function createTypingConsumer(root, manifest) {
 		KEYCODE_NAMES: { 29: 'Left Ctrl' }
 	});
 	// data.js draws its colours through ThemeTokens, as the page loads it first.
-	require(path.join(root, 'tools/test/support/theme-tokens.cjs')).installThemeTokens(context);
+	require(path.join(root, repoPath('{tools.test}/support/theme-tokens.cjs'))).installThemeTokens(
+		context
+	);
 	// The page loads the shared manifest codec before the typing data owner.
 	vm.runInContext(
-		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/common/ui/metrics_manifest_keys.js'),
-			'utf8'
-		),
+		fs.readFileSync(path.join(root, repoPath('{lab.ui}/metrics_manifest_keys.js')), 'utf8'),
 		context,
 		{ filename: 'metrics_manifest_keys.js' }
 	);
 	// The complete data owner brings its real helper closure, never policy stubs.
 	vm.runInContext(
-		fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/ui/metrics_typing/data.js'), 'utf8'),
+		fs.readFileSync(path.join(root, repoPath('{lab.ui}/metrics_typing/data.js')), 'utf8'),
 		context,
 		{ filename: 'data.js' }
 	);

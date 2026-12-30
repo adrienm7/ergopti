@@ -20,9 +20,23 @@ import sys
 import unittest
 from unittest import mock
 
+sys.path.insert(
+    0,
+    str(
+        next(
+            folder
+            for folder in Path(__file__).resolve().parents
+            if (folder / "manifest/paths.json").is_file()
+        )
+    ),
+)
+from tools.lib._generated.repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-ROOT = Path(__file__).resolve().parents[7]
-MAC = ROOT / "apps/ergoptia/src/macos"
+sys.path.pop(0)
+
+
+ROOT = repo_root()
+MAC = ROOT / rel("ergoptia.macos")
 spec = importlib.util.spec_from_file_location(
     "native_wire_owner", Path(__file__).with_name("native_http_wire_fixture.py")
 )

@@ -26,7 +26,7 @@
  *    DOM access; the page and the Node tools run the same code.
  * 2. A source using none of these levels compiles to exactly the canonical
  *    form reading its compiled .keylayout gives, so the existing layouts stay
- *    byte for byte (tools/test/test-layout-source-compiler.cjs).
+ *    byte for byte ({tools.test}/test-layout-source-compiler.cjs).
  * 3. Decided by the agent on 2026-11-13, to review by the maintainer: one
  *    extra XKB level (the first modifier in layer order whose keys can hold
  *    it); the KLC Kana bit only when the Kana key has a plain scan code
@@ -283,7 +283,7 @@ var LayoutTargetCompiler = (function () {
 			take(id, bit, key);
 		}
 		// Each key's shortcut_key: the KLC generator gives the key the virtual key of
-		// the key it names (packages/layout/generator/src/common/kbd-dll/shortcut-keys.cjs).
+		// the key it names ({generator.kbd_dll}/shortcut-keys.cjs).
 		const shortcutKeys = Object.entries(source.keys || {})
 			.filter(([, fields]) => own(fields, 'shortcut_key'))
 			.map(([key, fields]) => ({ key, shortcut_key: fields.shortcut_key }));

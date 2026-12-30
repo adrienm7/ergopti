@@ -18,7 +18,7 @@
 #    appears in a reason.
 # 4. The Lua (common/core/network/engine/route_plan.lua), Go and shell twins answer
 #    the same vectors (common/tests/corpus/network/route_plan_vectors.json),
-#    replayed here by tools/test/test-windows-route-plan.cjs.
+#    replayed here by {tools.test}/test-windows-route-plan.cjs.
 # 5. Windows PowerShell 5.1 syntax only: the driver runs on the stock host.
 # 6. The owned daemon's PAC list is walked like a browser, as on Linux: a relay
 #    followed by another entry is kept only when the caller's probe reaches it.

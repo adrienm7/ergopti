@@ -17,7 +17,7 @@
 (function () {
 	'use strict';
 
-	// The shipped locales written right to left. tools/test/test-page-direction.cjs
+	// The shipped locales written right to left. {tools.test}/test-page-direction.cjs
 	// derives the same set from the native names in locale_names.json.
 	var RIGHT_TO_LEFT = ['ar', 'he'];
 

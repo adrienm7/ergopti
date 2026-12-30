@@ -4,7 +4,7 @@
 # READ AT RUNTIME, ON EVERY BOOT, BY ALL THREE DRIVERS, before anything applies
 # or saves config.toml: Windows through windows/settings/engine/migration/migrate.ahk, macOS
 # and Linux through common/settings/engine/migration/migrate.lua. The decision record is
-# docs/adr/009-config-versioning.md.
+# {docs}/adr/009-config-versioning.md.
 #
 # A config.toml carries its version in ``[_meta] schema_version``. A file with
 # no stamp is ``unstamped_version``. At boot a driver:
@@ -35,7 +35,7 @@
 # drawn from a CLOSED set, addressed by explicit section/key (a section is a
 # [header] path, a key is one bare segment inside it). The op lines below are
 # parsed, as written, into the Windows field table by
-# tools/codegen/settings/codegen-config-migration-ops.cjs: ``field?`` is optional.
+# {tools.codegen}/settings/codegen-config-migration-ops.cjs: ``field?`` is optional.
 #   { op = "rename", section, key, to_section?, to_key? }
 #       Moves one value. Absent source: no-op. Existing target: the target
 #       keeps its value and the source is dropped.
@@ -144,7 +144,7 @@
 # registry, its corpus (common/tests/corpus/config_migrations/), the registry
 # defects every loader rejects (common/tests/corpus/config_migration_registries/)
 # and the three interpreters are pinned together by
-# tools/test/test-config-migrations.cjs.
+# {tools.test}/test-config-migrations.cjs.
 
 [registry]
 current_version = 32

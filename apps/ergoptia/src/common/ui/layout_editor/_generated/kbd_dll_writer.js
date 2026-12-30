@@ -486,7 +486,7 @@ module.exports = {
  * MODULE: Keyboard Layout Tables Model
  * DESCRIPTION:
  * The JSON form of everything a Windows keyboard layout DLL holds, the one
- * input of the C emitter (packages/layout/generator/docs/layout-windows-dll.md, « The model »):
+ * input of the C emitter ({generator}/docs/layout-windows-dll.md, « The model »):
  * the columns (modifier-bit combinations), the character keys with their
  * attributes and cells, the dead keys and their chains, the ligatures, the key
  * names and the locale flags. `check` refuses an invalid model with a stable
@@ -1163,7 +1163,7 @@ module.exports = { ARCHES, emitC, emitRc, emitDef, mainRows, modNumbers };
  * Carries a layout source's `keys.<physical>.shortcut_key` into a Windows
  * keyboard layout: Windows matches Ctrl, Alt and Win shortcuts on the virtual
  * key a physical key sends, so the key takes the virtual key of the key it
- * names. The KLC generator (packages/layout/generator/src/common/windows-keyboard-layout.cjs) and
+ * names. The KLC generator ({generator}/src/common/windows-keyboard-layout.cjs) and
  * the DLL tables (source.cjs) both apply this one rule.
  *
  * FEATURES & RATIONALE:
@@ -1245,7 +1245,7 @@ module.exports = { exchangeVirtualKeys, shortcutPairs };
  * ==============================================================================
  * MODULE: Layout Source <-> kbd Tables Model
  * DESCRIPTION:
- * Converts between the Ergopti layout source (packages/layout/format/schema/layout-source-format.md)
+ * Converts between the Ergopti layout source ({format}/schema/layout-source-format.md)
  * and the kbd tables model the Windows DLL builder reads (model.cjs):
  *   - toSource(model): a Windows layout (a KLC read by klc.cjs) as an editable
  *     source, one layer per character column, its dead keys and chains, its

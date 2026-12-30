@@ -1,4 +1,4 @@
-# JIS keyboard fixture (tools/test/test-layout-jis-abnt.cjs): a layout for a
+# JIS keyboard fixture ({tools.test}/test-layout-jis-abnt.cjs): a layout for a
 # Japanese 106/109-key keyboard. Yen (IntlYen) and Ro (IntlRo) type characters,
 # Muhenkan (NonConvert) types one too, and the input-method keys Henkan and
 # Katakana/Hiragana type nothing: on Windows they keep their own virtual keys.

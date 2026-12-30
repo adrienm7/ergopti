@@ -14,7 +14,7 @@
       A page maps its own token names onto them, so its rules are unchanged.
 
    Every colour a page spells lives here, even one that a single page uses;
-   tools/lint/hex-colours.cjs counts any literal a page types instead. */
+   {tools.lint}/hex-colours.cjs counts any literal a page types instead. */
 
 /* ========================= */
 /* ========================= */
@@ -237,7 +237,7 @@
    #f0605e, read 5.2:1: the ink is black and the red #ff6e6e, 7.7:1), in
    both themes, so both use the same stops; the keys keep their 1 px edge against the surface, and every figure keeps its legend
    (0 to its largest value), its tooltips and its table, so no value is told
-   by colour alone (tools/test/test-heat-scale.cjs). */
+   by color alone ({tools.test}/test-heat-scale.cjs). */
 :root {
 	--theme-chart-heat-1: #7fb2e5;
 	--theme-chart-heat-2: #6cc77a;
@@ -350,7 +350,7 @@
 }
 
 /* Every pointer target is at least 44 by 44 px (WCAG 2.5.5, the maintainer's
-   decision of 2026-11-25): the controls tools/test/lib/target-size.cjs
+   decision of 2026-11-25): the controls {tools.test}/lib/target-size.cjs
    measures. A minimum size wins over a page's own height or width, so a
    page sizes a control down only by writing its own minimum, as the
    visually hidden classes do to keep their 1 px. An inline link
@@ -489,7 +489,7 @@
 }
 
 /* Shorter lines and text aligned to the start, as on the site
-   (apps/site/src/web/lib/design/settings.css): running text only, not the tools' grids,
+   ({site.lib}/design/settings.css): running text only, not the tools' grids,
    tables and buttons. */
 :root[data-a11y-measure='short'] :is(p, li, dd, dt, blockquote, figcaption, caption, summary) {
 	max-width: 50ch !important;
