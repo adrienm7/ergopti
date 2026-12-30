@@ -2068,7 +2068,6 @@
 				"file": ["table"],
 				"file.extension": ["string"],
 				"file.family": ["string"],
-				"file.max_header_bytes": ["number"],
 				"file.version": ["number"],
 				"password": ["table"],
 				"password.context": ["string"],

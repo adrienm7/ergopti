@@ -7,7 +7,6 @@ return {
 		family = "ergopti-backup-v",
 		version = 1,
 		extension = "backup",
-		max_header_bytes = 65536,
 	},
 	password = {
 		iterations = 600000,

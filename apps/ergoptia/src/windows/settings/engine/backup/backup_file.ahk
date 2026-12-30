@@ -68,7 +68,7 @@ BackupFile_Parse(Head, &Reason := "") {
 	if SubStr(Head, 1, StrLen(BACKUP_FAMILY)) != BACKUP_FAMILY
 		return ""
 	Reason := "damaged"
-	Version := SubStr(StrSplit(SubStr(Head, 1, BACKUP_MAX_HEADER_BYTES), "`n", , 2)[1], StrLen(BACKUP_FAMILY) + 1)
+	Version := SubStr(StrSplit(SubStr(Head, 1, TimingsGet("limits", "transfer_header_bytes")), "`n", , 2)[1], StrLen(BACKUP_FAMILY) + 1)
 	if Version == "" || !IsDigit(Version)
 		return ""
 	if Integer(Version) > BACKUP_VERSION {

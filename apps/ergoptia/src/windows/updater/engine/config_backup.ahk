@@ -81,10 +81,10 @@ ConfigBackup_Rules(Defaults?) {
 	DeviceFiles := Map()
 	DeviceFiles.CaseSense := "Off"
 	if Block.Has("device_files") && Block["device_files"] is Array {
-		for _, File in Block["device_files"] {
-			if !_ConfigBackup_IsName(File)
+		for _, Name in Block["device_files"] {
+			if !_ConfigBackup_IsName(Name)
 				throw Error("config_backup has an invalid device file")
-			DeviceFiles[File] := true
+			DeviceFiles[Name] := true
 		}
 	}
 	; Backing the backups up would copy every earlier backup into each new one.

@@ -41,7 +41,7 @@ M.EXTENSION = Data.file.extension
 M.SHORTEST_PASSWORD = Data.password.shortest
 
 --- Longest header a reader accepts.
-M.MAX_HEADER_BYTES = Data.file.max_header_bytes
+M.MAX_HEADER_BYTES = require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
 
 --- PBKDF2 rounds of a new password (OWASP's floor for HMAC-SHA256).
 M.PASSWORD_ITERATIONS = Data.password.iterations

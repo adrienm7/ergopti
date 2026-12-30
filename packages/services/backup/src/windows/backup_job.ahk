@@ -91,7 +91,7 @@ _Backup_Gather(Ports, Work) {
 Backup_Open(Path, Secret, &Reason := "") {
 	Reason := "unreadable"
 	; A file that is missing or held by another program throws
-	try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), BACKUP_MAX_HEADER_BYTES), true)
+	try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), TimingsGet("limits", "transfer_header_bytes")), true)
 	catch OSError
 		return ""
 	if !Head["ok"]

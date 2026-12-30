@@ -6,7 +6,6 @@
 global BACKUP_FAMILY := "ergopti-backup-v"
 global BACKUP_VERSION := 1
 global BACKUP_EXTENSION := "backup"
-global BACKUP_MAX_HEADER_BYTES := 65536
 global BACKUP_PASSWORD_ITERATIONS := 600000
 global BACKUP_PASSWORD_MAX_ITERATIONS := 10000000
 global BACKUP_PASSWORD_CONTEXT := "ergopti-backup-password:"

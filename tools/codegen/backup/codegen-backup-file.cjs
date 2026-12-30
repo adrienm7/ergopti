@@ -28,7 +28,6 @@ const AHK_NAMES = {
 	BACKUP_FAMILY: 'file.family',
 	BACKUP_VERSION: 'file.version',
 	BACKUP_EXTENSION: 'file.extension',
-	BACKUP_MAX_HEADER_BYTES: 'file.max_header_bytes',
 	BACKUP_PASSWORD_ITERATIONS: 'password.iterations',
 	BACKUP_PASSWORD_MAX_ITERATIONS: 'password.max_iterations',
 	BACKUP_PASSWORD_CONTEXT: 'password.context',
