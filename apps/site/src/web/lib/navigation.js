@@ -21,6 +21,7 @@ export const ROUTES = Object.freeze({
 	layout: '/ergopti',
 	layoutPlus: '/ergopti/plus',
 	layoutHistory: '/ergopti/history',
+	layoutChanges: '/learn/blog/what-changed-in-each-ergopti-version',
 	app: APP,
 	expansion: `${APP}/text-expansion`,
 	variables: `${APP}/text-expansion/variables`,
@@ -64,7 +65,6 @@ export const ROUTES = Object.freeze({
 	licences: '/legal/licences',
 	search: '/search',
 	changelog: '/changelog',
-	layoutChanges: '/learn/blog/what-changed-in-each-ergopti-version',
 	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
 	notFor: '/learn/blog/what-ergopti-is-not-built-for',
 	scoring: '/learn/blog/how-ergopti-scores-a-layout'

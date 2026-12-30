@@ -187,13 +187,6 @@ const DISPLAYS = Object.freeze([
 		page: []
 	},
 	{
-		id: 'site-layout-history',
-		file: `${SITE}/lib/server/layout_history.server.js`,
-		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
-		pages: [],
-		page: []
-	},
-	{
 		id: 'site-learn-figures',
 		file: `${SITE}/lib/server/learn-keyboards.server.js`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
@@ -218,6 +211,13 @@ const DISPLAYS = Object.freeze([
 		id: 'site-keyviz-page',
 		file: `${SITE}/lib/islands/keyviz/index.js`,
 		mounts: /import \{[^}]*\bmountKeyviz\b[^}]*\} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
+		pages: [],
+		page: []
+	},
+	{
+		id: 'site-layout-history',
+		file: `${SITE}/lib/server/layout_history.server.js`,
+		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,
 		pages: [],
 		page: []
 	},
