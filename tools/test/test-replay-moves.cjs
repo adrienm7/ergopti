@@ -176,7 +176,9 @@ try {
 
 // The list itself.
 const moves = repoPaths.abs('tools.maintainer', 'moves');
-const { groups } = JSON.parse(fs.readFileSync(path.join(moves, 'groups.json'), 'utf8'));
+const { groups, names } = JSON.parse(fs.readFileSync(path.join(moves, 'groups.json'), 'utf8'));
+for (const id of Object.values(names))
+	assert.ok(repoPaths.rel(id), `${id} is a path of the manifest`);
 assert.equal(new Set(groups.map(({ id }) => id)).size, groups.length, 'one name per group');
 for (const group of groups.filter(({ kind }) => kind === 'split')) {
 	const rows = parseMap(fs.readFileSync(path.join(moves, group.map), 'utf8'));

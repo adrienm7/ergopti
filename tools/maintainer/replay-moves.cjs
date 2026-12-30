@@ -130,23 +130,37 @@ function packageOf(group) {
 const KINDS = Object.freeze({ split: splitOf, package: packageOf });
 
 /**
- * The replacements of a group, with their paths expanded.
+ * The replacements of a group, with their paths expanded and the folder names of
+ * today: the texts were read before a rename that may land first.
  * @param {object} group
+ * @param {Object<string, string>} names Each name the texts hold, to the path id of its folder.
  * @returns {object[]} As applyEdits reads them.
  */
-function editsOf(group) {
+function editsOf(group, names) {
 	if (!group.edits) return [];
+	const today = (text) =>
+		Object.entries(names).reduce(
+			(out, [name, id]) => out.replaceAll(name, path.posix.basename(repoPaths.rel(id))),
+			text
+		);
 	const edits = JSON.parse(fs.readFileSync(path.join(MOVES, group.edits), 'utf8'));
-	const at = (name) => name && repoPaths.expand(name);
-	return edits.map((edit) => ({ ...edit, file: at(edit.file), files: at(edit.files) }));
+	return edits.map((edit) =>
+		Object.fromEntries(
+			Object.entries(edit).map(([key, value]) => {
+				if (typeof value !== 'string') return [key, value];
+				return [key, key === 'file' || key === 'files' ? repoPaths.expand(value) : today(value)];
+			})
+		)
+	);
 }
 
 /**
  * Replays one group.
  * @param {object} group
  * @param {{apply: boolean, commit: boolean, gen: boolean}} opts
+ * @param {Object<string, string>} names As editsOf reads them.
  */
-function replay(group, opts) {
+function replay(group, opts, names) {
 	const { command, target } = KINDS[group.kind](group);
 	if (!opts.apply) {
 		node(...command);
@@ -168,7 +182,7 @@ function replay(group, opts) {
 	const format = [repoPaths.abs('tools.lint', 'format.cjs'), '--staged'];
 	node(...format);
 	// The listed edits were read on formatted text, so they fit only that.
-	applyEdits(ROOT, editsOf(group), gitPaths(ROOT, ['ls-files', '-z']));
+	applyEdits(ROOT, editsOf(group, names), gitPaths(ROOT, ['ls-files', '-z']));
 	stageAll();
 	node(...format);
 	node(repoPaths.abs('tools', 'agents/sync-skills.cjs'), 'write');
@@ -221,14 +235,15 @@ function lowerRatchets() {
  */
 function main() {
 	const opts = parseArgs(process.argv.slice(2));
-	const { groups } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
+	const { groups, names } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
 	if (opts.list) {
 		for (const { id, kind, message } of groups) console.log(`${id} (${kind}): ${message}`);
 		return;
 	}
 	const unknown = opts.groups.filter((id) => !groups.some((group) => group.id === id));
 	if (unknown.length) throw new Error(`Unknown group: ${unknown.join(', ')}.`);
-	for (const group of groups.filter(({ id }) => opts.groups.includes(id))) replay(group, opts);
+	for (const group of groups.filter(({ id }) => opts.groups.includes(id)))
+		replay(group, opts, names);
 }
 
 try {

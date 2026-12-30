@@ -1,5 +1,6 @@
 {
-	"_comment": "The moves left of the restructuring, in the order they land, for replay-moves.cjs: one group, one command, one commit. A group is data, so the same command replays it on any later dev. kind split sorts a crowded folder from a map (split-folder.cjs); kind package moves code of the application into its package behind a mount (move-to-package.cjs). edits lists the replacements no rule can derive: a line that is gone stops the replay and names itself.",
+	"_comment": "The moves left of the restructuring, in the order they land, for replay-moves.cjs: one group, one command, one commit. A group is data, so the same command replays it on any later dev. kind split sorts a crowded folder from a map (split-folder.cjs); kind package moves code of the application into its package behind a mount (move-to-package.cjs). edits lists the replacements no rule can derive: a line that is gone stops the replay and names itself. names lists the folder names the edits quote that a rename may change, each to the path id that gives today's.",
+	"names": { "_shared": "ergoptia.shared" },
 	"groups": [
 		{
 			"id": "tools-diagnostics",
