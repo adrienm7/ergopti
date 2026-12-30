@@ -43,6 +43,16 @@ final class SuspendedImageRelayEdgeTests: XCTestCase {
 		XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - began, 3, script, line: line)
 	}
 
+	/// A refusal is over: the next relay is waited for and ended as if it were the first.
+	func testARelayStartedAfterARefusalIsWaitedForAndEnded() throws {
+		let relay = Relay()
+		XCTAssertEqual(try start(relay, "exit 3"), .refused("relay_listen_failed"))
+		XCTAssertEqual(try start(relay, "echo $$ > \"$0.pid\"; sleep 0.5; echo '\(line)'; cat"), route)
+		XCTAssertEqual(relay.stop(pause: pause), 0)
+		let number = try String(contentsOfFile: program + ".pid", encoding: .utf8).trimmingCharacters(in: .newlines)
+		XCTAssertEqual(kill(try XCTUnwrap(pid_t(number)), 0), -1, "the second relay is still there")
+	}
+
 	func testALineBegunByOneByteIsReadWhole() throws {
 		let relay = Relay(), rest = String(line.dropFirst())
 		XCTAssertEqual(try start(relay, "printf '{'; sleep 0.3; printf '%s\\n' '\(rest)'; cat"), route)

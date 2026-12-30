@@ -215,6 +215,8 @@ final class SuspendedImageProxyRelay {
 		closeChildEnds()
 		guard spawned == 0, child > 0 else { return .refused("relay_unavailable") }
 		pid = child
+		// A relay refused before this one left its own end behind.
+		reaped = false; exitStatus = -1
 		var line = Data()
 		while remaining() {
 			var bytes = [UInt8](repeating: 0, count: 256)
