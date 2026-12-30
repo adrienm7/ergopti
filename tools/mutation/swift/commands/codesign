@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+# tools/mutation/swift/commands/codesign
+#
+# An ad hoc signature on Linux: a seal of the file's bytes, kept in an attribute of
+# the file, which the Security shim reads back. It names nobody, as an ad hoc
+# signature does. Any other use of the command needs a Mac, and says so to the run.
+"""Seals one file (--force -s - <file>) or checks its seal (--verify --strict <file>)."""
+
+import hashlib
+import os
+import sys
+
+SEAL = "user.ergopti.adhoc"
+NEEDS_MAC_EXIT_STATUS = 86
+MARK = "/tmp/mutation-needs-mac"
+
+
+def digest(path: str) -> bytes:
+    """Return the digest the seal of a file must hold.
+
+    Args:
+            path: The file.
+
+    Returns:
+            The SHA-256 of its bytes, in hexadecimal.
+    """
+    with open(path, "rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest().encode()
+
+
+def main(arguments: list[str]) -> int:
+    """Run the command.
+
+    Args:
+            arguments: What follows the command's name.
+
+    Returns:
+            The exit status codesign gives.
+    """
+    if len(arguments) == 4 and arguments[:3] == ["--force", "-s", "-"] and os.path.isfile(arguments[3]):
+        os.setxattr(arguments[3], SEAL, digest(arguments[3]))
+        return 0
+    if len(arguments) == 3 and arguments[:2] == ["--verify", "--strict"] and os.path.isfile(arguments[2]):
+        try:
+            return 0 if os.getxattr(arguments[2], SEAL) == digest(arguments[2]) else 1
+        except OSError:
+            return 1
+    with open(MARK, "w", encoding="utf-8"):
+        pass
+    print("needs-mac: codesign " + " ".join(arguments), file=sys.stderr)
+    return NEEDS_MAC_EXIT_STATUS
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -26,6 +26,8 @@ const LISTERS = {
 	'.py': (source) => listMutants(source, 'python'),
 	'.go': (_source, file) => listGoMutants(file),
 	'.sh': listShellMutants,
+	// The Swift lane reads the launcher's package as it loads.
+	'.swift': (_source, file) => require('./swift-lane.cjs').listSwiftMutants(file),
 	'.cjs': listNodeMutants,
 	'.mjs': listNodeMutants,
 	'.js': listNodeMutants
@@ -36,7 +38,8 @@ const OPENERS = {
 	python: openPythonLane,
 	go: openGoLane,
 	node: openNodeLane,
-	shell: openShellLane
+	shell: openShellLane,
+	swift: (options) => require('./swift-lane.cjs').openSwiftLane(options)
 };
 
 /**

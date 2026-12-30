@@ -186,6 +186,22 @@ try {
 	assert.equal(parsed.mutate(`${shared}/data/a.lua`), false);
 	assert.throws(() => read({ schema: 1, targets: [target], threshold: 90 }), /unknown key/);
 	assert.throws(() => read({ schema: 1, targets: [{ ...target, lane: 'web' }] }), /unknown lane/);
+	const [partial] = read({
+		schema: 1,
+		targets: [target],
+		excluded: [
+			{ files: ['{ergoptia.shared}/tap_hold/fixture/**'], reason: 'only the tests load it' }
+		]
+	}).targets;
+	assert.equal(partial.mutate(`${shared}/engine/a.lua`), true);
+	assert.equal(partial.mutate(`${shared}/fixture/a.lua`), false);
+	for (const [entry, refusal] of [
+		[{ files: ['a.lua'] }, /"reason" is required/],
+		[{ files: ['a.lua'], reason: 'no' }, /explains nothing/],
+		[{ files: [], reason: 'only the tests load it' }, /a list is required/],
+		[{ files: ['a.lua'], reason: 'only the tests load it', lines: 3 }, /unknown key/]
+	])
+		assert.throws(() => read({ schema: 1, targets: [target], excluded: [entry] }), refusal);
 	const equivalent = { file: 'a.lua', source: 'x', original: '1', replacement: '2', reason: 'no' };
 	assert.throws(
 		() => read({ schema: 1, targets: [target], equivalents: [equivalent] }),
@@ -306,7 +322,9 @@ assert.deepEqual(
 
 const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));
 for (const file of configs) {
-	readConfig(path.join(REPO_ROOT, file));
+	const { excluded } = readConfig(path.join(REPO_ROOT, file));
+	for (const [index, excludes] of excluded.entries())
+		assert.ok(tracked.some(excludes), `${file}: excluded ${index + 1} names no file any more`);
 	const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
 	assert.deepEqual(namesNothing(raw, tracked), [], `${file} names files that are not there`);
 }

@@ -2321,6 +2321,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "js-swift-mutation",
+			"ordinal": 1464,
+			"name": "a Swift mutant woven behind the switch answers as the same change written by hand",
+			"cmd": "node",
+			"args": ["tools/test/test-swift-mutation.cjs"],
+			"repro": "npm run test:swift-mutation",
+			"platforms": ["linux"]
 		}
 	]
 }

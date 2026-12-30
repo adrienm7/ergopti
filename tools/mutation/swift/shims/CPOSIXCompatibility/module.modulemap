@@ -1,0 +1,5 @@
+module CPOSIXCompatibility {
+	header "CPOSIXCompatibility.h"
+	header "OwnedRuntimeSignatureFlag.h"
+	export *
+}
