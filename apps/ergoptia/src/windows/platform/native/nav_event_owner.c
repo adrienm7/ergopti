@@ -129,6 +129,9 @@ typedef struct NavState {
 	HANDLE thread_handle;
 	HANDLE ready_event;
 	HANDLE stop_event;
+	/* Changes each time the handles above leave the state: a caller that waited
+	 * without the lock tells by it whether they are still the ones it knew. */
+	uint32_t thread_serial;
 	DWORD thread_id;
 	HHOOK hook;
 	/* Debounce timer owned by the hook thread; NULL outside its lifetime. */
@@ -2121,13 +2124,16 @@ static void NavFailOpenMenuMaskFailureLocked(
 	result->route_index = route_index;
 	if (held_index >= 0) {
 		state->held_keys[held_index].mode = NAV_HOLD_PASS;
-	} else if (route_index < ERGOPTI_NAV_ROUTE_COUNT) {
-		const ErgoptiNav_Binding *binding = &state->active_plan[route_index];
-		NavLatchPassForRefusalLocked(
-			state,
-			binding,
-			event,
-			NavFindFreeHeldKeyLocked(state));
+	} else {
+		/* The route index alone does not say which plan it belongs to. */
+		const ErgoptiNav_Binding *binding =
+			NavFindConsumedIdentityBindingLocked(state, event);
+		if (binding != NULL)
+			NavLatchPassForRefusalLocked(
+				state,
+				binding,
+				event,
+				NavFindFreeHeldKeyLocked(state));
 	}
 	state->last_os_error = mask_error != ERROR_SUCCESS
 		? mask_error : ERROR_WRITE_FAULT;
@@ -2749,6 +2755,10 @@ static DWORD WINAPI NavHookThreadMain(LPVOID parameter)
 		if (wait_result == WAIT_OBJECT_0) {
 			bool drain_complete;
 			bool startup_cancelled;
+			/* Before the debts are read: the last one may be paid at any moment,
+			 * and its signal must outlive this look at them. */
+			const BOOL reset = ResetEvent(stop_event);
+			const DWORD reset_error = GetLastError();
 			EnterCriticalSection(&g_nav_state.lock);
 			g_nav_state.draining = 1;
 			startup_cancelled = g_nav_state.startup_cancelled != 0;
@@ -2756,8 +2766,8 @@ static DWORD WINAPI NavHookThreadMain(LPVOID parameter)
 			LeaveCriticalSection(&g_nav_state.lock);
 			if (startup_cancelled || drain_complete)
 				break;
-			if (!ResetEvent(stop_event)) {
-				exit_os_error = GetLastError();
+			if (!reset) {
+				exit_os_error = reset_error;
 				exit_status = ERGOPTI_NAV_STATUS_OS_ERROR;
 				break;
 			}
@@ -2803,6 +2813,15 @@ static DWORD WINAPI NavHookThreadMain(LPVOID parameter)
 	g_nav_state.running = 0;
 	g_nav_state.thread_id = 0;
 	ErgoptiLedger_Reset(&g_nav_state.key_ledger);
+	/* Without a hook no release will be seen: a key still owed would keep every
+	 * later Stop pending and every Start refused. */
+	memset(g_nav_state.held_keys, 0, sizeof(g_nav_state.held_keys));
+	memset(g_nav_state.terminal_transformed_down, 0,
+		sizeof(g_nav_state.terminal_transformed_down));
+	memset(g_nav_state.terminal_down_sequences, 0,
+		sizeof(g_nav_state.terminal_down_sequences));
+	g_nav_state.menu_guard_passed_lr = 0;
+	g_nav_state.menu_guard_suppressed_lr = 0;
 	LeaveCriticalSection(&g_nav_state.lock);
 	return 0;
 }
@@ -2829,6 +2848,7 @@ static void NavDetachThreadHandlesLocked(
 	state->thread_handle = NULL;
 	state->ready_event = NULL;
 	state->stop_event = NULL;
+	++state->thread_serial;
 	state->thread_id = 0;
 	state->hook = NULL;
 	state->running = 0;
@@ -2860,6 +2880,7 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 	DWORD os_error;
 	int32_t failure_status;
 	int32_t start_status;
+	uint32_t serial;
 	if (!NavEnsureInitialized())
 		return ERGOPTI_NAV_STATUS_OS_ERROR;
 	if (wake_window == 0 || wake_message == 0)
@@ -2916,6 +2937,7 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 		return ERGOPTI_NAV_STATUS_OS_ERROR;
 	}
 	g_nav_state.thread_handle = thread_handle;
+	serial = g_nav_state.thread_serial;
 	LeaveCriticalSection(&g_nav_state.lock);
 
 	wait_result = WaitForSingleObject(ready_event, NAV_HOOK_START_TIMEOUT_MS);
@@ -2927,10 +2949,17 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 			? ERGOPTI_NAV_STATUS_TIMEOUT
 			: ERGOPTI_NAV_STATUS_OS_ERROR;
 		EnterCriticalSection(&g_nav_state.lock);
+		if (g_nav_state.thread_serial != serial) {
+			LeaveCriticalSection(&g_nav_state.lock);
+			return failure_status;
+		}
 		g_nav_state.suspended = 1;
 		g_nav_state.startup_cancelled = 1;
 		g_nav_state.thread_start_status = failure_status;
 		g_nav_state.last_os_error = failure_error;
+		/* Signaled under the lock: once it is free another Stop may close the event,
+		 * and Windows give its number to the one of a later thread. */
+		(void)SetEvent(stop_event);
 		LeaveCriticalSection(&g_nav_state.lock);
 
 		/*
@@ -2939,13 +2968,14 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 		 * state so Stop can retry; closing them while the thread can access them
 		 * would turn a recoverable install refusal into use-after-close.
 		 */
-		(void)SetEvent(stop_event);
 		rollback_result = WaitForSingleObject(
 			thread_handle,
 			NAV_HOOK_STOP_TIMEOUT_MS);
 		if (rollback_result == WAIT_OBJECT_0) {
 			EnterCriticalSection(&g_nav_state.lock);
-			{
+			if (g_nav_state.thread_serial != serial) {
+				LeaveCriticalSection(&g_nav_state.lock);
+			} else {
 				HANDLE detached_thread;
 				HANDLE detached_ready;
 				HANDLE detached_stop;
@@ -2957,6 +2987,8 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 				g_nav_state.wake_window = NULL;
 				g_nav_state.wake_message = 0;
 				g_nav_state.suspended = 0;
+				/* The thread drains as soon as it is told to stop. */
+				g_nav_state.draining = 0;
 				g_nav_state.startup_cancelled = 0;
 				LeaveCriticalSection(&g_nav_state.lock);
 				NavCloseHandle(detached_thread);
@@ -2968,6 +3000,11 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 	}
 
 	EnterCriticalSection(&g_nav_state.lock);
+	/* Another caller stopped it already, and took its handles back. */
+	if (g_nav_state.thread_serial != serial) {
+		LeaveCriticalSection(&g_nav_state.lock);
+		return ERGOPTI_NAV_STATUS_INVALID_STATE;
+	}
 	start_status = g_nav_state.thread_start_status;
 	if (start_status == ERGOPTI_NAV_STATUS_OK)
 		g_nav_state.ready_event = NULL;
@@ -2980,15 +3017,18 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 	rollback_result = WaitForSingleObject(
 		thread_handle,
 		NAV_HOOK_STOP_TIMEOUT_MS);
-	if (rollback_result != WAIT_OBJECT_0) {
-		EnterCriticalSection(&g_nav_state.lock);
-		g_nav_state.suspended = 1;
-		g_nav_state.startup_cancelled = 1;
+	EnterCriticalSection(&g_nav_state.lock);
+	if (g_nav_state.thread_serial != serial) {
 		LeaveCriticalSection(&g_nav_state.lock);
-		(void)SetEvent(stop_event);
 		return start_status;
 	}
-	EnterCriticalSection(&g_nav_state.lock);
+	if (rollback_result != WAIT_OBJECT_0) {
+		g_nav_state.suspended = 1;
+		g_nav_state.startup_cancelled = 1;
+		(void)SetEvent(stop_event);
+		LeaveCriticalSection(&g_nav_state.lock);
+		return start_status;
+	}
 	{
 		HANDLE detached_thread;
 		HANDLE detached_ready;
@@ -3000,6 +3040,11 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_Start(
 			&detached_stop);
 		g_nav_state.wake_window = NULL;
 		g_nav_state.wake_message = 0;
+		if (g_nav_state.draining) {
+			/* A Stop began meanwhile: its thread is gone, and the next Start is free. */
+			g_nav_state.suspended = 0;
+			g_nav_state.draining = 0;
+		}
 		LeaveCriticalSection(&g_nav_state.lock);
 		NavCloseHandle(detached_thread);
 		NavCloseHandle(detached_ready);
@@ -3021,6 +3066,7 @@ static int32_t NavStopCore(void)
 	int32_t stop_status;
 	int32_t reset_status;
 	bool drain_complete;
+	uint32_t serial;
 	uint8_t previous_draining;
 	uint8_t previous_suspended;
 	if (!NavEnsureInitialized())
@@ -3038,6 +3084,7 @@ static int32_t NavStopCore(void)
 	drain_complete = NavDrainCompleteLocked(&g_nav_state);
 	thread_handle = g_nav_state.thread_handle;
 	stop_event = g_nav_state.stop_event;
+	serial = g_nav_state.thread_serial;
 	if (thread_handle == NULL) {
 		/* A replay sink may re-enter Stop before its accepted prefix is known.
 		 * Keep that owner's token and FIFO even without a resident hook thread. */
@@ -3050,8 +3097,8 @@ static int32_t NavStopCore(void)
 		LeaveCriticalSection(&g_nav_state.lock);
 		return stop_status;
 	}
-	LeaveCriticalSection(&g_nav_state.lock);
 
+	/* Under the lock, as in Start: the event may not be ours once it is free. */
 	if (stop_event == NULL) {
 		os_error = ERROR_INVALID_HANDLE;
 	} else if (!SetEvent(stop_event)) {
@@ -3060,16 +3107,13 @@ static int32_t NavStopCore(void)
 		os_error = ERROR_SUCCESS;
 	}
 	if (os_error != ERROR_SUCCESS) {
-		EnterCriticalSection(&g_nav_state.lock);
 		g_nav_state.last_os_error = os_error;
-		if (g_nav_state.thread_handle == thread_handle
-				&& g_nav_state.stop_event == stop_event) {
-			g_nav_state.suspended = previous_suspended;
-			g_nav_state.draining = previous_draining;
-		}
-		LeaveCriticalSection(&g_nav_state.lock);
-		return ERGOPTI_NAV_STATUS_OS_ERROR;
+		g_nav_state.suspended = previous_suspended;
+		g_nav_state.draining = previous_draining;
 	}
+	LeaveCriticalSection(&g_nav_state.lock);
+	if (os_error != ERROR_SUCCESS)
+		return ERGOPTI_NAV_STATUS_OS_ERROR;
 	if (!drain_complete)
 		return ERGOPTI_NAV_STATUS_STOP_PENDING;
 	wait_timeout = previous_draining ? 0 : NAV_HOOK_STOP_TIMEOUT_MS;
@@ -3085,6 +3129,14 @@ static int32_t NavStopCore(void)
 	}
 
 	EnterCriticalSection(&g_nav_state.lock);
+	/* A Start given up took the thread back meanwhile. What this Stop put in the
+	 * state is still there, unless a later thread lives by it. */
+	if (g_nav_state.thread_serial != serial) {
+		stop_status = g_nav_state.thread_handle == NULL
+			? NavResetSemanticStateLocked(&g_nav_state) : ERGOPTI_NAV_STATUS_OK;
+		LeaveCriticalSection(&g_nav_state.lock);
+		return stop_status;
+	}
 	{
 		HANDLE detached_thread;
 		HANDLE detached_ready;
@@ -4643,13 +4695,10 @@ ERGOPTI_NAV_API int32_t ERGOPTI_NAV_CALL ErgoptiNav_CompleteReceipt(
 		memset(slot, 0, sizeof(*slot));
 		if (g_nav_state.draining && NavDrainCompleteLocked(&g_nav_state))
 			drain_event = g_nav_state.stop_event;
+		/* Under the lock, as in Start and Stop. */
+		if (drain_event != NULL && !SetEvent(drain_event))
+			g_nav_state.last_os_error = GetLastError();
 		LeaveCriticalSection(&g_nav_state.lock);
-		if (drain_event != NULL && !SetEvent(drain_event)) {
-			DWORD os_error = GetLastError();
-			EnterCriticalSection(&g_nav_state.lock);
-			g_nav_state.last_os_error = os_error;
-			LeaveCriticalSection(&g_nav_state.lock);
-		}
 		return ERGOPTI_NAV_STATUS_OK;
 	}
 	LeaveCriticalSection(&g_nav_state.lock);

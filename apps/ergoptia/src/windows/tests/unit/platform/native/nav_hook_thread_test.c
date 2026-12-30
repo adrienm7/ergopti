@@ -174,8 +174,15 @@ typedef struct Object {
 static Object g_objects[96];
 static int g_object_count;
 static int64_t g_now;
+/* Windows gives the number of a closed thread to the next one, sometimes. */
+static bool g_reuses_numbers;
 static Object *made(Kind kind)
 {
+	for (int index = 0; g_reuses_numbers && kind == THREAD && index < g_object_count; ++index)
+		if (g_objects[index].kind == THREAD && !g_objects[index].open) {
+			g_objects[index] = (Object){.kind = kind, .open = true};
+			return &g_objects[index];
+		}
 	CHECK(g_object_count < (int)COUNT(g_objects));
 	Object *object = &g_objects[g_object_count++];
 	*object = (Object){.kind = kind, .open = true};
@@ -209,15 +216,14 @@ static HANDLE made_event(void *security, BOOL manual, BOOL set, const void *name
 	event->set = set;
 	return event;
 }
-static void (*g_when_set)(void);
+static _Thread_local bool t_worker;
+static void (*g_when_reset)(void);
 static BOOL event_set(HANDLE handle)
 {
 	Object *event = opened(handle, EVENT);
-	if (g_when_set != NULL) {
-		void (*then)(void) = g_when_set;
-		g_when_set = NULL;
-		then();
-	}
+	/* Between the lock and the signal another caller could close the event, and Windows
+	 * give its number to one that is not meant: only the thread itself may do without. */
+	CHECK(t_worker || g_depth == 1);
 	if (refused(SET_EVENT)) return FALSE;
 	event->set = true;
 	return TRUE;
@@ -225,6 +231,11 @@ static BOOL event_set(HANDLE handle)
 static BOOL event_reset(HANDLE handle)
 {
 	Object *event = opened(handle, EVENT);
+	if (g_when_reset != NULL) {
+		void (*then)(void) = g_when_reset;
+		g_when_reset = NULL;
+		then();
+	}
 	if (refused(RESET_EVENT)) return FALSE;
 	event->set = false;
 	return TRUE;
@@ -234,7 +245,6 @@ static BOOL event_reset(HANDLE handle)
 static pthread_mutex_t g_turn_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_turn_given = PTHREAD_COND_INITIALIZER;
 static bool g_worker_turn;
-static _Thread_local bool t_worker;
 static struct {
 	pthread_t thread;
 	DWORD (*run)(LPVOID);
@@ -308,6 +318,19 @@ static void linger(int where)
 	g_asleep = g_lingers_for;
 	give_turn(false);
 }
+/* What another caller does once a wait has answered, and how many answers go before. */
+static void (*g_when_waited)(void);
+static int g_waits_before;
+static HANDLE g_replaced;
+static DWORD answered(DWORD answer)
+{
+	if (g_when_waited != NULL && g_waits_before-- == 0) {
+		void (*then)(void) = g_when_waited;
+		g_when_waited = NULL;
+		then();
+	}
+	return answer;
+}
 static DWORD waited(HANDLE handle, DWORD milliseconds)
 {
 	Object *object = opened(handle, 0);
@@ -319,9 +342,9 @@ static DWORD waited(HANDLE handle, DWORD milliseconds)
 	CHECK(g_depth == 0);
 	if (refused(WAIT)) return WAIT_FAILED;
 	if (!object->set && milliseconds != 0) let_it_run();
-	if (object->set) return WAIT_OBJECT_0;
+	if (object->set) return answered(WAIT_OBJECT_0);
 	g_now += (int64_t)milliseconds * 10000;
-	return WAIT_TIMEOUT;
+	return answered(WAIT_TIMEOUT);
 }
 static BOOL closed(HANDLE handle)
 {
@@ -928,7 +951,8 @@ static void the_handles_of_a_finished_thread(void)
 	state.running = 1;
 	NavDetachThreadHandlesLocked(&state, &thread, &ready, &stop);
 	CHECK(thread == (HANDLE)(uintptr_t)1 && ready == (HANDLE)(uintptr_t)2 && stop == (HANDLE)(uintptr_t)3);
-	static const NavState empty;
+	/* Whoever waited on them can tell that they are gone. */
+	static const NavState empty = {.thread_serial = 1};
 	CHECK(memcmp(&state, &empty, sizeof(empty)) == 0);
 }
 
@@ -1009,34 +1033,6 @@ static void a_stop_windows_refuses(void)
 	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OS_ERROR && last_error() == ERROR_INVALID_HANDLE);
 	CHECK(g_nav_state.suspended == 0 && g_nav_state.draining == 0);
 	g_nav_state.stop_event = stop_event;
-	end();
-}
-
-static void another_thread_now(void)
-{
-	g_nav_state.thread_handle = WINDOW;
-}
-static void another_event_now(void)
-{
-	g_nav_state.stop_event = WINDOW;
-}
-/* The refusal belongs to the thread that was asked: a later one keeps its own state. */
-static void a_refusal_about_another_thread(void)
-{
-	begin();
-	const HANDLE thread = g_nav_state.thread_handle, stop_event = g_nav_state.stop_event;
-	void (*const changes[])(void) = {another_thread_now, another_event_now};
-	for (size_t index = 0; index < COUNT(changes); ++index) {
-		ROW("%zu", index);
-		g_nav_state.suspended = g_nav_state.draining = 0;
-		g_when_set = changes[index];
-		refuse(SET_EVENT, 1);
-		CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OS_ERROR && last_error() == ERROR_OF(SET_EVENT));
-		CHECK(g_nav_state.suspended == 1 && g_nav_state.draining == 1);
-		g_nav_state.thread_handle = thread;
-		g_nav_state.stop_event = stop_event;
-	}
-	g_nav_state.suspended = g_nav_state.draining = 0;
 	end();
 }
 
@@ -1146,6 +1142,174 @@ static void a_stop_it_cannot_put_off(void)
 	paint();
 	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_STOPPED_WITH_ERROR && last_error() == ERROR_OF(RESET_EVENT));
 	nothing_left();
+}
+
+/* Its hook gone, nobody will see the keys it kept come up: they no longer hold a stop back. */
+static void a_thread_that_broke_with_a_key_down(void)
+{
+	begin();
+	show_predictions();
+	CHECK(key(DOWN, TWO_KEY) == 1);
+	g_nav_state.menu_guard_passed_lr = 1;
+	g_nav_state.menu_guard_suppressed_lr = 2;
+	g_nav_state.terminal_transformed_down[COUNT(g_nav_state.terminal_transformed_down) - 1] = 7;
+	g_nav_state.terminal_down_sequences[COUNT(g_nav_state.terminal_down_sequences) - 1] = 7;
+	paint();
+	refuse(MESSAGE_WAIT, 1);
+	let_it_run();
+	let_it_run();
+	CHECK(!g_worker.alive && front_hook() == NULL);
+	/* Nor does the output of a press captured before give it back a release to wait for. */
+	CHECK(g_nav_state.terminal_down_sequences[COUNT(g_nav_state.terminal_down_sequences) - 1] == 0);
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_STOPPED_WITH_ERROR && last_error() == ERROR_OF(MESSAGE_WAIT));
+	nothing_left();
+	begin();
+	end();
+}
+
+/* A start given up leaves nothing of its stop behind: the next one answers digits. */
+static void a_start_after_one_given_up(void)
+{
+	g_lingers = WHILE_HOOKING;
+	CHECK(start() == ERGOPTI_NAV_STATUS_TIMEOUT);
+	nothing_left();
+	begin();
+	show_predictions();
+	CHECK(key(DOWN, TWO_KEY) == 1 && key(UP, TWO_KEY) == 1);
+	paint();
+	CHECK(ErgoptiNav_BeginTerminalCapture(44) == ERGOPTI_NAV_STATUS_OK);
+	CHECK(ErgoptiNav_AbortTerminalCapture(44) == ERGOPTI_NAV_STATUS_OK);
+	end();
+}
+
+/* The last debt is paid while the thread puts its stop off: that word is not lost. */
+static void a_debt_paid_at_the_last_moment(void)
+{
+	begin();
+	show_predictions();
+	CHECK(key(DOWN, TWO_KEY) == 1 && key(UP, TWO_KEY) == 1);
+	g_when_reset = paint;
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_STOP_PENDING);
+	let_it_run();
+	let_it_run();
+	CHECK(!g_worker.alive && front_hook() == NULL);
+	end();
+}
+
+/* Another caller stops and starts again while this one was not looking. */
+static void replaced_meanwhile(void)
+{
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OK);
+	begin();
+	g_replaced = g_nav_state.thread_handle;
+}
+/* Stops exclude one another, but a start given up takes its handles back without asking. */
+static void taken_back_meanwhile(void)
+{
+	CHECK(NavStopCore() == ERGOPTI_NAV_STATUS_OK);
+	begin();
+	g_replaced = g_nav_state.thread_handle;
+}
+/* A start given up takes the handles back while a stop still waits for the thread. */
+static void given_up_meanwhile(void)
+{
+	HANDLE thread, ready, stop;
+	EnterCriticalSection(&g_nav_state.lock);
+	NavDetachThreadHandlesLocked(&g_nav_state, &thread, &ready, &stop);
+	LeaveCriticalSection(&g_nav_state.lock);
+	CHECK(CloseHandle(thread) && CloseHandle(stop) && ready == NULL);
+}
+/* What a stop leaves in the state as soon as it begins. */
+static void a_stop_begins(void)
+{
+	g_nav_state.suspended = g_nav_state.draining = 1;
+}
+/* A stop that crosses a failed start: whoever is last leaves nothing of either. */
+static void a_stop_across_a_failed_start(void)
+{
+	ROW("the start is done first");
+	begin();
+	show_predictions();
+	g_waits_before = 0;
+	g_when_waited = given_up_meanwhile;
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OK);
+	CHECK(!g_nav_state.suspended && !g_nav_state.draining && !g_nav_state.active_plan_valid);
+	nothing_left();
+	ROW("the start is done first, over a damaged state");
+	begin();
+	g_nav_state.terminal_routes.route_count = 1;
+	g_waits_before = 0;
+	g_when_waited = given_up_meanwhile;
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_INVALID_STATE);
+	g_nav_state.terminal_routes.route_count = 0;
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OK);
+	nothing_left();
+	ROW("a pause asked before, and no stop");
+	g_nav_state.suspended = 1;
+	refuse(HOOK, 1);
+	CHECK(start() == ERGOPTI_NAV_STATUS_OS_ERROR && g_nav_state.suspended == 1);
+	g_nav_state.suspended = 0;
+	nothing_left();
+	ROW("the stop has only begun");
+	refuse(HOOK, 1);
+	g_waits_before = 0;
+	g_when_waited = a_stop_begins;
+	CHECK(start() == ERGOPTI_NAV_STATUS_OS_ERROR);
+	CHECK(!g_nav_state.suspended && !g_nav_state.draining);
+	nothing_left();
+	begin();
+	show_predictions();
+	CHECK(key(DOWN, TWO_KEY) == 1 && key(UP, TWO_KEY) == 1);
+	paint();
+	end();
+}
+static void only_the_newest_lives(void)
+{
+	CHECK(g_replaced != NULL && g_nav_state.thread_handle == g_replaced && g_worker.alive);
+	CHECK(g_nav_state.stop_event != NULL && g_nav_state.running && !g_nav_state.suspended && !g_nav_state.startup_cancelled);
+	CHECK(open_count(KEY_HOOK) == 1 && open_count(THREAD) == 1);
+	show_predictions();
+	CHECK(key(DOWN, TWO_KEY) == 1 && key(UP, TWO_KEY) == 1);
+	paint();
+	end();
+}
+/* A caller only takes back the thread it started: the one of another caller goes on. */
+static void a_thread_of_another_caller(void)
+{
+	g_reuses_numbers = true;
+	ROW("a start whose hook was refused");
+	refuse(HOOK, 1);
+	g_waits_before = 1;
+	g_when_waited = replaced_meanwhile;
+	CHECK(start() == ERGOPTI_NAV_STATUS_OS_ERROR);
+	only_the_newest_lives();
+	ROW("a start given up, stopped before it could say so");
+	g_replaced = NULL;
+	g_asleep = 1;
+	g_waits_before = 0;
+	g_when_waited = replaced_meanwhile;
+	CHECK(start() == ERGOPTI_NAV_STATUS_TIMEOUT);
+	only_the_newest_lives();
+	ROW("a start given up");
+	g_replaced = NULL;
+	g_lingers = WHILE_HOOKING;
+	g_waits_before = 1;
+	g_when_waited = replaced_meanwhile;
+	CHECK(start() == ERGOPTI_NAV_STATUS_TIMEOUT);
+	only_the_newest_lives();
+	ROW("a stop");
+	g_replaced = NULL;
+	begin();
+	g_waits_before = 0;
+	g_when_waited = taken_back_meanwhile;
+	CHECK(ErgoptiNav_Stop() == ERGOPTI_NAV_STATUS_OK);
+	only_the_newest_lives();
+	ROW("a start that saw nothing of it");
+	g_replaced = NULL;
+	g_waits_before = 0;
+	g_when_waited = replaced_meanwhile;
+	CHECK(start() == ERGOPTI_NAV_STATUS_INVALID_STATE);
+	only_the_newest_lives();
 }
 
 /* The thread serves its own messages in order, and leaves at the one that says so. */
@@ -1717,13 +1881,17 @@ static const CCase tests[] = {
 		{"a stop with a key still down", a_stop_with_a_key_still_down},
 		{"a stop asked again", a_stop_asked_again},
 		{"a stop Windows refuses", a_stop_windows_refuses},
-		{"a refusal about another thread", a_refusal_about_another_thread},
 		{"a stop without a thread", a_stop_without_a_thread},
 		{"a stop during an edit", a_stop_during_an_edit},
 		{"a stop over a damaged state", a_stop_over_a_damaged_state},
 		{"a thread that broke", a_thread_that_broke},
 		{"a hook that stays", a_hook_that_stays},
 		{"a stop it cannot put off", a_stop_it_cannot_put_off},
+		{"a thread that broke with a key down", a_thread_that_broke_with_a_key_down},
+		{"a start after one given up", a_start_after_one_given_up},
+		{"a debt paid at the last moment", a_debt_paid_at_the_last_moment},
+		{"a stop across a failed start", a_stop_across_a_failed_start},
+		{"a thread of another caller", a_thread_of_another_caller},
 		{"the messages of the thread", the_messages_of_the_thread},
 		{"back in front", back_in_front},
 		{"no hook is moved", no_hook_is_moved},

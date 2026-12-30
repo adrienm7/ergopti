@@ -398,30 +398,31 @@ static void armed_guard(void)
 /* The pulse was refused: the digit passes for as long as it is held, and the owner rests. */
 static void refused_mask(void)
 {
-	const ErgoptiNav_TestEvent digit = key('2', ALT, DOWN);
-	const struct { const char *what; uint8_t route; int held; DWORD error, kept; int mode; bool full; } rows[] = {
-		{"a new digit", 3, -1, 5, 5, 1, false}, {"an error nobody named", 3, -1, 0, ERROR_WRITE_FAULT, 1, false},
-		{"a digit already held", 3, 4, 5, 5, 1, false}, {"a digit held first of all", 3, 0, 5, 5, 1, false}, {"an arrow", 0, -1, 5, 5, 0, false},
-		{"no route", NO_ROUTE, -1, 5, 5, 0, false}, {"past the routes", 12, -1, 5, 5, 0, false},
-		{"the last route", 11, -1, 5, 5, 1, false}, {"no room", 3, -1, 5, 5, 0, true}};
+	const ErgoptiNav_TestEvent digit = key('2', ALT, DOWN), arrow = {.vk = 0x25, .sc = 0x14B, .modifiers = ALT, .kind = DOWN},
+		stranger = key(0x99, ALT, DOWN);
+	const struct { const char *what; const ErgoptiNav_TestEvent *event; int held; DWORD error, kept; int mode; bool full; } rows[] = {
+		{"a new digit", &digit, -1, 5, 5, 1, false}, {"an error nobody named", &digit, -1, 0, ERROR_WRITE_FAULT, 1, false},
+		{"a digit already held", &digit, 4, 5, 5, 1, false}, {"a digit held first of all", &digit, 0, 5, 5, 1, false},
+		{"an arrow", &arrow, -1, 5, 5, 0, false}, {"a key without a route", &stranger, -1, 5, 5, 0, false},
+		{"no room", &digit, -1, 5, 5, 0, true}};
 	for (size_t index = 0; index < COUNT(rows); ++index) {
-		ErgoptiNav_DispatchResult result = {.disposition = SUPPRESS, .receipt_created = 1, .route_index = rows[index].route, .receipt_sequence = 9};
+		ErgoptiNav_DispatchResult result = {.disposition = SUPPRESS, .receipt_created = 1, .route_index = 3, .receipt_sequence = 9};
 		ROW("%s", rows[index].what);
 		begin();
 		S->menu_undisguised = 1;
 		S->prepared_plan[0] = (ErgoptiNav_Binding){.axis = 1, .action = 2, .code = 0x70, .target = 1};
 		if (rows[index].held >= 0) S->held_keys[rows[index].held] = (NavHeldKey){.active = 1, .mode = 2, .axis = 1, .code = '2'};
 		if (rows[index].full)
-			for (int slot = 0; slot < 32; ++slot) S->held_keys[slot] = (NavHeldKey){.active = 1, .mode = 2, .axis = 1, .code = 0x99};
+			for (int slot = 0; slot < 32; ++slot) S->held_keys[slot] = (NavHeldKey){.active = 1, .mode = 2, .axis = 1, .code = 0x77};
 		remember();
-		NavFailOpenMenuMaskFailureLocked(S, &digit, &result, rows[index].error);
-		CHECK(same_result(&result, PASS, 0, rows[index].route, 0));
+		NavFailOpenMenuMaskFailureLocked(S, rows[index].event, &result, rows[index].error);
+		CHECK(same_result(&result, PASS, 0, 3, 0));
 		g_before.last_os_error = rows[index].kept;
 		g_before.suspended = 1;
 		g_before.menu_undisguised = 0;
 		g_before.held_key_overflowed = rows[index].full;
 		if (rows[index].held >= 0) g_before.held_keys[rows[index].held].mode = 1;
-		else if (rows[index].mode) g_before.held_keys[0] = (NavHeldKey){.active = 1, .mode = 1, .axis = 1, .code = rows[index].route == 11 ? '0' : '2'};
+		else if (rows[index].mode) g_before.held_keys[0] = (NavHeldKey){.active = 1, .mode = 1, .axis = 1, .code = '2'};
 		CHECK(unchanged());
 	}
 }
@@ -510,6 +511,13 @@ static void hold_alt(void)
 	S->menu_undisguised = 1;
 	g_keys[VK_LMENU] = HELD;
 }
+static void hold_win(void)
+{
+	S->physical_modifiers_lr = S->downstream_modifiers_lr = LWIN;
+	S->menu_undisguised = 1;
+	g_keys[VK_LWIN] = HELD;
+}
+#define KEY_3 (KBDLLHOOKSTRUCT){.vkCode = '3', .scanCode = 4}
 #define KEY_2 (KBDLLHOOKSTRUCT){.vkCode = '2', .scanCode = 3}
 #define KEY_Q (KBDLLHOOKSTRUCT){.vkCode = 'Q', .scanCode = 0x10}
 #define NEXT_HOOK(hook, message) heard(PASSED, hook, 0, message, (uintptr_t)&g_native)
@@ -643,6 +651,25 @@ static void untaken_digit(void)
 		CHECK(S->held_keys[0].active && S->held_keys[0].mode == 1 && S->held_keys[0].code == '2');
 		CHECK(S->menu_guard_passed_lr == 0);
 	}
+}
+
+/* A digit that chooses a profile stands in another plan: it is that key which passes, to its release. */
+static void untaken_profile(void)
+{
+	begin_hook();
+	S->profile_plan[2].modifiers = WIN;
+	hold_win();
+	g_taken = 0;
+	g_send_error = ERROR_ACCESS_DENIED;
+	CHECK(hook(WM_KEYDOWN, KEY_3) == NEXT_HOOK_ANSWER);
+	CHECK(S->suspended == 1 && S->held_keys[0].active && S->held_keys[0].mode == 1);
+	CHECK(S->held_keys[0].axis == 1 && S->held_keys[0].code == '3' && !S->held_keys[1].active);
+	/* AutoHotkey is back while the key is still down: its repeat does not choose. */
+	S->suspended = 0;
+	g_taken = 2;
+	g_send_error = 0;
+	CHECK(hook(WM_KEYDOWN, KEY_3) == NEXT_HOOK_ANSWER && S->receipts[0].state == 0);
+	CHECK(hook(WM_KEYUP, KEY_3) == NEXT_HOOK_ANSWER && !S->held_keys[0].active);
 }
 
 /* The lock is free during the pulse: what changed meanwhile decides the digit. */
@@ -832,6 +859,7 @@ static const CCase tests[] = {
 		{"naked menus", naked_menus},
 		{"armed guard", armed_guard},
 		{"refused mask", refused_mask},
+		{"untaken profile", untaken_profile},
 		{"pulse", pulse},
 		{"delivery", delivery},
 		{"not a key", not_a_key},

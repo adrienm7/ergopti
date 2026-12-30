@@ -81,7 +81,7 @@ static int g_events_set;
 static bool g_event_refused;
 static BOOL event_set(HANDLE event)
 {
-	CHECK(event == STOP_EVENT && g_depth == 0);
+	CHECK(event == STOP_EVENT && g_depth == 1);
 	++g_events_set;
 	SetLastError(g_event_refused ? 21 : 77);
 	return !g_event_refused;
