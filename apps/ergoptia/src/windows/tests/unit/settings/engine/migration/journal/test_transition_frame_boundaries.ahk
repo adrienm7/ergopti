@@ -121,6 +121,20 @@ _TFB_HashMustBeText() {
 Test("config journal boundaries: a hash that is no text is refused (journal-hash-type)",
 	_TFB_HashMustBeText)
 
+_TFB_HashAdapterAnswers() {
+	Good := _CTT_Repeat("a", 64)
+	for Answer in ["", "short", StrUpper(Good), Good . "a", 5, Map()] {
+		Said := Answer, Digest := "kept", Detail := ""
+		AssertEqual(0, _ConfigTransitionPortHash(Map("hash", (*) => Said), "text", &Digest, &Detail), "answer " . A_Index)
+		AssertEqual("kept", Digest, "a refused digest is never handed over")
+		AssertEqual("Hash adapter did not return canonical SHA-256.", Detail)
+	}
+	AssertEqual(1, _ConfigTransitionPortHash(Map("hash", (*) => Good), "text", &Digest, &Detail))
+	AssertEqual(Good, Digest)
+}
+Test("config journal boundaries: only a canonical digest is taken from the hash adapter (journal-hash-adapter)",
+	_TFB_HashAdapterAnswers)
+
 
 
 
@@ -210,6 +224,7 @@ _TFB_ExactFields() {
 	}
 	AssertEqual(0, _ConfigTransitionParse(Good . "`r", _TFB_Locator()),
 		"a carriage return is never part of a frame")
+	AssertEqual(0, _ConfigTransitionParse(Good, "C:\elsewhere\paths.toml"), "a whole frame of another locator")
 	for Value in [Map(), [], 0, ""]
 		AssertEqual(0, _ConfigTransitionParse(Value, _TFB_Locator()), Type(Value))
 }
