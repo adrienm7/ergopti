@@ -15,7 +15,8 @@ import XCTest
 @testable import ErgoptiPlus
 
 final class VHIDReportWorkerQueueTests: XCTestCase {
-	private static let looking = "fr.ergopti.virtual-hid-daemon-report"
+	/// The maker's own prefix, which is the launcher's identifier without its last word.
+	private static let looking = (Identifiers.BundleIds.launcher.split(separator: ".").dropLast() + ["virtual-hid-daemon-report"]).joined(separator: ".")
 	private var fixture: VHIDReportFixture!
 	private var before: Set<Int32> = []
 
