@@ -186,19 +186,19 @@ helpers.describe("dormant physical capture stop notification", function()
 	for _, accepted in ipairs({ true, false }) do
 		helpers.it("settles notification after canceled source selection returns " .. tostring(accepted), function()
 			with_capture(function(capture, observed, controls)
-				local calls, selecting = 0, true
+				local calls, selecting, inside = 0, true, nil
 				local function stopped() calls = calls + 1 end
 				controls.mode.bind_settlement({}, function()
 					if selecting then
 						selecting = false
-						helpers.assert_eq(capture.stop(stopped), false)
-						helpers.assert_eq(calls, 0)
+						inside = { stopped = capture.stop(stopped), calls = calls }
 						return accepted
 					end
 					return true
 				end)
 				capture.init(controls.dependencies)
 				helpers.assert_eq(capture.start(controls.options), false)
+				helpers.assert_eq(inside, { stopped = false, calls = 0 })
 				helpers.assert_eq(calls, 1)
 				helpers.assert_eq(observed.spawns, {})
 				helpers.assert_eq(controls.mode.credit_source(), "legacy")
@@ -209,16 +209,18 @@ helpers.describe("dormant physical capture stop notification", function()
 
 	helpers.it("defers notification and successor authority until clock publication unwinds", function()
 		with_capture(function(capture, observed, controls)
-			local calls = 0
+			-- The capture catches what this call raises: its answers are read after it.
+			local calls, inside = 0, nil
 			local function stopped() calls = calls + 1 end
 			controls.dependencies.clock_ready = function()
-				helpers.assert_eq(capture.stop(stopped), false)
-				helpers.assert_eq(calls, 0)
-				helpers.assert_eq(capture.start(controls.options), false)
+				local ended = capture.stop(stopped)
+				inside = { stopped = ended, calls = calls, restarted = capture.start(controls.options) }
 				return true
 			end
 			start(capture, controls, "clock")
 			controls.clocked()
+			helpers.assert_eq(inside, { stopped = false, calls = 0, restarted = false })
+			helpers.assert_eq(observed.errors, {})
 			helpers.assert_eq(calls, 1)
 			helpers.assert_eq(#observed.spawns, 2)
 			helpers.assert_eq(capture.status().state, "stopped")
@@ -228,19 +230,17 @@ helpers.describe("dormant physical capture stop notification", function()
 
 	helpers.it("contains accounting release reentry until its exact publication unwinds", function()
 		with_capture(function(capture, observed, controls)
-			local calls, releasing = 0, false
+			local calls, releasing, inside = 0, false, {}
 			local function stopped() calls = calls + 1 end
 			controls.mode.bind_settlement({}, function()
-				if releasing then
-					helpers.assert_eq(capture.stop(stopped), false)
-					helpers.assert_eq(calls, 0)
-				end
+				if releasing then inside[#inside + 1] = { stopped = capture.stop(stopped), calls = calls } end
 				return true
 			end)
 			start(capture, controls, "verifier")
 			helpers.assert_eq(capture.stop(stopped), false)
 			releasing = true
 			observed.tasks[1].settle()
+			helpers.assert_eq(inside, { { stopped = false, calls = 0 } })
 			helpers.assert_eq(calls, 1)
 			helpers.assert_eq(controls.mode.credit_source(), "legacy")
 			helpers.assert_eq(observed.errors, {})
