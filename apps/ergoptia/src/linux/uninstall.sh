@@ -156,8 +156,9 @@ resolve_selected_config_root() {
 	done
 	[ -d "$probe" ] || return 1
 	IFS= read -r -d '' physical < <(CDPATH= cd -Pe -- "$probe" && printf '%s\0' "$PWD") || return 1
+	# Empty for the root folder itself, whose entries are then « /autostart/… »: a
+	# « / » here spelled them « //autostart/… », which the admission refuses.
 	CONFIG_ROOT="${physical%/}$suffix"
-	[ -n "$CONFIG_ROOT" ] || CONFIG_ROOT=/
 }
 # Cache only complete native directory catalogs during pre-mutation admission.
 # A failed stat cannot authorize absence, including below an external XDG root.
