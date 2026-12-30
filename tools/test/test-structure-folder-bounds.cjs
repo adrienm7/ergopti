@@ -222,7 +222,7 @@ function countsTest() {
 		tests_singleton_parity: 1,
 		exempt: 2
 	});
-	assert.equal(summary._shared.code_singleton_parity, 1);
+	assert.equal(summary.common.code_singleton_parity, 1);
 	assert.deepEqual(totals, {
 		bounds: { min_entries: 2, max_entries: 20, max_test_entries: 40 },
 		architecture_union: 5,
