@@ -223,4 +223,5 @@ _NBW_RearmOnce(Rig, Native) {
 	AssertEqual(1, Seen.Length, "each poll arms one more, never a repeating one")
 	_NFP_AssertList(["a", 2], Seen[1], "poll arguments")
 }
-Test("managed window: a percentage poll is armed once", _NBW_With.Bind(_NBW_RearmOnce))
+; Outside _NBW_With, which holds the timers: the real one is what is measured here.
+Test("managed window: a percentage poll is armed once", _NBW_WithRig.Bind(_NBW_RearmOnce, "", false))
