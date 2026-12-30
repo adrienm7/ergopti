@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -116,6 +117,7 @@ test('a module is listed once for each system, this one first', { skip }, () =>
 		]);
 		assert.deepEqual(asked(), [{ args: ['run', '.', at('m')], cwd: LISTER, system: '', cgo: '' }]);
 		assert.deepEqual(list('m/other.go', root), [mutants[3]]);
+		assert.deepEqual(list('m/deep/b.go', root), [], 'a folder below is of the same module');
 		assert.deepEqual(asked(), [], 'its answer is kept');
 		const [far] = list('m/far.go', root);
 		assert.deepEqual([far.id, far.state, far.settled], [9, 'not run', true]);
@@ -152,6 +154,48 @@ test('a module of the repository keeps the file that names what it imports', { s
 	})
 );
 
+test('its tests are compiled with that file too', { skip }, () =>
+	play(async ({ list, asked, replan, at, openGoLane, each }) => {
+		const module = repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http');
+		const file = path.join(repoPaths.REPO_ROOT, module, 'any.go');
+		const binaries = [{ package: 'n', folder: at('m'), uses: ['n'] }];
+		replan(
+			(plan) =>
+				(plan.lists.native_http = { host: { mutants: [], files: [file], overlay: {}, binaries } })
+		);
+		assert.deepEqual(list(`${module}/any.go`), []);
+		const [{ args: listed }] = asked();
+		const lane = await openGoLane({ tests: () => true, each });
+		try {
+			const [{ args }] = asked().filter((one) => one.args[0] === 'test');
+			assert.equal(args[4], `-modfile=${listed[3]}`);
+			assert.equal(args[5], '-o');
+		} finally {
+			lane.dispose();
+		}
+	})
+);
+
+test('the system of the host comes first, by the name Go gives it', { skip }, async () => {
+	const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+	for (const [name, systems] of [
+		['darwin', 'darwin, linux, windows'],
+		['win32', 'windows, linux, darwin'],
+		['linux', 'linux, darwin, windows']
+	]) {
+		Object.defineProperty(process, 'platform', { ...platform, value: name });
+		try {
+			await play(({ list, root }) => {
+				assert.throws(() => list('m/none.go', root), {
+					message: `m/none.go is built for none of ${systems}`
+				});
+			});
+		} finally {
+			Object.defineProperty(process, 'platform', platform);
+		}
+	}
+});
+
 test('a toolchain that fails, or is not there, says so', { skip }, async () => {
 	await play(
 		({ list, root }) => {
@@ -171,7 +215,9 @@ test('a toolchain that fails, or is not there, says so', { skip }, async () => {
 });
 
 test('each package is compiled once with every mutant, and its tests run alone', { skip }, () =>
-	play(async ({ open, asked, ran, at, root }) => {
+	play(async ({ list, open, asked, ran, at, root }) => {
+		// What another system builds is listed, never compiled.
+		list('m/far.go', root);
 		const lane = await open();
 		const compiled = asked().filter(({ args }) => args[0] === 'test');
 		const binary = (index) => path.join(lane.base, `woven-${index}`);
@@ -189,7 +235,7 @@ test('each package is compiled once with every mutant, and its tests run alone',
 		);
 		assert.deepEqual([...lane.tests.keys()], [FAST, SLOW, DEEP]);
 		assert.deepEqual(
-			ran(),
+			ran().map(({ scratch: _, ...asked }) => asked),
 			[
 				['Fast', 'm', 0],
 				['Slow', 'm', 0],
@@ -264,11 +310,44 @@ test('a test may be red once without any mutant, never twice', { skip }, async (
 	});
 });
 
+test('each run has temporary files of its own, and none stays', { skip }, () =>
+	play(async ({ open, ran, mutants }) => {
+		const lane = await open();
+		await lane.judgeMutant(0, mutants[0], lane.select([], mutants[0]));
+		const folders = ran().map(({ scratch }) => {
+			assert.deepEqual(scratch.held, [], 'what a run left is not there for the next');
+			return scratch.folder;
+		});
+		assert.ok(folders.length > 3);
+		for (const folder of folders) {
+			assert.equal(path.dirname(folder), lane.base, 'it goes with the lane');
+			assert.equal(fs.existsSync(folder), false);
+		}
+	})
+);
+
+test('a run that is interrupted leaves nothing of the lane', { skip }, () =>
+	play(({ folder }) => {
+		const own = path.join(folder, 'interrupted');
+		fs.mkdirSync(own);
+		const module = require.resolve('../../../../mutation/go-lane.cjs');
+		const script = `const { listGoMutants, openGoLane } = require(${JSON.stringify(module)});
+const root = ${JSON.stringify(path.join(folder, 'root'))};
+listGoMutants('m/a.go', root);
+openGoLane({ tests: () => true, root, each: () => process.exit(130) });`;
+		const { status, stderr } = spawnSync(process.execPath, ['-e', script], {
+			encoding: 'utf8',
+			env: { ...process.env, TMPDIR: own }
+		});
+		assert.equal(status, 130, stderr);
+		assert.deepEqual(fs.readdirSync(own), []);
+	})
+);
+
 test('a test that reaches nothing is given no mutant woven in', { skip }, () =>
 	play(async ({ open, mutants, replan }) => {
 		replan(({ tests }) => delete tests.TestFast.sites);
 		const lane = await open();
-		fs.rmSync(path.join(lane.base, 'reached-0'));
 		assert.deepEqual(lane.tests.get(FAST).sites, new Set());
 		const ms = { [FAST]: 3, [SLOW]: 2, [DEEP]: 1 };
 		for (const [id, time] of Object.entries(ms)) lane.tests.get(id).ms = time;

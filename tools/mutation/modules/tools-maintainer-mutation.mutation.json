@@ -624,30 +624,6 @@
 			"replacement": "''",
 			"occurrence": 1,
 			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
-		},
-		{
-			"file": "{tools.maintainer}/move-folder.cjs",
-			"source": "windowsHide: true,",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "On Windows it only keeps a console window from flashing while Git runs, and on the other systems Node ignores it: Git gets the same arguments and gives the same answer."
-		},
-		{
-			"file": "{tools.maintainer}/rename-product.cjs",
-			"source": "windowsHide: true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "On Windows it only keeps a console window from flashing while the command runs, and on the other systems Node ignores it: the command and its exit code are the same."
-		},
-		{
-			"file": "{tools.maintainer}/split-folder.cjs",
-			"source": "const out = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true });",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "On Windows it only keeps a console window from flashing while Git runs, and on the other systems Node ignores it: Git gets the same arguments and gives the same answer."
 		}
 	]
 }

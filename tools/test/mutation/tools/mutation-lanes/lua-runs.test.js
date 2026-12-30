@@ -108,6 +108,43 @@ run('true', [], { timeoutMs: 20000 }).then(() => process.exit(0));`;
 	assert.match(result.stderr, /refused/);
 });
 
+/** A test that needs its scratch file to itself, under a name every run gives it, and leaves it. */
+const FIXED_NAME = `local path = (os.getenv("TMPDIR") or "/tmp") .. "/fixed"
+assert(not io.open(path), "another run left its file")
+assert(io.open(path, "w")):close()
+os.execute("mkdir $TMPDIR/closed && touch $TMPDIR/closed/file && chmod 0 $TMPDIR/closed; sleep 0.5")
+assert(io.open(path), "another run removed it"):close()`;
+
+test('each run has temporary files of its own, and none stays', { skip }, () =>
+	withRunner(RUNNER, { test_a: FIXED_NAME }, async ({ lane, base, root, names }) => {
+		const before = process.env.TMPDIR;
+		const shared = path.join(base, 'shared');
+		fs.mkdirSync(shared);
+		process.env.TMPDIR = shared;
+		try {
+			lane.roots.push(root);
+			const both = await Promise.all(
+				[0, 1].map((worker) => lane.judge(worker, names, undefined, { file: `${ROOT}/mod.lua` }))
+			);
+			assert.deepEqual(
+				both.map(({ state }) => state),
+				['survived', 'survived']
+			);
+			assert.equal((await judge(lane, names)).state, 'survived', 'the next mutant finds it empty');
+			assert.equal((await lane.launch(0, names, {}, 200)).timedOut, true);
+		} finally {
+			if (before === undefined) delete process.env.TMPDIR;
+			else process.env.TMPDIR = before;
+		}
+		assert.deepEqual(fs.readdirSync(shared), [], 'nothing went to the shared folder');
+		assert.deepEqual(
+			fs.readdirSync(base).filter((name) => name.startsWith('tmp-')),
+			[],
+			'an ended run leaves nothing, killed or not'
+		);
+	})
+);
+
 test('the runs of a mutant hold one file, then two, then four', { skip }, () => {
 	const tests = Object.fromEntries(
 		Array.from({ length: 17 }, (_, index) => [`test_${index + 10}`, ''])
