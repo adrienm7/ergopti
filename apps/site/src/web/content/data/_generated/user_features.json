@@ -440,11 +440,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -464,7 +461,8 @@
 						"fr": "Longueur d’un glissé"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -548,11 +546,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -572,7 +567,8 @@
 						"fr": "Silence qui termine une lettre"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -582,7 +578,8 @@
 						"fr": "Un appui devient un trait après"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -592,7 +589,8 @@
 						"fr": "Son du point et du trait"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -674,11 +672,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -692,13 +687,24 @@
 			},
 			"settings": [
 				{
+					"id": "brailleCode",
+					"name": {
+						"en": "Code",
+						"fr": "Code"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "braillePause",
 					"name": {
 						"en": "Wait for the other dots",
 						"fr": "Attente des autres points"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -711,25 +717,30 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
-					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
 						"six dots",
 						"perkins",
-						"accessibility"
+						"accessibility",
+						"contracted",
+						"grade 2",
+						"UEB"
 					]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
-					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": [
 						"braille",
 						"six points",
 						"perkins",
-						"accessibilité"
+						"accessibilité",
+						"abrégé",
+						"intégral"
 					]
 				}
 			}
@@ -780,11 +791,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -804,7 +812,8 @@
 						"fr": "Durée de chaque étape"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -817,7 +826,7 @@
 				"en": {
 					"name": "Writing with one button",
 					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
-					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"details": "The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
 					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
 					"keywords": [
 						"switch",
@@ -829,7 +838,7 @@
 				"fr": {
 					"name": "Écrire avec un seul bouton",
 					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
-					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"details": "Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
 					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
 					"keywords": [
 						"contacteur",
@@ -1129,7 +1138,8 @@
 						"fr": "Les plus utilisés d’abord"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1149,7 +1159,8 @@
 						"fr": "Viser plus large en marchant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -1361,6 +1372,26 @@
 						"android",
 						"ios"
 					]
+				},
+				{
+					"id": "glideFar",
+					"name": {
+						"en": "Slide further on Space",
+						"fr": "Glisser plus loin sur Espace"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "signSlide",
+					"name": {
+						"en": "Slide from ?123 to a sign",
+						"fr": "Glisser de ?123 à un signe"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -1372,7 +1403,7 @@
 				"en": {
 					"name": "Slides on a key",
 					"summary": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
-					"details": "Each direction of a finger that starts on a letter can also run an action you choose.",
+					"details": "On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.",
 					"example": "Slide left on Space: the cursor goes back.",
 					"keywords": [
 						"cursor",
@@ -1383,7 +1414,7 @@
 				"fr": {
 					"name": "Glisser sur une touche",
 					"summary": "Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.",
-					"details": "Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
+					"details": "Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
 					"example": "Glisser vers la gauche sur Espace : le curseur recule.",
 					"keywords": [
 						"curseur",
@@ -1442,10 +1473,7 @@
 					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
+					"note": null
 				}
 			},
 			"on": {
@@ -1463,7 +1491,8 @@
 						"fr": "Vitesse quand elle reste appuyée"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1473,7 +1502,8 @@
 						"fr": "Mots entiers après un moment"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1483,16 +1513,7 @@
 						"fr": "Glisser depuis Effacer"
 					},
 					"systems": [
-						"android"
-					]
-				},
-				{
-					"id": "slideBack",
-					"name": {
-						"en": "Slide on Backspace",
-						"fr": "Glisser sur Effacer"
-					},
-					"systems": [
+						"android",
 						"ios"
 					]
 				}
@@ -1667,11 +1688,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -1691,7 +1709,8 @@
 						"fr": "Fin d’une lettre"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -1773,11 +1792,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -1866,11 +1882,8 @@
 					"note": null
 				},
 				"ios": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the Android keyboard for now.",
-						"fr": "Seulement dans le clavier pour Android pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				}
@@ -1890,7 +1903,8 @@
 						"fr": "Lever le doigt écrit une espace"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1900,7 +1914,8 @@
 						"fr": "Taille du cercle"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -1978,7 +1993,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -1999,7 +2014,8 @@
 						"fr": "Touches du champ"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2079,7 +2095,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -2167,10 +2183,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
 				}
 			},
 			"on": {
@@ -2188,7 +2207,8 @@
 						"fr": "Entrée montre ce qu’elle fait"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2298,7 +2318,8 @@
 						"fr": "Retour aux lettres après un signe"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2969,7 +2990,8 @@
 						"fr": "Marges des suggestions"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2979,7 +3001,8 @@
 						"fr": "Marges comme l’espace entre les touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -3168,8 +3191,8 @@
 					"reason": null,
 					"see": null,
 					"note": {
-						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
-						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller."
+						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.",
+						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas."
 					}
 				}
 			},
@@ -3220,7 +3243,8 @@
 						"fr": "Copier enlève la sélection"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -3365,7 +3389,7 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
 					"keywords": [
 						"clipboard",
 						"copy",
@@ -3376,7 +3400,7 @@
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
 					"keywords": [
 						"presse-papiers",
 						"copier",
@@ -6402,7 +6426,8 @@
 						"fr": "Langue de la phrase sur Espace"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6413,6 +6438,28 @@
 					},
 					"systems": [
 						"android"
+					]
+				},
+				{
+					"id": "wordsFix_fr",
+					"name": {
+						"en": "Correct in French",
+						"fr": "Corriger en français"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_en",
+					"name": {
+						"en": "Correct in English",
+						"fr": "Corriger en anglais"
+					},
+					"systems": [
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6962,7 +7009,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -6983,7 +7030,8 @@
 						"fr": "Bouton « Laisser mon texte tranquille »"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -7718,7 +7766,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -7739,7 +7787,8 @@
 						"fr": "Masquer les gros mots"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -7817,10 +7866,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
 				}
 			},
 			"on": {
@@ -7838,7 +7890,8 @@
 						"fr": "Anglais"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7848,7 +7901,8 @@
 						"fr": "Français"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -10876,7 +10930,8 @@
 			"category": "statistics",
 			"importance": 1,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -10901,13 +10956,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -10932,6 +10987,17 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "stats",
+					"name": {
+						"en": "Count the keys and the speed",
+						"fr": "Compter les touches et la vitesse"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -10942,8 +11008,8 @@
 			"text": {
 				"en": {
 					"name": "Typing statistics",
-					"summary": "Speed, mistakes and tired fingers are measured, on the computer only.",
-					"details": "Dashboards show each day, each application and each finger, and the keys that abbreviations saved. It is off until it is turned on.",
+					"summary": "The speed and the mistakes are measured, on the device only.",
+					"details": "On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It starts on a phone, where the settings turn it off; on a computer it waits to be turned on.",
 					"keywords": [
 						"statistics",
 						"words per minute",
@@ -10953,8 +11019,8 @@
 				},
 				"fr": {
 					"name": "Statistiques de frappe",
-					"summary": "La vitesse, les erreurs et la fatigue des doigts sont mesurées, sur l’ordinateur seulement.",
-					"details": "Des tableaux montrent chaque jour, chaque application et chaque doigt, et les touches économisées par les abréviations. C’est coupé au départ.",
+					"summary": "La vitesse et les erreurs sont mesurées, sur l’appareil seulement.",
+					"details": "Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est activé au départ sur le téléphone, où les réglages le coupent, et coupé au départ sur l’ordinateur.",
 					"keywords": [
 						"statistiques",
 						"mots par minute",
@@ -11055,7 +11121,8 @@
 			"category": "statistics",
 			"importance": 2,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -11080,13 +11147,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -11169,8 +11236,8 @@
 			"text": {
 				"en": {
 					"name": "Private moments left out",
-					"summary": "Passwords, private browsing and system sign-in are not measured.",
-					"details": "Any application can be added to the list. An option encrypts the typed text on the disk.",
+					"summary": "Passwords and private fields are not measured.",
+					"details": "On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.",
 					"keywords": [
 						"privacy",
 						"password",
@@ -11179,8 +11246,8 @@
 				},
 				"fr": {
 					"name": "Les moments privés laissés de côté",
-					"summary": "Les mots de passe, la navigation privée et les authentifications du système ne sont pas mesurés.",
-					"details": "Toute application peut rejoindre la liste. Une option chiffre le texte tapé sur le disque.",
+					"summary": "Les mots de passe et les champs privés ne sont pas mesurés.",
+					"details": "Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.",
 					"keywords": [
 						"vie privée",
 						"mot de passe",
@@ -11195,7 +11262,8 @@
 			"category": "statistics",
 			"importance": 3,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -11220,13 +11288,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -11299,6 +11367,17 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "statsBar",
+					"name": {
+						"en": "Speed in the bar",
+						"fr": "Vitesse dans la barre"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -11309,8 +11388,8 @@
 			"text": {
 				"en": {
 					"name": "The speed while typing",
-					"summary": "A small floating window, or the menu bar, shows the words per minute.",
-					"details": "Its place, its size and its colors can be chosen.",
+					"summary": "A small floating window, the menu bar, or the bar of the phone keyboard shows the words per minute.",
+					"details": "On a computer, its place, its size and its colors can be chosen.",
 					"keywords": [
 						"wpm",
 						"speed",
@@ -11319,8 +11398,8 @@
 				},
 				"fr": {
 					"name": "La vitesse pendant la frappe",
-					"summary": "Une petite fenêtre flottante, ou la barre des menus, montre les mots par minute.",
-					"details": "Sa place, sa taille et ses couleurs se choisissent.",
+					"summary": "Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute.",
+					"details": "Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.",
 					"keywords": [
 						"vitesse",
 						"mots par minute",
@@ -12000,6 +12079,17 @@
 			},
 			"settings": [
 				{
+					"id": "apartOpen",
+					"name": {
+						"en": "Margins of the middle keys",
+						"fr": "Marges des touches du milieu"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "split",
 					"name": {
 						"en": "Split the keyboard in two on a wide screen",
@@ -12034,16 +12124,6 @@
 					"name": {
 						"en": "Between the two hands",
 						"fr": "Entre les deux mains"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
-					"id": "apartOpen",
-					"name": {
-						"en": "Margins of the middle keys",
-						"fr": "Marges des touches du milieu"
 					},
 					"systems": [
 						"ios"
@@ -12193,6 +12273,16 @@
 					"systems": [
 						"android"
 					]
+				},
+				{
+					"id": "shortcuts",
+					"name": {
+						"en": "Shortcuts to an action",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -12204,7 +12294,7 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12214,7 +12304,7 @@
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12856,7 +12946,8 @@
 						"fr": "Vide avant Effacer"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -13233,10 +13324,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
 				}
 			},
 			"on": {
@@ -13250,11 +13344,12 @@
 				{
 					"id": "openApart",
 					"name": {
-						"en": "Sizes of their own, open screen",
-						"fr": "Tailles à part, écran déplié"
+						"en": "Sizes of their own, open screen or tablet",
+						"fr": "Tailles à part, écran déplié ou tablette"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13264,7 +13359,8 @@
 						"fr": "Hauteur des touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13274,7 +13370,8 @@
 						"fr": "Largeur du clavier"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13284,7 +13381,8 @@
 						"fr": "Marge sur les côtés"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13294,7 +13392,8 @@
 						"fr": "Marge sous le clavier"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13304,7 +13403,8 @@
 						"fr": "Taille des lettres"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13314,7 +13414,8 @@
 						"fr": "Espace entre les touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13324,7 +13425,8 @@
 						"fr": "Espace entre les lignes"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13334,7 +13436,19 @@
 						"fr": "Hauteur de la barre"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "apart_openOpen",
+					"name": {
+						"en": "Margins of the middle keys, open screen or tablet",
+						"fr": "Marges des touches du milieu, écran déplié ou tablette"
+					},
+					"systems": [
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -13747,6 +13861,28 @@
 					},
 					"systems": [
 						"android"
+					]
+				},
+				{
+					"id": "themeNight",
+					"name": {
+						"en": "Night theme",
+						"fr": "Thème de nuit"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "cTop",
+					"name": {
+						"en": "Top of the background",
+						"fr": "Haut du fond"
+					},
+					"systems": [
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -14173,7 +14309,8 @@
 						"fr": "Forme"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -14183,7 +14320,8 @@
 						"fr": "Mouvement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -14482,7 +14620,8 @@
 						"fr": "Bouton des outils pendant la frappe"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -15570,7 +15709,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -15583,7 +15722,19 @@
 				"android": null,
 				"ios": null
 			},
-			"settings": [],
+			"settings": [
+				{
+					"id": "allSettings",
+					"name": {
+						"en": "Always every setting",
+						"fr": "Toujours tous les réglages"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
 			"repeated": {
 				"windows": 0,
 				"macos": 0,
@@ -16146,6 +16297,9 @@
 						"unbroken-spaces",
 						"coarse-words",
 						"words-of-a-country",
+						"typing-statistics",
+						"private-statistics",
+						"speed-display",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-two-role-keys",

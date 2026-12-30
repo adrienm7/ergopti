@@ -26,7 +26,6 @@ const path = require('node:path');
 const sharp = require('sharp');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
 const {
 	CLASSES,
 	PICTURES,
@@ -36,6 +35,7 @@ const {
 	describeApp,
 	sdkFolder
 } = require('./run-tests.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const SHOTS = path.join(OUT, 'shots');
 /** The classes of the pictures, apart from those of the tests. */

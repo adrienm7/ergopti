@@ -390,10 +390,10 @@ final class Learned {
 
 	/** Why a text can be no learned word, or null when it can. */
 	static String refusal(String word) {
-		if (word.length() < SHORTEST) return "Il faut au moins " + SHORTEST + " lettres";
-		if (word.length() > LONGEST) return "Un mot a " + LONGEST + " lettres au plus";
-		if (isCode(word)) return "Un mot appris ne contient pas de chiffre";
-		if (!last(word).equals(word)) return "Un seul mot, sans espace ni ponctuation";
+		if (word.length() < SHORTEST) return Shared.Texts.WORDS_TOO_SHORT.replace("{count}", String.valueOf(SHORTEST));
+		if (word.length() > LONGEST) return Shared.Texts.WORDS_TOO_LONG.replace("{count}", String.valueOf(LONGEST));
+		if (isCode(word)) return Shared.Texts.WORDS_DIGIT;
+		if (!last(word).equals(word)) return Shared.Texts.WORDS_SEVERAL_WORDS;
 		return null;
 	}
 

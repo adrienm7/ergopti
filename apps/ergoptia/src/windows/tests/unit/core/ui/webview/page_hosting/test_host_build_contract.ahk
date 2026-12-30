@@ -255,12 +255,11 @@ _HBCT_ScriptResult(Host) {
 	AssertEqual("0:", Answers[1], "a page not ready ran nothing")
 	AssertThrows(() => Host.EvalForResult("x()", "not callable"))
 	Host.Ready := true
-	AssertTrue(Host.EvalForResult("now()", Record))
-	AssertEqual(1, Answers.Length, "the script runs out of the caller's callback")
+	TestTimersHeld(() => (AssertTrue(Host.EvalForResult("now()", Record)),
+		AssertEqual(1, Answers.Length, "the script runs out of the caller's callback")))
 	TestTimersDue(30)
 	AssertEqual('1:"page answer"', Answers[2], "the page's own answer")
-	Host.EvalForResult("overtaken()", Record)
-	Host.CloseRequested := true
+	TestTimersHeld(() => (Host.EvalForResult("overtaken()", Record), Host.CloseRequested := true))
 	TestTimersDue(30)
 	Host.CloseRequested := false
 	AssertEqual("0:", Answers[3], "a script overtaken by a close answers false")

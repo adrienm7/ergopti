@@ -30,9 +30,10 @@ vm.runInContext(fs.readFileSync(CANON, 'utf8'), context, { filename: CANON });
 const WPM = vm.runInContext('METRICS_WPM', context);
 
 assert.equal(WPM.DEFAULT_CHARS_PER_WORD, corpus.chars_per_word, 'the web twin counts the canon');
-const lua = fs.readFileSync(shared('metrics', 'engine', 'metrics.lua'), 'utf8');
-const luaWord = Number(/M\.DEFAULT_CHARS_PER_WORD\s*=\s*(\d+)/.exec(lua)[1]);
-assert.equal(luaWord, corpus.chars_per_word, 'the Lua canon counts the same word');
+// The Lua canon, the Windows driver and the phones read this one (test-wpm-chars-per-word-single-source.cjs).
+const timings = fs.readFileSync(shared('core', 'timing', 'data', 'constants.toml'), 'utf8');
+const word = Number(/^wpm_chars_per_word = (\d+)$/m.exec(timings)[1]);
+assert.equal(word, corpus.chars_per_word, 'the systems count the same word');
 assert.ok(corpus.vectors.length >= 5, 'the vectors are read');
 for (const vector of corpus.vectors) {
 	const wpm = WPM.computeWpmFromEvents(vector.chars, vector.ms, vector.chars_per_word);

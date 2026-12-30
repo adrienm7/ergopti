@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Налаштування меню «Штучний інтелект» ({1})",
 	"dialog.action_picker.edit_current": "✎ Змінити поточну дію",
 	"dialog.action_picker.vision_provider_label": "Постачальник зору",
-	"dialog.action_picker.language_label": "Перекласти на",
 	"dialog.action_picker.menu_section": "Меню на панелі",
 	"dialog.action_picker.workflows_section": "Власні сценарії",
 	"dialog.action_picker.new_workflow": "Новий сценарій…",

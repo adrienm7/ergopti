@@ -68,7 +68,7 @@ return function(run, dependencies)
 		end
 		local RealConfig = helpers.load_with_stubs("keyboard.engine.runtime.config")
 		-- This fixture models a Mac on the shared runtime: a file that names no
-		-- runtime reads as shared here, while Ergopti's own runtime is the product default.
+		-- runtime reads as shared here, while the app's own runtime is the product default.
 		RealConfig.RUNTIME_DEFAULT = "shared"
 
 		local REAL_ONBOARDING_CACHE_PATH = "/__ergopti_hs011_integration__/Karabiner-Elements.dmg"

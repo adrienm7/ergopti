@@ -381,11 +381,12 @@ assert.equal(plainLabel('Mode: {1}'), 'Mode');
 assert.ok([...all.sources.ios.rows.keys()].every((id) => typeof id === 'string'));
 
 // The features say after how many touches the areas of the keys move.
-const aims = fs.readFileSync(
-	repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Aims.java'),
-	'utf8'
-);
-const [, least] = /\bLEAST = (\d+);/.exec(aims);
+const { least } = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+).turns;
 const learned = model.features.find(({ id }) => id === 'learned-touches');
 for (const language of all.registry.languages)
 	assert.ok(learned.text[language].summary.includes(` ${least} `), `${language}: ${least} touches`);

@@ -1363,6 +1363,51 @@
 			}
 		},
 		{
+			"id": "capital_sign_mixed_forms_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: Shift released for one of two signs, the first as it is and the second shifted.",
+			"trigger": "a't'i",
+			"typed_trigger": "A'T ?I",
+			"replacement": "a-t-i",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A'T ?I",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "A-T-I",
+				"backspace_count": 6
+			}
+		},
+		{
+			"id": "capital_sign_mixed_forms_other_order_upper",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: Shift released for one of two signs, the first shifted and the second as it is.",
+			"trigger": "a't'i",
+			"typed_trigger": "A ?T'I",
+			"replacement": "a-t-i",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A ?T'I",
+			"terminator": " ",
+			"expected": {
+				"matched": true,
+				"replacement": "A-T-I",
+				"backspace_count": 6
+			}
+		},
+		{
+			"id": "capital_sign_five_signs_shifted_blocked",
+			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: beyond four signs the forms are too many to list, so only the signs as they are fire.",
+			"trigger": "a','.'z",
+			"replacement": "listed",
+			"is_word": false,
+			"auto_expand": true,
+			"buffer": "A ? ; ? : ?Z",
+			"terminator": " ",
+			"expected": {
+				"matched": false
+			}
+		},
+		{
 			"id": "capital_sign_one_letter_and_apostrophe_title",
 			"description": "A capital « , . ' » in a trigger is accepted in both forms on every system: one letter and a sign have the same Title and UPPER form, which is the Title one.",
 			"trigger": "c'",

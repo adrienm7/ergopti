@@ -57,6 +57,14 @@ function M.run(helpers)
 		helpers.assert_true(step_of("@tests/unit/test_events.lua") ~= next)
 		helpers.assert_true(step_of("@/home/x/packages/services/tests/linux/test_events.lua") ~= next)
 	end)
+	helpers.it("(runner-key-order) a walk calls nothing a test may count", function()
+		local original, calls = string.find, 0
+		string.find = function(...) calls = calls + 1; return original(...) end
+		local ok, failure = pcall(walk, helpers, "3")
+		string.find = original
+		helpers.assert_true(ok, tostring(failure))
+		helpers.assert_eq(calls, 0)
+	end)
 	helpers.it("(runner-key-order) refuses a seed that is no whole number", function()
 		for _, seed in ipairs({ "0", "-1", "1.5", "x", "2147483647" }) do
 			helpers.assert_eq(pcall(KeyOrder.pairs_for, seed), false, seed)

@@ -120,8 +120,12 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 	private var chosen: [String]? { didSet { showChoice() } }
 	private let grid: UICollectionView
 	private let choose = UIButton(type: .system)
+	private let sort = UIButton(type: .system)
 	private let bin = UIButton(type: .system)
 	private let together = UIStackView()
+	/// The pinned copies while the user puts them in order, and the copy being named.
+	private var order: ClipOrder? { didSet { showChoice() } }
+	private var named: String?
 
 	/// - Parameter notice: What to say when there is nothing to show, for instance that iOS asks for full access.
 	init(clips: Clips, settings: Settings, notice: String, look: Look) {
@@ -133,11 +137,13 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		(layout.minimumInteritemSpacing, layout.minimumLineSpacing) = (PageView.gap, PageView.gap)
 		layout.sectionInset = UIEdgeInsets(top: 0, left: PageView.gap, bottom: PageView.gap, right: PageView.gap)
 		grid = UICollectionView(frame: .zero, collectionViewLayout: layout)
-		super.init(look: look, hint: "Rechercher une copie", buttons: [choose, bin], footer: together)
-		dress(choose, "checkmark.circle", "Choisir plusieurs copies", "clips-choose") { [weak self] in
+		super.init(look: look, hint: Texts.Clips.search, buttons: [choose, sort, bin], footer: together)
+		dress(choose, "checkmark.circle", Texts.Clips.choose, "clips-choose") { [weak self] in
+			self?.endOrder()
 			self?.chosen = self?.chosen == nil ? [] : nil
 			self?.fill()
 		}
+		dress(sort, "arrow.up.arrow.down", Texts.Clips.order, "clips-order") { [weak self] in self?.putInOrder() }
 		dress(bin, "trash", "Vider", "clips-bin") { [weak self] in self?.askToEmpty() }
 		together.distribution = .fillEqually
 		grid.backgroundColor = .clear
@@ -171,7 +177,9 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let pinned = found.filter(\.isPinned)
 		let others = found.filter { !$0.isPinned }
 		if let whole {
-			sections = [("Dans ce texte", clips.rules.parts(of: whole).map { Clips.Clip(part: $0.text) })]
+			sections = [(Texts.Clips.parts, clips.rules.parts(of: whole).map { Clips.Clip(part: $0.text) })]
+		} else if let named {
+			sections = [(Texts.Clips.named, clips.all.filter { $0.id == named })]
 		} else if style == .days {
 			sections = pinned.isEmpty ? [] : [("Épinglés", pinned)]
 			for clip in others {
@@ -181,10 +189,13 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		} else {
 			sections = [("", found)]
 		}
+		if search != nil { endOrder() }
 		let isEmpty = whole == nil && found.isEmpty
-		grid.backgroundView = isEmpty ? notice(asked.isEmpty ? empty : "Aucune copie pour « \(asked) »") : nil
+		grid.backgroundView = isEmpty ? notice(asked.isEmpty ? empty : Texts.Clips.noneWith.with("asked", asked)) : nil
 		(choose.isEnabled, bin.isEnabled) = (!clips.all.isEmpty, !clips.all.isEmpty)
-		together.isHidden = (chosen == nil && whole == nil) || search != nil
+		// One alone has no order.
+		sort.isHidden = clips.pinned.count < 2
+		together.isHidden = (chosen == nil && whole == nil && order == nil) || search != nil
 		grid.reloadData()
 	}
 
@@ -217,8 +228,15 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		for view in together.arrangedSubviews { view.removeFromSuperview() }
 		if whole != nil {
 			return together.addArrangedSubview(
-				button("arrow.uturn.backward", "Revenir aux copies", id: "clips-back") { [weak self] in
+				button("arrow.uturn.backward", Texts.Clips.back, id: "clips-back") { [weak self] in
 					self?.whole = nil
+					self?.fill()
+				})
+		}
+		if order != nil {
+			return together.addArrangedSubview(
+				button("checkmark", Texts.Clips.orderDone, id: "clips-order-done") { [weak self] in
+					self?.endOrder()
 					self?.fill()
 				})
 		}
@@ -226,7 +244,7 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let joins = clips.rules.joins
 		let texts = chosen.compactMap { id in clips.all.first { $0.id == id } }.map(given)
 		for (title, id, act) in [
-			(texts.isEmpty ? "Toucher les textes à coller" : "Coller (\(texts.count))", "clips-paste", { [weak self] in
+			(texts.isEmpty ? Texts.Clips.pick : "Coller (\(texts.count))", "clips-paste", { [weak self] in
 				if !texts.isEmpty { self?.onText?(texts.joined(separator: joins[self?.join ?? 0].text)) }
 			}),
 			(joins[join].name, "clips-join", { [weak self] in
@@ -246,10 +264,49 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		}
 	}
 
+	// ======= Names and order =======
+
+	/// Asks how to call a copy. The list shows it alone meanwhile.
+	private func name(_ clip: Clips.Clip) {
+		opened = nil
+		ask(Texts.Clips.name, clip.name ?? "") { [weak self] name in self?.change { $0.name(clip.id, name) } }
+		named = clip.id
+		fill()
+	}
+
+	override func close() {
+		named = nil
+		super.close()
+	}
+
+	/// Shows the pinned copies as lines to move, in place of the cards until the user is done.
+	private func putInOrder() {
+		guard order == nil else { return }
+		(whole, chosen, opened) = (nil, nil, nil)
+		let list = ClipOrder(
+			clips.pinned.map { .init(id: $0.id, text: face($0).text) }, look: look)
+		list.onMove = { [weak self] id, place in
+			guard let self else { return }
+			clips.move(id, to: place)
+			onChange?(clips)
+		}
+		order = list
+		fillBody(list)
+		fill()
+	}
+
+	private func endOrder() {
+		guard let list = order else { return }
+		list.removeFromSuperview()
+		order = nil
+	}
+
 	// ======= Emptying =======
 
 	/// Says the room the copies take, and asks which ones go.
 	private func askToEmpty() {
+		endOrder()
+		fill()
 		let column = UIStackView()
 		column.axis = .vertical
 		column.distribution = .fillEqually
@@ -274,12 +331,12 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 			column.addArrangedSubview(button)
 		}
 		if clips.all.contains(where: { $0.picture != nil && !$0.isPinned }) {
-			answer("Oublier les images, sauf les épinglées", "clips-empty-pictures") { [weak self] in
+			answer(Texts.Clips.clearImages, "clips-empty-pictures") { [weak self] in
 				self?.change { clips in for clip in clips.all where clip.picture != nil && !clip.isPinned { clips.remove(clip.id) } }
 			}
 		}
-		answer("Tout oublier, sauf ce qui est épinglé", "clips-empty") { [weak self] in self?.change { $0.clear() } }
-		answer("Ne rien oublier", "clips-empty-not") {}
+		answer(Texts.Clips.clear, "clips-empty") { [weak self] in self?.change { $0.clear() } }
+		answer(Texts.Clips.clearNothing, "clips-empty-not") {}
 		column.backgroundColor = UIColor(look.palette.back)
 		fillBody(column)
 	}
@@ -295,16 +352,16 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let symbol = clip.isPinned ? "pin.fill" : clip.isSensitive == true ? "lock.fill" : nil
 		if let picture = clip.picture {
 			let image = isMasked(clip) ? nil : ClipStore.small(picture, side: PageView.target * 1.5 * max(1, traitCollection.displayScale))
-			return .init(text: clips.rules.name(.image), symbol: symbol, image: image, rank: rank, hasMore: chosen == nil)
+			return .init(text: clip.name ?? clips.rules.name(.image), symbol: symbol, image: image, rank: rank, hasMore: chosen == nil)
 		}
-		let line = given(clip).trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
+		let line = (clip.name.map { "\($0) → " } ?? "") + given(clip).trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ")
 		return .init(
 			text: isMasked(clip) ? Clips.dots : line, kind: name, symbol: symbol, rank: rank, hasMore: chosen == nil && whole == nil)
 	}
 
 	private func actions(_ clip: Clips.Clip) -> [UIView] {
 		var all = [
-			button(clip.isPinned ? "pin.slash" : "pin", clip.isPinned ? "Ne plus épingler" : "Épingler", id: "clip-pin") { [weak self] in
+			button(clip.isPinned ? "pin.slash" : "pin", clip.isPinned ? Texts.Clips.unpin : "Épingler", id: "clip-pin") { [weak self] in
 				self?.change { $0.pin(clip.id, !clip.isPinned) }
 			}
 		]
@@ -317,15 +374,16 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 				})
 		} else if clip.picture == nil, !clips.rules.parts(of: given(clip)).isEmpty {
 			all.append(
-				button("text.magnifyingglass", "Coller une partie", id: "clip-parts") { [weak self] in
+				button("text.magnifyingglass", Texts.Clips.pastePart, id: "clip-parts") { [weak self] in
 					guard let self else { return }
 					(whole, opened) = (given(clip), nil)
 					fill()
 				})
 		}
+		all.append(button("character.cursor.ibeam", clip.name == nil ? "Nommer" : Texts.Clips.rename, id: "clip-name") { [weak self] in self?.name(clip) })
 		return all + [
-			button("trash", "Oublier cette copie", id: "clip-forget") { [weak self] in self?.change { $0.remove(clip.id) } },
-			button("xmark", "Revenir à la copie", id: "clip-back") { [weak self] in
+			button("trash", Texts.Clips.forget, id: "clip-forget") { [weak self] in self?.change { $0.remove(clip.id) } },
+			button("xmark", Texts.Clips.backToOne, id: "clip-back") { [weak self] in
 				self?.opened = nil
 				self?.fill()
 			}
@@ -347,11 +405,11 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 			self?.fill()
 		}
 		cell.accessibilityCustomActions = whole != nil ? nil : [
-			UIAccessibilityCustomAction(name: clip.isPinned ? "Ne plus épingler" : "Épingler") { [weak self] _ in
+			UIAccessibilityCustomAction(name: clip.isPinned ? Texts.Clips.unpin : "Épingler") { [weak self] _ in
 				self?.change { $0.pin(clip.id, !clip.isPinned) }
 				return true
 			},
-			UIAccessibilityCustomAction(name: "Oublier cette copie") { [weak self] _ in
+			UIAccessibilityCustomAction(name: Texts.Clips.forget) { [weak self] _ in
 				self?.change { $0.remove(clip.id) }
 				return true
 			}
@@ -378,7 +436,9 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 		let columns = style == .cards ? max(1, floor((room + PageView.gap) / (ClipPage.cardWidth + PageView.gap))) : 1
 		let width = floor((room - (columns - 1) * PageView.gap) / columns)
 		let isCard = style == .cards
-		return CGSize(width: width, height: isCard ? CGFloat(ClipPage.cardLines) * ClipPage.lineHeight + 2 * PageView.gap : PageView.target)
+		// What can be done with a copy takes the whole line: each button keeps the size a finger needs.
+		let isOpen = opened == sections[indexPath.section].clips[indexPath.item].id && chosen == nil && whole == nil
+		return CGSize(width: isOpen ? room : width, height: isCard ? CGFloat(ClipPage.cardLines) * ClipPage.lineHeight + 2 * PageView.gap : PageView.target)
 	}
 
 	func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

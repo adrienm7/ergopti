@@ -53,6 +53,8 @@ final class BoardTests: XCTestCase {
 		var wrong: [String] = []
 		for id in files.map({ $0.replacingOccurrences(of: ".json", with: "") }).sorted() {
 			let layout = try Fixtures.layout(id)
+			// A layout with big keys comes with its own board, the only one it is ever shown on: BigKeysTests looks at it.
+			if layout.big != nil { continue }
 			let letters = layout.rows.keys.filter { $0 != "Space" && layout.isWanted($0) }
 			let digits = Set(["Backquote", "Minus", "Equal"]).union((0...9).map { "Digit\($0)" })
 			func check(_ board: Board, _ name: String, _ expected: [String]) {

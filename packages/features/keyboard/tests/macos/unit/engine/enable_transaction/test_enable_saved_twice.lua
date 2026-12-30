@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: An Enable That Saves The Switch Twice
 --- DESCRIPTION:
---- With Ergopti's own runtime and a paused script, a layout change while the
+--- With the app's own runtime and a paused script, a layout change while the
 --- runtime starts makes one enable save the switch, start its rules again and
 --- save once more. When the first save reached the file without completing and
 --- the second is refused, the file must still end as the user had it: the switch

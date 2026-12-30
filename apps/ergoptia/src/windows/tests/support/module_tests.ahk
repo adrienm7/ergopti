@@ -278,8 +278,6 @@ IsModuleTest(Name) {
 		Names["unit/ai/nav_event_owner/test_surface_token_ownership.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_suspend_fences.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_terminal_capture_admission.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_preview.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_transition_edges.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_val_chord_insert.ahk"] := true
 		Names["unit/ai/navigation/test_accept_claim_dispatch.ahk"] := true
@@ -917,6 +915,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_engine_edges.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_engine_interruptions.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_engine_rules.ahk"] := true
+		Names["unit/hotstrings/engine/matching/test_engine_uninterruptible.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_match_at_end.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_plan_requests.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_ranking.ahk"] := true
@@ -2318,8 +2317,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_surface_token_ownership.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_suspend_fences.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_capture_admission.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_missing_guards.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_preview.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_transition_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_val_chord_insert.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_accept_claim_dispatch.ahk
@@ -2957,6 +2954,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_interruptions.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_rules.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_uninterruptible.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_match_at_end.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_plan_requests.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_ranking.ahk

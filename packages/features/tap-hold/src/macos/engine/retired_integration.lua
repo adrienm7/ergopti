@@ -25,9 +25,11 @@ local Migrate = require("tap_hold.engine.migrate")
 local Outdated = require("settings.engine.migration.outdated")
 local TapHoldFile = require("tap_hold.engine.file")
 
-local SECTION = require("tap_hold.engine.shared_file").KARABINER
+local SharedFile = require("tap_hold.engine.shared_file")
+
+local SECTION = SharedFile.KARABINER
 local LEGACY_INTEGRATION_KEY = "enabled"
-local DETAIL = "the retired integration key is ignored; integration_enabled owns consent"
+local DETAIL = SharedFile.RETIRED_INTEGRATION_DETAIL
 
 
 

@@ -29,7 +29,7 @@ local TYPING_PAUSE_SEC = Timings.sec("hotstrings", "ignored_window_pause_ms")
 
 -- Share of the answer's time to live before which it is not read again: a
 -- typist who often pauses would otherwise cost a read at each pause.
-local EARLIEST_SHARE = 0.6
+local EARLIEST_SHARE = Timings.count("hotstrings", "ignored_window_earliest_percent") / 100
 
 --- What to do now about the next read.
 --- @param now number Current time, in seconds.

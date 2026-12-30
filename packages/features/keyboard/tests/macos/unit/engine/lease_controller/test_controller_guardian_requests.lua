@@ -112,7 +112,7 @@ helpers.describe("lease controller guardian removal and other work", function()
 			rig:call("start", rig:client("started"))
 			rig:expect("nothing starts meanwhile", {
 				"probe_guardian_status = nil guardian-unregistration-in-progress",
-				"info | Registering the remap guardian for this Ergopti",
+				"info | Registering the remap guardian for this app",
 				"register_guardian = nil guardian-unregistration-in-progress",
 				"token = nil",
 				"lease.start -> started false token-allocation-failed",

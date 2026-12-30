@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "touch-keyboard",
 	"kind": "package",
-	"description": "What the phone keyboards share: the shapes of the keyboard, its colors and themes, and the settings they offer. The emojis and their search words also serve the emoji picker of the computers.",
+	"description": "What the phone keyboards share: the emojis and their search words, the shapes, colors and themes of the keyboard, and its settings. The computers use its emojis.",
 	"entry": "catalog/common/emoji/list.txt",
 	"test": "npm run test:touch-keyboard-data",
 	"platforms": {
@@ -52,6 +52,10 @@
 		{
 			"task": "Add a setting to the phone keyboards or change its default",
 			"path": "catalog/common/settings/pages.json"
+		},
+		{
+			"task": "Change what a ready-made profile of the phone keyboards sets",
+			"path": "catalog/common/settings/profiles.json"
 		}
 	]
 }

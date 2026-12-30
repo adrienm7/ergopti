@@ -23,25 +23,25 @@ final class Pen extends Way {
 	static final String ID = "pen";
 	/** How long the next stroke of a letter is waited for. */
 	static final String PAUSE = "penPause";
-	static final int PAUSE_USUAL = 600;
+	static final int PAUSE_USUAL = Shared.Tuning.PEN_PAUSE_USUAL;
 	/** The two sets, as the board names them: letters, or digits once the key of the signs is on. */
 	private static final char LETTERS = '~',
 		DIGITS = '#';
 	private static final String FILE = "pen.bin";
 	/** As in pen-net.cjs. */
-	private static final int GRID = 6,
+	private static final int GRID = Shared.Tuning.PEN_GRID,
 		TURNS = 8,
 		CUTS = 24,
 		CELLS = GRID * GRID * TURNS,
 		INPUTS = CELLS + 8,
 		MANY_STROKES = 4;
-	private static final float LONG = 6,
+	private static final float LONG = Shared.Tuning.PEN_LONG,
 		INSIDE = GRID - 1 - 1e-6f;
-	/** What the letters likely there weigh beside the drawing, and the share of a letter no word has there: measured. */
-	private static final double WEIGHT = .7,
+	/** What the letters likely there weigh beside the drawing, and the share of a letter no word has there: MeasurePen.java. */
+	private static final double WEIGHT = .9,
 		UNLIKELY = 1e-3;
 	/** What the bar shows of a letter not ended yet. */
-	private static final int SHOWN = 3;
+	private static final int SHOWN = Shared.Tuning.PEN_SHOWN;
 
 	/** The weights, read once a letter is drawn. */
 	private static final class Net {
@@ -124,7 +124,10 @@ final class Pen extends Way {
 	}
 
 	static String show(String signal) {
-		return signal.charAt(0) == DIGITS ? "1 2 3" : "a b c";
+		return Shared.Texts.PEN_ZONE.replace(
+			"{what}",
+			signal.charAt(0) == DIGITS ? Shared.Texts.SIGNS_DIGIT : Shared.Texts.SIGNS_LETTER
+		);
 	}
 
 	static String said(String signal) {

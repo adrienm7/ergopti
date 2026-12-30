@@ -240,7 +240,7 @@ function M.new(deps)
 		end
 		-- A proxy that demands an NTLM/Negotiate sign-in: the relay serves the
 		-- daemon for its lifetime and is the process this service owns, so it
-		-- stops with Ergopti exactly as the daemon did (proxy-auth-relay.md).
+		-- stops with the app's exactly as the daemon did (proxy-auth-relay.md).
 		if options.relay~=nil then
 			local relay=network and network.relay
 			local relay_executable=relay and relay.executable()

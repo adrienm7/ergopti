@@ -18,8 +18,10 @@ the product (a worker once answered twice when its poll timer met its cleanup):
 never a longer limit without a reason, a retry or a skip.
 
 `find-unstable-tests.cjs` (always run) refuses new waits with a short literal
-deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout and
-unseeded randomness; its counts only go down. Judge a cost by counting the work,
+deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout,
+unseeded randomness and a receipt read as soon as its name exists (its publisher or a
+scanner still holds it, and Windows refuses the read: `TestReadPublished`, or
+`TestAwaitReceipt` in a fixture without the suite); its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
 
 Every complete run of CI does this for the four suites (`unstable-tests.yml`) and
@@ -54,6 +56,13 @@ check waits 70 ms first, so a timer of the driver due 50 ms later comes due betw
 steps every time. The test answers for that timer (a double of the function that arms
 it), it does not run faster than it. `UpdaterLog_Of` holds every timer back during the
 call it listens to, except while that call waits for one (`TestTimersAwait`).
+« It has not run yet », right after a short timer is armed, is held the same way:
+`TestTimersHeld(() => (<arm>, <check>))`; the timer runs once the last step is done. The
+pause is itself a `Sleep`: a case that counts the driver's own sleeps is red for that alone.
+
+A short real budget (`LLM_REMOTE_TIMEOUT_MS := 250`) is spent by the checks that come before
+the deadline. `TestWholeBudget()` keeps it whole until its `Release()`, called where the
+wait for the deadline begins.
 
 A wait has one of three bounds:
 

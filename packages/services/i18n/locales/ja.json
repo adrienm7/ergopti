@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "「人工知能」メニューの設定（{1}）",
 	"dialog.action_picker.edit_current": "✎ 現在のアクションを編集",
 	"dialog.action_picker.vision_provider_label": "画像認識の提供元",
-	"dialog.action_picker.language_label": "翻訳先",
 	"dialog.action_picker.menu_section": "バーのメニュー",
 	"dialog.action_picker.workflows_section": "カスタムワークフロー",
 	"dialog.action_picker.new_workflow": "新しいワークフロー…",

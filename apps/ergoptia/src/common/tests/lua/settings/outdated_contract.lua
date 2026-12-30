@@ -113,6 +113,17 @@ function M.register(helpers)
 			helpers.assert_eq(#lines, 7, "interleaved reads retain the process-lifetime identities")
 		end)
 
+		helpers.it("marks an empty table as read, which its owner saves and the cleanup must not offer", function()
+			local marked = {}
+			local function mark(...) marked[#marked + 1] = table.concat({ ... }, ".") end
+			local function known() return true end
+			Outdated.partition({ "hotstrings", "delays" }, {}, known, mark)
+			helpers.assert_eq(marked, { "hotstrings.delays" })
+			Outdated.partition({ "hotstrings", "delays" }, {}, known)
+			Outdated.partition({ "hotstrings", "delays" }, { old = 1 }, function() return false end, mark)
+			helpers.assert_eq(marked, { "hotstrings.delays" }, "a table of outdated entries is not read whole")
+		end)
+
 		helpers.it("partitions known entries, marks exactly them and reports the rest", function()
 			Outdated.reset_for_tests()
 			local marked = {}

@@ -38,7 +38,7 @@
 AppFoldersBase(BaseEnv) {
 		Root := EnvGet(BaseEnv)
 		if (Root == "")
-				throw Error("%" . BaseEnv . "% is empty: the Ergopti folders cannot be resolved.")
+				throw Error("%" . BaseEnv . "% is empty: the app folders cannot be resolved.")
 		return RTrim(Root, "\/")
 }
 

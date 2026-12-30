@@ -40,7 +40,7 @@ end
 local ROOT = "/d/" .. APP_FOLDER .. "/app_cloner/work"
 
 local function launcher(lines)
-	local all = { "#!/bin/sh", "# Ergopti App Cloner launcher, generated for one clone; edit through App Cloner.",
+	local all = { "#!/bin/sh", "# App Cloner launcher, generated for one clone; edit through App Cloner.",
 		"# Source: /apps/s.desktop" }
 	for _, line in ipairs(lines) do all[#all + 1] = line end
 	return table.concat(all, "\n") .. "\n"
@@ -354,7 +354,7 @@ local function register_launcher_plans()
 			profile .. "/state" })
 		helpers.assert_eq(plan.links, {})
 		helpers.assert_eq(plan.launcher_text, table.concat({ "#!/bin/sh",
-			"# Ergopti App Cloner launcher, generated for one clone; edit through App Cloner.",
+			"# App Cloner launcher, generated for one clone; edit through App Cloner.",
 			"# Source: /a b c.desktop",
 			"export XDG_CONFIG_HOME='" .. profile .. "/config'",
 			"export XDG_DATA_HOME='" .. profile .. "/data'",

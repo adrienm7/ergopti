@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "“인공 지능” 메뉴 설정 ({1})",
 	"dialog.action_picker.edit_current": "✎ 현재 동작 편집",
 	"dialog.action_picker.vision_provider_label": "비전 제공자",
-	"dialog.action_picker.language_label": "번역할 언어",
 	"dialog.action_picker.menu_section": "막대 메뉴",
 	"dialog.action_picker.workflows_section": "사용자 워크플로",
 	"dialog.action_picker.new_workflow": "새 워크플로…",

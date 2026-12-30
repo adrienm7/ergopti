@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Karabiner Ownership Is the Exact Lease Token
 --- DESCRIPTION:
---- Proves that observing a healthy stock Karabiner runtime cannot create Ergopti
+--- Proves that observing a healthy stock Karabiner runtime cannot create the app
 --- ownership. Status is derived from the controller generation and writes no
 --- boot/session/PID marker that could later authorize collateral teardown.
 --- ==============================================================================

@@ -32,6 +32,7 @@
 				"{tools.build}/hotstring-generators.cjs",
 				"{tools.build}/run-generator.cjs",
 				"{tools.build}/shortcut-generators.cjs",
+				"{tools.build}/metrics-generators.cjs",
 				"{tools.build}/build-generated-mounts.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]

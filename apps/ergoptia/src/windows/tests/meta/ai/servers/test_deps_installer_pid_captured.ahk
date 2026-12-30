@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Ollama Installer Single Owner
 ; DESCRIPTION:
-; Ergopti installs and runs only its own pinned Ollama (decision DELETE of
+; The app installs and runs only its own pinned Ollama (decision DELETE of
 ; common/core/network/data/owned_runtimes.json): the user-level winget and browser fallback
 ; is gone. Shutdown still joins the managed installer before it turns terminal,
 ; and the real checker stays enrolled.

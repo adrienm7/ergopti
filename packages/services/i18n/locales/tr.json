@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "“Yapay Zeka” menüsü ayarı ({1})",
 	"dialog.action_picker.edit_current": "✎ Geçerli eylemi düzenle",
 	"dialog.action_picker.vision_provider_label": "Görüntü sağlayıcısı",
-	"dialog.action_picker.language_label": "Çevrilecek dil",
 	"dialog.action_picker.menu_section": "Çubuk menüsü",
 	"dialog.action_picker.workflows_section": "Özel iş akışları",
 	"dialog.action_picker.new_workflow": "Yeni iş akışı…",

@@ -362,7 +362,6 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		; "C"-flag spec string are needed from here on, so they are built now rather
 		; than for every conform registration above.
 		FlagsPortion := ":" Flags "CB0O:" ; O omits the ending character from the abbreviation
-		TitleVariants := GenerateTitleVariants(Abbreviation, UppercasedSymbols)
 		AbbreviationUpperCase := StrUpper(Abbreviation)
 		ReplacementTitleCase := _HSE_ReplTitle(Replacement)
 		ReplacementUpperCase := StrUpper(Replacement)
@@ -389,8 +388,21 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		; as on macOS and Linux.
 		if Abbreviation = ""
 				return
-		if StrLen(RTrim(Abbreviation, ScriptInformation["MagicKey"])) != 1 {
-				FirstChar := SubStr(Abbreviation, 1, 1)
+		OneChar := StrLen(RTrim(Abbreviation, ScriptInformation["MagicKey"])) == 1
+		FirstChar := SubStr(Abbreviation, 1, 1)
+		if !HasShiftSymbol {
+				; Almost every trigger: at most one form of each, so no list is built.
+				HasTitle := OneChar || !(StrLower(FirstChar) == StrUpper(FirstChar))
+				AbbreviationTitleCase := StrTitle(Abbreviation)
+				if !OneChar && StrLen(Abbreviation) >= 2
+						&& !(HasTitle && AbbreviationUpperCase == AbbreviationTitleCase)
+						RegisterVariant(AbbreviationUpperCase, ReplacementUpperCase, PreviewUpperCase)
+				if HasTitle
+						RegisterVariant(AbbreviationTitleCase, ReplacementTitleCase, PreviewTitleCase)
+				return
+		}
+		TitleVariants := GenerateTitleVariants(Abbreviation, UppercasedSymbols)
+		if !OneChar {
 				if !UppercasedSymbols.Has(FirstChar) && StrLower(FirstChar) == StrUpper(FirstChar)
 						TitleVariants := [] ; neither a letter nor a sign that Shift changes
 				IsTitle := Map()
@@ -510,30 +522,33 @@ GenerateTitleVariants(Abbreviation, UppercasedSymbols) {
 		return Variants
 }
 
-; Every UPPER form of a trigger: its signs as they are (capitals locked, or a layout
-; without the French Shift level), then each combination of their shifted forms. The
-; two are never mixed in one trigger, as text_utils.trig_upper.
+; Every UPPER form of a trigger: each of its signs as it is (capitals locked, a layout
+; without the French Shift level, Shift released for one key) or in any of its shifted
+; forms, as text_utils.trig_upper. The forms multiply with each sign, so beyond
+; [hotstrings] shifted_signs_per_trigger the signs are taken as they are only.
 ; @param AbbreviationUpperCase {String} The trigger in capitals.
 ; @param UppercasedSymbols {Map} The shifted forms by sign.
 ; @returns {Array} The forms, the one with its signs as they are first.
 GenerateUppercaseVariants(AbbreviationUpperCase, UppercasedSymbols) {
-		Variants := [AbbreviationUpperCase]
-		if !(UppercasedSymbols is Map) {
-				return Variants
-		}
-		Shifted := [""]
-		HasSign := false
-		for Char in StrSplit(AbbreviationUpperCase) {
-				Forms := UppercasedSymbols.Has(Char) ? UppercasedSymbols[Char] : [Char]
-				HasSign := HasSign || UppercasedSymbols.Has(Char)
+		if !(UppercasedSymbols is Map)
+				return [AbbreviationUpperCase]
+		Chars := StrSplit(AbbreviationUpperCase)
+		SignCount := 0
+		for Char in Chars
+				SignCount += UppercasedSymbols.Has(Char)
+		if SignCount > TimingsGet("hotstrings", "shifted_signs_per_trigger")
+				return [AbbreviationUpperCase]
+		Variants := [""]
+		for Char in Chars {
 				Longer := []
-				for Beginning in Shifted
-						for Form in Forms
-								Longer.Push(Beginning . Form)
-				Shifted := Longer
+				for Beginning in Variants {
+						Longer.Push(Beginning . Char)
+						if UppercasedSymbols.Has(Char)
+								for Form in UppercasedSymbols[Char]
+										Longer.Push(Beginning . Form)
+				}
+				Variants := Longer
 		}
-		if HasSign
-				Variants.Push(Shifted*)
 		return Variants
 }
 

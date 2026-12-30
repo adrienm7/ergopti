@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Inställningen i menyn ”Artificiell intelligens” ({1})",
 	"dialog.action_picker.edit_current": "✎ Redigera den aktuella åtgärden",
 	"dialog.action_picker.vision_provider_label": "Bildleverantör",
-	"dialog.action_picker.language_label": "Översätt till",
 	"dialog.action_picker.menu_section": "Menyn i fältet",
 	"dialog.action_picker.workflows_section": "Egna arbetsflöden",
 	"dialog.action_picker.new_workflow": "Nytt arbetsflöde…",

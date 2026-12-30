@@ -84,6 +84,9 @@ final class LookTests: XCTestCase {
 			}
 		}
 		XCTAssertEqual(try values("theme"), Palette.Theme.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("look"), KeyLook.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("keyShape"), KeyOutline.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("keyMotion"), KeyMotion.Kind.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("style"), Palette.Style.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("starStyle"), Palette.Star.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("enterColor"), Palette.Enter.allCases.map(\.rawValue))

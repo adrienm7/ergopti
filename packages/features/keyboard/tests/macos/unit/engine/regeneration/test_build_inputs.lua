@@ -156,7 +156,7 @@ helpers.describe("the layout and the token a build carries", function()
 		for label, token in pairs({ ["none"] = false, ["a number"] = 7 }) do
 			with_remap(nil, function(remap, calls, ports)
 				ports.lease.token = function() return token or nil end
-				assert_stopped(remap, calls, "token-unavailable", "no exact Ergopti lease token", label)
+				assert_stopped(remap, calls, "token-unavailable", "no exact app lease token", label)
 			end)
 		end
 	end)

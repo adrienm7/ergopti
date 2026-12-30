@@ -16,13 +16,13 @@ final class Walk implements SensorEventListener {
 
 	static final String ON = "walk";
 	/** How far a likely letter reaches while walking, as the help to aim counts it: what the measure found best. */
-	static final int REACH = 45;
+	static final int REACH = Shared.Tuning.WALK_REACH;
 	/** A step shakes the phone by more than this, in m/s², and comes this long after the one before, in ms. */
-	private static final float SHAKE = 1.2f;
-	private static final int SOONEST = 300,
+	private static final float SHAKE = Shared.Tuning.WALK_SHAKE;
+	private static final int SOONEST = Shared.Tuning.WALK_SOONEST,
 		LATEST = 1000;
 	/** So many steps in a row are a walk: less is a phone put down or taken. */
-	private static final int STEPS = 4;
+	private static final int STEPS = Shared.Tuning.WALK_STEPS;
 	/** How fast the usual pull, that of the Earth, follows what is felt. */
 	private static final float FOLLOWS = .05f;
 

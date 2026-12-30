@@ -2007,7 +2007,7 @@ function M.capture_text_destination()
 end
 
 --- Whether the focus is in the field a receipt names, even if it left it meanwhile (a
---- window of Ergopti's own took it). Rechecks actual AX focus, outside the input callback.
+--- window of the app's own took it). Rechecks actual AX focus, outside the input callback.
 --- @param receipt table Opaque destination from capture_text_destination().
 --- @return boolean back
 function M.is_back_at(receipt)

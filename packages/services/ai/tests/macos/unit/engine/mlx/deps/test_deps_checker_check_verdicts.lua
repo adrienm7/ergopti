@@ -422,7 +422,7 @@ helpers.describe("An MLX bootstrap refused before its launch", function()
 		})
 		helpers.assert_contains(checker.get_failure_message(), "mlx.cause_foreign_path(" .. World.VENV .. ")")
 		helpers.assert_eq(world.logged("error"),
-			{ "MLX repair refused: " .. World.VENV .. " is not Ergopti's venv (symbolic link)." })
+			{ "MLX repair refused: " .. World.VENV .. " is not the app's venv (symbolic link)." })
 	end))
 
 	for _, found in ipairs({ false, true }) do

@@ -13,7 +13,7 @@ local World = require("tests.unit.keyboard.engine.settings_document.settings_wor
 local META, TAP_HOLD, CONFIG = World.META, World.TAP_HOLD, World.CONFIG
 local outdated = World.outdated
 
-local LOADED = "info karabiner User config loaded (Ergopti uses Karabiner: true)."
+local LOADED = "info karabiner User config loaded (the app uses Karabiner: true)."
 local ROWS_ONLY = "info karabiner No tap_hold.toml yet — the config.toml rows apply over the defaults."
 local NOT_A_TABLE = "a binding is a table of actions; the neutral one is used"
 local AN_ARRAY = "a remap dictionary is not an array; the neutral state is used"
@@ -149,7 +149,7 @@ local function switch_cases()
 		check({ tap_hold = META .. "[karabiner]\nenabled = true\nruntime = \"shared\"\nclose_other_instances = false\n"
 			.. "integration_enabled = false\n",
 			state = { enabled = false, runtime = "shared", close_other_instances = false },
-			loaded = "info karabiner User config loaded (Ergopti uses Karabiner: false).",
+			loaded = "info karabiner User config loaded (the app uses Karabiner: false).",
 			says = { World.RETIRED_SWITCH } })
 	end)
 

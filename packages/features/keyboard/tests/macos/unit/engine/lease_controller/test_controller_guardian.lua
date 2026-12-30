@@ -91,7 +91,7 @@ helpers.describe("lease controller guardian probe launch", function()
 			rig:expect("nothing is spawned", {
 				"error | guardian status probe",
 				"probe_guardian_status = nil invalid-callback",
-				"info | Registering the remap guardian for this Ergopti",
+				"info | Registering the remap guardian for this app",
 				"error | guardian registration",
 				"register_guardian = nil invalid-callback",
 			})

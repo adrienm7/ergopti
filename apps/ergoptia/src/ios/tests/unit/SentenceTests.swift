@@ -36,6 +36,18 @@ final class SentenceTests: XCTestCase {
 		typed("j’ai manger.", "j’ai manger.", typist)
 	}
 
+	/// What changes before a word tells of it in turn: a sentence is put right whole, and Backspace gives it back.
+	func testAWholeGroupAgreesInOneGo() throws {
+		let typist = try typist()
+		typed("les voiture son rouge.", "les voitures sont rouges.", typist)
+		typist.back()
+		XCTAssertEqual(field.before, "les voitures son rouge.")
+		typed("les photos que j’ai prises hier ", "les photos que j’ai prises hier ", typist)
+		let other = try self.typist()
+		typed("les voiture son rouge et ", "les voitures sont rouges et ", other)
+		typed("il faut que tu fais la vaisselle ", "il faut que tu fasses la vaisselle ", other)
+	}
+
 	func testAWordCutInTwoIsOne() throws {
 		let typist = try typist()
 		typed("bon jour ", "bonjour ", typist)

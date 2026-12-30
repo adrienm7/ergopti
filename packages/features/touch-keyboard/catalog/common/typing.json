@@ -1,5 +1,6 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. titles: what a dot shortens before a name, which has its capital although no sentence starts (context.toml of the dictionary lists all that a dot shortens). units: what a no-break space ties to its number, when the user wants it. hyphened: two words that a hyphen joins, offered as one when the user wants it.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. titles: what a dot shortens before a name, which has its capital although no sentence starts (context.toml of the dictionary lists all that a dot shortens). units: what a no-break space ties to its number, when the user wants it. hyphened: two words that a hyphen joins, offered as one when the user wants it. accents: each letter, then its accents that a long press offers, the most frequent first.",
+	"accents": ["aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß"],
 	"titles": [
 		"m",
 		"mm",

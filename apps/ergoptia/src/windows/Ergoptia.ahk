@@ -475,7 +475,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 ; What « Export the logs (zip) » archives and its privacy rules, generated from
 ; common/core/logger/data/log_export.toml; a function, read at click time.
 #Include _generated/log_export_data.ahk
-; The Ergopti root and its purpose folders, and the one-time move of the folders
+; The Ergoptia root and its purpose folders, and the one-time move of the folders
 ; of the builds before the single folder name (run by core/lifecycle/engine/boot.ahk).
 #Include core/fs/engine/app_folders.ahk
 #Include settings/engine/migration/legacy_folder_migration.ahk
@@ -546,9 +546,6 @@ if IsSet(UIA)
 #Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
-#Include core/ui/adapters/terminal_output_preview.ahk
-#Include core/ui/adapters/terminal_output_custody.ahk
-#Include core/ui/adapters/terminal_output_sendinput.ahk
 #Include ai/adapters/automation.ahk
 #Include shortcuts/adapters/mouse_control.ahk
 #Include platform/focus/window_manager.ahk

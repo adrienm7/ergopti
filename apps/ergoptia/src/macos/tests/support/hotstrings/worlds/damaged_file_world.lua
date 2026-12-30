@@ -48,7 +48,7 @@ function M.with_registry(callback)
 		package.loaded["hotstrings.engine.catalogue.config"] = { get_user_override = function() return nil end }
 		package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/virtual/config/" end }
 		local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
-		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end }
+		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end, count = function() return 1 end }
 		local sent = {}
 		package.loaded["core.ui.engine.notifications"] = {
 			notify = function(text) sent[#sent + 1] = text; return true end,

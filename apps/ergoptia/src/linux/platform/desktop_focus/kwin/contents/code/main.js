@@ -2,9 +2,9 @@
 
 /**
  * ==============================================================================
- * MODULE: Ergopti Focus (KWin script)
+ * MODULE: Application Focus (KWin script)
  * DESCRIPTION:
- * Calls the Ergopti daemon back with the active window's resource class,
+ * Calls the app's daemon back with the active window's resource class,
  * caption, process and KWin id on every activation and caption change. KWin
  * answers focus questions only to a loaded script, and a script can only call
  * out, so the daemon owns the session-bus name below and this script calls it.

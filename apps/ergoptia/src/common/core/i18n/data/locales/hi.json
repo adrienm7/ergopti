@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "“कृत्रिम बुद्धिमत्ता” मेनू की सेटिंग ({1})",
 	"dialog.action_picker.edit_current": "✎ वर्तमान क्रिया संपादित करें",
 	"dialog.action_picker.vision_provider_label": "विज़न प्रदाता",
-	"dialog.action_picker.language_label": "इसमें अनुवाद करें",
 	"dialog.action_picker.menu_section": "बार का मेनू",
 	"dialog.action_picker.workflows_section": "कस्टम वर्कफ़्लो",
 	"dialog.action_picker.new_workflow": "नया वर्कफ़्लो…",

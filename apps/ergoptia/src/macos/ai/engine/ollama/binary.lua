@@ -4,7 +4,7 @@
 --- MODULE: Ollama Executable Resolver
 --- DESCRIPTION:
 --- Resolves the one Ollama executable used by every API, menu, and bootstrap
---- path: Ergopti's own pinned runtime (owned-runtimes row "Ollama", decision
+--- path: the app's own pinned runtime (owned-runtimes row "Ollama", decision
 --- PIN). A user's own Ollama (the app, Homebrew, PATH) is not looked for: it
 --- is never selected, started, stopped or modified.
 ---
@@ -95,7 +95,7 @@ function M.native_candidate()
 	return is_executable_file(hint.candidate) and hint.candidate or nil, hint.budgets
 end
 
---- Resolves the one Ollama Ergopti uses: its own pinned runtime. A user's own
+--- Resolves the one Ollama the app uses: its own pinned runtime. A user's own
 --- Ollama is never looked for, selected, started, stopped or modified, even
 --- when it is installed and running (maintainer decision, issue #104).
 --- @return string|nil executable_path
@@ -105,10 +105,10 @@ function M.resolve()
 	local native, _, state = M.native_candidate()
 	if native then return native, nil, M.SOURCE_NATIVE_MANAGED end
 	if state == "pending" then return nil, "managed runtime metadata is pending", nil end
-	return nil, "Ergopti's own Ollama runtime is not installed", nil
+	return nil, "The app's own Ollama runtime is not installed", nil
 end
 
---- Returns the Ollama version Ergopti pins for its own runtime, from the one
+--- Returns the Ollama version the app pins for its own runtime, from the one
 --- source the native installer verifies (managed_ollama_runtime.json).
 --- @return string version
 function M.pinned_version()

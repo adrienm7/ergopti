@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "“人工智能”菜单设置（{1}）",
 	"dialog.action_picker.edit_current": "✎ 编辑当前操作",
 	"dialog.action_picker.vision_provider_label": "视觉提供方",
-	"dialog.action_picker.language_label": "翻译为",
 	"dialog.action_picker.menu_section": "托盘菜单",
 	"dialog.action_picker.workflows_section": "自定义工作流",
 	"dialog.action_picker.new_workflow": "新建工作流…",

@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: WPM Chars-Per-Word Single Source
  * DESCRIPTION:
- * The words-per-minute divisor is defined once, in
- * `common/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
- * may divide by a literal instead, AutoHotkey holds the same value once
- * (`KL_Wpm`), and the JavaScript metrics views may not add
- * a copy beyond the five they already have.
+ * The words-per-minute divisor is defined once, as `[keystats] wpm_chars_per_word`
+ * of constants.toml. `common/metrics/engine/metrics.lua` reads it for the Lua
+ * drivers, which may not divide by a literal instead, AutoHotkey asks the value
+ * generated from it once (`KL_Wpm`), and the JavaScript metrics views may not add a copy beyond the five
+ * they already have.
  *
  * ROOT CAUSE ENCODED:
  * The shared module existed, carried the constant AND the exact batch formula,
@@ -73,13 +73,18 @@ if (!fs.existsSync(CANON)) {
 }
 
 const canonSrc = fs.readFileSync(CANON, 'utf8');
-const decl = canonSrc.match(/^M\.DEFAULT_CHARS_PER_WORD\s*=\s*(\d+)/m);
-if (!decl) {
+const TIMINGS = appPath('common', 'core', 'timing', 'data', 'constants.toml');
+if (!/^wpm_chars_per_word = \d+$/m.test(fs.readFileSync(TIMINGS, 'utf8')))
 	errors.push(
-		'common/metrics/engine/metrics.lua no longer declares M.DEFAULT_CHARS_PER_WORD — the single ' +
-			'source is gone and every driver is now free to pick its own divisor'
+		'constants.toml no longer declares [keystats] wpm_chars_per_word: the single source is gone ' +
+			'and every driver is now free to pick its own divisor'
 	);
-}
+if (
+	!/^M\.DEFAULT_CHARS_PER_WORD = Timings\.count\("keystats", "wpm_chars_per_word"\)$/m.test(
+		canonSrc
+	)
+)
+	errors.push('common/metrics/engine/metrics.lua no longer reads the divisor from constants.toml');
 
 /** Every non-test source of one kind under a driver or the shared tree. */
 function sources(rel, ext) {
@@ -99,19 +104,13 @@ function sources(rel, ext) {
 	return out;
 }
 
-// ── AutoHotkey: one constant, the canon's value, and no literal divisor ─────
-const AHK_CONSTANT = /^\s*static WPM_CHARS_PER_WORD\s*:=\s*(\d+)/m;
+// ── AutoHotkey: one formula, which asks the generated value, and no literal divisor ─────
+const AHK_FORMULA = /^KL_Wpm\(Chars, DurationMs, CharsPerWord := WpmCharsPerWord\(\)\)/m;
 const ahkSources = sources('windows', '.ahk');
-const ahkConstants = ahkSources
-	.map((abs) => AHK_CONSTANT.exec(fs.readFileSync(abs, 'utf8')))
-	.filter(Boolean);
-if (ahkConstants.length !== 1)
+const formulas = ahkSources.filter((abs) => AHK_FORMULA.test(fs.readFileSync(abs, 'utf8')));
+if (formulas.length !== 1)
 	errors.push(
-		`windows: ${ahkConstants.length} files declare WPM_CHARS_PER_WORD; KL_Wpm needs exactly one`
-	);
-else if (decl && ahkConstants[0][1] !== decl[1])
-	errors.push(
-		`windows: WPM_CHARS_PER_WORD is ${ahkConstants[0][1]}, the shared metrics module says ${decl[1]}`
+		`windows: ${formulas.length} files define KL_Wpm over the generated WpmCharsPerWord(); one must`
 	);
 for (const abs of ahkSources)
 	fs.readFileSync(abs, 'utf8')

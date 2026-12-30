@@ -92,10 +92,10 @@ helpers.describe("Runtime variables: one generation (runtime-variables-walk)", f
 
 	helpers.it("refuses a bare or foreign name in a rule to deploy", function()
 		helpers.assert_eq({ Variables.validate_scoped({ { set_variable = { name = HELD } } }, TOKEN) },
-			{ false, "rules.1.set_variable retains bare Ergopti runtime variable '" .. HELD .. "'" })
+			{ false, "rules.1.set_variable retains bare app runtime variable '" .. HELD .. "'" })
 		for _, name in ipairs({ scoped(HELD, OTHER), Lease.RUNTIME_VARIABLE_PREFIX .. HELD }) do
 			helpers.assert_eq({ Variables.validate_scoped({ { set_variable = { name = name } } }, TOKEN) },
-				{ false, "rules.1.set_variable contains foreign or malformed Ergopti runtime variable '" .. name .. "'" })
+				{ false, "rules.1.set_variable contains foreign or malformed app runtime variable '" .. name .. "'" })
 		end
 		helpers.assert_eq({ Variables.validate_scoped({ { set_variable = { name = "stock" } } }, TOKEN) }, { true })
 	end)

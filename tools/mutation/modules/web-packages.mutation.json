@@ -5,7 +5,8 @@
 			"lane": "node",
 			"mutate": [
 				"{ergoptia.android}/tools/build-apk.cjs",
-				"{ergoptia.android}/tools/make-assets.mjs"
+				"{ergoptia.android}/tools/make-assets.mjs",
+				"{ergoptia.android}/tools/run-tool.cjs"
 			]
 		}
 	],
