@@ -44,7 +44,7 @@ function planted(t) {
 		required: [],
 		key_template: { template: 'app/texts/de.json', globs: ['app/texts/*.json'], why: 'w' }
 	};
-	write('tools/build/windows_bundle_manifest.json', JSON.stringify(manifest));
+	write(repoPaths.rel('tools.build', 'windows_bundle_manifest.json'), JSON.stringify(manifest));
 	const texts = {
 		'de.json': '{\n\t"send.keys": "Tasten",\n\t"b.c": "zwei: \\"x\\": y"\n}\n',
 		'en.json': '{\n\t"send.keys": "SendInput",\n\t"b.c": ""\n}\n',
