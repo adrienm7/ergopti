@@ -182,6 +182,16 @@ test('the shortcuts of a modifier hold it, on the side drawn for either', () => 
 	}
 });
 
+test('a key keeps the color of the shortcuts there, and nothing is held elsewhere', () => {
+	const page = open('shortcuts');
+	assert.equal(look(page, 'KeyS'), 'km-marked km-shortcut', 'it is in a combination too');
+	assert.equal(look(page, 'ControlLeft'), 'km-marked km-held');
+	page.choose('view-all');
+	assert.equal(look(page, 'ControlLeft'), 'km-quiet');
+	const gesture = open('shortcuts', [row('gesture', [], { where: 'Swipe up', action: 'undo' })]);
+	assert.equal(look(gesture, 'KeyS'), 'km-quiet', 'no modifier to hold');
+});
+
 test('two modifiers are both held, and a script shortcut holds its first key', () => {
 	const page = open('shortcuts', [
 		row('shortcut', ['KeyS'], { modifiers: ['shift', 'ctrl'], action: 'copy' })
@@ -211,7 +221,12 @@ test('a combination is linked with an arrow only when its order matters', () => 
 	assert.equal(look(page, 'KeyS'), 'km-marked km-combination');
 	assert.equal(look(page, 'KeyG'), 'km-quiet');
 	assert.equal(says(page, 'KeyS'), `S, ${title('combination')}`);
-	assert.equal(runs(page, 'KeyS'), undefined);
+	assert.deepEqual(
+		['KeyS', 'KeyE'].map((code) => runs(page, code)),
+		[undefined, undefined]
+	);
+	page.choose('view-all');
+	assert.equal(page.all('#board .km-line').length, 0, 'no link in another view');
 });
 
 test('a key with another kind too keeps the color of the combinations there', () => {
