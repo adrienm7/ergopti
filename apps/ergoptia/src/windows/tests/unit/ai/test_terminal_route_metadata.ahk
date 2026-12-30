@@ -353,32 +353,6 @@ _LNTR_CohortCase() {
 	AssertEqual(false, LLM_NavEventOwner_TerminalRouteCoverage()["cohort_complete"])
 }
 
-_LNTR_Peek(State, Token, Index, Receipt) {
-	State.Calls.Push(Map("token", Token, "index", Index, "size", Receipt.Size))
-	if State.Status == 0 {
-		Source := _LNTR_Receipt()
-		Loop 184
-			NumPut("UChar", NumGet(Source, A_Index - 1, "UChar"), Receipt, A_Index - 1)
-	}
-	return State.Status
-}
-
-_LNTR_PeekCase() {
-	State := {Status: 0, Calls: []}
-	Port := Map("peek_terminal_route", _LNTR_Peek.Bind(State))
-	Snapshot := LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port)
-	AssertEqual(3, Snapshot["sequence"])
-	AssertEqual(0, State.Calls[1]["index"], "peek uses the native zero-based index")
-	AssertEqual(184, State.Calls[1]["size"])
-	State.Status := 4
-	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(901, 9, Port))
-	State.Status := 8
-	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(902, 0, Port))
-	State.Status := 1
-	AssertThrows(() => LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port), "invalid native peek is an error")
-	AssertThrows(() => LLM_NavEventOwner_PeekTerminalRoute(901, -1, Port), "negative index never reaches native code")
-}
-
 _LNTR_TypedMarshalCase() {
 	Route := Map("recipe_id", 1, "route_id", 1, "required_prefixes", 0,
 		"prefix_bit", 0, "required_dead_key_id", 0, "next_dead_key_id", 0,
@@ -495,8 +469,6 @@ Test("terminal route metadata: FIFO ABI and provenance reject malformed receipts
 	() => _LNTR_WithState(_LNTR_DecodeCase))
 Test("terminal route metadata: Caps and composition remain unconverted cohorts (todo49-route-adapter)",
 	() => _LNTR_WithState(_LNTR_CohortCase))
-Test("terminal route metadata: zero-based peek keeps native debt ownership (todo49-route-adapter)",
-	() => _LNTR_WithState(_LNTR_PeekCase))
 Test("terminal route metadata: complete typed registry rejects holes and ambiguity (todo49-route-adapter)",
 	() => _LNTR_WithState(_LNTR_TypedMarshalCase))
 Test("terminal route metadata: debt-free retirement bounds recipes and layout ownership (todo49-route-adapter)",

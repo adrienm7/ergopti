@@ -439,6 +439,9 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       the maintainer's pass (`owned_runtime_wp9`), delete the shared mode and set the three macOS `follow_up` rows of
       `owned_runtimes.json` to done.
 - [ ] **The other Windows tests that read source.**
+- [ ] **Unused exports of the Windows navigation DLL:** `ErgoptiNav_PeekTerminalRoute` and the seven
+      `ErgoptiNav_*TerminalOutput*` functions have no caller in the driver. Drop them, with `terminal_output_plan.c`, at
+      the next rebuild of the DLL; until then its loader still requires them.
 - [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
       pass the same locale gates.
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »

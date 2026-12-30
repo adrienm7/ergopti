@@ -5254,9 +5254,6 @@
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"app": 1
 		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"app": 1
-		},
 		"tools/test/scan-log-leaks.cjs": {
 			"app": 1
 		},

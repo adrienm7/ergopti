@@ -1153,16 +1153,6 @@ LLM_NavEventOwner_ReleaseTerminalCapture(Token, Committed, Port := 0) {
 	return (Status is Integer) && Status == 1
 }
 
-LLM_NavEventOwner_GetTerminalCapture(Token, Port := 0) {
-	if !(Token is Integer) || Token <= 0
-		return 0
-	Fn := _LLM_NavEventOwnerPortFn("get_terminal", Port)
-	try return HasMethod(Fn, "Call")
-		? Fn.Call(Token) : _LLM_NavEventOwnerNativeGetTerminalCapture(Token)
-	catch
-		return 0
-}
-
 _LLM_NavEventOwnerRecordFromSurface(Surface) {
 	; What is no surface, or has no reader yet, presents no record.
 	try return _LLM_TooltipPresentedFromSurface(Surface)
@@ -3317,22 +3307,6 @@ _LLM_NavEventOwnerTerminalRouteDecode(Receipt, ExpectedToken := 0) {
 	return Snapshot
 }
 
-/** Peeks one zero-based FIFO metadata entry without consuming native ACK debt. */
-LLM_NavEventOwner_PeekTerminalRoute(Token, Index, Port := 0) {
-	if !(Token is Integer) || Token <= 0 || !(Index is Integer) || Index < 0
-		throw ValueError("A terminal route token and zero-based index are required.")
-	Receipt := Buffer(184, 0)
-	Fn := _LLM_NavEventOwnerPortFn("peek_terminal_route", Port)
-	Status := HasMethod(Fn, "Call") ? Fn.Call(Token, Index, Receipt)
-		: _LLM_NavEventOwnerNativePeekTerminalRoute(Token, Index, Receipt)
-	if !(Status is Integer)
-		throw Error("Terminal route peek returned a malformed ACK.")
-	if Status == 4 || Status == 8
-		return 0
-	_LLM_NavEventOwnerNativeRequireOk(Status, "Terminal route metadata peek")
-	return _LLM_NavEventOwnerTerminalRouteDecode(Receipt, Token)
-}
-
 /**
  * Resolves admitted metadata through its original retained canonical graph row.
  * @param {Map} Snapshot - Decoded FIFO receipt while its queue or hold still owns
@@ -3378,11 +3352,6 @@ _LLM_NavEventOwnerNativeListTerminalHeldRecipes(Owner, Ids, Capacity) {
 	Status := DllCall(_LLM_NavEventOwnerNativeExport("ErgoptiNav_ListTerminalHeldRecipes"),
 		"UInt64", Owner, "Ptr", Ids.Ptr, "UInt", Capacity, "UInt*", &Count, "Int")
 	return Map("status", Status, "count", Count)
-}
-
-_LLM_NavEventOwnerNativePeekTerminalRoute(Token, Index, Receipt) {
-	return DllCall(_LLM_NavEventOwnerNativeExport("ErgoptiNav_PeekTerminalRoute"),
-		"UInt64", Token, "UInt", Index, "Ptr", Receipt, "Int")
 }
 
 ; Native adapter functions are implemented below the domain-facing bridge so
@@ -3612,24 +3581,6 @@ _LLM_NavEventOwnerNativeAbortTerminalCapture(Token) {
 	_LLM_NavEventOwnerNativeRequireOk(Status,
 		"Terminal keyboard capture abort")
 	return 1
-}
-
-_LLM_NavEventOwnerNativeGetTerminalCapture(Token) {
-	Snapshot := Buffer(28, 0)
-	Status := DllCall(_LLM_NavEventOwnerNativeExport(
-		"ErgoptiNav_GetTerminalCapture"), "UInt64", Token,
-		"Ptr", Snapshot, "Int")
-	if Status == 8
-		return 0
-	_LLM_NavEventOwnerNativeRequireOk(Status,
-		"Terminal keyboard capture snapshot")
-	return Map(
-		"token", NumGet(Snapshot, 0, "UInt64"),
-		"phase", NumGet(Snapshot, 8, "UInt"),
-		"queued", NumGet(Snapshot, 12, "UInt"),
-		"replayed", NumGet(Snapshot, 16, "UInt"),
-		"last_os_error", NumGet(Snapshot, 20, "UInt"),
-		"release_kind", NumGet(Snapshot, 24, "UInt"))
 }
 
 ; The native routes of a navigation plan, in plan order. A validation digit is

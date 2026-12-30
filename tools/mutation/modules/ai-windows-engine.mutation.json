@@ -323,20 +323,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "LLM_NavEventOwner_GetTerminalCapture(Token, Port := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "LLM_NavEventOwner_PeekTerminalRoute(Token, Index, Port := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only a map of ports or something callable is one: 0 and 1 are neither"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "LLM_NavEventOwner_PreparePlan(Plan, Port := 0,",
 			"original": "0",
 			"replacement": "1",

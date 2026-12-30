@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Terminal Route Receipts
 ; DESCRIPTION:
-; Which native receipts of a queued terminal key are decoded, what each field
-; becomes, and what the zero-based peek answers for every native status.
+; Which native receipts of a queued terminal key are decoded, and what each
+; field becomes.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -160,67 +160,6 @@ _LNQR_WithdrawnOwnerCase() {
 			() => LLM_NavEventOwner_StepTerminalRoute(Map(), "none"), "no foreign row"))
 }
 Test("terminal route receipt: a foreign loader neither stamps nor steps", _LNQR_WithdrawnOwnerCase)
-
-
-
-
-
-; ==================================
-; ==================================
-; ======= 3/ Zero-based peek =======
-; ==================================
-; ==================================
-_LNQR_PeekArgumentsCase() {
-	State := {Status: 4, Calls: []}
-	Port := Map("peek_terminal_route", _LNTR_Peek.Bind(State))
-	for Row in [[0, 0], [-1, 0], ["901", 0], [901.0, 0], [901, -1], [901, "0"], [901, 0.0]]
-		_LNQF_AssertRefused("A terminal route token and zero-based index are required.",
-			LLM_NavEventOwner_PeekTerminalRoute.Bind(Row[1], Row[2], Port), "token " . Row[1] . " index " . Row[2])
-	AssertEqual(0, State.Calls.Length, "no invalid request reaches the native queue")
-	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(1, 0, Port), "the first token and index are valid")
-	AssertEqual(1, State.Calls.Length)
-}
-Test("terminal route peek: a positive token and a zero-based index", _LNQR_PeekArgumentsCase)
-
-_LNQR_PeekStatusCase() {
-	State := {Status: 0, Calls: []}
-	Port := Map("peek_terminal_route", _LNTR_Peek.Bind(State))
-	AssertEqual(901, LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port)["token"])
-	_LNQF_AssertRefused("The terminal route receipt identity is invalid.",
-		() => LLM_NavEventOwner_PeekTerminalRoute(902, 0, Port), "a receipt of another capture")
-	for Status in [4, 8] {
-		State.Status := Status
-		AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port), "an empty queue answers nothing")
-	}
-	for Status in [1, 3, 5, 7, 9] {
-		State.Status := Status
-		_LNQF_AssertRefused("Terminal route metadata peek failed with status " . Status,
-			() => LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port))
-	}
-	for Status in ["0", 0.0, "", Map()] {
-		State.Status := Status
-		_LNQF_AssertRefused("Terminal route peek returned a malformed ACK.",
-			() => LLM_NavEventOwner_PeekTerminalRoute(901, 0, Port))
-	}
-}
-Test("terminal route peek: each native status has one outcome", _LNQR_PeekStatusCase)
-
-; Without a port the peek is the native call, which fills the caller's buffer.
-_LNQR_PeekNativeCase() {
-	State := {Status: 8, Write: (Args) => NumPut("UInt", 0xCAFE, Args[3], 180)}
-	_LNQF_WithExport("ErgoptiNav_PeekTerminalRoute", 3, State, Peek)
-	Peek(Asked) {
-		AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(901, 6, Map()), "a native empty queue answers nothing")
-		AssertEqual(901, State.Calls[1][1], "the token crosses first")
-		AssertEqual(6, State.Calls[1][2] & 0xFFFFFFFF, "the index crosses second")
-		State.Status := -4
-		Receipt := Buffer(184, 0)
-		AssertEqual(-4, _LLM_NavEventOwnerNativePeekTerminalRoute(902, 7, Receipt), "a status is signed")
-		AssertEqual(0xCAFE, NumGet(Receipt, 180, "UInt"), "the native side writes the whole receipt")
-		AssertEqual(2, Asked.Length)
-	}
-}
-Test("terminal route peek: the native call fills the caller's buffer", _LNQR_PeekNativeCase)
 
 _LNQR_SmallRecipeCase() {
 	for Recipe in [1, 0x100, 0x10000] {

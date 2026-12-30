@@ -53112,7 +53112,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1475,
+			"js_checks": 1474,
 			"windows_ahk_files": 3893,
 			"macos_lua_files": 5635,
 			"linux_lua_files": 3392,

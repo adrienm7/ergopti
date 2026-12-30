@@ -391,7 +391,6 @@ Workflows, packaging manifests, build scripts, tools and repository tests that s
 - `tools/test/run-nav-event-owner-portable.cjs` — S16
 - `tools/test/run-windows-hook-trace-core.cjs` — S16
 - `tools/test/run-windows-replay-route-core.cjs` — S16
-- `tools/test/run-windows-terminal-output-plan.cjs` — S16
 - `tools/test/scan-log-leaks.cjs` — S01
 - `tools/test/support/ahk-registration-ownership.cjs` — S08, S10, S28
 - `tools/test/support/metrics-apps-page.cjs` — S01

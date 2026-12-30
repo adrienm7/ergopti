@@ -799,10 +799,6 @@ function checkPortableCompilerHostPreparation(
 	};
 	for (const [file, sources] of [
 		['run-windows-replay-route-core.cjs', ['replay_route_core.c', 'replay_route_core_test.c']],
-		[
-			'run-windows-terminal-output-plan.cjs',
-			['replay_route_core.c', 'terminal_output_plan.c', 'terminal_output_plan_test.c']
-		],
 		['run-windows-hook-trace-core.cjs', ['hook_trace.c', 'hook_trace_test.c']]
 	])
 		control(file + ' uses the real host compiler contract', () => {
