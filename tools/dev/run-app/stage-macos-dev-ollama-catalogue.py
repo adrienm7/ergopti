@@ -4,8 +4,8 @@
 
 A built app carries ``managed_ollama_release.json`` inside its sealed bundle:
 the release pipeline builds the native Ollama asset with
-tools/build/build-macos-managed-ollama.py, generates the catalogue with
-tools/build/stage-macos-managed-ollama-catalogue.py and never commits either.
+{tools.build}/build-macos-managed-ollama.py, generates the catalogue with
+{tools.build}/stage-macos-managed-ollama-catalogue.py and never commits either.
 The developer app runs the Python and the shared data of this clone, so its
 owned Ollama install found no catalogue and refused with
 OLLAMA_MANAGED_CATALOGUE_MISSING. Copying the catalogue of a published release
@@ -25,7 +25,7 @@ repository's own pins, and depends on no published Ergopti release:
   it is that version, otherwise the exact toolchain Go downloads itself, which
   it verifies against the Go checksum database (refused when that database is
   disabled or bypassed). A Mac without any `go` gets the private copy of
-  tools/dev/run-app/macos_dev_go.py, which the developer app's proxy relay shares;
+  {tools}/dev/run-app/macos_dev_go.py, which the developer app's proxy relay shares;
   nothing is installed system-wide.
 
 The catalogue is generated in unpublished mode: CI alone attaches a release
@@ -50,19 +50,19 @@ import tarfile
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
 
 ROOT = repo_root()
 
-SHARED = "apps/ergoptia/src/common"
+SHARED = rel("ergoptia.shared")
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
 CHANNELS = SHARED + "/updater/data/channels.json"
 IDENTIFIERS = SHARED + "/core/text/data/identifiers.json"
 POLICY_SOURCE = SHARED + "/ai/adapters/python/managed_ollama_runtime.py"
 OUTPUT = SHARED + "/ai/data/managed_ollama_release.json"
-PRODUCER = "tools/build/build-macos-managed-ollama.py"
-GENERATOR = "tools/build/stage-macos-managed-ollama-catalogue.py"
+PRODUCER = rel("tools.build", "build-macos-managed-ollama.py")
+GENERATOR = rel("tools.build", "stage-macos-managed-ollama-catalogue.py")
 CATALOGUE = "managed_ollama_release.json"
 HOSTS = {"arm64": "macos-arm64", "x86_64": "macos-amd64"}
 # The Go settings that would let a toolchain or module download skip the Go
@@ -247,7 +247,7 @@ class HostPorts:
         return executable
 
     def bootstrap_go(self, version):
-        """Return the private go of tools/dev/run-app/macos_dev_go.py, downloaded once."""
+        """Return the private go of {tools}/dev/run-app/macos_dev_go.py, downloaded once."""
         return DEV_GO.bootstrap(self.root, version, self.machine(), self.download)
 
     def produce(self, root, source, official, go, output):

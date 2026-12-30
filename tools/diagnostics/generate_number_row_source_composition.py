@@ -8,6 +8,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -17,13 +20,21 @@ def main():
     parser.add_argument("--approval-sha256", required=True)
     args = parser.parse_args()
     repo = Path.cwd().resolve()
-    if args.receiver.as_posix() != "tools/diagnostics/number_row_native_causal.py":
+    if args.receiver.as_posix() != rel("tools", "diagnostics/number_row_native_causal.py"):
         raise ValueError("exact dedicated receiver path required")
     pins = {
-        "tools/diagnostics/number_row_native_causal.py": "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
-        "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
-        "tools/diagnostics/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
+        rel(
+            "tools", "diagnostics/number_row_native_causal.py"
+        ): "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9",
+        rel(
+            "tools", "diagnostics/keyboard_geometry_xctest_receipt.py"
+        ): "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
+        rel(
+            "tools", "diagnostics/test_number_row_native_causal.py"
+        ): "2c0a17f0728e674f93c2e8d19806be752c82b461028adaca48b27b53665c2331",
+        rel(
+            "tools", "diagnostics/tis_evidence_transport.cjs"
+        ): "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != args.head:
         raise ValueError("actual source commit refused")
@@ -48,7 +59,7 @@ def main():
         raise ValueError("new outside composition output required")
     if not destination.parent.is_dir():
         raise ValueError("existing owned output parent required")
-    positive_path = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
+    positive_path = rel("tools", "diagnostics/keyboard_geometry_xctest_receipt.py")
     positive_name = "keyboard_geometry_xctest_receipt"
     missing = object()
     previous = sys.modules.get(positive_name, missing)

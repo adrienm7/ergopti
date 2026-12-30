@@ -15,12 +15,14 @@
 # installed structure under ~/.local/lib/ergopti/.
 #
 # Usage:
-#   bash tools/build/build-linux-driver.sh
+#   bash <this file>
 #
-#   bash tools/build/build-linux-driver.sh --skip-smoke
+#   bash <this file> --skip-smoke
 #     (skip the smoke test — useful when LuaJIT is unavailable)
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 SKIP_SMOKE=false
 while [[ $# -gt 0 ]]; do
@@ -51,9 +53,9 @@ copy_tree() {
 	node "${SCRIPT_DIR}/copy-tracked-tree.cjs" "${REPO_ROOT}" "$src" "$dst" "$@"
 }
 
-LINUX_SRC="${REPO_ROOT}/apps/ergoptia/src/linux"
-SHARED_SRC="${REPO_ROOT}/apps/ergoptia/src/common"
-SHARED_RELATIVE="apps/ergoptia/src/common"
+LINUX_SRC="${REPO_ROOT}/${P_ERGOPTIA_LINUX}"
+SHARED_SRC="${REPO_ROOT}/${P_ERGOPTIA_SHARED}"
+SHARED_RELATIVE="${P_ERGOPTIA_SHARED}"
 # What the bundle leaves out of both trees, with the reason for each group.
 BUNDLE_MANIFEST="${SCRIPT_DIR}/linux-bundle-manifest.json"
 # A caller that runs several builds at once gives each its own output directory.
@@ -189,7 +191,7 @@ echo "--- Copying the .keylayout converter ---"
 # The layout manager installs a converted layout in the user XKB tree without
 # sudo (user_layout_installer.py and the modules it imports). The file list has
 # one owner, install/xkb_helpers.sh, which a checkout install.sh runs too.
-# shellcheck source=../../apps/ergoptia/src/linux/install/xkb_helpers.sh
+# shellcheck source=/dev/null
 source "${LINUX_SRC}/install/xkb_helpers.sh"
 stage_xkb_helpers "${REPO_ROOT}" "${BUILD_DIR}/linux"
 
@@ -197,9 +199,9 @@ echo "--- Copying the layout registry ---"
 
 # The Ergopti layouts install offline from the registry folder shipped at its
 # repository path below the driver (layouts/engine/registry/registry.lua).
-copy_tree "${REPO_ROOT}/packages/layout/layouts/catalog/common/" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common/"
+copy_tree "${REPO_ROOT}/${P_LAYOUTS_REGISTRY}/" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common/"
 # A layout whose licence refuses commercial use is downloaded by the app, never shipped.
-DOWNLOAD_ONLY_LAYOUTS="$(python3 "${SCRIPT_DIR}/check_layout_extension_payload.py" --download-only "${REPO_ROOT}/packages/layout/layouts/catalog/common")"
+DOWNLOAD_ONLY_LAYOUTS="$(python3 "${SCRIPT_DIR}/check_layout_extension_payload.py" --download-only "${REPO_ROOT}/${P_LAYOUTS_REGISTRY}")"
 for layout in ${DOWNLOAD_ONLY_LAYOUTS}; do
 	rm -r "${BUILD_DIR:?}/linux/packages/layout/layouts/catalog/common/${layout}"
 done
@@ -299,7 +301,7 @@ REQUIRED_FILES=(
 	# The About submenu's version row: the tray cannot build without it.
 	"_shared/updater/engine/version_label.lua"
 	# Registry layouts: the client, its settings and keycode table, and the
-	# conversion data it reads (tools/test/
+	# conversion data it reads ({tools.test}/
 	# test-linux-ships-keylayout-converter.cjs keeps this list complete).
 	"_shared/layouts/engine/registry/registry_core.lua"
 	"_shared/layouts/engine/composer/catalogue.lua"
@@ -415,7 +417,7 @@ fi
 # extensions come from their manifests (the same check as the macOS build), so a
 # binding added there is required here without another list to update.
 if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py" \
-	"${REPO_ROOT}/packages/layout/layouts/catalog/common" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common"; then
+	"${REPO_ROOT}/${P_LAYOUTS_REGISTRY}" "${BUILD_DIR}/linux/packages/layout/layouts/catalog/common"; then
 	echo "  MISSING: a bound layout extension hotstring file"
 	MISSING=$((MISSING + 1))
 fi

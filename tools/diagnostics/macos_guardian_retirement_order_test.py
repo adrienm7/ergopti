@@ -6,16 +6,20 @@ import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 # The owners under test refuse files their group can write, which an ordinary
 # Ubuntu account creates by default (umask 002). A Mac account does not.
 os.umask(0o022)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 
 
 def load():
-    path = ROOT / "tools/diagnostics/macos_ollama_bootstrap_owner_test.py"
+    path = ROOT / rel("tools", "diagnostics/macos_ollama_bootstrap_owner_test.py")
     specification = importlib.util.spec_from_file_location("retirement_order_fixture", path)
     module = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(module)

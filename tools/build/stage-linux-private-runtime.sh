@@ -15,11 +15,13 @@
 # daemon; the copy is admitted by sourcing it, which refuses a missing part.
 #
 # Usage:
-#   bash tools/build/stage-linux-private-runtime.sh <AppDir> <destination prefix> <installed driver root>
+#   bash <this file> <AppDir> <destination prefix> <installed driver root>
 #     The destination must not exist yet. The installed driver root is the
 #     path the package installs the driver at, for the admission's arguments.
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 if [ "$#" -ne 3 ] || [[ "$1" != /* ]] || [[ "$2" != /* ]] || [[ "$3" != /* ]]; then
 	echo "Usage: $0 <absolute AppDir> <absolute destination prefix> <absolute installed driver root>" >&2
@@ -36,7 +38,7 @@ for directory in "$SOURCE" "$SOURCE/bin" "$SOURCE/lib" "$SOURCE/share"; do
 	fi
 done
 if [ ! -x "$SOURCE/bin/luajit" ] || [ ! -f "$SOURCE/lib/ergopti/network-runtime-env.sh" ]; then
-	echo "[ERR] No staged private runtime in $APPDIR: run tools/build/build-linux-appimage.sh first." >&2
+	echo "[ERR] No staged private runtime in $APPDIR: run ${P_TOOLS_BUILD}/build-linux-appimage.sh first." >&2
 	exit 1
 fi
 if [ -e "$DESTINATION" ] || [ -L "$DESTINATION" ]; then

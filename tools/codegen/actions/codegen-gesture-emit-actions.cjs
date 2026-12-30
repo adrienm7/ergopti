@@ -31,7 +31,7 @@
  * super→cmd mapping would have silently broken more than half of them. Hence
  * `emit_ahk_*` here and `emit_hs_*` beside it.
  *
- * USAGE:  node tools/codegen/actions/codegen-gesture-emit-actions.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -42,7 +42,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = appPath('windows', '_generated', 'gesture_emit_actions.ahk');
 

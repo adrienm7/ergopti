@@ -1,3 +1,4 @@
+import repoPaths from '../../lib/repo-paths.cjs';
 import { execFileSync } from 'child_process';
 import { existsSync, readFileSync, watchFile } from 'fs';
 import path from 'path';
@@ -7,18 +8,11 @@ import { fileURLToPath } from 'url';
 // Self-contained: does not rely on npm or PATH — safe to run from pm2 or any
 // process manager on macOS, Windows, and Linux.
 
-// This file lives in tools/dev/, so the repo root is two directories up.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+// This file lives in {tools}/dev/, so the repo root is two directories up.
+const PROJECT_DIR = repoPaths.REPO_ROOT;
 const NODE = process.execPath;
 
-const overrideFile = path.join(
-	PROJECT_DIR,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'.local_ahk_path'
-);
+const overrideFile = repoPaths.abs('ergoptia.windows', '.local_ahk_path');
 
 if (!existsSync(overrideFile)) {
 	console.error('❌ No .local_ahk_path found — nothing to watch.');

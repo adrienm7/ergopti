@@ -45,7 +45,7 @@ This owner reads the cohort transcript and the agent snapshot taken around it
 - no_fixture_refusal: the cohort holds no selection refusal.
 
 With --tis-session, it also reads the bounded diagnostic records the cohort's
-KeyboardSourceTestDiagnostics published (tools/diagnostics/tis_evidence_transport.cjs
+KeyboardSourceTestDiagnostics published ({tools}/diagnostics/tis_evidence_transport.cjs
 validates that session first) and copies the first refused case's selection
 timeline into the receipt and the annotation: each enable, select, restore and
 disable call with its offset, status and the target and current sources'

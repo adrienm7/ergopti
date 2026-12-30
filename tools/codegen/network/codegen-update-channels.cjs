@@ -20,7 +20,7 @@
  * (common/ui/update_channels.js) before anything is written, so a malformed
  * registry cannot reach a driver.
  *
- * USAGE:  node tools/codegen/network/codegen-update-channels.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -32,7 +32,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const vm = require('vm');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const SOURCE = appPath('common', 'updater', 'data', 'channels.json');
 const MATCHER = appPath('common', 'ui', 'update_channels.js');
 const PAGE_OUTPUT = appPath('common', 'ui', '_generated', 'update_channel_registry.js');

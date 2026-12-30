@@ -14,7 +14,7 @@
 # copy build/linux/linux whole and stage the runtime themselves.
 #
 # Usage:
-#   bash tools/build/build-linux-bundle-archive.sh <asset file name>
+#   bash <this file> <asset file name>
 #     Writes $ERGOPTI_LINUX_BUILD_DIR/<asset> and its .sha256.
 
 set -euo pipefail

@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2238,
-		"total": 10343,
-		"app": 9778,
+		"files": 2141,
+		"total": 9728,
+		"app": 9163,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -161,7 +161,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"app": 16
+			"app": 10
 		},
 		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
 			"app": 218
@@ -3871,9 +3871,6 @@
 		"packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk": {
 			"app": 1
 		},
-		"tools/audit/census-log-vocabulary.cjs": {
-			"app": 1
-		},
 		"tools/audit/keystats-sql-census.cjs": {
 			"app": 1
 		},
@@ -3887,31 +3884,16 @@
 			"app": 2
 		},
 		"tools/audit/structure/edits.cjs": {
-			"app": 87
+			"app": 15
 		},
 		"tools/audit/structure/plan.cjs": {
-			"app": 14
-		},
-		"tools/audit/workflow.cjs": {
-			"app": 2
-		},
-		"tools/bench/ai-keystroke/lib/app-request.cjs": {
-			"app": 1
-		},
-		"tools/bench/ai-keystroke/suite.cjs": {
-			"app": 1
+			"app": 13
 		},
 		"tools/bench/linux-hot-path.lua": {
 			"app": 4
 		},
 		"tools/bench/linux-metrics-reader.lua": {
 			"app": 2
-		},
-		"tools/bench/linux-metrics-reader.py": {
-			"app": 1
-		},
-		"tools/bench/linux-session-bench.py": {
-			"app": 3
 		},
 		"tools/bench/macos-metrics/init.lua": {
 			"app": 2
@@ -3920,77 +3902,44 @@
 			"app": 8
 		},
 		"tools/build/appimage-oldest-lts.sh": {
-			"app": 9
+			"app": 8
 		},
 		"tools/build/automation_query_ci_publisher.py": {
-			"app": 4
+			"app": 3
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-domain.cjs": {
-			"app": 14
+			"app": 2
 		},
 		"tools/build/build-features-manifest.js": {
-			"app": 16
+			"app": 2
 		},
 		"tools/build/build-linux-appimage.sh": {
 			"app": 19
 		},
 		"tools/build/build-linux-driver.sh": {
-			"app": 4
+			"app": 3
 		},
 		"tools/build/build-linux-flatpak.sh": {
-			"app": 27,
+			"app": 25,
 			"reverse_dns": 10
 		},
 		"tools/build/build-linux-native-output.sh": {
 			"app": 1
 		},
-		"tools/build/build-lua-export-host.cjs": {
-			"app": 2
-		},
-		"tools/build/build-macos-managed-ollama.py": {
-			"app": 1
-		},
-		"tools/build/build-menu-manifest.js": {
-			"app": 3
-		},
 		"tools/build/build-proxy-relay.sh": {
 			"app": 1
 		},
 		"tools/build/build_macos_app.sh": {
-			"app": 41
-		},
-		"tools/build/build_static_bundle.py": {
-			"app": 2
-		},
-		"tools/build/build_windows_lua_export.ps1": {
-			"app": 4
-		},
-		"tools/build/build_windows_nav_owner.ps1": {
-			"app": 4
-		},
-		"tools/build/build_windows_network_pac.ps1": {
-			"app": 6
-		},
-		"tools/build/build_windows_proxy_relay.ps1": {
-			"app": 3
-		},
-		"tools/build/build_windows_screen_vision.ps1": {
-			"app": 3
-		},
-		"tools/build/build_windows_script_assemblies.ps1": {
-			"app": 1
+			"app": 33
 		},
 		"tools/build/bundle-macos-luasocket.sh": {
 			"app": 1
 		},
 		"tools/build/check-appimage-update.cjs": {
-			"app": 3
-		},
-		"tools/build/check-elf-needed-closure.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp": {
 			"app": 3
@@ -4047,28 +3996,19 @@
 		"tools/build/fixtures/vhd-daemon-report-reference-source.swift.txt": {
 			"app": 1
 		},
-		"tools/build/gen-metrics-category-aliases.cjs": {
-			"app": 1
-		},
 		"tools/build/gen-process-prediction-corpus.lua": {
 			"app": 1
 		},
 		"tools/build/generate_vhd_daemon_report_reference.py": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/generators.cjs": {
 			"app": 7
 		},
 		"tools/build/homebrew-cask.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/build/import-kalamine-layouts.cjs": {
-			"app": 1
-		},
-		"tools/build/karabiner_manifest.py": {
-			"app": 1
-		},
-		"tools/build/launcher_localizations.py": {
 			"app": 1
 		},
 		"tools/build/linux-release-aliases.cjs": {
@@ -4092,21 +4032,12 @@
 			"reverse_dns": 2
 		},
 		"tools/build/owned_runtime_product_build.py": {
-			"app": 10,
+			"app": 9,
 			"reverse_dns": 2
 		},
 		"tools/build/owned_runtime_product_build_test.py": {
 			"app": 1,
 			"reverse_dns": 1
-		},
-		"tools/build/pin-ollama-release.cjs": {
-			"app": 1
-		},
-		"tools/build/prepare_network_pac_sources.py": {
-			"app": 8
-		},
-		"tools/build/release-channel.cjs": {
-			"app": 1
 		},
 		"tools/build/remap_runtime_artifact.py": {
 			"app": 8
@@ -4133,7 +4064,7 @@
 			"reverse_dns": 1
 		},
 		"tools/build/remap_runtime_publish.py": {
-			"app": 14,
+			"app": 11,
 			"reverse_dns": 1
 		},
 		"tools/build/remap_runtime_publish_test.py": {
@@ -4142,26 +4073,14 @@
 		"tools/build/remap_runtime_vhd_transport.py": {
 			"app": 82
 		},
-		"tools/build/render-appimage-libc-preflight.cjs": {
-			"app": 1
-		},
 		"tools/build/render-arch-pkgbuild.cjs": {
 			"app": 5
-		},
-		"tools/build/stage-linux-network-runtime.py": {
-			"app": 1
 		},
 		"tools/build/stage-linux-private-runtime.sh": {
 			"app": 1
 		},
-		"tools/build/stage-macos-managed-ollama-catalogue.py": {
-			"app": 1
-		},
-		"tools/build/tag-hotstring-conflicts.cjs": {
-			"app": 1
-		},
 		"tools/build/verify-macos-managed-ollama-publication.py": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/windows_bundle_manifest.json": {
 			"app": 119
@@ -4176,14 +4095,14 @@
 			"app": 1
 		},
 		"tools/ci/security/download-sites.json": {
-			"app": 65,
+			"app": 3,
 			"lab": 1
 		},
 		"tools/ci/security/shipped-av-surface.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/ci/security/shipped-av-surface.json": {
-			"app": 5
+			"app": 2
 		},
 		"tools/ci/security/windows-exe-av-sites.json": {
 			"app": 2
@@ -4192,40 +4111,19 @@
 			"app": 3
 		},
 		"tools/ci/security/windows-exe-av-surface.json": {
-			"app": 2
-		},
-		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
-			"app": 5
-		},
-		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
-			"app": 2
-		},
-		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
-			"app": 11
-		},
-		"tools/ci/windows/windows-exe-version-info.cjs": {
-			"app": 4
-		},
-		"tools/ci/windows/windows-test-replay.cjs": {
 			"app": 1
 		},
-		"tools/codegen/actions/codegen-action-catalogue.cjs": {
-			"app": 3
+		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
+			"app": 1
 		},
-		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
-			"app": 3
-		},
-		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
-			"app": 3
+		"tools/ci/windows/windows-exe-version-info.cjs": {
+			"app": 1
 		},
 		"tools/codegen/app/codegen-app-dirs.cjs": {
 			"app": 2
 		},
 		"tools/codegen/app/codegen-exe-version-info.cjs": {
-			"app": 3
-		},
-		"tools/codegen/app/codegen-file-system-ports.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/codegen/app/codegen-identifiers.cjs": {
 			"app": 4
@@ -4236,176 +4134,83 @@
 		"tools/codegen/app/codegen-registry-constants.cjs": {
 			"app": 2
 		},
-		"tools/codegen/app/codegen-windows-app-icons.cjs": {
-			"app": 1
-		},
 		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
 			"app": 1
 		},
-		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
-			"app": 1
-		},
-		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
-			"app": 1
-		},
-		"tools/codegen/hotstrings/codegen-terminators.cjs": {
-			"app": 3
-		},
-		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
-			"app": 2
-		},
 		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/codegen/layouts/codegen-layout-editor-export-assets-js.cjs": {
 			"app": 1
 		},
 		"tools/codegen/layouts/codegen-layout-source-emulation.cjs": {
-			"app": 3
-		},
-		"tools/codegen/menu/codegen-linux-menu-icons.cjs": {
 			"app": 2
-		},
-		"tools/codegen/menu/codegen-menu-row-order.cjs": {
-			"app": 1
-		},
-		"tools/codegen/menu/codegen-menu-section-header.cjs": {
-			"app": 1
 		},
 		"tools/codegen/menu/codegen-window-titles.cjs": {
-			"app": 6,
+			"app": 2,
 			"lab": 1
 		},
-		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
-			"app": 1
-		},
-		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
-			"app": 2
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
-			"app": 3
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
-			"app": 1
-		},
-		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
-			"app": 2
-		},
-		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
-			"app": 1
-		},
-		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
-			"app": 4
-		},
 		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
-			"app": 5
-		},
-		"tools/codegen/network/codegen-managed-python-release.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
-			"app": 5
+			"app": 1
 		},
 		"tools/codegen/network/codegen-update-channels.cjs": {
 			"app": 2
 		},
 		"tools/codegen/new-driver.js": {
-			"app": 11
+			"app": 2
 		},
 		"tools/codegen/repository/codegen-repo-paths.cjs": {
 			"app": 1
 		},
-		"tools/codegen/repository/gen-architecture-diagram.cjs": {
-			"app": 5
-		},
-		"tools/codegen/settings/codegen-config-keys.cjs": {
-			"app": 5
-		},
-		"tools/codegen/settings/codegen-contracts-json.cjs": {
-			"app": 1
-		},
-		"tools/codegen/settings/codegen-feature-inventory.cjs": {
-			"app": 5
-		},
 		"tools/codegen/settings/codegen-platform-parity.cjs": {
 			"app": 1
 		},
-		"tools/dev/ahk/bench-ahk-parse.cjs": {
-			"app": 2
-		},
 		"tools/dev/ahk/bench-ahk-startup.cjs": {
-			"app": 2
-		},
-		"tools/dev/ahk/install-ahk-watcher.js": {
-			"app": 1
-		},
-		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
-			"app": 1
-		},
-		"tools/dev/ahk/sync-private-ahk.js": {
-			"app": 3
-		},
-		"tools/dev/ahk/watch-ahk.js": {
 			"app": 1
 		},
 		"tools/dev/coordinator/integration-sweep.sh": {
 			"app": 2
 		},
 		"tools/dev/field-report/collect-linux-field-report.sh": {
-			"app": 8
+			"app": 5
 		},
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"app": 5
 		},
-		"tools/dev/field-report/field-guided.py": {
-			"app": 1
-		},
 		"tools/dev/field-report/field-ips-summary.py": {
-			"app": 2
-		},
-		"tools/dev/field-report/field-log-analyse.py": {
-			"app": 7
+			"app": 1
 		},
 		"tools/dev/field-report/field-log-scrub.py": {
-			"app": 1
-		},
-		"tools/dev/field-report/field-report-git.sh": {
 			"app": 1
 		},
 		"tools/dev/field-report/field-todo-summary.py": {
 			"app": 1
 		},
 		"tools/dev/field-report/machine/linux-field-run.sh": {
-			"app": 6
+			"app": 4
 		},
 		"tools/dev/field-report/machine/linux-field-shell-checks.sh": {
 			"app": 1
 		},
 		"tools/dev/field-report/machine/macos-field-shell-checks.sh": {
-			"app": 2
-		},
-		"tools/dev/regen-staged.cjs": {
 			"app": 1
 		},
 		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
-			"app": 5
+			"app": 3
 		},
 		"tools/dev/run-app/run-macos-dev-app.sh": {
-			"app": 11
+			"app": 9
 		},
 		"tools/dev/run-app/run-windows-dev.ps1": {
-			"app": 7
-		},
-		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
-			"app": 1
+			"app": 3
 		},
 		"tools/diagnostics/hs274-hammerspoon.lua": {
 			"app": 2
 		},
 		"tools/diagnostics/hs274-helper-environment.lua": {
-			"app": 1
-		},
-		"tools/diagnostics/hs274_baseline_contract.py": {
 			"app": 1
 		},
 		"tools/diagnostics/hs274_helper_environment.py": {
@@ -4414,14 +4219,11 @@
 		"tools/diagnostics/hs274_helper_environment_test.py": {
 			"app": 1
 		},
-		"tools/diagnostics/hs274_journal_append_test.py": {
+		"tools/diagnostics/hs274_ledger_bootstrap_test.py": {
 			"app": 1
 		},
-		"tools/diagnostics/hs274_ledger_bootstrap_test.py": {
-			"app": 3
-		},
 		"tools/diagnostics/hs274_persistence_test.py": {
-			"app": 5
+			"app": 1
 		},
 		"tools/diagnostics/hs_delayed_timer_probe.py": {
 			"app": 1
@@ -4444,33 +4246,24 @@
 			"app": 2
 		},
 		"tools/diagnostics/hs_native_bootstrap_probe_test.py": {
-			"app": 5
-		},
-		"tools/diagnostics/hs_script_scope_probe.py": {
-			"app": 1
+			"app": 4
 		},
 		"tools/diagnostics/installed_hid_startup_test.py": {
 			"app": 1
 		},
 		"tools/diagnostics/item36_xctest_evidence.cjs": {
-			"app": 10
-		},
-		"tools/diagnostics/keystats_startup_replay_test.py": {
-			"app": 2
+			"app": 5
 		},
 		"tools/diagnostics/lease_silence_swift_child.sh": {
 			"app": 1
 		},
 		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/diagnostics/macos-release-launch.py": {
 			"app": 3
 		},
 		"tools/diagnostics/macos_action_picker_pool.py": {
-			"app": 8
-		},
-		"tools/diagnostics/macos_app_dirs.py": {
 			"app": 1
 		},
 		"tools/diagnostics/macos_app_relocation.py": {
@@ -4495,7 +4288,7 @@
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate.py": {
-			"app": 30,
+			"app": 28,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_launch_gate_test.py": {
@@ -4510,7 +4303,7 @@
 			"reverse_dns": 9
 		},
 		"tools/diagnostics/macos_layout_manager_pool.py": {
-			"app": 9
+			"app": 1
 		},
 		"tools/diagnostics/macos_layout_manager_pool_observer.lua": {
 			"app": 1
@@ -4518,51 +4311,27 @@
 		"tools/diagnostics/macos_layout_manager_pool_observer_test.lua": {
 			"app": 1
 		},
-		"tools/diagnostics/macos_listener_path_identity_test.py": {
-			"app": 1
-		},
 		"tools/diagnostics/macos_managed_ollama_receiving.py": {
-			"app": 23
+			"app": 12
 		},
 		"tools/diagnostics/macos_managed_ollama_receiving_test.py": {
-			"app": 10
+			"app": 2
 		},
 		"tools/diagnostics/macos_managed_ollama_serve_test.py": {
-			"app": 5
+			"app": 4
 		},
 		"tools/diagnostics/macos_metrics_apps_page.py": {
-			"app": 9
+			"app": 1
 		},
 		"tools/diagnostics/macos_native_helper.py": {
-			"app": 4,
+			"app": 3,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_native_wire_swift_dependencies_test.py": {
-			"app": 34
-		},
-		"tools/diagnostics/macos_ollama_alias_selector_test.py": {
-			"app": 1
-		},
-		"tools/diagnostics/macos_ollama_bootstrap_owner_test.py": {
-			"app": 2
-		},
-		"tools/diagnostics/macos_ollama_daemon_authority_test.py": {
-			"app": 4
-		},
-		"tools/diagnostics/macos_ollama_hint_metadata_test.py": {
-			"app": 5
-		},
-		"tools/diagnostics/macos_ollama_serve_command_receiving_test.py": {
-			"app": 13
-		},
-		"tools/diagnostics/macos_owned_image_alias_test.py": {
-			"app": 1
-		},
-		"tools/diagnostics/macos_owned_private_session_test.py": {
-			"app": 1
+			"app": 7
 		},
 		"tools/diagnostics/macos_permission_dialog_pool.py": {
-			"app": 9
+			"app": 1
 		},
 		"tools/diagnostics/macos_permission_dialog_pool_observer.lua": {
 			"app": 1
@@ -4576,22 +4345,16 @@
 		"tools/diagnostics/macos_release_launch_test.py": {
 			"app": 6
 		},
-		"tools/diagnostics/macos_release_stage_native_receiving.cjs": {
-			"app": 1
-		},
 		"tools/diagnostics/macos_release_stage_route_test.py": {
 			"app": 7,
 			"reverse_dns": 1
-		},
-		"tools/diagnostics/macos_source_alias_owner_test.py": {
-			"app": 1
 		},
 		"tools/diagnostics/macos_sparkle_archive_child.swift": {
 			"app": 2,
 			"reverse_dns": 1
 		},
 		"tools/diagnostics/macos_suspended_image_owner_test.py": {
-			"app": 3
+			"app": 1
 		},
 		"tools/diagnostics/macos_tooltip_canvas.lua": {
 			"app": 1
@@ -4600,19 +4363,19 @@
 			"app": 7
 		},
 		"tools/diagnostics/macos_tooltip_canvas_test.py": {
-			"app": 5
+			"app": 3
 		},
 		"tools/diagnostics/macos_trusted_native_guardian_test.py": {
-			"app": 4
+			"app": 2
 		},
 		"tools/diagnostics/macos_webview_binding.py": {
-			"app": 2
+			"app": 1
 		},
 		"tools/diagnostics/managed_http_pac_xctest_evidence.cjs": {
 			"app": 6
 		},
 		"tools/diagnostics/native_daemon_log_xctest_evidence.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/diagnostics/native_hs_program_providers/fixture.lua": {
 			"app": 5
@@ -4621,52 +4384,34 @@
 			"app": 5
 		},
 		"tools/diagnostics/native_hs_program_providers/run_native.py": {
-			"app": 8
-		},
-		"tools/diagnostics/native_hs_program_providers/test_receipt.py": {
-			"app": 7
+			"app": 1
 		},
 		"tools/diagnostics/native_logger_numeric_xctest_evidence.cjs": {
-			"app": 9
+			"app": 6
 		},
 		"tools/diagnostics/native_logger_regression_xctest_evidence.cjs": {
-			"app": 14
+			"app": 9
 		},
 		"tools/diagnostics/native_notification_constructors/fixture.lua": {
 			"app": 2
 		},
-		"tools/diagnostics/native_notification_constructors/run_native.py": {
-			"app": 3
-		},
 		"tools/diagnostics/native_pac_source_evidence.cjs": {
-			"app": 8
+			"app": 5
 		},
 		"tools/diagnostics/notepad-callers.ps1": {
-			"app": 3
+			"app": 1
 		},
 		"tools/diagnostics/number_row_current_network_causal.py": {
-			"app": 12
+			"app": 6
 		},
 		"tools/diagnostics/number_row_current_test_causal.py": {
-			"app": 6
+			"app": 3
 		},
 		"tools/diagnostics/number_row_native_causal.py": {
-			"app": 6
+			"app": 3
 		},
 		"tools/diagnostics/owned_program_xctest_notice.cjs": {
 			"app": 2
-		},
-		"tools/diagnostics/program_actions/run_signed_query_probe.py": {
-			"app": 3
-		},
-		"tools/diagnostics/program_actions/test_permission_observation.py": {
-			"app": 6
-		},
-		"tools/diagnostics/run-windows-group7-send.ps1": {
-			"app": 1
-		},
-		"tools/diagnostics/run-windows-group7-trace.ps1": {
-			"app": 1
 		},
 		"tools/diagnostics/run_daemon_report_native.sh": {
 			"app": 2
@@ -4675,39 +4420,33 @@
 			"app": 1
 		},
 		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
-			"app": 7
+			"app": 5
 		},
 		"tools/diagnostics/swift_xctest_evidence.cjs": {
 			"app": 2
 		},
 		"tools/diagnostics/test_number_row_current_network_companion.py": {
-			"app": 10
-		},
-		"tools/diagnostics/test_number_row_current_test_causal.py": {
-			"app": 9
-		},
-		"tools/diagnostics/test_number_row_native_causal.py": {
-			"app": 3
-		},
-		"tools/diagnostics/test_number_row_source_composition.py": {
 			"app": 4
 		},
-		"tools/diagnostics/windows_group7_trace.cjs": {
-			"app": 1
+		"tools/diagnostics/test_number_row_current_test_causal.py": {
+			"app": 5
+		},
+		"tools/diagnostics/test_number_row_native_causal.py": {
+			"app": 2
+		},
+		"tools/diagnostics/test_number_row_source_composition.py": {
+			"app": 2
 		},
 		"tools/layout-source.cjs": {
 			"app": 2
 		},
 		"tools/lib/drivers/config-key-source-view.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/lib/drivers/driver-roots.cjs": {
-			"app": 3
-		},
-		"tools/lib/drivers/driver-source-owner.cjs": {
 			"app": 1
 		},
-		"tools/lib/drivers/log-vocabulary-scan.cjs": {
+		"tools/lib/drivers/driver-source-owner.cjs": {
 			"app": 1
 		},
 		"tools/lib/features/behavior-capabilities.cjs": {
@@ -4716,44 +4455,14 @@
 		"tools/lib/features/config-template-projection.cjs": {
 			"app": 1
 		},
-		"tools/lib/features/configuration-scopes.cjs": {
-			"app": 1
-		},
-		"tools/lib/features/lua-manifest-view.cjs": {
-			"app": 1
-		},
-		"tools/lib/features/platform-parity.cjs": {
-			"app": 4
-		},
-		"tools/lib/menu/codegen-startup-tray.cjs": {
-			"app": 2
-		},
-		"tools/lib/menu/linux-menu-parts.cjs": {
-			"app": 1
-		},
-		"tools/lib/menu/manifest-label-keys.cjs": {
-			"app": 2
-		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
 			"app": 1
 		},
-		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
-			"app": 1
-		},
 		"tools/lib/menu/menu-native-startup-binding.cjs": {
-			"app": 2
-		},
-		"tools/lib/menu/menu-parent-source-gate.cjs": {
-			"app": 1
-		},
-		"tools/lib/product/owned-runtimes.cjs": {
-			"app": 1
-		},
-		"tools/lib/product/shell-identifiers.cjs": {
 			"app": 1
 		},
 		"tools/lint/audit-gui-titles.cjs": {
-			"app": 5,
+			"app": 1,
 			"lab": 1
 		},
 		"tools/lint/audit-translations.cjs": {
@@ -4787,7 +4496,7 @@
 			"app": 4
 		},
 		"tools/maintainer/windows-live-checks.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/ahk-parallel.cjs": {
 			"app": 1

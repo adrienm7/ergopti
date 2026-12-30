@@ -1,4 +1,4 @@
-# tools/update_onboarding_style.ps1
+# {tools}/update_onboarding_style.ps1
 #
 # Rewrites onboarding UI strings to a professional, impersonal style
 # (no direct address to the user) across all 21 locale files.

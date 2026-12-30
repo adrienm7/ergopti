@@ -19,12 +19,15 @@ import sys
 import tarfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 ARCHITECTURES = ("arm64", "x86_64")
-LAUNCHER = "apps/ergoptia/src/macos/launcher/Sources/"
+LAUNCHER = rel("ergoptia.macos", "launcher/Sources/")
 SWIFT = LAUNCHER + "ErgoptiPlus/"
 HELPER_SOURCES = (
-    "tools/build/owned-runtime-installer/InstallerMain.swift",
+    rel("tools.build", "owned-runtime-installer/InstallerMain.swift"),
     SWIFT + "OwnedRuntimeFirstInstallOwner.swift",
     SWIFT + "OwnedRuntimeBootstrapStageOwner.swift",
     SWIFT + "OwnedRuntimeInstallOwner.swift",
@@ -37,7 +40,7 @@ HELPER_SOURCES = (
     SWIFT + "Identifiers.generated.swift",
 )
 VALIDATOR_SOURCES = (
-    "tools/build/owned-runtime-installer/BuildValidationMain.swift",
+    rel("tools.build", "owned-runtime-installer/BuildValidationMain.swift"),
     SWIFT + "OwnedRuntimeBuildValidationEntry.swift",
     SWIFT + "OwnedRuntimeInstallOwner.swift",
     SWIFT + "OwnedRuntimeInstallWorker.swift",
@@ -48,8 +51,8 @@ VALIDATOR_SOURCES = (
 LIFECYCLE_C = LAUNCHER + "CPOSIXCompatibility/OwnedRuntimeLifecycleContract.c"
 LIFECYCLE_HEADER = LAUNCHER + "CPOSIXCompatibility/include/OwnedRuntimeLifecycleContract.h"
 SIGNATURE_HEADER = LAUNCHER + "CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h"
-MODULE_SOURCE = "tools/build/owned-runtime-native/installed_physical_source.mm"
-SHARED_PUBLISHER_HEADER = "tools/build/InstalledRuntimePublisher.hpp"
+MODULE_SOURCE = rel("tools.build", "owned-runtime-native/installed_physical_source.mm")
+SHARED_PUBLISHER_HEADER = rel("tools.build", "InstalledRuntimePublisher.hpp")
 SOURCE_PATHS = tuple(
     dict.fromkeys(
         HELPER_SOURCES
@@ -146,7 +149,7 @@ def report_module_map(repository):
 
 
 LUA_ARCHIVE_SHA256 = "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
-NATIVE_BACKEND = "tools/diagnostics/hs274_native_build.py"
+NATIVE_BACKEND = rel("tools", "diagnostics/hs274_native_build.py")
 NATIVE_BACKEND_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
 HAMMERSPOON_COMMIT = "1469832361b4c3687ec7d589c1b4efe4d3b742ee"
 # Actual Hammerspoon1.1.1 vendored source, not a standard-Lua ABI assumption.
@@ -410,7 +413,7 @@ def compile_commands(repository, work, sdk, lua_headers, *, daemon_report=False)
                     "-I",
                     str(lua_headers),
                     "-I",
-                    str(repository / "tools/build"),
+                    str(repository / rel("tools.build")),
                     "-framework",
                     "Foundation",
                     "-framework",
@@ -741,8 +744,8 @@ REPORT_MODULE_MAP_MODE = 0o644
 INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
 MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
-CURRENT_SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
-SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+CURRENT_SOURCE_FACTORY_SHA256 = "a596514177860fa342aa92a3534b72e3337b0564cc7ffec8dce84c26729b48fe"
+SDK_SOURCE_SUPPLIER_SHA256 = "d2d1c57f93f8b03bea3a6faf5365906805014773fba8a15f4e9deb38d860433d"
 
 
 def _snapshot(root, deadline, *, resource_owner=None):

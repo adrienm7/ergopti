@@ -5,13 +5,13 @@
 # MODULE: macOS field shell checks
 # DESCRIPTION:
 # Maintainer checklist items that need no person and no driver, run by
-# tools/dev/field-report/collect-macos-field-report.sh on the real Mac. Each check prints
+# {tools}/dev/field-report/collect-macos-field-report.sh on the real Mac. Each check prints
 # one "check=<id> verdict=<pass|fail|info> codes=<closed codes>" line, then its
 # raw evidence; the collector keeps the output as one step file.
 #
 # FEATURES & RATIONALE:
 # 1. Privacy pane URL forms (ledger L29): every pane of
-#    apps/ergoptia/src/macos/onboarding/privacy_panes.json is opened in every form
+#    {ergoptia.macos}/onboarding/privacy_panes.json is opened in every form
 #    with /usr/bin/open, whose exit code proves which form this macOS accepts.
 #    System Settings is quit afterwards only when it was not running before,
 #    so the session is left as found.
@@ -22,7 +22,9 @@
 # Sourced only; defines functions and runs nothing.
 # ==============================================================================
 
-PRIVACY_PANES_SPEC="apps/ergoptia/src/macos/onboarding/privacy_panes.json"
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
+PRIVACY_PANES_SPEC="${P_ERGOPTIA_MACOS}/onboarding/privacy_panes.json"
 # How long System Settings may take to take a URL before the next one.
 PRIVACY_PANE_SETTLE_SECONDS=2
 

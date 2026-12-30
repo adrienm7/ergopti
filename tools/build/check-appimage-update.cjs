@@ -21,22 +21,23 @@
  *    parseZsyncHeader, verify) take buffers, so the logic is tested on any host.
  *
  * Usage:
- *   node tools/build/check-appimage-update.cjs <AppImage> <AppImage.zsync>
- *   node tools/build/check-appimage-update.cjs --print-update-information
- *   node tools/build/check-appimage-update.cjs --print-appimage-asset
+ *   node <this file> <AppImage> <AppImage.zsync>
+ *   node <this file> --print-update-information
+ *   node <this file> --print-appimage-asset
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
 const { md4 } = require('../lib/host/md4.cjs');
 
 /** The release asset names, shared with the release assembly and the site. */
-const APPIMAGE_ASSET = require('../../apps/ergoptia/src/common/updater/data/defaults.json')
-	.release_assets.linux_appimage;
+const APPIMAGE_ASSET = require(repoAbs('updater', 'data/defaults.json')).release_assets
+	.linux_appimage;
 const ZSYNC_ASSET = `${APPIMAGE_ASSET}.zsync`;
 /** gh-releases-zsync|owner|repository|release|asset glob (the glob matches the .zsync asset). */
 const UPDATE_INFORMATION =

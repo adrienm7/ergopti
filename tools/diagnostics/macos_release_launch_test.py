@@ -359,9 +359,9 @@ class PublishedArchiveTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for relative in (
-                "tools/build/macos-release-archives.cjs",
-                "tools/lib/host/owned-descriptor-read.cjs",
-                "tools/lib/paths.cjs",
+                rel("tools.build", "macos-release-archives.cjs"),
+                rel("tools.lib", "host/owned-descriptor-read.cjs"),
+                rel("tools.lib", "paths.cjs"),
                 rel("updater", "data/defaults.json"),
                 *self.manifest_dependencies(original_root),
             ):

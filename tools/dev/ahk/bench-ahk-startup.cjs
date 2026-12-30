@@ -37,6 +37,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -51,9 +52,8 @@ const AppDirs = require('../../test/lib/app-dirs.cjs');
 const Profile = require('../lib/ahk-boot-profile.cjs');
 const { writeUsedConfiguration } = require('../lib/ahk-used-config.cjs');
 
-const ROOT = path.resolve(__dirname, '../../..');
 const PROFILE_LINES = 100;
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 
 /**
  * Where a boot under LOCALAPPDATA=<fixture> reads its paths.toml and writes its logs.

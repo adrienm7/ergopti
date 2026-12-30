@@ -16,6 +16,9 @@ import macos_engine
 import macos_tooltip_canvas as probe
 import macos_tooltip_canvas_observer as observer
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 class SupervisorAdmissionControls(unittest.TestCase):
     """Doubles model refusal/control flow only, never Cocoa/Win32/native execution."""
@@ -152,7 +155,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
                 self.observe(Mock(side_effect=ValueError("source changed")))
 
     def test_selected_version_has_no_missing_or_ambiguous_fallback(self):
-        source = self.root / "tools/build/build_macos_app.sh"
+        source = self.root / rel("tools.build", "build_macos_app.sh")
         source.parent.mkdir(parents=True)
         for text in ("", 'HAMMERSPOON_VERSION="${HAMMERSPOON_VERSION:-1.1.1}"\n' * 2):
             with self.subTest(source=text):
@@ -163,7 +166,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
         self.assertEqual(probe.selected_version(self.root), "1.1.1")
 
     def test_changed_source_root_is_not_followed(self):
-        directory = self.root / "apps/ergoptia/src"
+        directory = self.root / rel("ergoptia", "src")
         directory.mkdir(parents=True)
         target = self.root / "foreign"
         target.mkdir()
@@ -172,7 +175,7 @@ class SupervisorAdmissionControls(unittest.TestCase):
             probe.identities(self.root)
 
     def test_changed_source_descendant_is_not_followed(self):
-        directory = self.root / "apps/ergoptia/src/macos"
+        directory = self.root / rel("ergoptia.macos")
         directory.mkdir(parents=True)
         (directory / "foreign.lua").symlink_to(self.root / "other")
         with self.assertRaisesRegex(ValueError, "Redirected production"):
@@ -690,7 +693,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         self.output.mkdir()
         self.source = self.root / "source"
         for relative in ("macos/init.lua", "common/sentinel.lua"):
-            target = self.source / "apps/ergoptia/src" / relative
+            target = self.source / rel("ergoptia", "src") / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("-- actual source capture model\n")
         self.app = self.root / "Hammerspoon.app"
@@ -814,7 +817,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
                 self.root
                 / "script-native-overlay.app/Contents/Resources/apps/ergoptia/src/macos/init.lua"
             ).read_bytes(),
-            (self.source / "apps/ergoptia/src/macos/init.lua").read_bytes(),
+            (self.source / rel("ergoptia.macos", "init.lua")).read_bytes(),
         )
 
     def test_canvas_failure_or_inherited_group_debt_refuses_before_copy_or_script_owner(self):
@@ -905,7 +908,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
         repo = Path(probe.owner.__file__).parents[2]
         for name in names:
             # Real diagnostics are hashed; this boundary does not replace sources.
-            self.assertTrue((repo / "tools/diagnostics" / name).is_file())
+            self.assertTrue((repo / rel("tools", "diagnostics") / name).is_file())
 
         def admit(app, version, output, label):
             return {"executable_sha256": probe.digest(self.app / "Contents/MacOS/Hammerspoon")}

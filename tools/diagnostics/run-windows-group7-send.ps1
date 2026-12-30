@@ -23,6 +23,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
 	throw 'The native receiving measurement requires Windows; Linux and Wine cannot qualify it.'
 }
@@ -34,11 +35,11 @@ $RuntimeVersion = (Get-Item -LiteralPath $Runtime).VersionInfo.FileVersion
 if ($RuntimeVersion -cnotmatch '^2[.]0[.]26(?:[.]0)?$') { throw 'Use pinned AutoHotkey 2.0.26 x64.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Use a new output directory to preserve existing evidence.' }
 $Repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
+$WindowsRoot = Join-Path $Repository (Get-RepoRel -Id 'ergoptia.windows')
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_send_receiving.ahk'
 $Dll = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.dll'
 $Manifest = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.manifest.json'
-$Builder = Join-Path $Repository 'tools/build/build_windows_nav_owner.ps1'
+$Builder = Join-Path $Repository (Get-RepoRel -Id 'tools.build' -Child 'build_windows_nav_owner.ps1')
 $Reader = Join-Path $PSScriptRoot 'windows_group7_receipt.cjs'
 $Node = (Get-Command node -ErrorAction Stop).Source
 [IO.Directory]::CreateDirectory($OutputDirectory) | Out-Null

@@ -10,7 +10,7 @@
  * Publishing uses exclusive links: existing output files are never replaced.
  * The source bundle, historical feed and native-helper ZIP stay independent.
  *
- * USAGE: node tools/build/macos-release-archives.cjs <signed.app> <output-dir>
+ * USAGE: node <this file> <signed.app> <output-dir>
  * ==============================================================================
  */
 

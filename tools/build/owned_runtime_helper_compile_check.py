@@ -19,14 +19,17 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-REPOSITORY = Path(__file__).resolve().parents[2]
+
+REPOSITORY = repo_root()
 
 
 def load_product():
     spec = importlib.util.spec_from_file_location(
         "owned_runtime_product_build_compile_check",
-        REPOSITORY / "tools/build/owned_runtime_product_build.py",
+        REPOSITORY / rel("tools.build", "owned_runtime_product_build.py"),
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

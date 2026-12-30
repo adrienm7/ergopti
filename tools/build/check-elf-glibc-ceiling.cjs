@@ -25,7 +25,7 @@
  *    hosts cannot run the image at all: AppRun says so in words.
  *
  * Usage:
- *   node tools/build/check-elf-glibc-ceiling.cjs <file or directory>...
+ *   node <this file> <file or directory>...
  * ==============================================================================
  */
 
@@ -38,16 +38,14 @@ const { execFileSync } = require('node:child_process');
 
 /** glibc of the oldest Ubuntu LTS in standard support (22.04), as the catalogue tests it. */
 const GLIBC_CEILING = '2.35';
-/** The container image of that release: tools/build/appimage-oldest-lts.sh builds and launches the AppImage in it. */
+/** The container image of that release: {tools.build}/appimage-oldest-lts.sh builds and launches the AppImage in it. */
 const OLDEST_LTS_IMAGE = 'ubuntu:22.04';
 
 /** The one program loader every glibc x86-64 host provides (usr-merged or not). */
 const STANDARD_INTERPRETER = '/lib64/ld-linux-x86-64.so.2';
 /** The recipient-library list: the glibc group names the files that are never staged. */
 const RECIPIENT_LIBRARIES = path.join(
-	__dirname,
-	'..',
-	'..',
+	repoPaths.REPO_ROOT,
 	repoPaths.rel('updater'),
 	'data',
 	'linux_appimage_recipient_libraries.json'
@@ -225,7 +223,11 @@ function readInterpreterOf(file) {
 
 function main(roots) {
 	if (roots.length === 0) {
-		console.error('Usage: node tools/build/check-elf-glibc-ceiling.cjs <file or directory>...');
+		console.error(
+			repoPaths.expand(
+				'Usage: node {tools.build}/check-elf-glibc-ceiling.cjs <file or directory>...'
+			)
+		);
 		return 2;
 	}
 	const { checked, violations, loaders, bundledLibc } = checkTree(

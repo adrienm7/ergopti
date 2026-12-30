@@ -9,7 +9,7 @@
  * common/core/text/data/identifiers.json), so it must never be archived, receipted,
  * installed by CI or published.
  *
- * USAGE: node tools/build/macos-dev-source-guard.cjs <Ergoptia.app>
+ * USAGE: node <this file> <Ergoptia.app>
  * ==============================================================================
  */
 

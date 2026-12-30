@@ -26,13 +26,13 @@
 # no second tracked source exists either.
 #
 # Remove this step, its call in build-linux-bundle-archive.sh, its test and the
-# released helpers it runs (tools/test/fixtures/linux-pre-move-ownership)
+# released helpers it runs ({tools.test}/fixtures/linux-pre-move-ownership)
 # once the first release whose updater finds a staged shared root by its
 # build stamp (modules/updater/installer.lua staged_shared_root) has been out
 # for one full release cycle (TODO.md « Legacy Linux updater probes »).
 #
 # Usage:
-#   bash tools/build/add-linux-legacy-update-probes.sh <staged tarball root>
+#   bash <this file> <staged tarball root>
 
 set -euo pipefail
 

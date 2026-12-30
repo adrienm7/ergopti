@@ -7,6 +7,8 @@
 # classes in both managed-ollama-native cells and requires every case by name
 # count: a renamed, skipped or missing class fails instead of passing on fewer.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 test "$#" -eq 2 || { echo "usage: $0 <arm64|amd64> <build-root>" >&2; exit 64; }
 architecture="$1"
 root="$2"
@@ -27,7 +29,7 @@ classes=(
 )
 total=33
 set +e
-swift test --package-path apps/ergoptia/src/macos/launcher \
+swift test --package-path ${P_ERGOPTIA_MACOS}/launcher \
   --scratch-path "$root/swift" \
   --filter '(^|[.])(OwnedVirtualHIDDaemonReportTests|OwnedVirtualHIDDaemonReportMainOperationTests|OwnedVirtualHIDDaemonReportPurposeQueryTests|OwnedVirtualHIDDaemonReportWorkerTests)([/.]|$)' \
   2>&1 | tee "$transcript"

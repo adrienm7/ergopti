@@ -3,6 +3,7 @@
 // SOURCE-ONLY CANDIDATE, UNRUN. A finite physical startup route contract.
 // Not a general AHK flow analyzer, runtime admission, or whole-policy exemption.
 const { isDeepStrictEqual } = require('node:util');
+const { expand: repoPath } = require('../repo-paths.cjs');
 const { scriptTokens, stripComments } = require('../drivers/script-source.cjs');
 const projection = require('./codegen-startup-tray.cjs');
 const keys = Object.freeze({
@@ -496,7 +497,7 @@ function startupInputs(repositoryRoot, manifest) {
 	const fs = require('node:fs'),
 		path = require('node:path');
 	const { parse } = require('smol-toml');
-	const sp = path.join(repositoryRoot, 'apps', 'ergoptia', 'src');
+	const sp = path.join(repositoryRoot, repoPath('{ergoptia}'), 'src');
 	const readShared = (name) => fs.readFileSync(path.join(sp, 'common', name), 'utf8');
 	const codes = JSON.parse(readShared('core/i18n/data/locale_order.json')).order;
 	if (!Array.isArray(codes) || codes.length === 0 || new Set(codes).size !== codes.length)
@@ -512,7 +513,7 @@ function startupInputs(repositoryRoot, manifest) {
 		),
 		generated: readShared('menu/data/startup_tray_projection.ahk'),
 		generator: fs.readFileSync(
-			path.join(repositoryRoot, 'tools', 'build', 'build-menu-manifest.js'),
+			path.join(repositoryRoot, repoPath('{tools.build}'), 'build-menu-manifest.js'),
 			'utf8'
 		)
 	};

@@ -3,12 +3,15 @@
 import argparse, hashlib, json, os, signal, stat, sys
 from pathlib import Path
 
-SOURCE_SHA = "a63fc1a38688a3c74fddaa2b7281adf930947031870c25bc0d1aa950023bb721"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+SOURCE_SHA = "7cc3312cb124c3ce0e7e542f6508010279252c7bb273750f46fb69900abf3afd"
 SOURCE_BYTES = 26425
-INPUT_PATH = "tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp"
-HEADER_PATH = "tools/build/core_sdk/source/src/share/hs274-installed-intent.hpp"
-CLI_PATH = "tools/build/core_sdk/source/src/share/hs274-installed-cli.hpp"
-DESCRIPTOR_PATH = "tools/build/core_sdk/installed_cli_source.json"
+INPUT_PATH = rel("tools.build", "core_sdk/inputs/hs274-installed-cli.source.hpp")
+HEADER_PATH = rel("tools.build", "core_sdk/source/src/share/hs274-installed-intent.hpp")
+CLI_PATH = rel("tools.build", "core_sdk/source/src/share/hs274-installed-cli.hpp")
+DESCRIPTOR_PATH = rel("tools.build", "core_sdk/installed_cli_source.json")
 OWNERS = []
 
 
@@ -157,7 +160,7 @@ def outputs(data):
     descriptor = {
         "schema": 1,
         "kind": "g5_sdk_source_inventory",
-        "generator": "tools/build/core_sdk/generate_installed_cli_source.py",
+        "generator": rel("tools.build", "core_sdk/generate_installed_cli_source.py"),
         "input": {"path": INPUT_PATH, "sha256": SOURCE_SHA, "bytes": len(data)},
         "files": {
             name: {

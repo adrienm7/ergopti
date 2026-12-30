@@ -5,6 +5,10 @@ import argparse
 from pathlib import Path
 
 import run_native_probe
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 
 def main(arguments=None):
@@ -22,9 +26,9 @@ def main(arguments=None):
             "--scratch",
             str(args.output),
             "--owner-library",
-            str(root / "tools/diagnostics/macos_owned_process.py"),
+            str(root / rel("tools", "diagnostics/macos_owned_process.py")),
             "--inventory-library",
-            str(root / "tools/diagnostics/native_hs_program_providers/run_native.py"),
+            str(root / rel("tools", "diagnostics/native_hs_program_providers/run_native.py")),
         ]
     )
     if type(status) is int and status == 0:

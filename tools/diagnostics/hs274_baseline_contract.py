@@ -16,12 +16,12 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import repo_root  # noqa: E402  (the generated projection)
+from repo_paths import repo_root, rel  # noqa: E402  (the generated projection)
 
-CONSUMER = "apps/ergoptia/src/macos/metrics/engine/capture/physical_baseline.lua"
-PRODUCER = "tools/diagnostics/hs274-stream-source.hpp"
-READER = "tools/diagnostics/hs274_baseline_frames.py"
-CLI = "tools/diagnostics/hs274-stream-baseline-client.hpp"
+CONSUMER = rel("ergoptia.macos", "metrics/engine/capture/physical_baseline.lua")
+PRODUCER = rel("tools", "diagnostics/hs274-stream-source.hpp")
+READER = rel("tools", "diagnostics/hs274_baseline_frames.py")
+CLI = rel("tools", "diagnostics/hs274-stream-baseline-client.hpp")
 REASON = "consumer_baseline_version_mismatch"
 REFUSED = 3
 

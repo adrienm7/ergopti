@@ -20,6 +20,9 @@ import time
 import traceback
 import uuid
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
 BASE_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
 PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
@@ -1084,7 +1087,9 @@ def _identifiers(repository=None, deadline=None):
         dependencies = _factory_operation(
             factory, factory.capture_dependencies, Path(repository), deadline
         )
-        rows = [row for row in dependencies if row.path == "tools/build/remap_runtime_patch.py"]
+        rows = [
+            row for row in dependencies if row.path == rel("tools.build", "remap_runtime_patch.py")
+        ]
         _REQUIRE(len(rows) == 1, "source_identity", "Actual fixed identity provider is absent")
         provider = factory.load_fixed("four_target_actual_owned_identity", rows[0])
         result = dict(provider.OWNED_PRODUCT_IDENTIFIERS)
@@ -1148,7 +1153,7 @@ def _current_build_inputs(source_snapshot, deadline, staged_image):
 
 
 # Artifact custody is opt-in and outside the original complete factory closure.
-ARTIFACT_RELATIVE = "tools/build/remap_runtime_artifact.py"
+ARTIFACT_RELATIVE = rel("tools.build", "remap_runtime_artifact.py")
 ARTIFACT_SHA256 = "8eab1546bd00f3cdca3c481ca06ec774b1739d6c3a2026619838f47a27f175e0"
 
 
@@ -1264,7 +1269,7 @@ class _PreparationSink:
         return CompilationPreparation(record, outcome)
 
 
-MACHO_RELATIVE = "tools/build/remap_runtime_macho.py"
+MACHO_RELATIVE = rel("tools.build", "remap_runtime_macho.py")
 MACHO_SHA256 = "2a695acf4c239d0746357a531cef542f9be0db4315f0b8fbaeaac0e98b013122"
 _SIGNED_PRODUCTS = (
     ("Runtime/Ergoptia-Remap-Core.app", "fr.ergopti.ergoptia.remap.core", "Ergoptia-Remap-Core"),
@@ -2003,8 +2008,8 @@ class _SigningSink(_PreparationSink):
         return CompilationSigning(record, unsigned, signed_outcome)
 
 
-PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "5b7476ded919b88b2c2feed657c41d10d6c0cd18b352edfaffe8f99128f5fba7"
+PRODUCTION_RELATIVE = rel("tools.build", "owned_runtime_product_build.py")
+PRODUCTION_SHA256 = "b9157ada1e275368d1b283dd8ddea9b5ca4a0d8aca8234daa2ac897b0d94eda7"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2062,12 +2067,24 @@ class _ProductionSink(_SigningSink):
         self.control_source = snapshot_inputs(
             Path(repository),
             {
-                "tools/build/remap_runtime_idle_test.py": "3ebc1e39c0abbb55c08fe2466b2106a136fd9fd38c2476ab5652c5866e7f3c6d",
-                "tools/build/fixtures/owned_runtime_idle_test.cpp": "5e5b50a572b91fd48bd6f60bf681a019f6c9a6125fbc4c8e2d225fb6558b5a04",
-                "tools/build/remap_runtime_queue_test.py": "afdd012bee750b713d10665e28c35705318bc6f4ae1bb9a54f7e96105912b22a",
-                "tools/build/fixtures/owned_runtime_queue_test.cpp": "dc6961f81069b8b56c9e60aaea364d2075f82103a40b8162dd6df91090fa5801",
-                "tools/build/fixtures/owned_runtime_queue_ports.hpp": "387327aa76bbe59de82f18c7f55defdc5a15daff2739620215638e4d599dd029",
-                "tools/build/fixtures/owned_runtime_dispatcher_test.cpp": "df3e4bd5de28072479c57dac3b64387786dc44276effaa179d673cf9c4d51969",
+                rel(
+                    "tools.build", "remap_runtime_idle_test.py"
+                ): "3ebc1e39c0abbb55c08fe2466b2106a136fd9fd38c2476ab5652c5866e7f3c6d",
+                rel(
+                    "tools.build", "fixtures/owned_runtime_idle_test.cpp"
+                ): "5e5b50a572b91fd48bd6f60bf681a019f6c9a6125fbc4c8e2d225fb6558b5a04",
+                rel(
+                    "tools.build", "remap_runtime_queue_test.py"
+                ): "afdd012bee750b713d10665e28c35705318bc6f4ae1bb9a54f7e96105912b22a",
+                rel(
+                    "tools.build", "fixtures/owned_runtime_queue_test.cpp"
+                ): "dc6961f81069b8b56c9e60aaea364d2075f82103a40b8162dd6df91090fa5801",
+                rel(
+                    "tools.build", "fixtures/owned_runtime_queue_ports.hpp"
+                ): "387327aa76bbe59de82f18c7f55defdc5a15daff2739620215638e4d599dd029",
+                rel(
+                    "tools.build", "fixtures/owned_runtime_dispatcher_test.cpp"
+                ): "df3e4bd5de28072479c57dac3b64387786dc44276effaa179d673cf9c4d51969",
             },
             deadline,
         )
@@ -2080,7 +2097,7 @@ class _ProductionSink(_SigningSink):
                 "production_core_idle_controls",
                 [
                     sys.executable,
-                    str(self.source.root / "tools/build/remap_runtime_idle_test.py"),
+                    str(self.source.root / rel("tools.build", "remap_runtime_idle_test.py")),
                     "--upstream",
                     str(pristine),
                 ],
@@ -2201,7 +2218,7 @@ class _ProductionSink(_SigningSink):
             active = False
 
 
-DISTRIBUTION_RELATIVE = "tools/build/remap_runtime_distribution.py"
+DISTRIBUTION_RELATIVE = rel("tools.build", "remap_runtime_distribution.py")
 DISTRIBUTION_SHA256 = "c5c1101fd2b88293cd806cb361d347c021c8b70f9273ee7db12039a8d048918f"
 
 
@@ -2247,9 +2264,9 @@ class _DistributionSink(_SigningSink):
         self.captured_providers = tuple(
             _ordinary(Path(repository) / relative, Path(repository), BASE.MAX_INPUT_BYTES)
             for relative in (
-                "tools/build/remap_runtime_build.py",
-                "tools/build/remap_runtime_source.py",
-                "tools/diagnostics/hs274_native_build.py",
+                rel("tools.build", "remap_runtime_build.py"),
+                rel("tools.build", "remap_runtime_source.py"),
+                rel("tools", "diagnostics/hs274_native_build.py"),
             )
         )
         self.current(deadline)
@@ -2822,7 +2839,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+SDK_SOURCE_SUPPLIER_SHA256 = "d2d1c57f93f8b03bea3a6faf5365906805014773fba8a15f4e9deb38d860433d"
 
 
 def validate_owned_record(record):
@@ -3153,7 +3170,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
+SOURCE_FACTORY_SHA256 = "a596514177860fa342aa92a3534b72e3337b0564cc7ffec8dce84c26729b48fe"
 _SOURCE_FACTORY = None
 
 
@@ -3718,8 +3735,8 @@ def preflight(repository, owner, seconds):
     # These are current executable dependencies, never a loader for an arbitrary
     # script supplied by a caller. Complete source acquisition and staging belong to the explicit compile entry.
     expected = {
-        "tools/diagnostics/hs274_native_build.py": BASE_SHA256,
-        "tools/build/remap_runtime_patch.py": PROVIDER_SHA256,
+        rel("tools", "diagnostics/hs274_native_build.py"): BASE_SHA256,
+        rel("tools.build", "remap_runtime_patch.py"): PROVIDER_SHA256,
     }
     try:
         snapshot_inputs(repository, expected, deadline)
@@ -3738,23 +3755,23 @@ def preflight(repository, owner, seconds):
 # Pin the currently published bytes, including the frozen formatted corpora.
 SOURCE_CONTROL_INPUTS = (
     (
-        "tools/build/remap_runtime_auth_transport_test.py",
+        rel("tools.build", "remap_runtime_auth_transport_test.py"),
         "958eec8bc543db610956601a39f9074cd9926d18da1339e3c1de069f605d6481",
     ),
     (
-        "tools/build/remap_runtime_auth_test.py",
+        rel("tools.build", "remap_runtime_auth_test.py"),
         "0093ec937550298fed3aaee2f4faf5b11c5fbb898926bb60f8b2ded0407fa42a",
     ),
     (
-        "tools/build/remap_runtime_auth_hs274_test.py",
+        rel("tools.build", "remap_runtime_auth_hs274_test.py"),
         "02ecfacf75406969eba420f20f8344c228ebf1e79c017d63c71b4260e068a082",
     ),
     (
-        "tools/build/fixtures/remap_runtime_auth_policy26.json",
+        rel("tools.build", "fixtures/remap_runtime_auth_policy26.json"),
         "ef999db672cf22e5dff512c418826bfc3a13ea2ac0581b0a070803a2de1a003a",
     ),
     (
-        "tools/build/fixtures/remap_runtime_auth_hs27422.json",
+        rel("tools.build", "fixtures/remap_runtime_auth_hs27422.json"),
         "3581dbbe0af267a44d6544a06e0ec25279c0ae9d68660537517cfb91b994b2dc",
     ),
 )
@@ -3988,8 +4005,8 @@ def source_controls(repository, owner, seconds):
         check_deadline(deadline)
 
     current()
-    policy = repository / "tools/build/remap_runtime_auth_policy.hpp"
-    policy_hash = dict(factory.DEPENDENCIES)["tools/build/remap_runtime_auth_policy.hpp"]
+    policy = repository / rel("tools.build", "remap_runtime_auth_policy.hpp")
+    policy_hash = dict(factory.DEPENDENCIES)[rel("tools.build", "remap_runtime_auth_policy.hpp")]
     commands = (
         [
             sys.executable,

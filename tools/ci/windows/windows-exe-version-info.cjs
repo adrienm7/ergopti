@@ -1,16 +1,17 @@
 // tools/ci/windows/windows-exe-version-info.cjs
 // Owns the version resource of Ergoptia.exe. The identity fields come from
-// tools/lib/product/app-metadata.cjs, shared with the macOS and Linux packages, and
+// {tools.lib}/product/app-metadata.cjs, shared with the macOS and Linux packages, and
 // reach Ahk2Exe as the directives of the generated include
 // windows/_generated/exe_version_info.ahk; the version is the build's stamped
 // BUNDLE_VERSION and the copyright ends at its stamped BUNDLE_BUILD_YEAR.
 'use strict';
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const { app } = require('../../lib/product/identifiers.cjs');
 const metadata = require('../../lib/product/app-metadata.cjs');
 
-const ENTRY = `apps/ergoptia/src/windows/${app.ahk}`;
-const BUNDLE = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
-const INCLUDE = 'apps/ergoptia/src/windows/_generated/exe_version_info.ahk';
+const ENTRY = `${repoPath('{ergoptia.windows}')}/${app.ahk}`;
+const BUNDLE = repoPath('{ergoptia.windows}/core/lifecycle/engine/bundle.ahk');
+const INCLUDE = repoPath('{ergoptia.windows}/_generated/exe_version_info.ahk');
 const UNSTAMPED_VERSION = '0.0.0-dev';
 
 // Ahk2Exe directive -> Windows FileVersionInfo property.
@@ -73,7 +74,7 @@ function renderInclude() {
 	);
 	return (
 		'﻿; _generated/exe_version_info.ahk\n' +
-		'; AUTO-GENERATED from tools/lib/product/app-metadata.cjs (LICENSE, CNAME and\n' +
+		repoPath('; AUTO-GENERATED from {tools.lib}/product/app-metadata.cjs (LICENSE, CNAME and\n') +
 		'; common/core/text/data/app_metadata.json).\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:exe-version-info` to refresh.\n' +
 		';\n' +
@@ -122,7 +123,7 @@ if (require.main === module) {
 	const args = process.argv.slice(2);
 	if (args.length !== 2 || args[0] !== '--version') {
 		process.stderr.write(
-			'Usage: node tools/ci/windows/windows-exe-version-info.cjs --version <version>\n'
+			repoPath('Usage: node {tools.ci}/windows/windows-exe-version-info.cjs --version <version>\n')
 		);
 		process.exit(2);
 	}

@@ -16,9 +16,9 @@ from unittest import mock
 import macos_app_dirs as app_dirs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 
 
@@ -29,9 +29,11 @@ def load(name, path):
     return value
 
 
-PORT = load("hint_port", ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_hint_metadata.py")
-ENTRY = load("hint_entry", ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_hint.py")
-VECTORS = load("hint_original_vectors", SOURCE / "tools/test/managed_ollama_runtime_policy_test.py")
+PORT = load("hint_port", ROOT / rel("ergoptia.macos", "ai/adapters/ollama_hint_metadata.py"))
+ENTRY = load("hint_entry", ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_hint.py"))
+VECTORS = load(
+    "hint_original_vectors", SOURCE / rel("tools.test", "managed_ollama_runtime_policy_test.py")
+)
 
 
 @unittest.skipUnless(os.name == "posix", "Actual POSIX file ownership required")
@@ -286,8 +288,8 @@ class IsolatedBytecodeControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             copied = Path(temporary)
             paths = (
-                "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_hint.py",
-                "apps/ergoptia/src/macos/ai/adapters/ollama_hint_metadata.py",
+                rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_hint.py"),
+                rel("ergoptia.macos", "ai/adapters/ollama_hint_metadata.py"),
                 rel("ai", "adapters/python/managed_ollama_runtime.py"),
                 rel("ai", "adapters/python/managed_ollama_hint.py"),
             )
@@ -310,7 +312,7 @@ class IsolatedBytecodeControls(unittest.TestCase):
         self.assertTrue(self.copied_cli("-I"))
 
     def test_emitted_hint_option_disables_bytecode_without_moving_arguments(self):
-        source = (ROOT / "apps/ergoptia/src/macos/ai/adapters/managed_ollama_hint.lua").read_text()
+        source = (ROOT / rel("ergoptia.macos", "ai/adapters/managed_ollama_hint.lua")).read_text()
         matched = re.search(
             r'pcall\(ShellRunner\.spawn, python, \{\s*"([^"]+)", driver \.\. "/ai/engine/ollama/managed_ollama_hint\.py"',
             source,

@@ -3,6 +3,7 @@
 
 /** Scoped item 36 evidence; this never substitutes for full package qualification. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -49,11 +50,11 @@ const METHODS = Object.freeze({
 	])
 });
 const SOURCE_ROOTS = Object.freeze([
-	'apps/ergoptia/src/macos/launcher',
-	'apps/ergoptia/src/macos/updater/adapters/release_stage.sh',
-	'apps/ergoptia/src/common/updater/data/defaults.json',
-	'tools/build',
-	'tools/diagnostics'
+	repoPath('{ergoptia.macos}/launcher'),
+	repoPath('{ergoptia.macos}/updater/adapters/release_stage.sh'),
+	repoPath('{updater}/data/defaults.json'),
+	repoPath('{tools.build}'),
+	repoPath('{tools}/diagnostics')
 ]);
 const NAMES = Object.freeze(
 	Object.entries(METHODS).flatMap(([suite, methods]) =>
@@ -196,7 +197,7 @@ function sourceReceipt(repository, candidate) {
 	git(['diff', '--exit-code', 'HEAD', '--']);
 	// SwiftPM discovers source/header/resource entries implicitly inside targets,
 	// including ignored files. Bind only tracked target inputs before acquisition.
-	const launcher = 'apps/ergoptia/src/macos/launcher';
+	const launcher = repoPath('{ergoptia.macos}/launcher');
 	const implicitInputs = git([
 		'ls-files',
 		'--others',
@@ -225,7 +226,7 @@ function sourceReceipt(repository, candidate) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
 	}
 	for (const [suite, methods] of Object.entries(METHODS)) {
-		const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		if (!Object.hasOwn(sources, relative)) throw new Error('Item 36 test source unavailable.');
 		const actual = [
 			...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

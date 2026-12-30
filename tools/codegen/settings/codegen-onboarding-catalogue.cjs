@@ -40,12 +40,13 @@
  *    between them: VALUE_SEPARATOR, which no label may contain.
  * 4. Deterministic: manifest and file order, no timestamp.
  *
- * USAGE:  node tools/codegen/settings/codegen-onboarding-catalogue.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
@@ -72,15 +73,7 @@ const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 // The Ergopti layout extension every driver ships and counts as installed. Its
 // manifest binds the Ergopti-only hotstring files (SFB reduction, rolls, the
 // magic key's repeat corrections) to their historical categories and sections.
-const ERGOPTI_EXTENSION_DIR = path.join(
-	REPO_ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti'
-);
+const ERGOPTI_EXTENSION_DIR = path.join(REPO_ROOT, repoPath('{layouts.registry}'), 'ergopti');
 const TAP_HOLD_DEFAULTS_PATH = shared('tap_hold', 'data', 'defaults.toml');
 const LOCALE_DIR = shared('core', 'i18n', 'data', 'locales');
 const LOCALE_NAMES_PATH = shared('core', 'i18n', 'data', 'locale_names.json');
@@ -191,7 +184,7 @@ const TAP_HOLD_HAND_LABELS = {
 
 /**
  * Parses the manifest, flattening the nested [[features.X.Y]] arrays the same
- * way tools/build/build-features-manifest.js does.
+ * way {tools.build}/build-features-manifest.js does.
  * @returns {object} Parsed manifest with `entries`.
  */
 function loadManifest() {

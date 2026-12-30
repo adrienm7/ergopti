@@ -18,7 +18,7 @@
  * generated files are committed, so no driver needs a TOML reader for them and
  * none keeps a fallback copy that could drift.
  *
- * USAGE:  node tools/codegen/app/codegen-app-dirs.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -29,7 +29,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common/core/fs/data/paths/app_dirs.toml');
 
 const APP_PLACEHOLDER = '{app}';

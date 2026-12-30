@@ -1,13 +1,13 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2030,
-		"total": 8152,
-		"slash": 6473,
-		"rooted": 368,
-		"hop": 845,
-		"piecewise": 435,
-		"backslash": 31
+		"files": 1669,
+		"total": 6195,
+		"slash": 4848,
+		"rooted": 247,
+		"hop": 697,
+		"piecewise": 390,
+		"backslash": 13
 	},
 	"files": {
 		".gitattributes": {
@@ -134,7 +134,7 @@
 			"slash": 3
 		},
 		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"slash": 16
+			"slash": 10
 		},
 		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
 			"slash": 318
@@ -2285,74 +2285,11 @@
 		"stryker.config.mjs": {
 			"slash": 1
 		},
-		"tools/__init__.py": {
-			"slash": 1
-		},
-		"tools/agents/sync-skills.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 3
-		},
-		"tools/audit/census-log-vocabulary.cjs": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/audit/hotstring-accent-gaps.cjs": {
-			"slash": 2
-		},
-		"tools/audit/keystats-sql-census.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/audit/parity-census.cjs": {
-			"slash": 5
-		},
-		"tools/audit/shared-literal-inventory.cjs": {
-			"hop": 1,
-			"slash": 14
-		},
-		"tools/audit/source-areas.py": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/audit/structure/apply-step.cjs": {
-			"hop": 2,
-			"slash": 7
-		},
-		"tools/audit/structure/census.cjs": {
-			"hop": 1,
-			"slash": 5
-		},
-		"tools/audit/structure/edits.cjs": {
-			"slash": 137
+			"hop": 1
 		},
 		"tools/audit/structure/plan.cjs": {
-			"hop": 1,
-			"piecewise": 3,
-			"slash": 18
-		},
-		"tools/audit/structure/repin.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/audit/structure/rules.cjs": {
-			"slash": 1
-		},
-		"tools/audit/structure/run-phase2.cjs": {
-			"hop": 1,
-			"slash": 9
-		},
-		"tools/audit/workflow.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 5
-		},
-		"tools/bench/ai-keystroke/lib/app-request.cjs": {
-			"slash": 1
-		},
-		"tools/bench/ai-keystroke/suite.cjs": {
-			"slash": 1
+			"piecewise": 3
 		},
 		"tools/bench/linux-hot-path.lua": {
 			"rooted": 4,
@@ -2361,156 +2298,26 @@
 		"tools/bench/linux-metrics-reader.lua": {
 			"rooted": 2
 		},
-		"tools/bench/linux-metrics-reader.py": {
-			"hop": 1,
-			"slash": 2
-		},
 		"tools/bench/linux-module-graph.lua": {
 			"slash": 1
-		},
-		"tools/bench/linux-session-bench.py": {
-			"hop": 1,
-			"slash": 4
 		},
 		"tools/bench/macos-metrics/init.lua": {
 			"rooted": 2
 		},
-		"tools/build/add-linux-legacy-update-probes.sh": {
-			"slash": 2
-		},
-		"tools/build/appimage-distro-check.sh": {
-			"slash": 1
-		},
-		"tools/build/appimage-distro-sweep.sh": {
-			"slash": 2
-		},
-		"tools/build/appimage-oldest-lts.sh": {
-			"hop": 1,
-			"rooted": 1,
-			"slash": 10
-		},
-		"tools/build/automation_query_ci_publisher.py": {
-			"slash": 7
-		},
-		"tools/build/build-dictionaries.cjs": {
-			"piecewise": 2,
-			"slash": 6
-		},
-		"tools/build/build-domain.cjs": {
-			"hop": 1,
-			"slash": 13
-		},
-		"tools/build/build-features-manifest.js": {
-			"hop": 1,
-			"slash": 17
-		},
-		"tools/build/build-layouts-index.cjs": {
-			"slash": 3
-		},
 		"tools/build/build-linux-appimage.sh": {
-			"hop": 1,
-			"rooted": 2,
-			"slash": 5
-		},
-		"tools/build/build-linux-bundle-archive.sh": {
-			"slash": 1
-		},
-		"tools/build/build-linux-driver.sh": {
-			"hop": 1,
-			"rooted": 5,
-			"slash": 4
+			"hop": 1
 		},
 		"tools/build/build-linux-flatpak.sh": {
-			"hop": 1,
-			"rooted": 5,
-			"slash": 9
-		},
-		"tools/build/build-linux-native-output.sh": {
-			"rooted": 1
-		},
-		"tools/build/build-lua-export-host.cjs": {
-			"piecewise": 2,
-			"slash": 3
-		},
-		"tools/build/build-macos-managed-ollama.py": {
-			"slash": 3
-		},
-		"tools/build/build-menu-manifest.js": {
-			"slash": 6
-		},
-		"tools/build/build-proxy-relay.sh": {
-			"rooted": 1,
-			"slash": 3
-		},
-		"tools/build/build_installed_source_module.py": {
-			"slash": 1
-		},
-		"tools/build/build_installed_source_module_test.py": {
-			"slash": 1
-		},
-		"tools/build/build_macos_app.sh": {
-			"hop": 1,
-			"rooted": 33,
-			"slash": 14
-		},
-		"tools/build/build_static_bundle.py": {
-			"slash": 8
-		},
-		"tools/build/build_windows_lua_export.ps1": {
-			"backslash": 4
-		},
-		"tools/build/build_windows_nav_owner.ps1": {
-			"backslash": 3,
 			"slash": 4
 		},
-		"tools/build/build_windows_network_pac.ps1": {
-			"backslash": 6
-		},
-		"tools/build/build_windows_proxy_relay.ps1": {
-			"slash": 3
-		},
-		"tools/build/build_windows_screen_vision.ps1": {
-			"backslash": 2,
-			"slash": 2
-		},
-		"tools/build/build_windows_script_assemblies.ps1": {
-			"slash": 3
-		},
-		"tools/build/bundle-macos-luasocket.sh": {
-			"rooted": 1
-		},
-		"tools/build/check-appimage-update.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/check-elf-glibc-ceiling.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/check-elf-needed-closure.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/check_layout_extension_payload.py": {
+		"tools/build/build_windows_nav_owner.ps1": {
 			"slash": 1
-		},
-		"tools/build/core_sdk/generate_installed_cli_source.py": {
-			"slash": 5
 		},
 		"tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp": {
 			"slash": 1
 		},
 		"tools/build/core_sdk/installed_cli_source.json": {
 			"slash": 4
-		},
-		"tools/build/core_sdk/operational_core_source.py": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/receive_core_sdk.py": {
-			"slash": 4
-		},
-		"tools/build/core_sdk/run_core_sdk.py": {
-			"hop": 1
 		},
 		"tools/build/core_sdk/source/src/share/hs274-installed-baseline-client.hpp": {
 			"slash": 1
@@ -2536,694 +2343,31 @@
 		"tools/build/core_sdk/source/src/share/remap_runtime_installed_configuration.hpp": {
 			"slash": 1
 		},
-		"tools/build/create_macos_signing_identity.sh": {
-			"slash": 1
-		},
-		"tools/build/gen-all.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/build/gen-metrics-category-aliases.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
 		"tools/build/gen-process-prediction-corpus.lua": {
 			"rooted": 2,
 			"slash": 1
 		},
-		"tools/build/generate_appcast.sh": {
-			"slash": 1
-		},
-		"tools/build/generate_vhd_daemon_report_reference.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/homebrew-cask.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 6
-		},
-		"tools/build/import-corpus-texts.cjs": {
-			"slash": 1
-		},
-		"tools/build/import-count-tables.cjs": {
-			"slash": 1
-		},
-		"tools/build/import-genkey-layouts.cjs": {
-			"slash": 4
-		},
-		"tools/build/import-kalamine-layouts.cjs": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/build/import-keycraft-layouts.cjs": {
-			"slash": 4
-		},
-		"tools/build/import-kla-layouts.cjs": {
-			"slash": 4
-		},
-		"tools/build/import-menu-fonts.py": {
-			"slash": 1
-		},
-		"tools/build/karabiner_manifest.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/launcher_localizations.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/linux-release-aliases.cjs": {
-			"slash": 2
-		},
-		"tools/build/macos-bundle-payload.cjs": {
-			"slash": 4
-		},
-		"tools/build/macos-dev-source-guard.cjs": {
-			"slash": 1
-		},
-		"tools/build/macos-release-aliases.cjs": {
-			"slash": 3
-		},
-		"tools/build/macos-release-archives.cjs": {
-			"slash": 1
-		},
-		"tools/build/macos-release-publication.cjs": {
-			"hop": 1
-		},
-		"tools/build/owned_runtime_helper_compile_check.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/owned_runtime_install_acceptance.sh": {
-			"hop": 1,
-			"rooted": 2,
-			"slash": 1
-		},
-		"tools/build/owned_runtime_product_build.py": {
-			"slash": 7
-		},
-		"tools/build/owned_runtime_product_build_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/pin-ollama-release.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/build/prepare_network_pac_sources.py": {
-			"slash": 11
-		},
-		"tools/build/release-channel.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 4
-		},
 		"tools/build/remap_runtime_artifact_test.py": {
-			"hop": 1,
-			"slash": 8
-		},
-		"tools/build/remap_runtime_build.py": {
-			"slash": 24
-		},
-		"tools/build/remap_runtime_build_test.py": {
-			"hop": 5,
-			"slash": 8
+			"hop": 1
 		},
 		"tools/build/remap_runtime_patch.py": {
 			"hop": 7
 		},
-		"tools/build/remap_runtime_publish.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/build/remap_runtime_publish_test.py": {
-			"hop": 1
-		},
-		"tools/build/remap_runtime_sdk_test.py": {
-			"hop": 6,
-			"slash": 16
-		},
-		"tools/build/remap_runtime_source.py": {
-			"slash": 73
-		},
-		"tools/build/render-appimage-libc-preflight.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/build/render-arch-pkgbuild.cjs": {
-			"slash": 3
-		},
-		"tools/build/stage-linux-network-runtime.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/build/stage-linux-private-runtime.sh": {
-			"slash": 2
-		},
-		"tools/build/stage-macos-managed-ollama-catalogue.py": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/build/stage-macos-managed-ollama-inputs.py": {
-			"hop": 1
-		},
-		"tools/build/tag-hotstring-conflicts.cjs": {
-			"piecewise": 2,
-			"slash": 5
-		},
-		"tools/build/update-asset-signature.cjs": {
-			"hop": 1,
-			"slash": 7
-		},
-		"tools/build/verify-macos-managed-ollama-publication.py": {
-			"hop": 2,
-			"slash": 1
-		},
 		"tools/build/windows_keyboard_layout_package/install.cmd": {
 			"slash": 1
 		},
-		"tools/build/write_build_stamp.sh": {
-			"slash": 6
-		},
-		"tools/ci/drills/rename-drill.cjs": {
-			"slash": 2
-		},
-		"tools/ci/release/managed-ollama-handoff.cjs": {
-			"hop": 1
-		},
-		"tools/ci/release/site-deploy-admission.cjs": {
-			"slash": 2
-		},
-		"tools/ci/release/windows-stable-signing.cjs": {
-			"slash": 2
-		},
-		"tools/ci/runner/install-playwright.cjs": {
-			"slash": 2
-		},
-		"tools/ci/runner/ubuntu_apt.py": {
-			"slash": 1
-		},
-		"tools/ci/scope/js-feature-matrix.cjs": {
-			"slash": 1
-		},
-		"tools/ci/scope/linux-install-matrix.cjs": {
-			"slash": 3
-		},
-		"tools/ci/scope/site-matrix.cjs": {
-			"slash": 1
-		},
-		"tools/ci/scope/workflow-path-filters.json": {
-			"slash": 1
-		},
-		"tools/ci/security/download-sites.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/ci/security/download-sites.json": {
-			"slash": 64
-		},
-		"tools/ci/security/shipped-av-surface.cjs": {
-			"hop": 1,
-			"piecewise": 4,
-			"slash": 3
-		},
-		"tools/ci/security/shipped-av-surface.json": {
-			"slash": 5
-		},
-		"tools/ci/security/windows-exe-av-sites.json": {
-			"slash": 1
-		},
-		"tools/ci/security/windows-exe-av-surface.cjs": {
-			"slash": 2
-		},
-		"tools/ci/security/windows-exe-av-surface.json": {
-			"slash": 4
-		},
-		"tools/ci/verdicts/macos-stage-roles.cjs": {
-			"slash": 2
-		},
-		"tools/ci/verdicts/native_http_clock_evidence.cjs": {
-			"slash": 13
-		},
-		"tools/ci/verdicts/run-timing.cjs": {
-			"slash": 3
-		},
-		"tools/ci/verdicts/validate-js-feature-results.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py": {
-			"slash": 19
-		},
-		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
-			"slash": 14
-		},
-		"tools/ci/windows/windows-exe-version-info.cjs": {
-			"slash": 6
-		},
-		"tools/ci/windows/windows-test-replay.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/actions/codegen-action-catalogue.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/actions/codegen-brightness-actions.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/actions/codegen-game-keys.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/actions/codegen-gesture-emit-actions-hs.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/actions/codegen-gesture-emit-actions-linux.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/actions/codegen-gesture-emit-actions.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/actions/codegen-slot-roles.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/actions/codegen-touchpad-registry.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/ai/codegen-prompt-builder-ahk.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/app/codegen-adapter-errors.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-app-dirs.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-exe-version-info.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/app/codegen-file-system-ports.cjs": {
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-identifiers.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/codegen/app/codegen-linux-shell-messages.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-locale-tables.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-macos-app-icon.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-native-theme.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/app/codegen-registry-constants.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-secure-apps.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/app/codegen-windows-app-icons.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/hotstrings/codegen-hotstring-catalogue-js.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/hotstrings/codegen-hotstring-template-registry.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/hotstrings/codegen-personal-file-descriptors.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/hotstrings/codegen-personal-info-defaults.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/hotstrings/codegen-terminators.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
-			"hop": 1,
-			"piecewise": 3,
-			"slash": 1
-		},
-		"tools/codegen/hotstrings/codegen-unicode-names.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/layouts/codegen-hid-key-identity-hs.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/layouts/codegen-kbd-setup-stub-js.cjs": {
-			"slash": 5
-		},
-		"tools/codegen/layouts/codegen-key-legend-js.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/layouts/codegen-key-names.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/layouts/codegen-layer-editor-data-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/layouts/codegen-layout-analysis-data-js.cjs": {
-			"piecewise": 2,
-			"slash": 10
-		},
-		"tools/codegen/layouts/codegen-layout-editor-export-assets-js.cjs": {
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/codegen/layouts/codegen-layout-editor-klc-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/layouts/codegen-layout-editor-tables-js.cjs": {
-			"slash": 1
-		},
-		"tools/codegen/layouts/codegen-layout-source-emulation.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/layouts/codegen-windows-keyboard-layout.cjs": {
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/menu/codegen-linux-menu-icons.cjs": {
-			"piecewise": 1,
-			"slash": 4
-		},
-		"tools/codegen/menu/codegen-menu-row-order.cjs": {
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/menu/codegen-menu-section-header.cjs": {
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/menu/codegen-window-titles.cjs": {
-			"slash": 7
-		},
-		"tools/codegen/metrics/codegen-config-schema-metrics.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/codegen/metrics/codegen-keystats-queries.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-case.cjs": {
-			"slash": 5
-		},
-		"tools/codegen/metrics/codegen-keystats-roi-policy.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/metrics/codegen-keystats-tokens.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/codegen/metrics/codegen-log-export.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/network/codegen-bootstrap-retry.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
-			"slash": 11
-		},
-		"tools/codegen/network/codegen-managed-bootstrap.cjs": {
-			"slash": 4
-		},
 		"tools/codegen/network/codegen-managed-python-release.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/codegen/network/codegen-native-http-failure-stages.cjs": {
-			"slash": 4
-		},
-		"tools/codegen/network/codegen-owned-runtimes.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/network/codegen-update-channels.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/network/codegen-update-schedule.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/codegen/new-driver.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 11
-		},
-		"tools/codegen/repository/codegen-repo-paths.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/repository/codegen-workflow-path-filters.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/repository/gen-architecture-diagram.cjs": {
-			"piecewise": 2,
-			"slash": 5
-		},
-		"tools/codegen/settings/codegen-config-keys.cjs": {
-			"hop": 1,
-			"slash": 8
-		},
-		"tools/codegen/settings/codegen-config-migration-ops.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/codegen/settings/codegen-contracts-json.cjs": {
-			"slash": 3
-		},
-		"tools/codegen/settings/codegen-feature-inventory.cjs": {
-			"slash": 9
-		},
-		"tools/codegen/settings/codegen-feature-requirements.cjs": {
-			"slash": 2
-		},
-		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
-			"piecewise": 1,
-			"slash": 2
-		},
-		"tools/codegen/settings/codegen-value-schema.cjs": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/compact_data_sql.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/control/request_driver_reload.sh": {
-			"slash": 2
-		},
-		"tools/data/wordlists/sources.json": {
-			"slash": 2
-		},
-		"tools/deploy/fix-ahk-encoding.cjs": {
 			"hop": 1
-		},
-		"tools/dev/ahk/bench-ahk-parse.cjs": {
-			"slash": 2
-		},
-		"tools/dev/ahk/bench-ahk-startup.cjs": {
-			"slash": 1
-		},
-		"tools/dev/ahk/install-ahk-watcher.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/dev/ahk/remove_ahk_personal_configuration.js": {
-			"slash": 1
-		},
-		"tools/dev/ahk/sync-private-ahk.js": {
-			"piecewise": 2,
-			"slash": 1
-		},
-		"tools/dev/ahk/uninstall-ahk-watcher.js": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/dev/ahk/watch-ahk.js": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/dev/coordinator/cherry-pick-list.sh": {
-			"slash": 1
-		},
-		"tools/dev/coordinator/integration-sweep.sh": {
-			"slash": 5
-		},
-		"tools/dev/coordinator/renumber-suite-ordinals.cjs": {
-			"slash": 3
-		},
-		"tools/dev/field-report/collect-linux-field-report.sh": {
-			"hop": 1,
-			"rooted": 15,
-			"slash": 18
-		},
-		"tools/dev/field-report/collect-macos-field-report.sh": {
-			"hop": 1,
-			"rooted": 26,
-			"slash": 21
 		},
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
 			"slash": 1
 		},
-		"tools/dev/field-report/field-guided.py": {
-			"slash": 2
-		},
-		"tools/dev/field-report/field-ips-summary.py": {
-			"slash": 2
-		},
-		"tools/dev/field-report/field-log-analyse.py": {
-			"slash": 11
-		},
-		"tools/dev/field-report/field-log-scrub.py": {
-			"slash": 1
-		},
-		"tools/dev/field-report/field-report-facts.py": {
-			"slash": 4
-		},
-		"tools/dev/field-report/field-report-git.sh": {
-			"rooted": 2,
-			"slash": 4
-		},
-		"tools/dev/field-report/field-report-paths.py": {
-			"hop": 1
-		},
-		"tools/dev/field-report/field-report-redact.py": {
-			"slash": 1
-		},
-		"tools/dev/field-report/field-report-steps.sh": {
-			"rooted": 1,
-			"slash": 2
-		},
-		"tools/dev/field-report/field-report-tidy.py": {
-			"slash": 1
-		},
-		"tools/dev/field-report/machine/linux-field-diagnostics.sh": {
-			"slash": 3
-		},
-		"tools/dev/field-report/machine/linux-field-run.sh": {
-			"rooted": 4,
-			"slash": 2
-		},
-		"tools/dev/field-report/machine/linux-field-shell-checks.sh": {
-			"rooted": 1,
-			"slash": 3
-		},
-		"tools/dev/field-report/machine/macos-field-diagnostics.sh": {
-			"rooted": 3,
-			"slash": 2
-		},
-		"tools/dev/field-report/machine/macos-field-shell-checks.sh": {
-			"slash": 3
-		},
-		"tools/dev/measure/klanext-reference.json": {
-			"slash": 1
-		},
-		"tools/dev/measure/measure-issue-url-limits.cjs": {
-			"hop": 1
-		},
-		"tools/dev/measure/rank-graded-costs.cjs": {
-			"slash": 2
-		},
 		"tools/dev/measure/verify-analyser-scores.cjs": {
 			"piecewise": 7,
-			"slash": 4
-		},
-		"tools/dev/regen-staged.cjs": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/dev/run-app/install-macos-dev-prerelease.sh": {
-			"hop": 1,
-			"rooted": 4,
-			"slash": 2
-		},
-		"tools/dev/run-app/macos-accept-xcode-license.sh": {
-			"slash": 1
-		},
-		"tools/dev/run-app/macos-dev-go.json": {
-			"slash": 1
-		},
-		"tools/dev/run-app/macos_dev_go.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/dev/run-app/reset-macos-owned-runtime.sh": {
-			"hop": 1,
-			"rooted": 1,
-			"slash": 1
-		},
-		"tools/dev/run-app/run-linux-dev.sh": {
-			"hop": 1,
-			"rooted": 5,
-			"slash": 2
-		},
-		"tools/dev/run-app/run-macos-dev-app.sh": {
-			"hop": 1,
-			"rooted": 7,
-			"slash": 3
-		},
-		"tools/dev/run-app/run-windows-dev.ps1": {
-			"backslash": 3,
-			"slash": 2
-		},
-		"tools/dev/run-app/stage-macos-dev-ollama-catalogue.py": {
-			"slash": 7
-		},
-		"tools/dev/scrub-release-notes.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/dev/site/gen-demo-metrics.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/diagnostics/ahk-line-sampler.ahk": {
 			"slash": 1
-		},
-		"tools/diagnostics/apple_shortcuts_installed_target/collect_installed_target.py": {
-			"slash": 4
-		},
-		"tools/diagnostics/apple_shortcuts_installed_target/test_collector_source_binding.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/apple_shortcuts_probe/run_probe.py": {
-			"slash": 2
-		},
-		"tools/diagnostics/apple_shortcuts_probe/test_probe.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/generate_number_row_source_composition.py": {
-			"slash": 6
 		},
 		"tools/diagnostics/hs274-hammerspoon.lua": {
 			"rooted": 2
@@ -3231,162 +2375,20 @@
 		"tools/diagnostics/hs274-helper-environment.lua": {
 			"rooted": 1
 		},
-		"tools/diagnostics/hs274_baseline_contract.py": {
-			"slash": 4
-		},
-		"tools/diagnostics/hs274_journal_append_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/hs274_ledger_bootstrap_test.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/diagnostics/hs274_persistence_test.py": {
-			"hop": 1,
-			"rooted": 1,
-			"slash": 5
-		},
 		"tools/diagnostics/hs_karabiner_config_native.lua": {
 			"hop": 1
 		},
-		"tools/diagnostics/hs_native_bootstrap_probe_test.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/hs_script_scope_probe.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/item36_xctest_evidence.cjs": {
-			"slash": 7
-		},
-		"tools/diagnostics/keystats_startup_replay_test.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/diagnostics/lease_silence_swift_child.sh": {
-			"slash": 1
-		},
-		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
-			"slash": 9
-		},
-		"tools/diagnostics/macos-release-launch.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/macos_action_picker_pool.py": {
-			"slash": 8
-		},
-		"tools/diagnostics/macos_app_dirs.py": {
-			"hop": 2,
-			"slash": 2
-		},
-		"tools/diagnostics/macos_brew_archive_acceptance.py": {
-			"slash": 13
-		},
-		"tools/diagnostics/macos_brew_archive_acceptance_test.py": {
-			"slash": 19
-		},
-		"tools/diagnostics/macos_cold_bootstrap.py": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/diagnostics/macos_guardian_retirement_order_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/diagnostics/macos_launch_gate.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/diagnostics/macos_launch_gate_test.py": {
-			"hop": 2,
-			"slash": 2
-		},
-		"tools/diagnostics/macos_layout_manager_pool.py": {
-			"slash": 9
+			"slash": 1
 		},
 		"tools/diagnostics/macos_layout_manager_pool_observer.lua": {
 			"slash": 1
 		},
-		"tools/diagnostics/macos_listener_path_identity_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_managed_ollama_receiving.py": {
-			"hop": 1,
-			"slash": 14
-		},
-		"tools/diagnostics/macos_managed_ollama_receiving_test.py": {
-			"hop": 1,
-			"slash": 12
-		},
-		"tools/diagnostics/macos_managed_ollama_serve_test.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/diagnostics/macos_metrics_apps_page.py": {
-			"slash": 9
-		},
-		"tools/diagnostics/macos_metrics_apps_page_test.py": {
-			"hop": 3
-		},
-		"tools/diagnostics/macos_native_helper.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_native_wire_swift_dependencies_test.py": {
-			"hop": 1,
-			"slash": 28
-		},
-		"tools/diagnostics/macos_ollama_alias_selector_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_ollama_bootstrap_owner_test.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/diagnostics/macos_ollama_daemon_authority_test.py": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/diagnostics/macos_ollama_hint_metadata_test.py": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/diagnostics/macos_ollama_serve_command_receiving_test.py": {
-			"hop": 1,
-			"slash": 17
-		},
-		"tools/diagnostics/macos_owned_image_alias_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_owned_private_session_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_permission_dialog_pool.py": {
-			"slash": 9
-		},
 		"tools/diagnostics/macos_permission_dialog_pool_observer.lua": {
 			"slash": 1
 		},
-		"tools/diagnostics/macos_release_launch_test.py": {
-			"slash": 3
-		},
-		"tools/diagnostics/macos_release_stage_native_receiving.cjs": {
-			"slash": 5
-		},
 		"tools/diagnostics/macos_release_stage_route_test.py": {
 			"piecewise": 1
-		},
-		"tools/diagnostics/macos_source_alias_owner_test.py": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/diagnostics/macos_suspended_image_owner_test.py": {
-			"hop": 1,
-			"slash": 2
 		},
 		"tools/diagnostics/macos_tis_cache_probe.swift": {
 			"slash": 1
@@ -3397,31 +2399,8 @@
 		"tools/diagnostics/macos_tooltip_canvas.lua": {
 			"rooted": 1
 		},
-		"tools/diagnostics/macos_tooltip_canvas.py": {
-			"slash": 10
-		},
 		"tools/diagnostics/macos_tooltip_canvas_test.py": {
-			"hop": 1,
-			"slash": 6
-		},
-		"tools/diagnostics/macos_trusted_native_guardian_test.py": {
-			"hop": 1,
-			"slash": 3
-		},
-		"tools/diagnostics/macos_tsm_refusal.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/macos_webview_binding.py": {
-			"slash": 2
-		},
-		"tools/diagnostics/native_daemon_log_xctest_evidence.cjs": {
-			"slash": 7
-		},
-		"tools/diagnostics/native_global_switcher/run_ci_probe.py": {
-			"slash": 2
-		},
-		"tools/diagnostics/native_global_switcher/test_ci_entry.py": {
-			"slash": 2
+			"hop": 1
 		},
 		"tools/diagnostics/native_hs_program_providers/fixture.lua": {
 			"rooted": 5
@@ -3429,208 +2408,14 @@
 		"tools/diagnostics/native_hs_program_providers/fixture_shim.lua": {
 			"rooted": 5
 		},
-		"tools/diagnostics/native_hs_program_providers/run_native.py": {
-			"slash": 12
-		},
-		"tools/diagnostics/native_hs_program_providers/test_receipt.py": {
-			"slash": 11
-		},
-		"tools/diagnostics/native_logger_numeric_xctest_evidence.cjs": {
-			"slash": 11
-		},
-		"tools/diagnostics/native_logger_regression_xctest_evidence.cjs": {
-			"slash": 12
-		},
 		"tools/diagnostics/native_notification_constructors/fixture.lua": {
 			"rooted": 2
 		},
-		"tools/diagnostics/native_notification_constructors/run_native.py": {
-			"slash": 8
-		},
-		"tools/diagnostics/native_pac_source_evidence.cjs": {
-			"slash": 5
-		},
-		"tools/diagnostics/notepad-callers.ps1": {
-			"slash": 2
-		},
-		"tools/diagnostics/number_row_current_network_causal.py": {
-			"slash": 16
-		},
-		"tools/diagnostics/number_row_current_test_causal.py": {
-			"hop": 1,
-			"slash": 8
-		},
-		"tools/diagnostics/number_row_native_causal.py": {
-			"slash": 3
-		},
-		"tools/diagnostics/prepare_number_row_native_causal.py": {
-			"slash": 11
-		},
-		"tools/diagnostics/program_actions/run_signed_query_probe.py": {
-			"slash": 9
-		},
-		"tools/diagnostics/program_actions/test_permission_observation.py": {
-			"hop": 1,
-			"slash": 17
-		},
-		"tools/diagnostics/run-windows-group7-send.ps1": {
-			"slash": 2
-		},
-		"tools/diagnostics/run-windows-group7-trace.ps1": {
-			"slash": 2
-		},
-		"tools/diagnostics/run_daemon_report_native.sh": {
-			"slash": 1
-		},
-		"tools/diagnostics/run_installed_sdk_software_controls.py": {
-			"slash": 10
-		},
-		"tools/diagnostics/run_lease_silence_native.sh": {
-			"slash": 2
-		},
-		"tools/diagnostics/run_logger_numeric_native.sh": {
-			"slash": 2
-		},
-		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
-			"slash": 6
-		},
-		"tools/diagnostics/test_number_row_current_network_companion.py": {
-			"slash": 7
-		},
-		"tools/diagnostics/test_number_row_current_test_causal.py": {
-			"hop": 1,
-			"slash": 8
-		},
-		"tools/diagnostics/test_number_row_native_causal.py": {
-			"slash": 1
-		},
-		"tools/diagnostics/test_number_row_source_composition.py": {
-			"slash": 2
-		},
-		"tools/diagnostics/windows_group7_trace.cjs": {
-			"hop": 1
-		},
-		"tools/format_toml.py": {
-			"hop": 2,
-			"slash": 6
-		},
-		"tools/kbd-dll.cjs": {
-			"slash": 1
-		},
-		"tools/layout-source.cjs": {
-			"slash": 1
-		},
-		"tools/lib/drivers/config-key-source-view.cjs": {
-			"slash": 2
-		},
-		"tools/lib/drivers/config-key-tokens.cjs": {
-			"slash": 1
-		},
-		"tools/lib/drivers/driver-roots.cjs": {
-			"slash": 2
-		},
-		"tools/lib/drivers/log-vocabulary-scan.cjs": {
-			"slash": 2
-		},
-		"tools/lib/drivers/logger-lifecycle-pairing.cjs": {
-			"slash": 1
-		},
-		"tools/lib/features/config-template-projection.cjs": {
-			"slash": 1
-		},
-		"tools/lib/features/configuration-scopes.cjs": {
-			"hop": 1
-		},
-		"tools/lib/features/feature-requirements.cjs": {
-			"slash": 4
-		},
-		"tools/lib/features/lua-manifest-view.cjs": {
-			"slash": 1
-		},
-		"tools/lib/features/platform-parity.cjs": {
-			"hop": 1,
-			"slash": 4
-		},
-		"tools/lib/host/git-bash.cjs": {
-			"slash": 2
-		},
-		"tools/lib/host/git_bash.py": {
-			"slash": 1
-		},
-		"tools/lib/layouts/layout-composer.cjs": {
-			"piecewise": 1
-		},
-		"tools/lib/layouts/layout-source-xkb.cjs": {
-			"piecewise": 1
-		},
-		"tools/lib/menu/codegen-startup-tray.cjs": {
-			"slash": 2
-		},
-		"tools/lib/menu/linux-menu-parts.cjs": {
-			"slash": 1
-		},
-		"tools/lib/menu/manifest-label-keys.cjs": {
-			"slash": 2
-		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
-			"hop": 1,
-			"piecewise": 1
-		},
-		"tools/lib/menu/menu-native-root-binding-predecessor.cjs": {
-			"slash": 1
-		},
-		"tools/lib/menu/menu-native-startup-binding.cjs": {
-			"piecewise": 2
-		},
-		"tools/lib/menu/menu-parent-source-gate.cjs": {
-			"hop": 1,
-			"piecewise": 1
+			"hop": 1
 		},
 		"tools/lib/path-literals/javascript.cjs": {
 			"rooted": 1
-		},
-		"tools/lib/paths.cjs": {
-			"slash": 1
-		},
-		"tools/lib/paths.py": {
-			"slash": 1
-		},
-		"tools/lib/product/app-metadata.cjs": {
-			"hop": 1,
-			"slash": 5
-		},
-		"tools/lib/product/identifiers.cjs": {
-			"slash": 1
-		},
-		"tools/lib/product/owned-runtimes.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/lib/product/products.cjs": {
-			"slash": 1
-		},
-		"tools/lib/product/shell-identifiers.cjs": {
-			"hop": 1,
-			"slash": 1
-		},
-		"tools/lib/quality/literal-ratchet.cjs": {
-			"slash": 1
-		},
-		"tools/lib/repo_root.sh": {
-			"slash": 1
-		},
-		"tools/lint/audit-file-headers.cjs": {
-			"slash": 1
-		},
-		"tools/lint/audit-gui-titles.cjs": {
-			"slash": 4
-		},
-		"tools/lint/audit-translations.cjs": {
-			"slash": 2
 		},
 		"tools/lint/baselines/config-key-literal-baseline.json": {
 			"slash": 2
@@ -3641,57 +2426,11 @@
 		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
 			"slash": 25
 		},
-		"tools/lint/check-commit-identity.cjs": {
-			"slash": 2
-		},
-		"tools/lint/fix-pinned-source-reads.cjs": {
-			"slash": 5
-		},
-		"tools/lint/format.cjs": {
-			"hop": 1,
-			"slash": 2
-		},
-		"tools/lint/hex-colours.cjs": {
-			"slash": 2
-		},
-		"tools/lint/lint-conventions.js": {
-			"slash": 3
-		},
-		"tools/locale/check_locales.py": {
-			"hop": 1,
-			"slash": 1
-		},
 		"tools/locale/generate_flags.py": {
 			"hop": 1
 		},
-		"tools/locale/report-identical-to-english.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 1
-		},
-		"tools/locale/translate_radio_labels.ps1": {
-			"slash": 1
-		},
-		"tools/locale/translate_welcome_keys.ps1": {
-			"slash": 1
-		},
-		"tools/locale/update_locales_onboarding.ps1": {
-			"slash": 2
-		},
-		"tools/locale/update_onboarding_style.ps1": {
-			"slash": 1
-		},
 		"tools/maintainer/move-folder.cjs": {
 			"piecewise": 1,
-			"slash": 5
-		},
-		"tools/maintainer/rename-product.cjs": {
-			"slash": 3
-		},
-		"tools/maintainer/windows-live-checks-list.cjs": {
-			"slash": 1
-		},
-		"tools/maintainer/windows-live-checks.cjs": {
 			"slash": 2
 		},
 		"tools/test/ahk-ai-runtime-boundary-ledger.json": {

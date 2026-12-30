@@ -19,7 +19,7 @@
  * 2. Fail fast: a manifest section without entries, a file section the
  *    manifest does not list, or a group no file answers stops the build.
  * 3. No default selection: the user's enabled sections come from their host,
- *    or from their own choice on the site (packages/analysis/analyzer/docs/layout-analysis.md).
+ *    or from their own choice on the site ({analyzer}/docs/layout-analysis.md).
  * ==============================================================================
  */
 
@@ -35,17 +35,9 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const catalogue = require('../../lib/hotstrings/hotstring-catalogue.cjs');
 const { LEAF } = require('../../lib/_generated/config_keys.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
+const REPO_ROOT = repoPaths.REPO_ROOT;
 const CATALOGUE_DIR = catalogue.COMMON_DIR;
-const EXTENSION_DIR = path.join(
-	REPO_ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti'
-);
+const EXTENSION_DIR = repoPaths.abs('layouts.registry', 'ergopti');
 const MANIFEST_PATH = shared('settings', 'data', 'features', 'manifest.toml');
 const MAGIC_KEY_PATH = repoPaths.abs('hotstrings.catalog', 'common', 'magic_key.json');
 const PRIORITY_PATH = path.join(CATALOGUE_DIR, 'priority.json');
@@ -324,7 +316,7 @@ function buildSource(catalogue) {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		`// Source: ${repoPaths.rel('hotstrings.catalog')}, packages/layout/layouts/catalog/common/ergopti/hotstrings,`,
+		`// Source: ${repoPaths.rel('hotstrings.catalog')}, ${repoPaths.expand('{layouts.registry}')}/ergopti/hotstrings,`,
 		`// ${sharedRel('settings/data/features/manifest.toml')}`,
 		'// Run: npm run codegen:hotstring-catalogue:js',
 		'// ==========================================',

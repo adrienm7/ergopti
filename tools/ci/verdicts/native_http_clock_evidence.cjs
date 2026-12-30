@@ -3,12 +3,13 @@
 // Independent calibration consistency. Official receiving and kernel executable
 // identity require separate evidence; no process or trust command runs here.
 const fs = require('node:fs');
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const baseSource = require('../../diagnostics/native_pac_source_evidence.cjs');
 const { roleLot } = require('./macos-stage-roles.cjs');
-const MAC = 'apps/ergoptia/src/macos/';
+const MAC = repoPath('{ergoptia.macos}/');
 const SWIFT = Object.freeze([
 	...[
 		'ManagedHTTPWorker.swift',
@@ -35,23 +36,23 @@ const HEADERS = Object.freeze(
 const RUNTIME = Object.freeze([
 	MAC + 'core/network/adapters/native_http.py',
 	MAC + 'core/network/adapters/managed_http.py',
-	'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
-	'apps/ergoptia/src/common/core/network/data/proxy_policy.json'
+	repoPath('{ergoptia.shared}/core/network/adapters/python_network_proxy_policy.py'),
+	repoPath('{ergoptia.shared}/core/network/data/proxy_policy.json')
 ]);
 const OWNERS = Object.freeze([
 	MAC + 'tests/support/core/native_http_fixture_builder.py',
 	MAC + 'tests/support/core/native_http_wire_fixture.py',
-	'tools/diagnostics/macos_owned_process.py'
+	repoPath('{tools}/diagnostics/macos_owned_process.py')
 ]);
 const RECEIVER = MAC + 'tests/support/core/native_http_wire_client_receiving.py';
 const INPUTS = Object.freeze([...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEIVER]);
 const LOADERS = Object.freeze([
-	'.github/workflows/ci.yml',
-	'.github/workflows/ci-macos.yml',
-	'tools/ci/verdicts/native_http_clock_evidence.cjs',
-	'tools/ci/verdicts/macos-stage-roles.cjs',
-	'tools/lib/closed-json.cjs',
-	'tools/test/export-macos-managed-http-test-deps.py',
+	repoPath('{github.workflows}/ci.yml'),
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{tools.ci}/verdicts/native_http_clock_evidence.cjs'),
+	repoPath('{tools.ci}/verdicts/macos-stage-roles.cjs'),
+	repoPath('{tools.lib}/closed-json.cjs'),
+	repoPath('{tools.test}/export-macos-managed-http-test-deps.py'),
 	MAC + 'uv.lock'
 ]);
 // Small argv batches reduce process startup while each source remains byte-checked.
@@ -310,9 +311,9 @@ function sourceReceipt(repository, epoch) {
 			'-z',
 			'--',
 			MAC + 'tests/support',
-			'tools/diagnostics',
+			repoPath('{tools}/diagnostics'),
 			MAC + 'core/network/adapters',
-			'apps/ergoptia/src/common'
+			repoPath('{ergoptia.shared}')
 		],
 		{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }
 	)
@@ -699,7 +700,7 @@ function officialConsistency(verdict, run, artifact, job, archive, receiving) {
 			String(run.run_attempt) === epoch.run_attempt &&
 			run.head_sha === candidate &&
 			run.event === 'workflow_dispatch' &&
-			run.path === '.github/workflows/ci.yml' &&
+			run.path === repoPath('{github.workflows}/ci.yml') &&
 			run.head_branch === 'codex/ci-validation' &&
 			run.repository?.full_name === 'adrienm7/ergopti' &&
 			run.status === 'completed',

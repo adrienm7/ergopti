@@ -2,16 +2,16 @@
 
 /**
  * MODULE: Arch Recipe Renderer
- * Fills the tools/build/PKGBUILD template from the release tarball it repacks:
+ * Fills the {tools.build}/PKGBUILD template from the release tarball it repacks:
  * the tarball's SHA-256, the version its build stamp names (the source
  * package's own version on a non-release validation run, as
  * linux-package-version.cjs does) and that version's release tag. Writes the
  * rendered PKGBUILD and its pacman hook ergoptia.install into one directory,
  * which is what the release attaches and what `makepkg -si` reads. The
  * maintainer, description, website and desktop entry are filled first, from
- * tools/lib/product/app-metadata.cjs, as every other package writes them.
+ * {tools.lib}/product/app-metadata.cjs, as every other package writes them.
  *
- * Usage: node tools/build/render-arch-pkgbuild.cjs <release tarball> <output directory>
+ * Usage: node <this file> <release tarball> <output directory>
  */
 'use strict';
 

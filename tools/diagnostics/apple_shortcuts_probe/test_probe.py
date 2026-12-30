@@ -6,6 +6,11 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 import run_probe as subject
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 
 class Controls(unittest.TestCase):
@@ -1084,7 +1089,7 @@ class SDKConstantTransportControls(unittest.TestCase):
         # behind the /var -> /private/var link, so the fixture uses canonical paths.
         base = subject.Path(temporary.name).resolve()
         root, output, sdk = base / "root", base / "output", base / "sdk"
-        source = root / "tools/diagnostics/apple_shortcuts_probe/sdk_constants.c"
+        source = root / rel("tools", "diagnostics/apple_shortcuts_probe/sdk_constants.c")
         source.parent.mkdir(parents=True)
         source_bytes = b"/* Controlled fake C bytes: never compiled or native-qualified. */\n"
         source.write_bytes(source_bytes)

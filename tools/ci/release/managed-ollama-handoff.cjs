@@ -34,7 +34,7 @@ const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const CONTRACT = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const CATALOGUE = 'managed_ollama_release.json';
 const OFFICIAL_RECEIPT = 'official-input-receipt.json';

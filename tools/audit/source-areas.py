@@ -16,8 +16,11 @@ from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-SOURCE_DIRECTORY = "apps/ergoptia/src"
+
+SOURCE_DIRECTORY = rel("ergoptia", "src")
 ROOTS = tuple(f"{SOURCE_DIRECTORY}/{name}" for name in ("windows", "macos", "linux", "common"))
 CODE_SUFFIXES = frozenset(
     ".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 .py .sh .sql .swift".split()
@@ -136,7 +139,7 @@ def census(root, ref):
 def main():
     """Write deterministic data or verify semantic JSON equality and UTF-8/LF."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--source-root", type=Path, default=repo_root())
     parser.add_argument(
         "--ref", default="HEAD", help="Commit or revision to enumerate (default HEAD)."
     )

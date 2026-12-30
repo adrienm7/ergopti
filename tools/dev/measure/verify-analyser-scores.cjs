@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. KLAnext (closed source): its own numbers, read on its site, are kept in
- *    tools/dev/measure/klanext-reference.json; its preset texts, whose
+ *    {tools}/dev/measure/klanext-reference.json; its preset texts, whose
  *    licence is unknown, are downloaded at run time and never stored in the
  *    repository. Each layout is scored twice: our library's layout (what the
  *    Studio shows) and the same layout with the keys KLAnext's own layout
@@ -64,10 +64,10 @@
  * 10. Every tool that prints sub-scores is compared metric by metric too.
  * 11. Exit status: 0 when every comparison ran, 1 when a download, a run or a
  *    parse failed. The gaps are reported, not judged: the fidelity of each
- *    analyser is recorded in packages/analysis/analyzer/docs/analyser-scores.md.
+ *    analyzer is recorded in {analyzer}/docs/analyser-scores.md.
  *
  * Usage:
- *   node tools/dev/measure/verify-analyser-scores.cjs [--analyser=<id>] [--verbose]
+ *   node <this file> [--analyser=<id>] [--verbose]
  *        [--oxeylyzer=<exe> --oxeylyzer-data=<dir> [--oxeylyzer-config=<file>]]
  *        [--genkey=<exe> --genkey-data=<dir>] [--keygen=<exe> --keygen-data=<dir>]
  *        [--perl=<exe> --carpalx-data=<dir> [--carpalx-perl5lib=<dirs>]]

@@ -1,12 +1,12 @@
 // Supplemental personal-CI probe; it never changes the mandatory AHK suite.
 'use strict';
+const { REPO_ROOT: root, expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn, execFileSync } = require('node:child_process');
 const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
 const inputs = require('./windows-key-combination-cohort-inputs.json');
-const root = path.resolve(__dirname, '../../..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const source = () =>
 	Object.fromEntries(
@@ -276,8 +276,8 @@ function receivePublishedPac(checkout, sourcePins, producerOutcome) {
 		demand(fs.lstatSync(target).isFile(), 'PAC receipt/source must be regular.');
 		return fs.readFileSync(target);
 	};
-	const vendor = 'apps/ergoptia/src/windows/vendor/ergopti_network_pac';
-	const build = 'apps/ergoptia/src/windows/build/native/network_pac/';
+	const vendor = repoPath('{ergoptia.windows}/vendor/ergopti_network_pac');
+	const build = repoPath('{ergoptia.windows}/build/native/network_pac/');
 	const captured = {};
 	const image = (relative) => {
 		const bytes = read(relative);
@@ -312,18 +312,18 @@ function receivePublishedPac(checkout, sourcePins, producerOutcome) {
 		'Original PAC source fingerprint differs.'
 	);
 	const sourceFiles = [
-		'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-		'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-		'apps/ergoptia/src/common/updater/data/defaults.json',
-		'apps/ergoptia/src/common/core/network/data/pac_helpers.js',
-		'apps/ergoptia/src/common/core/network/native/pac_runtime.c',
-		'apps/ergoptia/src/common/core/network/native/pac_runtime.h',
-		'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.c',
-		'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.h',
-		'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c',
-		'tools/build/build_windows_nav_owner.ps1',
-		'tools/build/build_windows_network_pac.ps1',
-		'tools/build/prepare_network_pac_sources.py'
+		repoPath('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+		repoPath('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+		repoPath('{updater}/data/defaults.json'),
+		repoPath('{ergoptia.shared}/core/network/data/pac_helpers.js'),
+		repoPath('{ergoptia.shared}/core/network/native/pac_runtime.c'),
+		repoPath('{ergoptia.shared}/core/network/native/pac_runtime.h'),
+		repoPath('{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c'),
+		repoPath('{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.h'),
+		repoPath('{ergoptia.windows}/platform/script_native/ergopti_network_pac.c'),
+		repoPath('{tools.build}/build_windows_nav_owner.ps1'),
+		repoPath('{tools.build}/build_windows_network_pac.ps1'),
+		repoPath('{tools.build}/prepare_network_pac_sources.py')
 	];
 	demand(
 		JSON.stringify(prepared.inputs) === JSON.stringify(sourceFiles),

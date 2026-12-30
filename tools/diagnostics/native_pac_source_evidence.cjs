@@ -3,6 +3,7 @@
 
 /** Exact source-acquisition cohort; no full-package or runtime activation claim. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const { cleanTranscript, evaluate: fullEvaluate } = require('./swift_xctest_evidence.cjs');
 // Self-contained (fixtures copy this reader alone): Node's path stat on Windows
 // 11 leaves st_dev at 0 while the handle stat names the volume, so there the
@@ -163,10 +164,10 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { sourceReceipt: trackedSourceReceipt } = require('./item36_xctest_evidence.cjs');
 const EXTRA_SOURCE_INPUTS = Object.freeze([
-	'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-	'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
-	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/diagnostics/swift_xctest_evidence.cjs'
+	repoPath('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+	repoPath('{ergoptia.macos}/tests/support/core/native_pac_source_fixture.py'),
+	repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+	repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs')
 ]);
 function context(candidate, runID, attempt, architecture) {
 	if (
@@ -191,8 +192,9 @@ function sourceReceipt(repository, epoch) {
 		if (!fs.lstatSync(file).isFile()) throw new Error('Native PAC source input refused.');
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
-	const relative =
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift';
+	const relative = repoPath(
+		'{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift'
+	);
 	if (!Object.hasOwn(sources, relative)) throw new Error('Native PAC source cohort unavailable.');
 	const actual = [
 		...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

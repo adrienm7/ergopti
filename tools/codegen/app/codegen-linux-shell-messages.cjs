@@ -26,7 +26,7 @@
  * placeholders differ from English would drop or invent an argument: both stop
  * the generator before anything is written.
  *
- * USAGE:  node tools/codegen/app/codegen-linux-shell-messages.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -37,7 +37,7 @@ const path = require('path');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LOCALES_DIR = appPath('common', 'core', 'i18n', 'data', 'locales');
 const OUTPUT_DIR = appPath('linux', '_generated', 'shell_messages');
 const PREFIX = 'linux_shell.';

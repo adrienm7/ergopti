@@ -7,7 +7,7 @@
  * Generates `@ergopti/editor _generated/layout_editor/unicode_names.js`, the
  * character names, aliases and blocks the layout editor's name search and
  * character magnifier read (layout_editor/unicode_names.js decodes it), from
- * the vendored Unicode 17.0.0 files in tools/codegen/unicode/:
+ * the vendored Unicode 17.0.0 files in {tools.codegen}/unicode/:
  *   - UnicodeNames-17.0.0.txt: `CODE;NAME` per named character, with each run
  *     of algorithmic names collapsed to one `FIRST..LAST;RULE` line, where RULE
  *     is `PREFIX-*` (the code point in hex), `HANGUL SYLLABLE *` (Unicode
@@ -162,7 +162,9 @@ function buildSource() {
 		'',
 		'// ==========================================',
 		'// AUTO-GENERATED — do not edit manually',
-		...Object.values(SOURCES).map(([file]) => `// Source: tools/codegen/unicode/${file}`),
+		...Object.values(SOURCES).map(
+			([file]) => `// Source: ${repoPaths.expand('{tools.codegen}')}/unicode/${file}`
+		),
 		'// Run: npm run codegen:unicode-names',
 		'// ==========================================',
 		'',

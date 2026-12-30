@@ -8,7 +8,7 @@
 # field run: state probes read once with no person (a device node's access,
 # a unit's autostart, a count of log lines), and guided steps that print one
 # gesture, wait for it under a bound and record what they saw. The Linux
-# collector runs apps/ergoptia/src/linux/diagnostics/data/field_guided_steps.json; the
+# collector runs {ergoptia.linux}/diagnostics/data/field_guided_steps.json; the
 # macOS field run does the same inside the app (infra/field_run_guided.lua).
 #
 # FEATURES & RATIONALE:
@@ -28,7 +28,7 @@
 #    and kinds plain names, run without a shell.
 #
 # USAGE:
-#   python3 tools/dev/field-report/field-guided.py --steps <declaration> --out <report folder>
+#   python3 <this file> --steps <declaration> --out <report folder>
 #       [--log <today's day log>] [--metrics <metrics database>]
 # FIELD_GUIDED_SECONDS_OVERRIDE bounds every gesture (the contract tests).
 # ==============================================================================

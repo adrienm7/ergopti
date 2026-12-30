@@ -12,6 +12,9 @@ import tarfile
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
 SPEC = importlib.util.spec_from_file_location(
     "remap_runtime_publish", Path(__file__).with_name("remap_runtime_publish.py")
 )
@@ -19,7 +22,7 @@ SUBJECT = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = SUBJECT
 SPEC.loader.exec_module(SUBJECT)
 
-MANIFEST = Path(__file__).resolve().parents[2] / SUBJECT.MANIFEST_RELATIVE
+MANIFEST = repo_root() / SUBJECT.MANIFEST_RELATIVE
 
 
 def make_tree(root, *, extra=None):

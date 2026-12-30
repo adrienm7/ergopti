@@ -1,3 +1,4 @@
+import repoPaths from '../../lib/repo-paths.cjs';
 import { existsSync, readFileSync } from 'fs';
 import { execFileSync } from 'child_process';
 import path from 'path';
@@ -12,8 +13,8 @@ import { fileURLToPath } from 'url';
 //   npx pm2 startup
 // and execute the command it prints — this makes the watcher survive reboots.
 
-// This file lives in tools/dev/, so the repo root is two directories up.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+// This file lives in {tools}/dev/, so the repo root is two directories up.
+const PROJECT_DIR = repoPaths.REPO_ROOT;
 
 const PM2 = path.join(
 	PROJECT_DIR,
@@ -24,14 +25,7 @@ const PM2 = path.join(
 const WATCHER = path.join(PROJECT_DIR, 'tools', 'dev', 'ahk/watch-ahk.js');
 const APP_NAME = 'ergopti-ahk-watcher';
 
-const overrideFile = path.join(
-	PROJECT_DIR,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'.local_ahk_path'
-);
+const overrideFile = repoPaths.abs('ergoptia.windows', '.local_ahk_path');
 
 if (!existsSync(overrideFile)) {
 	console.error('❌ No .local_ahk_path found.');

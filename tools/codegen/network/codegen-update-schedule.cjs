@@ -18,7 +18,7 @@
  * runtime. The timing is validated by the canonical schedule module
  * (common/updater/data/schedule.js) before anything is written.
  *
- * USAGE:  node tools/codegen/network/codegen-update-schedule.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -29,7 +29,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common', 'updater', 'data', 'defaults.json');
 const SCHEDULE = appPath('common', 'updater', 'data', 'schedule.js');
 const AHK_OUTPUT = appPath('windows', '_generated', 'update_schedule.ahk');

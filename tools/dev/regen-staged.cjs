@@ -10,7 +10,7 @@
  * turned the Linux parity check red: only CI saw it.
  *
  * FEATURES & RATIONALE:
- * 1. One list: the generators and their outputs are tools/build/generators.cjs.
+ * 1. One list: the generators and their outputs are {tools.build}/generators.cjs.
  * 2. Only when it matters: nothing runs unless a staged path that is not itself
  *    a generated output lies under a source root (SOURCE_ROOTS) or under the
  *    precommitInputs of a generator (the module manifests live everywhere).
@@ -24,30 +24,29 @@
  *    before anything runs, as format.cjs --staged refuses a partly staged file.
  * 6. Fail fast: a failing generator stops the commit with its own output.
  *
- * USAGE:  node tools/dev/regen-staged.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
 'use strict';
 
-const path = require('path');
 const { execFileSync } = require('child_process');
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
 const { runGenerator } = require('../build/run-generator.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 
 /** Paths whose change can alter a generated file. */
 const SOURCE_ROOTS = [
-	'apps/ergoptia/src/common/',
+	repoPaths.expand('{ergoptia.shared}/'),
 	`${repoPaths.rel('corpus')}/`,
 	// A package file feeds its module mount and the generators that read it.
 	`${repoPaths.rel('packages')}/`,
 	`${repoPaths.rel('site_img', 'logo')}/`,
-	'tools/codegen/',
-	'tools/build/',
-	'tools/lib/',
+	repoPaths.expand('{tools.codegen}/'),
+	repoPaths.expand('{tools.build}/'),
+	repoPaths.expand('{tools.lib}/'),
 	// The site shows how many checks the suites hold.
 	`${repoPaths.rel('tools.test', 'features')}/`
 ];

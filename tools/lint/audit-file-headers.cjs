@@ -22,7 +22,7 @@
  * 2. A walk that finds no file fails: after a folder move this lint once read
  *    nothing and stayed green.
  *
- * USAGE: node tools/lint/audit-file-headers.cjs [--fix]
+ * USAGE: node <this file> [--fix]
  * ==============================================================================
  */
 

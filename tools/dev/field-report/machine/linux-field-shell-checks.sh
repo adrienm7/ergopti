@@ -4,12 +4,12 @@
 # ==============================================================================
 # MODULE: Linux field shell checks
 # DESCRIPTION:
-# The checks tools/dev/field-report/collect-linux-field-report.sh runs on the real desktop
+# The checks {tools}/dev/field-report/collect-linux-field-report.sh runs on the real desktop
 # that need no person and no tray click: what the daemon needs from the
 # session before it can read or type a key. Each check prints one
 # "check=<id> verdict=<pass|fail|skip> codes=<closed codes>" line, the grammar
-# of tools/dev/field-report/machine/macos-field-shell-checks.sh, then its raw evidence; the
-# collector keeps the output as one step file and tools/dev/field-report/field-log-analyse.py
+# of {tools}/dev/field-report/machine/macos-field-shell-checks.sh, then its raw evidence; the
+# collector keeps the output as one step file and {tools}/dev/field-report/field-log-analyse.py
 # prints the verdict marks and the summary line.
 #
 # FEATURES & RATIONALE:
@@ -24,6 +24,8 @@
 # never a path or a user name.
 # ==============================================================================
 
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../../lib/_generated/paths.env"
 # Checks that the daemon can write the virtual keyboard and read a key node.
 field_input_access() {
 	local codes="" verdict=pass nodes=0 readable=0 node
@@ -69,7 +71,7 @@ field_luajit_runtime() {
 # $1: clone root.
 field_daemon_unit() {
 	local unit enabled active verdict=pass
-	unit="$(basename "$(ls "$1"/apps/ergoptia/src/linux/*.service 2>/dev/null | head -1)")"
+	unit="$(basename "$(ls "$1"/${P_ERGOPTIA_LINUX}/*.service 2>/dev/null | head -1)")"
 	if [ -z "${unit}" ] || [ "${unit}" = "." ]; then
 		printf 'check=daemon_unit verdict=fail codes=unit_not_shipped\n'
 		return 0

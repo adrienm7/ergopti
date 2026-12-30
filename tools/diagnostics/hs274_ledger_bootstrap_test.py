@@ -14,8 +14,12 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 SPEC = importlib.util.spec_from_file_location(
     "journal_physical_bridge", Path(__file__).with_name("hs274_persistence_test.py")
 )
@@ -84,7 +88,7 @@ class LedgerBootstrapTests(unittest.TestCase):
                 receipt = BRIDGE.run_fixture(
                     lua,
                     temporary,
-                    ROOT / "apps/ergoptia/src/macos/tests/fixtures/keystats/ledger_bootstrap.lua",
+                    ROOT / rel("ergoptia.macos", "tests/fixtures/keystats/ledger_bootstrap.lua"),
                 )
             self.assertEqual(receipt["fault_mode"], mode)
             self.assertFalse(receipt["initialized_after_refusal"])
@@ -97,7 +101,7 @@ class LedgerBootstrapTests(unittest.TestCase):
             self.assertTrue(receipt["outbox_empty"])
             with BRIDGE.sqlite3.connect(":memory:") as database:
                 database.executescript(
-                    (ROOT / "apps/ergoptia/src/common/metrics/data/db/schema.sql").read_text()
+                    (ROOT / rel("ergoptia.shared", "metrics/data/db/schema.sql")).read_text()
                 )
                 database.executescript((Path(temporary) / "data.sql").read_text())
                 self.assertEqual(

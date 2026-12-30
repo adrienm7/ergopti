@@ -11,11 +11,15 @@ import unittest
 from unittest.mock import patch
 
 import collect_installed_target as subject
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 ORIGINAL = b'MARKER = "validated original bytes"\n'
 FOREIGN = b'MARKER = "foreign code was executed"\n'
 OWNER_ROOT = Path(__file__).parent.parent / "dependencies"
-OWNER_ROLE = "tools/diagnostics/macos_owned_process.py"
+OWNER_ROLE = rel("tools", "diagnostics/macos_owned_process.py")
 
 
 class SourceBindingTests(unittest.TestCase):

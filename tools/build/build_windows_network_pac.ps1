@@ -4,12 +4,13 @@
 param([string]$SourceArchive = '', [switch]$Publish)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\network_pac'
+$BuildRoot = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'build/native/network_pac')
 $Prepared = Join-Path $BuildRoot 'prepared'
-$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
-$SharedSource = Join-Path $RepoRoot 'apps\ergoptia\src\common\core\network\native'
-$HelperSource = Join-Path $RepoRoot 'apps\ergoptia\src\common\core\network\data\pac_helpers.js'
+$NativeSource = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'platform/script_native')
+$SharedSource = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared' -Child 'core/network/native')
+$HelperSource = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared' -Child 'core/network/data/pac_helpers.js')
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
 
@@ -37,7 +38,7 @@ function Invoke-PacBuildCommand {
 	if ($LASTEXITCODE -ne 0) { throw 'Native PAC build or receiving failed.' }
 }
 
-$Catalog = Get-Content -LiteralPath (Join-Path $RepoRoot 'apps\ergoptia\src\common\core\network\data\linux_native_runtime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$Catalog = Get-Content -LiteralPath (Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared' -Child 'core/network/data/linux_native_runtime.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
 $Pin = $Catalog.network_runtime.portable.flatpak_sources.duktape
 if ($Pin.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $Pin.url -cnotmatch '^https://github\.com/svaarala/duktape/releases/download/') {
 	throw 'Canonical pinned Duktape source refused.'
@@ -131,7 +132,7 @@ $Artifact = [ordered]@{ schema_version = 1; source_fingerprint = $Receipt.source
 $ArtifactPath = Join-Path $BuildRoot 'artifact_receipt.json'
 [IO.File]::WriteAllText($ArtifactPath, ($Artifact | ConvertTo-Json -Compress) + "`n", [Text.UTF8Encoding]::new($false))
 if ($Publish) {
-	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
+	$Vendor = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor')
 	Copy-Item -LiteralPath $Executable -Destination (Join-Path $Vendor 'ergopti_network_pac.exe')
 	Copy-Item -LiteralPath $ArtifactPath -Destination (Join-Path $Vendor 'ergopti_network_pac.json')
 	Copy-Item -LiteralPath (Join-Path $Prepared 'LICENSE.txt') -Destination (Join-Path $Vendor 'ergopti_network_pac.LICENSE.txt')

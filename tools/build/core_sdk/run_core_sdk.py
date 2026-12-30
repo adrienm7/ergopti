@@ -6,7 +6,10 @@ import os
 from pathlib import Path
 import sys
 
-RECEIVER_SHA = "cd9a19350f5ea14180ff42aa69d71c0d86d2e7cd9987ade29a3d3088f8fcaaa9"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
+RECEIVER_SHA = "a7a43e76256e493ebe878d36a201c84d9de36ea90969a9d1d54f2354c02d0ed9"
 _path = Path(__file__).resolve().with_name("receive_core_sdk.py")
 _before = _path.lstat()
 _data = _path.read_bytes()
@@ -41,7 +44,7 @@ receive = _receiver.receive
 def main():
     if len(sys.argv) != 1:
         raise RuntimeError("SDK entrypoint accepts no arguments")
-    repository = Path(__file__).resolve().parents[3]
+    repository = repo_root()
     raw = os.environ.get("RUNNER_TEMP", "")
     temporary = Path(raw)
     if (

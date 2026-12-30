@@ -58,8 +58,8 @@ const vm = require('vm');
 // ==============================================
 // ==============================================
 
-// Repo root is two directories up from tools/dev/
-const PROJECT_DIR = path.resolve(__dirname, '..', '..', '..');
+// Repo root is two directories up from {tools}/dev/
+const PROJECT_DIR = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const OUTPUT_DIR = path.resolve(option('out', path.join(PROJECT_DIR, repoRel('site_demo'))));
 const TYPING_OUTPUT = path.join(OUTPUT_DIR, 'metrics_typing_prefetch.json');
 const APPS_OUTPUT = path.join(OUTPUT_DIR, 'metrics_apps_prefetch.json');

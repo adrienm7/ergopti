@@ -28,21 +28,19 @@
  *    libdconfsettings.so the image once bundled crashed luajit on Arch.
  *
  * Usage:
- *   node tools/build/check-elf-needed-closure.cjs <file or directory>...
+ *   node <this file> <file or directory>...
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs, expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { isElf, regularFiles } = require('./check-elf-glibc-ceiling.cjs');
 
-const RECIPIENT_LIBRARIES = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/updater/data/linux_appimage_recipient_libraries.json'
-);
+const RECIPIENT_LIBRARIES = repoAbs('updater', 'data/linux_appimage_recipient_libraries.json');
 
 /**
  * Parses `readelf --dynamic --wide` output.
@@ -242,7 +240,9 @@ function readelfDynamic(file) {
 
 function main(roots) {
 	if (roots.length === 0) {
-		console.error('Usage: node tools/build/check-elf-needed-closure.cjs <file or directory>...');
+		console.error(
+			repoPath('Usage: node {tools.build}/check-elf-needed-closure.cjs <file or directory>...')
+		);
 		return 2;
 	}
 	const data = JSON.parse(fs.readFileSync(RECIPIENT_LIBRARIES, 'utf8'));

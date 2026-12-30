@@ -8,12 +8,12 @@
  * that need a real driver, against a real Ergoptia.ahk booted from the
  * working tree in an isolated profile (the startup smoke's: LOCALAPPDATA and
  * ERGOPTI_STARTUP_SMOKE_DIR name a scratch folder). The driver serves the
- * commands of apps/ergoptia/src/windows/tests/live/ (see live_harness.ahk);
+ * commands of {ergoptia.windows}/tests/live/ (see live_harness.ahk);
  * this tool writes them, judges what comes back, reads the configuration and
  * logs the driver wrote, and prints one verdict per check: pass, fail, or not
  * executed with the reason. Run it on the maintainer's PC:
  *
- *   node tools/maintainer/windows-live-checks.cjs [--list] [--only a,b] [--keep] [--strict]
+ *   node <this file> [--list] [--only a,b] [--keep] [--strict]
  *
  * FEATURES & RATIONALE:
  * 1. Never touches the maintainer's driver or profile. It starts a private

@@ -8,12 +8,12 @@
 
 'use strict';
 
+const { REPO_ROOT: DEFAULT_ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
-const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
 const SCOPES = {
 	ahk: { prefix: 'AHK', worktreeSuffix: 'fix-ahk', driver: 'windows' },
 	hammerspoon: { prefix: 'HS', worktreeSuffix: 'fix-hs', driver: 'macos' }
@@ -225,7 +225,7 @@ function isWithin(root, candidate) {
 }
 
 function latestReport(root, scope) {
-	const base = path.join(root, 'docs', 'audits', scope);
+	const base = path.join(root, repoPath('{docs.audits}'), scope);
 	if (!fs.existsSync(base)) fail(`no audit directory for scope ${scope}`);
 	const dated = fs
 		.readdirSync(base, { withFileTypes: true })
@@ -253,7 +253,11 @@ function loadReport(rootCandidate, reportOption, scopeOption) {
 		/^docs\/audits\/(ahk|hammerspoon)\/(\d{4}_\d{2}_\d{2})\/findings\.json$/
 	);
 	if (!match)
-		fail('findings.json must live at docs/audits/<ahk|hammerspoon>/<YYYY_MM_DD>/findings.json');
+		fail(
+			repoPath(
+				'findings.json must live at {docs.audits}/<ahk|hammerspoon>/<YYYY_MM_DD>/findings.json'
+			)
+		);
 	let manifest;
 	try {
 		manifest = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
@@ -418,14 +422,14 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 	const files = git(worktree, ['diff-tree', '--no-commit-id', '--name-only', '-r', commit])
 		.stdout.split(/\r?\n/)
 		.filter(Boolean);
-	if (files.some((file) => file.startsWith('docs/audits/')))
+	if (files.some((file) => file.startsWith(repoPath('{docs.audits}/'))))
 		fail('audit fix commits must not mutate immutable audit artifacts');
 	const driver = SCOPES[report.scope].driver;
-	const driverPrefix = `apps/ergoptia/src/${driver}/`;
+	const driverPrefix = `${repoPath('{ergoptia}')}/src/${driver}/`;
 	const production = files.filter(
 		(file) =>
 			(file.startsWith(driverPrefix) && !/\/tests\//i.test(file)) ||
-			(file.startsWith('apps/ergoptia/src/common/') && !/\/tests\//i.test(file))
+			(file.startsWith(repoPath('{ergoptia.shared}/')) && !/\/tests\//i.test(file))
 	);
 	// A finding can target the canonical test runner itself. In that narrow case,
 	// demanding an unrelated driver edit would reward a fake production change.
@@ -439,7 +443,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 			...files.filter(
 				(file) =>
 					file === 'package.json' ||
-					file.startsWith('.github/workflows/') ||
+					file.startsWith(repoPath('{github.workflows}/')) ||
 					file === `${driverPrefix}tests/run_all.ahk` ||
 					file === `${driverPrefix}tests/test_framework.ahk` ||
 					/^tools\/test\/(?!test-).+\.c?js$/.test(file)

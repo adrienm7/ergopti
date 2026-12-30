@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# tools/build_macos_app.sh
+# {tools}/build_macos_app.sh
 #
 # ==============================================================================
 # MODULE: macOS .app builder
 # DESCRIPTION:
 # Assembles Ergopti.app — a self-contained macOS bundle that embeds a vendored
 # Hammerspoon.app plus the driver payload declared in
-# tools/build/macos-bundle-manifest.json, fronted by a Swift launcher
-# (compiled from apps/ergoptia/src/macos/launcher) that hosts Sparkle and
+# {tools.build}/macos-bundle-manifest.json, fronted by a Swift launcher
+# (compiled from {ergoptia.macos}/launcher) that hosts Sparkle and
 # spawns the embedded Hammerspoon under a rebranded bundle id.
 #
 # OUTPUT:
@@ -35,6 +35,8 @@
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # This script's own folder, which holds the build helpers it starts.
@@ -55,7 +57,7 @@ HAMMERSPOON_VERSION="${HAMMERSPOON_VERSION:-1.1.1}"
 # SHA-256 of the official Hammerspoon-$HAMMERSPOON_VERSION.zip release asset. A
 # cached or downloaded zip with any other digest is refused, so a truncated or
 # tampered cache is fetched again instead of trusted. Bump it with the version;
-# tools/test/test-macos-hammerspoon-cache.cjs holds the CI and cold-bootstrap
+# {tools.test}/test-macos-hammerspoon-cache.cjs holds the CI and cold-bootstrap
 # copies of this pin equal to it.
 HAMMERSPOON_SHA256="${HAMMERSPOON_SHA256:-11bb1c90faf5427f37c7bd4fe7eab9774ae43e1d5cb020c5b3088dac32849efa}"
 
@@ -78,7 +80,7 @@ ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 # Every language the driver ships, as the launcher's CFBundleLocalizations.
 # Without them AppKit resolves the bundle to its development region and the
 # frameworks it hosts (Sparkle's remaining windows) stay English.
-LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations.py")"
+LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/${P_TOOLS_BUILD}/launcher_localizations.py")"
 
 # Ollama is not bundled either: the first selection of the Ollama backend
 # offers to install the app's own pinned runtime into Application Support
@@ -87,7 +89,7 @@ LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations
 
 # Developer source mode: 1 records this clone's root in the launcher Info.plist
 # (key ERGOPTI_DEV_SOURCE_PLIST_KEY), so the launcher points the embedded
-# Hammerspoon at apps/ergoptia/src/macos of the clone, Reload picks up edits,
+# Hammerspoon at {ergoptia.macos} of the clone, Reload picks up edits,
 # and Sparkle and the driver's update checks stay off. Unset or 0 builds the
 # ordinary packaged app.
 ERGOPTI_DEV_SOURCE="${ERGOPTI_DEV_SOURCE:-0}"
@@ -97,7 +99,7 @@ ERGOPTI_DEV_SOURCE="${ERGOPTI_DEV_SOURCE:-0}"
 SPARKLE_PUBLIC_KEY="${SPARKLE_PUBLIC_KEY:-}"
 
 # Stable code-signing identity: a base64 .p12 and its password, both produced
-# once by tools/build/create_macos_signing_identity.sh. Set both to sign every
+# once by {tools.build}/create_macos_signing_identity.sh. Set both to sign every
 # nested code object with that certificate; set neither to sign ad hoc. An ad
 # hoc signature is a new code identity on every build, so macOS forgets the
 # Accessibility, Screen Recording, Automation and Login Items grants at each
@@ -107,7 +109,7 @@ MACOS_SIGNING_CERTIFICATE_PASSWORD="${MACOS_SIGNING_CERTIFICATE_PASSWORD:-}"
 
 # Local builds must follow the same repository as the runtime updater. Explicit
 # environment overrides still support builds published from another repository.
-UPDATER_REPOSITORY="$(node - "$REPO_ROOT/apps/ergoptia/src/common/updater/data/defaults.json" <<'NODE'
+UPDATER_REPOSITORY="$(node - "$REPO_ROOT/${P_UPDATER}/data/defaults.json" <<'NODE'
 const { github } = require(process.argv[2]);
 if (!github || ![github.owner, github.repo].every((value) =>
 	typeof value === 'string' && /^[A-Za-z0-9._-]+$/.test(value))) {
@@ -121,21 +123,21 @@ GH_REPO="${GH_REPO:-${UPDATER_REPOSITORY#*/}}"
 
 # What Finder's Get Info and Quick Look show beside the version: the LICENSE
 # copyright ending at the year of the commit built, and the App Store category.
-# tools/lib/product/app-metadata.cjs is their one owner, shared with the Windows and
+# {tools.lib}/product/app-metadata.cjs is their one owner, shared with the Windows and
 # Linux packages.
-APP_COPYRIGHT="$(node "$REPO_ROOT/tools/lib/product/app-metadata.cjs" field copyright)"
-APP_CATEGORY="$(node "$REPO_ROOT/tools/lib/product/app-metadata.cjs" field macos-category)"
+APP_COPYRIGHT="$(node "$REPO_ROOT/${P_TOOLS_LIB}/product/app-metadata.cjs" field copyright)"
+APP_CATEGORY="$(node "$REPO_ROOT/${P_TOOLS_LIB}/product/app-metadata.cjs" field macos-category)"
 # The oldest macOS this build runs on, as its release notes and appcast state it.
-MINIMUM_MACOS="$(node "$REPO_ROOT/tools/build/release-minimum-system.cjs" macos)"
+MINIMUM_MACOS="$(node "$REPO_ROOT/${P_TOOLS_BUILD}/release-minimum-system.cjs" macos)"
 
 # The outer app prohibits duplicate instances. Give the embedded GUI runtime a
 # dedicated Ergopti-owned identity while keeping it isolated from stock HS.
 # The names, bundle ids and hosts are declared once in common/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 # One owner of the file digest: shasum escapes the digest of a name holding a
 # backslash, which sha256_file_digest strips (the checkout path is the user's).
-. "$REPO_ROOT/apps/ergoptia/src/macos/ai/engine/network-retry.sh"
+. "$REPO_ROOT/${P_ERGOPTIA_MACOS}/ai/engine/network-retry.sh"
 BUNDLE_ID="$ERGOPTI_BUNDLE_ID_LAUNCHER"
 HAMMERSPOON_BUNDLE_ID="$ERGOPTI_BUNDLE_ID_HAMMERSPOON"
 
@@ -144,7 +146,7 @@ BUILD_DIR="$REPO_ROOT/build/macos"
 HAMMERSPOON_CACHE_DIR="$REPO_ROOT/build/cache/hammerspoon"
 APP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE"
 ZIP_PATH="$BUILD_DIR/$ERGOPTI_APP_BUNDLE.zip"
-LAUNCHER_DIR="$REPO_ROOT/apps/ergoptia/src/macos/launcher"
+LAUNCHER_DIR="$REPO_ROOT/${P_ERGOPTIA_MACOS}/launcher"
 # The signed Lua module the owned runtime's capture loads from the bundle, below
 # the bundled driver root, at the path layouts/adapters/installed_physical_source.lua
 # derives (MODULE_RELATIVE).
@@ -184,7 +186,7 @@ require_cmd() {
 
 # The Go that compiles the proxy sign-in relay. A release takes the pin CI puts
 # on PATH and requires it. A developer app runs on a Mac nobody installs Go on,
-# so it asks tools/dev/run-app/macos_dev_go.py for the pinned private copy. The relay
+# so it asks {tools}/dev/run-app/macos_dev_go.py for the pinned private copy. The relay
 # only serves a proxy that demands NTLM or Negotiate and the driver already
 # reports its absence (not_installed), so a developer app without a reachable
 # download says so and is built without it.
@@ -195,7 +197,7 @@ resolve_relay_go() {
 		require_cmd go
 		return
 	fi
-	if RELAY_GO="$(python3 "$REPO_ROOT/tools/dev/run-app/macos_dev_go.py")"; then
+	if RELAY_GO="$(python3 "$REPO_ROOT/${P_TOOLS}/dev/run-app/macos_dev_go.py")"; then
 		log "Proxy sign-in relay compiler: $RELAY_GO"
 		return
 	fi
@@ -248,7 +250,7 @@ name_embedded_engine() {
 	done < <(find "$hs_app/Contents/Resources" -name InfoPlist.strings -print0)
 	for file in "${files[@]}"; do
 		edits="$(plutil -convert json -o - "$file" \
-			| node "$REPO_ROOT/tools/build/macos-engine-names.cjs" "$ERGOPTI_APP_NAME")" \
+			| node "$REPO_ROOT/${P_TOOLS_BUILD}/macos-engine-names.cjs" "$ERGOPTI_APP_NAME")" \
 			|| fail "The engine names in $file could not be listed."
 		# plutil cannot write the OpenStep text a .strings file may hold; the
 		# bundle reads an XML property list in its place.
@@ -286,8 +288,8 @@ check_dev_source_configuration() {
 		1)
 			[ "${ERGOPTI_RELEASE:-false}" != true ] \
 				|| fail "ERGOPTI_DEV_SOURCE=1 is refused for a release build (ERGOPTI_RELEASE=true)."
-			[ -f "$REPO_ROOT/apps/ergoptia/src/macos/init.lua" ] \
-				|| fail "Developer source mode needs the clone driver $REPO_ROOT/apps/ergoptia/src/macos/init.lua"
+			[ -f "$REPO_ROOT/${P_ERGOPTIA_MACOS}/init.lua" ] \
+				|| fail "Developer source mode needs the clone driver $REPO_ROOT/${P_ERGOPTIA_MACOS}/init.lua"
 			;;
 		*) fail "ERGOPTI_DEV_SOURCE must be 0 or 1, not '$ERGOPTI_DEV_SOURCE'." ;;
 	esac
@@ -399,7 +401,7 @@ download_hammerspoon() {
 # makes macOS reject the whole app on that CPU before the launcher can log.
 build_launcher() {
 	if [ "${ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH:-0}" = "1" ]; then
-		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" compile \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/automation_query_ci_publisher.py" compile \
 			--root "$REPO_ROOT" --directory "$BUILD_DIR/automation-query-ci"
 		return
 	fi
@@ -449,7 +451,7 @@ assemble_native_runtime() {
 	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	# The read-only helper ships in both full bundles and the source-run runtime.
-	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/platform/script_native/SystemSwitcherState.swift"
+	local switcher_source="$REPO_ROOT/${P_ERGOPTIA_MACOS}/platform/script_native/SystemSwitcherState.swift"
 	local switcher_build="$BUILD_DIR/system-switcher-state"
 	mkdir -p "$switcher_build"
 	local arch
@@ -470,7 +472,7 @@ assemble_native_runtime() {
 		for relay_arch in arm64 amd64; do
 			local clang_arch="$relay_arch"
 			[ "$relay_arch" = amd64 ] && clang_arch=x86_64
-			bash "$REPO_ROOT/tools/build/build-proxy-relay.sh" --goarch "$relay_arch" \
+			bash "$REPO_ROOT/${P_TOOLS_BUILD}/build-proxy-relay.sh" --goarch "$relay_arch" \
 				--cc "xcrun clang -arch $clang_arch -mmacosx-version-min=12.0" --output "$relay_build/$relay_arch" \
 				${RELAY_GO:+--go "$RELAY_GO"}
 		done
@@ -547,7 +549,7 @@ bundle_layout_registry() {
 	cp -R "$src_dir" "$dest_dir"
 	# A layout whose licence refuses commercial use is downloaded by the app, never shipped.
 	local download_only layout
-	download_only="$(python3 "$REPO_ROOT/tools/build/check_layout_extension_payload.py" --download-only "$src_dir")" \
+	download_only="$(python3 "$REPO_ROOT/${P_TOOLS_BUILD}/check_layout_extension_payload.py" --download-only "$src_dir")" \
 		|| fail "The download-only layouts could not be read from $src_dir/index.json"
 	for layout in $download_only; do
 		rm -r "${dest_dir:?}/$layout" || fail "The download-only layout $layout is not in $dest_dir"
@@ -565,7 +567,7 @@ verify_layout_extension_payload() {
 	log "Verifying the layout extension hotstring payload"
 	# shellcheck source=../lib/_generated/paths.env
 	. "$REPO_ROOT/manifest/_generated/paths.env"
-	python3 "$REPO_ROOT/tools/build/check_layout_extension_payload.py" \
+	python3 "$REPO_ROOT/${P_TOOLS_BUILD}/check_layout_extension_payload.py" \
 		"$REPO_ROOT/$P_LAYOUTS_REGISTRY" "$static_root/../$P_LAYOUTS_REGISTRY" \
 		|| fail "The packaged layout registry lacks a bound extension hotstring file"
 }
@@ -632,12 +634,12 @@ assemble_app() {
 	assemble_native_runtime "$launcher_bin"
 
 	# Mirror the dev tree under Contents/Resources/ at the SAME repo-relative
-	# layout (apps/ergoptia/...) so every Lua path resolves identically in
+	# layout ({ergoptia}/...) so every Lua path resolves identically in
 	# the bundle and in a dev checkout — hs.configdir-relative walks,
-	# ``locale.lua``'s gsub("/apps/ergoptia/src/macos$"), models_manager_mlx's
-	# project_root + "/apps/ergoptia/src/macos", etc. — with no code change.
+	# ``locale.lua``'s gsub("/{ergoptia.macos}$"), models_manager_mlx's
+	# project_root + "/{ergoptia.macos}", etc. — with no code change.
 	# The MJConfigDir we point Hammerspoon at is the embedded
-	# ``apps/ergoptia/src/macos`` subtree.
+	# ``{ergoptia.macos}`` subtree.
 	local res="$APP_PATH/Contents/Resources"
 	# shellcheck source=../lib/_generated/paths.env
 	. "$REPO_ROOT/manifest/_generated/paths.env"
@@ -648,32 +650,32 @@ assemble_app() {
 	mkdir -p "$static_root"
 
 	# The driver, the shared tree and the images the runtime opens, from the one
-	# payload manifest (tools/build/macos-bundle-manifest.json): tracked files
+	# payload manifest ({tools.build}/macos-bundle-manifest.json): tracked files
 	# only, minus the groups no runtime path reads (tests, documentation, debug
 	# symbols, developer tooling, the launcher sources, website images).
-	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
+	# {tools.test}/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
-	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	node "$REPO_ROOT/${P_TOOLS_BUILD}/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
 	# The droplets' compiled AppleScript comes from the source just staged, never
 	# from the repository: a committed one kept a password on the command line
 	# after its source was fixed. Before codesign seals the resources.
 	local action
 	for action in compile verify; do
-		python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" "$action" "$app_root/macos" \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/compile-macos-applescripts.py" "$action" "$app_root/macos" \
 			|| fail "The bundled AppleScripts failed to $action."
 	done
 	# What the swap script of an installed version looks for in this one.
-	bash "$REPO_ROOT/tools/build/add-macos-published-update-probes.sh" "$res" "$app_root/macos" \
+	bash "$REPO_ROOT/${P_TOOLS_BUILD}/add-macos-published-update-probes.sh" "$res" "$app_root/macos" \
 		|| fail "The probes of the published updaters could not be added."
 	# The app's Lua carries no comment; every statement keeps its line number, so
 	# a trace names the repository's lines. Before codesign seals the resources.
-	node "$REPO_ROOT/tools/build/compact-lua-payload.cjs" "$app_root" \
+	node "$REPO_ROOT/${P_TOOLS_BUILD}/compact-lua-payload.cjs" "$app_root" \
 		|| fail "The staged Lua sources could not be compacted."
 	# Generated metadata has actual native archive identities; no catalogue is
 	# committed or inferred from a version. A local build may omit this optional
 	# runtime, but a supplied producer-input directory must qualify both hosts.
 	if [ -n "${ERGOPTI_MANAGED_OLLAMA_INPUTS:-}" ]; then
-		python3 "$REPO_ROOT/tools/build/stage-macos-managed-ollama-inputs.py" \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/stage-macos-managed-ollama-inputs.py" \
 			--repository "$REPO_ROOT" --inputs "$ERGOPTI_MANAGED_OLLAMA_INPUTS" \
 			--source "${ERGOPTI_OLLAMA_SOURCE:?native source inputs are required}" \
 			--official-archive "${ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE:?official archive is required}" \
@@ -685,7 +687,7 @@ assemble_app() {
 	fi
 	# The bundle has no .git: the stamp is how the driver's diagnostics name the
 	# commit this app was built from. Written before codesign seals the resources.
-	bash "$REPO_ROOT/tools/build/write_build_stamp.sh" write "$app_root/common"
+	bash "$REPO_ROOT/${P_TOOLS_BUILD}/write_build_stamp.sh" write "$app_root/common"
 
 	bundle_layout_registry "$static_root"
 	verify_layout_extension_payload "$static_root"
@@ -700,7 +702,7 @@ assemble_app() {
 # bundle-macos-luasocket.sh verified, so it runs after it; codesign_app signs it.
 build_installed_source_module() {
 	log "Building the installed physical source module"
-	python3 "$REPO_ROOT/tools/build/build_installed_source_module.py" \
+	python3 "$REPO_ROOT/${P_TOOLS_BUILD}/build_installed_source_module.py" \
 		--repository "$REPO_ROOT" --lua-build "$BUILD_DIR/luasocket-build" \
 		--work "$BUILD_DIR/installed-source-module" \
 		--output "$APP_PATH/Contents/Resources/apps/ergoptia/src/macos/$INSTALLED_SOURCE_MODULE" \
@@ -718,7 +720,7 @@ build_installed_source_module() {
 # a .iconset folder containing multiple sizes named per Apple's convention,
 # so we synthesize them with sips on the fly.
 #
-# The master is logo_macos_app_icon.png (tools/codegen/app/codegen-macos-app-icon.cjs):
+# The master is logo_macos_app_icon.png ({tools.codegen}/app/codegen-macos-app-icon.cjs):
 # the logo clipped to the 824 px rounded body of the 1024 px app icon grid. The
 # full-bleed square logo it replaces made macOS 26 shrink the icon onto a white
 # rounded plate in Finder and Quick Look (field report 2026-11-23).
@@ -878,7 +880,7 @@ warn_ad_hoc_signing() {
 	log "WARNING: will NOT carry the Accessibility, Screen Recording, Automation and"
 	log "WARNING: Login Items grants over to this build; users re-grant each one."
 	log "WARNING: Create a stable identity once with"
-	log "WARNING: tools/build/create_macos_signing_identity.sh and set both variables."
+	log "WARNING: ${P_TOOLS_BUILD}/create_macos_signing_identity.sh and set both variables."
 	log "WARNING: ================================================================"
 }
 
@@ -981,7 +983,7 @@ verify_app_signature() {
 # Seal the shared runtime without depending on an embedded Hammerspoon bundle.
 codesign_native_runtime() {
 	if [ "${ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH:-0}" = "1" ]; then
-		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" copied \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/automation_query_ci_publisher.py" copied \
 			--root "$REPO_ROOT" --directory "$BUILD_DIR/automation-query-ci" --app "$APP_PATH"
 	fi
 	local entitlements="$LAUNCHER_DIR/Ergoptia.entitlements"
@@ -1010,7 +1012,7 @@ codesign_native_runtime() {
 		"$APP_PATH/Contents/MacOS/Ergoptia"
 
 	if [ "${ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH:-0}" = "1" ]; then
-		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" seal \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/automation_query_ci_publisher.py" seal \
 			--root "$REPO_ROOT" --directory "$BUILD_DIR/automation-query-ci" --app "$APP_PATH"
 	fi
 
@@ -1019,7 +1021,7 @@ codesign_native_runtime() {
 		--identifier "$BUNDLE_ID" \
 		"$APP_PATH"
 	if [ "${ERGOPTI_AUTOMATION_QUERY_CI_PUBLISH:-0}" = "1" ]; then
-		python3 "$REPO_ROOT/tools/build/automation_query_ci_publisher.py" verify \
+		python3 "$REPO_ROOT/${P_TOOLS_BUILD}/automation_query_ci_publisher.py" verify \
 			--root "$REPO_ROOT" --directory "$BUILD_DIR/automation-query-ci" --app "$APP_PATH"
 	fi
 }
@@ -1138,7 +1140,7 @@ main() {
 	log "launcher_bin resolved: '$launcher_bin'"
 	[ -f "$launcher_bin" ] || fail "launcher_bin does not exist: $launcher_bin"
 	assemble_app "$launcher_bin"
-	bash "$REPO_ROOT/tools/build/bundle-macos-luasocket.sh" "$APP_PATH" "$BUILD_DIR/luasocket-build" \
+	bash "$REPO_ROOT/${P_TOOLS_BUILD}/bundle-macos-luasocket.sh" "$APP_PATH" "$BUILD_DIR/luasocket-build" \
 		"$APP_PATH/Contents/Frameworks/$ERGOPTI_APP_ENGINE_BUNDLE"
 	build_installed_source_module
 	build_icon
@@ -1152,13 +1154,13 @@ main() {
 	# The archive producer refuses a developer app; none is ever published.
 	if [ "$ERGOPTI_DEV_SOURCE" = 1 ]; then
 		log "Developer source app ready (no release archive): $APP_PATH"
-		log "  Lua source : $REPO_ROOT/apps/ergoptia/src/macos"
+		log "  Lua source : $REPO_ROOT/${P_ERGOPTIA_MACOS}"
 		return
 	fi
 	# Nothing is archived without every build output the payload manifest
 	# requires: v1.0.10 shipped without the owned runtime's capture module.
-	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"
-	node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"
+	node "$REPO_ROOT/${P_TOOLS_BUILD}/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"
+	node "$REPO_ROOT/${P_TOOLS_BUILD}/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"
 
 	log "Done."
 	log "  bundle      : $APP_PATH"

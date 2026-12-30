@@ -32,9 +32,9 @@ import urllib.request
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 GGUF_SHA256 = "a85aba87b0e9e724d0b499d12d4dcb9fd2ede378c96ffad75a70a919f2c00c0a"
 # The pinned runner counts its first decode as prompt processing. A second
 # decode is required to observe positive native autoregressive evaluation time.
@@ -588,7 +588,7 @@ class Receiver:
     def __init__(self, options):
         self.options = options
         self.root = options.repository.resolve(strict=True)
-        self.mac = self.root / "apps/ergoptia/src/macos"
+        self.mac = self.root / rel("ergoptia.macos")
         self.output = options.output.resolve()
         self.output.mkdir(parents=True, exist_ok=False)
         # Private keys, daemon leases/model state and unfiltered logs never live
@@ -671,7 +671,7 @@ class Receiver:
         The original release catalogue remains retained and source-bound; actual
         asset hashes, byte sizes and native provenance never change here.
         """
-        owner_path = "tools/build/stage-macos-managed-ollama-catalogue.py"
+        owner_path = rel("tools.build", "stage-macos-managed-ollama-catalogue.py")
         owner_hash = digest(self.root / owner_path)
         owner = load("ollama_receiving_catalogue_owner", self.root / owner_path)
         inputs = owner.Inputs()
@@ -817,7 +817,7 @@ class Receiver:
         bootstrap_policy = self.work / "ManagedBootstrapPolicy.generated.swift"
         main = self.work / "native_http_fixture_main.swift"
         self.copy_source(
-            "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift", worker
+            rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"), worker
         )
         for name, destination in (
             ("ManagedPACSource.swift", pac_source),
@@ -825,10 +825,10 @@ class Receiver:
             ("ManagedBootstrapPolicy.generated.swift", bootstrap_policy),
         ):
             self.copy_source(
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name, destination
+                rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/") + name, destination
             )
         self.copy_source(
-            "apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift", main
+            rel("ergoptia.macos", "tests/support/core/native_http_fixture_main.swift"), main
         )
         # SwiftPM provides this production Clang module to the release
         # launcher. The standalone TLS worker must import the same headers.
@@ -846,9 +846,7 @@ class Receiver:
             "OwnedChildReapingCompatibility.h",
             "OwnedVHDReportSocketIdentity.h",
         ):
-            relative = (
-                "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
-            )
+            relative = rel("ergoptia.macos", "launcher/Sources/CPOSIXCompatibility/include/") + name
             destination = compatibility_module / name
             self.copy_source(relative, destination)
             require(
@@ -866,27 +864,33 @@ class Receiver:
             (self.root / relative, compatibility_module / Path(relative).name, frozen)
             for relative, frozen in self.source_hashes.items()
             if relative.startswith(
-                "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/"
+                rel("ergoptia.macos", "launcher/Sources/CPOSIXCompatibility/include/")
             )
         ]
         for relative, destination in [
             (
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+                rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"),
                 worker,
             ),
             (
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift",
+                rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedPACSource.swift"),
                 pac_source,
             ),
             (
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
+                rel(
+                    "ergoptia.macos",
+                    "launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift",
+                ),
                 certificates,
             ),
             (
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+                rel(
+                    "ergoptia.macos",
+                    "launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift",
+                ),
                 bootstrap_policy,
             ),
-            ("apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift", main),
+            (rel("ergoptia.macos", "tests/support/core/native_http_fixture_main.swift"), main),
         ]:
             inputs.append((self.root / relative, destination, self.source_hashes[relative]))
         module_map = compatibility_module / "module.modulemap"
@@ -1042,7 +1046,7 @@ class Receiver:
             self.http_payload / "common/ai/data/managed_ollama_bootstrap.json",
             policy.ProxyPolicy(),
         )
-        qualification_source = "tools/diagnostics/macos_qualified_outgoing_worker.py"
+        qualification_source = rel("tools", "diagnostics/macos_qualified_outgoing_worker.py")
         self.source_hashes[qualification_source] = digest(self.root / qualification_source)
         self.receipt["asset_sha256"] = digest(archive)
         self.receipt["catalogue_sha256"] = digest(self.options.catalogue)
@@ -1305,7 +1309,7 @@ class Receiver:
     def run(self):
         self.prepare()
         self.stage = "create"
-        model_source = "tools/diagnostics/ollama_native_tiny_gguf.py"
+        model_source = rel("tools", "diagnostics/ollama_native_tiny_gguf.py")
         self.source_hashes[model_source] = digest(self.root / model_source)
         model = load("ollama_fixture_tiny_gguf", self.root / model_source)
         gguf = self.work / "native.gguf"

@@ -1,7 +1,7 @@
 # tools/dev/field-report/field-ips-summary.py
 """Scrubbed summaries of the app's own macOS crash reports for a field report.
 
-The macOS collector (tools/dev/field-report/collect-macos-field-report.sh) runs this over
+The macOS collector ({tools}/dev/field-report/collect-macos-field-report.sh) runs this over
 ~/Library/Logs/DiagnosticReports. For each report of an owned process
 (ErgoptiPlus and its launcher roles, the embedded engine, Ollama, Python, Karabiner)
 modified since the run started, it prints what names the cause and nothing
@@ -20,12 +20,16 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 # The application name and bundle come from the one identifier declaration.
 REPO_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 )
-IDENTIFIERS = os.path.join(REPO_ROOT, "apps/ergoptia/src/common/core/text/data/identifiers.json")
+IDENTIFIERS = os.path.join(REPO_ROOT, rel("ergoptia.shared", "core/text/data/identifiers.json"))
 with open(IDENTIFIERS, encoding="utf-8") as identifiers_file:
     APP = json.load(identifiers_file)["app"]
 

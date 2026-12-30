@@ -9,7 +9,7 @@
  * ErgoptiPlus file and bundle names, the bundle ids, the service labels and the
  * external hosts (GitHub, Ollama, Hugging Face) that the macOS and Linux Lua
  * drivers used to spell in dozens of files, and the field report names the
- * macOS, Linux and Windows collectors share (tools/dev/field-report/collect-*-field-report).
+ * macOS, Linux and Windows collectors share ({tools}/dev/field-report/collect-*-field-report).
  * It also projects the product names a user text spells through a {@name}
  * placeholder (manifest/products.json `text_placeholders`), with the fill
  * helper the shell readers of a locale value call.
@@ -20,7 +20,7 @@
  * a mirror switch had no single place to start from. The generated file is
  * committed so no driver parses JSON for a constant.
  *
- * USAGE:  node tools/codegen/app/codegen-identifiers.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -31,7 +31,7 @@ const path = require('path');
 const products = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('common/core/text/data/identifiers.json');
 const OUTPUT = appPath('common/core/text/engine/identifiers.lua');
 const OUTPUT_JS = appPath('common/ui/_generated/identifiers.js');
@@ -75,7 +75,7 @@ const GROUPS = [
 // guard) are the Linux daemon's: its Python installer and the extension pin the
 // same values in their tests. The launcher's record of the host environment is
 // read by the Linux daemon (core/process/adapters/host_environment.lua) and written by
-// tools/build/templates/linux-portable-runtime-env.sh, where they are the names of
+// {tools.build}/templates/linux-portable-runtime-env.sh, where they are the names of
 // shell variables it assigns and expands, not values it could read from a
 // variable: test-linux-appimage-portability.cjs pins the template's names to this file. The uinput device names are the Linux daemon's alone. The launchers the Linux packages and the Flatpak
 // install are the daemon's restart targets; tests/unit/updater/engine/install/

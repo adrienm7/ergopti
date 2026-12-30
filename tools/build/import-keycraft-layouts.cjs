@@ -11,8 +11,8 @@
  * keycraft's grid. The keycraft scorer of the Studio
  * (the analyser_scores.js of @ergopti/analyzer) takes the median and
  * interquartile range of each metric over them, as `keycraft rank` does.
- * USAGE: node tools/build/import-keycraft-layouts.cjs <checkout of rbscholtus/keycraft>,
- *   then `node tools/lint/format.cjs --write` and
+ * USAGE: node <this file> <checkout of rbscholtus/keycraft>,
+ *   then `node {tools.lint}/format.cjs --write` and
  *   `npm run codegen:layout-analysis-data:js`, which ships the statistics of
  *   every built-in corpus.
  *
@@ -27,7 +27,7 @@
  *    file it would refuse (a row of another length, a character twice, a key
  *    that is not one ASCII byte) stops the import.
  * 3. Only the arrangement is kept, never the file (the re-encoding rule of
- *    docs/memory/maintainer-decisions.md, « Layout library »); a space is
+ *    {docs.memory}/maintainer-decisions.md, « Layout library »); a space is
  *    written as an empty key, since keycraft's corpus reader never counts
  *    white space. The licence notice of the source travels with the data.
  * ==============================================================================
@@ -140,7 +140,9 @@ function build(keycraftDir) {
 function main(keycraftDir) {
 	if (!keycraftDir || !fs.existsSync(path.join(keycraftDir, 'data', 'layouts')))
 		throw new Error(
-			'usage: node tools/build/import-keycraft-layouts.cjs <checkout of rbscholtus/keycraft>'
+			repoPaths.expand(
+				'usage: node {tools.build}/import-keycraft-layouts.cjs <checkout of rbscholtus/keycraft>'
+			)
 		);
 	const document = build(keycraftDir);
 	fs.writeFileSync(OUT_PATH, `${JSON.stringify(document, null, '\t')}\n`);

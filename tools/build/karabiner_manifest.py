@@ -9,12 +9,13 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 
-MANIFEST = (
-    Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/src/macos/vendor/karabiner-elements/manifest.json"
-)
+MANIFEST = repo_root() / rel("ergoptia.macos", "vendor/karabiner-elements/manifest.json")
 FIELDS = ("version", "file_name", "sha256", "source_url")
 # The DMG's size in bytes: onboarding shows the download's progress against it
 # and refuses a transfer of any other size before its checksum runs.

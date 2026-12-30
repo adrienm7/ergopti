@@ -9,7 +9,7 @@
 # printed "unknown". Every package build stamps the commit into the root of the
 # shared tree it ships; both Lua drivers read it through
 # common/diagnostics/engine/snapshot.lua (BUILD_STAMP_FILE, BUILD_STAMP_COMMIT_KEY),
-# whose values tools/test/test-package-builds-stamp-commit.cjs pins to the two
+# whose values {tools.test}/test-package-builds-stamp-commit.cjs pins to the two
 # constants below. The Windows build stamps BUNDLE_COMMIT in infra/bundle.ahk.
 #
 # The commit is ERGOPTI_BUILD_COMMIT when set (CI passes github.sha), else the
@@ -30,11 +30,11 @@
 # its reports name the commit without claiming a release.
 #
 # Usage:
-#   bash tools/build/write_build_stamp.sh write  <shared tree directory>
-#   bash tools/build/write_build_stamp.sh write-checkout <shared tree directory>
-#   bash tools/build/write_build_stamp.sh verify <shared tree directory>
-#   bash tools/build/write_build_stamp.sh read-version <shared tree directory>
-#   bash tools/build/write_build_stamp.sh path <shared tree directory>
+#   bash <this file> write  <shared tree directory>
+#   bash <this file> write-checkout <shared tree directory>
+#   bash <this file> verify <shared tree directory>
+#   bash <this file> read-version <shared tree directory>
+#   bash <this file> path <shared tree directory>
 
 set -euo pipefail
 

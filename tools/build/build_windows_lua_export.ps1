@@ -9,9 +9,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
-$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
-$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\common'
+$BuildRoot = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'build/native/lua_export')
+$NativeSource = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'platform/script_native')
+$SharedRoot = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared')
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
@@ -177,7 +177,7 @@ Confirm-LuaHost 'words_host' $WordFingerprint
 # The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded.
 Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
 if ($Publish) {
-	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
+	$Vendor = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor')
 	foreach ($Name in @('ergopti_lua_export', 'words_host')) {
 		foreach ($Extension in @('.exe', '.json')) {
 			Copy-Item -LiteralPath (Join-Path $BuildRoot ($Name + $Extension)) -Destination (Join-Path $Vendor ($Name + $Extension))

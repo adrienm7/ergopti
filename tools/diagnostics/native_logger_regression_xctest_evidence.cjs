@@ -4,6 +4,7 @@
 /** Exact logger22+directory13 (the seven topical-view cases retired with the topical sub-files,
  * 2026-11-25; the scope keeps its historical forty-two name); no daemon or full-package qualification. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -61,17 +62,17 @@ const NAMES = Object.freeze(
 );
 const FILTER = "--filter '(^|[.])(LoggerDatagramWorkerTests|OwnedLogDirectoryTests)([/.]|$)'";
 const INPUTS = Object.freeze([
-	'.github/workflows/ci-macos.yml',
-	'tools/diagnostics/native_logger_regression_xctest_evidence.cjs',
-	'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
-	'tools/diagnostics/swift_xctest_evidence.cjs',
-	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/diagnostics/item36_xctest_evidence.cjs',
-	'tools/lib/closed-json.cjs',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift',
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift'
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+	repoPath('{tools}/diagnostics/item36_xctest_evidence.cjs'),
+	repoPath('{tools.lib}/closed-json.cjs'),
+	repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift'),
+	repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift'),
+	repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift'),
+	repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift')
 ]);
 
 function evaluate(text, swiftStatus, captureStatus) {
@@ -216,7 +217,7 @@ function sourceReceipt(repository, epoch) {
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
 	for (const [suite, methods] of Object.entries(METHODS)) {
-		const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
+		const relative = `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${suite}.swift`;
 		if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');
 		const actual = [
 			...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

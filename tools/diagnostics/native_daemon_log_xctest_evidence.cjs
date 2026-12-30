@@ -3,6 +3,7 @@
 
 /** Independent exact seven-case logging scope; no packaged daemon qualification. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -121,12 +122,12 @@ function sourceReceipt(repository, epoch) {
 	const original = originalSourceReceipt(repository, admitted.candidate);
 	const sources = { ...original.sources };
 	for (const relative of [
-		'.github/workflows/ci-macos.yml',
-		'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
-		'tools/diagnostics/swift_xctest_evidence.cjs',
-		'tools/diagnostics/native_pac_source_evidence.cjs',
-		'tools/diagnostics/item36_xctest_evidence.cjs',
-		'tools/lib/closed-json.cjs'
+		repoPath('{github.workflows}/ci-macos.yml'),
+		repoPath('{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+		repoPath('{tools}/diagnostics/item36_xctest_evidence.cjs'),
+		repoPath('{tools.lib}/closed-json.cjs')
 	]) {
 		execFileSync('git', ['ls-files', '--error-unmatch', '--', relative], {
 			cwd: repository,
@@ -136,8 +137,9 @@ function sourceReceipt(repository, epoch) {
 		if (!fs.lstatSync(file).isFile()) throw new Error('Logging source refused.');
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
-	const relative =
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift';
+	const relative = repoPath(
+		'{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift'
+	);
 	if (!Object.hasOwn(sources, relative)) throw new Error('Logging tests unavailable.');
 	const text = fs.readFileSync(path.join(repository, relative), 'utf8');
 	const head = `final class ${CLASS}: XCTestCase {`;

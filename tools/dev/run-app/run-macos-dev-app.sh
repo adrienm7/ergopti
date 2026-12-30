@@ -5,27 +5,29 @@
 # MODULE: macOS developer app runner
 # DESCRIPTION:
 # Builds Ergoptia.app in developer source mode and opens it: its launcher
-# runs the Lua of this clone (apps/ergoptia/src/macos), so a saved .lua edit
+# runs the Lua of this clone ({ergoptia.macos}), so a saved .lua edit
 # reloads the driver and the menu's Reload picks it up. A stock Hammerspoon can
 # no longer run the driver (core/lifecycle/engine/reload/instance_admission.lua), so this replaces
 # the former ~/.hammerspoon bootstrap installer.
 #
 # USAGE:
-#   bash tools/dev/run-app/run-macos-dev-app.sh             build, then open
-#   bash tools/dev/run-app/run-macos-dev-app.sh --open-only open the developer app built before
+#   bash <this file>             build, then open
+#   bash <this file> --open-only open the developer app built before
 #
 # Rebuild after a change to the Swift launcher, a native helper or LuaSocket;
 # a Lua or common edit needs no rebuild.
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/_generated/paths.env"
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
 fail() { printf '[macos-dev-app] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -38,7 +40,7 @@ case "$#:${1:-}" in
 	*) fail "Expected no argument or --open-only." ;;
 esac
 
-DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/macos"
+DRIVER_ROOT="$REPO_ROOT/${P_ERGOPTIA_MACOS}"
 
 [ "$(uname -s)" = Darwin ] || fail "The developer app is built and run on macOS only."
 [ -f "$DRIVER_ROOT/init.lua" ] \
@@ -99,7 +101,7 @@ if [ "$open_only" = false ]; then
 	# The host slice alone: a two-slice launcher needs Xcode, and a developer app
 	# runs only here. ERGOPTI_LAUNCHER_ARCHS=universal keeps both on an Xcode Mac.
 	ERGOPTI_DEV_SOURCE=1 ERGOPTI_LAUNCHER_ARCHS="${ERGOPTI_LAUNCHER_ARCHS:-native}" \
-		bash "$REPO_ROOT/tools/build/build_macos_app.sh"
+		bash "$REPO_ROOT/${P_TOOLS_BUILD}/build_macos_app.sh"
 fi
 [ -d "$APP_PATH" ] || fail "No developer app at $APP_PATH; run without --open-only first."
 recorded="$(plutil -extract "$ERGOPTI_DEV_SOURCE_PLIST_KEY" raw -o - "$APP_PATH/Contents/Info.plist" 2>/dev/null)" \
@@ -112,20 +114,20 @@ recorded="$(plutil -extract "$ERGOPTI_DEV_SOURCE_PLIST_KEY" raw -o - "$APP_PATH/
 # (reused while those sources are unchanged), so the developer app needs no
 # published release; a failure names its cause and never blocks the driver.
 catalogue_status=0
-python3 "$REPO_ROOT/tools/dev/run-app/stage-macos-dev-ollama-catalogue.py" || catalogue_status=$?
+python3 "$REPO_ROOT/${P_TOOLS}/dev/run-app/stage-macos-dev-ollama-catalogue.py" || catalogue_status=$?
 [ "$catalogue_status" -eq 0 ] \
 	|| log "WARNING: the managed Ollama was not built from this clone's pinned sources (exit $catalogue_status, reason above); the owned Ollama install stays unavailable until this runs again."
 
 # The bundled droplets open from the clone too, where no compiled AppleScript is
 # committed; a failure names its script and never blocks the driver.
-python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" compile "$DRIVER_ROOT/apps" \
+python3 "$REPO_ROOT/${P_TOOLS_BUILD}/compile-macos-applescripts.py" compile "$DRIVER_ROOT/apps" \
 	|| log "WARNING: an AppleScript of the clone was not compiled (reason above); its app stays unavailable."
 
 open "$APP_PATH"
 log "Opened $APP_PATH; its Lua runs from $DRIVER_ROOT."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
-field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/common")" \
+field_paths="$(python3 "$REPO_ROOT/${P_TOOLS}/dev/field-report/field-report-paths.py" "$REPO_ROOT/${P_ERGOPTIA_SHARED}")" \
 	|| fail "Cannot resolve the driver folders from app_dirs.toml."
 eval "$field_paths"
 log "Launcher trail: $LOG_DEFAULT_DIR/$LOG_LAUNCHER (look for 'developer source mode')."

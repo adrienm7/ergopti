@@ -307,7 +307,7 @@ function generateAppcast(env, options = {}) {
 		options.pubDate ??
 		command(options.execute ?? execute, 'git', [
 			'-C',
-			path.resolve(__dirname, '..', '..'),
+			require('../lib/repo-paths.cjs').REPO_ROOT,
 			'show',
 			'-s',
 			'--format=%cD',

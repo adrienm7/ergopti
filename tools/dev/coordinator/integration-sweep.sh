@@ -11,7 +11,7 @@
 # It reports; it never changes the tree.
 #
 # USAGE:
-#   bash tools/dev/coordinator/integration-sweep.sh <output-dir> [jobs]
+#   bash <this file> <output-dir> [jobs]
 #
 # Pinned Ruff 0.15.8 and Node 22 must be first on PATH (the commit hook needs
 # them too). As root, the known host-only reds of TODO.md
@@ -19,6 +19,8 @@
 # ==============================================================================
 
 set -uo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/_generated/paths.env"
 
 [ "$#" -ge 1 ] || { echo "usage: $0 <output-dir> [jobs]" >&2; exit 64; }
 OUT="$1"
@@ -29,7 +31,7 @@ cd "$ROOT" || exit 1
 
 echo "base $(git rev-parse --short=10 HEAD)"
 npm run -s gen:check >/dev/null 2>&1 && echo "ok gen:check" || echo "FAIL gen:check"
-node tools/lint/format.cjs --check >/dev/null 2>&1 && echo "ok format" || echo "FAIL format"
+node ${P_TOOLS_LINT}/format.cjs --check >/dev/null 2>&1 && echo "ok format" || echo "FAIL format"
 
 # A private HOME and runtime dir keep the checks off the real profile.
 HOME_DIR="$(mktemp -d "$OUT/home.XXXX")"
@@ -38,7 +40,7 @@ export XDG_RUNTIME_DIR
 chmod 700 "$XDG_RUNTIME_DIR"
 
 jq -r '.checks[] | select(.cmd|test("NODE|node")) | select(.args|length==1) | .args[0]' \
-	tools/test/features/*/suite.json | sort -u > "$OUT/node-checks.txt"
+	${P_TOOLS_TEST}/features/*/suite.json | sort -u > "$OUT/node-checks.txt"
 HOME="$HOME_DIR" xargs -P"$JOBS" -I{} sh -c 'timeout 900 node {} >/dev/null 2>&1 || echo "{}"' \
 	< "$OUT/node-checks.txt" | sort > "$OUT/node-reds.txt"
 echo "node checks red under load:"
@@ -50,12 +52,12 @@ while IFS= read -r check; do
 	fi
 done < "$OUT/node-reds.txt"
 
-(cd apps/ergoptia/src/linux && HOME="$HOME_DIR" timeout 2400 luajit tests/run.lua > "$OUT/linux.log" 2>&1)
+(cd ${P_ERGOPTIA_LINUX} && HOME="$HOME_DIR" timeout 2400 luajit tests/run.lua > "$OUT/linux.log" 2>&1)
 echo "linux:"
 grep -E '^  - ' "$OUT/linux.log" | cut -c1-140
 
 # One process per group: a single macOS suite process slows down progressively.
-cd apps/ergoptia/src/macos || exit 1
+cd ${P_ERGOPTIA_MACOS} || exit 1
 for group in meta core modules menu_llm menu_input ui other integration; do
 	HOME="$(mktemp -d "$OUT/home.XXXX")" timeout 1500 lua tests/run.lua --module="$group" > "$OUT/mac-$group.log" 2>&1
 	echo "mac $group rc=$? $(grep -E '^Passed|^Failed' "$OUT/mac-$group.log" | tr '\n' ' ')"

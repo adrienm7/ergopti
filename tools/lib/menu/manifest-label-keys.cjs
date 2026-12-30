@@ -5,7 +5,7 @@
  * MODULE: Manifest Label Candidate Keys
  * DESCRIPTION:
  * JavaScript port of `_MenuLabelCandidateKeys` in
- * `apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk`: the ordered
+ * `{ergoptia.windows}/menu/engine/manifest_descriptions.ahk`: the ordered
  * locale keys a manifest entry's label is looked up under. The locale files
  * store many feature labels in a folded form (`layout.ergopti_base` ->
  * `layout.ergoptibase`), so a manifest `description_key` alone does not name
@@ -23,11 +23,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 
 // The generated Windows manifest is the table the AHK resolver itself walks.
-const MANIFEST_RELATIVE = 'apps/ergoptia/src/windows/_generated/features_manifest.ahk';
+const MANIFEST_RELATIVE = repoPath('{ergoptia.windows}/_generated/features_manifest.ahk');
 
 /**
  * Removes underscores from every dotted segment, keeping the dots.

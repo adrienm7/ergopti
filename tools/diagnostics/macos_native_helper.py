@@ -11,6 +11,9 @@ import sys
 
 import macos_engine
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 
 def digest(path):
     """Hash artifact bytes without retaining a second in-memory copy."""
@@ -20,8 +23,8 @@ def digest(path):
 
 def source_identity():
     """Bind a reusable helper to its actual shared source inputs, not unrelated commits."""
-    root = Path(__file__).resolve().parents[2]
-    launcher = "apps/ergoptia/src/macos/launcher/"
+    root = repo_root()
+    launcher = rel("ergoptia.macos", "launcher/")
     required = [
         launcher + name
         for name in (

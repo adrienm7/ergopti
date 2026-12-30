@@ -6,25 +6,26 @@ The launch diagnostics seed and inspect the folders the packaged application
 writes: the logs folder, the configuration folder and the paths.toml beside
 them. Spelling those paths here would drift the day a folder moves, so each
 one comes from common/core/fs/data/paths/app_dirs.toml, like the drivers'
-generated files and tools/dev/field-report/field-report-paths.py.
+generated files and {tools}/dev/field-report/field-report-paths.py.
 """
 
 import json
 from pathlib import Path
 import tomllib
+import sys
 
-APP_DIRS = (
-    Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml"
-)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+APP_DIRS = repo_root() / rel("ergoptia.shared", "core/fs/data/paths/app_dirs.toml")
 
 with APP_DIRS.open("rb") as _handle:
     DATA = tomllib.load(_handle)
 
 # The application's names, from manifest/products.json: [app] names the fields.
-_APP = json.loads(
-    (Path(__file__).resolve().parents[2] / "manifest/products.json").read_text(encoding="utf-8")
-)["products"]["app"]["current"]
+_APP = json.loads((repo_root() / "manifest/products.json").read_text(encoding="utf-8"))["products"][
+    "app"
+]["current"]
 # The folder named after the application on macOS.
 FOLDER_NAME = _APP[DATA["app"]["folder_name_field"]]
 # The lower case folder the macOS configuration shares with the XDG convention.

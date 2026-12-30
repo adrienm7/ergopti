@@ -13,7 +13,7 @@ import macos_metrics_apps_page as probe
 import macos_tooltip_canvas as supervisor
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 # An ordinary page declaration for the source fixture; the probe takes the census
 # from whatever page it reads, and the actual page test below reads the real one.
@@ -413,7 +413,7 @@ class MetricsAppsPageControls(unittest.TestCase):
                 probe.validate_retirement(result)
 
     def test_source_manifest_uses_actual_declared_scripts_and_caller_query(self):
-        actual_repo = Path(__file__).resolve().parents[2]
+        actual_repo = repo_root()
         actual_sources, _ = probe.source_identity(actual_repo)
         alias = rel("lab.ui", "_generated/metrics_general_category_aliases.js")
         self.assertEqual(
@@ -465,7 +465,7 @@ class MetricsAppsPageControls(unittest.TestCase):
     def test_actual_repository_page_is_admitted(self):
         # The fixture above is a copy; the census must also hold for the real page,
         # which gained the generated category aliases in 81635a815a.
-        repo = Path(__file__).resolve().parents[2]
+        repo = repo_root()
         sources, digest = probe.source_identity(repo)
         self.assertEqual(len(digest), 64)
         self.assertTrue(
@@ -608,7 +608,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         app, scratch = self.root / "application", self.root / "outer-scratch"
         app.mkdir()
         scratch.mkdir()
-        repo = Path(__file__).resolve().parents[2]
+        repo = repo_root()
         with (
             patch.dict(sys.modules, {"PIL": SimpleNamespace(__version__="13.0.0")}),
             patch.object(supervisor.sys, "platform", "darwin"),

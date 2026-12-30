@@ -16,7 +16,7 @@
  *    them Logger.start(...) on a receiver named Logger, logger or log (the
  *    shared engines receive the logger as a port). The same counts apply.
  * 2. Lexical, not textual: comments and string literals are tokenized away by
- *    tools/lib/drivers/script-source.cjs, so a quoted "Logger.success(" or a commented
+ *    {tools.lib}/drivers/script-source.cjs, so a quoted "Logger.success(" or a commented
  *    call can never balance a real START.
  * 3. Definitions are not calls: the logger's own `LoggerStart(...) {` and
  *    `function Logger.start(` declare the API and are not counted.

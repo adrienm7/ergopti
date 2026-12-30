@@ -2,17 +2,16 @@
 
 /**
  * Keep the cross-agent skill catalogue byte-identical without making a second
- * directory authoritative. `.agents/skills` is canonical; `.claude/skills` is
+ * directory authoritative. `{agents}/skills` is canonical; `.claude/skills` is
  * a generated compatibility mirror for clients that do not discover the
  * Agent Skills directory yet.
  */
 
 'use strict';
 
+const { REPO_ROOT: DEFAULT_ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
-
-const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
 
 function fail(message) {
 	throw new Error(message);
@@ -22,7 +21,9 @@ function parseArgs(argv) {
 	const command = argv[0];
 	if (!['check', 'write', 'bootstrap-from-claude'].includes(command)) {
 		fail(
-			'usage: node tools/agents/sync-skills.cjs <check|write|bootstrap-from-claude> [--root <repo>]'
+			repoPath(
+				'usage: node {tools}/agents/sync-skills.cjs <check|write|bootstrap-from-claude> [--root <repo>]'
+			)
 		);
 	}
 	let root = DEFAULT_ROOT;
@@ -101,14 +102,14 @@ function syncTrees(source, target) {
 
 function run(argv) {
 	const { command, root } = parseArgs(argv);
-	const canonical = path.resolve(root, '.agents', 'skills');
+	const canonical = path.resolve(root, repoPath('{agents}'), 'skills');
 	const mirror = path.resolve(root, '.claude', 'skills');
 	assertSafeDirectory(root, canonical, 'canonical skill directory');
 	assertSafeDirectory(root, mirror, 'Claude mirror directory');
 
 	if (command === 'bootstrap-from-claude') {
 		if (listFiles(canonical).length > 0)
-			fail('bootstrap refused: .agents/skills is already non-empty');
+			fail(repoPath('bootstrap refused: {agents}/skills is already non-empty'));
 		const copied = syncTrees(mirror, canonical);
 		return { command, canonical, mirror, copied };
 	}

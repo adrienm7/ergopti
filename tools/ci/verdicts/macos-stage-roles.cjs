@@ -4,6 +4,7 @@
 /** Keeps the six visible Mac stages complete through exact source-bound stage receipts. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { parseClosedJson } = require('../../lib/closed-json.cjs');
@@ -177,7 +178,7 @@ function plan(stage, context) {
 	// Each managed-ollama-build cell runs the clean native source build of the
 	// managed-ollama-native cell of its architecture in the e2e-ollama-build job,
 	// which the E2E job needs (STAGE_JOBS); the sealed bytes travel through
-	// tools/ci/release/managed-ollama-handoff.cjs.
+	// {tools.ci}/release/managed-ollama-handoff.cjs.
 	// The Intel managed-ollama-native role runs as two cells: its XCTest cohorts
 	// ("xctest") beside the runtime receiving ("runtime"). Apple silicon keeps
 	// one cell that runs both.
@@ -796,7 +797,7 @@ function environmentContext() {
 	const profile = release === 'true' ? 'release' : 'ci';
 	const raw = execFileSync(
 		'python3',
-		['tools/diagnostics/macos_launch_gate.py', '--print-matrix', profile],
+		[repoPath('{tools}/diagnostics/macos_launch_gate.py'), '--print-matrix', profile],
 		{ encoding: 'utf8', timeout: 30000 }
 	);
 	assert.match(raw.trim(), /^scenarios=/);

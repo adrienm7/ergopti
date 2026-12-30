@@ -21,8 +21,8 @@
  *    variant list stops the build with every error listed.
  *
  * Usage:
- *   node tools/build/build-layouts-index.cjs          write index.json
- *   node tools/build/build-layouts-index.cjs --check  exit 1 when it drifted
+ *   node <this file>          write index.json
+ *   node <this file> --check  exit 1 when it drifted
  * ==============================================================================
  */
 
@@ -49,7 +49,7 @@ const REGISTRY_DIR = path.join(REPO_ROOT, ...LAYOUT_DEFAULTS.registry.folder.spl
 const INDEX_PATH = path.join(REGISTRY_DIR, LAYOUT_DEFAULTS.registry.index_file);
 
 // Ids a registry layout may not take: the composer's own id and the reference
-// layouts a composition can start from (packages/layout/editor/docs/layout-composer.md), which share
+// layouts a composition can start from ({editor}/docs/layout-composer.md), which share
 // the registry's namespace.
 const RESERVED_IDS = new Set([LAYOUT_DEFAULTS.composer.id]);
 {

@@ -40,6 +40,10 @@ import re
 import socket
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 # A token shorter than this would also mask ordinary words of the report.
 MIN_TOKEN_LENGTH = 3
@@ -578,7 +582,7 @@ def main():
             )
         if found:
             print(
-                "[identity-gate] Remove or redact it (tools/dev/field-report/field-report-redact.py) before committing.",
+                f"[identity-gate] Remove or redact it ({rel('tools')}/dev/field-report/field-report-redact.py) before committing.",
                 file=sys.stderr,
             )
         return 1 if found else 0

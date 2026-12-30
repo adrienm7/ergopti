@@ -3,6 +3,7 @@
 /** Build one Common row per declared feature and one row per additional suite. */
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -131,7 +132,7 @@ if (require.main === module) {
 		!(process.argv.length === 4 && command === 'select' && STAGES.includes(stage))
 	)
 		throw new Error(
-			'Usage: node tools/ci/scope/js-feature-matrix.cjs plan|select unit|integration'
+			repoPath('Usage: node {tools.ci}/scope/js-feature-matrix.cjs plan|select unit|integration')
 		);
 	if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT is required');
 	const context = { source: process.env.GITHUB_SHA, ref: process.env.GITHUB_REF };

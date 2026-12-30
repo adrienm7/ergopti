@@ -7,12 +7,13 @@ param(
     [string]$Runtime = 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe'
 )
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 if (!$IsWindows) { throw 'The native Notepad receiving diagnostic requires Windows.' }
 if (!$Interactive) { throw 'Pass -Interactive only when foreground testing is authorized and the keyboard is idle.' }
 $Repository = (Resolve-Path -LiteralPath $Repository).Path
 $ProbeRoot = Join-Path $Repository ('build/.codex-notepad-work/notepad-callers-' + [Guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($ProbeRoot) | Out-Null
-$WorkerDll = Join-Path $Repository 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll'
+$WorkerDll = Join-Path $Repository (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor/ergopti_nav_owner.dll')
 $SeedName = 'owned-notepad-' + [Guid]::NewGuid().ToString('N') + '.txt'
 $SeedPath = Join-Path $ProbeRoot $SeedName
 $Launcher = $null
@@ -30,7 +31,7 @@ function ConvertTo-AhkLiteral([string]$Value) {
 }
 
 function New-OwnedRunner {
-    $WindowsRoot = [IO.Path]::GetFullPath((Join-Path $Repository 'apps/ergoptia/src/windows'))
+    $WindowsRoot = [IO.Path]::GetFullPath((Join-Path $Repository (Get-RepoRel -Id 'ergoptia.windows')))
     $SharedModulesRoot = [IO.Path]::GetFullPath((Join-Path $WindowsRoot '../common'))
     $TestsRoot = Join-Path $WindowsRoot 'tests'
     $RunnerPath = Join-Path $TestsRoot 'run_all.ahk'

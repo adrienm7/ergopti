@@ -17,7 +17,10 @@ from unittest.mock import patch
 from permission_observation import OPERATION, PermissionProtocol, PermissionQuery
 from run_signed_query_probe import QueryProtocol, Refused, SignedQuery
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+sys.path.insert(0, str(repo_root()))
 from tools.lib.host.host_capabilities import require_symlinks  # noqa: E402
 
 
@@ -268,7 +271,7 @@ class PermissionAdmissionControls(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
-        relative = "tools/diagnostics/program_actions/permission_observation.py"
+        relative = rel("tools", "diagnostics/program_actions/permission_observation.py")
         target = root / relative
         target.parent.mkdir(parents=True)
         raw = (
@@ -380,19 +383,19 @@ class PermissionAdmissionControls(unittest.TestCase):
     def test_source_census_explicitly_enrolls_decoder_and_independent_tests(self):
         import run_signed_query_probe as probe
 
-        native = "apps/ergoptia/src/macos/launcher/Sources/Main.swift"
+        native = rel("ergoptia.macos", "launcher/Sources/Main.swift")
         with patch.object(probe.subprocess, "check_output", return_value=(native + "\n").encode()):
             selected = probe.source_paths(Path("unused"), "a" * 40)
         self.assertEqual(
             set(selected),
             {
                 native,
-                "tools/diagnostics/program_actions/run_signed_query_probe.py",
-                "tools/diagnostics/program_actions/permission_observation.py",
-                "tools/diagnostics/program_actions/test_permission_observation.py",
-                "tools/diagnostics/macos_owned_process.py",
-                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
+                rel("tools", "diagnostics/program_actions/run_signed_query_probe.py"),
+                rel("tools", "diagnostics/program_actions/permission_observation.py"),
+                rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
+                rel("tools", "diagnostics/macos_owned_process.py"),
+                rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts_native.lua"),
+                rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts.lua"),
             },
         )
 
@@ -418,9 +421,9 @@ class PermissionMainAdmissionControls(unittest.TestCase):
             source_root = Path(__file__).parent
             inputs = {}
             for relative in (
-                "tools/diagnostics/program_actions/run_signed_query_probe.py",
-                "tools/diagnostics/program_actions/permission_observation.py",
-                "tools/diagnostics/program_actions/test_permission_observation.py",
+                rel("tools", "diagnostics/program_actions/run_signed_query_probe.py"),
+                rel("tools", "diagnostics/program_actions/permission_observation.py"),
+                rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
             ):
                 inputs[relative] = (source_root / Path(relative).name).read_bytes()
             # Controlled direct-child owner has no descendants; no Darwin ABI proof.
@@ -430,15 +433,15 @@ class PermissionMainAdmissionControls(unittest.TestCase):
                 inspect.getsource(ControlledGroup)
                 + "\nOwnedProcessGroup = ControlledGroup\ndef NativeProcessGroups(): return object()\n"
             )
-            inputs["tools/diagnostics/macos_owned_process.py"] = (
+            inputs[rel("tools", "diagnostics/macos_owned_process.py")] = (
                 "import os\n" + owner_code
             ).encode()
             for relative in (
-                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
-                "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
+                rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts.lua"),
+                rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts_native.lua"),
             ):
                 inputs[relative] = b"controlled tracked adapter"
-            native = "apps/ergoptia/src/macos/launcher/Sources/Main.swift"
+            native = rel("ergoptia.macos", "launcher/Sources/Main.swift")
             inputs[native] = b"controlled tracked native input"
             for relative, raw in inputs.items():
                 destination = root / relative
@@ -466,7 +469,9 @@ class PermissionMainAdmissionControls(unittest.TestCase):
             if change_helper:
                 script += "if sys.argv[2] == 'permission-observation':\n    from pathlib import Path\n    p=Path(__file__)\n    p.write_bytes(p.read_bytes()+b'\\n')\n"
             if change_source:
-                decoder = root / "tools/diagnostics/program_actions/permission_observation.py"
+                decoder = root / rel(
+                    "tools", "diagnostics/program_actions/permission_observation.py"
+                )
                 script += (
                     "if sys.argv[2] == 'permission-observation':\n    from pathlib import Path\n    p=Path("
                     + repr(str(decoder))
@@ -487,7 +492,7 @@ class PermissionMainAdmissionControls(unittest.TestCase):
             if invalid_receipt:
                 receipt["source_hashes"] = dict(hashes)
                 del receipt["source_hashes"][
-                    "tools/diagnostics/program_actions/permission_observation.py"
+                    rel("tools", "diagnostics/program_actions/permission_observation.py")
                 ]
             resource = app / "Contents/Resources/automation-query-build.json"
             resource.parent.mkdir(parents=True)

@@ -43,7 +43,7 @@
  * A field this generator does not know would otherwise be dropped on the floor,
  * which is how a declaration comes to promise something no driver does.
  *
- * USAGE:  node tools/codegen/actions/codegen-action-catalogue.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -59,7 +59,7 @@ const { appPath } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { renderRefused } = require('../../lib/features/refused-actions.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const ENGLISH_LOCALE = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');
 
@@ -76,9 +76,9 @@ const DRIVER_NAMES = { ahk: 'Windows', hs: 'macOS', linux: 'Linux' };
 
 /** Driver key -> generated file, relative to the repository root. */
 const OUTPUTS = {
-	hs: 'apps/ergoptia/src/macos/_generated/action_catalogue.lua',
-	linux: 'apps/ergoptia/src/linux/_generated/action_catalogue.lua',
-	ahk: 'apps/ergoptia/src/windows/_generated/action_catalogue.ahk'
+	hs: repoPaths.expand('{ergoptia.macos}/_generated/action_catalogue.lua'),
+	linux: repoPaths.expand('{ergoptia.linux}/_generated/action_catalogue.lua'),
+	ahk: repoPaths.expand('{ergoptia.windows}/_generated/action_catalogue.ahk')
 };
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];

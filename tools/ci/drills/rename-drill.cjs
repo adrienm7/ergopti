@@ -7,7 +7,7 @@
  * Proves on every CI run that the repository survives a folder move (restructure
  * plan section 1.8): exports HEAD to a scratch folder, makes it a Git
  * repository, moves every movable root to a throwaway place with
- * tools/maintainer/move-folder.cjs, regenerates, then runs the path ratchet, the
+ * {tools.maintainer}/move-folder.cjs, regenerates, then runs the path ratchet, the
  * site build and a fast subset of Node gates in the scratch copy.
  *
  * TWO WAYS TO MOVE:
@@ -35,7 +35,7 @@
  * per OS, the folder-migration tests, which must move the folders of the
  * replaced name with no other edit.
  *
- * USAGE: node tools/ci/drills/rename-drill.cjs [--scratch <dir>] [--skip-build] [--list]
+ * USAGE: node <this file> [--scratch <dir>] [--skip-build] [--list]
  *                                       [--product]
  *                                       [--platform windows|macos] [--emit <tar>]
  *        (the same script) --moved <tar> --platform windows|macos

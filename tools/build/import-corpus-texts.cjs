@@ -9,7 +9,7 @@
  * its START and END markers, without the Project Gutenberg header, licence
  * footer or name; a Wikisource work as the paragraphs of its listed page
  * revisions. The layout analysis codegen counts them like any built-in text.
- * USAGE: node tools/build/import-corpus-texts.cjs [--only <output>] [--archive-dir <dir>]
+ * USAGE: node <this file> [--only <output>] [--archive-dir <dir>]
  *
  * FEATURES & RATIONALE:
  * 1. Pinned input: a download whose SHA-256 is not the pin's is refused before

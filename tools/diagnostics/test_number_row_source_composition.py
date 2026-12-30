@@ -16,6 +16,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 parser = argparse.ArgumentParser(description=__doc__)
 for name in (
     "repo",
@@ -43,7 +46,7 @@ for name, path in (
     expected = (
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094"
         if name == "keyboard_geometry_xctest_receipt"
-        else "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"
+        else "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9"
     )
     data = path.read_bytes()
     if path.is_symlink() or not path.is_file() or hashlib.sha256(data).hexdigest() != expected:
@@ -291,8 +294,10 @@ class CompositionControls(unittest.TestCase):
         self.assertEqual(
             {row["path"] for row in approval["approvals"]},
             {
-                "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-                "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+                rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift"),
+                rel(
+                    "ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift"
+                ),
             },
         )
         proof = subject.verify_composed_projection(

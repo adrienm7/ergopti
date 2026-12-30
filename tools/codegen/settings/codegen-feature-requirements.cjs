@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Declarations only: the table shows what the manifest declares. That the
- *    declarations match the code is tools/test/test-feature-requirements.cjs's
+ *    declarations match the code is {tools.test}/test-feature-requirements.cjs's
  *    job, which also fails when this file is stale.
  * 2. `--check` compares instead of writing, for a gate that must not edit.
  * ==============================================================================
@@ -18,6 +18,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const Requirements = require('../../lib/features/feature-requirements.cjs');
@@ -32,7 +33,7 @@ if (check) {
 		: null;
 	if (current !== rendered) {
 		console.error(
-			`${relative} is stale: run node tools/codegen/settings/codegen-feature-requirements.cjs`
+			`${relative} is stale: run node ${repoPath('{tools.codegen}')}/settings/codegen-feature-requirements.cjs`
 		);
 		process.exit(1);
 	}

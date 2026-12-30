@@ -21,9 +21,9 @@
  * prerelease (v1.0.10-dev.179 after v1.0.10, 2026-11-26). The feeds are chosen
  * by the same pick rule the in-app updaters apply to the release list.
  *
- * USAGE:  node tools/build/release-channel.cjs <tag>
+ * USAGE:  node <this file> <tag>
  *         Exits 1, printing nothing on stdout, when no channel owns the tag.
- *         node tools/build/release-channel.cjs feeds <tag> [<listed tag>...]
+ *         node <this file> feeds <tag> [<listed tag>...]
  *         Prints, one per line in registry order, the sparkle_feed of every
  *         channel whose latest release among <tag> and the listed tags is
  *         <tag>, so an older release never replaces a newer one's feed.
@@ -33,13 +33,13 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { pathToFileURL } = require('url');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const REGISTRY_PATH = path.join(SHARED, 'updater', 'data', 'channels.json');
 const MATCHER_PATH = path.join(SHARED, 'ui', 'update_channels.js');
 const VERSION_PATH = path.join(SHARED, 'updater', 'data', 'version.js');
@@ -83,7 +83,9 @@ async function loadCompare() {
 async function main(args) {
 	if (args[0] === 'feeds') {
 		if (args.length < 2 || args[1] === '') {
-			console.error('usage: node tools/build/release-channel.cjs feeds <tag> [<listed tag>...]');
+			console.error(
+				repoPath('usage: node {tools.build}/release-channel.cjs feeds <tag> [<listed tag>...]')
+			);
 			return 1;
 		}
 		const feeds = feedsFor(args[1], args.slice(2), await loadCompare());
@@ -95,7 +97,7 @@ async function main(args) {
 		return 0;
 	}
 	if (args.length !== 1 || args[0] === '') {
-		console.error('usage: node tools/build/release-channel.cjs <tag>');
+		console.error(repoPath('usage: node {tools.build}/release-channel.cjs <tag>'));
 		return 1;
 	}
 	const tag = args[0];

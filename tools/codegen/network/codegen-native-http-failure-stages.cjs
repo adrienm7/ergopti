@@ -1,14 +1,14 @@
 // tools/codegen/network/codegen-native-http-failure-stages.cjs
 // Closed passive failed-frame diagnostics, generated from one protocol authority.
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
-const ROOT = path.resolve(__dirname, '../../..');
-const SOURCE = 'apps/ergoptia/src/common/core/network/data/native_http_failure_stages.json';
+const SOURCE = repoPath('{ergoptia.shared}/core/network/data/native_http_failure_stages.json');
 const OUTPUTS = {
-	swift: 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
-	python: 'apps/ergoptia/src/macos/core/network/adapters/native_http.py',
-	go: 'apps/ergoptia/src/common/core/network/native/go/native_http/transport.go'
+	swift: repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift'),
+	python: repoPath('{ergoptia.macos}/core/network/adapters/native_http.py'),
+	go: repoPath('{ergoptia.shared}/core/network/native/go/native_http/transport.go')
 };
 const MARKER = 'GENERATED NATIVE HTTP FAILURE STAGES';
 

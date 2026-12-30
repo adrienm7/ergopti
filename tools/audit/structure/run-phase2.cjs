@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Step Runner
  * DESCRIPTION:
- * Applies the steps of docs/design/structure-plan.md in order, one commit per
+ * Applies the steps of {docs}/design/structure-plan.md in order, one commit per
  * step, so the day of phase 2 is one mechanical command. Each step:
  *   1. the derived pins of the tree before the step (repin.cjs --derive-out),
  *      then apply-step.cjs <step> --apply, in a fresh process: the tools
@@ -26,7 +26,7 @@
  * every staged path is one this run wrote. It never pushes.
  *
  * USAGE:
- *   ERGOPTI_STRUCTURE_PHASE=2 node tools/audit/structure/run-phase2.cjs
+ *   ERGOPTI_STRUCTURE_PHASE=2 node <this file>
  *     [--from <step>] [--to <step>] [--gate "<command>"]... [--receipt <file>]
  *     [--no-commit]
  *   <step> is a step key (common, core/logger, gestures, …) as --list prints.
@@ -35,13 +35,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
 const Repin = require('./repin.cjs');
 const { pathBatches } = require('./apply-step.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const APPLY = path.join('tools', 'audit', 'structure', 'apply-step.cjs');
 const REPIN = path.join('tools', 'audit', 'structure', 'repin.cjs');
 const MAX_SETTLE_ROUNDS = 3;
@@ -255,11 +255,11 @@ function runStep(key, opts) {
 	// A rewritten path changes the width of a section title, and the
 	// formatter re-wraps what a longer path pushed over the line.
 	action('banners', process.execPath, [
-		'tools/lint/lint-conventions.js',
+		repoPath('{tools.lint}/lint-conventions.js'),
 		'--fix-banners',
 		'--warn-only'
 	]);
-	action('format', process.execPath, ['tools/lint/format.cjs', '--write']);
+	action('format', process.execPath, [repoPath('{tools.lint}/format.cjs'), '--write']);
 	// The content pins of every file the step changed (repin.cjs), every leaf
 	// generator, then the domain build with its drift check; again until the
 	// pins hold, since a generator may copy a pin and a pin may name an output.
@@ -288,7 +288,11 @@ function runStep(key, opts) {
 	const bounds = action(
 		'folder bounds',
 		process.execPath,
-		['tools/test/test-structure-folder-bounds.cjs', '--update-baseline', '--allow-rise'],
+		[
+			repoPath('{tools.test}/test-structure-folder-bounds.cjs'),
+			'--update-baseline',
+			'--allow-rise'
+		],
 		{ env: { ERGOPTI_STRUCTURE_PHASE: '2' } }
 	);
 	// The driver tree parity ratchet (I1) counts directories old and new trees
@@ -296,7 +300,7 @@ function runStep(key, opts) {
 	const parity = action(
 		'tree parity',
 		process.execPath,
-		['tools/test/test-driver-tree-parity.cjs', '--update-baseline', '--allow-rise'],
+		[repoPath('{tools.test}/test-driver-tree-parity.cjs'), '--update-baseline', '--allow-rise'],
 		{ env: { ERGOPTI_STRUCTURE_PHASE: '2' } }
 	);
 	// The shared literal inventory (Rule A) pairs the drivers' copies of one
@@ -305,7 +309,11 @@ function runStep(key, opts) {
 	const literals = action(
 		'shared literals',
 		process.execPath,
-		['tools/test/test-shared-literal-inventory.cjs', '--update-baseline', '--allow-rise'],
+		[
+			repoPath('{tools.test}/test-shared-literal-inventory.cjs'),
+			'--update-baseline',
+			'--allow-rise'
+		],
 		{ env: { ERGOPTI_STRUCTURE_PHASE: '2' } }
 	);
 	receipt.boundsRaised = [bounds.tail, parity.tail, literals.tail]
@@ -316,11 +324,11 @@ function runStep(key, opts) {
 	const after = unstagedPaths();
 	if (after.changed.length > 0) stagePaths(after.changed);
 	for (const [label, cmd, args] of [
-		['format check', process.execPath, ['tools/lint/format.cjs', '--check']],
+		['format check', process.execPath, [repoPath('{tools.lint}/format.cjs'), '--check']],
 		[
 			'convention lint',
 			process.execPath,
-			['tools/lint/lint-conventions.js', '--fail-on-violations']
+			[repoPath('{tools.lint}/lint-conventions.js'), '--fail-on-violations']
 		]
 	]) {
 		const r = run(cmd, args);

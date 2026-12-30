@@ -14,8 +14,12 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 SPEC = importlib.util.spec_from_file_location(
     "journal_physical_bridge", Path(__file__).with_name("hs274_persistence_test.py")
 )
@@ -85,7 +89,7 @@ class JournalAppendReceiptTests(unittest.TestCase):
                     lua,
                     temporary,
                     ROOT
-                    / "apps/ergoptia/src/macos/tests/fixtures/keystats/journal_append_receipt.lua",
+                    / rel("ergoptia.macos", "tests/fixtures/keystats/journal_append_receipt.lua"),
                 )
             self.assertEqual(receipt["logical_public_calls"], 1)
             self.assertEqual(receipt["raw_rows"], 1)

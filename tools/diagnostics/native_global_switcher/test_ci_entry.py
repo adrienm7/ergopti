@@ -9,6 +9,10 @@ import unittest
 from unittest.mock import patch
 
 import run_ci_probe
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 
 class CIEntry(unittest.TestCase):
@@ -38,11 +42,11 @@ class CIEntry(unittest.TestCase):
                         "--scratch",
                         str(output),
                         "--owner-library",
-                        str(canonical_root / "tools/diagnostics/macos_owned_process.py"),
+                        str(canonical_root / rel("tools", "diagnostics/macos_owned_process.py")),
                         "--inventory-library",
                         str(
                             canonical_root
-                            / "tools/diagnostics/native_hs_program_providers/run_native.py"
+                            / rel("tools", "diagnostics/native_hs_program_providers/run_native.py")
                         ),
                     ],
                 ),

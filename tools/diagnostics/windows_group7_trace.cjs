@@ -7,9 +7,9 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const U64_MAX = (1n << 64n) - 1n;
 const BACKENDS = ['SendEvent', 'SendInput'];
 const CHANNELS = ['hotif', 'hotkey', 'down', 'char', 'up'];
@@ -35,7 +35,7 @@ function keys(row, fields) {
 /** @returns {string} Marker derived from the production native declaration. */
 function expectedMarker() {
 	const header = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/src/windows/platform/native/nav_event_owner.h'),
+		repoAbs('ergoptia.windows', 'platform/native/nav_event_owner.h'),
 		'utf8'
 	);
 	const match = header.match(/^#define ERGOPTI_NAV_AHK_SEND_LEVEL_BASE (0x[0-9A-Fa-f]+)u$/m);

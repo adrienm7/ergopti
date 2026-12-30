@@ -5,7 +5,7 @@
  * MODULE: Literal Ratchet Engine
  * DESCRIPTION:
  * The shared engine of the repository-path and product-name ratchets
- * (tools/test/test-repo-path-literals.cjs, test-product-name-literals.cjs):
+ * ({tools.test}/test-repo-path-literals.cjs, test-product-name-literals.cjs):
  * scans every tracked text file outside the exempt globs with a per-file
  * counter, compares the counts with a committed per-file, per-kind baseline,
  * and fails when a count rises or when a fall was not written back.

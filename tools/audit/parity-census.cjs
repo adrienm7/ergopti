@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Platform Parity Census Reconciliation
  * DESCRIPTION:
- * Reconciles a source-area census (tools/audit/source-areas.py output) with the
- * dated parity campaigns under docs/audits/platform-parity/. For every census
+ * Reconciles a source-area census ({tools}/audit/source-areas.py output) with the
+ * dated parity campaigns under {docs.audits}/platform-parity/. For every census
  * area, and for every finer unit (the area plus the layer folder below it), it
  * records which campaigns named its files, the pinned source of the latest
  * one, and how far the sources drifted since that pin.
@@ -26,7 +26,7 @@
  * its lines. Both numbers choose the next campaign; they judge no module.
  *
  * USAGE:
- *   node tools/audit/parity-census.cjs --census <source-areas.json>
+ *   node <this file> --census <source-areas.json>
  *        [--previous <older source-areas.json>] [--output <reconciliation.json>]
  * ==============================================================================
  */
@@ -39,11 +39,11 @@ const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
 const { TREES_REL } = require('../lib/paths.cjs');
 const { patchParser } = require('./parity-patch.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
 
 const ROOT = REPO_ROOT;
 const BASE = `${TREES_REL}/`;
-const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
+const CAMPAIGNS_DIR = repoPath('{docs.audits}/platform-parity');
 // One name per driver plus common: a bare name past that is a common file
 // name (init.lua, README) and says nothing about the campaign's scope.
 const MAX_BARE_MATCHES = 4;
@@ -412,7 +412,7 @@ async function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
 		meaning:
 			'Lexical reconciliation of a source-area census with the dated parity campaigns: a campaign covers a file its Markdown names. Not proof of review. Drift ignores pure renames; behavioural lines leave out path-only hunks.',
 		census_sha: head,
-		tool: 'tools/audit/parity-census.cjs',
+		tool: repoPath('{tools}/audit/parity-census.cjs'),
 		campaigns: campaignRows,
 		areas: summarise(census, (area) => `${area.os}/${area.area}`, coverage, lines),
 		units: summarise(

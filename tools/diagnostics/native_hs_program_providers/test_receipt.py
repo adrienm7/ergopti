@@ -13,18 +13,21 @@ import unittest
 from unittest import mock
 import run_native as subject
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 SHA = "a" * 40
 NONCE = "b" * 32
 # These literal expected values are authored independently from runner constants.
 EXPECTED_FILES = (
-    "apps/ergoptia/src/macos/core/process/adapters/program_providers.lua",
-    "apps/ergoptia/src/macos/core/fs/engine/dir.lua",
-    "apps/ergoptia/src/common/apps/engine/program_providers.lua",
-    "apps/ergoptia/src/common/shortcuts/data/actions/program_providers.json",
-    "apps/ergoptia/src/common/settings/engine/program_parameter.lua",
-    "apps/ergoptia/src/common/core/text/engine/json.lua",
-    "apps/ergoptia/src/common/core/lifecycle/engine/compat/utf8.lua",
-    "tools/diagnostics/macos_owned_process.py",
+    rel("ergoptia.macos", "core/process/adapters/program_providers.lua"),
+    rel("ergoptia.macos", "core/fs/engine/dir.lua"),
+    rel("ergoptia.shared", "apps/engine/program_providers.lua"),
+    rel("ergoptia.shared", "shortcuts/data/actions/program_providers.json"),
+    rel("ergoptia.shared", "settings/engine/program_parameter.lua"),
+    rel("ergoptia.shared", "core/text/engine/json.lua"),
+    rel("ergoptia.shared", "core/lifecycle/engine/compat/utf8.lua"),
+    rel("tools", "diagnostics/macos_owned_process.py"),
 )
 EXPECTED_FULL = (
     "actual_native_runtime",
@@ -77,9 +80,9 @@ def packet():
 
 
 DIAGNOSTIC_FILES = (
-    "tools/diagnostics/native_hs_program_providers/fixture.lua",
-    "tools/diagnostics/native_hs_program_providers/fixture_shim.lua",
-    "tools/diagnostics/native_hs_program_providers/run_native.py",
+    rel("tools", "diagnostics/native_hs_program_providers/fixture.lua"),
+    rel("tools", "diagnostics/native_hs_program_providers/fixture_shim.lua"),
+    rel("tools", "diagnostics/native_hs_program_providers/run_native.py"),
 )
 DIAGNOSTIC_HASHES = {path: "d" * 64 for path in DIAGNOSTIC_FILES}
 

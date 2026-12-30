@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Scans every file the Windows bundle, the macOS app and the Linux packages
  * ship, and every tracked text file of the repository for an encoded
- * executable, against tools/ci/security/shipped-av-surface.json: the patterns
+ * executable, against {tools.ci}/security/shipped-av-surface.json: the patterns
  * antivirus heuristics read as a dropper or a loader (an executable encoded
  * in text, PowerShell download-and-run, encoded commands, runtime C#
  * compilation, hidden PowerShell windows, script-host objects, eval of
@@ -26,7 +26,7 @@
  * 3. Born from a field report: a user's scanner quarantined the extracted
  *    Windows bundle because a generated JavaScript file carried the layout
  *    installer as base64 (GT:JS.ScareCrow.3). Ergoptia.exe's own resource
- *    surface stays with tools/ci/security/windows-exe-av-surface.cjs.
+ *    surface stays with {tools.ci}/security/windows-exe-av-surface.cjs.
  * ==============================================================================
  */
 
@@ -38,7 +38,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const { expandShell } = require('../runner/paths-env.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const POLICY_PATH = path.join(__dirname, 'shipped-av-surface.json');
 
 // Executable magic numbers: PE (MZ), ELF, Mach-O 32/64 in both byte orders, and
@@ -244,7 +244,7 @@ function tracked(root, paths = []) {
 
 /** The Windows bundle: build_static_bundle.py --list, the bundle's own resolver. */
 function windowsFiles(root) {
-	const builder = path.join(root, 'tools', 'build', 'build_static_bundle.py');
+	const builder = path.join(root, repoPaths.expand('{tools.build}'), 'build_static_bundle.py');
 	// python3 first (ubuntu CI), then the Windows launcher and python; a
 	// candidate counts once --version runs (Windows' Store alias does not).
 	const python = [
@@ -268,7 +268,9 @@ function windowsFiles(root) {
 
 /** The macOS app: the stager's own payload resolution. */
 function macosFiles(root) {
-	const Payload = require(path.join(root, 'tools', 'build', 'macos-bundle-payload.cjs'));
+	const Payload = require(
+		path.join(root, repoPaths.expand('{tools.build}'), 'macos-bundle-payload.cjs')
+	);
 	const manifest = Payload.loadManifest(root);
 	return Payload.resolvePayload(manifest, Payload.trackedFiles(root, manifest)).files.map(
 		(file) => file.source
@@ -282,7 +284,10 @@ function macosFiles(root) {
  */
 function linuxFiles(root) {
 	const script = expandShell(
-		fs.readFileSync(path.join(root, 'tools', 'build', 'build-linux-driver.sh'), 'utf8')
+		fs.readFileSync(
+			path.join(root, repoPaths.expand('{tools.build}'), 'build-linux-driver.sh'),
+			'utf8'
+		)
 	).replace(/\\\n/g, ' ');
 	const variables = {
 		LINUX_SRC: repoPaths.rel('ergoptia.linux'),
@@ -309,7 +314,7 @@ function linuxFiles(root) {
 		}
 	}
 	const helpers = fs.readFileSync(
-		path.join(root, 'apps', 'ergoptia', 'src', 'linux', 'install', 'xkb_helpers.sh'),
+		path.join(root, repoPaths.expand('{ergoptia.linux}'), 'install', 'xkb_helpers.sh'),
 		'utf8'
 	);
 	// The checkout folders the helpers copy from, through the paths manifest.
@@ -334,7 +339,7 @@ function fileLists(root = ROOT) {
 		windows: windowsFiles(root),
 		// The AutoHotkey sources compiled into Ergoptia.exe (the tests folders
 		// stay out, as windows-exe-av-surface.cjs readSourceFiles reads them).
-		windows_script: tracked(root, ['apps/ergoptia/src/windows']).filter(
+		windows_script: tracked(root, [repoPaths.expand('{ergoptia.windows}')]).filter(
 			(file) => file.endsWith('.ahk') && !file.split('/').includes('tests')
 		),
 		macos: macosFiles(root),

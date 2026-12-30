@@ -34,7 +34,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
@@ -146,12 +146,12 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/common/_generated/config_template.toml',
-			'apps/ergoptia/src/windows/_generated/features_manifest.ahk',
-			'apps/ergoptia/src/windows/_generated/config_template.toml',
-			'apps/ergoptia/src/macos/_generated/features_manifest.lua',
-			'apps/ergoptia/src/macos/_generated/config_template.toml',
-			'apps/ergoptia/src/linux/_generated/config_template.toml'
+			repoPaths.expand('{ergoptia.shared}/_generated/config_template.toml'),
+			repoPaths.expand('{ergoptia.windows}/_generated/features_manifest.ahk'),
+			repoPaths.expand('{ergoptia.windows}/_generated/config_template.toml'),
+			repoPaths.expand('{ergoptia.macos}/_generated/features_manifest.lua'),
+			repoPaths.expand('{ergoptia.macos}/_generated/config_template.toml'),
+			repoPaths.expand('{ergoptia.linux}/_generated/config_template.toml')
 		]
 	},
 
@@ -172,8 +172,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/windows/_generated/terminators.ahk',
-			'apps/ergoptia/src/common/layouts/engine/layers/terminators_catalogue.lua'
+			repoPaths.expand('{ergoptia.windows}/_generated/terminators.ahk'),
+			repoPaths.expand('{ergoptia.shared}/layouts/engine/layers/terminators_catalogue.lua')
 		]
 	},
 	{
@@ -182,7 +182,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:prompt-builder:ahk');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['apps/ergoptia/src/windows/_generated/prompt_builder.ahk']
+		generated: [repoPaths.expand('{ergoptia.windows}/_generated/prompt_builder.ahk')]
 	},
 	{
 		name: 'codegen:feature-requirements — regenerate the feature requirements table',
@@ -198,7 +198,7 @@ const PIPELINE = [
 			const { ok, stderr } = runNpmScript('codegen:llm-profiles-data:ahk');
 			return { ok, detail: ok ? undefined : stderr };
 		},
-		generated: ['apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk']
+		generated: [repoPaths.expand('{ergoptia.windows}/_generated/llm_profiles_data.ahk')]
 	},
 	{
 		name: 'codegen:keycode-data:js — regenerate keycode_data.js (DC-1)',
@@ -215,8 +215,8 @@ const PIPELINE = [
 			return { ok, detail: ok ? undefined : stderr };
 		},
 		generated: [
-			'apps/ergoptia/src/common/menu/data/menu_manifest.json',
-			'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
+			repoPaths.expand('{ergoptia.shared}/menu/data/menu_manifest.json'),
+			repoPaths.expand('{ergoptia.shared}/menu/data/startup_tray_projection.ahk')
 		]
 	},
 
@@ -300,7 +300,7 @@ const PIPELINE = [
 			// reached WSL, which ran the build against /mnt/<drive> paths.
 			const result = spawnSync(
 				bashExecutable(),
-				['tools/build/build-linux-driver.sh', '--skip-smoke'],
+				[repoPaths.expand('{tools.build}/build-linux-driver.sh'), '--skip-smoke'],
 				{
 					cwd: ROOT,
 					encoding: 'utf8',

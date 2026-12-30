@@ -11,7 +11,7 @@ does not match its extension, or when its name table does not carry the family
 and PostScript names the manifest declares: the drivers select the face by them.
 
 Run it after replacing a WOFF2 source, then commit the files it writes. It needs
-`pip install fonttools brotli`; CI never runs it, tools/test/test-menu-font-faces.cjs
+`pip install fonttools brotli`; CI never runs it, {tools.test}/test-menu-font-faces.cjs
 checks the committed files without it.
 """
 

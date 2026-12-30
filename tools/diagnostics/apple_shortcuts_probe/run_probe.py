@@ -17,6 +17,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 LIMIT = 65536
 CONTRACT = "macos-shortcuts-discovery-probe"
 TARGET_BUNDLE = "com.apple.shortcuts.events"
@@ -431,7 +434,7 @@ def build_sdk_constants(root, output, native, ownership, evidence, source_bytes)
     No externally supplied image or receipt is accepted. The caller owns every
     lookup/compiler child through the unchanged native process-group owner.
     """
-    source = root / "tools/diagnostics/apple_shortcuts_probe/sdk_constants.c"
+    source = root / rel("tools", "diagnostics/apple_shortcuts_probe/sdk_constants.c")
     require(type(source_bytes) is bytes and source.read_bytes() == source_bytes)
     source_lease = lease_file(source, 65536)
     require(source_lease[2] == hashlib.sha256(source_bytes).hexdigest())
@@ -647,7 +650,7 @@ def main():
     require(sys.platform == "darwin" and sys.version_info >= (3, 13))
     require(re.fullmatch("[0-9a-f]{40}", args.source_sha) is not None)
     root = args.source_root.resolve()
-    owner_path = root / "tools/diagnostics/macos_owned_process.py"
+    owner_path = root / rel("tools", "diagnostics/macos_owned_process.py")
     script = Path(__file__).with_name("discover.js").resolve()
     constants_source = script.with_name("sdk_constants.c")
     source_files = (owner_path, Path(__file__).resolve(), script, constants_source)

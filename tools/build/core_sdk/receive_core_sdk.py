@@ -16,7 +16,10 @@ import signal
 import sys
 import time
 
-SOURCE_SHA = "be2779a29f46a921be45f605203b5d13a038b5a43c2e2fb0e93c7d72ac0bf02f"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+SOURCE_SHA = "662006aa3b40ae43cf75ae4591aee9409238a35363a73fbadd22af8e5536325c"
 _source_path = Path(__file__).resolve().with_name("operational_core_source.py")
 _source_info = _source_path.lstat()
 _source_bytes = _source_path.read_bytes()
@@ -59,7 +62,7 @@ _REFUSED = []
 
 
 def _load_owner(repository):
-    path = repository / "tools/diagnostics/macos_owned_process.py"
+    path = repository / rel("tools", "diagnostics/macos_owned_process.py")
     require = source.require
     require(path.resolve(strict=True) == path and path.is_file(), "Process guardian redirects")
     before = path.lstat()
@@ -272,7 +275,7 @@ def receive(repository, owner):
                 "--full-tree",
                 sha,
                 "--",
-                "tools/build/core_sdk",
+                rel("tools.build", "core_sdk"),
             ],
             owner,
             deadline,
@@ -290,7 +293,7 @@ def receive(repository, owner):
             )
             committed[relative] = oid
         required = {
-            "tools/build/core_sdk/" + name
+            rel("tools.build", "core_sdk/") + name
             for name in (
                 "operational_core_source.py",
                 "sdk_source.py",
@@ -303,7 +306,8 @@ def receive(repository, owner):
             )
         }
         required |= {
-            "tools/build/core_sdk/source/" + row[0] for row in source.rows(repository, deadline)
+            rel("tools.build", "core_sdk/source/") + row[0]
+            for row in source.rows(repository, deadline)
         }
         require(set(committed) == required, "Committed fixed SDK source roster differs")
         for relative, oid in committed.items():

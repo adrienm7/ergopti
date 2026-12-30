@@ -9,7 +9,7 @@
  * corpus ships its character, bigram and trigram counts and its most frequent
  * words, never its text. The layout analysis codegen reads the tables
  * (corpora.json format count_table).
- * USAGE: node tools/build/import-count-tables.cjs [--only <output>] [--archive-dir <dir>]
+ * USAGE: node <this file> [--only <output>] [--archive-dir <dir>]
  *        [--record-pins]
  *
  * FEATURES & RATIONALE:

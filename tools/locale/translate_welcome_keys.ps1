@@ -1,4 +1,4 @@
-# tools/translate_welcome_keys.ps1
+# {tools}/translate_welcome_keys.ps1
 #
 # ==============================================================================
 # Translates the two welcome-screen keys (onboarding.welcome.title and

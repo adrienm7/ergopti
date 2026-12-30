@@ -10,13 +10,13 @@
 # the request file itself wakes. The driver hands the request to its own reload
 # owner. This script never starts a driver, never ends one and never retries: a
 # reload that stays "requested" past the timeout has an unknown outcome. The
-# declaration is apps/ergoptia/src/common/diagnostics/data/control/driver_control.json;
+# declaration is {ergoptia.shared}/diagnostics/data/control/driver_control.json;
 # the folders and file names below must match it, with {app} spelled as the
 # application folder name for that OS (manifest/products.json app.file_stem on
 # macOS, its lower case app.folder under XDG on Linux). POSIX sh reads neither JSON nor TOML,
 # so the Linux suite checks these spellings against both declarations.
 #
-# Usage: sh tools/control/request_driver_reload.sh [timeout_seconds]
+# Usage: sh <this file> [timeout_seconds]
 # Exit codes: 0 completed, 1 refused, 2 still requested at the timeout, 3 no
 # reachable driver.
 

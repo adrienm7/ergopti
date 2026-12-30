@@ -11,7 +11,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Read-only. The shrink-only gate lives in
- *    tools/test/test-locale-catalogue-complete.cjs; this report only shows the
+ *    {tools.test}/test-locale-catalogue-complete.cjs; this report only shows the
  *    numbers behind it so a review can see the progress per locale.
  * 2. The allowlist is the single source for what counts as legitimately equal
  *    (key names, product names, units, words spelled the same).
@@ -25,12 +25,9 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
-const ALLOWLIST = path.join(
-	ROOT,
-	'tools',
-	'lint',
+const LOCALES = repoPaths.abs('i18n', 'data', 'locales');
+const ALLOWLIST = repoPaths.abs(
+	'tools.lint',
 	'baselines/locale-identical-to-english-allowlist.json'
 );
 const REFERENCE = 'en';

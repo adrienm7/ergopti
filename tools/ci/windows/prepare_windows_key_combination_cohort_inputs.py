@@ -1,4 +1,4 @@
-"""tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py
+"""{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py
 
 Prepare actual Git source provenance without changing the fixed 28-case census.
 
@@ -19,11 +19,14 @@ import sys
 import tempfile
 import types
 
-LEGACY_SHA = "d1bcf5e58393f17740dcc4a397bf95a0e20f69cceb06ce8c71b8ad476187ec20"
-BUNDLE_BUILDER = "tools/build/build_static_bundle.py"
-BUNDLE_MANIFEST = "tools/build/windows_bundle_manifest.json"
-WIN = "apps/ergoptia/src/windows/"
-SHARED = "apps/ergoptia/src/common/"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+LEGACY_SHA = "02ae6869aa0ec69f64a6d12600284dc29e9984a561af61289c1461cf3c8aa0a1"
+BUNDLE_BUILDER = rel("tools.build", "build_static_bundle.py")
+BUNDLE_MANIFEST = rel("tools.build", "windows_bundle_manifest.json")
+WIN = f"{rel('ergoptia.windows')}/"
+SHARED = f"{rel('ergoptia.shared')}/"
 # The actual -Publish owner overwrites precisely these paths before the cohorts.
 PRODUCED = {
     WIN + "vendor/ergopti_network_pac.exe",
@@ -31,27 +34,27 @@ PRODUCED = {
     WIN + "vendor/ergopti_network_pac.LICENSE.txt",
 }
 ENROLLMENT_INPUTS = {
-    "tools/ci/windows/run-windows-key-combination-cohorts.cjs",
-    "tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py",
-    "tools/test/test-windows-key-combination-cohorts.cjs",
-    "tools/test/test_windows_key_combination_source_roster.py",
-    "tools/test/validate-ahk-suite-manifest.cjs",
-    "tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
-    "tools/test/portable-control-inputs.json",
+    rel("tools.ci", "windows/run-windows-key-combination-cohorts.cjs"),
+    rel("tools.ci", "windows/prepare_windows_key_combination_cohort_inputs.py"),
+    rel("tools.test", "test-windows-key-combination-cohorts.cjs"),
+    rel("tools.test", "test_windows_key_combination_source_roster.py"),
+    rel("tools.test", "validate-ahk-suite-manifest.cjs"),
+    rel("tools.ci", "windows/windows-key-combination-cohort-original-inputs.json"),
+    rel("tools.test", "portable-control-inputs.json"),
 }
 BUILD_INPUTS = {
-    ".github/workflows/ci-windows.yml",
+    rel("github.workflows", "ci-windows.yml"),
     ".node-version",
     "package.json",
     "package-lock.json",
     BUNDLE_BUILDER,
     BUNDLE_MANIFEST,
-    "tools/build/build-features-manifest.js",
-    "tools/lib/paths.cjs",
-    "tools/lib/features/configuration-scopes.cjs",
-    "tools/build/build_windows_nav_owner.ps1",
-    "tools/build/build_windows_network_pac.ps1",
-    "tools/build/prepare_network_pac_sources.py",
+    rel("tools.build", "build-features-manifest.js"),
+    rel("tools.lib", "paths.cjs"),
+    rel("tools.lib", "features/configuration-scopes.cjs"),
+    rel("tools.build", "build_windows_nav_owner.ps1"),
+    rel("tools.build", "build_windows_network_pac.ps1"),
+    rel("tools.build", "prepare_network_pac_sources.py"),
     SHARED + "core/network/data/linux_native_runtime.json",
     SHARED + "core/network/data/pac_helpers.js",
 }

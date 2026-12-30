@@ -4,7 +4,7 @@
 # ==============================================================================
 # MODULE: Linux developer daemon runner
 # DESCRIPTION:
-# Runs the Linux daemon from this clone (apps/ergoptia/src/linux) through the
+# Runs the Linux daemon from this clone ({ergoptia.linux}) through the
 # same entry point the packages start, install/launch.sh, with the tray: the
 # same input-permission request, session lock, native archive backend, luv,
 # config folder (~/.config/<app folder>, paths.toml) and AI runtimes. A saved .lua of
@@ -13,7 +13,7 @@
 # run (core/lifecycle/engine/installation.lua).
 #
 # USAGE:
-#   bash tools/dev/run-app/run-linux-dev.sh [daemon options]   e.g. --verbose
+#   bash <this file> [daemon options]   e.g. --verbose
 #
 # The installed user unit is stopped first: two daemons would both grab the
 # keyboard. Start it again with: systemctl --user start ergoptia
@@ -21,14 +21,16 @@
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/_generated/paths.env"
 
 # Command substitution removes trailing LF bytes, even when they belong to a
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$(pwd -P)")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
-DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
+DRIVER_ROOT="$REPO_ROOT/${P_ERGOPTIA_LINUX}"
 NATIVE_SOURCE="$DRIVER_ROOT/updater/native"
 NATIVE_LIBRARY="$DRIVER_ROOT/bin/libergopti_archive_publication.so"
 UNIT="ergoptia.service"
@@ -61,7 +63,7 @@ fi
 if [ "$native_stale" = true ]; then
 	log "Building the native archive backend into $NATIVE_LIBRARY..."
 	stage="$(mktemp -d)"
-	if ! bash "$REPO_ROOT/tools/build/build-linux-native-output.sh" \
+	if ! bash "$REPO_ROOT/${P_TOOLS_BUILD}/build-linux-native-output.sh" \
 		--source-directory "$NATIVE_SOURCE" --output-directory "$stage"; then
 		rm -rf "$stage"
 		fail "The native archive backend did not build (a C compiler and libc headers are required)."
@@ -72,7 +74,7 @@ if [ "$native_stale" = true ]; then
 	rm -rf "$stage"
 fi
 
-export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/apps/ergoptia/src/common/?.lua;$REPO_ROOT/apps/ergoptia/src/common/?/init.lua;;"
+export LUA_PATH="$DRIVER_ROOT/?.lua;$DRIVER_ROOT/?/init.lua;$REPO_ROOT/${P_ERGOPTIA_SHARED}/?.lua;$REPO_ROOT/${P_ERGOPTIA_SHARED}/?/init.lua;;"
 export "$ERGOPTI_DEV_SOURCE_ENVIRONMENT=$REPO_ROOT"
 log "Starting the daemon from $DRIVER_ROOT (developer source mode)."
 log "A saved .lua reloads it; the tray's Reload does it on demand."

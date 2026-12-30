@@ -13,11 +13,11 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
-LOCALE_ORDER = (
-    Path(__file__).resolve().parents[2]
-    / "apps/ergoptia/src/common/core/i18n/data/locale_order.json"
-)
+
+LOCALE_ORDER = repo_root() / rel("i18n", "data/locale_order.json")
 
 # The driver's locale codes macOS spells differently: Norwegian is Bokmål
 # ("nb") and the driver's Chinese is Simplified ("zh-Hans").

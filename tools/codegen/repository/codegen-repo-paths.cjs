@@ -7,7 +7,7 @@
  * Projects manifest/paths.json (every root and anchor, resolved) and
  * manifest/products.json (every current product name) into the languages that
  * cannot read JSON where they need the value: Python, Lua, AutoHotkey and
- * POSIX shell, plus the reference table of docs/tooling/repo-paths.md. Node
+ * POSIX shell, plus the reference table of {docs.tooling}/repo-paths.md. Node
  * reads the manifests directly through `#paths` and `#products`.
  *
  * WHY THIS EXISTS:
@@ -15,7 +15,7 @@
  * rename edits one manifest and regenerates, instead of editing thousands of
  * literals. Every output is committed and held fresh by the no-drift gate.
  *
- * USAGE:  node tools/codegen/repository/codegen-repo-paths.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 

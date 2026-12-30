@@ -17,7 +17,7 @@
  * stays the only place a value is written by hand. The KeyParams numbers are
  * derived here from the function key and the modifier mask, never typed.
  *
- * USAGE:  node tools/codegen/actions/codegen-touchpad-registry.cjs
+ * USAGE:  node <this file>
  * ==============================================================================
  */
 
@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const SOURCE = appPath('windows', 'gestures', 'adapters', 'precision_touchpad_registry.toml');
 const AHK_OUTPUT = appPath('windows', '_generated', 'touchpad_registry.ahk');
 const RUN_HINT = 'npm run codegen:touchpad-registry';

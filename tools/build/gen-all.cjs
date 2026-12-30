@@ -20,19 +20,18 @@
  * regenerated" and "what gets checked for drift" cannot disagree.
  *
  * USAGE:
- *   node tools/build/gen-all.cjs          run them all
- *   node tools/build/gen-all.cjs --list   print the registry and exit
+ *   node <this file>          run them all
+ *   node <this file> --list   print the registry and exit
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const { GENERATORS, allOutputs } = require('./generators.cjs');
 const { runGenerator } = require('./run-generator.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 if (process.argv.includes('--list')) {
 	for (const g of GENERATORS) {
@@ -45,7 +44,7 @@ if (process.argv.includes('--list')) {
 
 let failed = 0;
 for (const g of GENERATORS) {
-	const abs = path.join(ROOT, 'tools', g.script);
+	const abs = repoAbs('tools', g.script);
 	if (!fs.existsSync(abs)) {
 		console.error(`\x1b[31m[ERROR] ${g.script} is in the registry but not on disk.\x1b[0m`);
 		failed++;

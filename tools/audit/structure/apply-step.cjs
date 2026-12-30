@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Step Applier (Rule B, phase 2)
  * DESCRIPTION:
- * Applies one step of docs/design/structure-plan.md mechanically: `git mv`
+ * Applies one step of {docs}/design/structure-plan.md mechanically: `git mv`
  * of every file the step moves on the three drivers, common and the tests,
  * then the rewrite of every reference to those files (Lua require names,
  * AutoHotkey #Include lines, and repository paths in tools, workflows,
@@ -23,9 +23,9 @@
  * exact paths it touched and commits nothing: the gates of the step run first.
  *
  * USAGE:
- *   node tools/audit/structure/apply-step.cjs --list
- *   node tools/audit/structure/apply-step.cjs <module>            dry run
- *   ERGOPTI_STRUCTURE_PHASE=2 node tools/audit/structure/apply-step.cjs <module> --apply
+ *   node <this file> --list
+ *   node <this file> <module>            dry run
+ *   ERGOPTI_STRUCTURE_PHASE=2 node <this file> <module> --apply
  *     [--moves-out=<file>]   also writes the step's [old, new] moves as JSON
  *   <module> is a step key such as infra/config (ids such as S01 also work,
  *   but they renumber when the trees change).
@@ -34,6 +34,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPathOf } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -41,7 +42,6 @@ const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
 const { TREES_REL } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const PREFIX = `${TREES_REL}/`;
 
 function git(...args) {
@@ -519,7 +519,7 @@ function repairCoupled(before, after) {
  */
 /**
  * The needles a payload guard quotes from its reader follow the reader's
- * rewrite. tools/test/test-macos-bundle-payload.cjs pairs each reader with
+ * rewrite. {tools.test}/test-macos-bundle-payload.cjs pairs each reader with
  * the exact source text it must still contain; S08 recounted the reader's
  * `Path(__file__).resolve().parents[3]` climb and the guard reported the
  * reader no longer contained the quoted one. The reader's old line is split
@@ -813,10 +813,14 @@ function main() {
 	}
 	// The guards that quote their readers' text follow the rewrites.
 	// git grep exits 1 when no file matches: no guard quotes a reader then.
-	const found = spawnSync('git', ['grep', '-l', '-e', 'needles:', '--', 'tools/test'], {
-		cwd: ROOT,
-		encoding: 'utf8'
-	});
+	const found = spawnSync(
+		'git',
+		['grep', '-l', '-e', 'needles:', '--', repoPathOf('{tools.test}')],
+		{
+			cwd: ROOT,
+			encoding: 'utf8'
+		}
+	);
 	if (found.status !== 0 && found.status !== 1)
 		throw new Error(`git grep for payload guards failed: ${found.stderr}`);
 	const guards = found.stdout.split('\n').filter(Boolean);
@@ -863,7 +867,9 @@ function main() {
 		]
 	);
 	console.log(
-		'applied and staged; run the step gates of docs/design/structure-plan.md before committing.'
+		repoPathOf(
+			'applied and staged; run the step gates of {docs}/design/structure-plan.md before committing.'
+		)
 	);
 }
 

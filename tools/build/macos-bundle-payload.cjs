@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Resolves and stages the repository files Ergoptia.app ships under
  * Contents/Resources/apps, from the single manifest
- * tools/build/macos-bundle-manifest.json.
+ * {tools.build}/macos-bundle-manifest.json.
  *
  * WHY THIS EXISTS:
  * The app builder used to copy whole trees (rsync of the driver, cp -R of the
@@ -34,15 +34,16 @@
  *    missing one that carries no `condition`. v1.0.10 shipped without the
  *    owned runtime's capture module and nothing noticed.
  *
- * USAGE:  node tools/build/macos-bundle-payload.cjs stage <repo-root> <static-root>
+ * USAGE:  node <this file> stage <repo-root> <static-root>
  *         Copies the payload into <static-root> (Contents/Resources/apps).
- *         node tools/build/macos-bundle-payload.cjs list <repo-root>
+ *         node <this file> list <repo-root>
  *         Prints one staged target path per line.
  * ==============================================================================
  */
 
 'use strict';
 
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -51,7 +52,7 @@ const PayloadExclusions = require('../lib/host/payload-exclusions.cjs');
 const { globToRegExp } = PayloadExclusions;
 
 // Repository-relative location of the one payload declaration
-const MANIFEST_REL = 'tools/build/macos-bundle-manifest.json';
+const MANIFEST_REL = repoPath('{tools.build}/macos-bundle-manifest.json');
 
 // Keys each manifest level may carry; anything else is a typo that would be ignored
 const MANIFEST_KEYS = new Set(['description', 'trees', 'external', 'exclude']);

@@ -3,13 +3,13 @@
 #
 # Launches a built AppImage in a matrix of distribution containers and checks
 # that each one runs it, or refuses it in words, as its C library dictates
-# (tools/build/appimage-distro-check.sh does the checks inside each image).
+# ({tools.build}/appimage-distro-check.sh does the checks inside each image).
 # The AppImage uses the recipient's glibc: an image at or above GLIBC_CEILING
 # must run it, an older glibc or a musl image must get the AppRun preflight's
 # refusal. Extract-and-run mode stands in for FUSE, which containers lack.
 #
 # Usage:
-#   bash tools/build/appimage-distro-sweep.sh <AppImage> [image...]
+#   bash <this file> <AppImage> [image...]
 #     Needs Docker. Without images, runs DEFAULT_IMAGES one after the other and
 #     exits non-zero when any of them fails.
 #

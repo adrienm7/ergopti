@@ -9,8 +9,12 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 SPEC = importlib.util.spec_from_file_location(
     "startup_replay_bridge", Path(__file__).with_name("hs274_persistence_test.py")
 )
@@ -57,7 +61,7 @@ class StartupReplayTests(unittest.TestCase):
                 return BRIDGE.run_fixture(
                     lua,
                     temporary,
-                    ROOT / "apps/ergoptia/src/macos/tests/fixtures/keystats/startup_replay.lua",
+                    ROOT / rel("ergoptia.macos", "tests/fixtures/keystats/startup_replay.lua"),
                 )
         finally:
             os.umask(previous_umask)
@@ -115,7 +119,7 @@ class StartupReplayTests(unittest.TestCase):
             with sqlite3.connect(Path(temporary) / "cache.sqlite") as database:
                 for name in ("schema.sql", "media_schema.sql"):
                     database.executescript(
-                        (ROOT / "apps/ergoptia/src/common/metrics/data/db" / name).read_text()
+                        (ROOT / rel("ergoptia.shared", "metrics/data/db") / name).read_text()
                     )
                 database.executescript(ledger + outbox)
                 for key, value in {

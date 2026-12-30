@@ -32,6 +32,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -42,14 +43,10 @@ const {
 } = require('../../test/lib/ahk-startup-fixture.cjs');
 const { mergeIncludes } = require('../../lib/drivers/ahk-include-merge.cjs');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 // The entry script's name has one declaration, shared with every driver.
 const ENTRY = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 ).app.ahk;
 
 // The top-level folders whose share is worth knowing on its own.

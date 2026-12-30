@@ -14,7 +14,7 @@
 # them by hand.
 #
 # USAGE:
-#   bash tools/dev/run-app/reset-macos-owned-runtime.sh
+#   bash <this file>
 #
 # It changes nothing unless the leftovers are those of an unfinished first
 # install: no owned LaunchDaemon file and no loaded owned job. A finished
@@ -24,11 +24,13 @@
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/_generated/paths.env"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 
 fail() { printf '[owned-runtime-reset] REFUSED: %s\n' "$*" >&2; exit 1; }
 log() { printf '[owned-runtime-reset] %s\n' "$*"; }

@@ -38,12 +38,12 @@
  *     mixes in French words, so one conflicts only when it is at least half as
  *     frequent there as its correction is in the pack's own language.
  *
- * Word lists: tools/data/wordlists/sources.json, pinned by SHA-256, so the CI
- * gate (tools/test/test-hotstring-conflicts.cjs) never needs the network.
+ * Word lists: {tools}/data/wordlists/sources.json, pinned by SHA-256, so the CI
+ * gate ({tools.test}/test-hotstring-conflicts.cjs) never needs the network.
  *
  * USAGE:
- *     node tools/build/tag-hotstring-conflicts.cjs           write the tags
- *     node tools/build/tag-hotstring-conflicts.cjs --check   fail on a stale tag
+ *     node <this file>           write the tags
+ *     node <this file> --check   fail on a stale tag
  * Rerun it after any catalogue edit (a rebase that moves entries included).
  * ==============================================================================
  */
@@ -65,9 +65,9 @@ const {
 } = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoPaths.abs('ergoptia.shared');
 const CATALOGUE = catalogue.COMMON_DIR;
-const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const REGISTRY = repoPaths.abs('layouts.registry');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 
@@ -427,7 +427,7 @@ if (require.main === module) {
 		for (const problem of problems.slice(0, 50)) console.error(`  ${problem}`);
 		if (problems.length > 50) console.error(`  … and ${problems.length - 50} more`);
 		console.error(
-			`\n${problems.length} stale hotstring conflict tags. Run: node tools/build/tag-hotstring-conflicts.cjs`
+			`\n${problems.length} stale hotstring conflict tags. Run: node ${repoPaths.expand('{tools.build}')}/tag-hotstring-conflicts.cjs`
 		);
 		process.exit(1);
 	}

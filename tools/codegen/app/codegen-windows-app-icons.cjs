@@ -23,7 +23,7 @@
  * The rasterizer is libvips (sharp) and its anti-aliasing may differ by a
  * least-significant bit between hosts; see codegen-macos-app-icon.cjs.
  *
- * USAGE:  node tools/codegen/app/codegen-windows-app-icons.cjs [--check]
+ * USAGE:  node <this file> [--check]
  * ==============================================================================
  */
 
@@ -34,8 +34,8 @@ const path = require('path');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const BUNDLES_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'apps');
+const ROOT = repoPaths.REPO_ROOT;
+const BUNDLES_DIR = repoPaths.abs('ergoptia.macos', 'apps');
 const OUTPUT_DIR = repoPaths.abs('site_img', 'apps');
 
 /** Small-icon sizes of the display scales from 100 % to 300 %. */
@@ -199,7 +199,7 @@ async function main() {
 		if (await isCurrent(app.output, rendered)) continue;
 		if (check) {
 			console.error(
-				`[ERROR] ${relative} is stale; run node tools/codegen/app/codegen-windows-app-icons.cjs`
+				`[ERROR] ${relative} is stale; run node ${repoPaths.expand('{tools.codegen}')}/app/codegen-windows-app-icons.cjs`
 			);
 			stale++;
 			continue;

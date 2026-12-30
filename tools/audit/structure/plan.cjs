@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Generator (Rule B)
  * DESCRIPTION:
- * Computes the move map of docs/design/structure-plan.md from the Git index
+ * Computes the move map of {docs}/design/structure-plan.md from the Git index
  * and the target rules (rules.cjs): the target path of every tracked file of
  * windows/, macos/, linux/ and common/, the singleton pass, the ordered
  * steps, and the references each step has to rewrite (Lua require names,
@@ -16,9 +16,9 @@
  * from the index of the day instead of trusting the appendix.
  *
  * USAGE:
- *   node tools/audit/structure/plan.cjs            print the summary
- *   node tools/audit/structure/plan.cjs --write    rewrite docs/design/structure-plan/
- *   node tools/audit/structure/plan.cjs --map-all  print the move map of every file
+ *   node <this file>            print the summary
+ *   node <this file> --write    rewrite {docs}/design/structure-plan/
+ *   node <this file> --map-all  print the move map of every file
  * ==============================================================================
  */
 
@@ -28,6 +28,7 @@
 require('../../test/lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const fs = require('node:fs');
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const path = require('node:path');
 const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
@@ -39,8 +40,7 @@ const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text/text-escap
 // its file keeps its own name (clipboard/engine/x.lua → clipboard/x.lua).
 const SUB_NAMES = new Set(Rules.SUBS);
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const OUT_DIR = 'docs/design/structure-plan';
+const OUT_DIR = repoPath('{docs}/design/structure-plan');
 const PREFIX = `${Census.BASE}/`;
 
 /** The files of one folder of the application whose rest matches. */
@@ -386,7 +386,7 @@ function steps(map, done = committedSteps()) {
  * stepped: one of its moves is already made (the old path gone, the new there).
  */
 function committedSteps(
-	tsv = fs.readFileSync(path.join(ROOT, 'docs/design/structure-plan/move-map.tsv'), 'utf8'),
+	tsv = fs.readFileSync(repoAbs('docs', 'design/structure-plan/move-map.tsv'), 'utf8'),
 	has = (f) => EXISTING.has(f)
 ) {
 	const byOld = new Map();
@@ -904,7 +904,7 @@ function configKeys() {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
-		path.join(ROOT, 'tools/codegen/settings/codegen-config-keys.cjs'),
+		repoAbs('tools.codegen', 'settings/codegen-config-keys.cjs'),
 		'utf8'
 	);
 	const named = (generator.match(/\bLUA_OUTPUT\s*=\s*(?:[\w.]+\()?'([^']+)'/) || [])[1];
@@ -1262,7 +1262,7 @@ function loadedAliases(text) {
 
 // Today the shared Lua root is common/lua; in the target it is common itself.
 // The step that empties common/lua turns every resolver into one of common in
-// the same commit (docs/design/structure-plan.md, Lua module names), so there
+// the same commit ({docs}/design/structure-plan.md, Lua module names), so there
 // is never a period with two shared roots.
 const SHARED_LUA_ROOT = 'common/lua/';
 
@@ -1708,10 +1708,10 @@ function scanFile(file, text, ctx) {
 	const code = /\.(lua|ahk)$/.test(file) ? stripComments(text, path.extname(file)) : null;
 	const inTree = file.startsWith(PREFIX) ? file.slice(PREFIX.length).split('/')[0] : null;
 	// A tool that names no driver but requires a module only one driver has
-	// (tools/diagnostics/hs_karabiner_config_native.lua: adapters.json_codec)
+	// ({tools}/diagnostics/hs_karabiner_config_native.lua: adapters.json_codec)
 	// runs on that driver's package.path.
 	// The modules a file loads: required, or stubbed by their package.loaded /
-	// package.preload key (tools/test/metrics-histogram-native.lua stubs the
+	// package.preload key ({tools.test}/metrics-histogram-native.lua stubs the
 	// macOS logger as package.loaded['infra.logger'] while its path names
 	// only linux/, and S07 left the stub on the old name).
 	const required = [
@@ -1795,7 +1795,7 @@ function scanFile(file, text, ctx) {
 	// not scans of a driver.
 	if (
 		/\.(ahk|lua|c?js|mjs)$/.test(file) &&
-		!file.startsWith('tools/audit/structure/') &&
+		!file.startsWith(repoPath('{tools}/audit/structure/')) &&
 		treeGains.length > 0
 	) {
 		// A file inside a driver lists that driver's folders: a Windows suite
@@ -2171,7 +2171,7 @@ function scanFile(file, text, ctx) {
 		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
-	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/src/macos/':
+	// MAC + 'tests/support/x.swift', with const MAC = '{ergoptia.macos}/':
 	// a path concatenated onto a constant the file defines follows its file,
 	// spelled from the same base.
 	for (const m of text.matchAll(/\b([A-Za-z_$][\w$]*)\s*\+\s*(['"])([\w.-]+(?:\/[\w.-]+)+)\2/g)) {
@@ -3663,7 +3663,7 @@ const REVIEWED_KINDS = new Set([
 
 // Every step runs the base gates; a step that rewrites a reference of a
 // category also runs that category's gates. The ids are defined in
-// docs/design/structure-plan.md, section "Gates".
+// {docs}/design/structure-plan.md, section "Gates".
 const BASE_GATES = ['G-lint', 'G-tree', 'G-bounds', 'G-js'];
 
 const CATEGORY_GATES = {
@@ -3753,7 +3753,7 @@ function sharedLuaFolders(files) {
 }
 
 function header(title, source) {
-	return `<!-- ${source} -->\n\n# ${title}\n\nGENERATED by \`node tools/audit/structure/plan.cjs --write\` from the Git index; do not edit.\n`;
+	return `<!-- ${source} -->\n\n# ${title}\n\nGENERATED by \`node ${repoPath('{tools}')}/audit/structure/plan.cjs --write\` from the Git index; do not edit.\n`;
 }
 
 /** Formats one repository file in place with the repository's Prettier. */
@@ -3846,7 +3846,9 @@ function main() {
 		`${OUT_DIR}/target-tree.md`,
 		[
 			header('Target driver trees (structure plan, appendix 2)', `${OUT_DIR}/target-tree.md`),
-			'The same rules (tools/audit/structure/rules.cjs) applied to the three drivers. Bold counts are outside the bounds.\n',
+			repoPath(
+				'The same rules ({tools}/audit/structure/rules.cjs) applied to the three drivers. Bold counts are outside the bounds.\n'
+			),
 			sideBySide([...map.values()].filter(Boolean), 3),
 			'\n## Residual folders outside the bounds (code)\n',
 			violationList(after, false),
@@ -3913,7 +3915,7 @@ function main() {
 
 	const lines = [
 		header('Ordered steps (structure plan, appendix 3)', `${OUT_DIR}/steps.md`),
-		`${plan.length} steps, ${movedCount} moved files (${renamedCount} of them renamed), ${retired.length} retired files, ${refs.length} reference rewrites (${reviewed} to read in review, ${refused} refused). Each step moves one feature on every tree at once and is applied by \`node tools/audit/structure/apply-step.cjs <feature>\`.\n`,
+		`${plan.length} steps, ${movedCount} moved files (${renamedCount} of them renamed), ${retired.length} retired files, ${refs.length} reference rewrites (${reviewed} to read in review, ${refused} refused). Each step moves one feature on every tree at once and is applied by \`node ${repoPath('{tools}')}/audit/structure/apply-step.cjs <feature>\`.\n`,
 		'| step | feature | moves | renames | rewrites | review | rewrite categories | gates beyond the base set |',
 		'| --- | --- | --: | --: | --: | --: | --- | --- |'
 	];
@@ -3940,7 +3942,7 @@ function main() {
 	}
 	lines.push(
 		'',
-		`Base gates of every step: ${BASE_GATES.join(', ')} (defined in docs/design/structure-plan.md).`
+		`Base gates of every step: ${BASE_GATES.join(', ')} (defined in ${repoPath('{docs}')}/design/structure-plan.md).`
 	);
 	lines.push('', '## Retired files', '', ...retired.map((r) => `- \`${PREFIX}${r}\``));
 	write(`${OUT_DIR}/steps.md`, lines.join('\n'));

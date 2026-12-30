@@ -18,6 +18,9 @@ import sys
 import time
 import types
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 class Refused(RuntimeError):
     """Closed observer refusal without native stderr, identifiers or names."""
@@ -349,7 +352,7 @@ def verify_build_receipt(raw, source_sha, hashes, helper_hash, run_id, attempt):
 
 def source_paths(root, source_sha):
     """Pin the complete tracked native package input set, including custody helpers."""
-    launcher = "apps/ergoptia/src/macos/launcher/"
+    launcher = rel("ergoptia.macos", "launcher/")
     paths = (
         subprocess.check_output(
             ["git", "ls-tree", "-r", "--name-only", source_sha, "--", launcher], cwd=root
@@ -366,12 +369,12 @@ def source_paths(root, source_sha):
     }
     selected.update(
         {
-            "tools/diagnostics/program_actions/run_signed_query_probe.py",
-            "tools/diagnostics/program_actions/permission_observation.py",
-            "tools/diagnostics/program_actions/test_permission_observation.py",
-            "tools/diagnostics/macos_owned_process.py",
-            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
+            rel("tools", "diagnostics/program_actions/run_signed_query_probe.py"),
+            rel("tools", "diagnostics/program_actions/permission_observation.py"),
+            rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
+            rel("tools", "diagnostics/macos_owned_process.py"),
+            rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts_native.lua"),
+            rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts.lua"),
         }
     )
     return sorted(selected)
@@ -379,7 +382,7 @@ def source_paths(root, source_sha):
 
 def load_permission_query(root, source_sha, hashes):
     """Execute only decoder bytes authenticated by the signed build receipt."""
-    relative = "tools/diagnostics/program_actions/permission_observation.py"
+    relative = rel("tools", "diagnostics/program_actions/permission_observation.py")
     path = root / relative
     raw = path.read_bytes()
     require(
@@ -515,7 +518,7 @@ def main():
         result["ci_build_provenance_observed"] = True
         result["app_signature_verified"] = True
         spec = importlib.util.spec_from_file_location(
-            "signed_query_native_owner", root / "tools/diagnostics/macos_owned_process.py"
+            "signed_query_native_owner", root / rel("tools", "diagnostics/macos_owned_process.py")
         )
         ownership = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ownership)

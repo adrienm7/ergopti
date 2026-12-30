@@ -11,15 +11,15 @@
  * keeps, and the Erglace, Ergaie and Colemak French Touch versions their
  * authors' repositories publish (cyxae's Erglace-ng among them), x-keyboard's national layouts (Belgian,
  * Swiss French and German, Norwegian, Portuguese, Brazilian and Swedish;
- * its Italian types « û » for « ù », so tools/build/import-xkb-layouts.cjs
+ * its Italian types « û » for « ù », so {tools.build}/import-xkb-layouts.cjs
  * reads that one), and this repository's own Kalamine builds of earlier Ergopti
  * versions (read from this checkout). Each file is read at a pinned commit
  * and checked against its SHA-256.
- * USAGE: node tools/build/import-kalamine-layouts.cjs <folder of checkouts>
+ * USAGE: node <this file> <folder of checkouts>
  *   [--check], the folder holding a full clone of each repository of
  *   REPOSITORIES under its key (`git clone <url> <folder>/<key>`); then
- *   `node tools/lint/format.cjs --write` (the library) and
- *   `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
+ *   `node {tools.lint}/format.cjs --write` (the library) and
+ *   `node {tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
  *   writes nothing and fails when the library differs from the files. A
  *   source written as TOML is built to Kalamine JSON with `kalamine build`
  *   (Kalamine 0.40 on the PATH, or the KALAMINE variable), the command the
@@ -29,7 +29,7 @@
  * 1. One reader: each JSON goes through the Studio's own reader
  *    (layout_formats.js fromKalamineJson), so the library holds what a user
  *    importing the same file gets. Only the arrangement is kept, never a file
- *    (docs/memory/maintainer-decisions.md, « Layout library »).
+ *    ({docs.memory}/maintainer-decisions.md, « Layout library »).
  * 2. Kalamine checked first: before it builds a TOML, the run builds the
  *    Ergo-L repository's own erglace_jf.toml and compares the result with the
  *    JSON that repository commits; another Kalamine fails the run instead of
@@ -179,7 +179,7 @@ const ERGOPTI = '98b663bfa33eedfe42a24eee425ace6ee93a5612';
 // Their folder in that commit's tree; it is layouts.kalamine since.
 const ERGOPTI_KALAMINE = 'apps/ergoptia/old/kalamine'; // move-folder: history
 // This checkout, which the « ergopti » repository is read from.
-const REPOSITORY_ROOT = path.resolve(__dirname, '..', '..');
+const REPOSITORY_ROOT = repoPaths.REPO_ROOT;
 
 // The Kalamine check (2.): a TOML and the JSON the Ergo-L repository built
 // from it.
@@ -823,7 +823,9 @@ function main(argv) {
 	const folder = argv.find((arg) => !arg.startsWith('--'));
 	if (!folder || !fs.existsSync(folder))
 		throw new Error(
-			'usage: node tools/build/import-kalamine-layouts.cjs <folder of checkouts> [--check]'
+			repoPaths.expand(
+				'usage: node {tools.build}/import-kalamine-layouts.cjs <folder of checkouts> [--check]'
+			)
 		);
 	const library = importInto(folder);
 	const text = `${JSON.stringify(library, null, '\t')}\n`;

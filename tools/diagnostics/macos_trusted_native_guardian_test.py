@@ -10,12 +10,16 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 # The owners under test refuse files their group can write, which an ordinary
 # Ubuntu account creates by default (umask 002). A Mac account does not.
 os.umask(0o022)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 
 
@@ -44,10 +48,10 @@ class TrustedGuardianControls(unittest.TestCase):
         (driver / "core/network/adapters").mkdir(parents=True)
         for name in ("trusted_native_guardian.py", "suspended_image_owner.py"):
             shutil.copyfile(
-                ROOT / "apps/ergoptia/src/macos/ai/adapters" / name, self.platform / name
+                ROOT / rel("ergoptia.macos", "ai/adapters") / name, self.platform / name
             )
         shutil.copyfile(
-            SOURCE / "apps/ergoptia/src/macos/core/network/adapters/native_http.py",
+            SOURCE / rel("ergoptia.macos", "core/network/adapters/native_http.py"),
             driver / "core/network/adapters/native_http.py",
         )
         self.guardian = load(
@@ -188,7 +192,8 @@ class TrustedGuardianControls(unittest.TestCase):
 
     def test_default_real_peer_retires_helper_fd_only_after_guardian_eof_reap(self):
         fixture_module = load(
-            "trusted_default_peer", SOURCE / "tools/diagnostics/macos_suspended_image_owner_test.py"
+            "trusted_default_peer",
+            SOURCE / rel("tools", "diagnostics/macos_suspended_image_owner_test.py"),
         )
         fixture = fixture_module.ActualOwnerControls("runTest")
         fixture.setUp()

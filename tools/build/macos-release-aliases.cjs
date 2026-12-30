@@ -24,9 +24,9 @@
  *    macos_former.bundle, the formats are the declared macOS archives.
  *
  * Usage:
- *   node tools/build/macos-release-aliases.cjs archive <signed-app> <alias-dir>
- *   node tools/build/macos-release-aliases.cjs sign <alias-dir> <sign_update> <key-file>
- *   node tools/build/macos-release-aliases.cjs appcast   (generate_appcast.sh environment, ARCHIVE_DIR=<alias-dir>)
+ *   node <this file> archive <signed-app> <alias-dir>
+ *   node <this file> sign <alias-dir> <sign_update> <key-file>
+ *   node <this file> appcast   (generate_appcast.sh environment, ARCHIVE_DIR=<alias-dir>)
  * ==============================================================================
  */
 

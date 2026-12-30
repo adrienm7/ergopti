@@ -102,7 +102,9 @@ const CHECKS = [
 	},
 	{
 		id: 'reload-command',
-		title: 'tools/control/request_driver_reload.ps1: idle, paused, and during a reload',
+		title: repoPaths.expand(
+			'{tools}/control/request_driver_reload.ps1: idle, paused, and during a reload'
+		),
 		async run(context) {
 			const { session, pid: first } = await bootEnglish(context, 'command');
 			let pid = first;

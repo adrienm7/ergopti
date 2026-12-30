@@ -12,9 +12,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 # Mirrors REFUSAL_PATTERN in macos/ai/adapters/managed_ollama_daemon.lua, the line the driver logs.
 REFUSAL_LINE = re.compile(r"Managed Ollama daemon admission refused: [\w.:=, -]+\.\n")
@@ -26,7 +26,7 @@ class EmittedServeCommand(unittest.TestCase):
         emitted = subprocess.run(
             [
                 "lua5.4",
-                str(ROOT / "tools/test/managed_ollama_serve_command_test.lua"),
+                str(ROOT / rel("tools.test", "managed_ollama_serve_command_test.lua")),
                 str(ROOT),
                 str(SOURCE),
                 "emit",
@@ -63,27 +63,27 @@ class EmittedServeCommand(unittest.TestCase):
             copied = Path(directory) / "source"
             for relative in (
                 rel("ai", "adapters/python"),
-                "apps/ergoptia/src/common/core/network/adapters",
-                "apps/ergoptia/src/macos/ai/engine",
-                "apps/ergoptia/src/macos/ai/engine/bootstrap",
-                "apps/ergoptia/src/macos/ai/engine/ollama",
-                "apps/ergoptia/src/macos/platform",
-                "apps/ergoptia/src/macos/tap_hold/engine",
-                "apps/ergoptia/src/macos/keyboard/adapters/karabiner",
-                "apps/ergoptia/src/macos/keyboard/adapters/runtime",
-                "apps/ergoptia/src/macos/keyboard/engine",
-                "apps/ergoptia/src/macos/ai/adapters",
-                "apps/ergoptia/src/macos/core/network/adapters",
+                rel("ergoptia.shared", "core/network/adapters"),
+                rel("ergoptia.macos", "ai/engine"),
+                rel("ergoptia.macos", "ai/engine/bootstrap"),
+                rel("ergoptia.macos", "ai/engine/ollama"),
+                rel("ergoptia.macos", "platform"),
+                rel("ergoptia.macos", "tap_hold/engine"),
+                rel("ergoptia.macos", "keyboard/adapters/karabiner"),
+                rel("ergoptia.macos", "keyboard/adapters/runtime"),
+                rel("ergoptia.macos", "keyboard/engine"),
+                rel("ergoptia.macos", "ai/adapters"),
+                rel("ergoptia.macos", "core/network/adapters"),
             ):
                 for source in (ROOT / relative).glob("*.py"):
                     target = copied / relative / source.name
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(source, target)
             for relative in (
-                "apps/ergoptia/src/macos/ai/engine/ollama/server_command.lua",
-                "apps/ergoptia/src/macos/ai/engine/ollama/binary.lua",
-                "tools/test/managed_ollama_serve_command_test.lua",
-                "tools/test/fixtures/managed_ollama_runtime_hint.lua",
+                rel("ergoptia.macos", "ai/engine/ollama/server_command.lua"),
+                rel("ergoptia.macos", "ai/engine/ollama/binary.lua"),
+                rel("tools.test", "managed_ollama_serve_command_test.lua"),
+                rel("tools.test", "fixtures/managed_ollama_runtime_hint.lua"),
                 "manifest/_generated/paths.lua",
             ):
                 target = copied / relative
@@ -92,7 +92,7 @@ class EmittedServeCommand(unittest.TestCase):
             emitted = subprocess.run(
                 [
                     "lua5.4",
-                    str(copied / "tools/test/managed_ollama_serve_command_test.lua"),
+                    str(copied / rel("tools.test", "managed_ollama_serve_command_test.lua")),
                     str(copied),
                     str(SOURCE),
                     "emit",

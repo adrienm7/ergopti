@@ -3,7 +3,7 @@
 # ==============================================================================
 # MODULE: Windows developer driver runner
 # DESCRIPTION:
-# Runs ErgoptiPlus from this clone's apps/ergoptia/src/windows sources with
+# Runs ErgoptiPlus from this clone's {ergoptia.windows} sources with
 # AutoHotkey v2, which is what the built exe embeds: the same vendor helpers
 # (ergopti_nav_owner.dll, ergopti_network_pac.exe, sqlite3.dll, WebView2Loader,
 # the PowerShell workers), the same config folder and the same AI runtimes. The
@@ -13,13 +13,13 @@
 # release to update from (Updater_IsLocalSource).
 #
 # USAGE:
-#   powershell -ExecutionPolicy Bypass -File tools\dev\run-app\run-windows-dev.ps1
+#   powershell -ExecutionPolicy Bypass -File {tools}\dev\run-app\run-windows-dev.ps1
 #   ... -AutoHotkey 'D:\AutoHotkey\v2\AutoHotkey64.exe'   another interpreter
 #
 # A running ErgoptiPlus holds the single-instance mutex, so it is asked to close
 # first (WM_CLOSE, as the tray's Quit); one that stays is named, never killed.
 #
-# Double-clicking apps\ergoptia\src\windows\Ergoptia.ahk in a clone starts
+# Double-clicking {ergoptia.windows}\Ergoptia.ahk in a clone starts
 # the same developer mode (the driver derives the root from its own folder),
 # but closes nothing: with the exe running, that source run yields to its mutex.
 # ==============================================================================
@@ -28,6 +28,7 @@
 param([string]$AutoHotkey = $env:ERGOPTI_AUTOHOTKEY_EXE)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../../lib/RepoPaths.psm1')
 
 function Fail([string]$Message) {
 	[Console]::Error.WriteLine("[windows-dev] ERROR: $Message")
@@ -39,9 +40,9 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) {
 	Fail 'The developer driver runs on Windows only.'
 }
 $RepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\..')).ProviderPath.TrimEnd('\')
-$DriverDir = Join-Path $RepoRoot 'apps\ergoptia\src\windows'
+$DriverDir = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows')
 $Identifiers = Get-Content -Raw -Encoding UTF8 -LiteralPath (
-	Join-Path $RepoRoot 'apps\ergoptia\src\common\core\text\data\identifiers.json') | ConvertFrom-Json
+	Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared' -Child 'core/text/data/identifiers.json')) | ConvertFrom-Json
 $Variable = $Identifiers.dev_source.environment
 if (-not $Variable) { Fail 'identifiers.json names no dev_source.environment.' }
 $Entry = Join-Path $DriverDir $Identifiers.app.ahk

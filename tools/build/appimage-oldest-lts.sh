@@ -15,11 +15,11 @@
 # .deb and the .rpm carry (stage-linux-private-runtime.sh).
 #
 # Usage:
-#   bash tools/build/appimage-oldest-lts.sh build
+#   bash <this file> build
 #     Needs Docker and the bundle from build-linux-driver.sh. Leaves
 #     build/linux/Ergoptia-x86_64.AppImage and its .zsync, owned by the caller.
 #
-#   bash tools/build/appimage-oldest-lts.sh smoke <AppImage>
+#   bash <this file> smoke <AppImage>
 #     Launches it in the conditions the catalogue sets with firejail: no
 #     arguments (a desktop launch), no network, a user outside the input group.
 #     Passes when a StatusNotifier host sees the tray icon and its menu and the
@@ -33,15 +33,17 @@
 #     and the image mounts through FUSE as on a desktop.
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 OLDEST_LTS_IMAGE="ubuntu:22.04"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd -P)"
 # The external hosts are declared once in common/core/text/data/identifiers.json.
-# shellcheck source=../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$PROJECT_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$PROJECT_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 BUILD_ROOT="$PROJECT_ROOT/build/linux"
-SELF="tools/build/appimage-oldest-lts.sh"
+SELF="${P_TOOLS_BUILD}/appimage-oldest-lts.sh"
 SMOKE_USER="catalogue"
 
 apt_install() {
@@ -63,7 +65,7 @@ build_owned_luaposix() {
 	{ read -r url; read -r commit; } < <(python3 -c '
 import json, sys
 source = json.load(open(sys.argv[1]))["network_runtime"]["portable"]["flatpak_sources"]["luaposix"]
-print(source["url"]); print(source["commit"])' apps/ergoptia/src/common/core/network/data/linux_native_runtime.json)
+print(source["url"]); print(source["commit"])' ${P_ERGOPTIA_SHARED}/core/network/data/linux_native_runtime.json)
 	work="$(mktemp -d)"
 	git -c advice.detachedHead=false clone -q "$url" "$work/luaposix"
 	git -C "$work/luaposix" -c advice.detachedHead=false checkout -q "$commit"
@@ -78,7 +80,7 @@ print(source["url"]); print(source["commit"])' apps/ergoptia/src/common/core/net
 
 # Reads one field of a native source pin (repository or revision).
 native_pin() {
-	python3 tools/build/read-native-source-pin.py "$1" "$2"
+	python3 ${P_TOOLS_BUILD}/read-native-source-pin.py "$1" "$2"
 }
 
 # Builds luv from the commit the native source pins name (luv 1.44.2), the binding the distro test lanes already build, against this
@@ -111,7 +113,7 @@ build_owned_luv() {
 }
 
 # Builds lgi, the GObject Introspection binding every window is drawn through,
-# from the commit tools/build/native-source-pins.json pins, for LuaJIT's Lua 5.1
+# from the commit {tools.build}/native-source-pins.json pins, for LuaJIT's Lua 5.1
 # ABI, into a private prefix the stager finds through LuaJIT's search paths.
 # The AppImage used to leave lgi to the recipient, and a recipient's generic
 # lua-lgi is a Lua 5.4 build on Arch, Fedora and openSUSE: the windows stayed
@@ -159,7 +161,7 @@ container_build() {
 	# here, which every package made from the bundle then carries.
 	local backend="libergopti_archive_publication.so"
 	rm -f "$BUILD_ROOT/linux/bin/$backend"
-	bash tools/build/build-linux-native-output.sh
+	bash ${P_TOOLS_BUILD}/build-linux-native-output.sh
 
 	local tools
 	tools="$(mktemp -d)"
@@ -169,7 +171,7 @@ container_build() {
 	(cd "$tools" && ./appimagetool --appimage-extract >/dev/null)
 	ln -sf "$tools/squashfs-root/AppRun" /usr/local/bin/appimagetool
 
-	bash tools/build/build-linux-appimage.sh
+	bash ${P_TOOLS_BUILD}/build-linux-appimage.sh
 	chown -R "$HOST_UID:$HOST_GID" "$BUILD_ROOT"
 }
 
@@ -221,7 +223,7 @@ user_smoke() {
 	[ -S "$bus" ] || { echo "ENVIRONMENT: the session bus never started" >&2; return 2; }
 
 	ready="$work/sni-ready"
-	python3 apps/ergoptia/src/linux/tests/hardware/menu/sni_host.py --ready-file "$ready" \
+	python3 ${P_ERGOPTIA_LINUX}/tests/hardware/menu/sni_host.py --ready-file "$ready" \
 		--timeout 60 --settle 3 --min-labels 2 --expect-icon-file > "$work/sni.json" &
 	host=$!
 	for _ in $(seq 1 40); do [ -f "$ready" ] && break; sleep 0.25; done
@@ -359,7 +361,7 @@ wait_for_menu_popups() {
 case "${1:-}" in
 	build)
 		[ -f "$BUILD_ROOT/linux/ergopti_hotstrings.lua" ] || {
-			echo "[ERR] No driver bundle: run tools/build/build-linux-driver.sh first." >&2
+			echo "[ERR] No driver bundle: run ${P_TOOLS_BUILD}/build-linux-driver.sh first." >&2
 			exit 1
 		}
 		# Only the node executable, never its directory: the runner's node is

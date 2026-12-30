@@ -3,26 +3,27 @@
 // Reads the shared features manifest and produces, for each driver, both:
 //   1. A native-language manifest module (AHK Map / Lua table) consumed at boot.
 //   2. A default config.toml template: one shared file, and each driver's
-//      projection of it (tools/lib/features/config-template-projection.cjs).
+//      projection of it ({tools.lib}/features/config-template-projection.cjs).
 //
 // Inputs:
-//   apps/ergoptia/src/common/settings/data/features/manifest.toml
-//   apps/ergoptia/src/common/tap_hold/data/defaults.toml
+//   {ergoptia.shared}/settings/data/features/manifest.toml
+//   {ergoptia.shared}/tap_hold/data/defaults.toml
 //
 // Outputs:
-//   apps/ergoptia/src/common/_generated/config_template.toml  (three drivers, once)
-//   apps/ergoptia/src/windows/_generated/features_manifest.ahk
-//   apps/ergoptia/src/windows/_generated/config_template.toml  (projection)
-//   apps/ergoptia/src/common/settings/engine/features/manifest_data.lua  (macOS + Linux, once)
-//   apps/ergoptia/src/macos/_generated/features_manifest.lua  (projection call)
-//   apps/ergoptia/src/macos/_generated/config_template.toml    (projection)
-//   apps/ergoptia/src/linux/_generated/features_manifest.lua  (projection call)
-//   apps/ergoptia/src/linux/_generated/config_template.toml    (projection)
+//   {ergoptia.shared}/_generated/config_template.toml  (three drivers, once)
+//   {ergoptia.windows}/_generated/features_manifest.ahk
+//   {ergoptia.windows}/_generated/config_template.toml  (projection)
+//   {ergoptia.shared}/settings/engine/features/manifest_data.lua  (macOS + Linux, once)
+//   {ergoptia.macos}/_generated/features_manifest.lua  (projection call)
+//   {ergoptia.macos}/_generated/config_template.toml    (projection)
+//   {ergoptia.linux}/_generated/features_manifest.lua  (projection call)
+//   {ergoptia.linux}/_generated/config_template.toml    (projection)
 //
 // Usage:
 //   npm run build:manifest
 //   node ./scripts/build-features-manifest.js
 
+import repoPaths from '../lib/repo-paths.cjs';
 import { parse as parseToml } from 'smol-toml';
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, resolve } from 'path';
@@ -39,17 +40,16 @@ const { familyRuleViolations, NEUTRAL_VALUES } = familyRule;
 
 const { shared } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(__dirname, '..', '..');
 
 const MANIFEST_PATH = shared('settings/data/features/manifest.toml');
 
-const OUT_AHK_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/windows/_generated');
-const OUT_HS_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/macos/_generated');
-const OUT_LINUX_DIR = resolve(REPO_ROOT, 'apps/ergoptia/src/linux/_generated');
+const OUT_AHK_DIR = repoPaths.abs('ergoptia.windows', '_generated');
+const OUT_HS_DIR = repoPaths.abs('ergoptia.macos', '_generated');
+const OUT_LINUX_DIR = repoPaths.abs('ergoptia.linux', '_generated');
 const OUT_SHARED_CONFIG_TEMPLATE = shared('_generated/config_template.toml');
-const OUT_SHARED_LUA_DATA = resolve(
-	REPO_ROOT,
-	'apps/ergoptia/src/common/settings/engine/features/manifest_data.lua'
+const OUT_SHARED_LUA_DATA = repoPaths.abs(
+	'ergoptia.shared',
+	'settings/engine/features/manifest_data.lua'
 );
 
 // The two Lua drivers share one generated manifest table
@@ -566,7 +566,7 @@ function luaManifestModel(manifest, sections, features, platform) {
 /**
  * The full text a Lua driver's manifest had when each driver carried its own
  * copy. Nothing is written from it any more: the parity tests that read the
- * manifest as text (tools/lib/features/lua-manifest-view.cjs) still parse this layout,
+ * manifest as text ({tools.lib}/features/lua-manifest-view.cjs) still parse this layout,
  * and the projection test proves it equals what the real Lua files produce.
  */
 function renderLuaManifest(manifest, sections, features, platform) {
@@ -762,7 +762,7 @@ function tomlValueLiteral(value) {
 // [section.id]. Features whose default is a primitive become a flat key
 // inside [section]. Each table and key carries its rank in the manifest's
 // authored order, the same on every driver, so the three views merge into
-// the shared template (tools/lib/features/config-template-projection.cjs).
+// the shared template ({tools.lib}/features/config-template-projection.cjs).
 function driverTemplateSections(features, platform) {
 	const rankOf = new Map(features.map((f, index) => [f, index]));
 	const platformFeatures = features.filter((f) => f.platforms.includes(platform));

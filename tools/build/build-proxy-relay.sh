@@ -12,24 +12,26 @@
 # pin (managed_ollama_runtime.json go_version) through actions/setup-go.
 #
 # Usage:
-#   bash tools/build/build-proxy-relay.sh --output FILE [--goarch amd64|arm64]
+#   bash <this file> --output FILE [--goarch amd64|arm64]
 #        [--source-directory DIR] [--cc COMPILER] [--go EXECUTABLE]
 #
 # --source-directory is the native_http module (a package staging that carries
 # the sources elsewhere, the Flatpak SDK build). --goarch and --cc cross-build
 # one macOS slice for lipo. --go names an absolute toolchain instead of the go on
-# PATH: the macOS developer app's private copy (tools/dev/run-app/macos_dev_go.py). The
+# PATH: the macOS developer app's private copy ({tools}/dev/run-app/macos_dev_go.py). The
 # output path must not exist: an occupied destination is refused, and the binary
 # is moved in only after its smoke run.
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 # The macOS build runs this under /bin/bash 3.2, whose cd has no -e: -P already
 # resolves the physical directory, and an empty PWD is refused below.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 IFS= read -r -d '' REPO_ROOT < <(CDPATH= cd -P -- "${SCRIPT_DIR}/../.." && printf '%s\0' "$PWD")
 [[ -n "$REPO_ROOT" && -d "$REPO_ROOT" ]] || { echo "[ERR] Repository root unresolved." >&2; exit 1; }
-SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/src/common/core/network/native/go/native_http"
+SOURCE_DIR="${REPO_ROOT}/${P_ERGOPTIA_SHARED}/core/network/native/go/native_http"
 OUTPUT=""
 GOARCH_TARGET=""
 COMPILER=""
@@ -65,7 +67,7 @@ export GOTOOLCHAIN=local GOPROXY=off GOFLAGS=-mod=readonly GOWORK=off CGO_ENABLE
 GOOS_HOST="$(go env GOOS)"
 GOARCH_HOST="$(go env GOARCH)"
 [[ "$GOOS_HOST" == linux || "$GOOS_HOST" == darwin ]] \
-	|| { echo "[ERR] The proxy relay builder runs on Linux or macOS (Windows: tools/build/build_windows_proxy_relay.ps1)" >&2; exit 1; }
+	|| { echo "[ERR] The proxy relay builder runs on Linux or macOS (Windows: ${P_TOOLS_BUILD}/build_windows_proxy_relay.ps1)" >&2; exit 1; }
 export GOARCH="${GOARCH_TARGET:-$GOARCH_HOST}"
 [[ -z "$COMPILER" ]] || export CC="$COMPILER"
 [[ "$(go env CGO_ENABLED)" == 1 ]] || { echo "[ERR] cgo is unavailable: Negotiate would never sign in" >&2; exit 1; }

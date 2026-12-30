@@ -25,7 +25,7 @@ const vm = require('vm');
 const { REPO_ROOT } = require('../paths.cjs');
 const repoPaths = require('../repo-paths.cjs');
 
-const REGISTRY_DIR = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const REGISTRY_DIR = path.join(REPO_ROOT, repoPaths.expand('{layouts.registry}'));
 
 /**
  * Loads the model, the generated key data and every source.

@@ -16,7 +16,7 @@ Each driver spells these lines its own way: macOS logs the expansion with both
 sides, Windows logs the fired trigger alone and Windows and Linux log typed
 characters, selections and model text in their error and diagnostic lines. The
 continuation lines of a withheld body go with it, a multi-line body has no
-timestamp of its own. tools/test/test-field-log-scrub.cjs renders every Windows
+timestamp of its own. {tools.test}/test-field-log-scrub.cjs renders every Windows
 and Linux template from the source, so a new spelling cannot pass unnoticed.
 """
 

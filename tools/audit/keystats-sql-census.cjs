@@ -21,19 +21,19 @@
  *    describing the code after migration instead of shrinking silently.
  *
  * USAGE:
- *   node tools/audit/keystats-sql-census.cjs           print the report
- *   node tools/audit/keystats-sql-census.cjs --json    print the raw census
+ *   node <this file>           print the report
+ *   node <this file> --json    print the raw census
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const BASE = repoAbs('ergoptia', 'src');
 
 // The keystats source trees of each driver. Tests are excluded: they quote SQL
 // to assert on it, and counting those quotes would double every statement.

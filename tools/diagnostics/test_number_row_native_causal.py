@@ -17,6 +17,9 @@ import tempfile
 import tarfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 # Paths are explicit enrollment inputs; canonical installation must not infer a
 # private packet or fall back to another checkout/artifact directory.
 parser = argparse.ArgumentParser(description=__doc__)
@@ -602,7 +605,7 @@ class ProjectionControls(unittest.TestCase):
             self.verify()
 
     def test_projection_foreign_source_change_refused(self):
-        path = self.root / "apps/ergoptia/src/macos/launcher/Package.swift"
+        path = self.root / rel("ergoptia.macos", "launcher/Package.swift")
         path.write_bytes(path.read_bytes() + b"\n// unadmitted difference\n")
         with self.assertRaises(ValueError):
             self.verify()

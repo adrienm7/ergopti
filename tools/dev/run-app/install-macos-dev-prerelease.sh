@@ -7,11 +7,11 @@
 # Installs or updates /Applications/Ergoptia.app from the newest signed dev
 # prerelease on GitHub, verified, then quits the running copy and opens the new
 # one with this clone as its field-run root, so
-# tools/dev/field-report/collect-macos-field-report.sh --installed can drive every field
+# {tools}/dev/field-report/collect-macos-field-report.sh --installed can drive every field
 # check with no click.
 #
 # USAGE:
-#   bash tools/dev/run-app/install-macos-dev-prerelease.sh
+#   bash <this file>
 #
 # Verification: the archive's size and SHA-256 must match the release's own
 # macos-publication.json, and the unpacked app must pass a strict deep code
@@ -23,28 +23,30 @@
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../../lib/_generated/paths.env"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 
 fail() { printf '[dev-prerelease] REFUSED: %s\n' "$*" >&2; exit 1; }
 log() { printf '[dev-prerelease] %s\n' "$*"; }
 
 [ "$(uname -s)" = Darwin ] || fail "a Mac is required."
 # /usr/bin/python3 below refuses to run while Xcode's license is pending.
-bash "$REPO_ROOT/tools/dev/run-app/macos-accept-xcode-license.sh" || fail "Xcode's license is not accepted."
+bash "$REPO_ROOT/${P_TOOLS}/dev/run-app/macos-accept-xcode-license.sh" || fail "Xcode's license is not accepted."
 APP="/Applications/$ERGOPTI_APP_BUNDLE"
 # The repository comes from the updater defaults, the one source of every GitHub link.
-DEFAULTS="$REPO_ROOT/apps/ergoptia/src/common/updater/data/defaults.json"
+DEFAULTS="$REPO_ROOT/${P_UPDATER}/data/defaults.json"
 repository="$(/usr/bin/python3 -c 'import json,sys; g=json.load(open(sys.argv[1]))["github"]; print(g["owner"] + "/" + g["repo"])' "$DEFAULTS")" \
 	|| fail "the updater defaults name no GitHub repository."
 ARCHIVE="$ERGOPTI_APP_BUNDLE.zip"
 # Git and the download links, not the REST API: behind a company proxy the shared
 # address exhausts the API's anonymous quota (a 403 in a field report).
 REMOTE="https://${ERGOPTI_HOST_GITHUB}/$repository"
-MANIFEST="$REPO_ROOT/apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json"
+MANIFEST="$REPO_ROOT/${P_ERGOPTIA_MACOS}/vendor/remap-runtime/manifest.json"
 as_admin=
 work="$(mktemp -d "${TMPDIR:-/tmp}/ergopti-dev-prerelease.XXXXXX")"
 trap 'rm -rf "$work"' EXIT

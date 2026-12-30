@@ -101,7 +101,7 @@ echo "[OK] --help exits 0 on $libc."
 #    server and GTK 3
 # ----------------------------------------------------------------------
 # The windows' binding is the image's own lgi, built for LuaJIT, beside the
-# host's typelibs (tools/build/stage-linux-network-runtime.py stage_lgi). The
+# host's typelibs ({tools.build}/stage-linux-network-runtime.py stage_lgi). The
 # field report this answers: Arch Linux, whose generic lua-lgi is a Lua 5.4
 # build, never opened a window from the AppImage.
 (cd "$LOG_DIR" && /tmp/ErgoptiPlus.AppImage --appimage-extract > "$LOG_DIR/extract.log" 2>&1) \

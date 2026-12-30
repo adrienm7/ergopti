@@ -16,13 +16,13 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 # The owners under test refuse files their group can write, which an ordinary
 # Ubuntu account creates by default (umask 002). A Mac account does not.
 os.umask(0o022)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 POLICY_PATH = Path(
     os.environ.get(
@@ -40,11 +40,11 @@ def load(name, path):
 
 
 BOOT = load(
-    "bootstrap_owner", ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py"
+    "bootstrap_owner", ROOT / rel("ergoptia.macos", "ai/adapters/ollama_bootstrap_owner.py")
 )
 PROXY = load(
     "bootstrap_proxy",
-    SOURCE / "apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / rel("ergoptia.shared", "core/network/adapters/python_network_proxy_policy.py"),
 )
 
 
@@ -401,7 +401,7 @@ class BootstrapProtocolControls(unittest.TestCase):
     def setUp(self):
         self.fixture_module = load(
             "bootstrap_protocol_fixture",
-            ROOT / "tools/diagnostics/macos_suspended_image_owner_test.py",
+            ROOT / rel("tools", "diagnostics/macos_suspended_image_owner_test.py"),
         )
         self.fixture = self.fixture_module.ActualOwnerControls("runTest")
         self.fixture.setUp()

@@ -3,6 +3,7 @@
 /** Replay a declared native AHK selection in isolated processes and reverse order. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -11,8 +12,7 @@ const assert = require('node:assert/strict');
 const { spawnSync, execFileSync } = require('node:child_process');
 const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
 const { smallestCause } = require('../../test/lib/order-culprit.cjs');
-const root = path.resolve(__dirname, '../../..');
-const runner = path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk');
+const runner = repoAbs('ergoptia.windows', 'tests/run_all.ahk');
 const demand = (condition, message) => {
 	if (!condition) throw new Error(message);
 };
@@ -434,7 +434,10 @@ function selfTest() {
 }
 async function main(args) {
 	if (args.length === 1 && args[0] === '--self-test') return selfTest();
-	const options = { selection: '.github/ci/ahk-replay/windows-fixes.json', timeout: 120000 };
+	const options = {
+		selection: repoPath('{github}/ci/ahk-replay/windows-fixes.json'),
+		timeout: 120000
+	};
 	const seen = new Set();
 	for (let index = 0; index < args.length; index += 2) {
 		const key = args[index];

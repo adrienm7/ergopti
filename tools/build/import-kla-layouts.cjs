@@ -10,8 +10,8 @@
  * (@ergopti/analyzer catalog/common/layout_library.json) and their credits into
  * layout_credits.json. Run it again after a change of the rules below; the
  * layout analysis codegen then rebuilds the generated library.
- * USAGE: node tools/build/import-kla-layouts.cjs <checkout of the KLA repository>,
- *   then `node tools/lint/format.cjs` on the two JSON files and
+ * USAGE: node <this file> <checkout of the KLA repository>,
+ *   then `node {tools.lint}/format.cjs` on the two JSON files and
  *   `npm run codegen:layout-analysis-data:js`. It finds duplicates in the
  *   generated library, so run the codegen first after editing the library.
  *
@@ -20,7 +20,7 @@
  *    (layout_formats.js fromKla), so the library holds what a user importing
  *    the same file gets. Only the arrangement is kept (what each key types on
  *    its four levels), never the file (the re-encoding rule of
- *    docs/memory/maintainer-decisions.md, « Layout library »).
+ *    {docs.memory}/maintainer-decisions.md, « Layout library »).
  * 2. Whole layouts: a KLA file states every key and level, so its entry keeps
  *    them (`rows`) instead of an alphabetic block the codegen completes.
  * 3. No silent loss: a file with characters on keys the library's keyboard
@@ -467,7 +467,9 @@ function importInto(klaDir, creditFile) {
 function main(klaDir) {
 	if (!klaDir || !fs.existsSync(path.join(klaDir, 'layouts')))
 		throw new Error(
-			'usage: node tools/build/import-kla-layouts.cjs <checkout of patorjk/keyboard-layout-analyzer>'
+			repoPaths.expand(
+				'usage: node {tools.build}/import-kla-layouts.cjs <checkout of patorjk/keyboard-layout-analyzer>'
+			)
 		);
 	const { library, creditFile, imported, notImported } = importInto(
 		klaDir,

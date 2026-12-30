@@ -8,7 +8,7 @@ The single source of truth for the cross-platform common/ tree location used by
 Python dev tools (data compaction, TOML formatting, locale checks). Tools used
 to each hardcode the shared tree's repository path; this module derives it from
 the "ergoptia.shared" anchor of manifest/paths.json, through the generated
-tools/lib/_generated/repo_paths.py, so a move of the tree is a manifest edit.
+{tools.lib}/_generated/repo_paths.py, so a move of the tree is a manifest edit.
 
 FEATURES & RATIONALE:
 1. No literal: SHARED_REL comes from the paths manifest. Everything else

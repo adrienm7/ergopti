@@ -14,9 +14,16 @@ import types
 
 from installed_target_reader import MetadataRefused, read_bundle, resolution_path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 DEPENDENCIES = {
-    "tools/diagnostics/macos_owned_process.py": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "tools/diagnostics/apple_shortcuts_probe/run_probe.py": "b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e",
+    rel(
+        "tools", "diagnostics/macos_owned_process.py"
+    ): "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
+    rel(
+        "tools", "diagnostics/apple_shortcuts_probe/run_probe.py"
+    ): "a9eabfc85f3e9dbd629aa0993c8c6958c3019e7aa7339c3392bbc820b62157df",
 }
 
 
@@ -282,9 +289,11 @@ def main():
     ):
         raise MetadataRefused("resolver_source")
     root = args.source_root.absolute()
-    ownership = load_original(root, "tools/diagnostics/macos_owned_process.py", "installed_owner")
+    ownership = load_original(
+        root, rel("tools", "diagnostics/macos_owned_process.py"), "installed_owner"
+    )
     probe = load_original(
-        root, "tools/diagnostics/apple_shortcuts_probe/run_probe.py", "installed_capture"
+        root, rel("tools", "diagnostics/apple_shortcuts_probe/run_probe.py"), "installed_capture"
     )
 
     def interrupted(_signal, _frame):

@@ -14,11 +14,10 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('../repo-paths.cjs');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const IDENTIFIERS_SH = path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.sh');
+const IDENTIFIERS_SH = repoAbs('ergoptia.shared', 'core/text/data/identifiers.sh');
 
 /** Reads the NAME="value" assignments of the generated shell file. */
 function readAssignments() {

@@ -22,10 +22,10 @@ def integer(value, name):
 
 
 def generate(repo, archive, output, msvc_function):
-    catalog_path = "apps/ergoptia/src/common/core/network/data/linux_native_runtime.json"
-    policy_path = "apps/ergoptia/src/common/core/network/data/proxy_policy.json"
+    catalog_path = rel("ergoptia.shared", "core/network/data/linux_native_runtime.json")
+    policy_path = rel("ergoptia.shared", "core/network/data/proxy_policy.json")
     defaults_path = rel("updater", "data/defaults.json")
-    helper_path = "apps/ergoptia/src/common/core/network/data/pac_helpers.js"
+    helper_path = rel("ergoptia.shared", "core/network/data/pac_helpers.js")
     catalog = json.loads((repo / catalog_path).read_text(encoding="utf-8"))
     # The canonical Linux source authority already pins the shared JS VM.
     authorities = catalog["network_runtime"]["portable"]["flatpak_sources"]
@@ -86,14 +86,14 @@ def generate(repo, archive, output, msvc_function):
         policy_path,
         defaults_path,
         helper_path,
-        "apps/ergoptia/src/common/core/network/native/pac_runtime.c",
-        "apps/ergoptia/src/common/core/network/native/pac_runtime.h",
-        "apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.c",
-        "apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.h",
-        "apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c",
-        "tools/build/build_windows_nav_owner.ps1",
-        "tools/build/build_windows_network_pac.ps1",
-        "tools/build/prepare_network_pac_sources.py",
+        rel("ergoptia.shared", "core/network/native/pac_runtime.c"),
+        rel("ergoptia.shared", "core/network/native/pac_runtime.h"),
+        rel("ergoptia.windows", "platform/script_native/ergopti_network_pac_platform.c"),
+        rel("ergoptia.windows", "platform/script_native/ergopti_network_pac_platform.h"),
+        rel("ergoptia.windows", "platform/script_native/ergopti_network_pac.c"),
+        rel("tools.build", "build_windows_nav_owner.ps1"),
+        rel("tools.build", "build_windows_network_pac.ps1"),
+        rel("tools.build", "prepare_network_pac_sources.py"),
     ]
     identity = ["ergopti-network-pac-source-recipe-v1"]
     for index, name in enumerate(sorted(fingerprint_files)):

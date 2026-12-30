@@ -13,14 +13,13 @@ import zipfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel, repo_root  # noqa: E402  (the generated path projection)
 
 # The app bundle name and the release host are declared once, in this checkout.
 IDENTIFIERS = json.loads(
-    (
-        Path(__file__).resolve().parents[2]
-        / "apps/ergoptia/src/common/core/text/data/identifiers.json"
-    ).read_text(encoding="utf-8")
+    (repo_root() / rel("ergoptia.shared", "core/text/data/identifiers.json")).read_text(
+        encoding="utf-8"
+    )
 )
 APP_BUNDLE = IDENTIFIERS["app"]["bundle"]
 CATALOGUE = "managed_ollama_release.json"
@@ -136,7 +135,7 @@ def verify(options):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, required=True)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--repository", type=Path, default=repo_root())
     parser.add_argument("--tag", required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--channel", required=True)

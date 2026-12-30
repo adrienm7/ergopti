@@ -10,6 +10,9 @@ import sys
 
 import keyboard_geometry_xctest_receipt as positive
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 CLASS = "NumberRowSourceProbeTests"
 TARGET = "testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject"
 # Independently enrolled identities, not generated from the changed producer.
@@ -269,9 +272,7 @@ def evaluate(test_source, log, swift_exit, capture_exit, tis, tis_exit):
 
 # This is build provenance. Approval digests must be received independently;
 # computing an expected digest from unreviewed current bytes grants no authority.
-AUXILIARY_PATH = (
-    "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift"
-)
+AUXILIARY_PATH = rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift")
 
 
 def _closed_json(path, expected):
@@ -300,8 +301,8 @@ def _closed_json(path, expected):
 COMPOSABLE_AUXILIARY_PATHS = frozenset(
     (
         AUXILIARY_PATH,
-        "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift",
-        "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift",
+        rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift"),
+        rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift"),
     )
 )
 

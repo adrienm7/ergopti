@@ -39,7 +39,7 @@ const { loadAppConfig, ROOT } = require('./lib/app-request.cjs');
 // The external hosts have one declaration, shared with every driver.
 const HOSTS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
+		path.join(ROOT, repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json')),
 		'utf8'
 	)
 ).hosts;

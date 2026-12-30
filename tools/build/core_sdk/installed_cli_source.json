@@ -4,7 +4,7 @@
 			"bytes": 19653,
 			"lines": 397,
 			"mode": "100644",
-			"sha256": "d199e2319476113829719e1dafc797b4271a4cb188d1c55eba1274e83f5282d3"
+			"sha256": "5a1a2c4c9acefc631a99aafdf68d734ed97fd02586f1079f29f2c5c11871125d"
 		},
 		"tools/build/core_sdk/source/src/share/hs274-installed-intent.hpp": {
 			"bytes": 6891,
@@ -17,7 +17,7 @@
 	"input": {
 		"bytes": 26425,
 		"path": "tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp",
-		"sha256": "a63fc1a38688a3c74fddaa2b7281adf930947031870c25bc0d1aa950023bb721"
+		"sha256": "7cc3312cb124c3ce0e7e542f6508010279252c7bb273750f46fb69900abf3afd"
 	},
 	"kind": "g5_sdk_source_inventory",
 	"native_qualification": "NONE; source preparation only; real Core/driver/readiness producer and SDK integration required",

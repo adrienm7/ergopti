@@ -20,7 +20,10 @@ import shutil
 import subprocess
 import sys
 
-PRODUCT_RELATIVE = "tools/build/owned_runtime_product_build.py"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
+PRODUCT_RELATIVE = rel("tools.build", "owned_runtime_product_build.py")
 OUTPUT_NAME = "installed_physical_source.so"
 
 

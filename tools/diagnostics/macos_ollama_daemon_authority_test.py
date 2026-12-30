@@ -14,9 +14,9 @@ import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 
 
@@ -29,18 +29,18 @@ def load(name, path):
 
 AUTH = load(
     "native_daemon_authority",
-    ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py",
+    ROOT / rel("ergoptia.macos", "ai/adapters/ollama_daemon_authority.py"),
 )
 BOOT = load(
     "native_daemon_bootstrap",
-    ROOT / "apps/ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py",
+    ROOT / rel("ergoptia.macos", "ai/adapters/ollama_bootstrap_owner.py"),
 )
 PROXY = load(
     "daemon_proxy",
-    SOURCE / "apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py",
+    SOURCE / rel("ergoptia.shared", "core/network/adapters/python_network_proxy_policy.py"),
 )
 ALIASES = load(
-    "daemon_alias_owner", SOURCE / "apps/ergoptia/src/macos/ai/adapters/source_alias_owner.py"
+    "daemon_alias_owner", SOURCE / rel("ergoptia.macos", "ai/adapters/source_alias_owner.py")
 )
 
 

@@ -7,6 +7,10 @@ import argparse
 import importlib.util
 from pathlib import Path
 import stat
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
 
 
 def catalogue_owner():
@@ -75,7 +79,7 @@ def main():
     parser.add_argument("--inputs", type=Path, required=True)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--official-archive", type=Path, required=True)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--repository", type=Path, default=repo_root())
     parser.add_argument("--go", type=Path, required=True)
     parser.add_argument("--node", default="node")
     parser.add_argument("--release", choices=["true", "false"], required=True)

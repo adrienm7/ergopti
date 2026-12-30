@@ -33,10 +33,10 @@ RECIPE = (
 )
 PINS = {
     RECIPE: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
-    RECEIVER: "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
+    RECEIVER: "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     f"{DIAGNOSTICS}/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
-    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "2c0a17f0728e674f93c2e8d19806be752c82b461028adaca48b27b53665c2331",
     f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
 }
 HEAD = "a" * 40

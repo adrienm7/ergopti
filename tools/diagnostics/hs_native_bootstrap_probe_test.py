@@ -17,6 +17,10 @@ import hs_native_bootstrap_probe as probe
 import hs_delayed_timer_probe_test as timer_cases
 import hs_karabiner_config_probe_test as karabiner_cases
 import hs_script_scope_probe as script_probe
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 DOMAIN = timer_cases.DOMAIN
 NONCE = timer_cases.NONCE
@@ -769,7 +773,7 @@ class NativeScriptOwnershipTests(unittest.TestCase):
         # native qualification ("Declared native field has no diagnostic getter").
         here = Path(__file__).resolve().parent
         scope = (
-            here.parents[1] / "apps/ergoptia/src/macos/settings/engine/scope/script_scope.lua"
+            here.parents[1] / rel("ergoptia.macos", "settings/engine/scope/script_scope.lua")
         ).read_text(encoding="utf-8")
         owners = re.search(r"local NATIVE_OWNERS = \{(.*?)\n\}", scope, re.S)
         self.assertIsNotNone(owners)

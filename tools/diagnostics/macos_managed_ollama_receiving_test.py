@@ -23,13 +23,13 @@ from unittest.mock import Mock, patch
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
 # The owners under test refuse files their group can write, which an ordinary
 # Ubuntu account creates by default (umask 002). A Mac account does not.
 os.umask(0o022)
 
-ROOT = Path(os.environ.get("ERGOPTI_RECEIVING_REPOSITORY", Path(__file__).resolve().parents[2]))
+ROOT = Path(os.environ.get("ERGOPTI_RECEIVING_REPOSITORY", repo_root()))
 
 
 def load(name, path):
@@ -44,9 +44,9 @@ RECEIVING = load(
 )
 WIRE = load(
     "registry_wire",
-    ROOT / "apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py",
+    ROOT / rel("ergoptia.macos", "tests/support/core/native_http_wire_fixture.py"),
 )
-MODEL = load("registry_model", ROOT / "tools/diagnostics/ollama_native_tiny_gguf.py")
+MODEL = load("registry_model", ROOT / rel("tools", "diagnostics/ollama_native_tiny_gguf.py"))
 
 
 class StandaloneCompilerControls(unittest.TestCase):
@@ -57,7 +57,7 @@ class StandaloneCompilerControls(unittest.TestCase):
         # under umask 002, the default of an ordinary Ubuntu account, holds only such
         # files, so the sources are copied with the rights a release Mac gives them.
         self.sources = Path(temporary.name).resolve() / "repository"
-        macos = "apps/ergoptia/src/macos"
+        macos = rel("ergoptia.macos")
         for relative in (
             f"{macos}/launcher/Sources",
             f"{macos}/tests/support/core/native_http_fixture_main.swift",
@@ -108,7 +108,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "OwnedVHDReportSocketIdentity.h",
             ]:
                 relative = (
-                    "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/" + name
+                    rel("ergoptia.macos", "launcher/Sources/CPOSIXCompatibility/include/") + name
                 )
                 self.assertTrue((module / name).is_file(), name)
                 original = (self.sources / relative).read_bytes()
@@ -159,7 +159,7 @@ class StandaloneCompilerControls(unittest.TestCase):
             ):
                 original = (
                     self.sources
-                    / "apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include"
+                    / rel("ergoptia.macos", "launcher/Sources/CPOSIXCompatibility/include")
                     / name
                 )
                 for path in (original, module / name):
@@ -195,7 +195,7 @@ class StandaloneCompilerControls(unittest.TestCase):
                 "ManagedCertificateAuthorities.swift",
                 "ManagedBootstrapPolicy.generated.swift",
             ):
-                relative = "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/" + name
+                relative = rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/") + name
                 original = self.sources / relative
                 copied = self.subject.work / name
                 expected = hashlib.sha256(original.read_bytes()).hexdigest()
@@ -788,7 +788,7 @@ class PayloadDependencyControls(unittest.TestCase):
                 payload / "macos/ai/engine/ollama/managed_ollama_runtime.py",
             )
             registry = tomllib.loads(
-                (ROOT / "apps/ergoptia/src/common/core/timing/data/constants.toml").read_text(
+                (ROOT / rel("ergoptia.shared", "core/timing/data/constants.toml")).read_text(
                     encoding="utf-8"
                 )
             )
@@ -811,7 +811,7 @@ class PayloadDependencyControls(unittest.TestCase):
                 side_effect=lambda destination, _: destination.write_bytes(catalogue.read_bytes())
             )
             payload = subject.payload(root / "OwnedPayload.app")
-            relative = "apps/ergoptia/src/common/core/network/data/http/redirect_policy.json"
+            relative = rel("ergoptia.shared", "core/network/data/http/redirect_policy.json")
             original = ROOT / relative
             copied = payload / "common/core/network/data/http/redirect_policy.json"
             self.assertEqual(copied.read_bytes(), original.read_bytes())
@@ -1162,7 +1162,9 @@ class ReceivingCatalogueControls(unittest.TestCase):
 
 class NativeCommandExitControls(unittest.TestCase):
     def test_reserved_exit_status_requires_retirement_before_verdict(self):
-        groups = load("command_wnowait_owner", ROOT / "tools/diagnostics/macos_owned_process.py")
+        groups = load(
+            "command_wnowait_owner", ROOT / rel("tools", "diagnostics/macos_owned_process.py")
+        )
         for status, timeout, refusal in [(0, 1, False), (7, 1, False), (0, 0, False), (0, 1, True)]:
             with self.subTest(status=status, timeout=timeout, retirement_refusal=refusal):
                 events = []
@@ -1294,7 +1296,7 @@ class NativeCommandFailureControls(unittest.TestCase):
     def test_every_receiver_code_has_a_closed_receipt_name(self):
         # An unlisted code reaches the receipt as "unknown": the 0.40.4 create
         # stage hid empty_default_receiving_store that way for two CI runs.
-        source = (ROOT / "tools/diagnostics/macos_managed_ollama_receiving.py").read_text(
+        source = (ROOT / rel("tools", "diagnostics/macos_managed_ollama_receiving.py")).read_text(
             encoding="utf-8"
         )
         raised = set()
@@ -1328,11 +1330,11 @@ class NativeInferenceAccountingControls(unittest.TestCase):
         address = ipaddress.ip_address(RECEIVING.REGISTRY_ADDRESS)
         vectors = (
             ROOT
-            / "apps/ergoptia/src/common/core/network/native/go/native_http/address_policy_test.go"
+            / rel("ergoptia.shared", "core/network/native/go/native_http/address_policy_test.go")
         ).read_text(encoding="utf-8")
         self.assertIn(f'"{address}":', vectors)
         self.assertRegex(vectors, rf'"{re.escape(str(address))}":\s+true,')
-        source = (ROOT / "tools/diagnostics/macos_managed_ollama_receiving.py").read_text(
+        source = (ROOT / rel("tools", "diagnostics/macos_managed_ollama_receiving.py")).read_text(
             encoding="utf-8"
         )
         self.assertIn("WireFixture(native=True, origin_address=REGISTRY_ADDRESS)", source)

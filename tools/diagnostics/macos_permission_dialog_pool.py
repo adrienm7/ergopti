@@ -12,6 +12,10 @@ import time
 
 import macos_owned_process as owner
 from macos_webview_binding import exact, require, revision
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 CONTRACT = "native.permission-dialog-controller-pool"
 OBSERVATION = "private source-pinned observer; read-only Lua upvalue inspection"
@@ -21,14 +25,14 @@ BUSINESS_SCOPE = "open_settings callback recorded; no System Settings opened or 
 IDENTITY_SCOPE = "private read-only dispatch stack; raw native name and exact webView observed"
 WEAK_SCOPE = "per-window lease receiver, settings callback and sentinel; pooled dispatcher retained"
 DEPENDENCIES = (
-    "apps/ergoptia/src/macos/onboarding/ui/permission_dialog/init.lua",
-    "apps/ergoptia/src/macos/core/ui/ui/webview_controller_pool.lua",
-    "apps/ergoptia/src/macos/core/ui/ui/builder.lua",
-    "apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua",
-    "apps/ergoptia/src/macos/core/events/timer_scheduler.lua",
-    "apps/ergoptia/src/macos/core/timing/engine/deferred_work.lua",
-    "apps/ergoptia/src/macos/core/i18n/engine/i18n.lua",
-    "apps/ergoptia/src/macos/core/ui/adapters/webview_result.lua",
+    rel("ergoptia.macos", "onboarding/ui/permission_dialog/init.lua"),
+    rel("ergoptia.macos", "core/ui/ui/webview_controller_pool.lua"),
+    rel("ergoptia.macos", "core/ui/ui/builder.lua"),
+    rel("ergoptia.macos", "core/ui/ui/webview_close_owner.lua"),
+    rel("ergoptia.macos", "core/events/timer_scheduler.lua"),
+    rel("ergoptia.macos", "core/timing/engine/deferred_work.lua"),
+    rel("ergoptia.macos", "core/i18n/engine/i18n.lua"),
+    rel("ergoptia.macos", "core/ui/adapters/webview_result.lua"),
 )
 
 
@@ -274,7 +278,7 @@ def qualify(repo, executable, scratch, output, version, unchanged, observe_owned
     owner.exclusive_receipt(
         context,
         {
-            "production_root": str(repo / "apps/ergoptia/src"),
+            "production_root": str(repo / rel("ergoptia", "src")),
             "expected_version": version,
             "nonce": nonce,
             "source_revision": source_revision,

@@ -10,7 +10,7 @@
 # carry it to the release build.
 #
 # USAGE:
-#  bash tools/build/create_macos_signing_identity.sh [output-directory]
+#  bash <this file> [output-directory]
 #  (default output directory: ~/ErgoptiPlus-signing)
 #
 # OUTPUT:

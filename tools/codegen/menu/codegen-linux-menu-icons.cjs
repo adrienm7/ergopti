@@ -5,7 +5,7 @@
  * MODULE: Linux Tray Menu Row Icon Generator
  * DESCRIPTION:
  * Writes the images the Linux tray draws on the left of a menu row, under
- * apps/ergoptia/src/common/menu/data/row_icons/:
+ * {ergoptia.shared}/menu/data/row_icons/:
  *   flags/<code>.png  byte copies of the site image flags/<code>.png, the flag the
  *                     Windows language rows draw (from its .bmp sidecar) and
  *                     the website shows;
@@ -16,7 +16,7 @@
  * WHY COPIES IN common:
  * Every Linux package format ships the common tree and none ships the site images
  * (the tray logo is copied there for the same reason, see
- * tools/test/test-linux-tray-icon-assets.cjs). The copies are generated, so they
+ * {tools.test}/test-linux-tray-icon-assets.cjs). The copies are generated, so they
  * cannot drift from their one source.
  *
  * WHY PNG AT 32 PIXELS:
@@ -27,7 +27,7 @@
  * The rasterizer is libvips (sharp) and its anti-aliasing may differ by a
  * least-significant bit between hosts; see codegen-macos-app-icon.cjs.
  *
- * USAGE:  node tools/codegen/menu/codegen-linux-menu-icons.cjs [--check]
+ * USAGE:  node <this file> [--check]
  * ==============================================================================
  */
 
@@ -41,17 +41,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const FLAGS_SOURCE = repoPaths.abs('site_img', 'flags');
-const LOCALES_DIR = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
-const OUTPUT_DIR = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'data',
-	'row_icons'
-);
+const LOCALES_DIR = repoPaths.abs('i18n', 'data', 'locales');
+const OUTPUT_DIR = repoPaths.abs('ergoptia.shared', 'menu', 'data', 'row_icons');
 
 /** Side of an app icon, in pixels (see module header). */
 const APP_ICON_SIZE = 32;
@@ -186,7 +177,7 @@ async function main() {
 		const relative = path.relative(ROOT, file).replace(/\\/g, '/');
 		if (check) {
 			console.error(
-				`[ERROR] ${relative} ${what}; run node tools/codegen/menu/codegen-linux-menu-icons.cjs`
+				`[ERROR] ${relative} ${what}; run node ${repoPaths.expand('{tools.codegen}')}/menu/codegen-linux-menu-icons.cjs`
 			);
 			stale++;
 			return false;

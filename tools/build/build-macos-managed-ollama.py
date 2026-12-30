@@ -241,7 +241,7 @@ def apply_hooks(source: Path, repository: Path) -> dict[str, str]:
         prepared[relative] = text
     package = source / "internal/ergoptinativehttp"
     package.mkdir(parents=True, exist_ok=False)
-    bridge = repository / "apps/ergoptia/src/common/core/network/native/go/native_http"
+    bridge = repository / rel("ergoptia.shared", "core/network/native/go/native_http")
     for relative in contract["source_fingerprint_paths"]:
         origin = repository / expand(relative)
         if origin.suffix == ".go":
@@ -465,8 +465,8 @@ def _run_native_go_tests(
     options, candidate, env, contract, fingerprint, architecture, cancellation
 ) -> None:
     """Hold the actual Darwin test PGID until native retirement precedes build."""
-    owner_path = options.repository.resolve() / "tools/diagnostics/macos_owned_process.py"
-    if sha256(owner_path) != fingerprint["tools/diagnostics/macos_owned_process.py"]:
+    owner_path = options.repository.resolve() / rel("tools", "diagnostics/macos_owned_process.py")
+    if sha256(owner_path) != fingerprint[rel("tools", "diagnostics/macos_owned_process.py")]:
         raise ValueError("The native Go process owner source changed")
     spec = importlib.util.spec_from_file_location("ergopti_go_test_owner", owner_path)
     owner = importlib.util.module_from_spec(spec)

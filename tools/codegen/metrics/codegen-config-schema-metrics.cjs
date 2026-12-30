@@ -22,18 +22,18 @@
  * 3. Check mode: `--check` fails when the committed block differs, for the
  *    drift test.
  *
- * USAGE:  node tools/codegen/metrics/codegen-config-schema-metrics.cjs [--check]
+ * USAGE:  node <this file> [--check]
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('../../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 const SCHEMA = path.join(SHARED, 'settings', 'data', 'config_schema', 'config.schema.json');
 

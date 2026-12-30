@@ -4,7 +4,7 @@
 """Stage the build host's actual AppImage network runtime, then admit its ABI.
 
 The recipient supplies glibc, GLib and the C++ runtime, so the build host must
-be the oldest supported Ubuntu LTS: tools/build/check-elf-glibc-ceiling.cjs
+be the oldest supported Ubuntu LTS: {tools.build}/check-elf-glibc-ceiling.cjs
 proves that ceiling on the packaged image. It does not bundle a CA store,
 alter desktop settings, or claim PAC/session delivery. Only trusted build-host
 package files are inspected with ldd.
@@ -26,7 +26,10 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 sys.path.insert(0, str(ROOT))
 from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
@@ -998,9 +1001,7 @@ def stage_lgi(luajit, prefix, owners):
     return [core]
 
 
-RECIPIENT_LIBRARIES = (
-    ROOT / "apps/ergoptia/src/common/updater/data/linux_appimage_recipient_libraries.json"
-)
+RECIPIENT_LIBRARIES = ROOT / rel("updater", "data/linux_appimage_recipient_libraries.json")
 
 
 def recipient_stack_policy():

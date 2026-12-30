@@ -3,6 +3,9 @@
 from pathlib import Path, PurePosixPath
 import hashlib, json, subprocess, sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel as repo_rel  # noqa: E402  (the generated projection)
+
 # This opt-in source composition is not an invocation/native acceptance path.
 # External approval/composition digests must come from independent receiving.
 if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-controls"):
@@ -24,22 +27,30 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         approval_sha,
     ) = sys.argv[2:12]
     if (
-        receiver_path != "tools/diagnostics/number_row_native_causal.py"
-        or receiver_sha != "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"
+        receiver_path != repo_rel("tools", "diagnostics/number_row_native_causal.py")
+        or receiver_sha != "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9"
     ):
         raise SystemExit("exact reviewed composition receiver required")
-    if (
-        recipe_path
-        != "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw"
+    if recipe_path != repo_rel(
+        "tools",
+        "diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw",
     ):
         raise SystemExit("original historical recipe path required")
     control_pins = {
         receiver_path: receiver_sha,
         recipe_path: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
-        "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
-        "tools/diagnostics/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
-        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
+        repo_rel(
+            "tools", "diagnostics/keyboard_geometry_xctest_receipt.py"
+        ): "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
+        repo_rel(
+            "tools", "diagnostics/tis_evidence_transport.cjs"
+        ): "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
+        repo_rel(
+            "tools", "diagnostics/test_number_row_native_causal.py"
+        ): "2c0a17f0728e674f93c2e8d19806be752c82b461028adaca48b27b53665c2331",
+        repo_rel(
+            "tools", "diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw"
+        ): "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
     }
     if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != head:
         raise SystemExit("actual source commit refused")
@@ -57,7 +68,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         admitted_images[path] = data
     from types import ModuleType
 
-    positive_path = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
+    positive_path = repo_rel("tools", "diagnostics/keyboard_geometry_xctest_receipt.py")
     positive_name = "keyboard_geometry_xctest_receipt"
     missing = object()
     previous = sys.modules.get(positive_name, missing)
@@ -109,21 +120,23 @@ if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != h
     raise SystemExit("actual CI source commit refused")
 for path, expected in [
     (recipe_path, "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"),
-    (receiver_path, "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"),
+    (receiver_path, "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9"),
     (
-        "tools/diagnostics/keyboard_geometry_xctest_receipt.py",
+        repo_rel("tools", "diagnostics/keyboard_geometry_xctest_receipt.py"),
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     ),
     (
-        "tools/diagnostics/tis_evidence_transport.cjs",
+        repo_rel("tools", "diagnostics/tis_evidence_transport.cjs"),
         "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
     ),
     (
-        "tools/diagnostics/test_number_row_native_causal.py",
-        "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+        repo_rel("tools", "diagnostics/test_number_row_native_causal.py"),
+        "2c0a17f0728e674f93c2e8d19806be752c82b461028adaca48b27b53665c2331",
     ),
     (
-        "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw",
+        repo_rel(
+            "tools", "diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw"
+        ),
         "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
     ),
 ]:

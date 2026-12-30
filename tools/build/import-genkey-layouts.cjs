@@ -10,8 +10,8 @@
  * alphabetic blocks, like the Oxeylyzer and cmini ones. Run it again after a
  * change of the rules below; the layout analysis codegen then rebuilds the
  * generated library.
- * USAGE: node tools/build/import-genkey-layouts.cjs <checkout of the genkey repository>,
- *   then `node tools/lint/format.cjs --write` and
+ * USAGE: node <this file> <checkout of the genkey repository>,
+ *   then `node {tools.lint}/format.cjs --write` and
  *   `npm run codegen:layout-analysis-data:js`. It finds duplicates in the
  *   generated library, so run the codegen first after editing the library.
  *
@@ -20,7 +20,7 @@
  *    (layout_formats.js fromGenkey), so the library holds what a user opening
  *    the same file gets. Only the arrangement is kept (the base character of
  *    each key of the three letter rows), never the file (the re-encoding rule
- *    of docs/memory/maintainer-decisions.md, « Layout library »).
+ *    of {docs.memory}/maintainer-decisions.md, « Layout library »).
  * 2. Alphabetic blocks: a genkey layout states the three letter rows only, so
  *    its entry is a `keys` block the codegen completes with the US number row
  *    and Shift pairs, and keeps the angle fingering its bottom row states.
@@ -158,7 +158,9 @@ function classify(genkeyDir) {
 function main(genkeyDir) {
 	if (!genkeyDir || !fs.existsSync(path.join(genkeyDir, 'layouts')))
 		throw new Error(
-			'usage: node tools/build/import-genkey-layouts.cjs <checkout of semilin/genkey>'
+			repoPaths.expand(
+				'usage: node {tools.build}/import-genkey-layouts.cjs <checkout of semilin/genkey>'
+			)
 		);
 	const { imported, notImported, library } = classify(genkeyDir);
 	library.sources[SOURCE_ID] = SOURCE;

@@ -12,6 +12,9 @@ import time
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 MODULE_PATH = Path(
     os.environ.get("WP5_ARTIFACT_MODULE", Path(__file__).with_name("remap_runtime_artifact.py"))
 )
@@ -492,18 +495,18 @@ class ActualBuilderCustodyControls(unittest.TestCase):
         self.addCleanup(self.sources.cleanup)
         self.repository = Path(self.sources.name).resolve()
         for relative in (
-            "tools/build/remap_runtime_artifact.py",
-            "tools/build/remap_runtime_build.py",
-            "tools/build/remap_runtime_source.py",
-            "tools/build/remap_runtime_vhd.hpp",
-            "tools/build/remap_runtime_vhd_transport.py",
-            "tools/diagnostics/hs274_native_build.py",
+            rel("tools.build", "remap_runtime_artifact.py"),
+            rel("tools.build", "remap_runtime_build.py"),
+            rel("tools.build", "remap_runtime_source.py"),
+            rel("tools.build", "remap_runtime_vhd.hpp"),
+            rel("tools.build", "remap_runtime_vhd_transport.py"),
+            rel("tools", "diagnostics/hs274_native_build.py"),
         ):
             source = MODULE_PATH.resolve().parents[2] / relative
             destination = self.repository / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)
-        path = self.repository / "tools/build/remap_runtime_build.py"
+        path = self.repository / rel("tools.build", "remap_runtime_build.py")
         spec = importlib.util.spec_from_file_location("wp5_actual_builder_controls", path)
         self.builder = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = self.builder
@@ -740,7 +743,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
         self.assertFalse(any((self.owner / ".unsigned-runtime-preparation").rglob("libduktape.a")))
 
     def test_captured_consumer_same_bytes_new_inode_refuses_before_first_phase(self):
-        path = self.repository / "tools/build/remap_runtime_artifact.py"
+        path = self.repository / rel("tools.build", "remap_runtime_artifact.py")
         replacement = path.with_name("artifact-control-replacement.py")
         original = path.read_bytes()
         self.addCleanup(lambda: path.write_bytes(original))

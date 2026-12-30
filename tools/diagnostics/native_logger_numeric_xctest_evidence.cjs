@@ -3,6 +3,7 @@
 
 /** Independent numeric-boundary tests; no original-42 or full-package credit. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -105,16 +106,16 @@ function evaluate(text, swiftStatus, captureStatus) {
 }
 /** Binds all compiler inputs and the independently frozen three-case inventory. */
 const INPUTS = Object.freeze([
-	'.github/workflows/ci-macos.yml',
-	'tools/diagnostics/native_logger_numeric_xctest_evidence.cjs',
-	'tools/diagnostics/run_logger_numeric_native.sh',
-	'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
-	'tools/diagnostics/swift_xctest_evidence.cjs',
-	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/diagnostics/item36_xctest_evidence.cjs',
-	'tools/lib/closed-json.cjs',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift'
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/run_logger_numeric_native.sh'),
+	repoPath('{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+	repoPath('{tools}/diagnostics/item36_xctest_evidence.cjs'),
+	repoPath('{tools.lib}/closed-json.cjs'),
+	repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift'),
+	repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift')
 ]);
 function sourceReceipt(repository, epoch) {
 	const admitted = context(epoch.candidate, epoch.run_id, epoch.run_attempt, epoch.architecture);
@@ -128,7 +129,7 @@ function sourceReceipt(repository, epoch) {
 		if (!fs.lstatSync(file).isFile()) throw new Error('Numeric logger source refused.');
 		sources[relative] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 	}
-	const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${CLASS}.swift`;
+	const relative = `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${CLASS}.swift`;
 	if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');
 	const actual = [
 		...fs.readFileSync(path.join(repository, relative), 'utf8').matchAll(/\bfunc (test\w+)\(/g)

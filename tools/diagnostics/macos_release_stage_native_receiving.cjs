@@ -1,13 +1,13 @@
 // tools/diagnostics/macos_release_stage_native_receiving.cjs
 /** Receive the frozen shell corpus and actual Darwin guardian cancellation. */
 'use strict';
+const { REPO_ROOT: root, expand: repoPath } = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const root = path.resolve(__dirname, '../..');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // Fixed stimuli create two real inherited-PGID members. Only the original
 // guardian sends cleanup signals/reaps; the helper sends the named interruption.
@@ -57,14 +57,14 @@ async function receive() {
 		sources.set(relative, { filename, fact, bytes, sha256: sha(bytes) });
 		return bytes;
 	}
-	const ownerRelative = 'tools/diagnostics/macos_owned_process.py';
-	const corpusRelative = 'tools/diagnostics/macos_release_stage_route_test.py';
-	const stageRelative = 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh';
+	const ownerRelative = repoPath('{tools}/diagnostics/macos_owned_process.py');
+	const corpusRelative = repoPath('{tools}/diagnostics/macos_release_stage_route_test.py');
+	const stageRelative = repoPath('{ergoptia.macos}/updater/adapters/release_stage.sh');
 	capture(ownerRelative);
 	capture(corpusRelative);
 	capture(stageRelative);
-	capture('tools/lib/host/python.cjs');
-	capture('tools/diagnostics/macos_release_stage_native_receiving.cjs');
+	capture(repoPath('{tools.lib}/host/python.cjs'));
+	capture(repoPath('{tools}/diagnostics/macos_release_stage_native_receiving.cjs'));
 	const interpreter = pythonExecutable();
 	const sourceDirectory = path.join(output, 'source');
 	fs.mkdirSync(sourceDirectory, { mode: 0o700 });

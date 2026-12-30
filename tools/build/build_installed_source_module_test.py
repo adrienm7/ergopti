@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The app build compiles the installed-source module with the runtime roster.
 
-Run by tools/test/test-macos-bundle-payload.cjs, so the JS gate covers it on
+Run by {tools.test}/test-macos-bundle-payload.cjs, so the JS gate covers it on
 every host; the compile itself needs a Mac and runs in the macOS app build.
 """
 

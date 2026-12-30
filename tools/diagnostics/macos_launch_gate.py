@@ -103,6 +103,9 @@ from hs_native_bootstrap_probe import (
 )
 from hs_script_scope_probe import require_summary
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 READY_MARKER = "Onboarding wizard opened."
 # The configured boot completes on a runner without Accessibility: only the
 # event taps wait for the grant (keyboard/adapters/event_tap_gate.lua).
@@ -118,9 +121,7 @@ FATAL_WORD = re.compile(r"(?<![A-Za-z0-9_])FATAL(?![A-Za-z0-9_])")
 LOGS_RELATIVE = app_dirs.LOGS_RELATIVE
 LAUNCHER_LOG_NAME = app_dirs.LAUNCHER_LOG_NAME
 FALLBACK_BOOT_LOG_NAME = app_dirs.BOOT_JOURNAL_NAME
-CONFIG_TEMPLATE = (
-    Path(__file__).resolve().parents[2] / "apps/ergoptia/src/macos/_generated/config_template.toml"
-)
+CONFIG_TEMPLATE = repo_root() / rel("ergoptia.macos", "_generated/config_template.toml")
 CONFIGURED_MARKER = "embedded Hammerspoon bootstrap logger configured"
 # init.lua's boot note of the exact-path launcher helper proof (MLC-005).
 HELPER_RESOLVED = re.compile(r"Launcher helper resolved: ([/~].+)\.$")
@@ -135,7 +136,7 @@ QUIT_TIMEOUT_SECONDS = 10
 HS_DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 # The personal files an older release shipped, by their path under its app
 # root. The seed tag predates the move of that root (static/ergopti_plus became
-# apps/ergoptia), so the full path is read from the tag's own tree, never
+# {ergoptia}), so the full path is read from the tag's own tree, never
 # spelled in today's layout.
 OLD_PERSONAL_SHORTCUTS = "macos/lib/personal_shortcuts.lua"
 OLD_PERSONAL_INFO = "shared/config_schema/examples/personal_info.example.toml"

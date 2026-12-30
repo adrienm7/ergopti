@@ -17,9 +17,9 @@ from unittest.mock import patch
 import macos_app_dirs as app_dirs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 DEPENDENCY = Path(os.environ.get("ERGOPTI_SERVE_DEPENDENCY", ROOT))
 
@@ -113,7 +113,7 @@ class ProductionServeControls(unittest.TestCase):
         for relative in dependencies:
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(DEPENDENCY / "apps/ergoptia/src" / relative, target)
+            shutil.copy2(DEPENDENCY / rel("ergoptia", "src") / relative, target)
         for relative in (
             "macos/ai/adapters/source_alias_owner.py",
             "macos/core/network/adapters/native_http.py",
@@ -123,10 +123,10 @@ class ProductionServeControls(unittest.TestCase):
         ):
             target = payload / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(SOURCE / "apps/ergoptia/src" / relative, target)
+            shutil.copy2(SOURCE / rel("ergoptia", "src") / relative, target)
         destination = payload / "macos/ai/engine/ollama/managed_ollama_serve.py"
         shutil.copy2(
-            ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_serve.py", destination
+            ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_serve.py"), destination
         )
         self.subject = load("actual_production_serve", destination)
         self.target = self.home / app_dirs.SUPPORT_RELATIVE / "ollama-native-http"

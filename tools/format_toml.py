@@ -32,12 +32,15 @@ import unicodedata
 from collections import OrderedDict
 from pathlib import Path
 
-# Make tools/lib importable (repo root on sys.path) for the shared-tree SSOT.
-# The script lives at tools/format_toml.py — repo root is one level up.
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[0] / "lib" / "_generated"))
+from repo_paths import rel as repo_rel, repo_root  # noqa: E402  (the generated projection)
+
+# Make {tools.lib} importable (repo root on sys.path) for the shared-tree SSOT.
+# The script lives at <this file> — repo root is one level up.
+sys.path.insert(0, str(repo_root()))
 from tools.lib.paths import repo  # noqa: E402
 
-_REPO_ROOT = Path(__file__).resolve().parents[1]
+_REPO_ROOT = repo_root()
 
 # The catalogue lives in the hotstrings catalog package (the app tree holds a
 # generated mount of it, which a formatter must never write): the rules valid
@@ -65,7 +68,7 @@ def hotstring_files() -> list[Path]:
         if not (path.parent == _CATALOGUE and path.name in _CATALOGUE_NON_RULE_FILES)
     ]
     files += _LANGUAGES.rglob("*.toml")
-    files += (_REPO_ROOT / "packages/layout/layouts/catalog/common").glob("*/hotstrings/*.toml")
+    files += (_REPO_ROOT / repo_rel("layouts.registry")).glob("*/hotstrings/*.toml")
     return sorted(files)
 
 
@@ -546,7 +549,7 @@ _HS_CONFLICTS_TAIL = re.compile(r',\s*conflicts = \[("[a-z]{2}"(?:, "[a-z]{2}")*
 def _hs_check_conflicts(parsed: dict) -> None:
     """Refuse a `conflicts` tag outside its canonical spelling.
 
-    tools/build/tag-hotstring-conflicts.cjs owns the tag: the last member of the
+    {tools.build}/tag-hotstring-conflicts.cjs owns the tag: the last member of the
     entry, codes sorted and unique. Every loader reads it in any position, but a
     second spelling would make the tagger's --check gate and this formatter
     disagree about the same line, so the formatter refuses it instead of
@@ -561,7 +564,7 @@ def _hs_check_conflicts(parsed: dict) -> None:
             if not tail or codes != sorted(set(codes)):
                 raise ValueError(
                     f'[[{section}]] "{trigger}": conflicts must be the last member, sorted'
-                    " (run node tools/build/tag-hotstring-conflicts.cjs)"
+                    f" (run node {repo_rel('tools.build')}/tag-hotstring-conflicts.cjs)"
                 )
 
 
@@ -625,7 +628,7 @@ def hotstrings_mode() -> None:
     if check and any_changed:
         print()
         print("Some hotstring files are not sorted/formatted.")
-        print("Run: python3 tools/format_toml.py --hotstrings --all")
+        print(f"Run: python3 {repo_rel('tools')}/format_toml.py --hotstrings --all")
         sys.exit(1)
 
 

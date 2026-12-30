@@ -3,6 +3,7 @@
 
 /** Receives one actual paired-process silence control; no real Karabiner or user fix proof. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -20,16 +21,16 @@ const SUITE = 'KarabinerLeaseWorkerTests';
 const METHOD = 'testRealInnerSilenceExitZeroBecomesOuterFailureAfterReady';
 const NAME = `-[ErgoptiPlusTests.${SUITE} ${METHOD}]`;
 const FILTER = `(^|[.])${SUITE}[/.]${METHOD}$`;
-const LAUNCHER = 'apps/ergoptia/src/macos/launcher';
+const LAUNCHER = repoPath('{ergoptia.macos}/launcher');
 const EXTRA_INPUTS = Object.freeze([
-	'.github/workflows/ci-macos.yml',
-	'tools/diagnostics/lease_silence_xctest_evidence.cjs',
-	'tools/diagnostics/run_lease_silence_native.sh',
-	'tools/diagnostics/lease_silence_swift_child.sh',
-	'tools/test/test-lease-silence-xctest-evidence.cjs',
-	'tools/diagnostics/swift_xctest_evidence.cjs',
-	'tools/diagnostics/native_pac_source_evidence.cjs',
-	'tools/lib/closed-json.cjs'
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{tools}/diagnostics/lease_silence_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/run_lease_silence_native.sh'),
+	repoPath('{tools}/diagnostics/lease_silence_swift_child.sh'),
+	repoPath('{tools.test}/test-lease-silence-xctest-evidence.cjs'),
+	repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs'),
+	repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+	repoPath('{tools.lib}/closed-json.cjs')
 ]);
 const METHOD_SHA = '9289fa2f2f551078546745ec87b55335526ebec189d0f165206440fa89dea519';
 const ROLE_SHA = '3504a31d99ddefcc411e3772e0f747f441727f2d02f9c7e844ce3029dd05caf8';

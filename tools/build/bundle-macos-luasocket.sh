@@ -2,6 +2,8 @@
 # tools/build/bundle-macos-luasocket.sh
 # Bundle the real synchronous boot transport required before the event loop starts.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 app="${1:?application bundle required}"
 work="${2:?fresh dependency build directory required}"
@@ -11,7 +13,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 test -d "$engine"
 test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$engine/Contents/Info.plist")" = 1.1.1
 mkdir "$work"
-pin_reader="$REPO_ROOT/tools/build/read-native-source-pin.py"
+pin_reader="$REPO_ROOT/${P_TOOLS_BUILD}/read-native-source-pin.py"
 lua_version="$(python3 "$pin_reader" lua54 version)"
 lua_url="$(python3 "$pin_reader" lua54 url)"
 lua_mirror_url="$(python3 "$pin_reader" lua54 mirror_url)"

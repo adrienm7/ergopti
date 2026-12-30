@@ -13,7 +13,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
-const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
+const DEFAULT_ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 
 function fail(message) {
 	throw new Error(message);

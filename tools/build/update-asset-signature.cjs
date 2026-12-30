@@ -12,11 +12,11 @@
  * made with.
  *
  * USAGE:
- *   UPDATE_SIGNING_KEY="$(cat key.pem)" node tools/build/update-asset-signature.cjs sign <asset>...
- *   node tools/build/update-asset-signature.cjs release-sign <asset>...   (the CI step)
- *   node tools/build/update-asset-signature.cjs expects-signatures        (prints yes or no)
- *   node tools/build/update-asset-signature.cjs verify <public-key-spki-base64> <asset>...
- *   node tools/build/update-asset-signature.cjs keygen        (prints a new key pair)
+ *   UPDATE_SIGNING_KEY="$(cat key.pem)" node <this file> sign <asset>...
+ *   node <this file> release-sign <asset>...   (the CI step)
+ *   node <this file> expects-signatures        (prints yes or no)
+ *   node <this file> verify <public-key-spki-base64> <asset>...
+ *   node <this file> keygen        (prints a new key pair)
  *
  * FEATURES & RATIONALE:
  * 1. The private key comes from the environment only, never from an argument
@@ -42,9 +42,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const POLICY_PATH = path.resolve(
-	__dirname,
-	'..',
-	'..',
+	repoPaths.REPO_ROOT,
 	repoPaths.rel('updater'),
 	'data',
 	'asset_signing.json'
@@ -80,7 +78,7 @@ function validatePolicy(policy) {
 	} else if (policy.enforcement === 'required') {
 		throw new Error(
 			'The update signing policy requires signatures but names no public key: ' +
-				'provision the key first (docs/tooling/update-signing.md).'
+				repoPaths.expand('provision the key first ({docs.tooling}/update-signing.md).')
 		);
 	}
 	return policy;
@@ -186,7 +184,9 @@ function releaseSign(policy, env, files, emit) {
 		if (signaturesExpected(policy)) {
 			throw new Error(
 				'UPDATE_SIGNING_KEY is not set, but the update signing policy expects signed assets: ' +
-					'no updater would accept this release (docs/tooling/update-signing.md).'
+					repoPaths.expand(
+						'no updater would accept this release ({docs.tooling}/update-signing.md).'
+					)
 			);
 		}
 		emit(

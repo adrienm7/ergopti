@@ -4,15 +4,15 @@
  * ==============================================================================
  * MODULE: Lua Hosts POSIX Build and Proof
  * DESCRIPTION:
- * Builds the Windows driver's Lua export host (apps/ergoptia/src/windows/
+ * Builds the Windows driver's Lua export host ({ergoptia.windows}/
  * native/ergopti_lua_export.c) with a POSIX C compiler from the pinned Lua
  * archive (ergopti_lua_export.pin.json), runs its self-test, and runs the layout
  * editor's export byte-equality test through it, so the host's restriction and
  * its results are proven on any machine before the Windows build ships the
- * executable (tools/build/build_windows_lua_export.ps1). The word engine host
+ * executable ({tools.build}/build_windows_lua_export.ps1). The word engine host
  * (words_host.c) is built from the same objects and answers the shared
  * cases of the word engines through its sandbox (test-word-engine-host.cjs).
- * USAGE: node tools/build/build-lua-export-host.cjs --archive <lua-5.4.x.tar.gz>
+ * USAGE: node <this file> --archive <lua-5.4.x.tar.gz>
  *          --out <new empty folder> [--cc gcc]
  *
  * FEATURES & RATIONALE:
@@ -31,17 +31,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-const { expandData } = require('../lib/repo-paths.cjs');
+const { expandData, expand: repoPath } = require('../lib/repo-paths.cjs');
 
-const NATIVE = path.join(
-	REPO_ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'platform',
-	'script_native'
-);
+const NATIVE = path.join(REPO_ROOT, repoPath('{ergoptia.windows}'), 'platform', 'script_native');
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
 const HOST_SOURCE = path.join(NATIVE, 'ergopti_lua_export.c');
 const TEST_SOURCE = path.join(NATIVE, 'ergopti_lua_export_test.c');
@@ -193,7 +185,7 @@ function main() {
 	process.stdout.write(
 		run(
 			process.execPath,
-			[path.join(REPO_ROOT, 'tools', 'test', 'test-layout-editor-target-exports.cjs')],
+			[path.join(REPO_ROOT, repoPath('{tools.test}'), 'test-layout-editor-target-exports.cjs')],
 			{
 				env: { ...process.env, ERGOPTI_LUA_EXPORT_HOST: host }
 			}

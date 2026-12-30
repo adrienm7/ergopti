@@ -19,7 +19,7 @@
  *   - common/layouts/data/keycodes/physical_keys.json (key geometry);
  *   - common/layouts/data/keycodes/keyboard_forms.json (the JIS and ABNT boards);
  *   - the registry layouts and the reference QWERTY and AZERTY, read through
- *     the layout composer model (tools/lib/layouts/layout-composer.cjs).
+ *     the layout composer model ({tools.lib}/layouts/layout-composer.cjs).
  *
  * FEATURES & RATIONALE:
  * 1. Classic script: `common/ui/*` pages load plain `<script src>` tags and
@@ -78,12 +78,12 @@ const CODE_LANGUAGE = 'code';
 // How a count table was counted: as running text, or by the word-list rule.
 const COUNTED_AS = ['text', 'word_list'];
 // The count-table file (frequency/<source>/<id>.json of the corpus) a large corpus
-// ships instead of its text: tools/build/import-count-tables.cjs writes it.
+// ships instead of its text: {tools.build}/import-count-tables.cjs writes it.
 const COUNT_TABLE_FORMAT = 'ergopti-count-table';
 // Version 2 adds the word table (words): its most frequent words.
 const COUNT_TABLE_VERSION = 2;
 // The most words a count table's word table keeps: the engine's WORD_TABLE_SIZE
-// (tools/test/test-corpus-count-tables.cjs checks they agree).
+// ({tools.test}/test-corpus-count-tables.cjs checks they agree).
 const COUNT_TABLE_MAX_WORDS = 1000;
 // A word of a word table, as the engine's countWords keeps it: two or more
 // letters or combining marks, folded to lower case.
@@ -107,7 +107,7 @@ const HAND_FINGERS = [
 const HAND_SHARE = 50;
 const MAX_PINKY_SHARE = 8;
 const ANALYSERS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json');
-// keycraft's reference layouts, written by tools/build/import-keycraft-layouts.cjs.
+// keycraft's reference layouts, written by {tools.build}/import-keycraft-layouts.cjs.
 const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
 	'analyzer',
 	'catalog',
@@ -115,18 +115,19 @@ const KEYCRAFT_REFERENCE_PATH = repoPaths.abs(
 	'keycraft_reference.json'
 );
 // The text patterns the Windows antivirus-surface gate refuses in the shipped
-// bundle (tools/ci/security/windows-exe-av-surface.cjs reads the same file).
-const AV_POLICY_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
+// bundle ({tools.ci}/security/windows-exe-av-surface.cjs reads the same file).
+const AV_POLICY_PATH = path.join(
+	REPO_ROOT,
+	repoPaths.expand('{tools.ci}'),
+	'security/windows-exe-av-surface.json'
+);
 // The Windows suite's shared-purity scanner, which refuses OS calls such as
 // `hs.` in common JS; its pattern list is read from the test itself.
 // Floor: a parse that lost the list must not read as « nothing forbidden ».
 const MIN_PURITY_PATTERNS = 5;
 const PURITY_TEST_PATH = path.join(
 	REPO_ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
+	repoPaths.expand('{ergoptia.windows}'),
 	'tests',
 	'meta',
 	'platform',
@@ -832,7 +833,7 @@ function countTableCounts(text, id) {
 	// A word list's n-grams stay inside words: the page says so (word_list).
 	if (!COUNTED_AS.includes(table.counted_as))
 		throw new Error(`corpora.json: ${id} count table has no valid counted_as`);
-	// The counts each table was kept from (tools/build/import-count-tables.cjs prune).
+	// The counts each table was kept from ({tools.build}/import-count-tables.cjs prune).
 	const pruned = table.pruned_below;
 	if (
 		!pruned ||
@@ -1335,7 +1336,7 @@ function checkRequiredCharacters(model) {
 /**
  * Rejects a similar mark gap the optimizer could not compare with: the %
  * of the best existing layout's mark under which an existing layout does
- * the job of the optimized one (packages/analysis/optimizer/docs/layout-optimizer.md, « Existing
+ * the job of the optimized one ({optimizer}/docs/layout-optimizer.md, « Existing
  * layouts »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a gap that is not a finite number ≥ 0.
@@ -1349,7 +1350,7 @@ function checkSimilarMarkGap(model) {
 /**
  * Rejects a change penalty the optimizer could not offer: each preset a
  * finite weight ≥ 0 within the slider's largest weight, the free preset 0,
- * the default one of the presets, the default limit an integer ≥ 0 (packages/analysis/optimizer/docs/layout-optimizer.md).
+ * the default one of the presets, the default limit an integer ≥ 0 ({optimizer}/docs/layout-optimizer.md).
  * @param {object} penalty - score_weights.json change_penalty.
  * @throws {Error} On a broken penalty.
  */
@@ -1378,7 +1379,7 @@ function checkChangePenalty(penalty) {
  * Rejects thumb keys the engine could not measure: each a physical key, each
  * rest key one of them, and on every keyboard that has one (a board, or a
  * JIS keyboard's extra fingers) pressed by a thumb. A thumb-letter layout
- * types its thumbs there (packages/analysis/analyzer/docs/layout-analysis.md, « Thumb keys »).
+ * types its thumbs there ({analyzer}/docs/layout-analysis.md, « Thumb keys »).
  * @param {object} model - analysis_model.json.
  * @throws {Error} On a broken thumb key.
  */
@@ -1411,7 +1412,7 @@ function checkThumbKeys(model) {
 
 /**
  * Rejects board-only keys (board_only_keys: the keys of a board that have no
- * KeyboardEvent code, packages/analysis/analyzer/docs/layout-analysis.md « ErgoDox keys ») that
+ * KeyboardEvent code, {analyzer}/docs/layout-analysis.md « ErgoDox keys ») that
  * could be mistaken for a physical key or measured nowhere: none is a code of
  * the drivers' registry (physical_keys.json) or of a row-staggered keyboard,
  * each is on a board, and each one a thumb presses is a thumb key or an idle

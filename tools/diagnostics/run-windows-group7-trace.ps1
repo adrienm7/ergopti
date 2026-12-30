@@ -21,6 +21,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT -or
 	!$Interactive -or ![Environment]::UserInteractive) {
 	throw 'Pass -Interactive from an authorized native Windows desktop with the keyboard idle.'
@@ -30,13 +31,13 @@ $RuntimeVersion = (Get-Item -LiteralPath $Runtime).VersionInfo.FileVersion
 if ($RuntimeVersion -cnotmatch '^2[.]0[.]26(?:[.]0)?$') { throw 'Use pinned AutoHotkey 2.0.26 x64.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'Use a fresh output directory to retain existing evidence.' }
 $Repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
+$WindowsRoot = Join-Path $Repository (Get-RepoRel -Id 'ergoptia.windows')
 $NativeRoot = Join-Path $WindowsRoot 'native/nav_event_owner'
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_hook_trace.ahk'
 $Header = Join-Path $NativeRoot 'nav_event_owner.h'
 $Dll = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.dll'
 $Manifest = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.manifest.json'
-$Builder = Join-Path $Repository 'tools/build/build_windows_nav_owner.ps1'
+$Builder = Join-Path $Repository (Get-RepoRel -Id 'tools.build' -Child 'build_windows_nav_owner.ps1')
 $Reader = Join-Path $PSScriptRoot 'windows_group7_trace.cjs'
 $NodePin = Join-Path $Repository '.node-version'
 $Node = (Get-Command node -ErrorAction Stop).Source

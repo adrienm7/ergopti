@@ -23,7 +23,7 @@ const repoPaths = require('#paths');
 const { loadLayoutSource } = require('../../lib/layouts/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const CORPUS = 'apps/ergoptia/src/common/tests/corpus/layouts/source';
+const CORPUS = repoPaths.expand('{ergoptia.shared}/tests/corpus/layouts/source');
 const OUTPUTS = [
 	['emulation_source.toml', 'emulation.json'],
 	['source.toml', 'source_emulation.json'],
@@ -62,7 +62,7 @@ function renderErgopti(source) {
 		)
 	};
 	for (const [id, convention] of ERGOPTI_REGISTRY) {
-		const file = `packages/layout/layouts/catalog/common/${id}/${id}.keylayout`;
+		const file = `${repoPaths.expand('{layouts.registry}')}/${id}/${id}.keylayout`;
 		const imported = source.importStructured(
 			fs.readFileSync(path.join(ROOT, file), 'utf8'),
 			id,
@@ -85,7 +85,7 @@ if (require.main === module) {
 		if (check) {
 			if (fs.readFileSync(target, 'utf8') !== result)
 				throw new Error(
-					`${output} is stale: run node tools/codegen/layouts/codegen-layout-source-emulation.cjs.`
+					`${output} is stale: run node ${repoPaths.expand('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs.`
 				);
 		} else fs.writeFileSync(target, result);
 	}

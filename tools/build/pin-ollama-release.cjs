@@ -22,23 +22,21 @@
  *    needs it, and its sizes live in records this reader does not parse.
  *
  * Usage:
- *   node tools/build/pin-ollama-release.cjs --archives <folder> [--check|--write]
+ *   node <this file> --archives <folder> [--check|--write]
  *     [--catalogue <ollama_release.json>]
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { pipeline } = require('node:stream/promises');
 
-const CATALOGUE = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ai/data/ollama_release.json'
-);
+const CATALOGUE = repoAbs('ai', 'data/ollama_release.json');
 // The fields this tool measures; every other field of an asset is the pin's own.
 const MEASURED = ['sha256', 'bytes', 'unpacked_bytes'];
 const TAR_BLOCK = 512;

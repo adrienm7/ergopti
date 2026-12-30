@@ -3,10 +3,12 @@
 # Build the private retained-archive backend from the repository C/header.
 # SOURCE ONLY until native qualification and packaging-owner integration.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 IFS= read -r -d '' REPO_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../.." && printf '%s\0' "$PWD")
-SOURCE_DIR="${REPO_ROOT}/apps/ergoptia/src/linux/updater/native"
+SOURCE_DIR="${REPO_ROOT}/${P_ERGOPTIA_LINUX}/updater/native"
 OUTPUT_DIR="${REPO_ROOT}/build/linux/linux/bin"
 
 while [[ $# -gt 0 ]]; do

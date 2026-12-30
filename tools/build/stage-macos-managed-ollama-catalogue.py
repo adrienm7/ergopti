@@ -25,15 +25,15 @@ import tempfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel, repo_root  # noqa: E402  (the generated path projection)
 
 CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
 OFFICIAL_RELEASE = rel("ai", "data/ollama_release.json")
 DEFAULTS = rel("updater", "data/defaults.json")
 # The release host is declared once here.
-IDENTIFIERS = "apps/ergoptia/src/common/core/text/data/identifiers.json"
+IDENTIFIERS = rel("ergoptia.shared", "core/text/data/identifiers.json")
 CHANNELS = rel("updater", "data/channels.json")
-PRODUCER = "tools/build/build-macos-managed-ollama.py"
+PRODUCER = rel("tools.build", "build-macos-managed-ollama.py")
 SHA256 = re.compile(r"[a-f0-9]{64}\Z")
 SOURCE_COMMIT = re.compile(r"[a-f0-9]{40}\Z")
 RECEIPT_FIELDS = {
@@ -314,12 +314,12 @@ def publication(repository: Path, inputs: Inputs, *, release, tag, version, chan
         if not tag or tag != "v" + version:
             raise ValueError("The release plan tag and version differ")
         for name in (
-            "tools/build/release-channel.cjs",
+            rel("tools.build", "release-channel.cjs"),
             rel("lab.ui", "update_channels.js"),
         ):
             inputs.admit(source_file(repository, name))
         actual = run(
-            [node, str(repository / "tools/build/release-channel.cjs"), tag], cwd=repository
+            [node, str(repository / rel("tools.build", "release-channel.cjs")), tag], cwd=repository
         )
         if actual != channel:
             raise ValueError("The release plan channel differs from the canonical tag owner")
@@ -722,7 +722,7 @@ def main():
     parser.add_argument("--official-archive", type=Path, required=True)
     parser.add_argument("--producer-receipt", type=Path, action="append", required=True)
     parser.add_argument("--archive", type=Path, action="append", required=True)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--repository", type=Path, default=repo_root())
     parser.add_argument("--go", type=Path, required=True)
     parser.add_argument("--node", default="node")
     parser.add_argument("--release", choices=["true", "false"], required=True)

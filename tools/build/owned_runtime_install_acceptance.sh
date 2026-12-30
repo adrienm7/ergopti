@@ -15,7 +15,7 @@
 # the stage retired.
 #
 # USAGE:
-#   bash tools/build/owned_runtime_install_acceptance.sh <artifact.tar.gz>
+#   bash <this file> <artifact.tar.gz>
 #
 # A hosted runner cannot approve the DriverKit extension, so the driver stays
 # unapproved and no typing goes through the runtime; that is the real-Mac
@@ -23,6 +23,8 @@
 # ==============================================================================
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 fail() { printf '::error::owned runtime install acceptance: %s\n' "$*" >&2; exit 1; }
 log() { printf '[owned-install-acceptance] %s\n' "$*"; }
@@ -33,8 +35,8 @@ archive="$1"
 [ -f "$archive" ] || fail "no archive at $archive"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# shellcheck source=../../apps/ergoptia/src/common/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+# shellcheck source=/dev/null
+. "$REPO_ROOT/${P_ERGOPTIA_SHARED}/core/text/data/identifiers.sh"
 CORE="$ERGOPTI_SERVICE_LABEL_MACOS_CORE"
 VHID="$ERGOPTI_SERVICE_LABEL_MACOS_VIRTUAL_HID"
 PARENT="/Library/Application Support/Ergoptia"
@@ -57,7 +59,7 @@ log "pqrs daemon installed before the install: $had_driver"
 # The launcher's role installs pqrs' pinned package in the same administrator
 # shell when no driver is installed (OwnedRuntimeInstallMainOperation
 # driverProgram): download it as the Lua fetch does, then check it as root.
-manifest="$REPO_ROOT/apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json"
+manifest="$REPO_ROOT/${P_ERGOPTIA_MACOS}/vendor/remap-runtime/manifest.json"
 pin() { plutil -extract "virtual_hid_device.$1" raw -o - "$manifest"; }
 if [ "$had_driver" = no ]; then
 	package="$work/$(pin file_name)"

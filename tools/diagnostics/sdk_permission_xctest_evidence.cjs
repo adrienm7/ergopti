@@ -3,6 +3,7 @@
 
 /** Judges one real SDK metadata observation; never qualifies another caller or a catalogue. */
 const fs = require('node:fs');
+const { expand: repoPath } = require('../lib/repo-paths.cjs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
@@ -193,9 +194,9 @@ function sourceReceipt(repository, candidate) {
 		throw new Error('SDK observation run identity unavailable.');
 	const sources = { ...original.sources };
 	for (const relative of [
-		'.github/workflows/ci-macos.yml',
-		'tools/test/test-macos-swift-launcher-ci.cjs',
-		'tools/test/test-macos-native-selectors.cjs'
+		repoPath('{github.workflows}/ci-macos.yml'),
+		repoPath('{tools.test}/test-macos-swift-launcher-ci.cjs'),
+		repoPath('{tools.test}/test-macos-native-selectors.cjs')
 	]) {
 		execFileSync('git', ['ls-files', '--error-unmatch', '--', relative], {
 			cwd: repository,
@@ -204,14 +205,15 @@ function sourceReceipt(repository, candidate) {
 		const bytes = readBoundedRegular(path.join(repository, relative), 1048576);
 		sources[relative] = crypto.createHash('sha256').update(bytes).digest('hex');
 	}
-	const relative = `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${SUITE}.swift`;
+	const relative = `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${SUITE}.swift`;
 	if (
 		!Object.hasOwn(sources, relative) ||
-		!Object.hasOwn(sources, 'tools/diagnostics/sdk_permission_xctest_evidence.cjs')
+		!Object.hasOwn(sources, repoPath('{tools}/diagnostics/sdk_permission_xctest_evidence.cjs'))
 	)
 		throw new Error('SDK observation source unavailable.');
-	const worker =
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift';
+	const worker = repoPath(
+		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift'
+	);
 	if (!Object.hasOwn(sources, worker)) throw new Error('SDK worker source unavailable.');
 	validateNativeSources(
 		readBoundedRegular(path.join(repository, relative), 1048576),

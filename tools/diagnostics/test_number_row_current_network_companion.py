@@ -19,6 +19,9 @@ from contextlib import ExitStack
 import os
 import subprocess
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 parser = argparse.ArgumentParser(description=__doc__)
 for name in (
     "receiver",
@@ -36,11 +39,11 @@ if args.receiving.is_symlink() or not args.receiving.is_dir():
     raise ValueError("explicit owned receiving directory required")
 images = {}
 for name, path, expected in (
-    ("subject", args.receiver, "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a"),
+    ("subject", args.receiver, "97215470368474bc6265a466af381b1f9cbcbfed01c1c1173ef0cd9ccd4bb284"),
     (
         "core",
         args.core_receiver,
-        "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
+        "e8ed39409564330f9d45eaf433b3b9ce89c88bc7318f4c8b0fda57dda70ac4a9",
     ),
     (
         "positive",
@@ -93,28 +96,30 @@ BASE_SHA = "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e"
 # controlled review field below is not an authentic Root/G6 approval.
 ROLES = (
     (
-        "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift",
+        rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift"),
         "980c261c18fd417f896efda44590e3fe4881b419",
         "b0c188bfd62d65336c041183c312c94a7d042d8c38d65f2d9a61469a7aa5b0ad",
         "4485baa5f97fc6232417742976f0e30426e43311",
         "de611cc1f0ae94beb20930ccb7e76e8a21ea1bc488c6dae94802298b47a90b94",
     ),
     (
-        "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift",
+        rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"),
         "e17ff5af9c971d32d2a3536693f93a4e02e634cd",
         "0650c5f3c6ab64b79f324dcf07331286a2c7710fec2734fec93c8d800cddd624",
         "2887593d22dfd7c5d5280a31f1210f4a7152b6f7",
         "ab575a32abf59d0258c393509ca8f1067885338e655f5e53f523efc0e4f55a77",
     ),
     (
-        "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift",
+        rel(
+            "ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift"
+        ),
         "a36a7cb184fad53e0dd44844f912e0b4ad96c2ad",
         "50c0ccd4135112ac43c65efe3db33664b624326966e3488f793ed4468075cebb",
         "dc6314036b8d9916c67d74b42c2c30653b89c653",
         "64966864219c3ac4d360f4e6e9641e15b5ab88515874dcab1806ccc83bff230f",
     ),
     (
-        "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift",
+        rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift"),
         "1b2f96dc1e9c29b5a79d8eba05d03fa0eca0b9e6",
         "ef4882cc6ac6a7c578e756405cb4ae77f0f80243e96e6417f4fff69be2b54243",
         "6b5960985c4ff5f28297ec0eeb4d2318fb6659be",
@@ -206,7 +211,7 @@ class CurrentNetworkControls(unittest.TestCase):
     def test_foreign_role_with_valid_source_tuple_refused(self):
         self.refuse(
             lambda x: x["approvals"][0].__setitem__(
-                "path", "apps/ergoptia/src/macos/launcher/Package.swift"
+                "path", rel("ergoptia.macos", "launcher/Package.swift")
             )
         )
 
@@ -292,7 +297,7 @@ class CurrentNetworkControls(unittest.TestCase):
 
     def test_changed_fifth_input_refused(self):
         _, _, composition = self.contract()
-        path = "apps/ergoptia/src/macos/launcher/Package.swift"
+        path = rel("ergoptia.macos", "launcher/Package.swift")
         row = next(r for r in composition["paths"] if r["path"] == path)
         row["sha256"] = "d" * 64
         with self.assertRaises(ValueError):
@@ -337,7 +342,7 @@ class CurrentNetworkControls(unittest.TestCase):
         # load_core is stopped/modeled below; no ancestry is manufactured.
         repo = self.root / "controlled-directory"
         repo.mkdir()
-        helper = repo / "tools/diagnostics/number_row_current_network_causal.py"
+        helper = repo / rel("tools", "diagnostics/number_row_current_network_causal.py")
         helper.parent.mkdir(parents=True)
         helper.write_bytes(images["subject"])
         self.repo = repo
@@ -351,7 +356,7 @@ class CurrentNetworkControls(unittest.TestCase):
             "--head",
             "a" * 40,
             "--companion-sha256",
-            "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a",
+            "97215470368474bc6265a466af381b1f9cbcbfed01c1c1173ef0cd9ccd4bb284",
             mode,
             "--recipe",
             str(args.recipe),

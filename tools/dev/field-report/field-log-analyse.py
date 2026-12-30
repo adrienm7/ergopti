@@ -3,7 +3,7 @@
 """Analyse the scrubbed day logs of one field report into analysis.md and .json.
 
 Every field report collector (macOS, Linux, Windows) runs this on the copies
-tools/dev/field-report/field-log-scrub.py wrote, never on a raw log: the copies carry no
+{tools}/dev/field-report/field-log-scrub.py wrote, never on a raw log: the copies carry no
 typed text, and the analysis quotes only their lines. The three drivers write
 the same record grammar ("YYYY-MM-DD HH:MM:SS:mmm [LEVEL] [module] body", a
 "===== ... session opened =====" banner, an "↑ "template" repeated N more
@@ -24,15 +24,15 @@ The analysis has four parts:
   tap restarts, and the verdict lines of the field checks;
 - what to fix first: the ten items ranked by severity weight times frequency;
 - the machine, from env.json and timeline.json that
-  tools/dev/field-report/field-report-facts.py wrote beside the logs: two app drivers
+  {tools}/dev/field-report/field-report-facts.py wrote beside the logs: two app drivers
   at once or a restart during the run, another remapper or text expander, a
   missing permission or a foreign Secure Event Input, the process that spent
   the idle CPU against the idle budget the code declares, and the slowest
   steps with the ones over their budget. The first four rank above every log
   finding: they spoil every other verdict of the run.
 
-tools/test/test-field-log-analyse.cjs replays one vector per driver spelling
-(tools/test/fixtures/field-log-analyse/vectors.json) and fails when a driver
+{tools.test}/test-field-log-analyse.cjs replays one vector per driver spelling
+({tools.test}/fixtures/field-log-analyse/vectors.json) and fails when a driver
 source no longer writes a template this analyser reads.
 
 Python 3.8 and the standard library only: the Windows collector runs whatever
@@ -45,6 +45,10 @@ import math
 import pathlib
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 SCHEMA = 1
 ANALYSIS_JSON = "analysis.json"
@@ -94,7 +98,7 @@ SLOWEST_SHOWN = 10
 # The idle CPU budget the macOS idle field check declares; the collectors'
 # quiet-window measure on every OS is read against it.
 IDLE_BUDGET = (
-    "apps/ergoptia/src/macos/diagnostics/engine/field_check/session.lua",
+    rel("ergoptia.macos", "diagnostics/engine/field_check/session.lua"),
     r"(?m)^M\.IDLE_CPU_PERCENT_MAX = (\d+(?:\.\d+)?)",
 )
 
@@ -363,7 +367,7 @@ def toml_key(section, key):
     )
 
 
-TIMINGS = "apps/ergoptia/src/common/core/timing/data/constants.toml"
+TIMINGS = rel("ergoptia.shared", "core/timing/data/constants.toml")
 # A prefix ending with ":" covers every metric of that family.
 BUDGETS = (
     ("boot.total", TIMINGS, toml_key("budgets", "boot_total_ms"), False),
@@ -375,32 +379,32 @@ BUDGETS = (
     ("llm.ttft", TIMINGS, toml_key("budgets", "prediction_display_ms"), False),
     (
         "hotpath:",
-        "apps/ergoptia/src/common/core/timing/data/constants.toml",
+        rel("ergoptia.shared", "core/timing/data/constants.toml"),
         r"(?ms)^\[logger\]\s*$(?:(?!^\[).)*?^hotpath_slow_ms\s*=\s*(\d+(?:\.\d+)?)",
         False,
     ),
     (
         "main_thread.hold",
-        "apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua",
+        rel("ergoptia.macos", "core/lifecycle/engine/main_thread_hold.lua"),
         r"(?m)^\s*COUNT_MS = (\d+)",
         True,
     ),
     (
         "preferences.save",
-        "apps/ergoptia/src/macos/settings/engine/preferences/preferences.lua",
+        rel("ergoptia.macos", "settings/engine/preferences/preferences.lua"),
         r"(?m)^local SLOW_SAVE_REPORT_MS = (\d+)",
         True,
     ),
     (
         "keystats.ingest",
-        "apps/ergoptia/src/macos/metrics/engine/journal/ingest_trace.lua",
+        rel("ergoptia.macos", "metrics/engine/journal/ingest_trace.lua"),
         r"(?m)^M\.REPORT_THRESHOLD_MS = (\d+)",
         True,
     ),
 )
 # Windows declares a slower threshold for a few hot-path labels.
 WINDOWS_SEGMENT_BUDGETS = (
-    "apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk",
+    rel("ergoptia.windows", "metrics/engine/perf/hotpath_profiler.ahk"),
     r"_HOTPATH_SLOW_MS_BY_SEGMENT := Map\((?P<body>.*?)\n\)",
 )
 

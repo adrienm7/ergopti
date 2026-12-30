@@ -2,6 +2,8 @@
 # tools/diagnostics/run_lease_silence_native.sh
 # Executes only the real DEBUG paired-process control, with no Karabiner effects.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 if [ "$#" -ne 1 ]; then
   echo 'LEASE_SILENCE_XCTEST architecture argument refused.' >&2
@@ -27,7 +29,7 @@ umask 077
 evidence="$RUNNER_TEMP/lease-silence-native"
 mkdir -m 700 "$evidence"
 scratch="$(mktemp -d "$RUNNER_TEMP/lease-silence-swift.XXXXXX")"
-judge=tools/diagnostics/lease_silence_xctest_evidence.cjs
+judge=${P_TOOLS}/diagnostics/lease_silence_xctest_evidence.cjs
 source_receipt="$evidence/source.json"
 transcript="$evidence/xctest.log"
 direct_status="$evidence/swift-status.txt"
@@ -38,7 +40,7 @@ set -C
 exec 3> "$direct_status"
 set +C
 set +e
-script -q /dev/null /bin/bash tools/diagnostics/lease_silence_swift_child.sh "$scratch" \
+script -q /dev/null /bin/bash ${P_TOOLS}/diagnostics/lease_silence_swift_child.sh "$scratch" \
   2>&1 | tee "$transcript"
 statuses=("${PIPESTATUS[@]}")
 set -e

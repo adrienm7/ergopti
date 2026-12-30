@@ -21,7 +21,7 @@
 # and the commit. A file already inside a subfolder is never moved.
 #
 # USAGE:
-#   python3 tools/dev/field-report/field-report-tidy.py <report folder>
+#   python3 <this file> <report folder>
 # ==============================================================================
 
 import sys
