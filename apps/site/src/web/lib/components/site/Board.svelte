@@ -8,8 +8,8 @@ the picture itself takes the focus, for the arrow keys to scroll it (WCAG 2.1.1)
 A named region around it said the name twice, and Orca's « next landmark » never
 left a region that starts with a picture.
 With `pressed` its keys go down under a press, and those that change the layer
-change the drawing (js/board.js); a phone, whose keys are smaller than a finger,
-shows them as buttons too. Without a script it stays the picture.
+change the drawing (js/board.js); a small drawing, whose keys are
+smaller than a finger, shows them as buttons too. Without a script it stays the picture.
 -->
 
 <script>

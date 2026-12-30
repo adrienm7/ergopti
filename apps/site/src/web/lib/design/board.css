@@ -181,13 +181,24 @@
 		}
 	}
 
-	/* The keys of a phone are smaller than a finger: there, buttons say and do the same. */
+	/* Keys lower than a finger: there, buttons say and do the same. */
 	.board-keys {
 		display: none;
 		flex-wrap: wrap;
 		gap: 0.5rem;
 		justify-content: center;
 		margin-block-start: 1rem;
+	}
+
+	/* An article's drawing is as small on a large screen: its own width decides. */
+	.board[data-source] {
+		container-type: inline-size;
+	}
+
+	@container (max-width: 45rem) {
+		[data-script] .board-keys {
+			display: flex;
+		}
 	}
 
 	.board-keys button {
