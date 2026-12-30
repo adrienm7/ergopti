@@ -23,8 +23,8 @@ const { fakeFs } = require('./lib/fake-tree.cjs');
 const NAME = 'gen-metrics-category-aliases.cjs';
 const ROOT = path.resolve(BUILD_DIR, '..', '..');
 const LOCALES = `${ROOT}/pkg/i18n/data/locales`;
-const OUT = `${ROOT}/out/metrics/_generated/metrics_general_category_aliases.json`;
-const SCRIPT_OUT = `${ROOT}/out/metrics/_generated/web/metrics_general_category_aliases.js`;
+const OUT = `${ROOT}/pkg/metrics/_generated/metrics_general_category_aliases.json`;
+const SCRIPT_OUT = `${ROOT}/pkg/metrics/_generated/web/metrics_general_category_aliases.js`;
 const KEY = 'metrics_apps.general_category';
 
 const FILES = {
@@ -61,7 +61,7 @@ function generator(options = {}) {
 				REPO_ROOT: ROOT,
 				expand: repoPaths.expand,
 				rel: (id) => `pkg/${id}`,
-				abs: (...segments) => `${ROOT}/out/${segments.join('/')}`
+				abs: (...segments) => `${ROOT}/pkg/${segments.join('/')}`
 			}
 		}
 	});
@@ -131,6 +131,6 @@ test('the command line writes the document and the page script', () => {
 	assert.equal(fs.files.get(OUT), JSON.stringify(doc, null, '\t') + '\n');
 	assert.equal(fs.files.get(SCRIPT_OUT), api.renderScript({ aliases: ALIASES }));
 	assert.deepEqual(console.logs, [
-		'[gen] 4 distinct spelling(s) across 6 locale(s) → out/metrics/_generated/metrics_general_category_aliases.json'
+		'[gen] 4 distinct spelling(s) across 6 locale(s) → pkg/metrics/_generated/metrics_general_category_aliases.json'
 	]);
 });

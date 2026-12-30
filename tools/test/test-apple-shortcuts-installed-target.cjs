@@ -267,7 +267,12 @@ if (WINDOWS) {
 			const started = Date.now();
 			const raw = spawnSync('python3', args, {
 				cwd: worker,
-				env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', TMPDIR: scratch },
+				env: {
+					...process.env,
+					PYTHONDONTWRITEBYTECODE: '1',
+					PYTHONPATH: path.join(worker, 'dependencies', path.posix.dirname(PATHS_READER)),
+					TMPDIR: scratch
+				},
 				timeout: CHILD_TIMEOUT_MS,
 				maxBuffer: CHILD_OUTPUT_LIMIT,
 				killSignal: 'SIGTERM'

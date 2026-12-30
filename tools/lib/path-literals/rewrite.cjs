@@ -30,6 +30,7 @@ const workflow = require('./workflow.cjs');
 const { BY_EXTENSION, STRING_READERS } = require('./languages.cjs');
 const { regionsOf } = require('./lexer.cjs');
 const { withLoader, withLuaTable } = require('./loader.cjs');
+const { shorten } = require('./rooted.cjs');
 
 /**
  * What the rewriter knows of the repository.
@@ -224,6 +225,13 @@ function luaStarts(rel, text, left, ids) {
 		.map(({ start }) => start);
 }
 
+/** A converted JavaScript source with its joins of the root written as absolute reads. */
+function shortened(rel, text, converted, { specifierOf }) {
+	const { makeReader, parse, walk } = javascript;
+	const readerOf = (source, ast) => makeReader({ text: source, ast, specifier: specifierOf(rel) });
+	return shorten(text, converted, { dir: path.posix.dirname(rel), parse, walk, readerOf, apply });
+}
+
 /** Rewrites one file in its language, with the readers it loads. */
 function rewriteAs(rel, text, language, repository) {
 	const { ids } = repository;
@@ -238,10 +246,11 @@ function rewriteAs(rel, text, language, repository) {
 	const plans = language
 		? planSource({ rel, text, language, isExpanded }, hits, repository)
 		: [planData({ text, isExpanded }, hits)];
-	const out = apply(
+	const converted = apply(
 		text,
 		plans.flatMap((plan) => plan.edits)
 	);
+	const out = language === 'javascript' ? shortened(rel, text, converted, repository) : converted;
 	const done = plans.reduce((sum, plan) => sum + plan.done, 0);
 	for (const plan of plans) left.push(...plan.left);
 	// What follows an id may start as a former root did: only current folders count.

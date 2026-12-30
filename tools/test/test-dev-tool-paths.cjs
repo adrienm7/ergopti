@@ -64,7 +64,9 @@ const DEAD = [
 const APP_FOLDER = path.basename(repoPaths.rel(repoPaths.APP_ID));
 // The folders one by one, or the driver's folder as the paths manifest gives it.
 const DRIVER_FOLDERS = String.raw`(?:['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]|['"]${repoPaths.rel('ergoptia.windows')}['"])`;
-const OVERRIDE_JOIN_RE = new RegExp(String.raw`${DRIVER_FOLDERS}\s*,\s*['"]\.local_ahk_path['"]`);
+const OVERRIDE_JOIN_RE = new RegExp(
+	String.raw`${DRIVER_FOLDERS}\s*,\s*['"]\.local_ahk_path['"]|['"]${OVERRIDE_SLASH.replaceAll('.', String.raw`\.`)}['"]`
+);
 // The entry file name comes from the shared identifiers (app.ahk), never typed again.
 const PUBLIC_JOIN_RE = new RegExp(String.raw`${DRIVER_FOLDERS}\s*,\s*app\.ahk\s*\)`);
 const IDENTIFIERS_IMPORT_RE =

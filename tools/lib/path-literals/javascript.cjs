@@ -160,7 +160,8 @@ function makeReader({ text, ast, specifier }) {
 			const at = bindings.pattern.properties.at(-1).end;
 			return [{ start: at, end: at, text: `, ${members}` }];
 		}
-		return [importEdit(ast, text, `const { ${members} } = require('${specifier}');\n`)];
+		const load = `const { ${members} } = require('${specifier}');\n`;
+		return [importEdit(ast, text, load, Math.min(...uses.map(({ start }) => start)))];
 	};
 	return {
 		expand: () => name('expand', EXPAND),
@@ -173,8 +174,11 @@ function makeReader({ text, ast, specifier }) {
 	};
 }
 
-/** The edit that adds a statement after the directives, before any statement. */
-function importEdit(ast, text, statement) {
+/** The load of a module of Node, beside which the paths are loaded. */
+const MODULE_LOAD = /^const [^;]*= require\('node:\w+'\);$/;
+
+/** The edit that adds a statement after the directives, before the first use of what it loads. */
+function importEdit(ast, text, statement, firstUse = 0) {
 	const { directives, body } = ast.program;
 	if (directives.length) {
 		// It joins the imports it stands above, without a blank line of its own.
@@ -184,6 +188,11 @@ function importEdit(ast, text, statement) {
 			!first.leadingComments
 		)
 			return { start: first.start, end: first.start, text: statement };
+		const module = body.find(({ start, end }) => MODULE_LOAD.test(text.slice(start, end)));
+		if (module && module.end < firstUse) {
+			const after = text.indexOf('\n', module.end) + 1;
+			return { start: after, end: after, text: statement };
+		}
 		const at = text.indexOf('\n', directives.at(-1).end) + 1;
 		return { start: at, end: at, text: `\n${statement}` };
 	}
@@ -394,4 +403,4 @@ function planGroup(entry, group, context) {
 	return { reason: 'a pattern or a name in code' };
 }
 
-module.exports = { parse, planCode };
+module.exports = { makeReader, parse, planCode, walk };

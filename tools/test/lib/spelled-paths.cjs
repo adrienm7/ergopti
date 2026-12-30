@@ -55,6 +55,11 @@ const SPELLINGS = [
 	[/\(Get-RepoRel -Id '([\w.]+)'(?: -Child '([^']*)')?\)/g, quoted("'")],
 	[/\brel\("([\w.]+)"(?:, "([^"]*)")?\)/g, quoted('"')],
 	[/(?:\w+\.)?(?:abs|repoAbs(?:Of)*)\('([\w.]+)'(?:, '([^']*)')?\)/g, quoted("'")],
+	// What follows the folder may be a name: the call is then a join of that folder.
+	[
+		/(?:\w+\.)?(?:abs|repoAbs(?:Of)*)\('([\w.]+)', /g,
+		(whole, id) => (Object.hasOwn(repoPaths.ids, id) ? `path.join('${repoPaths.rel(id)}', ` : whole)
+	],
 	[/\\\(RepoPaths\.(\w+)\)/g, (whole, name) => CONSTANTS.get(name) ?? whole],
 	[/\$\{(?:\{ env\.)?(P_[A-Z0-9_]+)(?: \})?\}/g, (whole, name) => VARIABLES.get(name) ?? whole]
 ];
