@@ -51,7 +51,7 @@ _IPRB_ChildSource() {
 	Console := FSReadStrict(_DriverProductionFileForSymbol("ConsoleWindow_ReadRatios"))
 	SplitPath(_DriverProductionFileForSymbol("ConsoleWindow_ReadRatios"), , &ConsoleDir)
 	Adapter := FSReadStrict(ConsoleDir . "\..\adapters\console_window.ahk")
-	Adapter := RegExReplace(Adapter, "m)^#Include\s+\S+\R", "")
+	Adapter := RegExReplace(Adapter, "m)^#Include\s+%A_LineFile%\S+\R", "")
 	return "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn All, Off`n"
 		. "#Include " . _DriverDir . "\_generated\config_keys.ahk`n"
 		. "#Include " . _DriverProductionFileForSymbol("TestProgress_Text") . "`n"
