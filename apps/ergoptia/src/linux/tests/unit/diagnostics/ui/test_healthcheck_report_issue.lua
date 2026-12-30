@@ -14,6 +14,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local Json = require("core.text.engine.json")
 local Share = require("diagnostics.engine.healthcheck.share")
 
@@ -966,17 +967,14 @@ helpers.it("diagnostic path existence checks do not read a FIFO", function()
 	local dir = assert(uv.fs_mkdtemp((os.getenv("TMPDIR") or "/tmp") .. "/ergopti-diagnostic-fifo-XXXXXX"))
 	local path = dir .. "/log"
 	local made = os.execute("mkfifo '" .. path .. "'"); assert(made == 0 or made == true)
-	local exited, code, process = false, nil, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; printf synthetic > "$1"', "fixture", path } }, function(result)
-		code, exited = result, true; process:close()
-	end))
+	local writer = FifoWriter.start(path)
 	local opened, outcome = 0, nil
 	Report.perform({ action = "open_path", id = "log_today" }, { log_today = path }, {}, {}, {
 		open = function(target, done) opened = opened + 1; helpers.assert_eq(target, path); done({ ok = true, code = 0 }) end,
 	}, nil, { current = function() return true end, complete = function(result) outcome = result end })
 	os.remove(path); os.remove(dir)
-	while not exited do uv.run("once") end
-	helpers.assert_true(code ~= 0, "checking existence opened the FIFO")
+	local freed = writer.stop()
+	helpers.assert_eq(freed, false, "checking existence opened the FIFO")
 	helpers.assert_eq(opened, 1)
 	helpers.assert_true(outcome and outcome.ok)
 end)

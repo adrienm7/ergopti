@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 
 --- Runs the migration against modeled store answers.
 --- @param answers table { version, keys = table name -> hex rows, refuse = pattern }
@@ -82,7 +83,7 @@ local function migrate(answers)
 		}
 	end
 	local backup = path .. require("metrics.engine.privacy.token_encoding").BACKUP_SUFFIX
-	local exited, process = false, nil
+	local fifo_writer
 	local ok, result = xpcall(function()
 		helpers.assert_true(writer.open_db(path))
 		commands = {}
@@ -99,10 +100,7 @@ local function migrate(answers)
 		if answers.fifo then
 			local made = previous_execute("mkfifo '" .. backup .. "'")
 			assert(made == 0 or made == true)
-			process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; printf fake > "$1"', "fixture", backup } }, function()
-				exited = true
-				process:close()
-			end))
+			fifo_writer = FifoWriter.start(backup)
 		end
 		local first = writer.ensure_token_encoding()
 		if answers.refuse_once then
@@ -123,9 +121,7 @@ local function migrate(answers)
 	writer.close_db()
 	os.remove(path)
 	if answers.fifo then
-		os.remove(backup)
-		assert(uv.fs_mkdir(backup, 448))
-		while process and not exited do uv.run("once") end
+		if fifo_writer then fifo_writer.stop() end
 		os.remove(backup)
 	end
 	if answers.existing_backup then os.remove(backup) end
