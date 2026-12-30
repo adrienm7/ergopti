@@ -20,7 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const world = require('../support/native_run_world.cjs');
-const { ROOT, inWorld, movedPlaces, program, sha256 } = world;
+const { ROOT, atTheEnd, changingOnce, inWorld, linked, movedPlaces, program, sha256 } = world;
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const RUNNER = require.resolve('../../run-linux-nix-native.cjs');
@@ -244,7 +244,8 @@ linux('a green run builds the pinned package of the commit, and starts it', asyn
 		);
 		const source = JSON.parse(fs.readFileSync(at('SOURCE.json'), 'utf8'));
 		assert.deepEqual([source.head, Object.keys(source.files)], [HEAD, TRACKED]);
-		assert.equal(source.files[PROBE].sha256, digestOf(PROBE));
+		const mode = fs.statSync(path.join(ROOT, PROBE)).mode & 0o777;
+		assert.deepEqual(source.files[PROBE], { kind: 'file', sha256: digestOf(PROBE), mode });
 		const program = sha256(Buffer.concat([world.ELF, Buffer.from('x')]));
 		assert.equal(
 			fs.readFileSync(at('ADMISSION.json'), 'utf8'),
@@ -607,22 +608,13 @@ linux('a stop ends the run at once', async () => {
 			},
 			observed('checkout', 'clock_or_cancel_fence')
 		);
-	const { hrtime } = process;
-	const later = () => {
-		const { bigint } = hrtime;
-		hrtime.bigint = () => bigint() + 1800000000000n;
-		return () => (hrtime.bigint = bigint);
-	};
-	let back = () => {};
-	try {
-		await refuses(
+	await atTheEnd((late) =>
+		refuses(
 			'checkout',
-			{ changes: { head: () => void (back = later()) } },
+			{ changes: { head: () => void late(1800000000000n) } },
 			observed('checkout', 'clock_or_cancel_fence')
-		);
-	} finally {
-		back();
-	}
+		)
+	);
 });
 
 test('another system gives no credit', async () => {
@@ -674,5 +666,163 @@ linux('the command counts a receipt, or runs alone', () => {
 		]);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+linux('a certificate of the caller is a plain file it names whole', async () => {
+	const { cleanEnvironment } = require(RUNNER);
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-nix-certificate-'));
+	const file = path.join(folder, 'ca.pem');
+	const made = (name) => cleanEnvironment({ SSL_CERT_FILE: name }, '/h', '/c', '/t').SSL_CERT_FILE;
+	const refusal = { message: 'Nix native admission refused' };
+	try {
+		fs.writeFileSync(file, 'x');
+		assert.equal(made(file), file);
+		assert.equal(made(''), undefined);
+		assert.throws(() => made(path.relative(process.cwd(), file)), refusal);
+		const bound = 8 * 1024 * 1024;
+		fs.truncateSync(file, bound);
+		assert.equal(made(file), file);
+		fs.truncateSync(file, bound + 1);
+		assert.throws(() => made(file), refusal);
+		fs.truncateSync(file, 1);
+		linked(file);
+		assert.throws(() => made(file), refusal);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+linux('what is followed is a file or a link below the repository', () => {
+	const { inspectSource } = require(RUNNER);
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-nix-source-'));
+	const at = (name) => path.join(folder, name);
+	const refusal = { message: 'Nix native admission refused' };
+	try {
+		fs.writeFileSync(at('one'), 'x');
+		fs.chmodSync(at('one'), 0o755);
+		fs.symlinkSync('one', at('link'));
+		fs.mkdirSync(at('more'));
+		assert.deepEqual(inspectSource(folder, ['one', 'link']), {
+			one: { kind: 'file', sha256: sha256('x'), mode: 0o755 },
+			link: { kind: 'link', target: 'one' }
+		});
+		for (const name of ['', at('one'), 'more/../one', './one', 'more/./../one', 'more'])
+			assert.throws(() => inspectSource(folder, [name]), refusal, name);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+linux('the spool is told by its creator, field by field', () => {
+	const { gitInventoryReceipt } = require(RUNNER);
+	const uid = String(process.getuid());
+	const good = { schema: 1, dev: '1', ino: '0', uid, mode: 0o600, nlink: 1 };
+	const told = (value, more) =>
+		gitInventoryReceipt({
+			status: 0,
+			signal: null,
+			stdout: typeof value === 'string' ? value : `${JSON.stringify(value)}\n`,
+			stderr: '',
+			...more
+		});
+	assert.deepEqual(told(good), good);
+	const refusal = { message: 'Nix native admission refused' };
+	for (const value of [
+		null,
+		{ ...good, more: 1 },
+		{ ...good, schema: 2 },
+		{ ...good, mode: 0o640 },
+		{ ...good, nlink: 2 },
+		{ ...good, uid: `${uid}1` },
+		{ ...good, dev: 1 },
+		{ ...good, dev: '01' },
+		{ ...good, dev: 'x1' },
+		{ ...good, ino: '1x' },
+		`${JSON.stringify(good)} \n`,
+		JSON.stringify(good)
+	])
+		assert.throws(() => told(value), refusal, JSON.stringify(value));
+	assert.throws(() => told(good, { status: 1 }), refusal);
+	assert.throws(() => told(good, { stderr: 'x' }), refusal);
+	const long = `${JSON.stringify(good)}\n`;
+	assert.throws(() => told(long.padEnd(1025)), refusal);
+});
+
+linux('one package is built, and it is ours', () => {
+	const { outputReceipt } = require(RUNNER);
+	const row = (change) => [{ drvPath: DERIVATION, outputs: { out: OUT }, ...change }];
+	assert.equal(outputReceipt(row()), OUT);
+	const refusal = { message: 'Nix native admission refused' };
+	for (const value of [
+		row()[0],
+		[],
+		[...row(), ...row()],
+		row({ drvPath: 7 }),
+		row({ drvPath: [DERIVATION] }),
+		row({ drvPath: `x${DERIVATION}` }),
+		row({ drvPath: `${DERIVATION}x` }),
+		row({ outputs: null }),
+		row({ outputs: { out: OUT, dev: OUT } }),
+		row({ outputs: { o: 1, ut: 2, out: OUT } }),
+		row({ outputs: { out: [OUT] } }),
+		row({ outputs: { out: `x${OUT}` } }),
+		row({ outputs: { out: OUT.replace('ergopti', 'other') } }),
+		row({ outputs: { out: `${OUT}/bin` } })
+	])
+		assert.throws(() => outputReceipt(value), refusal, JSON.stringify(value));
+});
+
+linux('what is held or already there gives no credit', async () => {
+	const inventory = (phase, inside) => {
+		inside.retained = true;
+		return spool(phase);
+	};
+	await refuses(
+		'checkout',
+		{ changes: { inventory } },
+		observed('checkout', GATE, { retained: true })
+	);
+	for (const [step, name, checkpoint, last] of [
+		['inventory', 'SOURCE.json', 'checkout', observed('checkout', 'execution_source_fence')],
+		['runtime', 'ADMISSION.json', 'receipt-publication', accepted('final-source-and-closure')]
+	])
+		await refuses(
+			checkpoint,
+			{
+				changes: {
+					[step](phase, inside) {
+						fs.writeFileSync(path.join(inside.work(), name), '');
+						return undefined;
+					}
+				}
+			},
+			last
+		);
+	await changingOnce(INPUTS[3], () =>
+		refuses('execution-source', { act: ({ started }) => assert.equal(started.length, 0) })
+	);
+	// The store must also let us in.
+	const { accessSync } = fs;
+	fs.accessSync = (name, ...rest) => {
+		if (String(name).endsWith('nix/store')) throw new Error('closed');
+		return accessSync(name, ...rest);
+	};
+	try {
+		await refuses('local-store');
+	} finally {
+		fs.accessSync = accessSync;
+	}
+});
+
+linux('the pin that is read is one of a published release', async () => {
+	const pin = path.join(repoPaths.abs('tools.build'), 'nix/nixpkgs-pin.json');
+	const { readFileSync } = fs;
+	fs.readFileSync = (name, ...rest) =>
+		name === pin ? Buffer.from('{}') : readFileSync(name, ...rest);
+	try {
+		await refuses('nixpkgs-pin', {}, accepted('cli-version'));
+	} finally {
+		fs.readFileSync = readFileSync;
 	}
 });

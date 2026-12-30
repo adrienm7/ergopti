@@ -102,4 +102,98 @@ function movedPlaces(moved) {
 	return () => Object.assign(fs, real);
 }
 
-module.exports = { ELF, ROOT, copyInputs, inWorld, movedPlaces, program, sha256 };
+/** Replaces a file or a folder by a link to the same content. */
+function linked(place) {
+	fs.renameSync(place, `${place}-real`);
+	fs.symlinkSync(`${place}-real`, place);
+}
+
+/**
+ * Runs a case while a file of the repository is answered by the one the case
+ * names in `other.file`, once it does.
+ */
+async function moving(file, act) {
+	const place = path.join(ROOT, file);
+	const other = {};
+	const back = movedPlaces((name) => (name === place && other.file ? other.file : name));
+	try {
+		await act(other);
+	} finally {
+		back();
+	}
+}
+
+/** A copy of a file of the repository, with one more line, in the case's folder. */
+function altered(file, { temporary }) {
+	const place = path.join(temporary, 'altered');
+	fs.writeFileSync(place, `${fs.readFileSync(path.join(ROOT, file), 'utf8')}\n`);
+	return place;
+}
+
+/** Runs a case while a file reads as it is the first time only. */
+async function changingOnce(file, act) {
+	const { readFileSync } = fs;
+	const wanted = path.join(ROOT, file);
+	let reads = 0;
+	fs.readFileSync = (place, ...rest) =>
+		place === wanted && ++reads > 1 ? Buffer.from('other') : readFileSync(place, ...rest);
+	try {
+		await act();
+	} finally {
+		fs.readFileSync = readFileSync;
+	}
+}
+
+/** Runs a case at the start of time; `late(end)` brings its very last instant. */
+async function atTheEnd(act) {
+	const { bigint } = process.hrtime;
+	process.hrtime.bigint = () => 0n;
+	try {
+		await act((end) => (process.hrtime.bigint = () => end));
+	} finally {
+		process.hrtime.bigint = bigint;
+	}
+}
+
+/** What the shell of the build may wrongly be: `[how to get it, its refusal]`. */
+const WRONG_SHELLS = [
+	[() => undefined],
+	[() => 'bash'],
+	[
+		(folder) => {
+			const file = program(folder, 'linked-shell');
+			linked(file);
+			return file;
+		}
+	],
+	[
+		(folder) => {
+			fs.writeFileSync(path.join(folder, 'text'), '#!/bin/sh', { mode: 0o755 });
+			return path.join(folder, 'text');
+		}
+	],
+	[
+		(folder) => {
+			const file = program(folder, 'still');
+			fs.chmodSync(file, 0o644);
+			return file;
+		},
+		/^EACCES/
+	]
+];
+
+module.exports = {
+	ELF,
+	ROOT,
+	WRONG_SHELLS,
+	altered,
+	atTheEnd,
+	changingOnce,
+	copyInputs,
+	inWorld,
+	linked,
+	movedPlaces,
+	moving,
+	program,
+	sha256
+};

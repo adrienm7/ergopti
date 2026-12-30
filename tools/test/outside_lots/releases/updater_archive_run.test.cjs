@@ -21,9 +21,14 @@ const { test } = require('node:test');
 const {
 	ELF,
 	ROOT,
+	WRONG_SHELLS,
+	altered,
+	atTheEnd,
+	changingOnce,
 	copyInputs,
 	inWorld,
-	movedPlaces,
+	linked,
+	moving,
 	program,
 	sha256
 } = require('../support/native_run_world.cjs');
@@ -701,24 +706,7 @@ test('the inventory of a payload names every file, its rights and its content', 
 	}
 });
 
-/** Runs a case while a file of the repository is answered by another one. */
-async function moving(file, act) {
-	const place = path.join(ROOT, file);
-	const other = {};
-	const back = movedPlaces((name) => (name === place && other.file ? other.file : name));
-	try {
-		await act(other);
-	} finally {
-		back();
-	}
-}
-
 linux('a link never stands for a file of the run', async () => {
-	/** Replaces a file by a link to the same bytes. */
-	const linked = (file) => {
-		fs.renameSync(file, `${file}-real`);
-		fs.symlinkSync(`${file}-real`, file);
-	};
 	const inWork = (step, ...names) => ({
 		changes: { [step]: (_phase, world) => void linked(path.join(world.work(), ...names)) }
 	});
@@ -770,11 +758,6 @@ linux('a link never stands for a file of the run', async () => {
 });
 
 linux('a source that moves in the repository stops the run before its next program', async () => {
-	const altered = (file, world) => {
-		const place = path.join(world.temporary, 'altered');
-		fs.writeFileSync(place, `${fs.readFileSync(path.join(ROOT, file), 'utf8')}\n`);
-		return place;
-	};
 	for (const [file, step, phase] of [
 		['tools/lib/host/git-bash.cjs', 'snapshot', 'working-tree-snapshot'],
 		['tools/lib/host/git-bash.cjs', 'certificate', 'archive'],
@@ -789,16 +772,9 @@ linux('a source that moves in the repository stops the run before its next progr
 			})
 		);
 	// It moves while it is copied: read once as it was, then otherwise.
-	const { readFileSync } = fs;
-	const wanted = path.join(ROOT, 'tools/__init__.py');
-	let reads = 0;
-	fs.readFileSync = (place, ...rest) =>
-		place === wanted && ++reads > 1 ? Buffer.from('other') : readFileSync(place, ...rest);
-	try {
-		await refuses('prerequisites', { act: ({ started }) => assert.equal(started.length, 0) });
-	} finally {
-		fs.readFileSync = readFileSync;
-	}
+	await changingOnce('tools/__init__.py', () =>
+		refuses('prerequisites', { act: ({ started }) => assert.equal(started.length, 0) })
+	);
 });
 
 linux('the run is the one of its own repository, by default', async () => {
@@ -823,29 +799,12 @@ linux('the run is the one of its own repository, by default', async () => {
 linux('the shell of the build is a program found by an absolute path', async () => {
 	const host = require('../../../lib/host/git-bash.cjs');
 	const real = host.bashExecutable;
-	const shells = {
-		none: () => undefined,
-		bare: () => 'bash',
-		link(folder) {
-			fs.symlinkSync(BASH, path.join(folder, 'link'));
-			return path.join(folder, 'link');
-		},
-		text(folder) {
-			fs.writeFileSync(path.join(folder, 'text'), '#!/bin/sh', { mode: 0o755 });
-			return path.join(folder, 'text');
-		},
-		still(folder) {
-			const file = program(folder, 'still');
-			fs.chmodSync(file, 0o644);
-			return file;
-		}
-	};
 	try {
-		for (const [name, shell] of Object.entries(shells))
+		for (const [shell, refusal] of WRONG_SHELLS)
 			await refuses(
 				'working-tree-snapshot',
 				{ prepare: ({ temporary }) => (host.bashExecutable = () => shell(temporary)) },
-				name === 'still' ? /^EACCES/ : undefined
+				refusal
 			);
 	} finally {
 		host.bashExecutable = real;
@@ -906,15 +865,9 @@ linux('proofs already there are not the ones of the run', async () => {
 });
 
 linux('the time of the run ends at its very last instant', async () => {
-	const { bigint } = process.hrtime;
-	process.hrtime.bigint = () => 0n;
-	try {
-		await refuses('prerequisites', {
-			changes: { head: () => void (process.hrtime.bigint = () => 1800000000000n) }
-		});
-	} finally {
-		process.hrtime.bigint = bigint;
-	}
+	await atTheEnd((late) =>
+		refuses('prerequisites', { changes: { head: () => void late(1800000000000n) } })
+	);
 });
 
 test('only the fifteen checks of the three cases, all closed, give credit', () => {

@@ -22,8 +22,14 @@ const { test } = require('node:test');
 const {
 	ELF,
 	ROOT,
+	WRONG_SHELLS,
+	altered,
+	atTheEnd,
+	changingOnce,
 	copyInputs,
 	inWorld,
+	linked,
+	moving,
 	program,
 	sha256
 } = require('../support/native_run_world.cjs');
@@ -381,6 +387,8 @@ linux('a green run proves both families in both Lua, and keeps its proofs', asyn
 			);
 		});
 		assert.equal(head.env.LUA_CPATH, undefined);
+		// The fixtures work in the canonical folder, made for us alone.
+		assert.equal(fs.statSync(CANONICAL).mode & 0o777, 0o700);
 		const left = Number(head.gateDeadline - process.hrtime.bigint()) / 1e9;
 		assert.ok(left > 1100 && left <= 1200, 'the whole run has twenty minutes');
 		const { child, current, env, ...asked } = world.asked;
@@ -457,6 +465,7 @@ linux('a green run proves both families in both Lua, and keeps its proofs', asyn
 		);
 		for (const [name, mode] of [
 			['', 0o700],
+			['owner/tools/test', 0o700],
 			['QUALIFICATION.json', 0o600],
 			['owner/tools/__init__.py', 0o600]
 		])
@@ -820,3 +829,241 @@ test(
 		}
 	}
 );
+
+linux('a link never stands for a file of the run', async () => {
+	const inWork = (step, ...names) => ({
+		changes: { [step]: (_phase, world) => void linked(path.join(world.work(), ...names)) }
+	});
+	await refuses('working-tree-snapshot', inWork('snapshot', 'repository', INPUTS[0]));
+	await refuses('native-capture-completion-build', inWork('compile', 'native-capture-completion'));
+	await refuses('canonical-native-build', inWork('build', 'repository', LIBRARY));
+	for (const name of ['cc', 'luajit', 'lua5.4'])
+		await refuses('canonical-native-build', {
+			changes: { build: (_phase, { tools }) => void linked(path.join(tools, name)) }
+		});
+	for (const [name, spoil] of [
+		['cc', (file) => fs.chmodSync(file, 0o644)],
+		['luajit', (file) => fs.chmodSync(file, 0o644)]
+	])
+		await refuses(
+			'canonical-native-build',
+			{ changes: { build: (_phase, { tools }) => void spoil(path.join(tools, name)) } },
+			{ reason: /^EACCES/ }
+		);
+	await refuses(
+		'native-capture-completion-build',
+		{
+			changes: {
+				compile: (_phase, world) =>
+					void fs.chmodSync(path.join(world.work(), 'native-capture-completion'), 0o644)
+			}
+		},
+		{ reason: /^EACCES/ }
+	);
+	// A tool that is a link is the program it leads to.
+	const { status } = await qualify(
+		{
+			prepare({ tools }) {
+				const real = program(path.join(tools, 'real'), 'luajit', 'luajit');
+				fs.rmSync(path.join(tools, 'luajit'));
+				fs.symlinkSync(real, path.join(tools, 'luajit'));
+			}
+		},
+		({ started }) => assert.ok(started.some(({ command }) => command.endsWith('real/luajit')))
+	);
+	assert.equal(status, 0);
+	for (const step of [undefined, 'head'])
+		await moving(INPUTS[3], async (other) => {
+			const link = (world) => {
+				other.file = path.join(world.temporary, 'link');
+				fs.symlinkSync(path.join(ROOT, INPUTS[3]), other.file);
+			};
+			await refuses(
+				'source-admission',
+				step ? { changes: { [step]: (_phase, world) => void link(world) } } : { prepare: link }
+			);
+		});
+});
+
+linux('a source that moves in the repository stops the run before its next program', async () => {
+	for (const [step, phase] of [
+		['head', 'source-admission'],
+		['snapshot', 'working-tree-snapshot'],
+		['namespace', 'actual-native-namespace-cleanup'],
+		['ownership', 'actual-ownership-luajit']
+	])
+		await moving(INPUTS[1], (other) =>
+			refuses(phase, {
+				changes: { [step]: (_phase, world) => void (other.file = altered(INPUTS[1], world)) },
+				act: ({ started }) => assert.equal(stepOf(started.at(-1)), step)
+			})
+		);
+	await changingOnce(INPUTS[3], () =>
+		refuses('source-admission', { act: ({ started }) => assert.equal(started.length, 0) })
+	);
+});
+
+linux('the run is the one of its own repository, by default', async () => {
+	const { status } = await qualify({ options: { root: undefined } }, ({ started }) =>
+		assert.equal(started[0].args[1], ROOT)
+	);
+	assert.equal(status, 0);
+	const other = {};
+	await refuses('working-tree-snapshot', {
+		prepare(world) {
+			other.root = path.join(world.temporary, 'other');
+			copyInputs(INPUTS, other.root);
+		},
+		options: {
+			get root() {
+				return other.root;
+			}
+		}
+	});
+});
+
+linux('the shell, the compiler and the modules named are ones that exist', async () => {
+	const host = require('../../../lib/host/git-bash.cjs');
+	const real = host.bashExecutable;
+	try {
+		for (const [shell, reason = REFUSED] of WRONG_SHELLS)
+			await refuses(
+				'working-tree-snapshot',
+				{ prepare: ({ temporary }) => (host.bashExecutable = () => shell(temporary)) },
+				{ reason }
+			);
+	} finally {
+		host.bashExecutable = real;
+	}
+	// A name with a line end is refused even when such a program exists.
+	for (const end of ['\n', '\r'])
+		await refuses('working-tree-snapshot', {
+			prepare(world) {
+				program(world.tools, `cc${end}`);
+				world.environment.CC = `cc${end}`;
+			}
+		});
+	await qualify({ environment: { PATH: '' } }, ({ failed, started }) => {
+		assert.ok(started.length > 3);
+		assert.ok(failed.length <= 1);
+	});
+});
+
+linux('proofs already there are not the ones of the run', () =>
+	refuses(
+		'actual-allocation-lua5.4',
+		{
+			changes: {
+				allocation: (_phase, world) =>
+					void fs.writeFileSync(path.join(world.work(), 'QUALIFICATION.json'), '')
+			}
+		},
+		{ reason: /^EEXIST/ }
+	)
+);
+
+linux('the time of the run ends at its very last instant', () =>
+	atTheEnd((late) =>
+		refuses('source-admission', { changes: { head: () => void late(1200000000000n) } })
+	)
+);
+
+linux('the evidence is one plain file that stays as it was read', () => {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-temporary-facts-'));
+	const at = (name) => path.join(folder, name);
+	const [cleanup, ownership] = RECEIPTS.map((line) => `${line}\n`);
+	fs.writeFileSync(at('log'), cleanup + ownership);
+	/** Counts the log while its facts change between its two looks at it. */
+	const count = (change) => {
+		fs.writeFileSync(
+			at('change.cjs'),
+			`const fs = require('node:fs');
+const { lstatSync } = fs;
+let seen = 0;
+fs.lstatSync = (name, ...rest) => {
+	const fact = lstatSync(name, ...rest);
+	if (name !== ${JSON.stringify(at('log'))}) return fact;
+	seen += 1;
+	const made = Object.assign(Object.create(Object.getPrototypeOf(fact)), fact);
+	(${change})(made, seen);
+	return made;
+};
+`
+		);
+		const words = [
+			'--require',
+			at('change.cjs'),
+			RUNNER,
+			'--evidence',
+			'ownership',
+			at('log'),
+			HEAD
+		];
+		return spawnSync(process.execPath, words, { encoding: 'utf8' }).stdout;
+	};
+	try {
+		assert.equal(count('() => {}'), '24\n');
+		for (const field of ['dev', 'ino', 'size', 'mode', 'uid', 'nlink'])
+			assert.equal(count(`(fact, seen) => { if (seen === 2) fact.${field} += 1n; }`), '', field);
+		assert.equal(count('(fact, seen) => { if (seen === 2) fact.isFile = () => false; }'), '');
+		assert.equal(count('(fact) => { fact.size += 1n; }'), '', 'all of it was read');
+		assert.equal(count('(fact) => { fact.isFile = () => false; }'), '');
+		fs.writeFileSync(at('other'), `${ownership}${cleanup}`);
+		const { evidenceCount } = require(RUNNER);
+		const text = cleanup + ownership;
+		assert.equal(evidenceCount('namespace', text, HEAD), 5);
+		for (const [family, words, head] of [
+			['namespace', ownership + cleanup, HEAD],
+			['namespace', cleanup, HEAD],
+			['other', text, HEAD],
+			['toString', text, HEAD],
+			['ownership', text.replaceAll(HEAD, 'undefined'), undefined],
+			['ownership', text.replaceAll(HEAD, `${HEAD}a`), `${HEAD}a`],
+			['ownership', text.replaceAll(HEAD, `x${HEAD}`), `x${HEAD}`]
+		])
+			assert.throws(() => evidenceCount(family, words, head), { message: REFUSED });
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+test('only the five conflicts, each settled, give credit', () => {
+	const { namespaceReceipt } = require(RUNNER);
+	const told = (row) =>
+		namespaceReceipt({
+			status: 0,
+			signal: null,
+			error: null,
+			stdout: typeof row === 'string' ? row : `${JSON.stringify(row)}\n`,
+			stderr: ''
+		});
+	const good = JSON.parse(CLEANED);
+	assert.equal(told(good), true);
+	for (const field of ['schema_version', 'state', 'passed', 'failed', 'skipped', 'fixture_debt'])
+		assert.equal(told({ ...good, [field]: 9 }), false, field);
+	const [first, ...others] = good.cases;
+	for (const row of [
+		{ ...good, native_owner_debt: 1 },
+		{ ...good, more: 1 },
+		{ ...good, cases: {} },
+		{ ...good, cases: others },
+		{ ...good, cases: [...good.cases, first] },
+		{ ...good, cases: [null, ...others] },
+		{ ...good, cases: [[], ...others] },
+		{ ...good, cases: ['x', ...others] },
+		{ ...good, cases: [{ ...first, more: 1 }, ...others] },
+		...Object.keys(first).map((field) => ({
+			...good,
+			cases: [{ ...first, [field]: 'other' }, ...others]
+		})),
+		null,
+		7,
+		[],
+		`${CLEANED}\n`,
+		CLEANED.trimEnd(),
+		`{\n${CLEANED.slice(1)}`,
+		'text\n'
+	])
+		assert.equal(told(row), false, JSON.stringify(row));
+	assert.equal(namespaceReceipt({ status: 0, signal: null, stdout: 7, stderr: '' }), false);
+});
