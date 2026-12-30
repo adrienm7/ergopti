@@ -2662,6 +2662,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/test_stream_read_byte_order_mark.ahk
 #Include unit/core/lifecycle/engine/reload/test_bundle_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_bundle_archive_held.ahk
+#Include unit/core/lifecycle/engine/steps/test_bundle_template.ahk
 #Include unit/core/lifecycle/engine/steps/test_changing_over_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_dev_source_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_driver_control_steps.ahk

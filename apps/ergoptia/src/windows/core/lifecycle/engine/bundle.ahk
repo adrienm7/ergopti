@@ -108,6 +108,7 @@ global _BundleBootSweep := ""
 #Include ../../process/adapters/lifecycle.ahk
 #Include *i ../../../build/bundle_inventory.ahk
 #Include bundle_receipt.ahk
+#Include bundle_template.ahk
 
 
 
@@ -479,7 +480,7 @@ _Bundle_Unzip(ZipPath, DestDir) {
 ; ===================================
 
 ; Replaces the live bundle with the archive at ``Workspace["zip"]``: unzip into
-; staging, verify, preserve the live tree, commit, then retire the workspace.
+; staging, put back the keys shipped once, verify, preserve the live tree, commit, then retire the workspace.
 ; The live bundle remains intact until the archive and marker have both been
 ; verified. The workspace is retired on every outcome except a refused
 ; restoration, whose recovery bytes must survive; a refused retirement is left
@@ -487,8 +488,9 @@ _Bundle_Unzip(ZipPath, DestDir) {
 ; @param BundleDir {String} The live bundle directory.
 ; @param Workspace {Map} A workspace acquired for this install.
 ; @param Inventory {Array} Optional inventory; the compiled one by default.
+; @param Keyless {Object} Optional files shipped without their keys; the compiled ones by default.
 ; @return {String} "" on success, otherwise the user-facing failure stage.
-_Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
+_Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset, Keyless := unset) {
 	StagingDir := Workspace["staging"]
 	RollbackDir := Workspace["rollback"]
 	TmpZip := Workspace["zip"]
@@ -502,7 +504,7 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 	try FileDelete(TmpZip)
 	catch as Err
 		OutputDebug("[bundle] The archive stays until the workspace goes: " . Err.Message)
-	if !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
+	if !_Bundle_RestoreKeys(StagingDir, Keyless?) or !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
 		_Bundle_RetireWorkspace(Workspace)
 		return "staging verification."
 	}

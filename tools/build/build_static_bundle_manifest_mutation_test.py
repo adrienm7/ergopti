@@ -151,6 +151,23 @@ class Shape(RepoCase):
         ):
             self.refused(manifest(compact=bad), word)
 
+    def test_the_key_template_is_optional_and_validated(self):
+        self.assertIsNone(self.loaded(manifest()).key_template)
+        rule = {"template": "l/a.json", "globs": ["l/*.json"], "why": "w"}
+        loaded = self.loaded(manifest(key_template=rule)).key_template
+        self.assertTrue(loaded.matches("l/b.json"))
+        self.assertFalse(loaded.matches("l/a.json"))
+        self.assertFalse(loaded.matches("m/b.json"))
+        for change, word in (
+            ({"why": " "}, "key_template.why"),
+            ({"template": ""}, "key_template.template"),
+            ({"globs": []}, "key_template.globs"),
+            ({"x": 1}, "key_template has unknown"),
+        ):
+            self.refused(manifest(key_template={**rule, **change}), word)
+        del rule["template"]
+        self.refused(manifest(key_template=rule), "key_template lacks ['template']")
+
     def test_a_loaded_manifest_cannot_be_altered(self):
         self.file("app/a")
         data = manifest(
