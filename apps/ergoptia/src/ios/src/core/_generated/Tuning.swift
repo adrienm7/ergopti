@@ -256,6 +256,9 @@ public enum Tuning {
 		public static let name: String = "</?([A-Za-z][A-Za-z0-9]*)"
 		public static let known: String = "</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)(?:[/>]|[ \\t\\n\\x0B\\f\\r])"
 		public static let entity: String = "&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"
+		public static let attribute: String = "[ \\t\\n\\x0B\\f\\r]+([A-Za-z_:][A-Za-z0-9_:.-]*)[ \\t\\n\\x0B\\f\\r]*=[ \\t\\n\\x0B\\f\\r]*([\"'])"
+		public static let end: String = "[ \\t\\n\\x0B\\f\\r]*(/?)>"
+		public static let number: String = "[ \\t\\n\\x0B\\f\\r]*([+-]?)(0[xX])?([0-9A-Fa-f]+)[ \\t\\n\\x0B\\f\\r]*"
 	}
 
 	public enum Predictor {

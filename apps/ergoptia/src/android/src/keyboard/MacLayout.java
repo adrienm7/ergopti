@@ -126,11 +126,11 @@ final class MacLayout {
 	/** The blanks of a file; what Java and Android each call one differs beyond these. */
 	private static final String BLANK = "[ \\t\\n\\u000b\\f\\r]";
 	private static final Pattern NAME = Pattern.compile(Shared.Tuning.MAC_LAYOUT_NAME),
-		ATTRIBUTE = Pattern.compile(BLANK + "+([A-Za-z_:][A-Za-z0-9_:.-]*)" + BLANK + "*=" + BLANK + "*([\"'])"),
-		END = Pattern.compile(BLANK + "*(/?)>"),
+		ATTRIBUTE = Pattern.compile(Shared.Tuning.MAC_LAYOUT_ATTRIBUTE),
+		END = Pattern.compile(Shared.Tuning.MAC_LAYOUT_END),
 		KNOWN = Pattern.compile(Shared.Tuning.MAC_LAYOUT_KNOWN),
 		ENTITY = Pattern.compile(Shared.Tuning.MAC_LAYOUT_ENTITY),
-		NUMBER = Pattern.compile(BLANK + "*([+-]?)(0[xX])?([0-9A-Fa-f]+)" + BLANK + "*");
+		NUMBER = Pattern.compile(Shared.Tuning.MAC_LAYOUT_NUMBER);
 
 	private static final class Tag {
 
