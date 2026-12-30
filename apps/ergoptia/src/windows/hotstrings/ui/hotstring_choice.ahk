@@ -81,7 +81,7 @@ class HotstringPaletteAnswer {
 	/**
 	 * @param {Integer} Previous The window the trigger was typed in.
 	 * @param {Func} Chosen (Choice), once that window is active again.
-	 * @param {Func} Cancelled (), once the palette closed.
+	 * @param {Func} Canceled (), once the palette closed.
 	 */
 	__New(Previous, Chosen, Cancelled) {
 		this.Previous := Previous
@@ -116,7 +116,7 @@ class HotstringPaletteAnswer {
  * Shows a short list at the caret.
  * @param {Array} Lines The texts to show, in order.
  * @param {Func} Chosen (Index), once the window of the trigger is active again.
- * @param {Func} Cancelled () when the list closed without a choice.
+ * @param {Func} Canceled () when the list closed without a choice.
  * @param {Func} OpenFn Test seam: OpenFn(Opts) with WebViewHost.TryOpen's result.
  * @returns {Boolean} Whether the list opened; neither Func is called otherwise.
  */
@@ -130,7 +130,7 @@ HotstringPalette_Choose(Lines, Chosen, Cancelled, OpenFn := 0) {
  * Opens the palette on some of its rows for a template that waits.
  * @param {Map} Catalogue { entries, records }: the only rows to offer.
  * @param {Func} Chosen (Record), once the window of the trigger is active again.
- * @param {Func} Cancelled () when the palette closed without a choice.
+ * @param {Func} Canceled () when the palette closed without a choice.
  * @param {Func} OpenFn Test seam, as for HotstringPalette_Choose.
  * @returns {Boolean} Whether the palette opened.
  */

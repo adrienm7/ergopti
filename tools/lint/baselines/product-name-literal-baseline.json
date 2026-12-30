@@ -2067,9 +2067,6 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
 			"app": 2,
 			"lab": 16
@@ -2941,6 +2938,9 @@
 		},
 		"packages/features/hotstrings/src/windows/hotstrings.ahk": {
 			"app": 3
+		},
+		"packages/features/hotstrings/src/windows/ui/personal_toml_editor_webview.ahk": {
+			"app": 1
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
 			"app": 1

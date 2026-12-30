@@ -4,7 +4,7 @@
 --- MODULE: Menu Hotstrings — Management sub-menu
 --- DESCRIPTION:
 --- Builds the Paramètres sub-menu for the hotstrings tray menu: preview bubbles
---- (magic key, autocorrection, AI, coloured tooltips), word expanders (built-in
+--- (magic key, autocorrection, AI, colored tooltips), word expanders (built-in
 --- and custom terminators with add/delete), per-category delay configuration,
 --- magic key character editor, and the repeat key toggle.
 --- Sub-module of ui.menu.menu_hotstrings — merged at load time via
@@ -461,7 +461,7 @@ function M.build_management(ctx)
 					i18n.get("button.retry"))
 			end
 
-			-- 2. Ask consume behaviour (default: non consommé)
+			-- 2. Ask consume behavior (default: non consommé)
 			local consume_no_label = i18n.get("dialog.hotstrings.consume_no")
 			local consume_yes_label = i18n.get("dialog.hotstrings.consume_yes")
 			local consume_res = dialog.block_alert(
@@ -722,7 +722,7 @@ function M.build_management(ctx)
 				if raw ~= hs_state.trigger_char then
 					-- Applied live: the registry renames every magic-key trigger, and
 					-- the dynamic engines (date and prefix rules, personal information)
-					-- take the new key here, as the boot synchronisation gives it to
+					-- take the new key here, as the boot synchronization gives it to
 					-- them. They were the one reader a reload still served.
 					local previous = hs_state.trigger_char
 					local dynamic = ctx.personal_info
@@ -953,7 +953,7 @@ function M.build_management(ctx)
 
 	}, nil, params_ctx, {
 		-- word_expanders is `type = "list"` in the manifest now, so the shared
-		-- renderer materialises every row of the submenu from this data instead of
+		-- renderer materializes every row of the submenu from this data instead of
 		-- this driver assembling the hs.menubar shape itself. Same provider shape
 		-- as the other two drivers answer with.
 		["word_expanders"] = function()
@@ -962,7 +962,7 @@ function M.build_management(ctx)
 		end,
 		-- `list` since 2026-08-07, for the same reason word_expanders became one:
 		-- both Lua drivers built this identical tree of four switches themselves
-		-- because `dynamic` handed the id straight back. The renderer materialises
+		-- because `dynamic` handed the id straight back. The renderer materializes
 		-- it from the data now.
 		["preview_bubbles"] = function()
 			if not bubble_item then return {} end

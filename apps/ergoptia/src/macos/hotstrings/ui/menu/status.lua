@@ -17,7 +17,7 @@
 ---    while Ergopti is paused, like them.
 --- 3. Missing Permission: the warning dot while the taps wait for the
 ---    Accessibility permission; the submenu's own row says so.
---- 4. Unchecked Focus: no dot, only its own greyed reason row, while the
+--- 4. Unchecked Focus: no dot, only its own grayed reason row, while the
 ---    front application has left the focused element unreadable for
 ---    text_automation_notice_after_ms, so hotstrings follow the window mode
 ---    without the password-field check. Hotstrings still expand there, and a
@@ -43,7 +43,7 @@ local NOTICE_AFTER_NS = Timings.ms("privacy", "text_automation_notice_after_ms")
 local unreachable = "unreachable"
 
 -- The conditions under which hotstrings cannot expand at all: only they paint
--- the dot. focus_unchecked leaves them expanding, degraded, so its greyed row
+-- the dot. focus_unchecked leaves them expanding, degraded, so its grayed row
 -- says it alone (maintainer, 2026-12-14).
 local NOT_WORKING = { taps_down = true }
 

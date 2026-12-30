@@ -135,7 +135,7 @@ local function category_module_choices(ctx, group_names)
 					if not selected[id] then
 						local owner = ctx[id]
 						assert(type(owner) == "table" and type(owner.set_enabled) == "function"
-							and type(owner.is_enabled) == "function", "hotstring module acknowledgement owner is unavailable")
+							and type(owner.is_enabled) == "function", "hotstring module acknowledgment owner is unavailable")
 						local enabled = owner.is_enabled()
 						assert(type(enabled) == "boolean", "hotstring module snapshot must be boolean")
 						selected[id] = true
@@ -357,7 +357,7 @@ function M.build_custom(ctx, counts)
 		total_count = total_count + (counts.group_counts["custom"] or 0)
 	end
 
-	-- Use category.personal for the clickable sub-item title (distinct from the greyed section header)
+	-- Use category.personal for the clickable sub-item title (distinct from the grayed section header)
 	local base_title = i18n.get("category.personal")
 	-- Always show count (even 0) — only enabled sections contribute
 	local title_str  = base_title .. " (" .. fmt_count(total_count) .. ")"
@@ -773,7 +773,7 @@ function M.build_custom(ctx, counts)
 	-- The parent row is ticked by the family rule of every other category
 	-- (Labels.family_checked): one gate open and one hotstring active. It read
 	-- checked only while every personal file and the custom group were on, so
-	-- one file of two on read « Personnels (12) » unticked beside a partly
+	-- one file of two on read « Personnels (12) » unchecked beside a partly
 	-- ticked « Autocorrection »; Windows and Linux draw the same rule
 	-- (personal-family-check).
 	local any_gate_open = custom_enabled == true and type(custom_secs) == "table"

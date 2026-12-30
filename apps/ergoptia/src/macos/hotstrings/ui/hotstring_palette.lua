@@ -163,7 +163,7 @@ local function caret_frame(geometry)
 end
 
 --- Opens or focuses the palette window.
---- @param options table|nil { query?, catalogue?, chosen?, cancelled? }: the opening
+--- @param options table|nil { query?, catalogue?, chosen?, canceled? }: the opening
 ---   filter (« #category »); the only rows to offer, as `M.catalogue` returns them; who
 ---   types the chosen record instead of the palette, and hears that none was chosen.
 --- @return boolean opened
@@ -190,7 +190,7 @@ end
 --- Shows a short list at the caret and reports the line chosen, or that none was, once
 --- the window closed and the application has the keyboard again.
 --- @param request table { lines = the texts to show, chosen = function(index),
----   cancelled = function() }
+---   canceled = function() }
 --- @return boolean opened
 function M.choose(request)
 	if window:is_open() then return false end

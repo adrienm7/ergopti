@@ -236,6 +236,9 @@ tools/data/check-scans.json
 **/common/ui/metrics_numbers.js
 **/macos/dictionary/menu_rows.lua
 **/windows/dictionary/menu_rows.ahk
+**/macos/hotstrings/ui/
+**/linux/hotstrings/ui/
+**/windows/hotstrings/ui/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/
