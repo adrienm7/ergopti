@@ -20,6 +20,7 @@ local ALIASES = {
 local CANONICAL = {
 	{ "s", "S" }, { "SHIFT+ctrl+s", "Ctrl+Shift+S" }, { " fn + shift + alt + ctrl + cmd + space ", "Cmd+Ctrl+Alt+Shift+Fn+Space" },
 	{ "Ctrl+Ctrl+é", "Ctrl+é" }, { "alt+F12", "Alt+F12" }, { "cmd+PAGEUP", "Cmd+Pageup" }, { "ctrl+[", "Ctrl+[" },
+	{ "ctrl+up", "Ctrl+Up" }, { "f5", "F5" },
 }
 
 local REFUSED = {

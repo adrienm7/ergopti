@@ -8,6 +8,13 @@ The whole lot measured once with every equivalent judged (`--check-equivalents`,
 100.00 % of 10,301 mutants, 9,662 killed, 638 equivalent, 1 invalid. Every file of the lot is at 100 %.
 The equivalents added by the last pass were each read by a second reader who had not written them.
 
+## Last pass, 30 December
+
+The 7 mutants the tool used to miss are all killed; the « open the interface » one needed a new assertion in
+`test_bound_input_start_transaction.lua`. The 2 broad entries named 6 mutants: 2 keep an entry of their own,
+1 already had one, 3 are killed. The other configurations of this pass are in
+[last-layouts-keyboard.md](last-layouts-keyboard.md).
+
 ## Left, outside the measure
 
 - `init.lua` keeps two sources in module fields that only it reads, `M._game_apps_source` and

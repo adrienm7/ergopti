@@ -71,6 +71,7 @@ helpers.describe("xkb_keymap: the text of a block", function()
 		{ "answers the first block of that name", "xkb_symbols { x }; xkb_symbols { y };", " x " },
 		{ "reads a body naming its own block", "xkb_symbols { xkb_symbols { y } z };", " xkb_symbols { y } z " },
 		{ "refuses a closing brace before the opening one", "xkb_symbols } x", nil },
+		{ "refuses a brace that ends an unfinished string", 'xkb_symbols { "a}', nil },
 	}
 	for _, case in ipairs(cases) do
 		helpers.it(case[1], function() helpers.assert_eq(Keymap.block(case[2], "xkb_symbols"), case[3]) end)
