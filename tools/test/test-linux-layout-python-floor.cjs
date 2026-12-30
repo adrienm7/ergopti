@@ -50,7 +50,7 @@ assert.deepEqual(problems(floating), ['runner ubuntu-latest has no setup-python 
 /** The folders whose Python runs on whatever interpreter the computer of a user has. */
 const ON_THE_FLOOR = [
 	repoPaths.rel('ergoptia.linux', 'layouts'),
-	repoPaths.rel('generator', 'src/linux'),
+	repoPaths.rel('generator', 'src', 'linux'),
 	repoPaths.rel('tools', 'dev', 'field-report')
 ];
 /** Path.write_text with « newline », over as many lines as the call takes. */
