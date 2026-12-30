@@ -50,8 +50,7 @@ local function with_config(content, body)
 		previous[name] = package.loaded[name] or false
 		package.loaded[name] = nil
 	end
-	local path = string.format("%s/ergopti_legacy_hotstrings_%d_%d/config.toml",
-		(os.getenv("TMPDIR") or "/tmp"):gsub("/+$", ""), os.time(), math.random(100000, 999999))
+	local path = require("tests.lua.core.scratch_path").new("legacy_hotstrings", "/config.toml")
 	local directory = path:match("^(.*)/[^/]+$")
 	if content then
 		assert(os.execute("mkdir -p '" .. directory .. "'"))

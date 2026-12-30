@@ -111,7 +111,7 @@ test('a function is read from its first character to its last', () => {
 	assert.deepEqual(at('F() {\n\tH() {\n\t\tG(1)\n\t}G(2)\n}'), ['G(1)', 'G(2)']);
 	assert.deepEqual(at('F() =>\n\tH() => 1'), ['H() => 1'], 'one that ends with the other');
 	assert.deepEqual(at('F(A) => A + 1'), ['A + 1']);
-	assert.deepEqual(at('F(A) => A, 1'), []);
+	assert.deepEqual(at('F(A) => A, 1'), ['A'], 'the comma opens another expression');
 });
 
 test('a function in another is read once, and the code after it goes on', () => {
@@ -121,4 +121,22 @@ test('a function in another is read once, and the code after it goes on', () => 
 		's G(2)',
 		's G(3)'
 	]);
+});
+
+/** The places of a whole file. */
+const placesOf = (...lines) => {
+	const source = lines.join('\n');
+	return listSlots(source).map(({ kind, start, end }) => `${kind[0]} ${source.slice(start, end)}`);
+};
+
+test('an arrow function ends before the hotkey of a comma', () => {
+	// AutoHotkey loads both: the bracket is a key.
+	assert.deepEqual(placesOf('F() => 1', ', & [::return'), ['e 1']);
+	assert.deepEqual(placesOf(',::return', 'F() => 1', ', & [::return'), ['e 1']);
+	assert.deepEqual(placesOf('F() => G(1, 2)'), ['e G(1, 2)']);
+});
+
+test('a text cut in the middle stops the reading, which never turns in circles', () => {
+	assert.throws(() => placesOf('F() { for }', '{'), TypeError);
+	assert.throws(() => placesOf('F() {', ' case', '}', '^[::return'), TypeError);
 });

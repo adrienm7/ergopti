@@ -127,11 +127,11 @@ _DSG_InputHookConstructionGuarded() {
 	Seg := _DSG_MethodBody(Src, "static Start() {")
 	Assert(Seg != "", "HookDispatcher.Start() must exist in hook_dispatcher.ahk")
 
-	ElseIdx := InStr(Seg, "} else {")
-	Assert(ElseIdx > 0, "Start() must branch on whether _ih is already a live InputHook")
+	GuardIdx := InStr(Seg, "HookDispatcher._ih is InputHook")
+	Assert(GuardIdx > 0, "Start() must branch on whether _ih is already a live InputHook")
 
-	TryIdx := InStr(Seg, "try {", , ElseIdx)
-	ConstructIdx := InStr(Seg, "ih := InputHook(", , ElseIdx)
+	TryIdx := InStr(Seg, "try {", , GuardIdx)
+	ConstructIdx := InStr(Seg, "ih := InputHook(", , GuardIdx)
 	Assert(TryIdx > 0 && ConstructIdx > 0 && TryIdx < ConstructIdx,
 		"HookDispatcher.Start()'s InputHook construction must open with `try {` BEFORE `ih := InputHook(...)`, symmetric with the existing _SafeHotkey() pattern used for mouse hotkeys (dispatcher-start-inputhook-unguarded)")
 

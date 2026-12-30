@@ -219,6 +219,22 @@ local function worker_lines()
 	end)
 end
 
+local function lost_timer()
+	helpers.it("cancels a settle timer once, even when the next one could not start", function()
+		local cancels = 0
+		local starts = 0
+		local stage = watching({ after = function()
+			starts = starts + 1
+			if starts == 2 then error("no timer left", 0) end
+			return function() cancels = cancels + 1 end
+		end })
+		stage.feed("keymap\n")
+		helpers.assert_true(not pcall(stage.feed, "keymap\n"))
+		stage.owner.shutdown()
+		helpers.assert_eq({ starts, cancels }, { 2, 1 })
+	end)
+end
+
 local function reads()
 	helpers.it("restarts the settle timer on each event and reads the keymap once", function()
 		local stage = watching()
@@ -392,6 +408,21 @@ local function production()
 		end)
 	end)
 
+	helpers.it("loads the rows again each time the desktop takes the keyboard back", function()
+		with_native(function(Reapply, seen)
+			local logger, logged = Logged.logger()
+			Logged.with({ ["core.logger.engine.shim"] = logger }, function() Reapply.arm("bepo") end)
+			seen.spawned[1].options.on_output("ready\n", "stdout")
+			for round = 1, 2 do
+				seen.spawned[1].options.on_output("keymap\n", "stdout")
+				seen.timers[round].fire()
+				seen.spawned[round + 1].answer({ ok = true, stdout = TAKEN })
+				seen.applied(true, nil, nil, nil)
+				helpers.assert_eq({ Reapply._shared_reapplies(), #logged.success }, { round, round })
+			end
+		end)
+	end)
+
 	helpers.it("runs no worker without its own interpreter", function()
 		with_native(function(Reapply, seen)
 			seen.interpreter = nil
@@ -423,6 +454,7 @@ end
 helpers.describe("X11 layout re-apply: keymaps", keymaps)
 helpers.describe("X11 layout re-apply: collaborators", collaborators)
 helpers.describe("X11 layout re-apply: worker lines", worker_lines)
+helpers.describe("X11 layout re-apply: a lost timer", lost_timer)
 helpers.describe("X11 layout re-apply: reads", reads)
 helpers.describe("X11 layout re-apply: re-applies", reapplies)
 helpers.describe("X11 layout re-apply: production", production)

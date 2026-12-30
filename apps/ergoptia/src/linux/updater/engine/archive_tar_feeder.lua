@@ -135,14 +135,10 @@ function M.new(backend, listing_max_output_bytes, ollama_zstd)
 			for _, listener in ipairs(listeners) do pcall(listener) end
 		end
 		drain = function()
-			if state.draining or state.drain_unknown then return end
+			if state.draining then return end
 			state.draining = true -- Includes original settlement/clock probes.
-			local called = pcall(drain_once)
+			drain_once() -- Protects each of its port calls itself.
 			state.draining = false
-			if not called then
-				state.drain_unknown = true -- No inferred retirement from a throw.
-				fail(failure("file_read"))
-			end
 		end
 		close_reader = function()
 			if state.allocating or not state.worker_done or state.pending or state.fd_state ~= "open" then drain(); return end

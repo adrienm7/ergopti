@@ -741,17 +741,22 @@ Test("template-child: only a filled child the renderer still publishes gets a pa
 
 
 ; A source the adoption refused loads nothing, so neither its row caption nor
-; its folder may count its raw entries as active mappings (regression 102).
+; its folder may count its raw entries as active mappings (regression 102). A
+; damaged line costs that line alone; two spellings of one section cost the file.
 _HSCS_RefusedFileCountsNothing() {
 	Fixture := _PFC_Fixture()
 	Row := 0
 	try {
 		Path := Fixture.root . "\broken.toml"
-		; Two sections one owner would answer for: a damaged line alone no longer
-		; refuses the file.
-		Assert(FSWriteDurable(Path, '[[Alpha]]`n"abcd" = "first"`n[[alpha]]`n"efgh" = "second"`n'))
+		Assert(FSWriteDurable(Path, '[[alpha]]`n"abcd" = "first"`n[[Alpha]]`n"efgh" = "second"`n'))
 		PersonalFileControls.Refresh()
 		AssertFalse(PersonalFileControls.ForPath(Path), "the ambiguous source is refused by the adoption")
+		Refused := ""
+		for Record in PersonalFileControls.inventory {
+			if Record["path"] = Path
+				Refused := Record["reason"]
+		}
+		AssertEqual("ambiguous-section-owner", Refused)
 		TF := {path: Path, sections: [], stem: "broken", count: 2}
 		Row := _HS_TomlFileRow(TF)
 		Assert(Row is Map, "the refused file still has its inventory row")

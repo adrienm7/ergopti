@@ -1,0 +1,428 @@
+{
+	"files": {
+		"{ergoptia.linux}/core/fs/engine/paths.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{ergoptia.linux}/core/process/adapters/sqlite_process_worker.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.linux}/ergopti_hotstrings.lua": {
+			"lines": 9,
+			"functions": 3
+		},
+		"{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.linux}/metrics/ui/menu/metrics.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{ergoptia.linux}/onboarding/ui/bridge.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.linux}/platform/input/keyboard_hook.lua": {
+			"lines": 4,
+			"functions": 1
+		},
+		"{ergoptia.linux}/tap_hold/ui/dance_rows.lua": {
+			"lines": 31,
+			"functions": 5
+		},
+		"{ergoptia.linux}/tap_hold/ui/delay_prompts.lua": {
+			"lines": 22,
+			"functions": 6
+		},
+		"{ergoptia.linux}/tap_hold/ui/home_row.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua": {
+			"lines": 31,
+			"functions": 7
+		},
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua": {
+			"lines": 12,
+			"functions": 0
+		},
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua": {
+			"lines": 2,
+			"functions": 1
+		},
+		"{ergoptia.macos}/ai/ui/menu/models/switcher.lua": {
+			"lines": 7,
+			"functions": 3
+		},
+		"{ergoptia.macos}/ai/ui/menu/profiles_manager.lua": {
+			"lines": 8,
+			"functions": 0
+		},
+		"{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua": {
+			"lines": 6,
+			"functions": 1
+		},
+		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{ergoptia.macos}/hotstrings/ui/menu/counter.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{ergoptia.macos}/hotstrings/ui/menu/custom.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{ergoptia.macos}/init.lua": {
+			"lines": 1407,
+			"functions": 147
+		},
+		"{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua": {
+			"lines": 5,
+			"functions": 0
+		},
+		"{ergoptia.macos}/onboarding/ui/init.lua": {
+			"lines": 7,
+			"functions": 1
+		},
+		"{ergoptia.macos}/platform/input/hotkey_registrar.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.macos}/platform/input/keyboard_geometry.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.macos}/platform/input/synthetic_input.lua": {
+			"lines": 11,
+			"functions": 0
+		},
+		"{ergoptia.macos}/settings/engine/preferences/preferences.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua": {
+			"lines": 48,
+			"functions": 11
+		},
+		"{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{ergoptia.macos}/tap_hold/ui/slot_picker.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{ergoptia.shared}/core/network/engine/http_redirect.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.shared}/core/text/engine/toml_codec/codec.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{ergoptia.shared}/core/text/engine/toml_codec/reader.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{ergoptia.shared}/menu/engine/_generated/capability_names.lua": {
+			"lines": 0,
+			"functions": 2
+		},
+		"{ergoptia.shared}/menu/engine/click_intent.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{ergoptia.shared}/settings/engine/migration/migrate.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/actions/src/macos/adapters/apple_shortcuts_native.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{packages}/features/actions/src/macos/engine/actions.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/actions/src/macos/engine/shortcuts/apps.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/actions/src/macos/engine/shortcuts/system_mouse.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/apps/src/macos/engine/picker.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/dictionary/src/common/engine/word_files.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/dictionary/src/common/engine/word_owner.lua": {
+			"lines": 76,
+			"functions": 16
+		},
+		"{packages}/features/dictionary/src/common/engine/words/context.lua": {
+			"lines": 1,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/common/engine/words/data/vocabulary.lua": {
+			"lines": 1,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/common/engine/words/distant.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/common/engine/words/engine.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/dictionary/src/common/engine/words/grammar/conjugations.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{packages}/features/dictionary/src/common/engine/words/host.lua": {
+			"lines": 6,
+			"functions": 4
+		},
+		"{packages}/features/dictionary/src/common/engine/words/mend.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/dictionary/src/common/engine/words/packed.lua": {
+			"lines": 12,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/common/engine/words/suggest.lua": {
+			"lines": 11,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/linux/engine/word_downloads.lua": {
+			"lines": 31,
+			"functions": 10
+		},
+		"{packages}/features/dictionary/src/macos/engine/dictionary_layer.lua": {
+			"lines": 5,
+			"functions": 1
+		},
+		"{packages}/features/dictionary/src/macos/engine/word_downloads.lua": {
+			"lines": 72,
+			"functions": 20
+		},
+		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/common/catalogue/readable_lines.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/common/matcher/typed_sum.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/linux/engine/catalogue/config.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/linux/engine/device_finder.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/linux/engine/dynamic/manager.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/linux/engine/expander/magic_key_space.lua": {
+			"lines": 1,
+			"functions": 1
+		},
+		"{packages}/features/hotstrings/src/linux/engine/word_reset.lua": {
+			"lines": 4,
+			"functions": 4
+		},
+		"{packages}/features/hotstrings/src/macos/engine/catalogue/config.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/dynamic/personal_info.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/expander.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/init.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/registry.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/registry_groups.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/terminator_replay.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/features/hotstrings/src/macos/engine/expander/utils.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/keyboard/src/common/engine/chord/init.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": {
+			"lines": 6,
+			"functions": 0
+		},
+		"{packages}/features/keyboard/src/macos/engine/init.lua": {
+			"lines": 24,
+			"functions": 1
+		},
+		"{packages}/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/keyboard/src/macos/engine/runtime/generator.lua": {
+			"lines": 3,
+			"functions": 0
+		},
+		"{packages}/features/keyboard/src/macos/engine/runtime/onboarding.lua": {
+			"lines": 9,
+			"functions": 0
+		},
+		"{packages}/features/shortcuts/src/linux/engine/scope.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/shortcuts/src/linux/engine/tap_keys.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{packages}/features/shortcuts/src/macos/adapters/physical_shortcut_hook.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/features/shortcuts/src/macos/engine/script_control.lua": {
+			"lines": 11,
+			"functions": 0
+		},
+		"{packages}/features/tap-hold/src/common/engine/home_row_editor.lua": {
+			"lines": 0,
+			"functions": 3
+		},
+		"{packages}/features/tap-hold/src/linux/engine/engine.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{packages}/layout/layouts/src/common/engine/layers/terminators.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/common/engine/api/parser_core.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/linux/engine/api/api_ollama.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/linux/engine/prediction/engine.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/macos/engine/api/mlx.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/macos/engine/api/network_env.lua": {
+			"lines": 0,
+			"functions": 2
+		},
+		"{packages}/services/ai/src/macos/engine/api/ollama.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/ai/src/macos/engine/api/remote.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{packages}/services/metrics/_generated/queries.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/linux/engine/focus_guard.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/linux/engine/journal/sqlite_writer.lua": {
+			"lines": 2,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/linux/engine/ledger_rebuild.lua": {
+			"lines": 0,
+			"functions": 1
+		},
+		"{packages}/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/linux/engine/system/metrics.lua": {
+			"lines": 2,
+			"functions": 1
+		},
+		"{packages}/services/metrics/src/macos/adapters/kc_bridge.lua": {
+			"lines": 4,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/macos/engine/capture/physical_capture.lua": {
+			"lines": 4,
+			"functions": 1
+		},
+		"{packages}/services/metrics/src/macos/engine/capture/physical_history_session.lua": {
+			"lines": 1,
+			"functions": 0
+		},
+		"{packages}/services/metrics/src/macos/engine/context_tracker.lua": {
+			"lines": 0,
+			"functions": 2
+		},
+		"{packages}/services/metrics/src/macos/engine/journal/log_manager.lua": {
+			"lines": 0,
+			"functions": 5
+		},
+		"{packages}/services/metrics/src/macos/engine/journal/purge_offline.lua": {
+			"lines": 0,
+			"functions": 1
+		}
+	}
+}

@@ -11,6 +11,7 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/critical_double.ahk
 #Include %A_ScriptDir%/support/updater/answered_request.ahk
 #Include %A_ScriptDir%/support/updater/fresh_requests.ahk
 #Include %A_ScriptDir%/support/updater/function_double.ahk
@@ -162,15 +163,12 @@ _UpdEnd_Counted() {
 	; A request refused by a change of channel is counted before anything else may run.
 	_Updater_BeginAsyncAdmissionBoundary("channel switch")
 	Freed := []
-	Native := Func.Prototype.Call
-	Free(This, Asked) {
+	Free(Native, This, Asked) {
 		if Asked != "On"
 			Freed.Push(_UpdaterActiveAsyncTerminalDeliveryCount)
 		return Native.Call(This, Asked)
 	}
-	Critical.DefineProp("Call", {Call: Free})
-	try _UpdEnd_Register(0)
-	finally Critical.DeleteProp("Call")
+	CriticalDouble_During(Free, () => _UpdEnd_Register(0))
 	; The request was numbered first, then refused.
 	AssertEqual("0 1", Freed[1] . " " . Freed[2])
 }

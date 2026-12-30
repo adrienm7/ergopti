@@ -52,7 +52,7 @@
  *   source, so it must use nothing of the test around it.
  * The site it returns: import(path), render(component, props, { context }),
  * mount(component, props, pageOptions), open(pageOptions), setPage(page),
- * navigate(navigation) for the `$app/navigation` callbacks, and calls: what
+ * and calls: what
  * recorders and `$app/navigation` (goto…) noted in Node, `{ name, args }`.
  * A component is a path of the site, or `{ source: '<script>import X from
  * "#lib/…"</script><X>…</X>' }` to wrap one (slots, bind:, context).
@@ -69,7 +69,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { cleanHtml } from './markup.mjs';
-import { SITE, siteFile } from './paths.mjs';
+import { SITE, siteFile, splitQuery } from './paths.mjs';
 import { addStub, addVirtual, sites } from './hooks.mjs';
 import { liveStub, namedStubs } from './stubs.mjs';
 import { kindOf } from './values.mjs';
@@ -81,7 +81,6 @@ export { cleanHtml, elements } from './markup.mjs';
 
 globalThis.__siteHosts = {};
 globalThis.__siteStubs = {};
-let opened = 0;
 const closers = new Set();
 
 /** The page a test did not describe. */
@@ -95,7 +94,7 @@ function pageOf(given = {}) {
 		state: {},
 		status: 200,
 		...given,
-		url: new URL(given.url ?? '/', 'https://site.test')
+		url: new URL(given.url ?? '', 'https://site.test')
 	};
 }
 
@@ -104,8 +103,8 @@ function pageOf(given = {}) {
  * @param {object} [options] See the header.
  * @returns {object} The site.
  */
-export function openSite({ stubs = {}, page, base = '', env = {}, client = false } = {}) {
-	return setUp(String((opened += 1)), { stubs, page, base, env, client });
+export function openSite(options) {
+	return setUp(String(sites.size), options);
 }
 
 /** The markup of a component rendered in Node: what render() of a site answers. */
@@ -128,7 +127,7 @@ async function renderMarkup({ componentOf, record }, component, props, { context
 	return { html: cleanHtml(body), head: cleanHtml(head), raw: body };
 }
 
-function setUp(id, { stubs, page, base, env, client }) {
+function setUp(id, { stubs = {}, page, base = '', env = {}, client = false } = {}) {
 	const calls = [];
 	const host = { base, calls, client, env, page: pageOf(page) };
 	const named = namedStubs(stubs);
@@ -148,17 +147,18 @@ function setUp(id, { stubs, page, base, env, client }) {
 		stubs: named,
 		stubAddress: (key) => addStub(key, named.get(key), id)
 	});
-	let wrappers = 0;
+	const wrappers = [];
 
-	const addressOf = (name) =>
-		/^(?:#lib|lib|routes|static|content)\/|^(?:hooks\.server|params)\.js$/.test(name)
-			? pathToFileURL(siteFile(name).split('?')[0]).href +
-				`?${[siteFile(name).split('?')[1], `site=${id}`].filter(Boolean).join('&')}`
-			: name;
+	const addressOf = (name) => {
+		if (!/^(?:#lib|lib|routes|static|content)\/|^(?:hooks\.server|params)\.js$/.test(name))
+			return name;
+		const [file, query] = splitQuery(siteFile(name));
+		return pathToFileURL(file).href + query;
+	};
 	/** An import made as if by a file of the site, so its aliases and stubs apply. */
 	const load = async (name) => {
 		const bridge = addVirtual(
-			`import_${id}_${(wrappers += 1)}.js`,
+			`import_${id}_${wrappers.push(name)}.js`,
 			`export default () => import(${JSON.stringify(addressOf(name))});`,
 			id
 		);
@@ -167,8 +167,11 @@ function setUp(id, { stubs, page, base, env, client }) {
 	const componentOf = async (component) =>
 		typeof component === 'string'
 			? (await load(component)).default
-			: (await import(addVirtual(`wrapper_${id}_${(wrappers += 1)}.svelte`, component.source, id)))
-					.default;
+			: (
+					await import(
+						addVirtual(`wrapper_${id}_${wrappers.push(component)}.svelte`, component.source, id)
+					)
+				).default;
 
 	return {
 		calls,
@@ -180,9 +183,6 @@ function setUp(id, { stubs, page, base, env, client }) {
 		setPage(next) {
 			host.page = pageOf(next);
 			host.onPage?.(host.page);
-		},
-		navigate(navigation, moment = 'afterNavigate') {
-			for (const listener of host.listeners?.[moment] ?? []) listener(navigation);
 		},
 		async open(pageOptions = {}) {
 			const { openPage } = await import('./browser.mjs');
@@ -197,7 +197,7 @@ function setUp(id, { stubs, page, base, env, client }) {
 }
 
 // A test may also import a file of the site directly: that is site 0.
-setUp('0', { stubs: {}, base: '', env: {}, client: false });
+setUp('0');
 
 /**
  * Runs one test file.

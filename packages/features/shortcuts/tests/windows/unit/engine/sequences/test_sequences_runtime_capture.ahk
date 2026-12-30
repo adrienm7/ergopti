@@ -93,11 +93,13 @@ _SQRC_PassThrough() {
 		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("primary_k", A_TickCount))
 		Capture := Runtime["capture"]
 		World["down"]["Ctrl"] := true
-		_SQRW_Paused(() => _SQRC_Down(Capture, 0x53, 0x1F))
-		AssertEqual("^{vk53sc1f}|", _SQRD_Sent(World), "paused, the key is given back under its modifiers")
 		_SQRC_Down({}, 0x53, 0x1F)
-		AssertEqual("^{vk53sc1f}|^{vk53sc1f}|", _SQRD_Sent(World), "so is a key of a replaced capture")
-		AssertTrue(Runtime["engine"].Waiting(), "neither is a step")
+		AssertEqual("^{vk53sc1f}|", _SQRD_Sent(World), "a key of a replaced capture is given back under its modifiers")
+		AssertTrue(Runtime["engine"].Waiting(), "it is no step")
+		_SQRW_Paused(() => _SQRC_Down(Capture, 0x53, 0x1F))
+		AssertEqual("^{vk53sc1f}|^{vk53sc1f}|", _SQRD_Sent(World), "so is a key typed while paused")
+		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("primary_k", A_TickCount))
+		Capture := Runtime["capture"]
 		AssertEqual(0, Runtime["held"].Count)
 		World["sent"].Length := 0
 		World["down"].Clear(), World["down"]["LAlt"] := true

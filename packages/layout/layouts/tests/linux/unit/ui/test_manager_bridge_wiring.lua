@@ -384,6 +384,35 @@ local function owner_cases()
 	end)
 end
 
+local function log_cases()
+	--- What the log says of one editor message, at the named level.
+	local function said(level, message, state)
+		local Logger = require("core.logger.engine.shim")
+		local real, lines = Logger[level], {}
+		Logger[level] = function(_, text, ...) lines[#lines + 1] = text:format(...) end
+		local ok, err = pcall(function() handler(EDITOR).on_message(message, state, { app_name = EDITOR, epoch = 1 }) end)
+		Logger[level] = real
+		assert(ok, err)
+		return lines
+	end
+
+	helpers.it("writes the refusal of a message in the log", function()
+		local lines = said("warn", { action = "open_link", url = "http://example.org" }, (daemon()))
+		helpers.assert_eq(#lines, 1)
+		helpers.assert_contains(lines[1], "https")
+	end)
+
+	helpers.it("writes in the log that the typing read could not be saved", function()
+		local state = daemon()
+		state.studio_snapshot.ports = function()
+			return { read = function() return nil, "absent" end, write = function() error("disk full", 0) end }
+		end
+		local lines = said("error", { action = "keystats_ngrams" }, state)
+		helpers.assert_eq(#lines, 1)
+		helpers.assert_contains(lines[1], "disk full")
+	end)
+end
+
 local function failure_cases()
 	helpers.it("answers the reason an emulation was not saved or not reloaded", function()
 		for port, answer in pairs({
@@ -398,6 +427,24 @@ local function failure_cases()
 			for _, pushed in ipairs(record.scripts) do if pushed[2]:find("composerResult", 1, true) then script = pushed[2] end end
 			for _, part in ipairs(answer) do helpers.assert_contains(script, part) end
 		end
+	end)
+
+	helpers.it("shows the user's typing and logs that it could not be saved beside the store", function()
+		local state, record = daemon()
+		state.studio_snapshot.ports = function()
+			return { read = function() return nil, "absent" end, write = function() return false end }
+		end
+		local Logger = require("core.logger.engine.shim")
+		local real, errors = Logger.error, {}
+		Logger.error = function(_, message) errors[#errors + 1] = message end
+		local ok, problem = pcall(function()
+			handler(EDITOR).on_message({ action = "keystats_ngrams" }, state, { app_name = EDITOR, epoch = 1 })
+		end)
+		Logger.error = real
+		helpers.assert_true(ok, tostring(problem))
+		helpers.assert_eq(pushes(record, EDITOR, "keystatsNgrams"), 1)
+		helpers.assert_eq(#errors, 1)
+		helpers.assert_contains(errors[1], "could not be saved beside the keystats store")
 	end)
 
 	helpers.it("reports what it cannot push, and what it cannot queue", function()
@@ -423,4 +470,5 @@ helpers.describe("layout manager bridge wiring: a window or a page that fails on
 helpers.describe("layout manager bridge wiring: the daemon's modules", own_module_cases)
 helpers.describe("layout manager bridge wiring: what waits for a page", waiting_cases)
 helpers.describe("layout manager bridge wiring: one owner per page", owner_cases)
+helpers.describe("layout manager bridge wiring: what the log says", log_cases)
 helpers.describe("layout manager bridge wiring: what it cannot do", failure_cases)

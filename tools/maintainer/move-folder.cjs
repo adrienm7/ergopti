@@ -69,7 +69,7 @@ function parseArgs(argv) {
 		if (arg === '--id') id = next();
 		else if (arg === '--to') to = next();
 		else if (arg === '--plan')
-			opts.moves.push(...JSON.parse(fs.readFileSync(path.resolve(next()), 'utf8')));
+			opts.moves.push(...JSON.parse(fs.readFileSync(path.resolve(next()))));
 		else if (arg === '--contents') contents = true;
 		else if (arg === '--apply') opts.apply = true;
 		else if (arg === '--dry-run') opts.apply = false;
@@ -131,7 +131,6 @@ function planMoves(manifest, moves, options = {}) {
 	}
 	// Every id that was below a moved folder must follow it (be templated on it).
 	for (const [id, oldPath] of Object.entries(before)) {
-		if (seen.has(id)) continue;
 		const parent = renames.find((r) => oldPath.startsWith(`${r.from}/`));
 		if (parent && after[id] === oldPath)
 			throw new Error(
@@ -237,8 +236,8 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 		(match, chain, rest = '') => {
 			const sep = chain[2];
 			const base = path.posix.normalize(path.posix.join(oldDir, chain.replaceAll('\\', '/')));
-			if (base === '..' || base.startsWith('../')) return match;
-			const parts = rest ? rest.replaceAll('\\', '/').split('/') : [];
+			if (base.startsWith('../')) return match;
+			const parts = rest.replaceAll('\\', '/').split('/');
 			// A chain the moves leave pointing at the same place stays as written: a
 			// file moved with the folder its chain names, or a chain that a runtime
 			// resolves from another folder (AutoHotkey's A_ScriptDir) and so names
@@ -249,8 +248,8 @@ function fixRelative(text, oldFile, newFile, moves, exists) {
 			// The repository root is in no list of tracked folders: a chain naming
 			// it is re-counted from the new folder. A bare « ../ » stays: it is
 			// as often a token a code compares with as a path.
-			if (rest && !path.posix.relative('.', full)) {
-				const up = path.posix.relative(newDir, '.') || '.';
+			if (rest && !path.posix.relative('', full)) {
+				const up = path.posix.relative(newDir, '') || '.';
 				return sep === '\\' ? up.replaceAll('/', '\\') : up;
 			}
 			// The deepest existing prefix is the target; the rest is carried over.
@@ -286,7 +285,6 @@ const HISTORY_MARK = /(?:#|\/\/|--|;)\s*move-folder: history(-begin|-end)?\s*$/;
  */
 function outsideHistory(text, rewrite, file) {
 	const lines = text.split('\n');
-	if (!lines.some((line) => HISTORY_MARK.test(line))) return rewrite(text);
 	const out = [];
 	let pending = [];
 	let open = 0;
@@ -467,11 +465,11 @@ function main() {
 				'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))',
 				repoPaths.abs('tools.build', 'generators.cjs')
 			],
-			{ cwd: ROOT, encoding: 'utf8' }
+			{ cwd: ROOT }
 		);
 		if (outputs.status === 0) staged.push(...JSON.parse(outputs.stdout));
 	}
-	git(['add', '-A', '--', ...new Set([...moves.map((m) => m.to), ...staged])].filter((f) => f));
+	git(['add', '--', ...new Set([...moves.map((m) => m.to), ...staged])].filter((f) => f));
 	console.log(
 		'Staged the moves, the manifest, the rewritten files and the generated outputs; commit nothing yet.'
 	);

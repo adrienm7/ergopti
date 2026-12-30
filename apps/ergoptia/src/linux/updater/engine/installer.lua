@@ -566,9 +566,6 @@ local function install_transaction(options, owned_current)
 	end
 
 	local backup = context.install_root .. ".old"
-	if not is_direct_child(backup, context.parent) then
-		return fail("backup path escaped the installation parent")
-	end
 	if not forward_current() then return fail("local install deadline expired") end
 	if ops.exists(backup) then
 		local owned, identity = ops.backup_is_owned(backup, context.install_root)
@@ -738,13 +735,17 @@ local function start_owned_child(executable, arguments, admitted, done)
   if settled then pcall(listener) else listeners[#listeners + 1] = listener end
   return true
  end
+ local cancelled, child, tick = false, nil, nil
+ function operation:request_cancel()
+  cancelled = true
+  if child then tick() end
+  return true
+ end
  if not uv_loaded or type(uv.new_timer) ~= "function" or not ProgramRunner.supported() then
   settle({ ok = false })
-  function operation:request_cancel() return true end
   return operation
  end
- local cancelled = false
- local child = ProgramRunner.spawn(executable, arguments, function(code) outcome = code end, function()
+ child = ProgramRunner.spawn(executable, arguments, function(code) outcome = code end, function()
   return not cancelled and admitted()
  end)
  local function retire()
@@ -756,18 +757,13 @@ local function start_owned_child(executable, arguments, admitted, done)
   end
   settle({ ok = outcome == 0 and not cancelled })
  end
- local function tick()
+ function tick()
   if child.isSettled() then retire(); return end
   if cancelled or not admitted() then
    cancelled = true
    child.terminate(true)
    if child.isSettled() then retire() end
   end
- end
- function operation:request_cancel()
-  cancelled = true
-  tick()
-  return true
  end
  local made, created = pcall(uv.new_timer)
  if not made or not created then settle({ ok = false }); return operation end

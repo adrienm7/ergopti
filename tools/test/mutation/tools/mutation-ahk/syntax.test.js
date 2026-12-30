@@ -19,6 +19,7 @@ import {
 	listFunctions,
 	NONE
 } from '../../../../mutation/ahk-syntax.cjs';
+import { listMutants } from '../../../../mutation/mutants.cjs';
 import { tokenize } from '../../../../mutation/tokens.cjs';
 
 /** Each function of some lines as « name: its text ». */
@@ -52,6 +53,7 @@ test('a function cut before its end is none', () => {
 	assert.deepEqual(read('F() {', '\tG(1)'), []);
 	assert.deepEqual(read('F(A, [B'), []);
 	assert.deepEqual(read('{', 'F(A'), []);
+	assert.deepEqual(read('{', '}', 'F(A'), [], 'the block before it is not its body');
 	assert.deepEqual(read('F() =>'), []);
 	assert.deepEqual(read('F() => G(1'), []);
 });
@@ -113,4 +115,10 @@ test('a condition that is not there, or never closed, has no end', () => {
 	assert.equal(conditionOf('if (A'), null);
 	assert.equal(expressionEnd(tokenize('A', 'ahk'), 1), NONE);
 	assert.equal(expressionEnd(tokenize('A + (B', 'ahk'), 0), NONE);
+});
+
+test('a condition cut before its end has no mutant of its own', () => {
+	const whole = (source) =>
+		listMutants(source, 'ahk').filter(({ operator }) => operator === 'condition').length;
+	assert.deepEqual([whole('if (A)\n\tG()'), whole('if (A')], [2, 0]);
 });

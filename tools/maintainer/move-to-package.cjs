@@ -254,7 +254,7 @@ function followReferences(move, files, tracked) {
 	const counted = (f) =>
 		f.startsWith(`${lint}/`) && f.endsWith('.json') && f !== `${lint}/${MOUNT_BASELINE}`;
 	for (const file of tracked.filter(counted)) {
-		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')), byFile);
+		const next = rekey(JSON.parse(fs.readFileSync(path.join(ROOT, file))), byFile);
 		if (!next) continue;
 		writeJson(file, next);
 		written.push(file);
@@ -284,9 +284,7 @@ function followReferences(move, files, tracked) {
 		fs.writeFileSync(path.join(ROOT, file), next);
 		written.push(file);
 	}
-	const { owner, repo } = JSON.parse(
-		fs.readFileSync(repoPaths.abs(...REPOSITORY_FILE), 'utf8')
-	).github;
+	const { owner, repo } = JSON.parse(fs.readFileSync(repoPaths.abs(...REPOSITORY_FILE))).github;
 	const holds = (file) => fs.existsSync(path.join(ROOT, file));
 	for (const { from, to } of files.filter((file) => file.to.endsWith('.md'))) {
 		const text = fs.readFileSync(path.join(ROOT, to), 'utf8');
@@ -304,7 +302,7 @@ function followReferences(move, files, tracked) {
  * @returns {string[]} The register and its record, when they changed.
  */
 function enterFormats(move, files) {
-	const register = JSON.parse(fs.readFileSync(path.join(ROOT, FORMATS_REL), 'utf8'));
+	const register = JSON.parse(fs.readFileSync(path.join(ROOT, FORMATS_REL)));
 	const read = (file) => {
 		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
 		return file.endsWith('.toml') ? toml.parse(text) : JSON.parse(text);
@@ -367,7 +365,7 @@ function lowerRatchets(prettier) {
  * @returns {string[]} The generated paths and the lockfile.
  */
 function regenerate() {
-	npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund');
+	npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit');
 	run(process.execPath, [
 		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
 	]);
@@ -419,6 +417,9 @@ function main(argv) {
 	refuseStaleChanges(move, files);
 	console.log(`${files.length} files into ${move.dir}:`);
 	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
+	// Once files have moved, a page that cannot be tied would leave the move half done.
+	const pages = [README_FILE, FRENCH_README].map((name) => path.join(prepared, name));
+	if (pages.every((page) => fs.existsSync(page))) tiedFrenchPage(path.relative(ROOT, prepared));
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
 
 	for (const { from, to } of files) {

@@ -16,9 +16,10 @@ const { tokenize } = require('./tokens.cjs');
 
 const NOT_FUNCTIONS = /^(?:if|while|for|switch|catch|return|loop|until|and|or|not|in|is)$/i;
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
+// The index of what is not there: no token stands at it, nor just after it, so that
+// whoever goes on from it finds the end of the text.
+const NONE = -Infinity;
 // A line starting or ending with one of these goes on.
-// The index of what is not there.
-const NONE = -1;
 const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||!==?|~=|(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
 
 /** Whether a token starting at an offset is the first of its line, at column 0. */
@@ -40,7 +41,6 @@ function closing(tokens, open) {
 function expressionEnd(tokens, start) {
 	for (let index = start; ; index += 1) {
 		index = closing(tokens, index);
-		if (index === NONE) return NONE;
 		const next = tokens[index + 1];
 		const goesOn = next && (JOINS.test(next.text) || JOINS.test(tokens[index].text));
 		if (!next || [',', ')', ']', '}'].includes(next.text)) return index;
@@ -48,7 +48,7 @@ function expressionEnd(tokens, start) {
 	}
 }
 
-/** The index where the body of the function named at an index opens, or undefined. */
+/** The index where the body of the function named at an index opens; no token is there when it has none. */
 function bodyOpening(tokens, index) {
 	const { type, text, line } = tokens[index];
 	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return undefined;
@@ -57,8 +57,7 @@ function bodyOpening(tokens, index) {
 	if (!starts) return undefined;
 	const next = tokens[index + 1]?.text;
 	if (next === '(' || next === '[') {
-		const close = closing(tokens, index + 1);
-		return close === NONE ? undefined : close + 1;
+		return closing(tokens, index + 1) + 1;
 	}
 	// A property and its get and set have no parameters.
 	return next === '=>' || (/^(?:get|set)$/i.test(text) && next === '{') ? index + 1 : undefined;
@@ -107,7 +106,6 @@ function headEnd(tokens, start) {
 		const next = tokens[index + 1];
 		if (text === '{' && (!next || next.line > line)) return index - 1;
 		index = closing(tokens, index);
-		if (index === NONE) return NONE;
 		const after = tokens[index + 1];
 		if (!after || after.text === '}') return index;
 		if (after.line > tokens[index].endLine && expressionEnd(tokens, index) === index) return index;

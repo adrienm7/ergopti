@@ -10,6 +10,8 @@
 ---    makes the test slower and never red.
 --- 2. A stand-in for a daemon lives until the test ends it. One that lived half a
 ---    second was gone, on a loaded host, before the test had looked at it.
+--- 3. Linux drops a stop signal that lands while a process replaces its program
+---    (18 of 9,000 on a busy host), so a launcher is stopped once replaced.
 --- ==============================================================================
 
 local M = {}
@@ -59,8 +61,24 @@ function M.line(path)
 	end)
 end
 
+--- Waits until a launcher has replaced itself with the program it starts.
+--- @param pid number
+--- @param launcher string A part of the launcher's own command line.
+--- @return boolean replaced
+function M.replaced(pid, launcher)
+	return M.event(function()
+		local handle = io.open("/proc/" .. pid .. "/cmdline", "rb")
+		if not handle then return nil end
+		local words = handle:read("*a")
+		handle:close()
+		-- Empty while the kernel puts the new program in place
+		return words ~= "" and not words:find(launcher, 1, true)
+	end)
+end
+
 --- Stops a process and waits until it really stopped. The signal is only queued
 --- when kill returns: a SIGTERM sent next could still end the process first.
+--- A process that replaces its program meanwhile can miss it: see M.replaced().
 --- @param pid number
 --- @return boolean stopped
 function M.stop(pid)

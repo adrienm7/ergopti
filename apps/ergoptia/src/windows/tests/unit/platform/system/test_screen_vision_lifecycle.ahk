@@ -34,3 +34,19 @@ Test("screen vision: the sweep removes the queues of dead processes only",
 	PlatformChildExpect.Bind("screen_vision_lifecycle.ahk", "9"))
 Test("screen vision: a capture as old as the window goes, a newer one and other files stay",
 	PlatformChildExpect.Bind("screen_vision_lifecycle.ahk", "10"))
+Test("screen vision: a fresh service holds nothing",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "fresh"))
+Test("screen vision: a start says how it went and forgets earlier calls",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "start"))
+Test("screen vision: a service without a queue is stopped without touching a file",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "queueless"))
+Test("screen vision: a failed service says why at once",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "readiness"))
+Test("screen vision: a start and a call are late after their time, not at it",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "bounds"))
+Test("screen vision: the poll is armed once and only while a call waits",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "timer"))
+Test("screen vision: an answer is read whole, removed, and refusals carry no image",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "answers"))
+Test("screen vision: a scan hands over its images and reads its words",
+	PlatformChildExpect.Bind("screen_vision_reports.ahk", "scan"))

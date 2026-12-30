@@ -931,6 +931,8 @@
 		"test:stress-plan": "node ./tools/test/test-stress-plan.cjs",
 		"stress:tests": "node ./tools/test/stress-tests.cjs",
 		"test:letters-in-every-language": "node ./tools/test/test-letters-in-every-language.cjs",
+		"coverage:lua": "node ./tools/coverage/lua/run.cjs",
+		"test:lua-coverage": "node --test ./tools/test/test-lua-coverage.cjs",
 		"test:unstable-tests": "node ./tools/test/find-unstable-tests.cjs",
 		"test:unstable-tests:detector": "node ./tools/test/test-find-unstable-tests.cjs",
 		"test:generated-writes": "node ./tools/test/test-generated-writes.cjs",
