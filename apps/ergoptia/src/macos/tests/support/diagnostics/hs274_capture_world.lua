@@ -10,6 +10,10 @@ M.ROOT = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_
 M.DRIVER = helpers.driver_root():sub(1, -2)
 M.REPO = M.DRIVER:match("^(.*)/[^/]+/[^/]+/[^/]+/[^/]+$")
 
+-- The table of path ids is data: the consumer reads the real one.
+local PATH_TABLE = M.REPO .. "/" .. require("core.text.engine.repo_paths").manifest_rel
+	:gsub("[^/]+$", "_generated/paths.lua")
+
 local FIXTURE = M.ROOT .. "hs274-hammerspoon.lua"
 local MODULES = { "core.process.adapters.shell_runner", "core.fs.adapters.json_codec",
 	"metrics.engine.capture.physical_delivery", "metrics.engine.capture.physical_transport",
@@ -136,6 +140,7 @@ local function aggregator_modules(world)
 end
 
 local function sibling(world, path)
+	if path == PATH_TABLE then return dofile(path) end
 	if path == M.ROOT .. "hs274-target.lua" then
 		if world.options.target_refused then error("independent target module refusal") end
 		return { new = function(config, on_error)
