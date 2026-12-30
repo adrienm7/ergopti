@@ -82,7 +82,7 @@ function menuProducerPin(raw, holder, lib) {
 	const start = source.indexOf('\n\t\t\t\tlocal ready = group_enabled');
 	const end = '\n\t\t\t\ttarget[#target + 1] = row';
 	const last = source.indexOf(end, start);
-	if (start < 0 || last < 0) return null;
+	if ([start, last].includes(-1)) return null;
 	return sha256(source.slice(0, start) + row + source.slice(last + end.length));
 }
 
