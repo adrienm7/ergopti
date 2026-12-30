@@ -92,6 +92,12 @@ How to read it:
 - A question takes 0.01 to 0.08 ms in the middle, and under 0.5 ms 99 times out of
   100; loading a language takes about a quarter of a second. That is a
   server's processor: a phone is to be measured.
+- On the computers (Lua 5.4, the slower interpreter), a word with two mistakes takes
+  0.4 to 0.6 ms in the middle and 1.2 to 1.8 ms at most 99 times out of 100, over
+  the seven languages a release publishes, each beside English (French beside
+  English), on the same kind of processor. It was 5.1 to 7.5 ms while every start of
+  a word was walked. Once in several hundred questions Lua frees its memory during
+  one, which then takes 10 to 30 ms, before as after.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

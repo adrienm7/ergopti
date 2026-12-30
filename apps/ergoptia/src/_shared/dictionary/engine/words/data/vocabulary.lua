@@ -12,6 +12,7 @@
 
 local Text = require("dictionary.engine.words.text")
 local WordFile = require("dictionary.engine.words.data.word_file")
+local FoldIndex = require("dictionary.engine.words.data.fold_index")
 
 local M = {}
 local Vocabulary = {}
@@ -119,23 +120,6 @@ local function folds_of(self, step)
 	return plain, alphabet
 end
 
---- How many letters each fold shares with the next one, a byte each, and the least of each block of them: the words
---- that start alike are skipped together without comparing their letters (Distant).
-local function shared_of(folds, step)
-	local shared, least = {}, {}
-	for i = 1, #folds - 1 do
-		if i % SLICE == 0 then step() end
-		local a, b = folds[i], folds[i + 1]
-		local n = math.min(#a, #b, 255)
-		local same = 0
-		while same < n and byte(a, same + 1) == byte(b, same + 1) do same = same + 1 end
-		shared[i] = string.char(same)
-		local block = floor((i - 1) / BLOCK) + 1
-		if (least[block] or 255) > same then least[block] = same end
-	end
-	return table.concat(shared), least
-end
-
 --- The places of the words in the order of their folds, those alike by their place: runs are merged two by two, as
 --- Java's Vocabulary does, so that the order is the same and a pause can come between two slices.
 local function sorted(plain, count, step)
@@ -188,7 +172,8 @@ local function sort_by_fold(self, step)
 	end
 	for block = 1, floor(#order / BLOCK) + 1 do highest[block] = highest[block] or 0 end
 	self.folds, self.by_fold, self.highest = folds, by_fold, highest
-	self.shared, self.shared_least = shared_of(folds, step)
+	self.first_of_start, self.past_start = FoldIndex.starts_of(folds, step)
+	self.first_of_ending, self.next_of_ending = FoldIndex.endings_of(folds, step)
 end
 
 --- Reads one language.
@@ -362,8 +347,8 @@ function Vocabulary:is_listed(word)
 	while from < to do
 		local at = floor((from + to) / 2)
 		while at > from and byte(text, at - 1) ~= 32 do at = at - 1 end
-		local stop = at
-		while stop < to and byte(text, stop) ~= 32 do stop = stop + 1 end
+		local stop = find(text, " ", at, true) or to
+		if stop > to then stop = to end
 		local own = sub(text, at, stop - 1)
 		if own == word then return true end
 		if less(own, word) then from = stop + 1 else to = at end
@@ -416,6 +401,16 @@ end
 function Vocabulary:first_fold(prefix)
 	local low, high = 0, self.count
 	local folds = self.folds
+	-- The words with its first letters are known: only those are searched.
+	local start = 0
+	for depth = 1, math.min(#prefix, FoldIndex.START) do
+		local letter = byte(prefix, depth)
+		if not FoldIndex.is_letter(letter) then break end
+		start = FoldIndex.longer(start, letter)
+		local first = self.first_of_start[start]
+		if not first then break end
+		low, high = first, self.past_start[start]
+	end
 	while low < high do
 		local middle = floor((low + high) / 2)
 		if is_before(folds, middle, prefix) then low = middle + 1 else high = middle end
@@ -448,25 +443,6 @@ function Vocabulary:end_of_folds(first, prefix)
 	return low
 end
 
---- The position after the last one whose fold shares its first letters with the fold at a position, from that one:
---- end_of_folds() for the prefix of that length, without reading a fold.
-function Vocabulary:group_end(at, depth)
-	local shared, least = self.shared, self.shared_least
-	local last = self.count - 1
-	-- shared holds, at k + 1, what the folds at k and k + 1 share.
-	local k = at
-	while k < last do
-		if k % BLOCK == 0 and k + BLOCK <= last and least[k / BLOCK + 1] >= depth then
-			k = k + BLOCK
-		elseif byte(shared, k + 1) < depth then
-			return k + 1
-		else
-			k = k + 1
-		end
-	end
-	return self.count
-end
-
 --- The next position from this one, whole blocks skipped, whose score may reach at least this much.
 function Vocabulary:next_reaching(position, least)
 	local at = position
@@ -484,6 +460,17 @@ end
 --- The score without context of the word at a position.
 function Vocabulary:alone_at_fold(position)
 	return self.alone[self.by_fold[position + 1] + 1]
+end
+
+--- The first position whose fold ends with the same START letters as these, or nil.
+function Vocabulary:first_ending(plain)
+	local ending = FoldIndex.ending(plain)
+	return ending and self.first_of_ending[ending]
+end
+
+--- The next position with the ending of this one, or nil.
+function Vocabulary:next_ending(position)
+	return FoldIndex.next_ending(self.next_of_ending, position)
 end
 
 function Vocabulary:place_at_fold(position)
