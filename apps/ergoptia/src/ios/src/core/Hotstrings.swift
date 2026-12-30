@@ -82,7 +82,9 @@ public final class Hotstrings {
 	}
 
 	static func unescape(_ field: Substring) -> String {
-		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
+		// Almost none has one, and thousands are read before the keyboard is shown.
+		guard field.utf8.contains(UInt8(ascii: "\\")) else { return String(field) }
+		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}
 
 	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
@@ -137,7 +139,7 @@ public final class Hotstrings {
 
 	/// Both small sigmas are the same letter.
 	private static func key(_ lower: String) -> String {
-		lower.contains("ς") ? lower.replacing("ς", with: "σ") : lower
+		lower.unicodeScalars.contains("ς") ? lower.replacing("ς", with: "σ") : lower
 	}
 
 	private static func isInWord(_ c: Unicode.Scalar) -> Bool {
