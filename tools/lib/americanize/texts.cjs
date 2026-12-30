@@ -53,6 +53,10 @@ function isInASentence(value, index) {
 	return /^[A-Z][\w'-]* [^=|]*$/.test(value.slice(value.length - sentence.length, index));
 }
 
+/** « /Live\w*Acknowledgement/ » reads names, which are respelled whatever each word does alone. */
+const isAPieceOfAName = (value, index, name) =>
+	/\\w[*+]$/.test(value.slice(0, index)) || /^\\w[*+]/.test(value.slice(index + name.length));
+
 /**
  * The British words of the short texts of the code (« Initialising i18n… », a test
  * name), which hold too few small words to pass for a sentence. The rule reads the
@@ -62,10 +66,14 @@ function isInASentence(value, index) {
 function shortTextEdits(text, parts) {
 	const edits = [];
 	const isOutside = isFromOutside(text);
-	for (const { start, end } of parts.filter(isText)) {
+	for (const { start, end, isRegularExpression } of parts.filter(isText)) {
 		const value = text.slice(start, end);
 		for (const { index, name, american } of britishNames(value)) {
 			if (!isOneWord(name) || SHARED_WITH_FRENCH.test(name)) continue;
+			if (isRegularExpression && isAPieceOfAName(value, index, name)) {
+				edits.push({ index: start + index, from: name, to: american, class: 'names' });
+				continue;
+			}
 			if (!isAWordOfText(value, index, name) || isOutside(start + index)) continue;
 			if (KEPT.has(name.toLowerCase()) && !isInASentence(value, index)) continue;
 			edits.push({ index: start + index, from: name, to: american, class: 'sentences' });

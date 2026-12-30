@@ -136,8 +136,8 @@ function quotationEdits(quoted, own, lines) {
 	const isDone = (at) => own.some((edit) => at >= edit.index && at < edit.index + edit.from.length);
 	for (const { index, piece, words } of quoted) {
 		if (words.every(isDone)) continue;
-		const american = followed(piece.trim(), lines);
-		const from = piece.trim();
+		const from = piece.trim().replace(/^\^|\$$/g, '');
+		const american = followed(from, lines);
 		if (american === null || american === from) {
 			left.push(piece);
 			continue;

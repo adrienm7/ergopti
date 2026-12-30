@@ -218,6 +218,17 @@ const OPENED = {
 };
 assert.match(rewritten(OPENED).result['tests/b.lua'], /"agent_behavior"/);
 
+// A regular expression quotes a line between its anchors, and a name by its pieces.
+const EXPRESSED = {
+	'a.py':
+		'def live_acknowledgement():\n\traise Failure("Native fixture cancelled")\nkind = "acknowledgement"',
+	'tests/b.py': 'self.assertRaisesRegex(Failure, "^Native fixture cancelled$")',
+	'tests/c.cjs': 'assert.match(source, /live\\w*acknowledgement/i);'
+};
+const expressed = rewritten(EXPRESSED).result;
+assert.match(expressed['tests/b.py'], /"\^Native fixture canceled\$"/);
+assert.match(expressed['tests/c.cjs'], /\\w\*acknowledgment\//);
+
 // Published names stay: an address of the site, a file another version wrote.
 const PUBLISHED = {
 	[rel('site.routes', 'utilisation/+page.svelte')]: '<p></p>',
