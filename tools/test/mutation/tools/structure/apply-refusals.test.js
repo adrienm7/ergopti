@@ -152,6 +152,18 @@ test('the check says how many refusals it leaves out, and only then', (t) => {
 	}
 });
 
+test('a stray file on a place the step needs is a local change too', (t) => {
+	const repo = plantDrivers(t);
+	repo.write(at('linux/core/logger/logger.lua'), 'mine\n');
+	const run = repo.apply(['--check-all']);
+	assert.equal(run.status, 1);
+	assert.match(
+		run.stderr,
+		/1 touched file\(s\) have local changes: .*linux\/core\/logger\/logger\.lua/
+	);
+	refused(repo, ['core/logger', '--apply'], /commit or set aside the local changes above first/);
+});
+
 test('rules that would move a file twice are refused by the check', (t) => {
 	const rules = rel('docs', 'design', 'structure-plan', '2026-11', 'rules.json');
 	const repo = plantDrivers(t, {

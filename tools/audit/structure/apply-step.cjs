@@ -628,7 +628,7 @@ function checkAll(map, plan) {
 	for (const s of plan)
 		for (const [o, t] of s.moves) touched.add(PREFIX + o).add(PREFIX + (t || o));
 	for (const r of refs) touched.add(r.file);
-	const dirty = git('status', '--porcelain', '-z')
+	const dirty = git('status', '--porcelain', '-z', '--untracked-files=all')
 		.split('\0')
 		.filter(Boolean)
 		.map((l) => l.slice(3));
