@@ -61,12 +61,29 @@
 				"{tools.test}/run-linux-runtime-native.cjs",
 				"{tools.test}/run-linux-updater-archive-native.cjs",
 				"{tools.test}/run-linux-updater-temp-native.cjs"
+			],
+			"tests": [
+				"{tools.test}/outside_lots/*/*",
+				"{tools.test}/outside_lots/*/*/*",
+				"{tools.test}/test-compiled*",
+				"{tools.test}/test-desktop-ci-evidence.cjs",
+				"{tools.test}/test-*network-runtime*",
+				"{tools.test}/test-linux-*",
+				"{tools.test}/test-macos-layout-bundle-plan.cjs",
+				"{tools.test}/test-macos-stage-roles.cjs",
+				"{tools.test}/test-hotstring-*",
+				"{tools.test}/test-lib-hotstring-import.cjs",
+				"{tools.test}/test-mutation-remap-core.cjs",
+				"{tools.test}/test-*metrics*",
+				"{tools.test}/test-*keyboard*",
+				"{tools.test}/test-*home-row*",
+				"{packages}/*/*/tests/*/*/*.test.js",
+				"{packages}/*/*/tests/*/*/*.test.cjs"
 			]
 		},
 		{
 			"lane": "python",
 			"mutate": [
-				"{tools}/build/remap_runtime_engine_folders.py",
 				"{tools.test}/export-macos-managed-http-test-deps.py",
 				"{tools.test}/linux_distro_suite_diagnostic.py",
 				"{tools.test}/prepare-linux-managed-http-snapshot.py",
@@ -79,8 +96,7 @@
 				"{tools.test}/linux_updater_archive_snapshot_refusals_test.py",
 				"{tools.test}/linux_managed_http_*_test.py",
 				"{tools.test}/linux_nix_git_inventory_test.py",
-				"{tools.test}/macos_managed_http_test_deps_test.py",
-				"{tools.build}/remap_runtime_engine_folders*_test.py"
+				"{tools.test}/macos_managed_http_test_deps_test.py"
 			]
 		}
 	],

@@ -608,8 +608,8 @@ class Inputs(Folder):
 
     def test_a_place_that_could_say_something_private_is_not_told(self):
         for name, wanted in (
-            ("/home/me/tool-1.py", "tool-1.py"),
-            ("/home/me/my file.py", "unavailable"),
+            ("/private/me/tool-1.py", "tool-1.py"),
+            ("/private/me/my file.py", "unavailable"),
             ("/x/" + "a" * 80, "a" * 80),
             ("/x/" + "a" * 81, "unavailable"),
             ("", "unavailable"),
