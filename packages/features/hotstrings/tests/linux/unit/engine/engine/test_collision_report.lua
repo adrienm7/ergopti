@@ -11,49 +11,9 @@
 
 local helpers = require("tests.helpers")
 
+require("tests.lua.collision_report_contract")(helpers)
+
 local Collisions = require("hotstrings.engine.matcher.collisions")
-
---- Reads the shared corpus.
---- @return table corpus
-local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_report_vectors.json"
-	local file = assert(io.open(path, "rb"))
-	local raw = file:read("*a")
-	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "collision_report_vectors.json must be valid JSON")
-end
-
-local CORPUS = load_corpus()
-
-helpers.describe("shared engine: the shared collision_report_vectors.json corpus", function()
-	helpers.it("the corpus holds vectors (hotstring-collision-report)", function()
-		helpers.assert_true(#CORPUS.vectors >= 10, "collision_report_vectors.json must hold its vectors")
-	end)
-
-	for _, vector in ipairs(CORPUS.vectors) do
-		helpers.it(vector.id .. " (hotstring-collision-report)", function()
-			local line, report = Collisions.report(vector.records)
-			local expected = vector.expected
-			helpers.assert_eq(line or "", expected.line, vector.description)
-			helpers.assert_eq(#report.overrides, #(expected.overrides or {}), "override count")
-			for i, o in ipairs(expected.overrides or {}) do
-				local got = report.overrides[i]
-				helpers.assert_eq(got.trigger, o.trigger)
-				helpers.assert_eq(got.winner, o.winner)
-				helpers.assert_eq(table.concat(got.losers, "|"), table.concat(o.losers, "|"))
-				helpers.assert_eq(got.reason, o.reason)
-			end
-			helpers.assert_eq(#report.masks, #(expected.masks or {}), "mask count")
-			for i, m in ipairs(expected.masks or {}) do
-				local got = report.masks[i]
-				helpers.assert_eq(got.trigger, m.trigger)
-				helpers.assert_eq(got.label, m.label)
-				helpers.assert_eq(got.hidden, m.hidden)
-				helpers.assert_eq(got.hidden_label, m.hidden_label)
-			end
-		end)
-	end
-end)
 
 helpers.describe("shared engine: collision records from the loaded mappings", function()
 	helpers.it("names the section, keeps load order and leaves private entries out (hotstring-collision-report)", function()

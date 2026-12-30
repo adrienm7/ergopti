@@ -328,8 +328,6 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 - [ ] **Four shared tables to replay** (`to_replay` of `tools/test/corpus-replay-ledger.json`): `wpm_vectors.json` and
       `owner_vectors.json` on Windows, `ollama_pull_error_vectors.json` and `live_wpm_produced_text_vectors.json` on
       macOS. Then the eleven of `to_decide`, as decided below.
-- [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
-      rule file in the simulator is owed.
 - [ ] **`layout_formats.js` outside the parity gates:** its own KLC and XKB readers, and a dead-key composition unlike
       the `.keylayout` one (`composeAccent`, `accentedKeysym`). Give them the shared cases or route them through the
       shared readers.

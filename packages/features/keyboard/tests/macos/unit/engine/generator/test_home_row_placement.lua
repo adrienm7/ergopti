@@ -48,8 +48,8 @@ local function order_cases()
 
 	helpers.it("goes after every rule when no tap-hold is general", function()
 		local other, dance = rule("other"), rule("dance")
-		helpers.assert_eq(names((placed({ other, dance }, { dances = { dance }, tap_holds = { dance } }))), "other dance KEYS TYPING")
-		helpers.assert_eq(names((placed({}, {}))), "KEYS TYPING")
+		helpers.assert_eq(names((placed({ other, dance }, { dances = { dance }, tap_holds = { dance } }))), "other ON_LAYER dance KEYS TYPING")
+		helpers.assert_eq(names((placed({}, {}))), "ON_LAYER KEYS TYPING")
 	end)
 
 	helpers.it("adds nothing for a part the settings leave out", function()
@@ -76,7 +76,7 @@ local function typing_cases()
 			{ apart = { apart }, dances = { dance }, tap_holds = { apart, dance, silent, empty } })
 		helpers.assert_eq({ apart.manipulators[1].to, dance.manipulators[1].to, other.manipulators[1].to, silent.manipulators[1].to },
 			{ {}, {}, {} })
-		helpers.assert_eq(names(ordered), "apart dance other KEYS silent empty TYPING")
+		helpers.assert_eq(names(ordered), "ON_LAYER apart dance other KEYS silent empty TYPING")
 	end)
 end
 
