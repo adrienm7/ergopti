@@ -145,7 +145,7 @@ local function read_output_group(inner, vocabulary)
 end
 
 --- Parses a hotstring output into what it types and what it presses. The grammar
---- is the rule of common/tests/corpus/hotstrings/output_token_vectors.json; the
+--- is the rule of common/tests/corpus/hotstrings/output_token.cases.json; the
 --- Windows driver replays the same vectors against its own parser.
 --- @param value string The output as the TOML holds it.
 --- @param vocabulary table Decoded send_keys.json.

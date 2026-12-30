@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Inline Completion Erase Vectors Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/inline_completion_erase_vectors.json
+--- Replays common/tests/corpus/hotstrings/inline_completion_erase.cases.json
 --- through a driver's Backspace count for a field that may hold a browser's
 --- inline completion: the macOS expander and the Linux injector. The
 --- AutoHotkey port replays the same file, so an address bar loses the whole
@@ -41,7 +41,7 @@ end
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
---- @param corpus_path string Absolute path of inline_completion_erase_vectors.json.
+--- @param corpus_path string Absolute path of inline_completion_erase.cases.json.
 --- @param count function The driver's count, (erase, selected_length) -> backspaces.
 --- @param driver string The driver's name, for the case title.
 function M.register(helpers, corpus_path, count, driver)

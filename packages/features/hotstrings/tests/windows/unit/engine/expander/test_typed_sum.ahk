@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The result typed after the « = » of a sum (hotstrings/engine/expander/
 ; typed_sum.ahk): the port replays every shared vector
-; (typed_sum_vectors.json), which macOS, Linux and the phone keyboards replay too,
+; (typed_sum.cases.json), which macOS, Linux and the phone keyboards replay too,
 ; then the setting drives the watcher's real character callback and the
 ; hotstring dispatcher on a small screen that applies every recorded burst.
 ; ==============================================================================
@@ -126,7 +126,7 @@ _TypedSumTyped(Text, Options := Map()) {
 
 TestTypedSum_SharedVectors() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_sum.cases.json", "UTF-8"))
 	Replayed := 0, Sums := 0
 	for Vector in Corpus["vectors"] {
 		Comma := Vector.Get("decimal_comma", Corpus["defaults"]["decimal_comma"]) ? true : false

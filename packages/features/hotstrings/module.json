@@ -17,7 +17,7 @@
 		{ "task": "Change a hotstring template placeholder", "path": "src/common/template" },
 		{
 			"task": "Add a case every hotstring engine must replay",
-			"path": "tests/common/unit/vectors.json"
+			"path": "tests/common/unit/matcher.cases.json"
 		},
 		{
 			"task": "Change how the browser maps the shipped catalog onto hotstrings-web",

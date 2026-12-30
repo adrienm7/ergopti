@@ -9,7 +9,7 @@
 --- identifier in front, present otherwise, and the list must follow an
 --- activation without a reload; no mapping fires at all in an application of
 --- hotstrings.disabled_apps. Replays the `match` languages of
---- language_conflicts_vectors.json on a real expander mapping shape.
+--- language_conflicts.cases.json on a real expander mapping shape.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -40,7 +40,7 @@ helpers.describe("macOS hotstrings: typed languages gate would_fire", function()
 	end)
 
 	helpers.it("(language-conflicts-match) replays the shared match cases on the typed sentence", function()
-		local file = assert(io.open(helpers.shared("tests/corpus/hotstrings/language_conflicts_vectors.json"), "rb"))
+		local file = assert(io.open(helpers.shared("tests/corpus/hotstrings/language_conflicts.cases.json"), "rb"))
 		local cases = require("core.text.engine.json").decode(file:read("*a")).match
 		file:close()
 		for _, case in ipairs(cases) do

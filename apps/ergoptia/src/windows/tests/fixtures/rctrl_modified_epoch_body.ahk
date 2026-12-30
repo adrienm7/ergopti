@@ -33,6 +33,7 @@ _PrefixRevokeIncompleteFragments() => 0
 _PrefixHasIncompleteFragment() => false
 _PrefixInvalidateInputContext(*) => 0
 HotstringReminder_CaretMoved() => 0
+TypographyLayer_Forget() => 0
 TapHoldOwnsShortcut() => false
 LoggerDebug(Tag, Message, Args*) {
 	global _RMP

@@ -62,7 +62,7 @@ local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
 -- from it so a future rename of the common/ tree only touches this one literal.
 local shared_root  = drivers_root .. "/common"
 local shared_lua   = shared_root .. ""
-local corpus_path  = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+local corpus_path  = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 package.path = table.concat({
 	driver_root .. "/?.lua",
@@ -169,7 +169,7 @@ end
 ---   (is_word, auto_expand, is_case_sensitive, is_case_sensitive_strict,
 ---   final_result).
 --- @param others table|nil Further mappings registered beside it, each
----   { trigger, replacement, <flags> } as sequence_vectors.json declares them.
+---   { trigger, replacement, <flags> } as sequence.cases.json declares them.
 --- @return table Virtual keyboard context.
 local function make_vkb(trigger, replacement, opts, others)
 	-- The French Shift level types a sign as two characters.
@@ -584,7 +584,7 @@ end
 --- Runs a single corpus vector as an E2E scenario.
 --- Matching vectors are tested for the correct emitted replacement.
 --- Non-matching vectors verify that no expansion fires.
---- @param v table A vector from vectors.json.
+--- @param v table A vector from matcher.cases.json.
 local function run_corpus_vector(v)
 	local prefix = string.format("e2e[%s]", v.id)
 	-- A vector may declare that its outcome hangs on a constant the drivers
@@ -781,9 +781,9 @@ end
 -- accounting, which one trigger per vector cannot show.
 print("\n--- Shared sequence vectors ---")
 local ok_sequences, sequences = pcall(function()
-	local raw = require("tests.support.source_file").read(shared_root .. "/tests/corpus/hotstrings/sequence_vectors.json")
+	local raw = require("tests.support.source_file").read(shared_root .. "/tests/corpus/hotstrings/sequence.cases.json")
 	local decoded = require("core.text.engine.json").decode(raw)
-	assert(type(decoded.vectors) == "table" and #decoded.vectors > 0, "sequence_vectors.json has no vectors")
+	assert(type(decoded.vectors) == "table" and #decoded.vectors > 0, "sequence.cases.json has no vectors")
 	return decoded.vectors
 end)
 if not ok_sequences then

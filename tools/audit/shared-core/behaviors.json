@@ -18,7 +18,7 @@
 			],
 			"data": [],
 			"vectors": [
-				"{hotstrings}/tests/common/unit/template_vectors.json",
+				"{hotstrings}/tests/common/unit/template.cases.json",
 				"{packages}/core/ergopti-core/tests/common/unit/sum_vectors.json"
 			]
 		},

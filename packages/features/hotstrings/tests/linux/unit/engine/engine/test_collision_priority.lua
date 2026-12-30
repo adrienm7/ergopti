@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring masks and collision priority — Unit Tests (shared engine, Linux)
 --- DESCRIPTION:
---- Replays the shared collision_priority_vectors.json corpus through the real
+--- Replays the shared collision_priority.cases.json corpus through the real
 --- engine, applying each result the way the daemon does (ergopti_hotstrings.lua):
 --- erase, type, then keep or forget the buffer. The same corpus runs on Windows
 --- (test_collision_priority.ahk) and macOS (test_collision_priority.lua).
@@ -16,11 +16,11 @@ local Engine = require("hotstrings.engine.matcher")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_priority_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_priority.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "collision_priority_vectors.json must be valid JSON")
+	return assert(require("core.text.engine.json").decode(raw), "collision_priority.cases.json must be valid JSON")
 end
 
 --- Whether a typed character is an end character in this corpus.
@@ -121,9 +121,9 @@ end)
 
 local CORPUS = load_corpus()
 
-helpers.describe("shared engine: the shared collision_priority_vectors.json corpus", function()
+helpers.describe("shared engine: the shared collision_priority.cases.json corpus", function()
 	helpers.it("the corpus holds vectors (hotstring-collision-priority)", function()
-		helpers.assert_true(#CORPUS.vectors >= 10, "collision_priority_vectors.json must hold its vectors")
+		helpers.assert_true(#CORPUS.vectors >= 10, "collision_priority.cases.json must hold its vectors")
 	end)
 
 	for _, vector in ipairs(CORPUS.vectors) do

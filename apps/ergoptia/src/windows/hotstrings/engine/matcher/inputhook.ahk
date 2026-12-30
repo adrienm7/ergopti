@@ -1204,10 +1204,8 @@ _PrefixEnsureInputContext(FocusToken := unset) {
 		; line it promised (HSE_StartIsLineStart) is still the one being bound.
 		Unbound := (_PrefixFocusedControlToken == 0)
 		KnownBoundary := Unbound ? HSE_StartIsWordBoundary : true
-		if (!Unbound)
-			TypographyLayer_Forget()
 		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, Unbound and HSE_StartIsLineStart,
-			Unbound ? "unsure" : "elsewhere")
+			Unbound ? "rebound" : "elsewhere")
 	}
 	return true
 }
@@ -1937,6 +1935,7 @@ _OnPrefixKeyDown(IH, VK, SC) {
 					VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
 			else {
 				HotstringReminder_CaretMoved()
+				TypographyLayer_Forget()
 				if LoggerIsDebugEnabled()
 					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
 			}
@@ -2087,8 +2086,8 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
-	TypographyLayer_Backspaced(SubStr(BufferBefore, -1))
 	HSE_FeedBackspace(true, true)
+	TypographyLayer_Backspaced(SubStr(BufferBefore, -1), HSE_Buffer == "")
 	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {
 		; Empty does not always mean "nothing to step back over". Typing a

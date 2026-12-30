@@ -1,6 +1,6 @@
 --- common/tests/lua/hotstrings/typography/typography_replay.lua
 
---- Types a text of common/tests/corpus/hotstrings/typography_vectors.json into
+--- Types a text of common/tests/corpus/hotstrings/typography.cases.json into
 --- the shared typography rules the way a driver does: one character at a time,
 --- a buffer of the last characters, the edits applied to a screen. The corpus
 --- `_comment` names the three command characters.

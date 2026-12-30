@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Word at the Caret Contract
 --- DESCRIPTION:
---- Replays caret_word_vectors.json against the shared rule, for the macOS and
+--- Replays caret_word.cases.json against the shared rule, for the macOS and
 --- Linux suites. The Windows suite replays the same corpus.
 --- ==============================================================================
 
@@ -13,7 +13,7 @@ local M = {}
 --- @param helpers table The driver's test helpers.
 function M.run(helpers)
 	local file = assert(io.open(
-		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/caret_word_vectors.json"), "rb"))
+		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/caret_word.cases.json"), "rb"))
 	local corpus = require("core.text.engine.json").decode(file:read("*a"))
 	file:close()
 	local CaretWord = require("hotstrings.engine.catalogue.caret_word")

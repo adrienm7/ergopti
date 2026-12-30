@@ -50,7 +50,7 @@ _HKD_Press(VK, Given := {}, State := Map()) {
 		[LLM_Bridge_OnUnknownEdit, Step("unknown")], [_PrefixTerminalHostFocused, () => Key.Terminal], [HS_ShortcutWordResetKey, () => "its setting"],
 		[HS_ApplyEventWordReset, Step("apply", Key.Applies)], [_PrefixFeedBackspace, Step("backspace")], [LLM_Bridge_FeedKeyDownIfActive, Step("feed")],
 		[_ResetPrefixBuffer, Step("word")], [TypographyLayer_Hold, Step("hold")], [HSE_WordResetFlagCurrent, Step("flag", Key.Arrow)],
-		[HotstringReminder_CaretMoved, Step("caret")], [LoggerIsDebugEnabled, () => Key.Debug], [LoggerDebug, _HWX_Log(Calls, "debug")], [LoggerError, _HWX_Log(Calls, "error")]], Body, Defaults)
+		[HotstringReminder_CaretMoved, Step("caret")], [TypographyLayer_Forget, Step("forget")], [LoggerIsDebugEnabled, () => Key.Debug], [LoggerDebug, _HWX_Log(Calls, "debug")], [LoggerError, _HWX_Log(Calls, "error")]], Body, Defaults)
 	Text := _HUI_Join(Calls, " "), Common := "record:" . VK . "|30|prefix observe: activity:" . VK
 	AssertTrue(InStr(Text, Common) == 1, "a key is recorded and stops the prediction first: " . Text)
 	Rest := StrReplace(SubStr(Text, StrLen(Common) + 2), "undo:" . VK . " reminder:" . VK . " idle:1", "usual")
@@ -81,9 +81,9 @@ _HKD_Moves() {
 		Moved := "usual revoke: flag:arrow_resets_word context:7|1|0|unsure feed:" . VK . "|1"
 		AssertExact(Moved, _HKD_Press(VK), "an arrow leaves the word")
 		AssertExact(Moved, _HKD_Press(VK, { Shortcut: true }), "with Ctrl or Alt too")
-		AssertExact("usual revoke: flag:arrow_resets_word caret: feed:" . VK . "|1", _HKD_Press(VK, { Arrow: false }), "unless its setting is off")
+		AssertExact("usual revoke: flag:arrow_resets_word caret: forget: feed:" . VK . "|1", _HKD_Press(VK, { Arrow: false }), "unless its setting is off")
 	}
-	AssertExact("usual revoke: flag:arrow_resets_word caret: debug:PrefixWatcher feed:37|1", _HKD_Press(0x25, { Arrow: false, Debug: true }))
+	AssertExact("usual revoke: flag:arrow_resets_word caret: forget: debug:PrefixWatcher feed:37|1", _HKD_Press(0x25, { Arrow: false, Debug: true }))
 	for Row in [[0x24, "context:7|1|0|unsure"], [0x23, "context:7|1|0|unsure"], [0x1B, "context:0|1|0|unsure"], [0x2D, "context:7|0|0|unsure"], [0x2E, "context:7|0|0|unsure"]]
 		AssertExact("usual revoke: " . Row[2] . " feed:" . Row[1] . "|1", _HKD_Press(Row[1]), "key " . Row[1])
 	AssertExact("usual revoke: word:", _HKD_Press(0x20), "a space only starts a word: its character comes next")

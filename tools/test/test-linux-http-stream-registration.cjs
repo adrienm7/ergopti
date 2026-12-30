@@ -238,7 +238,7 @@ function main() {
 			'tools/test/lib/host-toolchain.cjs',
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json',
 			'tools/test/test-ahk-test-coverage.cjs',
 			repoPaths.rel('tools.lib', 'android-app.cjs'),
 			repoPaths.rel('tools.lib', 'ios-app.cjs'),

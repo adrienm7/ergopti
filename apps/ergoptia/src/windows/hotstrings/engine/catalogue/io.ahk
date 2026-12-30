@@ -355,7 +355,7 @@ _HotstringsNewOverrideSection() {
 ; Parse the override TOML file. Returns an empty Map when the file is missing.
 ; A file that is not valid TOML (a duplicate key or table, an unclosed header, a
 ; key with no value) raises, as the shared reader does on the other drivers
-; (common/tests/corpus/hotstrings/override_parse_vectors.json): the caller
+; (common/tests/corpus/hotstrings/override_parse.cases.json): the caller
 ; decides how a whole unreadable file is reported.
 ; Recognises the following header forms:
 ;   [category]                       — standard category (e.g. [magickey])

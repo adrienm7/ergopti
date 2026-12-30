@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Inline Completion Erase Vectors (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/inline_completion_erase_vectors.json,
+; Replays common/tests/corpus/hotstrings/inline_completion_erase.cases.json,
 ; the Backspace count of a field that may hold a browser's inline completion,
 ; through HSE_InlineCompletionBackspaces. The macOS expander replays the same
 ; file, so an address bar loses the whole trigger on both drivers.
@@ -35,7 +35,7 @@ _CICE_Left(Typed, Selected, Backspaces) {
 
 _CICE_VectorsEraseTheWholeTrigger() {
 	Corpus := JsonParse(FileRead(A_ScriptDir
-		. "\..\..\common\tests\corpus\hotstrings\inline_completion_erase_vectors.json", "UTF-8"))
+		. "\..\..\common\tests\corpus\hotstrings\inline_completion_erase.cases.json", "UTF-8"))
 	AssertTrue(Corpus["vectors"].Length >= 5, "the corpus lists its vectors")
 	for Vector in Corpus["vectors"] {
 		Backspaces := HSE_InlineCompletionBackspaces(Vector["erase"], _TextCodepointLength(Vector["selected"]))

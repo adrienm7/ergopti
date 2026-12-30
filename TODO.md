@@ -232,7 +232,7 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 - [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
       rule file in the simulator is owed.
 - [ ] **One shared table to replay:** `sum_vectors.json` of the phones on the three computers, which replay their own
-      `typed_sum_vectors.json`. The one Rust core for sums (« After 2.0 ») would close it too.
+      `typed_sum.cases.json`. The one Rust core for sums (« After 2.0 ») would close it too.
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
@@ -454,8 +454,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       meanwhile.
 - [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005`): rounded to 301
       ms on the three systems, the file left as written. The other option is to refuse it on the three.
-- [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
-      Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:

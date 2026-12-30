@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Engine Corpus Replay (Linux)
 --- DESCRIPTION:
 --- Replays every vector from the golden cross-driver hotstrings corpus
---- (common/tests/corpus/hotstrings/vectors.json) through the shared engine
+--- (common/tests/corpus/hotstrings/matcher.cases.json) through the shared engine
 --- (hotstring_engine). This is the FIRST time the shared engine — the production
 --- matcher on Linux — has been exercised against the corpus's UTF-8 and
 --- word-boundary vectors.
@@ -95,7 +95,7 @@ end
 --- Loads the cross-driver hotstrings corpus from disk.
 --- @return table|nil Parsed corpus table with .vectors and .collision_vectors.
 local function load_corpus()
-	local path = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+	local path = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 	local f = io.open(path, "r")
 	if not f then return nil end
@@ -125,7 +125,7 @@ local function split_codepoints(s)
 	return cps
 end
 
-local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/vectors.json"
+local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/matcher.cases.json"
 
 
 
@@ -136,7 +136,7 @@ local CORPUS_PATH = shared_root .. "/tests/corpus/hotstrings/vectors.json"
 -- ===========================================
 -- ===========================================
 
-describe("Corpus replay: hotstrings/vectors.json — shared engine", function()
+describe("Corpus replay: hotstrings/matcher.cases.json — shared engine", function()
 
 	it("corpus file exists on disk", function()
 		local f = io.open(CORPUS_PATH, "r")
@@ -147,7 +147,7 @@ describe("Corpus replay: hotstrings/vectors.json — shared engine", function()
 	local corpus = load_corpus()
 
 	it("corpus JSON decodes without error", function()
-		assert_true(corpus ~= nil, "hotstrings/vectors.json must decode — is common/core/text/engine/json.lua available?")
+		assert_true(corpus ~= nil, "hotstrings/matcher.cases.json must decode — is common/core/text/engine/json.lua available?")
 	end)
 
 	if not corpus then return end

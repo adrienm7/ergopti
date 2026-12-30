@@ -101,7 +101,7 @@ for (const entry of data.hosts.filter((item) => item.line_breaks === 'soft')) {
 
 // 3. The vectors and the drivers.
 const vectors = JSON.parse(
-	read(repoPaths.rel('hotstrings', 'tests/common/unit/insertion_policy_vectors.json'))
+	read(repoPaths.rel('hotstrings', 'tests/common/unit/insertion_policy.cases.json'))
 ).vectors;
 for (const platform of ['windows', 'macos', 'linux']) {
 	const apps = vectors.filter((v) => v.platform === platform).map((v) => v.app.toLowerCase());

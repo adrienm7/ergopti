@@ -25,7 +25,7 @@ fn string(v: &Value, key: &str) -> String {
 		.to_owned()
 }
 
-/// A mapping of vectors.json, end_character_vectors.json and cascade_vectors.json.
+/// A mapping of matcher.cases.json, end_character.cases.json and cascade.cases.json.
 fn mapping(v: &Value) -> Hotstring {
 	Hotstring {
 		trigger: string(v, "trigger"),
@@ -39,7 +39,7 @@ fn mapping(v: &Value) -> Hotstring {
 	}
 }
 
-/// A rule of collision_priority_vectors.json and final_result_vectors.json,
+/// A rule of collision_priority.cases.json and final_result.cases.json,
 /// whose `case_sensitive` is strict as well.
 fn rule(v: &Value) -> Hotstring {
 	let action = v.get("action").is_some_and(|a| !a.is_null());
@@ -120,7 +120,7 @@ fn type_screen(engine: &mut Engine, typed: &str, max_arrows: u32) -> String {
 
 #[test]
 fn vectors_single_trigger() {
-	let file = corpus("vectors.json");
+	let file = corpus("matcher.cases.json");
 	let vectors = file["vectors"].as_array().unwrap();
 	assert!(vectors.len() > 40);
 	let mut failures = Vec::new();
@@ -171,7 +171,7 @@ fn vectors_single_trigger() {
 
 #[test]
 fn vectors_collisions() {
-	let file = corpus("vectors.json");
+	let file = corpus("matcher.cases.json");
 	for v in file["collision_vectors"].as_array().unwrap() {
 		let hotstrings: Vec<Hotstring> = v["mappings"].as_array().unwrap().iter().map(mapping).collect();
 		let mut e = engine(&hotstrings);
@@ -191,7 +191,7 @@ fn vectors_collisions() {
 
 #[test]
 fn end_characters() {
-	let file = corpus("end_character_vectors.json");
+	let file = corpus("end_character.cases.json");
 	let all = file["vectors"]
 		.as_array()
 		.unwrap()
@@ -236,7 +236,7 @@ fn end_characters() {
 
 #[test]
 fn collision_priority() {
-	let file = corpus("collision_priority_vectors.json");
+	let file = corpus("collision_priority.cases.json");
 	let vectors = file["vectors"].as_array().unwrap();
 	assert!(vectors.len() >= 10);
 	let mut failures = Vec::new();
@@ -259,7 +259,7 @@ fn collision_priority() {
 
 #[test]
 fn final_results() {
-	let file = corpus("final_result_vectors.json");
+	let file = corpus("final_result.cases.json");
 	let m = &file["matrix"];
 	let list = |k: &str| m[k].as_array().unwrap().clone();
 	let mut count = 0;
@@ -323,7 +323,7 @@ fn final_results() {
 
 #[test]
 fn cascades() {
-	let file = corpus("cascade_vectors.json");
+	let file = corpus("cascade.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let hotstrings: Vec<Hotstring> = v["rules"].as_array().unwrap().iter().map(mapping).collect();
 		let mut e = engine(&hotstrings);
@@ -385,7 +385,7 @@ fn timing(name: &str) -> i64 {
 fn time_gates() {
 	use ergopti_core::hotstrings::rules::{complex_delay_multiplier, seconds_to_ms, within_expansion_delay};
 	let (multiplier, carry) = (timing("complex_key_delay_multiplier"), timing("complex_key_carry_ms"));
-	let file = corpus("time_gate_vectors.json");
+	let file = corpus("time_gate.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let id = string(v, "id");
 		let typed = v["typed"].as_array().unwrap();
@@ -415,7 +415,7 @@ fn time_gates() {
 #[test]
 fn expired_winners() {
 	use ergopti_core::hotstrings::rules::{seconds_to_ms, within_expansion_delay};
-	let file = corpus("expired_winner_vectors.json");
+	let file = corpus("expired_winner.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let id = string(v, "id");
 		let maps = v["mappings"].as_array().unwrap();
@@ -446,7 +446,7 @@ fn expired_winners() {
 #[test]
 fn idle_resets() {
 	use ergopti_core::hotstrings::rules::{idle_resets_word, seconds_to_ms};
-	let file = corpus("idle_reset_vectors.json");
+	let file = corpus("idle_reset.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let idle = match &v["idle_seconds"] {
 			Value::Number(n) => seconds_to_ms(*n),
@@ -461,7 +461,7 @@ fn idle_resets() {
 fn repeat_keys() {
 	use ergopti_core::hotstrings::rules::repeat_key;
 	let terminators: Vec<char> = DEFAULT_TERMINATORS.chars().collect();
-	let file = corpus("repeat_key_vectors.json");
+	let file = corpus("repeat_key.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let buffer: Vec<char> = string(v, "buffer").chars().collect();
 		let magic: Vec<char> = string(v, "magic_key").chars().collect();
@@ -474,7 +474,7 @@ fn repeat_keys() {
 
 #[test]
 fn backspace_restores() {
-	let file = corpus("backspace_restore_vectors.json");
+	let file = corpus("backspace_restore.cases.json");
 	for v in file["vectors"].as_array().unwrap() {
 		let id = string(v, "id");
 		let magic = string(v, "magic_key");

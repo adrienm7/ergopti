@@ -21,7 +21,7 @@
 ## Output tokens in replacements
 
 All three drivers read one grammar, pinned by
-`common/tests/corpus/hotstrings/output_token_vectors.json`.
+`common/tests/corpus/hotstrings/output_token.cases.json`.
 
 | Token                                | Effect                                                                                        |
 | ------------------------------------ | --------------------------------------------------------------------------------------------- |

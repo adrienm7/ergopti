@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Entry Text Forms (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/entry_text_forms_vectors.json, which
+; Replays common/tests/corpus/hotstrings/entry_text_forms.cases.json, which
 ; the macOS and Linux suites replay through their reader
 ; (common/tests/lua/hotstrings/entry_text_forms_contract.lua): a hand-written
 ; file registers the same hotstrings whichever of the four TOML forms its texts
@@ -31,7 +31,7 @@
 
 _ETF_Corpus() {
 	global _SharedDir
-	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\entry_text_forms_vectors.json", "UTF-8"))
+	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\entry_text_forms.cases.json", "UTF-8"))
 }
 
 ; A text whose ¨ stand for double quotes, which AutoHotkey strings make hard to read.

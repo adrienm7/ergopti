@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Entry Text Forms Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/entry_text_forms_vectors.json through
+--- Replays common/tests/corpus/hotstrings/entry_text_forms.cases.json through
 --- the hotstring file reader of macOS and Linux: a hand-written file gives the
 --- same entries whichever of the four TOML forms its texts use, and a priority
 --- that counts for nothing drops neither its entry nor the ones around it. The
@@ -18,7 +18,7 @@
 --- @param helpers table Driver test helpers.
 return function(helpers)
 	local file = assert(io.open(
-		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/entry_text_forms_vectors.json"), "rb"))
+		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/entry_text_forms.cases.json"), "rb"))
 	local corpus = assert(require("core.text.engine.json").decode(file:read("*a")))
 	file:close()
 	local Reader = require("core.text.engine.toml_codec.reader")

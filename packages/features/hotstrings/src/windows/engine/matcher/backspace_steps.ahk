@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; What one Backspace erases depends on the control that has the focus, so the
 ; Backspace undo cannot count code points everywhere. Measured on Windows 11 on
-; 2026-11-17 (common/tests/corpus/hotstrings/backspace_step_vectors.json):
+; 2026-11-17 (common/tests/corpus/hotstrings/backspace_step.cases.json):
 ; a Win32 EDIT erases one code point; a RichEdit erases a combining accent or a
 ; regional indicator alone but a skin tone, a ZWJ sequence or VS16 with its
 ; base; Chromium erases a combining accent alone but a whole emoji, flag or ZWJ

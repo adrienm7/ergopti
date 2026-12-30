@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Action Entries (Windows port)
 ; DESCRIPTION:
 ; Replays the fields and plans of
-; common/tests/corpus/hotstrings/action_entry_vectors.json, which the macOS
+; common/tests/corpus/hotstrings/action_entry.cases.json, which the macOS
 ; and Linux suites replay through the shared Lua module
 ; (common/tests/lua/hotstrings/action_entry_contract.lua), through
 ; hotstrings/engine/matcher/action_entry.ahk: the action fields an entry
@@ -34,7 +34,7 @@
 
 _TAE_Corpus() {
 	global _SharedDir
-	Path := _SharedDir . "\tests\corpus\hotstrings\action_entry_vectors.json"
+	Path := _SharedDir . "\tests\corpus\hotstrings\action_entry.cases.json"
 	AssertTrue(FileExist(Path) != "", "the action entry corpus must exist at " . Path)
 	return JsonParseLossless(FileRead(Path, "UTF-8"))
 }
@@ -220,7 +220,7 @@ Test("hotstring actions: an action entry never chains (hotstring-actions)", _TAE
 
 _TAE_Saves() {
 	global ScriptInformation, _ReadPersonalTomlCache, _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\action_entry_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\action_entry.cases.json", "UTF-8"))
 	Count := 0
 	for Vector in Corpus["saves"] {
 		Count += 1

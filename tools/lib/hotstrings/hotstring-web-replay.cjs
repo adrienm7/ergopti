@@ -43,7 +43,7 @@ function catalogueFiles() {
 
 /**
  * Maps one shipped rule to the engine's hotstring, as the engine's own corpus
- * replay maps a vectors.json mapping.
+ * replay maps a matcher.cases.json mapping.
  * @param {string} trigger The rule's trigger.
  * @param {object} rule The rule's fields.
  * @returns {object} The hotstring.

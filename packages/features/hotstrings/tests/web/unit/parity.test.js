@@ -4,7 +4,7 @@
  * The shipped catalogue typed in the browser: the projection, through the
  * adapter, run by @ergopti/hotstrings-web's own matcher, replays the shared
  * corpus the drivers replay on the shipped data:
- * - catalogue_regression_vectors.json: sentences typed key by key against the
+ * - catalogue_regression.cases.json: sentences typed key by key against the
  *   sections a vector names, by default every section « Restore recommended »
  *   turns on (here with the Ergopti extension's sections too, which the
  *   drivers load and test-hotstring-catalogue-regressions.cjs
@@ -55,7 +55,7 @@ function type(matcher, text) {
 // ======= 1/ Regressions =====
 // ============================
 
-const REGRESSIONS = readCorpus('catalogue_regression_vectors.json');
+const REGRESSIONS = readCorpus('catalogue_regression.cases.json');
 const ALL_SECTIONS = new Set(INDEX.families.flatMap((f) => familySections(INDEX, f.id)));
 
 test('the regression corpus has vectors with unique ids', () => {

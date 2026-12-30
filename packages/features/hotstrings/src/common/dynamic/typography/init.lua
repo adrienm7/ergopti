@@ -7,7 +7,7 @@
 --- the text before the caret and the character just typed, the edit that makes
 --- them typographic. The Windows port (hotstrings/engine/dynamic/typography/typography.ahk)
 --- and the browser port (hotstrings-web typography/) replay the same vectors,
---- common/tests/corpus/hotstrings/typography_vectors.json. The rules of each
+--- common/tests/corpus/hotstrings/typography.cases.json. The rules of each
 --- character are in typography/rules.lua, what they read in text.lua and code.lua.
 ---
 --- FEATURES & RATIONALE:
@@ -18,7 +18,8 @@
 --- 3. A sign converted from a typed space stays provisional: the next character
 ---    confirms it or gives the typed text back.
 --- 4. hold() keeps the text a buffer reset forgets while the caret stays where
----    it is (a pause in typing), so a quote still finds its opening one.
+---    it is (a pause in typing), so a quote still finds its opening one. It stays
+---    kept when Backspace empties the buffer again; a caret that moves calls forget().
 --- ==============================================================================
 
 local M = {}
@@ -142,7 +143,10 @@ end
 --- Records that Backspace erased one character before the caret.
 --- @param char string|nil The character the driver removed from its own text, nil
 ---   when its text was already empty and the layer's held text ends on screen.
-function Engine:erased(char)
+--- @param left_empty boolean|nil Whether that Backspace emptied the driver's text:
+---   the caret is back where the held text ends, which still precedes it.
+function Engine:erased(char, left_empty)
+	if char ~= nil and left_empty then self.held_is_fresh = true end
 	self.provisional = nil
 	self.last = nil
 	if char == nil then

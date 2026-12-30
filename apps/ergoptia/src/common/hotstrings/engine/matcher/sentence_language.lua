@@ -25,7 +25,7 @@
 ---    an ordinary key never reaches this module.
 --- 2. A quotation opens a sentence of its own, whose language may differ.
 --- 3. Windows runs its twin, expander/sentence_language.ahk; both replay
----    common/tests/corpus/hotstrings/language_conflicts_vectors.json.
+---    common/tests/corpus/hotstrings/language_conflicts.cases.json.
 --- ==============================================================================
 
 local Data = require("hotstrings.engine.matcher.function_words_data")

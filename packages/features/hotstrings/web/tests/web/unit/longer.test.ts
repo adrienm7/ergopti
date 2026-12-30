@@ -2,7 +2,7 @@
 
 /**
  * A longer hotstring that takes back what a shorter one wrote, beyond the shared
- * collision_priority_vectors.json (vectors.test.ts): the edits a caller applies,
+ * collision_priority.cases.json (vectors.test.ts): the edits a caller applies,
  * and when the matcher keeps the letters.
  */
 

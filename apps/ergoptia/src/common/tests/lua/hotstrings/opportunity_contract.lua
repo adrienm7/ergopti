@@ -1,6 +1,6 @@
 --- common/tests/lua/hotstrings/opportunity_contract.lua
 
---- Every vector of common/tests/corpus/hotstrings/opportunity_vectors.json,
+--- Every vector of common/tests/corpus/hotstrings/opportunity.cases.json,
 --- then the reminder's own rules (matcher/reminder.lua): when it speaks, when
 --- it erases, and how long a trigger stays silent. Windows replays the vectors
 --- through its own port.
@@ -174,7 +174,7 @@ return function(helpers)
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
 	local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 
-	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/opportunity_vectors.json", "rb"))
+	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/opportunity.cases.json", "rb"))
 	local document = assert(Json.decode(handle:read("*a")))
 	handle:close()
 	assert(#document.cases > 0, "the vector corpus must not be empty")
