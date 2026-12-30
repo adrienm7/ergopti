@@ -27,7 +27,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
-const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
+const { MAX_CHANGED, createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst, staticPart, thenRelease } = require('./lib/static-gates.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 
@@ -202,6 +202,10 @@ function carriedUnits() {
 		assert.deepEqual(kept('js', ['reads-a'], options), [], why);
 		assert.deepEqual(kept('hs', ['one.lua'], options), [], why);
 	}
+	// A commit far behind is not worth its plan: all runs again, without planning.
+	const far = Array.from({ length: MAX_CHANGED + 1 }, (_, i) => `${i}.txt`);
+	const unplanned = () => assert.fail('no selection is planned for a far commit');
+	assert.deepEqual(kept('js', ['reads-a'], { changedSince: () => far, reached: unplanned }), []);
 	const uncovered = new Map([['hs', { files: ['two.lua'], unscoped: ['runtime.lua'] }]]);
 	const blind = { reached: (_, files) => reachOf(files, uncovered, new Set(), rules) };
 	assert.deepEqual(kept('hs', ['one.lua'], blind), [], 'no test covers a changed file');

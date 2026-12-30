@@ -34,6 +34,10 @@ const READS_HISTORY =
 	/\bgit\w*\([^)\n]{0,80}'(?:log|merge-base|rev-list|for-each-ref)'|\['(?:log|merge-base|rev-list|for-each-ref)',\s*'-|git (?:log|merge-base|rev-list) |VERIFY_CHANGE_SCOPE|refs\/remotes\//;
 // Older commits than this are far from the one under test: they would keep little.
 const MAX_EARLIER = 5;
+// Judging a commit plans the selection of all that changed since. Past this many files
+// it reaches nearly everything, and the plans of a move of 3,300 files took sixteen of
+// the twenty minutes of its push (2026-12-30): running again is shorter.
+const MAX_CHANGED = 500;
 
 /** A source without its comment lines, which quote commands they do not run. */
 const codeOf = (source) => source.replace(/^\s*(?:\*|\/\/|\/\*).*$/gm, '');
@@ -80,7 +84,8 @@ function createCarrier({ earlier, files, changedSince, reached }) {
 		const judge = () => {
 			if (judged) return judged;
 			const changed = changedSince(commit);
-			judged = { changed, isReached: changed === null ? () => true : reached(commit, changed) };
+			const isFar = changed === null || changed.length > MAX_CHANGED;
+			judged = { changed, isReached: isFar ? () => true : reached(commit, changed) };
 			return judged;
 		};
 		return { commit, units, judge };
@@ -137,4 +142,4 @@ function selectionSince({ checks, sourcesOf, ownerOf, ...planner }) {
 	};
 }
 
-module.exports = { createCarrier, reachOf, readsHistory, selectionSince };
+module.exports = { MAX_CHANGED, createCarrier, reachOf, readsHistory, selectionSince };
