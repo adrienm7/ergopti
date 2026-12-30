@@ -21,18 +21,9 @@ const {
 	forgetChildren,
 	tellChildren
 } = require('../../mutation/ahk-child.cjs');
-const {
-	Coverage,
-	instrument,
-	isEmpty,
-	isOf,
-	listDigest,
-	readLogs,
-	readReached,
-	recording,
-	share
-} = require('../../mutation/ahk-coverage.cjs');
+const { Coverage, isEmpty, isOf, listDigest, share } = require('../../mutation/ahk-coverage.cjs');
 const { withoutTestList } = require('../../mutation/ahk-lane.cjs');
+const { instrument, readLogs, readReached, recording } = require('../../mutation/ahk-recorder.cjs');
 const { openRunner } = require('../../mutation/ahk-runner.cjs');
 const { functionAt, listFunctions } = require('../../mutation/ahk-syntax.cjs');
 const { TreeGuard } = require('../../mutation/ahk-tree.cjs');
@@ -149,7 +140,8 @@ function checkChildren() {
 			assert.ok(text.includes(`\n${include}\n`));
 			assert.doesNotMatch(text, /EnvGet|ProcessExist/);
 		}
-		assert.match(reporting, /if Append\.IsBuiltIn/, 'a replaced writer is not called');
+		assert.match(reporting, /if MutationAppend\.IsBuiltIn/, 'a replaced writer is not called');
+		checkChildNames(reporting);
 		tellChildren(root, 'Z:\\logs\\a`b.txt');
 		assert.equal(
 			fs.readFileSync(childFile(root), 'utf8'),
@@ -160,6 +152,23 @@ function checkChildren() {
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
+}
+
+/**
+ * A child under « #Warn All, StdOut » says on its output that a local hides a global: a
+ * local « Log » hid AutoHotkey's own function, and every test that reads such a child's
+ * output was red under coverage. Only names no script can have are safe in all of them.
+ */
+function checkChildNames(reporting) {
+	const own = reporting.slice(reporting.indexOf('class MutationChild'));
+	const locals = [...own.matchAll(/(?<![\w.])(\w+) := /g)]
+		.map(([, name]) => name)
+		.filter((name) => !['Seen', 'A_LastError'].includes(name));
+	assert.ok(locals.length > 0);
+	assert.deepEqual(
+		locals.filter((name) => !name.startsWith('Mutation')),
+		[]
+	);
 }
 
 /** A test that already fails without any mutant is named: what it could kill, nothing does. */
@@ -227,8 +236,8 @@ function checkLogs() {
 	const logs = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-logs-'));
 	try {
 		assert.deepEqual(
-			readLogs(logs, 'log.txt').outside,
-			[],
+			readLogs(logs, 'log.txt'),
+			{ reached: readReached(''), outside: [] },
 			'a run that entered nothing wrote nothing'
 		);
 		fs.writeFileSync(path.join(logs, 'log.txt'), '1\t4\n');
@@ -332,7 +341,7 @@ function checkWeaving() {
 		[...cloth.places.values()].slice(1),
 		'the places are numbered alike whatever mutants are woven'
 	);
-	const probe = weave(body, picked, '', true).text;
+	const probe = weave(body, [], '', new Set(cloth.places.values())).text;
 	assert.ok(probe.includes('local C :=  (MutationSwitch.Met[1] := true, (A + 4\n))'));
 	assert.doesNotMatch(probe, /MutationSwitch\.On =/, 'a probe changes nothing');
 	// AutoHotkey reads a line starting with « ( » as a continuation section.

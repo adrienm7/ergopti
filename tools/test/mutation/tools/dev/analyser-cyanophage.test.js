@@ -258,3 +258,13 @@ test('each cell of the grid takes the character of its own key', async () => {
 		assert.deepEqual(world.err, ['verify-analyser-scores: grid A|||y|z']);
 	}
 });
+
+test('a function of the optimizer is read from the brace that opens its body', async () => {
+	const source = optimiser().replace(
+		'function getCharacters() {',
+		"function getCharacters(unused = '}') {"
+	);
+	assert.ok(source.includes("unused = '}'"));
+	const world = await cyanophage({ source });
+	assert.deepEqual(world.err, []);
+});

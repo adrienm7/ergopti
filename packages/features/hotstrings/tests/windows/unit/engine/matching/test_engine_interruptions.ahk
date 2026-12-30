@@ -118,6 +118,15 @@ _HEI_ZeroTimes() {
 		_HTT_Set("ab")
 		AssertExact("sent", HS_RunSyntheticInputTransaction("{BackSpace 0}", () => "sent"))
 		AssertExact("ab|1|0|", _HTT_Shown(), "a key sent zero times erases nothing")
+		PreviousCritical := Critical("On")
+		try Token := HS_CommitSyntheticEffect("{BackSpace 0}")
+		finally Critical(PreviousCritical)
+		AssertExact("backspace 0", Token.Kind . " " . Token.Repetitions)
+		AssertExact(0, Token.BackspaceCommit, "zero Backspaces commit no shortened buffer for the finish to show")
+		; A token that was never committed finishes nothing.
+		HS_FinishSyntheticEffect(0)
+		HS_FinishSyntheticEffect("")
+		AssertExact("ab|1|0|", _HTT_Shown(), "finishing no token changes nothing")
 	}
 }
 Test("engine interruptions: a Backspace sent zero times (engine-interruptions)", _HEI_ZeroTimes)

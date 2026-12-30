@@ -319,7 +319,9 @@ function M.new(options)
 			local operations = {}
 			for _, row in ipairs(updates) do operations[#operations + 1] = row end
 			for _, row in ipairs(legacy) do
-				if options.only == nil or select_row(row.section .. "." .. row.key) then
+				-- A legacy row is the older home of a gesture_parameters key: a
+				-- narrowed request selects it under that name.
+				if options.only == nil or select_row("gesture_parameters." .. row.key) then
 					operations[#operations + 1] = row
 				end
 			end

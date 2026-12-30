@@ -81,7 +81,7 @@ function keyRows(label) {
 	});
 	let at = 0;
 	const bottom = content.BOTTOM_ROW.map((width) => {
-		const key = { label: '', at, row: letterRows.length, width, color: content.OTHER_KEYS };
+		const key = { at, row: letterRows.length, width, color: content.OTHER_KEYS };
 		at += width;
 		return key;
 	});
@@ -147,8 +147,8 @@ function seen({ left, top, width, height }) {
 
 /** The beams above the digits, and above both ends of their row. */
 function upwardBeams(digits) {
-	const foot = digits[0].top + LIGHT.under;
-	const right = digits.at(-1).right;
+	const { top, right } = digits.at(-1);
+	const foot = top + LIGHT.under;
 	const beam = (left, width, color, side) => ({
 		...{ to: 'top', left, top: 0, width, height: foot },
 		...{ color, side }

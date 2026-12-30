@@ -38,9 +38,23 @@ _OLK_EveryName() {
 		AssertExact("3 2", HotstringsResolve("rolls").Delay . " " . HotstringsResolve("rolls", Name).Delay, "and in the shipped file")
 		Pack(Section*) => HotstringsResolveExt("demo", Path . ".pack", Section*).Color
 		AssertExact("#000003 #000004", Pack() . " " . Pack(Name), "the same in an extension")
+		_ORL_Write(Path . ".pack", "[_meta.sections." . Name . ']`ncolor = "#000005"`n')
+		_ParseTomlGroupConfig_InvalidatePath(Path . ".pack")
+		AssertExact("#000005", HotstringsResolveExt("other", Path . ".pack", Name).Color, "an extension the user never changed, by its file's section")
 	}
 }
 Test("override lookups: a section of any name is not its category (override-lookups)", _OLK_EveryName)
+
+; An extension's own settings are read from its file alone, not by a category.
+_OLK_ExtensionFile() {
+	Read := [], Config := { Delay: "", Color: "#000006", ShowTooltip: "", Priority: "", Sections: Map() }
+	Body(Path, Logged) => HotstringsResolveExt("demo", Path . ".pack", "names").Color
+	Found := _ORL_With("", Body, [ParseTomlGroupConfig, _HUI_Note(Read, "read", Config)])
+	AssertExact("#000006", Found)
+	AssertExact(1, Read.Length)
+	AssertExact("read:|", SubStr(Read[1], 1, 6), "no category name")
+}
+Test("override lookups: an extension is read from its file alone (override-lookups)", _OLK_ExtensionFile)
 
 ; Before the settings are read a section waits the delay it was shipped with.
 _OLK_SettingsNotRead() {

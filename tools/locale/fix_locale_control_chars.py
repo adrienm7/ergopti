@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-shot repair: rebuild every static/locales/*.json so strict JSON parses.
+"""One-shot repair: rebuild every shared locale file so strict JSON parses.
 
 Two pre-existing bugs in the locale files needed a single coordinated fix:
 
@@ -27,6 +27,10 @@ import glob
 import json
 import sys
 from pathlib import Path
+
+# The shared-tree resolver, in the lib folder beside this tool's folder.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+from paths import shared  # noqa: E402
 
 
 # ==================================
@@ -110,12 +114,16 @@ def repair(src: str) -> str:
 
 
 def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
-    locale_glob = str(repo_root / "static" / "locales" / "*.json")
+    locale_dir = shared("core/i18n/data/locales")
+    paths = sorted(glob.glob(str(locale_dir / "*.json")))
+    # « repaired 0 » for a folder that is not there would read as a clean catalogue.
+    if not paths:
+        print(f"ERROR: no locale file under {locale_dir}", file=sys.stderr)
+        return 1
     repaired = 0
     already_ok = 0
     failures: list[str] = []
-    for path_str in sorted(glob.glob(locale_glob)):
+    for path_str in paths:
         path = Path(path_str)
         raw = path.read_text(encoding="utf-8")
         bom = ""
