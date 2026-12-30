@@ -10,17 +10,23 @@ seven configurations.
 
 ## Measures
 
-Each is the whole configuration with `--check-equivalents`, as a normal user on Linux.
+Each is the whole configuration with `--check-equivalents`, as a normal user on Linux,
+over the list of the repaired tool. The Lua lanes had one `TMPDIR` for each worker.
 
-| Configuration    | Mutants | State on 30 December 2026                                                    |
-| ---------------- | ------: | ---------------------------------------------------------------------------- |
-| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run    |
-| `linux-install`  |   1,984 | 100 %, exit 0                                                                |
-| `keyviz`         |   7,202 | 100 %, exit 0                                                                |
-| `keyboard-linux` |   7,936 | 100 %; three entries the tests now kill were dropped since: to run once more |
-| `keyboard-lua`   |  37,556 | under way: the Linux lane is judged, the macOS lane is not                   |
-| `menu`           |  22,371 | 100 %; two kills to judge again (see the shared scratch files below)         |
-| `diagnostics`    |  30,936 | 100 %; four kills to judge again (see the shared scratch files below)        |
+| Configuration    | Mutants | State on 30 December 2026                                                 |
+| ---------------- | ------: | ------------------------------------------------------------------------- |
+| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run |
+| `linux-install`  |   1,984 | 100 %, exit 0                                                             |
+| `keyviz`         |   7,202 | 100 %, exit 0                                                             |
+| `keyboard-linux` |   7,956 | 100 %, exit 0                                                             |
+| `keyboard-lua`   |   1,510 | 100 %, exit 0, for the files only this configuration covers               |
+| `menu`           |  22,371 | 100 %, exit 0                                                             |
+| `diagnostics`    |  30,936 | 100 %, exit 0                                                             |
+
+`keyboard-lua` also lists files other configurations judge: its Linux files are all in
+`keyboard-linux`, its 64 macOS files in `keyboard-macos-engine`, `keyboard-macos-adapters`
+and `keyboard-macos-runtime`. Only its shared files were measured here. Limiting its
+scope to them would avoid judging the others twice.
 
 ## Bug fixed
 
