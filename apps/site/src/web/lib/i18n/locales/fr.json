@@ -2893,5 +2893,98 @@
 			},
 			"plus": "{@layout_plus}"
 		}
+	},
+	"history": {
+		"title": "L’histoire d’{@layout}, version après version",
+		"description": "Toutes les versions qui ont mené à {@layout}, des brouillons Optimot et Optim7 à aujourd’hui : le clavier de chaque étape, les touches changées et les mesures.",
+		"heading": "{@layout}, étape par étape.",
+		"lead": "{count} versions ont mené jusqu’ici. À chacune : le clavier, les touches qui changent et ce qui a été déplacé.",
+		"reading": {
+			"kicker": "Mode d’emploi",
+			"title": "Ce que montrent les dessins.",
+			"lead": "Chaque dessin montre ce que donnent les touches seules. Tout est comparé à la version juste avant, sur le même clavier.",
+			"changed": "Un bord épais et un point : la touche donne autre chose.",
+			"layer": "Un bord en tirets : la touche n’a changé qu’avec Maj ou AltGr.",
+			"source": "Les caractères viennent du fichier de chaque version. Les mots viennent du nom de ce fichier, ou de la comparaison elle-même. Une date n’est donnée que si le projet l’a notée."
+		},
+		"index": "Aller à une série",
+		"series": {
+			"optimot": {
+				"kicker": "Avant",
+				"title": "Sept étapes à partir d’Optimot.",
+				"lead": "Optimot est une disposition française de Patrick Jamet, dont ces sept brouillons portent le nom. Il n’en reste que des images : les touches montrées ici en ont été recopiées. Un seul signe n’a pas pu être lu avec certitude, sur la touche du 7."
+			},
+			"optim7_ergodox": {
+				"kicker": "Optim7 sur l’ErgoDox",
+				"title": "Trente-sept brouillons sur un clavier en deux parties.",
+				"lead": "Optim7 est le premier nom du projet. L’ErgoDox a des touches pour les pouces, et les brouillons s’en servent."
+			},
+			"optim7_iso": {
+				"kicker": "Optim7 sur un clavier ordinaire",
+				"title": "Les mêmes brouillons, sur un clavier ISO.",
+				"lead": "Toutes les versions n’ont pas été dessinées pour ce clavier. Les deux derniers fichiers n’ont pas de numéro : ils ne sont donc comparés à rien."
+			},
+			"tests": {
+				"kicker": "Versions d’essai",
+				"title": "De la 1.0.1 à la 1.0.19.",
+				"lead": "Quelques lettres bougent encore d’une version d’essai à l’autre."
+			},
+			"released": {
+				"kicker": "Ouverte à tous",
+				"title": "Les versions publiées.",
+				"lead": "La première version publique est la 1.1, en octobre 2024. Le journal des versions dit pourquoi chacune a changé.",
+				"link": "Ce qui a changé à chaque version, et pourquoi"
+			}
+		},
+		"names": {
+			"optimot": "Optimot, brouillon {version}",
+			"optim7_ergodox": "Optim7, version {version}",
+			"optim7_iso": "Optim7 ISO, version {version}",
+			"tests": "Version {version}",
+			"released": "Version {version}"
+		},
+		"unnumbered": "Optim7 ISO, sans numéro",
+		"unnumbered_full": "Optim7 ISO, sans numéro, « full »",
+		"better": "Optim7 ISO, version 26, second fichier",
+		"warned": "Le nom de son fichier la signale comme un problème.",
+		"first": "La première sur ce clavier : il n’y a rien à quoi la comparer.",
+		"alone": "Sans numéro de version, elle n’est comparée à rien.",
+		"moved": "Déplacés :",
+		"added": "Nouveaux sur une touche seule :",
+		"removed": "Absents des touches seules :",
+		"same_letters": "Aucun caractère des touches seules ne change de place.",
+		"unchanged": "Ces couches sont les mêmes que dans la version d’avant.",
+		"board": "Le clavier de : {name}",
+		"half": {
+			"left": "moitié gauche",
+			"right": "moitié droite"
+		},
+		"changes": {
+			"one": "La touche qui a changé",
+			"other": "Les {count} touches qui ont changé"
+		},
+		"key": "Touche",
+		"before": "Avant",
+		"after": "Après",
+		"nothing": "rien",
+		"unreadable": "signe illisible",
+		"place": "{row}, touche {rank}",
+		"rows": {
+			"digits": "Rangée des chiffres",
+			"top": "Rangée du haut",
+			"home": "Rangée de repos",
+			"bottom": "Rangée du bas",
+			"last": "Dernière rangée",
+			"thumb": "Touches de pouce"
+		},
+		"order": "Avant et après : la touche seule, avec Maj, avec AltGr, puis avec les deux. Les touches sont comptées depuis la gauche, Tab et Maj comprises.",
+		"measures": {
+			"sfb": "de paires tapées par un seul doigt",
+			"roll_in": "de roulements vers l’intérieur"
+		},
+		"measured": "Mesuré sur un million de phrases de Wikipédia en français, sur un clavier ISO. L’analyseur ne donne pas ici de mesure pour les brouillons sur ErgoDox.",
+		"link": "L’histoire, version après version",
+		"place_left": "{row} à gauche, touche {rank}",
+		"place_right": "{row} à droite, touche {rank}"
 	}
 }

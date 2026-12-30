@@ -1,0 +1,381 @@
+// apps/site/src/web/lib/server/layout_history.server.js
+
+/**
+ * ==============================================================================
+ * MODULE: Layout History
+ * DESCRIPTION:
+ * The road from Optimot and Optim7 to today's Ergopti, one step per version:
+ * its keyboard with the changed keys marked, what moved, and what our analyzer
+ * measures on it.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Every character comes from the version's own file: the drafts' .keylayout
+ *    and drafts.json, the KLAnext files of the test versions, the released
+ *    .keylayout files. What changed is computed from two of them.
+ * 2. A step is compared with the one before it on the same keyboard only: an
+ *    ErgoDox and an ISO keyboard do not have the same keys.
+ * 3. A .keylayout says nothing of Tab or Shift, so these keys are compared only
+ *    where both files name them.
+ * ==============================================================================
+ */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import {
+	buildViewModel,
+	deadKeyText,
+	getGeometry,
+	LEGENDS,
+	parseKeylayout,
+	renderSvg
+} from '@ergopti/keyviz';
+import { translator } from '../i18n/index.js';
+import notes from '../../content/data/catalog/layout_history_notes.json';
+import { analyzer } from './analyzer.server.js';
+import { repoPaths } from './driver-files.server.js';
+import { keyboardWords } from './keyboard-words.server.js';
+import { pictureOf } from './layout-keys.server.js';
+
+const load = createRequire(repoPaths.abs('tools.lib', 'package.json'));
+const drafts = load('./layouts/layout_drafts.cjs');
+const { Composer, TABLE } = load('./layouts/layout-composer.cjs').loadComposer();
+const { engine, tables } = analyzer;
+/** The text every version is measured on: a million sentences of the French Wikipedia. */
+const ngrams = engine.prepareNgrams(tables.fr_wikipedia_1m);
+
+/** The analyzer's measures a step shows. */
+const MEASURES = ['sfb', 'roll_in'];
+const LAYERS = ['base', 'shift', 'option', 'shift_option'];
+const CONVENTION = 'iso';
+
+/** KLAnext's ErgoDox keys, by number, on keyviz's drawing. */
+const ERGODOX_KEYS = [
+	['Backquote', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'L_I0'],
+	['R_I0', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'],
+	['Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'L_I1'],
+	['R_I1', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft'],
+	['CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'],
+	['KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'],
+	['ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'L_I2'],
+	['R_I2', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash', 'ShiftRight'],
+	['L_B0', 'L_B1', 'L_B2', 'L_B3', 'L_B4'],
+	['R_B4', 'R_B3', 'R_B2', 'R_B1', 'R_B0'],
+	['L_T0', 'L_T1', 'L_T3', 'L_T4', 'L_T2', 'L_T5'],
+	['R_T1', 'R_T0', 'R_T2', 'R_T5', 'R_T4', 'R_T3']
+];
+/** KLAnext's ISO keys that type nothing, by number; the others come from its board table. */
+const ISO_FUNCTIONS = {
+	13: 'Backspace',
+	41: 'ShiftLeft',
+	53: 'ShiftRight',
+	54: 'ControlLeft',
+	55: 'MetaLeft',
+	56: 'AltLeft',
+	58: 'AltRight',
+	59: 'MetaRight',
+	60: 'ContextMenu'
+};
+const ISO_ROW_SIZES = [14, 14, 13, 13, 8];
+const ROWS = ['digits', 'top', 'home', 'bottom', 'last', 'thumb'];
+
+/** Where each key of a board is, in KLAnext's order: its id on the drawing, its row, its half, its rank. */
+const BOARDS = {
+	ergodox: {
+		kla: 'ergodox',
+		places: ERGODOX_KEYS.flatMap((ids, line) =>
+			ids.map((id, i) => ({
+				id,
+				row: ROWS[Math.floor(line / 2)],
+				half: line % 2 ? 'right' : 'left',
+				rank: i + 1
+			}))
+		)
+	},
+	iso: {
+		kla: 'european',
+		places: ISO_ROW_SIZES.flatMap((size, line) =>
+			Array.from({ length: size }, (_, i) => ({ row: ROWS[line], rank: i + 1 }))
+		).map((place, number) => ({
+			...place,
+			id: drafts.formats.KLA_KEYS.european[number] ?? ISO_FUNCTIONS[number]
+		}))
+	}
+};
+
+/** The signs KLAnext draws for keys that type nothing, by keyviz's legend. */
+const SIGNS = new Map(
+	['arrow_left', 'arrow_right', 'arrow_up', 'arrow_down', 'page_up', 'page_down', 'home', 'end']
+		.concat('command', 'delete')
+		.map((id) => [LEGENDS[id].symbol, id])
+);
+const SPACE = LEGENDS.space.symbol;
+const UNKNOWN = 'unknown';
+
+/** What a key shows for a text: a dead key as its accent, one space of any kind as its sign. */
+const shown = (text) => (/^\s$/u.test(text) ? SPACE : deadKeyText(text.trim()));
+
+/** A cell of a KLAnext file: a text, a function, nothing, or a sign nobody could read. */
+function sourceCell(value) {
+	if (value === null) return { unknown: true };
+	if (value === undefined || value === drafts.NOTHING) return null;
+	const action = drafts.ACTIONS[value];
+	if (action) return { action: action.replace(/_right$/, '') };
+	const text = String.fromCodePoint(value);
+	return SIGNS.has(text) ? { action: SIGNS.get(text) } : { text: shown(text) };
+}
+
+/** The keys of a released .keylayout; one it says nothing of is undefined. */
+function releasedKeys(model) {
+	return BOARDS.iso.places.map(({ id }) => {
+		const key = model.keys[id];
+		if (!key || Object.values(key).some(({ kind }) => kind === 'control')) return undefined;
+		return LAYERS.map((layer) => {
+			const cell = key[layer];
+			return cell ? { text: shown(cell.text ?? cell.terminator) } : null;
+		});
+	});
+}
+
+/** One cell as a word to compare. */
+const said = (cell) => (cell ? (cell.unknown ? UNKNOWN : (cell.text ?? `<${cell.action}>`)) : '');
+
+/** What our analyzer measures on a layout it can type whole. */
+function measuresOf(layout) {
+	const { incomplete, metrics } = engine.analyse(engine.layoutFromRows(layout), ngrams, {});
+	if (incomplete) return undefined;
+	return MEASURES.map((id) => ({
+		id,
+		value: Number(metrics[id].toFixed(engine.metricDigits(id))) / 100,
+		digits: engine.metricDigits(id)
+	}));
+}
+/** A .keylayout as the analyzer takes it. */
+const analyzed = (text, id) =>
+	drafts.formats.fromKeylayout(text, id, CONVENTION, {
+		composer: Composer,
+		table: TABLE,
+		analysis: engine
+	}).layout;
+
+/** The drafts, in the order of drafts.json. */
+async function draftSteps() {
+	const reader = await drafts.loadReader();
+	const data = drafts.loadData();
+	return data.drafts.map((draft) => {
+		const { cells } = drafts.readDraft(draft, data, reader);
+		const text = () => readFileSync(drafts.fileOf(draft.id), 'utf8');
+		return {
+			id: draft.id,
+			series: draft.transcribed ? 'optimot' : `optim7_${draft.board}`,
+			board: draft.board,
+			version: draft.version,
+			warned: Boolean(draft.warning),
+			keys: cells.map((row) => row.map(sourceCell)),
+			measures: draft.board === 'iso' ? measuresOf(analyzed(text(), draft.id)) : undefined
+		};
+	});
+}
+
+const TEST_VERSION = /^ergopti\.v(1\.0\.(\d+))\.fr\.iso\.json$/;
+
+/** The test versions, before the first public one: KLAnext files the site also serves. */
+function testSteps() {
+	const folder = repoPaths.abs('layouts.web', 'kla_iso');
+	return readdirSync(folder)
+		.map((file) => TEST_VERSION.exec(file))
+		.filter(Boolean)
+		.sort((a, b) => a[2] - b[2])
+		.map(([file, version]) => {
+			const source = JSON.parse(readFileSync(join(folder, file), 'utf8'));
+			return {
+				id: `ergopti_v${version}`,
+				series: 'tests',
+				board: 'iso',
+				version,
+				keys: drafts.facts(source).cells.map((row) => row.map(sourceCell)),
+				measures: measuresOf(drafts.formats.fromKla(source).layout)
+			};
+		});
+}
+
+const RELEASED = /^Ergopti_v([\d.]+)\.(keylayout|bundle)$/;
+/** The month of the versions the changelog dates (learn/blog/what-changed-in-each-ergopti-version). */
+const DATES = Object.freeze({ '2.2.0': '2025-10', '2.2.1': '2026-01' });
+
+/** The released versions, from their own .keylayout files. */
+function releasedSteps() {
+	const inside = (folder, version) =>
+		join(folder, 'Contents', 'Resources', `Ergopti_v${version.replaceAll('.', '_')}.keylayout`);
+	return ['layouts.macos_archive', 'layouts.macos_bundles']
+		.flatMap((place) => {
+			const folder = repoPaths.abs(place);
+			return readdirSync(folder)
+				.map((file) => RELEASED.exec(file))
+				.filter(Boolean)
+				.map(([file, version, kind]) => ({
+					version,
+					file: kind === 'bundle' ? inside(join(folder, file), version) : join(folder, file)
+				}));
+		})
+		.sort((a, b) => a.version.localeCompare(b.version, 'en', { numeric: true }))
+		.map(({ version, file }) => {
+			const text = readFileSync(file, 'utf8');
+			const id = `ergopti_v${version}`;
+			return {
+				id,
+				series: 'released',
+				board: 'iso',
+				version,
+				date: DATES[version],
+				keys: releasedKeys(parseKeylayout(text, { convention: CONVENTION })),
+				measures: measuresOf(analyzed(text, id.replaceAll('.', '_')))
+			};
+		});
+}
+
+/** The keys two versions of one board differ on. */
+function changedKeys(before, after) {
+	return after.keys.flatMap((row, number) => {
+		const former = before.keys[number];
+		if (!row || !former) return [];
+		const layers = LAYERS.filter((_, layer) => said(row[layer]) !== said(former[layer]));
+		return layers.length > 0 ? [{ number, former, row, base: layers[0] === LAYERS[0] }] : [];
+	});
+}
+
+/** Where each character typed alone is. */
+const placesOf = ({ keys }) =>
+	new Map(keys.flatMap((row, number) => (row?.[0]?.text ? [[row[0].text, number]] : [])));
+
+/** The characters typed alone that moved, came and went, each in the order of its keyboard. */
+function movements(before, after) {
+	const [from, to] = [placesOf(before), placesOf(after)];
+	return {
+		moved: [...to.keys()].filter((text) => from.has(text) && from.get(text) !== to.get(text)),
+		added: [...to.keys()].filter((text) => !from.has(text)),
+		removed: [...from.keys()].filter((text) => !to.has(text))
+	};
+}
+
+/** A geometry whose keys show only what the version's file says. */
+const bare = (geometry) => ({
+	...geometry,
+	keys: geometry.keys.map(({ legend: _legend, code: _code, ...key }) => key)
+});
+const GEOMETRIES = { ergodox: bare(getGeometry('ergodox')), iso: getGeometry('iso') };
+/** The halves of a split keyboard, drawn apart: side by side, or one above the other on a phone. */
+const HALVES = { ergodox: [['left'], ['right']], iso: [undefined] };
+
+/** The keyboard of a step, its changed keys marked by an edge and a dot, not by a color alone. */
+function drawingsOf({ id, board, keys }, changes) {
+	const changed = new Map(changes.map(({ number, base }) => [number, base]));
+	const model = {
+		name: id,
+		convention: CONVENTION,
+		layers: ['base'],
+		combinations: {},
+		deadKeys: {},
+		unmappedCodes: [],
+		keys: {}
+	};
+	const [remap, custom] = [{}, {}];
+	for (const [number, { id: key }] of BOARDS[board].places.entries()) {
+		const cell = keys[number]?.[0];
+		if (keys[number]) remap[key] = key;
+		if (cell?.text) model.keys[key] = { base: { kind: 'text', text: cell.text } };
+		const mark =
+			changed.has(number) &&
+			(changed.get(number) ? { classes: ['changed'], badge: '•' } : { classes: ['changed-layer'] });
+		if (cell?.action || mark)
+			custom[key] = { ...(cell?.action && { legend: cell.action }), ...mark };
+	}
+	return HALVES[board].map((hands, half) => {
+		const view = buildViewModel(model, GEOMETRIES[board], {
+			single: 'base',
+			remap,
+			keys: custom,
+			hands
+		});
+		return lighter(pictureOf(renderSvg(view, { keyRole: 'img', id: `${id}-${half}` })));
+	});
+}
+
+/** What a letter's drawing repeats on every key, said once on the drawing instead. */
+const COMMON = 'font-size="26.4" text-anchor="middle" dominant-baseline="central"';
+
+/** A drawing with one shape and one legend per key: a page of ninety keyboards cannot carry more. */
+const lighter = (svg) =>
+	svg
+		.replace(/<(?:rect|path) class="keyviz-(?:shadow|top)"[^>]*\/>/g, '')
+		.replace(/<g class="keyviz-button">(.*?)<\/g><g class="keyviz-legends">(.*?)<\/g>/g, '$1$2')
+		.replace(/ keyviz-(?:slot|kind|size|fn)-[a-z_]+/g, '')
+		.replace(
+			/(<text [^>]*?) font-size="26\.4" text-anchor="middle" dominant-baseline="central"/g,
+			'$1'
+		)
+		.replace(/ text-anchor="middle" dominant-baseline="central"/g, '')
+		.replace('<svg ', `<svg ${COMMON} `);
+
+/** Every step, once for both languages. */
+const steps = (async () => {
+	const all = [...(await draftSteps()), ...testSteps(), ...releasedSteps()];
+	const ids = new Set(all.map(({ id }) => id));
+	for (const id of Object.keys(notes))
+		if (!ids.has(id)) throw new Error(`layout history: a note names no version, ${id}`);
+	return all.map((step, index) => {
+		const compared = previousOf(all, index);
+		const changes = compared ? changedKeys(compared, step) : [];
+		return { ...step, changes, compared, moves: compared && movements(compared, step) };
+	});
+})();
+
+/**
+ * The nearest earlier step on the same keyboard. A file without a version has no
+ * place in the order: it is compared with nothing, and nothing with it.
+ */
+function previousOf(all, index) {
+	const { board, version } = all[index];
+	if (version === null) return undefined;
+	return all.slice(0, index).findLast((step) => step.board === board && step.version !== null);
+}
+
+/**
+ * The history, series by series.
+ * @param {string} language The language of the page.
+ * @returns {Promise<{series: {id: string, steps: object[]}[], count: number}>} Each step with its
+ *   drawings, its note, what moved and its changed keys.
+ */
+export async function layoutHistory(language) {
+	const all = await steps;
+	const { t } = translator(language);
+	const legends = keyboardWords(language)?.legends ?? {};
+	const word = (cell) => {
+		if (cell.unknown) return t('history.unreadable');
+		return cell.text ?? legends[cell.action] ?? LEGENDS[cell.action].name;
+	};
+	const written = (row) => row.filter(Boolean).map(word).join(' ');
+	const series = Map.groupBy(all, (step) => step.series);
+	return {
+		count: all.length,
+		series: [...series].map(([id, members]) => ({
+			id,
+			steps: members.map((step) => ({
+				id: step.id,
+				version: step.version,
+				date: step.date,
+				board: step.board,
+				warned: step.warned,
+				note: notes[step.id]?.[language],
+				compared: step.compared && { series: step.compared.series, version: step.compared.version },
+				moves: step.moves,
+				measures: step.measures,
+				drawings: drawingsOf(step, step.changes),
+				changes: step.changes.map(({ number, former, row }) => {
+					const { row: line, half, rank } = BOARDS[step.board].places[number];
+					return { line, half, rank, before: written(former), after: written(row) };
+				})
+			}))
+		}))
+	};
+}

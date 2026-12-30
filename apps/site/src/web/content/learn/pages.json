@@ -2,6 +2,10 @@
 	"$comment": "Product pages the Learn content may link to as [text](page:<id>). The renderer maps each id to the route of the current locale; the lead owns the routes and updates them here when a page moves.",
 	"home": { "route": "/", "title": "Ergopti home page" },
 	"ergopti": { "route": "/ergopti", "title": "The Ergopti layout" },
+	"ergopti-history": {
+		"route": "/ergopti/history",
+		"title": "The history of Ergopti, version by version"
+	},
 	"ergopti-plus": { "route": "/ergopti/plus", "title": "What Ergoptia adds to Ergopti" },
 	"ergopti-installation": {
 		"route": "/download",

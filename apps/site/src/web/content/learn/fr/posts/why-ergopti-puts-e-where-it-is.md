@@ -2,7 +2,7 @@
 type: post
 slug: why-ergopti-puts-e-where-it-is
 locale: fr
-translates: 'ae3a1e5b9e40'
+translates: '6431a73c1a30'
 title: Pourquoi Ergopti place le E sur le majeur et non sur l’index
 summary: Le E est la lettre la plus fréquente en français et en anglais, mais Ergopti le place sous le majeur gauche, pas sous l’index, plus fort. L’auteur donne trois raisons, moins de paires de même doigt, de meilleurs roulements et un index moins chargé, et dit ce qu’il y perd. Ce billet distingue ce qui est écrit du reste.
 description: Pourquoi Ergopti met le E sous le majeur gauche et les voyelles à gauche, d’après les notes de l’auteur et les anciens fichiers de la disposition.
@@ -130,7 +130,8 @@ aux raccourcis comme Ctrl+C, sont racontées dans
 
 Ergopti s’est d’abord appelée **Optim7**, un ensemble de variantes
 d’[Optimot](https://optimot.fr) (voir [Comment Ergopti est née](post:how-ergopti-began)). Le dépôt
-conserve de nombreux fichiers d’Optim7 dans `packages/layout/layouts/docs/history/`. Leurs noms et
+conserve de nombreux fichiers d’Optim7, que
+[l’histoire d’Ergopti](page:ergopti-history) dessine un par un. Leurs noms et
 leur contenu ajoutent quelques faits :
 
 - Dans les fichiers ISO archivés, le E est sur la touche de repos du majeur gauche dans toutes les

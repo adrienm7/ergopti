@@ -120,6 +120,7 @@
 	<p class="next-page actions">
 		<a class="more" {...link(ROUTES.compromises)}>{t('layout.honest.compromises')}</a>
 		<a class="more" {...link(ROUTES.notFor)}>{t('layout.honest.not_for')}</a>
+		<a class="more" {...link(ROUTES.layoutHistory)}>{t('history.link')}</a>
 	</p>
 </Section>
 

@@ -2893,5 +2893,98 @@
 			},
 			"plus": "{@layout_plus}"
 		}
+	},
+	"history": {
+		"title": "The history of {@layout}, version by version",
+		"description": "Every version that led to {@layout}, from the Optimot and Optim7 drafts to today: the keyboard at each step, the keys that changed and what the analyzer measures.",
+		"heading": "{@layout}, step by step.",
+		"lead": "{count} versions led here. At each one: the keyboard, the keys that changed and what moved.",
+		"reading": {
+			"kicker": "How to read",
+			"title": "What the drawings show.",
+			"lead": "Each drawing shows what the keys type alone. Everything is compared with the version just before on the same keyboard.",
+			"changed": "A thick edge and a dot: the key types something else.",
+			"layer": "A dashed edge: the key changed only with Shift or AltGr.",
+			"source": "The characters come from each version’s own file. Its words come from the name of that file, or from the comparison itself. A date is given only where the project recorded one."
+		},
+		"index": "Go to a series",
+		"series": {
+			"optimot": {
+				"kicker": "Before",
+				"title": "Seven steps from Optimot.",
+				"lead": "Optimot is a French layout by Patrick Jamet, whose name these seven drafts carry. They exist only as pictures, so the keys here were transcribed from them. One sign could not be read for certain, on the key of the 7."
+			},
+			"optim7_ergodox": {
+				"kicker": "Optim7 on the ErgoDox",
+				"title": "Thirty-seven drafts on a split keyboard.",
+				"lead": "Optim7 was the first name of the project. The ErgoDox has keys for the thumbs, and the drafts use them."
+			},
+			"optim7_iso": {
+				"kicker": "Optim7 on an ordinary keyboard",
+				"title": "The same drafts, on an ISO keyboard.",
+				"lead": "Not every version was drawn for this keyboard. The last two files carry no version number, so they are compared with nothing."
+			},
+			"tests": {
+				"kicker": "Test versions",
+				"title": "From 1.0.1 to 1.0.19.",
+				"lead": "A few letters still move from one test version to the next."
+			},
+			"released": {
+				"kicker": "Open to everyone",
+				"title": "The published versions.",
+				"lead": "The first public version was 1.1, in October 2024. The changelog tells why each one changed.",
+				"link": "What changed in each version, and why"
+			}
+		},
+		"names": {
+			"optimot": "Optimot, draft {version}",
+			"optim7_ergodox": "Optim7, version {version}",
+			"optim7_iso": "Optim7 ISO, version {version}",
+			"tests": "Version {version}",
+			"released": "Version {version}"
+		},
+		"unnumbered": "Optim7 ISO, without a number",
+		"unnumbered_full": "Optim7 ISO, without a number, « full »",
+		"better": "Optim7 ISO, version 26, second file",
+		"warned": "The name of its file marks it as a problem.",
+		"first": "The first one on this keyboard: there is nothing to compare it with.",
+		"alone": "No version number: it is compared with nothing.",
+		"moved": "Moved:",
+		"added": "New without a modifier:",
+		"removed": "No longer typed alone:",
+		"same_letters": "No character typed alone changes places.",
+		"unchanged": "These layers are the same as in the version before.",
+		"board": "The keyboard of {name}",
+		"half": {
+			"left": "left half",
+			"right": "right half"
+		},
+		"changes": {
+			"one": "The key that changed",
+			"other": "The {count} keys that changed"
+		},
+		"key": "Key",
+		"before": "Before",
+		"after": "After",
+		"nothing": "nothing",
+		"unreadable": "unreadable sign",
+		"place": "{row}, key {rank}",
+		"rows": {
+			"digits": "Number row",
+			"top": "Top row",
+			"home": "Home row",
+			"bottom": "Bottom row",
+			"last": "Last row",
+			"thumb": "Thumb keys"
+		},
+		"order": "Before and after: the key alone, with Shift, with AltGr, then with both. Keys are counted from the left, Tab and Shift included.",
+		"measures": {
+			"sfb": "pairs typed by one finger",
+			"roll_in": "inward rolls"
+		},
+		"measured": "Measured on a million sentences of the French Wikipedia, on an ISO keyboard. The analyzer has no measure here for the ErgoDox drafts.",
+		"link": "The history, version by version",
+		"place_left": "{row} on the left, key {rank}",
+		"place_right": "{row} on the right, key {rank}"
 	}
 }

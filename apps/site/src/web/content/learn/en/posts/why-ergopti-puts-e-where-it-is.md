@@ -61,12 +61,8 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml
     publisher: Ergopti repository
     accessed: 2026-12-21
-  - title: Archived Optim7 layout files (ErgoDox)
-    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/ergodox
-    publisher: Ergopti repository
-    accessed: 2026-12-21
-  - title: Archived Optim7 layout files (ISO)
-    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/0_old/iso
+  - title: Archived Optim7 layout files (ErgoDox and ISO)
+    url: https://github.com/adrienm7/ergopti/tree/dev/packages/layout/layouts/docs/history/layout_drafts
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Optimot
@@ -217,7 +213,8 @@ that split, and its cost for shortcuts such as Ctrl+C, are told in
 Ergopti began as **Optim7**, a set of variants of
 [Optimot](https://optimot.fr) (see [How Ergopti began](post:how-ergopti-began)).
 The repository
-keeps many Optim7 layout files in `packages/layout/layouts/docs/history/`. Their names and
+keeps many Optim7 layout files, and
+[the history of Ergopti](page:ergopti-history) draws them one by one. Their names and
 contents add a few facts:
 
 - In the archived ISO files, E is on the left middle finger's home key in
