@@ -117,11 +117,39 @@ check('both workflows run the same build and publication actions', () => {
 			.actions()
 			.map((entry) => entry.rel)
 			.sort(),
-		// Wine loads the driver for a test and the upload keeps evidence; no package comes from them.
-		[...Object.values(ACTIONS), ACTION('install-wine'), ACTION('upload-artifact')]
+		// These prepare a runner or keep evidence; no package comes from them.
+		[
+			...Object.values(ACTIONS),
+			...['install-android-tools', 'install-wine', 'upload-artifact'].map(ACTION)
+		]
 			.map((action) => `${action.slice(2)}/action.yml`)
 			.sort()
 	);
+});
+
+check('the loader follows an action that runs another, and refuses one that runs itself', () => {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pipeline-'));
+	const write = (rel, text) => {
+		fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+		fs.writeFileSync(path.join(root, rel), text);
+	};
+	const action = (name, step) =>
+		write(
+			`${ACTION(name).slice(2)}/action.yml`,
+			`runs:\n  using: composite\n  steps:\n    - name: From ${name}\n      ${step}\n`
+		);
+	try {
+		const job = `  a:\n    steps:\n      - uses: ${ACTION('outer')}\n`;
+		write(WORKFLOW('ci.yml'), `jobs:\n${job}  b:\n    uses: ./${WORKFLOW('ci-other.yml')}\n`);
+		write(WORKFLOW('ci-other.yml'), `jobs:\n${job.replace('  a:', '  c:')}`);
+		action('outer', `uses: ${ACTION('inner')}`);
+		action('inner', 'run: echo inner');
+		assert.match(pipeline.open(root).job('a'), /From outer[^]*From inner[^]*echo inner/);
+		action('inner', `uses: ${ACTION('outer')}`);
+		assert.throws(() => pipeline.open(root).job('a'), /an action runs itself/);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
 });
 
 check('neither caller keeps a copy of a shared step', () => {

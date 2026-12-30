@@ -26,7 +26,8 @@ jobs:
   build:
     name: Build the app and the probe
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The slowest index and every try of the archives, then the build
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,12 +45,11 @@ jobs:
           path: ${{ env.ANDROID_LIBRARIES }}
           key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
-      - name: Install the build tools and the packages
-        run: |
-          set -euo pipefail
-          read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
-          sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
-          npm ci --ignore-scripts
+      - name: Install the build tools
+        uses: ./.github/actions/install-android-tools
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
 
       - name: Build both with one key of their own
         run: |

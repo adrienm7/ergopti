@@ -1,0 +1,63 @@
+# .github/actions/install-android-tools/action.yml
+#
+# The Ubuntu packages that build the Android keyboard. On 2026-12-30 the mirror
+# all but stopped in the middle of an archive of 14 MB: the ten minutes of its
+# first try took those of the job, and nothing was tried on a phone. A try is
+# therefore short here, and the next one goes on from where it stopped. The
+# archives are kept between runs, as those of install-wine are, and reused only
+# when they match the signed index.
+# The caller checks out the source and sets Node up.
+
+name: Install the Android build tools
+description: Installs the packages that build the Android keyboard, from cached, signed archives.
+
+runs:
+  using: composite
+  steps:
+    - name: Create the Ubuntu archive cache directory
+      shell: bash
+      run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
+
+    - name: Restore the Ubuntu archive cache
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ubuntu-apt-debs-android-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+        restore-keys: ubuntu-apt-debs-android-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Prepare the Ubuntu archive cache
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache=/var/cache/ergopti-ubuntu-apt-debs
+        mkdir -p "$cache/used"
+        mv "$cache/used" "$cache/restored"
+        mkdir "$cache/used"
+        echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"
+
+    - name: Install the packages of the Android build
+      shell: bash
+      run: |
+        set -euo pipefail
+        read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" --download-attempt-seconds=150 -y --no-install-recommends "${packages[@]}"
+
+    - name: Name the used Ubuntu archive set
+      id: used
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        used=/var/cache/ergopti-ubuntu-apt-debs/used
+        count="$(find "$used" -maxdepth 1 -name '*.deb' | wc -l)"
+        digest="$(find "$used" -maxdepth 1 -name '*.deb' -printf '%f %s\n' | sort | sha256sum | cut -c1-16)"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
+        echo "key=ubuntu-apt-debs-android-${{ runner.os }}-${{ runner.arch }}-$digest" >> "$GITHUB_OUTPUT"
+
+    - name: Save the Ubuntu archive cache
+      if: ${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}
+      uses: actions/cache/save@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ${{ steps.used.outputs.key }}
