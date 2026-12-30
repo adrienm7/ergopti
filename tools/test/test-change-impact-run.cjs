@@ -21,6 +21,7 @@ const Impact = require('../ci/scope/change-impact.cjs');
 const { carriedNames } = require('../ci/scope/change-impact.cjs');
 const UnitScope = require('../ci/scope/unit-scope.cjs');
 const CommonScope = require('../ci/scope/common-scope.cjs');
+const { rel } = require('#paths');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 
@@ -160,6 +161,7 @@ function complete() {
 	assert.match(result.summary[0], new RegExp('\\| Common checks \\| every lot \\| every lot: '));
 }
 
+const PHONES = { android: 'Android app', ios: 'iOS keyboard' };
 const PULL = {
 	CI_EVENT: 'pull_request',
 	CI_REF: 'refs/pull/1/merge',
@@ -177,6 +179,10 @@ function nothingChanged() {
 		assert.equal(result.out['lane_' + lane], 'false');
 		assert.equal(result.out['tail_' + lane], 'false');
 		assert.equal(result.out['unit_rows_' + lane], 'full');
+	}
+	for (const phone of Object.keys(PHONES)) {
+		assert.equal(result.out[phone], 'false');
+		assert.ok(result.log.includes(`${PHONES[phone]} skipped: no change since ${'b'.repeat(12)}.`));
 	}
 	assert.equal(result.out.common_site, 'false');
 	// A pull request never deploys, so it names no run to reuse.
@@ -204,6 +210,23 @@ function oneLaneChanged() {
 	assert.equal(result.out.common_site, 'false');
 	assert.match(result.summary[0], /Features touched: hotstrings\./);
 	assert.match(result.log.at(-1), /^Common site chain skipped: 1 file\(s\) since b{12}|reaches/);
+}
+
+/** A phone keyboard runs for the files that reach it alone, and names the first. */
+function onePhoneChanged() {
+	const since = '1 file(s) since ' + 'b'.repeat(12);
+	for (const [phone, other, tree] of [
+		['android', 'ios', rel('ergoptia.android')],
+		['ios', 'android', rel('ergoptia.ios')]
+	]) {
+		const file = tree + '/src/a.txt';
+		const result = run(PULL, repository([file]));
+		assert.deepEqual([result.out[phone], result.out[other]], ['true', 'false']);
+		const said = (name) => result.log.find((line) => line.startsWith(PHONES[name]));
+		assert.equal(said(phone), `${PHONES[phone]} runs: ${file} — ${since}.`);
+		assert.equal(said(other), `${PHONES[other]} skipped: ${since}.`);
+		assert.deepEqual(result.lanes, { windows: false, macos: false, linux: false });
+	}
 }
 
 /** A lane the manual choice left out stays out whatever changed. */
@@ -235,6 +258,7 @@ refusals();
 complete();
 nothingChanged();
 oneLaneChanged();
+onePhoneChanged();
 unselected();
 redNames();
 console.log('Change impact run outputs: passed.');
