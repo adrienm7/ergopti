@@ -172,9 +172,7 @@ curl_resilient() {
 # Downloads a large archive into the file named by "-o", resuming the bytes a
 # previous attempt already wrote. The caller verifies the complete file.
 curl_resumable() {
-	local replace_owner=0
-	if [ "${1:-}" = --replace-owner ]; then replace_owner=1; shift; fi
-	local command=(curl -LsSf \
+	curl -LsSf \
 		--connect-timeout "$CURL_CONNECT_TIMEOUT_SEC" \
 		--speed-limit "$CURL_STALL_BYTES_PER_SEC" \
 		--speed-time "$CURL_STALL_SEC" \
@@ -183,9 +181,7 @@ curl_resumable() {
 		--retry-max-time "$CURL_RETRY_MAX_TIME_SEC" \
 		--retry-all-errors \
 		--continue-at - \
-		"$@")
-	if [ "$replace_owner" -eq 1 ]; then exec "${command[@]}"; fi
-	"${command[@]}"
+		"$@"
 }
 
 # A bundle download crosses the signed native request boundary for each full
@@ -518,9 +514,18 @@ managed_bootstrap_download() {
 	# A manual checkout has no signed request worker. Preserve the existing
 	# direct/static/environment implementation, but never pretend it reads PAC.
 	if [ -x /usr/sbin/scutil ]; then apply_system_network opaque || return $?; fi
-	if [ "$transfer" = resilient ]; then curl_resilient -o "$output" "$url"; return $?; fi
-	if [ "$replace_owner" = --replace-owner ]; then curl_resumable --replace-owner -o "$output" "$url"; return $?; fi
-	curl_resumable -o "$output" "$url"
+	if [ "$transfer" = resilient ]; then
+		curl_resilient -o "$output" "$url" || return $?
+	else
+		curl_resumable -o "$output" "$url" || return $?
+	fi
+	# The native worker checks what it receives; curl writes whatever answered.
+	# A file that is not the pinned one never reaches the caller.
+	if [ "$(sha256_file_digest "$output")" != "$digest" ]; then
+		rm -f "$output"
+		log_error "The file $url served does not match its pinned SHA-256. It was removed."
+		return 1
+	fi
 }
 
 # Loopback hosts never go through a relay: a relay variable without them

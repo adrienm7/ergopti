@@ -1,0 +1,219 @@
+// tools/test/lib/macos_uv_host.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: A Private Mac For The Python Runtime Installers
+ * DESCRIPTION:
+ * The AI installers of macOS (ensure-mlx-deps.sh, ensure-mtplx-deps.sh and the
+ * native Python bootstrap) build a Python environment with uv. This module lays
+ * their folder out as the bundle does and gives them a uv, a processor and
+ * network settings of the test's choosing.
+ *
+ * FEATURES & RATIONALE:
+ * 1. A program of the fixture says in a comment which processor it is built
+ *    for: « # built for x86_64 » reads as a Mach-O of that processor. Started,
+ *    each notes its own path, so a test proves that none was.
+ * 2. The uv double writes what it was given, its environment included, and
+ *    builds an environment whose Python answers the import check.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { bashExecutable } = require('../../lib/host/git-bash.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
+const { folderName } = require('./app-dirs.cjs');
+const { quote } = require('./macos_script_host.cjs');
+
+const ENGINE = repoPaths.abs('ergoptia.macos', 'ai/engine');
+const ORIGINS = 'core/network/data/route_origins.json';
+const IDENTIFIERS = 'core/text/data/identifiers.sh';
+
+/** A program of the fixture: it notes its start, then runs its body. */
+const program = (host, body = '', built = '') =>
+	`#!/bin/sh\n${built ? `# built for ${built}\n` : ''}printf '%s\\n' "$0" >> ${quote(path.join(host.root, 'started.log'))}\n${body}\n`;
+
+/**
+ * The Python of an environment: it answers the import check, refuses it on
+ * demand, and notes any other program it is given.
+ */
+const environmentPython = (host) =>
+	program(
+		host,
+		`[ "$1" = -c ] || { line=offline; for word in "$@"; do line="$line|$word"; done; printf '%s\\n' "$line" >> ${quote(host.log)}; [ ! -e ${quote(path.join(host.root, 'offline-fails'))} ]; exit; }
+printf '%s\\n' "$2" >> ${quote(path.join(host.root, 'imports.log'))}
+[ ! -e ${quote(path.join(host.root, 'import-refused'))} ] || {
+	echo 'Traceback (most recent call last):' >&2
+	echo "ModuleNotFoundError: No module named 'mlx'" >&2
+	exit 1
+}`
+	);
+
+/** What the uv double does, once it noted its call. */
+const uvBody = (host) => `
+env | grep -E '^(UV_|HTTPS_PROXY|NO_PROXY|VIRTUAL_ENV|PYTHONUNBUFFERED|HF_HUB)' | sort > ${quote(host.root)}/uv-"$1".env
+for refusal in ${quote(host.root)}/uv-"$1"-fails ${quote(host.root)}/uv-"$1-\${2:-}"-fails; do
+	[ -f "$refusal" ] || continue
+	left=$(cat "$refusal")
+	if [ "$left" = 1 ]; then rm "$refusal"; else echo $((left - 1)) > "$refusal"; fi
+	echo 'error: connection reset' >&2
+	exit 2
+done
+case "$1" in
+	--help) [ -e ${quote(host.root)}/uv-is-old ] || echo '      --system-certs' ;;
+	--version) echo 'uv 0.0.0-fixture' ;;
+	venv)
+		mkdir -p "$2/bin" "$2/lib/python3.11/site-packages"
+		echo 'home = /fixture' > "$2/pyvenv.cfg"
+		cp ${quote(host.root)}/environment-python "$2/bin/python"
+		;;
+	sync)
+		if [ -e ${quote(host.root)}/uv-waits ]; then
+			: > ${quote(host.root)}/uv-is-waiting
+			exec sleep 60
+		fi
+		[ ! -e ${quote(host.root)}/uv-resolves ] || echo '# resolved' >> "$3/uv.lock"
+		for name in mlx_lm huggingface_hub jinja2 safetensors truststore; do
+			mkdir -p "$UV_PROJECT_ENVIRONMENT/lib/python3.11/site-packages/$name"
+		done
+		;;
+	python) [ "$2" != find ] || cat ${quote(host.root)}/uv-finds 2>/dev/null || : ;;
+	*) echo "unexpected uv command: $*" >&2; exit 97 ;;
+esac`;
+
+/**
+ * Lays an installer out on a host.
+ * @param {import('./macos_script_host.cjs').MacosScriptHost} host
+ * @param {string} script The installer's file name.
+ * @param {string[]} [others] The sources it needs beside network-retry.sh.
+ */
+function installerOn(host, script, others = []) {
+	const at = (name) => path.join(host.root, name);
+	const folder = 'macos/ai/engine';
+	const natives = {
+		'/usr/bin/uname': host.double('uname', '[ "$1" = -m ] || exit 90\necho arm64'),
+		'/usr/bin/file': host.double(
+			'file',
+			`[ "$1" = -bL ] || exit 90
+[ -e "$2" ] || exit 1
+built=$(sed -n 's/^# built for //p' "$2" | head -n 1)
+if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSIX shell script text'; fi`
+		),
+		'/usr/bin/xattr': host.double('xattr', `[ ! -e ${quote(at('xattr-refuses'))} ] || exit 1`)
+	};
+	const network = {
+		'/usr/sbin/scutil': host.double(
+			'scutil',
+			`[ "$1" = --proxy ] && [ ! -e ${quote(at('scutil-refuses'))} ] || exit 1\ncat ${quote(at('proxy'))}`
+		),
+		'/usr/bin/stat': host.pythonDouble(
+			'stat',
+			'import os, sys\nassert sys.argv[1:3] == ["-f", "%d:%i"]\nseen = os.lstat(sys.argv[3])\nprint(f"{seen.st_dev}:{seen.st_ino}")\n'
+		)
+	};
+	// Some installers put the system folders before the caller's: here, the doubles.
+	natives['/usr/bin:/bin:/usr/sbin:/sbin:$PATH'] = { text: `${host.bin}:$PATH` };
+	natives['/opt/homebrew/bin:/usr/local/bin:'] = { text: `${host.folder('brew')}:${host.bin}:` };
+	host.write('proxy', '<dictionary> {\n}\n');
+	const named = Object.fromEntries(
+		Object.entries({ ...natives, ...network }).filter(([native]) =>
+			[script, ...others].some((name) =>
+				fs.readFileSync(path.join(ENGINE, name), 'utf8').includes(native)
+			)
+		)
+	);
+	host.port(
+		[script, ...others].map((name) => path.join(ENGINE, name)),
+		folder,
+		named
+	);
+	host.port([path.join(ENGINE, 'network-retry.sh')], folder, network);
+	for (const shared of [ORIGINS, IDENTIFIERS])
+		host.write(
+			path.join('common', shared),
+			fs.readFileSync(repoPaths.abs('ergoptia.shared', shared))
+		);
+	host.double('sleep');
+	host.double(
+		'shasum',
+		`[ "$1 $2" = '-a 256' ] || exit 90
+if [ -e ${quote(at('shasum-fails'))} ]; then exit 1; fi
+sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$3") && echo "$sum  $3"`
+	);
+	fs.writeFileSync(at('environment-python'), environmentPython(host), { mode: 0o755 });
+	const lines = (name) =>
+		fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8').split('\n').slice(0, -1) : [];
+	const file = path.join(host.root, folder, script);
+	return {
+		at,
+		file,
+		driver: path.join(host.root, 'macos'),
+		support: path.join(host.home, 'Library/Application Support', folderName('macos')),
+		/** Installs a uv; `built` names its processor. */
+		uv: (target, built) =>
+			host.write(
+				target,
+				program(
+					host,
+					`{ line=uv; for word in "$@"; do line="$line|$word"; done; printf '%s\\n' "$line" >> ${quote(host.log)}; }${uvBody(host)}`,
+					built
+				),
+				0o755
+			),
+		/** Installs a Python; `answer` is the status of its version check. */
+		python: (target, { built = '', answer = 0 } = {}) =>
+			host.write(target, program(host, `exit ${answer}`, built), 0o755),
+		/** Runs the installer. */
+		install: (extra) => host.run(bashExecutable(), [file], extra),
+		/** Starts it in a group of its own, for a signal; answers when uv waits. */
+		interrupt(signal, extra = {}) {
+			host.write('uv-waits', '');
+			const child = spawn(bashExecutable(), [file], {
+				cwd: host.root,
+				detached: true,
+				env: {
+					HOME: host.home,
+					TMPDIR: host.temporary,
+					PATH: `${host.bin}:/usr/bin:/bin`,
+					...extra
+				},
+				stdio: 'ignore'
+			});
+			const ended = new Promise((resolve, reject) => {
+				child.on('error', reject);
+				child.on('exit', (status, by) => resolve(by || status));
+			});
+			const watch = setInterval(() => {
+				if (!fs.existsSync(at('uv-is-waiting'))) return;
+				clearInterval(watch);
+				process.kill(-child.pid, signal);
+			}, 20);
+			return ended.finally(() => clearInterval(watch));
+		},
+		/** The programs of the fixture that were started. */
+		started: () => lines('started.log'),
+		/** What each import check was asked. */
+		imports: () => lines('imports.log'),
+		/** The environment of the last call of one uv command. */
+		handed: (command) =>
+			Object.fromEntries(
+				lines(`uv-${command}.env`).map((line) => line.split(/=(.*)/s).slice(0, 2))
+			),
+		/** The fingerprint of a project. */
+		fingerprint: (project) =>
+			['pyproject.toml', 'uv.lock']
+				.map((name) =>
+					crypto
+						.createHash('sha256')
+						.update(fs.readFileSync(path.join(project, name)))
+						.digest('hex')
+				)
+				.join(':')
+	};
+}
+
+module.exports = { ENGINE, installerOn };
