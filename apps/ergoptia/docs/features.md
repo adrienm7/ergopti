@@ -428,7 +428,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.
+A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed and exported from its own page. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -438,7 +438,7 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 
 ### Copied passwords, for one hour
 
-A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
+A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application. In a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
 - Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
@@ -622,7 +622,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It corrects from the start, in the languages of the computer. The end of a word is offered once that is turned on. Tab accepts it, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before and separates two glued words. It learns those typed, never a password, until that is turned off.
 
 For example: bonjuor becomes “bonjour”.
 
