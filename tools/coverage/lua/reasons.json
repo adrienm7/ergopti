@@ -2,21 +2,9 @@
 	"files": {
 		"{ergoptia.linux}/core/fs/engine/paths.lua": [
 			{
-				"source": "logger().error(LOG, \"Shared tree not found: neither %s nor %s carries %s — the install is incomplete.\",",
+				"source": "logger().error(LOG, \"Shared tree not found: none of %s carries %s — the install is incomplete.\",",
 				"kind": "copied",
 				"reason": "test_paths_shared_root_layouts.lua runs it from a relocated copy of the file, as an installed package does."
-			}
-		],
-		"{ergoptia.linux}/core/network/adapters/curl_http_client.lua": [
-			{
-				"source": "local owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, \"%s\", message) end)",
-				"kind": "unreachable",
-				"reason": "The ledger only reports a settlement observer that raised, and the one given below protects its own calls."
-			},
-			{
-				"source": "local identity_owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, \"%s\", message) end)",
-				"kind": "unreachable",
-				"reason": "The ledger only reports a settlement observer that raised, and the one given below protects its own calls."
 			}
 		],
 		"{ergoptia.linux}/core/process/adapters/sqlite_process_worker.lua": [
@@ -36,11 +24,6 @@
 				"source": "record.release_committed = true",
 				"kind": "unreachable",
 				"reason": "The cleanup already told the layout of the release and marked it, so this second telling never happens."
-			},
-			{
-				"source": "owners[key] = nil; record.closed = true",
-				"kind": "unreachable",
-				"reason": "The caller retires the row when its source is lost, and the emergency stop that follows a refusal cleans the same record."
 			},
 			{
 				"source": "poll  = function() return queue[at + 1] ~= nil end,",
@@ -175,19 +158,9 @@
 				"reason": "An owner that was used is refused by any one of its marks, and all are set together."
 			},
 			{
-				"source": "if stop_idle_waiter(owner) then finish_idle_waiter(owner) end",
-				"kind": "unreachable",
-				"reason": "The settlement observer already released this owner, or does it as soon as the scheduler confirms the stop."
-			},
-			{
 				"source": "stop_idle_waiter(owner)",
 				"kind": "unreachable",
 				"reason": "The settlement observer already released this owner, or does it as soon as the scheduler confirms the stop."
-			},
-			{
-				"source": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",",
-				"kind": "unreachable",
-				"reason": "Ending a batch and arming a timer protect their own calls and never raise; the end itself marks the failure."
 			},
 			{
 				"source": "if _inflight_batch == batch then _inflight_batch = nil end",
@@ -286,7 +259,7 @@
 				"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
 			}
 		],
-		"{packages}/features/hotstrings/src/common/catalogue/readable_source.lua": [
+		"{packages}/features/hotstrings/src/common/catalogue/readable_lines.lua": [
 			{
 				"source": "return nil, 0, {}",
 				"kind": "unreachable",
@@ -346,11 +319,6 @@
 				"source": "return false",
 				"kind": "unreachable",
 				"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
-			},
-			{
-				"source": "return true",
-				"kind": "unreachable",
-				"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
 			}
 		],
 		"{packages}/features/hotstrings/src/macos/engine/expander/registry.lua": [
