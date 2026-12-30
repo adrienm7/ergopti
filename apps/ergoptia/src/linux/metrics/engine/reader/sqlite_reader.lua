@@ -690,4 +690,6 @@ function M.read_range_split_today(sqlite_path, start_date, end_date, apps, today
 	return { historical = historical, today = today_by_app }, complete
 end
 
+M.read_rows, M.decode_token = read_rows, decode_token
+
 return M

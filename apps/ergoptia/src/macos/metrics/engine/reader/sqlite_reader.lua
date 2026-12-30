@@ -1192,5 +1192,6 @@ function M.fingerprint(sqlite_path, through_date, pacer)
 	return table.concat(parts, "|")
 end
 
+M.open, M.safe_query = _open, _safe_query
 
 return M

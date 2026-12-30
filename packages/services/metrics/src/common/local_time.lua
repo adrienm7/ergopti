@@ -163,6 +163,18 @@ function M.local_fields(epoch, zone)
 	return zone.local_fields(math.floor(epoch))
 end
 
+--- The local calendar day a number of days before an instant's own. Days are
+--- counted on the calendar, so a day of 23 or 25 hours counts as one.
+--- @param epoch number Seconds since 1970 (UTC).
+--- @param count integer Days to go back.
+--- @param zone table The device's zone (core.timing.host_zone).
+--- @return string day "YYYY-MM-DD".
+function M.day_before(epoch, count, zone)
+	local here = M.local_fields(epoch, zone)
+	local year, month, day = civil_from_days(days_from_civil(here.year, here.month, here.day) - count)
+	return string.format("%04d-%02d-%02d", year, month, day)
+end
+
 --- Whether a value is a recordable offset.
 --- @param offset any
 --- @return boolean

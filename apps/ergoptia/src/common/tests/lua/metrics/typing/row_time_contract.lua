@@ -102,6 +102,19 @@ local function calendar_cases()
 			function() LocalTime.local_ts("2026-01-02 03:04:05", 1500, false) end)
 	end)
 
+	helpers.it("(metrics-time) goes back whole days of the calendar, in the device\x27s zone", function()
+		local evening = 1709249400 -- 2024-02-29 23:30:00 UTC.
+		for _, case in ipairs({ { 0, 0, "2024-02-29" }, { 60, 0, "2024-03-01" }, { 60, 1, "2024-02-29" },
+			{ 0, 60, "2023-12-31" }, { 0, 366, "2023-02-28" }, { -1440, 180, "2023-09-01" } }) do
+			helpers.assert_eq(LocalTime.day_before(evening, case[2], zone(case[1])), case[3])
+		end
+		-- The night the clocks go forward, a day of 23 hours: 24 hours back would skip it.
+		local after = { local_fields = function() return { year = 2026, month = 3, day = 30, hour = 0, min = 30, sec = 0 } end,
+			local_epoch = print }
+		helpers.assert_eq(LocalTime.day_before(0, 1, after), "2026-03-29")
+		fails("an instant needs its epoch", function() LocalTime.day_before("0", 1, zone(0)) end)
+	end)
+
 	helpers.it("(metrics-time) keeps the fraction and each legacy reading", function()
 		local ts = "2026-01-02 23:30:00.250"
 		helpers.assert_eq(LocalTime.local_ts(ts, 60, false), "2026-01-03 00:30:00.250")

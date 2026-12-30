@@ -1714,6 +1714,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_studio_ngrams.ahk"] := true
 		Names["unit/metrics/engine/reader/test_typing_counts.ahk"] := true
 		Names["unit/metrics/engine/reader/test_usage_counter.ahk"] := true
+		Names["unit/metrics/engine/reader/test_words.ahk"] := true
 		Names["unit/metrics/engine/reader/test_zone_offsets.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_build_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_cache_answers.ahk"] := true
@@ -3789,6 +3790,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_studio_ngrams.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_typing_counts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_usage_counter.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_words.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_zone_offsets.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_build_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_answers.ahk

@@ -156,6 +156,10 @@ Both need an open vault, and both are refused while a stored row still waits to 
 
 **« Garder une copie de mes statistiques dans… »** copies `vault.key`, every `data.sql` and the personal hotstring files into the chosen folder, then again once a day. What it shows to whoever reads that folder is what a synced metrics folder shows: the clear statistics listed above, and the hotstrings as they are. A `data.sql` that came from another computer is copied as that computer left it, so one whose own vault pass has not run yet keeps its clear rows. The chosen folder is kept with the driver's local state, never in `config.toml`.
 
+### 3.3 The words the completion reads
+
+The completion of words offers what the statistics counted. It reads the word, its count and its day from the local `db.sqlite`, never the text of a row nor the application, and keeps them in the memory of the driver, or of its word engine on Windows. Nothing is written or sent, and nothing new is collected: the filters above decide what is counted. When the collection is turned off, or when any statistics are erased, the words read are dropped before the next one is offered; the days that remain are then read again.
+
 ---
 
 ## 4. Verification — What Was Checked
