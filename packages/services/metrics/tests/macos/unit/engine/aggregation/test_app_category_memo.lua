@@ -124,6 +124,18 @@ helpers.describe("app category: a bundle with no category is probed once", funct
 			"the case that already worked must keep working")
 	end)
 
+	helpers.it("files every kind of game Apple names under the games, in the user's language", function()
+		for _, kind in ipairs({ "games", "puzzle-games", "role-playing-games", "word-games" }) do
+			local Export = load_export("public.app-category." .. kind)
+			helpers.assert_eq(Export.get_native_app_category(CATEGORISED), "app_category.games", kind)
+		end
+		for kind, label in pairs({ ["gamesmanship"] = "Gamesmanship", ["boardgames"] = "Boardgames",
+			["video"] = "app_category.video" }) do
+			local Export = load_export("public.app-category." .. kind)
+			helpers.assert_eq(Export.get_native_app_category(CATEGORISED), label, kind)
+		end
+	end)
+
 	helpers.it("treats a malformed category as uncategorized (keystats-invalid-app-category)", function()
 		for _, category in ipairs({ true, 42, {}, "" }) do
 			local Export, probes = load_export(category)
