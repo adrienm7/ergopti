@@ -38,10 +38,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 const Repin = require('./repin.cjs');
 const { pathBatches } = require('./apply-step.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const APPLY = path.join('tools', 'audit', 'structure', 'apply-step.cjs');
 const REPIN = path.join('tools', 'audit', 'structure', 'repin.cjs');
 const MAX_SETTLE_ROUNDS = 3;
@@ -54,29 +55,41 @@ function needsShell(cmd, platform = process.platform) {
 	return platform === 'win32' && cmd === 'npm';
 }
 
+/** A duration in seconds, to the tenth. */
+const inSeconds = (milliseconds) => Math.round(milliseconds / 100) / 10;
+
+/** An error that stops the step, with what its receipt holds so far. */
+const stopped = (message, receipt) => Object.assign(new Error(message), { receipt });
+
 /** Runs a command from the repository root; returns its status and output tail. */
 function run(cmd, args, options = {}) {
 	const started = Date.now();
 	const result = spawnSync(cmd, args, {
 		cwd: ROOT,
-		encoding: 'utf8',
-		maxBuffer: 256 * 1024 * 1024,
+		maxBuffer: Infinity,
 		shell: options.shell || needsShell(cmd),
-		env: { ...process.env, ...(options.env || {}) }
+		env: { ...process.env, ...options.env }
 	});
-	const output = `${result.stdout || ''}${result.stderr || ''}`;
+	// Both are null when the command could not start.
+	const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 	return {
-		command: options.shell ? cmd : [cmd, ...args].join(' '),
-		status: result.status === null ? -1 : result.status,
-		seconds: Math.round((Date.now() - started) / 100) / 10,
+		command: [cmd, ...args].join(' '),
+		status: result.status ?? -1,
+		seconds: inSeconds(Date.now() - started),
 		tail: output.split('\n').slice(-40).join('\n'),
 		...(options.full ? { output } : {})
 	};
 }
 
 function git(...args) {
-	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: Infinity });
 }
+
+/** True when a tracked file changed or a new one is not ignored. */
+const hasChanges = () => git('status', '--porcelain') !== '';
+
+/** The absolute path of a file kept in the Git folder, where no commit takes it. */
+const gitFile = (name) => path.resolve(ROOT, git('rev-parse', '--git-path', name).trim());
 
 /** Stages `paths` in batches a Windows command line can hold. */
 function stagePaths(paths) {
@@ -136,17 +149,17 @@ function runGenerators(key, receipt, before, io = {}) {
 	receipt.actions.push({ label: 'gen', ...result, failed });
 	const broken = failed.filter((g) => !before.includes(g));
 	if (result.status !== 0 && failed.length === 0)
-		throw Object.assign(new Error(`${key}: npm run gen failed:\n${result.tail}`), { receipt });
+		throw stopped(`${key}: npm run gen failed:\n${result.tail}`, receipt);
 	if (broken.length > 0)
-		throw Object.assign(
-			new Error(`${key}: the step broke generator(s) ${broken.join(', ')}:\n${result.tail}`),
-			{ receipt }
+		throw stopped(
+			`${key}: the step broke generator(s) ${broken.join(', ')}:\n${result.tail}`,
+			receipt
 		);
 }
 
 /** The domain build step an `npm run codegen` output says it aborted after. */
 function abortedPipelineStep(output) {
-	const m = /Pipeline aborted after failed step: (.+)$/m.exec(output || '');
+	const m = /Pipeline aborted after failed step: (.+)$/m.exec(output);
 	return m ? m[1].trim() : null;
 }
 
@@ -162,14 +175,10 @@ function abortedPipelineStep(output) {
  * @param {object} [io] The commands, replaced in the runner's test.
  */
 function settleCodegen(key, receipt, io = {}) {
-	const plain = () => {
-		const { output, ...result } = run('npm', ['run', '--silent', 'codegen'], { full: true });
-		return { ...result, output };
-	};
-	const raw = io.codegen || plain;
-	const hostAborted = io.hostAborted || receipt.baseCodegenAborted || null;
+	const raw = io.codegen || (() => run('npm', ['run', '--silent', 'codegen'], { full: true }));
+	const hostAborted = io.hostAborted || receipt.baseCodegenAborted;
 	const codegen = () => {
-		const { output = '', ...result } = raw();
+		const { output, ...result } = raw();
 		const aborted = abortedPipelineStep(output);
 		if (result.status !== 0 && hostAborted && aborted === hostAborted)
 			return { ...result, status: 0, hostAborted: aborted };
@@ -177,7 +186,7 @@ function settleCodegen(key, receipt, io = {}) {
 	};
 	const unstaged = io.unstaged || unstagedPaths;
 	const stage = io.stage || stagePaths;
-	const fail = (message) => Object.assign(new Error(`${key}: ${message}`), { receipt });
+	const fail = (message) => stopped(`${key}: ${message}`, receipt);
 	const first = codegen();
 	receipt.actions.push({ label: 'codegen', ...first });
 	const { changed, added } = unstaged();
@@ -206,52 +215,38 @@ function runStep(key, opts) {
 	const action = (label, cmd, args, options) => {
 		const r = run(cmd, args, options);
 		receipt.actions.push({ label, ...r });
-		if (r.status !== 0)
-			throw Object.assign(new Error(`${key}: ${label} failed:\n${r.tail}`), { receipt });
+		if (r.status !== 0) throw stopped(`${key}: ${label} failed:\n${r.tail}`, receipt);
 		return r;
 	};
 	// The generators that fail on the tree before the step, by the host alone.
 	const baseGen = run('npm', ['run', '--silent', 'gen'], { full: true });
 	receipt.baseGenerators = failedGenerators(baseGen.output);
-	if (git('status', '--porcelain').trim() !== '')
-		throw Object.assign(new Error(`${key}: npm run gen changes the tree before the step`), {
-			receipt
-		});
+	if (hasChanges()) throw stopped(`${key}: npm run gen changes the tree before the step`, receipt);
 	// The domain build step the host alone stops at before the step, if any.
 	const baseCodegen = run('npm', ['run', '--silent', 'codegen'], { full: true });
 	receipt.baseCodegenAborted =
 		baseCodegen.status === 0 ? null : abortedPipelineStep(baseCodegen.output);
-	if (git('status', '--porcelain').trim() !== '')
-		throw Object.assign(new Error(`${key}: npm run codegen changes the tree before the step`), {
-			receipt
-		});
-	const movesFile = path.resolve(
-		ROOT,
-		git('rev-parse', '--git-path', 'ergopti-structure-moves.json').trim()
-	);
+	if (hasChanges())
+		throw stopped(`${key}: npm run codegen changes the tree before the step`, receipt);
+	const movesFile = gitFile('ergopti-structure-moves.json');
 	// The derived pins, computed by the tree before the step with its own tools.
-	const derivedFile = path.resolve(
-		ROOT,
-		git('rev-parse', '--git-path', 'ergopti-structure-derived.json').trim()
-	);
+	const derivedFile = gitFile('ergopti-structure-derived.json');
 	// The requalified pins of every re-pin round, for the commit body.
-	const requalifyFile = path.resolve(
-		ROOT,
-		git('rev-parse', '--git-path', 'ergopti-structure-requalify.json').trim()
-	);
+	const requalifyFile = gitFile('ergopti-structure-requalify.json');
 	fs.rmSync(requalifyFile, { force: true });
-	const historyFile = path.resolve(
-		ROOT,
-		git('rev-parse', '--git-path', 'ergopti-structure-pin-history.json').trim()
-	);
+	const historyFile = gitFile('ergopti-structure-pin-history.json');
 	fs.rmSync(historyFile, { force: true });
 	const derived = run(process.execPath, [REPIN, '--derive-out', derivedFile]);
-	if (derived.status !== 0)
-		throw Object.assign(new Error(`${key}: derived pins:\n${derived.tail}`), { receipt });
-	action('apply', process.execPath, [APPLY, key, '--apply', `--moves-out=${movesFile}`], {
-		env: { ERGOPTI_STRUCTURE_PHASE: '2' }
-	});
-	receipt.summary = receipt.actions[0].tail.split('\n').find((l) => l.startsWith('S')) || '';
+	if (derived.status !== 0) throw stopped(`${key}: derived pins:\n${derived.tail}`, receipt);
+	const applied = action(
+		'apply',
+		process.execPath,
+		[APPLY, key, '--apply', `--moves-out=${movesFile}`],
+		{
+			env: { ERGOPTI_STRUCTURE_PHASE: '2' }
+		}
+	);
+	receipt.summary = applied.tail.split('\n').find((l) => l.startsWith('S')) || '';
 	// A rewritten path changes the width of a section title, and the
 	// formatter re-wraps what a longer path pushed over the line.
 	action('banners', process.execPath, [
@@ -275,10 +270,9 @@ function runStep(key, opts) {
 			'--history',
 			historyFile
 		]);
-		const repinned = Number((pinned.tail.match(/\[repin\] (\d+) file/) || [])[1]);
-		if (round > 1 && repinned === 0) break;
+		if (round > 1 && pinned.tail.includes('[repin] 0 file')) break;
 		if (round > MAX_SETTLE_ROUNDS)
-			throw Object.assign(new Error(`${key}: pins and generators do not settle`), { receipt });
+			throw stopped(`${key}: pins and generators do not settle`, receipt);
 		runGenerators(key, receipt, receipt.baseGenerators);
 		settleCodegen(key, receipt);
 	}
@@ -314,7 +308,7 @@ function runStep(key, opts) {
 		.filter((l) => l.startsWith('[RISE] '))
 		.map((l) => l.slice('[RISE] '.length));
 	const after = unstagedPaths();
-	if (after.changed.length > 0) stagePaths(after.changed);
+	stagePaths(after.changed);
 	for (const [label, cmd, args] of [
 		['format check', process.execPath, ['tools/lint/format.cjs', '--check']],
 		[
@@ -330,14 +324,12 @@ function runStep(key, opts) {
 		receipt.gates.push({ label: gate, ...run(gate, [], { shell: true }) });
 	const red = receipt.gates.filter((g) => g.status !== 0);
 	if (red.length > 0)
-		throw Object.assign(
-			new Error(`${key}: ${red.length} gate(s) red: ${red.map((g) => g.label).join(', ')}`),
-			{ receipt }
+		throw stopped(
+			`${key}: ${red.length} gate(s) red: ${red.map((g) => g.label).join(', ')}`,
+			receipt
 		);
 	if (opts.commit) {
-		const records = fs.existsSync(requalifyFile)
-			? JSON.parse(fs.readFileSync(requalifyFile, 'utf8'))
-			: [];
+		const records = fs.existsSync(requalifyFile) ? JSON.parse(fs.readFileSync(requalifyFile)) : [];
 		receipt.requalified = records;
 		const section = Repin.requalificationSection(records);
 		const raised = receipt.boundsRaised.length
@@ -345,10 +337,8 @@ function runStep(key, opts) {
 				'fill the new feature folders):\n' +
 				receipt.boundsRaised.map((r) => `- ${r}`).join('\n')
 			: '';
-		const message =
-			`refactor(structure): move ${key} into its feature folder\n\n${receipt.summary}` +
-			(raised ? `\n\n${raised}` : '') +
-			(section ? `\n\n${section}` : '');
+		const title = `refactor(structure): move ${key} into its feature folder`;
+		const message = [title, receipt.summary, raised, section].filter(Boolean).join('\n\n');
 		action('commit', 'git', ['commit', '-q', '-m', message]);
 		receipt.commit = git('rev-parse', 'HEAD').trim();
 	}
@@ -362,13 +352,13 @@ function main() {
 		throw new Error(
 			"refusing: phase 2 of the structure plan needs ERGOPTI_STRUCTURE_PHASE=2 (the coordinator's go)"
 		);
-	if (git('status', '--porcelain').trim() !== '')
+	if (hasChanges())
 		throw new Error(
 			'refusing: the tree has local changes; every staged path must be one this run wrote'
 		);
 	const keys = stepKeys();
 	const first = opts.from ? keys.indexOf(opts.from) : 0;
-	const last = opts.to ? keys.indexOf(opts.to) : keys.length - 1;
+	const last = opts.to ? keys.indexOf(opts.to) : Infinity;
 	if (first < 0 || last < 0)
 		throw new Error(`unknown step: ${opts.from || opts.to}; run apply-step.cjs --list`);
 	const receipts = [];
@@ -379,6 +369,7 @@ function main() {
 		// Each step is recomputed on the tree its predecessors left.
 		if (!stepKeys().includes(key)) {
 			receipts.push({ key, skipped: 'no moves left' });
+			save();
 			continue;
 		}
 		console.log(`[phase2] ${key} …`);
@@ -400,7 +391,9 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+	run,
 	abortedPipelineStep,
+	inSeconds,
 	needsShell,
 	parseArgs,
 	settleCodegen,

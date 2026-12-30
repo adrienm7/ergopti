@@ -200,7 +200,10 @@ _TIPH_CaptureDebt() {
 	_UpdaterCurlCaptureRetry := _Updater_RetryCurlCaptureDebt
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS
+		global _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, UPDATER_SWAP_CLEANUP_RETRY_MS
+		; Another test may have left its own retry armed.
+		SavedRetry := _UpdaterCurlCaptureRetry
+		_UpdaterCurlCaptureRetry := 0
 		Capture := _UpdaterCurlCaptureLedger()
 		Answer := false, Tries := 0, Armed := [], Arms := true
 		Capture.DefineProp("Retire", {Call: (*) => (Tries += 1, Answer is Error ? _TIPH_Throw(Answer) : Answer)})
@@ -213,7 +216,10 @@ _TIPH_CaptureDebt() {
 		}
 		Retire() => _Updater_RetireCurlCapture(Capture)
 		try UpdaterDoubles_With([[TimerArmOneShotMs, Arm]], Body)
-		finally _UpdaterCurlCaptureDebt.Clear()
+		finally {
+			_UpdaterCurlCaptureDebt.Clear()
+			_UpdaterCurlCaptureRetry := SavedRetry
+		}
 		Body() {
 			AssertEqual(true, _Updater_RetireCurlCapture(0), "no download, nothing to remove")
 			AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, Retire())))

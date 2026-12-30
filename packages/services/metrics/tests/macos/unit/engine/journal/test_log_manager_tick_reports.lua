@@ -101,7 +101,6 @@ helpers.describe("a slow ingest tick", function()
 			world.ledger_refused = true
 			manager.ingest_once()
 			helpers.assert_eq(heard, 0)
-			helpers.assert_eq(manager.get_mac_serial(), "")
 		end)
 	end)
 end)

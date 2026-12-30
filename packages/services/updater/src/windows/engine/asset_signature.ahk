@@ -211,8 +211,8 @@ _AssetSignature_Fetch(Url, Request) {
 	global UPDATER_HTTP_SEND_TIMEOUT_MS, UPDATER_HTTP_RECEIVE_TIMEOUT_MS
 	Started := A_TickCount
 	Req := CurlAsyncRequest()
-	; The signature is fetched for an install, which stops at a pause (UPD-2).
-	Req.SetManagedRouting(0, () => _Updater_InstallRequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW)
+	Req.SetManagedRouting(0, () => _Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW)
+	Req.SetAllowWhileSuspended(_Updater_AskedByUser(Request))
 	Req.SetDeadline(Started, UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 		+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 	Req.Open("GET", Url, true)
@@ -335,8 +335,8 @@ _AssetSignature_DownloadAsset(Url, Path, Request) {
 	global UPDATER_HTTP_RESOLVE_TIMEOUT_MS, UPDATER_HTTP_CONNECT_TIMEOUT_MS
 	Started := A_TickCount
 	Req := CurlAsyncRequest()
-	; The download belongs to an install, which stops at a pause (UPD-2).
-	Req.SetManagedRouting(0, () => _Updater_InstallRequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW)
+	Req.SetManagedRouting(0, () => _Updater_RequestPolicy(Request) == UPDATER_REQUEST_POLICY_ALLOW)
+	Req.SetAllowWhileSuspended(_Updater_AskedByUser(Request))
 	Req.SetDeadline(Started, UPDATER_HTTP_DOWNLOAD_DEADLINE_MS)
 	Req.Open("GET", Url, true)
 	Req.SetRequestHeader("User-Agent", "ErgoptiPlus-Updater/1.0")

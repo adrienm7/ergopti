@@ -109,6 +109,8 @@ Joined(Items) {
 	return Text
 }
 Replace(Function, By) => Function.DefineProp("Call", {call: (Self, Values*) => By(Values*)})
+; The screens are stand-ins, so is their scale: the pixels told are the same on a PC at 125 %.
+Replace(_TooltipDpiScale, (*) => 1)
 Replace(_TooltipMeasureText, (Text, *) => {H: StrLen(Text) * 9}), Replace(TooltipHide, (Values*) => Story.Say("hide(" . Values[1] . "," . Values[2] . "," . Values[3] . "," . IsObject(Values[4]) . (Values.Has(5) ? "," . Values[5] : "") . ")"))
 
 ; What is remembered.

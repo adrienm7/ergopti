@@ -287,7 +287,7 @@ _KCC_CompensationAtomicOwner() {
 	for Forbidden in ["DllCall(", "Sleep(", "Logger", "MF_ShouldFilter", "FileRead(", "FileAppend("]
 		Assert(InStr(Body, Forbidden) == 0, "The compensation claim must perform no I/O or yielding callout: " . Forbidden)
 	Watcher := _StripFullLineComments(_DriverFuncBody("KL_Watchers_OnKeystroke"))
-	Assert(InStr(Watcher, "KL_Hook_AdvanceContextWatermarks(gap)") > 0,
+	Assert(InStr(Watcher, "KL_Hook_AdvanceContextWatermarks(gap, now)") > 0,
 		"The non-Critical watcher caller must continue to use the shared atomic compensation owner")
 }
 Test("Keystats compensation: native origins and pending receipts advance under one RAM claim (context-compensation-atomic-owner)",

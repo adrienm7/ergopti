@@ -48,7 +48,7 @@
 		},
 		{
 			"id": "js-0014",
-			"ordinal": 25,
+			"ordinal": 26,
 			"name": "native typing consumer retains actual selection and KPI dependencies",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-typing-consumer-closure.cjs"],
@@ -72,7 +72,7 @@
 		},
 		{
 			"id": "js-0032",
-			"ordinal": 43,
+			"ordinal": 44,
 			"name": "hotstring priority parity (shared JSON ↔ AHK + Lua)",
 			"cmd": "npm",
 			"args": ["run", "--silent", "test:priority-parity"],
@@ -112,7 +112,7 @@
 		},
 		{
 			"id": "js-0077",
-			"ordinal": 88,
+			"ordinal": 89,
 			"name": "the hotstrings windows are one shared UI, and every driver bridge answers every action it sends",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-bridge-parity.cjs"],
@@ -169,7 +169,7 @@
 		},
 		{
 			"id": "js-0153",
-			"ordinal": 164,
+			"ordinal": 165,
 			"name": "hotstring buffer-cap parity (shared BUFFER_MAX_CHARS == both Windows mirrors; P0-F)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-buffer-cap-parity.cjs"],
@@ -177,7 +177,7 @@
 		},
 		{
 			"id": "js-0156",
-			"ordinal": 167,
+			"ordinal": 168,
 			"name": "the film counts each catalogue action on exactly its declared drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-showcase-action-platforms.cjs"],
@@ -209,7 +209,7 @@
 		},
 		{
 			"id": "js-0235",
-			"ordinal": 247,
+			"ordinal": 248,
 			"name": "tap-hold shared defaults lifecycle (docs match what the three loaders do)",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-hold-defaults-lifecycle.cjs"],
@@ -233,7 +233,7 @@
 		},
 		{
 			"id": "js-0245",
-			"ordinal": 258,
+			"ordinal": 259,
 			"name": "chord native mappings single source (adapter prefixes/key spellings + both slot vocabularies pinned to modifier_chords.json)",
 			"cmd": "node",
 			"args": ["tools/test/test-chord-native-mapping-single-source.cjs"],
@@ -273,7 +273,7 @@
 		},
 		{
 			"id": "js-0260",
-			"ordinal": 273,
+			"ordinal": 274,
 			"name": "tap-hold threshold parity (macOS global sits inside the per-key range)",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-hold-threshold-parity.cjs"],
@@ -314,7 +314,7 @@
 		},
 		{
 			"id": "js-0271",
-			"ordinal": 285,
+			"ordinal": 286,
 			"name": "Linux package ships the .keylayout converter (every data file it reads; packaged and source paths)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ships-keylayout-converter.cjs"],
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "js-0300",
-			"ordinal": 314,
+			"ordinal": 315,
 			"name": "hotstring editor preserves strict-case state across the shared bridge",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-strict-case.cjs"],
@@ -364,7 +364,7 @@
 		},
 		{
 			"id": "js-0304",
-			"ordinal": 318,
+			"ordinal": 319,
 			"name": "layout manager page decides its rows and posts only allowlisted actions",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-manager-page.cjs"],
@@ -380,7 +380,7 @@
 		},
 		{
 			"id": "js-0332",
-			"ordinal": 348,
+			"ordinal": 349,
 			"name": "hotstrings config window folds (hidden honoured, caret and title, fold kept across a host push)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-config-window-fold.cjs"],
@@ -412,7 +412,7 @@
 		},
 		{
 			"id": "js-0338",
-			"ordinal": 354,
+			"ordinal": 355,
 			"name": "the wrap_selection parameter rule is one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-wrap-pair-vectors-shared.cjs"],
@@ -444,7 +444,7 @@
 		},
 		{
 			"id": "js-0348",
-			"ordinal": 364,
+			"ordinal": 365,
 			"name": "the send_text, send_key and send_shortcut parameter rules are one shared corpus every driver suite replays",
 			"cmd": "node",
 			"args": ["tools/test/test-send-input-vectors-shared.cjs"],
@@ -698,7 +698,7 @@
 		},
 		{
 			"id": "keylayout-row-options",
-			"ordinal": 542,
+			"ordinal": 543,
 			"name": "the number-row options: the .keylayout macOS installs types what the Linux converter makes of the same options, Ctrl and Cmd keeping the layout's cells",
 			"cmd": "node",
 			"args": ["tools/test/test-keylayout-row-options.cjs"],
@@ -883,7 +883,7 @@
 		},
 		{
 			"id": "hotstring-template-windows-gate",
-			"ordinal": 752,
+			"ordinal": 753,
 			"name": "until Windows has a template executor, the editor disables the template box and panel with a reason, keeps a flagged entry's flag, and the AutoHotkey personal path keeps and refuses it",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-template-windows-gate.cjs"],
@@ -915,7 +915,7 @@
 		},
 		{
 			"id": "dictionaries",
-			"ordinal": 760,
+			"ordinal": 761,
 			"name": "the dictionary layer's data are current, attributed and pinned, and a changed dictionary fails the check",
 			"cmd": "node",
 			"args": ["tools/test/test-dictionaries.cjs"],
@@ -923,7 +923,7 @@
 		},
 		{
 			"id": "js-hotstring-editor-template-tokens",
-			"ordinal": 769,
+			"ordinal": 770,
 			"name": "hotstring editor keeps template tokens in the template spelling",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-editor-template-tokens.cjs"],
@@ -931,7 +931,7 @@
 		},
 		{
 			"id": "action-catalogue-word-line-deletion",
-			"ordinal": 827,
+			"ordinal": 828,
 			"name": "word and line deletions are offered on every OS, found by the picker search and send each OS's keys",
 			"cmd": "node",
 			"args": ["tools/test/test-action-catalogue-word-line-deletion.cjs"],
@@ -1012,7 +1012,7 @@
 		},
 		{
 			"id": "hotstring-import-command-line",
-			"ordinal": 855,
+			"ordinal": 856,
 			"name": "npm run migrate edits personal_hotstrings.toml losslessly and undoes it, finds the installed tools the drivers find, and reports both the hotstrings and the remaps of one script",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstring-import-command-line.cjs"],
@@ -1036,7 +1036,7 @@
 		},
 		{
 			"id": "hotstring-choice-page",
-			"ordinal": 898,
+			"ordinal": 899,
 			"name": "hotstring choice list at the caret: written order, arrows, digits, Enter or Tab, one answer, 21 locales",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-hotstring-choice-page.cjs"],
@@ -1108,7 +1108,7 @@
 		},
 		{
 			"id": "tap-dance-fields-single-source",
-			"ordinal": 963,
+			"ordinal": 964,
 			"name": "the maximum of a tap dance and its fields are declared once, and both corpus replays pin its size",
 			"cmd": "node",
 			"args": ["tools/test/test-tap-dance-fields-single-source.cjs"],
@@ -1164,7 +1164,7 @@
 		},
 		{
 			"id": "word-context",
-			"ordinal": 1131,
+			"ordinal": 1132,
 			"name": "words predicted, completed and corrected in context: pinned data, recorded cases on the Java engine, and a quality that only rises",
 			"cmd": "node",
 			"args": ["tools/test/test-word-context.cjs"],
@@ -1589,7 +1589,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-gaps",
-			"ordinal": 1340,
+			"ordinal": 1341,
 			"name": "behavior of the editor tools gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-gaps.cjs"],
@@ -1597,7 +1597,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-gaps",
-			"ordinal": 1344,
+			"ordinal": 1345,
 			"name": "behavior of the template engine gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-gaps.cjs"],
@@ -1605,7 +1605,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-s4-answers",
-			"ordinal": 1347,
+			"ordinal": 1349,
 			"name": "behavior of the editor form s4 answers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-s4-answers.cjs"],
@@ -1621,7 +1621,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-dialogs",
-			"ordinal": 1363,
+			"ordinal": 1365,
 			"name": "behavior of the editor page s1 dialogs",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-dialogs.cjs"],
@@ -1629,7 +1629,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-labels",
-			"ordinal": 1365,
+			"ordinal": 1367,
 			"name": "behavior of the editor page s1 labels",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-labels.cjs"],
@@ -1637,7 +1637,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-list",
-			"ordinal": 1367,
+			"ordinal": 1369,
 			"name": "behavior of the editor page s1 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-list.cjs"],
@@ -1645,7 +1645,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-tokens",
-			"ordinal": 1368,
+			"ordinal": 1370,
 			"name": "behavior of the editor page s1 tokens",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-tokens.cjs"],
@@ -1653,7 +1653,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-values",
-			"ordinal": 1371,
+			"ordinal": 1373,
 			"name": "behavior of the editor page s1 values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-values.cjs"],
@@ -1661,7 +1661,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-list",
-			"ordinal": 1421,
+			"ordinal": 1423,
 			"name": "behavior of the editor page s2 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-list.cjs"],
@@ -1669,7 +1669,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-templates",
-			"ordinal": 1423,
+			"ordinal": 1425,
 			"name": "behavior of the editor page s2 templates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-templates.cjs"],
@@ -1693,7 +1693,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-config",
-			"ordinal": 1444,
+			"ordinal": 1445,
 			"name": "behavior of the editor tools s6 config",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-config.cjs"],
@@ -1701,7 +1701,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-form",
-			"ordinal": 1445,
+			"ordinal": 1446,
 			"name": "behavior of the editor tools s6 form",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-form.cjs"],
@@ -1709,7 +1709,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-places",
-			"ordinal": 1446,
+			"ordinal": 1448,
 			"name": "behavior of the editor tools s6 places",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-places.cjs"],
@@ -1717,7 +1717,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-stale-samples",
-			"ordinal": 1447,
+			"ordinal": 1449,
 			"name": "behavior of the editor tools stale samples",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-stale-samples.cjs"],
@@ -1725,7 +1725,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-s3-parse",
-			"ordinal": 1448,
+			"ordinal": 1450,
 			"name": "behavior of the template engine s3 parse",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-s3-parse.cjs"],
@@ -1733,7 +1733,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-s3-render",
-			"ordinal": 1449,
+			"ordinal": 1451,
 			"name": "behavior of the template engine s3 render",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-s3-render.cjs"],
@@ -1741,7 +1741,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s4-sigma",
-			"ordinal": 1450,
+			"ordinal": 1452,
 			"name": "behavior of the template parts s4 sigma",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s4-sigma.cjs"],
@@ -1749,7 +1749,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s4-text",
-			"ordinal": 1451,
+			"ordinal": 1453,
 			"name": "behavior of the template parts s4 text",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s4-text.cjs"],
@@ -1757,7 +1757,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s5-values",
-			"ordinal": 1452,
+			"ordinal": 1454,
 			"name": "behavior of the template parts s5 values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s5-values.cjs"],
@@ -1765,7 +1765,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-review-newline",
-			"ordinal": 1453,
+			"ordinal": 1455,
 			"name": "behavior of the editor page review newline",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-review-newline.cjs"],
@@ -1773,7 +1773,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-survivors",
-			"ordinal": 1454,
+			"ordinal": 1456,
 			"name": "behavior of the editor page survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-survivors.cjs"],
@@ -1781,7 +1781,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-last-survivors",
-			"ordinal": 1455,
+			"ordinal": 1457,
 			"name": "behavior of the editor page last survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-last-survivors.cjs"],
@@ -1789,7 +1789,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-last-survivors",
-			"ordinal": 1456,
+			"ordinal": 1458,
 			"name": "behavior of the editor tools last survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-last-survivors.cjs"],
@@ -1797,7 +1797,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-capsword",
-			"ordinal": 1457,
+			"ordinal": 1459,
 			"name": "behavior of the keyboard web capsword",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-capsword.cjs"],
@@ -1805,7 +1805,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-nav",
-			"ordinal": 1458,
+			"ordinal": 1460,
 			"name": "behavior of the keyboard web nav",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-nav.cjs"],
@@ -1813,7 +1813,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-session",
-			"ordinal": 1459,
+			"ordinal": 1461,
 			"name": "behavior of the keyboard web session",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-session.cjs"],
@@ -1821,7 +1821,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1460,
+			"ordinal": 1462,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1829,7 +1829,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1461,
+			"ordinal": 1463,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1837,7 +1837,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1462,
+			"ordinal": 1464,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1845,7 +1845,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1463,
+			"ordinal": 1465,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1853,7 +1853,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1465,
+			"ordinal": 1466,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1885,15 +1885,39 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1472,
+			"ordinal": 1475,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
 			"repro": "npm run test:app-layout-vectors"
 		},
 		{
+			"id": "windows-key-combination-receivers",
+			"ordinal": 1476,
+			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
+			"repro": "npm run test:windows-key-combination-receivers"
+		},
+		{
+			"id": "windows-key-combination-publisher",
+			"ordinal": 1478,
+			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
+			"repro": "npm run test:windows-key-combination-publisher"
+		},
+		{
+			"id": "windows-key-combination-command",
+			"ordinal": 1480,
+			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-command.cjs"],
+			"repro": "npm run test:windows-key-combination-command"
+		},
+		{
 			"id": "word-settings-single-source",
-			"ordinal": 1473,
+			"ordinal": 1481,
 			"name": "the word settings of the computers have the ids, the answers and the defaults of the phone, and the Lua and AutoHotkey readings of them name the same ends of a word",
 			"cmd": "node",
 			"args": ["tools/test/test-word-settings-single-source.cjs"],

@@ -58,6 +58,24 @@ test('a check just measured green is not run again before it judges', () =>
 		assert.equal(runs(), 2);
 	}));
 
+test('a check that fails once and then passes kills nothing', () => {
+	const once = `const fs = require('node:fs');
+const subtracted = require('./sample/sum.cjs')(1, 2) !== 3;
+if (subtracted && !fs.existsSync('../once')) {
+	fs.writeFileSync('../once', '');
+	process.exit(1);
+}
+`;
+	return withRepository({ 'a.cjs': once }, async ({ open, said }) => {
+		const lane = await open();
+		const { state } = await lane.judgeMutant(0, subtraction(), ['a.cjs']);
+		assert.equal(state, 'survived');
+		assert.equal(lane.kills.size, 0);
+		const why = 'failed once with a mutant, then passed with the same one';
+		assert.equal(said.at(-1), `  not believed, a.cjs: ${why}`);
+	});
+});
+
 test('a check measured by an earlier run first passes alone, in a clean copy', () =>
 	withRepository({ 'a.cjs': `${ONCE}${COUNT}${LOAD}` }, async ({ open, said, runs, root }) => {
 		await open();

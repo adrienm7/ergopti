@@ -305,8 +305,12 @@ ConfigUnusedKeysDescribe(Keys) {
 
 ; ``config.toml`` + "20260922-041500" -> ``config.backup-20260922-041500.toml``
 ; in the same directory, so the copy sits next to the file it protects.
+; A name that is all extension (``.toml``) is kept whole, as on macOS and Linux:
+; ``.backup-20260922-041500.toml`` is not known as a copy, and the hotstrings folder would load it.
 ConfigUnusedKeysBackupPath(FilePath, Stamp) {
-	SplitPath(FilePath, , &Dir, &Ext, &NameNoExt)
+	SplitPath(FilePath, &Name, &Dir, &Ext, &NameNoExt)
+	if NameNoExt == ""
+		NameNoExt := Name, Ext := ""
 	return Dir . "\" . NameNoExt . ".backup-" . Stamp . (Ext != "" ? "." . Ext : "")
 }
 

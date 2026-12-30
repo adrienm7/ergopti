@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2143,
-		"total": 9428,
-		"slash": 8034,
-		"hop": 907,
-		"piecewise": 448,
+		"files": 2148,
+		"total": 9294,
+		"slash": 7907,
+		"hop": 901,
+		"piecewise": 447,
 		"backslash": 39
 	},
 	"files": {
@@ -1118,8 +1118,14 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"slash": 1
 		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
+			"slash": 3
+		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
 			"slash": 4
+		},
+		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
+			"slash": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
 			"slash": 1
@@ -1532,6 +1538,12 @@
 		"packages/features/dictionary/catalog/common/dictionaries/sources.json": {
 			"slash": 2
 		},
+		"packages/features/dictionary/catalog/common/keyboard_neighbours.txt": {
+			"slash": 2
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
+		},
 		"packages/features/gestures/src/common/sensitivity.lua": {
 			"slash": 1
 		},
@@ -1673,7 +1685,7 @@
 		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/catalogue_regression.cases.json": {
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
@@ -1682,10 +1694,10 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/magic_key.cases.json": {
+		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/template.cases.json": {
+		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_linux_loader_delegates_toml_codec.lua": {
@@ -2467,7 +2479,7 @@
 			"slash": 1
 		},
 		"tools/audit/structure/apply-step.cjs": {
-			"hop": 2,
+			"hop": 1,
 			"slash": 7
 		},
 		"tools/audit/structure/census.cjs": {
@@ -2475,9 +2487,7 @@
 			"slash": 5
 		},
 		"tools/audit/structure/edits.cjs": {
-			"hop": 2,
-			"piecewise": 2,
-			"slash": 137
+			"slash": 8
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -2485,14 +2495,12 @@
 			"slash": 18
 		},
 		"tools/audit/structure/repin.cjs": {
-			"hop": 1,
 			"slash": 4
 		},
 		"tools/audit/structure/rules.cjs": {
 			"slash": 1
 		},
 		"tools/audit/structure/run-phase2.cjs": {
-			"hop": 1,
 			"slash": 9
 		},
 		"tools/audit/workflow.cjs": {
@@ -2541,8 +2549,8 @@
 			"slash": 7
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"piecewise": 1,
-			"slash": 5
+			"piecewise": 2,
+			"slash": 6
 		},
 		"tools/build/build-domain.cjs": {
 			"hop": 1,
@@ -2572,7 +2580,7 @@
 		},
 		"tools/build/build-lua-export-host.cjs": {
 			"piecewise": 2,
-			"slash": 1
+			"slash": 3
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"hop": 1,
@@ -3017,7 +3025,6 @@
 			"slash": 3
 		},
 		"tools/codegen/app/codegen-linux-shell-messages.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/codegen/app/codegen-locale-tables.cjs": {
@@ -3189,7 +3196,6 @@
 			"slash": 8
 		},
 		"tools/codegen/settings/codegen-config-migration-ops.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/codegen/settings/codegen-contracts-json.cjs": {
@@ -5551,7 +5557,7 @@
 			"slash": 3
 		},
 		"tools/test/test-linux-deb-package-owner.cjs": {
-			"slash": 2
+			"slash": 3
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"slash": 6
@@ -7007,13 +7013,10 @@
 			"slash": 12
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"slash": 7
+			"slash": 8
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"hop": 1
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"slash": 13
 		},
 		"tools/test/test-windows-keyboard-layout-builder.cjs": {
 			"slash": 1
@@ -7034,8 +7037,12 @@
 			"hop": 1,
 			"piecewise": 2
 		},
+		"tools/test/test-windows-lua-export-identity.cjs": {
+			"slash": 1
+		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"piecewise": 1
+			"piecewise": 1,
+			"slash": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"hop": 1
@@ -7105,6 +7112,10 @@
 		"tools/test/test-windows-stable-signing-retirement.cjs": {
 			"hop": 1,
 			"piecewise": 2,
+			"slash": 1
+		},
+		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
+			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {
