@@ -1321,6 +1321,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "word_fr",
+						"label": "J’écris en français",
+						"default": true,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
 						"id": "wordsFix_fr",
 						"label": "Corriger en français",
 						"help": "Sinon, les corrections sont seulement proposées",
@@ -1334,6 +1341,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "word_en",
+						"label": "J’écris en anglais",
+						"default": true,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
 						"id": "wordsFix_en",
 						"label": "Corriger en anglais",
 						"help": "Sinon, les corrections sont seulement proposées",
@@ -1341,6 +1355,106 @@
 						"when": {
 							"id": "word_en",
 							"default": true,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_de",
+						"label": "J’écris en allemand",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_de",
+						"label": "Corriger en allemand",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_de",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_es",
+						"label": "J’écris en espagnol",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_es",
+						"label": "Corriger en espagnol",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_es",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_it",
+						"label": "J’écris en italien",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_it",
+						"label": "Corriger en italien",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_it",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_pt",
+						"label": "J’écris en portugais",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_pt",
+						"label": "Corriger en portugais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_pt",
+							"default": false,
+							"in": [true]
+						},
+						"byCode": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "word_nl",
+						"label": "J’écris en néerlandais",
+						"default": false,
+						"platforms": ["ios"]
+					},
+					{
+						"type": "switch",
+						"id": "wordsFix_nl",
+						"label": "Corriger en néerlandais",
+						"help": "Sinon, les corrections sont seulement proposées",
+						"default": true,
+						"when": {
+							"id": "word_nl",
+							"default": false,
 							"in": [true]
 						},
 						"byCode": ["android"]

@@ -214,17 +214,13 @@ final class Emoji {
 		Catalog l = catalog(c);
 		File names = names(c);
 		if (l.names == null && named && names != null) try {
-			l.words(LanguageFile.part(names, NAMES));
+			l.words(LanguageFile.part(names, Shared.LanguageFiles.PART_EMOJI_NAMES_NAMES));
 		} catch (IOException | RuntimeException e) {
 			// The pages go on without the search, until the file comes again.
 			Log.w("Clavier", "emoji names", e);
 		}
 		return l;
 	}
-
-	/** The parts of the file of the names: the list they follow, then the names. */
-	private static final int LIST = 0,
-		NAMES = 1;
 
 	private static File names(Context c) {
 		return LanguageFiles.stored(c, "emoji-names", FileCatalog.ALL);
@@ -234,7 +230,7 @@ final class Emoji {
 	private static String list(Context c) {
 		File names = names(c);
 		if (names != null) try {
-			return new String(LanguageFile.part(names, LIST), "UTF-8");
+			return new String(LanguageFile.part(names, Shared.LanguageFiles.PART_EMOJI_NAMES_LIST), "UTF-8");
 		} catch (IOException e) {
 			Log.w("Clavier", "list of the emojis", e);
 		}

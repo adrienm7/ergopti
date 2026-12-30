@@ -6480,6 +6480,7 @@
 						"fr": "J’écris en français"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6490,6 +6491,7 @@
 						"fr": "J’écris en anglais"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6500,6 +6502,7 @@
 						"fr": "J’écris en allemand"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6510,6 +6513,7 @@
 						"fr": "Corriger en allemand"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6520,6 +6524,7 @@
 						"fr": "J’écris en espagnol"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6530,6 +6535,7 @@
 						"fr": "Corriger en espagnol"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6540,6 +6546,7 @@
 						"fr": "J’écris en italien"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6550,6 +6557,7 @@
 						"fr": "Corriger en italien"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6560,6 +6568,7 @@
 						"fr": "J’écris en portugais"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6570,6 +6579,7 @@
 						"fr": "Corriger en portugais"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6580,6 +6590,7 @@
 						"fr": "J’écris en néerlandais"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				},
@@ -6590,6 +6601,7 @@
 						"fr": "Corriger en néerlandais"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				}

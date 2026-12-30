@@ -58,7 +58,8 @@ function build() {
 		'xcodebuild',
 		[
 			...['archive', '-quiet', '-project', path.join(OUT, 'Keyboard.xcodeproj')],
-			...['-scheme', 'App', '-configuration', 'Release', '-destination', 'generic/platform=iOS'],
+			...['-scheme', 'App', '-configuration', 'Release'],
+			...['-destination', 'generic/platform=iOS'],
 			...['-archivePath', ARCHIVE, '-derivedDataPath', path.join(OUT, 'build')],
 			'-skipPackagePluginValidation',
 			'CODE_SIGNING_ALLOWED=NO',

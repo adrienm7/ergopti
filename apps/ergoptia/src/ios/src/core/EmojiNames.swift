@@ -5,12 +5,11 @@ import Foundation
 /// The words that name the emojis, in every language, each once and in order, then the places where it stands: emoji-names.mjs
 /// writes them. A search looks its words up instead of reading the names of two thousand emojis, as on Android.
 struct EmojiNames: Sendable {
-	/// The places of an emoji: one for each language of its names, then its keywords.
-	private static let slots = 8
+	/// The places of an emoji: one for each language of its names, then its keywords, a bit of one byte for each.
+	private static let slots = UInt8.bitWidth
 	/// The keywords, among the slots of an emoji that `found` gives as bits.
 	static let keywords: UInt8 = 1 << 7
 	private static let more: UInt8 = 1 << 7
-	private static let numbers = 5
 
 	private let words: Int
 	/// The letters of all the words, and where each word begins.

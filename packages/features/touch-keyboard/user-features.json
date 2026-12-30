@@ -705,9 +705,7 @@
 					"languageCue",
 					"wordsWhole",
 					"wordsFix_fr",
-					"wordsFix_en"
-				],
-				"ios": [
+					"wordsFix_en",
 					"word_fr",
 					"word_en",
 					"word_de",

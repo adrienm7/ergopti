@@ -35,8 +35,16 @@ public struct FilePolicy: Decodable, Sendable {
 		public let silenceSeconds, longestSeconds: Double
 	}
 
+	/// What a text of the catalog must be, whole.
+	struct Shapes: Decodable, Sendable {
+		let language, digest, moment, day, number: String
+	}
+
 	public let catalog: Catalog
 	let release: String
+	/// How many digits of its digest the name of a file keeps.
+	let nameDigits: Int
+	let shapes: Shapes
 	public let kinds: [Kind]
 	public let look: Look
 	public let transfer: Transfer

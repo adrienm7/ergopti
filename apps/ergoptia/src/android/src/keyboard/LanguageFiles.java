@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Brings the files of the languages: the words, the hotstrings of each language, the names of the emojis and the rarer
@@ -46,10 +47,6 @@ final class LanguageFiles {
 	private static final String PACKED = ".gz",
 		CARRIED = ".packed";
 	static final String HOTSTRINGS = "hotstrings";
-	private static final int PERCENT = 100;
-	private static final float KILO = 1000f,
-		MEGA = 1000000f;
-	private static final long SECOND = 1000L;
 
 	/** Where the files of an offline application are; a test gives its own. */
 	interface Inside {
@@ -310,7 +307,7 @@ final class LanguageFiles {
 	}
 
 	private static long now() {
-		return System.currentTimeMillis() / SECOND;
+		return TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
 	}
 
 	private static FileKeeper.Looks looks(Context c, boolean held) {
@@ -528,7 +525,7 @@ final class LanguageFiles {
 				LanguageFiles.run(c, Why.IDLE);
 			}
 		};
-		MAIN.postDelayed(quiet, Shared.LanguageFiles.LOOK_QUIET_SECONDS * SECOND);
+		MAIN.postDelayed(quiet, TimeUnit.SECONDS.toMillis(Shared.LanguageFiles.LOOK_QUIET_SECONDS));
 	}
 
 	/** Somebody types again: the look waits. */
@@ -639,7 +636,7 @@ final class LanguageFiles {
 		return new Web.Progress() {
 			public void read(int bytes) {
 				Running r = running;
-				int percent = (int) (((long) bytes * PERCENT) / e.bytes);
+				int percent = (int) (((long) bytes * Downloads.PERCENT) / e.bytes);
 				if (r == null || r.percent == percent) return;
 				r.percent = percent;
 				tell();
@@ -648,9 +645,9 @@ final class LanguageFiles {
 	}
 
 	static String size(int bytes) {
-		return bytes < MEGA / 2
-			? String.format(Locale.FRANCE, "%.0f Ko", bytes / KILO)
-			: String.format(Locale.FRANCE, "%.1f Mo", bytes / MEGA);
+		return bytes < ClipSafe.MEGA / 2
+			? String.format(Locale.FRANCE, "%.0f Ko", (double) bytes / ClipSafe.KILO)
+			: String.format(Locale.FRANCE, "%.1f Mo", (double) bytes / ClipSafe.MEGA);
 	}
 
 	/** How far this file is, or what it waits for; nothing once it serves. */
@@ -676,7 +673,7 @@ final class LanguageFiles {
 		long at = kept(c).getLong(LOOKED, 0);
 		return at == 0
 			? Shared.FreshWords.CHECK_NEVER
-			: Shared.FreshWords.CHECK_DONE.replace("{date}", day(new java.util.Date(at * SECOND)));
+			: Shared.FreshWords.CHECK_DONE.replace("{date}", day(new java.util.Date(TimeUnit.SECONDS.toMillis(at))));
 	}
 
 	private static String day(java.util.Date d) {

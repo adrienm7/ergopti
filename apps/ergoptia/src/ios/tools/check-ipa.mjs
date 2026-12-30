@@ -209,7 +209,7 @@ export async function faultsOf(file, out, most = MOST) {
 	)) {
 		const entry = entries.get(`${KEYBOARD}${name}`);
 		const isSame = entry && (await entry.buffer()).equals(fs.readFileSync(path.join(out, name)));
-		expect(isSame, `${name}: ${entry ? 'not as the build wrote it' : 'missing'}`);
+		expect(isSame, `${name}: ${entry ? 'altered' : 'missing'}`);
 		left.delete(`${KEYBOARD}${name}`);
 	}
 	for (const name of left) faults.push(`${name}: has no place here`);

@@ -37,17 +37,13 @@ final class FileCatalog {
 		OLDER = "older",
 		SAME = "same",
 		NEWER = "newer";
-	/** Enough of a digest to tell two contents apart in the name of a file. */
-	private static final int NAMED = 16;
 	private static final String[] KINDS = Shared.LanguageFiles.KINDS_ID;
-	private static final Pattern NAME = Pattern.compile(
-			"([a-z-]+)\\.([a-z0-9-]+)\\.([1-9]\\d{0,5})\\.([0-9a-f]{16})\\.gz"
-		),
-		LANGUAGE = Pattern.compile("[a-z]{2,3}(-[a-z0-9]{2,8})*"),
-		DIGEST = Pattern.compile("[0-9a-f]{64}"),
-		MOMENT = Pattern.compile("20\\d\\d-[01]\\d-[0-3]\\dT[0-2]\\d:[0-5]\\d:[0-5]\\dZ"),
-		DAY = Pattern.compile("20\\d\\d-[01]\\d-[0-3]\\d"),
-		NUMBER = Pattern.compile("[1-9]\\d{0,9}");
+	private static final Pattern NAME = Pattern.compile(Shared.LanguageFiles.SHAPES_NAME),
+		LANGUAGE = Pattern.compile(Shared.LanguageFiles.SHAPES_LANGUAGE),
+		DIGEST = Pattern.compile(Shared.LanguageFiles.SHAPES_DIGEST),
+		MOMENT = Pattern.compile(Shared.LanguageFiles.SHAPES_MOMENT),
+		DAY = Pattern.compile(Shared.LanguageFiles.SHAPES_DAY),
+		NUMBER = Pattern.compile(Shared.LanguageFiles.SHAPES_NUMBER);
 
 	/** What a file is for: « words.fr », « layouts.all ». */
 	static class Named {
@@ -235,9 +231,9 @@ final class FileCatalog {
 		if (each == whole || !LANGUAGE.matcher(e.language).matches()) throw new JSONException("language");
 		e.digest = text(o, "sha256", DIGEST);
 		e.file = text(o, "file", null);
-		if (!e.file.equals(e.slot() + "." + e.format + "." + e.digest.substring(0, NAMED) + ".gz")) throw new JSONException(
-			"file"
-		);
+		if (
+			!e.file.equals(e.slot() + "." + e.format + "." + e.digest.substring(0, Shared.LanguageFiles.NAME_DIGITS) + ".gz")
+		) throw new JSONException("file");
 		e.release = text(o, "release", null);
 		String begins = Shared.LanguageFiles.RELEASE;
 		if (

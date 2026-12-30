@@ -18,10 +18,6 @@ final class Packs {
 	private static final String USUAL = "layouts/",
 		KEPT = "layout.",
 		KIND = "layouts";
-	/** The parts of the file of the others: the list of all, their scores, then the layouts. */
-	static final int INDEX = 0,
-		SCORES = 1,
-		LAYOUTS = 2;
 
 	private Packs() {}
 
@@ -68,7 +64,7 @@ final class Packs {
 		if (all == null || !id.matches("[\\w.-]+")) return null;
 		File apart = new File(c.getCodeCacheDir(), KEPT + all.getName() + "." + id);
 		if (apart.isFile()) return Store.text(apart);
-		String found = line(LanguageFile.from(all, LAYOUTS), id);
+		String found = line(LanguageFile.from(all, Shared.LanguageFiles.PART_LAYOUTS_PACKS), id);
 		if (found == null) return null;
 		LanguageFiles.keep(c, apart, found);
 		return found;

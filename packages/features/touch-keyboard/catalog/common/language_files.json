@@ -1,5 +1,5 @@
 {
-	"_comment": "The files of the languages of the phone keyboards, which live apart from the applications (language-files.md of this package). catalog: its format, the header of the record its signature covers (the key is that of the updates, asset_signing.json), its file, the branch that holds it, its address and the most it may weigh. release: what the name of every release of files begins with. kinds, in the order they come: the format each is written in, whether it is one file for each language, the most it may weigh once unpacked and what its parts are; these kinds are also all that an offline application carries, so a model never belongs here. look: how often a phone looks for a newer catalog, how long it waits after one, two, then more failures in a row, how long nobody must have typed, and how long the application on the screen waits before each new try for a file that is missing. transfer: how long to wait for the next bytes, and for a whole file, where the system does not carry the files itself. usual_layouts: those every application carries, by their source in the library (the systems and ours) or by their id; the boards of big keys are carried too.",
+	"_comment": "The files of the languages of the phone keyboards, which live apart from the applications (language-files.md of this package). catalog: its format, the header of the record its signature covers (the key is that of the updates, asset_signing.json), its file, the branch that holds it, its address and the most it may weigh. release: what the name of every release of files begins with. name_digits: how many digits of its digest the name of a file keeps, enough to tell two contents apart. first_line_most: the most characters its first line has, which gives the length of each of its parts. shapes: what a text of the catalog must be, whole, in the regular expressions every system reads. kinds, in the order they come: the format each is written in, whether it is one file for each language, the most it may weigh once unpacked and what its parts are; these kinds are also all that an offline application carries, so a model never belongs here. look: how often a phone looks for a newer catalog, how long it waits after one, two, then more failures in a row, how long nobody must have typed, and how long the application on the screen waits before each new try for a file that is missing. transfer: how long to wait for the next bytes, and for a whole file, where the system does not carry the files itself. usual_layouts: those every application carries, by their source in the library (the systems and ours) or by their id; the boards of big keys are carried too.",
 	"catalog": {
 		"format": 1,
 		"record_header": "ergopti-language-files-v1",
@@ -9,6 +9,16 @@
 		"most_bytes": 262144
 	},
 	"release": "language-files-",
+	"name_digits": 16,
+	"first_line_most": 32,
+	"shapes": {
+		"language": "[a-z]{2,3}(?:-[a-z0-9]{2,8})*",
+		"digest": "[0-9a-f]{64}",
+		"moment": "20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z",
+		"day": "20[0-9]{2}-[01][0-9]-[0-3][0-9]",
+		"number": "[1-9][0-9]{0,9}",
+		"name": "([a-z-]+)[.]([a-z0-9-]+)[.]([1-9][0-9]{0,5})[.]([0-9a-f]{16})[.]gz"
+	},
 	"kinds": {
 		"words": {
 			"format": 1,

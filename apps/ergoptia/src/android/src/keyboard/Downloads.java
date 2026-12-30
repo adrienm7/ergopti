@@ -32,7 +32,7 @@ import java.util.concurrent.Executors;
  */
 abstract class Downloads {
 
-	private static final int PERCENT = 100;
+	static final int PERCENT = 100;
 	private static final float MEGA = 1000000f;
 	/** How long a failure waits for the next try, in minutes; the network coming back shortens it. */
 	private static final int[] WAITS = { 1, 5, 30 };

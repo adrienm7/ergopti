@@ -36,8 +36,6 @@ final class Languages {
 		PACKED = ".gz",
 		PREPARED = ".bin",
 		REFUSED = ".refused";
-	/** The parts of a file: its words, those it expects after others, and those it never offers. */
-	private static final int NEVER_OFFERED = 2;
 
 	private Languages() {}
 
@@ -93,7 +91,7 @@ final class Languages {
 	static String refused(Context c, File words) throws IOException {
 		File apart = new File(c.getCodeCacheDir(), words.getName().replace(PACKED, REFUSED));
 		if (apart.isFile()) return Store.text(apart);
-		String all = new String(LanguageFile.part(words, NEVER_OFFERED), "UTF-8");
+		String all = new String(LanguageFile.part(words, Shared.LanguageFiles.PART_WORDS_REFUSED), "UTF-8");
 		LanguageFiles.keep(c, apart, all);
 		return all;
 	}

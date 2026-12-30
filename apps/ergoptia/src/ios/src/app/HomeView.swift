@@ -72,7 +72,7 @@ struct HomeView: View {
 		Section {
 			LanguageRows()
 		} header: {
-			Text("Langues que j’écris").aroundRows()
+			Text(downloads.texts.languages).aroundRows()
 		} footer: {
 			Text(downloads.texts.whatLeaves).aroundRows()
 		}

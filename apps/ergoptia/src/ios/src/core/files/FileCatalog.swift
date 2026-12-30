@@ -88,12 +88,6 @@ public struct FileCatalog: Sendable {
 
 	private struct Malformed: Error {}
 
-	/// Enough of a digest to tell two contents apart in the name of a file.
-	private static let named = 16
-	private static let moment = "20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z"
-	private static let day = "20[0-9]{2}-[01][0-9]-[0-3][0-9]"
-	private static let language = "[a-z]{2,3}(?:-[a-z0-9]{2,8})*"
-	private static let number = "[1-9][0-9]{0,9}"
 	private static let most = Int(Int32.max)
 
 	let sequence: Int
@@ -127,7 +121,7 @@ public struct FileCatalog: Sendable {
 	/// Reads the list, once its signature is known to be good.
 	init(json: Data, policy: FilePolicy) throws {
 		let list = try JSONDecoder().decode(List.self, from: json)
-		guard FileCatalog.isCount(list.sequence, FileCatalog.most), list.published.isShaped(FileCatalog.moment) else { throw Malformed() }
+		guard FileCatalog.isCount(list.sequence, FileCatalog.most), list.published.isShaped(policy.shapes.moment) else { throw Malformed() }
 		sequence = list.sequence
 		files = try list.files.map { try FileCatalog.entry($0, policy) }
 		guard Set(files.map { "\($0.slot).\($0.name.format)" }).count == files.count else { throw Malformed() }
@@ -139,11 +133,11 @@ public struct FileCatalog: Sendable {
 		guard let kind = policy.kind(name.kind), kind.format == name.format else {
 			return Entry(name: name, file: "", release: "", date: "", digest: "", bytes: 0, unpacked: 0)
 		}
-		guard kind.byLanguage != (name.language == FileName.all), name.language.isShaped(language),
-			let digest = file.sha256?.value, digest.isShaped("[0-9a-f]{64}"),
-			let path = file.file?.value, path == "\(name.slot).\(name.format).\(digest.prefix(named))\(FileName.packed)",
-			let release = file.release?.value, release.hasPrefix(policy.release), String(release.dropFirst(policy.release.count)).isShaped(number),
-			let date = file.date?.value, date.isShaped(day),
+		guard kind.byLanguage != (name.language == FileName.all), name.language.isShaped(policy.shapes.language),
+			let digest = file.sha256?.value, digest.isShaped(policy.shapes.digest),
+			let path = file.file?.value, path == "\(name.slot).\(name.format).\(digest.prefix(policy.nameDigits))\(FileName.packed)",
+			let release = file.release?.value, release.hasPrefix(policy.release), String(release.dropFirst(policy.release.count)).isShaped(policy.shapes.number),
+			let date = file.date?.value, date.isShaped(policy.shapes.day),
 			let bytes = file.bytes?.value, isCount(bytes, kind.mostUnpacked),
 			let unpacked = file.unpacked?.value, isCount(unpacked, kind.mostUnpacked)
 		else { throw Malformed() }

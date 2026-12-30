@@ -7,8 +7,8 @@ import Network
 /// Reads the files of the languages from the site. It sends nothing of the user nor of the phone: no cookie, no account,
 /// a name that every phone gives, and no list of the languages of the phone, which iOS would add by itself.
 final class WebSite: NSObject, FileSite, URLSessionDataDelegate, @unchecked Sendable {
-	private static let found = 200
-	private static let missing = 404
+	private static let found = 200 // system-api: a status of HTTP, which Foundation gives as a number
+	private static let missing = 404 // system-api: the same
 	/// What a certificate that is not the one of the site ends with: something on the way answers in its place.
 	private static let intercepted: Set<URLError.Code> = [
 		.secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate, .serverCertificateHasUnknownRoot,

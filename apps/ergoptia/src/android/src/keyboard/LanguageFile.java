@@ -13,8 +13,6 @@ final class LanguageFile {
 
 	/** The most a file may hold once unpacked. */
 	private static final int UNPACKED_MOST = 16 << 20;
-	/** The most the first line may be: three numbers of that size. */
-	private static final int LINE_MOST = 32;
 	/** Bytes of a packed file read at once: 512 without it, thousands of calls. */
 	private static final int READ_AT_ONCE = 1 << 16;
 
@@ -142,7 +140,7 @@ final class LanguageFile {
 	private static String line(DataInputStream in) throws IOException {
 		StringBuilder r = new StringBuilder();
 		for (int b; (b = in.readUnsignedByte()) != '\n'; ) {
-			if (r.length() == LINE_MOST) throw new IOException("no length");
+			if (r.length() == Shared.LanguageFiles.FIRST_LINE_MOST) throw new IOException("no length");
 			r.append((char) b);
 		}
 		return r.toString();

@@ -33,14 +33,8 @@ const Signature = require('../build/update-asset-signature.cjs');
 
 /** The language of a file that serves them all. */
 const ALL = 'all';
-const LANGUAGE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
-const DIGEST = /^[0-9a-f]{64}$/;
-const MOMENT = /^20\d\d-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\dZ$/;
-const DAY = /^20\d\d-[01]\d-[0-3]\d$/;
 /** The largest sequence every language of the applications counts to. */
 const MOST_SEQUENCE = 2 ** 31 - 1;
-/** Enough of a digest to tell two contents apart in the name of a file. */
-const NAMED = 16;
 
 const POLICY = repoPaths.abs(
 	'packages',
@@ -53,6 +47,16 @@ const POLICY = repoPaths.abs(
 
 /** What both keyboards and the generator share. */
 const loadPolicy = () => JSON.parse(fs.readFileSync(POLICY, 'utf8'));
+
+/** How many digits of its digest the name of a file keeps. */
+const { name_digits: NAME_DIGITS, first_line_most: FIRST_LINE_MOST, shapes } = loadPolicy();
+const whole = (shape) => new RegExp(`^${shape}$`);
+const LANGUAGE = whole(shapes.language);
+const DIGEST = whole(shapes.digest);
+const MOMENT = whole(shapes.moment);
+const DAY = whole(shapes.day);
+const NUMBER = whole(shapes.number);
+const NAME = whole(shapes.name);
 
 /** The address every phone asks, whole. */
 function addressOf({ catalog }) {
@@ -73,18 +77,21 @@ const slotOf = ({ kind, language }) => `${kind}.${language}`;
 
 /** The name of a file, on a release and on a phone: its content decides it, so no name ever has two contents. */
 const nameOf = ({ kind, language, format, sha256 }) =>
-	`${kind}.${language}.${format}.${sha256.slice(0, NAMED)}.gz`;
+	`${kind}.${language}.${format}.${sha256.slice(0, NAME_DIGITS)}.gz`;
 
 /** What the name of a file on a phone says, or null for a file that is not one of these. */
 function readName(name) {
-	const found = /^([a-z-]+)\.([a-z0-9-]+)\.([1-9]\d{0,5})\.([0-9a-f]{16})\.gz$/.exec(name);
+	const found = NAME.exec(name);
 	return found && { kind: found[1], language: found[2], format: Number(found[3]) };
 }
 
 /** The content of a file: the length of each part on a first line, then the parts. */
 function join(parts) {
 	const all = parts.map((part) => Buffer.from(part));
-	return Buffer.concat([Buffer.from(`${all.map((part) => part.length).join(' ')}\n`), ...all]);
+	const line = all.map((part) => part.length).join(' ');
+	if (line.length > FIRST_LINE_MOST)
+		throw new Error(`language file: a first line of ${line.length}`);
+	return Buffer.concat([Buffer.from(`${line}\n`), ...all]);
 }
 
 /** The parts that join() wrote; a content that is not exactly its parts is refused. */
@@ -139,7 +146,7 @@ const fits = ({ by_language: each }, language) =>
 const isRelease = (policy, release) =>
 	typeof release === 'string' &&
 	release.startsWith(policy.release) &&
-	/^[1-9]\d{0,9}$/.test(release.slice(policy.release.length));
+	NUMBER.test(release.slice(policy.release.length));
 
 /** Whether an entry is sound: what is known is checked whole, what is not only enough to be named. */
 function isSound(policy, entry) {

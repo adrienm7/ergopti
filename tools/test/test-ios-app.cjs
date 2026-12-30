@@ -311,7 +311,7 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
 		[{ [`${IPA_KEYBOARD}/${DATA}`]: null }, /charset\.txt: missing$/],
-		[{ [`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
+		[{ [`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('old') } }, /altered$/],
 		...MODELS.map((name) => [{ [`${IPA_KEYBOARD}/${name}`]: { data } }, /has no place here$/]),
 		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
 	];
@@ -350,7 +350,7 @@ async function checkPackage() {
 		write(WORDS, 'mots');
 		assert.deepEqual(await faults(offline('mots')), [], 'an offline one');
 		assert.match(String(await faults({})), /: missing$/);
-		assert.match(String(await faults(offline('maux'))), /not as the build wrote it$/);
+		assert.match(String(await faults(offline('maux'))), /altered$/);
 		const most = { carried: 1000, 'language-files': 1000 };
 		assert.deepEqual(await faults(offline('mots'), most), []);
 		for (const heavy of Object.keys(most))

@@ -155,7 +155,7 @@ async function offlineSize() {
 	const key = crypto.createPublicKey(secret).export({ type: 'spki', format: 'der' });
 	const { size } = fs.statSync(path.join(OUT, await withFiles(key.toString('base64'))));
 	return {
-		name: 'APK: offline, not signed',
+		name: 'APK: offline',
 		unit: 'B',
 		median: size,
 		high: size,

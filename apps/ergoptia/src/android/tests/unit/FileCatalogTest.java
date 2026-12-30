@@ -114,12 +114,12 @@ public class FileCatalogTest extends Bench {
 	public void whenToLook() throws Exception {
 		for (JSONObject one : cases("looks", 12)) {
 			FileKeeper.Looks l = new FileKeeper.Looks();
-			l.looked = one.optLong("looked", -1);
-			l.tried = one.optLong("tried", -1);
+			l.looked = one.optLong("looked", FileKeeper.NEVER);
+			l.tried = one.optLong("tried", FileKeeper.NEVER);
 			l.failures = one.getInt("failures");
 			l.automatic = one.getBoolean("automatic");
 			l.held = one.getBoolean("held");
-			Assert.assertEquals(one.getString("id"), one.optLong("wait", -1), l.before(one.getLong("now")));
+			Assert.assertEquals(one.getString("id"), one.optLong("wait", FileKeeper.NEVER), l.before(one.getLong("now")));
 		}
 	}
 

@@ -7,7 +7,7 @@ import Foundation
 /// application unpacks it once, and writes what the keyboard opens at once: iOS gives a keyboard too little memory to do it.
 public enum LanguageFile {
 	/// Raised when what is made of a file changes: the application then makes it again, without a download.
-	public static let version = 1
+	public static let version = 1 // system-api: what this application alone makes of a file
 	/// The part of the words that the keyboard maps, and the one that draws them; made of the list and of the words in context.
 	public static let image = "words"
 	public static let tree = "tree"
@@ -19,7 +19,7 @@ public enum LanguageFile {
 	/// « gzip, deflate, no option », as the generator writes it.
 	private static let start: [UInt8] = [0x1F, 0x8B, 8, 0]
 
-	private static func damaged(_ what: String) -> KeyboardDataError { KeyboardDataError("file of a language: \(what)") }
+	private static func damaged(_ what: String) -> KeyboardDataError { KeyboardDataError("language file: \(what)") }
 
 	/// The parts of a file, by their name.
 	static func parts(_ file: Data, _ kind: FilePolicy.Kind, _ checks: FileChecks) throws -> [String: Data] {

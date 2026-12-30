@@ -46,7 +46,9 @@ final class Scores {
 		if (loaded != null && (others == null ? from == null : others.equals(from))) return loaded;
 		try {
 			loaded = new Scores(
-				others == null ? Store.asset(c, "scores.tsv") : new String(LanguageFile.part(others, Packs.SCORES), "UTF-8")
+				others == null
+					? Store.asset(c, "scores.tsv")
+					: new String(LanguageFile.part(others, Shared.LanguageFiles.PART_LAYOUTS_SCORES), "UTF-8")
 			);
 		} catch (IOException e) {
 			throw new IllegalStateException("scores", e);

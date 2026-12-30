@@ -19,7 +19,7 @@ Les ordinateurs en lisent une partie : leur sélecteur d’emojis prend les emoj
 
 ## API publique
 
-<!-- translates: 08a28dcf9207 -->
+<!-- translates: 0b9f8ba023d7 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes. Les noms des
 emojis arrivent sur les téléphones dans les fichiers signés des langues ([comment](docs/language-files.md)) ; aucun autre
@@ -33,7 +33,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: a516bc01547f -->
+<!-- translates: 1d3c7ec58647 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.

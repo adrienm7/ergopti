@@ -325,6 +325,7 @@ function completed(own, shared) {
 		unit,
 		first,
 		byCode: _byCode,
+		platforms: _platforms,
 		...row
 	} = {
 		...(isShared ? shared.get(own.id) : {}),

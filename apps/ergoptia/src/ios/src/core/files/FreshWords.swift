@@ -23,6 +23,10 @@ public struct FreshWords: Decodable, Sendable {
 		let keyboard, noFolder, emojis: String
 	}
 
+	private struct Setup: Decodable {
+		let languages: String
+	}
+
 	private let coming: String
 	private let waits: Waits
 	private let check: Check
@@ -30,6 +34,7 @@ public struct FreshWords: Decodable, Sendable {
 	private let layouts: String
 	private let privacy: String
 	private let ios: Ios
+	private let setup: Setup
 
 	public init(json: Data) throws {
 		let decoder = JSONDecoder()
@@ -84,6 +89,9 @@ public struct FreshWords: Decodable, Sendable {
 
 	/// What the page of the emojis, in the keyboard, says while their names are not there.
 	public func emojisWait(_ app: String) -> String { ios.emojis.replacingOccurrences(of: "{app}", with: app) }
+
+	/// The title of the languages the user writes.
+	public var languages: String { setup.languages }
 
 	/// What leaves the phone for these files, and by which of the two programs.
 	public var whatLeaves: String { "\(privacy) \(ios.keyboard)" }

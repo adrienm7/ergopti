@@ -114,7 +114,7 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 /** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
 const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
-const HOTSTRINGS = repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue', 'index.json');
+const HOTSTRINGS = repoPaths.abs('hotstrings', '_generated/web/catalogue/index.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
@@ -142,9 +142,13 @@ function workflowModel() {
 	};
 }
 
-/** The pages without the rows that this keyboard draws by code (Reglages.java); a page of such rows alone is gone. */
+/**
+ * The pages without the rows of other systems, nor those that this keyboard draws by code (Reglages.java); a page of such
+ * rows alone is gone.
+ */
 function drawnPages(pages) {
-	const isDrawn = ({ byCode }) => !byCode?.includes('android');
+	const isDrawn = ({ byCode, platforms }) =>
+		!byCode?.includes('android') && (!platforms || platforms.includes('android'));
 	return Object.fromEntries(
 		Object.entries(pages)
 			.map(([name, sections]) => [
@@ -242,6 +246,13 @@ function languageFiles(key) {
 	return {
 		...policy,
 		kinds: Object.entries(kinds).map(([id, { parts: _parts, ...kind }]) => ({ id, ...kind })),
+		// Where each part of a file is, by the name of its kind and its own.
+		part: Object.fromEntries(
+			Object.entries(kinds).map(([id, { parts }]) => [
+				id.replace('-', '_'),
+				Object.fromEntries(parts.map((name, place) => [name, place]))
+			])
+		),
 		address: Catalog.addressOf(policy),
 		releases: repoPaths.manifest.release_download,
 		signature_bytes: signing.signature_bytes,

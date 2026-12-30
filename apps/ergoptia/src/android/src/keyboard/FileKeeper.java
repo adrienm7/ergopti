@@ -25,7 +25,7 @@ final class FileKeeper {
 	/** Why a file cannot be downloaded. */
 	static final String NOT_PUBLISHED = "not_published",
 		NEEDS_APP = "needs_app";
-	private static final int NEVER = -1;
+	static final long NEVER = Long.MAX_VALUE;
 
 	/** What to do with the files of the phone. */
 	static final class Plan {
@@ -269,7 +269,7 @@ final class FileKeeper {
 		if (running != null) failed.add(running.file);
 	}
 
-	/** What the look at the catalog goes by. All moments are in seconds, -1 for never. */
+	/** What the look at the catalog goes by. All moments are in seconds. */
 	static final class Looks {
 
 		long looked = NEVER,
@@ -279,14 +279,14 @@ final class FileKeeper {
 		boolean automatic = true,
 			held;
 
-		/** How long until the next look, in seconds; -1 for never. */
+		/** How long until the next look, in seconds; NEVER for never. */
 		long before(long now) {
 			// Without a catalog no language has any words: it is needed as they are, switched off or not.
 			if (!held) return 0;
 			if (!automatic) return NEVER;
 			long from = failures > 0 ? tried : looked;
 			// Never yet, or a clock set back since: a date to come would silence the keyboard for years.
-			if (from == NEVER || from > now) return 0;
+			if (from > now) return 0;
 			int[] retries = Shared.LanguageFiles.LOOK_RETRY_SECONDS;
 			int wait =
 				failures > 0 ? retries[Math.min(failures, retries.length) - 1] : Shared.LanguageFiles.LOOK_EVERY_SECONDS;

@@ -297,7 +297,11 @@ final class Store {
 			// The application's own come first: it reads those in its place, whatever the file says of them.
 			Set<String> ids = new HashSet<String>();
 			list(r, ids, asset(c, "index.json"));
-			if (others != null) list(r, ids, new String(LanguageFile.part(others, Packs.INDEX), "UTF-8"));
+			if (others != null) list(
+				r,
+				ids,
+				new String(LanguageFile.part(others, Shared.LanguageFiles.PART_LAYOUTS_INDEX), "UTF-8")
+			);
 			for (java.io.File f : imported(c).listFiles()) {
 				Item t = new Item();
 				t.id = f.getName().replace(".json", "");
@@ -451,7 +455,7 @@ final class Store {
 		for (String l : LanguageFiles.spoken(c)) {
 			java.io.File f = LanguageFiles.stored(c, LanguageFiles.HOTSTRINGS, l);
 			if (f != null) try {
-				String all = new String(LanguageFile.part(f, 0), "UTF-8");
+				String all = new String(LanguageFile.part(f, Shared.LanguageFiles.PART_HOTSTRINGS_FAMILIES), "UTF-8");
 				// Its lines follow one another by family.
 				for (int from = 0; from < all.length(); ) {
 					String family = all.substring(from, all.indexOf('\t', from));
