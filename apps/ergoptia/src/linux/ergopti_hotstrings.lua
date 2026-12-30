@@ -4350,7 +4350,7 @@ local function main()
 	require("dictionary.engine.daemon_start").start({
 		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
 		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true, injector = injector, keystats = keystats,
-		is_terminator = terminators_mod.is_terminator, dyn_hotstrings = dyn_hotstrings, app_id = function() return _cached_app_id end,
+		dyn_hotstrings = dyn_hotstrings, app_id = function() return _cached_app_id end,
 		preview_showing = function() return tooltip_preview ~= nil and tooltip_preview.is_offered() == true end,
 	})
 

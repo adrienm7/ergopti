@@ -38,6 +38,7 @@ local Dictionary = require("dictionary.engine")
 local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local MenuState = require("dictionary.engine.menu_state")
 local Settings = require("dictionary.engine.dictionary_settings")
 local Logger = require("core.logger.engine.logger")
 
@@ -46,8 +47,8 @@ local M = {}
 local LOG = "dictionary.layer"
 local PLATFORM = "macos"
 
---- The setting paths of the layer, their menu-state fields and what a menu state holds of them (dictionary_settings.lua).
-M.SETTING, M.field, M.of_state = Settings.PATH, Settings.field, Settings.of_state
+--- The setting paths of the layer, their menu-state fields and what a menu state holds of them (menu_state.lua).
+M.SETTING, M.field, M.of_state = Choices.PATH, MenuState.field, MenuState.of_state
 
 
 

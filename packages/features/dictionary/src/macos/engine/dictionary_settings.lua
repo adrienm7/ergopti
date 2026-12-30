@@ -4,8 +4,8 @@
 --- MODULE: Dictionary Settings (macOS)
 --- DESCRIPTION:
 --- The settings of hotstrings.dictionary as the dictionary layer takes them: the
---- menu-state field of each, its manifest default when it is absent, and a refusal
---- for a value its declaration does not allow.
+--- manifest default of an absent one, and a refusal for a value its declaration
+--- does not allow.
 --- ==============================================================================
 
 local Choices = require("dictionary.engine.choices")
@@ -18,20 +18,6 @@ local M = {}
 
 --- The configuration path of each setting.
 M.PATH = Choices.PATH
-
---- The menu-state field of a setting (settings/engine/preferences/preferences.lua).
---- @param name string A key of M.PATH.
---- @return string
-function M.field(name) return "dictionary_" .. name end
-
---- The settings a menu state holds, by name; nil for one left at its manifest default.
---- @param state table
---- @return table
-function M.of_state(state)
-	local leaves = {}
-	for name in pairs(M.PATH) do leaves[name] = state[M.field(name)] end
-	return leaves
-end
 
 --- The manifest default of one setting.
 local function default_of(key)

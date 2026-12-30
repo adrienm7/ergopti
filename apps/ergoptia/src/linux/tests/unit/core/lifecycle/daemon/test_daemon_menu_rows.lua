@@ -215,7 +215,6 @@ helpers.describe("the services started once (2)", function()
 			helpers.assert_true(rawequal(options.keystats, package.loaded["metrics.engine.keystats"]))
 			helpers.assert_eq(options.app_id(), nil)
 			helpers.assert_eq(type(options.preview_showing()), "boolean")
-			helpers.assert_eq(options.is_terminator(" "), true)
 			local reminder = world.called("reminder.start")[1][1]
 			helpers.assert_true(reminder.engine == world.engine)
 			helpers.assert_eq(reminder.notifier, package.loaded["platform.focus.application_notifier"])

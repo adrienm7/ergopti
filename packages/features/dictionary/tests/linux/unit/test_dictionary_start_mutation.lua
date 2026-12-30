@@ -42,7 +42,6 @@ local function daemon_double()
 		inject = function(...) daemon.injected = { n = select("#", ...), ... }; return "delivery" end }
 	daemon.keystats = { record_hotstring = function(...) daemon.recorded = { n = select("#", ...), ... } end }
 	daemon.app_id = function() return daemon.app end
-	daemon.is_terminator = function(ch) return ch == " " end
 	daemon.preview_showing = function() return daemon.preview == true end
 	daemon.defer = function(fn) daemon.deferred[#daemon.deferred + 1] = fn end
 	daemon.focus_guard = {
@@ -203,7 +202,7 @@ helpers.describe("dictionary layer start (Linux): the daemon at each key", funct
 			helpers.assert_true(rawequal(daemon.key[1], detail))
 			local field = daemon.key[2]
 			helpers.assert_eq({ field.app_id, field.preview_showing, field.blocked }, { "gedit", true, false })
-			helpers.assert_true(rawequal(field.is_terminator, daemon.is_terminator))
+			helpers.assert_eq({ field.is_terminator(" "), field.is_terminator("a") }, { true, false })
 		end)
 	end)
 

@@ -386,7 +386,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				personal_only_apps = state.hotstrings_personal_only_apps,
 			} },
 			{ fn = "set_dictionary_settings",
-				val = require("dictionary.engine.dictionary_layer").of_state(state) },
+				val = require("dictionary.engine.menu_state").of_state(state) },
 		}) do
 			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 		end

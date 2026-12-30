@@ -100,7 +100,7 @@ end
 
 --- Starts the layer later; a refusal is logged and leaves it off.
 --- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run, injector, keystats,
----   is_terminator = function(ch) -> boolean, dyn_hotstrings = the dynamic hotstrings or nil,
+---   dyn_hotstrings = the dynamic hotstrings or nil,
 ---   app_id = function() -> the application in front or nil, preview_showing = function() -> boolean }.
 function M.start(daemon)
 	daemon.defer(function()
@@ -112,7 +112,7 @@ end
 --- What the daemon knows of the field as a key that leaves the line is pressed.
 local function read_field()
 	local daemon = _daemon
-	return { app_id = daemon.app_id(), is_terminator = daemon.is_terminator, preview_showing = daemon.preview_showing(),
+	return { app_id = daemon.app_id(), is_terminator = require("layouts.engine.layers.terminators").is_terminator, preview_showing = daemon.preview_showing(),
 		blocked = daemon.focus_guard.blocks_text(),
 		claimed = function(word)
 			local engine, dynamic = daemon.engine, daemon.dyn_hotstrings
