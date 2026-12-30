@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -174,7 +176,7 @@ _TDS_Selection() {
 		A_Clipboard := Saved
 	}
 	Body() {
-		_TDS_WithWindow("A text to copy", Ask)
+		_TDS_WithWindow("A text to copy", (Window) => TestTimersHeld(Ask.Bind(Window)))
 	}
 	Ask(Window) {
 		Box := _TDS_Ask("selection")
@@ -235,7 +237,7 @@ _TDS_WithBrowser(Body) {
 _TDS_BrowserAddress() {
 	_TDS_WithWindow("Not a browser", (Window) =>
 		_TDS_AssertAnswer("reason:no_browser_url", "url", "", "another program has no address"))
-	_TDS_WithBrowser(Body)
+	_TDS_WithBrowser((Window, Posted) => TestTimersHeld(Body.Bind(Window, Posted)))
 	Body(Window, Posted) {
 		global UIA, UIASW_URL_REQUEST_CODE
 		for Answer in [["ok", Map("Text", "https://example.org/a"), "value:https://example.org/a"],
@@ -271,8 +273,11 @@ _TDS_BrowserWorkerBusy() {
 		UIASWState.pending := Busy
 		Late := _TDS_Ask("url", , _TDS_Request(15))
 		AssertEqual("reason:cancelled", Late.Answer, "no time is left for another turn")
-		Patient := _TDS_Ask("url", , _TDS_Request(16))
+		Wanted := _TDS_Request(16)
+		Patient := _TDS_Ask("url", , Wanted)
 		AssertEqual("", Patient.Answer, "with time left, the busy worker is asked again")
+		; What is left is also the worker's own real time to answer: no slow host spends it.
+		Wanted.Remaining := (*) => TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Given := _TDS_Request(1000)
 		Gone := _TDS_Ask("url", , Given)
 		Given.Finished := true

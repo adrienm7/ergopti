@@ -13,6 +13,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 ; The application's text: what the keys and the recorded bursts left on it.
 class _MagicSpaceScreen {
 	static Text := ""
@@ -223,7 +225,7 @@ TestMagicKeySpace_NextSign() {
 	_MagicSpaceWith(Paused)
 	AssertEqual("Fin,", _MagicSpaceTyped("fin★,"), "nor does a final hotstring")
 }
-Test("(magic-key-space) a sign of the word takes it back", TestMagicKeySpace_NextSign)
+Test("(magic-key-space) a sign of the word takes it back", TestTimersHeld.Bind(TestMagicKeySpace_NextSign))
 
 TestMagicKeySpace_Kept() {
 	global HSE_Buffer

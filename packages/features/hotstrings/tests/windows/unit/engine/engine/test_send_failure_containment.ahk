@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _HSFC_FailingSendHook(*) {
     throw Error("injected hotstring send failure")
 }
@@ -321,11 +323,11 @@ _SCSC_Startup(Boundary, Action) {
 for Boundary in ["snapshot", "clear", "sequence", "send"] {
 	for Action in ["pause", "cancel", "pause-resume", "new", "foreground", "focus", "generation"] {
 		Test("hotstrings: selection startup " . Action . " during " . Boundary
-			. " (selection-startup-revocation)", _SCSC_Startup.Bind(Boundary, Action))
+			. " (selection-startup-revocation)", TestTimersHeld.Bind(_SCSC_Startup.Bind(Boundary, Action)))
 	}
 }
 Test("hotstrings: ordinary selection startup retains its native timer (selection-startup-revocation)",
-	_SCSC_Startup.Bind("none", "none"))
+	TestTimersHeld.Bind(_SCSC_Startup.Bind("none", "none")))
 
 ; A paste prepared on the clipboard belongs to the window, the pause state and
 ; the physical action current when it was asked for (WCP-002).
@@ -445,7 +447,7 @@ _SCL_TimerLifetime(Reason) {
 
 for Reason in ["completed", "cancelled", "callback error"] {
 	Test("hotstrings: selection " . Reason . " releases its bound timer (selection-timer-release)",
-		_SCL_TimerLifetime.Bind(Reason))
+		TestTimersHeld.Bind(_SCL_TimerLifetime.Bind(Reason)))
 }
 
 _SCO_Sequence(State) {
@@ -528,9 +530,9 @@ _SCO_StartupSettlement(ExternalCopy) {
 }
 
 Test("hotstrings: startup rollback yields to a newer clipboard (selection-startup-owner-settlement)",
-	_SCO_StartupSettlement.Bind(true))
+	TestTimersHeld.Bind(_SCO_StartupSettlement.Bind(true)))
 Test("hotstrings: startup rollback preserves its settlement successor (selection-startup-owner-settlement)",
-	_SCO_StartupSettlement.Bind(false))
+	TestTimersHeld.Bind(_SCO_StartupSettlement.Bind(false)))
 
 ; The real capture, poll and physical-input generation owner, as Win+S drives
 ; them: the dispatcher counts the S key-down before the hotkey thread starts the

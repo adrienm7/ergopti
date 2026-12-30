@@ -624,14 +624,16 @@ _HOF_PrGateImpl(PressedMsAgo) {
 	CreateHotstring("", "pr", "PR", Map("OnlyText", true, "Priority", HSE_PRIORITY_COMMON,
 		"TimeActivationSeconds", 0.5))
 	; The last letter, `r`, was sent 560 ms ago: past the 0.5 s delay now, inside it
-	; 100 ms ago (the delay runs from the last letter to the expander).
-	LastSentCharacterKeyTime := Map("r", A_TickCount - 560)
+	; 100 ms ago (the delay runs from the last letter to the expander). Both are counted
+	; from one reading of the clock: 40 ms between two readings missed the delay.
+	Now := A_TickCount
+	LastSentCharacterKeyTime := Map("r", Now - 560)
 	for Char in StrSplit("pr")
 		HSE_FeedChar(Char, true)
 	Match := HSE_FeedChar(" ", true)
 	AssertTrue(IsObject(Match), "pr + Space must complete the trigger")
 	Effect := 0
-	GateTick := PressedMsAgo > 0 ? A_TickCount - PressedMsAgo : 0
+	GateTick := PressedMsAgo > 0 ? Now - PressedMsAgo : 0
 	if (PressedMsAgo > 0) {
 		AssertTrue(HSE_DispatchMatch(Match, HSE_LastEndChar, &Effect, false, unset, GateTick),
 			"a Space pressed inside the delay must expand pr to PR although it is typed later")
