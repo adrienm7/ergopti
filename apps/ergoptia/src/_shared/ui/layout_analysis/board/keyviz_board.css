@@ -21,6 +21,8 @@
 	--keyviz-text-secondary: var(--scale-text);
 	--keyviz-text-option: var(--scale-text);
 	--keyviz-dead: var(--scale-text);
-	/* The scale's faintest shade: a deeper one takes the ink below 7:1. */
-	--keyviz-dead-hatch: var(--subject-heat-0);
+	/* A dead key's stripes turn towards the scale's start, the end furthest from the
+	   ink: the other way they would take it below 7:1. */
+	--keyviz-stripe: var(--subject-heat-0);
+	--keyviz-stripe-strength: 0.3;
 }

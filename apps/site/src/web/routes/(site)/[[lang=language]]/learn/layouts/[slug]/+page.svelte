@@ -16,11 +16,13 @@
 <Reading page={data.page}>
 	{#snippet before()}
 		{#if data.board}
-			{@const { svg, name, geometry, rows } = data.board}
+			<!-- Its keys pressed, the drawing says itself which letters it shows. -->
+			{@const { svg, pressed, name, geometry, rows } = data.board}
 			<Board
 				{svg}
+				{pressed}
 				label={t('learn.layouts.board.label', { layout: name, rows })}
-				caption={t(`learn.layouts.board.${geometry}`, { layout: name })}
+				caption={t(`learn.layouts.board.${pressed ? 'pressed' : geometry}`, { layout: name })}
 			/>
 		{/if}
 	{/snippet}

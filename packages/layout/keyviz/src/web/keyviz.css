@@ -28,9 +28,13 @@
 	--keyviz-shadow: var(--keyviz-light, #868890) var(--keyviz-dark, #666971);
 	--keyviz-text: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
 	--keyviz-text-secondary: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
-	--keyviz-text-option: var(--keyviz-light, #053ead) var(--keyviz-dark, #90b7fe);
+	--keyviz-text-option: var(--keyviz-light, #04389c) var(--keyviz-dark, #d6e4fe);
 	--keyviz-dead: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
 	--keyviz-dead-bg: var(--keyviz-key-bg);
+	/* Black in both themes, over the key's own color: each time the dark end of the focus ring. */
+	--keyviz-stripe: var(--keyviz-light, var(--keyviz-focus))
+		var(--keyviz-dark, var(--keyviz-focus-halo));
+	--keyviz-stripe-strength: var(--keyviz-light, 0.09) var(--keyviz-dark, 0.45);
 	--keyviz-active-bg: var(--keyviz-light, #cfe0ff) var(--keyviz-dark, #2c3d5d);
 	--keyviz-active-border: var(--keyviz-light, #053ead) var(--keyviz-dark, #90b7fe);
 	--keyviz-function-bg: var(--keyviz-light, #f6f6f8) var(--keyviz-dark, #0f1014);
@@ -178,14 +182,18 @@
 	cursor: pointer;
 }
 
-/* A dead output hatches the part of the key its legend sits on. */
+/*
+ * A dead output stripes the part of the key its legend sits on. A band is a shade
+ * laid over the key's own face, whatever its color (a finger, a heat, a press), so
+ * it is that color a little darker. Darker in both themes: a lighter band under the
+ * dark theme's light type would take it below 7:1.
+ */
 .keyviz-dead-hatch {
 	fill: none;
 	pointer-events: none;
-	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
+	stroke: var(--keyviz-stripe);
 	stroke-linecap: square;
-	/* Stronger, the dark theme's light lines would bring its light type under 7:1. */
-	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
+	stroke-opacity: var(--keyviz-stripe-strength);
 }
 
 .keyviz-root .keyviz-key.keyviz-pressed .keyviz-cap,

@@ -19,9 +19,12 @@
 	--keyviz-shadow: var(--keyviz-light, #868890) var(--keyviz-dark, #666971);
 	--keyviz-text: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
 	--keyviz-text-secondary: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
-	--keyviz-text-option: var(--keyviz-light, #053ead) var(--keyviz-dark, #90b7fe);
+	--keyviz-text-option: var(--keyviz-light, #04389c) var(--keyviz-dark, #d6e4fe);
 	--keyviz-dead: var(--keyviz-light, #1b1b1f) var(--keyviz-dark, #f0f1f3);
 	--keyviz-dead-bg: var(--keyviz-key-bg);
+	--keyviz-stripe: var(--keyviz-light, var(--keyviz-focus))
+		var(--keyviz-dark, var(--keyviz-focus-halo));
+	--keyviz-stripe-strength: var(--keyviz-light, 0.09) var(--keyviz-dark, 0.45);
 	--keyviz-active-bg: var(--keyviz-light, #cfe0ff) var(--keyviz-dark, #2c3d5d);
 	--keyviz-active-border: var(--keyviz-light, #053ead) var(--keyviz-dark, #90b7fe);
 	--keyviz-function-bg: var(--keyviz-light, #f6f6f8) var(--keyviz-dark, #0f1014);
@@ -132,9 +135,9 @@
 .keyviz-dead-hatch {
 	fill: none;
 	pointer-events: none;
-	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
+	stroke: var(--keyviz-stripe);
 	stroke-linecap: square;
-	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
+	stroke-opacity: var(--keyviz-stripe-strength);
 }
 
 .keyviz-root .keyviz-key.keyviz-pressed .keyviz-cap,

@@ -52,13 +52,14 @@ test('the home page shows our layout, its ranking and three articles', async () 
 		'#lib/server/features.server.js': features,
 		'#lib/server/data.server.js': {
 			betterOn: calls('betterOn'),
-			board: calls('board'),
 			content,
 			homeRow: () => 'row',
 			hotstring: calls('hotstring'),
+			layerBoard: calls('layerBoard'),
 			layoutVersion: '9',
 			ranking: calls('ranking')
 		},
+		'#lib/server/board-layers.server.js': { pressedKeys: calls('pressedKeys') },
 		'#lib/server/downloads.server.js': downloads,
 		'#lib/server/hotstring-catalogue.server.js': families,
 		'#lib/server/learn.server.js': { card: calls('card') },
@@ -76,7 +77,8 @@ test('the home page shows our layout, its ranking and three articles', async () 
 				imageAlt: 'alt',
 				imageSize: image
 			},
-			svg: ['board', { single: 'base' }],
+			svg: ['layerBoard', 'base'],
+			pressed: ['pressedKeys', lang],
 			version: '9',
 			main: ['main', lang],
 			homeRow: 'row',

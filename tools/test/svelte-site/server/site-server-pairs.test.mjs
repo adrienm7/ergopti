@@ -57,6 +57,19 @@ test('the head of the page, its words and its layouts', async () => {
 	assert.deepEqual(otherSvg, { model: 'Measured Other', options: marked, id: 'board-other' });
 });
 
+test('a layout whose file is here is drawn with its keys to press', async () => {
+	const given = world();
+	given.pressed = ['m_mine'];
+	const { pairPage } = await loadPairs(given);
+	const [ours, other] = pairPage('fr', 'ours-vs-other').layouts;
+	assert.equal(ours.pressed, 'fr');
+	assert.deepEqual(
+		[ours.svg.name, ours.svg.keys],
+		['board-ours', { R1: { classes: ['same-key'] } }]
+	);
+	assert.ok(!('pressed' in other));
+});
+
 test('the scores by text, and every measure on each language', async () => {
 	const { pairPage } = await loadPairs();
 	const page = pairPage('en', 'ours-vs-other');

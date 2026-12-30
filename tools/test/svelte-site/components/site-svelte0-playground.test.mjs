@@ -86,7 +86,13 @@ async function assembly() {
 	const layers = ['base', 'shift', 'option', 'shift_option'];
 	assert.deepEqual(
 		log.filter(([name]) => name === 'viewModel'),
-		layers.map((single) => ['viewModel', 'first', 'site_geometry', { single }])
+		layers.map((single) => [
+			'viewModel',
+			'first',
+			'site_geometry',
+			// Its state too: the modifiers that open the layer are drawn held.
+			{ single, layerState: { layer: single, deadKey: null } }
+		])
 	);
 	assert.deepEqual(
 		log.find(([name]) => name === 'renderSvg'),

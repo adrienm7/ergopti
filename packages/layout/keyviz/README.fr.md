@@ -8,7 +8,7 @@ Dessine n’importe quelle disposition de clavier au format .keylayout de macOS 
 
 ## Rôle
 
-<!-- translates: ca29b6d51f97 -->
+<!-- translates: dcc3721be7db -->
 
 C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée
 qu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux
@@ -38,10 +38,10 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
   et une teinte par doigt et par main. Toutes les légendes ont un contraste de 7:1, et tous les bords de 3:1.
 - **Des touches lisibles :** le caractère d’une couche occupe la même place sur toutes les touches. La base est en bas à
   gauche, Maj en haut à gauche, AltGr en bas à droite et Maj + AltGr en haut à droite. Si deux couches donnent le même
-  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour, les touches mortes sont hachurées
-  à l’endroit de leur caractère mort, et les légendes restent droites sur les touches pivotées. Leur taille vient d’une
-  échelle typographique unique, en unités de touche, et diminue jusqu’à ce que le texte tienne. Sous le clavier, une
-  légende explique les places et les couleurs.
+  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour. Les touches mortes portent des
+  rayures larges et douces à l’endroit de leur caractère mort, de leur propre couleur, un peu plus foncée. Les légendes
+  restent droites sur les touches pivotées. Leur taille vient d’une échelle typographique unique, en unités de touche, et
+  diminue jusqu’à ce que le texte tienne. Sous le clavier, une légende explique les places et les couleurs.
 - **Une loupe :** survoler une touche ou lui donner le focus l’affiche en grand. Chaque caractère y est accompagné de sa
   couche, de son point de code et de son nom Unicode. Les noms viennent d’une fonction `characterName` que fournit la
   page, car le paquet ne contient aucune table de caractères.
@@ -50,7 +50,7 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
 
 ## API publique
 
-<!-- translates: b693307eb083 -->
+<!-- translates: 2cb10bd80b61 -->
 
 Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est
 `@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte
@@ -108,7 +108,8 @@ et ne sont jamais comprimés ; un trait d’union conditionnel indique où en co
 survol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que
 l’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du
 clavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes
-et les modificateurs :
+et les modificateurs. Sans `onKey` ni `onMove`, un tel clavier explique la seule couche de son `layerState` : il la
+garde, et aucune de ses touches n’est un bouton pour un lecteur d’écran :
 
 ```js
 const keyboard = mountKeyviz(element, {

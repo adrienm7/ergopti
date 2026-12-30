@@ -165,13 +165,20 @@ export function tokensCss(tokens) {
 	// What is made for one theme, such as a screenshot, takes its display from these two.
 	const shown = (theme) =>
 		THEMES.map((made) => `--only-${made}: ${made === theme ? 'block' : 'none'};`);
+	// A theme that leaves the stripes their finger's glow says so: a block may stand inside the other theme.
+	const stripes = (theme) => {
+		const { strength, of } = tokens.stripe[theme];
+		return [`--stripe: ${of ? `var(--${of})` : 'initial'};`, `--stripe-strength: ${strength};`];
+	};
 	const block = (selector, theme, indent = '\t') => {
 		const lines = Object.entries(palette(tokens, theme)).map(
 			([name, hex]) => `${indent}\t--${name}: ${hex};`
 		);
-		return `${indent}${selector} {\n${indent}\tcolor-scheme: ${theme};\n${indent}\t--halo: ${tokens.halo[theme]};\n${shown(
+		return `${indent}${selector} {\n${indent}\tcolor-scheme: ${theme};\n${indent}\t--halo: ${tokens.halo[theme]};\n${stripes(
 			theme
 		)
+			.map((line) => `${indent}\t${line}`)
+			.join('\n')}\n${shown(theme)
 			.map((line) => `${indent}\t${line}`)
 			.join('\n')}\n${lines.join('\n')}\n${indent}}`;
 	};

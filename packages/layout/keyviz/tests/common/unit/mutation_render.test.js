@@ -278,6 +278,16 @@ test('a half dead contrast key fades from its hatching to its face at its middle
 	assert.deepEqual(drawn('base'), [...band(`${clip}-hatch`, 45, [HIDDEN, SHOWN]), hatching]);
 });
 
+test('the stripes reach both corners a diagonal leaves last', () => {
+	const drawn = draw({ w: 2, legends: [dead('single', '^')] }, CONTRAST);
+	const [, group] = drawn.button.children.slice(3);
+	const starts = [...group.children[0].attrs.d.matchAll(/M (-?[\d.]+) /g)].map(([, x]) =>
+		Number(x)
+	);
+	assert.equal(starts[0], -KEY, 'the upper left corner');
+	assert.ok(starts.at(-1) >= 190, 'the lower right corner, on a key as wide as two');
+});
+
 // =================================
 // =================================
 // ======= 3/ Contrast legends ======

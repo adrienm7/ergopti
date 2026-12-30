@@ -90,9 +90,9 @@ modules, and the Unicode character names to the page that mounts it.
   and per hand. Every legend holds 7:1 and every edge 3:1.
 - **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,
   AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys
-  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every
-  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains
-  the places and the colors.
+  are outlined. Dead keys carry wide soft stripes where their dead output sits, in their own color a little
+  darker. Rotated keys keep upright legends. Every legend takes a size from one type scale in key units, shrunk
+  until it fits. A legend under the board explains the places and the colors.
 - **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and
   its Unicode name. The names come from a `characterName` function the page gives: the package carries no
   character table.
@@ -155,7 +155,9 @@ and the character the key usually types in its corner. The words wrap at a reada
 soft hyphen says where one breaks. The text `held` adds a filled band with what the key does while held.
 A `tooltip` is what a hovering pointer shows; a key drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
-`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
+`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included. Without `onKey` or
+`onMove`, such a board explains the one layer of its `layerState`: it keeps that layer, and none of its keys is a
+button to a screen reader:
 
 ```js
 const keyboard = mountKeyviz(element, {

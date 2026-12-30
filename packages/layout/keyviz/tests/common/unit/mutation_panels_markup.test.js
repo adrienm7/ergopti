@@ -127,7 +127,8 @@ test('a view of one slot draws no slot diagram', () => {
 });
 
 test('dead and empty keys are explained with a swatch drawn like them', () => {
-	const hatch = '<path class="keyviz-dead-hatch" d="M 1 13 L 13 1 M 1 23 L 23 1 M 11 23 L 23 11"/>';
+	const hatch =
+		'<path class="keyviz-dead-hatch" stroke-width="3.5" d="M 3 11 L 11 3 M 3 21 L 21 3 M 13 21 L 21 13"/>';
 	assert.equal(
 		renderKeyLegend(view([key({ deadState: 'circumflex' })]), { open: true }),
 		legend(
