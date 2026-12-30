@@ -273,9 +273,10 @@ named after its sources. The counts are the lines of `swift.survivors.tsv`.
 
 ## Network, programs and the local AI (part 3 of the split)
 
-Tests only, in new files; two small faults found, told at the end. Every
+Tests in new files; two small faults found and repaired, told at the end. Every
 equivalent of the configuration was judged by a second reader who tried to refute it.
-The six network files are at 86.69 % (2,344 dead of 2,704 judged). Left on purpose,
+The six network files are at 86.69 % (2,344 dead of 2,704 judged), a provisional score:
+it was measured before the lane stopped counting false kills. Left on purpose,
 neither dead nor declared:
 
 - **`ManagedHTTPWorker`**: what the system answers about proxies (170 to 390), the
@@ -299,14 +300,17 @@ Learned here: Foundation for Linux keeps only the whole seconds of a timeout, so
 transfer with less than one second left is refused at once and its test passes
 without a transfer. Give it more, and check the time it took.
 
-Two faults of the launcher, found by reading and measuring and not repaired here:
+Two faults of the launcher, repaired with the maintainer's agreement, one commit each, with a
+test seen red on Linux:
 
-- `ManagedPTYWorker.swift:632`: once 64 KiB of an installer's output wait for a reader, the guardian still
-  watches the terminal, which has more to give, so `poll` answers at once and a whole processor core is used
-  until somebody reads. Measured on Linux: 2.08 s of processor time for 2 s of an unread 3 MB output, 0.04 s for 1 KB.
-- `SuspendedImageProxyRelay.swift:240`: a refused relay gives its number back but stays marked as ended, so a
-  second `start` on the same object refuses a relay that is slow to say its line, and leaves it running. The
-  guardian makes a new object for each start, so nothing meets it today.
+- `ManagedPTYWorker`: once 64 KiB of an installer's output waited for a reader, the guardian
+  still watched the terminal, which had more to give, so `poll` answered at once and used a
+  whole processor core until somebody read. It now watches the terminal only while it has room
+  (`testAGuardianSleepsWhileNobodyReadsALongOutput`: 2.09 s of processor time for 2.1 s before).
+- `SuspendedImageProxyRelay`: a refused relay gave its number back but stayed marked as ended, so
+  a second `start` on the same object refused a relay slow to say its line and left it running.
+  Each start now begins anew (`testARelayStartedAfterARefusalIsWaitedForAndEnded`). The guardian
+  makes a new object for each start, so nothing met it.
 
 ## Decisions taken
 
