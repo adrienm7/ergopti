@@ -44,8 +44,10 @@
 			</section>
 		</main>
 		<footer>
-			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<!-- The hint comes first: Orca enters a landmark by its first line, and an empty
+			     status there hid the footer from it. The style draws the status above. -->
 			<p id="hint" class="hint"></p>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
 			<fieldset id="default-tone" class="default-tone">
 				<legend data-i18n="emoji_picker.tone_label"></legend>
 			</fieldset>
