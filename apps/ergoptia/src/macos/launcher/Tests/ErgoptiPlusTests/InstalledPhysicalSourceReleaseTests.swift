@@ -82,6 +82,45 @@ extension InstalledPhysicalSourceBoundaryTests {
 		try endsBesideTheConsolesFiles("true", shebang: "#!/nonexistent/shell", status: 77)
 	}
 
+	/// Runs the bridge and closes the program's pinned file behind its back, before the console is built or while it is.
+	private func losingThePinnedFile(whileTheConsoleIsBuilt late: Bool) throws {
+		let before = openDescriptors()
+		var pinned: Int32 = -1, runtime: Set<Int32> = [], start: Set<Int32> = []
+		noteStart { start = $0 }
+		let peer = system.peer, console = system.console
+		system.peer = {
+			let owner = peer()
+			runtime = openDescriptors().subtracting(start)
+			return owner
+		}
+		system.privateSession = {
+			self.asked.append("session")
+			let new = openDescriptors().subtracting(start).subtracting(runtime)
+			XCTAssertEqual(new.count, 1)
+			pinned = new.first ?? -1
+			if !late { XCTAssertEqual(Darwin.close(pinned), 0) }
+			return 0
+		}
+		system.console = { owner in
+			self.asked.append("console")
+			if late { XCTAssertEqual(Darwin.close(pinned), 0) }
+			return console(owner)
+		}
+		XCTAssertEqual(try run(say(prepared, retired)).exit, 70)
+		XCTAssertEqual(asked, late ? ["session", "console", "stop"] : ["session"])
+		XCTAssertGreaterThan(runtime.count, 1)
+		XCTAssertEqual(runtime.subtracting(openDescriptors()), [], "the runtime is not given back after a refusal")
+		_ = closeKept(since: before)
+	}
+
+	func testAPinnedFileLostBeforeTheConsoleStartsNoConsole() throws {
+		try losingThePinnedFile(whileTheConsoleIsBuilt: false)
+	}
+
+	func testAPinnedFileLostWhileTheConsoleWasBuiltStartsNoConsole() throws {
+		try losingThePinnedFile(whileTheConsoleIsBuilt: true)
+	}
+
 	func testAProgramWithASecondNameStartsNoConsole() throws {
 		var consoles = 0
 		let console = system.console
