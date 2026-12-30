@@ -691,6 +691,941 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The two differ only when the clock reads exactly the deadline, and then by one more look."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !path.isEmpty else { return nil }",
+			"original": "!path.isEmpty",
+			"replacement": "true",
+			"reason": "lstat on an empty path fails with ENOENT in the next guard: nil as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard LeaseRuntime.named(by: cliPath) != nil, !cliPath.utf8.contains(0),",
+			"original": "!cliPath.utf8.contains(0)",
+			"replacement": "true",
+			"reason": "The path was just found among the two fixed ones, and neither holds a zero byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard LeaseRuntime.named(by: cliPath) != nil, !cliPath.utf8.contains(0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The path was just found among the two fixed ones, and neither holds a byte below 32."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "heartbeat.isFinite,",
+			"original": "heartbeat.isFinite",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "An infinite interval is above the maximum, and one that is no number is not above zero: the two next conditions refuse both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "heartbeat.isFinite,",
+			"original": "heartbeat.isFinite",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "An infinite interval is above the maximum, and one that is no number is not above zero: the two next conditions refuse both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 1,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 2,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return LeaseWorkerExit.success.rawValue",
+			"original": "LeaseWorkerExit.success.rawValue",
+			"replacement": "0",
+			"occurrence": 3,
+			"reason": "The success status is zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "pending.removeAll(keepingCapacity: true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "pending.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: kProtocolReadBytes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read overwrites every byte that is counted, and no other is used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK { return .retry }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EAGAIN || errno == EWOULDBLOCK {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let base = rawBuffer.baseAddress else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The buffer always holds the line feed, so it has an address."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if count > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "write returns zero only when asked for no byte, and the loop runs only while some are left."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard flags >= 0 else { return false }",
+			"original": "flags >= 0",
+			"replacement": "true",
+			"reason": "The flags could not be read because the number is not open, so setting them fails too: false as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "queuedCommands.removeAll(keepingCapacity: false)",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The next line closes the channel, and every reader of the queue asks first whether it is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "queuedCommands.removeAll(keepingCapacity: false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "poll writes this field before anything reads it, and the value 1 is no end of the peer."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The boundary look sets this field to zero before each poll."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return \"unexpected success\"",
+			"original": "\"unexpected success\"",
+			"replacement": "\"\"",
+			"reason": "Only a result that is not a success is described."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: kCLIDiagnosticReadBytes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read overwrites every byte, and only their count is used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "pipe writes both numbers, and a pipe that failed ends the run before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "pipe writes both numbers, and a pipe that failed ends the run before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var diagnosticPipe = [Int32](repeating: -1, count: 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "pipe writes the first two numbers; nothing reads a third."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": "diagnosticReadDescriptor >= 0",
+			"replacement": "true",
+			"reason": "pipe succeeded, so the number is one of an open file."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticReadDescriptor >= 0 { Darwin.close(diagnosticReadDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": "diagnosticWriteDescriptor >= 0",
+			"replacement": "true",
+			"reason": "The only negative value is the -1 of a file already closed, and closing it fails without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if diagnosticWriteDescriptor >= 0 { Darwin.close(diagnosticWriteDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number zero is held by the standard input, by a file kept open for the whole run, or by the empty stream opened just before: the pipe never gets it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var childPID: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "posix_spawn writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "diagnosticWriteDescriptor = -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The only reader asks whether it is negative."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "waitpid writes it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if !reachedDiagnosticEOF {",
+			"original": "!reachedDiagnosticEOF",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "After the end of a pipe, another read finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "sawDiagnosticOutput = sawDiagnosticOutput || count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "A turn that made progress read at least one byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "madeDiagnosticProgress = count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A turn that made progress read at least one byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "reachedDiagnosticEOF = true",
+			"original": "reachedDiagnosticEOF = true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The next turn, or the last look once the tool ended, finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "reachedDiagnosticEOF = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The next turn, or the last look once the tool ended, finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if !reachedDiagnosticEOF {",
+			"original": "!reachedDiagnosticEOF",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "After the end of a pipe, another read finds the same end and no byte."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if errno == EINTR { continue }",
+			"original": "errno == EINTR",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "waitpid with WNOHANG never waits, so no signal interrupts it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "terminateAndReap(childPID: childPID)",
+			"original": "terminateAndReap(childPID: childPID)",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "waitpid with WNOHANG fails with ECHILD only, which returns on the line before."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if ProcessInfo.processInfo.systemUptime >= deadline {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The two differ only when the clock of the system reads exactly the deadline, and then by one more look, as if it had read an instant less."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "while ProcessInfo.processInfo.systemUptime < deadline {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when the clock of the system reads exactly the deadline, and then by one more look, as if it had read an instant less."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Nothing reads the status of a tool that was ended."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "precondition(",
+			"original": "precondition(\n\t\t\tmaximumConsecutiveSpawnFailures > 0,\n\t\t\t\"fence spawn-failure budget must be positive\"\n\t\t)",
+			"replacement": "",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "maximumConsecutiveSpawnFailures > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "\"fence spawn-failure budget must be positive\"",
+			"original": "\"fence spawn-failure budget must be positive\"",
+			"replacement": "\"\"",
+			"reason": "The two callers that give a budget give the same constant, three."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if consecutiveSuccesses == 1, let firstSuccessTime {",
+			"original": "consecutiveSuccesses == 1",
+			"replacement": "true",
+			"reason": "A count that is not one is zero here, and then no first success is known."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "firstSuccessTime = nil",
+			"original": "firstSuccessTime = nil",
+			"replacement": "",
+			"reason": "It is read only once the count is one, and the success that makes it one writes it again."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "transportedMode = actualMode",
+			"original": "transportedMode = actualMode",
+			"replacement": "",
+			"reason": "The mode in the answer equals the one of the request, which was the current mode, and no other order runs meanwhile."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !stopping, inFlight == nil, transportedMode != desiredMode else { return [] }",
+			"original": "!stopping",
+			"replacement": "true",
+			"reason": "Its four callers have already left when the session stops."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !stopping, inFlight == nil, transportedMode != desiredMode else { return [] }",
+			"original": "inFlight == nil",
+			"replacement": "true",
+			"reason": "Its four callers have just cleared the order in flight."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return descriptor >= 0 && writeLeaseLine(command.line, to: descriptor)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard descriptor >= 0 else { return .eof([]) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return descriptor >= 0 && writeLeaseLine(command.line, to: descriptor)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard descriptor >= 0 else { return .eof([]) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open, and -1 after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if descriptor >= 0 {",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "The only negative value is the -1 of a socket already closed, and closing it fails without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if reaped { return }",
+			"original": "reaped",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Its only caller has already returned when the child was collected."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var childPID: pid_t = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The system writes it before anything reads it, or nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if waited == -1 && errno == EINTR { continue }",
+			"original": "waited == -1 && errno == EINTR",
+			"replacement": "true",
+			"reason": "waitpid without options fails with ECHILD, which returned above, or with EINTR."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if waited == -1 && errno == EINTR { continue }",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Every other result than a failure returned above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "var sockets: (Int32, Int32) = (-1, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "socketpair writes both numbers, and a failure returns before they are read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard innerDescriptor >= kFirstReservedSocketDescriptor else {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The first copy took the lowest reserved number or found it taken, by a file nothing closes between the two copies: this one is above it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "outerDescriptor != kInnerControlDescriptor",
+			"replacement": "true",
+			"reason": "The socket was copied above that number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "outerDescriptor != kInnerControlDescriptor",
+			"replacement": "false",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if outerDescriptor != kInnerControlDescriptor {",
+			"original": "!=",
+			"replacement": "==",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "childCloseDescriptors.append(outerDescriptor)",
+			"original": "childCloseDescriptors.append(outerDescriptor)",
+			"replacement": "",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "innerDescriptor != kInnerControlDescriptor",
+			"replacement": "true",
+			"reason": "The socket was copied above that number."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "innerDescriptor != kInnerControlDescriptor",
+			"replacement": "false",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if innerDescriptor != kInnerControlDescriptor {",
+			"original": "!=",
+			"replacement": "==",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "childCloseDescriptors.append(innerDescriptor)",
+			"original": "childCloseDescriptors.append(innerDescriptor)",
+			"replacement": "",
+			"reason": "The file closes itself in the child: it was copied close-on-exec."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"original": "finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"replacement": "0",
+			"reason": "The process of the session is forgotten only on the way to an end, and the loop starts after it was named."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return finishAfterRecovery(machine.innerLost(), reason: \"no supervised inner remained\")",
+			"original": "\"no supervised inner remained\"",
+			"replacement": "\"\"",
+			"reason": "The process of the session is forgotten only on the way to an end, and the loop starts after it was named."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "revents: 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "poll writes this field before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "descriptors[0].revents = 0",
+			"replacement": "",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[1].revents = 0",
+			"original": "descriptors[1].revents = 0",
+			"replacement": "",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[1].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "poll writes this field again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "descriptors[0].revents = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "poll writes both fields again before anything reads them."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if pollResult > 0 {",
+			"original": "pollResult > 0",
+			"replacement": "true",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryPollResult > 0 {",
+			"original": "boundaryPollResult > 0",
+			"replacement": "true",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if pollResult > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryPollResult > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves both fields at zero, and each is asked for just below."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if boundaryResult > 0 && leasePollReportsTerminal(boundary.revents) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves the field at zero, which is no end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "&& !(result > 0 && leasePollReportsTerminal(descriptor.revents))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A poll that found nothing leaves the field at zero, which is no end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The recovery that follows clears it and ends the session."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "This function always ends the session, and nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The end of the session that follows clears it too, and nothing reads it afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "The session ends here: nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "commandDeadline.clear()",
+			"original": "commandDeadline.clear()",
+			"replacement": "",
+			"occurrence": 6,
+			"reason": "The session ends here: nothing reads the deadline afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return perform(machine.receiveParent(line: \"MALFORMED\"))",
+			"original": "\"MALFORMED\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty line is no known order either."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "return perform(machine.receiveParent(line: \"MALFORMED\"))",
+			"original": "\"MALFORMED\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty line is no known order either."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !liveTransportGateHeld,",
+			"original": "!liveTransportGateHeld",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Orders go one at a time, and the turn is given back when the answer is published, before the next one is sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !liveTransportGateHeld,",
+			"original": "!liveTransportGateHeld",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "An answer known at once is given only while no order is in flight, and then the turn was given back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "if liveTransportGateHeld, isLeaseLiveAcknowledgementLine(line) {",
+			"original": "liveTransportGateHeld",
+			"replacement": "true",
+			"reason": "Every answer that is about the live session is published while the turn is held."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "current.descriptor >= 0",
+			"replacement": "true",
+			"reason": "A process that is still named has an open socket."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number of the socket is above 3 while it is open."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number of the socket is above 3 while it is open."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard let current = inner, current.descriptor >= 0 else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The loop has just checked that a process is named, and every way to forget it ends the session: it is named, with an open socket, whenever an answer is published."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard !lossReported else { return }",
+			"original": "!lossReported",
+			"replacement": "true",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "lossReported = true",
+			"original": "lossReported = true",
+			"replacement": "",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "lossReported = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A session is lost once: what follows the first report ends it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "parentEOFReported = true",
+			"original": "parentEOFReported = true",
+			"replacement": "",
+			"reason": "The machine stops at the first end of the input, and the same condition asks for that first."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "parentEOFReported = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The machine stops at the first end of the input, and the same condition asks for that first."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "inner = nil",
+			"original": "inner = nil",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The process is marked as collected and its socket as closed, so retiring it again does nothing, and the next one replaces it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "inner = nil",
+			"original": "inner = nil",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The session or the revocation ends here, and retiring a collected process again does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guard handles(arguments: arguments),",
+			"original": "handles(arguments: arguments)",
+			"replacement": "true",
+			"reason": "A flag that is no role is refused by the parser of the next condition."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "executablePath.hasPrefix(\"/\"),",
+			"original": "executablePath.hasPrefix(\"/\")",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The path of the running program comes from its bundle and is absolute."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/RemapLeaseWorker.swift",
+			"source": "guardianRegistration: detached",
+			"original": "detached",
+			"replacement": "false",
+			"reason": "A registration that was never armed holds no file, and the revoker asks it for nothing else."
 		}
 	]
 }
