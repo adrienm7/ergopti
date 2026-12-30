@@ -391,32 +391,34 @@ const AHK_BASE_PATH = /(\b\w+) \. "\\((?:[\w.-]+\\)+)[\w.-]+\.\w+"/g;
 function repairAhkDirCreate(before, after) {
 	const was = [...before.matchAll(AHK_BASE_PATH)];
 	const now = [...after.matchAll(AHK_BASE_PATH)];
-	if (was.length === 0 || was.length !== now.length) return after;
-	let out = after;
-	// Last to first, so an inserted line never moves a write still to repair.
-	for (let i = now.length - 1; i >= 0; i--) {
-		const [, base, oldDir] = was[i];
-		const newDir = now[i][2];
-		if (now[i][1] !== base || oldDir === newDir) continue;
-		const folder = (dir) => dir.replace(/\\$/, '');
-		const create = (dir) => `DirCreate(${base} . "\\${folder(dir)}")`;
-		const head = out.slice(0, now[i].index);
+	if (was.length !== now.length) return after;
+	const create = (base, dir) => `DirCreate(${base} . "\\${dir}")`;
+	// Found on the text as it is, inserted afterwards: a line added on the way
+	// would move the writes still to look at.
+	const missing = new Map();
+	was.forEach(([, base, oldDir], i) => {
+		const { 1: newBase, 2: newDir, index } = now[i];
+		if (newBase !== base || newDir === oldDir) return;
+		const line = create(base, newDir.slice(0, -1));
+		const head = after.slice(0, index);
 		// The DirCreate before this write that made the old folder, or the
 		// nearest folder above it.
-		const parts = folder(oldDir).split('\\');
+		const parts = oldDir.slice(0, -1).split('\\');
 		let at = -1;
-		let made = '';
-		for (let n = parts.length; n > 0 && at < 0; n--) {
-			made = `DirCreate(${base} . "\\${parts.slice(0, n).join('\\')}")`;
-			at = head.lastIndexOf(made);
-		}
-		if (at < 0 || head.slice(at).includes(create(newDir))) continue;
-		const lineEnd = out.indexOf('\n', at);
-		const lineStart = out.lastIndexOf('\n', at) + 1;
-		const indent = out.slice(lineStart, at).match(/^[ \t]*/)[0];
-		out = `${out.slice(0, lineEnd)}\n${indent}${create(newDir)}${out.slice(lineEnd)}`;
-	}
-	return out;
+		for (let n = parts.length; n > 0 && at < 0; n--)
+			at = head.lastIndexOf(create(base, parts.slice(0, n).join('\\')));
+		// A fixture of its own further down creates its own folder.
+		if (at >= 0 && !head.slice(at).includes(line)) missing.set(`${at} ${line}`, { at, line });
+	});
+	// Last to first, so no insertion moves the next one.
+	return [...missing.values()]
+		.reverse()
+		.sort((a, b) => b.at - a.at)
+		.reduce((out, { at, line }) => {
+			const lineEnd = out.indexOf('\n', at);
+			const indent = out.slice(out.lastIndexOf('\n', at) + 1).match(/^[ \t]*/)[0];
+			return `${out.slice(0, lineEnd)}\n${indent}${line}${out.slice(lineEnd)}`;
+		}, after);
 }
 
 // x:sub(1, 12) == "_shared/lua/": a length written beside the literal it measures.

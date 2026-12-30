@@ -104,6 +104,11 @@ test('a Windows fixture creates the folder a respelled file lands in', () => {
 		'the nearest folder above the old one'
 	);
 	assert.equal(
+		repaired(['infra'], ['infra\\x.ahk', 'infra\\y.ahk'], ['core\\x.ahk', 'core\\y.ahk']),
+		fixture(['infra', 'core'], ['core\\x.ahk', 'core\\y.ahk']),
+		'once'
+	);
+	assert.equal(
 		repaired(['a', 'b'], ['a\\x.ahk', 'b\\y.ahk'], ['c\\x.ahk', 'd\\y.ahk']),
 		fixture(['a', 'c', 'b', 'd'], ['c\\x.ahk', 'd\\y.ahk'])
 	);
