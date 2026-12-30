@@ -14,6 +14,7 @@
 local helpers = require("tests.helpers")
 local Dances = require("tests.support.keyboard.engine.tap_dance_corpus")
 local HomeRow = require("tests.support.keyboard.engine.home_row_karabiner")
+local KeyPairs = require("tests.support.keyboard.engine.key_pair_karabiner")
 local RealRules = require("tests.support.generator_real_rules")
 local Rig = require("tests.support.keyboard.engine.tap_dance_rig")
 
@@ -97,4 +98,27 @@ helpers.describe("the tap dance corpus on the whole Karabiner rule file", functi
 			for _, key in ipairs(order) do state.tap_hold_config[key] = config[key] end
 		end, Rig.ACTIONS)()
 	end, "abcdef")
+end)
+
+helpers.describe("the key pair corpus on the whole Karabiner rule file", function()
+	local played, different = 0, {}
+	for _, case in ipairs(KeyPairs.corpus.cases) do
+		if KeyPairs.playable(case) then
+			played = played + 1
+			helpers.it("(whole-rule-file) " .. case.id, function()
+				local engine = RealRules.whole_file(function(state) KeyPairs.configure(case, state) end, Rig.ACTIONS)()
+				local steps, expected = KeyPairs.replay(case, engine), KeyPairs.expected(case)
+				if KeyPairs.DIFFERENT[case.id] then
+					different[case.id] = true
+					helpers.assert_true(steps ~= expected, case.id .. ": macOS answers as the others now, take it off the list")
+				else
+					helpers.assert_eq(steps, expected, case.id)
+				end
+			end)
+		end
+	end
+	helpers.it("(whole-rule-file) plays every case Karabiner sees, and each listed difference", function()
+		helpers.assert_eq(played, 12, "the corpus changed: count its cases without a host-only step again")
+		for id in pairs(KeyPairs.DIFFERENT) do helpers.assert_true(different[id], id .. " was not played") end
+	end)
 end)

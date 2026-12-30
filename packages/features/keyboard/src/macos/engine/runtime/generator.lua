@@ -1139,6 +1139,22 @@ local function pair_keys(manipulator)
 	return nil
 end
 
+--- Has a key combination's tap follow the shared pair policy: it is judged on its
+--- second key's own tap-hold threshold, or the global one without it.
+--- @param rule table One rule of a key combination, updated in place.
+--- @param own_ms table Key code → the key's own threshold in milliseconds.
+local function apply_pair_tap(rule, own_ms)
+	for _, manipulator in ipairs(rule.manipulators) do
+		local first, second = pair_keys(manipulator)
+		if type(manipulator.to_if_alone) == "table" and first then
+			if own_ms[second] then
+				manipulator.parameters = manipulator.parameters or {}
+				manipulator.parameters["basic.to_if_alone_timeout_milliseconds"] = own_ms[second]
+			end
+		end
+	end
+end
+
 --- The variable set while `first` was already held when `later` went down.
 --- @param first string
 --- @param later string
@@ -2177,9 +2193,10 @@ end
 --- @param key_held_state table Key code → held_key_state of its configured rule.
 --- @param none_action table The "none" action.
 --- @param combo_symmetric boolean Whether A+B == B+A for this config.
+--- @param own_ms table Key code → the key's own threshold (apply_pair_tap).
 --- @return table replaced Rule → the rules generated in its place (empty to drop it).
 local function combination_rules_without_tap_holds(combo_builds, dropped_keys, key_held_state, none_action,
-		combo_symmetric)
+		combo_symmetric, own_ms)
 	local held_of = {}
 	for key_code, held in pairs(key_held_state) do held_of[key_code] = held end
 	for key_code in pairs(dropped_keys) do
@@ -2191,7 +2208,10 @@ local function combination_rules_without_tap_holds(combo_builds, dropped_keys, k
 		local held = build.k1 and held_of[build.k1]
 		local rebuilt = build_combo_rules(build.combo_def, build.tap_action, build.hold_action,
 			build.combo_action, held and held_flag_keys(held), combo_symmetric, held_of)
-		for _, rule in ipairs(rebuilt) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+		for _, rule in ipairs(rebuilt) do
+			apply_pair_tap(rule, own_ms)
+			apply_tap_minimum(rule, Defaults.tap_min_duration_ms)
+		end
 		-- A combo with no rule has neither a tap/hold slot nor a chord its first
 		-- key's hold could make redundant: native keys add nothing to it.
 		if #build.rules > 0 then
@@ -2657,10 +2677,17 @@ function M.build_karabiner_json(
 				or deployed_tap_waits[key.key_id]
 		end
 	end
-	-- The combinations' tap minimum comes after the capture: older releases
-	-- deployed these rules without it (the tap-hold rules' historical graph is
-	-- built apart, by build_tap_hold_rule's historical reconstruction).
-	for rule in pairs(key_combination_rules) do apply_tap_minimum(rule, Defaults.tap_min_duration_ms) end
+	-- The combinations' tap policy and tap minimum come after the capture: older
+	-- releases deployed these rules without them (the tap-hold rules' historical
+	-- graph is built apart, by build_tap_hold_rule's historical reconstruction).
+	local own_ms = {}
+	for _, key_def in ipairs(tap_hold_keys) do
+		own_ms[key_def.from.key_code] = own_delay_ms(state.tap_hold_config[key_def.id] or {})
+	end
+	for rule in pairs(key_combination_rules) do
+		apply_pair_tap(rule, own_ms)
+		apply_tap_minimum(rule, Defaults.tap_min_duration_ms)
+	end
 	CapsWordRule.place_behind_pairs(all_rules, deployed_capsword, key_combination_rules)
 	apply_pair_press_order(all_rules, key_combination_rules)
 	all_rules = KeyboardRules.place_keys(all_rules, apart_keys, tap_hold_rules)
@@ -2709,7 +2736,7 @@ function M.build_karabiner_json(
 		local replaced = {}
 		if not tap_holds_on and combinations_on then
 			local built_ok, built = pcall(combination_rules_without_tap_holds, combo_builds, tap_hold_rule_of,
-				key_held_state, none_action, state.combo_symmetric)
+				key_held_state, none_action, state.combo_symmetric, own_ms)
 			if not built_ok then
 				local err = "key combinations without Tap-Holds: " .. tostring(built)
 				Logger.error(LOG, "Cannot build Karabiner config: %s.", err)
