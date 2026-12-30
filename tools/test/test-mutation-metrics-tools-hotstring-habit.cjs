@@ -365,4 +365,15 @@ const ROWS = [
 	assert.equal(page.rankings({ rows: [], ...whole }, 'loading').note, '');
 }
 
+// A day listed while its applications have not landed counts as a day without use.
+{
+	const page = load();
+	page.context.metrics_manifest = {};
+	page.context.app_state.manifest_dates_sorted = ['2026-03-01'];
+	assert.deepEqual(
+		plain(page.run('hotstring_days()')).map(({ uses, chars }) => [uses, chars]),
+		[[0, 0]]
+	);
+}
+
 console.log('[OK] hotstring card: figures, range and rankings.');
