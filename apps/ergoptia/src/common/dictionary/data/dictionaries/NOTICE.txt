@@ -5,9 +5,8 @@ The files of this folder, and the words.txt of a language in
 catalog/languages, are built by tools/build/build-dictionaries.cjs. The
 sources.json of this folder, and catalog/languages/words_sources.json, record
 their inputs, SHA-256 pins and licences. The next_word.bin of a language is
-learned by tools/build/train-next-word.py from the sentences its context.txt
-counts, whose inputs catalog/languages/context_sources.json pins; its
-next_word.json records how.
+learned by train-next-word.py from the sentences its context.txt counts,
+whose inputs context_sources.json pins; its next_word.json records how.
 
 fr.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   Adapted from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin
