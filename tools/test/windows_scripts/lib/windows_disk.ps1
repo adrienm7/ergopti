@@ -159,6 +159,12 @@ namespace IO {
 			return new Watched(path, mode, access, "stream");
 		}
 	}
+	public class FileInfo {
+		Real.FileInfo real;
+		public FileInfo(string path) { real = new Real.FileInfo(Drive.At(path)); }
+		public bool Exists { get { return real.Exists; } }
+		public long Length { get { return real.Length; } }
+	}
 	public class DirectoryInfo {
 		public string FullName;
 		public DirectoryInfo(string path) { FullName = path; }
