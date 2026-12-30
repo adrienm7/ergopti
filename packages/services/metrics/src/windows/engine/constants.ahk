@@ -2,7 +2,8 @@
 
 ; ==============================================================================
 ; MODULE: Keystats Runtime Constants
-; DESCRIPTION: Shared limits for the resident journal and its ingestion tests.
+; DESCRIPTION: Shared limits for the resident journal and its ingestion tests, and
+; the one words-per-minute formula of the driver.
 ; ==============================================================================
 
 class KeystatsConst {
@@ -10,6 +11,7 @@ class KeystatsConst {
     static INGEST_BATCH_LINES       := 5000     ; Max lines per ingest cycle.
     static THINK_PAUSE_MS           := 2000     ; Active vs thinking pause threshold.
     static WPM_MAX_DELAY_MS         := 5000     ; Outlier cap for WPM bucketing.
+    static WPM_CHARS_PER_WORD       := 5        ; A word, as in _shared metrics.lua.
     static MIDNIGHT_CHECK_TICK_MS   := 60000    ; Day rollover check cadence.
     ; Min keyboard-idle window before the heavy SQL conversion and FileAppend
     ; to data.sql is allowed to run. A typing burst within this window defers
@@ -39,4 +41,18 @@ class KeystatsConst {
     ; end of the file. Reading 64 KB covers thousands of recent INSERTs while keeping
     ; startup I/O O(1) regardless of total file size (which can reach 100+ MB).
     static DATA_SQL_SCAN_TAIL_BYTES := 65536
+}
+
+/**
+ * Words per minute, the canon of _shared/metrics/engine/metrics.lua: every
+ * surface of the driver divides here, so none can count words another way.
+ * @param {Number} Chars Characters typed.
+ * @param {Number} DurationMs Time they took.
+ * @param {Number} CharsPerWord Characters of one word.
+ * @returns {Number} Unrounded; 0 without a character or without time.
+ */
+KL_Wpm(Chars, DurationMs, CharsPerWord := KeystatsConst.WPM_CHARS_PER_WORD) {
+	if (Chars <= 0 || DurationMs <= 0)
+		return 0
+	return (Chars / CharsPerWord) / (DurationMs / 60000)
 }

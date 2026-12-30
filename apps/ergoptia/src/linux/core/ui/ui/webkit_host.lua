@@ -45,6 +45,7 @@ M.APP_BRIDGES = {
 	action_picker            = "action_picker_bridge",
 	changelog                = "changelog_bridge",
 	download_window          = "dl_bridge",
+	emoji_picker             = "emoji_picker_bridge",
 	emulation_picker         = "emulation_picker_bridge",
 	ergotype                 = "ergotype_bridge",
 	keyboard_map             = "keyboard_map_bridge",

@@ -137,3 +137,33 @@ _TPR_OnlyTheLeaverIsRed() {
 	AssertContains(Tap, "`nok 4 - residue fixture innocent", "the test after it is not blamed")
 }
 Test("process residue: the test that keeps an owner is red, and the next is not (process-residue)", _TPR_OnlyTheLeaverIsRed)
+
+; The AI switch asks for its menus to be recorded 1.5 s later, in another test by then.
+_TPR_MenuRecordIsNotLeft() {
+	Ran := 0
+	UpdaterDoubles_With([[_AiOffVariant_RefreshTimer, (*) => Ran += 1]], Body)
+	Body() {
+		SetTimer(_AiOffVariant_RefreshTimer, -20)
+		ProcessStatePutBack()
+		TestTimersDue(40)
+	}
+	AssertEqual(0, Ran)
+}
+Test("process residue: no menu of an earlier test is recorded in the next one (process-residue)", _TPR_MenuRecordIsNotLeft)
+
+; A slow step lets a timer of another module come due in its middle: its line is not
+; the answer of the step, which waits for no timer.
+_TPR_LogOfOneCall() {
+	static STEP_MS := 60
+	Foreign := (*) => LoggerWarn("Foreign", "A line of another module.")
+	Slow() {
+		Started := A_TickCount
+		while A_TickCount - Started < STEP_MS
+			continue
+		LoggerWarn("Updater", "The step's own line.")
+	}
+	SetTimer(Foreign, -1)
+	AssertEqual("[WARNING] [Updater] The step's own line.`n", UpdaterLog_Of(Slow))
+	TestTimersDue(20)
+}
+Test("process residue: the log of one call holds no line of another module's timer (process-residue)", _TPR_LogOfOneCall)

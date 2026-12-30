@@ -55,10 +55,14 @@ _HRV_Capitals() {
 			; Without the star, the lower-case, upper-case and title forms.
 			["", "ab", "xy z", "ab>xy z | AB>XY Z | Ab>Xy z"], ["", "AB", "PowerPoint", "ab>PowerPoint | AB>POWERPOINT | Ab>PowerPoint"],
 			["", "é", "x", "é>x | É>X"], ["", "a★", "xy", "a★>xy | A★>Xy"], ["", "1b", "x", "1b>x | 1B>X"],
-			; The characters Shift types for a comma and an apostrophe.
+			; The characters Shift types for a comma and an apostrophe. One letter and a sign
+			; has the same title and upper-case form, which gives the title.
 			["*", ",b", "xy", ",b>xy | ,B>XY | ~;B>XY | ~:B>XY | _;B>XY | _:B>XY | ~;b>Xy | ~:b>Xy | _;b>Xy | _:b>Xy"],
-			["*", "a,", "xy", "a,>xy | A,>XY | A~;>XY | A~:>XY | A_;>XY | A_:>XY | A,>Xy"],
-			["", "'b", "xy", "'b>xy | 'B>XY | ~?B>XY | _?B>XY | ~?b>Xy | _?b>Xy"], ["*", ",", "x", ",>x | ,>X"]]
+			["*", "a,", "xy", "a,>xy | A~;>XY | A~:>XY | A_;>XY | A_:>XY | A,>Xy"],
+			["", "'b", "xy", "'b>xy | 'B>XY | ~?B>XY | _?B>XY | ~?b>Xy | _?b>Xy"], ["*", ",", "x", ",>x | ~;>X | ~:>X | _;>X | _:>X"],
+			; A period too; two signs are both shifted or both as they are.
+			["", "b.", "xy", "b.>xy | B~:>XY | B_:>XY | B.>Xy"],
+			["", "a'.", "xy", "a'.>xy | A~?~:>XY | A~?_:>XY | A_?~:>XY | A_?_:>XY | A'.>Xy"]]
 		AssertTrue(_HRV_Shown(CreateCaseSensitiveHotstrings.Bind(Row[1], Row[2], Row[3])) == Row[4],
 			Row[2] . " gives " . _HRV_Shown(CreateCaseSensitiveHotstrings.Bind(Row[1], Row[2], Row[3])))
 	AssertTrue(_HRV_Shown(CreateHotstring.Bind("", "Ab", "xY")) == "Ab>xY", "one exact entry is one trigger")

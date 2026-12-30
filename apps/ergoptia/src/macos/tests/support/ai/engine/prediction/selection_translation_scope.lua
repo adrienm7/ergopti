@@ -99,6 +99,7 @@ local OWNED = {
 
 	-- The emitters read the insertion policy through the real text sender.
 	"hotstrings.engine.expander.insertion_tokens",
+	"hotstrings.engine.typing_pause",
 	"hotstrings.engine.matcher.insertion_policy",
 	"hotstrings.engine.matcher.insertion_policy_data",
 	"keyboard.engine.capsword_output",

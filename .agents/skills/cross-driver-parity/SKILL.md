@@ -88,7 +88,6 @@ Do not "fix" these — they are documented decisions in the routed topics under
 - macOS does not read `menu_manifest.json`'s `hotstrings_menu` / `layout_menu`
   keys (a drift gate exists; the migration does not).
 - Per-driver tooltip border alphas differ on purpose.
-- The Windows VK-keyed finger map is a deliberate third copy left untouched by DC-1.
 - AHK vs Hammerspoon word-boundary framing diverges by design.
 - Home row modifiers: macOS (Karabiner rules) holds one key under a waiting
   letter and arms only the last of two layer one-shots held together.

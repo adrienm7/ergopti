@@ -22,7 +22,8 @@ import Security
 /// `--request-owned-runtime-repair` runs the same staged helper's service repair (`--owned-repair-service`,
 /// OwnedRuntimeServiceRepairEntry) for an already published Runtime (MRT-004), with the same lines under the
 /// `OWNED_RUNTIME_REPAIR` and `OWNED_RUNTIME_REPAIR_REQUEST` kinds. It installs no driver package: a Mac without
-/// pqrs' daemon is refused before the prompt and keeps the first install's route.
+/// pqrs' daemon is refused before the prompt and keeps the first install's route. Once the helper has repaired
+/// the services, the same shell starts a Core that launchd loaded and left stopped (`OwnedRuntimeUninstall.coreStartProgram`).
 enum OwnedRuntimeInstallMainOperation {
 	/// The two transactions this role stages the helper for.
 	enum Mode {
@@ -186,6 +187,7 @@ enum OwnedRuntimeInstallMainOperation {
 			driverStep = Self.driverProgram(package)
 		}
 		let staleStep = mode == .install ? OwnedRuntimeUninstall.staleRuntimeProgram() : ""
+		let startStep = mode == .repair ? OwnedRuntimeUninstall.coreStartProgram() : ""
 		let program: String
 		do {
 			let source = try OwnedRuntimeInstallTree(root: helper, protected: false)
@@ -222,7 +224,7 @@ enum OwnedRuntimeInstallMainOperation {
 				// shell that succeeded, and the helper exits 0 with a half-finished result, so the service step that
 				// did not finish was never named (field report 2026-12-16). A failed shell keeps it on stderr.
 				driverStep + staleStep + "task_step=helper; task_status=0; task_line=$(/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin "
-					+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; "
+					+ OwnedVirtualHIDDaemonReportMainOperation.quote(executable) + " " + mode.helperArgument + " 2>&1) || task_status=$?; " + startStep
 					+ "if [ -d \(directory) ] && [ ! -L \(directory) ]; then /bin/rm -rf \(directory); fi; "
 					+ "if [ \"$task_status\" = 0 ]; then printf '%s\\n' \"$task_line\"; else printf '%s\\n' \"$task_line\" >&2; fi; "
 					+ "exit \"$task_status\""

@@ -274,6 +274,8 @@ if shuffle_seed then
 		os.exit(2)
 	end
 	print("--shuffle=" .. shuffle_seed)
+	-- The keys of a table too: Lua draws their order anew in each process (key_order.lua).
+	require("tests.lua.runner.key_order").install(shuffle_seed)
 	modules_to_run = shuffled
 end
 

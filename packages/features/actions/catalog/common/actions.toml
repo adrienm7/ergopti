@@ -1466,6 +1466,12 @@ emit_ahk = "#."
 # types the chosen one where the user was typing.
 platform = "all"
 
+[sg_actions.emoji_picker]
+# Ergopti's own emoji picker (_shared/ui/emoji_picker), the same on the three
+# systems, which types the emoji picked where the user was typing.
+# open_emoji_picker opens the system's.
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -2340,6 +2346,7 @@ items = [
     "pick_color",
     "open_emoji_picker",
     "hotstring_palette",
+    "emoji_picker",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",

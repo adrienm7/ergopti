@@ -35,6 +35,7 @@ local FieldRunSelftest = require("diagnostics.engine.field_run.selftest")
 local PrivateWindow = require("metrics.engine.view.private_window")
 local InsertionTokens = require("hotstrings.engine.expander.insertion_tokens")
 local TextSender = require("platform.input.text_sender")
+local TypingPause = require("hotstrings.engine.typing_pause")
 
 local LOG = "layouts.engine.utils"
 
@@ -1790,6 +1791,23 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 	return false
 end
 
+--- Probes from a timer turn and arms the next TTL deadline, whatever the probe
+--- answered: an unreadable window is asked again at that deadline.
+--- @param what string What ran the probe, for the log.
+local function probe_on_timer(what)
+	local ok, result = xpcall(function()
+		return probe_ignored_window(
+			_ignored_win_titles_ref or {},
+			_ignored_win_patterns_ref or {},
+			hs.timer.secondsSinceEpoch())
+	end, debug.traceback)
+	if not ok then
+		mark_ignored_win_unknown()
+		Logger.error(LOG, "Ignored-window %s failed: %s.", what, tostring(result))
+	end
+	arm_ignored_win_ttl_refresh()
+end
+
 --- Arms one off-eventtap AX refresh. The callback probes directly instead of
 --- recursively re-entering the cache state machine; recursive refreshes could
 --- alternate dirty/clean flags forever without ever reading the focused window.
@@ -1812,17 +1830,7 @@ schedule_ignored_win_refresh = function()
 			if _ignored_win_cache_dirty then schedule_ignored_win_refresh() end
 			return
 		end
-		local ok, result = xpcall(function()
-			return probe_ignored_window(
-				_ignored_win_titles_ref or {},
-				_ignored_win_patterns_ref or {},
-				hs.timer.secondsSinceEpoch())
-		end, debug.traceback)
-		if not ok then
-			mark_ignored_win_unknown()
-			Logger.error(LOG, "Ignored-window refresh failed: %s.", tostring(result))
-		end
-		arm_ignored_win_ttl_refresh()
+		probe_on_timer("refresh")
 	end)
 	if committed ~= true then
 		_ignored_win_refresh_armed = false
@@ -1855,17 +1863,7 @@ arm_ignored_win_ttl_refresh = function()
 			else arm_ignored_win_ttl_refresh() end
 			return
 		end
-		local ok, result = xpcall(function()
-			return probe_ignored_window(
-				_ignored_win_titles_ref or {},
-				_ignored_win_patterns_ref or {},
-				hs.timer.secondsSinceEpoch())
-		end, debug.traceback)
-		if not ok then
-			mark_ignored_win_unknown()
-			Logger.error(LOG, "Ignored-window TTL probe failed: %s.", tostring(result))
-		end
-		arm_ignored_win_ttl_refresh()
+		probe_on_timer("TTL probe")
 	end)
 	if committed ~= true then
 		_ignored_win_ttl_handle = nil
@@ -1874,6 +1872,24 @@ arm_ignored_win_ttl_refresh = function()
 	if not callback_ran then _ignored_win_ttl_handle = handle end
 	return true
 end
+
+-- Brings the next TTL probe forward to a typing pause: the probe holds the
+-- thread that serves the keys, so it is better paid while no key is coming. An
+-- invalidated answer is already being read again by its own refresh.
+local _ignored_win_pause = TypingPause.new({
+	ttl_sec = IGNORED_WIN_TTL_SEC,
+	scheduler = TimerScheduler,
+	now = function() return hs.timer.secondsSinceEpoch() end,
+	read_at = function() return _ignored_win_cache_time end,
+	current = function() return not _ignored_win_stopped and not _ignored_win_cache_dirty end,
+	read = function()
+		-- The deadline is counted again from this probe; a deadline that cannot
+		-- be canceled keeps the probe for itself.
+		if _ignored_win_ttl_handle and TimerScheduler.cancel(_ignored_win_ttl_handle) ~= true then return end
+		_ignored_win_ttl_handle = nil
+		probe_on_timer("typing-pause")
+	end,
+})
 
 --- Returns the cached ignored-window classification without performing AX work.
 --- A dirty cache is unknown, not the previous window's answer: callers must pass
@@ -1905,6 +1921,8 @@ function M.is_ignored_window(ignored_titles, ignored_patterns, now)
 		invalidate_ignored_win_cache("ttl")
 		return nil, _ignored_win_context_generation
 	end
+	-- Only a normal window has hotstrings to serve on time.
+	if _ignored_win_cache_value == false then _ignored_win_pause.on_key(now) end
 	return _ignored_win_cache_value, _ignored_win_context_generation
 end
 
@@ -2031,6 +2049,7 @@ function M.start_ignored_win_tracking(ignored_titles, ignored_patterns)
 		if TimerScheduler.cancel(_ignored_win_ttl_handle) ~= true then return nil end
 		_ignored_win_ttl_handle = nil
 	end
+	if not _ignored_win_pause.cancel() then return nil end
 	if _ignored_win_app_watcher or _ignored_win_focus_watcher or _ignored_win_title_watcher
 		or _secure_field_focus_watcher
 	then
@@ -2139,6 +2158,10 @@ function M.stop()
 		else
 			_ignored_win_ttl_handle = nil
 		end
+	end
+	if not _ignored_win_pause.cancel() then
+		Logger.error(LOG, "Ignored-window typing-pause timer could not be canceled during stop.")
+		settled = false
 	end
 	if not stop_application_watcher("application") then settled = false end
 	if not stop_context_watcher("title", "title") then settled = false end

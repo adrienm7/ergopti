@@ -1319,6 +1319,12 @@ reminder_notice_max_chars = 40
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
 title_status_watch_ms = 2000
 
+# macOS: time without a key that reads as a typing pause, longer than the gaps inside
+# a word or between two. The ignored-window classification, a synchronous Accessibility
+# read on the thread that serves the keys, is brought forward to such a pause.
+# HS: hotstrings/engine/typing_pause.lua.
+ignored_window_pause_ms = 400
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Ergonomics warnings
@@ -1354,9 +1360,10 @@ hesitation_cooldown_ms = 10000
 [ui]
 # All: how long the hotstring palette waits, once its window closed, before it
 # types the chosen hotstring, so the window the user came from has the focus
-# back and the text lands there, not in the closing palette.
-# AHK: hotstrings/ui/hotstring_palette.ahk. HS: hotstrings/ui/hotstring_palette.lua.
-# Linux: hotstrings/ui/hotstring_palette.lua.
+# back and the text lands there, not in the closing palette. The emoji picker
+# waits as long before it types an emoji.
+# AHK: hotstrings/ui/hotstring_palette.ahk, keyboard/ui/emoji_picker.ahk.
+# HS, LX: hotstrings/ui/hotstring_palette.lua, keyboard/ui/emoji_picker.lua.
 hotstring_palette_insert_delay_ms = 150
 
 # All: what the palette keeps of the past searches the up arrow recalls: how many
@@ -1368,6 +1375,15 @@ hotstring_palette_insert_delay_ms = 150
 #      catalogue/palette_session.lua.
 hotstring_palette_history_searches = 20
 hotstring_palette_history_search_length = 200
+
+# All: how many recent emojis the emoji picker keeps, three rows of its window,
+# and how long one emoji may be (UTF-16 units on Windows, bytes on macOS and
+# Linux): the longest of Unicode, a couple with two skin tones, has 35 bytes.
+# Counts, not delays.
+# AHK: keyboard/ui/emoji_picker.ahk. HS, LX: _shared/keyboard/engine/
+#      emoji_picker_session.lua.
+emoji_picker_recents = 24
+emoji_picker_emoji_length = 48
 
 # All: the bounds of a timed pause (« pause 15 » in the palette), in whole
 # minutes: at most one day. The page script types the longest one, pinned by the

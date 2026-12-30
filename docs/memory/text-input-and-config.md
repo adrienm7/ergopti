@@ -915,7 +915,13 @@ same rule through `config_outdated.report_in_file`: one WARNING naming the
 file and the entry to fix by hand, since only config.toml has a cleanup, and
 never recorded by a cleanup scan. The entry is ignored and the rest of the
 file kept; a record the app writes back (installed.json, api_keys.json)
-carries such an entry over unchanged, never deleting it. A file its owner
+carries such an entry over unchanged, never deleting it. One exception: a key
+the app itself wrote and then retired in such a file gets a remedy in the
+window. `cleanup_session` takes `companions`, one per file with its owner's
+collector; the owner warns through `report_cleanable`. macOS does it for
+`[karabiner] enabled` of tap_hold.toml (`tap_hold/engine/retired_integration.lua`,
+issue 122), and marks everything else as used: the file is shared, so an entry
+one driver does not read may be another's. A file its owner
 refuses as a whole must still not stop a driver's startup: the installed
 layouts' packs are skipped with an ERROR on all three drivers.
 

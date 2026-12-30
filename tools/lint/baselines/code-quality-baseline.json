@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4066,
-		"total": 17466,
+		"total": 17463,
 		"complex_function": 2995,
 		"dead_export": 380,
-		"long_function": 4869,
+		"long_function": 4868,
 		"duplicate_block": 3291,
-		"long_file": 5624,
+		"long_file": 5622,
 		"import_cycle": 307
 	},
 	"files": {
@@ -7642,8 +7642,8 @@
 			"long_function": 3
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_cache_lifecycle.lua": {
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 2,
+			"long_function": 4
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_deferred_buffer_snapshot.lua": {
 			"duplicate_block": 6,

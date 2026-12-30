@@ -132,6 +132,8 @@ end)
 
 require("tests.lua.layouts.installed_record_contract")(helpers, Catalogue, Json)
 
+require("tests.lua.layouts.installed_outdated_contract")(helpers, Catalogue, Json)
+
 require("tests.lua.layouts.installed_update_contract")(helpers, Catalogue, Json)
 
 require("tests.lua.layouts.installed_extension_contract")(helpers, Catalogue, Json)

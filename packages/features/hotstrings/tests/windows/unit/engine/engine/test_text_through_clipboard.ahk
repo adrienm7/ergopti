@@ -73,7 +73,8 @@ _HTX_Pastes() {
 	Desk := _HTX_Desk(), Wait := "timer -" . SEND_INSTANT_PASTE_DELAY_MS
 	Before := "begin hotstring_send_instant / read / save 7 / write old|text / "
 	Seen := _HTX_Run(Desk, "text", "{BackSpace 2}")
-	AssertTrue(Seen == "1 / " . Before . Wait . " / readers 1 / send {BackSpace 2}^v 1 / shown text", Seen)
+	AssertTrue(Seen == "1 / " . Before . Wait . " / readers 1 / send {BackSpace 2}^v 1 / " . Wait . " / shown text",
+		"the clipboard goes back a whole delay after the paste was sent: " . Seen)
 	Desk.Timer.Call()
 	AssertTrue(_HTX_With(Desk, () => (Desk.Timer.Call(), _HUI_Join(Desk.Calls))) == "restore old|5|7|hotstring_send_instant", _HUI_Join(Desk.Calls))
 	Desk := _HTX_Desk()

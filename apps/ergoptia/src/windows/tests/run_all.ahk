@@ -862,6 +862,7 @@ _LLM_Deps_State := "ready"
 #Include ../layouts/ui/typing_trainer_window.ahk
 #Include ../keyboard/engine/keyboard_map.ahk
 #Include ../keyboard/ui/keyboard_map_window.ahk
+#Include ../keyboard/ui/emoji_picker.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk
@@ -2782,4 +2783,6 @@ SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)
 TEST_RESIDUE_PROBE := ProcessResidueHeld
 TEST_STATE_PUT_BACK := ProcessStatePutBack
 _LLM_RemoteCapabilities := TestProviderListingsRead()
+if EnvGet("ERGOPTI_TEST_RUN_OWNER") == ""
+	_TestPrivateRunnersSweep()
 RunTests()

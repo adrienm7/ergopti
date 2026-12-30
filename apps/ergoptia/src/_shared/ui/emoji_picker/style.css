@@ -1,0 +1,213 @@
+/* _shared/ui/emoji_picker/style.css */
+
+/* ===========================================================================
+ * MODULE: Emoji Picker Styles
+ * DESCRIPTION:
+ * A search field, the tabs of the groups, the emojis in rows and the line that
+ * names the one under the focus or the pointer. Every color derives from the
+ * dialog tokens of theme.css, so the page follows the system's light or dark
+ * look and its high-contrast mode; every size is in rem, so the page follows
+ * the user's text size.
+ * =========================================================================== */
+
+:root {
+	--picker-text: var(--theme-dialog-text);
+	--picker-muted: var(--theme-dialog-muted);
+	--picker-background: var(--theme-dialog-background);
+	--picker-panel: var(--theme-dialog-panel);
+	--picker-border: var(--theme-dialog-border);
+	/* The edge of a control stands 3:1 on the panel (WCAG 1.4.11). */
+	--picker-edge: var(--scale-border);
+	--picker-accent: var(--theme-dialog-accent);
+	--picker-space: 0.75rem;
+	--picker-radius: 0.5rem;
+	/* 2.75 rem: each emoji is a target of its own (WCAG 2.5.5). */
+	--picker-target: 2.75rem;
+	/* The emoji font of each system first: a text font draws some in black. */
+	--picker-emoji-font: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+html,
+body {
+	background: var(--picker-background);
+	color: var(--picker-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+}
+h1 {
+	font-size: 1.1rem;
+	margin: 0;
+}
+h2 {
+	font-size: 1rem;
+	margin: 0 0 calc(var(--picker-space) / 2);
+}
+label,
+legend {
+	color: var(--picker-muted);
+	font-weight: 600;
+}
+input,
+button {
+	font: inherit;
+}
+button {
+	background: none;
+	border: 0.125rem solid transparent;
+	border-radius: var(--picker-radius);
+	color: var(--picker-text);
+	height: var(--picker-target);
+	min-width: var(--picker-target);
+	padding: 0;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+}
+header {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--picker-space) / 2);
+	padding: var(--picker-space) var(--picker-space) 0;
+}
+main {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	padding: var(--picker-space);
+}
+footer {
+	border-top: 0.0625rem solid var(--picker-border);
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--picker-space) / 3);
+	padding: calc(var(--picker-space) / 2) var(--picker-space);
+}
+
+.search {
+	background: var(--picker-panel);
+	border: 0.0625rem solid var(--picker-edge);
+	border-radius: var(--picker-radius);
+	color: var(--picker-text);
+	min-height: var(--picker-target);
+	padding: 0 0.625rem;
+}
+.groups {
+	display: grid;
+	gap: 0.125rem;
+	grid-template-columns: repeat(auto-fit, minmax(var(--picker-target), 1fr));
+}
+.group {
+	font-family: var(--picker-emoji-font);
+	font-size: 1.25rem;
+}
+/* The bar says which group is shown, so the color is not the only sign. */
+.group[aria-selected='true'] {
+	background: var(--picker-panel);
+	border-bottom-color: var(--picker-accent);
+}
+.panel {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+.emojis {
+	align-content: start;
+	background: var(--picker-panel);
+	border: 0.0625rem solid var(--picker-border);
+	border-radius: var(--picker-radius);
+	display: grid;
+	flex: 1;
+	font-family: var(--picker-emoji-font);
+	grid-template-columns: repeat(auto-fill, minmax(var(--picker-target), 1fr));
+	list-style: none;
+	margin: 0;
+	overflow: auto;
+	padding: 0.25rem;
+	scrollbar-gutter: stable;
+}
+.emoji {
+	font-size: 1.625rem;
+	line-height: 1;
+	position: relative;
+	width: 100%;
+}
+.emoji:hover {
+	border-color: var(--picker-edge);
+}
+/* A corner says that this emoji has skin tones. */
+.has-tones::after {
+	border: 0.1875rem solid transparent;
+	border-block-end-color: var(--picker-muted);
+	border-inline-end-color: var(--picker-muted);
+	bottom: 0.125rem;
+	content: '';
+	inset-inline-end: 0.125rem;
+	position: absolute;
+}
+/* Enter in the search types the first emoji found: it is framed. */
+.searched :first-child > button {
+	border-color: var(--picker-accent);
+}
+.status,
+.hint {
+	margin: 0;
+	min-height: 1.2em;
+}
+.status {
+	font-weight: 600;
+}
+.hint {
+	color: var(--picker-muted);
+	font-size: 0.875rem;
+}
+.default-tone {
+	align-items: center;
+	border: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 calc(var(--picker-space) / 2);
+	margin: 0;
+	padding: 0;
+}
+.default-tone legend {
+	float: inline-start;
+	padding: 0;
+	padding-inline-end: var(--picker-space);
+}
+.default-tone label {
+	align-items: center;
+	display: flex;
+	font-family: var(--picker-emoji-font);
+	font-size: 1.25rem;
+	gap: 0.125rem;
+	justify-content: center;
+	min-height: var(--picker-target);
+	min-width: var(--picker-target);
+}
+
+[hidden] {
+	display: none;
+}
+/* A window this short (a 400 % zoom) has no room for the search above the
+   emojis and the lines below them: the whole page scrolls. */
+@media (max-height: 25rem) {
+	html,
+	body {
+		height: auto;
+		overflow: visible;
+	}
+	main {
+		flex: none;
+	}
+	.emojis {
+		overflow: visible;
+	}
+}

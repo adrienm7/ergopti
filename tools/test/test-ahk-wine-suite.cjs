@@ -23,11 +23,12 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const suite = require('./run-ahk-wine-suite.cjs');
 const batches = require('./lib/wine-batch-results.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
-const { bootProblem, foreignErrors } = require('./lib/wine-boot.cjs');
+const { checkBoot } = require('./lib/wine-boot-check.cjs');
 const wine = require('./lib/wine-host.cjs');
 const { pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 const { addExportForwards, readExports } = require('./lib/pe-export-forwards.cjs');
 const { FORWARDS, completeKernel32 } = require('./lib/wine-kernel32.cjs');
+const { checkLeftRunners } = require('./lib/left-runners-check.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
@@ -481,20 +482,7 @@ const { windows_node: windowsNode } = require('../dev/cloud-host-pins.json');
 assert.equal(windowsNode.version, pinnedNodeVersion(), 'windows_node must follow .node-version');
 assert.ok(windowsNode.url.includes(`/v${windowsNode.version}/`), 'the address is of that version');
 
-// The start of the driver: only what Wine lacks is forgiven, and each end is named.
-const ended = { status: 0, stopped: null, output: '' };
-const logged = (text) => `2026-12-24 14:38:42:922 [ERROR] ${text}`;
-const wineOnly = logged(
-	'[TrayMenuStyle] uxtheme exports no ordinal 135 or 136; the menus stay light.'
+checkBoot();
+checkLeftRunners(suite.runFiles).then(() =>
+	console.log(`Wine suite: verdicts, ${entries} ledger entries, left runners and the gate passed.`)
 );
-assert.equal(bootProblem(ended, true, `${wineOnly}\n[INFO] [Boot] ready`), null);
-assert.deepEqual(foreignErrors([wineOnly, logged('[TrayMenuStyle] other')].join('\n')), [
-	logged('[TrayMenuStyle] other')
-]);
-assert.match(bootProblem(ended, true, logged('[Menu] broken')), /1 error\(s\):\n.*\[Menu\] broken/);
-assert.match(bootProblem(ended, false, 'last line'), /without its ready receipt:\nlast line/);
-const crashed = { ...ended, status: 3, output: 'This global variable has not been assigned' };
-assert.match(bootProblem(crashed, false, ''), /exited 3\.\nThis global variable/);
-assert.match(bootProblem({ ...ended, stopped: 'stall' }, false, 'last line'), /window:\nlast line/);
-
-console.log(`Wine suite: result reading, verdicts, ${entries} ledger entries and the gate passed.`);

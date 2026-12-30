@@ -2545,11 +2545,6 @@ function M.start(script_control)
 	end, physical_lifecycle_snapshot)
 end
 
---- Re-synchronises the cached app/secure-field context with reality.
---- Called by script_control on resume: the context tracker's pause guard correctly
---- suppresses everything while paused, which also means an app switch made DURING
---- a pause never updated the cached context — and nothing else re-syncs it.
---- @return boolean True when the context was re-synchronised.
 --- Closes the foreground application's interval as the driver pauses: the
 --- time up to the pause is credited, the paused time never is, and the resume
 --- opens a new interval (resync_context). Left open, the resume dropped the
@@ -2565,7 +2560,15 @@ function M.close_app_interval_for_pause()
 	return true
 end
 
+--- Re-synchronizes the cached app/secure-field context with reality.
+--- Called by script_control on resume: the context tracker's pause guard correctly
+--- suppresses everything while paused, which also means an app switch made DURING
+--- a pause never updated the cached context — and nothing else re-syncs it.
+--- Metrics that never started keep no context, and M.start() reads a fresh one:
+--- there is then nothing to refresh, which is no failure.
+--- @return boolean settled True when no stale context is left.
 function M.resync_context()
+	if not _state then return true end
 	CoreState.foreground_refresh_pending = true
 	local results = table.pack(pcall(_physical_lifecycle.run, "resync", function()
 		-- Paused releases already retired their own timestamps. Only keys still

@@ -40,9 +40,9 @@ Do not start these again. Each leaves the list once it is on `dev`.
         planted trees, a page in `tools/maintainer/` and a skill;
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
-- [ ] **Five tests that fail now and then** (branch `unstable-tests-causes`): `ahk-reload-prepared`, `test_swap_exit`,
-      `test_sendinstant_clipboard_owner`, `test_swap_handles`, `test_install_phases`. Find the cause; never loosen
-      them.
+- [ ] **Tests that fail now and then** (branch `unstable-tests-causes`), never loosened: nine Windows tests go red with
+      `ERGOPTI_TEST_PACE_MS=70`; `NativeRules_Open` looks handles up by value; Linux `test_sqlite_child_exchange` fails
+      about one round in 8; `ahk-reload-prepared` waits for item 111.
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
@@ -63,7 +63,7 @@ session.
 | 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | after the rename                   |
 | 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after the rename, 4 and 6          |
 | 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | after the rename                   |
-| 9. Clipboard history and emojis on computers  | L    | two new shared pages, `src/{windows,macos,linux}/clipboard`                                                  | after the rename and a decision    |
+| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | after the rename and a decision    |
 | 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
 | 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
 
@@ -71,10 +71,9 @@ session.
 
 Theme 1. Nothing here waits for the rename; land it first, since every other theme gains from it.
 
-- [ ] **Dependencies:** Vite 8.4.5 asked by the Dependabot pull request 121 (`dev` has 8.4.4).
-- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.1.0 asks for less than 5.23,
-      which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open flaw has no fixed
-      release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
+- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.2.1 asks for less than 5.23,
+      whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
+      5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
 - [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
   - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
@@ -82,10 +81,6 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
         others;
   - [ ] find why the hotstring line of the hardware keyboard once needed a second try on Android 8 (« jrr » for
         « bonjour »).
-- [ ] **Android test runner:** remove `out/coverage-*.exec` at the start of a run: a record cut by a full disk breaks
-      the later reports.
-- [ ] **The AutoHotkey gate leaves files behind:** `test_terminal_route_metadata.ahk` writes
-      `.ergopti_native_retirement_child_*.ahk` in the test folder and does not remove them.
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -167,9 +162,8 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): `phone_features` is empty. Rows with their evidence for clipboard,
-      emojis, GIF, sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language,
-      country spelling, a letter erased twice, « Masquer les gros mots ».
+- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
+      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -215,14 +209,6 @@ Dates, CapsWord and typography while typing on iOS wait for the decision « Rule
 
 Theme 3.
 
-- [ ] **Phone page and home page:** take their feature texts from the `user-features.json` files instead of their own
-      copies in `en.json` and `fr.json`, keeping the order, the pictures and every assertion of
-      `test-site-phone-page.cjs`.
-- [ ] **Scan the macOS, Linux and iOS feature pages for accessibility:** only the comparison, Windows and Android
-      pages are in `test-site-accessibility-ratchet.cjs`.
-- [ ] **Pictures** of the boards of big keys, Morse, braille, drawn letters and one button, which have none; look at
-      `accents` and `physical` again after `keyboard-swap-bar-ends`.
-- [ ] **French `llms-full.txt` is 1,994,326 of 2,000,000 bytes:** make room before the next page.
 - [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
       point to what replaced them.
 
@@ -292,11 +278,6 @@ Theme 6. Paths are those of before the rename.
 
 ### Windows
 
-- [ ] **`enabled = 1` under `[home_row]` turns the home row on under Windows only.** macOS and Linux want a boolean
-      and report the number. `HomeRowSections` hands Windows the booleans as 1 and 0. Add the case to
-      `home_row/settings.json`.
-- [ ] **The shared network client refuses every request while the boot suspends the keys.** The updater now waits;
-      check the other users of the network at boot.
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
       declares a frame. After the mutation lot `menu-windows`.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
@@ -310,8 +291,6 @@ Theme 6. Paths are those of before the rename.
 
 ### macOS
 
-- [ ] **GitHub issue 122:** « The pill's image is too narrow… » is logged as an error at `canvas_badge.lua:206` on
-      macOS 27.3 with v1.2.1-dev.7. The code has not changed since.
 - [ ] **Reinstall the right thing:** every identity refusal offers the remap runtime again. Offer it for `runtime`
       only, and the application for the bundle proofs. The helper's `vhid-print-status-<n>` note ships with the next
       runtime build.
@@ -328,29 +307,18 @@ Theme 6. Paths are those of before the rename.
 Theme 8. The [register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026) and the
 reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 
-- [ ] **Four shared tables to replay** (`to_replay` of `tools/test/corpus-replay-ledger.json`): `wpm_vectors.json` and
-      `owner_vectors.json` on Windows, `ollama_pull_error_vectors.json` and `live_wpm_produced_text_vectors.json` on
-      macOS. Then the eleven of `to_decide`, as decided below.
 - [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
       rule file in the simulator is owed.
-- [ ] **`layout_formats.js` outside the parity gates:** its own KLC and XKB readers, and a dead-key composition unlike
-      the `.keylayout` one (`composeAccent`, `accentedKeysym`). Give them the shared cases or route them through the
-      shared readers.
-- [ ] **Two finger tables for the same-finger streaks:** `walker.lua` takes the finger from the azerty catalog,
-      `events.ahk` from a QWERTY table (`KLW_VK_FINGER`).
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
       `packages/<group>/`.
 
-## Clipboard history and emojis on the computers
+## Clipboard history on the computers
 
 Theme 9. When, and with which code, is the decision « History of copies on the computers » below; the content was
 decided on 2026-12-27.
 
-- [ ] **Emoji picker:** the shared page, its module (`emoji_catalogue.js`) and its data generator were built on 27
-      December but not kept: build them again, then the three hosts of `emoji_picker_bridge` (ready, pick, tone,
-      close; 24 recent emojis and the tone in the state file) and the action `emoji_picker`.
 - [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
       used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
       together.
@@ -531,8 +499,8 @@ Each names the default kept meanwhile; an answer moves into the item or into
       reload in 400 under Wine, not measured on a real Windows
       ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Cures: register
       these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
-      repaired version; or let the previous driver start a dead successor again (prepared reload only). Meanwhile:
-      nothing, and the measure on the PC is in TODO-local.md.
+      repaired version; or let the previous driver start a dead successor again (prepared reload only; the first boot,
+      hit on 2026-12-29, stays exposed). Meanwhile: nothing, and the measure on the PC is in TODO-local.md.
 - [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
       `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
       tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
@@ -548,8 +516,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       after 2.0, or in Swift before.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:
       before or after 2.0.
-- [ ] **119. The eleven tables of `to_decide`** in `corpus-replay-ledger.json`: replay each on the system named, or
-      write why not.
 - [ ] **120. Choices made by an agent and never confirmed:** the workflow entries of 2026-11-25 marked « to review »
       in [maintainer decisions](docs/memory/maintainer-decisions.md), and the three left in section 15 of the
       [analyzer study](packages/analysis/analyzer/docs/layout-analysers/report.md) (left pinky for the ISO key and Z,
@@ -563,7 +529,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the Dependabot and code scanning alerts.
+- [ ] Add the Android signing secrets; read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,

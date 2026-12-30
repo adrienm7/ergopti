@@ -70,6 +70,15 @@ function M.native_managed_install_dir()
 	return home and home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/ollama-native-http" or nil
 end
 
+--- Reports whether the runtime's executable file is in its install folder, by
+--- file attributes alone: no process and no judgment of its version. A menu
+--- built while the AI is off needs no more (issue 122).
+--- @return boolean present
+function M.has_installed_file()
+	local directory = M.native_managed_install_dir()
+	return directory ~= nil and is_executable_file(directory .. "/ollama")
+end
+
 --- Receives only a provisional installed-receipt hint for the native runtime.
 --- The real server owner repeats byte, catalogue, signature and image admission.
 --- @return string|nil executable Candidate with matched current metadata.

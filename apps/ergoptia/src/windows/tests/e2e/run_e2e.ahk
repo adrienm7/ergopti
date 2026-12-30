@@ -384,7 +384,7 @@ _E2E_AssertScenario(Sc, Result) {
     AssertEqual(Expected["matched"], Result["matched"], "dispatch verdict must match the shared vector")
     if Expected["matched"] {
         AssertEqual(1, Result["dispatch_count"], "a single-trigger vector must dispatch exactly once")
-        Prefix := SubStr(InputBuffer, 1, StrLen(InputBuffer) - StrLen(Sc["trigger"]))
+        Prefix := SubStr(InputBuffer, 1, StrLen(InputBuffer) - StrLen(Sc.Get("typed_trigger", Sc["trigger"])))
         RetainedEnd := Sc.Get("terminator_consumed", false) ? "" : Term
         AssertEqual(Prefix . Expected["replacement"] . RetainedEnd, Result["document"],
             "actual emitted edits must preserve context and produce the exact replacement")

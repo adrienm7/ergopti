@@ -106,6 +106,8 @@ tools/data/check-scans.json
 **/_shared/shortcuts/engine/open_target.lua
 **/_shared/shortcuts/engine/brightness_actions_data.lua
 **/_shared/tests/corpus/action_parameters/
+**/_shared/tests/corpus/emoji_picker/
+**/_shared/ui/emoji_picker/emoji_catalogue.js
 **/_shared/tests/corpus/shortcuts/open_target_vectors.json
 **/_shared/tests/corpus/keep_awake/ocr_capture_vectors.json
 **/windows/gestures/engine/actions.ahk
