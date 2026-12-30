@@ -14,7 +14,8 @@ import java.util.Set;
  * The verb right after its subject takes the person of that subject: « tu a fait » is « tu as fait », « he go » is
  * « he goes ». The rules are the conjugation_ lines of a language in context.toml; a language without them is left
  * alone. Only a sure answer is given: no subject, two forms that could be meant, or a question that puts the subject
- * after its verb, and there is none.
+ * after its verb, and there is none. A line may hold a second mood, which some words call for: « il faut que tu fais »
+ * is « il faut que tu fasses ».
  */
 final class Conjugations {
 	/** A person a line of forms leaves alone. */
@@ -25,6 +26,11 @@ final class Conjugations {
 	private static final char TOLD = '?';
 	/** Between the forms that are all right for one person, the first one written for a wrong one. */
 	private static final String EITHER = "\\|";
+
+	/** Between the forms of one mood and those of the other. */
+	private static final String MOODS = " / ";
+	/** Which moods may stand somewhere. */
+	private static final int FIRST = 1, SECOND = 2, EITHER_MOOD = FIRST | SECOND;
 
 	/** The forms one person may take, as a line of context.toml writes them. */
 	private static final class Slot {
@@ -46,46 +52,75 @@ final class Conjugations {
 
 	/**
 	 * One verb, or the endings of many: what the verb itself ends with (null for any) or what its stem ends with, then a
-	 * slot per person.
+	 * slot per person, for each mood.
 	 */
 	private static final class Line {
 		final String lemma;
 		final List<String> stems;
-		final List<Slot> slots = new ArrayList<Slot>();
+		/** One list for each mood, the second one empty when the line has none. */
+		final List<List<Slot>> moods = new ArrayList<List<Slot>>();
 
 		Line(String text, boolean isEndings, int persons) {
-			String[] parts = text.split(" ");
-			int first = isEndings ? 1 : 0;
-			boolean isStem = isEndings && parts[0].charAt(0) == STEM;
-			lemma = isEndings && !isStem && !parts[0].equals(NONE) ? parts[0] : null;
-			stems = isStem ? Arrays.asList(parts[0].substring(1).split(EITHER)) : null;
-			for (int i = first; i < parts.length; i++) slots.add(new Slot(parts[i]));
+			String[] parts = text.split(MOODS);
+			String[] first = parts[0].split(" ");
+			boolean isStem = isEndings && first[0].charAt(0) == STEM;
+			lemma = isEndings && !isStem && !first[0].equals(NONE) ? first[0] : null;
+			stems = isStem ? Arrays.asList(first[0].substring(1).split(EITHER)) : null;
+			moods.add(slots(first, isEndings ? 1 : 0, text, persons));
+			moods.add(parts.length > 1 ? slots(parts[1].split(" "), 0, text, persons) : new ArrayList<Slot>());
+		}
+
+		/** Adds every form, after what stands before the ending. */
+		void addAll(Set<String> found, String start) {
+			for (List<Slot> mood : moods) for (Slot slot : mood) {
+				for (String form : slot.forms) found.add(start + (form.equals(BARE) ? "" : form));
+			}
+		}
+
+		private static List<Slot> slots(String[] forms, int first, String text, int persons) {
+			List<Slot> slots = new ArrayList<Slot>();
+			for (int i = first; i < forms.length; i++) slots.add(new Slot(forms[i]));
 			if (slots.size() != persons) throw new IllegalArgumentException("conjugation « " + text + " »: one form for each of " + persons + " persons");
+			return slots;
 		}
 	}
 
 	/** What a language says of its verbs. */
 	private static final class Language {
 		final List<List<String>> persons = new ArrayList<List<String>>();
-		final List<String> openers, notAfter, between, kept, vowels, inverted, moods;
+		final List<String> openers, opensAfter, objectAfter, notAfter, between, kept, keptApart, vowels, inverted, moods, second;
 		final Map<String, String> elided = new HashMap<String, String>();
-		final List<Line> verbs = new ArrayList<Line>(), endings = new ArrayList<Line>();
+		final List<Line> endings = new ArrayList<Line>();
+		/** The lines of whole verbs that hold each form. */
+		final Map<String, List<Line>> verbs = new HashMap<String, List<Line>>();
 
 		Language(Rules rules, String prefix) {
 			for (String line : rules.texts(prefix + "persons")) persons.add(Arrays.asList(line.split(" ")));
 			openers = Arrays.asList(rules.texts(prefix + "openers"));
+			opensAfter = Arrays.asList(rules.texts(prefix + "opens_after"));
+			objectAfter = Arrays.asList(rules.texts(prefix + "object_after"));
 			notAfter = Arrays.asList(rules.texts(prefix + "not_after"));
 			between = Arrays.asList(rules.texts(prefix + "between"));
 			kept = Arrays.asList(rules.texts(prefix + "kept"));
+			keptApart = Arrays.asList(rules.texts(prefix + "kept_apart"));
 			vowels = Arrays.asList(rules.texts(prefix + "vowels"));
 			inverted = Arrays.asList(rules.texts(prefix + "inverted"));
 			moods = Arrays.asList(rules.texts(prefix + "moods_after"));
+			second = Arrays.asList(rules.texts(prefix + "second_after"));
 			for (String pair : rules.texts(prefix + "elided")) {
 				String[] two = pair.split(" ");
 				elided.put(two[0], two[1]);
 			}
-			for (String line : rules.texts(prefix + "verbs")) verbs.add(new Line(line, false, persons.size()));
+			for (String line : rules.texts(prefix + "verbs")) keep(new Line(line, false, persons.size()));
 			for (String line : rules.texts(prefix + "endings")) endings.add(new Line(line, true, persons.size()));
+		}
+
+		private void keep(Line line) {
+			for (List<Slot> mood : line.moods) for (Slot slot : mood) for (String form : slot.forms) {
+				List<Line> held = verbs.get(form);
+				if (held == null) verbs.put(form, held = new ArrayList<Line>());
+				if (!held.contains(line)) held.add(line);
+			}
 		}
 
 		int personOf(String word) {
@@ -96,15 +131,36 @@ final class Conjugations {
 
 	private final Map<String, Language> languages = new HashMap<String, Language>();
 	private final Letters letters;
+	private final Subjects nouns;
+	private final Homophones homophones;
 	/** The letters a stem keeps at least. */
 	private final int stem;
 
-	Conjugations(Rules rules, Collection<Vocabulary> vocabularies, Letters letters) {
+	Conjugations(Rules rules, Collection<Vocabulary> vocabularies, Letters letters, Subjects nouns, Homophones homophones) {
 		this.letters = letters;
+		this.nouns = nouns;
+		this.homophones = homophones;
 		stem = rules.number("correction.min_stem");
 		for (Vocabulary vocabulary : vocabularies) {
 			String prefix = "languages." + vocabulary.language + ".conjugation_";
 			if (rules.texts(prefix + "persons").length > 0) languages.put(vocabulary.language, new Language(rules, prefix));
+		}
+	}
+
+	/** How sure a form is, from what tells it: the names of the margins in context.toml. */
+	static final String CONJUGATED = "conjugated", OPENED = "opened", NOUN = "noun", CALLED = "called";
+
+	/** The form a verb should have had, and what tells it. */
+	static final class Agreement {
+		final String form;
+		final String reason;
+		/** Whether nothing else can be meant: « il faut que tu fais », « je pense que tu a ». */
+		final boolean isSure;
+
+		Agreement(String form, String reason, boolean isSure) {
+			this.isSure = isSure;
+			this.form = form;
+			this.reason = reason;
 		}
 	}
 
@@ -114,74 +170,222 @@ final class Conjugations {
 	 * @param typed The word, in lower case.
 	 * @param next The word after it, as WordEngine.correct() is told it.
 	 */
-	String agreeing(Vocabulary vocabulary, Context context, String typed, String next) {
+	Agreement agreeing(Vocabulary vocabulary, Context context, String typed, String next) {
+		Agreement judged = judge(vocabulary, context, typed, next);
+		return judged == RIGHT || judged == SETTLED ? null : judged;
+	}
+
+	/** The other forms of a verb, of every person and mood the lines know. */
+	Set<String> others(Vocabulary vocabulary, String word) {
+		final Set<String> found = new LinkedHashSet<String>();
+		Language language = languages.get(vocabulary.language);
+		if (language == null) return found;
+		List<Line> whole = language.verbs.get(word);
+		if (whole != null) for (Line line : whole) line.addAll(found, "");
+		else for (Line line : language.endings) {
+			if (line.lemma == null) continue;
+			for (String start : startsOf(line, vocabulary, word)) {
+				found.add(start + line.lemma);
+				line.addAll(found, start);
+			}
+		}
+		for (java.util.Iterator<String> i = found.iterator(); i.hasNext(); ) {
+			String other = i.next();
+			if (other.equals(word) || vocabulary.placeOf(other) < 0) i.remove();
+		}
+		return found;
+	}
+
+	/** What stands before the ending of a word in the verbs a line of endings makes. */
+	private List<String> startsOf(Line line, Vocabulary vocabulary, String word) {
+		List<String> starts = new ArrayList<String>();
+		for (List<Slot> slots : line.moods) for (Slot slot : slots) for (String form : slot.forms) {
+			String end = form.equals(BARE) ? "" : form;
+			if (!word.endsWith(end) || word.length() - end.length() < stem) continue;
+			String start = word.substring(0, word.length() - end.length());
+			if (!starts.contains(start) && vocabulary.placeOf(start + line.lemma) >= 0) starts.add(start);
+		}
+		return starts;
+	}
+
+	/** Whether a word may stand between a subject and its verb: « je les mange ». */
+	boolean isBetween(Vocabulary vocabulary, String word) {
+		Language language = languages.get(vocabulary.language);
+		return language != null && language.between.contains(word);
+	}
+
+	/** Whether the typed word is the form of a verb its subject asks for: « que je voie ». */
+	boolean agrees(Vocabulary vocabulary, Context context, String typed, String next) {
+		Agreement judged = judge(vocabulary, context, typed, next);
+		return judged == RIGHT || judged == SETTLED;
+	}
+
+	/** Whether only the second mood explains the typed word, and it is right there: « il faut que je voie » is no « vois ». */
+	boolean isSettled(Vocabulary vocabulary, Context context, String typed, String next) {
+		return judge(vocabulary, context, typed, next) == SETTLED;
+	}
+
+	private static final Agreement RIGHT = new Agreement(null, null, true);
+	private static final Agreement SETTLED = new Agreement(null, null, true);
+
+	private Agreement judge(Vocabulary vocabulary, Context context, String typed, String next) {
 		Language language = languages.get(vocabulary.language);
 		if (language == null || language.kept.contains(typed) || language.between.contains(typed)) return null;
 		// « a-t-il », « as-tu »: the subject comes after its verb.
 		if (next != null && language.inverted.contains(next)) return null;
-		String[] back = { context.second, context.first, context.third };
-		int person = -1;
-		String before = null;
-		for (int at = 0; at < back.length; at++) {
-			String word = back[at];
-			int found = language.personOf(word);
-			// At the start of the text the word before is « », as at the start of a sentence; beyond the third, unknown.
-			before = at + 1 < back.length ? (back[at + 1].isEmpty() ? Context.START : back[at + 1]) : null;
-			if (found >= 0 && isSubject(language, vocabulary, word, before)) {
-				person = found;
-				break;
+		int at = subjectAt(language, vocabulary, context);
+		if (at < 0) return null;
+		if (at > 0 && language.keptApart.contains(typed)) return null;
+		int person = language.personOf(subject(language, vocabulary, context, at));
+		int before = placeBefore(vocabulary, context, at, language);
+		int mood = moodAfter(language, vocabulary, context, before);
+		Forms found = formsFor(language, vocabulary, person, mood, typed);
+		// « ce que nous dit la voisine »: « nous » may be no subject there, so the form of another person is right.
+		if (!found.agrees && mood != SECOND && language.openers.contains(context.back(at))
+			&& language.objectAfter.contains(context.back(at + 1)) && isOther(language, vocabulary, typed)) return null;
+		boolean isOpened = language.openers.contains(context.back(at));
+		// « vous manger », « vous mangé »: no form of a verb, but one that sounds like it is right.
+		boolean isHeard = !found.isHeld && isOpened;
+		if (isHeard) {
+			for (String other : homophones.endings(vocabulary, typed)) {
+				if (formsFor(language, vocabulary, person, mood, other).agrees) found.words.add(other);
 			}
-			if (!language.between.contains(word)) return null;
 		}
-		if (person < 0) return null;
-		Set<String> found = new LinkedHashSet<String>();
-		boolean[] agrees = { false };
-		boolean isVerb = false;
-		// « qu’elle ait »: the lines of verbs hold one mood only.
-		if (before == null || !language.moods.contains(before)) {
-			for (Line line : language.verbs) isVerb |= formsOf(line, person, typed, "", found, agrees);
+		if (!isElidedRight(language, context.second, typed) && isCut(language, typed)) return null;
+		if (found.agrees) {
+			boolean isSecond = mood == SECOND || (mood == EITHER_MOOD && !formsFor(language, vocabulary, person, FIRST, typed).agrees);
+			return isSecond ? SETTLED : found.isRight ? RIGHT : null;
 		}
-		if (!isVerb) {
-			for (Line line : language.endings) {
-				for (Slot slot : line.slots) {
-					for (String form : slot.forms) {
-						String end = form.equals(BARE) ? "" : form;
-						if (!typed.endsWith(end) || typed.length() - end.length() < stem) continue;
-						String start = typed.substring(0, typed.length() - end.length());
-						if (line.lemma != null && vocabulary.placeOf(start + line.lemma) < 0) continue;
-						if (line.stems != null && !endsWithAny(start, line.stems)) continue;
-						formsOf(line, person, end, start, found, agrees);
-					}
+		for (java.util.Iterator<String> i = found.words.iterator(); i.hasNext(); ) if (vocabulary.placeOf(i.next()) < 0) i.remove();
+		if (found.words.size() != 1) return null;
+		String agreeing = found.words.iterator().next();
+		if (!isElidedRight(language, context.second, agreeing)) return null;
+		boolean isNoun = language.personOf(context.back(at)) < 0;
+		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
+		boolean isSure = mood == SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
+		String reason = mood == SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
+		return new Agreement(agreeing, reason, isSure);
+	}
+
+	/** Whether a word is the form some person other than the openers asks for. */
+	private boolean isOther(Language language, Vocabulary vocabulary, String typed) {
+		for (int i = 0; i < language.persons.size(); i++) {
+			if (!language.openers.containsAll(language.persons.get(i)) && formsFor(language, vocabulary, i, FIRST, typed).agrees) return true;
+		}
+		return false;
+	}
+
+	/** How many words back a subject is looked for. */
+	private static final int REACH = 3;
+
+	/** How many words before the typed one its subject is, or -1. */
+	private int subjectAt(Language language, Vocabulary vocabulary, Context context) {
+		// « les gars en joue » holds no verb, « les gars se joue » does.
+		boolean isNounNear = true;
+		for (int at = 0; at < REACH; at++) {
+			String word = context.back(at);
+			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1))) return at;
+			if (language.between.contains(word)) {
+				isNounNear &= nouns.isBetween(vocabulary, word);
+				continue;
+			}
+			if (!isNounNear) return -1;
+			String pronoun = nouns.pronounOf(vocabulary, context, at);
+			return pronoun != null && language.personOf(pronoun) >= 0 ? at : -1;
+		}
+		return -1;
+	}
+
+	/** The pronoun at a place, or the one that stands for the noun there. */
+	private String subject(Language language, Vocabulary vocabulary, Context context, int at) {
+		String word = context.back(at);
+		return language.personOf(word) >= 0 ? word : nouns.pronounOf(vocabulary, context, at);
+	}
+
+	/** The place of the word before a subject, its article included. */
+	private int placeBefore(Vocabulary vocabulary, Context context, int at, Language language) {
+		int before = at + 1;
+		if (language.personOf(context.back(at)) < 0) while (nouns.pronounOf(vocabulary, context, before - 1) != null) before++;
+		return before;
+	}
+
+	/** Which moods may follow the words that end at a place: « il faut que » calls for the second one. */
+	private int moodAfter(Language language, Vocabulary vocabulary, Context context, int at) {
+		if (context.back(at).isEmpty()) return FIRST;
+		for (String name : nouns.names(vocabulary, context, at)) if (language.second.contains(name)) return SECOND;
+		return language.moods.contains(context.back(at)) ? EITHER_MOOD : FIRST;
+	}
+
+	/** The forms the lines give for a person, the typed one being another person's. */
+	private final class Forms {
+		final Set<String> words = new LinkedHashSet<String>();
+		/** Whether the typed form is right for this person. */
+		boolean agrees;
+		/** Whether it is one the lines write there: « I likes » ends like no other person's verb, and is none of « I ». */
+		boolean isRight;
+		/** Whether the typed one is a form of a verb. */
+		boolean isHeld;
+		/** Whether the lines write it for some person: « she id » is a word that any ending fits. */
+		boolean isWritten;
+
+		/**
+		 * Adds the form of a line for a person.
+		 *
+		 * @param typed The form, or the ending, the user wrote.
+		 * @param start What stands before the ending: « » for a whole verb.
+		 */
+		void add(Line line, int person, int mood, String typed, String start) {
+			String bare = typed.isEmpty() ? BARE : typed;
+			boolean isKnown = false;
+			for (int m = 0; m < line.moods.size(); m++) {
+				boolean isAsked = (mood & (1 << m)) != 0;
+				// The first mood is what a hand writes for the second one, never the other way round.
+				if (!isAsked && mood != SECOND) continue;
+				for (Slot slot : line.moods.get(m)) {
+					if (!slot.forms.contains(bare)) continue;
+					isKnown = true;
+					isWritten |= slot.written;
+				}
+			}
+			if (!isKnown) return;
+			isHeld = true;
+			for (int m = 0; m < line.moods.size(); m++) {
+				if ((mood & (1 << m)) == 0 || line.moods.get(m).isEmpty()) continue;
+				Slot own = line.moods.get(m).get(person);
+				if (own.forms.contains(bare)) {
+					agrees = true;
+					isRight |= own.written;
+				} else if (own.written && isMeant(line, m, mood, bare, own)) {
+					String form = own.forms.get(0);
+					words.add(start + (form.equals(BARE) ? "" : form));
 				}
 			}
 		}
-		if (agrees[0]) return null;
-		for (java.util.Iterator<String> i = found.iterator(); i.hasNext(); ) if (vocabulary.placeOf(i.next()) < 0) i.remove();
-		if (found.size() != 1) return null;
-		String agreeing = found.iterator().next();
-		return isElidedRight(language, back[0], agreeing) ? agreeing : null;
+
+		/** Where both moods may stand, the typed form tells its own, or starts like the other one: « qu’elle ai ». */
+		private boolean isMeant(Line line, int own, int mood, String typed, Slot slot) {
+			if (mood != EITHER_MOOD || (typed.length() >= stem && slot.forms.get(0).startsWith(typed))) return true;
+			for (Slot other : line.moods.get(own)) if (other.forms.contains(typed)) return true;
+			return false;
+		}
 	}
 
-	/**
-	 * Adds the form of a line for a person when the typed one is another person's.
-	 *
-	 * @param typed The form, or the ending, the user wrote.
-	 * @param start What stands before the ending: « » for a whole verb.
-	 * @param agrees Set when the typed form is right for this person.
-	 * @return Whether the line holds the typed form.
-	 */
-	private static boolean formsOf(Line line, int person, String typed, String start, Set<String> found, boolean[] agrees) {
-		String bare = typed.isEmpty() ? BARE : typed;
-		boolean isHeld = false;
-		for (Slot slot : line.slots) isHeld |= slot.forms.contains(bare);
-		Slot own = line.slots.get(person);
-		if (!isHeld || own.none) return isHeld;
-		if (own.forms.contains(bare)) agrees[0] = true;
-		else if (own.written) {
-			String form = own.forms.get(0);
-			found.add(start + (form.equals(BARE) ? "" : form));
+	private Forms formsFor(Language language, Vocabulary vocabulary, int person, int mood, String typed) {
+		Forms found = new Forms();
+		List<Line> whole = language.verbs.get(typed);
+		if (whole != null) for (Line line : whole) found.add(line, person, mood, typed, "");
+		if (found.isHeld) return found;
+		for (Line line : language.endings) {
+			for (List<Slot> slots : line.moods) for (Slot slot : slots) for (String form : slot.forms) {
+				String end = form.equals(BARE) ? "" : form;
+				if (!typed.endsWith(end) || typed.length() - end.length() < stem) continue;
+				String start = typed.substring(0, typed.length() - end.length());
+				if (line.lemma != null && vocabulary.placeOf(start + line.lemma) < 0) continue;
+				if (line.stems != null && !endsWithAny(start, line.stems)) continue;
+				found.add(line, person, mood, end, start);
+			}
 		}
-		return true;
+		return found;
 	}
 
 	private static boolean endsWithAny(String word, List<String> endings) {
@@ -189,18 +393,18 @@ final class Conjugations {
 		return false;
 	}
 
-	/** Whether a word is the subject of what follows it, after this word (START at the start, null when unknown). */
+	/** Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown). */
 	private boolean isSubject(Language language, Vocabulary vocabulary, String word, String before) {
-		if (language.openers.contains(word)) return Context.START.equals(before);
-		return before == null || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before));
+		if (language.openers.contains(word)) return before.equals(Context.START) || language.opensAfter.contains(before);
+		return before.isEmpty() || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before));
 	}
 
 	/** Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ». */
 	private boolean isVerb(Language language, Vocabulary vocabulary, String word) {
-		for (Line line : language.verbs) for (Slot slot : line.slots) if (slot.forms.contains(word)) return true;
+		if (language.verbs.containsKey(word)) return true;
 		for (Line line : language.endings) {
 			if (line.lemma == null) continue;
-			for (Slot slot : line.slots) {
+			for (List<Slot> slots : line.moods) for (Slot slot : slots) {
 				for (String form : slot.forms) {
 					String end = form.equals(BARE) ? "" : form;
 					if (word.endsWith(end) && word.length() - end.length() >= stem
@@ -208,6 +412,12 @@ final class Conjugations {
 				}
 			}
 		}
+		return false;
+	}
+
+	/** « je es » is no form for another one: « je les » lost its first letter. */
+	private static boolean isCut(Language language, String typed) {
+		for (String word : language.between) if (word.endsWith(typed) && word.length() == typed.length() + 1) return true;
 		return false;
 	}
 

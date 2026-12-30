@@ -699,7 +699,22 @@ public final class Typist {
 			}
 		}
 		let last = Part(lead: Typist.lead(line, stood), stood: stood, typed: typed, good: good ?? stood)
-		return again(Mend(parts: [last]), line, next)
+		return again(Mend(parts: [last]), line, next).map { onward($0, line, next) }
+	}
+
+	/// Judges the last word once more when one before it changed, which tells more of it: « les voitures son rouge. » is
+	/// « les voitures sont rouges. ».
+	private func onward(_ mend: Mend, _ line: String, _ next: WordService.Following) -> Mend {
+		guard let words, let last = mend.parts.last, !last.isChanged, last.typed.isSame(as: last.stood),
+			mend.parts.dropLast().contains(where: \.isChanged)
+		else { return mend }
+		let from = mend.parts.map { $0.lead + $0.stood }.joined(separator: " ")
+		let to = mend.parts.map { $0.lead + $0.good }.joined(separator: " ")
+		let text = String(line.unicodeScalars.dropLast(from.unicodeScalars.count)) + to
+		guard doubtful(text) != nil, let good = words.correct(text, next: next) else { return mend }
+		var mend = mend
+		mend.parts[mend.parts.count - 1] = Part(lead: last.lead, stood: last.stood, typed: last.typed, good: good)
+		return mend
 	}
 
 	/// What stands since the last space, when a finger missed one of its letters for the sign or the digit beside it: « ;e

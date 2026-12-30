@@ -7,6 +7,10 @@
 - A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers
   alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting
   turns it off.
+- In French, the subjunctive (« il faut que tu fais »), « nous » and « vous » (« vous manger »), a noun that is the
+  subject (« la voiture vont ») and the ending of a participle (« elle est parti ») are put right, a whole group in one
+  go on the phones: « les voiture son rouge. » is « les voitures sont rouges. ».
+- The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.

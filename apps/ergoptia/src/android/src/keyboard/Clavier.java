@@ -2895,7 +2895,7 @@ public class Clavier
 			if (!accents) typed = spelled;
 		}
 		m.parts.add(new Part(lead(before, stood), stood, typed, good == null ? stood : good));
-		again(m, before, next);
+		onward(again(m, before, next), before, next);
 		return m.parts.size() > 1 || good != null ? m : null;
 	}
 
@@ -2996,6 +2996,24 @@ public class Clavier
 			beyond = first;
 		}
 		return m;
+	}
+
+	/**
+	 * Judges the last word once more when one before it changed, which tells more of it: « les voitures son rouge. » is
+	 * « les voitures sont rouges. ».
+	 */
+	private void onward(Mend m, String before, String next) {
+		Part last = m.parts.getLast();
+		String from = m.from(),
+			to = m.to();
+		boolean told = false;
+		for (Part p : m.parts) told |= p != last && p.changes();
+		if (!told || last.changes() || !last.typed.equals(last.stood)) return;
+		String text = before.substring(0, before.length() - from.length()) + to,
+			good = correction(text, doubtful(text), next);
+		if (good == null) return;
+		m.parts.removeLast();
+		m.parts.add(new Part(last.lead, last.stood, last.typed, good));
 	}
 
 	/** A sign after a space, « j’ai manger ! »: the word before was judged without knowing that its sentence ended. */

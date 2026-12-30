@@ -742,8 +742,16 @@ and when a subject is none). `Conjugations.java`, `Conjugations.swift` and
 left alone, so adding one is a data change plus cases. The engines decide only
 once the next word is known and answer the kind `grammar`; a slip that wrote
 another word wins over it (« s’il vois plaît »). The phones judge ended words
-again; the computers' service asks the word before the last one again at each
-end of word and takes only a `grammar` answer. Each engine port must take every
+again, then the last one once more when an earlier one changed (« les voiture
+son rouge. »); the computers' service asks the word before the last one again
+at each end of word and takes a `grammar` answer or one between words that
+sound alike (`is_alike`): it is not told which sign ended the last word, so the
+last word of a sentence is judged on the phones alone. After « / » a line gives
+the second mood (« fasses »), which `conjugation_second_after` calls for;
+`noun_subjects` reads « la voiture » as « elle »; `bound_by` names up to four
+words, `^` for the start of a sentence. What only the rules find right stays
+however seldom it is written (« il faut que je voie », « les photos que j’ai
+prises »): without that, a rare right form lost to a frequent one. Each engine port must take every
 rule: corrector-2 reached Java and Lua but not Swift, and the iOS replay stayed
 red until it was ported. A Linux container replays Swift too with the
 swift.org toolchain on PATH (`test:word-context` uses it when `swift` runs).

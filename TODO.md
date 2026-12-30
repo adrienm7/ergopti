@@ -178,13 +178,8 @@ Theme 3.
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar, after `grammar-default`:** the subjunctive, « nous » and « vous », the gender of a participle, slips
-      of the person in the mistake generator, and what the two neighbors do not show (« j’ai manger », « vous aver »),
-      measured on text kept aside.
 - [ ] **Grammar in every other language** from the same rule data, and agreement in a group in German, Italian and
       Dutch (`agreed_*`), whose articles mark gender and case.
-- [ ] **« les voiture son rouge » in one go:** each mistake alone is corrected.
-- [ ] **The word at the cursor offers its other forms:** plural, endings.
 - [ ] **Canadian English** (« colour » with « realize ») has no list in `context.toml`; `en-CA` writes as the American
       dictionary.
 - [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
