@@ -847,29 +847,29 @@ check(
 	// 2026-12-23); every id a link or a saved choice held before is still one.
 	const views = Array.from(
 		markup.matchAll(/ id="view_(\w+)"\s+data-tab="(\w+)"/g),
-		([, view, tab]) => `${tab} ${view}`
+		([, view, tab]) => `${tab}/${view}`
 	);
 	check(
 		JSON.stringify(views) ===
 			JSON.stringify([
-				'ranking overview',
-				'ranking table',
-				'ranking pareto',
-				'ranking analysers',
-				'layout details',
-				'layout load',
-				'layout chains',
-				'layout trace',
-				'layout typing',
-				'layout figures',
-				'duel duel',
-				'duel heatmaps',
-				'measures fingers',
-				'measures bigrams',
-				'measures trigrams',
-				'measures rows',
-				'measures misc',
-				'measures custom'
+				'ranking/overview',
+				'ranking/table',
+				'ranking/pareto',
+				'ranking/analysers',
+				'layout/details',
+				'layout/load',
+				'layout/chains',
+				'layout/trace',
+				'layout/typing',
+				'layout/figures',
+				'duel/duel',
+				'duel/heatmaps',
+				'measures/fingers',
+				'measures/bigrams',
+				'measures/trigrams',
+				'measures/rows',
+				'measures/misc',
+				'measures/custom'
 			]),
 		`views: ${views}`
 	);
@@ -881,7 +881,7 @@ check(
 			markup.indexOf('id="la-side-score"') < markup.indexOf('id="la-results"'),
 		'the tabs lead the page, and each filter has its sheet before the results'
 	);
-	for (const view of views.map((entry) => entry.split(' ')[1]))
+	for (const view of views.map((entry) => entry.split('/')[1]))
 		check(markup.includes(`id="la-tab-${view}"`), `view ${view}: no button leads to it`);
 	for (const sheet of ['text', 'board', 'layouts', 'score', 'help'])
 		check(
