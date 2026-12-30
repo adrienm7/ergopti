@@ -226,7 +226,8 @@ function M.run(options)
 			end }
 		elseif name == "tray.adapters.status_notifier_host" then
 			return { probe = function() return nil, "controlled session" end }
-		elseif name == "core.timing.engine.timings" or name == "platform.input.hook_supervisor" then
+		elseif name == "core.timing.engine.timings" or name == "platform.input.hook_supervisor"
+			or name == "platform.input.hook_restart" then
 			return require(name)
 		elseif name == "tap_hold.ui.remap_capability" then
 			-- The idle loop's greying follow-up: nothing registers it in this

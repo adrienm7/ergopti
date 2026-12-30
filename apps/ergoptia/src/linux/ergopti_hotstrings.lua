@@ -4239,22 +4239,11 @@ local function main()
 	-- ending the daemon (platform/input/hook_supervisor.lua).
 	privacy_owners.hook_supervisor = require("platform.input.hook_supervisor").new({
 		hook = keyboard_hook, now_ms = Monotonic.now_ms,
-		restart = function()
-			if opts.grab and injector.reopen_fast_channel() ~= true then
-				return false, "the uinput output channel could not be reopened"
-			end
-			hook_start_options.outputBroker = injector.output_broker()
-			if keyboard_hook.start(hook_start_options) ~= true or not keyboard_hook.isRunning() then
-				return false, "start refused"
-			end
-			if publish_reacquired_capture() ~= true then
-				keyboard_hook.emergency_stop("capture publication refused after a restart")
-				return false, "capture publication refused"
-			end
-			-- Keys typed while the hook was down reached the desktop unseen.
-			hook_start_options.onDesync()
-			return true
-		end,
+		restart = require("platform.input.hook_restart").of({
+			hook = keyboard_hook, start_options = hook_start_options, publish = publish_reacquired_capture,
+			reopen_output = opts.grab and function() return injector.reopen_fast_channel() end or nil,
+			output_broker = function() return injector.output_broker() end,
+		}),
 	})
 	-- start() recreates capture and seeds CapsLock from the acquired keyboard.
 	-- Publish the selected inverse on that exact state before any input is pumped.
