@@ -109,6 +109,8 @@
 				"{tools}/social-preview/published.cjs",
 				"{tools}/mutation/process-tree.cjs",
 				"{tools}/mutation/ahk-batch.cjs",
+				"{tools}/mutation/digest.cjs",
+				"{tools}/mutation/memo.cjs",
 				"{tools}/mutation/ahk-child.cjs",
 				"{tools}/mutation/ahk-compose.cjs",
 				"{tools}/mutation/ahk-confirm.cjs",
@@ -515,6 +517,110 @@
 			"replacement": "undefined",
 			"occurrence": 1,
 			"reason": "main() hands its answer to process.exit(), which ends with status 0 for undefined as for 0 while nothing sets process.exitCode, and nothing here does"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 3,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "fs.readFileSync(repoPaths.abs('layouts.registry', 'index.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 4,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "`{Blind}{SC00${(index + 2).toString(16).toUpperCase()}}`",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "the numbers written are 2 to 11, whose digits are the same in base 16 and in base 17"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-session.cjs",
+			"source": "return path.join(this.root, ...AppDirs.segments('logs.windows', 'windows'));",
+			"original": "'windows'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "segments() only uses the name through folderName(), which asks whether it is linux: every other name gives the same segments"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-session.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "writeFileSync falls back to UTF-8 when the encoding it is given is empty"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data', 'locales', 'en.json'), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "const text = fs.readFileSync(repoPaths.abs('ergoptia.shared', relative), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-use.cjs",
+			"source": "fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well, and the text is only searched for what the archive must not hold"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-use.cjs",
+			"source": "const { vectors } = JSON.parse(fs.readFileSync(VECTORS, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
 		}
 	]
 }
