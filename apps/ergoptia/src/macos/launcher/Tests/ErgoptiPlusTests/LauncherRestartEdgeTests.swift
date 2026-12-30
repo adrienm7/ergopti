@@ -13,7 +13,7 @@ import Foundation
 import XCTest
 @testable import ErgoptiPlus
 
-private final class OtherLauncher: NSRunningApplication {
+private final class OtherLauncher: NSRunningApplication, @unchecked Sendable {
 	private let identifier: pid_t
 	var asked = 0
 	init(_ identifier: pid_t) { self.identifier = identifier; super.init() }

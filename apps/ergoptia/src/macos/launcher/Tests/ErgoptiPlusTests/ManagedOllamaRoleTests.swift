@@ -33,7 +33,7 @@ final class ManagedOllamaRoleTests: XCTestCase {
 		address.sin_addr.s_addr = in_addr_t(INADDR_LOOPBACK).bigEndian
 		withUnsafeMutablePointer(to: &address) { pointer in
 			pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-				XCTAssertEqual(bind(descriptor, $0, size), 0)
+				XCTAssertEqual(Darwin.bind(descriptor, $0, size), 0)
 				XCTAssertEqual(getsockname(descriptor, $0, &size), 0)
 			}
 		}

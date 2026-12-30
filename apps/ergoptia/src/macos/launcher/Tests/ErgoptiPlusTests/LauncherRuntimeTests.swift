@@ -27,7 +27,7 @@ private final class PlayedMonitor: EmbeddedProcessExitMonitoring {
 	func cancel() { cancels += 1 }
 }
 /// An application that ends when asked, after some time, or never.
-private final class PlayedApplication: NSRunningApplication {
+private final class PlayedApplication: NSRunningApplication, @unchecked Sendable {
 	private let identifier: pid_t, name: String
 	/// How many more times it is still seen running once asked to end; nil never ends.
 	var delay: Int? = 0

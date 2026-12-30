@@ -34,11 +34,14 @@ final class LeaseRoleRefusalTests: XCTestCase {
 
 	func testARoleInOtherWordsIsRefused() throws {
 		let own = try identity(), cli = "/usr/bin/true"
-		let requests = [
-			[kRemapGuardianStatusFlag, "more"], [kRegisterRemapGuardianFlag, "more"], [kUnregisterRemapGuardianFlag, "more"], [kOpenRemapGuardianSettingsFlag, "more"],
-			[kKarabinerLeaseGuardianFlag, "more"], [kKarabinerLeaseWorkerFlag], [kKarabinerLeaseRevokeFlag], [kKarabinerLeaseInnerFlag],
-			[kKarabinerLeaseWorkerFlag, cli] + names + ["1", "5"], [kKarabinerLeaseRevokeFlag, cli] + names, [kKarabinerLeaseInnerFlag, cli] + names + ["1", "5", "2"],
-		]
+		// One typed step at a time: Apple's compiler gives up on the whole list as one expression.
+		let session: [String] = [cli] + names
+		var requests: [[String]] = [[kKarabinerLeaseWorkerFlag], [kKarabinerLeaseRevokeFlag], [kKarabinerLeaseInnerFlag]]
+		for flag in [kRemapGuardianStatusFlag, kRegisterRemapGuardianFlag, kUnregisterRemapGuardianFlag, kOpenRemapGuardianSettingsFlag,
+			kKarabinerLeaseGuardianFlag] { requests.append([flag, "more"]) }
+		requests.append([kKarabinerLeaseWorkerFlag] + session + ["1", "5"])
+		requests.append([kKarabinerLeaseRevokeFlag] + session)
+		requests.append([kKarabinerLeaseInnerFlag] + session + ["1", "5", "2"])
 		for request in requests { XCTAssertEqual(try ends(request, own), [], request.joined(separator: " ")) }
 	}
 

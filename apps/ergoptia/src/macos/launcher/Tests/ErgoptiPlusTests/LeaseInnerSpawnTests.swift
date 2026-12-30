@@ -93,16 +93,16 @@ final class LeaseInnerSpawnTests: XCTestCase {
 		let real = try XCTUnwrap(LeaseExecutableIdentity.capture(at: program)), other = LeaseExecutableIdentity(device: real.device, inode: "1")
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, expectedExecutableIdentity: other).spawn(identity: identity))
 		var answers: [LeaseExecutableIdentity?] = [real, other]
-		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program) { _ in answers.removeFirst() }.spawn(identity: identity), "since it was first seen")
+		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, executableIdentityReader: { _ in answers.removeFirst() }).spawn(identity: identity), "since it was first seen")
 		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: path("absent")).spawn(identity: identity))
-		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program) { _ in nil }.spawn(identity: identity))
+		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, executableIdentityReader: { _ in nil }).spawn(identity: identity))
 		XCTAssertNil(text("mark"))
 	}
 
 	/// The path was changed between the check and the start: the process exists, but ran nothing.
 	func testALauncherReplacedAtTheLastMomentNeverRuns() throws {
 		let program = try launcher("echo ran > mark"), other = LeaseExecutableIdentity(device: "1", inode: "1")
-		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, expectedExecutableIdentity: other) { _ in other }.spawn(identity: identity))
+		XCTAssertNil(PosixLeaseInnerSpawner(executablePath: program, expectedExecutableIdentity: other, executableIdentityReader: { _ in other }).spawn(identity: identity))
 		XCTAssertNil(text("mark"))
 	}
 

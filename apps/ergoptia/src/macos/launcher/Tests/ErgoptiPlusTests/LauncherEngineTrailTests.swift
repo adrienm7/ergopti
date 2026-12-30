@@ -23,7 +23,7 @@ private final class TrailLogger: LoggerDatagramServing {
 private final class TrailMonitor: EmbeddedProcessExitMonitoring {
 	func cancel() {}
 }
-private final class TrailEngine: NSRunningApplication {
+private final class TrailEngine: NSRunningApplication, @unchecked Sendable {
 	private let identifier: pid_t
 	/// Looks left before it has ended, once asked.
 	var left = 0, asked = 0
