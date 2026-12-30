@@ -17,19 +17,6 @@
 		"tray",
 		"updater"
 	],
-	"coreDomains": [
-		"crypto",
-		"events",
-		"fs",
-		"i18n",
-		"lifecycle",
-		"logger",
-		"network",
-		"process",
-		"text",
-		"timing",
-		"ui"
-	],
 	"platformDomains": ["desktop_focus", "focus", "input", "native", "system"],
 	"subs": ["engine", "adapters", "ui", "data", "native"],
 	"aliases": {

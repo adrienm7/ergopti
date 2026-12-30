@@ -43,8 +43,8 @@ const { readTables } = require('./migration.cjs');
 const Tables = readTables('rules');
 
 // The user-visible features, the same names on every tree, then the domains of
-// the two cross-cutting roots, `core/<domain>` and `platform/<domain>`.
-const { features: FEATURES, coreDomains: CORE_DOMAINS, platformDomains: PLATFORM_DOMAINS } = Tables;
+// platform/, the root of the OS bindings no single feature owns.
+const { features: FEATURES, platformDomains: PLATFORM_DOMAINS } = Tables;
 // The sub-folders a feature (or a core domain) may hold, in this order.
 const SUBS = Tables.subs;
 // Today's folder names that already name a feature or a domain: the folder
@@ -113,7 +113,7 @@ function place(root, sub, rest) {
 function rootOf(table, segment, isFile) {
 	const stem = isFile ? classStem(segment) : segment;
 	if (!isFile && ALIASES[stem]) return { root: ALIASES[stem], absorb: SYNONYMS.has(stem) };
-	const root = classify(table, stem) || (isFile ? null : classify(table, classStem(segment)));
+	const root = classify(table, stem) || classify(table, classStem(segment));
 	return root ? { root, absorb: false } : null;
 }
 
@@ -130,7 +130,7 @@ function mapCode(rel) {
 	const rest = parts.slice(2);
 	// What stays of the path once its folder gave the root: all of it, or all
 	// but a folder that is a mere synonym of that root.
-	const keep = (absorb) => (isFile ? [segment] : absorb ? rest : [segment, ...rest]);
+	const keep = (absorb) => (absorb ? rest : [segment, ...rest]);
 
 	if (layer === 'modules') {
 		// keymap holds the hotstring expander on macOS and the layout code on
@@ -183,8 +183,6 @@ function mapCode(rel) {
 					return place('keyboard', 'adapters', rest);
 				return place('keyboard', 'engine', rest);
 			}
-			if (segment === 'network') return place('core/network', 'adapters', rest);
-			if (segment === 'tray') return place('tray', 'adapters', rest);
 		}
 		const table = layer === 'infra' ? LOGIC_FEATURES : ADAPTER_FEATURES;
 		// A file no table places (mostly cross-port tests such as the adapter
@@ -252,33 +250,15 @@ function applySplits(rel) {
 }
 
 /**
- * True when a path already has the target shape: a feature folder, a
- * core/<domain> or platform/<domain> folder, or (in _shared) the folders that
- * keep their place. Today's homonyms are told apart: _shared/tap_hold/data/ held
- * flat data files, _shared/core/ held config_schema/ and domain/, and the
- * drivers' platform/ held remap/, network/, tray/ and flat files.
+ * True for the target folders that share their name with one of today's layers:
+ * a platform/ domain of a driver, whose platform/ held remap/, network/, tray/
+ * and flat files, and the shared tap_hold/, whose data files were flat. Any
+ * other target folder is no layer, so no rule below looks at it.
  */
 function isTargetShaped(tree, parts) {
-	let p = parts;
-	if (p[0] === 'tests') {
-		if (tree === '_shared')
-			return (
-				['corpus', 'fixtures', 'conformance'].includes(p[1]) || (p[1] === 'lua' && p.length > 3)
-			);
-		if (!/^(unit|meta|integration|contract|e2e|fixtures|support|hardware)$/.test(p[1] || ''))
-			return false;
-		p = p.slice(2);
-	}
-	const [first, second] = p;
-	if (p.length < 2) return false;
-	if (first === 'core') {
-		if (tree === '_shared' && (second === 'ports' || second === 'features.json')) return true;
-		return CORE_DOMAINS.includes(second) && p.length > 2;
-	}
-	if (first === 'platform') return PLATFORM_DOMAINS.includes(second) && p.length > 2;
-	if (!FEATURES.includes(first)) return false;
-	if (tree === '_shared' && first === 'tap_hold' && p.length === 2) return false;
-	return true;
+	if (tree === '_shared') return parts[0] === 'tap_hold' && parts.length > 2;
+	const [layer, domain, ...rest] = parts[0] === 'tests' ? parts.slice(2) : parts;
+	return layer === 'platform' && PLATFORM_DOMAINS.includes(domain) && rest.length > 0;
 }
 
 /**
@@ -310,7 +290,6 @@ function mapPath(treeRel) {
 		const feature = classify(TEST_DATA_FEATURES, classStem(data[2]));
 		return feature ? `${tree}/tests/${data[1]}/${feature}/${data[2]}` : treeRel;
 	}
-	if (rest.startsWith('tests/')) return treeRel;
 	return `${tree}/${mapCode(rest)}`;
 }
 
@@ -336,7 +315,7 @@ function mapShared(rest) {
 			return place('hotstrings', 'engine', ['matcher', ...tail]);
 		const hit = rootOf(LOGIC_FEATURES, segment, isFile);
 		if (!hit) return rest;
-		const kept = isFile ? [segment] : hit.absorb ? tail : [segment, ...tail];
+		const kept = hit.absorb ? tail : [segment, ...tail];
 		return place(hit.root, 'engine', kept);
 	}
 	// The hotstring catalogue is read as a directory tree (every pack under it
@@ -438,7 +417,7 @@ function redundantPrefixes(newRel) {
 	const inner = isTest ? target.slice(2) : target;
 	// Only files inside a feature, core/<domain> or platform/<domain> folder.
 	const cross = ['core', 'platform'].includes(inner[0]);
-	if (inner.length < (cross ? 3 : 2) || (!cross && !FEATURES.includes(inner[0]))) return [];
+	if (!cross && !FEATURES.includes(inner[0])) return [];
 	const root = cross ? inner.slice(0, 2).join('/') : inner[0];
 	const out = new Set();
 	const last = root.split('/').pop();
