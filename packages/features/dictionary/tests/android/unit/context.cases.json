@@ -4825,6 +4825,110 @@
 			"before": "la maisonn",
 			"next": "est",
 			"answer": ["edit", "maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "s’il ai",
+			"next": "le",
+			"answer": ["grammar", "a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je 日a",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "et ils faites",
+			"next": "la",
+			"answer": ["grammar", "font"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu etait",
+			"next": "là",
+			"answer": ["grammar", "étais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle etait",
+			"next": "là",
+			"answer": ["accent", "était"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu vas a",
+			"next": "la",
+			"answer": ["accent", "à"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "she aid",
+			"next": "that",
+			"answer": ["edit", "said"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "yo esta",
+			"next": "aquí",
+			"answer": ["grammar", "estoy"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tú esta",
+			"next": "aquí",
+			"answer": ["grammar", "estás"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ella esta",
+			"next": "aquí",
+			"answer": ["accent", "está"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "en esta",
+			"next": "casa",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nós estao",
+			"next": "aqui",
+			"answer": ["grammar", "estamos"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "eu e",
+			"next": "ela",
+			"answer": []
 		}
 	],
 	"join": [

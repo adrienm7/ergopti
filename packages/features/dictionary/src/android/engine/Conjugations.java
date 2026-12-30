@@ -156,9 +156,12 @@ final class Conjugations {
 		final String reason;
 		/** Whether nothing else can be meant: « il faut que tu fais », « je pense que tu a ». */
 		final boolean isSure;
+		/** Whether a pronoun asks it of a form that only verbs have: « il ai », but not « she aid » nor « une fois parent ». */
+		final boolean isFirm;
 
-		Agreement(String form, String reason, boolean isSure) {
+		Agreement(String form, String reason, boolean isSure, boolean isFirm) {
 			this.isSure = isSure;
+			this.isFirm = isFirm;
 			this.form = form;
 			this.reason = reason;
 		}
@@ -225,8 +228,8 @@ final class Conjugations {
 		return judge(vocabulary, context, typed, next) == SETTLED;
 	}
 
-	private static final Agreement RIGHT = new Agreement(null, null, true);
-	private static final Agreement SETTLED = new Agreement(null, null, true);
+	private static final Agreement RIGHT = new Agreement(null, null, true, true);
+	private static final Agreement SETTLED = new Agreement(null, null, true, true);
 
 	private Agreement judge(Vocabulary vocabulary, Context context, String typed, String next) {
 		Language language = languages.get(vocabulary.language);
@@ -264,7 +267,7 @@ final class Conjugations {
 		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
 		boolean isSure = mood == SECOND || (at == 0 && opens && !isHeard && found.isWritten);
 		String reason = mood == SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
-		return new Agreement(agreeing, reason, isSure);
+		return new Agreement(agreeing, reason, isSure, isSure || (!isNoun && !isHeard && found.isWritten));
 	}
 
 	/** Whether a word is the form some person other than the openers asks for. */

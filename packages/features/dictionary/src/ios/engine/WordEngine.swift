@@ -24,6 +24,8 @@ public final class WordEngine {
 		public let kind: Kind
 		/// Whether a rule leaves no other word: « il faut que tu fasses ».
 		var isSure = false
+		/// Whether a verb after its pronoun tells more than a slip that wrote another word: « il ai » is « il a », not « ait ».
+		var isFirm = false
 	}
 
 	private struct Costs {
@@ -864,13 +866,17 @@ public final class WordEngine {
 	) -> Correction? {
 		precondition(beyond == nil || next != nil, "a second word after no next one")
 		let alone = judgedAlone(context, next: next, beyond: beyond, strength, touches: touches, strays: strays)
-		guard let agreed = agreeing(context, next: next, beyond: beyond, strength) else { return alone }
+		guard let typed = letters.toLower(context.typed), !user.isKept(typed) else { return alone }
+		// « yo esta », « tu etait »: the accent the words around give back makes the verb, which then agrees.
+		let accented = alone.flatMap { $0.kind == .accent ? letters.toLower(Units($0.text.utf16)) : nil } ?? typed
+		guard let agreed = agreeing(context, accented, next: next, beyond: beyond, strength)
+			?? (accented == typed ? nil : agreeing(context, typed, next: next, beyond: beyond, strength))
+		else { return alone }
 		guard let alone, let lower = letters.toLower(Units(alone.text.utf16)) else { return alone ?? agreed }
 		// « on es voit » is « les », that stands before the verb.
 		if languages.contains(where: { conjugations.isBetween($0, lower) }) { return alone }
-		if agreed.isSure || (alone.kind == .accent && !isMixed(context.typed, lower)) { return agreed }
-		// « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-		return Units(agreed.text.utf16) == lower ? agreed : alone
+		let tellsMore = alone.kind == .accent ? !isMixed(context.typed, lower) : agreed.isFirm
+		return agreed.isSure || tellsMore || Units(agreed.text.utf16) == lower ? agreed : alone
 	}
 
 	/// Whether the language names two words as mixed up: « a » and « à » tell nothing of a person.
@@ -888,12 +894,11 @@ public final class WordEngine {
 	}
 
 	/// The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
-	private func agreeing(_ context: Context, next: Units?, beyond: Units?, _ strength: Strength) -> Correction? {
+	/// - Parameter typed: The verb, in lower case: the word of the context, or that word with its accents.
+	private func agreeing(_ context: Context, _ typed: Units, next: Units?, beyond: Units?, _ strength: Strength) -> Correction? {
 		// Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
-		guard grammar, let next, let typed = letters.toLower(context.typed), letters.shape(context.typed) == .lower,
-			!user.isKept(typed)
-		else { return nil }
-		var best: (shown: Units, gained: Int, isSure: Bool)?
+		guard grammar, let next, letters.shape(context.typed) == .lower else { return nil }
+		var best: (shown: Units, gained: Int, agreement: Conjugations.Agreement)?
 		for vocabulary in languages {
 			guard let own = vocabulary.place(of: typed),
 				let agreement = conjugations.agreeing(vocabulary, context, typed, next: next),
@@ -904,10 +909,10 @@ public final class WordEngine {
 			)
 			let gained = score(place, word) - score(place, own)
 			if gained >= margin(agreement.reason)[vocabulary, strength], gained > best?.gained ?? Int.min {
-				best = (vocabulary.shown(word), gained, agreement.isSure)
+				best = (vocabulary.shown(word), gained, agreement)
 			}
 		}
-		return best.map { Correction(text: WordEngine.text($0.shown), kind: .grammar, isSure: $0.isSure) }
+		return best.map { Correction(text: WordEngine.text($0.shown), kind: .grammar, isSure: $0.agreement.isSure, isFirm: $0.agreement.isFirm) }
 	}
 
 	/// What the words around say of a word, before its verb is made to agree with its subject.

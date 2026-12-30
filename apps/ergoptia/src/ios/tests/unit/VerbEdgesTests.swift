@@ -50,15 +50,6 @@ final class VerbEdgesTests: XCTestCase {
 		XCTAssertNil(corrected(try engine("\"il le un", "\"iel le un"), at, "la"))
 	}
 
-	/// « s’il vois plaît »: a slip that wrote another word tells more than the verb it happens to be, even where the rules do
-	/// not list that word between a subject and its verb.
-	func testASlipThatIsTheVerbOfAnother() throws {
-		let at = try Tiny.place("s’il vois")
-		let listed = "\"l’\", \"lui\", \"leur\", \"y\", \"en\", \"nous\", \"vous\"]"
-		XCTAssertEqual(corrected(try engine(listed, listed.replacingOccurrences(of: ", \"vous\"", with: "")), at, "plaît"), "vous")
-		XCTAssertEqual(corrected(try engine(), at, "la"), "voit")
-	}
-
 	/// The other language tells nothing of its verbs: « on es » is « on se » where the verb follows.
 	func testAWordBetweenTheSubjectAndItsVerbInTwoLanguages() throws {
 		let toml = try Fixtures.text("words/context.toml")
