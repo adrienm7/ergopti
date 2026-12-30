@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4065,
-		"total": 17450,
-		"complex_function": 2990,
+		"files": 4063,
+		"total": 17446,
+		"complex_function": 2989,
 		"dead_export": 375,
-		"long_function": 4867,
+		"long_function": 4865,
 		"duplicate_block": 3289,
-		"long_file": 5622,
+		"long_file": 5621,
 		"import_cycle": 307
 	},
 	"files": {
@@ -13813,10 +13813,6 @@
 			"dead_export": 1,
 			"long_function": 2
 		},
-		"tools/test/run-js-suite.cjs": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"tools/test/run-linux-archive-source-controls.cjs": {
 			"complex_function": 1,
 			"long_function": 1
@@ -14271,10 +14267,6 @@
 		"tools/test/test-js-native-qualification-ownership.cjs": {
 			"dead_export": 1,
 			"long_function": 3
-		},
-		"tools/test/test-js-suite-failure-diagnostics.cjs": {
-			"long_file": 1,
-			"long_function": 1
 		},
 		"tools/test/test-keyboard-slot-recommended-bindings.cjs": {
 			"complex_function": 1,

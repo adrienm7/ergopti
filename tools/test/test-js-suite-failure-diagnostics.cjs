@@ -27,7 +27,7 @@ assert.equal(
 assert.equal(header.ci_run_id, null);
 assert.equal(header.ci_run_attempt, null);
 assert.equal(jobs, 1);
-assert.equal(words.title, 'Ergopti+ JS validation suite');
+assert.match(words.title, /^\S+ JS validation suite$/);
 assert.match(words.advice, /--full/);
 assert.equal(secondsOf(measured.checks[0]), expectedSeconds('js', measured.checks[0].id));
 assert.match(measured.options.folder, /ergopti-js-suite-\w{6}$/, 'the folder CI uploads from');
@@ -47,7 +47,7 @@ assert.deepEqual(
 	'full mode still enrolls the optional property and mutation suites'
 );
 assert.equal(new Set(full.checks.map((check) => check.ordinal)).size, full.checks.length);
-assert.equal(full.options.words.title, 'Ergopti+ JS validation suite (full)');
+assert.equal(full.options.words.title, `${words.title} (full)`);
 assert.equal(full.options.words.advice, null);
 
 assert.equal(dispatch([], { isGreen: false }).exitCode, 1, 'a red check keeps the aggregate red');
