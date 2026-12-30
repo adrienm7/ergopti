@@ -32,6 +32,7 @@ _EB_PersonalShortcuts(Boot) {
 		AssertContains(Stub, Line, "the forwarding stub")
 	_EB_ShortcutsTold(Boot)
 	_EB_PublicationTold(Boot)
+	_EB_CompiledTold(Boot)
 }
 
 ; What the log says when the personal shortcuts file is made, kept or refused.
@@ -74,6 +75,18 @@ _EB_PublicationTold(Boot) {
 		"told_not_moved", "0|error Generated personal-shortcuts atomic publication failed from '" . File
 			. ".<stage>' to '" . File . "' (status=0).",
 		"told_lease_lost", "0|error Generated personal-shortcuts publication lost its config lease for '" . File . "'."))
+}
+
+; A compiled driver forwards from the folder its #Include reads, below the user's
+; application data, and says so when Windows gives it no such folder.
+_EB_CompiledTold(Boot) {
+	_EB_Facts(Boot, Map("compiled_source_stub_kept", "1",
+		"told_compiled", "1|info Personal shortcuts forwarding stub refreshed at '<data>\"
+			. AppDirsWindowsSupportRelative() . "\_generated\personal_shortcuts.ahk'."
+			. "|info Personal shortcuts file/stub (re)created; skipping Reload (caller opted out).",
+		"told_compiled_homeless", "0|warn EnsurePersonalShortcutsFile: cannot resolve LocalAppData — skipping stub creation."))
+	Stub := Boot["root"] . "\" . AppDirsWindowsSupportRelative() . "\_generated\personal_shortcuts.ahk"
+	AssertContains(FileRead(Stub, "UTF-8"), "#Include *i " . Boot["root"] . "\told\compiled.ahk", "the compiled stub")
 }
 
 _EB_Gate(Boot) {

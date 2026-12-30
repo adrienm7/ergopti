@@ -36,6 +36,7 @@ EntryProbe_MessageChecks() {
 	EntryProbe_CreationTold()
 	EntryProbe_StubTold()
 	EntryProbe_PublicationTold()
+	EntryProbe_CompiledTold()
 	EntryProbe.Trap := false
 }
 
@@ -97,4 +98,20 @@ EntryProbe_PublicationTold() {
 	Lose := (Stage, Content) => (Keep(Stage, Content),
 		EntryReplace(_ConfigWriteLeaseOwns, (*) => (_ConfigWriteLeaseOwns.DeleteProp("Call"), false)), 1)
 	Tell("told_lease_lost", Lose)
+}
+
+; A compiled driver has no folder of its own to write in: its stub goes to the user's.
+EntryProbe_CompiledTold() {
+	Path := EntryProbe_Data() . "\told\compiled.ahk"
+	FileAppend("; mine`n", Path, "UTF-8")
+	Before := FileRead(EntryProbe_Stub(), "RAW")
+	AppData := EnvGet("LOCALAPPDATA"), Profile := EnvGet("USERPROFILE")
+	EntryProbe_Told("told_compiled", EntryProbe_CompiledEnsure.Bind(Path, false))
+	After := FileRead(EntryProbe_Stub(), "RAW")
+	EntryFact("compiled_source_stub_kept", StrGet(Before, Before.Size, "CP0") == StrGet(After, After.Size, "CP0") ? 1 : 0)
+	try {
+		EnvSet("LOCALAPPDATA", ""), EnvSet("USERPROFILE", "")
+		EntryProbe_Told("told_compiled_homeless", EntryProbe_CompiledEnsure.Bind(Path, false))
+	} finally
+		EnvSet("LOCALAPPDATA", AppData), EnvSet("USERPROFILE", Profile)
 }

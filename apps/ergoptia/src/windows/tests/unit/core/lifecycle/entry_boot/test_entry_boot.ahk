@@ -82,6 +82,19 @@ _EB_Lock(Folder) {
 	throw Error("another boot of this checkout never ended: " . Path)
 }
 
+; The entry's own EnsurePersonalShortcutsFile as a compiled driver runs it: the one
+; read of A_IsCompiled answers true, and nothing else than the name changes.
+_EB_CompiledEnsure(Root) {
+	Source := FileRead(_EB_Driver() . "\" . _EB_App() . ".ahk", "UTF-8")
+	Body := _DriverExtractFunctionBody(&Source, "EnsurePersonalShortcutsFile")
+	Body := StrReplace(Body, "A_IsCompiled", "true", true, &Reads)
+	AssertEqual(1, Reads, "the entry asks once whether it is compiled")
+	Path := Root . "\compiled_ensure.ahk"
+	_EB_Write(Path, "#Requires AutoHotkey v2.0+`n"
+		. StrReplace(Body, "EnsurePersonalShortcutsFile(", "EntryProbe_CompiledEnsure(", true) . "`n")
+	return Path
+}
+
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
 _EB_Run(Root, Scenario, Options) {
@@ -97,6 +110,7 @@ _EB_Run(Root, Scenario, Options) {
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_messages.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_gate.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_tail.ahk`n"
+		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
 		. "EntryProbe_Arm()`n#Include " . _EB_App() . ".ahk`n")
 	Restore := _EB_Environment(Root, Scenario)
 	Pid := 0, TimedOut := false
