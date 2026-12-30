@@ -198,6 +198,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Tracked copies (2,140 files)**: branch `untracked_mounts` after no-repo-paths: packers, Nix and CI make the mounts; `git ls-files` readers checked; one commit untracks them; then the Lua loader in the app. Archives byte for byte identical.
 - [ ] **No hyphen in names**: ONE rename (about 6,660 paths) by the tool of product-names, after no-repo-paths, the untracked copies and the application names; exceptions listed first.
 - [ ] **land-15**: coverage-lua 16dd465bfb merged locally (cdd979883e); waits for unstable-tests-causes 1426b6f494 and the Intel commit 3bbbbde00f (runs 52797241179, 52797245577).
+- [x] **Decision of the maintainer, 30 December, evening**: « Oui, je t'autorise. Et tu n'as pas besoin de mon autorisation pour ce genre de truc. » The lost stop is repaired in ManagedPTYWorker.swift, ManagedOllamaAPIWorker.swift and InstalledPhysicalSourceBridge.swift; from now on, repairing a proven fault of the launcher needs no question. Still his: the « independently reviewed » approval of the four network files, and the launcher's rename.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
