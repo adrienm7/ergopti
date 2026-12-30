@@ -59,6 +59,19 @@ refused(
 	2
 );
 refused(
+	'a link that took the number of the stage is refused',
+	(at) => {
+		// A disk may give the number of a removed folder to the next file.
+		const moved = `${quote(at.stage)}.moved`;
+		at.env.DURING = `mv ${quote(at.stage)} ${moved}; ln -s ${moved} ${quote(at.stage)}`;
+		at.hook(
+			'stat',
+			`[ ! -L ${quote(at.stage)} ] || [ "\${*: -1}" != ${quote(at.stage)} ] || { stat -c %d:%i ${moved}; exit 0; }`
+		);
+	},
+	2
+);
+refused(
 	'a linked receipt is refused, even of the right length',
 	(at) => {
 		const file = quote(`${at.stage}/download-receipt.json`);

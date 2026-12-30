@@ -117,6 +117,32 @@ try {
 		assert.equal(run.status, 1);
 		assert.equal(`${first}\n`, sentence('foreign_startup_entry', at.formerUnit));
 	});
+	check('a program in the place of a folder is refused without a word of the shell', () => {
+		const at = plantStandalone(cases);
+		plant(path.dirname(at.formerLogin), '#!/bin/sh\n', 0o755);
+		const run = at.run(['--check']);
+		assert.deepEqual([run.status, run.stderr], [1, invalidSource(at.formerLogin)]);
+	});
+	check('a removal nobody confirmed removes nothing, whatever rm would answer', () => {
+		const at = plantStandalone(cases);
+		at.stub('rm', 'exit 1');
+		const run = at.run([]);
+		assert.deepEqual([run.status, at.calls('rm')], [64, []]);
+		assert.equal(run.stderr, sentence('confirmation_required'));
+	});
+	check('a folder that resists is named under the strict rules of POSIX too', () => {
+		const at = plantStandalone(cases);
+		const data = path.join(at.home, 'data', APP);
+		plant(path.join(data, 'metrics.db'));
+		at.stub('rm', `[ "\${@: -1}" != ${quote(data)} ] || exit 1; exec rm "$@"`);
+		const run = at.run(['--yes', '--erase-names', APP, '--erase-data', data], {
+			POSIXLY_CORRECT: '1'
+		});
+		assert.deepEqual(
+			[run.status, run.stderr],
+			[1, `[uninstall] code=erase-incomplete path=${spelled(data)}\n`]
+		);
+	});
 	check('each folder is listed once', () => {
 		const at = plantStandalone(cases);
 		fs.mkdirSync(at.config);
