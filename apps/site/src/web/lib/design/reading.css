@@ -113,7 +113,8 @@
 	}
 
 	.stories :is(h2, h3) {
-		font-size: 1.75rem;
+		/* At the largest text, a long word still fits the item of a narrow phone. */
+		font-size: min(1.75rem, 18cqi);
 		line-height: 1.15;
 	}
 
