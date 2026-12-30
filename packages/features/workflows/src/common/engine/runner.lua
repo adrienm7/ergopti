@@ -19,6 +19,8 @@
 ---    digest; only the editor writes one.
 --- 4. The driver owns every OS effect, the confirmation dialog, the notice
 ---    and the step highlight; this module owns none of them.
+--- 5. A port that raises fails its step: the workflow ends with its notice
+---    and can start again, instead of running until Escape.
 --- ==============================================================================
 
 local Interpreter = require("shortcuts.engine.workflows.interpreter")
@@ -78,6 +80,16 @@ function M.new(ports)
 		ports.on_end(state.workflow, outcome)
 	end
 
+	--- Stops the pending effect; one that cannot be stopped never holds the run.
+	local function stop_effect(state)
+		if not ports.cancel or not state.effect then return end
+		local stopped, detail = pcall(ports.cancel, state.effect)
+		if not stopped then
+			Logger.error(LOG, "The pending effect of workflow %s could not be stopped: %s.", state.workflow.id,
+				tostring(detail))
+		end
+	end
+
 	local function drive(state)
 		if state.driving then state.again = true; return end
 		state.driving = true
@@ -93,28 +105,34 @@ function M.new(ports)
 			state.token = state.token + 1
 			state.effect = effect
 			local token = state.token
-			if effect.deadline_ms then
-				state.cancel_timer = ports.after(effect.deadline_ms, function()
-					if state.token ~= token or running[state.workflow.id] ~= state then return end
-					state.cancel_timer = nil
-					-- Spent before the cancel: a port that answers while it stops is late.
-					state.token = state.token + 1
-					if ports.cancel then ports.cancel(effect) end
-					state.run.complete({ ok = false, reason = "timeout" })
-					drive(state)
-				end)
+			local function answer(result)
+				if state.token ~= token or running[state.workflow.id] ~= state then return end
+				state.token = state.token + 1
+				if state.cancel_timer then state.cancel_timer(); state.cancel_timer = nil end
+				state.run.complete(type(result) == "table" and result or { ok = false })
+				drive(state)
 			end
-			if ports.on_step then ports.on_step(state.workflow, effect) end
-			-- The listener may have stopped the run, or its deadline may have passed:
-			-- its step is not performed, and the loop still reads the run's outcome.
-			if state.token == token then
-				ports.perform(effect, function(result)
-					if state.token ~= token or running[state.workflow.id] ~= state then return end
-					state.token = state.token + 1
-					if state.cancel_timer then state.cancel_timer(); state.cancel_timer = nil end
-					state.run.complete(type(result) == "table" and result or { ok = false })
-					drive(state)
-				end, state.workflow)
+			local performed, detail = pcall(function()
+				if effect.deadline_ms then
+					state.cancel_timer = ports.after(effect.deadline_ms, function()
+						if state.token ~= token or running[state.workflow.id] ~= state then return end
+						state.cancel_timer = nil
+						-- Spent before the cancel: a port that answers while it stops is late.
+						state.token = state.token + 1
+						stop_effect(state)
+						state.run.complete({ ok = false, reason = "timeout" })
+						drive(state)
+					end)
+				end
+				if ports.on_step then ports.on_step(state.workflow, effect) end
+				-- The listener may have stopped the run, or its deadline may have passed:
+				-- its step is not performed, and the loop still reads the run's outcome.
+				if state.token == token then ports.perform(effect, answer, state.workflow) end
+			end)
+			if not performed then
+				Logger.error(LOG, "Workflow %s raised at step %s: %s.", state.workflow.id, tostring(effect.path),
+					tostring(detail))
+				answer(nil)
 			end
 		until not state.again
 		state.driving = false
@@ -148,7 +166,7 @@ function M.new(ports)
 		local state = running[id]
 		if not state then return false end
 		state.token = state.token + 1
-		if ports.cancel and state.effect then ports.cancel(state.effect) end
+		stop_effect(state)
 		state.run.abort()
 		state.driving = false
 		drive(state)
