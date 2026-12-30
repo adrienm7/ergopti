@@ -1019,20 +1019,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
-			"source": "if Subscribed",
-			"original": "Subscribed",
-			"replacement": "(false)",
-			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
-			"source": "Subscribed := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "HookDispatcher.Register ignores an already registered callback and Stop() runs only at exit, so re-registering changes nothing."
-		},
-		{
-			"file": "{shortcuts}/src/windows/engine/sequences/release_runtime.ahk",
 			"source": "ShortcutSequencesUnderPartner(KeyId, IsUp := 0) {",
 			"original": "0",
 			"replacement": "1",
