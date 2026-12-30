@@ -94,7 +94,7 @@ test('a pattern at its limit is within it, and one below it is to be locked in',
 	const macos = 'assert_true(true)\n';
 	const equal = run({ macos, baseline: limits({ tautology: 1 }) });
 	assert.equal(equal.status, 0);
-	assert.ok(equal.output.includes(pattern('ok', 1, 'tautology', 1).join('\n')));
+	assert.ok(equal.output.includes([...pattern('ok', 1, 'tautology', 1), ''].join('\n')));
 	assert.ok(equal.output.endsWith('\nfind-false-greens: within baseline (1 vs 1).'));
 	assert.ok(
 		run({ macos, baseline: limits({ tautology: 1, 'bare-try': 2 }) }).output.endsWith(

@@ -589,7 +589,7 @@ function requireUniqueId(job, id, label) {
 /** Refuses a job whose step `first` does not come before `second`; the caller finds each once. */
 function requireBefore(job, first, second, label) {
 	const names = raw.steps(job.body).map((member) => member.name);
-	requireEqual(names.slice(0, names.indexOf(second)).includes(first), true, label);
+	requireEqual(names.slice(names.indexOf(first)).includes(second), true, label);
 }
 const LEASE_SILENCE_NATIVE_BODY = `    name: 'Native paired lease silence · \${{ matrix.architecture }}'\n    if: \${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: \${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node ${repoPaths.rel('tools.test')}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash ${repoPaths.rel('tools')}/diagnostics/run_lease_silence_native.sh '\${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-\${{ github.sha }}-\${{ matrix.architecture }}-\${{ github.run_id }}-\${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            \${{ runner.temp }}/lease-silence-native/source.json\n            \${{ runner.temp }}/lease-silence-native/verdict.json\n            \${{ runner.temp }}/lease-silence-native/xctest.log\n            \${{ runner.temp }}/lease-silence-native/swift-status.txt\n            \${{ runner.temp }}/lease-silence-native/script-status.txt\n            \${{ runner.temp }}/lease-silence-native/capture-status.txt`;
 function validateRaw(files) {
@@ -723,21 +723,20 @@ function validateRaw(files) {
 		MACOS_STAGE_CELL: '${{ steps.stage-selection.outputs.cell }}',
 		MACOS_STAGE_RESULT: '${{ job.status }}'
 	});
+	const context = {
+		source_sha: 'a'.repeat(40),
+		run_id: '1',
+		event_name: 'workflow_dispatch',
+		release: false,
+		scenarios: ['clean']
+	};
 	// The Integration cell records exactly the one cell its stage plans.
 	const integrationRecord = macJobs['integration-hs'].steps.filter(
 		(step) => step.name === 'Record actual stage role outcome'
 	);
 	assert.equal(integrationRecord.length, 1, 'Integration keeps one actual receipt writer');
 	assert.deepEqual(integrationRecord[0].env, {
-		MACOS_STAGE_CELL: JSON.stringify(
-			macPlans.plan('integration', {
-				source_sha: 'a'.repeat(40),
-				run_id: '1',
-				event_name: 'push',
-				release: false,
-				scenarios: ['clean']
-			})[0]
-		),
+		MACOS_STAGE_CELL: JSON.stringify(macPlans.plan('integration', context)[0]),
 		MACOS_STAGE_RESULT: '${{ job.status }}'
 	});
 	// Each job names the stage it receives; Build admits E2E and the test build admits Build.
@@ -773,13 +772,6 @@ function validateRaw(files) {
 		expectedSilenceSteps,
 		'lease silence native exact source/artifact owner'
 	);
-	const context = {
-		source_sha: 'a'.repeat(40),
-		run_id: '1',
-		event_name: 'workflow_dispatch',
-		release: false,
-		scenarios: ['clean']
-	};
 	assert.deepEqual(
 		[...macPlans.applePlan('e2e', context), ...macPlans.plan('e2e', context)].filter(
 			(cell) => cell.role === 'lease-silence-native'

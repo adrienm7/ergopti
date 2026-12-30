@@ -339,6 +339,9 @@ test('what a guard does is read in its own block, however long, and not after it
 	]);
 	assert.deepEqual(lua('if not data then', '-- error("a")', 'return "assert(x)"', 'end').length, 1);
 	assert.deepEqual(lua('if not data then x() end', 'return'), []);
+	assert.deepEqual(lua('', '', 'if x then y() end', 'if not data then return end'), [
+		'5: if not data then return end'
+	]);
 	for (const guard of [
 		['if !Data {', 'return', '}'],
 		['if !Data {', 'A()', 'B()', 'C()', 'return', '}'],
@@ -352,6 +355,7 @@ test('what a guard does is read in its own block, however long, and not after it
 		['if !Data {', 'X()', '}', 'return'],
 		['if !Data', '	X()', 'return'],
 		['if !Data', '	X := {a: 1}', 'return'],
+		['if !Data', '	for A in B {', '		C(A)', '	}', 'return'],
 		['if !Data {', 'X := 1', 'Assert(X)', 'return', '}'],
 		['if !Data']
 	])

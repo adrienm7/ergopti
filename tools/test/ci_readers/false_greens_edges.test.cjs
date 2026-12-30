@@ -136,7 +136,8 @@ test('a guard before the corpus is read is no skip of it', () => {
 		skipped('T() {', '	if !Corpus {', '		return', '	}', '	Corpus := LoadCorpus()', '}'),
 		[]
 	);
-	assert.deepEqual(skipped('if !Corpus return', 'Corpus := LoadCorpus()'), []);
+	const skippedLua = over(Finder.findCorpusSkips, '.lua');
+	assert.deepEqual(skippedLua('if not data then return end', 'local data = load_corpus()'), []);
 });
 
 test('a catch is judged by the message it keeps, and by nothing else', () => {
@@ -171,6 +172,7 @@ test('the body of a try is its own statement', () => {
 		['try { Assert(X) }'],
 		['try {', '	Go()', '	Assert(X)', '}'],
 		['try', '	Assert(X)'],
+		['try', 'Assert(X)'],
 		['try Go(),', '	Assert(X)'],
 		['try {', '	Assert(X)', '}', '', 'Y := 1']
 	])
@@ -207,6 +209,7 @@ test('a helper asserts wherever its body stands, but not by its name alone', () 
 	for (const helper of [
 		['Check(A) { Assert(A) }'],
 		['Check(A) {', '	Assert(A)', '}'],
+		['Check(A) {', '	; why', '	Assert(A)', '}'],
 		['Check(A,', '	B := Map()) { Assert(A)', '}']
 	])
 		assert.deepEqual(bare(...helper, 'try Check(X)').length, 1, helper.join('|'));
@@ -248,4 +251,5 @@ test('a status written again before it is read is dropped', () => {
 		assert.deepEqual(dropped(call, next), [`1: ${call}`], next);
 	for (const next of ['return ok == 1', 'ok2 = ok', 'f(ok, a == 1)', 'if ok then x = 1 end'])
 		assert.deepEqual(dropped(call, next), [], next);
+	assert.deepEqual(dropped(call, 'return ok == 1', 'ok = 1'), []);
 });

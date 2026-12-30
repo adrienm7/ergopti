@@ -539,7 +539,7 @@ function findDeadTests(file, src, ext) {
 function inlineExpectsFalse(match, line) {
 	if (!['assert_eq', 'assert_equal'].includes(match[1])) return false;
 	// The mask keeps the length of the line, so a place in one is the same in the other.
-	const close = luaCloseParen(luaMask(line), match.index + match[0].length - 1);
+	const close = luaCloseParen(luaMask(line), line.indexOf('pcall', match.index));
 	return /^\s*,\s*false\s*[,)]/.test(line.slice(close));
 }
 
@@ -650,7 +650,7 @@ function findPcallOnly(file, src) {
 function ahkGuardBody(src, at) {
 	const code = ahkCodeLines(ahkSource(src).lines);
 	const open = code[at].includes('{') ? at : (ahkNextCodeLine(code, at + 1) ?? at);
-	const brace = open === at || /^\s*\{/.test(code[open]) ? code[open].indexOf('{') : -1;
+	const brace = code[open].indexOf('{');
 	const last = brace < 0 ? open : ahkBlockEnd(code, open, brace).line;
 	return code.slice(at, last + 1).join('\n');
 }
@@ -894,7 +894,7 @@ function ahkNextCodeLine(code, from) {
  * @returns {boolean}
  */
 function assertsByItself(block) {
-	const code = ahkCodeLines(block.text.split(/\r?\n/));
+	const code = ahkCodeLines(block.text.split('\n'));
 	const { line, col } = ahkCall(code, 0);
 	return [code[line].slice(col), ...code.slice(line + 1)].some((text) =>
 		AHK_ASSERTION_CALL.test(text)

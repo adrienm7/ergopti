@@ -129,7 +129,16 @@
 			"source": "headings: ({ body }) => body.replace(FENCE, '').match(/^#{2,}(?= )/gm) ?? [],",
 			"original": "''",
 			"replacement": "'mutated'",
-			"reason": "FENCE matches from the start of a line to its end, so the word stands alone on its line: it starts with no #, and the headings read are the marks alone."
+			"reason": "FENCE matches from the start of a line to its end, so the word stands alone on its line: it starts with no #, and the headings read are the marks alone.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools.test}/find-false-greens.cjs",
+			"source": "const own = code.map((line, i) => (data[i] ? '' : line));",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "Only brackets are read in a line of string data that lies between those of a definition: the word holds none, and the arguments it would join are not kept."
 		}
 	]
 }
