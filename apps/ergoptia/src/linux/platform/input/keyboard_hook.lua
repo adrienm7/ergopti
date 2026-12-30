@@ -1820,6 +1820,8 @@ end
 function _number_row.deliver(plan, ev, source)
 	if plan.suppressed then return false end
 	local record = plan.record
+	-- A callback told of this release may have retired the row, which lifted the digit already.
+	if plan.release and not record.owners.has(plan.key) then return false end
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
 	record.event, record.source = nil, nil
