@@ -42,9 +42,11 @@ function Add-Doubles([string]$Source) {
 	$Bytes = [System.Security.Cryptography.SHA256]::Create().ComputeHash([System.Text.Encoding]::UTF8.GetBytes($Source))
 	$File = "$Folder/$([BitConverter]::ToString($Bytes).Replace('-', '')).dll"
 	if (-not [System.IO.File]::Exists($File)) {
-		Add-Type -IgnoreWarnings -TypeDefinition $Source -OutputAssembly "$File.$PID"
-		# Whole or not at all, though another test compiles the same one meanwhile.
-		[System.IO.File]::Move("$File.$PID", $File, $true)
+		# Whole or not at all, though another test compiles the same one meanwhile. A
+		# process has the number of another one when each has processes of its own.
+		$Made = "$File.$([Guid]::NewGuid().ToString('N'))"
+		Add-Type -IgnoreWarnings -TypeDefinition $Source -OutputAssembly $Made
+		[System.IO.File]::Move($Made, $File, $true)
 	}
 	Add-Type -Path $File
 }

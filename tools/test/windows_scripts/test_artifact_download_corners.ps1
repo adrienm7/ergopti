@@ -142,4 +142,10 @@ Test-Case 'the first number of Windows is a number' {
 	Assert-Equal (Get-ErgoptiUpdaterFailureReceipt ([System.ComponentModel.Win32Exception]::new(1)) $State).native_errno '1'
 }
 
+Test-Case 'a capture folder that cannot be erased is owed' {
+	[Shared]::Unerasable = 'curl\.[0-9a-f]{32}$'
+	try { $Run = Invoke-Download (Send) } finally { [Shared]::Clear() }
+	Assert-Equal @($Run.said, $Run.state.CleanupDebt.Count, $Run.state.CleanupDebt[0].resource, $Run.state.CleanupDebt[0].receipt.stage, $Run.state.CleanupDebt[0].receipt.native_errno) @('Artifact resources have unacknowledged retirement.', 1, 'artifact_capture', 'file_remove', '5')
+}
+
 Complete-Test

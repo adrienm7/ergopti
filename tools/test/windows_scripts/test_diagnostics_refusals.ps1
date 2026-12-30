@@ -65,6 +65,13 @@ Test-Case 'a component that is unknown, named twice or absent is refused' {
 	}
 }
 
+Test-Case 'a check the shared list does not name is refused' {
+	$Checks = @(($SharedContract | Microsoft.PowerShell.Utility\ConvertFrom-Json).checks | Where-Object { $_ -ne 'ai' })
+	New-Session @{} @{ checks = $Checks }
+	$Run = Start-Collector
+	Assert-Equal @($Run.code, $Run.rows.Count, $Run.rows.Contains('ai'), $Run.files.ContainsKey('failure.json')) @(1, 13, $false, $true)
+}
+
 Test-Case 'an answer of the user that is not one is refused' {
 	foreach ($Change in @{ session_id = 'other' }, @{ physical_text = 'UNRUN' }, @{ physical_text = 'pass' }, @{ physical_display = '' }) { New-Session; & $Edit 'physical.json' $Change; $Run = Start-Collector; Assert-Failed $Run (Format-Value $Change); Assert-Equal @($Run.rows.physical_display.reason, $Run.files.ContainsKey('physical.json')) @('collector_did_not_execute', $false) }
 }

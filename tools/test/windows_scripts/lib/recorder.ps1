@@ -41,12 +41,15 @@ $World.Temporary = "$($World.Root)/tmp"
 [void][System.IO.Directory]::CreateDirectory($World.Temporary)
 $env:TMPDIR = $World.Temporary
 $env:LOCALAPPDATA = "$($World.Root)/local"
+# A shared file a case replaces, by the end of its path.
+$World.Swapped = @{}
 $World.Written = Get-RepoRel 'video' 'catalog'
 . (Join-Path $PSScriptRoot 'product.ps1')
 
 # What the scripts read of the repository is read there; what they write goes to a copy.
 function Join-Path([string]$Path, [string]$ChildPath) {
 	$Whole = Microsoft.PowerShell.Management\Join-Path $Path $ChildPath
+	foreach ($Ending in $World.Swapped.Keys) { if ($Whole.EndsWith($Ending)) { return $World.Swapped[$Ending] } }
 	$Inside = "$($World.Repo)/$($World.Written)"
 	if ($Whole.StartsWith($Inside, [System.StringComparison]::Ordinal)) { return $Whole.Replace($World.Repo, $World.Copy) }
 	return $Whole

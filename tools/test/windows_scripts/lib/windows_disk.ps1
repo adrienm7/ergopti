@@ -38,7 +38,7 @@ public static class Drive {
 	[DllImport("libc")] static extern int close(int file);
 	public static void Clear(string root) {
 		if (!Real.Path.GetFileName(Real.Path.GetDirectoryName(root)).StartsWith("ergopti-scripts-")) throw new ArgumentException("No disk in " + root);
-		Root = root; Free = 1L << 40; Held.Clear(); Calls.Clear(); refusals.Clear(); Lists.Clear();
+		Root = root; Free = 1L << 40; Held.Clear(); Calls.Clear(); refusals.Clear(); Lists.Clear(); Before = null; marked.Clear();
 	}
 	/// The next « times » calls of this name on a path with this ending fail with a number of Windows; -1 for all.
 	public static void Refuse(string call, string ending, int times, int error) { refusals.Add(new Refusal { Call = call, Ending = ending, Left = times, Error = error }); }
@@ -52,7 +52,10 @@ public static class Drive {
 		}
 		return false;
 	}
+	/// What another program does as a script makes a call, once.
+	public static Action Meanwhile; public static string Before;
 	public static void Note(string call, string path) {
+		if (Before == call + " " + path) { Before = null; Meanwhile(); }
 		Calls.Add(call + " " + path);
 		if (Refuses(call, path)) throw new Win32Exception(Marshal.GetLastPInvokeError());
 	}
@@ -85,17 +88,27 @@ public static class Drive {
 		Held.Add(how + " " + file);
 		return new IntPtr(file);
 	}
+	/// The folders marked to be erased, which Windows does once their handle is closed.
+	static HashSet<long> marked = new HashSet<long>();
 	public static bool Close(IntPtr handle) {
 		var path = Name(Behind(handle).Replace(" (deleted)", ""));
 		Calls.Add("close " + path);
 		if (Refuses("close", path)) return false;
 		Held.RemoveAll(held => held.EndsWith(" " + handle));
-		return close(handle.ToInt32()) == 0;
+		if (marked.Remove(handle.ToInt64())) Real.Directory.Delete(At(path), false);
+		var closed = close(handle.ToInt32()) == 0;
+		if (Before == "close " + path) { Before = null; Meanwhile(); }
+		return closed;
 	}
 	public static void Erase(IntPtr handle) {
 		var real = Behind(handle);
-		Note("erase", Name(real));
-		if (Real.Directory.Exists(real)) Real.Directory.Delete(real, false); else Real.File.Delete(real);
+		var name = Name(real);
+		Note("erase", name);
+		// Only a handle opened to erase may.
+		if (!Held.Contains("lease folder " + handle) && !Held.Contains("lease " + name)) throw new Win32Exception(5);
+		if (!Real.Directory.Exists(real)) { Real.File.Delete(real); return; }
+		if (Real.Directory.EnumerateFileSystemEntries(real).Any()) throw new Win32Exception(145);
+		marked.Add(handle.ToInt64());
 	}
 	public static string List(string path) {
 		var file = open(At(path), 0);
@@ -117,7 +130,13 @@ public class Watched : Real.FileStream {
 	string tag;
 	public override void Write(byte[] bytes, int offset, int count) { Drive.Note("write", name); base.Write(bytes, offset, count); }
 	public override void Flush(bool disk) { if (disk) Drive.Calls.Add("keep " + name); base.Flush(disk); }
+	/// As in the .NET of Windows PowerShell, which refuses it once the stream is closed.
+	public override Microsoft.Win32.SafeHandles.SafeFileHandle SafeFileHandle { get { if (gone) throw new ObjectDisposedException(name); return base.SafeFileHandle; } }
+	public override int Read(byte[] bytes, int offset, int count) { if (Drive.Refuses("digest", name)) throw new Real.IOException("It cannot be read."); return base.Read(bytes, offset, count); }
 	protected override void Dispose(bool disposing) {
+		if (disposing && !gone && Drive.Refuses("break", name)) { gone = true; Drive.Held.Remove(tag); base.Dispose(true); throw new Real.IOException("It broke while it was closed."); }
+		// A file Windows does not close stays open with its handle.
+		if (disposing && !gone && Drive.Refuses("close", name)) { Drive.Held.Remove(tag); return; }
 		if (disposing && !gone) { gone = true; Drive.Held.Remove(tag); }
 		base.Dispose(disposing);
 	}
@@ -211,6 +230,7 @@ namespace Ergopti.Ollama {
 		public static void RenameCreate(IntPtr source, string destination) {
 			var from = Drive.Behind(source);
 			Drive.Note("rename to", destination);
+			if (!Drive.Held.Contains("lease folder " + source)) throw new Win32Exception(5);
 			if (Drive.Held.Any(held => held.Contains(Drive.Name(from) + "\\"))) throw new Win32Exception(5);
 			if (Drive.Exists(Drive.At(destination))) throw new Win32Exception(183);
 			Real.Directory.Move(from, Drive.At(destination));

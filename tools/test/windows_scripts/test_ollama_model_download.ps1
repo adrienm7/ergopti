@@ -13,6 +13,7 @@
 . (Join-Path $PSScriptRoot 'lib/ollama_files.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
 
+$World.Abandons = $false
 $Pull = Get-RepoPath 'ai.package' 'src', 'windows', 'engine', 'ollama', 'ollama-model-pull.ps1'
 $Runtime = 'fedcba9876543210fedcba9876543210'
 $SignedFile = "$ManagedFolder\.runtime-$Runtime.json"
@@ -63,6 +64,7 @@ function Invoke-Pull([hashtable]$Change = @{}) {
 	$Printed = & $Pull @Given
 	$Code = $LASTEXITCODE
 	$World.Why = @($global:Error | ForEach-Object { "$($_.Exception.Message) $($_.ScriptStackTrace)" })[0]
+	if ($World.Abandons) { [Drive]::Held.Clear() }
 	Assert-Equal @($Printed, @([Drive]::Held), [Scene]::Open.Count) @($null, @(), 0) 'what it prints, and what stays open'
 	return @{ code = $Code; said = [Spoken]::Error().Trim() }
 }
@@ -143,6 +145,14 @@ Test-Case 'a model name is one word of a command, for a port that exists' {
 	function New-OllamaRuntimeStart { return [pscustomobject]@{ Arguments = '' } }
 	foreach ($Port in 1, 65535) { Assert-Equal (New-OllamaModelStart 'x' 'm' $Port 'a/b_c.d-e:f' @{}).Arguments 'pull "a/b_c.d-e:f"' }
 	foreach ($Wrong in @(0, 'a'), @(65536, 'a'), @(1, ''), @(1, 'a b'), @(1, "a`n"), @(1, '/a')) { Assert-Refused { New-OllamaModelStart 'x' 'm' $Wrong[0] $Wrong[1] @{} } 'The model child requires a canonical literal request.' }
+}
+
+Test-Case 'a version Windows does not let go is no good end' {
+	New-Server
+	[Drive]::Refuse('close', $World.Published.version_path, -1, 6)
+	$World.Abandons = $true
+	try { $Run = Invoke-Pull } finally { $World.Abandons = $false }
+	Assert-Equal @($Run.code, $Run.said) @(1, $Refused)
 }
 
 Complete-Test

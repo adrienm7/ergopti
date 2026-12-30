@@ -100,6 +100,17 @@ Test-Case 'Notepad is closed in English too, and its refusal is said' {
 	Assert-Equal (Start-Recorder).said 'Notepad did not close; close it without saving'
 }
 
+Test-Case 'a shared file that names less than it should stops the recording, and is named' {
+	$Shared = Get-RepoPath 'ergoptia.shared' 'core', 'fs', 'data', 'paths', 'app_dirs.toml'
+	foreach ($Row in @($Shared, '[logs.files]', '[logs.other]', 'app_dirs.toml names no logs.files.unified_prefix'), @("$($World.Repo)/manifest/paths.json", '"ergoptia.shared"', '"other"', 'manifest/paths.json has no id ergoptia.shared'), @("$($World.Repo)/manifest/products.json", '"file_stem"', '"other"', 'manifest/products.json names no file_stem of the app')) {
+		Set-Stage @($Two)
+		Write-Fixture "$($World.Folder)/less" ([System.IO.File]::ReadAllText($Row[0]).Replace($Row[1], $Row[2]))
+		$World.Swapped = @{ ($Row[0].Substring($World.Repo.Length)) = "$($World.Folder)/less" }
+		try { $Run = Start-Recorder } finally { $World.Swapped = @{} }
+		Assert-Equal @($Run.said, [Stage]::Told.Contains('notepad')) @($Row[3], $false)
+	}
+}
+
 Test-Case 'a recording that failed is no clip' {
 	$Kept = & $Clip 'two' 'Kept'
 	foreach ($Row in @({ $World.CaptureCode = 1 }, 'Screen capture failed for two'), @({ $World.EncodeCode = 1 }, 'ffmpeg failed for two')) { Set-Stage @($Two) @($Kept); & $Row[0]; $Run = Start-Recorder; Assert-Equal @($Run.said, $Run.clips.clips) @($Row[1], @($Kept)) }
