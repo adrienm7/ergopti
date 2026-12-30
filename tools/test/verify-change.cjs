@@ -1322,8 +1322,17 @@ function scopeGates(selected, files, changedText, inventory) {
 	if (js) {
 		// A selected js gate stands in for the cross-cutting gate
 		// (omitCoveredGates), so its scoped list carries the always-run checks:
-		// without them a change the js rule matched ran no ratchet at all.
+		// without them a change the js rule matched ran no ratchet at all. So do the
+		// other gates it stands for: a report beside a JSON file met no convention check.
+		const runs = [...selected.keys()]
+			.map((gate) => GATE_COMMANDS[gate])
+			.filter((spec) => spec?.coveredBy && !spec.checks)
+			.flatMap(({ npm, script }) => [npm, script]);
+		const standsFor = inventory.checks.filter((check) =>
+			check.args.some((arg) => runs.includes(arg))
+		);
 		const ids = new Set([
+			...standsFor.map((check) => check.id),
 			...(selected.get('feature-js')?.checks || []),
 			...jsChecksForFiles(inventory, files),
 			...Features.alwaysCheckIds(inventory)
@@ -1420,9 +1429,19 @@ const WSL_E2E_DEFERRAL =
 const GATE_COMMANDS = {
 	format: { npm: 'format:check' },
 	'ahk-encoding': { npm: 'test:ahk-encoding' },
-	'ahk-loop-capture': { npm: 'test:ahk-loop-capture', coveredBy: 'js' },
+	// What the JS suite covers is a check that starts the same npm script, or this one: a
+	// scoped js gate runs it.
+	'ahk-loop-capture': {
+		npm: 'test:ahk-loop-capture',
+		coveredBy: 'js',
+		script: repoRel('tools.test', 'test-ahk-loop-capture.cjs')
+	},
 	'report-style': { npm: 'lint:conventions:strict', coveredBy: 'js' },
-	'windows-exe-surface': { npm: 'test:windows-exe-av-surface', coveredBy: 'js' },
+	'windows-exe-surface': {
+		npm: 'test:windows-exe-av-surface',
+		coveredBy: 'js',
+		script: repoRel('tools.test', 'test-windows-exe-av-surface.cjs')
+	},
 	js: { npm: 'test:js' },
 	'macos-tooltip-canvas': { npm: 'test:macos-tooltip-canvas' },
 	// Its runner exits 0 elsewhere, which read as a pass of a test that never ran.

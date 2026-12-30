@@ -22,9 +22,10 @@ const {
 	DRIVER_OF_GATE,
 	FEATURE_DRIVER_GATES
 } = require('../verify-change.cjs');
+const { loadInventory } = require('../lib/js-feature-inventory.cjs');
 const Android = require('../../lib/android-app.cjs');
 const Ios = require('../../lib/ios-app.cjs');
-const { REPO_ROOT, expand } = require('../../lib/repo-paths.cjs');
+const { REPO_ROOT, expand, rel } = require('../../lib/repo-paths.cjs');
 const { gates: FILES } = require('../fixtures/push_gates/rule_files.json');
 
 const ruleOf = (gate) => RULES.find((rule) => rule.gate === gate);
@@ -214,6 +215,17 @@ test('every rule is held by a case, says why, and has a command of the package',
 	}
 });
 
+test('the script of a covered gate is a check of the suite', () => {
+	const { checks } = loadInventory(REPO_ROOT);
+	const { scripts } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+	for (const gate of ['ahk-loop-capture', 'report-style', 'windows-exe-surface']) {
+		const { npm, script } = GATE_COMMANDS[gate];
+		if (script) assert.ok(scripts[npm].includes(`/${path.posix.basename(script)}`), npm);
+		const owners = checks.filter(({ args }) => args.includes(npm) || args.includes(script));
+		assert.equal(owners.length, 1, gate);
+	}
+});
+
 const NPM = {
 	format: 'format:check',
 	'ahk-encoding': 'test:ahk-encoding',
@@ -282,6 +294,10 @@ test('each gate has its command, the suite that covers it and the only system it
 	const all = (gates, value) => Object.fromEntries(gates.map((gate) => [gate, value]));
 	assert.deepEqual(of('npm'), NPM);
 	assert.deepEqual(of('coveredBy'), all(COVERED, 'js'));
+	assert.deepEqual(of('script'), {
+		'ahk-loop-capture': rel('tools.test', 'test-ahk-loop-capture.cjs'),
+		'windows-exe-surface': rel('tools.test', 'test-windows-exe-av-surface.cjs')
+	});
 	assert.deepEqual(of('platform'), {
 		'swift-launcher': 'darwin',
 		...all(ON_WINDOWS, 'win32'),

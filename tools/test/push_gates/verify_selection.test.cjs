@@ -257,6 +257,23 @@ test('the js gate runs the checks of the change in the order of the inventory', 
 	assert.equal(rest['cross-cutting'], undefined);
 });
 
+test('a gate the js gate stands for keeps its check in it', () => {
+	const report = `${rel('docs')}/audits/performance/a.md`;
+	const own = planner([], {
+		checks: [
+			{ id: 'loops', args: [rel('tools.test', 'test-ahk-loop-capture.cjs')] },
+			{ id: 'conventions', args: ['run', 'lint:conventions:strict'] },
+			{ id: 'whole', args: ['run', 'format:check'] }
+		]
+	});
+	assert.ok(selected(own, [report])['report-style'], 'alone, it runs by itself');
+	const beside = (...files) => selected(own, [...files, 'a.json']);
+	assert.equal(beside(report)['report-style'], undefined);
+	assert.deepEqual(beside(report).js.checks, ['conventions']);
+	assert.deepEqual(beside('a.ahk').js.checks, ['loops']);
+	assert.deepEqual(beside().js.checks, []);
+});
+
 test('the checks that scan a folder run although no rule names the file', () => {
 	const gates = selected(planner(['scan', 'a', 'b', 'c']), ['a.txt']);
 	assert.deepEqual(gates['feature-js'], {
@@ -287,6 +304,12 @@ test('a feature runs its suites on every driver and its checks', () => {
 	const plain = selected(planner(), [`${APP}/linux/core/a.lua`]);
 	assert.equal(plain['feature-js'], undefined, 'a feature without a check');
 	assert.ok(plain.hs);
+});
+
+test('a rule whose gate has no command still selects it, for the run to refuse', () => {
+	const own = planner();
+	own.RULES.push({ gate: 'nobody wired', why: 'new', match: () => true });
+	assert.ok(selected(own, ['a.json'])['nobody wired']);
 });
 
 test('a full plan keeps whole suites', () => {
