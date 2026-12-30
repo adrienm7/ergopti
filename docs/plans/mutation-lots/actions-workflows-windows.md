@@ -2,50 +2,51 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows-fin`. Tests: windows. Rules: [README.md](README.md).
 
-## Progress (30 December 2026, 01:45 Paris)
+## Progress (30 December 2026, 22:30 Paris)
 
-24 of 24 files are judged by the final tool, one file at a time, with
-`node tools/mutation/run.cjs tools/mutation/modules/actions-workflows-windows.mutation.json --file=<path> --rejudge-unnamed --workers=4`.
-The mutants listed as equivalent were not run again by these runs: a score below counts them on their written reason.
+All 24 files are judged over the 10,933 mutants of the repaired lister ([statement-hole.md](statement-hole.md)): 10,516 are
+killed, 338 equivalent, 59 time out, 15 are invalid and 5 survive. Only those 5 are open, and Wine cannot judge them. The
+listed equivalents were judged again with the others:
 
-| File                 | Mutants | Killed | Timeout | Invalid | Listed, not re-run | Survived | Score    |
-| -------------------- | ------: | -----: | ------: | ------: | -----------------: | -------: | -------- |
-| `actions`            |    1020 |    993 |       0 |       2 |                 25 |        0 | 100.00 % |
-| `brightness`         |     102 |     95 |       0 |       0 |                  7 |        0 | 100.00 % |
-| `editor_host`        |     506 |    496 |       0 |       0 |                 10 |        0 | 100.00 % |
-| `effects`            |     726 |    702 |       5 |       3 |                 16 |        0 | 100.00 % |
-| `interpreter`        |     540 |    522 |       1 |       0 |                 17 |        0 | 100.00 % |
-| `model`              |     922 |    890 |       7 |       0 |                 25 |        0 | 100.00 % |
-| `mouse_control`      |      72 |     59 |       0 |       1 |                  7 |        5 | 92.19 %  |
-| `ocr_capture`        |     151 |    150 |       0 |       0 |                  1 |        0 | 100.00 % |
-| `ocr_capture_action` |      46 |     46 |       0 |       0 |                  0 |        0 | 100.00 % |
-| `open_target`        |     881 |    860 |      14 |       1 |                  6 |        0 | 100.00 % |
-| `power_actions`      |      57 |     54 |       0 |       1 |                  2 |        0 | 100.00 % |
-| `program_actions`    |     540 |    493 |      13 |       2 |                 32 |        0 | 100.00 % |
-| `program_providers`  |     883 |    842 |       5 |       0 |                 36 |        0 | 100.00 % |
-| `radio_actions`      |      37 |     35 |       0 |       1 |                  1 |        0 | 100.00 % |
-| `runner`             |     710 |    673 |       5 |       0 |                 32 |        0 | 100.00 % |
-| `screen`             |     349 |    335 |       0 |       0 |                 14 |        0 | 100.00 % |
-| `screen_brightness`  |     284 |    254 |       4 |       1 |                 25 |        0 | 100.00 % |
-| `speech_actions`     |      56 |     53 |       0 |       0 |                  3 |        0 | 100.00 % |
-| `step_value`         |      22 |     21 |       0 |       0 |                  1 |        0 | 100.00 % |
-| `system_actions`     |     740 |    714 |       0 |       0 |                 26 |        0 | 100.00 % |
-| `take_note`          |     622 |    601 |       3 |       1 |                 17 |        0 | 100.00 % |
-| `user_actions`       |     869 |    840 |       2 |       1 |                 26 |        0 | 100.00 % |
-| `win`                |     653 |    648 |       0 |       0 |                  5 |        0 | 100.00 % |
-| `window_placement`   |     145 |    138 |       0 |       1 |                  6 |        0 | 100.00 % |
+`node tools/mutation/run.cjs tools/mutation/modules/actions-workflows-windows.mutation.json --prove-kept --rejudge-unnamed --check-equivalents --workers=4`
 
-Code that runs as the script loads, which the runs before this one left out: 563 of its mutants were judged alone,
-with the tests likeliest to kill them placed first and none removed. 552 were killed, 6 timed out, 5 were invalid and
-none survived.
+| File                 | Mutants | Killed | Timeout | Invalid | Equivalent | Survived | Score    |
+| -------------------- | ------: | -----: | ------: | ------: | ---------: | -------: | -------- |
+| `actions`            |    1020 |    993 |       0 |       2 |         25 |        0 | 100.00 % |
+| `brightness`         |     102 |     95 |       0 |       0 |          7 |        0 | 100.00 % |
+| `editor_host`        |     506 |    496 |       0 |       0 |         10 |        0 | 100.00 % |
+| `effects`            |     726 |    702 |       5 |       3 |         16 |        0 | 100.00 % |
+| `interpreter`        |     540 |    522 |       1 |       0 |         17 |        0 | 100.00 % |
+| `model`              |     922 |    890 |       7 |       0 |         25 |        0 | 100.00 % |
+| `mouse_control`      |      72 |     59 |       0 |       1 |          7 |        5 | 92.19 %  |
+| `ocr_capture`        |     151 |    150 |       0 |       0 |          1 |        0 | 100.00 % |
+| `ocr_capture_action` |      46 |     46 |       0 |       0 |          0 |        0 | 100.00 % |
+| `open_target`        |     881 |    860 |      14 |       1 |          6 |        0 | 100.00 % |
+| `power_actions`      |      57 |     54 |       0 |       1 |          2 |        0 | 100.00 % |
+| `program_actions`    |     540 |    493 |      13 |       2 |         32 |        0 | 100.00 % |
+| `program_providers`  |     883 |    842 |       5 |       0 |         36 |        0 | 100.00 % |
+| `radio_actions`      |      37 |     35 |       0 |       1 |          1 |        0 | 100.00 % |
+| `runner`             |     710 |    673 |       5 |       0 |         32 |        0 | 100.00 % |
+| `screen`             |     349 |    335 |       0 |       0 |         14 |        0 | 100.00 % |
+| `screen_brightness`  |     284 |    254 |       4 |       1 |         25 |        0 | 100.00 % |
+| `speech_actions`     |      56 |     53 |       0 |       0 |          3 |        0 | 100.00 % |
+| `step_value`         |      22 |     21 |       0 |       0 |          1 |        0 | 100.00 % |
+| `system_actions`     |     740 |    714 |       0 |       0 |         26 |        0 | 100.00 % |
+| `take_note`          |     622 |    601 |       3 |       1 |         17 |        0 | 100.00 % |
+| `user_actions`       |     869 |    840 |       2 |       1 |         26 |        0 | 100.00 % |
+| `win`                |     653 |    648 |       0 |       0 |          5 |        0 | 100.00 % |
+| `window_placement`   |     145 |    140 |       0 |       1 |          4 |        0 | 100.00 % |
 
-The list is the one of the repaired lister ([statement-hole.md](statement-hole.md)): its new mutants are judged like
-the others, by two new tests (a clipboard another window holds, a deadline that has already fired) and three new written reasons.
+`--prove-kept` ran the test of each of the 10,516 kills once more, alone with its mutant: 10,504 held and 12 fell. A test
+killed each of those 12 again, the last one (`editor_host.ahk` line 230) in a second run of its file alone.
 
-Under way, in this order:
+Tests run 5,468 of the 5,471 lines of these files. The other three:
 
-1. the listed equivalents of code that runs at load, judged alone or in batches against the whole suite;
-2. one last run of every file with `--check-equivalents`, the only one that proves the lot.
+- `mouse_control.ahk` lines 91 and 104: Windows must refuse to give the pointer's position (see below);
+- `take_note.ahk` line 98, which `test_takenote_window_closed.ahk` has run since that measure.
+
+That last test is not in the configuration on purpose. The equivalents of code that runs at load are judged by every
+selected test, so one more file throws away about ten hours of verdicts, and `take_note.ahk` has no survivor.
 
 ## To try on a real machine
 

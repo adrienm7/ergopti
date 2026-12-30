@@ -1,1 +1,6 @@
 file	line	state	operator	original	replacement
+{packages}/features/actions/src/windows/adapters/mouse_control.ahk	104	survived	sign	-	(removed)
+{packages}/features/actions/src/windows/adapters/mouse_control.ahk	104	survived	number	1	2
+{packages}/features/actions/src/windows/adapters/mouse_control.ahk	104	survived	string	"GetPhysicalCursorPos"	""
+{packages}/features/actions/src/windows/adapters/mouse_control.ahk	126	survived	assignment	Bounds["left"] := L	(removed)
+{packages}/features/actions/src/windows/adapters/mouse_control.ahk	127	survived	assignment	Bounds["top"] := T	(removed)
