@@ -29,46 +29,6 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "ResetReceipt := false",
-			"original": "ResetReceipt := false",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "_PathsEdWeb_Reset receives ResetReceipt by reference and sets it to false before anything else."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "ResetReceipt := false",
-			"original": "ResetReceipt := false",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "The one caller that passes ResetReceipt, _PathsEdWeb_TryOpen, sets it to false just before; the other callers do not pass it and never read it."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "if !IsObject(Host)",
-			"original": "!IsObject(Host)",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "Host is 0 only when this session has ended, by a close, a reset or a newer request, and its epoch is then no longer current: _PathsEdWeb_Reset returns at once, ResetReceipt stays false, « ResetReceipt && … » stops before it reads Host.gui, and the same true is returned."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "SetTimer(_PathsEdWeb_SessionCall.Bind(SessionEpoch, _PathsEdWeb_PushInitData), -1)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "The one-shot timer of _PathsEdWeb_OnWebMessage fires after 2 ms instead of 1 ms: both round up to the same system tick, and the page waits for the data either way."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "SetTimer(_PathsEdWeb_SessionCall.Bind(SessionEpoch, _PathsEdWeb_PushInitData), -1)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "The one-shot timer of _PathsEdWeb_OnNavigationCompleted fires after 2 ms instead of 1 ms: both round up to the same system tick, and the page waits for the data either way."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
 			"source": "if Saved",
 			"original": "Saved",
 			"replacement": "(true)",
@@ -80,22 +40,6 @@
 			"original": "SavedController",
 			"replacement": "(true)",
 			"reason": "try SavedController.Close() on 0 is swallowed."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "message: 0, navigation: 0, in_flight: false, retired: false, closing: false, closed: true, destroy: false}",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "A bare host never subscribes: its message slot is read by no one before the retirement sets it back to 0."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
-			"source": "message: 0, navigation: 0, in_flight: false, retired: false, closing: false, closed: true, destroy: false}",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "A bare host never subscribes: its navigation slot is read by no one before the retirement sets it back to 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
@@ -2131,48 +2075,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is the code of a shipped locale, so _OnbWeb_LocaleShipped refuses both and Locale is not used again."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "Locale := Answers.Get(\"locale\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Neither text is the code of a shipped locale, so both are refused with the same reason, which does not quote the value."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "Rows := OnboardingAnswerRows(Index, Answers.Get(\"operations\", \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Absent operations are refused because they must be an Array, which neither text is, and the refusal does not quote the value."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "TapHoldKeys := OnboardingTapHoldKeys(Index, Answers.Get(\"operations\", \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Without operations the previous OnboardingAnswerRows call has already refused the payload and returned: this default is never used."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "if !(TapHoldKeys is Array)",
-			"original": "!(TapHoldKeys is Array)",
-			"replacement": "(false)",
-			"reason": "Both functions read the one deterministic _OnboardingSplitAnswers(Index, Operations): once the rows are an Array, the keys are one too, so this check never succeeds. It stays as a guard."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "return TapHoldKeys",
-			"original": "TapHoldKeys",
-			"replacement": "\"\"",
-			"reason": "Both functions read the one deterministic _OnboardingSplitAnswers(Index, Operations): once the rows are an Array, the keys are one too, so this return is unreachable. It stays as a guard."
-		},
-		{
-			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
-			"source": "ImportNow := Answers.Get(\"import_now\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "_OnboardingIsBoolean refuses any text alike, and the refusal does not quote the value."
 		},
 		{
 			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
@@ -6514,6 +6416,206 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "focused_disp is read only when focused_proc is not empty, and the block that fills focused_proc assigns focused_disp on the line before: its initial text is never shown."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Installed := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Host is read only through IsObject(Host) until the opening gives it a host object: in the finally block, after an opening that stopped before it had one. IsObject answers false for 1 as for 0, so the same browser clean-up runs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if !_PathsEdWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_PathsEdWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "With the check gone, _PathsEdWeb_BeginBareHost runs next. It opens with the same _PathsEdWeb_StartupCurrent question, builds nothing and answers 0 for a session that ended, and « if !IsObject(Host) » then returns the same true. What ended stays ended: the session number only grows, and a window given up is never published again."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if !_PathsEdWeb_StartupCurrent(SessionEpoch, g)",
+			"original": "!_PathsEdWeb_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"occurrence": 11,
+			"reason": "With the check gone, _PathsEdWeb_BeginSubscriptions runs next. It only fills a new object, asks the same _PathsEdWeb_StartupCurrent question under Critical and answers 0 for a session that ended, so « if !IsObject(Host) » returns the same true with Host still no object. What ended stays ended: the session number only grows, and a window given up is never published again."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if _PathsEdWeb_Gui == g",
+			"original": "_PathsEdWeb_Gui == g",
+			"replacement": "(true)",
+			"reason": "_PathsEdWeb_Reset receives the same window g and starts, under Critical, with the same comparison: for another current window it returns 0 before it changes anything, and this caller drops the answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "With Msg unset, « try Payload := JsonParse(Msg) » raises an UnsetError the try swallows before JsonParse is entered; Payload stays unset and the next check returns."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The action is only compared with \"ready\", \"browse\", \"save\" and \"cancel\": both texts differ from the four, and no log line quotes the action."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "_PathsEdWeb_Save(ConfigDir, LogsDir := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogsDir only goes to _PathsEdWeb_LogsOverride, which asks « LogsDir is Integer » and then ignores the number: 1 keeps the stored logs folder exactly as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if !_PathsFile_Write(N, NewLogs)",
+			"original": "!",
+			"replacement": "",
+			"reason": "The write is called either way. The guarded statement is a return without value in the last lines of the function, so the function ends with the same empty answer whether the condition holds or not."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "_PathsFile_Write(N, LogsDir := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only asked « LogsDir is Integer », which 1 and 0 answer alike, and is then replaced by the stored logs folder before it is used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "try DirCreate(SubStr(_PathsFile, 1, InStr(_PathsFile, \"\\\", , -1) - 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Both searches run backward and give the last backslash of the path; starting one character earlier only skips the last character itself, so they differ only for a path that ends with a backslash. Such a path never gets here: ConfigTransitionAcquireLifecycleBundle, called first with the same _PathsFile, refuses it (_ConfigTransitionNormalizePath answers false for a final backslash) and the function returns before this line. The boot never gives one either: its three values end with paths.toml."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if IsSet(_PathsEdWeb_Controller)",
+			"original": "IsSet(_PathsEdWeb_Controller)",
+			"replacement": "(true)",
+			"reason": "The guarded statement is a try: reading the unset controller raises an UnsetError it swallows before WebView_FitToWindow is entered, and nothing follows."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Host is read only by « if IsObject(Host) », which answers false for 1 as for 0. The starting value reaches that question only when the reset was already done and no retired host holds the window; the other branch always replaces it with _PathsEdWeb_SubscriptionOwner, and the earlier returns do not read it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every path that reads SavedGui first assigns it: both branches of « if _PathsEdWeb_ResetDone » set it from _PathsEdWeb_Gui, and the earlier returns answer a literal 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The value 1 survives only when the reset was already done; it then reaches « try SavedController.Close() », whose MethodError on an Integer is swallowed, and the same window is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "SavedMsg is never read: it only holds a subscription captured later in the function until « SavedMsg := 0 », and an Integer holds nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Host := 0, SavedGui := 0, SavedController := 0, SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "SavedNav is never read: it only holds a subscription captured later in the function until « SavedNav := 0 », and an Integer holds nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedController := IsSet(_PathsEdWeb_Controller) ? _PathsEdWeb_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a controller the value only reaches « try SavedController.Close() », whose MethodError on an Integer is swallowed; the same window is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedView := IsSet(_PathsEdWeb_WebView) ? _PathsEdWeb_WebView : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SavedView is never read: it only keeps a live view until the function returns, and without a view an Integer keeps nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedMsg := IsSet(_PathsEdWeb_MsgSub) ? _PathsEdWeb_MsgSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SavedMsg is never read: it only holds a live subscription until « SavedMsg := 0 », and without a subscription an Integer releases nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedNav := IsSet(_PathsEdWeb_NavSub) ? _PathsEdWeb_NavSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SavedNav is never read: it only holds a live subscription until « SavedNav := 0 », and without a subscription an Integer releases nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Assigning 1 drops the reference to the message subscription at the same moment as assigning 0, and SavedMsg is not read afterwards."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SavedMsg := 0, SavedNav := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Assigning 1 drops the reference to the navigation subscription at the same moment as assigning 0, and SavedNav is not read afterwards."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "FailureValue is read only by « if Failed throw FailureValue », and Failed becomes true in the same statement line that gives FailureValue the caught error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Assigning 1 drops the local reference to the subscription at the same moment as assigning 0, and Subscription is not read afterwards."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "throw Error(\"The failed Paths editor HWND identity is unresolved.\")",
+			"original": "\"The failed Paths editor HWND identity is unresolved.\"",
+			"replacement": "\"\"",
+			"reason": "The error is thrown and caught inside this function: the catch reads nothing of it but Type(Failure), for its warning, and the error object ends there. Its message reaches no log line, caller or window."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "throw Error(\"The failed Paths editor native window remains live.\")",
+			"original": "\"The failed Paths editor native window remains live.\"",
+			"replacement": "\"\"",
+			"reason": "The error is thrown and caught inside this function: the catch reads nothing of it but Type(Failure), for its warning, and the error object ends there. Its message reaches no log line, caller or window."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if SavedController",
+			"original": "SavedController",
+			"replacement": "(true)",
+			"reason": "The guarded statement is SavedController.Close() alone in a try without catch: for 0 the call raises a MethodError the try swallows, and the same window is returned."
 		}
 	]
 }
