@@ -369,9 +369,7 @@ class PublishedArchiveTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original_root / relative, target)
             config = root / rel("updater", "data/defaults.json")
-            with patch.object(
-                observer, "__file__", str(root / "tools/diagnostics/macos-release-launch.py")
-            ):
+            with patch.object(observer, "repo_root", lambda: root):
                 yield config
 
     def test_real_node_policy_refusal_does_not_return_local_defaults(self):

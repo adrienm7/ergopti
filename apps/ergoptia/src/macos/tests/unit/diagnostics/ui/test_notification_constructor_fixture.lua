@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PathTable = require("tests.support.diagnostics.path_table")
 local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local RepoPaths = require("core.text.engine.repo_paths")
@@ -112,6 +113,7 @@ local function run(faults)
 		timer = { doAfter = function(delay, callback) world.later = { delay = delay, callback = callback } end } }
 	local env = setmetatable({ hs = hs, __INPUT_JSON__ = "input", _VERSION = "Lua 5.4" }, { __index = _G })
 	env._G, world.env = env, env
+	env.dofile = PathTable.dofile(world.input.source_root)
 	env.io = { open = function(path, mode)
 		assert(mode == "rb" or mode == "wb", "invalid native file mode")
 		if world.fault("open", path) then return nil end

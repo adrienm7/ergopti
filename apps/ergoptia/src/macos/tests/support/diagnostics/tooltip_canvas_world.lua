@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local PathTable = require("tests.support.diagnostics.path_table")
 local Ports = require("tests.support.diagnostics.controlled_ports")
 local driver = helpers.driver_root():gsub("[/\\]$", "")
 local ids = require("core.text.engine.repo_paths").ids
@@ -169,6 +170,7 @@ function M.start(faults)
 	world.config = { source_root = M.SOURCE_ROOT, output_dir = "/out", expected_version = "1.2.3" }
 	local env = setmetatable({}, { __index = _G })
 	world.env, env._G = env, env
+	env.dofile = PathTable.dofile(M.SOURCE_ROOT)
 	local hs = { processInfo = { version = "1.2.3", processID = 12 },
 		screen = { mainScreen = function() return not world.fault("screen") and {} or nil end },
 		fs = { attributes = function(path) return world.fault("existing", path) end },

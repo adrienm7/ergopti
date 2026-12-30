@@ -4,15 +4,12 @@
 --- window, the context owner and probe, the capture transport and receiver, the
 --- aggregator, the native timers and the files it writes.
 local helpers = require("tests.helpers")
+local PathTable = require("tests.support.diagnostics.path_table")
 
 local M = {}
 M.ROOT = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("tools", "diagnostics/")
 M.DRIVER = helpers.driver_root():sub(1, -2)
 M.REPO = M.DRIVER:match("^(.*)/[^/]+/[^/]+/[^/]+/[^/]+$")
-
--- The table of path ids is data: the consumer reads the real one.
-local PATH_TABLE = M.REPO .. "/" .. require("core.text.engine.repo_paths").manifest_rel
-	:gsub("[^/]+$", "_generated/paths.lua")
 
 local FIXTURE = M.ROOT .. "hs274-hammerspoon.lua"
 local MODULES = { "core.process.adapters.shell_runner", "core.fs.adapters.json_codec",
@@ -140,7 +137,6 @@ local function aggregator_modules(world)
 end
 
 local function sibling(world, path)
-	if path == PATH_TABLE then return dofile(path) end
 	if path == M.ROOT .. "hs274-target.lua" then
 		if world.options.target_refused then error("independent target module refusal") end
 		return { new = function(config, on_error)
@@ -204,7 +200,7 @@ end
 
 local function environment(world)
 	return setmetatable({
-		dofile = function(path) return sibling(world, path) end,
+		dofile = PathTable.dofile(M.REPO, function(path) return sibling(world, path) end),
 		io = { open = function(path, mode)
 			assert(mode == "w")
 			world.files[path] = file_double(world, path)

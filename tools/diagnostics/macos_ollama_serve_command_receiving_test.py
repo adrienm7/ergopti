@@ -84,6 +84,7 @@ class EmittedServeCommand(unittest.TestCase):
                 "apps/ergoptia/src/macos/ai/engine/ollama/binary.lua",
                 "tools/test/managed_ollama_serve_command_test.lua",
                 "tools/test/fixtures/managed_ollama_runtime_hint.lua",
+                "manifest/_generated/paths.lua",
             ):
                 target = copied / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
