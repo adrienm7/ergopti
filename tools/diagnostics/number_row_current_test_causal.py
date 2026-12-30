@@ -9,6 +9,9 @@ import subprocess
 import sys
 from types import ModuleType
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 OWNER_PATH = "tools/diagnostics/number_row_current_test_causal.py"
 NETWORK_PATH = "tools/diagnostics/number_row_current_network_causal.py"
 NETWORK_SHA = "9148ed2d255726ea6bedc864fe687ab335377243e20f1eceea6659ea2be2ea9a"
@@ -22,8 +25,8 @@ CURRENT_TEST_SHA = "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c
 CURRENT_TEST_BLOB = "7b09f33223047361ed1d6bbfd2c6465574e8aa2b"
 CURRENT_ASSERTION_LINE = 339
 ROSTER_PATH = "tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw"
-ROSTER_SHA = "7c4e4e3acce1c0509f8579c544ad15281be24c7317ba7cc7066a25e483ced04a"
-LAUNCHER = "apps/ergoptia/src/macos/launcher/"
+ROSTER_SHA = "e5fef4b6c458209b0b08600c8d33dd08750278719ae85f2d21441143e24c5034"
+LAUNCHER = rel("ergoptia.macos", "launcher/")
 TARGET_ROOTS = (
     LAUNCHER + "Sources/CPOSIXCompatibility/",
     LAUNCHER + "Sources/ErgoptiPlus/",
@@ -195,7 +198,7 @@ def current_build_contract(
     legacy, approved, predecessor = current_test_contract(
         core, network, contract, test_approval, test_approval_sha
     )
-    roster = core._closed_json(Path(__file__).resolve().parents[2] / ROSTER_PATH, ROSTER_SHA)
+    roster = core._closed_json(repo_root() / ROSTER_PATH, ROSTER_SHA)
     if (
         not isinstance(roster, dict)
         or set(roster) != {"schema", "role", "target_input_count", "local_input_count", "paths"}
