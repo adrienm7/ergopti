@@ -261,6 +261,16 @@ helpers.describe("system metrics: awake, locked, asleep", function()
 		helpers.assert_true(math.abs(clock.boot_ms - uptime) < 5000, "CLOCK_BOOTTIME matches kernel uptime")
 	end)
 
+	helpers.it("takes no sample when the clock moved backwards, and goes on from the last good one", function()
+		with_shell({ { match = "LockedHint", out = "yes" } }, function(metrics, sample)
+			local step = metrics._sample_interval_ms()
+			sample(step, "2026-08-06")
+			helpers.assert_nil(sample(step - 1, "2026-08-06"))
+			helpers.assert_eq(metrics.current().locked_ms, 0)
+			helpers.assert_eq(sample(2 * step, "2026-08-06").locked_ms, step, "the interval is counted once")
+		end)
+	end)
+
 	-- KMD-3 (decided by the maintainer on 2026-11-11): awake_ms is keep-awake
 	-- time, as on Windows and macOS; unlocked uptime is no longer credited to it.
 	helpers.it("credits no unlocked time to awake_ms (linux-awake-definition)", function()

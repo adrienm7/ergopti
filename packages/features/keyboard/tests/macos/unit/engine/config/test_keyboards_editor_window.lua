@@ -20,7 +20,8 @@ local OFFERED = { { type = "action", id = "lookup", label = "Look up" }, { type 
 	{ type = "action", id = "open_url", label = "Open a link" } }
 
 --- Runs body(host) with the editor opened over a document held in memory.
-local function with_editor(document, body)
+--- `own_action` is one more action of the remap engine.
+local function with_editor(document, body, own_action)
 	helpers.with_stub_scope(MODULES, function()
 		local host = { document = document, commits = 0 }
 		local toml = require("core.text.engine.toml_codec")
@@ -52,6 +53,7 @@ local function with_editor(document, body)
 				{ id = "ctrl", label = "Control", tappable = false, holdable = true }, { id = "layer", label = "Navigation", tappable = false, holdable = true } },
 			edit_document = function(mutate) mutate(host.document) return true end,
 		}
+		table.insert(karabiner.AVAILABLE_ACTIONS, own_action)
 		require("tap_hold.ui.keyboards_editor").open(karabiner, function(mutate)
 			host.commits = host.commits + 1
 			return mutate()
@@ -114,5 +116,15 @@ helpers.describe("the window of the keyboards editor (keyboards-editor-window)",
 			helpers.assert_eq(host.commits, 2)
 			helpers.assert_eq(host.pushed.notice, "saved")
 		end)
+	end)
+
+	helpers.it("lists what only the remap engine has last, under its own heading", function()
+		with_editor({ keyboards = { [PAD] = { keys = {} } } }, function(host)
+			host.send({ action = "assign", keyboard = PAD, key = "KeyA" })
+			local items = host.picker.options.items
+			helpers.assert_eq({ items[#items - 1].type, items[#items - 1].text }, { "heading", "Engine" })
+			helpers.assert_eq({ items[#items].id, items[#items].label }, { "engine_only", "Only here" })
+			helpers.assert_eq(host.picker.confirm("engine_only"), true)
+		end, { id = "engine_only", label = "Only here", category = "Engine" })
 	end)
 end)
