@@ -45,5 +45,13 @@ return function(helpers)
 				helpers.assert_eq({ committed, entries.sections.seen ~= nil }, { true, true }, "the hotstring reader sees the table")
 			end)
 		end
+		-- The decoder refuses these keys with the whole file; the hotstring reader leaves out their
+		-- value alone. Only a value stays open, never a bracket of its key.
+		helpers.it("(toml-broken-line) the hotstring reader opens no value on the bracket of a key", function()
+			for _, broken in ipairs({ "a[ = 1", "a{ = 1", "a[ = [\n1,\n]", "a[ = [ # note [\n1,\n]" }) do
+				local entries, committed = Reader.parse_text("[first]\n" .. broken .. "\n[seen]\n")
+				helpers.assert_eq({ committed, entries.sections.seen ~= nil }, { true, true }, broken)
+			end
+		end)
 	end)
 end

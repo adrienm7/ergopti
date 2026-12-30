@@ -513,6 +513,11 @@ end
 --- line of a 466 KB hotstring pack).
 local trim_line = TextUtils.trim
 
+--- Whether the equals sign of an assignment stands outside its comment.
+--- @param line string One trimmed line that holds an equals sign.
+--- @return boolean
+local function in_code(line) return RecordScanner.split_assignment(RecordScanner.without_comment(line)) ~= nil end
+
 local function empty_document()
 	return {
 		meta = { description = "", sections = {}, sections_order = {}, section_delays = {} },
@@ -596,8 +601,8 @@ local function parse_lines(lines)
 				if value then
 					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
 					fragment, comment = line, comment and #line - #value + comment
-					-- An equals sign in a comment assigns nothing: the whole line, read again, opens nothing.
-					if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end
+					-- An equals sign in a comment assigns nothing, so nothing stays open.
+					if (value_depth > 0 or value_quote ~= nil) and not in_code(line) then value_depth, value_quote = 0, nil end
 				end
 			end
 			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
