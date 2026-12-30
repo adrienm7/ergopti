@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Усі зображення разом",
 	"menu.clipboard_history.clean_links": "Вставляти посилання без міток відстеження",
 	"menu.clipboard_history.usage": "Зайнято: записи — {1}, символи — {2}, зображення — {3} МБ",
+	"menu.clipboard_history.unnamed": "Це середовище не повідомляє, яка програма активна: пароль, скопійований у менеджері паролів, може зберегтися",
 	"menu.clipboard_history.unwatched": "Це середовище не дозволяє {@app} бачити, що копіюється: нічого нового не зберігається",
 	"menu.clipboard_history.value.minute": "1 хвилина",
 	"menu.clipboard_history.value.ten_minutes": "10 хвилин",

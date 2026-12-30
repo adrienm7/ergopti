@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Alle afbeeldingen samen",
 	"menu.clipboard_history.clean_links": "Links plakken zonder hun trackers",
 	"menu.clipboard_history.usage": "Gebruikte ruimte: {1} items, {2} tekens, {3} MB aan afbeeldingen",
+	"menu.clipboard_history.unnamed": "Dit bureaublad zegt niet welke toepassing actief is: een wachtwoord dat in een wachtwoordbeheerder is gekopieerd, kan worden bewaard",
 	"menu.clipboard_history.unwatched": "Dit bureaublad laat {@app} niet zien wat er wordt gekopieerd: er wordt niets nieuws bewaard",
 	"menu.clipboard_history.value.minute": "1 minuut",
 	"menu.clipboard_history.value.ten_minutes": "10 minuten",

@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Tüm resimler birlikte",
 	"menu.clipboard_history.clean_links": "Bağlantıları izleyicileri olmadan yapıştır",
 	"menu.clipboard_history.usage": "Kullanılan alan: {1} öğe, {2} karakter, {3} MB resim",
+	"menu.clipboard_history.unnamed": "Bu masaüstü hangi uygulamanın etkin olduğunu bildirmiyor: parola yöneticisinde kopyalanan bir parola saklanabilir",
 	"menu.clipboard_history.unwatched": "Bu masaüstü, {@app} uygulamasının kopyalananları görmesine izin vermiyor: yeni bir şey saklanmıyor",
 	"menu.clipboard_history.value.minute": "1 dakika",
 	"menu.clipboard_history.value.ten_minutes": "10 dakika",

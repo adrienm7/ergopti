@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Alle billeder tilsammen",
 	"menu.clipboard_history.clean_links": "Indsæt links uden sporing",
 	"menu.clipboard_history.usage": "Brugt plads: {1} udklip, {2} tegn, {3} MB billeder",
+	"menu.clipboard_history.unnamed": "Dette skrivebord fortæller ikke, hvilket program der er aktivt: en adgangskode kopieret i en adgangskodeadministrator kan blive gemt",
 	"menu.clipboard_history.unwatched": "Dette skrivebord lader ikke {@app} se, hvad der kopieres: intet nyt gemmes",
 	"menu.clipboard_history.value.minute": "1 minut",
 	"menu.clipboard_history.value.ten_minutes": "10 minutter",

@@ -137,7 +137,8 @@ local function drive(world, Owner)
 	end
 	function world.start()
 		Owner.start({ foreground = function() return world.app, world.title end,
-			paused = function() return world.paused == true end, keys = world.keys })
+			paused = function() return world.paused == true end, keys = world.keys,
+			on_notice = function() world.redrawn = (world.redrawn or 0) + 1 end })
 	end
 	world.keys = {
 		get = function(done)
@@ -254,6 +255,31 @@ helpers.describe("clipboard history on Linux: what is recorded", function()
 			world.app = "org.keepassxc.KeePassXC"
 			world.copy({ text = SECRET .. "!" })
 			helpers.assert_eq(#Owner.service().history.clips, 0)
+		end)
+	end)
+
+	helpers.it("says that the desktop names no application, until it names one", function()
+		with_history(nil, function(Owner, world)
+			world.start()
+			helpers.assert_eq(Owner.names_no_app(), false, "nothing was copied yet")
+			world.app = nil
+			world.copy({ text = "from an unnamed application" })
+			helpers.assert_eq(#Owner.service().history.clips, 1)
+			helpers.assert_eq(Owner.names_no_app(), true)
+			helpers.assert_eq(world.redrawn, 1, "the menu is drawn again to say it")
+			world.copy({ text = SECRET, concealed = true })
+			helpers.assert_eq(#Owner.service().history.clips, 1, "what is marked is still left out")
+			world.app = "org.example.Editor"
+			world.copy({ text = "named" })
+			world.app = nil
+			world.copy({ text = "from an empty screen" })
+			helpers.assert_eq(Owner.names_no_app(), false, "this desktop does name them")
+			helpers.assert_eq(world.redrawn, 2, "once to say it, once to stop: never at each copy")
+			world.listener.on_end("no watcher")
+			helpers.assert_eq(Owner.refusal(), "no watcher")
+			helpers.assert_eq(world.redrawn, 3, "a watch that ends is said too")
+			Owner.stop()
+			helpers.assert_eq(Owner.names_no_app(), false)
 		end)
 	end)
 

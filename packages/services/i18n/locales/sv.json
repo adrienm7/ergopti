@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Alla bilder tillsammans",
 	"menu.clipboard_history.clean_links": "Klistra in länkar utan spårning",
 	"menu.clipboard_history.usage": "Använt utrymme: {1} urklipp, {2} tecken, {3} MB bilder",
+	"menu.clipboard_history.unnamed": "Det här skrivbordet talar inte om vilket program som är aktivt: ett lösenord som kopieras i en lösenordshanterare kan sparas",
 	"menu.clipboard_history.unwatched": "Det här skrivbordet låter inte {@app} se vad som kopieras: inget nytt sparas",
 	"menu.clipboard_history.value.minute": "1 minut",
 	"menu.clipboard_history.value.ten_minutes": "10 minuter",

@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Todas as imagens juntas",
 	"menu.clipboard_history.clean_links": "Colar os links sem os rastreadores",
 	"menu.clipboard_history.usage": "Espaço usado: {1} entradas, {2} caracteres, {3} MB de imagens",
+	"menu.clipboard_history.unnamed": "Este ambiente de trabalho não diz qual aplicação está ativa: uma palavra-passe copiada num gestor de palavras-passe pode ser guardada",
 	"menu.clipboard_history.unwatched": "Este ambiente de trabalho não deixa o {@app} ver o que é copiado: nada de novo é guardado",
 	"menu.clipboard_history.value.minute": "1 minuto",
 	"menu.clipboard_history.value.ten_minutes": "10 minutos",

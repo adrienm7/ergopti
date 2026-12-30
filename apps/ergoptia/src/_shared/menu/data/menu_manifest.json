@@ -3096,6 +3096,17 @@
 			"unavailable": "hide"
 		}
 	],
+	"clipboard_history_unnamed_rows": [
+		{
+			"type": "label",
+			"id": "clipboard_history_unnamed",
+			"i18n": "menu.clipboard_history.unnamed",
+			"platforms": [
+				"linux"
+			],
+			"unavailable": "hide"
+		}
+	],
 	"caps_word_auto_off_group": [
 		{
 			"type": "choice",

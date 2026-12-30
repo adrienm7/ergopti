@@ -35,6 +35,7 @@ local function with_menu(case)
 	package.loaded["clipboard.engine.history_owner"] = {
 		refresh = function() world.refreshed = world.refreshed + 1 end,
 		refusal = function() return world.refusal end,
+		names_no_app = function() return world.unnamed == true end,
 		service = function()
 			return { usage = function() return { count = 12, letters = 3456, bytes = 7000000 } end,
 				forget = function() world.forgotten = world.forgotten + 1 end }
@@ -95,6 +96,17 @@ helpers.describe("clipboard history menu (Linux)", function()
 			helpers.assert_eq((pcall(row_of, world.build(), sentence)), false, "said only when it is so")
 			world.refusal = "no watcher"
 			helpers.assert_true(row_of(world.build(), sentence).disabled == true)
+		end)
+	end)
+
+	helpers.it("says when the desktop does not name the active application", function()
+		with_menu(function(world, I18n)
+			local sentence = I18n.get("menu.clipboard_history.unnamed")
+			helpers.assert_eq((pcall(row_of, world.build(), sentence)), false, "said only when it is so")
+			world.unnamed = true
+			helpers.assert_true(row_of(world.build(), sentence).disabled == true)
+			world.refusal = "no watcher"
+			helpers.assert_eq((pcall(row_of, world.build(), sentence)), false, "nothing is kept: only that is said")
 		end)
 	end)
 

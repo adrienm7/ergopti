@@ -1097,11 +1097,17 @@ const OPENS_SUBMENU = {
 	// options, both lists of runtime rows, on the three drivers.
 	keep_awake: 'keep_awake_menu',
 	// The history of what was copied, declared 2026-12-29 on the three drivers.
-	// Its last rows, on Linux, say when the desktop does not tell what is copied.
+	// Its last rows, on Linux, say what the desktop does not tell: the copies, or the active application.
 	clipboard_history: [
 		'clipboard_history_menu',
 		{
 			menu: 'clipboard_history_unwatched_rows',
+			platforms: ['linux'],
+			kind: 'compose',
+			native_sources: { linux: 'linux/clipboard/ui/menu_history.lua' }
+		},
+		{
+			menu: 'clipboard_history_unnamed_rows',
 			platforms: ['linux'],
 			kind: 'compose',
 			native_sources: { linux: 'linux/clipboard/ui/menu_history.lua' }

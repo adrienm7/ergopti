@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "كل الصور معًا",
 	"menu.clipboard_history.clean_links": "لصق الروابط بدون معلومات التتبع",
 	"menu.clipboard_history.usage": "المساحة المستخدمة: العناصر {1}، الأحرف {2}، الصور {3} م.ب",
+	"menu.clipboard_history.unnamed": "سطح المكتب هذا لا يحدد التطبيق النشط: قد تُحفظ كلمة مرور نُسخت من مدير كلمات المرور",
 	"menu.clipboard_history.unwatched": "سطح المكتب هذا لا يسمح لـ {@app} برؤية ما يُنسخ: لا يُحفظ أي شيء جديد",
 	"menu.clipboard_history.value.minute": "دقيقة واحدة",
 	"menu.clipboard_history.value.ten_minutes": "10 دقائق",

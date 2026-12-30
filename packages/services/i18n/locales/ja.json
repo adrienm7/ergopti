@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "すべての画像の合計",
 	"menu.clipboard_history.clean_links": "リンクを追跡情報なしで貼り付ける",
 	"menu.clipboard_history.usage": "使用量：{1} 項目、{2} 文字、画像 {3} MB",
+	"menu.clipboard_history.unnamed": "このデスクトップでは、使用中のアプリがわかりません。パスワードマネージャーでコピーしたパスワードが保存されることがあります",
 	"menu.clipboard_history.unwatched": "このデスクトップでは、コピーした内容を {@app} が読み取れません。新しい内容は保存されません",
 	"menu.clipboard_history.value.minute": "1 分",
 	"menu.clipboard_history.value.ten_minutes": "10 分",

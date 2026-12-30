@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Všechny obrázky dohromady",
 	"menu.clipboard_history.clean_links": "Vkládat odkazy bez sledovacích prvků",
 	"menu.clipboard_history.usage": "Využité místo: položky {1}, znaky {2}, obrázky {3} MB",
+	"menu.clipboard_history.unnamed": "Toto prostředí neříká, která aplikace je aktivní: heslo zkopírované ve správci hesel se může uložit",
 	"menu.clipboard_history.unwatched": "Toto prostředí nedovoluje aplikaci {@app} vidět, co se kopíruje: nic nového se neukládá",
 	"menu.clipboard_history.value.minute": "1 minuta",
 	"menu.clipboard_history.value.ten_minutes": "10 minut",

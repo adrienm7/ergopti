@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Tutte le immagini insieme",
 	"menu.clipboard_history.clean_links": "Incolla i link senza i loro tracciatori",
 	"menu.clipboard_history.usage": "Spazio usato: {1} voci, {2} caratteri, {3} MB di immagini",
+	"menu.clipboard_history.unnamed": "Questo desktop non dice quale applicazione è attiva: una password copiata in un gestore di password può essere conservata",
 	"menu.clipboard_history.unwatched": "Questo desktop non permette a {@app} di vedere ciò che viene copiato: non si conserva nulla di nuovo",
 	"menu.clipboard_history.value.minute": "1 minuto",
 	"menu.clipboard_history.value.ten_minutes": "10 minuti",

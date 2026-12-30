@@ -3418,6 +3418,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Todas las imágenes juntas",
 	"menu.clipboard_history.clean_links": "Pegar los enlaces sin sus rastreadores",
 	"menu.clipboard_history.usage": "Espacio usado: {1} entradas, {2} caracteres, {3} MB de imágenes",
+	"menu.clipboard_history.unnamed": "Este escritorio no indica qué aplicación está activa: una contraseña copiada en un gestor de contraseñas puede quedar guardada",
 	"menu.clipboard_history.unwatched": "Este escritorio no permite que {@app} vea lo que se copia: no se guarda nada nuevo",
 	"menu.clipboard_history.value.minute": "1 minuto",
 	"menu.clipboard_history.value.ten_minutes": "10 minutos",

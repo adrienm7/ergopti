@@ -47,7 +47,8 @@ local LOCK_TIMEOUT_MS = Timings.ms("adapters", "clipboard_history_lock_timeout_m
 -- The user's session on the seat, then what logind says of its lock.
 local LOCK_COMMAND = '@{loginctl} show-session "$(@{loginctl} show-user USER -p Display --value)" -p LockedHint --value'
 
--- What runs: { service, files, rules, foreground, recorder?, refusal?, away, clean, applied }.
+-- What runs: { service, files, rules, foreground, recorder?, refusal?, away, clean, applied,
+-- app_named, app_missed, on_notice, noticed }.
 local _run = nil
 -- Told of each change while the window is open.
 local _observer = nil
@@ -62,6 +63,15 @@ local _observer = nil
 -- ======================================
 -- ======================================
 
+--- Asks for the menu to be drawn again when what it warns of changed: it is
+--- drawn on request only, and too costly to draw at each copy.
+local function tell_notice()
+	local notice = M.refusal() and "unwatched" or M.names_no_app() and "unnamed" or nil
+	if notice == _run.noticed then return end
+	_run.noticed = notice
+	_run.on_notice()
+end
+
 --- The last part of an application's identity, for a person: its name.
 local function label_of(app)
 	return app:match("([^%.]+)$") or app
@@ -72,6 +82,8 @@ end
 local function place()
 	local app, title = _run.foreground()
 	app = app or ""
+	if app == "" then _run.app_missed = true else _run.app_named = true end
+	tell_notice()
 	-- An unanswered field check is not « no password »: it is kept as a sensitive copy.
 	local verdict = require("platform.focus.secure_field_detector").getVerdict()
 	return { app = app, label = label_of(app), secure = app ~= "" and SecureApps.is_secure_app(PLATFORM, app),
@@ -136,7 +148,8 @@ end
 local function stop_watching()
 	Watch.stop()
 	if _run.recorder then _run.recorder:stop() end
-	_run.recorder, _run.watching = nil, false
+	_run.recorder, _run.watching, _run.refusal = nil, false, nil
+	tell_notice()
 end
 
 local function start_watching()
@@ -153,8 +166,10 @@ local function start_watching()
 			run.refusal = reason
 			if run.recorder then run.recorder:stop() end
 			run.recorder = nil
+			tell_notice()
 		end,
 	})
+	tell_notice()
 end
 
 --- Whether two readings of the settings say the same.
@@ -225,7 +240,8 @@ end
 
 --- Starts the history.
 --- @param opts table { foreground = fn() -> application id or nil, window title or nil,
----   paused = fn() -> whether the driver is paused, keys? = the key's port, for tests }
+---   paused = fn() -> whether the driver is paused, on_notice = fn() called when what
+---   the menu warns of changed (refusal, names_no_app), keys? = the key's port, for tests }
 function M.start(opts)
 	if _run then error("the clipboard history is already started", 2) end
 	Logger.start(LOG, "Starting the clipboard history…")
@@ -233,7 +249,8 @@ function M.start(opts)
 	local files = Files.new({ folder = M.folder(), pictures = Service.PICTURES, cipher = Cipher.new })
 	local keys = opts.keys or require("clipboard.adapters.history_key").new()
 	Settings.refresh()
-	_run = { rules = rules, files = files, foreground = opts.foreground, paused = opts.paused, away = false, watching = false,
+	_run = { rules = rules, files = files, foreground = opts.foreground, paused = opts.paused,
+		on_notice = opts.on_notice, away = false, watching = false,
 		service = new_service(rules, files, keys) }
 	_run.service:start()
 	apply()
@@ -261,6 +278,14 @@ end
 --- Why nothing new is recorded although the history is on.
 --- @return string|nil reason
 function M.refusal() return _run and _run.refusal or nil end
+
+--- Whether a copy was made while the desktop has never named an application: a
+--- password manager that marks nothing is then not recognized. One name is
+--- enough to say that the desktop does, since an empty screen has none either.
+--- @return boolean
+function M.names_no_app()
+	return _run ~= nil and _run.watching and _run.app_missed == true and not _run.app_named
+end
 
 --- Tells the open window of each change; nil when it closes.
 --- @param fn function|nil
