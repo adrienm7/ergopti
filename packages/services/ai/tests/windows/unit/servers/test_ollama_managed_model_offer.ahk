@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -40,6 +42,8 @@ class _G4B_OfferFixture extends _G4B_Fixture {
 		this.OfferPort := Map("confirm", ObjBindMethod(this, "OfferConfirm"), "notify", ObjBindMethod(this, "OfferNotify"))
 		_LLM_LocalModelOfferPort := this.OfferPort
 		this.Failure := LLM_LocalModelFailure(this.Model, LLM_OllamaRequestOrigin())
+		; The flow's session timer sees a changed source by itself: these cases are about the offer.
+		TestTimersHold(SetTimer, true)
 	}
 	ChangeSource() {
 		global _LLM_ManagedBootstrap, _LLM_LocalModelOfferPort, LLM_OLLAMA_BASE_URL
@@ -74,6 +78,7 @@ class _G4B_OfferFixture extends _G4B_Fixture {
 		global _LLM_ManagedBootstrap, _LLM_LocalModelOfferPort, _LLM_LocalModelNotified, _LLM_LocalModelAsking
 		try this.Close()
 		finally {
+			TestTimersHold(SetTimer, false)
 			_LLM_ManagedBootstrap := this.OfferSaved[1]
 			_LLM_LocalModelOfferPort := this.OfferSaved[2]
 			_LLM_LocalModelNotified := this.OfferSaved[3]

@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -30,11 +32,34 @@ _LNEO_Setup() {
 	State.BeginCalls := []
 	State.CommitSwapCalls := []
 	State.AbortSwapCalls := []
+	_LNEO_HoldTimers(true)
 	return State
+}
+
+; Each case calls the owner's service itself: on a slow host its real timer came between
+; two steps and consumed what the next one checks. A case about a timer lets it run
+; (_LNEO_AwaitTimers). A teardown without its setup releases nothing.
+_LNEO_HoldTimers(Hold) {
+	static Holding := false
+	if Hold != Holding
+		TestTimersHold(SetTimer, Holding := Hold)
+}
+
+; Lets timers run until Ready, then for QuietMs in which nothing more may come.
+_LNEO_AwaitTimers(Ready, QuietMs := 0) {
+	TestTimersAwait(Wait)
+	Wait() {
+		Started := A_TickCount
+		while !Ready() && !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
+			Sleep(5)
+		if QuietMs
+			Sleep(QuietMs)
+	}
 }
 
 _LNEO_Teardown() {
 	global _TooltipActiveSurface
+	_LNEO_HoldTimers(false)
 	try LLM_NavEventOwner_Stop(false, true)
 	_TooltipActiveSurface := 0
 	_LNEO_LetReportsOut()

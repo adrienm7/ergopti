@@ -281,9 +281,9 @@ _TDCO_PauseCancels() {
 		Worker := _TDCO_Started(Install)
 		_Updater_MonitorStagingWorker()
 		AssertEqual(0, Worker.Ended, "a running driver lets its download go on")
-		Suspend(1)
+		; The worker's own timer would see the pause first.
 		try
-			Log := UpdaterLog_Of(_Updater_MonitorStagingWorker)
+			Log := UpdaterLog_Of(() => (Suspend(1), _Updater_MonitorStagingWorker()))
 		finally
 			Suspend(0)
 		AssertContains(Log, "[ERROR] [Updater] Update transaction synchronously aborted on suspend entry.`n")

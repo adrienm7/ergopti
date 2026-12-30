@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 ; Registers one row in a private menu and returns its identity.
 _DCB_Row(Menus, Callback, CheckedFn := 0, Label := "row") {
 	global _MenuDispatchTokens
@@ -133,10 +135,11 @@ _DCB_WmCommand(Menus) {
 	_OnMenuCommandWmCommand(Id | 0x10000, 0, 0x111, 0)
 	_OnMenuCommandWmCommand(Id + 500, 0, 0x111, 0)
 	AssertEqual(0, _MenuDispatchClickSequences.Count, "controls, accelerators and unknown ids are ignored")
-	_OnMenuCommandWmCommand(Id, 0, 0x111, 0)
-	AssertEqual(1, _MenuDispatchClickSequences[Id])
-	_OnMenuCommandWmCommand(Id, 0, 0x111, 0)
-	AssertEqual(2, _MenuDispatchClickSequences[Id], "each click has its own sequence")
+	; Both clicks come before the retry of the first one.
+	TestTimersHeld(() => (_OnMenuCommandWmCommand(Id, 0, 0x111, 0),
+		AssertEqual(1, _MenuDispatchClickSequences[Id]),
+		_OnMenuCommandWmCommand(Id, 0, 0x111, 0),
+		AssertEqual(2, _MenuDispatchClickSequences[Id], "each click has its own sequence")))
 	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 	while !_MenuDispatchBypassedClicks.Has(Id) && A_TickCount < Deadline
 		Sleep(5)

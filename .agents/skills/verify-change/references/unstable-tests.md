@@ -11,13 +11,17 @@ npm run stress:tests -- --suite=linux --seed=<printed seed>        # the same ro
 ```
 
 `--shuffle=<seed>` on `run.lua`, `run_all.ahk` and `run-ahk-wine-suite.cjs`
-replays one order. A test that varies has a cause to repair, in the test or in
+replays one order. For Lua it also orders the text keys that `pairs` gives a test
+file, which each process draws anew: a table of actions where one prepares the next
+is walked with `ipairs` or a sorted list. A test that varies has a cause to repair, in the test or in
 the product (a worker once answered twice when its poll timer met its cleanup):
 never a longer limit without a reason, a retry or a skip.
 
 `find-unstable-tests.cjs` (always run) refuses new waits with a short literal
-deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout and
-unseeded randomness; its counts only go down. Judge a cost by counting the work,
+deadline, wall-clock budgets, fixed sleeps and ports, writes in the checkout,
+unseeded randomness and a receipt read as soon as its name exists (its publisher or a
+scanner still holds it, and Windows refuses the read: `TestReadPublished`, or
+`TestAwaitReceipt` in a fixture without the suite); its counts only go down. Judge a cost by counting the work,
 or by a ratio on the same machine (`TestCostRatio`, `tools/test/lib/cost-ratio.cjs`).
 
 Every complete run of CI does this for the four suites (`unstable-tests.yml`) and
@@ -45,6 +49,20 @@ To find who broke a Windows test in one order, give the red line and the seed:
 smaller and smaller sets of the tests before it and prints the ones that are
 enough. For Lua, replay the batch with the printed seed and evaluate the broken
 condition after each test: the first test where it holds is the one that left it.
+
+A Windows test that is red under load only is replayed with
+`ERGOPTI_TEST_PACE_MS=70 node tools/test/run-ahk-wine-suite.cjs --files=<list>`: each
+check waits 70 ms first, so a timer of the driver due 50 ms later comes due between two
+steps every time. The test answers for that timer (a double of the function that arms
+it), it does not run faster than it. `UpdaterLog_Of` holds every timer back during the
+call it listens to, except while that call waits for one (`TestTimersAwait`).
+« It has not run yet », right after a short timer is armed, is held the same way:
+`TestTimersHeld(() => (<arm>, <check>))`; the timer runs once the last step is done. The
+pause is itself a `Sleep`: a case that counts the driver's own sleeps is red for that alone.
+
+A short real budget (`LLM_REMOTE_TIMEOUT_MS := 250`) is spent by the checks that come before
+the deadline. `TestWholeBudget()` keeps it whole until its `Release()`, called where the
+wait for the deadline begins.
 
 A wait has one of three bounds:
 
