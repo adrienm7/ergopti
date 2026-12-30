@@ -71,6 +71,8 @@ test('a path written from the root of its own tree climbs only when it did or ha
 	assert.equal(spell({ ...shared, old: '../_shared/b/a/x.json' }), '../_shared/b/x.json');
 	assert.equal(spell({ ...shared, old: '../linux/a/x.json' }), '../_shared/b/x.json');
 	assert.equal(spell({ ...shared, old: '../_shared/b' }), '../_shared/b/x.json');
+	// A climb that ends below another tree cannot lead to the target.
+	assert.equal(spell({ ...shared, old: '../linux/a/../x.json' }), '../_shared/b/x.json');
 	const lead = '%A_ScriptDir%/';
 	const script = { ...root, lead, old: `${lead}../macos/a/x.lua` };
 	assert.equal(spell(script), `${lead}../macos/b/c/x.lua`);

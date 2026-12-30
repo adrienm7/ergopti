@@ -346,9 +346,9 @@ function dropCoveredScopeLines(text, rows) {
 		if (!own) return;
 		let from = i;
 		while (!edge(lines[from - 1])) from--;
-		let to = i;
-		while (!edge(lines[to + 1])) to++;
-		const covered = lines.slice(from, to + 1).some((neighbor, at) => {
+		let end = i + 1;
+		while (!edge(lines[end])) end++;
+		const covered = lines.slice(from, end).some((neighbor, at) => {
 			const other = folderOf(neighbor);
 			if (!other || other[1] !== own[1] || other[4] !== own[4]) return false;
 			if (other[3] !== own[3]) return own[3].startsWith(`${other[3]}/`);
@@ -618,7 +618,7 @@ function checkAll(map, plan) {
 	const targets = [...map.values()].filter(Boolean);
 	const again = Plan.moveMap(targets).map;
 	const twice = [...again].filter(([o, t]) => o !== t);
-	if (twice.length > 0)
+	if (twice.length)
 		problems.push(
 			`${twice.length} path(s) the rules would move a second time, e.g. ${twice[0].join(' -> ')}`
 		);
@@ -777,8 +777,9 @@ function main() {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
 		const next = followGuardNeedles(text, (reader) => rewritten.get(readerFile(reader)) || null);
-		if (next !== text) fs.writeFileSync(abs, next);
-		return next !== text;
+		if (next === text) return false;
+		fs.writeFileSync(abs, next);
+		return true;
 	});
 	const finalRepo = new Map(
 		[...stepMap].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])

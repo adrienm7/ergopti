@@ -220,6 +220,7 @@ test('a guard that quotes a rewritten reader quotes its new text', (t) => {
 	// A reader is written from the folder the bundle takes, or from the repository.
 	const staged = (treePath) => at(treePath).replace(/^apps\//, '');
 	const own = rel('tools.lint', 'read.sh');
+	const plain = rel('tools.test', 'test-plain.cjs');
 	const repo = plantDrivers(t, {
 		[own]: `cd ${at('linux')} && lua -e 'require("infra.logger")'\n`,
 		[guard]: [
@@ -228,7 +229,8 @@ test('a guard that quotes a rewritten reader quotes its new text', (t) => {
 			entry(`repo:${own}`, 'infra.logger'),
 			entry('elsewhere.lua', 'infra.logger')
 		].join('\n'),
-		[rel('tools.test', 'test-other.cjs')]: 'const needles = 1;\n'
+		// This one names nothing that moves: only the text it quotes changes.
+		[plain]: entry(staged('linux/main.lua'), 'infra.log_sink')
 	});
 	const run = repo.apply(['core/logger', '--apply']);
 	assert.equal(run.status, 0, run.stderr);
@@ -239,7 +241,9 @@ test('a guard that quotes a rewritten reader quotes its new text', (t) => {
 		entry('elsewhere.lua', 'infra.logger')
 	]);
 	assert.equal(repo.git('diff', '--name-only'), '', 'the guard is staged too');
-	assert.match(repo.git('status', '--porcelain'), new RegExp(`^M  ${guard}$`, 'm'));
+	assert.equal(repo.read(plain), entry(staged('linux/main.lua'), 'core.logger.log_sink'));
+	for (const file of [guard, plain])
+		assert.match(repo.git('status', '--porcelain'), new RegExp(`^M  ${file}$`, 'm'));
 });
 
 test('every form of an include still names its file after the script moved', (t) => {
@@ -279,6 +283,7 @@ test('a test the maintainer is changing is neither rewritten nor staged with the
 
 test('a dry run spells a folder from the base it was written with, and says what is retired', (t) => {
 	const module = 'linux/modules/metrics';
+	const tool = rel('tools', 'x.cjs');
 	const repo = plantDrivers(t, {
 		[at(`${module}/store.lua`)]: 'return 1\n',
 		[at(`${module}/other.lua`)]: 'return 1\n',
@@ -287,11 +292,15 @@ test('a dry run spells a folder from the base it was written with, and says what
 		[at('linux/modules/llm/a.lua')]: 'return 1\n',
 		[at('linux/modules/llm/b.lua')]: 'return 1\n',
 		[at('linux/modules/old/README.md')]: 'old\n',
-		[NOTES]: `In ${module} and linux/modules/llm, not ${at('linux/modules/old/README.md')}.\n`
+		[NOTES]: `In ${module} and linux/modules/llm, not ${at('linux/modules/old/README.md')}.\n`,
+		[tool]: "walk('linux/modules/llm');\n"
 	});
 	const rows = (step) => lines(repo.apply([step])).filter((line) => line.includes(' -> '));
 	assert.deepEqual(rows('metrics'), [`  ${NOTES}: ${module} -> linux/metrics`]);
-	assert.deepEqual(rows('ai'), [`  ${NOTES}: linux/modules/llm -> linux/ai`]);
+	assert.deepEqual(rows('ai'), [
+		`  ${NOTES}: linux/modules/llm -> linux/ai`,
+		`  ${tool}: linux/modules/llm -> linux/ai`
+	]);
 	assert.deepEqual(rows('modules'), [
 		`  ${NOTES}: ${at('linux/modules/old/README.md')} -> (retired)`
 	]);
