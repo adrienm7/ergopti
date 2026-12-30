@@ -25,6 +25,9 @@
  *    naming its own path (after a shebang), which the convention lint demands,
  *    and a workflow or action step's `uses: ./…`, which GitHub reads only as a
  *    literal path.
+ * 3. A folder the repository no longer has and whose name is one common word (src,
+ *    static) is a path only after the repository's own folder: elsewhere it is the
+ *    folder of an older release, of another project or of a package.
  * ==============================================================================
  */
 
@@ -155,10 +158,11 @@ const hopsOf = (text, depth) =>
  * @param {string[]} values Every root, anchor and former path, POSIX.
  * @param {string[]} roots The root folders that bound a hop, POSIX.
  * @param {string[]} independent Folders with their own module roots (packages).
- * @param {{rooted?: boolean}} [options] Whether to find the rooted paths too.
+ * @param {{rooted?: boolean, former?: string[]}} [options] Whether to find the rooted
+ *   paths too, and the folders the repository no longer has.
  * @returns {(rel: string, text: string) => Hit[]} The hits, in the order of the text.
  */
-function makeFinder(values, roots, independent, { rooted = false } = {}) {
+function makeFinder(values, roots, independent, { rooted = false, former = [] } = {}) {
 	const patterns = valuePatterns(values, rooted ? '?' : '');
 	const rootsByLength = [...roots].sort((a, b) => b.length - a.length);
 
@@ -172,10 +176,12 @@ function makeFinder(values, roots, independent, { rooted = false } = {}) {
 			.filter((s) => s && s !== '.').length;
 	};
 
+	const gone = new Set(former.filter((folder) => !folder.includes('/')));
+
 	/** The slash paths, and the rooted ones when they are asked for. */
 	const slashes = (text, pattern) =>
 		[...text.matchAll(pattern)].flatMap((m) => {
-			if (leads(text, m.index)) return [hit('slash', m)];
+			if (leads(text, m.index)) return gone.has(m[0]) ? [] : [hit('slash', m)];
 			return rooted && followsRoot(text, m) ? [hit('rooted', m)] : [];
 		});
 
@@ -219,4 +225,17 @@ function manifestValues(manifest, ids) {
 	return [...Object.values(ids), ...Object.values(manifest.former).flat()];
 }
 
-module.exports = { isWritten, makeFinder, manifestValues, tally };
+/**
+ * The folders a manifest used to define and that no id names today.
+ * @param {{former: Record<string, string|string[]>}} manifest The paths manifest.
+ * @param {Record<string, string>} ids Its resolved ids.
+ * @returns {string[]}
+ */
+function formerFolders(manifest, ids) {
+	const current = new Set(Object.values(ids));
+	return Object.values(manifest.former)
+		.flat()
+		.filter((folder) => !current.has(folder));
+}
+
+module.exports = { formerFolders, isWritten, makeFinder, manifestValues, tally };

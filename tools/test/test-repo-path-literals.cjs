@@ -77,6 +77,11 @@ function selfTest() {
 		'see https://github.com/owner/repo/tree/dev/docs/x'
 	].join('\n');
 	assert.deepEqual(count('apps/ergoptia/src/windows/a/b/c.ahk', clean), {});
+	// A folder of an older release counts only after the repository's own folder.
+	const older = "'static/x.css', './src/error.ts', `${file}/src/x`";
+	assert.deepEqual(count('zz.cjs', older), {});
+	const rooted = "path.join(ROOT, 'static', 'x'), `${ROOT}/src/x`"; // move-folder: history
+	assert.deepEqual(count('zz.cjs', rooted), { piecewise: 1, rooted: 1 });
 	// The first-line header naming the file itself is required, after a shebang
 	// too; a header naming another file, or the same line further down, counts.
 	// The planted paths are built from the manifest, so this file holds none.

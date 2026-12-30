@@ -32,7 +32,9 @@ All generated files are registered in `tools/build/generators.cjs`, so
 
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
   backslash and piecewise forms of every root and anchor, also after a root
-  variable: `"$ROOT/…"`) and `../` chains that climb out of the file's root. Baseline:
+  variable: `"$ROOT/…"`) and `../` chains that climb out of the file's root. A folder
+  the repository no longer has and whose name is one common word (`src`, `static`)
+  counts only after a root variable. Baseline:
   `tools/lint/baselines/repo-path-literal-baseline.json`.
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The

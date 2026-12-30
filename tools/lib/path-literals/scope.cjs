@@ -15,7 +15,7 @@
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { allOutputs } = require('../../build/generators.cjs');
-const { makeFinder, manifestValues } = require('./hits.cjs');
+const { formerFolders, makeFinder, manifestValues } = require('./hits.cjs');
 const { withoutHistory } = require('./history.cjs');
 
 const { manifest, ids, rel } = repoPaths;
@@ -56,7 +56,7 @@ const finder = (options) => {
 		manifestValues(manifest, ids),
 		Object.keys(manifest.roots).map((id) => ids[id]),
 		manifest.independent_projects,
-		options
+		{ ...options, former: formerFolders(manifest, ids) }
 	);
 	return (rel, text) => find(rel, withoutHistory(rel, text));
 };
