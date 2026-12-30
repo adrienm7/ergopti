@@ -107,6 +107,52 @@ helpers.describe("text sender restore: a retry that cannot be armed", function()
 	end)
 end)
 
+helpers.describe("text sender restore: a retry refused while another paste is asked", function()
+	helpers.it("refuses the next paste while the copy it would lose is still not given back", function()
+		with_sender(function(sender, world)
+			paste(sender, world)
+			-- The application's time to read the paste ends while the timer is refused.
+			world.hooks.after = function() world.now = world.now + DELAY; return no_timer() end
+			world.fire_timers(0)
+			helpers.assert_eq({ #world.deferred, world.restores }, { 1, 0 })
+			world.hooks = { restore = answers_false }
+			world.run_deferred()
+			helpers.assert_eq(sender.send("next", CLIPBOARD), false)
+			helpers.assert_eq({ world.text(), world.payloads }, { "payload", { "payload" } })
+			world.hooks = {}
+			world.fire_timers(DELAY)
+			assert_given_back(world)
+		end)
+	end)
+
+	helpers.it("is armed at the second attempt when each way refuses one more time", function()
+		with_sender(function(sender, world)
+			world.hooks = { restore = answers_false, after = no_timer, defer = answers_false }
+			helpers.assert_eq(sender.send("one", CLIPBOARD), false)
+			helpers.assert_eq({ world.text(), world.borrowed() }, { "one", true })
+			world.hooks.after = function() world.hooks.after = nil; return no_timer() end
+			world.hooks.defer = function() world.hooks.defer = nil; return false end
+			helpers.assert_eq(sender.send("two", CLIPBOARD), false)
+			world.hooks = {}
+			world.fire_timers(DELAY)
+			world.run_deferred()
+			assert_given_back(world, "the copy comes back without another paste")
+		end)
+	end)
+
+	helpers.it("gives the user's copy back first when a paste is asked while this one is armed", function()
+		with_sender(function(sender, world)
+			world.hooks.after = function()
+				world.hooks.after = nil
+				helpers.assert_eq(sender.send("inner", CLIPBOARD), true)
+				return no_timer()
+			end
+			sender.send("outer", CLIPBOARD)
+			helpers.assert_eq({ world.restores >= 1, world.payloads }, { true, { "outer", "inner" } })
+		end)
+	end)
+end)
+
 helpers.describe("text sender restore: a timer that is not released", function()
 	helpers.it("gives the copy back itself and refuses the paste that could not cancel it", function()
 		with_sender(function(sender, world)

@@ -106,6 +106,13 @@ helpers.describe("png format: what is read", function()
 		assert_pixels(png({ tail = chunk("IEND", "") .. "bytes appended by a tool" }), "10,20", "nothing is read past the end")
 	end)
 
+	helpers.it("passes over a chunk longer than three bytes count", function()
+		-- Its checksum is not read, and computing one over 16 MiB would take seconds.
+		local size = 2 ^ 24
+		local long = be32(size) .. "zzZz" .. string.rep("\0", size) .. "\0\0\0\0"
+		assert_pixels(png({ idat = long .. chunk("IDAT", stored("\0\10\20")) }), "10,20", "a long note of another program")
+	end)
+
 	helpers.it("accepts a picture that fills its pixel bound exactly", function()
 		helpers.assert_true(Codec.decode_gray(png({}), 2) ~= nil)
 		assert_unreadable(png({}), "one pixel over the bound", 1)

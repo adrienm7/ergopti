@@ -449,6 +449,7 @@ var LayoutEditorPage = (function () {
 	 */
 	function mount(root, host) {
 		const data = LAYER_EDITOR_DATA;
+		const view = LayoutEditorView.create();
 		const state = {
 			history: LayoutEditorModel.createHistory(
 				LayoutSourceIO.create('my_layout', tl('default_name'))
@@ -497,8 +498,8 @@ var LayoutEditorPage = (function () {
 			// The board drawn: ISO, ANSI, JIS or ABNT geometry (the source itself is
 			// described on ISO); null follows the source's physical.keyboard.
 			board: null,
-			// A mapping copied with « Copy », pasted on another key.
-			clipboard: null,
+			// A mapping copied: undefined before any copy, null for an empty key's.
+			clipboard: undefined,
 			// Sticker size: null fits the page, a number is the key size in millimetres.
 			stickerMm: null,
 			// Layers printed on each sticker (null: the four usual levels the source has),
@@ -691,7 +692,7 @@ var LayoutEditorPage = (function () {
 		/**
 		 * Commits the edit of the focused field, if any: a field commits on blur, and its
 		 * change must apply to the document it was typed in, before that document is
-		 * replaced or its node leaves the page.
+		 * replaced or its node leaves the page. Any other control keeps the focus.
 		 */
 		function commitFocused() {
 			const focused = document.activeElement;
@@ -699,7 +700,7 @@ var LayoutEditorPage = (function () {
 				focused &&
 				focused !== root &&
 				root.contains(focused) &&
-				typeof focused.blur === 'function'
+				ERGOPTI_EDIT_HISTORY.inTextField(focused)
 			)
 				focused.blur();
 		}
@@ -2112,14 +2113,14 @@ var LayoutEditorPage = (function () {
 
 		/** A layer's name as its tab shows it: a usual level by its name, another by its modifiers. */
 		function layerName(layer) {
-			const level = LayoutSourceIO.LEVEL_LAYERS.find((each) => levelLayer(each) === layer);
+			const level = LayoutEditorView.levelOf(layer.id, LayoutSourceIO.LEVEL_LAYERS, levelLayer);
 			return level ? tl(`fill.level.${level.id}`) : layerLabel(layer);
 		}
 
 		/**
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
-		 * an action, a chord, or « disabled ».
+		 * an action, a chord, a repeat or magic key, or « disabled ».
 		 */
 		function spokenMapping(mapping) {
 			const kind = LayoutEditorModel.kindOf(mapping);
@@ -2128,6 +2129,7 @@ var LayoutEditorPage = (function () {
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
 			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
 
@@ -2152,7 +2154,7 @@ var LayoutEditorPage = (function () {
 		 * does on every layer, or its shortcut overrides in the shortcut view.
 		 */
 		function keyAccessibleName(key, shown, where, shortcutText) {
-			const named = key.character || keyName(key.code) === key.code ? '' : keyName(key.code);
+			const named = key.character ? '' : keyName(key.code);
 			const parts = [named && !shown.includes(named) ? named : '', where]
 				.filter(Boolean)
 				.join(', ');
@@ -2416,11 +2418,12 @@ var LayoutEditorPage = (function () {
 							.filter((c) => c.checked)
 							.map((c) => c.value);
 						const id = idInput.value.trim();
+						const before = doc();
 						apply(
 							(d) => LayoutEditorModel.addLayer(d, id, required, []),
 							step('edit_history.step.add_level', { level: id })
 						);
-						if (doc().layers.some((l) => l.id === id)) showLayer(id);
+						if (doc() !== before) showLayer(id);
 					}
 				})
 			]);
@@ -2691,8 +2694,9 @@ var LayoutEditorPage = (function () {
 			});
 		}
 
-		/** What a mapping types, in words, for the differences table. */
-		function differenceCell(d, mapping) {
+		/** What one side of a difference types, in words, for the differences table. */
+		function differenceCell(d, change, own) {
+			const mapping = LayoutEditorView.typedMapping(d, change, own);
 			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
@@ -2727,10 +2731,7 @@ var LayoutEditorPage = (function () {
 			const found = LayoutEditorModel.differences(before, now);
 			// A layer by its level's name when the layout shown has it, else by its modifiers.
 			const layerTitle = (d, id) => {
-				const level = LayoutSourceIO.LEVEL_LAYERS.find((each) => {
-					const layer = levelLayer(each);
-					return layer !== null && layer.id === id;
-				});
+				const level = LayoutEditorView.levelOf(id, LayoutSourceIO.LEVEL_LAYERS, levelLayer);
 				if (level && d === now) return tl(`fill.level.${level.id}`);
 				const layer = (d.layers || []).find((entry) => entry.id === id);
 				return layer ? layerLabel(layer) : id;
@@ -2744,8 +2745,8 @@ var LayoutEditorPage = (function () {
 					el('td', {
 						text: change.scope === 'all' ? layer : `${layer} (${tl(`scope.${change.scope}`)})`
 					}),
-					el('td', { text: differenceCell(before, change.before) }),
-					el('td', { text: differenceCell(now, change.after) })
+					el('td', { text: differenceCell(before, change, change.before) }),
+					el('td', { text: differenceCell(now, change, change.after) })
 				]);
 			});
 			return el('section', { class: 'le-version-diff', id: 'le-version-diff' }, [
@@ -3049,7 +3050,7 @@ var LayoutEditorPage = (function () {
 		function clipboardKey(event, code) {
 			if (!editableLayer() || !(event.ctrlKey || event.metaKey)) return;
 			if (event.key === 'c') copyMapping(code);
-			else if (event.key === 'v') pasteMapping(code);
+			else if (event.key === 'v' && state.clipboard !== undefined) pasteMapping(code);
 			else return;
 			event.preventDefault();
 		}
@@ -3430,9 +3431,10 @@ var LayoutEditorPage = (function () {
 		// ============================
 
 		function mappingEditor(code) {
+			const draft = view.keyDraft([doc(), code, state.layer, state.platform]);
 			const found = currentMapping(code);
 			const mapping = found ? found.mapping : null;
-			let kind = mapping ? LayoutEditorModel.kindOf(mapping) : 'none';
+			let kind = draft.kind || (mapping ? LayoutEditorModel.kindOf(mapping) : 'none');
 			const area = el('div', { class: 'le-mapping-fields' });
 			const deadOptions = (doc().dead_keys || []).map((d) => [d.id, d.name || d.id]);
 			const actionOptions = Object.keys(data.actions).map((id) => [id, actionLabel(id)]);
@@ -3535,7 +3537,8 @@ var LayoutEditorPage = (function () {
 								)
 						}),
 						el('p', { class: 'le-note', text: tl('magic.note') }),
-						magicTableList()
+						// append() writes a null as the word « null »: a layout may have no table.
+						...(tables.length ? [magicTableList()] : [])
 					);
 					// The rules of a table the layout already has; a new one gets
 					// its rules once Apply has placed the key that names it.
@@ -3544,6 +3547,8 @@ var LayoutEditorPage = (function () {
 				}
 			}
 			showFields();
+			const inputs = { ...fields, repeatOwnText, magicTable, magicOwnText };
+			draft.keep(() => kind, area, inputs, sendModifiers);
 			const kindSelect = select(
 				MAPPING_CHOICES.concat(CONTEXT_KINDS).map((choice) => [choice, tl(`kind.${choice}`)]),
 				kind,
@@ -3633,7 +3638,7 @@ var LayoutEditorPage = (function () {
 					type: 'button',
 					id: 'le-paste',
 					text: tl('btn.paste'),
-					disabled: state.clipboard === null,
+					disabled: state.clipboard === undefined,
 					onclick: () => pasteMapping(code)
 				}),
 				swapControl(code, keyOptions),
@@ -3646,12 +3651,10 @@ var LayoutEditorPage = (function () {
 		 * key names it (they are independent of the keys).
 		 */
 		function magicTableList() {
-			const tables = doc().magic || [];
-			if (tables.length === 0) return null;
 			return el(
 				'ul',
 				{ class: 'le-magic-tables-list', id: 'le-magic-tables-list' },
-				tables.map((entry) => {
+				doc().magic.map((entry) => {
 					const used = LayoutEditorModel.references(doc(), 'magic', entry.id).length > 0;
 					return el('li', {}, [
 						entry.id,
@@ -4850,17 +4853,10 @@ var LayoutEditorPage = (function () {
 				);
 				return el('section', { class: 'le-panel', id: 'le-fill' }, parts);
 			}
-			const source = select(
+			const [source, level] = view.fillSelects(
+				select,
 				state.fillSources.map((entry) => [entry.id, entry.name]),
-				null,
-				() => {},
-				{ id: 'le-fill-source' }
-			);
-			const level = select(
-				FILL_LEVELS.map((id) => [id, tl(`fill.level.${id}`)]),
-				FILL_LEVELS[0],
-				() => {},
-				{ id: 'le-fill-level' }
+				FILL_LEVELS.map((id) => [id, tl(`fill.level.${id}`)])
 			);
 			if (state.fillUnavailable)
 				parts.push(
@@ -5111,8 +5107,10 @@ var LayoutEditorPage = (function () {
 					text: tl('btn.add'),
 					onclick: () => {
 						const newId = id.value.trim();
+						const old = (doc().dead_keys || []).find((d) => d.id === newId) || {};
+						const typed = terminator.value || old.terminator || '';
 						apply(
-							(d) => LayoutEditorModel.setDeadKey(d, newId, '', terminator.value),
+							(d) => LayoutEditorModel.setDeadKey(d, newId, old.name || '', typed),
 							step('edit_history.step.dead_key', { name: newId })
 						);
 						if ((doc().dead_keys || []).some((d) => d.id === newId)) {
@@ -5137,7 +5135,7 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', { text: visible(rule.input) }),
+								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
@@ -5148,7 +5146,7 @@ var LayoutEditorPage = (function () {
 										text: tl('btn.remove'),
 										onclick: () =>
 											apply(
-												(d) => LayoutEditorModel.setDeadRule(d, current.id, rule.input, null),
+												(d) => LayoutEditorModel.removeDeadRule(d, current.id, rule),
 												step('edit_history.step.dead_key', { name: current.id })
 											)
 									})
@@ -5878,9 +5876,10 @@ var LayoutEditorPage = (function () {
 					selector: `#${CSS.escape(box.id)} [data-key-id="${CSS.escape(key.dataset.keyId)}"] > .keyviz-button`
 				};
 			const hook = FOCUS_HOOKS.find((name) => node.hasAttribute(name));
+			// A button: the board also draws the small arrows, a <g> that holds no focus.
 			return {
 				node,
-				selector: hook ? `[${hook}="${CSS.escape(node.getAttribute(hook))}"]` : null
+				selector: hook ? `button[${hook}="${CSS.escape(node.getAttribute(hook))}"]` : null
 			};
 		}
 
@@ -5904,10 +5903,9 @@ var LayoutEditorPage = (function () {
 
 		function renderTree() {
 			keyView = makeKeyView(doc(), state.platform || host.platform || null);
-			// Undo or redo can remove the layer shown: show the base layer then.
+			// Undo or redo can remove the layer shown, or bring layers back: show the base layer then.
 			const ids = (doc().layers || []).map((layer) => layer.id);
-			if (state.layer && !ids.includes(state.layer))
-				state.layer = ids.includes('base') ? 'base' : null;
+			if (!ids.includes(state.layer)) state.layer = ids.includes('base') ? 'base' : null;
 			const parts = [
 				// The page's one h1, for a screen reader's outline: the tabs show the documents.
 				el('h1', { class: 'le-sr-only', text: tl('heading') }),
