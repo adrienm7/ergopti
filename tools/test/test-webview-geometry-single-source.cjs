@@ -271,7 +271,8 @@ const MACOS_MODULES = {
 	user_workflows: 'shortcuts/ui/menu/user_workflows.lua',
 	keep_awake_library: 'menu/ui/keep_awake_library.lua',
 	ergotype: 'layouts/ui/ergotype.lua',
-	keyboard_map: 'keyboard/ui/keyboard_map.lua'
+	keyboard_map: 'keyboard/ui/keyboard_map.lua',
+	emoji_picker: 'keyboard/ui/emoji_picker.lua'
 };
 
 // Apps deliberately not value-checked on macOS, each with the reason. A stale
@@ -410,6 +411,7 @@ const WINDOWS_APPS = {
 	},
 	emulation_picker: hosted('layouts/ui/emulation_picker.ahk', '"emulation_picker"'),
 	hotstring_palette: hosted('hotstrings/ui/hotstring_palette.ahk', '"hotstring_palette"'),
+	emoji_picker: hosted('keyboard/ui/emoji_picker.ahk', '"emoji_picker"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',

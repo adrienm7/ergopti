@@ -20,6 +20,8 @@
  * 3. A line that says `system-api: <reason>` holds a value of that system's
  *    own API (a virtual key, an Android flag) and is never counted.
  * 4. Comments are blanked first, so an example in a comment is not data.
+ * 5. What a Swift text interpolates is code: `"\(hours / 60) h"` holds no word a
+ *    person reads. It is read apart, so that a text inside it still counts.
  * ==============================================================================
  */
 
@@ -31,8 +33,8 @@ const { stripComments } = require('../drivers/script-source.cjs');
 
 const SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios']);
 const EXTENSIONS = new Set(['.java', '.swift', '.lua', '.ahk', '.js', '.cjs', '.mjs', '.ts']);
-/** Folders that are no system's production code. */
-const NOT_PRODUCTION = /(^|\/)(tests?|_generated|vendor|fixtures|node_modules)(\/|$)/;
+/** Folders that are no system's production code; a Swift package names its tests `Tests`. */
+const NOT_PRODUCTION = /(^|\/)([Tt]ests?|_generated|vendor|fixtures|node_modules)(\/|$)/;
 /** A line that holds a value of the system's own API, with its reason. */
 const SYSTEM_API = /system-api:\s*\S/;
 /** Fewer strings than this in one list are arguments, not a list. */
@@ -41,16 +43,16 @@ const LIST_MIN = 5;
 const SET_MIN = 3;
 /** A text a person reads: three words or more. */
 const TEXT_WORDS = 3;
-/** A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. */
+/**
+ * A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. The AutoHotkey
+ * loggers carry their level in their name (LoggerInfo), and Swift stops a program with fatalError.
+ */
 const DEVELOPER_LINE =
-	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug)\b/;
+	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine|AppendBoundedDebug)|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
 
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
-const LIST = new RegExp(
-	String.raw`[\[{(]\s*((?:(?:${STRING})\s*,\s*)+(?:${STRING}))\s*,?\s*[\]})]`,
-	'g'
-);
-const STRING_ONLY = new RegExp(STRING, 'g');
+/** AutoHotkey escapes with a backtick: the text of a folder may end with a backslash. */
+const AHK_STRING = '"(?:[^"`\\n]|`.)*"|\'(?:[^\'`\\n]|`.)*\'';
 const NUMBER = String.raw`-?(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?)[fFL]?`;
 /** Named number constants, per language family. */
 const CONSTANTS = Object.freeze({
@@ -72,13 +74,27 @@ const CONSTANTS = Object.freeze({
 	),
 	'.js': new RegExp(String.raw`\bconst\s+([A-Z][A-Z0-9_]{2,})\s*=\s*(${NUMBER})\s*;?\s*$`, 'gm')
 });
-/** Regular expressions written as strings, where each language spells them. */
-const REGEXES = [
-	new RegExp(String.raw`Pattern\.compile\(\s*(${STRING})`, 'g'),
-	new RegExp(String.raw`NSRegularExpression\(\s*pattern:\s*(${STRING})`, 'g'),
-	new RegExp(String.raw`RegEx(?:Match|Replace)\([^,]*,\s*(${STRING})`, 'g'),
-	new RegExp(String.raw`new\s+RegExp\(\s*(${STRING})`, 'g')
-];
+/**
+ * What reads the texts of a language.
+ * @param {string} string How it writes one.
+ * @returns {{list: RegExp, string: RegExp, regexes: RegExp[]}} A list of texts, one text, and the places where the
+ *   languages write a regular expression as a text.
+ */
+const readersOf = (string) => ({
+	list: new RegExp(
+		String.raw`[\[{(]\s*((?:(?:${string})\s*,\s*)+(?:${string}))\s*,?\s*[\]})]`,
+		'g'
+	),
+	string: new RegExp(string, 'g'),
+	regexes: [
+		new RegExp(String.raw`Pattern\.compile\(\s*(${string})`, 'g'),
+		new RegExp(String.raw`NSRegularExpression\(\s*pattern:\s*(${string})`, 'g'),
+		new RegExp(String.raw`RegEx(?:Match|Replace)\([^,]*,\s*(${string})`, 'g'),
+		new RegExp(String.raw`new\s+RegExp\(\s*(${string})`, 'g')
+	]
+});
+const READERS = readersOf(STRING);
+const AHK_READERS = readersOf(AHK_STRING);
 
 /** The family a file's extension reads as. */
 function familyOf(rel) {
@@ -113,6 +129,53 @@ function literalEnd(text, at) {
 	return end + 1;
 }
 
+/** What stands for the code a text interpolates: neither a letter nor a space (a character of private use). */
+const HOLE = '\uE000';
+
+/** Where the interpolation of a Swift text whose parenthesis opens at `at` ends. */
+function interpolationEnd(text, at) {
+	let depth = 0;
+	for (let i = at; i < text.length; i++) {
+		if (text[i] === '"') i = swiftLiteralEnd(text, i) - 1;
+		else if (text[i] === '(') depth++;
+		else if (text[i] === ')' && --depth === 0) return i + 1;
+	}
+	return text.length;
+}
+
+/** Where a Swift text that opens at `at` ends: a quote inside an interpolation closes nothing. */
+function swiftLiteralEnd(text, at) {
+	let end = at + 1;
+	while (end < text.length && text[end] !== '"' && text[end] !== '\n')
+		if (text.startsWith('\\(', end)) end = interpolationEnd(text, end + 1);
+		else end += text[end] === '\\' ? 2 : 1;
+	return end + 1;
+}
+
+/**
+ * Swift code with each interpolation blanked in its text, and written apart at its own offset.
+ * @param {string} code Code without comments.
+ * @returns {string[]} Texts as long as the code: first the code itself, then what is interpolated.
+ */
+function swiftLayers(code) {
+	const blank = (piece) => piece.replace(/[^\n]/g, ' ');
+	// No space: « words/\(code).txt » is one name, not three words.
+	const hole = (piece) => piece.replace(/[^\n]/g, HOLE);
+	let [outer, inner] = ['', ''];
+	for (let at = 0; at < code.length; ) {
+		const end = code[at] === '"' ? swiftLiteralEnd(code, at) : at + 1;
+		while (at < end) {
+			const isInside = end - at > 1 && code.startsWith('\\(', at);
+			const next = isInside ? interpolationEnd(code, at + 1) : Math.min(at + 1, code.length);
+			const piece = code.slice(at, next);
+			outer += isInside ? hole(piece) : piece;
+			inner += isInside ? piece.replace('\\', ' ') : blank(piece);
+			at = Math.max(next, at + 1);
+		}
+	}
+	return inner.trim() === '' ? [outer] : [outer, ...swiftLayers(inner)];
+}
+
 /** Where a comment that opens at `at` ends, or -1 when no comment opens there. */
 function commentEnd(text, at) {
 	const pair = text.slice(at, at + 2);
@@ -131,7 +194,8 @@ function codeOf(text, family) {
 	let out = '';
 	for (let at = 0; at < text.length; ) {
 		const comment = commentEnd(text, at);
-		const end = '"\'`'.includes(text[at]) ? literalEnd(text, at) : comment < 0 ? at + 1 : comment;
+		const endOf = family === '.swift' && text[at] === '"' ? swiftLiteralEnd : literalEnd;
+		const end = '"\'`'.includes(text[at]) ? endOf(text, at) : comment < 0 ? at + 1 : comment;
 		const piece = text.slice(at, end);
 		out += comment < 0 ? piece : piece.replace(/[^\n]/g, ' ');
 		at = end;
@@ -160,22 +224,26 @@ function lineAt(code, offset) {
  */
 function findings(rel, text) {
 	const family = familyOf(rel);
-	const code = codeOf(text, family);
+	const readers = family === '.ahk' ? AHK_READERS : READERS;
+	const whole = codeOf(text, family);
+	const layers = family === '.swift' ? swiftLayers(whole) : [whole];
+	const [code] = layers;
 	// The raw text keeps the system-api reason, which is a comment.
 	const kept = (match) => !SYSTEM_API.test(lineAt(text, match.index));
-	const lists = [...code.matchAll(LIST)]
+	const lists = [...code.matchAll(readers.list)]
 		.filter(kept)
-		.map((match) => [...match[1].matchAll(STRING_ONLY)].map(([literal]) => unquote(literal)));
+		.map((match) => [...match[1].matchAll(readers.string)].map(([literal]) => unquote(literal)));
 	const constants = [...code.matchAll(CONSTANTS[family] ?? /$^/g)]
 		.filter(kept)
 		.map((match) => ({ name: match[1], value: match[2].replace(/[fFL]$/, '') }));
-	const texts = [...code.matchAll(STRING_ONLY)]
+	const texts = layers
+		.flatMap((layer) => [...layer.matchAll(readers.string)])
 		.filter(
 			(match) =>
-				kept(match) && isText(unquote(match[0])) && !DEVELOPER_LINE.test(lineAt(code, match.index))
+				kept(match) && isText(unquote(match[0])) && !DEVELOPER_LINE.test(lineAt(whole, match.index))
 		)
 		.map((match) => unquote(match[0]));
-	const regexes = REGEXES.flatMap((pattern) =>
+	const regexes = readers.regexes.flatMap((pattern) =>
 		[...code.matchAll(pattern)].filter(kept).map((match) => unquote(match[1]))
 	);
 	return { lists, constants, texts, regexes };

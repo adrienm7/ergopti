@@ -10,13 +10,13 @@ final class OwnedRuntimeCoreProvisionOwnerTests: XCTestCase {
 		let parent = try OwnedRuntimeFixtureDirectory.create()
 		return parent
 	}
-	func testCanonicalPlistNeverStartsOrKeepsServiceAliveAutomatically() throws {
+	func testCanonicalPlistStartsTheIdleCoreWithTheMacAndNeverRestartsIt() throws {
 		let fields = try XCTUnwrap(PropertyListSerialization.propertyList(from: OwnedRuntimeCoreProvisionOwner.fixturePlist(), format: nil) as? [String: Any])
 		XCTAssertEqual(Set(fields.keys), ["Label", "ProgramArguments", "UserName", "KeepAlive", "RunAtLoad"])
 		XCTAssertEqual(fields["Label"] as? String, "fr.ergopti.ergoptia.runtime.core")
 		XCTAssertEqual(fields["ProgramArguments"] as? [String], ["/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"])
 		XCTAssertEqual(fields["UserName"] as? String, "root")
-		XCTAssertEqual(fields["RunAtLoad"] as? Bool, false); XCTAssertEqual(fields["KeepAlive"] as? Bool, false)
+		XCTAssertEqual(fields["RunAtLoad"] as? Bool, true); XCTAssertEqual(fields["KeepAlive"] as? Bool, false)
 	}
 	func testExclusiveCreatePreservesForeignPlistAndLedger() throws {
 		let parent = try fixture(); defer { try? FileManager.default.removeItem(at: parent) }

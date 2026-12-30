@@ -1,6 +1,6 @@
 # common/core/timing/data/constants.toml
 #
-# Canonical registry of all timing constants used across Ergopti drivers.
+# Canonical registry of all timing constants used across the app's drivers.
 #
 # Every driver consumes this file:
 #   - Hammerspoon (macOS): core/timing/engine/timings.lua, at startup.
@@ -938,6 +938,12 @@ maintenance_interval_ms = 5000
 # HS: keystats/init.lua WPM_WINDOW_MS.
 wpm_window_ms = 15000
 
+# All: the characters of one word, by the usual definition of words per minute.
+# A count, not a delay.
+# AHK: metrics/engine/constants.ahk KL_Wpm. HS, LX: common/metrics/engine/metrics.lua.
+# Android and iOS: make-data.cjs.
+wpm_chars_per_word = 5
+
 # Minimum typing duration before a WPM sample is considered valid.
 # HS: keystats/init.lua WPM_MIN_DURATION_MS.
 wpm_min_duration_ms = 2000
@@ -1212,6 +1218,14 @@ complex_key_delay_multiplier = 2
 # common/hotstrings/engine/matcher/collisions.lua M.DEFAULT_LIMIT.
 collision_report_items = 3
 
+# How many signs of one trigger (« , » « . » « ' ») are also read in the forms the
+# French Shift level gives them. The forms multiply with each sign, up to five
+# each: with more signs than this, only the trigger as it is written is read. A
+# plain count, not a duration.
+# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua,
+# web, Android and iOS engines hold a copy the single-source test pins to it.
+shifted_signs_per_trigger = 4
+
 # How long after a complex keystroke the widening still carries to the next one:
 # the lag between releasing Shift and pressing the next key. Beyond it the
 # bonus is dropped so it cannot stretch an expansion on an unrelated key.
@@ -1319,6 +1333,17 @@ reminder_notice_max_chars = 40
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
 title_status_watch_ms = 2000
 
+# macOS: time without a key that reads as a typing pause, longer than the gaps inside
+# a word or between two. The ignored-window classification, a synchronous Accessibility
+# read on the thread that serves the keys, is brought forward to such a pause.
+# HS: hotstrings/engine/typing_pause.lua.
+ignored_window_pause_ms = 400
+# macOS: the share of the classification's time to live, in percent, before which a
+# pause does not read it again: who often pauses would cost a read at each pause.
+# A count, not a delay.
+# HS: hotstrings/engine/typing_pause.lua.
+ignored_window_earliest_percent = 60
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Ergonomics warnings
@@ -1354,9 +1379,10 @@ hesitation_cooldown_ms = 10000
 [ui]
 # All: how long the hotstring palette waits, once its window closed, before it
 # types the chosen hotstring, so the window the user came from has the focus
-# back and the text lands there, not in the closing palette.
-# AHK: hotstrings/ui/hotstring_palette.ahk. HS: hotstrings/ui/hotstring_palette.lua.
-# Linux: hotstrings/ui/hotstring_palette.lua.
+# back and the text lands there, not in the closing palette. The emoji picker
+# waits as long before it types an emoji.
+# AHK: hotstrings/ui/hotstring_palette.ahk, keyboard/ui/emoji_picker.ahk.
+# HS, LX: hotstrings/ui/hotstring_palette.lua, keyboard/ui/emoji_picker.lua.
 hotstring_palette_insert_delay_ms = 150
 
 # All: what the palette keeps of the past searches the up arrow recalls: how many
@@ -1368,6 +1394,22 @@ hotstring_palette_insert_delay_ms = 150
 #      catalogue/palette_session.lua.
 hotstring_palette_history_searches = 20
 hotstring_palette_history_search_length = 200
+
+# All: how many recent emojis the emoji picker keeps, three rows of its window,
+# and how long one emoji may be (UTF-16 units on Windows, bytes on macOS and
+# Linux): the longest of Unicode, a couple with two skin tones, has 35 bytes.
+# Counts, not delays.
+# AHK: keyboard/ui/emoji_picker.ahk. HS, LX: common/keyboard/engine/
+#      emoji_picker_session.lua.
+emoji_picker_recents = 24
+emoji_picker_emoji_length = 48
+
+# All: the version of the file that keeps the recent emojis and the skin tone, and the
+# last skin tone of Unicode (0 is none). Counts, not delays.
+# AHK: keyboard/ui/emoji_picker.ahk. HS, LX: common/keyboard/engine/
+#      emoji_picker_session.lua.
+emoji_picker_state_version = 1
+emoji_picker_last_tone = 5
 
 # All: the bounds of a timed pause (« pause 15 » in the palette), in whole
 # minutes: at most one day. The page script types the longest one, pinned by the
@@ -2275,7 +2317,7 @@ default_timeout_ms = 30000
 # ignored-window probe, the tooltip anchor and the context capture).
 unresponsive_ax_backoff_ms = 30000
 
-# Linux: deadline of the one download of Ergopti's own Python (about 30 MB,
+# Linux: deadline of the one download of the app's own Python (about 30 MB,
 # common/core/network/data/linux_native_runtime.json managed_python) and of its unpacking.
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
@@ -2320,7 +2362,7 @@ proxy_relay_probe_timeout_ms = 30000
 # workflow with a notice naming it. Lua: shortcuts/engine/workflows/runner.lua.
 
 [workflows]
-# Keys, text, open, focus, clipboard, mouse, a notification or an Ergopti action.
+# Keys, text, open, focus, clipboard, mouse, a notification or an app action.
 step_timeout_ms = 10000
 
 # A screen capture, an OCR pass, a click on a found image or text, an « if »

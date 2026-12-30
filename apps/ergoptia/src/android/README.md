@@ -47,9 +47,17 @@ has none.
 - `SystemLayouts`: the name under which Android finds the layouts of `data/system-layouts.json` for its own settings,
   written as key character maps by `tools/make-system-layouts.cjs`. They serve a game, a terminal or the locked screen,
   where no keyboard application writes; one character for each key, and no layout whose accents wait behind a « 1dk ».
+- `Shortcuts`: the actions of Ctrl or Alt with a key of a physical keyboard, and of two modifiers struck together; what no
+  action takes reaches the application.
+- `Needs`: the actions with something given, a pair of signs, an application, a link, a workflow; `ActionPick` asks for it.
+  `Workflows` holds those of the user, written as the computers write theirs, and `WorkflowRun` runs one until the keys leave.
+- `Keylayout` reads a macOS layout as the computers do, through the rows and the states of `MacLayout`.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
   per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.
+- `Stats`: the typing statistics, on until turned off: five numbers per day in the file `typing`, as the computers count
+  them, never the text, on the device only and in no backup; nothing in a password or private field. `StatsPage` shows and
+  erases them.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before
@@ -57,11 +65,11 @@ has none.
 - `Big`: a board of few big keys, which comes with a layout of its own; `Stroke` reads the finger (touch, slide, slide
   back, circle), `Guess` writes the word of keys with several letters, `Practice` is the training screen and
   `BoardPicture` the drawing in the list ([boards](../../../../packages/features/touch-keyboard/docs/boards.md)).
-- `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille`, `Chords`, `Pen` and `Loops`
-  (`Loop` follows the finger, `LoopFace` draws the area); `Scan`: one button for all
+- `Way`: boards whose keys are only a part of a letter, `Morse`, `Braille` (`BrailleCode` holds its codes, `BrailleWords`
+  reads the contracted ones), `Chords`, `Pen` and `Loops` (`Loop` follows the finger, `LoopFace` draws the area); `Scan`: one button for all
   ([ways to write](../../../../packages/features/touch-keyboard/docs/ways.md)).
 - `Speller`: the spell checker of Android, over the words of the keyboard while it lives (`Lexicon`), or its own.
-- `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
+- `Emojis`: the page of emojis, with `EmojiRows` (the list, whose cells are plain views that share one brush), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search), `EmojiNames` (their names and keywords, an index that `tools/emoji-names.mjs` packs) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and
   `ClipFilter` (groups, days, hours, applications, words), `ClipKind` (links, addresses, colors, codes) and `Clips` (what is
@@ -71,7 +79,10 @@ has none.
 - `ClipPictures`: the pictures copied in other applications, kept unless turned off, within limits of number, weight and age.
 - `Memes`: the user's own pictures, found by the words they give them (`MemesPage`), in the page of the GIFs without asking
   any site. `Sticker` makes a sticker of one: only a plain background is removed, as telling a subject from any other takes a
-  model of tens of megabytes. `Fit` turns a picture into a form the field takes.
+  model of tens of megabytes, and Android has none of its own to lend. The one of Google (ML Kit) comes through the Google Play
+  services: a closed library, absent from the phones without them. `Fit` turns a picture into a form the field takes.
+- Several copies chosen together, texts and pictures, are given in their order (`Clavier.give`): `Fit` makes every picture
+  ready first, and those the field refuses go to the clipboard as one copy.
 - `ClipLimits`: when each copy leaves. The copies marked as sensitive and those of a password field have a time of their own;
   they are written in a `Vault`, a file encrypted with a key of the Android Keystore, and `Forget` removes them on time
   through an alarm of Android, even when no keyboard opens. After a restart of the phone they go when the keyboard starts.
@@ -138,7 +149,7 @@ compare two versions, and a slow phone takes several times more.
 | One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
 
 Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
-languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 0.9 MiB, of which the code is 0.4, the emojis 0.2 and the layouts 0.2.
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.0 MiB, of which the code is 0.5, the emojis 0.2 and the layouts 0.2.
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
@@ -151,6 +162,18 @@ shown and 36 MiB just after it hides. The emulator draws without a graphics proc
 58 ms after a restart on Android 14, 105 and 60 ms on Android 8 (medians). The words were ready 0.8 s after an install, which
 unpacks and prepares them once, and under 0.1 s after a restart. The emojis took 0.1 to 0.4 s of another thread at each
 start; they are now read at the first word that may name one.
+
+Four things were made lighter on 2026-12-29, measured on a computer only: the emulated phones have not timed them yet.
+
+| Step                                          |     Before |       Now |
+| --------------------------------------------- | ---------: | --------: |
+| Preparing French and English after an install |     246 ms |    157 ms |
+| The service created, once the process is warm |  4,770 KiB | 4,371 KiB |
+| The page of emojis opened and drawn           | 32,073 KiB | 9,153 KiB |
+| The names of the emojis in the APK            |    175 KiB |   140 KiB |
+
+Two languages are now read at a time, each part of a file straight where it stays, and the network is only watched two
+seconds after the start (`Downloads.LISTENS_AFTER`).
 
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;

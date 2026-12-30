@@ -74,8 +74,8 @@ helpers.describe("gestures menu: opening the picker", function()
 		open(nil, function(_, picker)
 			local spec = picker.spec
 			helpers.assert_eq({ spec.send_vocabulary, spec.parameter_strings, spec.prompt_choices, spec.default_count,
-				spec.vision_choices, spec.language_choices, spec.edit_current_label },
-				{ "vocabulary", "strings", "choices", 3, "vision", "languages", "edit" })
+				spec.vision_choices, spec.edit_current_label },
+				{ "vocabulary", "strings", "choices", 3, "vision", "edit" })
 		end)
 	end)
 end)

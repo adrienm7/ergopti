@@ -69,7 +69,7 @@ helpers.describe("owned runtime install answer: the helper's result", function()
 			{ 1, "OWNED_RUNTIME_REPAIR_REQUEST|1|cancelled\n", { false, "install_cancelled", nil, n = 3 } },
 			{ 75, "OWNED_RUNTIME_REPAIR_REQUEST|1|failed|77|helper\n", without_cause("install_refused",
 				"the staged helper failed its checks or refused the repair (the installed runtime is not this release's"
-				.. " exact copy, or an owned service file is not Ergopti's own) at step helper") },
+				.. " exact copy, or an owned service file is not the app's own) at step helper") },
 			{ 1, "OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled\n",
 				refusal("install_unanswered", "unexpected answer: OWNED_RUNTIME_INSTALL_REQUEST|1|cancelled") },
 		})

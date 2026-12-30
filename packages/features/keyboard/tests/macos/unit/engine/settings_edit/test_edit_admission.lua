@@ -107,7 +107,7 @@ helpers.describe("the commands that edit several remap settings", function()
 end)
 
 helpers.describe("the remap edits nothing can deploy yet", function()
-	helpers.it("are saved for later while Ergopti does not use Karabiner", function()
+	helpers.it("are saved for later while the app does not use Karabiner", function()
 		Fixture.with_desk(function(desk)
 			desk.seed({ enabled = false })
 			for _, command in ipairs(COMMANDS) do
@@ -120,7 +120,7 @@ helpers.describe("the remap edits nothing can deploy yet", function()
 				helpers.assert_eq(#desk.saves, 1, command[1])
 				helpers.assert_eq(desk.saves[1].settings.enabled, false, command[1])
 				helpers.assert_eq(desk.logged("info", command[1] .. " persisted",
-					"when Ergopti uses Karabiner again"), 1, command[1])
+					"when the app uses Karabiner again"), 1, command[1])
 				helpers.assert_eq(desk.remap.settings_pending(), false, command[1])
 				desk.files["/remap/backup"] = nil
 			end
@@ -128,7 +128,7 @@ helpers.describe("the remap edits nothing can deploy yet", function()
 		end, { initially_enabled = false, seed = false })
 	end)
 
-	helpers.it("are saved for later until Ergopti's own Karabiner is admitted", function()
+	helpers.it("are saved for later until the app's own Karabiner is admitted", function()
 		local owners = {
 			{ owner = nil, saved = true },
 			{ owner = { admitted = function() return false end }, saved = true },

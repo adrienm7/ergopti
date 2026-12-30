@@ -116,15 +116,6 @@ local function run_languages(helpers)
 			config.ui_value = nil
 			helpers.assert_eq(Translate.resolve_language("a|b", config, NAMES, "de"), nil)
 		end)
-
-		helpers.it("offers the interface language first, then the locales in order", function()
-			local choices = Translate.choices(NAMES, { order = { "ja", "de" } }, config_of(), "Mine")
-			helpers.assert_eq(choices, {
-				{ value = "ui", label = "Mine" },
-				{ value = "ja", label = "JA Nihongo" },
-				{ value = "de", label = "DE Deutsch" },
-			})
-		end)
 	end)
 end
 

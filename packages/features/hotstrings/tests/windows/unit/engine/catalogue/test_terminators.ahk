@@ -524,9 +524,6 @@ _MKTB_ChildSource() {
 		AssertTrue(Owner != "", "the real round-trip dependency requires its unique owner: " . Symbol)
 		Code .= "#Include " . Owner . "`n"
 	}
-	NativeSend := _DriverFuncBody("_LLM_TerminalOutputPacketNative")
-	AssertTrue(NativeSend != "", "the native serializer consumer must remain the actual primitive")
-	Code .= NativeSend . "`n"
 	; Keep the exact current boot seam, including a future publication call,
 	; after validated script config and before category seeding. Profiling is an observer.
 	EntryOwner := _DriverProductionFileForSymbol("LayoutPollPort")
@@ -539,7 +536,7 @@ _MKTB_ChildSource() {
 		. SubStr(Entry, Start + 1, End - Start) . "`n}`n"
 	; The existing native INPUT40 builder and custody helpers are imported intact.
 	NativeFixture := FileRead(_DriverDir . "\tests\fixtures\suppressive_capture_unicode_body.ahk", "UTF-8")
-	for Symbol in ["_UNC_Require", "_UNC_Units", "_UNC_Hex", "_UNC_Same", "_UNC_Identity", "_UNC_Admit", "_UNC_Observed", "_UNC_Tail", "_UNC_Up", "_UNC_Packets", "_UNC_Drain", "_UNC_Close", "_UNC_OpenCapture", "_UNC_FocusCapture"] {
+	for Symbol in ["_UNC_Require", "_UNC_Units", "_UNC_Hex", "_UNC_Same", "_UNC_Identity", "_UNC_Admit", "_UNC_Observed", "_UNC_Tail", "_UNC_Up", "_UNC_Packets", "_UNC_Insert", "_UNC_Drain", "_UNC_Close", "_UNC_OpenCapture", "_UNC_FocusCapture"] {
 		Definition := _DriverFindFunctionDefinition(&NativeFixture, Symbol)
 		AssertTrue(IsObject(Definition), "the native fixture dependency must exist: " . Symbol)
 		Code .= _DriverExtractDefinedBody(&NativeFixture, Definition) . "`n"

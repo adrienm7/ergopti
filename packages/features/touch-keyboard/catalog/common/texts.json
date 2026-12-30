@@ -1,0 +1,232 @@
+{
+	"_comment": "The French texts both phone keyboards show outside of the settings rows (pages.json) and of the lists of the other files. A word in braces is replaced by the code: « {word} ». Android compiles this file into Shared.Texts (make-data.cjs) and iOS into Texts (codegen-phone-constants-swift.cjs).",
+	"keyboard": {
+		"leftAlone": "Texte laissé tel quel",
+		"nothingRead": "Aucun mot reconnu",
+		"deleteWord": "Effacer le mot",
+		"moreRows": "Montrer la suite",
+		"copyReady": "Capture copiée : à coller dans le champ",
+		"imageReady": "Image copiée : à coller dans le champ",
+		"deleteOneWord": "Effacer un mot",
+		"next": "Changer de clavier",
+		"signsPage": "Chiffres et signes"
+	},
+	"signs": {
+		"letter": "une lettre",
+		"digit": "un chiffre",
+		"digitOrSign": "un chiffre ou un signe"
+	},
+	"loops": {
+		"sides": [
+			"en haut",
+			"en haut à droite",
+			"en bas à droite",
+			"en bas",
+			"en bas à gauche",
+			"en haut à gauche"
+		],
+		"turns": ["d’un secteur", "de deux secteurs", "de trois secteurs"],
+		"clockwise": "dans le sens des aiguilles d’une montre",
+		"counterclockwise": "dans l’autre sens",
+		"straight": "sortir {side}, revenir",
+		"turned": "sortir {side}, tourner {turn} {way}, revenir",
+		"circle": "Cercle d’où une boucle écrit {what}"
+	},
+	"chords": {
+		"fingers": [
+			"auriculaire gauche",
+			"annulaire gauche",
+			"majeur gauche",
+			"index gauche",
+			"index droit",
+			"majeur droit",
+			"annulaire droit",
+			"auriculaire droit"
+		]
+	},
+	"morse": {
+		"key": "Point, ou trait si l’appui dure"
+	},
+	"pen": {
+		"zone": "Zone où dessiner {what}",
+		"how": "à dessiner dans la zone, en grand"
+	},
+	"braille": {
+		"after": "{sign}, puis {dots}",
+		"pending": "Signe : {dots}…"
+	},
+	"held": {
+		"title": "Touche par touche",
+		"intro": "Ce qu’un appui long propose sur la disposition {layout}",
+		"signs": "Signes de l’appui long",
+		"of": "Appui long sur « {key} »",
+		"differs": "Appui long, touche par touche"
+	},
+	"keys": {
+		"reset": "Remettre toutes les touches d’origine",
+		"resetOne": "Remettre la touche d’origine",
+		"dead": "Laissée vide, la touche morte reste.",
+		"altgrShift": "Avec AltGr et Majuscule"
+	},
+	"statistics": {
+		"how": "Comment c’est compté",
+		"forget": "Effacer les statistiques",
+		"stays": "Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
+		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
+	},
+	"themes": {
+		"copy": "Copier le thème",
+		"copyHint": "Couleurs et forme des touches, en une ligne",
+		"send": "Envoyer le thème",
+		"none": "Aucun thème dans le texte copié",
+		"paste": "Coller un thème reçu",
+		"pasteHint": "Le texte copié remplace les couleurs"
+	},
+	"backup": {
+		"title": "Profils et sauvegarde",
+		"profiles": "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.",
+		"profile": "Profil « {name} »",
+		"back": "Revenir aux réglages d’avant",
+		"backHint": "Ceux d’avant le dernier profil, import ou retour à l’origine.",
+		"backDone": "Réglages d’avant remis",
+		"fileHint": "Les réglages dans un fichier",
+		"save": "Enregistrer dans un fichier",
+		"read": "Reprendre un fichier",
+		"readTitle": "Importer ces réglages",
+		"reset": "Tout remettre d’origine",
+		"resetDone": "Réglages d’origine remis",
+		"same": "Rien ne change : ces réglages sont déjà ceux du clavier.",
+		"oneMore": "… et 1 autre",
+		"more": "… et {count} autres",
+		"oneUnknown": "1 réglage n’existe pas",
+		"unknown": "{count} réglages n’existent pas"
+	},
+	"finder": {
+		"search": "Chercher un réglage",
+		"none": "Aucun réglage trouvé"
+	},
+	"words": {
+		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",
+		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil.",
+		"off": "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.",
+		"later": "Le clavier fait ces changements quand il s’ouvre.",
+		"add": "Ajouter un mot",
+		"hint": "Un nom, un terme de métier…",
+		"search": "Chercher un mot appris",
+		"none": "Aucun mot appris pour l’instant.",
+		"noneWith": "Aucun mot appris ne contient « {asked} ».",
+		"nothingYet": "Rien pour l’instant.",
+		"nothingFound": "Rien ne correspond.",
+		"longPress": "Dans le clavier, un appui long sur une suggestion propose aussi de l’oublier.",
+		"ban": "Ne plus proposer",
+		"banned": "« {word} » ne sera plus proposé",
+		"bannedHint": "Ni proposés, ni écrits par la correction. Un appui les propose de nouveau.",
+		"back": "« {word} » est proposé de nouveau",
+		"forgotten": "« {word} » est oublié",
+		"added": "« {word} » est ajouté",
+		"changed": "« {word} » s’écrit « {now} »",
+		"export": "Exporter les mots",
+		"read": "Ajouter les mots d’un fichier",
+		"readHint": "Un mot par ligne, suivi du nombre de fois où il a été écrit. Les mots déjà connus restent.",
+		"readNone": "Aucun mot à ajouter dans ce fichier",
+		"oneLeft": ", 1 ligne laissée",
+		"left": ", {count} lignes laissées",
+		"daysAgo": ", il y a {days} jours",
+		"written": "Écrit {times} fois{when}",
+		"notYet": ". Pas encore proposé",
+		"tooShort": "Il faut au moins {count} lettres",
+		"tooLong": "Un mot a {count} lettres au plus",
+		"digit": "Un mot appris ne contient pas de chiffre",
+		"severalWords": "Un seul mot, sans espace ni ponctuation",
+		"unknownSign": "Ce mot a un signe que les suggestions ne connaissent pas"
+	},
+	"clips": {
+		"search": "Rechercher une copie",
+		"choose": "Choisir plusieurs copies",
+		"order": "Ordonner les épinglés",
+		"orderDone": "Garder cet ordre",
+		"parts": "Dans ce texte",
+		"named": "Nom, qui propose ce texte pendant la frappe",
+		"noneWith": "Aucune copie pour « {asked} »",
+		"back": "Revenir aux copies",
+		"pick": "Toucher les textes à coller",
+		"name": "Nom de cette copie",
+		"rename": "Changer le nom",
+		"clearImages": "Oublier les images, sauf les épinglées",
+		"clear": "Tout oublier, sauf ce qui est épinglé",
+		"clearNothing": "Ne rien oublier",
+		"unpin": "Ne plus épingler",
+		"pastePart": "Coller une partie",
+		"forget": "Oublier cette copie",
+		"backToOne": "Revenir à la copie"
+	},
+	"workflows": {
+		"needsAddress": "Il faut une adresse",
+		"needsText": "Il faut un texte",
+		"needsName": "Il faut un nom",
+		"wrongAddress": "Cette adresse ne peut pas s’ouvrir d’ici",
+		"longName": "Ce nom est trop long",
+		"tooMany": "Il y a déjà trop de workflows",
+		"wrap": "Signes autour de la sélection",
+		"name": "Nom du workflow",
+		"nameHint": "Signature, adresse, formulaire…",
+		"addStep": "Ajouter une étape",
+		"waits": "Après Tab ou Entrée, une courte attente laisse au champ suivant le temps de s’ouvrir.",
+		"delete": "Supprimer ce workflow",
+		"duration": "Durée en millisecondes",
+		"gone": "Ce workflow n’existe plus"
+	},
+	"actions": {
+		"wrap": "Encadrer la sélection…",
+		"app": "Ouvrir une application…",
+		"link": "Ouvrir un lien…",
+		"workflow": "Lancer un workflow…",
+		"capsWord": "CapsWord : majuscules jusqu’à la fin du mot",
+		"eraseToStart": "Effacer jusqu’au début de la ligne",
+		"deleteToEnd": "Supprimer jusqu’à la fin de la ligne",
+		"searchWeb": "Chercher sur le Web la sélection ou le mot",
+		"playPause": "Lecture ou pause",
+		"louder": "Monter le son",
+		"quieter": "Baisser le son",
+		"mute": "Couper ou remettre le son",
+		"systemSettings": "Réglages du téléphone",
+		"find": "Rechercher dans l’application (Ctrl F)",
+		"selectLine": "Sélectionner la ligne",
+		"wrapLine": "Entourer la ligne de parenthèses",
+		"nobodyCan": "Aucune application ne peut le faire"
+	},
+	"shortcuts": {
+		"held": ["Ctrl", "Alt", "Ctrl + Maj", "Alt + Maj", "Ctrl + Alt", "Ctrl + Alt + Maj"],
+		"pairs": [
+			"Ctrl et Majuscule ensemble",
+			"Ctrl et Alt ensemble",
+			"Alt et Majuscule ensemble",
+			"Les deux Majuscules ensemble",
+			"Les deux Ctrl ensemble"
+		],
+		"keys": [
+			"Espace",
+			"Entrée",
+			"Retour arrière",
+			"Suppr",
+			"Tab",
+			"Échap",
+			"←",
+			"→",
+			"↑",
+			"↓",
+			"Début",
+			"Fin",
+			"Page préc.",
+			"Page suiv."
+		],
+		"remove": "Retirer ce raccourci",
+		"add": "Ajouter un raccourci"
+	},
+	"layouts": {
+		"wrongElement": "élément mal écrit : {text}"
+	},
+	"settings": {
+		"more": "Plus de réglages ({count})"
+	}
+}

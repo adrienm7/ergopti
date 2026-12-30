@@ -15,7 +15,8 @@ settings:
   base:
     SWIFT_VERSION: '6.0'
     MARKETING_VERSION: ${APP_VERSION}
-    CURRENT_PROJECT_VERSION: ${APP_BUILD}
+    # Quoted: as a number, 1.50 would become 1.5.
+    CURRENT_PROJECT_VERSION: '${APP_BUILD}'
     TARGETED_DEVICE_FAMILY: '1,2'
     # The team signs a release on the maintainer's account; it is never written here.
     DEVELOPMENT_TEAM: ${APP_TEAM}
@@ -30,12 +31,15 @@ targets:
     sources:
       - path: ${APP_ROOT}/src/app
       - path: ${APP_ROOT}/src/shared
+      # The icon, drawn from the logo by make-icon.mjs.
+      - path: ${APP_ROOT}/out/App.xcassets
     dependencies:
       - target: Keyboard
       - package: KeyboardCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
+        ASSETCATALOG_COMPILER_APPICON_NAME: ${APP_ICON}
         # A module called App would hide the App of SwiftUI.
         PRODUCT_MODULE_NAME: KeyboardSettings
         GENERATE_INFOPLIST_FILE: NO

@@ -265,10 +265,7 @@ _LNRA_PublishQuarantineCase(State) {
 		AssertEqual(false, _LLM_NavEventOwnerQuarantine("Critical owner."))
 		AssertEqual(1, Seen.Length, "a critical thread never joins the hook thread")
 	} finally Critical(PreviousCritical)
-	Started := A_TickCount
-	while Seen.Length < 2 && !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
-		Sleep(5)
-	Sleep(40)  ; host-bound: a run that must not come has no event to wait for
+	_LNEO_AwaitTimers(() => Seen.Length >= 2, 40)
 	AssertEqual(2, Seen.Length, "the deferred stop is attempted exactly once")
 }
 
@@ -404,11 +401,7 @@ _LNRA_ScheduledDrainCase(State) {
 	AssertEqual(true, LLM_NavEventOwner_ScheduleDrain())
 	AssertEqual(Before, State.PollCalls, "the drain waits for the current thread")
 	try {
-		Started := A_TickCount
-		while State.PollCalls == Before
-				&& !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
-			Sleep(5)
-		Sleep(40)  ; host-bound: a run that must not come has no event to wait for
+		_LNEO_AwaitTimers(() => State.PollCalls != Before, 40)
 		AssertEqual(Before + 1, State.PollCalls, "one scheduled drain runs once")
 	} finally SetTimer(_LLM_NavEventOwnerRetryDrain, 0)
 }

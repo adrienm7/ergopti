@@ -1,7 +1,7 @@
 # vendor/ergopti_crash_fallback_worker.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Crash Report Minimal Writer
+# MODULE: The app's Crash Report Minimal Writer
 # DESCRIPTION:
 # Isolated fallback of ergopti_crash_worker.ps1. When the enrichment worker
 # cannot start, fails or misses its deadline, this writer reads the same

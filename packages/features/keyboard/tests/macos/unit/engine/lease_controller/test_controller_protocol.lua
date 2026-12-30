@@ -19,7 +19,7 @@ local function live_failure(reason, before)
 	for _, line in ipairs(before or {}) do expected[#expected + 1] = line end
 	for _, line in ipairs({
 		"cancel 5s", "lease.phase -> phase fencing A", "error | A | " .. reason,
-		"exposure a Karabiner lease fence that switched Ergopti's rules off",
+		"exposure a Karabiner lease fence that switched the app's rules off",
 		"counted " .. reason, "memory of it", "warn | A | " .. reason,
 		"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
 	}) do expected[#expected + 1] = line end

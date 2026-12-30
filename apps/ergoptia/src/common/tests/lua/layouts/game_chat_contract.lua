@@ -7,7 +7,7 @@
 --- `layouts.engine.emulation.game_chat`, which the Windows twin
 --- (windows/layouts/engine/keylayout/game_chat.ahk) replays too, so the three
 --- drivers read the same chat keys, switch between game mode and chat mode on
---- the same events and gate Ergopti the same way. Both Lua drivers register it
+--- the same events and gate the app the same way. Both Lua drivers register it
 --- with their own paths.
 --- ==============================================================================
 

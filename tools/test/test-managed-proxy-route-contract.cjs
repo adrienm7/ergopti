@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Managed Ollama PAC Route Contract
  * DESCRIPTION:
- * An Ollama daemon that Ergopti starts on macOS reads only HTTPS_PROXY, so a
+ * An Ollama daemon that the app starts on macOS reads only HTTPS_PROXY, so a
  * Mac whose only proxy source is a company PAC could never pull a model. The
  * launcher role `--managed-proxy-route` resolves the registry through the
  * system (CFNetwork, PAC and WPAD included) and network-retry.sh exports the

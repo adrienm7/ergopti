@@ -14,6 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
+import { packNames } from './emoji-names.mjs';
 import { DEAD, writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
@@ -34,6 +35,9 @@ const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
+const { default: brailleWords } = await import(
+	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-words.cjs')
+);
 const { default: penNet } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'pen-net.cjs')
 );
@@ -372,19 +376,52 @@ function pen() {
 	penCases(data);
 }
 
+/** What braille-words.cjs reads of known words, with the words of the phone and without: BrailleWords.java must read the same. */
+function brailleCases(codes) {
+	const lines = Object.entries(brailleWords.CASES).flatMap(([id, { likely, cells }]) => {
+		const [base, more] = [codes[id.split('_')[0]], codes[id]];
+		const readers = [new Map(Object.entries(likely)), null].map(
+			(words) =>
+				new brailleWords.BrailleWords(base, more, words && ((word) => words.get(word) ?? 0))
+		);
+		return cells.map(([dots]) =>
+			[id, dots, ...readers.map((reader) => reader.read(dots.split(' ')) ?? '')].join('\t')
+		);
+	});
+	const words = Object.entries(brailleWords.CASES).flatMap(([id, { likely }]) =>
+		Object.entries(likely).map(([word, score]) => [id, word, score].join('\t'))
+	);
+	fs.writeFileSync(path.join(OUT, 'braille.tsv'), lines.join('\n'));
+	fs.writeFileSync(path.join(OUT, 'braille-likely.tsv'), words.join('\n'));
+}
+
+/** The codes of braille, read by BrailleCode.java when a cell is first pressed. */
+function braille() {
+	const codes = Object.fromEntries(
+		Object.entries(brailleWords.FILES).map(([id, file]) => {
+			const { _comment, ...code } = JSON.parse(
+				read(feature(`touch-keyboard/catalog/common/${file}.json`))
+			);
+			fs.writeFileSync(path.join(ASSETS, 'braille', `${id}.json`), JSON.stringify(code));
+			return [id, code];
+		})
+	);
+	brailleCases(codes);
+}
+
 fs.rmSync(ASSETS, { recursive: true, force: true });
-for (const folder of ['layouts', 'hotstrings', 'words'])
+for (const folder of ['braille', 'hotstrings', 'layouts', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
 downloads();
 rules();
 scores();
 pen();
+braille();
 fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
-for (const name of ['list', 'words', 'license'])
-	fs.copyFileSync(
-		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
-		path.join(ASSETS, `emoji-${name}.txt`)
-	);
+const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
+for (const name of ['list', 'license'])
+	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
+fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));

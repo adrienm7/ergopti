@@ -778,8 +778,7 @@ _KL_PublishBufferSnapshot(Snapshot, AttemptFlushTick, PublishGuard := unset, Pre
 			total_chars += 1
 		}
 	}
-	wpm := (total_time_ms > 0)
-		? ((total_chars / 5) / (total_time_ms / 60000)) : 0
+	wpm := KL_Wpm(total_chars, total_time_ms)
 	app_cat := "unknown"
 	try app_cat := KL_AppCat_Get(Snapshot.App)
 	entry := Map(

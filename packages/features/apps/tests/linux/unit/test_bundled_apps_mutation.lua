@@ -116,7 +116,7 @@ helpers.describe("Bundled apps launcher: texts", function()
 			end })
 			helpers.assert_eq(Apps.launcher_text("/i's", { "a b", "c" }, deps), table.concat({
 				"#!/bin/sh",
-				"# Ergopti bundled app launcher, rewritten each time the tray opens the app.",
+				"# Bundled app launcher, rewritten each time the tray opens the app.",
 				"export LUA_PATH=" .. quote(package.path),
 				"export LUA_CPATH=" .. quote(package.cpath),
 				"export ERGOPTI_RUNTIME_PREFIX='/r t'",

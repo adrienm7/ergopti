@@ -50,8 +50,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { MODULE_TESTS, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
-const { batchesOf } = require('./lib/wine-batches.cjs');
+const { batchesOf, gatherSources } = require('./lib/wine-batches.cjs');
 const { bootDriver } = require('./lib/wine-boot.cjs');
+const { OWNER_VARIABLE, ownerOf, removeLeftRunners } = require('./lib/private-runners.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const {
 	E2E_RUNNER,
@@ -198,6 +199,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	const alone = files[0] === E2E_RUNNER;
+	removeLeftRunners(tests);
 	fs.writeFileSync(at('files.txt'), `${files.join('\n')}\n`);
 	if (only) fs.writeFileSync(at('names.txt'), `${only.map(({ test }) => test).join('\n')}\n`);
 	const result = await runAhk(
@@ -213,12 +215,16 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 		],
 		{
 			cwd: tests,
-			env: { ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap')) },
+			env: {
+				ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap')),
+				[OWNER_VARIABLE]: ownerOf(desktop)
+			},
 			watch: at('results.tap'),
 			stallMs: STALL_MS,
 			deadline
 		}
 	);
+	removeLeftRunners(tests, desktop);
 	const read = (name) => (fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '');
 	const tap = read('results.tap');
 	const joined = joinResults(read('plan.tsv'), tap);
@@ -241,7 +247,12 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 	const testsDir = path.join(driver, 'tests');
 	const share = Math.min(BATCH_FILES, Math.ceil(files.length / session.desktops.length));
 	const size = isolate ? 1 : Math.max(1, share);
-	const queue = batchesOf(files, size).map((batch) => ({ files: batch, only: null }));
+	// An order asked for, or a process per file, is kept as asked.
+	const batches =
+		isolate || shuffle
+			? batchesOf(files, size)
+			: gatherSources(files, size, session.desktops.length);
+	const queue = batches.map((batch) => ({ files: batch, only: null }));
 	const tests = [];
 	const notRun = [];
 	let done = 0;

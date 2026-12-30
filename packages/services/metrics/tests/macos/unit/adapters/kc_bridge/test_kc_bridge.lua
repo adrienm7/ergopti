@@ -252,7 +252,7 @@ helpers.describe("kc_bridge — refresh_managed_set", function()
 		helpers.assert_true(kc.clear_managed_set())
 
 		helpers.assert_eq(kc.is_ke_managed_output_kc(55), false,
-			"an inactive Ergopti lease must not suppress the same keycode from personal Karabiner")
+			"an inactive app lease must not suppress the same keycode from personal Karabiner")
 	end)
 
 	helpers.it("unknown key_code names are silently skipped", function()

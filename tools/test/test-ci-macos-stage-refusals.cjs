@@ -38,6 +38,8 @@ function aForeignContextIsRefused() {
 		(c) => (c.run_id = 'x1'),
 		(c) => (c.event_name = 'schedule'),
 		(c) => (c.release = 'false'),
+		(c) => (c.complete = 'false'),
+		(c) => delete c.complete,
 		(c) => (c.scenarios = 'clean'),
 		(c) => (c.scenarios = []),
 		(c) => (c.scenarios = [1]),

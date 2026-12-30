@@ -367,7 +367,7 @@ LayoutCatalogue_WriteInstalled(LocalDir, Installed) {
 ; Keep this driver's established membership validation separate from preservation.
 _LayoutCatalogueInstalledEntryProblem(Id, Entry) {
 	if !LayoutRegistry_IsValidId(Id)
-		return "the key is not a layout id"
+		return "'" . Id . "' is not a layout id"
 	if !(Entry is Map)
 		return "the entry is not an object"
 	if !Entry.Has("id") || Entry["id"] !== Id

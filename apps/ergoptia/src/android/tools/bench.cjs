@@ -35,7 +35,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
-const { OUT, TEST_APK, run } = require('./build-apk.cjs');
+const { TEST_APK } = require('./build-apk.cjs');
 const wordFiles = require('./word-files.cjs');
 const {
 	CLASSES,
@@ -46,6 +46,7 @@ const {
 	describeApp,
 	sdkFolder
 } = require('./run-tests.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const BENCH = path.join(OUT, 'bench-classes');

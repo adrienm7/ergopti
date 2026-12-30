@@ -44,6 +44,7 @@ const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const REGISTRY_PATH = 'common/core/timing/data/constants.toml';
@@ -191,6 +192,22 @@ const SOURCE_PINS = [
 		pattern: /^M\.DEFAULT_LIMIT = (\d+)$/gm
 	},
 	...[
+		['common/core/text/engine/utils_core.lua', /^local MAX_SHIFTED_SIGNS = (\d+)$/gm],
+		[
+			'common/ui/layout_analysis/shortcut_typing/shortcut_typing.js',
+			/\bconst MAX_SHIFTED_SIGNS = (\d+);/g
+		],
+		[
+			repoPaths.abs('hotstrings_web', 'src', 'web', 'casing.ts'),
+			/\bconst MAX_SHIFTED_SIGNS = (\d+);/g
+		]
+	].map(([file, pattern]) => ({
+		section: 'hotstrings',
+		key: 'shifted_signs_per_trigger',
+		file,
+		pattern
+	})),
+	...[
 		['hotstring_editor_focus_delay_ms', /\bconst FOCUS_DELAY_MS = (\d+);/g],
 		['hotstring_editor_edit_focus_delay_ms', /\bconst EDIT_FOCUS_DELAY_MS = (\d+);/g],
 		['hotstring_editor_add_entry_delay_ms', /\bconst ADD_ENTRY_DELAY_MS = (\d+);/g]
@@ -321,7 +338,8 @@ function pinErrors(registry, readSource, pins) {
 /** Runs the gate on the real tree, then proves it can fail. */
 function main() {
 	const registry = toml.parse(fs.readFileSync(appPath(REGISTRY_PATH), 'utf8'));
-	const readSource = (rel) => fs.readFileSync(appPath(rel), 'utf8');
+	const readSource = (file) =>
+		fs.readFileSync(path.isAbsolute(file) ? file : appPath(file), 'utf8');
 	const errors = [
 		...pinErrors(registry, readSource, PINS),
 		...sourcePinErrors(registry, readSource, SOURCE_PINS)

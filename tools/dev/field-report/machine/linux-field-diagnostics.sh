@@ -12,7 +12,7 @@
 # tools/dev/field-report/field-report-facts.py turns into env.json, which the analysis reads.
 #
 # FEATURES & RATIONALE:
-# 1. Instances: every Ergopti daemon and helper with its executable, origin
+# 1. Instances: every Ergoptia daemon and helper with its executable, origin
 #    (this clone or an install), start time, parent, cumulative CPU and memory
 #    from /proc, at each phase and by the sampler: two daemons at once or a
 #    restart is on record.
@@ -215,7 +215,7 @@ field_linux_service_state() {
 	done
 }
 
-# Prints the owner, mode and size of Ergopti's folders (no content).
+# Prints the owner, mode and size of Ergoptia's folders (no content).
 field_linux_app_folders() {
 	local dir
 	for dir in "${HOME}/.local/bin/ergoptia" "${HOME}/.local/bin/ergopti-hotstrings" "${XDG_DATA_HOME:-${HOME}/.local/share}/ergopti" \

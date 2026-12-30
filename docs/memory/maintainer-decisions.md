@@ -28,12 +28,12 @@ Linux file. Which box a machine could take: [audit of 2026-12-24](../audits/todo
 On macOS, everything that does not need Accessibility starts before it is granted. This lands for the first prerelease
 of 2.0.0, not after the release.
 
-## One SendInput call stays in the Windows app (2026-12-24)
+## No SendInput call stays in the Windows app (2026-12-29)
 
-« SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
-`_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
-really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
+« SendInput to 0 » (2026-11-25) is reached. One call had been kept on 2026-12-24 because it typed an accepted prediction
+in a terminal; nothing in the driver called it. The maintainer had that terminal output removed, with its tests; git keeps
+it. `tools/ci/security/windows-exe-av-surface.json` now forbids the name in the compiled script. The native library still exports
+the functions it used: they leave with its next build.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
@@ -1839,7 +1839,7 @@ the reference), Linux `LiveWpm.retract` (`common/metrics/engine/wpm/live_wpm.lua
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
-Windows and Linux replay
+The three OS replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
@@ -2031,8 +2031,10 @@ OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
-port fills with `TapHoldShouldCancelTap`, as `TapHoldOwnImmediateModifier`
-does. The keys' own layer hotkeys keep asking the tracker in
+port fills, as `TapHoldOwnImmediateModifier` does. Since 2026-12-29 both holds
+of a pair ask `_KeyCombinationHoldWatch.CancelTap`: the tracker, the key history
+(a key the layer hides never reaches the tracker) and the first key let go before
+the second. Windows replays `key_pairs/owner_vectors.json` with both holds. The keys' own layer hotkeys keep asking the tracker in
 `TapHoldDispatchTap`. Regression: `pair-layer-hold-activity`.
 
 ## The macOS thumb Backspace follows BackSpaceLogic (2026-11-21)
@@ -5151,7 +5153,7 @@ word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
   Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
-  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  (by a probe script that was never committed, so the measure cannot be run again): a key the low-level hook swallows never reaches Raw Input, the
   only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
   two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
 - Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
@@ -5204,9 +5206,7 @@ path, which `test_staging_transport.ahk` checks.
 Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
 
 - A tray setting says its effect in its own label. No help window, tooltip or second row is added.
-- One `SendInput` stays in the compiled Windows script: the Win32 call that types an accepted prediction in a terminal.
-  It counts the packets Windows really inserted, which AutoHotkey's `Send` does not report. Hiding its name would look
-  worse to an antivirus than the call.
+- One `SendInput` stays in the compiled Windows script. Replaced on 2026-12-29: nothing called it, it was removed.
 - The Linux package keeps the files the updaters of v1.0.9 and older look for. They leave in a release after 2.0.0.
 - A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
 
@@ -5245,6 +5245,16 @@ other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, 
 not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
 
 Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
+
+## Four answers for 2.0: hotkeys, learned words, copies, iOS (2026-12-29)
+
+- **The Windows hotkeys are created by the script,** not written under `#HotIf`: a key struck before the first statement
+  left the driver without any. Tests must go red without it.
+- **The computers learn the words typed, by default,** as the phone does.
+- **The history of copies on the computers is part of 2.0.** The engine stays one shared module until the Rust core.
+- **Dates, CapsWord, typography while typing and personal information on iOS come after 2.0,** from the Rust core.
+
+Action: do not write these iOS rules in Swift, and do not ship learned words or the history switched off.
 
 ## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
 

@@ -13,7 +13,7 @@ Environment-driven clients (the stock Ollama daemon, uv, curl without
 `--proxy-negotiate`) send only Basic proxy credentials. A proxy that demands
 the user's Windows or Kerberos sign-in refuses them with `407`, so a model pull
 fails. Windows WinHTTP downloads already answer the challenge through SSPI; the
-daemon Ergopti starts cannot, and today the pull refuses with
+daemon Ergoptia starts cannot, and today the pull refuses with
 `network.failure.proxy_windows_login`.
 
 ## Shape
@@ -39,7 +39,7 @@ caller, which reads them from `common/core/timing/data/constants.toml`
   `127.0.0.1:0`, draws a 32-byte per-run token from `crypto/rand`, sets each
   named variable of the child to `http://ergopti:TOKEN@127.0.0.1:PORT`, starts the
   child with inherited standard streams and exits with its status. The relay is
-  the service Ergopti owns, so it stops with Ergopti exactly as the daemon did; a
+  the service Ergoptia owns, so it stops with Ergoptia exactly as the daemon did; a
   terminating signal is forwarded to the child, and on Linux the child also gets
   `Pdeathsig`. The token never leaves the relay and its child: it is not printed,
   logged or written to disk.
@@ -131,7 +131,7 @@ names the closed reason; only the pull is refused, with that reason's message.
   `ollama serve` through `run_with_proxy_sign_in_relay` (`network-retry.sh`),
   which probes the relay the system settings named and, on `required`, starts
   the daemon under `run`. The receipt is a file each start removes first
-  (`ai/engine/api/proxy_relay_receipt.lua`), read by the pull of a daemon Ergopti
+  (`ai/engine/api/proxy_relay_receipt.lua`), read by the pull of a daemon Ergoptia
   started; the user's own Ollama has its own network settings and is not refused.
   The Debug network check reports the same probe (`proxy_relay`). The Swift-owned
   managed daemon asks the same probe for its captured route and runs the relay as

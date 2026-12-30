@@ -86,12 +86,9 @@ _LNFR_CriticalReportCase(State) {
 			AssertEqual(0, _LNSR_CountLines(Lines, "Critical fault"),
 				"a critical thread must not wait for the log")
 		} finally Critical(PreviousCritical)
-		Started := A_TickCount
-		while _LNSR_CountLines(Lines, "Critical fault") == 0
-				&& !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
-			Sleep(5)
+		_LNEO_AwaitTimers(() => _LNSR_CountLines(Lines, "Critical fault") != 0)
 		LoggerDebug("NavOwnerReportTest", "After the deferred report.")
-		Sleep(40)  ; host-bound: a run that must not come has no event to wait for
+		_LNEO_AwaitTimers(() => true, 40)
 		AssertEqual(1, _LNSR_CountLines(Lines, "Critical fault"),
 			"the deferred report is written exactly once")
 	}
@@ -135,14 +132,12 @@ _LNFR_TimerCase(State) {
 		_LLM_NavEventOwnerServiceFn := Service
 		AssertEqual(true, _LLM_NavEventOwnerSetServiceTimer(true))
 		AssertEqual(true, _LLM_NavEventOwnerServiceArmed)
-		Started := A_TickCount
-		while Ran.Length == 0 && !TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS)
-			Sleep(5)
+		_LNEO_AwaitTimers(() => Ran.Length != 0)
 		AssertTrue(Ran.Length > 0, "an armed service runs")
 		AssertEqual(true, _LLM_NavEventOwnerSetServiceTimer(false))
 		AssertEqual(false, _LLM_NavEventOwnerServiceArmed)
 		Ran := []
-		Sleep(150)  ; host-bound: a run that must not come has no event to wait for
+		_LNEO_AwaitTimers(() => true, 150)
 		AssertEqual(0, Ran.Length, "a disarmed service no longer runs")
 		_LLM_NavEventOwnerServiceFn := 0
 		_LLM_NavEventOwnerServiceArmed := true

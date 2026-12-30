@@ -584,15 +584,69 @@ _KeyCombinationPressAssignmentCurrent(Second) {
 	return Current
 }
 
+; The reason a pair's tap is canceled when its first key came up before its second.
+global KEY_COMBINATION_CANCEL_BY_FIRST_KEY := "the first key of the combination released during hold"
+
+; What is used under a pair's hold makes the press a hold, never the pair's tap:
+; another key or the pointer, and the first key let go before the second, as the
+; shared policy has it (common/tap_hold/engine/key_combinations.lua, « activity »).
+; No event tells that release, which the first key's own hotkey may hide, so the
+; wait of the hold looks for it for as long as a tap is still possible. Two keys let
+; go within one look stay a tap.
+class _KeyCombinationHoldWatch {
+	; @param First {String} Tap-hold key id of the key held first.
+	; @param Seconds {Number} The longest press that is still the pair's tap.
+	; @param HoldKeys {String|Array} The modifiers the pair holds, none for a layer.
+	__New(First, Seconds, HoldKeys := []) {
+		this.First := First, this.TapMaxMs := Seconds * 1000, this.HoldKeys := HoldKeys
+		this.StartedAt := _TapHoldModifierTickNow(), this.FirstLeft := false
+	}
+
+	; The owner's wait for the second key's release (WaitReleaseFn).
+	WaitRelease(KeyName, TimeoutSec) {
+		global KS_WAIT_RELEASED_POLL_MS
+		while !this.FirstLeft && TickElapsed(this.StartedAt, _TapHoldModifierTickNow()) <= this.TapMaxMs {
+			if KS_WaitReleased(KeyName, KS_WAIT_RELEASED_POLL_MS / 1000)
+				return true
+			this.FirstLeft := !_KeyCombinationKeyIsHeld(this.First)
+		}
+		return KS_WaitReleased(KeyName, TimeoutSec)
+	}
+
+	; Why the pair's tap must not run, "" when it may (CancelTapFn). The second key is
+	; hidden from the activity tracker, and so are the keys of the layer: the key
+	; history is read too.
+	CancelTap(KeyId, GuardMs) {
+		global KEY_COMBINATION_CANCEL_BY_FIRST_KEY
+		return this.FirstLeft ? KEY_COMBINATION_CANCEL_BY_FIRST_KEY
+			: TapHoldShouldCancelHeldTap(KeyId, GuardMs, this.HoldKeys)
+	}
+}
+
+; Holds a pair's modifiers until its second key is up.
+; @param Passthrough {Boolean|String} As TapHoldOwnImmediateModifier takes it.
+; @returns {Map} The owner's result.
+_KeyCombinationOwnModifier(Second, ModKey, Seconds, Passthrough := false) {
+	Watch := _KeyCombinationHoldWatch(_KeyCombinationTaken[Second], Seconds, ModKey)
+	return TapHoldOwnImmediateModifier(Second, _KeyCombinationScanNames[Second], ModKey, Seconds,
+		ObjBindMethod(Watch, "WaitRelease"), 0, 0, 0, 0, ObjBindMethod(Watch, "CancelTap"), Passthrough)
+}
+
+; Holds a pair's layer until its second key is up.
+; @returns {Map} The owner's result.
+_KeyCombinationOwnLayer(Second, Seconds) {
+	Watch := _KeyCombinationHoldWatch(_KeyCombinationTaken[Second], Seconds)
+	return TapHoldOwnImmediateLayer(Second, _KeyCombinationScanNames[Second], Seconds,
+		ObjBindMethod(Watch, "WaitRelease"), 0, 0, 0, 0, 0, 0, ObjBindMethod(Watch, "CancelTap"))
+}
+
 ; The production effects of the handler, replaced by recorders in the unit
 ; suite: "own_modifier" and "own_layer" hold until the second key is up and
 ; return the owner's result, "run_tap" runs the pair's action.
 _KeyCombinationPorts() {
 	static Ports := Map(
-		"own_modifier", (Second, ModKey, Seconds) => TapHoldOwnImmediateModifier(
-			Second, _KeyCombinationScanNames[Second], ModKey, Seconds),
-		"own_layer", (Second, Seconds) => TapHoldOwnImmediateLayer(
-			Second, _KeyCombinationScanNames[Second], Seconds, 0, 0, 0, 0, 0, 0, 0, TapHoldShouldCancelTap),
+		"own_modifier", (Second, ModKey, Seconds) => _KeyCombinationOwnModifier(Second, ModKey, Seconds),
+		"own_layer", _KeyCombinationOwnLayer,
 		"run_tap", _KeyCombinationRunTap,
 		"take_first", _KeyCombinationTakeFirstKey)
 	return Ports
@@ -659,8 +713,9 @@ KeyCombinationFire(Second, Ports := 0) {
 	; it; a release inside the second key's threshold makes the press a tap.
 	; The pair's own tap takes the strict threshold, never the lone tap window
 	; the modifier owner grants a key pressed alone: the shared policy macOS
-	; and Linux follow (maintainer decision THD-2, 2026-11-21).
-	PairTap := Result["tap"] && Result["elapsed_ms"] <= Seconds * 1000
+	; and Linux follow (maintainer decision THD-2, 2026-11-21). The layer owner
+	; leaves the shared tap minimum to its caller.
+	PairTap := Result["tap"] && Result["elapsed_ms"] >= TapMinDurationMs() && Result["elapsed_ms"] <= Seconds * 1000
 	if (PairTap && Tap != KEY_COMBINATION_NONE) {
 		; The original owner has already retired; deny only a newly emitted tap.
 		if !KeyCombinationsAreOn() || !_KeyCombinationPressAssignmentCurrent(Second)
@@ -1222,9 +1277,8 @@ KeyCombinationOwnsAltGrSuffix(Passthrough, IsDownFn := 0) {
 _KeyCombinationAltGrSuffixPorts(Passthrough) {
 	Ports := _KeyCombinationPorts().Clone()
 	if Passthrough
-		Ports["own_modifier"] := (Second, ModKey, Seconds) => TapHoldOwnImmediateModifier(
-			Second, _KeyCombinationScanNames[Second], ModKey, Seconds,
-			,,,,,, KS_AltGrKeyName())
+		Ports["own_modifier"] := (Second, ModKey, Seconds) => _KeyCombinationOwnModifier(
+			Second, ModKey, Seconds, KS_AltGrKeyName())
 	return Ports
 }
 

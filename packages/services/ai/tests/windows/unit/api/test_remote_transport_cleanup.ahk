@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -50,9 +52,9 @@ _LRC_CancelReservation() {
 		global _LLM_Remote_Async
 		Entry := _LRC_Artifacts(_LRC_Reserve(Fx), Keys)
 		Entry["process_owner"] := Fx.Owner
-		_LLMRemote_QueueCurlReservationCancel(201, Entry, Fx.Port)
-		AssertEqual(true, Entry["cancel_cleanup_queued"], "queued")
-		AssertTrue(_LLM_Remote_Async.Has(201), "not on the caller's thread")
+		TestTimersHeld(() => (_LLMRemote_QueueCurlReservationCancel(201, Entry, Fx.Port),
+			AssertEqual(true, Entry["cancel_cleanup_queued"], "queued"),
+			AssertTrue(_LLM_Remote_Async.Has(201), "not on the caller's thread")))
 		TestTimerTurn()
 		AssertEqual("", _LRC_Left(Entry, Keys), "its artifacts are deleted")
 		AssertEqual(1, Fx.Terminated, "its child is ended")

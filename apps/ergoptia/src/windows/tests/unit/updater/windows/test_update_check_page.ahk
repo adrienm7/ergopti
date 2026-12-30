@@ -218,9 +218,9 @@ _UUP_StaleClicks(State, Browser, Calls, Answers) {
 	Page.Post(UpdaterBrowserMessage(Page.Address, '{"action":"update"}', 0, () => _UUC_Offer(Request)))
 	AssertEqual(0, Calls.Length, "a click on a former answer installs nothing")
 	; The click waits its turn: the check it belonged to can be replaced meanwhile.
-	Page.OnMessage.Call({}, UpdaterBrowserMessage(Page.Address, '{"action":"update"}'))
-	AssertEqual(0, Calls.Length, "a click is handled out of the browser's own call")
-	AssertTrue(UpdateCheck_Begin(_UUC_Request(), "1.0.0"))
+	TestTimersHeld(() => (Page.OnMessage.Call({}, UpdaterBrowserMessage(Page.Address, '{"action":"update"}')),
+		AssertEqual(0, Calls.Length, "a click is handled out of the browser's own call"),
+		AssertTrue(UpdateCheck_Begin(_UUC_Request(), "1.0.0"))))
 	TestTimerTurn()
 	AssertEqual(0, Calls.Length)
 	Handler := Page.OnMessage

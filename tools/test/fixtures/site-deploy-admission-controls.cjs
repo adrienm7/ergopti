@@ -565,14 +565,14 @@ async function run(owner = subject, artifact = require('../../ci/release/site-ar
 	);
 	const api = reader(paginated);
 	assert.equal((await admitOwn(owner, paginated.selection, api.readApi)).run_id, '123');
-	// 101 extra records span three pages of 50: the census reads every one.
-	assert.equal(API_PAGE_SIZE, 50, 'GitHub answers 502 for heavier jobs pages');
-	for (const page of [2, 3]) {
+	// The extra records span several pages: the census reads every one.
+	assert.equal(API_PAGE_SIZE, 30, 'GitHub answers 502 for heavier jobs pages');
+	for (const page of [2, 3, 4]) {
 		assert.ok(
-			api.calls.some((endpoint) => endpoint.endsWith('/jobs?filter=all&per_page=50&page=' + page))
+			api.calls.some((endpoint) => endpoint.endsWith('/jobs?filter=all&per_page=30&page=' + page))
 		);
 		assert.ok(
-			api.calls.some((endpoint) => endpoint.endsWith('/artifacts?per_page=50&page=' + page))
+			api.calls.some((endpoint) => endpoint.endsWith('/artifacts?per_page=30&page=' + page))
 		);
 	}
 	controls++;
@@ -586,7 +586,7 @@ async function run(owner = subject, artifact = require('../../ci/release/site-ar
 	let firstJobsPage = true;
 	const growingRead = (endpoint) => {
 		const response = growingApi.readApi(endpoint);
-		if (firstJobsPage && endpoint.endsWith('/jobs?filter=all&per_page=50&page=1')) {
+		if (firstJobsPage && endpoint.endsWith('/jobs?filter=all&per_page=30&page=1')) {
 			firstJobsPage = false;
 			return { ...response, total_count: response.total_count - 1 };
 		}
@@ -594,7 +594,7 @@ async function run(owner = subject, artifact = require('../../ci/release/site-ar
 	};
 	assert.equal((await admitOwn(owner, growing.selection, growingRead)).run_id, '123');
 	assert.equal(
-		growingApi.calls.filter((endpoint) => endpoint.endsWith('/jobs?filter=all&per_page=50&page=1'))
+		growingApi.calls.filter((endpoint) => endpoint.endsWith('/jobs?filter=all&per_page=30&page=1'))
 			.length,
 		2,
 		'a listing that moved between pages is read again from page one'

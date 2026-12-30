@@ -4,7 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0424",
-			"ordinal": 9,
+			"ordinal": 8,
 			"name": "Windows Group 7 receipt parser refuses incomplete and malformed native evidence",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/diagnostics/test_windows_group7_receipt.cjs"],
@@ -12,7 +12,7 @@
 		},
 		{
 			"id": "js-0003",
-			"ordinal": 15,
+			"ordinal": 14,
 			"name": "native XI2 three-cookie CI preserves original family and source receipts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-xi2-cookie-ci-contract.cjs"],
@@ -21,7 +21,7 @@
 		},
 		{
 			"id": "js-0004",
-			"ordinal": 16,
+			"ordinal": 15,
 			"name": "macOS native PAC and WPAD qualification requires all twelve original cases",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-native-pac-qualification.cjs"],
@@ -29,7 +29,7 @@
 		},
 		{
 			"id": "js-0005",
-			"ordinal": 17,
+			"ordinal": 16,
 			"name": "macOS archive qualification requires exact native cases and compiler inputs",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-item36-native-qualification.cjs"],
@@ -37,7 +37,7 @@
 		},
 		{
 			"id": "js-0006",
-			"ordinal": 18,
+			"ordinal": 17,
 			"name": "Signed native query CI publisher retains compiler and nested-signature provenance",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-automation-query-ci-publisher.cjs"],
@@ -45,7 +45,7 @@
 		},
 		{
 			"id": "js-0010",
-			"ordinal": 22,
+			"ordinal": 21,
 			"name": "source toolchain admission preserves genuine compiler, headers and checkout",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-source-toolchain.cjs"],
@@ -53,7 +53,7 @@
 		},
 		{
 			"id": "js-0011",
-			"ordinal": 23,
+			"ordinal": 22,
 			"name": "openSUSE first-install prep and requested-capability diagnostics retain native refusal",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-opensuse-first-install-tooling.cjs"],
@@ -61,7 +61,7 @@
 		},
 		{
 			"id": "js-0012",
-			"ordinal": 24,
+			"ordinal": 23,
 			"name": "Nix runtime receipts and hosted registration preserve native admission",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-nix-native.cjs"],
@@ -69,7 +69,7 @@
 		},
 		{
 			"id": "js-0013",
-			"ordinal": 25,
+			"ordinal": 24,
 			"name": "Ubuntu CI dependencies retain signed archive scope and native failure status",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ubuntu-ci-acquisition.cjs"],
@@ -78,7 +78,7 @@
 		},
 		{
 			"id": "js-0126",
-			"ordinal": 138,
+			"ordinal": 137,
 			"name": "Kana installer refuses local execution and owns its native helper",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-kana-install.cjs"],
@@ -86,7 +86,7 @@
 		},
 		{
 			"id": "js-0181",
-			"ordinal": 192,
+			"ordinal": 191,
 			"name": "native Swift XCTest evidence preserves failures and original pipeline statuses",
 			"cmd": "node",
 			"args": ["tools/test/test-swift-xctest-evidence.cjs"],
@@ -95,7 +95,7 @@
 		},
 		{
 			"id": "js-0187",
-			"ordinal": 198,
+			"ordinal": 197,
 			"name": "Linux native FD digest admission requires completed physical receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-fd-sha256-native-gate.cjs"],
@@ -103,7 +103,7 @@
 		},
 		{
 			"id": "js-0188",
-			"ordinal": 199,
+			"ordinal": 198,
 			"name": "Linux CI requires successful mandatory jobs and assertion evidence",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ci-evidence.cjs"],
@@ -111,7 +111,7 @@
 		},
 		{
 			"id": "js-0189",
-			"ordinal": 200,
+			"ordinal": 199,
 			"name": "Linux native window receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-window-switch-registration.cjs"],
@@ -120,7 +120,7 @@
 		},
 		{
 			"id": "js-0190",
-			"ordinal": 201,
+			"ordinal": 200,
 			"name": "Linux native streaming receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-http-stream-registration.cjs"],
@@ -128,7 +128,7 @@
 		},
 		{
 			"id": "js-0191",
-			"ordinal": 202,
+			"ordinal": 201,
 			"name": "Linux native runtime prerequisite gate retains both ABIs and mandatory receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
@@ -137,7 +137,7 @@
 		},
 		{
 			"id": "js-0192",
-			"ordinal": 203,
+			"ordinal": 202,
 			"name": "Desktop verdicts and parallel shared-core gates",
 			"cmd": "node",
 			"args": ["tools/test/test-desktop-ci-evidence.cjs"],
@@ -146,7 +146,7 @@
 		},
 		{
 			"id": "js-0193",
-			"ordinal": 204,
+			"ordinal": 203,
 			"name": "Windows native desktop cohorts require exact native completion and mandatory evidence",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-native-desktop.cjs"],
@@ -154,7 +154,7 @@
 		},
 		{
 			"id": "js-0200",
-			"ordinal": 211,
+			"ordinal": 210,
 			"name": "openSUSE CI package installs use the coherent origin instead of a redirecting mirror",
 			"cmd": "node",
 			"args": ["tools/test/test-opensuse-ci-origin.cjs"],
@@ -162,7 +162,7 @@
 		},
 		{
 			"id": "js-0202",
-			"ordinal": 213,
+			"ordinal": 212,
 			"name": "CI pipeline loader refuses every missing lookup and unreadable layout (fixture self-test)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-pipeline.cjs"],
@@ -170,7 +170,7 @@
 		},
 		{
 			"id": "js-0429",
-			"ordinal": 214,
+			"ordinal": 213,
 			"name": "Paired lease silence receiving retains exact native case and child statuses",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-lease-silence-xctest-evidence.cjs"],
@@ -178,7 +178,7 @@
 		},
 		{
 			"id": "js-0203",
-			"ordinal": 215,
+			"ordinal": 214,
 			"name": "Full default CI source admission preserves mandatory gates and bounded diagnostic policy",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-full-default.cjs"],
@@ -186,7 +186,7 @@
 		},
 		{
 			"id": "js-0204",
-			"ordinal": 216,
+			"ordinal": 215,
 			"name": "CI pipeline wiring (one root, plan outputs, lane callers, secrets and permissions, no skippable job or gate step, release preflight before any side effect)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-pipeline-wiring.cjs"],
@@ -195,7 +195,7 @@
 		},
 		{
 			"id": "js-0205",
-			"ordinal": 217,
+			"ordinal": 216,
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-release-reruns.cjs"],
@@ -204,7 +204,7 @@
 		},
 		{
 			"id": "js-0208",
-			"ordinal": 220,
+			"ordinal": 219,
 			"name": "Linux native network runtime is registered and refuses omitted receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-network-runtime-registration.cjs"],
@@ -212,7 +212,7 @@
 		},
 		{
 			"id": "js-0210",
-			"ordinal": 222,
+			"ordinal": 221,
 			"name": "Managed native HTTP CI admits authenticated tools and complete source-bound receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-managed-http-ci-registration.cjs"],
@@ -220,7 +220,7 @@
 		},
 		{
 			"id": "js-0212",
-			"ordinal": 224,
+			"ordinal": 223,
 			"name": "test:linux-updater-temp-registration",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-updater-temp-registration.cjs"],
@@ -228,7 +228,7 @@
 		},
 		{
 			"id": "js-0214",
-			"ordinal": 226,
+			"ordinal": 225,
 			"name": "test:linux-updater-archive-registration",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-updater-archive-registration.cjs"],
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "js-0430",
-			"ordinal": 336,
+			"ordinal": 335,
 			"name": "Native HTTP clock evidence retains source and command receiving boundaries",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-native-http-clock-evidence.cjs"],
@@ -245,7 +245,7 @@
 		},
 		{
 			"id": "js-0326",
-			"ordinal": 343,
+			"ordinal": 342,
 			"name": "Darwin receiver controlled refusal contracts; actual Darwin remains unexecuted",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-release-stage-native-receiving.cjs"],
@@ -254,7 +254,7 @@
 		},
 		{
 			"id": "js-0438",
-			"ordinal": 420,
+			"ordinal": 419,
 			"name": "Linux E2E matrix rows keep every former harness once and every row required by the verdict",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-e2e-shards.cjs"],
@@ -262,7 +262,7 @@
 		},
 		{
 			"id": "js-0440",
-			"ordinal": 422,
+			"ordinal": 421,
 			"name": "Managed Ollama receiving admits only this commit and run clean build from its parallel build cell",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-ollama-handoff.cjs"],
@@ -270,7 +270,7 @@
 		},
 		{
 			"id": "js-macos-swiftpm-cache-scope",
-			"ordinal": 549,
+			"ordinal": 548,
 			"name": "macOS SwiftPM build cache scope (only the Intel XCTest cell restores a build tree, by an exact key)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-macos-swiftpm-cache-scope.cjs"],
@@ -278,7 +278,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-module-cache",
-			"ordinal": 610,
+			"ordinal": 609,
 			"name": "the Linux Build job caches the flatpak-builder state directory the Flatpak packager uses",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-module-cache.cjs"],
@@ -286,7 +286,7 @@
 		},
 		{
 			"id": "js-macos-tsm-refusal",
-			"ordinal": 620,
+			"ordinal": 619,
 			"name": "a keyboard-source refusal after an unanswered com.apple.tsm.uiserver message is named tsm_uiserver_unanswered",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-tsm-refusal.cjs"],
@@ -295,7 +295,7 @@
 		},
 		{
 			"id": "js-0519",
-			"ordinal": 657,
+			"ordinal": 656,
 			"name": "a managed phase worker keeps its published closure status under a late owner TERM",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-managed-phase-late-term.cjs"],
@@ -303,7 +303,7 @@
 		},
 		{
 			"id": "macos-tis-cache-probe",
-			"ordinal": 675,
+			"ordinal": 674,
 			"name": "the macOS TIS current-source cache probe stays a manual workflow on the hosted images of the refusals, runs every run-loop mode the probe accepts in its own process, uploads its evidence on failure and is run by no other workflow",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-tis-cache-probe.cjs"],
@@ -311,7 +311,7 @@
 		},
 		{
 			"id": "windows-stable-signing-retirement",
-			"ordinal": 686,
+			"ordinal": 685,
 			"name": "deleting the unsigned stable Windows exception is one step that refuses unsigned stable receipts and still publishes signed releases",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-stable-signing-retirement.cjs"],
@@ -319,7 +319,7 @@
 		},
 		{
 			"id": "prerelease-fast-workflow",
-			"ordinal": 785,
+			"ordinal": 784,
 			"name": "the fast prerelease runs the full CI's own build and publication actions, cannot reach the full CI, numbers its tag beside the dev counter without collision and refuses main, macOS and malformed inputs",
 			"cmd": "node",
 			"args": ["tools/test/test-prerelease-fast-workflow.cjs"],
@@ -327,7 +327,7 @@
 		},
 		{
 			"id": "js-mutation-rehearsal",
-			"ordinal": 787,
+			"ordinal": 786,
 			"name": "every ref but main rehearses the mutation lot and refuses one that cannot fit its budget",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-rehearsal.cjs"],
@@ -335,7 +335,7 @@
 		},
 		{
 			"id": "js-github-api-read",
-			"ordinal": 790,
+			"ordinal": 789,
 			"name": "CI reads of the GitHub API repeat a 5xx or a dropped connection with a bounded backoff",
 			"cmd": "node",
 			"args": ["tools/test/test-github-api-read.cjs"],
@@ -343,7 +343,7 @@
 		},
 		{
 			"id": "package-publication",
-			"ordinal": 815,
+			"ordinal": 814,
 			"name": "the Publish packages workflow releases every public package whose version its registry lacks, through OIDC with no stored token",
 			"cmd": "node",
 			"args": ["tools/test/test-package-publication.cjs"],
@@ -351,7 +351,7 @@
 		},
 		{
 			"id": "lockfile-workspaces",
-			"ordinal": 817,
+			"ordinal": 816,
 			"name": "package-lock.json locks every npm workspace package.json declares, and no other, so npm ci runs after a merge",
 			"cmd": "node",
 			"args": ["tools/test/test-lockfile-workspaces.cjs"],
@@ -359,7 +359,7 @@
 		},
 		{
 			"id": "renumber-suite-ordinals",
-			"ordinal": 820,
+			"ordinal": 819,
 			"name": "the suite renumbering tool reaches an ordinal past other fields and writes nothing when a check cannot be found",
 			"cmd": "node",
 			"args": ["tools/test/test-renumber-suite-ordinals.cjs"],
@@ -367,7 +367,7 @@
 		},
 		{
 			"id": "js-supply-chain",
-			"ordinal": 849,
+			"ordinal": 848,
 			"name": "Dependabot watches every lockfile, Scorecard scores main and the release carries a reproducible SBOM",
 			"cmd": "node",
 			"args": ["tools/test/test-supply-chain.cjs"],
@@ -375,7 +375,7 @@
 		},
 		{
 			"id": "js-rerun-unstarted",
-			"ordinal": 904,
+			"ordinal": 903,
 			"name": "only the CI jobs GitHub never started run again, once, and each is named",
 			"cmd": "node",
 			"args": ["tools/test/test-rerun-unstarted.cjs"],
@@ -383,7 +383,7 @@
 		},
 		{
 			"id": "backport-mount-edits",
-			"ordinal": 906,
+			"ordinal": 905,
 			"name": "an older branch's edit of a module mount reaches the package instead of being regenerated away",
 			"cmd": "node",
 			"args": ["tools/test/test-backport-mount-edits.cjs"],
@@ -391,7 +391,7 @@
 		},
 		{
 			"id": "mount-edits-gate",
-			"ordinal": 907,
+			"ordinal": 906,
 			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
 			"cmd": "node",
 			"args": ["tools/test/test-mount-edits-gate.cjs"],
@@ -399,7 +399,7 @@
 		},
 		{
 			"id": "move-to-package",
-			"ordinal": 908,
+			"ordinal": 907,
 			"name": "a prepared package move refuses what changed since it was prepared and mounts every old folder",
 			"cmd": "node",
 			"args": ["tools/test/test-move-to-package.cjs"],
@@ -408,7 +408,7 @@
 		{
 			"id": "module-template",
 			"always": true,
-			"ordinal": 909,
+			"ordinal": 908,
 			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
 			"cmd": "node",
 			"args": ["tools/test/test-module-template.cjs"],
@@ -417,7 +417,7 @@
 		{
 			"id": "workflow-relative-paths",
 			"always": true,
-			"ordinal": 928,
+			"ordinal": 927,
 			"name": "every upward path of a workflow step exists from its working directory",
 			"cmd": "node",
 			"args": ["tools/test/test-workflow-relative-paths.cjs"],
@@ -426,7 +426,7 @@
 		{
 			"id": "checkout-climbs",
 			"always": true,
-			"ordinal": 940,
+			"ordinal": 939,
 			"name": "every climb from an application script to the checkout counts the right number of folders",
 			"cmd": "node",
 			"args": ["tools/test/test-checkout-climbs.cjs"],
@@ -434,7 +434,7 @@
 		},
 		{
 			"id": "package-tarballs",
-			"ordinal": 961,
+			"ordinal": 960,
 			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
 			"cmd": "node",
 			"args": ["tools/test/test-package-tarballs.cjs"],
@@ -442,7 +442,7 @@
 		},
 		{
 			"id": "accepted-advisories",
-			"ordinal": 962,
+			"ordinal": 961,
 			"name": "no product code reaches a dependency's flaw that no release fixes yet, and the daily check of the pinned versions asks for a hand on a new flaw, a fixed one and a stale entry",
 			"cmd": "node",
 			"args": ["tools/test/test-accepted-advisories.cjs"],
@@ -451,7 +451,7 @@
 		{
 			"id": "check-scans",
 			"always": true,
-			"ordinal": 968,
+			"ordinal": 967,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
 			"args": ["tools/test/test-check-scans.cjs"],
@@ -460,7 +460,7 @@
 		{
 			"id": "package-changesets",
 			"always": true,
-			"ordinal": 970,
+			"ordinal": 969,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
 			"args": ["tools/test/test-package-changesets.cjs"],
@@ -468,7 +468,7 @@
 		},
 		{
 			"id": "release-changelog",
-			"ordinal": 971,
+			"ordinal": 970,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
 			"args": ["tools/test/test-release-changelog.cjs"],
@@ -477,7 +477,7 @@
 		},
 		{
 			"id": "js-managed-ollama-reuse",
-			"ordinal": 975,
+			"ordinal": 974,
 			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
@@ -485,7 +485,7 @@
 		},
 		{
 			"id": "js-macos-apple-verdict",
-			"ordinal": 976,
+			"ordinal": 975,
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-apple-verdict.cjs"],
@@ -494,7 +494,7 @@
 		},
 		{
 			"id": "dev-site-publication",
-			"ordinal": 977,
+			"ordinal": 976,
 			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
 			"cmd": "node",
 			"args": ["tools/test/test-dev-site-publication.cjs"],
@@ -502,7 +502,7 @@
 		},
 		{
 			"id": "remap-runtime-run-admission",
-			"ordinal": 979,
+			"ordinal": 978,
 			"name": "the remap runtime is published only from a build whose required jobs succeeded, each read by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-remap-runtime-run-admission.cjs"],
@@ -510,7 +510,7 @@
 		},
 		{
 			"id": "package-api",
-			"ordinal": 980,
+			"ordinal": 979,
 			"name": "packages type their whole public API and break it only in a major version",
 			"cmd": "node",
 			"args": ["tools/test/test-package-api.cjs"],
@@ -518,7 +518,7 @@
 		},
 		{
 			"id": "package-units",
-			"ordinal": 981,
+			"ordinal": 980,
 			"name": "the packages npm receives pass their own unit tests",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
@@ -537,7 +537,7 @@
 		},
 		{
 			"id": "package-python",
-			"ordinal": 982,
+			"ordinal": 981,
 			"name": "the Python package runs on its own and converts as the repository does",
 			"cmd": "node",
 			"args": ["tools/test/test-package-python.cjs"],
@@ -546,7 +546,7 @@
 		},
 		{
 			"id": "android-app",
-			"ordinal": 1129,
+			"ordinal": 1128,
 			"name": "the Android keyboard runs for its own changes alone, tells a refused download from a red test, and hands its key to two steps",
 			"cmd": "node",
 			"args": ["tools/test/test-android-app.cjs"],
@@ -554,7 +554,7 @@
 		},
 		{
 			"id": "finished-branches",
-			"ordinal": 1135,
+			"ordinal": 1134,
 			"name": "a remote branch is removed only when dev holds its work and a day has passed",
 			"cmd": "node",
 			"args": ["tools/test/test-finished-branches.cjs"],
@@ -562,7 +562,7 @@
 		},
 		{
 			"id": "ios-app",
-			"ordinal": 1427,
+			"ordinal": 1426,
 			"name": "the iOS keyboard is tested for its own changes, for the shared data it reads and after a red",
 			"cmd": "node",
 			"args": ["tools/test/test-ios-app.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "android-systems",
-			"ordinal": 1429,
+			"ordinal": 1428,
 			"name": "a key under the bar of a recent Android is a red, the oldest and the newest Android are tried, and the App Bundle stays off the release page",
 			"cmd": "node",
 			"args": ["tools/test/test-android-systems.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "android-store",
-			"ordinal": 1431,
+			"ordinal": 1430,
 			"name": "the texts of the Android store page fit Google Play, and every permission of the app is explained",
 			"cmd": "node",
 			"args": ["tools/test/test-android-store.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "android-tools-assets",
-			"ordinal": 1433,
+			"ordinal": 1432,
 			"name": "the assets of the phone keyboard hold every layout, hotstring, language and style, and nothing is written outside out/",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-assets.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "android-tools-build",
-			"ordinal": 1435,
+			"ordinal": 1434,
 			"name": "the APK is built by exact commands, and a missing tool, key or release ends the build by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "android-tools-hotstrings",
-			"ordinal": 1437,
+			"ordinal": 1436,
 			"name": "each hotstring family of the phone keyboard holds its own entries, and every engine case stands alone",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "android-tools-resources",
-			"ordinal": 1439,
+			"ordinal": 1438,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "rename-folder",
-			"ordinal": 1440,
+			"ordinal": 1439,
 			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-folder.cjs"],
@@ -626,7 +626,7 @@
 		},
 		{
 			"id": "module-roots",
-			"ordinal": 1442,
+			"ordinal": 1441,
 			"name": "every mounted Lua module resolves through the module roots table to the very package file its copy came from",
 			"cmd": "node",
 			"args": ["tools/test/test-module-roots.cjs"],

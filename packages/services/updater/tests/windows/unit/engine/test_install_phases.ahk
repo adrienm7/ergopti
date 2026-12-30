@@ -204,7 +204,13 @@ _TIPH_CaptureDebt() {
 		Capture := _UpdaterCurlCaptureLedger()
 		Answer := false, Tries := 0, Armed := [], Arms := true
 		Capture.DefineProp("Retire", {Call: (*) => (Tries += 1, Answer is Error ? _TIPH_Throw(Answer) : Answer)})
-		Arm(Fn, DelayMs) => (Armed.Push([Fn, DelayMs]), Arms is Error ? _TIPH_Throw(Arms) : Arms)
+		; Any part of the program may ask for a timer meanwhile: only the removal's is counted.
+		Arm(Fn, DelayMs) {
+			if Fn != _Updater_RetryCurlCaptureDebt
+				return true
+			Armed.Push([Fn, DelayMs])
+			return Arms is Error ? _TIPH_Throw(Arms) : Arms
+		}
 		Retire() => _Updater_RetireCurlCapture(Capture)
 		try UpdaterDoubles_With([[TimerArmOneShotMs, Arm]], Body)
 		finally _UpdaterCurlCaptureDebt.Clear()

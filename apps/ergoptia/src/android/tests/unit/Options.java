@@ -201,6 +201,11 @@ public abstract class Options extends Bench {
 	private static final int SHARED = 20;
 	private final Set<String> actions = new HashSet<>();
 
+	/** Waits for the names of the applications, which are read away from the screen. */
+	static void listed() throws InterruptedException {
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("apps")) t.join();
+	}
+
 	/** Every line of a list of choices, each kept; the buttons of any other window. */
 	private void choose(String where, Map<String, ?> before) throws Exception {
 		AlertDialog d = dialog();
@@ -223,9 +228,13 @@ public abstract class Options extends Bench {
 		for (int i = 0; i < lines; i += seen ? lines / 3 : 1) {
 			tried++;
 			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
+			listed();
 			settle(a);
-			if (dialog() != null && dialog() != d) dialog().dismiss();
-			kept.add(new HashMap<>(p.getAll()));
+			// A line that asks for more keeps nothing until its own window is answered.
+			if (dialog() != null && dialog() != d) {
+				dialog().dismiss();
+				tried--;
+			} else kept.add(new HashMap<>(p.getAll()));
 			works(where + " / line " + i);
 		}
 		// Two lines that keep the same thing are one too many; the first may be what was there.
