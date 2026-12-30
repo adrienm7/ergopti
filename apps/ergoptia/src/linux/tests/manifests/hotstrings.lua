@@ -117,6 +117,7 @@ return {
 	"tests.unit.hotstrings.ui.test_submenu_magic_key",
 	"tests.unit.hotstrings.ui.test_submenu_personal",
 	"tests.unit.hotstrings.ui.test_submenu_personal_files",
+	"tests.unit.hotstrings.ui.test_submenu_personal_mixed",
 	"tests.unit.hotstrings.ui.test_submenu_preview",
 	"tests.unit.hotstrings.ui.test_submenu_word_reset",
 	"tests.unit.hotstrings.ui.hotstring_editor.test_preferences_and_intents",
