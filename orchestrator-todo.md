@@ -94,6 +94,13 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **coverage-windows** first push 3baedfaf30 (from dev 1eb866e5d9; 98.06 % before, new figure expected about 05:15; the emulation.ahk deletions read by me). **coverage-lua**: 99.27 %, push coming.
 - [x] **windows-behavior-tests** final c39f76eecf, archived, given to `batch-5` at 04:02.
 - [ ] **Swift on a Mac:** the launcher compiles with Apple's SDK (run 52660849913); its tests do not yet (Darwin.bind ×2, one long expression): repair by the swift-fin session, then start the macOS lane again.
+- [ ] **computers-joined** 3a17edc69f on GitHub (batch-5 ef7642270c + computers-phone-gaps); windows-words, computers-clipboard and words-computers-menus joined locally, push expected 05:45, with the rename 07:15. To add: 5424fa29f7.
+- [ ] **site-v2-rest** push running since about 04:12, about one hour; site-old-style to join (SHA asked for 05:15).
+- [ ] **phone-language-files**: Android and iOS joined locally, push expected 05:30-07:00.
+- [ ] **layouts-parity** 1549843638 given to `batch-5` round 3; now looks for the 53-63 ms key with the French packs on.
+- [ ] **android-speed-systems** reopened: Android 16 on its side, « The closed keyboard never came » (runs 52656674010, 52660488035).
+- [ ] **ios-typing**: one red left (testChangesTheLayout, run 52660208820).
+- [ ] **Swift on a Mac**: macOS lane run 52669016728 on a074926c0d.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
