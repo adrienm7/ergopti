@@ -40,7 +40,7 @@ function revive(_key, value) {
  * @returns {object} Its tables, by name.
  */
 function readTables(name, folder = FOLDER) {
-	return JSON.parse(fs.readFileSync(path.join(folder, `${name}.json`), 'utf8'), revive);
+	return JSON.parse(fs.readFileSync(path.join(folder, `${name}.json`)), revive);
 }
 
 module.exports = { readTables };
