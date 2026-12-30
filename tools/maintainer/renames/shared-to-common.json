@@ -36,6 +36,11 @@
 			"reason": "The task list names both folders."
 		},
 		{
+			"file": "TODO-local.md",
+			"line": "rename of `_shared` to `common`",
+			"reason": "The list names both folders."
+		},
+		{
 			"file": "{tools.test}/fixtures/linux-pre-move-ownership/**",
 			"mode": "as-written",
 			"reason": "Scripts of published releases, byte for byte."
@@ -201,9 +206,19 @@
 			"reason": "Receipt rows name the files of an installed package, whose tree keeps _shared."
 		},
 		{
+			"file": "{updater.package}/tests/linux/unit/engine/installer/test_install_disk.lua",
+			"line": "make\\(dir \\.\\. \"/src/_shared\"\\)",
+			"reason": "The content of a release archive, in a folder named src."
+		},
+		{
 			"file": "{updater.package}/tests/linux/**",
 			"mode": "package-tests",
 			"reason": "The Linux updater tests stage the package tree every Linux updater installs."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/bytecode/test_bytecode_tree.lua",
+			"mode": "package-tree",
+			"reason": "Every sibling of its driver is the installed tree it stages."
 		},
 		{
 			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/bytecode/**",
@@ -212,8 +227,8 @@
 		},
 		{
 			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/test_bytecode_package.lua",
-			"mode": "package-tests",
-			"reason": "Stages the installed tree."
+			"mode": "package-tree",
+			"reason": "Every sibling of its driver is the installed tree it stages."
 		},
 		{
 			"file": "{ergoptia.linux}/tests/support/updater/**",
