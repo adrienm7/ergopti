@@ -30,7 +30,8 @@
 ; its submenu and the fixture.
 _TMIH_WithStage(Body) {
 	global SubMenus, _FmtCountCache, _I18nFlagExistsCache, _TrayRootActive, _TrayRootRequestedGeneration
-	global _HSLR_Active, _HSLR_RequestedGeneration
+	global _HSLR_Active, _HSLR_RequestedGeneration, _MI_HotstringsDeferred
+	SavedDeferred := _MI_HotstringsDeferred
 	SavedMenus := IsSet(SubMenus) ? SubMenus : unset
 	SavedCounts := IsSet(_FmtCountCache) ? _FmtCountCache : unset
 	SavedFlags := IsSet(_I18nFlagExistsCache) ? _I18nFlagExistsCache : unset
@@ -51,6 +52,7 @@ _TMIH_WithStage(Body) {
 		_HSCS_WithLiveConfig("[category_enabled]`nhotstrings = true`n", Gates, Run)
 	} finally {
 		_TrayRootActive := SavedActive, _TrayRootRequestedGeneration := SavedGeneration
+		_MI_HotstringsDeferred := SavedDeferred
 		_HSLR_Active := SavedLive, _HSLR_RequestedGeneration := SavedLiveGeneration
 		SubMenus := IsSet(SavedMenus) ? SavedMenus : unset
 		_FmtCountCache := IsSet(SavedCounts) ? SavedCounts : unset
@@ -118,6 +120,23 @@ _TMIH_Search(Records, Child, Fixture) {
 	} finally WebViewHost.DefineProp("TryOpen", Original)
 }
 Test("hotstrings stage: the quick search row opens the search window", _TMIH_WithStage.Bind(_TMIH_Search))
+
+; The dictionary says at every start which languages wait for their words: only
+; this submenu is built again, never the tray.
+_TMIH_Stale(Records, Child, Fixture) {
+	global _TrayRootRequestedGeneration, _MenuDeferredChildren
+	Before := _TrayRootRequestedGeneration
+	Rows := TrayMenuItemCount(Child)
+	_MI_HotstringsStale()
+	AssertEqual(1, TrayMenuItemCount(Child), "its rows are replaced by the placeholder until it opens")
+	AssertEqual(Before, _TrayRootRequestedGeneration, "the rest of the tray is not built again")
+	Entry := _MenuDeferredChildren.Delete(Child.Handle)
+	Child.Delete()
+	Entry.BuildFn.Call(Child)
+	AssertEqual(Rows, TrayMenuItemCount(Child), "its next open draws every row again")
+}
+Test("hotstrings stage: news of the dictionary build only this submenu again (computers-joined)",
+	_TMIH_WithStage.Bind(_TMIH_Stale))
 
 
 

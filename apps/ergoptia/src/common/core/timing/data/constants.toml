@@ -1823,7 +1823,8 @@ config_editor_reload_delay_ms = 250
 # menu (the window is ordered on screen once the callback has returned); the
 # check that the measured menu has closed runs this often, at most this many
 # times (ten minutes), before the owner stops waiting.
-# HS: menu/ui/builder/badge_measure.lua.
+# HS: menu/ui/builder/badge_measure.lua. AHK: an open menu whose submenu must be
+# built again is asked at the same pace, menu/ui/builder/menu_init.ahk.
 menu_badge_measure_delay_ms = 250
 menu_badge_close_poll_ms = 400
 menu_badge_close_poll_limit = 1500

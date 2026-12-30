@@ -521,7 +521,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		FetchFn: WordFiles_Fetch,
 		LaterFn: WordFiles_Later,
 		LocalesFn: NativeSystemLanguages,
-		ChangedFn: RebuildTrayMenu
+		ChangedFn: _MI_HotstringsStale
 	})
 }
 
