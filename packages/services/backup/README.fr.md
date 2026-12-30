@@ -18,10 +18,12 @@ Les mots appris sont réunis par le dictionnaire, et les statistiques voyagent p
 
 ## API publique
 
-<!-- translates: 61a19e425861 -->
+<!-- translates: 4f12c472f1a2 -->
 
 - `src/common/backup_job.lua` (macOS et Linux) : `new(ports)` donne `save`, `open` et `restore`.
   `src/windows/backup_job.ahk` donne `Backup_Save`, `Backup_Open` et `Backup_Restore`.
+- `src/common/backup_commands.lua` et `src/windows/backup_commands.ahk` : les questions des trois lignes du menu
+  Configuration, leur ordre et la phrase de chaque refus.
 - `src/common/backup_file.lua` et `src/windows/backup_file.ahk` : l’en-tête seul. Le format et ses raisons sont
   écrits en haut du premier.
 

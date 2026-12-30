@@ -17,6 +17,8 @@ the statistics travel through the steps of the metrics package.
 - `src/common/backup_job.lua` (macOS and Linux): `new(ports)` gives `save`, `open` and
   `restore`. `src/windows/backup_job.ahk` gives `Backup_Save`, `Backup_Open` and
   `Backup_Restore`.
+- `src/common/backup_commands.lua` and `src/windows/backup_commands.ahk`: the questions of
+  the three rows of the Configuration menu, their order, and the sentence of each refusal.
 - `src/common/backup_file.lua` and `src/windows/backup_file.ahk`: the header alone. The
   format and its reasons are written at the top of the first one.
 

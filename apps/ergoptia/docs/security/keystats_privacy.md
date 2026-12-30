@@ -96,7 +96,7 @@ This is a **deliberate trade-off** made at the architecture level:
 
 **Always on (maintainer decision, 2026-12-24).** The vault is created by itself, without a question, for whoever has statistics on. The former option `metrics.encrypt` leaves `config.toml` with the update, and the menu has no switch. An update seals what a former version wrote, in clear or in version 1, then recording goes on. The code is `vault_keeper.lua`, mirrored by `vault_keeper.ahk`.
 
-**The code is never shown unasked.** A recovery code must not appear on a screen being shared. A notification says that a code is to be noted, at the creation and then once a start; the Metrics menu keeps a line that shows a new one, until a person says it is noted.
+**The code is never shown unasked.** A recovery code must not appear on a screen being shared. A notification says once for each vault that a code is to be noted; the Metrics menu keeps a line that shows a new one, until a person says it is noted.
 
 **Nothing is lost when the vault cannot open.** The statistics come first: a row is then recorded in clear, the menu says so, and everything is sealed once the vault opens. That happens:
 
@@ -148,13 +148,17 @@ The codec is `packages/services/metrics/src/common/privacy/vault_codec.lua` and 
 
 **The code on screen.** It is shown once, in one dialog, and never logged. It reaches the clipboard only when its button is pressed, and clipboard managers are then asked not to keep it. On Linux the dialog is a child process: it reads the text from a file of mode 600 that it deletes at once, because every account can list a program's arguments.
 
-### 3.2 The transfer file and the copies
+### 3.2 The backup file and the daily copy
 
-Both need an open vault, and both are refused while a stored row still waits to be sealed. The code is `packages/services/metrics/src/common/transfer/`, mirrored by `packages/services/metrics/src/windows/engine/transfer/`.
+Both are one encrypted file, written by the rows « Sauvegarder… » and « Garder une copie chaque jour dans un dossier… » of the Configuration menu. It holds the settings, the hotstrings, the layouts, the learned words and, on demand, the statistics. The code is `packages/services/backup/`, whose archive steps are in `packages/services/metrics/src/common/transfer/` and `packages/services/metrics/src/windows/engine/transfer/`. The format is written at the top of `packages/services/backup/src/common/backup_file.lua`.
 
-**« Transférer mes statistiques vers un nouvel ordinateur… »** writes one file. Its header is the vault file without its device lines, so the recovery code of that moment opens it, and a code shown later does not. The ledgers and the names of the computers are archived, compressed, then encrypted under a random 256-bit password used once. The password, the size and the SHA-256 of the encrypted archive are sealed in the header, whose HMAC therefore covers the whole file: a changed or cut file is refused before anything is decrypted or written. The import never replaces the statistics of a computer that is already there.
+**What opens it.** A random 256-bit key, used once, seals a note that holds the password of the archive, its size and its SHA-256. A changed or cut file is therefore refused before anything is decrypted or written. That key is wrapped under the password chosen for the file, with 600,000 rounds of PBKDF2 since a person's password can be guessed, and under the vault's folder key when there is a vault, so the recovery code of that moment opens it too. Nobody, the authors included, can open a file whose password and code are both lost. The password is asked twice, never logged and never put in a command line.
 
-**« Garder une copie de mes statistiques dans… »** copies `vault.key`, every `data.sql` and the personal hotstring files into the chosen folder, then again once a day. What it shows to whoever reads that folder is what a synced metrics folder shows: the clear statistics listed above, and the hotstrings as they are. A `data.sql` that came from another computer is copied as that computer left it, so one whose own vault pass has not run yet keeps its clear rows. The chosen folder is kept with the driver's local state, never in `config.toml`.
+**The daily copy** has no password: the recovery code alone opens it, which is why the code is shown before the folder is asked for. It is off until a folder is chosen, and offered once. Its name belongs to this computer, so two computers can share a folder. Whoever reads that folder sees the size of the file and its date, nothing else.
+
+**What is refused.** The statistics leave only with an open vault and no stored row still waiting to be sealed. A restore never replaces the statistics of a computer that is already there, joins the learned words to those that are there, and replaces the settings after having put the former ones aside, as an update does. The chosen folder is kept with the driver's local state, never in `config.toml`.
+
+**A purge** writes the daily copy again at once. When it cannot, it says so once and tries again until it can. The files a person saved by hand before the purge are their own and stay.
 
 ### 3.3 The words the completion reads
 

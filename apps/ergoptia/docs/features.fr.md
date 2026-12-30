@@ -1397,6 +1397,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [L’application en 21 langues](#interface-languages) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Tout dans un seul fichier chiffré](#full-backup) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Lecteurs d’écran](#phone-screen-reader) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Une pause en un raccourci](#pause-everything) | Oui | Oui | Oui | Non | Non |
 | [Des fenêtres plus faciles à lire](#readable-windows) | Oui | Oui | Oui | Non | Non |
@@ -1417,6 +1418,12 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 Les menus, les fenêtres et les messages suivent la langue du système, ou une autre.
 
 Réglages : Langue de l’application
+
+<a id="full-backup"></a>
+
+### Tout dans un seul fichier chiffré
+
+Les réglages, les mots appris et les statistiques reviennent sur un autre ordinateur. Le menu Configuration les sauvegarde dans un fichier, et le restaure sous Windows, macOS ou Linux. Le mot de passe choisi l’ouvre, et le code de secours des statistiques aussi ; sans l’un des deux, personne ne peut l’ouvrir. Un tel fichier peut aussi être écrit chaque jour dans un dossier choisi, par exemple un dossier qu’un service en ligne recopie.
 
 <a id="phone-screen-reader"></a>
 
@@ -1533,7 +1540,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer), [Tout dans un seul fichier chiffré](#full-backup)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)
