@@ -343,7 +343,14 @@ var LayoutEditorPage = (function () {
 	let keyView = null;
 
 	function keyName(code) {
-		return keyView ? LayerModel.keyLegend(code, keyView) : code;
+		if (!keyView) return code;
+		const name = LayerModel.keyLegend(code, keyView);
+		if (name !== code || keyView.os) return name;
+		// A key each OS names its own way (Meta) when the view states no OS.
+		const names = LayoutEditorModel.PLATFORMS.map((os) =>
+			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
+		).filter((each) => each !== code);
+		return names.length ? [...new Set(names)].join(' / ') : code;
 	}
 
 	/** A modifier as the keycaps name it; one no key names keeps its id. */
@@ -351,12 +358,7 @@ var LayoutEditorPage = (function () {
 		const code = MODIFIER_NAME_KEYS[mod];
 		if (!code) return mod;
 		const name = keyName(code);
-		if (name !== code) return name;
-		// A key each OS names its own way (Meta) when the view states no OS.
-		const names = LayoutEditorModel.PLATFORMS.map((os) =>
-			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
-		).filter((each) => each !== code);
-		return names.length ? [...new Set(names)].join(' / ') : mod;
+		return name === code ? mod : name;
 	}
 
 	/** A chord as the keycaps name it: Ctrl + Maj + C. */
@@ -2121,14 +2123,16 @@ var LayoutEditorPage = (function () {
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
+		 * @param {object} mapping
+		 * @param {object} d - The document it belongs to, which names its dead keys.
 		 */
-		function spokenMapping(mapping) {
+		function spokenMapping(mapping, d) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
+				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, d);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2143,7 +2147,7 @@ var LayoutEditorPage = (function () {
 			return LayoutEditorModel.layers(doc())
 				.map((layer) => {
 					const found = LayoutEditorModel.mappingAt(doc(), layer.id, code, state.platform || null);
-					return found ? `${layerName(layer)} ${spokenMapping(found.mapping)}` : null;
+					return found ? `${layerName(layer)} ${spokenMapping(found.mapping, doc())}` : null;
 				})
 				.filter(Boolean);
 		}
@@ -2697,7 +2701,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -3408,7 +3412,7 @@ var LayoutEditorPage = (function () {
 							code,
 							state.platform || null
 						);
-						return el('td', { text: found ? spokenMapping(found.mapping) : '' });
+						return el('td', { text: found ? spokenMapping(found.mapping, doc()) : '' });
 					})
 				])
 			);
@@ -5019,7 +5023,7 @@ var LayoutEditorPage = (function () {
 				() => {},
 				{ id: 'le-mod-mode' }
 			);
-			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'ScrollLock' });
+			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'IntlBackslash' });
 			return el('section', { class: 'le-panel', id: 'le-modifiers' }, [
 				el('h2', { text: tl('modifier.title') }),
 				el('p', { class: 'le-note', text: tl('modifier.note') }),
@@ -5135,7 +5139,9 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', { text: LayoutEditorView.ruleInput(rule, visible, spokenMapping) }),
+								el('td', {
+									text: LayoutEditorView.ruleInput(rule, visible, (m) => spokenMapping(m, doc()))
+								}),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
