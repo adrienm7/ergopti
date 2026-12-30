@@ -438,6 +438,7 @@
 		"category": {
 			"metrics": "Mesures",
 			"input": "De la touche à l’ordinateur",
+			"ergopti": "{@layout}",
 			"layouts": "Dispositions",
 			"operating-systems": "Systèmes d’exploitation",
 			"hardware": "Claviers",
@@ -917,7 +918,9 @@
 			"kicker": "Côte à côte",
 			"title": "Qui a quoi.",
 			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque. Notre ligne vient de la liste de ce que fait notre outil sur chaque système.",
-			"why": "Pourquoi « en partie »"
+			"why": "{feature} : en partie, pourquoi ?",
+			"not_on": "Pas disponible sur {systems}.",
+			"not_on_yet": "Pas encore disponible sur {systems}."
 		},
 		"read_on": "Lu le {date}",
 		"undated": "sans numéro de version",

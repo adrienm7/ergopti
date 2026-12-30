@@ -51863,121 +51863,132 @@
 				{
 					"key": "key-remapping",
 					"support": "partial",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": "The keys around the letters"
 				},
 				{
 					"key": "tap-hold",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "home-row-mods",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "opposite-hand",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "prior-idle",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "layers",
 					"support": "partial",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": "One layer"
 				},
 				{
 					"key": "combos-chords",
 					"support": "partial",
-					"systems": [
-						"windows",
-						"macos",
-						"linux"
+					"missing": [
+						"android"
 					],
-					"limit": "Not the letters"
+					"planned": [],
+					"limit": "Not with the letters"
 				},
 				{
 					"key": "per-application-rules",
 					"support": "partial",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": "For abbreviations and games"
 				},
 				{
 					"key": "gui-configuration",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "text-expansion",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "keyboard-layout-install",
 					"support": "partial",
-					"systems": [
-						"windows",
-						"macos",
-						"linux"
+					"missing": [
+						"android"
 					],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "ai-features",
 					"support": "partial",
-					"systems": [
-						"windows",
-						"macos",
-						"linux"
+					"missing": [],
+					"planned": [
+						"android"
 					],
 					"limit": null
 				},
 				{
 					"key": "open-source",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "autocorrection",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "typing-statistics",
 					"support": "partial",
-					"systems": [
-						"windows",
-						"macos",
-						"linux"
+					"missing": [],
+					"planned": [
+						"android"
 					],
 					"limit": null
 				},
 				{
 					"key": "clipboard-history",
 					"support": "partial",
-					"systems": [
-						"android"
+					"missing": [
+						"windows",
+						"macos",
+						"linux"
 					],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "touchpad-gestures",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			],
@@ -52008,61 +52019,71 @@
 				{
 					"key": "custom-layouts",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "french-language",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "adaptive-lessons",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "ngram-drills",
 					"support": "partial",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": "Pairs of letters"
 				},
 				{
 					"key": "offline",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "statistics-history",
 					"support": "partial",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": "The last exercise only"
 				},
 				{
 					"key": "accounts-required",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "ads",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "multiplayer",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "open-source",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52078,55 +52099,64 @@
 				{
 					"key": "in-browser",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "own-text",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "dead-keys",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "modifier-cost",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "french-text",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "layout-editing",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "tunable-weights",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "single-score",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "share-link",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			],
@@ -52154,37 +52184,43 @@
 				{
 					"key": "in-browser",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "tunable-weights",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "layers",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "french-text",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "pinned-keys",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "desktop-app",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			],
@@ -52211,19 +52247,22 @@
 				{
 					"key": "app-instances",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "file-encryption",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "free",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52240,19 +52279,22 @@
 				{
 					"key": "autocorrection",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "word-completion",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "offline",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52268,7 +52310,8 @@
 				{
 					"key": "touchpad-gestures",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52284,61 +52327,71 @@
 				{
 					"key": "free",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "cross-platform",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "autocorrection",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "palette",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "fill-in-forms",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "dynamic-variables",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "scripts",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "case-propagation",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "per-application-rules",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "sync",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			],
@@ -52366,7 +52419,8 @@
 				{
 					"key": "workflows",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52382,37 +52436,43 @@
 				{
 					"key": "windows-layout",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "macos-layout",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "linux-layout",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "dead-keys",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "gui-configuration",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				},
 				{
 					"key": "phone-layout",
 					"support": "no",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			],
@@ -52440,7 +52500,8 @@
 				{
 					"key": "local-models",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -52456,7 +52517,8 @@
 				{
 					"key": "privacy-controls",
 					"support": "yes",
-					"systems": [],
+					"missing": [],
+					"planned": [],
 					"limit": null
 				}
 			]
@@ -53087,7 +53149,7 @@
 			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
 			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
 			"Not free after the trial.": "Payant après l’essai.",
-			"Not the letters": "Pas les lettres",
+			"Not with the letters": "Pas avec les lettres",
 			"Nothing to install.": "Rien à installer.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",

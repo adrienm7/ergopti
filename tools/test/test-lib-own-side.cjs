@@ -67,6 +67,7 @@ const answers = sideOf({
 	soon: { user_features: ['announced'] },
 	otherwise: { user_features: ['other-way'] },
 	nowhere: { user_features: ['dead-end'] },
+	early: { user_features: ['phone'] },
 	limited: { user_features: ['everywhere'], limit: 'Not the letters' },
 	fact: { project: ['free'] },
 	ruled: { ruled_out_by: ['free'] },
@@ -74,19 +75,27 @@ const answers = sideOf({
 });
 assert.deepEqual(answers.systems, ['windows', 'macos', 'android'], 'the published systems alone');
 assert.deepEqual(
-	answers.features.map(({ key, support, systems, limit }) => [key, support, systems, limit]),
+	answers.features.map(({ key, support, missing, planned, limit }) => [
+		key,
+		support,
+		missing,
+		planned,
+		limit
+	]),
 	[
-		['all', 'yes', [], null],
-		['some', 'partial', ['windows', 'macos'], null],
-		['together', 'yes', [], null],
+		['all', 'yes', [], [], null],
+		['some', 'partial', ['android'], [], null],
+		['together', 'yes', [], [], null],
 		// It works on a system that is not published: nobody can have it yet.
-		['soon', 'no', [], null],
-		['otherwise', 'yes', [], null],
-		['nowhere', 'partial', ['windows', 'android'], null],
-		['limited', 'partial', [], 'Not the letters'],
-		['fact', 'yes', [], null],
-		['ruled', 'no', [], null],
-		['none', 'no', [], null]
+		['soon', 'no', [], [], null],
+		['otherwise', 'yes', [], [], null],
+		// The other feature is only announced there: it will come.
+		['nowhere', 'partial', [], ['macos'], null],
+		['early', 'partial', ['macos'], ['windows'], null],
+		['limited', 'partial', [], [], 'Not the letters'],
+		['fact', 'yes', [], [], null],
+		['ruled', 'no', [], [], null],
+		['none', 'no', [], [], null]
 	]
 );
 

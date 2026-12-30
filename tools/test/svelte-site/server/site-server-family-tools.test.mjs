@@ -58,9 +58,15 @@ const content = {
 		...judgement('Our'),
 		systems: ['windows', 'linux'],
 		features: [
-			{ key: 'dead-keys', support: 'partial', systems: ['linux'], limit: 'Not all' },
-			{ key: 'other-thing', support: 'no', systems: [], limit: null },
-			{ key: 'ghost', support: 'no', systems: [], limit: null }
+			{
+				key: 'dead-keys',
+				support: 'partial',
+				missing: ['linux'],
+				planned: ['macos', 'ios'],
+				limit: 'Not all'
+			},
+			{ key: 'other-thing', support: 'no', missing: [], planned: [], limit: null },
+			{ key: 'ghost', support: 'no', missing: [], planned: [], limit: null }
 		]
 	})),
 	comparison_translations: {
@@ -83,7 +89,12 @@ const catalogue = await loadServerModule('catalogue.server.js', {
 			}
 		}
 	},
-	'../i18n/index.js': { translator: (language) => ({ t: (key) => `${language}:${key}` }) },
+	'../i18n/index.js': {
+		translator: (language) => ({
+			t: (key, values) => `${language}:${key}${values ? ` ${values.systems}` : ''}`,
+			locale: language
+		})
+	},
 	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
 	'../navigation.js': { ROUTES: { app: '/app', lab: '/lab', trainer: '/trainer' } },
 	'./data.server.js': { content },
@@ -116,7 +127,14 @@ test('ours first, then the others by name, each with what it does', () => {
 		price: 'free',
 		systems: ['web', 'windows', 'linux'].map((os) => `en:compare.os.${os}`),
 		features: { dead_keys: 'partial', other_thing: 'no' },
-		details: { dead_keys: ['en:compare.os.linux', 'Not all'], other_thing: [] }
+		details: {
+			dead_keys: [
+				'en:compare.table.not_on en:compare.os.linux',
+				'en:compare.table.not_on_yet en:compare.os.macos or en:compare.os.ios',
+				'Not all.'
+			],
+			other_thing: []
+		}
 	});
 	assert.equal(alpha.id, 'alpha');
 	assert.equal(alpha.licence, null);
@@ -204,7 +222,11 @@ test('another language translates our words and theirs', () => {
 	const [ours, other] = family([tool('zed', 'Zed', 'analyzer')], 'analyzer', 'fr');
 	assert.equal(ours.description, 'fr Our described');
 	assert.equal(ours.price, 'fr free');
-	assert.deepEqual(ours.details.dead_keys, ['fr:compare.os.linux', 'fr Not all']);
+	assert.deepEqual(ours.details.dead_keys, [
+		'fr:compare.table.not_on fr:compare.os.linux',
+		'fr:compare.table.not_on_yet fr:compare.os.macos ou fr:compare.os.ios',
+		'fr Not all.'
+	]);
 	assert.equal(other.best, 'fr Zed best');
 	assert.equal(other.price, 'fr Paid');
 	assert.equal(other.systems[0], 'fr:compare.os.linux');

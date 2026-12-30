@@ -438,6 +438,7 @@
 		"category": {
 			"metrics": "Measures",
 			"input": "How typing reaches the computer",
+			"ergopti": "{@layout}",
 			"layouts": "Layouts",
 			"operating-systems": "Operating systems",
 			"hardware": "Keyboards",
@@ -917,7 +918,9 @@
 			"kicker": "Side by side",
 			"title": "Who has what.",
 			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
-			"why": "Why “partly”"
+			"why": "{feature}: partly, why?",
+			"not_on": "Not on {systems}.",
+			"not_on_yet": "Not on {systems} yet."
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",

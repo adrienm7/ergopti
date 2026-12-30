@@ -2,8 +2,10 @@
 
 <!--
 Who has what. Our own line belongs to the head of the table, which stays in sight,
-so that every other line is read against it. Why an answer of ours is only « partly »
-is said on a line of its own, which leaves with the others.
+so that every other line is read against it. An answer of ours that is only « partly »
+opens a note that says why: a popover, which the browser opens, closes and names without a
+script, above the table, so that the head keeps its height. Where popovers are unknown, and on
+paper, the note is simply there.
 -->
 
 <script>
@@ -14,12 +16,24 @@ is said on a line of its own, which leaves with the others.
 	/** @type {{label: string, features: string[], ours: object, entries: object[]}} */
 	let { label, features, ours, entries } = $props();
 	const { t, link } = pageTranslator();
-	const explained = $derived(features.some((id) => ours.details[id].length > 0));
 	/** Where a name leads: its card below, or the page of ours when it has no card. */
 	const target = ({ id, page }) => (page ? link(page) : { href: `#${id}` });
 </script>
 
 {#snippet unknown()}<abbr title={t('compare.table.unknown')}>–</abbr>{/snippet}
+
+{#snippet explained(id, { features: answers, details })}
+	<button
+		class="ask"
+		type="button"
+		popovertarget="why-{id}"
+		aria-label={t('compare.table.why', { feature: t(`compare.features.${id}`) })}
+		>{t(`compare.table.${answers[id]}`)}</button
+	>
+	<div class="reasons" id="why-{id}" popover>
+		{#each details[id] as reason (reason)}<p>{reason}</p>{/each}
+	</div>
+{/snippet}
 
 {#snippet line(entry)}
 	<th scope="row"><a class="title-link" {...target(entry)}>{entry.name}</a></th>
@@ -28,6 +42,7 @@ is said on a line of its own, which leaves with the others.
 		<td class:yes={entry.features[id] === 'yes'}>
 			{#if entry.features[id] === null}
 				{@render unknown()}
+			{:else if entry.details?.[id].length > 0}{@render explained(id, entry)}
 			{:else}{t(`compare.table.${entry.features[id]}`)}{/if}
 		</td>
 	{/each}
@@ -50,18 +65,6 @@ is said on a line of its own, which leaves with the others.
 			<tr class="ours">{@render line(ours)}</tr>
 		</thead>
 		<tbody>
-			{#if explained}
-				<tr class="why">
-					<th scope="row">{t('compare.table.why')}</th>
-					<td></td>
-					{#each features as id (id)}
-						<td>
-							{#each ours.details[id] as reason (reason)}<p>{reason}</p>{/each}
-						</td>
-					{/each}
-					<td></td>
-				</tr>
-			{/if}
 			{#each entries as entry (entry.id)}<tr>{@render line(entry)}</tr>{/each}
 		</tbody>
 	</table>
