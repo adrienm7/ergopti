@@ -382,8 +382,10 @@ HSE_EndRegistryTransition() {
 		} finally {
 				Critical(PreviousCritical)
 		}
-		if TransitionFinished
-				try HotstringPrefixWatcherRefreshRegistryProjection()
+		if !TransitionFinished
+				return
+		HSE_LongerIndexRefresh()
+		try HotstringPrefixWatcherRefreshRegistryProjection()
 }
 
 ; Invalidate a visible/pending projection after one standalone registry commit.
@@ -398,6 +400,7 @@ HSE_InvalidateRegistryProjection(Force := false) {
 		; a full rebuild; HSE_BeginRegistryTransition does the same for section reload.
 		if !Force and (HSE_RegistryTransitionDepth > 0 or HSE_RebuildInProgress)
 				return false
+		HSE_LongerIndexRefresh()
 		return HSE_InvalidateRuntimeDecisionProjection()
 }
 
@@ -861,6 +864,7 @@ _HSE_DeferredSliceUnderCritical(PreviousCritical, BudgetMs := unset) {
 			TickElapsed(Job.Started), Round(Job.LongestSliceMs, 1), Job.Longest)
 		; The registry is complete: one line names its collisions (matcher/collisions.ahk).
 		TimerArmOneShotMs(HSE_LogCollisions, 1)
+		HSE_LongerIndexArm()
 		return true
 }
 
