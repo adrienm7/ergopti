@@ -36,8 +36,8 @@ const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
