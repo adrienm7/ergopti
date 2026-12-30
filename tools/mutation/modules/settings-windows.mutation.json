@@ -497,14 +497,6 @@
 			"reason": "a failed decode yields an empty locator that record validation refuses"
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "Content := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "The plan of a side that must be absent never writes its content: the content is used only when that side is present, and it is then set from the artifact."
-		},
-		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
 			"source": "global _ConfigTransitionRetainedBarrier := false",
 			"original": "false",
@@ -517,13 +509,6 @@
 			"original": "CanonicalPort == InspectPort",
 			"replacement": "(true)",
 			"reason": "at most one port is issued at a time and it is the canonical one"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "if !(Port is Map)",
-			"original": "!(Port is Map)",
-			"replacement": "(false)",
-			"reason": "a non-Map port makes the hash call throw inside its try, which answers false as well"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
@@ -2207,13 +2192,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "LoadFn is only tested with HasMethod(LoadFn, \"Call\"), which is false for 1 as for 0."
-		},
-		{
-			"file": "{apps.package}/src/windows/encryptor_core.ahk",
-			"source": "if Kind == \"foreign\"",
-			"original": "Kind == \"foreign\"",
-			"replacement": "(false)",
-			"reason": "Defensive refusal of a foreign file, equivalent today: Encryptor_Kind already found that the bytes at offset 0 are not envelope_magic; without this return Start is 0 and End the whole size, so the next condition finds no body or repeats that comparison, and returns the same \"\" before any key is derived."
 		},
 		{
 			"file": "{apps.package}/src/windows/encryptor_core.ahk",
@@ -5157,14 +5135,6 @@
 			"original": "&&",
 			"replacement": "||",
 			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "if !OwnerLive()",
-			"original": "!OwnerLive()",
-			"replacement": "(false)",
-			"occurrence": 11,
-			"reason": "After this check the code only creates a map of two false values before the loop makes the same check. A lease or producer lost by then is refused there with the same answer, and no step where the loss could end lies in between."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
