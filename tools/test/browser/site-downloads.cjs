@@ -38,6 +38,15 @@ const VISITORS = Object.freeze([
 	['X11; Linux aarch64; rv:140.0', `See ${APP} for Linux`, /download\/linux$/],
 	['Android 15; Mobile; rv:140.0', ANDROID_LABEL, /download\/android$/],
 	['X11; Linux x86_64', ANDROID_LABEL, /download\/android$/, TABLET],
+	// Firefox on an Android tablet asks for the desktop site by itself, and says nothing of Android.
+	[LINUX, ANDROID_LABEL, /download\/android$/, {}, { hasTouch: true, isMobile: true }],
+	[LINUX, ANDROID_LABEL, /download\/android$/, { platform: 'Linux aarch64', maxTouchPoints: 5 }],
+	[
+		LINUX,
+		'Download for Linux',
+		/download\/linux$/,
+		{ platform: 'Linux x86_64', maxTouchPoints: 10 }
+	],
 	['iPhone; CPU iPhone OS 18_0 like Mac OS X', `See ${APP} for iOS`, /download\/ios$/],
 	[
 		'Macintosh; Intel Mac OS X 10_15_7',
@@ -83,8 +92,8 @@ const shownWays = (page) =>
 
 /** The main button of the home page and of the app's names the visitor's system. */
 async function exerciseMainButton(browser, address, routes) {
-	for (const [computer, text, target, says = {}] of VISITORS)
-		await withVisitor(browser, computer, {}, async (page) => {
+	for (const [computer, text, target, says = {}, screen = {}] of VISITORS)
+		await withVisitor(browser, computer, screen, async (page) => {
 			await page.addInitScript((words) => {
 				for (const [name, value] of Object.entries(words))
 					Object.defineProperty(Navigator.prototype, name, { get: () => value });

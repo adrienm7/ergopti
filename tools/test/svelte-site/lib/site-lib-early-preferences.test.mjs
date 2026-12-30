@@ -172,6 +172,7 @@ test('each device is known, whatever version of a page it asks for', () => {
 	const linux = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36';
 	const mac =
 		'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+	const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0';
 	const finger = { maxTouchPoints: 5 };
 	const hints = (platform, mobile = false) => ({ userAgentData: { platform, mobile } });
 	const cases = [
@@ -186,6 +187,26 @@ test('each device is known, whatever version of a page it asks for', () => {
 			'… in computer mode, with a mouse',
 			'android',
 			{ userAgent: linux, platform: 'Linux armv81', ...finger }
+		],
+		[
+			'… in computer mode in Firefox, with a keyboard',
+			'android',
+			{ userAgent: firefox, platform: 'Linux aarch64', ...finger }
+		],
+		[
+			'an ARM Linux laptop with a touch screen, in Firefox',
+			'arm',
+			{ userAgent: firefox.replace('x86_64', 'aarch64'), platform: 'Linux aarch64', ...finger }
+		],
+		[
+			'a Linux laptop with a touch screen, in Firefox',
+			'linux',
+			{ userAgent: firefox, platform: 'Linux x86_64', ...finger }
+		],
+		[
+			'an ARM Linux computer in Firefox, whose processor its text denies, without a touch screen',
+			'arm',
+			{ userAgent: firefox, platform: 'Linux aarch64', maxTouchPoints: 0 }
 		],
 		['… that its hints name', 'android', { userAgent: linux, ...hints('Android') }],
 		[

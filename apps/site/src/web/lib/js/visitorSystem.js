@@ -57,9 +57,12 @@ export function visitorSystem(browser, media) {
 	// An iPad says it is a Mac; no Mac has a touch screen.
 	if (/Macintosh/.test(agent)) return touched ? 'ios' : 'macos';
 	if (/CrOS|Tizen|Web0S|SMART-TV|BSD/.test(agent) || !/Linux/.test(agent)) return '';
-	// The name Chrome gives every Android device, even with a mouse; or a screen made for fingers.
-	if (touched && (browser.platform === 'Linux armv81' || media('(pointer: coarse)').matches))
-		return 'android';
+	// With a keyboard or a mouse, a finger is no longer the main pointer. The name Chrome gives
+	// every Android device tells it then, and in Firefox a processor its own text denies.
+	const disguised =
+		browser.platform === 'Linux armv81' ||
+		(/x86_64.*Firefox/.test(agent) && /aarch64|arm/i.test(browser.platform || ''));
+	if (touched && (disguised || media('(pointer: coarse)').matches)) return 'android';
 	return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';
 }
 

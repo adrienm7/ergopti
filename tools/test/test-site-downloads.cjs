@@ -122,6 +122,27 @@ const BROWSERS = [
 		{ ...FINGER, platform: 'Linux aarch64' }
 	],
 	[
+		'Firefox on an Android tablet with a keyboard, whose pointer comes first',
+		LINUX_FIREFOX,
+		'android',
+		'',
+		{ maxTouchPoints: 5, pointer: 'fine', platform: 'Linux aarch64' }
+	],
+	[
+		'Firefox on a Linux laptop with a touch screen',
+		LINUX_FIREFOX,
+		'linux',
+		'',
+		{ ...TOUCH_LAPTOP, platform: 'Linux x86_64' }
+	],
+	[
+		'Firefox on an ARM Linux laptop with a touch screen',
+		LINUX_FIREFOX.replace('x86_64', 'aarch64'),
+		'arm',
+		'',
+		{ ...TOUCH_LAPTOP, platform: 'Linux aarch64' }
+	],
+	[
 		'Samsung Internet on an Android tablet, asking for the desktop site',
 		'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Safari/537.36',
 		'android',
