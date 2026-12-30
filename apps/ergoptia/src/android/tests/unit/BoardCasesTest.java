@@ -26,7 +26,8 @@ public class BoardCasesTest {
 		boolean digits = one.getBoolean("digits"),
 			hidden = one.getString("last").equals("hide");
 		String shape = one.getString("shape"),
-			row = one.getString("row");
+			center = one.getString("center"),
+			row = (Center.hasBack(center) ? Bottom.BETWEEN : "") + one.getString("row");
 		if (shape.equals("iso") || shape.equals("ansi")) return Board.iso(
 			l,
 			gap,
@@ -89,6 +90,7 @@ public class BoardCasesTest {
 				if (!one.has(name)) one.put(name, usual.get(name));
 			}
 			Board b = board(one);
+			Center.draw(b, one.getString("center"), 0);
 			if (one.getBoolean("sunk")) b.sinkDigits();
 			List<String> expected = new ArrayList<>();
 			for (int j = 0; j < one.getJSONArray("keys").length(); j++) expected.add(one.getJSONArray("keys").getString(j));

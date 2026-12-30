@@ -1210,7 +1210,10 @@ final class KeyboardView extends View {
 			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Pad.PLACES[0]));
 		}
 		String center = sym || padded ? "" : mode.center(s);
-		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + mode.row(s);
+		String row =
+			(s.getBoolean("even" + e, true) ? Bottom.EVEN : "") +
+			(Center.hasBack(center) ? Bottom.BETWEEN : "") +
+			mode.row(s);
 		third = s.getString("third", THIRDS[0]);
 		float all = w - 2 * side,
 			used = all * size,

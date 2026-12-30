@@ -10,7 +10,7 @@ final class BoardCasesTests: XCTestCase {
 		let layout, shape: String
 		let gap: Float?
 		let digits, sunk: Bool?
-		let row, last, middle, before, beyond, zero: String?
+		let row, last, middle, before, beyond, zero, center: String?
 		let keys: [String]
 	}
 	private struct Cases: Decodable {
@@ -27,6 +27,7 @@ final class BoardCasesTests: XCTestCase {
 		var shape = Board.Shape()
 		(shape.gap, shape.hasDigits, shape.row) = (one.gap ?? 0, one.digits ?? false, one.row ?? "")
 		(shape.before, shape.beyond, shape.zero) = (one.before ?? "", one.beyond ?? "", one.zero ?? "")
+		shape.center = one.center ?? ""
 		if let last = one.last { shape.last = try XCTUnwrap(Board.LastColumn(rawValue: last)) }
 		if let middle = one.middle { shape.middle = try XCTUnwrap(Board.MiddleKey(rawValue: middle)) }
 		var board = switch one.shape {
