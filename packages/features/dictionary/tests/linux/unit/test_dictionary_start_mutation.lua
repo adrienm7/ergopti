@@ -211,8 +211,9 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 				started({ languages = {}, apps = {} }, function(ports, daemon)
 					local function arrived() end
 					helpers.assert_eq(daemon.words.started.files(arrived), "files")
-					helpers.assert_eq({ asked.n, asked[2] }, { 4, case[2] })
-					helpers.assert_true(rawequal(asked[3], daemon.defer) and rawequal(asked[4], arrived))
+					helpers.assert_eq({ asked.n, asked[2] }, { 5, case[2] })
+					helpers.assert_true(rawequal(asked[3], daemon.defer) and rawequal(asked[5], arrived))
+					helpers.assert_eq(type(asked[4]), "function", "a failed download is asked for again later")
 					helpers.assert_eq(type(asked[1].languages), "table")
 				end)
 			end)
