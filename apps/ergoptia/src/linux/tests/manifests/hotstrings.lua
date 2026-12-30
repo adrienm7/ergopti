@@ -9,6 +9,7 @@
 
 return {
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_b_order",
+	"tests.unit.hotstrings.engine.catalogue.config.test_config_migrate_refused",
 	"tests.unit.hotstrings.engine.catalogue.test_erase_trigger_false",
 	"tests.unit.hotstrings.engine.catalogue.test_entry_text_forms",
 	"tests.unit.hotstrings.engine.catalogue.test_equals_triggers",
