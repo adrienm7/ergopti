@@ -50,7 +50,7 @@ has none.
 - `Shortcuts`: the actions of Ctrl or Alt with a key of a physical keyboard, and of two modifiers struck together; what no
   action takes reaches the application.
 - `Needs`: the actions with something given, a pair of signs, an application, a link, a workflow; `ActionPick` asks for it.
-  `Workflows` holds those of the user, written as the computers write theirs, and `WorkflowRun` runs one until the keys leave.
+  `Workflows` holds those of the user, written as the computers write theirs, and runs one with the engine of the workflows package until the keys leave.
 - `Keylayout` reads a macOS layout as the computers do, through the rows and the states of `MacLayout`.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
@@ -137,7 +137,8 @@ waits for another process.
 ### What it costs
 
 Measured on 2026-12-27 on the four cores of a cloud machine, before and after the pass that removed the work done twice.
-The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
+A memory is what Java takes back once the thing is dropped, counted by a collector that leaves no dead space: the same
+code gives the same bytes, and a measure that moves is refused. The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
 compare two versions, and a slow phone takes several times more.
 
 | Step                                      | Bytes before | Bytes now |  Median |    95th |   Worst |

@@ -912,13 +912,14 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | --- | --- | --- | --- | --- | --- |
 | [Move and arrange windows](#window-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | Not yet |
-| [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | Not possible | Not possible |
+| [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | In another form | Not possible |
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
 | [Open, search and control the computer](#system-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Workflows](#workflows) | Yes | Yes | Yes | Not possible | Not possible |
+| [Several steps in one gesture](#phone-workflows) | In another form | In another form | In another form | Yes | Not possible |
+| [Workflows](#workflows) | Yes | Yes | Yes | In another form | Not possible |
 | [Sound, music and brightness](#media-actions) | Yes | Yes | Yes | In another form | Not possible |
-| [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | Not possible | Not possible |
+| [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | In another form | Not possible |
 | [Keep the computer awake](#keep-awake) | Yes | Yes | Yes | Not possible | Not possible |
 
 <a id="window-actions"></a>
@@ -951,7 +952,7 @@ For example: Win + T opens a program.
 
 On at the start.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 Settings: Ctrl + à types the shortcut of another letter · Ctrl + ★ types the shortcut of another letter · Ctrl + é types the shortcut of another letter · Ctrl + ê types the shortcut of another letter · Ctrl + è types the shortcut of another letter
 
@@ -981,13 +982,23 @@ Actions open a program, a folder or a site, search the web, lock the screen or r
 
 Settings: Address of the online assistant · Search engine · Address of a search · One note file per day · Folder of the notes
 
+<a id="phone-workflows"></a>
+
+### Several steps in one gesture
+
+Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut. The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.
+
+For example: One slide on a key writes a greeting, the copied name and a signature.
+
+- iOS: A phone lets no keyboard act on its other applications.
+
 <a id="workflows"></a>
 
 ### Workflows
 
 Several steps run one after the other from a single key. Type, click, wait, open, read the screen, repeat: the steps are put together in a window, without code. Escape stops a run, and an imported one asks before it runs a command.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 <a id="media-actions"></a>
 
@@ -1007,7 +1018,7 @@ For example: A leader key, then W, then M: the window is maximized.
 
 On at the start.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 Settings: Time allowed between the two presses of a double tap · Time to press the next key of a sequence · Leader key · When a sequence gets a key it does not know · List the possible next keys while a sequence waits · Delay before the possible next keys are listed
 
@@ -1187,6 +1198,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
 | [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Yes |
 | [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row) | In another form | In another form | In another form | Yes | Not possible |
+| [Shortcuts of your own, on a phone too](#phone-physical-shortcuts) | In another form | In another form | In another form | Yes | Not possible |
 | [Two roles for a key, on a phone too](#phone-two-role-keys) | In another form | In another form | In another form | Yes | Not possible |
 
 <a id="split-keyboard"></a>
@@ -1203,13 +1215,13 @@ Settings: Margins of the middle keys · Split the keyboard in two on a wide scre
 
 ### A real keyboard too
 
-A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
+A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
 
 On at the start.
 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
-Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts · Shortcuts to an action
+Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts
 
 <a id="keyboard-shapes"></a>
 
@@ -1307,6 +1319,18 @@ On a real keyboard plugged into the phone, the letters under the fingers act as 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
 Settings: Letters as modifiers · For a single key, in the navigation layer · Order, from the little finger to the index · Held from · Always a letter while typing fast, during · Only for the other hand
+
+<a id="phone-physical-shortcuts"></a>
+
+### Shortcuts of your own, on a phone too
+
+On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action. It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.
+
+For example: Ctrl + K, then S: everything is selected.
+
+- iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
+
+Settings: Shortcuts to an action · Between two quick presses, at most · Wait for the next key
 
 <a id="phone-two-role-keys"></a>
 
@@ -1552,7 +1576,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

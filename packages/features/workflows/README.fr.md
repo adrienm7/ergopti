@@ -9,7 +9,7 @@ commandes.
 
 ## Rôle
 
-<!-- translates: ea8f9341da80 -->
+<!-- translates: 37435c84af1e -->
 
 Un workflow est une liste d’étapes qui porte un nom. Il se lance comme toute autre action : par un raccourci, un geste,
 une touche maintenue ou un hotstring. Une étape peut dépendre d’une condition, se répéter, ou garder une valeur pour
@@ -18,6 +18,11 @@ longtemps. Il demande aussi l’accord de l’utilisateur avant qu’un workflow
 
 Les trois systèmes partagent un seul modèle et un seul interpréteur. macOS et Linux exécutent le code Lua, et Windows
 son portage AutoHotkey ; les mêmes cas vérifient les deux. La fenêtre d’édition reste dans l’application.
+
+Android exécute un portage Java, `src/android/engine/`, qui rejoue les mêmes cas. `catalog/common/phone.json` nomme les
+étapes qu’un téléphone sait faire et dit pourquoi les autres n’y fonctionnent pas. Un workflow qui contient l’une
+d’elles est refusé avant de commencer. Le clavier garde le même fichier que les ordinateurs. Il lance un seul workflow
+à la fois, et aucun dans un champ de mot de passe. iOS n’en exécute pas encore.
 
 Les pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la
 partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet
@@ -55,8 +60,9 @@ dans son dossier `tests/` et s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: 4ee37423215d -->
+<!-- translates: 05a0a4155e53 -->
 
 - Un type d’étape : le déclarer dans `catalog/common/steps.json`, puis lui donner son effet dans
   `src/common/engine/interpreter.lua` et dans le portage AutoHotkey. Ajouter enfin un cas à
-  `tests/common/unit/interpreter_vectors.json`.
+  `tests/common/unit/interpreter_vectors.json`, et dire dans `catalog/common/phone.json` si un téléphone sait la
+  faire, ou pourquoi il ne peut pas.

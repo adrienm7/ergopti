@@ -912,13 +912,14 @@ Réglages : Touches de jeu · Touches de jeu par application · Touches qui ouvr
 | --- | --- | --- | --- | --- | --- |
 | [Déplacer et ranger les fenêtres](#window-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
-| [Des raccourcis personnels](#keyboard-shortcuts) | Oui | Oui | Oui | Impossible | Impossible |
+| [Des raccourcis personnels](#keyboard-shortcuts) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Déplacer, sélectionner et changer du texte](#text-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Captures, et texte lu à l’écran](#screenshots) | Oui | Oui | Oui | Impossible | Impossible |
 | [Ouvrir, chercher et commander l’ordinateur](#system-actions) | Oui | Oui | Oui | Impossible | Impossible |
-| [Suites d’actions](#workflows) | Oui | Oui | Oui | Impossible | Impossible |
+| [Plusieurs étapes en un seul geste](#phone-workflows) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
+| [Suites d’actions](#workflows) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Son, musique et luminosité](#media-actions) | Oui | Oui | Oui | Sous une autre forme | Impossible |
-| [Doubles appuis et suites de touches](#shortcut-sequences) | Oui | Oui | Oui | Impossible | Impossible |
+| [Doubles appuis et suites de touches](#shortcut-sequences) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Garder l’ordinateur éveillé](#keep-awake) | Oui | Oui | Oui | Impossible | Impossible |
 
 <a id="window-actions"></a>
@@ -951,7 +952,7 @@ Par exemple : Win + T ouvre un programme.
 
 Active au départ.
 
-- Android, iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
 
 Réglages : Ctrl + à lance le raccourci d’une autre lettre · Ctrl + ★ lance le raccourci d’une autre lettre · Ctrl + é lance le raccourci d’une autre lettre · Ctrl + ê lance le raccourci d’une autre lettre · Ctrl + è lance le raccourci d’une autre lettre
 
@@ -981,13 +982,23 @@ Des actions ouvrent un programme, un dossier ou un site, cherchent sur le Web, v
 
 Réglages : Adresse de l’assistant en ligne · Moteur de recherche · Adresse d’une recherche · Un fichier de notes par jour · Dossier des notes
 
+<a id="phone-workflows"></a>
+
+### Plusieurs étapes en un seul geste
+
+Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche. Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.
+
+Par exemple : Un glissé sur une touche écrit un bonjour, le nom copié et une signature.
+
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+
 <a id="workflows"></a>
 
 ### Suites d’actions
 
 Plusieurs étapes s’enchaînent avec une seule touche. Taper, cliquer, attendre, ouvrir, lire l’écran, répéter : les étapes s’assemblent dans une fenêtre, sans code. Échap arrête tout, et une suite importée demande avant de lancer une commande.
 
-- Android, iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
 
 <a id="media-actions"></a>
 
@@ -1007,7 +1018,7 @@ Par exemple : Une touche de départ, puis W, puis M : la fenêtre s’agrandit.
 
 Active au départ.
 
-- Android, iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
 
 Réglages : Délai permis entre les deux appuis d’un double appui · Délai pour appuyer sur la touche suivante d’une séquence · Touche meneuse (leader) · Quand une séquence reçoit une touche inconnue · Lister les touches suivantes possibles pendant qu’une séquence attend · Délai avant d’afficher les touches suivantes possibles
 
@@ -1187,6 +1198,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Un téléphone couché](#screen-on-its-side) | Non | Non | Non | Oui | Oui |
 | [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Oui |
 | [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
+| [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 
 <a id="split-keyboard"></a>
@@ -1203,13 +1215,13 @@ Réglages : Marges des touches du milieu · Couper le clavier en deux sur un éc
 
 ### Un vrai clavier aussi
 
-Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
+Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
 
 Active au départ.
 
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
-Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt · Activer
+Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt
 
 <a id="keyboard-shapes"></a>
 
@@ -1307,6 +1319,18 @@ Sur un vrai clavier relié au téléphone, les lettres sous les doigts servent d
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
 Réglages : Activer · Pour une seule touche, dans la couche de navigation · Ordre, de l’auriculaire à l’index · Maintien à partir de · Toujours une lettre en pleine frappe, pendant · Seulement pour l’autre main
+
+<a id="phone-physical-shortcuts"></a>
+
+### Des raccourcis personnels, sur téléphone aussi
+
+Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action. L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.
+
+Par exemple : Ctrl + K, puis S : tout est sélectionné.
+
+- iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
+
+Réglages : Activer · Entre deux appuis rapides, au plus · Attendre la touche suivante
 
 <a id="phone-two-role-keys"></a>
 
@@ -1552,7 +1576,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

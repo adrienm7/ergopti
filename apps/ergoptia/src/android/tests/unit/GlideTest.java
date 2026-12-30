@@ -131,6 +131,59 @@ public class GlideTest extends Bench {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith(" été"));
 	}
 
+	/** An apostrophe has no key on the way: the finger goes from the letter before it to the one after. */
+	@Test
+	public void aWordAndWhatIsElidedBeforeItAreOneMove() throws Exception {
+		open();
+		for (String word : new String[] { "c'est", "j'ai", "qu'il", "d'accord", "n'est", "s'il", "l'eau", "aujourd'hui" }) {
+			k.f.e.clear();
+			type("oui, ");
+			draw(word.replace("'", ""));
+			Assert.assertEquals("oui, " + word, k.f.e.toString().replace('\u2019', '\''));
+		}
+		// The same keys as « comme » on this layout: it is offered at least.
+		k.f.e.clear();
+		type("oui, ");
+		draw("lhomme");
+		Assert.assertTrue(bar(), bar().contains("l’homme"));
+		// One trace, two words: the text before decides.
+		k.f.e.clear();
+		type("je pense ");
+		draw("quelle");
+		eq("je pense qu’elle");
+		// A word that is one without an apostrophe stays it.
+		for (String word : new String[] { "maison", "les", "cette", "dans", "journal", "ma" }) {
+			k.f.e.clear();
+			type("oui, ");
+			draw(word);
+			eq("oui, " + word);
+		}
+	}
+
+	/** Backspace takes the whole word back as long as nothing was typed after it, whatever the time and the undoing of hotstrings. */
+	@Test
+	public void backspaceTakesAWordBackHoweverLate() throws Exception {
+		open();
+		Store.prefs(k).edit().putBoolean("undo", false).commit();
+		draw("bonjour");
+		draw("maison");
+		android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 60000);
+		k.back();
+		eq("Bonjour");
+		// The word before it was not drawn last: it goes letter by letter.
+		k.back();
+		eq("Bonjou");
+		// A word typed on is a word like any other.
+		draw("maison");
+		type("s");
+		eq("Bonjou maison s");
+		k.back();
+		k.back();
+		eq("Bonjou maison");
+		k.back();
+		eq("Bonjou maiso");
+	}
+
 	@Test
 	public void shiftAndTheSelectionCountAsForALetter() throws Exception {
 		open();
@@ -200,13 +253,17 @@ public class GlideTest extends Bench {
 	public void aNameIsDrawnAsItIsWritten() throws Exception {
 		open();
 		v.shift = 0;
-		names("Jean-Luc Kowalczyk", "Rose");
+		names("Jean-Luc Kowalczyk", "Rose", "Isabeau");
 		draw("kowalczyk");
 		eq("Kowalczyk");
 		k.f.e.clear();
 		v.shift = 0;
 		draw("jeanluc");
 		eq("Jean-Luc");
+		k.f.e.clear();
+		type("oui, ");
+		draw("disabeau");
+		eq("oui, d’Isabeau");
 		// A name that is a word too: the word first, then the name.
 		k.f.e.clear();
 		v.shift = 0;

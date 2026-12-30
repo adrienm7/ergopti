@@ -38,3 +38,24 @@ test('each trace finds known words, the likeliest first, within what it asks', (
 	for (const { drawn, found } of vectors.traces)
 		if (drawn in vectors.words && drawn !== 'ete') assert.equal(found[0][0], drawn, drawn);
 });
+
+test('an elision is found with the word it stands before, and only before the letters it may', () => {
+	const rules = require('../../../catalog/common/drawn.json');
+	const { elisions, words, traces } = vectors.elided;
+	const after = (head) =>
+		rules.only.find((only) => only.elision === head)?.after ?? rules.afterElision;
+	let elided = 0;
+	for (const { drawn, found } of traces)
+		for (const [text] of found) {
+			const [word, head] = text.split('’').reverse();
+			assert.ok(word in words, `${drawn}: ${text}`);
+			if (head === undefined) continue;
+			elided += 1;
+			assert.ok(elisions.includes(head) && after(head).includes(word[0]), `${drawn}: ${text}`);
+		}
+	assert.ok(elided >= 4, 'the cases hold elisions');
+	assert.deepEqual(
+		traces.map(({ found }) => found[0][0]),
+		['c’est', 'j’ai', 'l’homme', 'qu’il', 'code', 'comme']
+	);
+});

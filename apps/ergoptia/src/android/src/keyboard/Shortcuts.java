@@ -1,12 +1,16 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.KeyEvent;
+import ergopti.shortcuts.ReleaseChord;
 import ergopti.taphold.TapHoldData;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The shortcuts of a physical keyboard that run an action of the keyboard instead of reaching the application: Ctrl or
@@ -31,13 +35,15 @@ final class Shortcuts {
 		CTRL + AND + ALT + AND + SHIFT,
 	};
 	private static final String[] HELD_NAMES = Shared.Texts.SHORTCUTS_HELD;
-	/** Two modifiers together, without another key. */
+	/** Two modifiers together, without another key: those of one side win over those of either. */
 	static final String[] PAIRS = {
 		CTRL + AND + SHIFT,
 		CTRL + AND + ALT,
 		ALT + AND + SHIFT,
 		SHIFT + AND + SHIFT,
 		CTRL + AND + CTRL,
+		"left_" + CTRL + AND + "left_" + SHIFT,
+		"left_" + CTRL + AND + "right_" + SHIFT,
 	};
 	private static final String[] PAIR_NAMES = Shared.Texts.SHORTCUTS_PAIRS;
 	/** The keys that write nothing and may follow Ctrl or Alt; the letters, the digits and the signs come before. */
@@ -58,13 +64,25 @@ final class Shortcuts {
 		return held == null || !on(p) ? null : action(p, setting(held, name));
 	}
 
+	/** Every two modifiers that have an action when they are pressed and released together. */
+	static ReleaseChord pairs(SharedPreferences p) {
+		List<List<String>> pairs = new ArrayList<List<String>>();
+		for (String a : Places.modifiers())
+			for (String b : Places.modifiers())
+				if (a.compareTo(b) < 0 && together(p, a, b) != null) pairs.add(Arrays.asList(a, b));
+		return new ReleaseChord(pairs, TapHoldData.LONE_TAP_MAX_MS);
+	}
+
 	/** The action of two modifiers pressed and released together, or null. */
 	static String together(SharedPreferences p, String one, String other) {
 		if (!on(p)) return null;
 		String a = plain(one),
 			b = plain(other);
-		String action = action(p, setting(a + AND + b, ""));
-		return action != null ? action : action(p, setting(b + AND + a, ""));
+		for (String pair : new String[] { one + AND + other, other + AND + one, a + AND + b, b + AND + a }) {
+			String action = action(p, setting(pair, ""));
+			if (action != null) return action;
+		}
+		return null;
 	}
 
 	private static String action(SharedPreferences p, String setting) {
@@ -143,47 +161,72 @@ final class Shortcuts {
 		return made;
 	}
 
+	/** What every shortcut of a key counts as in one struck several times or in a row: the step it begins with. */
+	static Set<String> steps(Context c) {
+		SharedPreferences p = Store.prefs(c);
+		Set<String> all = new HashSet<String>();
+		for (String setting : made(p)) {
+			String step = step(c, setting);
+			if (step != null && !p.getString(setting, Gestes.NONE).equals(Gestes.NONE)) all.add(step);
+		}
+		return all;
+	}
+
+	/** The step of the key of a shortcut, or null when none can name it. */
+	private static String step(Context c, String setting) {
+		String held = setting.substring(KEY.length(), setting.indexOf(WITH)),
+			key = setting.substring(setting.indexOf(WITH) + 1);
+		int code = key.isEmpty() ? 0 : Places.sent(key);
+		// Escape ends one: it never begins any.
+		if (code == 0 || code == KeyEvent.KEYCODE_ESCAPE) return null;
+		int[] letter = Places.writes(key) ? Physical.letter(Store.prefs(c), Store.layout(c), key) : null;
+		int state = 0;
+		for (String m : held.split("\\" + AND))
+			state |= m.equals(CTRL) ? KeyEvent.META_CTRL_ON : m.equals(ALT) ? KeyEvent.META_ALT_ON : KeyEvent.META_SHIFT_ON;
+		return Strikes.step(letter == null ? code : letter[0], state);
+	}
+
 	/** One line for each shortcut, and what makes another. */
 	static void rows(final Ui ui, final Act again) {
-		final SharedPreferences p = ui.prefs;
 		Layout l = Store.layout(ui.a);
-		for (final String setting : made(p)) {
-			final String name = said(setting, l),
-				action = p.getString(setting, Gestes.NONE);
-			ui.link(
-				name,
-				"",
-				Gestes.name(ui.a, action),
-				new Act() {
-					void run() {
-						ActionPick.manage(
-							ui,
-							name,
-							new String[] { "Changer l’action", Shared.Texts.SHORTCUTS_REMOVE },
-							new Act[] {
-								new Act() {
-									void run() {
-										action(ui, name, setting, again);
-									}
-								},
-								new Act() {
-									void run() {
-										p.edit().remove(setting).apply();
-										again.run();
-									}
-								},
-							}
-						);
-					}
-				}
-			);
-		}
+		for (String setting : made(ui.prefs)) line(ui, said(setting, l), setting, again);
 		ui.button(
 			Shared.Texts.SHORTCUTS_ADD,
 			false,
 			new Act() {
 				void run() {
 					make(ui, again);
+				}
+			}
+		);
+	}
+
+	/** The line of a shortcut, whose action changes and which goes. */
+	static void line(final Ui ui, final String name, final String setting, final Act again) {
+		ui.link(
+			name,
+			"",
+			Gestes.name(ui.a, ui.prefs.getString(setting, Gestes.NONE)),
+			new Act() {
+				void run() {
+					ActionPick.manage(
+						ui,
+						name,
+						new String[] { "Changer l’action", Shared.Texts.SHORTCUTS_REMOVE },
+						new Act[] {
+							new Act() {
+								void run() {
+									action(ui, name, setting, again);
+								}
+							},
+							new Act() {
+								void run() {
+									ui.prefs.edit().remove(setting).apply();
+									again.run();
+								}
+							},
+						}
+					);
 				}
 			}
 		);
@@ -217,14 +260,17 @@ final class Shortcuts {
 			names,
 			new ActionPick.Item() {
 				void chosen(int i) {
-					String setting = setting(HELD[held], keys.get(i));
-					action(ui, said(setting, l), setting, again);
+					String setting = setting(HELD[held], keys.get(i)),
+						refused = ui.prefs.contains(setting) ? null : Strikes.refusedOnce(ui.a, step(ui.a, setting));
+					if (refused != null) ui.say(refused);
+					else action(ui, said(setting, l), setting, again);
 				}
 			}
 		);
 	}
 
-	private static void action(final Ui ui, String title, final String setting, final Act again) {
+	/** Asks for what a shortcut does, then keeps it. */
+	static void action(final Ui ui, String title, final String setting, final Act again) {
 		ActionPick.open(
 			ui,
 			title,

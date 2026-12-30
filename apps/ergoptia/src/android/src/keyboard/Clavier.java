@@ -213,6 +213,7 @@ public class Clavier
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
+		stopped();
 		hand.removeCallbacks(slowed);
 		hand.removeCallbacks(tidying);
 		hand.removeCallbacks(settling);
@@ -900,6 +901,7 @@ public class Clavier
 			if (view != null) view.listening = false;
 		}
 		if (!restarting || secret) history.clear();
+		if (secret) stopped();
 	}
 
 	@Override
@@ -1334,7 +1336,8 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
-		workflow.stop();
+		// What it would write next is not for the field that comes next.
+		stopped();
 		if (view != null) view.quiet = false;
 	}
 
@@ -1908,8 +1911,10 @@ public class Clavier
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
-			Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
-			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
+			// A drawn word is one move, whenever it is taken back.
+			(last == tracedAs ||
+				(Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
+					SystemClock.uptimeMillis() - lastAt < UNDO_MS)) &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			swap(last.insert.length(), last.restore);
@@ -2040,6 +2045,15 @@ public class Clavier
 	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
 	public void act(String a) {
+		if (Workflows.is(a)) {
+			try {
+				if (suites == null) suites = new Workflows(this);
+			} catch (org.json.JSONException e) {
+				throw new IllegalStateException(e);
+			}
+			suites.start(Needs.given(a), secret);
+			return;
+		}
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		if (a.equals("capsword")) {
@@ -2134,15 +2148,11 @@ public class Clavier
 		else throw new IllegalArgumentException("action " + a);
 	}
 
-	/** The workflow under way, if one waits. */
-	private final WorkflowRun workflow = new WorkflowRun(this);
-
 	/** Does an action that needs something, with what the user gave; without it, there is nothing to do. */
 	private void given(InputConnection c, String id, String given) {
 		if (given == null) return;
 		last = null;
-		if (id.equals(Needs.WORKFLOW)) workflow.start(given);
-		else if (id.equals(Needs.WRAP)) {
+		if (id.equals(Needs.WRAP)) {
 			remember(History.OTHER);
 			Needs.wrap(given).around(c);
 			done();
@@ -2151,7 +2161,7 @@ public class Clavier
 			put(0, given);
 			counts(true);
 			done();
-		} else Actions.open(this, id, given);
+		} else Actions.open(this, Needs.of(id, given));
 	}
 
 	/** Selects the word at the cursor; what is selected already grows to its sentence, then to the whole text. */
@@ -2203,7 +2213,7 @@ public class Clavier
 		boolean apart = !chosen && joins(b);
 		if (apart && studies()) learn(b);
 		List<String> all = new ArrayList<String>();
-		drawing.own(learned().often(), named.names());
+		drawing.own(learned().often(), named.names(), words.elisions());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
 		// Erased, then drawn again at the same place: it was not that word.
@@ -2355,7 +2365,7 @@ public class Clavier
 		done();
 	}
 
-	private void go(int key, int meta) {
+	void go(int key, int meta) {
 		last = null;
 		view.mods.send(getCurrentInputConnection(), key, meta);
 	}
@@ -2402,6 +2412,21 @@ public class Clavier
 		read = null;
 	}
 
+	/** The workflows, once one was asked for. */
+	private Workflows suites;
+
+	/** Stops the workflow that runs; whether there was one. */
+	boolean stopped() {
+		return suites != null && suites.stop();
+	}
+
+	/** What may follow in a shortcut of the physical keyboard, or the workflow that runs, changed; `said`, for a screen reader, is empty once none may. */
+	void follows(String said) {
+		tips();
+		view.invalidate();
+		if (!said.isEmpty()) view.announceForAccessibility(said);
+	}
+
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
@@ -2410,6 +2435,8 @@ public class Clavier
 			selected.ask(l);
 			return;
 		}
+		if (suites != null) suites.offers(l);
+		if (physical.offers(l)) return;
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {

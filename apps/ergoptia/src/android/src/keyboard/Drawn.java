@@ -3,6 +3,8 @@ package keyboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
+import ergopti.dictionary.Rules;
+import ergopti.dictionary.WordEngine;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -47,7 +49,7 @@ final class Drawn {
 		final Glide.Tree tree;
 		final Map<String, String> written = new HashMap<String, String>();
 
-		Own(Object from, Iterable<String> words, byte score) {
+		Own(Object from, Iterable<String> words, byte score, List<String> elisions) {
 			this.from = from;
 			for (String w : words) {
 				String l = Hotstrings.lower(w);
@@ -58,16 +60,21 @@ final class Drawn {
 			Arrays.sort(all);
 			byte[] scores = new byte[all.length];
 			Arrays.fill(scores, score);
-			tree = new Glide.Tree(all, scores);
+			tree = new Glide.Tree(all, scores).after(elisions);
 		}
 	}
 
 	private Own typed, named;
 
+	/** What the languages in use elide, before the words of the user too. */
+	private List<String> elisions = Collections.emptyList();
+
 	/** What the user types often and the names it may offer; made again only when they changed. */
-	void own(List<String> often, Names names) {
-		if (typed == null || !typed.from.equals(often)) typed = new Own(often, often, OFTEN);
-		if (named == null || named.from != names) named = new Own(names, names.each(), NAME);
+	void own(List<String> often, Names names, List<String> elisions) {
+		if (!elisions.equals(this.elisions)) disown();
+		this.elisions = elisions;
+		if (typed == null || !typed.from.equals(often)) typed = new Own(often, often, OFTEN, elisions);
+		if (named == null || named.from != names) named = new Own(names, names.each(), NAME, elisions);
 	}
 
 	/** Lets go of every word: refresh() reads them again. */
@@ -99,12 +106,13 @@ final class Drawn {
 		if (trees != null && !changed) return;
 		trees = new FutureTask<Glide.Tree[]>(
 			new Callable<Glide.Tree[]>() {
-				public Glide.Tree[] call() {
+				public Glide.Tree[] call() throws IOException {
 					List<Glide.Tree> r = new ArrayList<Glide.Tree>();
+					Rules rules = new Rules(Store.asset(c, "words/context.toml"));
 					for (String[] l : Languages.ALL) {
 						File words = Languages.stored(c, l[0]);
 						if (words != null && Predictor.uses(c, l[0])) try {
-							r.add(read(words));
+							r.add(read(words).after(Arrays.asList(rules.elisions(l[0]))));
 						} catch (IOException | RuntimeException e) {
 							// Of another version of the app: its own words are on their way, and are read when they arrive.
 							Log.w("Clavier", "drawn words of " + l[0], e);
@@ -122,6 +130,9 @@ final class Drawn {
 		List<String> r = new ArrayList<String>();
 		if (trees == null) return r;
 		final Map<String, Float> costs = new HashMap<String, Float>();
+		// The words after an elision, by the text that comes before them.
+		Map<String, List<Glide.Found>> elided = new HashMap<String, List<Glide.Found>>();
+		Map<String, Integer> cuts = new HashMap<String, Integer>();
 		Glide.Tree[] of = Store.waited(trees);
 		if (typed != null) {
 			of = Arrays.copyOf(of, of.length + 2);
@@ -131,13 +142,28 @@ final class Drawn {
 		for (Glide.Found f : glide.find(x, y, n, keys, MOST, of)) {
 			r.add(f.word);
 			costs.put(f.word, f.cost);
+			String head = f.word.substring(0, f.elided);
+			cuts.put(f.word, f.elided);
+			if (!elided.containsKey(head)) elided.put(head, new ArrayList<Glide.Found>());
+			elided.get(head).add(f);
 		}
 		Map<String, Integer> next = words.expected(before, EXPECTED);
 		int least = Integer.MAX_VALUE;
-		for (int s : next.values()) least = Math.min(least, s);
-		for (Map.Entry<String, Integer> e : next.entrySet()) {
-			Float cost = costs.get(e.getKey());
-			if (cost != null) costs.put(e.getKey(), cost - EXPECTS * (e.getValue() - least + AT_ALL));
+		for (int v : next.values()) least = Math.min(least, v);
+		for (Map.Entry<String, List<Glide.Found>> e : elided.entrySet()) {
+			String head = e.getKey();
+			Integer first = next.get(head);
+			if (!head.isEmpty() && first == null) continue;
+			// What is elided is a word of its own, then another follows it: both have to be expected.
+			Map<String, Integer> then = head.isEmpty() ? next : words.expected(before + head, EXPECTED);
+			int lost = head.isEmpty() ? 0 : WordEngine.CERTAIN_SCORE - first;
+			for (Glide.Found f : e.getValue()) {
+				Integer score = then.get(f.word.substring(f.elided));
+				if (score != null && score - lost >= least) costs.put(
+					f.word,
+					f.cost - EXPECTS * (score - lost - least + AT_ALL)
+				);
+			}
 		}
 		Collections.sort(
 			r,
@@ -147,17 +173,20 @@ final class Drawn {
 				}
 			}
 		);
-		return typed == null ? r : written(r, words);
+		return typed == null ? r : written(r, cuts, words);
 	}
 
 	/** With their capitals: a name is written as one, after the word it also is, if any: « pierre », then « Pierre ». */
-	private List<String> written(List<String> found, Predictor words) {
+	private List<String> written(List<String> found, Map<String, Integer> cuts, Predictor words) {
 		List<String> r = new ArrayList<String>();
 		for (String w : found) {
-			String t = typed.written.get(w),
-				n = named.written.get(w);
-			if (words.knows(w) || (t == null && n == null)) r.add(w);
-			for (String own : new String[] { t, n }) if (own != null && !r.contains(own)) r.add(own);
+			int cut = cuts.get(w);
+			String head = w.substring(0, cut),
+				word = w.substring(cut),
+				t = typed.written.get(word),
+				n = named.written.get(word);
+			if (words.knows(word) || (t == null && n == null)) r.add(w);
+			for (String own : new String[] { t, n }) if (own != null && !r.contains(head + own)) r.add(head + own);
 		}
 		return r;
 	}

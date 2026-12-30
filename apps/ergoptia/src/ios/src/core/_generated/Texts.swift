@@ -203,7 +203,7 @@ public enum Texts {
 
 	public enum Shortcuts {
 		public static let held: [String] = ["Ctrl", "Alt", "Ctrl + Maj", "Alt + Maj", "Ctrl + Alt", "Ctrl + Alt + Maj"]
-		public static let pairs: [String] = ["Ctrl et Majuscule ensemble", "Ctrl et Alt ensemble", "Alt et Majuscule ensemble", "Les deux Majuscules ensemble", "Les deux Ctrl ensemble"]
+		public static let pairs: [String] = ["Ctrl et Majuscule ensemble", "Ctrl et Alt ensemble", "Alt et Majuscule ensemble", "Les deux Majuscules ensemble", "Les deux Ctrl ensemble", "Ctrl gauche et Majuscule gauche ensemble", "Ctrl gauche et Majuscule droite ensemble"]
 		public static let keys: [String] = ["Espace", "Entrée", "Retour arrière", "Suppr", "Tab", "Échap", "←", "→", "↑", "↓", "Début", "Fin", "Page préc.", "Page suiv."]
 		public static let remove: String = "Retirer ce raccourci"
 		public static let add: String = "Ajouter un raccourci"
