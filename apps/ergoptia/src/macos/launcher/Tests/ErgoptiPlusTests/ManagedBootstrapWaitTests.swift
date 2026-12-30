@@ -184,8 +184,8 @@ final class ManagedBootstrapWaitTests: XCTestCase {
 			_ = send(self.frame(72, ["version": 1, "status": 200, "headers": [[String]]()]))
 			for _ in 0..<blocks { _ = send(ManagedHTTPFrame.encode(tag: 68, bytes: block)!) }
 			_ = send(self.frame(67, ["version": 1, "success": true, "reason": "complete"]))
-			let left = started + Double(milliseconds) / 1000 - margin - ProcessInfo.processInfo.systemUptime
-			if left > 0 { Thread.sleep(forTimeInterval: left) }
+			let last = started + Double(milliseconds) / 1000 - margin
+			while ProcessInfo.processInfo.systemUptime < last { usleep(LauncherTimings.testFastPoll.microseconds) }
 			return 0
 		}
 		XCTAssertEqual(answer, "deadline")
