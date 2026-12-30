@@ -191,6 +191,7 @@ rows = [
 	{ id = "morsePause" },
 	{ id = "morseDash" },
 	{ id = "morseSound" },
+	{ id = "brailleCode" },
 	{ id = "braillePause" },
 	{ id = "penPause", help = "Le temps sans doigt qui termine la lettre. Les lettres sont lues d’après UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0" },
 	{ id = "loopSpace" },

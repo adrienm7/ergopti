@@ -95,7 +95,7 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 

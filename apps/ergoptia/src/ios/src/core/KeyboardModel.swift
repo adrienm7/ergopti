@@ -135,6 +135,7 @@ public final class KeyboardModel {
 		bigKeys = typist.layout.big.map { board in
 			BigKeys(
 				board, settings, typist: typist, target: target, pause: pause, screen: screen, rows: { [weak self] in self?.scanned ?? [] },
+				layer: { [weak self] in self?.shift ?? .off }, used: { [weak self] in self?.used() },
 				write: { [weak self] in self?.write(made: $0) })
 		}
 	}

@@ -33,7 +33,7 @@ public enum BigGesture: Sendable {
 
 /// The big keys in use: what their gestures write, through a way to write or the words when each touch is no letter yet.
 /// The model of the keyboard makes one for a layout that has them, and lets it go with that layout.
-public final class BigKeys: WayHost, Guess.Host {
+public final class BigKeys: WayHost, WayLine, Guess.Host {
 	public let board: BigBoard
 	/// Writing with one button, on the board made for it.
 	public private(set) var scan: Scan?
@@ -45,27 +45,35 @@ public final class BigKeys: WayHost, Guess.Host {
 	private weak var target: TextTarget?
 	/// Writes a letter that a way made.
 	private let write: (String) -> Void
+	private let layer: () -> LayerState
+	/// A way changed what it wrote: Shift was used, and a capital may come next.
+	private let used: () -> Void
+	/// Whether Backspace asks for what is written now: it counts its own press.
+	private var isErasing = false
 	weak var screen: BigKeysScreen?
 
 	/// - Parameters:
 	///   - pause: The silences, or the light.
 	///   - rows: What the light goes over.
+	///   - layer: The Shift of the keyboard.
 	init(
 		_ board: BigBoard, _ settings: Settings, typist: Typist, target: TextTarget?, pause: Pause, screen: BigKeysScreen?,
-		rows: @escaping () -> [[Scan.Target]], write: @escaping (String) -> Void
+		rows: @escaping () -> [[Scan.Target]], layer: @escaping () -> LayerState, used: @escaping () -> Void,
+		write: @escaping (String) -> Void
 	) {
-		(self.board, self.typist, self.target, self.screen, self.write) = (board, typist, target, screen, write)
+		(self.board, self.typist, self.target, self.screen) = (board, typist, target, screen)
+		(self.layer, self.used, self.write) = (layer, used, write)
 		words = typist.words
 		dash = settings.number("morseDash")
 		switch board.signals {
 		case .morse(let code):
 			way = Morse(code, silence: settings.number("morsePause"), isHeard: settings.flag("morseSound"), pause: pause, host: self)
-		case .braille(let cells): way = Braille(cells, silence: settings.number("braillePause"), pause: pause, host: self)
+		case .braille(let code): way = Braille(code, silence: settings.number("braillePause"), pause: pause, line: self, host: self)
 		case .chords(let table): way = Chords(table, host: self)
 		case .loops(let table): way = Loops(table, isSpaced: settings.flag("loopSpace"), host: self)
 		case .pen(let net):
 			way = Pen(net, silence: settings.number("penPause"), pause: pause, likely: { [unowned typist] in typist.nextLetters() }, host: self)
-		case nil: break
+		case nil: precondition(board.way == nil || board.way == .scan, "\(String(describing: board.way)) has no signals")
 		}
 		if board.way == .scan {
 			scan = Scan(step: settings.number("scanStep"), pause: pause, rows: rows) { [weak self] in self?.screen?.bigKeysLit() }
@@ -100,6 +108,8 @@ public final class BigKeys: WayHost, Guess.Host {
 	}
 
 	func back() -> Taken {
+		isErasing = true
+		defer { isErasing = false }
 		if way?.back() == true { return .signal }
 		return guess?.back() == true ? .letter : .nothing
 	}
@@ -186,6 +196,18 @@ public final class BigKeys: WayHost, Guess.Host {
 		for _ in 0..<removed { target?.deleteBackward() }
 		if !text.isEmpty { target?.insert(text) }
 	}
+
+	// ======= The line of a way that reads whole words =======
+
+	var takesWords: Bool { typist.options.takesWords }
+	var shift: LayerState { layer() }
+	var isReady: Bool { words != nil }
+	func likely(_ word: String) -> Int { words?.likely(word) ?? 0 }
+
+	func rewrite(_ end: String, _ text: String) {
+		typist.rewrite(end, text, isKey: !isErasing)
+		used()
+	}
 }
 
 extension BigBoard {
@@ -193,7 +215,7 @@ extension BigBoard {
 	public var guide: [(text: String, how: String)] {
 		switch signals {
 		case .morse(let code): return code.guide
-		case .braille(let cells): return cells.guide
+		case .braille(let code): return code.guide
 		case .chords(let table): return table.guide
 		case .loops(let table): return table.guide
 		case .pen(let net): return net.letters.map { (String($0), Texts.Pen.how) }

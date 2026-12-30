@@ -140,8 +140,6 @@ it only shrinks.
       a model (`slot:ai`).
 - [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
       (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
-- [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
-      `board-braille.json` already names the English code on both phones.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **The completion in gray after the cursor,** accepted by a key.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`

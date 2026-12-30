@@ -331,6 +331,13 @@ public final class Typist {
 		if !text.isEmpty { target.insert(text) }
 	}
 
+	/// Puts a text in the place of the end of the line, for a way to write that reads its words again with each key.
+	/// - Parameter isKey: Whether a key that writes asks for it, and not Backspace.
+	func rewrite(_ end: String, _ text: String, isKey: Bool) {
+		moved()
+		isKey ? counted { put(end.utf16.count, text) } : put(end.utf16.count, text)
+	}
+
 	/// Counts what a key or an offer does. A key counts for one character: what it wrote besides, and what that took the
 	/// place of, is the work of the keyboard.
 	private func counted(isKey: Bool = true, _ work: () -> Void) {

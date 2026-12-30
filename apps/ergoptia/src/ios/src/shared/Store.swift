@@ -134,7 +134,9 @@ enum Store {
 	static func isOwn(_ id: String) -> Bool { id.hasPrefix(Backup.ownLayout) }
 
 	/// - Parameter settings: Those that hold the keys the user changed in it.
-	static func layout(_ id: String, _ settings: Settings) throws -> Layout { try layout(id).changed(settings.ownKeys(id)) }
+	static func layout(_ id: String, _ settings: Settings) throws -> Layout {
+		try layout(id).changed(settings.ownKeys(id)).braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
+	}
 
 	/// A layout as its file has it.
 	static func layout(_ id: String) throws -> Layout {

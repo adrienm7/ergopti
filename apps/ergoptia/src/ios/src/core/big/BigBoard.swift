@@ -76,7 +76,7 @@ public struct BigBoard: Decodable, Sendable {
 	/// What makes letters of its signals, or nil when each key writes.
 	public let way: WayKind?
 	/// What each signal means, for the ways that have signals.
-	let signals: Signals?
+	private(set) var signals: Signals?
 	private let places: [Place]
 	private let seldom: Set<String>
 
@@ -96,6 +96,11 @@ public struct BigBoard: Decodable, Sendable {
 		for does in places.compactMap(\.does) where KeyKind(rawValue: does) == nil {
 			throw KeyboardDataError("no key does « \(does) »")
 		}
+	}
+
+	/// Gives a board of braille the code its cells are read in; the others have what they need.
+	mutating func read(_ code: () throws -> BrailleCode) rethrows {
+		if way == .braille { signals = .braille(try code()) }
 	}
 
 	private static func code(_ key: Int) -> String { "k\(key)" }

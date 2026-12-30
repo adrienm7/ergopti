@@ -175,8 +175,7 @@
 						"label": "Code",
 						"help": "En abrégé, le mot se lit au fur et à mesure et se fixe avec l’espace",
 						"choices": "choices.brailleCode",
-						"default": "fr",
-						"platforms": ["android"]
+						"default": "fr"
 					},
 					{
 						"type": "slider",
