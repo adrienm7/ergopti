@@ -14,8 +14,8 @@ local repository, port = assert(arg[1]), assert(tonumber(arg[2]))
 -- packet paths are evidence/fixture locations, never an implementation override.
 package.path = repository .. "/apps/ergoptia/src/linux/?.lua;"
 	.. repository .. "/apps/ergoptia/src/linux/?/init.lua;"
-	.. repository .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. repository .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+	.. repository .. "/apps/ergoptia/src/common/?.lua;"
+	.. repository .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 local action = "download"
 assert(action == "download" or action == "start", "explicit expected runtime choice")
 local uv = require("luv")

@@ -3,15 +3,15 @@
 --- ==============================================================================
 --- MODULE: AI Context Buffer Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/context_buffer_vectors.json through the
---- shared context buffer (_shared/ai/engine/policy/context_buffer.lua) that macOS and
+--- Replays common/tests/corpus/llm/context_buffer_vectors.json through the
+--- shared context buffer (common/ai/engine/policy/context_buffer.lua) that macOS and
 --- Linux both feed with typed text, and pins the strict-input contract.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local ContextBuffer = require("ai.engine.policy.context_buffer")

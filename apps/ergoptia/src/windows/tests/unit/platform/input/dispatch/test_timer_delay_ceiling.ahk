@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Timer Delay Ceiling Contract (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/timer/delay_ceiling_vectors.json against the
+; Replays common/tests/corpus/timer/delay_ceiling_vectors.json against the
 ; Windows policy and native timer boundaries, as
-; _shared/tests/lua/timer_delay_ceiling_contract.lua does on macOS and Linux.
+; common/tests/lua/timer_delay_ceiling_contract.lua does on macOS and Linux.
 ;
 ; ROOT CAUSE ENCODED:
 ; SetTimer never refuses a period: it keeps 32 bits of it, so 2^53, 1e300,

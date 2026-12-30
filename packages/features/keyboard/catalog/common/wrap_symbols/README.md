@@ -35,7 +35,7 @@ keeps them (the French guillemets are `"« "` and `" »"`), but the key a user
 types is the bare glyph, or the glyph with a non-breaking space. Every driver
 therefore matches a trigger after normalization and keeps the catalogue
 delimiters for the output; the shared Lua helper is
-`_shared/keyboard/engine` (`trigger_keys`, `register`). Two pairs may share a
+`common/keyboard/engine` (`trigger_keys`, `register`). Two pairs may share a
 glyph (the standard curly pair and the lower-quote pair both use `“`); the pair
 later in the catalogue wins that typed key, and a disabled pair never takes a key
 from an enabled one.

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Report Window Behavior
  * DESCRIPTION:
- * Pins what the field report window (_shared/ui/field_report/script.js) shows
+ * Pins what the field report window (common/ui/field_report/script.js) shows
  * and posts: every step state and its words, the report lines under a step
  * that did not pass, the summary of the finished run, the announcements of the
  * live region, the buttons and the two ways a host's message reaches it.

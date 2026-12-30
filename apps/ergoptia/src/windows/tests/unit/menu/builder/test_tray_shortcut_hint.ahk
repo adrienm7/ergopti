@@ -7,8 +7,8 @@
 ; chord bound to the same action after a tab, which Windows right-aligns as the
 ; row's accelerator (maintainer, 2026-11-24), named as « Raccourcis de gestion
 ; du script » names its slot; no hint when no chord runs the action. Replays
-; _shared/tests/corpus/shortcuts/script_chord_hint_vectors.json through
-; ScriptChordHintSlot, as _shared/tests/lua/keyboard/script_chord_hint_contract.lua
+; common/tests/corpus/shortcuts/script_chord_hint_vectors.json through
+; ScriptChordHintSlot, as common/tests/lua/keyboard/script_chord_hint_contract.lua
 ; does on macOS and Linux, then stages the real rows.
 ;
 ; ROOT CAUSE ENCODED: the three rows showed their caption only, so the chord

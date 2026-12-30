@@ -4,9 +4,9 @@
 --- MODULE: The Shared Tap-Hold File On Linux
 --- DESCRIPTION:
 --- Every driver keeps its tap-hold keys in one tap_hold.toml
---- (_shared/tap_hold/data/SCHEMA.md) and the manifest rows (the switch, the timings,
+--- (common/tap_hold/data/SCHEMA.md) and the manifest rows (the switch, the timings,
 --- the key combinations) in config.toml. The cross-driver corpus
---- (_shared/tests/corpus/tap_hold_shared_file) holds, per driver, the pair its
+--- (common/tests/corpus/tap_hold_shared_file) holds, per driver, the pair its
 --- writers produce: <name>.toml pinned here byte for byte for Linux, and
 --- <name>.config.toml pinned as values. The Linux readers read every pair as
 --- expected.toml says, and a Linux change over the macOS file keeps every leaf

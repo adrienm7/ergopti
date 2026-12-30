@@ -5,7 +5,7 @@
  * MODULE: Hotstrings Web-UI Bridge Parity
  * DESCRIPTION:
  * The two hotstrings windows — the personal-hotstring editor and the per-category
- * settings window — are ONE HTML/JS application in _shared/ui/, hosted by each
+ * settings window — are ONE HTML/JS application in common/ui/, hosted by each
  * driver. So the window a user sees is identical by construction, and everything
  * that can differ between drivers is in the Lua/AHK bridge behind it.
  *
@@ -46,7 +46,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_UI = appPath('_shared', 'ui');
+const SHARED_UI = appPath('common', 'ui');
 
 // The windows this gate covers, and where each driver hosts them. AHK is absent
 // on purpose and not by oversight: the Windows driver renders these two settings
@@ -66,7 +66,7 @@ const WINDOWS = {
 // The shared handler of the editor's requests (clipboard, export, own file, import).
 const EDITOR_REQUESTS = {
 	module: 'hotstrings.engine.catalogue.editor_requests',
-	file: appPath('_shared/hotstrings/engine/catalogue/editor_requests.lua')
+	file: appPath('common/hotstrings/engine/catalogue/editor_requests.lua')
 };
 
 // Actions a bridge may legitimately not handle, with the reason. Empty, and it
@@ -88,7 +88,7 @@ const errors = [];
  * Read out of the script rather than listed here, so adding a button to the UI
  * puts this gate red until every driver answers it. A hand-maintained list would
  * have to be remembered at exactly the moment nobody remembers it.
- * @param {string} name The directory under _shared/ui.
+ * @param {string} name The directory under common/ui.
  * @returns {string[]} Sorted action names.
  */
 function actionsOf(name) {

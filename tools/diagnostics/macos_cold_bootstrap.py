@@ -34,12 +34,12 @@ SOURCE_PATHS = (
     "macos/ai/adapters/native_bootstrap_pty.lua",
     "macos/ai/adapters/python_interpreter.lua",
     "macos/core/network/adapters/native_http.py",
-    "_shared/core/network/adapters/python_network_proxy_policy.py",
-    "_shared/core/lifecycle/engine/core/native_pty_receipt.lua",
-    "_shared/core/network/data/proxy_policy.json",
-    "_shared/core/network/data/download_retry.json",
-    "_shared/ai/data/managed_python_release.json",
-    "_shared/core/text/data/identifiers.sh",
+    "common/core/network/adapters/python_network_proxy_policy.py",
+    "common/core/lifecycle/engine/core/native_pty_receipt.lua",
+    "common/core/network/data/proxy_policy.json",
+    "common/core/network/data/download_retry.json",
+    "common/ai/data/managed_python_release.json",
+    "common/core/text/data/identifiers.sh",
     "macos/uv.lock",
     "macos/pyproject.toml",
 )
@@ -301,7 +301,7 @@ def receive_owned(app, output, expected_sha):
     if not helper.is_file() or not hammerspoon.is_file():
         raise RuntimeError("Signed native launcher and embedded Hammerspoon are required")
     resources = copied / "Contents/Resources"
-    stamp = resources / PREFIX / "_shared/build_stamp.txt"
+    stamp = resources / PREFIX / "common/build_stamp.txt"
     if stamp.read_text(encoding="utf-8").splitlines().count("commit=" + expected_sha) != 1:
         raise RuntimeError("Cold signed application build stamp differs from CI source")
     archive = HAMMERSPOON_CACHE / "Hammerspoon-1.1.1.zip"
@@ -338,7 +338,7 @@ def receive_owned(app, output, expected_sha):
     config = {
         "home": str(home),
         "driver": str(driver),
-        "shared": str(driver.parent / "_shared"),
+        "shared": str(driver.parent / "common"),
         "venv": str(support / "mlx-venv"),
         "uv_root": str(support / "mlx-uv"),
         "helper": str(helper),
@@ -452,7 +452,7 @@ def receive_owned(app, output, expected_sha):
             ).stdout.strip()
             version = validate_uv_version(version_output)
             release = json.loads(
-                (resources / PREFIX / "_shared/ai/data/managed_python_release.json").read_text()
+                (resources / PREFIX / "common/ai/data/managed_python_release.json").read_text()
             )
             expected_python = release["downloads"]["cpython-3.11.18-darwin-aarch64-none"]
             if probe.stdout.strip() != ".".join(

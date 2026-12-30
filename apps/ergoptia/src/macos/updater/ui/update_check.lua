@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Update Check Window (macOS host)
 --- DESCRIPTION:
---- Hosts the shared update-check page (_shared/ui/update_check) in a centered
+--- Hosts the shared update-check page (common/ui/update_check) in a centered
 --- WKWebView: the About menu's "Check for updates" row opens it, the Lua
 --- driver checks the subscribed channel (updater/engine/auto_check.lua), and
 --- the window shows "checking", then the answer and the other channels with a
@@ -14,7 +14,7 @@
 ---    offered channel to the launcher (updater/adapters/update_launcher.lua), whose
 ---    Sparkle controller verifies, downloads, installs and relaunches.
 --- 2. The page's actions and phases are the shared session's
----    (_shared/updater/engine/check_session.lua), identical on Linux; this module
+---    (common/updater/engine/check_session.lua), identical on Linux; this module
 ---    only creates the window, forwards messages and wires the driver's owners.
 --- 3. Singleton: a second click focuses the open window and checks again, over
 ---    the owners of the menu session that asked. Only the exact window this
@@ -41,7 +41,7 @@ local WebviewResult  = require("core.ui.adapters.webview_result")
 
 local LOG = "update_check"
 
--- Name of the page's message handler (_shared/ui/host_bridge.js catalogue)
+-- Name of the page's message handler (common/ui/host_bridge.js catalogue)
 local BRIDGE_NAME = "update_check_bridge"
 
 -- The exact window this module created, and its session.

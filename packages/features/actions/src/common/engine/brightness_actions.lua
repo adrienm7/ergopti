@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/brightness_actions.lua
+--- common/shortcuts/engine/brightness_actions.lua
 
 --- ==============================================================================
 --- MODULE: Screen Brightness Actions

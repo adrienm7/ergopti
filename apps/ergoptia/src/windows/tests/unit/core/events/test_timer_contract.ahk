@@ -277,7 +277,7 @@ _EvTm_Paused(Probe) {
 		AssertTrue(Lost["Fired"] && Lost["Fn"] == 0 && !Lost.Has("RequeuedFn"))
 		AssertFalse(_TIMER_ADAPTER_REGISTRY.Has(Lost["Id"]))
 		_LogIso_Lines(["[ERROR] [TimerScheduler] suspended one-shot re-queue failed: "
-			. "_shared/core/timing/data/constants.toml — missing or non-integer key [ui] suspended_timer_requeue_ms"], Probe.Lines, "the refusal")
+			. "common/core/timing/data/constants.toml — missing or non-integer key [ui] suspended_timer_requeue_ms"], Probe.Lines, "the refusal")
 	} finally {
 		Critical("Off")
 		Suspend(false)

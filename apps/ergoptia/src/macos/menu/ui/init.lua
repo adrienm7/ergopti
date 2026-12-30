@@ -1157,7 +1157,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	--- @return boolean started True when the quit started or waits.
 	local function quit_from_menu()
 		-- What Quit does is decided by the one admission both drivers share
-		-- (_shared/core/lifecycle/engine/shutdown/quit_admission.lua): it wins over a reload in flight (the
+		-- (common/core/lifecycle/engine/shutdown/quit_admission.lua): it wins over a reload in flight (the
 		-- coordinator upgrades that reload to this exit), waits for a running
 		-- configuration write or publication up to the user-quit deadline, and is
 		-- refused only for a missing owner or an exit already under way.

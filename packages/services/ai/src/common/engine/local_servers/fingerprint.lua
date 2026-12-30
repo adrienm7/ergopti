@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/fingerprint.lua
+--- common/ai/engine/local_servers/fingerprint.lua
 
 --- ==============================================================================
 --- MODULE: Local Server Fingerprint

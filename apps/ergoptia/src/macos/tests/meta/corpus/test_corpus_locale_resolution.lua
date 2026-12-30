@@ -4,7 +4,7 @@
 --- MODULE: Locale Resolution Corpus Consumer (macOS)
 --- DESCRIPTION:
 --- Loads the cross-driver locale resolution corpus from
---- _shared/tests/corpus/locale/resolution_vectors.json and replays each
+--- common/tests/corpus/locale/resolution_vectors.json and replays each
 --- vector through the shared locale.core module (initialised with mock
 --- JSON data and path resolver), then asserts the resolved string matches
 --- the expected golden value.

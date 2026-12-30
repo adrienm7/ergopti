@@ -27,7 +27,7 @@ Branch `work/windows-port`:
 
 - Thinking off on every Windows LLM path (`api_remote.ahk`, vision, translate,
   agent, Ollama warmup `think:false`), replaying
-  `_shared/ai/data/thinking_off_vectors.json`; 400 retry with persisted
+  `common/ai/data/thinking_off_vectors.json`; 400 retry with persisted
   refusal and `_LLM_Remote_RetryOf`; default-only sampling for recent Claude
   models.
 - Windows detection of every `local_servers.json` server and generic catalogue
@@ -154,7 +154,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 - Logger scalar gate on dev a9198f7f: the Vertex AI files landed with
   free-form reasons, `packages/services/ai/src/windows/engine/api/token_exchange.ahk` (22, baseline 0) and `packages/services/ai/src/windows/engine/api/rs256_signer.ahk` (19, baseline 0) in
   `tools/test/test-logger-scalars-single-source.cjs`. Use closed `reason`
-  values from `_shared/core/logger/data/vocabulary.json` (add any missing one
+  values from `common/core/logger/data/vocabulary.json` (add any missing one
   there, then `npm run codegen:contracts`) and move the detail to the message.
 
 - Windows AHK lanes, run 41254356788 on dev 264b1ad9 (1 November, 00:16
@@ -190,7 +190,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 - Logger scalar gate red on dev since the PC batch of 2026-10-31 evening:
   `tools/test/test-logger-scalars-single-source.cjs` reports 3 free-form reason
   literals in `windows/core/lifecycle/engine/lifecycle.ahk` against a baseline of 2. Use a
-  closed `reason` from `_shared/core/logger/data/vocabulary.json` (add it there
+  closed `reason` from `common/core/logger/data/vocabulary.json` (add it there
   deliberately, then `npm run codegen:contracts`) and put the detail in the
   message.
 
@@ -242,7 +242,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 - Item 139 on Windows: `core/text/engine/toml/loader.ahk` prints user-chosen pack and
   category names in clear (`LoggerDone` at lines 496 and 584) and the extension
   TOML path (`LoggerStart` at 638, `LoggerSuccess` at 755). macOS and Linux mask
-  them through `_shared/diagnostics/engine/private_label.lua` (placeholder pinned
+  them through `common/diagnostics/engine/private_label.lua` (placeholder pinned
   to `redaction.json` `config_name_placeholder`); Windows needs an AHK twin and
   a meta test.
 - Ollama digest mismatch on Windows: the macOS field run of 2026-10-31 saw a
@@ -318,11 +318,11 @@ downloaded again`). Ollama deletes that layer before it reports the
   `docs/memory/maintainer-decisions.md`):
   - Build the timer-delay ceiling on Windows: a relative timer delay above
     2^53 ms, infinite or NaN is refused before `SetTimer`, as
-    `_shared/core/text/engine/number_policy.lua` `MAX_TIMER_DELAY_MS` does; replay
-    `_shared/tests/corpus/timer/delay_ceiling_vectors.json` in an AHK test.
+    `common/core/text/engine/number_policy.lua` `MAX_TIMER_DELAY_MS` does; replay
+    `common/tests/corpus/timer/delay_ceiling_vectors.json` in an AHK test.
   - Build the key-chord policy on Windows from
     `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json` (the macOS and
-    Linux replay is `_shared/tests/lua/core/key_combination_chords_contract.lua`),
+    Linux replay is `common/tests/lua/core/key_combination_chords_contract.lua`),
     with an AHK test replaying the same cases.
   - Item 109, branded debug GUI: still blocked while AHK 2.0.26 has no
     supported invisible Variables/KeyHistory snapshot; yours to settle.
@@ -331,7 +331,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   - The `WH_KEYBOARD_LL` probe of `input_probe.ahk` stays in the release exe;
     nothing to remove.
 - Owned runtimes on Windows (decided 2026-10-31; rows with `os = "windows"`
-  and status `follow_up` in `_shared/core/network/data/owned_runtimes.json`): delete the
+  and status `follow_up` in `common/core/network/data/owned_runtimes.json`): delete the
   winget Ollama.Ollama fallback in `packages/services/ai/src/windows/engine/ollama/deps_checker.ahk`
   (around lines 257 and 327-357); add a WebView2 Evergreen minimum-version
   check with a clear refusal (keeping the native fallback); check the Windows
@@ -341,7 +341,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   The Windows rows still need an AHK spawn reader in
   `tools/test/lib/spawned-tools.cjs` before the inventory test checks them.
 - Shared config template (PAR-73, 2026-10-31): `windows/_generated/config_template.toml`
-  is now a generated projection of `_shared/_generated/config_template.toml`,
+  is now a generated projection of `common/_generated/config_template.toml`,
   byte for byte unchanged and still not shipped in the exe (bundle exclude
   group `shared-config-template`). No `.ahk` reads a template, so no AHK file
   changes. On the PC, run `npm run build:manifest` and confirm `git status` is
@@ -387,22 +387,22 @@ downloaded again`). Ollama deletes that layer before it reports the
   `packages/services/metrics/src/windows/engine/perf/hotpath_profiler.ahk` still compares the wall clock
   (`ElapsedMs > SlowMs`) and only prints `[excl …, nested …]` once that wall
   clock is over. macOS and Linux judge the exclusive time and bill a slow
-  child to itself, not to its parent, through `_shared/metrics/engine/perf/hotpath_segments.lua`
+  child to itself, not to its parent, through `common/metrics/engine/perf/hotpath_segments.lua`
   `new_nesting` (an open stack, not a ring of closed segments), and log
   `Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).`
   with the segment's rate gate. To do: keep a stack of open segments
   (`HotPath_Now` pushes, `HotPath_LogIfSlow` pops and adds its total to the
   parent's nested time), compare own time with the threshold, write the same
   line (parent `none` at top level), drop `_HotPathNestedMs` and its ring, and
-  replay `_shared/tests/corpus/diagnostics/hotpath_nesting_vectors.json`
+  replay `common/tests/corpus/diagnostics/hotpath_nesting_vectors.json`
   (`slow` and `reports` per case, the Lua replay is
-  `_shared/tests/lua/core/hotpath_nesting_replay.lua`) in a new test beside
+  `common/tests/lua/core/hotpath_nesting_replay.lua`) in a new test beside
   `tests/unit/platform/input/dispatch/test_hotpath_per_segment_threshold.ahk`. The
   `slow_child_is_reported_with_its_parent_and_the_parent_is_not_billed` case
   fails on today's code.
 - PAR-63, the rest of the 2026-10-18 test items (Windows only): behavior tests
   for the dynamic hotstrings (each rule family, the dates, and a replay of every
-  case of `_shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json` rather
+  case of `common/tests/corpus/dynamic_hotstrings/prefix_vectors.json` rather
   than today's subset), then move the root runners `windows/tests/run_*.ahk` to
   `windows/tests/runners/` with their `#Include` paths and every caller
   (`package.json` scripts, `tools/test/*.cjs`, the Windows CI lane, the docs
@@ -410,7 +410,7 @@ downloaded again`). Ollama deletes that layer before it reports the
 - PAR-76 R23: rewrite `packages/layout/layouts/src/windows/engine/keylayout/parser.ahk` to
   the canonical form `packages/layout/layouts/src/common/engine/composer/keylayout.lua` reads (this also
   closes the ".keylayout raw grammar" note above), and replay
-  `_shared/tests/corpus/keylayout/` whole.
+  `common/tests/corpus/keylayout/` whole.
 - Keystats rename, the Windows test spellings: `windows/tests/unit/modules/keystats/test_keylogger_fire_publication_owner.ahk`
   (its header still says `tests/unit/modules/keylogger/`, its test names and the
   `keylogger-fire-owner` receipt), its fixture
@@ -422,8 +422,8 @@ downloaded again`). Ollama deletes that layer before it reports the
   migration still reads; then say so in a comment.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
   still cannot offer bare root keys nor an unknown `[[x]]` generation, which the
-  Lua engine does (`_shared/settings/engine/migration/unused_keys.lua`, pinned by
-  `_shared/tests/lua/settings/cleanup_roots_contract.lua`: a dotted, an inline and
+  Lua engine does (`common/settings/engine/migration/unused_keys.lua`, pinned by
+  `common/tests/lua/settings/cleanup_roots_contract.lua`: a dotted, an inline and
   an array-of-tables obsolete root, each removed with its comment while
   `[_future]` and the literal and case-twin roots stay). Port the three images
   into an AHK test first. Then the physical keyboard slot parameters
@@ -488,7 +488,7 @@ ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
     sit where they did, with the same labels.
 - Same branch, follow-ups also written without AutoHotkey: `menu/engine/manifest_menu.ahk`
   lost its `dynamic` branch (a stale `dynamic` row is now an unknown type), and
-  the tray menu moved to `_shared/menu/data/menu.toml`. Run:
+  the tray menu moved to `common/menu/data/menu.toml`. Run:
   - `tests/unit/menu/test_manifest_menu_declarations_are_read.ahk` (edited:
     a retired `dynamic` row is drawn as nothing and not dispatched);
   - `tests/unit/menu/test_manifest_menu_no_double_separator.ahk` (edited:
@@ -512,8 +512,8 @@ cannot reach (https, socks, credentials in the address), in words.
 macOS and Linux now have Debug > "Proxy for downloads…": empty (automatic, the
 default), `direct`, or one relay URL such as `http://proxy.example.com:3128`
 (http, https, socks5, socks5h, with a port). Its storage key and default are
-`_shared/core/network/data/proxy_override.json`; the value grammar is
-`_shared/core/network/engine/proxy_override.lua` (a relay is valid exactly when
+`common/core/network/data/proxy_override.json`; the value grammar is
+`common/core/network/engine/proxy_override.lua` (a relay is valid exactly when
 `route_plan.lua` `valid_route` accepts it). The shared proxy policy applies it
 right after loopback and before an exported relay and the PAC/WPAD lookup
 (`proxy_policy.lua` `policy.route`, third argument). The menu row is in
@@ -531,7 +531,7 @@ change touched is the generated `windows/_generated/config_keys.ahk`
 - The menu row: add `"ahk"` to the row's platforms, drop its `reason_key`
   (and the locale key if nothing else uses it), and a handler with the same
   prompt, validation and the `proxy_override.*` messages.
-- AHK tests replaying `_shared/tests/lua/core/network_proxy_override_contract.lua`'s
+- AHK tests replaying `common/tests/lua/core/network_proxy_override_contract.lua`'s
   vectors (accepted relays, refused values, precedence).
 
 ## bépo in the layout registry (31 October)
@@ -551,7 +551,7 @@ The Lua reader (`packages/layout/layouts/src/common/engine/composer/keylayout.lu
 the web composer now read single-quoted attribute values and refuse a tag of
 an element they walk (`key`, `keyMap`, `action`, `when`…) that their grammar
 cannot read, instead of skipping it and losing keys. Two fixtures pin it in
-`_shared/tests/corpus/keylayout/edge_cases.json` (the last two vectors).
+`common/tests/corpus/keylayout/edge_cases.json` (the last two vectors).
 `packages/layout/layouts/src/windows/engine/keylayout/parser.ahk` needs the same two
 rules and a test replaying those vectors.
 
@@ -576,7 +576,7 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
   `tools/lint/baselines/hex-literal-baseline.json` (shrink with
   `node tools/lint/lint-conventions.js --update-hex-baseline`), from the
   generated `windows/_generated/native_theme.ahk`. The 24 colors of
-  `_shared/core/ui/data/tooltip/constants.toml` and `wpm_widget/constants.toml` stay
+  `common/core/ui/data/tooltip/constants.toml` and `wpm_widget/constants.toml` stay
   literals until the three drivers' readers can resolve a theme token; that
   change starts with the AHK reader. The hotstring TOML category colors are user
   data and stay.
@@ -595,17 +595,17 @@ yours (no `.ahk` or `.ps1` edit was made).
 
 Already built, with Go tests (`npm run test:go-proxy-relay`):
 
-- `_shared/core/network/native/go/native_http/cmd/ergopti-proxy-relay`, standard library only.
+- `common/core/network/native/go/native_http/cmd/ergopti-proxy-relay`, standard library only.
   `GOOS=windows go vet` and `go test -c` pass; the SSPI path
   (`proxyrelay/sspi_windows.go`, `secur32.dll` through `syscall`, current logon,
   `Negotiate` then `NTLM`, service `HTTP/<proxy host>`) has never run on a real
   Windows machine.
 - `probe --upstream http://host:port --authority registry.ollama.ai:443
 --dial-timeout-ms N --handshake-timeout-ms N` prints one JSON line, pinned by
-  `_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json`: exit 0
+  `common/tests/corpus/network/proxy_auth_relay_probe_vectors.json`: exit 0
   `not_needed` or `required` with its scheme (the sign-in succeeded on the
   probe), exit 3 `refused` with a reason from
-  `_shared/core/network/data/proxy_auth_relay.json`, exit 2 invalid arguments.
+  `common/core/network/data/proxy_auth_relay.json`, exit 2 invalid arguments.
 - `run --upstream URL --variable HTTPS_PROXY <deadlines> --idle-timeout-ms N
 -- ollama.exe serve` binds `127.0.0.1:0`, sets `HTTPS_PROXY` of the child to
   `http://ergopti:<per-run token>@127.0.0.1:<port>` and exits with the child's
@@ -664,7 +664,7 @@ the user moves to afterwards (`Logger.follow_config_dir` in
 `logger_sink.follow_config_dir` in `linux/core/logger/engine/sink.lua`, called by
 `linux/settings/engine/paths.lua`). Every line then shows the folder as
 `config_placeholder` and each name below it as `config_name_placeholder` from
-`_shared/diagnostics/data/redaction.json`, except `config_known_names`.
+`common/diagnostics/data/redaction.json`, except `config_known_names`.
 
 Windows still builds its redaction context without `config_dir`
 (`windows/core/logger/engine/logger.ahk`, the `Context := Map("home", …, "user", …)` of the
@@ -689,7 +689,7 @@ service-account key file (`"type": "service_account"`) for an access token:
 after `iat`) with the key's `private_key`, and posts it as
 `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer`. The key file's own
 `token_uri` is never followed. The signer is pure Lua
-(`_shared/core/crypto/engine/sha256.lua`, `crypto/rsa_pkcs1.lua`) and is sliced over
+(`common/core/crypto/engine/sha256.lua`, `crypto/rsa_pkcs1.lua`) and is sliced over
 timer ticks so the event loop is never held. No `.ahk` edit was made.
 
 To do on the PC, after the Windows token exchange itself (the TODO's
@@ -706,7 +706,7 @@ To do on the PC, after the Windows token exchange itself (the TODO's
    `assertion_input()` (`{"alg":"RS256","typ":"JWT","kid":...}`, then
    `iss, scope, aud, iat, exp`), base64url without padding, so the corpus
    bodies match byte for byte.
-3. Replay `_shared/tests/corpus/crypto/rs256_vectors.json` (SHA-256 digests,
+3. Replay `common/tests/corpus/crypto/rs256_vectors.json` (SHA-256 digests,
    signatures under PKCS#8 and PKCS#1 keys of 2048 and 3072 bits, and the
    refused keys with their reasons) and the new `parse`/`requests` rows of
    `packages/services/ai/tests/common/unit/api_token_exchange_vectors.json` (the

@@ -1,4 +1,4 @@
-# _shared/tests/corpus/tap_hold_shared_file/macos_written.config.toml
+# common/tests/corpus/tap_hold_shared_file/macos_written.config.toml
 # The config.toml rows the macOS writer publishes beside macos_written.toml for
 # the same state: the switch, the timings and the key combinations.
 

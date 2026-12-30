@@ -95,7 +95,7 @@ function plant(repo, extra = {}) {
 		'macos/apps/g.lua',
 		'windows/core/w.lua',
 		'macos/core/m.ahk',
-		'_shared/core/s.lua'
+		'common/core/s.lua'
 	])
 		repo.write(`${BASE}/${file}`, 'SKIPPED_MS = 99\nSKIPPED_MS := 99\n');
 	repo.git('add', '-A');

@@ -116,7 +116,7 @@ helpers.describe("SecureFieldDetector: isSecureApp", function()
 	-- from the shared list the three drivers read.
 	helpers.it("reads its names from the shared list (add1-secure-app)", function()
 		helpers.assert_true(adapter.isSecureApp("RoboForm") == true,
-			"RoboForm is a macOS name of _shared/data/secure_apps.json")
+			"RoboForm is a macOS name of common/data/secure_apps.json")
 		helpers.assert_eq(false, adapter.isSecureApp("roboform"),
 			"macOS display names stay exact")
 	end)
@@ -125,7 +125,7 @@ helpers.describe("SecureFieldDetector: isSecureApp", function()
 	-- ships on macOS, so its window is secure as a whole.
 	helpers.it("treats Yubico Authenticator as secure (sfc-04)", function()
 		helpers.assert_true(adapter.isSecureApp("Yubico Authenticator") == true,
-			"Yubico Authenticator is a macOS name of _shared/data/secure_apps.json")
+			"Yubico Authenticator is a macOS name of common/data/secure_apps.json")
 	end)
 
 	helpers.it("returns false for an unknown app", function()

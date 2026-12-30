@@ -19,8 +19,8 @@
 --- no gate between them, and the drift such a list produces is silent in the
 --- worst direction: a field that stops being classified as a secret does not
 --- error, it starts being shown. So the answer lives in
---- _shared/hotstrings/data/personal_info/fields.toml, and section 1 replays the shared
---- corpus at _shared/hotstrings/data/personal_info/preview_vectors.toml unmodified — the
+--- common/hotstrings/data/personal_info/fields.toml, and section 1 replays the shared
+--- corpus at common/hotstrings/data/personal_info/preview_vectors.toml unmodified — the
 --- same file Linux and Windows are held to, so "identical on all three drivers"
 --- is measured rather than intended.
 ---
@@ -67,7 +67,7 @@ local MIN_VECTORS = 15
 --- @return table
 local function invalid_policy_vectors()
 	local root = helpers.driver_root and helpers.driver_root() or "."
-	local path = root .. "/../_shared/tests/corpus/personal_info/mask_vectors.json"
+	local path = root .. "/../common/tests/corpus/personal_info/mask_vectors.json"
 	local handle = io.open(path, "r")
 	helpers.assert_not_nil(handle,
 		"the malformed-policy corpus must be readable or this test asserts nothing")

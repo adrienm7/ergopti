@@ -5,9 +5,9 @@
  * MODULE: LLM Profiles Data AHK Codegen
  * DESCRIPTION:
  * Generates `apps/ergoptia/src/windows/_generated/llm_profiles_data.ahk` from
- * two shared JSON sources: `_shared/ai/data/legacy_ids.json` (profile-ID
+ * two shared JSON sources: `common/ai/data/legacy_ids.json` (profile-ID
  * migration table) and the "basic" profile's `system_single` prompt in
- * `_shared/ai/data/profiles.json` (the ultimate fallback prompt).
+ * `common/ai/data/profiles.json` (the ultimate fallback prompt).
  *
  * FEATURES & RATIONALE:
  * 1. Single source of truth: both facts were previously hand-copied literals in

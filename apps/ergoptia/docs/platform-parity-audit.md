@@ -88,7 +88,7 @@ status on Windows, macOS and Linux:
   that driver whose code, comments and module names left out, spells the entry
   the most often. An entry read generically (a hotstring section toggled by
   name, a shortcut slot named by prefix, a data-driven layer keystroke) gets
-  an owner declared in `_shared/settings/data/features/platform_parity.toml`,
+  an owner declared in `common/settings/data/features/platform_parity.toml`,
   with a token that must stand in a code line of that file;
 - **degraded**, supported only on some sessions or hardware, declared by the
   new `degraded = { <os> = "<reason key>" }` field of a manifest feature (today:
@@ -200,7 +200,7 @@ three, macOS keeps the 14-days-old log all day, Linux removes a topical view
 from another day, a refused Linux file reopens and counts the lines it
 missed, the shared core reports the lines a raising sink lost, and the shim
 fallback prints the shared labels. One corpus,
-`_shared/tests/corpus/logger/parity_vectors.json`, is replayed by the three
+`common/tests/corpus/logger/parity_vectors.json`, is replayed by the three
 suites and the macOS native worker. Left open: LOG-06, lifecycle pairing is
 gated on Windows only (15 Lua call-site files to pair first).
 
@@ -268,7 +268,7 @@ and PCK-14: the macOS API key prompt and the token page hide the key, and
 macOS keeps it untrimmed as Windows and Linux do; the macOS and Linux numeric
 prompts read typed text with the shared entry grammar of
 `value_check_vectors.json`, replayed through each driver's real prompt
-(`_shared/tests/lua/numeric_entry_contract.lua`), so « 0,7 » is a number and
+(`common/tests/lua/numeric_entry_contract.lua`), so « 0,7 » is a number and
 a fraction of a whole number is refused with the declared range instead of
 being floored or refused in silence on Linux; a Linux action picker closed
 from its title bar retires its session; a confirmation that names no action
@@ -363,7 +363,7 @@ reviews that drift.
 
 ## Shared corpus replays on macOS and Linux (PAR-58) — November 18, 2026
 
-**Typing sessions.** `_shared/tests/corpus/keystats/session_events_vectors.json`
+**Typing sessions.** `common/tests/corpus/keystats/session_events_vectors.json`
 now runs on macOS through the real event tap, idle timer
 (`watchers.check_idle`) and engine stop
 (`tests/meta/corpus/test_corpus_keystats_session_events.lua`). The first replay
@@ -381,7 +381,7 @@ that the event tap, the idle timer, the session reset and the stop now share:
 The Windows replay had found the click and scroll gap too, and its watchers
 already close a session on shutdown. macOS keeps its
 session state in CoreState rather than in the closure-owned
-`_shared/metrics/engine/system/session_events.lua` Linux runs, because the live
+`common/metrics/engine/system/session_events.lua` Linux runs, because the live
 WPM readout and the deferred synthetic snapshot read and extend those fields;
 the corpus replay is what pins the two machines together.
 
@@ -394,7 +394,7 @@ neither had the defect. The macOS snapshot now feeds only the live WPM; the same
 consumer replays synthetic text alone and inside a session.
 
 **Dashboard Export and Purge.**
-`_shared/tests/corpus/keystats/metrics_maintenance_vectors.json` now runs on
+`common/tests/corpus/keystats/metrics_maintenance_vectors.json` now runs on
 macOS through the real dashboard request, ingest and writer, in a zone east of
 UTC, and its three ledgers replay in every order into stores the real writer
 opens (`tests/meta/corpus/test_corpus_keystats_metrics_maintenance.lua`). The
@@ -405,17 +405,17 @@ UTC instant the tombstone's metadata carries. The hosted runners run in UTC,
 where the two stamps coincide; the existing ingest test was red only in other
 zones.
 
-**Menu corpora.** Review of the 96 corpora of `_shared/tests/corpus/menus/` for
+**Menu corpora.** Review of the 96 corpora of `common/tests/corpus/menus/` for
 the rows macOS draws. macOS now replays every corpus whose rows it draws, and
 Linux replays the same four corpora that carry Linux rows:
 
-| Corpus                                                                    | macOS consumer                                                                                                                |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `hotstring_extension_frames`                                              | `tests/unit/menu/ui/hotstrings/test_extension_hotstrings.lua` (`native_order.hs`)                                             |
-| `hotstrings_parameter_frames`                                             | `tests/unit/menu/ui/hotstrings/test_parameter_frames.lua` (`delays.hs`, `mac_delays_ms`)                                      |
-| `indentation_control`                                                     | `tests/unit/ai/ui/menu/settings/test_transaction_shared_controls.lua` (choices and cases)                                     |
-| `profile_create_command`, `profile_clone_command`                         | `tests/unit/ai/ui/menu/profiles/test_candidate_transaction_deferred_editor.lua`                                               |
-| caption, affix, prefix, fixed-parent, separator, magic-key-source corpora | the shared contracts of `_shared/tests/lua/menu/` and `layouts/magic_key_source_contract.lua`, registered by the macOS suites |
+| Corpus                                                                    | macOS consumer                                                                                                               |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `hotstring_extension_frames`                                              | `tests/unit/menu/ui/hotstrings/test_extension_hotstrings.lua` (`native_order.hs`)                                            |
+| `hotstrings_parameter_frames`                                             | `tests/unit/menu/ui/hotstrings/test_parameter_frames.lua` (`delays.hs`, `mac_delays_ms`)                                     |
+| `indentation_control`                                                     | `tests/unit/ai/ui/menu/settings/test_transaction_shared_controls.lua` (choices and cases)                                    |
+| `profile_create_command`, `profile_clone_command`                         | `tests/unit/ai/ui/menu/profiles/test_candidate_transaction_deferred_editor.lua`                                              |
+| caption, affix, prefix, fixed-parent, separator, magic-key-source corpora | the shared contracts of `common/tests/lua/menu/` and `layouts/magic_key_source_contract.lua`, registered by the macOS suites |
 
 The macOS Lua frame places Clone in its own section above Create, unlike the
 Windows frame; only the two command declarations are shared. The corpora macOS
@@ -656,13 +656,13 @@ behaviors cannot be discovered reliably from a manifest alone.
 
 ## Sources and checks
 
-- Configuration and settings: `_shared/settings/data/features/manifest.toml`, resolved
+- Configuration and settings: `common/settings/data/features/manifest.toml`, resolved
   with the same platform inheritance as the driver generator. The existing
   Linux evidence gate checks registration, calls, application and proof tiers.
-- Bindable actions and gesture axes: `_shared/shortcuts/data/actions/actions.toml`.
+- Bindable actions and gesture axes: `common/shortcuts/data/actions/actions.toml`.
   Its generator requires a reason for each missing platform and validates named
   equivalents; driver suites compare generated catalogues to executable actions.
-- User-visible unavailable controls: `_shared/menu/data/menu.toml` and its
+- User-visible unavailable controls: `common/menu/data/menu.toml` and its
   generated `menu_manifest.json`. Restricted interactive rows and rows with `unavailable = "grey"` supply the
   platform-specific reason where declared. The menu's own drift and dispatch gates remain the
   authority for its projection and handlers.

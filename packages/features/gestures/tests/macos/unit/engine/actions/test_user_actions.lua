@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: run_command, open_path and run_apple_shortcut (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/user_action_vectors.json
+--- Replays common/tests/corpus/action_parameters/user_action_vectors.json
 --- through the real gesture validator, then runs the three actions against
 --- recording process, clipboard, typing and notification owners: the hidden
 --- command and its Terminal window, its bounds and failure notices, a missing

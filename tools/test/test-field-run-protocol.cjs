@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Field Run Protocol Tests
  * DESCRIPTION:
- * Pins apps/ergoptia/src/_shared/diagnostics/data/field_run_protocol.json, the request
+ * Pins apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json, the request
  * and result files every driver and field report collector shares:
  * 1. the declaration is well formed: closed names, patterns that compile,
  *    one document key list per file, a steps file and a folder per driver
- *    under that driver's root of _shared/core/fs/data/paths/app_dirs.toml;
+ *    under that driver's root of common/core/fs/data/paths/app_dirs.toml;
  * 2. the macOS field run (macos/diagnostics/data/field_run.json, the first implementation)
  *    keeps every protocol key equal to the shared one, and its folder is the
  *    clone folder;
@@ -40,7 +40,7 @@ const AppDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const PROTOCOL = 'apps/ergoptia/src/_shared/diagnostics/data/field_run_protocol.json';
+const PROTOCOL = 'apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json';
 const MACOS = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
 // The keys the macOS declaration carries for the protocol, beside its steps.
 const SHARED_KEYS = [
@@ -115,7 +115,7 @@ check('the shared declaration is well formed', () => {
 		new RegExp(protocol.request_id_pattern)
 	);
 	const inApp = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/diagnostics/engine/field_run/in_app.lua'),
+		path.join(ROOT, 'apps/ergoptia/src/common/diagnostics/engine/field_run/in_app.lua'),
 		'utf8'
 	);
 	assert.equal(

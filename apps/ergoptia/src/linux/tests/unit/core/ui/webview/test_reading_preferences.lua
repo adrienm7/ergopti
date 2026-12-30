@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Contract = require("tests.lua.reading_preferences_contract")
-Contract.register(helpers, helpers.driver_root() .. "/../_shared")
+Contract.register(helpers, helpers.driver_root() .. "/../common")
 
 local WebkitHost = helpers.load_module("core.ui.ui.webkit_host")
 Contract.register_host(helpers, "the Linux page builder", function()

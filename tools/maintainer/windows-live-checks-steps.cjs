@@ -184,7 +184,7 @@ const squash = (text) => text.replace(/\s+/g, ' ').trim();
 /**
  * Finds a rule in a shipped hotstring file, so a check typing it says when the
  * data it relies on moved instead of failing on the driver.
- * @param {string} relative Path under _shared/modules/hotstrings.
+ * @param {string} relative Path under common/modules/hotstrings.
  * @param {string} trigger The rule's trigger.
  * @returns {{section: string, line: string}|null}
  */
@@ -269,7 +269,7 @@ function backupNames(session, pattern) {
 
 /**
  * The current version of a migration registry, read from its file.
- * @param {string} relative Path under _shared.
+ * @param {string} relative Path under common.
  * @returns {number}
  */
 function registryVersion(relative) {

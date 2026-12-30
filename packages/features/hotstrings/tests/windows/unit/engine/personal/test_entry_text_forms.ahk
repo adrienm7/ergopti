@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Hotstring Entry Text Forms (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/entry_text_forms_vectors.json, which
+; Replays common/tests/corpus/hotstrings/entry_text_forms_vectors.json, which
 ; the macOS and Linux suites replay through their reader
-; (_shared/tests/lua/hotstrings/entry_text_forms_contract.lua): a hand-written
+; (common/tests/lua/hotstrings/entry_text_forms_contract.lua): a hand-written
 ; file registers the same hotstrings whichever of the four TOML forms its texts
 ; use, and a priority that counts for nothing drops neither its entry nor the
 ; ones around it. Each file must register exactly what the same entries written

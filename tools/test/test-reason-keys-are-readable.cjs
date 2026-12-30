@@ -42,8 +42,8 @@ const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCE = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // The generated manifests, and the shape each one spells the table in.
 const GENERATED = [
@@ -77,7 +77,7 @@ const MIN_UNAVAILABLE = 40;
 // reads is how `description_key` came to be dead weight in both manifests.
 const READERS = [
 	{
-		file: appPath('_shared', 'menu', 'engine', 'manifest_reader_core.lua'),
+		file: appPath('common', 'menu', 'engine', 'manifest_reader_core.lua'),
 		token: 'unavailable'
 	},
 	{
@@ -89,7 +89,7 @@ const READERS = [
 		token: 'healthcheck.unavailable'
 	},
 	{
-		file: appPath('_shared', 'diagnostics', 'engine', 'healthcheck', 'unavailable.lua'),
+		file: appPath('common', 'diagnostics', 'engine', 'healthcheck', 'unavailable.lua'),
 		token: 'coverage_gaps'
 	},
 	{

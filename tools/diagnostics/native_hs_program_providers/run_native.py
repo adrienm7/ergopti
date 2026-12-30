@@ -35,11 +35,11 @@ TIMEOUT = 45
 PINS = (
     "apps/ergoptia/src/macos/core/process/adapters/program_providers.lua",
     "apps/ergoptia/src/macos/core/fs/engine/dir.lua",
-    "apps/ergoptia/src/_shared/apps/engine/program_providers.lua",
-    "apps/ergoptia/src/_shared/shortcuts/data/actions/program_providers.json",
-    "apps/ergoptia/src/_shared/settings/engine/program_parameter.lua",
-    "apps/ergoptia/src/_shared/core/text/engine/json.lua",
-    "apps/ergoptia/src/_shared/core/lifecycle/engine/compat/utf8.lua",
+    "apps/ergoptia/src/common/apps/engine/program_providers.lua",
+    "apps/ergoptia/src/common/shortcuts/data/actions/program_providers.json",
+    "apps/ergoptia/src/common/settings/engine/program_parameter.lua",
+    "apps/ergoptia/src/common/core/text/engine/json.lua",
+    "apps/ergoptia/src/common/core/lifecycle/engine/compat/utf8.lua",
     "tools/diagnostics/macos_owned_process.py",
 )
 DIAGNOSTIC_PINS = (

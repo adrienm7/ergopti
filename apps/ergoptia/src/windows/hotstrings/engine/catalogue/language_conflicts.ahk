@@ -11,8 +11,8 @@
 ; whose tag meets the list in force never fires nor previews, unless the words
 ; before it show another language (expander/sentence_language.ahk). Single entries
 ; the user turned off (hotstrings.disabled_entries) are not registered.
-; The Windows twin of _shared/hotstrings/engine/language_conflicts.lua: both
-; replay _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+; The Windows twin of common/hotstrings/engine/language_conflicts.lua: both
+; replay common/tests/corpus/hotstrings/language_conflicts_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Match time for the languages: a tagged Spec carries ConflictMask (one bit

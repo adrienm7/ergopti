@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Actions (Linux)
 --- DESCRIPTION:
 --- Runs the action of a hotstring action entry once its edit has landed
---- (_shared/hotstrings/engine/matcher/action_entry.lua): a workflow through the
+--- (common/hotstrings/engine/matcher/action_entry.lua): a workflow through the
 --- workflow owner, any other parameterless action through the gesture
 --- executor, out of the key callback on the next timer turn.
 --- ==============================================================================

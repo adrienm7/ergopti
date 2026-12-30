@@ -41,7 +41,7 @@ helpers.describe("wpm_widget.resolve_shared_constants_path", function()
 		-- constants file is missing (it logs an ERROR and serves a stub config), so
 		-- `WpmWidget ~= nil` holds even when resolution FAILS. We must assert that
 		-- NO "file not found after all attempts" ERROR was logged during load.
-		-- A wrong shared-tree relative path — e.g. the _shared/ reorg leftover
+		-- A wrong shared-tree relative path — e.g. the common/ reorg leftover
 		-- "wpm_widget/constants.toml" instead of "metrics/data/wpm_widget/constants.toml"
 		-- — makes resolve_shared_constants_path log exactly that and the widget go
 		-- non-functional at boot (project-shared-tree-layout bypass gotcha).
@@ -56,7 +56,7 @@ helpers.describe("wpm_widget.resolve_shared_constants_path", function()
 			end
 		end
 		helpers.assert_true(#not_found == 0,
-			"wpm_widget could not resolve its shared constants (wrong _shared-relative path?): "
+			"wpm_widget could not resolve its shared constants (wrong common-relative path?): "
 				.. table.concat(not_found, ", "))
 	end)
 end)

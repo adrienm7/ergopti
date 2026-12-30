@@ -123,7 +123,7 @@ function assertReferences(repo) {
 	assert.equal(repo.read(QUIET), '*  untouched  *\n', 'a file not changed is not formatted');
 	assert.equal(
 		repo.read(`${PKG}/catalog/common/NOTES.md`),
-		`See [other](https://git.test/o/r/blob/dev/${SHARED}/other.md) and [a](a.json) in \`_shared/feature/data/NOTES.md\`.\n`
+		`See [other](https://git.test/o/r/blob/dev/${SHARED}/other.md) and [a](a.json) in \`common/feature/data/NOTES.md\`.\n`
 	);
 	assert.equal(repo.read(READER), `read('${PKG}/catalog/common/a.json');\n`);
 	assert.deepEqual(repo.json('manifest/products.json').literal_holders.include, [
@@ -138,7 +138,7 @@ function assertReferences(repo) {
 	]);
 	assert.equal(
 		repo.read('.prettierignore'),
-		'# Package mounts: copies\n**/_shared/old/\n**/_shared/feature/data/\n**/windows/feature/engine/\n**/_shared/feature/gen/\n'
+		'# Package mounts: copies\n**/common/old/\n**/common/feature/data/\n**/windows/feature/engine/\n**/common/feature/gen/\n'
 	);
 	assert.match(repo.read(COMPETITORS), /'feature': "No one's choice\.",|feature.*No one's choice/);
 	assert.match(repo.read(FORM), /- corpus\n {8}- feature\n {8}- zeta\n/);
@@ -168,7 +168,7 @@ function assertRun(repo) {
 	for (const line of [`D  ${PREPARED}/move.json`, 'A  gen-out.txt', 'A  package-lock.json'])
 		assert.ok(status.includes(line), `${line}\n${status.join('\n')}`);
 	assert.equal(repo.git('rev-list', '--count', 'HEAD').trim(), '1', 'nothing is committed');
-	assert.ok(repo.has(`${APP}/src/_shared/other.md`));
+	assert.ok(repo.has(`${APP}/src/common/other.md`));
 }
 
 test('an applied move leaves a package and follows every reference', (t) => {

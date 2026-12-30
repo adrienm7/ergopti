@@ -212,7 +212,7 @@ more. Recommended: Rust, with the C ABI as the only boundary.
   not LuaJIT's JIT, and every engine then runs interpreted.
 - Dialects: the code must run on LuaJIT (5.1), LuaJ (5.2) and Lua 5.4 at once.
   The benchmark failed on LuaJ and LuaJIT at its first run because of `//`.
-- Upside: the macOS and Linux drivers already share Lua (`_shared`), and the
+- Upside: the macOS and Linux drivers already share Lua (`common`), and the
   engines would stay debuggable as text.
 
 Verdict: this is the slowest path on the two phones, and it adds an interpreter

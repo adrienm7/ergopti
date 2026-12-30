@@ -1,5 +1,5 @@
 ﻿; _generated/value_schema.ahk
-; AUTO-GENERATED from _shared/settings/data/value_schema/value_schema.json.
+; AUTO-GENERATED from common/settings/data/value_schema/value_schema.json.
 ; DO NOT EDIT BY HAND — run `npm run codegen:value-schema` to refresh.
 #Requires AutoHotkey v2.0
 

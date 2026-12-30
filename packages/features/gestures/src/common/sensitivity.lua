@@ -1,4 +1,4 @@
---- _shared/gestures/engine/sensitivity.lua
+--- common/gestures/engine/sensitivity.lua
 
 --- ==============================================================================
 --- MODULE: Gesture Sensitivity Range

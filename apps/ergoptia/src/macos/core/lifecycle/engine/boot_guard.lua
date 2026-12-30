@@ -14,7 +14,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Loaded by path from init.lua's first lines, before package.path holds the
 ---    shared tree, so it needs nothing at load but the shared entry guard
----    (_shared/core/lifecycle/engine/entry_guard.lua), loaded by path too: the
+---    (common/core/lifecycle/engine/entry_guard.lua), loaded by path too: the
 ---    guarded re-run and its marker are the ones the Linux daemon uses. The
 ---    reporters it uses are read when a failure happens, after init.lua has set
 ---    the search path.
@@ -34,10 +34,10 @@
 
 local M = {}
 
--- This file sits at <driver>/core/lifecycle/engine/ and _shared beside <driver>.
+-- This file sits at <driver>/core/lifecycle/engine/ and common beside <driver>.
 -- Split at slashes alone, as init.lua does: macOS has no backslash separator.
 local SHARED_ROOT = assert(debug.getinfo(1, "S").source:match("^@?(.*)/[^/]+/core/lifecycle/engine/[^/]+$"),
-	"the boot guard is outside its driver tree") .. "/_shared"
+	"the boot guard is outside its driver tree") .. "/common"
 local EntryGuard = assert(loadfile(SHARED_ROOT .. "/core/lifecycle/engine/entry_guard.lua"))()
 
 

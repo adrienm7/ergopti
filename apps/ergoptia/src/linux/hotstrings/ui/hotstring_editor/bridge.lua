@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Hotstring Editor
 --- DESCRIPTION:
---- Hosts _shared/ui/hotstring_editor/ — the window where a user writes their own
+--- Hosts common/ui/hotstring_editor/ — the window where a user writes their own
 --- hotstrings. Bridge name: "hsEditor".
 ---
 --- WHY THIS FILE WAS REWRITTEN RATHER THAN EXTENDED:
@@ -78,7 +78,7 @@ local PREF_DEFAULTS = {
 -- category toggles, which share the same storage.
 local PREF_PREFIX = "hotstring_editor."
 
--- The app name this bridge's page lives under in _shared/ui/. Named once: it is
+-- The app name this bridge's page lives under in common/ui/. Named once: it is
 -- both the directory the HTML is read from and the key eval_js pushes to, and a
 -- second spelling of it is what made the settings window open on an error page.
 local APP_NAME = "hotstring_editor"
@@ -321,7 +321,7 @@ local function build_payload(state, open_mode, parsed, opening)
 
 	-- The placeholder the priority field shows for an entry that inherits. From
 	-- the shared table, never a literal: the number lives in
-	-- _shared/hotstrings/data/catalogue/priority.json and a copy here would be a second
+	-- common/hotstrings/data/catalogue/priority.json and a copy here would be a second
 	-- answer to a question with one.
 	local default_priority = nil
 	local ok_prio, Priority = pcall(require, "hotstrings.engine.priority")
@@ -690,7 +690,7 @@ function M.show_alert(message, context)
 end
 
 --- Hands the page the result of `metrics.backup_now`
---- (_shared/metrics/engine/transfer/backup_job.lua describes it).
+--- (common/metrics/engine/transfer/backup_job.lua describes it).
 --- @param result table { ok, folder, copied, reason }
 --- @return boolean
 local function show_backup_result(result, context)

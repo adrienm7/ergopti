@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/defaults.json", "rb"))
+local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
 local defaults = assert(Json.decode(handle:read("*a")), "defaults.json must decode")
 handle:close()
 
@@ -78,7 +78,7 @@ helpers.describe("configuration backup listing of special files (config-backup-s
 	end)
 end)
 
-local policy_handle = assert(io.open(helpers.driver_root() .. "/../_shared/core/network/data/managed_network.json", "rb"))
+local policy_handle = assert(io.open(helpers.driver_root() .. "/../common/core/network/data/managed_network.json", "rb"))
 local policy = assert(Json.decode(policy_handle:read("*a")), "managed network policy must decode")
 policy_handle:close()
 require("tests.lua.updater.release_install_network_contract").register(helpers, policy)

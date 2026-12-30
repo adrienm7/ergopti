@@ -4,7 +4,7 @@
 ; MODULE: Last Word Typed Tests (Windows)
 ; DESCRIPTION:
 ; Replays the corpus the macOS and Linux suites replay
-; (_shared/tests/corpus/hotstrings/typed_word_vectors.json) against the memory and
+; (common/tests/corpus/hotstrings/typed_word_vectors.json) against the memory and
 ; against the matcher's own buffer, and holds what Windows adds: that buffer also
 ; contains what is typed in a password field, so a word counts only once its field
 ; was read as no password.

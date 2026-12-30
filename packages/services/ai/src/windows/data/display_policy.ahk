@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/display_policy.ahk
+﻿; common/ai/data/display_policy.ahk
 
 ; =================================
 ; MODULE: Prediction Display Polarity

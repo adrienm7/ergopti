@@ -47,7 +47,7 @@ local Redact = require("diagnostics.engine.reports.redact")
 -- Loaded before the update: the published release then replaces this tree, and
 -- one released before this module does not have it.
 local RepoRoot = require("core.text.engine.repo_root")
-local rules = assert(Json.decode(read(DRIVER .. "/../_shared/diagnostics/data/redaction.json")))
+local rules = assert(Json.decode(read(DRIVER .. "/../common/diagnostics/data/redaction.json")))
 local http_evidence = { schema_version = 1, responses = {} }
 local evidence_dir = os.getenv("ERGOPTI_UPDATER_LIVE_EVIDENCE_DIR")
 local transport_get = Updater._http_client.get

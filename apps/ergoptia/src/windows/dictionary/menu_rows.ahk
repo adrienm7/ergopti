@@ -4,8 +4,8 @@
 ; MODULE: Dictionary Menu Rows
 ; DESCRIPTION:
 ; The data of the `hotstring_dictionary_languages` list row of
-; _shared/menu/data/menu.toml, the rows macOS and Linux draw from
-; _shared/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
+; common/menu/data/menu.toml, the rows macOS and Linux draw from
+; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
 ; checkbox per shipped dictionary, then « Désactiver dans <application> » for
 ; the application a hotstring or a correction last fired in.
 ;

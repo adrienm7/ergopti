@@ -1,4 +1,4 @@
-// _shared/ui/metrics_wpm.js
+// common/ui/metrics_wpm.js
 
 /**
  * ==============================================================================
@@ -13,7 +13,7 @@
  * 1. One definition: a word is DEFAULT_CHARS_PER_WORD characters, and no time
  *    or no character gives 0, as in the Lua rule.
  * 2. Pinned: the test-metrics-wpm-canon.cjs gate and both Lua suites replay
- *    _shared/tests/corpus/keystats/wpm_vectors.json, so the twins cannot drift.
+ *    common/tests/corpus/keystats/wpm_vectors.json, so the twins cannot drift.
  * 3. Pure: a classic script that defines one global, for the pages and a vm.
  * ==============================================================================
  */

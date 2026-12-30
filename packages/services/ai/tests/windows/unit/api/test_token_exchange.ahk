@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: API Token Exchange (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/api_token_exchange_vectors.json through the Windows
+; Replays common/tests/corpus/llm/api_token_exchange_vectors.json through the Windows
 ; port, then drives the access slots, the requests that wait on them and the first
 ; screen reading through the exchange's test seam: no provider is ever called.
 ;

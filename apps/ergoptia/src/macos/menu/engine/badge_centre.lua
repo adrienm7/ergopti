@@ -31,7 +31,7 @@
 
 local M = {}
 
--- The sizes and tolerances, held once in _shared.
+-- The sizes and tolerances, held once in common.
 local Limits = require("menu.engine.badge_centring_limits")
 
 --- The record's format version, part of every signature and of the stored text.

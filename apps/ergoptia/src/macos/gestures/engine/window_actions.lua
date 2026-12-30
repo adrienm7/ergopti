@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Places the focused window: in a half or a quarter of its screen, at its
 --- centre, on the screen beside it, or in the Dock. The zones are the shared
---- ones (_shared/shortcuts/engine/actions/window_zones.lua), which Windows and Linux use.
+--- ones (common/shortcuts/engine/actions/window_zones.lua), which Windows and Linux use.
 --- ==============================================================================
 
 local M = {}

@@ -42,7 +42,7 @@ local LOG = "remap.install_progress"
 --- The steps the user sees, in the order the install takes them.
 M.STEPS = { "download", "verify", "install", "activate", "approval" }
 
---- The actions a step may note inside itself, held once in _shared.
+--- The actions a step may note inside itself, held once in common.
 M.NOTES = Names.NOTE
 local NOTE_NAMES = {}
 for _, name in pairs(M.NOTES) do NOTE_NAMES[name] = true end
@@ -54,10 +54,10 @@ M.NOTE_OUTCOMES = { running = true, done = true, failed = true }
 M.STEP_INDEX = {}
 for index, step in ipairs(M.STEPS) do M.STEP_INDEX[step] = index end
 
---- The parts that report, held once in _shared.
+--- The parts that report, held once in common.
 M.ORIGIN = Names.ORIGIN
 
---- The kinds of event observers receive, held once in _shared.
+--- The kinds of event observers receive, held once in common.
 M.EVENT = Names.EVENT
 
 local _session = nil

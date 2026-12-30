@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Timing Registry Constants Codegen
  * DESCRIPTION:
- * Projects _shared/core/timing/data/constants.toml onto the readers that cannot
+ * Projects common/core/timing/data/constants.toml onto the readers that cannot
  * parse it at runtime: macos/_generated/registry_limits.lua, the [limits] byte
  * caps for the macOS modules loaded before infra.timings exists,
  * windows/_generated/registry_limits.ahk, the same caps for the Windows code
@@ -39,7 +39,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE_REL = '_shared/core/timing/data/constants.toml';
+const SOURCE_REL = 'common/core/timing/data/constants.toml';
 const OUTPUT_LUA = appPath('macos/_generated/registry_limits.lua');
 const OUTPUT_AHK = appPath('windows/_generated/registry_limits.ahk');
 const OUTPUT_SWIFT = appPath('macos/launcher/Sources/ErgoptiPlus/LauncherTimings.generated.swift');
