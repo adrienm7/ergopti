@@ -185,6 +185,45 @@ function branchRun() {
 	assert.equal(unknown.stdout, '');
 }
 
+/** « ci » on a branch that took its base in, and was taken in by it: from the closest place. */
+function twiceForkedRun() {
+	const start = git('rev-parse', 'HEAD');
+	const side = (name, count) => {
+		git('checkout', '-q', '--detach', start);
+		for (let index = 0; index < count; index += 1)
+			write(`${APP}/linux/${name}/part_${index}.lua`, `-- ${name} ${index}\n`);
+		commit(name);
+		return git('rev-parse', 'HEAD');
+	};
+	const join = (first, second) => {
+		git('checkout', '-q', '--detach', first);
+		git('merge', '-q', '--no-edit', second);
+		return git('rev-parse', 'HEAD');
+	};
+	// Each side is the larger one in turn, as Git may print either base first.
+	for (const [turn, sizes] of [
+		['once', [6, 1]],
+		['again', [1, 6]]
+	]) {
+		const sides = sizes.map((count, index) => side(`${turn}_${index}`, count));
+		git('update-ref', 'refs/remotes/origin/batch', join(sides[0], sides[1]));
+		join(sides[1], sides[0]);
+		write(`${APP}/linux/feature/init.lua`, `-- ${turn}\n`);
+		commit(turn);
+		fs.rmSync(askedFile, { force: true });
+		const run = cli(['ci'], {
+			...LANES_ON,
+			CI_EVENT: 'workflow_dispatch',
+			CI_REF: 'refs/heads/work',
+			CI_SCOPE: 'changed',
+			CI_BASE_BRANCH: 'batch'
+		});
+		assert.equal(run.status, 0, run.stderr);
+		const nearest = sides[sizes.indexOf(Math.max(...sizes))];
+		assert.ok(fs.readFileSync(askedFile, 'utf8').includes(`diff ${nearest}..HEAD\n`), turn);
+	}
+}
+
 try {
 	const base = plantCheckout();
 	writePreload();
@@ -192,6 +231,7 @@ try {
 	pushRun();
 	pullRequestRun();
 	branchRun();
+	twiceForkedRun();
 } finally {
 	remove();
 }

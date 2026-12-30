@@ -33,6 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, expand } = require('#paths');
+const { mergeBases } = require('../../lib/host/merge-bases.cjs');
 const { Coverage, isName, isPattern, placeOf } = require('./check-scans.cjs');
 
 const SCRIPT = /\.c?js$/;
@@ -62,8 +63,7 @@ const modulesOf = (file, source) =>
 
 /** Every place where this branch left dev: several once each took the other in. */
 function basesOf(root) {
-	const bases = git(root, ['merge-base', '--all', 'HEAD', 'origin/dev']).split('\n');
-	const found = bases.filter(Boolean);
+	const found = mergeBases((args) => git(root, args), 'HEAD', 'origin/dev');
 	return found.length > 0 ? found : ['HEAD'];
 }
 /** The paths Git prints with -z. */

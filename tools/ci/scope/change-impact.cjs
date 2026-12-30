@@ -57,6 +57,7 @@ const { narrowing } = require('./run-level.cjs');
 const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { APP_REL } = require('../../lib/paths.cjs');
+const { nearestMergeBase } = require('../../lib/host/merge-bases.cjs');
 const {
 	CODE_FILE,
 	RELATIVE_REQUIRE,
@@ -1051,11 +1052,11 @@ const BRANCH_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 /**
  * Where HEAD left a branch of the remote.
  * @param {string} branch
- * @returns {string} The commit both hold.
+ * @returns {string} The commit both hold, the closest when they left each other twice.
  */
 function forkPoint(branch) {
 	if (!BRANCH_NAME.test(branch)) throw new Error('Invalid base branch: ' + branch);
-	return git(['merge-base', 'refs/remotes/origin/' + branch, 'HEAD']).trim();
+	return nearestMergeBase(git, 'refs/remotes/origin/' + branch, 'HEAD');
 }
 
 // ==================================================
