@@ -173,3 +173,41 @@ linux('a stop ends the run at once', async () => {
 			})
 		);
 });
+
+linux('a stop or the end of the time between two programs starts no other', async () => {
+	const { readFileSync } = fs;
+	/** Something happens while the run reads what the snapshot wrote. */
+	const between = async (happens) => {
+		fs.readFileSync = (name, ...rest) => {
+			if (String(name).endsWith('ADMISSION.json')) happens();
+			return readFileSync(name, ...rest);
+		};
+		try {
+			await refuses('gio-native-build', {
+				act: ({ started }) => assert.equal(stepOf(started.at(-1)), 'snapshot')
+			});
+		} finally {
+			fs.readFileSync = readFileSync;
+		}
+	};
+	await between(() => process.emit('SIGTERM'));
+	await atTheEnd((late) => between(() => late(1800000000000n)));
+	// The last word is said, and the run is stopped before its proof is written.
+	const last = async (happens) => {
+		const said = [];
+		const { status } = await qualify(
+			{
+				options: {
+					log(line) {
+						said.push(line);
+						if (/public transport/.test(line)) happens();
+					}
+				}
+			},
+			({ at }) => assert.equal(fs.existsSync(at('QUALIFICATION.json')), false)
+		);
+		assert.deepEqual([status, said.length], [1, 2]);
+	};
+	await last(() => process.emit('SIGINT'));
+	await atTheEnd((late) => last(() => late(1800000000000n)));
+});

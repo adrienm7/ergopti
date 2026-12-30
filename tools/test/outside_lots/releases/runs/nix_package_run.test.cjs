@@ -17,7 +17,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { ELF, ROOT, linux, program, repo, sha256 } = require('../../support/native_run_world.cjs');
+const {
+	ELF,
+	ROOT,
+	copyInputs,
+	linux,
+	program,
+	repo,
+	sha256
+} = require('../../support/native_run_world.cjs');
 const {
 	COMMAND,
 	HEAD,
@@ -195,7 +203,11 @@ linux('the commit is the one asked, or the one of the hosted run', async () => {
 	const act = ({ started }) => assert.equal(started.length, 0);
 	for (const given of [named(), named(`${HEAD}0`), named(`x${HEAD}`)])
 		await refuses('source-admission', { ...given, act });
-	await refuses('workspace', { environment: { TMPDIR: 'relative' }, act });
+	await refuses('workspace', {
+		act,
+		prepare: ({ temporary, environment }) =>
+			void (environment.TMPDIR = path.relative(process.cwd(), temporary))
+	});
 	assert.equal((await admit({ environment: { TMPDIR: '' } })).status, 0);
 });
 
@@ -228,7 +240,19 @@ linux('the store is a local one of ours, and Nix a program', async () => {
 		({ nix }) => fs.rmSync(nix)
 	])
 		await refuses('native-cli', { act, prepare: spoil });
-	await refuses('native-cli', { act, options: { root: os.tmpdir() } });
+	const copy = {};
+	await refuses('native-cli', {
+		act,
+		prepare({ temporary }) {
+			copy.root = path.join(temporary, 'other');
+			copyInputs([NODE_OWNER], copy.root);
+		},
+		options: {
+			get root() {
+				return copy.root;
+			}
+		}
+	});
 });
 
 linux('the sources of the run stay the ones of the commit', async () => {
@@ -238,7 +262,10 @@ linux('the sources of the run stay the ones of the commit', async () => {
 		try {
 			await refuses(
 				checkpoint,
-				{ changes: { [step]: () => void (back = rewritten(file, 1)) } },
+				{
+					changes: { [step]: () => void (back = rewritten(file, 1)) },
+					act: ({ started }) => assert.equal(stepOf(started.at(-1)), step)
+				},
 				last
 			);
 		} finally {

@@ -56,7 +56,15 @@ async function own(given = {}) {
 		child.exitCode = status;
 		child.emit('close', status, null);
 	};
+	// What stays held stays for good: each case has a runner of its own.
+	delete require.cache[RUNNER];
 	const { ownPhase, requestActiveCancellation, hasRetainedPhases } = require(RUNNER);
+	const { setInterval } = global;
+	const watchers = [];
+	global.setInterval = (...words) => {
+		watchers.push(setInterval(...words));
+		return watchers.at(-1);
+	};
 	Object.assign(world, { requestActiveCancellation, hasRetainedPhases });
 	const answer = ownPhase({
 		command: 'program',
@@ -82,11 +90,13 @@ async function own(given = {}) {
 		...given.phase
 	});
 	const { closeSync } = fs;
+	global.setInterval = setInterval;
 	try {
 		await given.act?.(world, answer);
 		return { ...(await answer), world };
 	} finally {
 		fs.closeSync = closeSync;
+		watchers.forEach(clearInterval);
 		assert.equal(hasRetainedPhases(), given.held === true, 'what is held is told');
 		fs.rmSync(work, { recursive: true, force: true });
 	}
@@ -185,6 +195,7 @@ linux('a stop waits for a program that starts, and never asks one that ended', a
 			world.requestActiveCancellation();
 			assert.deepEqual(world.killed, [], 'it has no number yet');
 			world.child.emit('spawn');
+			assert.deepEqual(world.killed, ['SIGTERM'], 'asked as soon as it has one');
 			world.requestActiveCancellation();
 			world.end(1);
 		}
@@ -284,4 +295,66 @@ test('a receipt is the whole one of this program', () => {
 	])
 		assert.equal(read(change, pid, status), false, JSON.stringify(change));
 	for (const odd of [null, undefined, 'x']) assert.ok(!phaseReceipt(odd, 1, 'command', 0));
+});
+
+linux('a program that does not stop is held, and answers nothing', async () => {
+	const held = ended({ status: null, error: 'owned_cleanup_pending' });
+	const slow = await own({
+		phase: { graceMs: 20 },
+		async act(world, answer) {
+			world.child.emit('spawn');
+			world.requestActiveCancellation();
+			assert.deepEqual(await answer, held);
+			assert.equal(world.hasRetainedPhases(), true);
+			// It ends at last: it is let go, and what was answered stays.
+			world.end();
+			assert.deepEqual(await answer, held);
+		}
+	});
+	assert.deepEqual(told(slow), held);
+	// One that started and cannot be listened to is not known to have ended.
+	const deaf = await own({
+		held: true,
+		phase: {
+			graceMs: 20,
+			spawnChild: () => ({
+				once() {
+					throw new Error('deaf');
+				}
+			})
+		}
+	});
+	assert.deepEqual(told(deaf), held);
+});
+
+linux('a sink that cannot be closed is a failure, and stays held', async () => {
+	const unclosable = (world) => {
+		const { closeSync } = fs;
+		fs.closeSync = (descriptor) => {
+			closeSync(descriptor);
+			if (descriptor === world.last) throw new Error('EIO');
+		};
+	};
+	const ran = await own({
+		held: true,
+		act(world) {
+			[, world.last] = world.sinks;
+			unclosable(world);
+			world.child.emit('spawn');
+			world.end();
+		}
+	});
+	assert.deepEqual(told(ran), ended({ error: 'sink_closure_unknown' }));
+	const world = {};
+	const never = await own({
+		held: true,
+		phase: {
+			spawnChild(_command, _vector, { stdio }) {
+				[, , world.last] = stdio;
+				unclosable(world);
+				throw new Error('no');
+			}
+		}
+	});
+	assert.deepEqual(told(never), ended({ status: null, error: 'acquisition_refused' }));
 });

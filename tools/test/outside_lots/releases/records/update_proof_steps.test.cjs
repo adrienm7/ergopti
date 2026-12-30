@@ -19,9 +19,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 const { partitionRecords, readRecords } = require('../../../lib/macos-launch-records.cjs');
 
 const PROOF = require.resolve('../../../lib/update-proof.cjs');
+
+const diagnostic = (name) => repoPaths.abs('tools', 'diagnostics', name);
 
 /** Loads the shared checks with this answer in place of Python. */
 function checksWith(answer) {
@@ -30,6 +33,7 @@ function checksWith(answer) {
 	const started = [];
 	childProcess.spawnSync = (...call) => {
 		started.push(call);
+		assert.deepEqual(call[2], { encoding: 'utf8' });
 		return answer;
 	};
 	delete require.cache[PROOF];
@@ -47,7 +51,8 @@ test('a proof is run by one step, whose failure counts and that holds no secret'
 	const { readFileSync } = fs;
 	const step = (...lines) => `      - name: Prove\n        run: ${lines.join('\n        ')}`;
 	const read = (...steps) => {
-		fs.readFileSync = () => ['jobs:', '  one:', '    steps:', ...steps].join('\n');
+		const text = ['jobs:', '  one:', '    steps:', ...steps].join('\n');
+		fs.readFileSync = (_name, encoding) => (encoding === 'utf8' ? text : Buffer.from(text));
 		try {
 			return proofStep('ci.yml', 'proof.py');
 		} finally {
@@ -83,10 +88,10 @@ test('the decisions hold when their tests ran and passed', () => {
 	const { said, started } = on('linux', ran);
 	assert.equal(said, '');
 	assert.deepEqual(
-		started.map(([command, args]) => [command, args[0], path.basename(args[1])]),
+		started.map(([command, args]) => [command, args[0], args[1]]),
 		[
-			['python3', '-B', 'a_test.py'],
-			['python3', '-B', 'b_test.py']
+			['python3', '-B', diagnostic('a_test.py')],
+			['python3', '-B', diagnostic('b_test.py')]
 		]
 	);
 	assert.throws(() => on('linux', { ...ran, status: 1, stdout: 'why' }), /why/);
@@ -129,4 +134,9 @@ test('the engine of the installed application is the one users start', () => {
 		INSTALLED_ENGINE,
 		/^\/Applications\/[^/]+\.app\/Contents\/Frameworks\/[^/]+\.app\/Contents\/MacOS\/[^/]+$/
 	);
+});
+
+test('a proof is read as the text it is', () => {
+	const name = fs.readdirSync(diagnostic('.')).find((one) => one.endsWith('.py'));
+	assert.equal(require(PROOF).readProof(name), fs.readFileSync(diagnostic(name), 'utf8'));
 });

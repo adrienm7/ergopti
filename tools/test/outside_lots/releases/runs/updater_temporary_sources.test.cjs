@@ -31,6 +31,7 @@ const {
 	repo
 } = require('../../support/native_run_world.cjs');
 const {
+	CANONICAL,
 	CRYPTO,
 	HARDWARE,
 	INPUTS,
@@ -294,4 +295,33 @@ linux('the time of the run ends at its very last instant', () =>
 	atTheEnd((late) =>
 		refuses('source-admission', { changes: { head: () => void late(1200000000000n) } })
 	)
+);
+
+linux('the canonical folder of the fixtures is made for us alone, when it is missing', async () => {
+	const { temporaryWorkRoot } = require(RUNNER);
+	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ergopti-canonical-'));
+	const place = path.join(folder, 'made');
+	const names = ['existsSync', 'mkdirSync', 'lstatSync', 'rmdirSync'];
+	const real = Object.fromEntries(names.map((name) => [name, fs[name]]));
+	for (const name of names)
+		fs[name] = (given, ...rest) => real[name](given === CANONICAL ? place : given, ...rest);
+	try {
+		assert.equal(temporaryWorkRoot({}), CANONICAL);
+		assert.equal(fs.statSync(place).mode & 0o777, 0o700);
+		assert.equal(temporaryWorkRoot({}), CANONICAL, 'the one that is there is taken');
+		fs.rmdirSync(place);
+		await qualify({}, () => assert.ok(fs.existsSync(place), 'a run makes it for its fixtures'));
+		real.mkdirSync(place);
+		fs.chmodSync(place, 0o750);
+		await refuses('source-admission', {});
+	} finally {
+		Object.assign(fs, real);
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+linux('a tool that changes once the library is built is seen before the next program', () =>
+	refuses('actual-native-capture-completion', {
+		changes: { capture: (_phase, { tools }) => fs.appendFileSync(path.join(tools, 'cc'), 'more') }
+	})
 );

@@ -168,6 +168,9 @@ linux('a program or a spool that moves while it is read is refused', () => {
 				refusal,
 				`${look} ${time}`
 			);
+		// The last piece may be a single byte.
+		fs.truncateSync(file, 64 * 1024 + 1);
+		assert.equal(nativeExecutableHash(file), sha256(fs.readFileSync(file)));
 		const spooled = path.join(folder, 'spool');
 		const names = ['one', '\ufeffmarked', 'a/b'];
 		fs.writeFileSync(spooled, names.map((name) => `${name}\0`).join(''), { mode: 0o600 });
