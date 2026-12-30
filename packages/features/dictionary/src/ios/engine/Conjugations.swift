@@ -18,8 +18,6 @@ struct Conjugations {
 	private static let either: Character = "|"
 	/// Between the forms of one mood and those of the other.
 	private static let moods = "/"
-	/// How many words back a subject is looked for.
-	private static let reach = Limits.Conjugation.reach
 
 	/// Which moods may stand somewhere.
 	private struct Moods: OptionSet {
@@ -133,6 +131,8 @@ struct Conjugations {
 	private let letters: Letters
 	/// The letters a stem keeps at least.
 	private let stem: Int
+	/// How many words back a subject is looked for.
+	private let reach: Int
 	private let nouns: Subjects
 	private let homophones: Homophones
 
@@ -143,6 +143,7 @@ struct Conjugations {
 		self.homophones = homophones
 		self.letters = letters
 		stem = try rules.number("correction.min_stem")
+		reach = try rules.number("correction.subject_reach")
 		var languages: [String: Language] = [:]
 		for vocabulary in vocabularies {
 			let prefix = "languages.\(vocabulary.language).conjugation_"
@@ -254,7 +255,7 @@ struct Conjugations {
 	private func subject(_ language: Language, _ vocabulary: Vocabulary, _ context: Context) -> (at: Int, person: Int)? {
 		// « les gars en joue » holds no verb, « les gars se joue » does.
 		var isNounNear = true
-		for at in 0..<Conjugations.reach {
+		for at in 0..<reach {
 			let word = context.back(at)
 			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1)) {
 				return (at, person)

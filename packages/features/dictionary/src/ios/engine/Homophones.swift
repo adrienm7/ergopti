@@ -132,7 +132,7 @@ struct Homophones {
 		// keeps one letter of its stem, but « que » is not « qu ».
 		let alike =
 			group == .told
-			? ending(told, vocabulary, word, 1).filter { $0.count > stem }
+			? toldOf(vocabulary, word).filter { $0.count > stem }
 			: endings(vocabulary, word).union(ending(agreedForms, vocabulary, word, stem))
 		func ends(_ word: Units, _ endings: [Units]) -> Bool { endings.contains { word.suffix($0.count).elementsEqual($0) } }
 		var found: Set<Units> = []
@@ -182,8 +182,21 @@ struct Homophones {
 	private func names(_ bonds: [Bond], _ word: Units) -> Bool { bonds.contains { $0.words.contains(word) } }
 
 	private func ending(_ sets: [String: [[Units]]], _ vocabulary: Vocabulary, _ word: Units, _ least: Int) -> Set<Units> {
+		ending(sets[vocabulary.language]!, vocabulary, word, least)
+	}
+
+	/// The other genders and numbers of a word, by the first line that gives one: « pris » is « prises », not « pries ».
+	private func toldOf(_ vocabulary: Vocabulary, _ word: Units) -> Set<Units> {
+		for set in told[vocabulary.language]! {
+			let found = ending([set], vocabulary, word, 1)
+			if !found.isEmpty { return found }
+		}
+		return []
+	}
+
+	private func ending(_ sets: [[Units]], _ vocabulary: Vocabulary, _ word: Units, _ least: Int) -> Set<Units> {
 		var found: Set<Units> = []
-		for set in sets[vocabulary.language]! {
+		for set in sets {
 			for end in set where word.count - end.count >= least && word.suffix(end.count).elementsEqual(end) {
 				for other in set { found.insert(word.dropLast(end.count) + other) }
 			}

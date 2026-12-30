@@ -55,6 +55,7 @@ local KEPT_TENTHS = 9
 --- @field word_count integer
 --- @field pair_count integer
 --- @field addresses list<string>
+--- @field never map<string, Entry> The words never to propose, in small letters (learned_share.lua).
 
 --- @class Limits
 --- @field times integer
@@ -86,7 +87,7 @@ end
 --- An empty memory.
 --- @return Memory
 function M.create()
-	return { words = {}, starts = {}, pairs = {}, word_count = 0, pair_count = 0, addresses = {} }
+	return { words = {}, starts = {}, pairs = {}, word_count = 0, pair_count = 0, addresses = {}, never = {} }
 end
 
 --- The entry of a word, made when it is new.
@@ -416,6 +417,9 @@ function M.save(memory)
 	local all = M.best_pairs(memory)
 	for _, entry in ipairs(all) do Host.add(lines, "pair " .. line(entry) .. " " .. entry.before) end
 	for _, address in ipairs(memory.addresses) do Host.add(lines, "address " .. address) end
+	local never = Host.values(memory.never)
+	Host.sort(never)
+	for _, entry in ipairs(never) do Host.add(lines, "never " .. entry.word) end
 	return Host.join(lines, "\n")
 end
 
@@ -438,6 +442,14 @@ function M.restore(memory, letters, before, word, times, day)
 	entry.day = day
 end
 
+--- Puts a word among those never to propose.
+--- @param memory Memory
+--- @param word string In small letters (learned_share.lua).
+function M.never_propose(memory, word)
+	local entry = { word = word, fold = "", before = "", times = 1, day = 0 } --- @type Entry
+	memory.never[word] = entry
+end
+
 --- Reads one line of save(). A damaged one changes nothing.
 --- @param memory Memory
 --- @param letters Letters
@@ -448,6 +460,10 @@ local function load_line(memory, letters, line)
 	local kind = Host.item(parts, 1)
 	if kind == "address" and #parts == 2 then
 		Host.add(memory.addresses, Host.item(parts, 2))
+		return true
+	end
+	if kind == "never" and #parts == 2 then
+		M.never_propose(memory, Host.item(parts, 2))
 		return true
 	end
 	if #parts < 4 then return false end

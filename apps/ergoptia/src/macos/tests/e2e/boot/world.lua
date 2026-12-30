@@ -1166,7 +1166,20 @@ local function install_natives(hs, env, arch, machine_root)
 	hs.caffeinate = hs.caffeinate or {}
 	hs.caffeinate.watcher = hs.caffeinate.watcher or { new = watcher_factory(), systemDidWake = 0,
 		systemWillSleep = 1, screensDidSleep = 2, screensDidWake = 3, sessionDidResignActive = 6,
-		screensDidLock = 7, screensDidUnlock = 8 }
+		screensDidLock = 7, screensDidUnlock = 8, sessionDidBecomeActive = 9 }
+	-- The digest of the machine, a context fed and then finished as hs.hash is.
+	hs.hash = { new = function(algorithm)
+		if algorithm ~= "SHA256" then return nil end
+		local chunks, context, digest = {}, {}, nil
+		function context:append(bytes) chunks[#chunks + 1] = bytes; return self end
+		function context:finish()
+			local raw = require("core.crypto.engine.sha256").digest(table.concat(chunks))
+			digest = raw:gsub(".", function(byte) return string.format("%02x", byte:byte()) end)
+			return self
+		end
+		function context:value() return digest end
+		return context
+	end }
 end
 
 --- The button a modal dialog answers with; scenarios replace it for the one

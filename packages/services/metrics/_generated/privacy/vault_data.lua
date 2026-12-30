@@ -10,6 +10,11 @@ return {
 		key_id_hex_length = 16,
 		key_bytes = 32,
 		iv_bytes = 16,
+		mac_bytes = 32,
+	},
+	clipboard = {
+		encryption_context = "ergopti clipboard history encryption",
+		proof_context = "ergopti clipboard history proof",
 	},
 	recovery = {
 		bytes = 20,

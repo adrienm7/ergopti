@@ -326,6 +326,8 @@ local function menus(w, mods)
 	}
 	mods["hotstrings.engine.dynamic"] = { name = "dynamic module" }
 	mods["keyboard.engine.capsword_auto_off"] = { name = "capsword" }
+	mods["clipboard.engine.history_owner"] = { name = "clipboard history",
+		on_usage = port("clipboard_history.on_usage") }
 	mods["gestures.engine"] = {
 		SINGLE_SLOTS = { "tap_4", "swipe_left" },
 		DEFAULT_GESTURES = { swipe_left = "none", pinch_in = "zoom" },

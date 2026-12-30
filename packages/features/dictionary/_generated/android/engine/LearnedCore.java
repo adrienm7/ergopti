@@ -43,14 +43,16 @@ public final class LearnedCore {
 		public int wordCount;
 		public int pairCount;
 		public List<String> addresses;
+		public Map<String, Entry> never;
 
-		public Memory(Map<String, Entry> words, Map<String, List<Entry>> starts, Map<String, Map<String, Entry>> pairs, int wordCount, int pairCount, List<String> addresses) {
+		public Memory(Map<String, Entry> words, Map<String, List<Entry>> starts, Map<String, Map<String, Entry>> pairs, int wordCount, int pairCount, List<String> addresses, Map<String, Entry> never) {
 			this.words = words;
 			this.starts = starts;
 			this.pairs = pairs;
 			this.wordCount = wordCount;
 			this.pairCount = pairCount;
 			this.addresses = addresses;
+			this.never = never;
 		}
 	}
 
@@ -84,7 +86,7 @@ public final class LearnedCore {
 	 * An empty memory.
 	 */
 	public static Memory create() {
-		return new Memory(new HashMap<String, Entry>(), new HashMap<String, List<Entry>>(), new HashMap<String, Map<String, Entry>>(), 0, 0, new ArrayList<String>());
+		return new Memory(new HashMap<String, Entry>(), new HashMap<String, List<Entry>>(), new HashMap<String, Map<String, Entry>>(), 0, 0, new ArrayList<String>(), new HashMap<String, Entry>());
 	}
 
 	/**
@@ -398,6 +400,11 @@ public final class LearnedCore {
 		for (String address : memory.addresses) {
 			LearnedHost.add(lines, "address " + address);
 		}
+		List<Entry> never = LearnedHost.values(memory.never);
+		LearnedHost.sort(never);
+		for (Entry entry : never) {
+			LearnedHost.add(lines, "never " + entry.word);
+		}
 		return LearnedHost.join(lines, "\n");
 	}
 
@@ -418,6 +425,15 @@ public final class LearnedCore {
 	}
 
 	/**
+	 * Puts a word among those never to propose.
+	 * @param word In small letters (learned_share.lua).
+	 */
+	public static void neverPropose(Memory memory, String word) {
+		Entry entry = new Entry(word, "", "", 1, 0);
+		memory.never.put(word, entry);
+	}
+
+	/**
 	 * Reads one line of save(). A damaged one changes nothing.
 	 * @return Whether the line was understood.
 	 */
@@ -426,6 +442,10 @@ public final class LearnedCore {
 		String kind = LearnedHost.item(parts, 1);
 		if (kind.equals("address") && parts.size() == 2) {
 			LearnedHost.add(memory.addresses, LearnedHost.item(parts, 2));
+			return true;
+		}
+		if (kind.equals("never") && parts.size() == 2) {
+			neverPropose(memory, LearnedHost.item(parts, 2));
 			return true;
 		}
 		if (parts.size() < 4) {

@@ -272,6 +272,10 @@ technical = "Windows runs a file by its extension; NTFS has no POSIX executable 
 kind = "os_equivalent"
 technical = "macOS provides Quick Note (Fn+Q) instead of a plain-text notes file opened in an editor."
 
+[reasons."platform_reason.action_dictation_is_not_in_linux_desktops"]
+kind = "os_api"
+technical = "Neither GNOME nor KDE Plasma ships speech recognition or a portal that starts it; Speech Dispatcher only speaks. The programs that dictate (nerd-dictation, Speech Note) are optional, each with its own command and voice model."
+
 [reasons."platform_reason.action_mirroring_is_the_systems_projection_menu"]
 kind = "os_api"
 technical = "GNOME and KDE choose display duplication in their own Super+P switcher and expose no stable client API for it on Wayland."

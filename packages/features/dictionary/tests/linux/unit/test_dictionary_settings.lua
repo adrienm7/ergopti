@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Settings (Linux) — Unit Tests
 --- DESCRIPTION:
---- The four leaves of `hotstrings.dictionary` read from and written to the
+--- The leaves of `hotstrings.dictionary` read from and written to the
 --- runner's isolated config.toml: manifest defaults when absent, a stored
 --- value of the wrong shape refused, the cleanup marks, and a write read back.
 --- ==============================================================================
@@ -28,17 +28,17 @@ helpers.describe("dictionary settings", function()
 		write_config(nil)
 		local Settings = helpers.load_module(SETTINGS)
 		local current = Settings.current()
-		helpers.assert_eq(current.autocorrect, false)
+		helpers.assert_eq(current.correct, "off")
 		helpers.assert_eq(current.completion, false)
 		helpers.assert_eq(current.languages, { "fr" })
 		helpers.assert_eq(current.disabled_apps, {})
 	end)
 
 	helpers.it("dictionary settings keep valid leaves, refuse a malformed one and mark what they read", function()
-		write_config('[hotstrings.dictionary]\nautocorrect = true\nlanguages = ["fr", "en"]\ndisabled_apps = "gimp"\n')
+		write_config('[hotstrings.dictionary]\ncorrect = "auto"\nlanguages = ["fr", "en"]\ndisabled_apps = "gimp"\n')
 		local Settings = helpers.load_module(SETTINGS)
 		local current = Settings.current()
-		helpers.assert_eq(current.autocorrect, true)
+		helpers.assert_eq(current.correct, "auto")
 		helpers.assert_eq(current.languages, { "en", "fr" }, "sorted")
 		helpers.assert_eq(current.disabled_apps, {}, "a string is not a list: the default applies")
 		local marked = {}

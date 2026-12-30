@@ -4045,7 +4045,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/dictionary",
-			"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -4082,7 +4082,7 @@
 			"test": "npm run test:dictionaries",
 			"where": [
 				{
-					"task": "Tune a threshold or an edit cost",
+					"task": "Tune how much is corrected by default, or how a correction is counted in the statistics",
 					"path": "catalog/common/constants.toml"
 				},
 				{
@@ -4094,12 +4094,20 @@
 					"path": "catalog/common/dictionaries/sources.json"
 				},
 				{
-					"task": "Change how a word is corrected or completed (macOS and Linux)",
-					"path": "src/common/engine"
+					"task": "Change when a word is corrected or completed (macOS)",
+					"path": "src/macos/engine/dictionary_layer.lua"
 				},
 				{
-					"task": "Change how a word is corrected or completed (Windows)",
-					"path": "src/windows/engine"
+					"task": "Change when a word is corrected or completed (Linux)",
+					"path": "src/linux/engine/dictionary_layer.lua"
+				},
+				{
+					"task": "Change when a word is corrected or completed (Windows)",
+					"path": "src/windows/engine/layer.ahk"
+				},
+				{
+					"task": "Change how words are corrected in context on the three computers, whose answers must stay those of Android",
+					"path": "src/common/engine/words"
 				},
 				{
 					"task": "Tune how words are ranked from the words before them",
@@ -4122,8 +4130,8 @@
 					"path": "src/common/engine/learned.lua"
 				},
 				{
-					"task": "Add a case every driver replays",
-					"path": "tests/common/unit/dictionary_vectors.json"
+					"task": "Add a case of learned words every system replays",
+					"path": "tests/common/unit/learned_vectors.json"
 				}
 			],
 			"readme": {
@@ -4132,15 +4140,15 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It restores a missing\naccent, repairs one mistyped letter and offers the most frequent word that\nstarts with the letters typed. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
+						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It corrects a finished\nword from the words before it, offers how the word being typed ends, and learns\nthe user's own words. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
+						"markdown": "The computers run the phones' engine (`src/common/engine/words/`, held to\nAndroid's cases) through its owner, `src/common/engine/word_owner.lua`: it\ndownloads and loads the words of the languages written, and answers nothing until\nthey are all here. macOS and Linux run it in their own Lua; Windows runs it in a\nsmall program of its own and asks it through a named pipe\n(`src/windows/engine/words_host.ahk`). The public entry,\n`src/common/engine/init.lua`, gives the languages with words and the excluded\napplications. `src/<os>/engine/` also holds each driver's layer, which decides\nwhen the engine is asked: after the hotstrings, outside the applications where\nthe user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
+						"markdown": "- `catalog/common/constants.toml`: the thresholds of the build, how much the\n  computers correct and how a correction is counted.\n- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices, which no computer ships: the word files of a release are built from\n  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;\n  never edit them by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
 					},
 					{
 						"heading": "Tests",
@@ -4148,7 +4156,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A language: add its source and license to\n  `catalog/common/dictionaries/sources.json`, teach\n  `tools/build/build-dictionaries.cjs` to read it, then rebuild.\n- A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`\n  together, with its cases in `tests/common/unit/dictionary_vectors.json`."
+						"markdown": "- A language: add its source and license to\n  `catalog/common/dictionaries/sources.json`, teach\n  `tools/build/build-dictionaries.cjs` to read it, then rebuild.\n- A rule: change `src/android/engine/` first, then `src/common/engine/words/` and\n  `src/ios/engine/`, with its cases in `tests/android/unit/context.cases.json`."
 					},
 					{
 						"heading": "Competitors",
@@ -4184,15 +4192,15 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il remet un accent oublié, corrige une lettre mal tapée et propose le mot\nle plus fréquent qui commence par les lettres déjà tapées. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
+							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du\nmot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
+							"markdown": "Les ordinateurs utilisent le moteur des téléphones, qui se trouve dans `src/common/engine/words/` et répond comme\nAndroid. Le module `src/common/engine/word_owner.lua` télécharge et charge les mots des langues écrites. Le moteur ne\nrépond rien tant qu’ils ne sont pas tous là. macOS et Linux l’exécutent dans leur propre Lua. Windows\nl’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).\nLe point d’entrée public, `src/common/engine/init.lua`, donne les langues qui ont des mots et les applications exclues.\nLa couche de chaque pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les\nhotstrings, et jamais dans les applications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et\n  Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
+							"markdown": "- `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la\n  façon de les compter.\n- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et\n  Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les\n  reçoit : elles servent à construire les fichiers de mots d’une version. La commande\n  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
 						},
 						{
 							"heading": "Tests",
@@ -4200,7 +4208,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à\n  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.\n- Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans\n  `tests/common/unit/dictionary_vectors.json`."
+							"markdown": "- Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à\n  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.\n- Une règle : modifier d’abord `src/android/engine/`, puis `src/common/engine/words/` et `src/ios/engine/`, avec ses cas\n  dans `tests/android/unit/context.cases.json`."
 						},
 						{
 							"heading": "Concurrents",
@@ -4214,13 +4222,21 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse word.",
+						"Enter, Tab and the shortcuts that send correct the last word first, and the Backspace after Enter gives it back.",
+						"A letter erased twice at the same place is trusted as typed, and a site, a file or the start of an address keeps its letters.",
+						"A mistake is weighed by the keys around it on the keyboard in use: on macOS and Linux too, and on any system layout.",
 						"A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting turns it off.",
-						"In French, the subjunctive (« il faut que tu fais »), « nous » and « vous » (« vous manger »), a noun that is the subject (« la voiture vont ») and the ending of a participle (« elle est parti ») are put right, a whole group in one go on the phones: « les voiture son rouge. » is « les voitures sont rouges. ».",
+						"In French, the subjunctive (« il faut que tu fais »), « nous » and « vous » (« vous manger »), a noun that is the subject (« la voiture vont ») and the ending of a participle (« elle est parti ») are put right, a whole group in one go: « les voiture son rouge. » is « les voitures sont rouges. ».",
 						"In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem neuen »). In English the verb stays bare after « doesn’t » or « can ».",
 						"Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».",
 						"The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.",
 						"On the computers, a word with two mistakes is looked for about five times faster, with the same answers.",
 						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
+						"The computers correct with the word engine of the phones alone, in seven languages. The older engine, which looked at one word without those before it, is gone: until the words of the languages written are here, nothing is corrected.",
+						"The menu of the computers says which words are still being downloaded, and a computer that starts without a network gets them once it has one.",
+						"The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are never learned.",
+						"Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it, a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release publishes the words of the languages written; until then the lists shipped with the application do.",
 						"Words written on keys of several letters are ordered with the kinds of words before them: one word in a hundred more is the first one on nine keys.",
 						"Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver », « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.",
 						"A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).",
@@ -4243,31 +4259,10 @@
 				"style": "lua",
 				"items": [
 					{
-						"name": "new",
-						"kind": "function",
-						"signature": "new(opts)",
-						"description": "Creates an engine over the dictionaries of `languages`.\n  read_file = function(path): string|nil, the driver's file reader }",
-						"params": [
-							{
-								"name": "opts",
-								"type": "table",
-								"optional": false,
-								"description": "{ data_dir = \"<common>/dictionary/data\", languages = {...}, constants = table,"
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
 						"name": "available_languages",
 						"kind": "function",
 						"signature": "available_languages(data_dir, read_file)",
-						"description": "The languages whose dictionary file ships.",
+						"description": "The languages whose words a release publishes.",
 						"params": [
 							{
 								"name": "data_dir",
@@ -4318,183 +4313,6 @@
 						"returns": {
 							"type": "function",
 							"description": "matches(identity): boolean"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "active_languages",
-						"kind": "function",
-						"signature": "active_languages(selected, typed, available)",
-						"description": "The languages the layer works with in the window in front.",
-						"params": [
-							{
-								"name": "selected",
-								"type": "table",
-								"optional": false,
-								"description": "The layer's languages (`hotstrings.dictionary.languages`)."
-							},
-							{
-								"name": "typed",
-								"type": "table",
-								"optional": false,
-								"description": "The languages typed in that window (`typed_languages`)."
-							},
-							{
-								"name": "available",
-								"type": "table",
-								"optional": false,
-								"description": "Languages with a dictionary."
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": "{ candidates, guards, autocorrect, reason }"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_read",
-						"kind": "function",
-						"signature": "_read(typed)",
-						"description": "Splits and classifies a typed word.",
-						"params": [],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { chars, lower, word, shape } or nil and a reason."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_exists",
-						"kind": "function",
-						"signature": "_exists(word, languages)",
-						"description": "Whether a word exists in any of `languages`.",
-						"params": [
-							{
-								"name": "word",
-								"type": "table",
-								"optional": false,
-								"description": "Read word (its `lower` characters and `word`)."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_frequency",
-						"kind": "function",
-						"signature": "_frequency(word, languages)",
-						"description": "The highest zipf10 of a frequent word among `languages`, and its language.",
-						"params": [],
-						"returns": {
-							"type": "number|nil,",
-							"description": "string|nil"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_edits",
-						"kind": "function",
-						"signature": "_edits(lower, alphabet)",
-						"description": "Every candidate one edit away, with the cheapest cost of reaching it.",
-						"params": [],
-						"returns": {
-							"type": "table",
-							"description": "word → cost"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_unfinished_word",
-						"kind": "function",
-						"signature": "_unfinished_word(key, languages)",
-						"description": "The most frequent longer word that letters start, or nil: the user may have\nstopped before its end.",
-						"params": [
-							{
-								"name": "key",
-								"type": "string",
-								"optional": false,
-								"description": "Folded typed word."
-							},
-							{
-								"name": "languages",
-								"type": "table",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "string|nil,",
-							"description": "number|nil The word and its zipf10."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "correct",
-						"kind": "function",
-						"signature": "correct(typed, active)",
-						"description": "The correction of a finished word, or nil and the reason there is none.",
-						"params": [
-							{
-								"name": "typed",
-								"type": "string",
-								"optional": false,
-								"description": "The word as typed, without its end character."
-							},
-							{
-								"name": "active",
-								"type": "table",
-								"optional": false,
-								"description": "Result of M.active_languages."
-							}
-						],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { output, erase, kind, language, category, section }"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "complete",
-						"kind": "function",
-						"signature": "complete(typed, active)",
-						"description": "The completion of a word being typed, or nil and the reason there is none.",
-						"params": [
-							{
-								"name": "typed",
-								"type": "string",
-								"optional": false,
-								"description": "The letters typed so far."
-							},
-							{
-								"name": "active",
-								"type": "table",
-								"optional": false,
-								"description": "Result of M.active_languages."
-							}
-						],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { output, erase, suffix, language, category, section, accept_label_key }"
 						},
 						"throws": [],
 						"deprecated": false,
@@ -12682,7 +12500,7 @@
 			"group": "services",
 			"parent": null,
 			"dir": "packages/services/clipboard",
-			"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied.",
+			"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. Keeps the history of copies.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -12707,8 +12525,8 @@
 					"reason": null
 				},
 				"web": {
-					"available": false,
-					"reason": "A web page reaches the clipboard through the browser, and only on a user's gesture."
+					"available": true,
+					"reason": null
 				}
 			},
 			"entry": "packages/services/clipboard/src/linux/adapters/clipboard.lua",
@@ -12731,8 +12549,24 @@
 					"path": "src/macos/borrowers.lua"
 				},
 				{
-					"task": "Change what the history of copies keeps on the phones",
+					"task": "Change what the history of copies keeps, on the phones and the computers",
 					"path": "catalog/common/clipboard.json"
+				},
+				{
+					"task": "Change how the computers keep the history of copies",
+					"path": "src/common/history.lua"
+				},
+				{
+					"task": "Change what macOS records in the history of copies",
+					"path": "src/macos/engine/history_watcher.lua"
+				},
+				{
+					"task": "Change where macOS keeps the history of copies and its key",
+					"path": "src/macos/engine/history_owner.lua"
+				},
+				{
+					"task": "Change the window of the history of copies",
+					"path": "src/web/clipboard_history/index.html"
 				}
 			],
 			"readme": {
@@ -12741,7 +12575,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "Several functions of the application use the clipboard for a moment: copying the\nselected text, pasting a text the layout cannot type, searching a selection. Each\none saves what the user had copied, uses the clipboard, then puts it back, images\nand files included where the system allows it. This package holds that access for\nthe three systems. It decides nothing about when to copy or paste: the functions\nthat borrow it do.\n\nThe drivers still load these files from the app tree, under their `clipboard/`\nfolder: each is a generated mount of this package (manifest/paths.json `mounts`,\nrestructure plan section 9.12), byte-identical, so the Lua module names, the\nAutoHotkey includes and the bundles are unchanged. Edit the files here, never a\nmount; `npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "Several functions of the application use the clipboard for a moment: copying the\nselected text, pasting a text the layout cannot type, searching a selection. Each\none saves what the user had copied, uses the clipboard, then puts it back, images\nand files included where the system allows it. This package holds that access for\nthe three systems. It decides nothing about when to copy or paste: the functions\nthat borrow it do.\n\nIt also keeps the history of copies of the computers: `src/common/` holds what is\nkept and for how long (`history.lua`), its encrypted file (`service.lua`), its\nsettings and what its window asks (`page_session.lua`); `src/web/` is that window,\none page for the three systems. Windows ports the Lua rules to AutoHotkey. The\ndesign is in `{ergoptia.docs}/design/clipboard-history.md`.\n\nThe drivers still load these files from the app tree, under their `clipboard/`\nfolder: each is a generated mount of this package (manifest/paths.json `mounts`,\nrestructure plan section 9.12), byte-identical, so the Lua module names, the\nAutoHotkey includes and the bundles are unchanged. Edit the files here, never a\nmount; `npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -12749,11 +12583,11 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, leaves after an hour unless the user chooses otherwise, and is only written encrypted. The computers keep no history, so no driver mounts this file."
+						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies, for the phone keyboards and the computers:\nhow long, up to what size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or\nmade in a password field, leaves after an hour unless the user chooses otherwise, and is only written encrypted. On a\ncomputer the whole history is encrypted, and a password manager's copy is never kept.\n`tests/common/unit/history_vectors.json` tells what each implementation must answer."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:port-compliance\n```\n\nIt holds the three drivers to the same port. The behavior is tested on each\nsystem, in the driver's own `tests/` folder."
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:port-compliance\n```\n\nIt holds the three drivers to the same port. The behavior is tested on each\nsystem, in the driver's own `tests/` folder. `npm run test:clipboard-history-rules`\nand `npm run test:clipboard-history-page` test the history's rules and its window."
 					},
 					{
 						"heading": "How to add…",
@@ -12774,7 +12608,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Plusieurs fonctions de l’application utilisent le presse-papiers un instant : copier le texte sélectionné, coller\nun texte que la disposition ne peut pas taper, chercher une sélection. Chacune garde ce que l’utilisateur avait\ncopié, se sert du presse-papiers, puis le remet en place, images et fichiers compris quand le système le permet.\nCe paquet réunit cet accès pour les trois systèmes. Il ne décide pas quand copier ou coller : c’est le rôle des\nfonctions qui l’empruntent.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans leur dossier `clipboard/`.\nChacun de ces dossiers est un montage généré à partir de ce paquet (`mounts` dans manifest/paths.json, plan de\nrestructuration, section 9.12). Comme il est identique à l’octet près, les noms des modules Lua, les inclusions\nAutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un montage, que\n`npm run gen` et le hook pre-commit réécrivent."
+							"markdown": "Plusieurs fonctions de l’application utilisent le presse-papiers un instant : copier le texte sélectionné, coller\nun texte que la disposition ne peut pas taper, chercher une sélection. Chacune garde ce que l’utilisateur avait\ncopié, se sert du presse-papiers, puis le remet en place, images et fichiers compris quand le système le permet.\nCe paquet réunit cet accès pour les trois systèmes. Il ne décide pas quand copier ou coller : c’est le rôle des\nfonctions qui l’empruntent.\n\nIl tient aussi l’historique des copies des ordinateurs, dans `src/common/` :\n\n- `history.lua` dit ce qui est gardé et combien de temps ;\n- `service.lua` écrit le fichier chiffré ;\n- `settings.lua` lit les réglages ;\n- `page_session.lua` répond à la fenêtre.\n\n`src/web/` est cette fenêtre, une seule page pour les trois systèmes. Windows porte les règles Lua en AutoHotkey. La\nconception est dans `{ergoptia.docs}/design/clipboard-history.md`.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans leur dossier `clipboard/`.\nChacun de ces dossiers est un montage généré à partir de ce paquet (`mounts` dans manifest/paths.json, plan de\nrestructuration, section 9.12). Comme il est identique à l’octet près, les noms des modules Lua, les inclusions\nAutoHotkey et les bundles n’ont pas changé. Les modifications se font ici, jamais dans un montage, que\n`npm run gen` et le hook pre-commit réécrivent."
 						},
 						{
 							"heading": "API publique",
@@ -12782,11 +12616,11 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, part au bout d’une heure sauf autre choix, et n’est écrite que chiffrée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
+							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, pour les claviers de téléphone et les\nordinateurs. Il dit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou\nun code. Une copie signalée comme sensible, ou faite dans un champ de mot de passe, part au bout d’une heure sauf autre\nchoix, et n’est écrite que chiffrée. Sur un ordinateur, tout l’historique est chiffré, et la copie d’un gestionnaire de\nmots de passe n’est jamais gardée. `tests/common/unit/history_vectors.json` dit ce que chaque version doit répondre."
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:port-compliance\n```\n\nIl tient les trois pilotes au même port. Le comportement se teste sur chaque système, dans le dossier `tests/` du\npilote."
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:port-compliance\n```\n\nIl tient les trois pilotes au même port. Le comportement se teste sur chaque système, dans le dossier `tests/` du\npilote. `npm run test:clipboard-history-rules` et `npm run test:clipboard-history-page` testent les règles de\nl’historique et sa fenêtre."
 						},
 						{
 							"heading": "Comment ajouter…",
@@ -12802,6 +12636,7 @@
 					"entries": [
 						"Moved out of the application: each driver's clipboard access.",
 						"Holds the rules of the history of copies the phone keyboards keep.",
+						"Keeps the history of copies on Windows, macOS and Linux: encrypted, searched, pinned, pasted several at once.",
 						"Holds what a longer copy may hold (link, code, date…) and the trackers of links.",
 						"Finds a date in words in German, Spanish, Italian, Portuguese and Dutch, as in French and English."
 					]
@@ -12955,6 +12790,33 @@
 								"type": "string",
 								"optional": false,
 								"description": ""
+							}
+						],
+						"returns": {
+							"type": "boolean",
+							"description": ""
+						},
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/services/clipboard/src/linux/adapters/clipboard.lua"
+					},
+					{
+						"name": "write_picture",
+						"kind": "function",
+						"signature": "write_picture(bytes, mime)",
+						"description": "Writes a picture, which stays on the clipboard.",
+						"params": [
+							{
+								"name": "bytes",
+								"type": "string",
+								"optional": false,
+								"description": "The picture's file."
+							},
+							{
+								"name": "mime",
+								"type": "string",
+								"optional": false,
+								"description": "Its format."
 							}
 						],
 						"returns": {
@@ -19595,15 +19457,157 @@
 			"subsections": [],
 			"settings": [
 				{
-					"path": "hotstrings.dictionary.autocorrect",
-					"id": "autocorrect",
-					"family": "feature",
+					"path": "hotstrings.dictionary.correct",
+					"id": "correct",
+					"family": "setting",
+					"type": "enum",
+					"default": "off",
+					"recommended": "off",
+					"enum_values": [
+						"auto",
+						"offer",
+						"off"
+					],
+					"active_by_default": false,
+					"label": "Typos and accents",
+					"label_key": "menu.hotstrings.dictionary.correct",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.grammar",
+					"id": "grammar",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Correct grammar and conjugation too",
+					"label_key": "menu.hotstrings.dictionary.grammar",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.correct_send",
+					"id": "correct_send",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Correct the last word before sending (Enter, Tab)",
+					"label_key": "menu.hotstrings.dictionary.correct_send",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.words_bold",
+					"id": "words_bold",
+					"family": "setting",
+					"type": "enum",
+					"default": "normal",
+					"recommended": "normal",
+					"enum_values": [
+						"quiet",
+						"normal",
+						"eager"
+					],
+					"active_by_default": false,
+					"label": "Boldness",
+					"label_key": "menu.hotstrings.dictionary.words_bold",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.words_mild",
+					"id": "words_mild",
+					"family": "setting",
 					"type": "boolean",
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Correct typos (offline dictionary)",
-					"label_key": "menu.hotstrings.dictionary.autocorrect",
+					"label": "Hide coarse words",
+					"label_key": "menu.hotstrings.dictionary.words_mild",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -19661,6 +19665,105 @@
 					}
 				},
 				{
+					"path": "hotstrings.dictionary.learn",
+					"id": "learn",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Learn the words typed",
+					"label_key": "menu.hotstrings.dictionary.learn",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.learn_times",
+					"id": "learn_times",
+					"family": "setting",
+					"type": "number",
+					"default": 2,
+					"recommended": 2,
+					"active_by_default": false,
+					"label": "Suggest a new word after typing it",
+					"label_key": "menu.hotstrings.dictionary.learn_times",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.learn_next",
+					"id": "learn_next",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Suggest the next word too",
+					"label_key": "menu.hotstrings.dictionary.learn_next",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.dictionary.languages",
 					"id": "languages",
 					"family": "setting",
@@ -19672,8 +19775,13 @@
 						"fr"
 					],
 					"enum_values": [
+						"de",
 						"en",
-						"fr"
+						"es",
+						"fr",
+						"it",
+						"nl",
+						"pt"
 					],
 					"active_by_default": false,
 					"label": "Dictionary languages",
@@ -24727,6 +24835,448 @@
 							"evdev",
 							"uinput"
 						],
+						"windows": []
+					}
+				}
+			]
+		},
+		{
+			"path": "clipboard",
+			"label": "Clipboard history",
+			"label_key": "clipboard_history.title",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null
+				},
+				"macos": {
+					"available": true,
+					"reason": null
+				},
+				"linux": {
+					"available": true,
+					"reason": null
+				}
+			},
+			"subsections": [],
+			"settings": [
+				{
+					"path": "clipboard.history_enabled",
+					"id": "history_enabled",
+					"family": "feature",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": true,
+					"label": "Keep a history of what is copied",
+					"label_key": "menu.clipboard_history.enable",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.days",
+					"id": "days",
+					"family": "setting",
+					"type": "number",
+					"default": 30,
+					"recommended": 30,
+					"active_by_default": false,
+					"label": "Keep the copies for",
+					"label_key": "menu.clipboard_history.days",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.most",
+					"id": "most",
+					"family": "setting",
+					"type": "number",
+					"default": 1000,
+					"recommended": 1000,
+					"active_by_default": false,
+					"label": "Number of copies kept",
+					"label_key": "menu.clipboard_history.most",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.longest",
+					"id": "longest",
+					"family": "setting",
+					"type": "number",
+					"default": 100000,
+					"recommended": 100000,
+					"active_by_default": false,
+					"label": "Longest text kept",
+					"label_key": "menu.clipboard_history.longest",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.heaviest",
+					"id": "heaviest",
+					"family": "setting",
+					"type": "number",
+					"default": 4000000,
+					"recommended": 4000000,
+					"active_by_default": false,
+					"label": "All the texts together",
+					"label_key": "menu.clipboard_history.heaviest",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.code_minutes",
+					"id": "code_minutes",
+					"family": "setting",
+					"type": "number",
+					"default": 60,
+					"recommended": 60,
+					"active_by_default": false,
+					"label": "Keep the codes received for",
+					"label_key": "menu.clipboard_history.code_minutes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.sensitive_minutes",
+					"id": "sensitive_minutes",
+					"family": "setting",
+					"type": "number",
+					"default": 60,
+					"recommended": 60,
+					"active_by_default": false,
+					"label": "Keep the sensitive copies for",
+					"label_key": "menu.clipboard_history.sensitive_minutes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.private_windows",
+					"id": "private_windows",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Keep what is copied in a private window (as a sensitive copy)",
+					"label_key": "menu.clipboard_history.private_windows",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.pictures_enabled",
+					"id": "pictures_enabled",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Keep the copied pictures",
+					"label_key": "menu.clipboard_history.pictures_enabled",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.pictures_most",
+					"id": "pictures_most",
+					"family": "setting",
+					"type": "number",
+					"default": 50,
+					"recommended": 50,
+					"active_by_default": false,
+					"label": "Number of pictures kept",
+					"label_key": "menu.clipboard_history.pictures_most",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.pictures_days",
+					"id": "pictures_days",
+					"family": "setting",
+					"type": "number",
+					"default": 7,
+					"recommended": 7,
+					"active_by_default": false,
+					"label": "Keep the pictures for",
+					"label_key": "menu.clipboard_history.pictures_days",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.picture_megabytes",
+					"id": "picture_megabytes",
+					"family": "setting",
+					"type": "number",
+					"default": 16,
+					"recommended": 16,
+					"active_by_default": false,
+					"label": "Heaviest picture kept",
+					"label_key": "menu.clipboard_history.picture_megabytes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.pictures_megabytes",
+					"id": "pictures_megabytes",
+					"family": "setting",
+					"type": "number",
+					"default": 256,
+					"recommended": 256,
+					"active_by_default": false,
+					"label": "All the pictures together",
+					"label_key": "menu.clipboard_history.pictures_megabytes",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
+						"windows": []
+					}
+				},
+				{
+					"path": "clipboard.clean_links",
+					"id": "clean_links",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Paste the links without their trackers",
+					"label_key": "menu.clipboard_history.clean_links",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [],
 						"windows": []
 					}
 				}
@@ -33911,6 +34461,94 @@
 			}
 		},
 		{
+			"path": "sg_actions.leave_text_alone",
+			"kind": "single",
+			"label": "🤫 Leave my text alone",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.learned_words",
+			"kind": "single",
+			"label": "📖 Learned words",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.gif_search",
+			"kind": "single",
+			"label": "🎞️ GIFs and memes",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.clipboard_history",
+			"kind": "single",
+			"label": "📋 Clipboard history",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -34105,6 +34743,30 @@
 					"available": true,
 					"reason": null,
 					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.dictation",
+			"kind": "single",
+			"label": "🎙️ Dictation",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": false,
+					"reason": "Not on Linux: Linux desktops come with no dictation that another program could start. If a dictation program is installed, run its command instead.",
+					"equivalents": [
+						"run_command"
+					]
 				}
 			}
 		},
@@ -53212,19 +53874,19 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 335,
+		"actions": 340,
 		"actions_per_os": {
-			"windows": 291,
-			"macos": 300,
-			"linux": 281
-		},
-		"settings": 409,
-		"settings_per_os": {
 			"windows": 296,
-			"macos": 372,
-			"linux": 352
+			"macos": 305,
+			"linux": 285
 		},
-		"settings_modules": 42,
+		"settings": 430,
+		"settings_per_os": {
+			"windows": 317,
+			"macos": 393,
+			"linux": 373
+		},
+		"settings_modules": 43,
 		"layouts": 7,
 		"ui_languages": [
 			"ar",
@@ -53254,10 +53916,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1472,
-			"windows_ahk_files": 3891,
-			"macos_lua_files": 5636,
-			"linux_lua_files": 3393,
+			"js_checks": 1475,
+			"windows_ahk_files": 3899,
+			"macos_lua_files": 5649,
+			"linux_lua_files": 3408,
 			"shared_lua_files": 4
 		}
 	},

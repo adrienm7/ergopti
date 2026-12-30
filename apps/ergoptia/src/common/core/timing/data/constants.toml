@@ -539,6 +539,10 @@ aux_shell_timeout_ms = 10000
 # LX: gestures/engine/system_actions.lua. HS: gestures/engine/system_actions.lua
 # and AHK: gestures/engine/system_actions.ahk keep a copy of the same count.
 new_text_file_name_attempts = 100
+# How long one element of a menu may take to answer while the dictation item of
+# the application in front is looked for: an application that hangs must not hold
+# the keyboard. HS: gestures/adapters/dictation.lua.
+dictation_menu_timeout_ms = 250
 # The longest selection, in bytes, the Linux voice is given: over half an hour
 # of reading. A shell takes its command as one argument of 128 KiB, and a quoted
 # apostrophe takes four bytes there.
@@ -1380,9 +1384,9 @@ hesitation_cooldown_ms = 10000
 # All: how long the hotstring palette waits, once its window closed, before it
 # types the chosen hotstring, so the window the user came from has the focus
 # back and the text lands there, not in the closing palette. The emoji picker
-# waits as long before it types an emoji.
-# AHK: hotstrings/ui/hotstring_palette.ahk, keyboard/ui/emoji_picker.ahk.
-# HS, LX: hotstrings/ui/hotstring_palette.lua, keyboard/ui/emoji_picker.lua.
+# waits as long before it types an emoji, and the clipboard history before it pastes.
+# AHK: hotstrings/ui/hotstring_palette.ahk, keyboard/ui/emoji_picker.ahk,
+# clipboard/ui/clipboard_history.ahk. HS, LX: the same files in .lua.
 hotstring_palette_insert_delay_ms = 150
 
 # All: what the palette keeps of the past searches the up arrow recalls: how many
@@ -2114,6 +2118,73 @@ idle_wait_ms = 8
 # LX: clipboard/adapters/paste_report.lua.
 clipboard_taken_poll_ms = 2
 
+# The clipboard history of Windows and Linux: an application may announce one copy
+# as several changes, and readers woken by a change hold the clipboard for some
+# milliseconds. The copy is read once this long has passed without another change.
+# AHK: clipboard/engine/watcher.ahk. LX: clipboard/engine/recorder.lua.
+clipboard_history_settle_ms = 60
+
+# Windows: how many times a copy is read again while another program holds the
+# clipboard, and the pixels of a copied bitmap encoded in one turn.
+# AHK: clipboard/engine/watcher.ahk, clipboard/adapters/picture_codec.ahk.
+clipboard_history_read_attempts = 20
+clipboard_history_band_pixels = 500000
+
+# The clipboard history of all three: the bytes in one megabyte of a setting, and
+# how much of its lines is encrypted or opened in one turn (bytes in Lua, characters
+# in AutoHotkey). Neither is a cap. AHK: clipboard/engine/history.ahk, service.ahk.
+# HS and LX: clipboard/engine/settings.lua, service.lua.
+clipboard_history_megabyte = 1048576
+clipboard_history_slice = 32768
+
+# The same history: the pause between two pieces of a copy or of a picture being
+# compressed, encrypted or decrypted, in which the keyboard is read.
+# AHK: clipboard/engine/service.ahk, store.ahk, watcher.ahk. HS and LX:
+# clipboard/engine/service.lua. LX: clipboard/adapters/history_files.lua.
+clipboard_history_slice_pause_ms = 10
+
+# The clipboard history of all three: several changes in a row are written once,
+# this long after the first. AHK and Lua: clipboard/engine/service.
+clipboard_history_save_delay_ms = 1000
+
+# The same: a copy leaves the history on time, by a timer that never sleeps longer
+# than this, since a computer's clock may be set and a computer may sleep.
+# AHK and Lua: clipboard/engine/service.
+clipboard_history_longest_wait_ms = 3600000
+
+# macOS announces no change of the clipboard: how often its change count is looked
+# at. A copy then a paste from the history takes a person longer.
+# HS: clipboard/engine/history_watcher.lua.
+clipboard_history_look_ms = 500
+
+# macOS: the menu's line of usage is refreshed at most this often. The menu bar
+# redraws a whole submenu for one line, too much for each copy.
+# HS: clipboard/engine/history_owner.lua.
+clipboard_history_usage_ms = 60000
+
+# Linux: an application answers the Ctrl+C the driver sends within this time; what
+# is copied until then is not the user's. A slower one finds the driver's text gone.
+# LX: clipboard/adapters/clipboard.lua.
+clipboard_own_copy_answer_ms = 600
+
+# Linux: a desktop that does not let its clipboard be watched ends the watcher at
+# once; one that keeps it this long lets it. LX: clipboard/adapters/selection_watch.lua.
+clipboard_watch_proven_ms = 1000
+
+# Linux: how long an application may take to give what was copied, a large picture
+# included. LX: clipboard/adapters/selection_reader.lua.
+clipboard_history_read_timeout_ms = 5000
+
+# Linux: how long loginctl may take to tell whether the session is locked before
+# a copy is taken for one behind the lock. LX: clipboard/engine/history_owner.lua.
+clipboard_history_lock_timeout_ms = 2000
+
+# Linux: how long the keyring may take to say whether it is locked, then to give
+# or to keep the key of the history: a password prompt may be open meanwhile, on a
+# store that asks by itself. LX: clipboard/adapters/history_key.lua.
+clipboard_history_keyring_probe_timeout_ms = 3000
+clipboard_history_keyring_timeout_ms = 60000
+
 # Linux: once no keyboard, mouse or touchpad event has come for
 # idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
 # an idle machine woke 125 times a second. Longer than every window a key leaves
@@ -2324,8 +2395,32 @@ managed_python_download_timeout_ms = 600000
 
 # Deadline of the download of the words of one language (about 2 MB,
 # common/dictionary/data/word_downloads.json), of its digest and of its unpacking.
-# HS, LX: dictionary/engine/word_downloads.lua.
+# HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
 word_files_timeout_ms = 120000
+
+# How long after a failed download the words still missing are asked for again:
+# a computer that started without a network gets them once it has one.
+# HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
+word_files_retry_ms = 600000
+
+# Windows: how often the download of the words of a language is asked whether it
+# is done. AHK: dictionary/engine/word_files.ahk.
+word_files_poll_ms = 250
+
+# Windows: the word engine host (platform/script_native/lua_host.c). How often
+# its pipe is read while an answer is awaited, never otherwise: a correction is
+# typed that much later at most, before the next key of a fast typist. How long it
+# may take to open its pipe, then to answer one request: the longest loads the
+# words of a language, one to a few seconds. AHK: dictionary/engine/words_host.ahk.
+word_host_poll_ms = 10
+word_host_start_timeout_ms = 10000
+word_host_answer_timeout_ms = 60000
+
+# Windows: how long Enter, Tab or the shortcut that sends waits for the
+# correction of the word before it, then goes out alone. The engine answers in a
+# few milliseconds; below 100 ms a key still feels immediate.
+# AHK: dictionary/engine/layer.ahk.
+word_host_send_wait_ms = 80
 
 # Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
@@ -2525,6 +2620,12 @@ ollama_install_errors_file_bytes = 65536
 # Largest release asset the Linux updater downloads (the AppImage or archive and
 # its signature) before it refuses the transfer. LX: updater/engine/manager.lua.
 update_asset_download_bytes = 268435456
+
+# Heaviest copied picture the clipboard history reads: an 8K screenshot,
+# uncompressed, is half of it. Windows measures the bitmap, several times its PNG;
+# Linux applies it when the user set no limit.
+# AHK: clipboard/engine/watcher.ahk. LX: clipboard/engine/recorder.lua.
+clipboard_picture_bytes = 268435456
 
 # Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
 # the type 2 marker at offset 8 (11 bytes in all). LX: updater/engine/appimage_update.lua.

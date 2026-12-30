@@ -53,8 +53,9 @@ const CATEGORIES = {
 };
 const READERS = ['metrics_menu.show_typing', 'metrics_menu.show_apps'];
 // Rows whose feature does not depend on their menu's switch (maintainer,
-// 2026-12-20: « Anti-veille » stays live while Shortcuts is off).
-const INDEPENDENT = ['shortcuts_menu.keep_awake'];
+// 2026-12-20: « Anti-veille » stays live while Shortcuts is off; the history has its
+// own switch and records what any application copies, 2026-12-29).
+const INDEPENDENT = ['shortcuts_menu.clipboard_history', 'shortcuts_menu.keep_awake'];
 
 /**
  * Runs the validator over a one-menu table.

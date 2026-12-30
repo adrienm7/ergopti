@@ -9,6 +9,7 @@ global KL_VAULT_KEY_ID_CONTEXT := "ergopti-vault-key-id-v1"
 global KL_VAULT_KEY_ID_HEX_LENGTH := 16
 global KL_VAULT_KEY_BYTES := 32
 global KL_VAULT_IV_BYTES := 16
+global KL_VAULT_MAC_BYTES := 32
 global KL_VAULT_RECOVERY_BYTES := 20
 global KL_VAULT_ALPHABET := "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 global KL_VAULT_RECOVERY_CHECK_CONTEXT := "ergopti-recovery-check-v1"

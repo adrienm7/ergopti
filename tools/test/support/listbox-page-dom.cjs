@@ -5,7 +5,7 @@
  * MODULE: List Box Page DOM
  * DESCRIPTION:
  * The minimal elements the list box pages (emulation picker, hotstring
- * palette) run over outside a browser.
+ * palette, clipboard history) run over outside a browser.
  * ==============================================================================
  */
 
@@ -15,6 +15,7 @@
 const MATCHES = {
 	'li[role="option"]': (node) => node.attributes.role === 'option',
 	'[role="menuitem"]': (node) => node.attributes.role === 'menuitem',
+	button: (node) => node.tag === 'button',
 	'button.pill': (node) => node.tag === 'button' && /\bpill\b/.test(node.className)
 };
 
@@ -73,6 +74,11 @@ function element(tag, document) {
 		addEventListener(name, callback) {
 			(this.listeners[name] = this.listeners[name] || []).push(callback);
 		},
+		contains(node) {
+			for (let at = node; at; at = at.parent) if (at === this) return true;
+			return false;
+		},
+		scrollIntoView() {},
 		focus() {
 			document().activeElement = this;
 		},

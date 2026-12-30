@@ -33,6 +33,7 @@ require("ai.engine.local_servers.menu") -- pure: the remote backend names the lo
 require("platform.input.keycodes.key_names") -- pure, with its data: the gesture actions name their chord keys with it
 require("shortcuts.engine.actions.sticky_label") -- pure: the gesture actions name their sticky holds with it
 require("core.ui.engine.window_opener") -- stateless: the gesture actions open their windows with it
+require("shortcuts.engine.actions.own_features") -- stateless: the gesture actions open the program's own windows with it
 require("shortcuts.engine.actions.window_zones") -- pure: the window actions place a window with it
 require("shortcuts.engine.actions.pointer_actions") -- pure: the pointer actions read their click and scroll table from it
 require("shortcuts.engine.workflows.step_value") -- pure: the workflows check the value of a step's action with it

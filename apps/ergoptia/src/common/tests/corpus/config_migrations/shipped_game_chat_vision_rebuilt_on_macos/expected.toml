@@ -1,7 +1,7 @@
 # common/tests/corpus/config_migrations/shipped_game_chat_vision_rebuilt_on_macos/expected.toml
 
 [_meta]
-schema_version = 32
+schema_version = 33
 
 [layout]
 game_chat_vision_interval_ms = 500

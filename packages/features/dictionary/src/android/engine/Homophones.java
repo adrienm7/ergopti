@@ -3,6 +3,7 @@ package ergopti.dictionary;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -162,7 +163,7 @@ final class Homophones {
 		}
 		if (isTold != asksTold && !group.equals(AGREED)) return found;
 		// The gender and the number are told together, by endings that need not sound alike: « petit », « petite ».
-		Set<String> alike = asksTold ? ending(told, vocabulary, word, 1) : endings(vocabulary, word);
+		Set<String> alike = asksTold ? toldOf(vocabulary, word) : endings(vocabulary, word);
 		if (!asksTold) alike.addAll(ending(agreedForms, vocabulary, word, stem));
 		// « née » keeps one letter of its stem, but « que » is not « qu ».
 		if (asksTold) for (java.util.Iterator<String> i = alike.iterator(); i.hasNext(); ) if (i.next().length() <= stem) i.remove();
@@ -214,8 +215,21 @@ final class Homophones {
 	}
 
 	private Set<String> ending(Map<String, List<List<String>>> sets, Vocabulary vocabulary, String word, int least) {
+		return ending(sets.get(vocabulary.language), vocabulary, word, least);
+	}
+
+	/** The other genders and numbers of a word, by the first line that gives one: « pris » is « prises », not « pries ». */
+	private Set<String> toldOf(Vocabulary vocabulary, String word) {
+		for (List<String> set : told.get(vocabulary.language)) {
+			Set<String> found = ending(Collections.singletonList(set), vocabulary, word, 1);
+			if (!found.isEmpty()) return found;
+		}
+		return new LinkedHashSet<String>();
+	}
+
+	private static Set<String> ending(List<List<String>> sets, Vocabulary vocabulary, String word, int least) {
 		Set<String> found = new LinkedHashSet<String>();
-		for (List<String> set : sets.get(vocabulary.language)) {
+		for (List<String> set : sets) {
 			for (String ending : set) {
 				String end = ending.equals(NONE) ? "" : ending;
 				if (!word.endsWith(end) || word.length() - end.length() < least) continue;

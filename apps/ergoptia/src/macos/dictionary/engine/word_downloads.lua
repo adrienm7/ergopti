@@ -28,6 +28,17 @@ local LOG = "dictionary.word_downloads"
 --- How many redirects a download follows: a release address, then its storage.
 local REDIRECTS_MOST = 3
 
+-- Draws the menu again, once the menu follows the words that come.
+local _redraw = nil
+
+--- Has the menu drawn again when the languages that wait for their words change. A new start of the menu takes the
+--- place of the one before.
+--- @param redraw function
+function M.follow(redraw)
+	if type(redraw) ~= "function" then error("word downloads: follow needs the menu's redraw", 2) end
+	_redraw = redraw
+end
+
 --- The location of a redirect, or nil.
 local function location_of(headers)
 	for name, value in pairs(type(headers) == "table" and headers or {}) do
@@ -62,6 +73,18 @@ local function fetch(worker)
 	end
 end
 
+--- What each key of the input source in use types, by its W3C code: the letters one hits by mistake are its neighbors.
+local function system_key_text(Json, Paths)
+	local path = Paths.shared("layouts/data/keycodes/physical_keys.json")
+	local keys = Json.decode(assert(FileSystem.read(path), "physical_keys.json missing")).keys
+	local SystemLayout = require("keyboard.adapters.system_layout")
+	return function(code)
+		-- A key that types nothing carries a name (« f1 », « space »), never a letter.
+		local typed = SystemLayout.key(keys[code].hs)
+		return type(typed) == "string" and utf8.len(typed) == 1 and typed or nil
+	end
+end
+
 --- The ports of the word engine shared with the phones on this Mac.
 --- @param data_dir string The shared dictionary data folder.
 --- @return table The ports word_owner.init() takes.
@@ -70,21 +93,25 @@ function M.ports(data_dir)
 	local Crypto = require("core.crypto.crypto")
 	local ConfigPaths = require("settings.engine.paths")
 	local Updater = require("updater.engine")
+	local Timings = require("core.timing.engine.timings")
 	local TimerScheduler = require("core.events.timer_scheduler")
 	local identity = Updater.build_identity()
 	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
 	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
-	local learned_dir = (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/dictionary"
 	local NetworkFailure = require("core.network.engine.failure")
 	local Paths = require("core.fs.engine.paths")
 	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
 	local worker = require("core.network.adapters.managed_http_worker").new({
-		timeout_sec = require("core.timing.engine.timings").ms("adapters", "word_files_timeout_ms") // 1000,
+		timeout_sec = Timings.ms("adapters", "word_files_timeout_ms") // 1000,
 		classify = function(receipt) return contract().classify(receipt, {}) end,
 	})
 	local function defer(fn)
 		local _, committed = TimerScheduler.after(0, fn)
 		if committed ~= true then Logger.error(LOG, "A slice of the words could not be scheduled.") end
+	end
+	local function later(fn)
+		local _, committed = TimerScheduler.after(Timings.ms("adapters", "word_files_retry_ms") / 1000, fn)
+		if committed ~= true then Logger.error(LOG, "The words still missing cannot be asked for again.") end
 	end
 	local function files(arrived)
 		return WordFiles.new({
@@ -108,6 +135,7 @@ function M.ports(data_dir)
 			read = FileSystem.read,
 			write = FileSystem.write,
 			defer = defer,
+			later = later,
 			rename = function(from, to) return os.rename(from, to) end,
 			delete = function(path) return not FileSystem.exists(path) or FileSystem.delete(path) end,
 			arrived = arrived,
@@ -115,18 +143,20 @@ function M.ports(data_dir)
 	end
 	return {
 		shared_dir = data_dir,
-		learned_path = learned_dir .. "/learned_words.txt",
 		read = FileSystem.read,
-		write = function(path, text)
-			if not ConfigPaths.ensure_dir(learned_dir .. "/") then return false end
-			return FileSystem.write(path, text) == true
-		end,
 		decode_json = Json.decode,
 		defer = defer,
+		changed = function()
+			if _redraw ~= nil then _redraw() end
+		end,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
 		files = files,
-		-- The keys of the layout in use are not known to this layer yet: no key is taken for a neighbor.
-		keyboard = function() return nil end,
+		-- The layout the driver emulates, else what the keys of the input source in use type.
+		keyboard = function()
+			local status = require("layouts.engine.registry.emulation").status()
+			return status.active == true and type(status.id) == "string" and status.id or nil
+		end,
+		key_text = system_key_text(Json, Paths),
 	}
 end
 

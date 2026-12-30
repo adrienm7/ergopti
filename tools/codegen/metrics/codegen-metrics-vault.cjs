@@ -31,6 +31,7 @@ const AHK_NAMES = {
 	KL_VAULT_KEY_ID_HEX_LENGTH: 'envelope.key_id_hex_length',
 	KL_VAULT_KEY_BYTES: 'envelope.key_bytes',
 	KL_VAULT_IV_BYTES: 'envelope.iv_bytes',
+	KL_VAULT_MAC_BYTES: 'envelope.mac_bytes',
 	KL_VAULT_RECOVERY_BYTES: 'recovery.bytes',
 	KL_VAULT_ALPHABET: 'recovery.alphabet',
 	KL_VAULT_RECOVERY_CHECK_CONTEXT: 'recovery.check_context',

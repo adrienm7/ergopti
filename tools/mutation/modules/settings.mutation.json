@@ -35,69 +35,6 @@
 	],
 	"equivalents": [
 		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A read word holds at least one character, so the fallback for a missing first letter is never taken."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "not known or cost < known",
-			"replacement": "true",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "-",
-			"replacement": "+",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/init.lua",
-			"source": "if a.score ~= b.score then return a.score > b.score end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
-			"file": "{dictionary.package}/src/common/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
 			"file": "{i18n.package}/src/linux/i18n.lua",
 			"source": "if ra ~= rb then return ra < rb end",
 			"original": "<",
@@ -1933,20 +1870,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "_engine, _available, _excluded = nil, nil, nil",
-			"original": "_engine, _available, _excluded = nil, nil, nil",
-			"replacement": "do end",
-			"reason": "The three values are assigned only after every step that can raise, so they are already nil when a load fails."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "if wanted() then schedule_load() elseif _deps ~= nil then release() end",
-			"original": "_deps ~= nil",
-			"replacement": "true",
-			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
 			"source": "if _deps ~= nil then release() end",
 			"original": "_deps ~= nil",
 			"replacement": "true",
@@ -2374,20 +2297,6 @@
 		},
 		{
 			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
-			"source": "_engine, _available, _excluded = nil, nil, nil",
-			"original": "_engine, _available, _excluded = nil, nil, nil",
-			"replacement": "do end",
-			"reason": "The three values are assigned only after every step that can raise, so they are already nil when a load fails."
-		},
-		{
-			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
-			"source": "if wanted() then schedule_load() elseif _deps ~= nil then release() end",
-			"original": "_deps ~= nil",
-			"replacement": "true",
-			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
-		},
-		{
-			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
 			"source": "if _deps ~= nil then release() end",
 			"original": "_deps ~= nil",
 			"replacement": "true",
@@ -2420,69 +2329,6 @@
 			"original": "entry.kind == \"tap_hold_key\"",
 			"replacement": "true",
 			"reason": "Only tap-hold entries name a key, and reading the report at a nil key gives nil, so another entry adds no value."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A read word holds at least one character, so the fallback for a missing first letter is never taken."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "not known or cost < known",
-			"replacement": "true",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if not known or cost < known then out[word] = cost end",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "One candidate word is reached twice only through a run of equal letters, and both routes then cost the doubled-letter price."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "-",
-			"replacement": "+",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if ch == lower[i - 1] or ch == lower[i + 1] then cost = c.cost_doubled_letter",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Every other position of a run of equal letters builds the same word at the doubled price, and the cheapest cost is kept."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "if a.score ~= b.score then return a.score > b.score end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The line above already separated equal scores, so both scores differ whenever this comparison runs."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/store.lua",
-			"source": "local stop = find(text, \"\\n\", position, true) or (length + 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A newline is no pattern character, and one past the end slices and ends the walk exactly as the next position does."
 		}
 	]
 }

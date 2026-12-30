@@ -715,6 +715,8 @@ do
 			put("shortcuts.engine.star_key_source", { init = noop, on_key = no, cancel_capture = yes })
 			put("hotstrings.engine.repeat_key", { is_enabled = no })
 			put("shortcuts.engine.wrap_on_type", { new = function() return { on_key = no, end_selection_window = yes, on_pointer_down = noop } end })
+			-- The history of copies has its own tests (tests/unit/clipboard/engine/test_history_owner.lua).
+			put("clipboard.engine.history_owner", { start = noop, stop = noop, session_left = noop })
 			put("clipboard.adapters.selection_transaction", { new = function() return { cancel = yes, stop = yes } end })
 			-- The boot arms the payload hint once (arm_transient_hint); no selection read is permitted.
 			put("clipboard.adapters.clipboard", { arm_transient_hint = noop,

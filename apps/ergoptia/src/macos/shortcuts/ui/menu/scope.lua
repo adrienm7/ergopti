@@ -21,6 +21,11 @@ for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY
 	STATE_FIELDS[#STATE_FIELDS + 1] = key
 end
 
+-- [clipboard] belongs to the clipboard history, in the same way.
+local ClipboardHistory = require("clipboard.engine.history_owner")
+local CLIPBOARD_SECTION = require("settings.engine.keys").KEY.CLIPBOARD
+for _, key in pairs(ClipboardHistory.STATE_KEYS) do STATE_FIELDS[#STATE_FIELDS + 1] = key end
+
 -- The rows of the script chords' submenu: their section, and the parameters
 -- of the bindings they dispatch under (shortcuts/engine/script_control.lua
 -- BINDING_PREFIX).
@@ -61,6 +66,31 @@ function M.keyboard_group_rows(slot_ids, binding_id)
 end
 
 local clone = TableUtil.deep_copy
+
+--- Puts a row of CapsWord or of the clipboard history where its owner reads it.
+--- @param row table The scope row: its section and key.
+--- @param value any Its new value.
+--- @param desired table The state being prepared.
+--- @return boolean Whether one of the two owns the row.
+local function own_row(row, value, desired)
+	local path = row.section .. "." .. row.key
+	if row.section == "shortcuts.caps_word.pointer" then
+		desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
+	elseif row.section == "shortcuts.caps_word.keys" then
+		desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
+	elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
+		local flat = Preferences.flat_key_for(path)
+		assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
+		desired[flat] = value
+	elseif row.section == CLIPBOARD_SECTION then
+		local field = ClipboardHistory.STATE_KEYS[path]
+		assert(field ~= nil, "clipboard scope row has no settings owner: " .. row.key)
+		desired[field] = value
+	else
+		return false
+	end
+	return true
+end
 
 --- Creates an atomic scope without publishing a menu command or acquiring a second store.
 --- ScriptControl's boot-owned eventtap posture is preserved independently of its action gate.
@@ -175,6 +205,7 @@ function M.new(options)
 			for _, key in ipairs(STATE_FIELDS) do desired[key] = clone(state[key]) end
 			-- What CapsWord runs is its owner's, as each native posture above is.
 			for key, value in pairs(CapsWordAutoOff.current_values()) do desired[key] = value end
+			for key, value in pairs(ClipboardHistory.current_values()) do desired[key] = value end
 			captured = { native = native, state = desired }
 			return captured
 		end,
@@ -210,19 +241,12 @@ function M.new(options)
 					elseif row.section == require("shortcuts.engine.personal_features").PATH_PREFIX then
 						-- A part's switch is read when it runs: the state is its owner.
 						desired.personal_shortcuts[row.key] = value
-					elseif row.section == "shortcuts.caps_word.pointer" then
-						desired[CapsWordAutoOff.POINTER_KEY][row.key] = value
 					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS
 						or row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCES then
 						-- config.toml is the store of these rows: the sequence adapter reads
 						-- them again once the scope has written it.
 						reload_sequences = true
-					elseif row.section == "shortcuts.caps_word.keys" then
-						desired[CapsWordAutoOff.KEYS_KEY][row.key] = value
-					elseif row.section == require("settings.engine.keys").KEY.SHORTCUTS_CAPS_WORD then
-						local flat = Preferences.flat_key_for(row.section .. "." .. row.key)
-						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
-						desired[flat] = value
+					elseif own_row(row, value, desired) then -- Held by the state of its owner.
 					else error("shortcut scope has no runtime owner: " .. row.section .. "." .. row.key) end
 				end
 			end
@@ -245,6 +269,8 @@ function M.new(options)
 				CapsWordAutoOff.apply_state(captured.state)
 				return false
 			end
+			-- Last: turning the history off forgets it, which nothing could put back.
+			if ClipboardHistory.apply_state(desired) ~= true then return false end
 			set_state(desired)
 			if reload_sequences then
 				require("core.timing.engine.deferred_work").after(0, function()
@@ -255,6 +281,7 @@ function M.new(options)
 		end,
 		restore = function(snapshot)
 			if CapsWordAutoOff.apply_state(snapshot.state) ~= true then return false end
+			if ClipboardHistory.apply_state(snapshot.state) ~= true then return false end
 			if apply_native(snapshot.native) ~= true then return false end
 			set_state(snapshot.state)
 			return true

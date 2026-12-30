@@ -3147,6 +3147,7 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.16.0"
 			},
 			"page": null,
@@ -3154,29 +3155,20 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -3197,13 +3189,157 @@
 				}
 			},
 			"on": {
-				"windows": null,
-				"macos": null,
-				"linux": null,
+				"windows": true,
+				"macos": true,
+				"linux": true,
 				"android": true,
 				"ios": true
 			},
 			"settings": [
+				{
+					"id": "clipboard.history_enabled",
+					"name": {
+						"en": "Keep a history of what is copied",
+						"fr": "Garder un historique de ce qui est copié"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.days",
+					"name": {
+						"en": "Keep the copies for",
+						"fr": "Garder les copies pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.most",
+					"name": {
+						"en": "Number of copies kept",
+						"fr": "Nombre de copies gardées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.longest",
+					"name": {
+						"en": "Longest text kept",
+						"fr": "Texte le plus long gardé"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.heaviest",
+					"name": {
+						"en": "All the texts together",
+						"fr": "Tous les textes ensemble"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.code_minutes",
+					"name": {
+						"en": "Keep the codes received for",
+						"fr": "Garder les codes reçus pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_enabled",
+					"name": {
+						"en": "Keep the copied pictures",
+						"fr": "Garder les images copiées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_most",
+					"name": {
+						"en": "Number of pictures kept",
+						"fr": "Nombre d’images gardées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_days",
+					"name": {
+						"en": "Keep the pictures for",
+						"fr": "Garder les images pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.picture_megabytes",
+					"name": {
+						"en": "Heaviest picture kept",
+						"fr": "Image la plus lourde gardée"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_megabytes",
+					"name": {
+						"en": "All the pictures together",
+						"fr": "Toutes les images ensemble"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.clean_links",
+					"name": {
+						"en": "Paste the links without their trackers",
+						"fr": "Coller les liens sans leurs traceurs"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
 				{
 					"id": "clipDays",
 					"name": {
@@ -3389,7 +3525,7 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. On a phone, they can also be edited, shared and put in order, and one with a name is offered when that name is typed. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, the last screenshot can be offered too.",
 					"keywords": [
 						"clipboard",
 						"copy",
@@ -3400,7 +3536,7 @@
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Sur un téléphone, ils se modifient, se partagent et se rangent aussi, et un texte qui a un nom est proposé quand ce nom est tapé. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, la dernière capture d’écran peut être proposée aussi.",
 					"keywords": [
 						"presse-papiers",
 						"copier",
@@ -4178,31 +4314,29 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "planned",
-					"reason": {
-						"en": "Not on Windows yet.",
-						"fr": "Pas encore sur Windows."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"android": {
@@ -4280,7 +4414,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4291,7 +4425,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -4307,6 +4441,7 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.50.0"
 			},
 			"page": null,
@@ -4314,31 +4449,31 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"android": {
 					"state": "done",
@@ -4364,6 +4499,30 @@
 				"ios": null
 			},
 			"settings": [
+				{
+					"id": "clipboard.sensitive_minutes",
+					"name": {
+						"en": "Keep the sensitive copies for",
+						"fr": "Garder les copies sensibles pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.private_windows",
+					"name": {
+						"en": "Keep what is copied in a private window (as a sensitive copy)",
+						"fr": "Garder ce qui est copié dans une fenêtre privée (comme copie sensible)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
 				{
 					"id": "clipSensitive",
 					"name": {
@@ -4427,7 +4586,7 @@
 				"en": {
 					"name": "Copied passwords, for one hour",
 					"summary": "A copied password stays in the history for one hour, encrypted, then goes away.",
-					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
+					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application. In a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
 					"keywords": [
 						"password",
 						"private",
@@ -4438,7 +4597,7 @@
 				"fr": {
 					"name": "Les mots de passe copiés, pendant une heure",
 					"summary": "Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.",
-					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur le téléphone et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
+					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application. Dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
 					"keywords": [
 						"mot de passe",
 						"privé",
@@ -4454,35 +4613,30 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
+					"state": "impossible",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Linux desktops come with no dictation that a program can start.",
+						"fr": "Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer."
 					},
 					"see": null,
 					"note": null
@@ -4570,8 +4724,8 @@
 			"text": {
 				"en": {
 					"name": "Dictation",
-					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
+					"summary": "What is said aloud is written.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4581,8 +4735,8 @@
 				},
 				"fr": {
 					"name": "Dictée",
-					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
+					"summary": "Ce qui est dit à voix haute s’écrit.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": [
 						"dictée",
 						"voix",
@@ -4598,36 +4752,28 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.30.0"
+				"android": "0.30.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -4684,8 +4830,8 @@
 			"text": {
 				"en": {
 					"name": "GIFs and memes",
-					"summary": "A search in the bar finds a GIF or a meme on the site you choose.",
-					"details": "It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.",
+					"summary": "A search finds a GIF or a meme on the site you choose.",
+					"details": "It is off until it is turned on. Only the words searched leave the device, with its language and, for Klipy on a phone, its country. On a computer, it has its own page: a click copies the picture, ready to paste. GIPHY and Klipy ask for a free key of your own; Imgflip needs none.",
 					"keywords": [
 						"gif",
 						"meme",
@@ -4694,8 +4840,8 @@
 				},
 				"fr": {
 					"name": "GIF et mèmes",
-					"summary": "Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.",
-					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.",
+					"summary": "Une recherche trouve un GIF ou un mème sur le site choisi.",
+					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent l’appareil, avec sa langue et, pour Klipy sur un téléphone, son pays. Sur ordinateur, elle a sa propre page : un clic copie l’image, prête à coller. GIPHY et Klipy demandent une clé personnelle gratuite ; Imgflip n’en demande pas.",
 					"keywords": [
 						"gif",
 						"mème",
@@ -6145,10 +6291,34 @@
 			},
 			"settings": [
 				{
-					"id": "hotstrings.dictionary.autocorrect",
+					"id": "hotstrings.dictionary.correct",
 					"name": {
-						"en": "Correct typos (offline dictionary)",
-						"fr": "Corriger les fautes de frappe (dictionnaire hors ligne)"
+						"en": "Typos and accents",
+						"fr": "Fautes de frappe et accents"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.correct_send",
+					"name": {
+						"en": "Correct the last word before sending (Enter, Tab)",
+						"fr": "Corriger le dernier mot avant l’envoi (Entrée, Tab)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.grammar",
+					"name": {
+						"en": "Correct grammar and conjugation too",
+						"fr": "Corriger aussi la grammaire et la conjugaison"
 					},
 					"systems": [
 						"windows",
@@ -6161,6 +6331,66 @@
 					"name": {
 						"en": "Suggest word completions (Tab)",
 						"fr": "Proposer la fin des mots (Tab)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.learn",
+					"name": {
+						"en": "Learn the words typed",
+						"fr": "Apprendre les mots tapés"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.learn_times",
+					"name": {
+						"en": "Suggest a new word after typing it",
+						"fr": "Proposer un mot nouveau après l’avoir tapé"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.learn_next",
+					"name": {
+						"en": "Suggest the next word too",
+						"fr": "Proposer aussi le mot suivant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.words_bold",
+					"name": {
+						"en": "Boldness",
+						"fr": "Audace"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.words_mild",
+					"name": {
+						"en": "Hide coarse words",
+						"fr": "Masquer les gros mots"
 					},
 					"systems": [
 						"windows",
@@ -6202,7 +6432,7 @@
 				"en": {
 					"name": "Typos corrected offline",
 					"summary": "A dictionary on the computer fixes typing mistakes and offers the end of a word.",
-					"details": "It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed.",
+					"details": "It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.",
 					"example": "bonjuor becomes “bonjour”.",
 					"keywords": [
 						"autocorrect",
@@ -6214,7 +6444,7 @@
 				"fr": {
 					"name": "Fautes de frappe corrigées hors ligne",
 					"summary": "Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots.",
-					"details": "Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés.",
+					"details": "Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Les mots de chaque langue écrite sont téléchargés une fois, et rien de ce qui est tapé n’est envoyé. Il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés, jamais un mot de passe, sauf si ce réglage est coupé.",
 					"example": "bonjuor devient « bonjour ».",
 					"keywords": [
 						"correction",
@@ -6969,36 +7199,28 @@
 			"category": "correcting",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.50.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -7042,9 +7264,9 @@
 			},
 			"text": {
 				"en": {
-					"name": "A button that leaves the text alone",
-					"summary": "One tap in the bar stops the corrections, the automatic capitals and the added spaces.",
-					"details": "Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.",
+					"name": "A switch that leaves the text alone",
+					"summary": "One press stops the corrections, the automatic capitals and the added spaces.",
+					"details": "Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.",
 					"keywords": [
 						"pause",
 						"no autocorrect",
@@ -7052,9 +7274,9 @@
 					]
 				},
 				"fr": {
-					"name": "Un bouton qui laisse le texte tranquille",
-					"summary": "Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
-					"details": "Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.",
+					"name": "Un interrupteur qui laisse le texte tranquille",
+					"summary": "Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
+					"details": "Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.",
 					"keywords": [
 						"pause",
 						"sans correction",
@@ -7473,30 +7695,24 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
+					"state": "planned",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Not on Windows yet.",
+						"fr": "Pas encore sur Windows."
 					},
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"android": {
@@ -7733,30 +7949,24 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
+					"state": "planned",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Not on Windows yet.",
+						"fr": "Pas encore sur Windows."
 					},
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"android": {
@@ -16185,10 +16395,16 @@
 					"version": "2.0.0",
 					"features": [
 						"emojis",
+						"clipboard-history",
 						"hotstring-search",
 						"phone-sums",
+						"learned-words",
+						"sensitive-copies",
+						"dictation",
+						"gif-search",
 						"hotstring-reminder",
 						"typography",
+						"leave-my-text",
 						"home-row-modifiers",
 						"keyboard-map",
 						"keys-per-keyboard",

@@ -440,8 +440,8 @@ Hands needed:
       log holds no « M.start() called while already running », and with Metrics OFF no keystats start follows the
       reload.
 - [ ] <!-- field-point: dictionary_switches_save --> **« Dictionnaire » switches saved (1ce7538f19, 2026-12-08):** in
-      the « Dictionnaire » tray group tick the autocorrection switch, then the completion switch: each stays ticked
-      after a reload, `config.toml` holds `dictionary.autocorrect = true` and `dictionary.completion = true` as dotted
+      the « Dictionnaire » tray group choose the typed correction, then tick the completion switch: each stays chosen
+      after a reload, `config.toml` holds `dictionary.correct = "auto"` and `dictionary.completion = true` as dotted
       lines beside `dictionary.languages` under `[hotstrings]`, and no save is refused with « ambiguous TOML keys ».
 - [ ] <!-- field-point: thumb_one_shot_shift --> **Thumb one-shot Shift after a pause (afc00662af, 2026-12-07):** with
       the thumb key set to the one-shot Shift, tap it, wait 1 s, type « ab » in TextEdit: « Ab » (the Fn flag of
@@ -459,6 +459,14 @@ Hands needed:
       Benchmark the AI runtimes »: the consent dialog lists each pair this Mac runs and why the others cannot, the
       banner shows the progress, a click stops it after the request in flight, and the end dialog opens `report.md`
       under `<logs>/ai-benchmark/` with the MTPLX verdict.
+- [ ] <!-- field-point: words_before_sending --> **The last word corrected before it is sent (words-computers-menus,
+      2026-12-30):** Hotstrings › Dictionary: correction « automatic », « before sending » on, the words of the
+      language downloaded. (1) In Notes, Word, Safari and a chat (Messages or Discord), type `je sius` then Enter: the
+      line sent or left reads « je suis », once, with no letter lost. (2) The same with Tab in a form and with
+      Cmd+Return in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
+      typed again. (4) In a password field, in Terminal and in a code editor: Enter leaves the text as typed. (5) «
+      Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In TextEdit (its own smart quotes off), Pages and Safari, type `L'important,
       c'est le "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the

@@ -291,10 +291,8 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/language_rows.ahk
 #Include ../menu/ui/builder/hotstring_app_rows.ahk
 #Include ../dictionary/menu_rows.ahk
-; No driver file calls the learned words yet: only their stories do (test_learned.ahk).
-#Include ../dictionary/engine/learned.ahk
+; No driver file learns an address: only their stories do (test_learned.ahk).
 #Include ../dictionary/engine/learned_addresses.ahk
-#Include ../dictionary/engine/learned_host.ahk
 #Include ../_generated/features_manifest.ahk
 #Include ../menu/engine/manifest_reader.ahk
 ; Native manifest-built menu rows use the same pure label owner as tray boot.
@@ -337,6 +335,12 @@ global _DefaultLogsDir := _LogsDir
 #Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
 #Include ../hotstrings/ui/hotstring_choice.ahk
+#Include ../clipboard/engine/history.ahk
+#Include ../clipboard/engine/service.ahk
+#Include ../clipboard/engine/store.ahk
+#Include ../clipboard/engine/watcher.ahk
+#Include ../clipboard/engine/runtime.ahk
+#Include ../clipboard/ui/clipboard_history.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -459,6 +463,8 @@ InstallHotstringHooks()
 #Include ../shortcuts/engine/workflows/effects.ahk
 #Include ../shortcuts/engine/workflows/editor_host.ahk
 #Include ../clipboard/adapters/clipboard.ahk
+#Include ../clipboard/adapters/picture.ahk
+#Include ../clipboard/adapters/picture_codec.ahk
 #Include ../diagnostics/engine/field_run/input_probe.ahk
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk
@@ -483,6 +489,7 @@ InstallHotstringHooks()
 #Include ../tray/adapters/menu_font.ahk
 #Include ../core/ui/ui/spotlight/ownership.ahk
 #Include ../core/process/adapters/shell_runner.ahk
+#Include ../core/process/adapters/vendor_program.ahk
 #Include ../../common/shortcuts/data/actions/brightness.ahk
 #Include ../shortcuts/adapters/screen_brightness.ahk
 #Include ../diagnostics/adapters/crash_report_worker.ahk
@@ -864,6 +871,7 @@ _LLM_Deps_State := "ready"
 #Include ../keyboard/engine/keyboard_map.ahk
 #Include ../keyboard/ui/keyboard_map_window.ahk
 #Include ../keyboard/ui/emoji_picker.ahk
+#Include ../keyboard/engine/gifs/window.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk

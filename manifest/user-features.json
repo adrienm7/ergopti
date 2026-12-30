@@ -110,6 +110,11 @@
 			"en": "Has no use in a phone keyboard.",
 			"fr": "N’a pas d’usage dans un clavier de téléphone."
 		},
+		"linux_dictation": {
+			"state": "impossible",
+			"en": "Linux desktops come with no dictation that a program can start.",
+			"fr": "Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer."
+		},
 		"ios_spell_checker": {
 			"state": "impossible",
 			"en": "iOS has its own spell checker, and lets no application add one.",

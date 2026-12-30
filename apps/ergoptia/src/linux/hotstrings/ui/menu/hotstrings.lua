@@ -1155,6 +1155,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
 				disabled_apps = settings.disabled_apps,
+				waiting = require("dictionary.engine.word_owner").waiting(),
 				set_languages = function(list) return dictionary_changed("languages", list) end,
 				set_disabled_apps = function(list) return dictionary_changed(require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 			})
@@ -1791,27 +1792,26 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
-		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
-		-- the manifest hangs its two `feature` rows, then the languages list.
+		-- « Dictionnaire »: its switches and its choices, drawn where the manifest
+		-- hangs their rows, then the languages list.
 		["hotstrings_dictionary"] = function(c)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
-			dictionary_ctx.feature_rows = {}
-			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
-			for _, name in ipairs({ "autocorrect", "completion" }) do
-				local path = DictionarySettings.PATH[name]
-				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
-				dictionary_ctx.feature_rows[path] = function()
-					local checked = DictionarySettings.current()[name] == true
-					return { label = label, checked = checked, action = function()
-						local committed = DictionarySettings.set(name, not checked)
-						if committed then require("menu.ui.builder.feature_notice").feature(label, not checked) end
-						-- Reports a refused write and has the layer follow a committed one.
-						return language_changed(committed)
-					end }
-				end
-			end
+			require("dictionary.engine.menu_rows").own_parts(dictionary_ctx, c)
+			require("dictionary.engine.menu_rows").build(dictionary_ctx, {
+				t = i18n_safe, paths = DictionarySettings.PATH,
+				value = function(name) return DictionarySettings.current()[name] end,
+				set = function(name, value)
+					local committed = DictionarySettings.set(name, value)
+					if committed and type(value) == "boolean" then
+						local entry = require("menu.engine.manifest_reader").find_entry_by_path(DictionarySettings.PATH[name])
+						require("menu.ui.builder.feature_notice").feature(i18n_safe(entry.description_key), value)
+					end
+					-- Reports a refused write and has the layer follow a committed one.
+					return language_changed(committed)
+				end,
+			})
 			return ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, dictionary_ctx, providers)
 		end,
 		["hotstrings_typography"] = function(c)
@@ -2022,10 +2022,22 @@ local function _manifest_hotstring_rows(ctx, config)
 		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
 			return require("hotstrings.ui.hotstring_palette").open()
 		end,
+		[require("settings.engine.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
+			return require("dictionary.engine.learned_words_window").open()
+		end,
+		[require("settings.engine.keys").COMMAND.GIF_SEARCH_OPEN]        = function()
+			return require("keyboard.engine.gifs.window").open()
+		end,
+		-- « Leave my text alone »: the daemon's listener redraws the menu.
+		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
+			require("hotstrings.engine.matcher.quiet_typing").toggle()
+			return true
+		end,
 	}
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end
 	hs_ctx.state_getters["hotstrings_enabled"] = hotstrings_on
+	hs_ctx.state_getters["leave_text_alone_on"] = function() return require("hotstrings.engine.matcher.quiet_typing").is_on() end
 
 	local rows = ManifestMenu.build("hotstrings_menu", "Hotstrings", nil, group_builders, hs_ctx, providers)
 	if not personal_choices_admitted then return nil end

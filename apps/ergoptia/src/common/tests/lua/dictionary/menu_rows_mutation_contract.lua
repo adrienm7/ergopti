@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows Contract (Shared)
 --- DESCRIPTION:
---- The rows macOS and Linux draw for the dictionary group: the two switches,
---- the language list with its summary, and the row that turns the dictionary
+--- The rows macOS and Linux draw for the dictionary group: the switches
+--- and the choices, the language list with its summary, and the row that turns the dictionary
 --- off in the application in front. Every port is a recorder.
 --- ==============================================================================
 
@@ -18,8 +18,11 @@ local LABELS = {
 	["menu.hotstrings.typed_languages_none"] = "aucune",
 	["menu.hotstrings.dictionary.languages"] = "Langues",
 	["menu.hotstrings.dictionary.app_disable"] = "Désactiver dans {1} ici",
-	["menu.hotstrings.dictionary.autocorrect"] = "Corriger",
+	["menu.hotstrings.dictionary.correct_send"] = "Avant l’envoi",
 	["menu.hotstrings.dictionary.completion"] = "Compléter",
+	["menu.hotstrings.dictionary.learn"] = "Apprendre",
+	["menu.hotstrings.dictionary.words_coming"] = "En route : {1}",
+	["menu.hotstrings.dictionary.words_missing"] = "Sans mots : {1}",
 }
 local function t(key) return LABELS[key] or key end
 
@@ -60,72 +63,112 @@ end
 
 -- ===========================
 -- ===========================
--- ======= 2/ Switches =======
+-- === 2/ Switches, choices ==
 -- ===========================
 -- ===========================
 
 
---- Switch options with a recording toggle over `state`.
-local function switches(state, calls)
-	return { t = t, paths = { autocorrect = "path.correct", completion = "path.complete" },
-		checked = function(key) return state[key] end,
-		toggle = function(key, value) calls[#calls + 1] = { key, value }; return "receipt " .. key end }
+-- Every switch of the group under a path of its own, so a row hung on another's shows.
+local PATHS = {}
+for _, name in ipairs(MenuRows.SWITCHES) do PATHS[name] = "path." .. name end
+
+--- Options over `values`, whose writer is recorded.
+local function options(values, calls)
+	local paths = {}
+	for name, path in pairs(PATHS) do paths[name] = path end
+	return { t = t, paths = paths, value = function(name) return values[name] end,
+		set = function(name, value) calls[#calls + 1] = { name, value }; return "receipt " .. name end }
 end
 
---- The two switches.
+--- The renderer's context filled from those options.
+local function filled(values, calls)
+	local ctx = { feature_rows = {}, commands = {}, state_getters = {} }
+	MenuRows.build(ctx, options(values, calls))
+	return ctx
+end
+
+--- The keys of a table, sorted.
+local function keys(map)
+	local names = {}
+	for name in pairs(map) do names[#names + 1] = name end
+	table.sort(names)
+	return names
+end
+
+--- The switches and the choices.
 local function switch_cases()
-	helpers.it("draws each switch with its current state and asks for the opposite", function()
-		local state, calls = { autocorrect = true, completion = false }, {}
-		local rows = MenuRows.feature_rows(switches(state, calls))
-		local paths = {}
-		for path in pairs(rows) do paths[#paths + 1] = path end
-		table.sort(paths)
-		helpers.assert_eq(paths, { "path.complete", "path.correct" })
-
-		local correct, complete = rows["path.correct"](), rows["path.complete"]()
-		helpers.assert_eq({ correct.label, correct.checked }, { "Corriger", true })
+	helpers.it("draws each switch with its current value and asks for the opposite", function()
+		local values, calls = { correct_send = true, completion = false, learn = true }, {}
+		local ctx = filled(values, calls)
+		helpers.assert_eq(keys(ctx.feature_rows), { "path.completion", "path.correct_send", "path.grammar",
+			"path.learn", "path.learn_next", "path.words_mild" })
+		local send, complete = ctx.feature_rows["path.correct_send"](), ctx.feature_rows["path.completion"]()
+		local learn = ctx.feature_rows["path.learn"]()
+		helpers.assert_eq({ send.label, send.checked }, { "Avant l’envoi", true })
 		helpers.assert_eq({ complete.label, complete.checked }, { "Compléter", false })
+		helpers.assert_eq({ learn.label, learn.checked }, { "Apprendre", true })
 		helpers.assert_eq(calls, {}, "drawing changes nothing")
-		helpers.assert_eq(correct.action(), "receipt autocorrect")
+		helpers.assert_eq(send.action(), "receipt correct_send")
 		helpers.assert_eq(complete.action(), "receipt completion")
-		helpers.assert_eq(calls, { { "autocorrect", false }, { "completion", true } })
+		helpers.assert_eq(learn.action(), "receipt learn")
+		helpers.assert_eq(calls, { { "correct_send", false }, { "completion", true }, { "learn", false } })
+		values.completion = true
+		helpers.assert_eq(ctx.feature_rows["path.completion"]().checked, true, "a row reads the value when it is drawn")
 	end)
 
-	helpers.it("reads a switch again each time its row is drawn", function()
-		local state = { autocorrect = false }
-		local rows = MenuRows.feature_rows(switches(state, {}))
-		helpers.assert_eq(rows["path.correct"]().checked, false)
-		state.autocorrect = true
-		helpers.assert_eq(rows["path.correct"]().checked, true)
-	end)
-
-	helpers.it("draws a switch without a boolean state as unchecked", function()
+	helpers.it("draws a switch without a boolean value as unchecked", function()
 		local calls = {}
-		local rows = MenuRows.feature_rows(switches({ autocorrect = "yes" }, calls))
-		local unknown, unset = rows["path.correct"](), rows["path.complete"]()
+		local ctx = filled({ grammar = "yes" }, calls)
+		local unknown, unset = ctx.feature_rows["path.grammar"](), ctx.feature_rows["path.learn_next"]()
 		helpers.assert_eq({ unknown.checked, unset.checked }, { false, false })
 		unknown.action()
-		helpers.assert_eq(calls, { { "autocorrect", true } })
+		helpers.assert_eq(calls, { { "grammar", true } })
 	end)
 
-	helpers.it("refuses switches with a missing or mistyped port", function()
-		for _, port in ipairs({ "checked", "toggle" }) do
+	helpers.it("gives each choice its value in force and saves the one picked", function()
+		local values, calls = { correct = "auto", words_bold = "normal", learn_times = 2 }, {}
+		local ctx = filled(values, calls)
+		helpers.assert_eq(keys(ctx.commands), { "dictionary_correct", "dictionary_learn_times", "dictionary_words_bold" })
+		helpers.assert_eq(keys(ctx.state_getters), { "hotstrings.dictionary.correct",
+			"hotstrings.dictionary.learn_times", "hotstrings.dictionary.words_bold" })
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.correct"](), "auto")
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.learn_times"](), 2)
+		values.correct = "offer"
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.correct"](), "offer")
+		helpers.assert_eq(ctx.commands["dictionary_correct"]("off"), "receipt correct")
+		helpers.assert_eq(ctx.commands["dictionary_learn_times"](5), "receipt learn_times")
+		helpers.assert_eq(calls, { { "correct", "off" }, { "learn_times", 5 } })
+	end)
+
+	helpers.it("keeps what the renderer already knows", function()
+		local own = function() return "own" end
+		local ctx = { feature_rows = { other = own }, commands = { other = own }, state_getters = { other = own } }
+		MenuRows.build(ctx, options({}, {}))
+		for _, field in ipairs({ "feature_rows", "commands", "state_getters" }) do
+			helpers.assert_true(rawequal(ctx[field].other, own), field)
+		end
+	end)
+
+	helpers.it("refuses rows with a missing or mistyped port", function()
+		for _, port in ipairs({ "value", "set" }) do
 			for _, wrong in ipairs({ false, true, {} }) do
-				local opts = switches({}, {})
+				local opts = options({}, {})
 				opts[port] = wrong or nil
-				Fixture.raises(helpers, function() MenuRows.feature_rows(opts) end,
-					"The dictionary switches need their checked and toggle ports.")
+				Fixture.raises(helpers, function()
+					MenuRows.build({ feature_rows = {}, commands = {}, state_getters = {} }, opts)
+				end, "The dictionary rows need their value and set ports.")
 			end
 		end
 	end)
 
-	helpers.it("names the switch without a setting path", function()
-		for _, key in ipairs({ "autocorrect", "completion" }) do
+	helpers.it("names the switch without a path", function()
+		for name in pairs(PATHS) do
 			for _, wrong in ipairs({ false, {} }) do
-				local opts = switches({}, {})
-				opts.paths[key] = wrong or nil
-				Fixture.raises(helpers, function() MenuRows.feature_rows(opts) end,
-					"The dictionary switch " .. key .. " has no setting path.")
+				local opts = options({}, {})
+				opts.paths[name] = wrong or nil
+				Fixture.raises(helpers, function()
+					MenuRows.build({ feature_rows = {}, commands = {}, state_getters = {} }, opts)
+				end, "The dictionary setting " .. name .. " has no path.")
 			end
 		end
 	end)
@@ -145,6 +188,7 @@ end
 --- List options with recording writers.
 local function list(calls, overrides)
 	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, disabled_apps = {},
+		waiting = { coming = {}, missing = {} },
 		label = function(code) return "[" .. code .. "]" end,
 		name = function(code) return code:upper() end,
 		set_languages = function(value) calls[#calls + 1] = { "languages", value }; return "languages saved" end,
@@ -167,6 +211,15 @@ local function list_cases()
 		helpers.assert_eq(rows[1].items[2].action(), "languages saved")
 		helpers.assert_eq(rows[1].items[3].action(), "languages saved")
 		helpers.assert_eq(calls, { { "languages", { "de", "en", "fr" } }, { "languages", { "de" } } })
+	end)
+
+	helpers.it("says, before the application, which languages wait for their words", function()
+		local rows = MenuRows.rows(list({}, { waiting = { coming = { "fr", "de" }, missing = { "sv" } }, app = "app" }))
+		helpers.assert_eq(#rows, 4)
+		helpers.assert_eq(rows[2], { label = "En route : FR, DE", disabled = true })
+		helpers.assert_eq(rows[3], { label = "Sans mots : SV", disabled = true })
+		rows = MenuRows.rows(list({}, { waiting = { coming = {}, missing = { "sv" } } }))
+		helpers.assert_eq({ #rows, rows[2].label }, { 2, "Sans mots : SV" })
 	end)
 
 	helpers.it("summarises one language and none", function()

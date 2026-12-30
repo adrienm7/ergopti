@@ -351,6 +351,7 @@ const ADAPTER_FEATURES = [
 // Today's ui/ windows and files.
 const UI_FEATURES = [
 	['menu', /^(menu|tray_menu)$/],
+	['clipboard', /^clipboard_history$/],
 	['updater', /^(changelog|update_check|download_window|release_notes)$/],
 	['diagnostics', /^(healthcheck|field_check|error_dialog|console_window|log_openers)$/],
 	['settings', /^(config_cleanup|paths_editor|config_dir_picker|reload_refusal)$/],

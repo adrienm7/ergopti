@@ -658,6 +658,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/dictionary/data/coarse_words.json",
+			"from": ["{dictionary.package}/_generated/common/data/coarse_words.json"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/dictionary/engine/words/data/unicode_classes.lua",
 			"from": ["{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua"],
 			"generated": true
@@ -670,6 +675,16 @@
 		{
 			"to": "{ergoptia.windows}/dictionary/engine/learned_addresses.ahk",
 			"from": ["{dictionary.package}/_generated/windows/engine/learned_addresses.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned_share.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned_share.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/written.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/written.ahk"],
 			"generated": true
 		},
 		{
@@ -798,6 +813,22 @@
 		{
 			"to": "{ergoptia.windows}/settings/engine/backup",
 			"from": ["{backup.package}/src/windows"]
+		},
+		{
+			"to": "{ergoptia.shared}/clipboard/clipboard.json",
+			"from": ["{clipboard.package}/catalog/common/clipboard.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/clipboard/engine",
+			"from": ["{clipboard.package}/src/common"]
+		},
+		{
+			"to": "{lab.ui}/clipboard_history",
+			"from": ["{clipboard.package}/src/web/clipboard_history"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/clipboard/history_vectors.json",
+			"from": ["{clipboard.package}/tests/common/unit/history_vectors.json"]
 		},
 		{
 			"to": "{ergoptia.windows}/clipboard",

@@ -1,9 +1,10 @@
 {
-	"description": "What learned words, pairs and addresses do (learned.lua), replayed by the shared Lua on macOS and Linux, by the AutoHotkey and by the Java generated from it. Each story begins with an empty memory and the limits below. A step does something, or asks and compares; a line break in a kept text is written « / ». keep happens on day 20 and most is how many suggestions are asked for.",
+	"description": "What learned words, pairs, addresses and the file of words do (learned.lua, learned_addresses.lua, learned_share.lua), replayed by the shared Lua on macOS and Linux, by the AutoHotkey and by the Java generated from it. Each story begins with an empty memory and the limits below. A step does something, or asks and compares; a line break in a kept text or a file is written « / », a tab « → » and a carriage return « ␍ ». keep and bring happen on day 20, a word without a count was typed « usual » times and most is how many suggestions are asked for.",
 	"format": "learned-vectors",
 	"version": 1,
 	"most": 3,
 	"keep_day": 20,
+	"usual": 5,
 	"domains": ["gmail.com", "orange.fr", "outlook.fr"],
 	"limits": {
 		"times": 2,
@@ -1077,6 +1078,610 @@
 					"ask": "following",
 					"value": "Un",
 					"answer": ["chat"]
+				}
+			]
+		},
+		{
+			"name": "the words kept are written, those not proposed yet too, then those never to propose",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 14
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "wibbly",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "gadget",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 3
+				},
+				{
+					"do": "never",
+					"value": "machin"
+				},
+				{
+					"do": "never",
+					"value": "gadget"
+				},
+				{
+					"ask": "text",
+					"value": "",
+					"answer": ["# learned words, version 1/Zorblax→14/wibbly→1/!gadget/!machin/"]
+				}
+			]
+		},
+		{
+			"name": "a file enters an empty memory and is written back alike",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/Zorblax→14/wibbly→1/!machin/",
+					"answer": ["", "2", "0", "1", "0", "0", "0"]
+				},
+				{
+					"ask": "text",
+					"value": "",
+					"answer": ["# learned words, version 1/Zorblax→14/wibbly→1/!machin/"]
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": ["learned words 1/word 14 20 Zorblax/word 1 20 wibbly/never machin"]
+				}
+			]
+		},
+		{
+			"name": "a merge keeps the larger count and the day of what was here",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "zorblax",
+					"starts_sentence": false,
+					"day": 3,
+					"times": 5
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "wibbly",
+					"starts_sentence": false,
+					"day": 4,
+					"times": 2
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "gadget",
+					"starts_sentence": false,
+					"day": 5,
+					"times": 7
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/zorblax→9/wibbly→1/gadget→7/",
+					"answer": ["", "0", "1", "0", "2", "0", "0"]
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": ["learned words 1/word 9 3 zorblax/word 7 5 gadget/word 2 4 wibbly"]
+				}
+			]
+		},
+		{
+			"name": "the same file brings nothing the second time",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/zorblax→9/!machin/",
+					"answer": ["", "1", "0", "1", "0", "0", "0"]
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/zorblax→9/!machin/",
+					"answer": ["", "0", "0", "0", "2", "0", "0"]
+				}
+			]
+		},
+		{
+			"name": "a word never to propose here stays so, and one proposed here stays proposed",
+			"steps": [
+				{
+					"do": "never",
+					"value": "machin"
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "Zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 4
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "wibbly",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/Machin→900000/!ZORBLAX/!wibbly/",
+					"answer": ["", "0", "0", "1", "2", "0", "0"]
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": ["Zorblax"]
+				},
+				{
+					"ask": "never",
+					"value": "",
+					"answer": ["machin", "wibbly"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["2 0"]
+				}
+			]
+		},
+		{
+			"name": "in one file, never wins over the count, whatever the capitals",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/Zorblax→30/!zorblax/",
+					"answer": ["", "0", "0", "1", "0", "0", "0"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["0 0"]
+				}
+			]
+		},
+		{
+			"name": "a word twice in a file has its larger count",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/zorblax→3/zorblax→8/zorblax→5/",
+					"answer": ["", "1", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": ["learned words 1/word 8 20 zorblax"]
+				}
+			]
+		},
+		{
+			"name": "a full memory takes the most typed words first and forgets nothing",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "locala",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "localb",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "localc",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "locald",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "locale",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "localf",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "localg",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "localh",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/rare→2/often→9/usual→5/",
+					"answer": ["", "2", "0", "0", "0", "0", "1"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["10 0"]
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": ["often", "usual"]
+				}
+			]
+		},
+		{
+			"name": "a list without its first line is read with patience",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "zorblax/wibbly→3//gadget→many/widget→0/two words→4/",
+					"answer": ["", "4", "0", "0", "0", "1", "0"]
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": [
+						"learned words 1/word 5 20 gadget/word 5 20 widget/word 5 20 zorblax/word 3 20 wibbly"
+					]
+				}
+			]
+		},
+		{
+			"name": "a file with its first line needs counts it can read, and may say more after them",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/zorblax/wibbly→3→fr/# a remark/gadget→many/widget→0/gizmo→1000000/",
+					"answer": ["", "2", "0", "0", "0", "3", "0"]
+				},
+				{
+					"ask": "save",
+					"value": "",
+					"answer": ["learned words 1/word 5 20 zorblax/word 3 20 wibbly"]
+				}
+			]
+		},
+		{
+			"name": "what is no word is left out and counted",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/ab→3/ab1c→3/a,bc→3/«été»→3/-tiret→3/’tis→3/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa→3/zor blax→3/!no no/!x/naïf→3/arc-en-ciel→3/aujourd'hui→3/Ελλάδα→3/",
+					"answer": ["", "4", "0", "0", "0", "10", "0"]
+				}
+			]
+		},
+		{
+			"name": "the ends of lines of Windows, the mark of its Notepad and spaces at the end change nothing",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "﻿# learned words, version 1␍/zorblax→3 ␍/!machin ␍/␍/",
+					"answer": ["", "1", "0", "1", "0", "0", "0"]
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["zorblax"]
+				},
+				{
+					"ask": "never",
+					"value": "",
+					"answer": ["machin"]
+				}
+			]
+		},
+		{
+			"name": "a later version is refused whole",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 2/wibbly→3/",
+					"answer": ["newer", "0", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version one/wibbly→3/",
+					"answer": ["newer", "0", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["1 0"]
+				}
+			]
+		},
+		{
+			"name": "a file without a word is refused",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "",
+					"answer": ["empty", "0", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/",
+					"answer": ["empty", "0", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "bring",
+					"value": "12/34/",
+					"answer": ["empty", "0", "0", "0", "0", "2", "0"]
+				}
+			]
+		},
+		{
+			"name": "a word never to propose is told in any text, after an apostrophe too",
+			"steps": [
+				{
+					"do": "never",
+					"value": "machin"
+				},
+				{
+					"ask": "bring",
+					"value": "!Aujourd'hui",
+					"answer": ["", "0", "0", "1", "0", "0", "0"]
+				},
+				{
+					"ask": "proposes",
+					"value": "Machin",
+					"answer": ["false"]
+				},
+				{
+					"ask": "proposes",
+					"value": "le machin",
+					"answer": ["false"]
+				},
+				{
+					"ask": "proposes",
+					"value": "l’MACHIN",
+					"answer": ["false"]
+				},
+				{
+					"ask": "proposes",
+					"value": "d'machin",
+					"answer": ["false"]
+				},
+				{
+					"ask": "proposes",
+					"value": "machine",
+					"answer": ["true"]
+				},
+				{
+					"ask": "proposes",
+					"value": "aujourd’hui",
+					"answer": ["false"]
+				},
+				{
+					"ask": "proposes",
+					"value": "hui",
+					"answer": ["true"]
+				},
+				{
+					"do": "allow",
+					"value": "MACHIN"
+				},
+				{
+					"ask": "proposes",
+					"value": "machin",
+					"answer": ["true"]
+				},
+				{
+					"do": "allow",
+					"value": "machin"
+				},
+				{
+					"ask": "never",
+					"value": "",
+					"answer": ["aujourd’hui"]
+				}
+			]
+		},
+		{
+			"name": "a word never to propose keeps its count, and is shown again once allowed",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 4
+				},
+				{
+					"do": "never",
+					"value": "zorblax"
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": []
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["zorblax"]
+				},
+				{
+					"do": "reload",
+					"value": ""
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": []
+				},
+				{
+					"do": "allow",
+					"value": "zorblax"
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": ["zorblax"]
+				}
+			]
+		},
+		{
+			"name": "two spellings of one word are two entries, each with its count: a keyboard without capitals lowers a file before it reads it",
+			"steps": [
+				{
+					"ask": "bring",
+					"value": "# learned words, version 1/Maïwenn→14/maïwenn→3/",
+					"answer": ["", "2", "0", "0", "0", "0", "0"]
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": ["Maïwenn", "maïwenn"]
+				}
+			]
+		},
+		{
+			"name": "a file can be read where the words are not kept, and says what is wrong with it",
+			"steps": [
+				{
+					"ask": "read",
+					"value": "# learned words, version 1/Maïwenn→14/maïwenn→3/maïwenn→14/!machin/ab1c→2/",
+					"answer": ["", "2", "1", "1"]
+				},
+				{
+					"ask": "read",
+					"value": "# learned words, version 2/zorblax/",
+					"answer": ["newer", "0", "0", "0"]
+				},
+				{
+					"ask": "read",
+					"value": "",
+					"answer": ["empty", "0", "0", "0"]
+				},
+				{
+					"ask": "size",
+					"value": "",
+					"answer": ["0 0"]
+				}
+			]
+		},
+		{
+			"name": "a sign stuck to a word is no remark: the line is refused and counted",
+			"steps": [
+				{
+					"ask": "read",
+					"value": "# a remark/#/#hashtag/!!machin/!#machin/zorblax/",
+					"answer": ["", "1", "0", "3"]
+				}
+			]
+		},
+		{
+			"name": "a word is banned by the user, whether it was typed or not, until it is allowed or added again",
+			"steps": [
+				{
+					"do": "restore",
+					"before": "",
+					"word": "zorblax",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 4
+				},
+				{
+					"ask": "ban",
+					"value": "ZORBLAX",
+					"answer": ["true"]
+				},
+				{
+					"ask": "ban",
+					"value": "machin",
+					"answer": ["true"]
+				},
+				{
+					"ask": "ban",
+					"value": "two words",
+					"answer": ["false"]
+				},
+				{
+					"ask": "ban",
+					"value": "ab",
+					"answer": ["false"]
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": []
+				},
+				{
+					"ask": "never",
+					"value": "",
+					"answer": ["machin", "zorblax"]
+				},
+				{
+					"ask": "text",
+					"value": "",
+					"answer": ["# learned words, version 1/!machin/!zorblax/"]
+				},
+				{
+					"do": "allow",
+					"value": "Zorblax"
+				},
+				{
+					"ask": "shown",
+					"value": "",
+					"answer": ["zorblax"]
 				}
 			]
 		}

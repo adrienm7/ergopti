@@ -72,9 +72,10 @@ end
 --- @param listed table The decoded word_downloads.json.
 --- @param version string|nil The release version that runs, nil for a build no release published.
 --- @param defer function(fn) Runs fn on a later turn of the daemon's loop.
+--- @param later function(fn) Runs fn once, when a failed download may be asked for again.
 --- @param arrived function(code) Told once the words of a language are in place.
 --- @return table word_files object
-function M.files(listed, version, defer, arrived)
+function M.files(listed, version, defer, later, arrived)
 	local Paths = require("settings.engine.paths")
 	local FileDigest = require("core.fs.adapters.file_digest")
 	local ShellRunner = require("core.process.adapters.shell_runner")
@@ -99,6 +100,7 @@ function M.files(listed, version, defer, arrived)
 		read = FileSystem.read,
 		write = FileSystem.write,
 		defer = defer,
+		later = later,
 		rename = require("core.fs.engine.no_replace_move").move,
 		delete = function(path)
 			return not FileSystem.exists(path) or FileSystem.delete(path)

@@ -36,11 +36,9 @@
  * keeps the hardcoded Windows sizes honest.
  *
  * COVERAGE IS DERIVED FROM THE MANIFEST, NOT FROM A HAND-WRITTEN LIST:
- * The per-driver maps below used to BE the coverage, so an app absent from them
- * was silently unguarded — and four were. That is how the macOS healthcheck came
- * to open at 700x600 while Windows opened the same diagnostic at the manifest's
- * 740x560: exactly the drift this file exists to prevent, in a window nobody had
- * listed. Every app id in the manifest must now be either checked on a driver or
+ * The per-driver maps below used to BE the coverage, so four apps absent from
+ * them were unguarded, and the macOS healthcheck opened at 700x600 while Windows
+ * opened it at the manifest's 740x560. Every app id in the manifest must now be either checked on a driver or
  * named in that driver's EXCLUSIONS with a written reason, and an exclusion for
  * an app that no longer exists fails too, so the list cannot rot.
  * ==============================================================================
@@ -248,8 +246,11 @@ const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
+	clipboard_history: 'clipboard/ui/clipboard_history.lua',
 	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
+	learned_words: 'dictionary/engine/learned_words_window.lua',
+	gif_search: 'keyboard/engine/gifs/window.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
@@ -412,7 +413,10 @@ const WINDOWS_APPS = {
 	emulation_picker: hosted('layouts/ui/emulation_picker.ahk', '"emulation_picker"'),
 	hotstring_palette: hosted('hotstrings/ui/hotstring_palette.ahk', '"hotstring_palette"'),
 	emoji_picker: hosted('keyboard/ui/emoji_picker.ahk', '"emoji_picker"'),
+	clipboard_history: hosted('clipboard/ui/clipboard_history.ahk', '"clipboard_history"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
+	learned_words: hosted('dictionary/engine/learned_words_window.ahk', '"learned_words"'),
+	gif_search: hosted('keyboard/engine/gifs/window.ahk', 'WindowApp.GIF_SEARCH'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',
 		'"shortcut_sequences_editor"'

@@ -8,42 +8,42 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk",
 			"symbol": "HSE_TryRepeatKey(MagicKey)",
-			"sha256": "1e2ef5b675bf95e03af7d88bdf742551b3bad6bb18a3f816857e546f65606a63"
+			"sha256": "2b7004566ce5f11ce313cbf9932d98e8a78369467184df05d2c78776032c41d9"
 		},
 		{
 			"id": "windows-control",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "ed86e9c1e5c1f7e120d18099b254a5f0826926c7ec1ab90abccb21e43930e683"
+			"sha256": "8e37997b94c351c772a7a23a71b4b143c52a47ff0d31af1895faf300b917bcb9"
 		},
 		{
 			"id": "windows-undo",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "8a4f95db7974dceac6b426bf25e563c2f0d02aa871168abc48ffec4787943775"
+			"sha256": "03bb04c7b6045821b93189501bd3df43f6c904d3359722439c24eb79bd6c220b"
 		},
 		{
 			"id": "macos-repeat",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.try_repeat_feature",
-			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+			"sha256": "ec3556bbdaadd556162396d9dd98a25f34b417b0896a1ea7af9d6edac4546fe6"
 		},
 		{
 			"id": "macos-control",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "hotstrings.shortcut_resets_word",
-			"sha256": "f73adf8abff637b4620413224dce10eb6a4be98a450d3dd34bde1241ac341dcc"
+			"sha256": "66a15ae5c6c3fccd4cab98ad8e64f50993bb1292e11380b7a16f34164297175c"
 		},
 		{
 			"id": "macos-undo",
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua",
 			"symbol": "function M.undo_on_backspace",
-			"sha256": "d9cbfc94880486b2b7cd31406433df6dd126fa1860dcfdfe7df093903205c405"
+			"sha256": "ec3556bbdaadd556162396d9dd98a25f34b417b0896a1ea7af9d6edac4546fe6"
 		},
 		{
 			"id": "linux-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "b7e6aaa51bef42d91b282789e331de514640fde21c272a9676b3c0932afbcfd8"
+			"sha256": "3720ebb6c157a60b02fc156cbff32367db53a124a1de4c2825c4e13e4c464608"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -78,7 +78,7 @@
 			"platform": "macos",
 			"file": "apps/ergoptia/src/macos/hotstrings/engine/expander/init.lua",
 			"symbol": "local chars = e:getCharacters(false)",
-			"sha256": "f73adf8abff637b4620413224dce10eb6a4be98a450d3dd34bde1241ac341dcc"
+			"sha256": "66a15ae5c6c3fccd4cab98ad8e64f50993bb1292e11380b7a16f34164297175c"
 		},
 		{
 			"id": "linux-dead-capture",

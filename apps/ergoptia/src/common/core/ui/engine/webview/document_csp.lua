@@ -15,7 +15,9 @@
 ---    module's policy is the only one published.
 --- 2. No remote execution or connection: scripts are inline only, network
 ---    access is limited to the local files the page reads (locale JSON).
---- 3. Nonce mode: a page that renders remote content authorizes exactly the
+--- 3. Pictures of the web only where a page is made of them: it says so on its
+---    <html> tag (data-remote-pictures), and gets nothing else of the network.
+--- 4. Nonce mode: a page that renders remote content authorizes exactly the
 ---    scripts the driver generated, through a per-document nonce.
 ---
 --- This module is PURE Lua — no driver imports, no io/network, no OS calls.
@@ -28,6 +30,7 @@ local META_PATTERN = '<meta%s+[^>]-http%-equiv%s*=%s*["\']Content%-Security%-Pol
 local META_OPENING = "<meta"
 local SCRIPT_OPENING = "<script"
 local SCRIPT_PATTERN = "<script[^>]*>"
+local REMOTE_PICTURES_PATTERN = "<html[^>]-%sdata%-remote%-pictures[%s>]"
 local NONCE_PATTERN = "^[%w+/=_-]+$"
 
 
@@ -42,11 +45,12 @@ local NONCE_PATTERN = "^[%w+/=_-]+$"
 
 --- Builds the policy text for one script source list.
 --- @param script_sources string CSP source expression for script-src.
+--- @param remote_pictures boolean|nil True lets the page show pictures over HTTPS.
 --- @return string
-function M.policy(script_sources)
+function M.policy(script_sources, remote_pictures)
 	return "default-src 'none'; base-uri 'none'; connect-src 'self' file:; "
 		.. "font-src 'self' data:; form-action 'none'; frame-src 'none'; "
-		.. "img-src 'self' data: blob: file:; media-src 'none'; object-src 'none'; "
+		.. "img-src 'self' data: blob: file:" .. (remote_pictures and " https:" or "") .. "; media-src 'none'; object-src 'none'; "
 		.. "script-src " .. script_sources .. "; style-src 'unsafe-inline'; worker-src 'none'"
 end
 
@@ -108,7 +112,8 @@ function M.apply(html, nonce)
 		end)
 		script_sources = "'nonce-" .. nonce .. "'"
 	end
-	local meta = '<meta http-equiv="Content-Security-Policy" content="' .. M.policy(script_sources) .. '" />'
+	local meta = '<meta http-equiv="Content-Security-Policy" content="' .. M.policy(script_sources, html:find(REMOTE_PICTURES_PATTERN) ~= nil)
+		.. '" />'
 	rewritten = rewritten:gsub("(<head[^>]*>)", function(tag)
 		return tag .. meta
 	end, 1)

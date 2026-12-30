@@ -1,0 +1,597 @@
+{
+	"_comment": "The phone keyboards and the computers read this file: Android compiles it in, the others read it. What the history of copies keeps. A copy its application marks as sensitive, and one made in a password field, leaves after sensitiveMs and is only written encrypted; a pinned one never expires. The lists in minutes are the choices for these, for the codes and for the passwords typed: 0 keeps none, -1 as long as any other copy. A count of 0 days keeps everything, -1 nothing. meaning names these numbers, which no setting measures with. No code with the spaces around it reaches codeLongest. Sizes are in characters, times in milliseconds. A code leaves after codeMs, and the oldest copies once there are more than most (one of counts, as the user chose), or more characters than heaviest. pictures are those copied in other applications, kept unless the user turns it off: weights are in bytes, and the oldest leave once there are too many or they weigh too much together. joins are what stands between several copies pasted together. parts are what a longer copy may hold and is offered alone, the first ones first; the group « it » of a pattern is the part when it has one. trackers are the parameters of a link that only tell who follows whom: everywhere, or on the sites named; a name that ends with « * » stands for all that begin so, and a site that ends with « .* » for each of its countries. paths are such texts inside an address, redirects the pages that only lead to the address they carry. Written by hand; what pays the author of a link stays, as that is their choice.",
+	"days": [
+		{
+			"count": -1,
+			"name": "Désactivé"
+		},
+		{
+			"count": 1,
+			"name": "1 jour"
+		},
+		{
+			"count": 7,
+			"name": "1 semaine"
+		},
+		{
+			"count": 30,
+			"name": "1 mois"
+		},
+		{
+			"count": 365,
+			"name": "1 an"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"meaning": {
+		"nothing": -1,
+		"likeOthers": -1,
+		"never": 0,
+		"unlimited": 0
+	},
+	"codeLongest": 64,
+	"usualDays": 30,
+	"longest": 100000,
+	"freshMs": 60000,
+	"codeMs": 3600000,
+	"sensitiveMs": 3600000,
+	"codeMinutes": [
+		{
+			"count": 1,
+			"name": "1 minute"
+		},
+		{
+			"count": 10,
+			"name": "10 minutes"
+		},
+		{
+			"count": 60,
+			"name": "1 heure"
+		},
+		{
+			"count": 1440,
+			"name": "1 jour"
+		},
+		{
+			"count": 10080,
+			"name": "1 semaine"
+		},
+		{
+			"count": -1,
+			"name": "Comme les autres copies"
+		}
+	],
+	"sensitiveMinutes": [
+		{
+			"count": 0,
+			"name": "Jamais gardées"
+		},
+		{
+			"count": 1,
+			"name": "1 minute"
+		},
+		{
+			"count": 10,
+			"name": "10 minutes"
+		},
+		{
+			"count": 60,
+			"name": "1 heure"
+		},
+		{
+			"count": 1440,
+			"name": "1 jour"
+		},
+		{
+			"count": 10080,
+			"name": "1 semaine"
+		},
+		{
+			"count": -1,
+			"name": "Comme les autres copies"
+		}
+	],
+	"typedMinutes": [
+		{
+			"count": 0,
+			"name": "Désactivé"
+		},
+		{
+			"count": 1,
+			"name": "1 minute"
+		},
+		{
+			"count": 10,
+			"name": "10 minutes"
+		},
+		{
+			"count": 60,
+			"name": "1 heure"
+		},
+		{
+			"count": 1440,
+			"name": "1 jour"
+		},
+		{
+			"count": 10080,
+			"name": "1 semaine"
+		}
+	],
+	"most": 1000,
+	"heaviest": 4000000,
+	"counts": [
+		{
+			"count": 200,
+			"name": "200"
+		},
+		{
+			"count": 1000,
+			"name": "1 000"
+		},
+		{
+			"count": 5000,
+			"name": "5 000"
+		},
+		{
+			"count": 10000,
+			"name": "10 000"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"lengths": [
+		{
+			"count": 10000,
+			"name": "10 000 lettres"
+		},
+		{
+			"count": 100000,
+			"name": "100 000 lettres"
+		},
+		{
+			"count": 500000,
+			"name": "500 000 lettres"
+		}
+	],
+	"weights": [
+		{
+			"count": 1000000,
+			"name": "1 million de lettres"
+		},
+		{
+			"count": 4000000,
+			"name": "4 millions de lettres"
+		},
+		{
+			"count": 10000000,
+			"name": "10 millions de lettres"
+		}
+	],
+	"thumbnail": {
+		"timesSmaller": 4,
+		"jpegQuality": 85
+	},
+	"pictures": {
+		"usualCount": 50,
+		"usualDays": 7,
+		"heaviest": 16777216,
+		"heaviestTogether": 268435456,
+		"thumbnailSide": 512
+	},
+	"pictureCounts": [
+		{
+			"count": 10,
+			"name": "10"
+		},
+		{
+			"count": 50,
+			"name": "50"
+		},
+		{
+			"count": 200,
+			"name": "200"
+		},
+		{
+			"count": 500,
+			"name": "500"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"pictureDays": [
+		{
+			"count": 1,
+			"name": "1 jour"
+		},
+		{
+			"count": 7,
+			"name": "1 semaine"
+		},
+		{
+			"count": 30,
+			"name": "1 mois"
+		},
+		{
+			"count": 365,
+			"name": "1 an"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"pictureSizes": [
+		{
+			"count": 4,
+			"name": "4 Mo"
+		},
+		{
+			"count": 16,
+			"name": "16 Mo"
+		},
+		{
+			"count": 64,
+			"name": "64 Mo"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"pictureTotals": [
+		{
+			"count": 64,
+			"name": "64 Mo"
+		},
+		{
+			"count": 256,
+			"name": "256 Mo"
+		},
+		{
+			"count": 1024,
+			"name": "1 Go"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"styles": [
+		{
+			"id": "cards",
+			"name": "Cartes"
+		},
+		{
+			"id": "lines",
+			"name": "Liste compacte"
+		},
+		{
+			"id": "days",
+			"name": "Par jour"
+		}
+	],
+	"joins": [
+		{
+			"id": "line",
+			"name": "Une par ligne",
+			"text": "\n"
+		},
+		{
+			"id": "blank",
+			"name": "Une ligne vide entre deux",
+			"text": "\n\n"
+		},
+		{
+			"id": "space",
+			"name": "Séparées par une espace",
+			"text": " "
+		},
+		{
+			"id": "comma",
+			"name": "Séparées par une virgule",
+			"text": ", "
+		},
+		{
+			"id": "none",
+			"name": "Collées sans rien entre elles",
+			"text": ""
+		}
+	],
+	"longestName": 40,
+	"recognizedUpTo": 2000,
+	"kinds": {
+		"text": {
+			"name": "Texte"
+		},
+		"link": {
+			"name": "Lien",
+			"pattern": "(?i)(?:https?://|www\\.)\\S+"
+		},
+		"mail": {
+			"name": "Adresse e-mail",
+			"pattern": "(?i)(?:mailto:)?[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+"
+		},
+		"color": {
+			"name": "Couleur",
+			"pattern": "#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})"
+		},
+		"code": {
+			"name": "Code",
+			"pattern": "\\d{4,8}|\\d{3}[ -]\\d{3}"
+		},
+		"picture": {
+			"name": "Capture d’écran"
+		},
+		"image": {
+			"name": "Image"
+		},
+		"phone": {
+			"name": "Téléphone"
+		},
+		"date": {
+			"name": "Date"
+		},
+		"amount": {
+			"name": "Montant"
+		}
+	},
+	"parts": [
+		{
+			"kind": "link",
+			"pattern": "(?i)(?:https?://|\\bwww\\.)[^\\s<>\"«»]*[^\\s<>\"«».,;:!?…'’)\\]]"
+		},
+		{
+			"kind": "mail",
+			"pattern": "(?i)(?<![\\w.+-])[\\w.+-]*[\\w+-]@[a-z0-9-]+(?:\\.[a-z0-9-]+)+"
+		},
+		{
+			"kind": "code",
+			"pattern": "(?i)\\b(?:codes?(?! postal)|otp|pin|mot de passe|password|passcode)\\b[^\\d\\n]{0,40}?(?<![\\d.,/+-])(?<it>\\d{4,8}|\\d{3}[ -]\\d{3})(?![\\d/]|[.,]\\d|[ -]\\d)"
+		},
+		{
+			"kind": "code",
+			"pattern": "(?i)(?<![\\d.,/+-])(?<it>\\d{4,8}|\\d{3}[ -]\\d{3}) (?:est|is) (?:votre|your)\\b"
+		},
+		{
+			"kind": "phone",
+			"pattern": "(?<![\\w.,/+-])(?:(?:\\+|00)\\d{1,3}[ .\\u00a0\\u202f-]?(?:\\(0\\)[ .\\u00a0\\u202f-]?)?\\d(?:[ .\\u00a0\\u202f-]?\\d){6,11}|0[1-9](?:[ .\\u00a0\\u202f-]?\\d{2}){4})(?![\\w/]|[.,-]\\d)"
+		},
+		{
+			"kind": "date",
+			"pattern": "(?i)(?<![\\d./-])(?:\\d{1,2}([/.-])\\d{1,2}\\1(?:\\d{4}|\\d{2})|\\d{4}-\\d{2}-\\d{2}|(?:(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag),? )?(?:1er|1[º°]|\\d{1,2}) (?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|dicembre|januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)(?: \\d{4})?|(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag),? (?:de[nmr] )?)?\\d{1,2}\\. ?(?:januar|jänner|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(?: \\d{4})?|(?:(?:lunes|martes|miércoles|jueves|viernes|sábado|domingo|(?:segunda|terça|quarta|quinta|sexta)(?:-feira)?),? )?(?:1\\.?[ºo°]|\\d{1,2}) de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre|janeiro|fevereiro|março|maio|junho|julho|setembro|outubro|novembro|dezembro)(?: del? \\d{4})?|(?:\\d{1,2} )?(?:january|february|march|april|may|june|july|august|september|october|november|december) (?:\\d{1,2}(?:, \\d{4})?|\\d{4}))(?![\\w/]|[.-]\\d)"
+		},
+		{
+			"kind": "amount",
+			"pattern": "(?i)(?<![\\w.,])(?:[€$£] ?\\d{1,3}(?:[ ,.\\u00a0\\u202f]?\\d{3})*(?:[.,]\\d{1,2})?|\\d{1,3}(?:[ .\\u00a0\\u202f]?\\d{3})*(?:[.,]\\d{1,2})?[ \\u00a0\\u202f]?(?:€|\\$|£|(?:euros?|eur|usd|gbp|chf)\\b))(?!\\w)"
+		}
+	],
+	"partsMost": 6,
+	"partsUpTo": 5000,
+	"trackers": {
+		"everywhere": [
+			"utm_*",
+			"fbclid",
+			"gclid",
+			"gclsrc",
+			"gbraid",
+			"wbraid",
+			"dclid",
+			"gad_source",
+			"gad_campaignid",
+			"srsltid",
+			"msclkid",
+			"yclid",
+			"ysclid",
+			"twclid",
+			"ttclid",
+			"li_fat_id",
+			"igshid",
+			"igsh",
+			"epik",
+			"mc_cid",
+			"mc_eid",
+			"mkt_tok",
+			"_hsenc",
+			"_hsmi",
+			"__hstc",
+			"__hssc",
+			"__hsfp",
+			"hsctatracking",
+			"vero_id",
+			"vero_conv",
+			"oly_anon_id",
+			"oly_enc_id",
+			"wickedid",
+			"rb_clickid",
+			"s_cid",
+			"_openstat",
+			"at_medium",
+			"at_campaign",
+			"at_custom*",
+			"pk_campaign",
+			"pk_kwd",
+			"pk_keyword",
+			"pk_source",
+			"pk_medium",
+			"pk_content",
+			"pk_cid",
+			"piwik_*",
+			"mtm_*",
+			"matomo_*",
+			"ml_subscriber",
+			"ml_subscriber_hash",
+			"ncid",
+			"ns_campaign",
+			"ns_source",
+			"ns_mchannel",
+			"ns_linkname",
+			"ns_fee",
+			"xtor",
+			"wt_mc",
+			"__twitter_impression",
+			"wt.mc_id",
+			"_ga",
+			"_gl"
+		],
+		"sites": [
+			{
+				"site": "youtube.com",
+				"names": ["si", "pp", "feature", "embeds_referring_euri", "source_ve_path"]
+			},
+			{
+				"site": "youtu.be",
+				"names": ["si", "pp", "feature"]
+			},
+			{
+				"site": "spotify.com",
+				"names": ["si", "nd", "_branch_match_id"]
+			},
+			{
+				"site": "twitter.com",
+				"names": ["s", "t", "ref_src", "ref_url"]
+			},
+			{
+				"site": "x.com",
+				"names": ["s", "t", "ref_src", "ref_url"]
+			},
+			{
+				"site": "facebook.com",
+				"names": ["mibextid", "rdid", "__tn__", "__cft__*", "__xts__*", "ref", "refsrc", "fref"]
+			},
+			{
+				"site": "tiktok.com",
+				"names": [
+					"_r",
+					"_t",
+					"is_from_webapp",
+					"sender_device",
+					"share_app_id",
+					"share_link_id",
+					"tt_from",
+					"u_code",
+					"web_id"
+				]
+			},
+			{
+				"site": "linkedin.com",
+				"names": ["trk", "trackingid", "lipi", "licu", "refid", "midtoken", "midsig", "rcm"]
+			},
+			{
+				"site": "reddit.com",
+				"names": ["share_id", "ref", "ref_source", "rdt"]
+			},
+			{
+				"site": "amazon.*",
+				"names": [
+					"ref",
+					"ref_*",
+					"pd_rd_*",
+					"pf_rd_*",
+					"_encoding",
+					"qid",
+					"sprefix",
+					"crid",
+					"dib",
+					"dib_tag",
+					"content-id",
+					"social_share"
+				]
+			},
+			{
+				"site": "ebay.*",
+				"names": ["_trkparms", "_trksid", "amdata"]
+			},
+			{
+				"site": "aliexpress.*",
+				"names": [
+					"spm",
+					"scm",
+					"algo_pvid",
+					"algo_expid",
+					"pdp_npi",
+					"curpagelogid",
+					"gatewayadapt",
+					"utparam-url"
+				]
+			},
+			{
+				"site": "google.*",
+				"names": [
+					"ved",
+					"ei",
+					"sei",
+					"sca_esv",
+					"sca_upv",
+					"gs_lp",
+					"gs_lcrp",
+					"gs_lcp",
+					"sclient",
+					"aqs",
+					"sourceid",
+					"oq",
+					"uact",
+					"bih",
+					"biw",
+					"dpr"
+				]
+			},
+			{
+				"site": "bing.com",
+				"names": ["cvid", "form", "sk", "sp", "ghc", "qs", "pq", "sc"]
+			},
+			{
+				"site": "medium.com",
+				"names": ["source"]
+			},
+			{
+				"site": "substack.com",
+				"names": ["r", "triedredirect", "showwelcomeonshare"]
+			}
+		],
+		"paths": [
+			{
+				"site": "amazon.*",
+				"pattern": "/ref=[^/?#]*"
+			}
+		],
+		"redirects": [
+			{
+				"site": "google.*",
+				"path": "/url",
+				"names": ["q", "url"]
+			},
+			{
+				"site": "youtube.com",
+				"path": "/redirect",
+				"names": ["q"]
+			},
+			{
+				"site": "l.facebook.com",
+				"path": "/l.php",
+				"names": ["u"]
+			},
+			{
+				"site": "lm.facebook.com",
+				"path": "/l.php",
+				"names": ["u"]
+			},
+			{
+				"site": "l.instagram.com",
+				"path": "/",
+				"names": ["u"]
+			},
+			{
+				"site": "linkedin.com",
+				"path": "/safety/go",
+				"names": ["url"]
+			}
+		]
+	}
+}

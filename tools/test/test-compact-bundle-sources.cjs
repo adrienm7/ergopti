@@ -32,7 +32,8 @@ const postcss = require('postcss');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { compactSource } = require('../build/compact-bundle-sources.cjs');
+const { compactSource, leftOut } = require('../build/compact-bundle-sources.cjs');
+const { compactLua } = require('../build/compact-lua-payload.cjs');
 
 const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
 const MANIFEST_REL = repoPaths.rel('tools.build', 'windows_bundle_manifest.json');
@@ -84,7 +85,33 @@ function readToml(source) {
 	};
 }
 
-const READERS = { '.js': readScript, '.css': readStyle, '.toml': readToml };
+/**
+ * A Lua module; test-compact-lua-payload.cjs compares the chunks each one compiles to.
+ * @param {string} source
+ * @returns {{tokens: object, comments: string[]}} It, read.
+ */
+function readLua(source) {
+	return { tokens: { code: compactLua(source), lines: source.split('\n').length }, comments: [] };
+}
+
+/**
+ * A locale file; the texts a package leaves out are named by bundle-texts.json,
+ * which test-bundle-texts.cjs judges.
+ * @param {string} source
+ * @returns {{tokens: object, comments: string[]}} It, read.
+ */
+function readLocale(source) {
+	const texts = Object.entries(JSON.parse(source)).filter(([key]) => !leftOut(key, 'windows'));
+	return { tokens: texts, comments: [] };
+}
+
+const READERS = {
+	'.js': readScript,
+	'.json': readLocale,
+	'.css': readStyle,
+	'.lua': readLua,
+	'.toml': readToml
+};
 
 /**
  * What a compacted source lost beside its comments.
@@ -120,17 +147,27 @@ for (const [file, source, expected] of [
 	['a.js', "d('// kept', `/* kept */`, /\\/\\*/);", "d('// kept', `/* kept */`, /\\/\\*/);"],
 	['a.js', '// Copyright Someone\n// All rights reserved\ne();', null],
 	['a.js', '// Copyright Someone\n\n// a note\nf();', '// Copyright Someone\n\n \nf();'],
+	[
+		'a.json',
+		'{"linux_shell.a": "x", "mlx.b": "y", "mlx.use_ollama": "é"}',
+		'{\n\t"mlx.use_ollama": "é"\n}\n'
+	],
 	['a.css', 'a { b: c; /* note */ }', 'a { b: c;   }'],
 	['a.css', 'a::before { content: "/* kept */"; }', null],
 	['a.css', '/* SPDX-License-Identifier: OFL-1.1 */\na { b: c; }', null],
+	['a.lua', 'a() -- note\nb("-- kept")\n', 'a()\nb("-- kept")\n'],
 	['a.toml', '# note\na = 1 # kept\n', ' \na = 1 # kept\n'],
 	['a.toml', '# Licence CC BY\na = "# kept"\n', null]
 ]) {
-	assert.equal(compactSource(file, source), expected ?? source, JSON.stringify(source));
+	assert.equal(compactSource(file, source, 'windows'), expected ?? source, JSON.stringify(source));
 }
-assert.throws(() => compactSource('a.toml', 'a = """\n# text\n"""\n'), /a\.toml: .*multi-line/);
-assert.throws(() => compactSource('a.js', 'a('), /a\.js: /);
-assert.throws(() => compactSource('a.html', ''), /no compactor/);
+assert.throws(
+	() => compactSource('a.toml', 'a = """\n# text\n"""\n', 'windows'),
+	/a\.toml: .*multi-line/
+);
+assert.throws(() => compactSource('a.js', 'a(', 'windows'), /a\.js: /);
+assert.throws(() => compactSource('a.js', '', 'phone'), /unknown system/);
+assert.throws(() => compactSource('a.html', '', 'windows'), /no compactor/);
 
 // The reader reports each loss it exists for.
 for (const [file, before, after] of [
@@ -171,7 +208,7 @@ let before = 0;
 let after = 0;
 const problems = compacted.flatMap((file) => {
 	const source = fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
-	const result = compactSource(file, source);
+	const result = compactSource(file, source, 'windows');
 	before += Buffer.byteLength(source);
 	after += Buffer.byteLength(result);
 	return losses(file, source, result);
@@ -212,6 +249,48 @@ try {
 	}
 } finally {
 	fs.rmSync(fixture, { recursive: true, force: true });
+}
+
+// ============================================
+// ============================================
+// ======= 4/ The macOS and Linux trees =======
+// ============================================
+// ============================================
+
+const COMPACTOR = repoPaths.abs('tools.build', 'compact-bundle-sources.cjs');
+const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-compact-tree-'));
+try {
+	const note = '# note\na = 1\n';
+	const files = {
+		'ui/a.js': ['// note\na();\n', ' \na();\n'],
+		'ui/vendor/b.js': ['// note\nb();\n', null],
+		'settings/data/c.toml': [note, ' \na = 1\n'],
+		// The user reads this one as an example of their own files.
+		'hotstrings/data/d.toml': [note, null]
+	};
+	for (const [name, [text]] of Object.entries(files)) {
+		fs.mkdirSync(path.dirname(path.join(staged, name)), { recursive: true });
+		fs.writeFileSync(path.join(staged, name), text);
+	}
+	const run = (...args) =>
+		spawnSync(process.execPath, [COMPACTOR, 'linux', '--tree', ...args], { encoding: 'utf8' });
+	assert.equal(run(staged).status, 0);
+	for (const [name, [text, expected]] of Object.entries(files))
+		assert.equal(fs.readFileSync(path.join(staged, name), 'utf8'), expected ?? text, name);
+	assert.match(run(path.join(staged, 'hotstrings', 'data')).stderr, /names no file/);
+	assert.match(run(repoPaths.abs('ergoptia.shared')).stderr, /Refusing to compact tracked/);
+	assert.equal(run().status, 2);
+} finally {
+	fs.rmSync(staged, { recursive: true, force: true });
+}
+// Each package that ships the shared tree asks for it, before anything seals or packs it.
+for (const [file, next] of [
+	[repoPaths.abs('tools.build', 'build_macos_app.sh'), 'write_build_stamp.sh" write'],
+	[repoPaths.abs('github', 'actions', 'build-linux', 'action.yml'), 'appimage-oldest-lts.sh build']
+]) {
+	const text = fs.readFileSync(file, 'utf8');
+	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? (?:linux|macos) --tree \S/m);
+	assert.ok(asked > 0 && asked < text.indexOf(next), `${file} ships its pages with their comments`);
 }
 
 console.log(

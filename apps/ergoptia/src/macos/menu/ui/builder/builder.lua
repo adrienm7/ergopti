@@ -512,9 +512,6 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			end
 			return toggle_hotstrings_master()
 		end,
-		-- The quick search over the hotstrings: a search window, so it opens
-		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one
@@ -529,6 +526,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end
 	hs_ctx.state_getters["hotstrings_enabled"] = function() return master_on end
+	require("menu.ui.builder.typing_tools").add(hs_ctx)
 
 	-- The title's red dot (maintainer, 2026-11-25), read again live by the
 	-- watch: a typing event tap the watchdog cannot re-enable leaves every
@@ -588,7 +586,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	}
 
 	local group_builders = {
-		-- « Dictionnaire »: its two switches and its list row (dictionary/menu_rows.lua)
+		-- « Dictionnaire »: its switches, its choices and its list row (dictionary/menu_rows.lua)
 		["hotstrings_dictionary"] = function() return require("dictionary.menu_rows").group(ctx, ManifestMenu) end,
 		["hotstrings_typography"] = function()
 			return require("hotstrings.ui.menu.typography_rows").group(ctx, ManifestMenu)

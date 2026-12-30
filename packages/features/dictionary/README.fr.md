@@ -8,11 +8,11 @@ Des listes de mots en sept langues, pour vérifier, compléter et prédire des m
 
 ## Rôle
 
-<!-- translates: c4e5799b9231 -->
+<!-- translates: 25db8158e439 -->
 
 Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la
-main et avant les prédictions de l’IA. Il remet un accent oublié, corrige une lettre mal tapée et propose le mot
-le plus fréquent qui commence par les lettres déjà tapées. Il ne change jamais un mot qui existe dans une langue
+main et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du
+mot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue
 que l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception
 (`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.
 
@@ -25,13 +25,15 @@ dans l’application, avec le menu.
 
 ## API publique
 
-<!-- translates: 8ba65bf6ffcb -->
+<!-- translates: c7c8ba8ea1a7 -->
 
-Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les
-langues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est
-`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque
-pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
-applications où l’utilisateur ne veut aucune correction.
+Les ordinateurs utilisent le moteur des téléphones, qui se trouve dans `src/common/engine/words/` et répond comme
+Android. Le module `src/common/engine/word_owner.lua` télécharge et charge les mots des langues écrites. Le moteur ne
+répond rien tant qu’ils ne sont pas tous là. macOS et Linux l’exécutent dans leur propre Lua. Windows
+l’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).
+Le point d’entrée public, `src/common/engine/init.lua`, donne les langues qui ont des mots et les applications exclues.
+La couche de chaque pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les
+hotstrings, et jamais dans les applications où l’utilisateur ne veut aucune correction.
 
 `src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot
 suivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de
@@ -47,17 +49,17 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 8a26e85e4db7 -->
+<!-- translates: 4a21a881229c -->
 
-- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
-  les trois pilotes.
+- `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
+  façon de les compter.
 - `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et
   Swift.
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
-- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La
-  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
-  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.
+- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les
+  reçoit : elles servent à construire les fichiers de mots d’une version. La commande
+  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.
 - `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à
   l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.
 - `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande
@@ -85,9 +87,9 @@ s’exécutent sur son propre système.
 
 ## Comment ajouter…
 
-<!-- translates: e1b500b0d674 -->
+<!-- translates: ea5c5e395e55 -->
 
 - Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à
   `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.
-- Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans
-  `tests/common/unit/dictionary_vectors.json`.
+- Une règle : modifier d’abord `src/android/engine/`, puis `src/common/engine/words/` et `src/ios/engine/`, avec ses cas
+  dans `tests/android/unit/context.cases.json`.

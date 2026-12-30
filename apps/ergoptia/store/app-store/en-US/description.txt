@@ -28,7 +28,7 @@ CORRECTIONS
 • Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. French and English only.
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
-• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
+• A switch that leaves the text alone: One press stops the corrections, the automatic capitals and the added spaces.
 
 STATISTICS
 • Typing statistics: The speed and the mistakes are measured, on the device only.

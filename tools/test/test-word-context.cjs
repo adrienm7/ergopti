@@ -112,7 +112,8 @@ function checkLearned(jvm) {
 			learned.domains.join(','),
 			...['times', 'shortest', 'longest', 'most_words', 'most_pairs', 'most_addresses'].map(
 				(name) => String(learned.limits[name])
-			)
+			),
+			String(learned.usual)
 		],
 		`${steps.map(({ line }) => line).join('\n')}\n`
 	).split(/\r?\n/);

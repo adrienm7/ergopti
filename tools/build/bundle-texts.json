@@ -1,0 +1,49 @@
+{
+	"description": "Interface texts only some systems read. compact-bundle-sources.cjs leaves each family out of the locale files of the packages named by left_out_of; keep names the keys, or the beginnings of keys, that another system reads all the same. test-bundle-texts.cjs proves that no file of those packages names a text left out.",
+	"families": [
+		{
+			"prefix": "linux_shell.",
+			"left_out_of": ["linux", "macos", "windows"],
+			"reason": "The sentences of the Linux installer, which reads its own copy (linux/_generated/shell_messages)."
+		},
+		{
+			"prefix": "karabiner.",
+			"left_out_of": ["linux", "windows"],
+			"keep": ["karabiner.install_progress."],
+			"reason": "The keyboard runtime of the Mac; its installation names are shared with the download window."
+		},
+		{
+			"prefix": "mlx.",
+			"left_out_of": ["linux", "windows"],
+			"keep": ["mlx.download_cancelled", "mlx.hf_login_title", "mlx.use_ollama"],
+			"reason": "The AI models of Apple chips."
+		},
+		{
+			"prefix": "permission_dialog.",
+			"left_out_of": ["linux", "windows"],
+			"keep": ["permission_dialog.window_title"],
+			"reason": "The permissions macOS asks for."
+		},
+		{
+			"prefix": "permission_assistant.",
+			"left_out_of": ["linux", "windows"],
+			"keep": ["permission_assistant.restart_button"],
+			"reason": "The permissions macOS asks for."
+		},
+		{
+			"prefix": "python.",
+			"left_out_of": ["linux", "windows"],
+			"reason": "The Python environment of the AI models of Apple chips."
+		},
+		{
+			"prefix": "ai_benchmark.",
+			"left_out_of": ["windows"],
+			"reason": "Windows has no comparison of the AI models."
+		},
+		{
+			"prefix": "input_probe.",
+			"left_out_of": ["linux", "macos"],
+			"reason": "The keyboard question of the Windows field run."
+		}
+	]
+}

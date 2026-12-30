@@ -1,0 +1,361 @@
+{
+	"comment": "The page contract of the GIF search, replayed by macOS and Linux (session.lua) and by Windows (window.ahk). Each step is one page message; \"reply\" is what the next state holds, false when nothing is answered; \"ready\" lists the sites that may be asked. \"seal\" is what the key store answers and \"sealed\" what it was given; \"save\": false is a file that cannot be written; \"fetch\" is the address asked and the site's answer. A step sends the session's own token unless it names one. The language is French.",
+	"steps": [
+		{
+			"why": "the search is off, and Imgflip answers without a key",
+			"send": "ready",
+			"reply": {
+				"on": false,
+				"safe": true,
+				"site": "imgflip"
+			},
+			"ready": ["imgflip"]
+		},
+		{
+			"why": "nothing is asked while it is off",
+			"send": {
+				"action": "search",
+				"site": "imgflip",
+				"words": "",
+				"number": 1
+			},
+			"reply": false
+		},
+		{
+			"why": "no picture is taken while it is off",
+			"send": {
+				"action": "take",
+				"address": "https://i.example/a.gif",
+				"number": 1
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "turn",
+				"on": true
+			},
+			"reply": {
+				"on": true
+			},
+			"saved": {
+				"on": true,
+				"safe": true,
+				"site": "",
+				"keys": {}
+			}
+		},
+		{
+			"send": {
+				"action": "turn",
+				"on": "yes"
+			},
+			"reply": false
+		},
+		{
+			"why": "Imgflip never gets the words",
+			"send": {
+				"action": "search",
+				"site": "imgflip",
+				"words": "été",
+				"number": 2
+			},
+			"fetch": {
+				"address": "https://api.imgflip.com/get_memes?type=image,gif",
+				"status": 200,
+				"body": "{}"
+			},
+			"reply": {
+				"answer": {
+					"number": 2,
+					"status": 200,
+					"body": "{}"
+				}
+			}
+		},
+		{
+			"why": "a site without its key is not asked",
+			"send": {
+				"action": "search",
+				"site": "giphy",
+				"words": "cat",
+				"number": 3
+			},
+			"reply": false
+		},
+		{
+			"why": "a key the store refuses is not kept",
+			"send": {
+				"action": "key",
+				"site": "giphy",
+				"key": "abc"
+			},
+			"seal": false,
+			"reply": {
+				"notice": "key_refused"
+			},
+			"ready": ["imgflip"]
+		},
+		{
+			"send": {
+				"action": "key",
+				"site": "giphy",
+				"key": "  a b/c \n"
+			},
+			"seal": "stored:giphy",
+			"sealed": ["giphy", "a b/c"],
+			"reply": {
+				"notice": "key_kept"
+			},
+			"ready": ["giphy", "imgflip"],
+			"saved": {
+				"on": true,
+				"safe": true,
+				"site": "",
+				"keys": {
+					"giphy": "stored:giphy"
+				}
+			}
+		},
+		{
+			"send": {
+				"action": "site",
+				"site": "giphy"
+			},
+			"reply": {
+				"site": "giphy"
+			},
+			"saved": {
+				"on": true,
+				"safe": true,
+				"site": "giphy",
+				"keys": {
+					"giphy": "stored:giphy"
+				}
+			}
+		},
+		{
+			"send": {
+				"action": "site",
+				"site": "unknown"
+			},
+			"reply": false
+		},
+		{
+			"why": "what is liked now, when nothing is asked",
+			"send": {
+				"action": "search",
+				"site": "giphy",
+				"words": "",
+				"number": 4
+			},
+			"fetch": {
+				"address": "https://api.giphy.com/v1/gifs/trending?api_key=a%20b%2Fc&limit=30&rating=g",
+				"status": 200,
+				"body": "[]"
+			},
+			"reply": {
+				"answer": {
+					"number": 4,
+					"status": 200,
+					"body": "[]"
+				}
+			}
+		},
+		{
+			"why": "the words are encoded",
+			"send": {
+				"action": "search",
+				"site": "giphy",
+				"words": "été & 100%",
+				"number": 5
+			},
+			"fetch": {
+				"address": "https://api.giphy.com/v1/gifs/search?q=%C3%A9t%C3%A9%20%26%20100%25&lang=fr&api_key=a%20b%2Fc&limit=30&rating=g",
+				"status": 401,
+				"body": "refused"
+			},
+			"reply": {
+				"answer": {
+					"number": 5,
+					"status": 401,
+					"body": ""
+				}
+			}
+		},
+		{
+			"send": {
+				"action": "safe",
+				"on": false
+			},
+			"reply": {
+				"safe": false
+			},
+			"saved": {
+				"on": true,
+				"safe": false,
+				"site": "giphy",
+				"keys": {
+					"giphy": "stored:giphy"
+				}
+			}
+		},
+		{
+			"send": {
+				"action": "search",
+				"site": "giphy",
+				"words": "",
+				"number": 6
+			},
+			"fetch": {
+				"address": "https://api.giphy.com/v1/gifs/trending?api_key=a%20b%2Fc&limit=30&rating=pg-13",
+				"status": 0,
+				"body": ""
+			},
+			"reply": {
+				"answer": {
+					"number": 6,
+					"status": 0,
+					"body": ""
+				}
+			}
+		},
+		{
+			"why": "one key serves the two searches of Klipy",
+			"send": {
+				"action": "key",
+				"site": "klipy_meme",
+				"key": "kk"
+			},
+			"seal": "stored:klipy",
+			"sealed": ["klipy", "kk"],
+			"reply": {
+				"notice": "key_kept"
+			},
+			"ready": ["klipy_gif", "klipy_meme", "giphy", "imgflip"]
+		},
+		{
+			"send": {
+				"action": "search",
+				"site": "klipy_gif",
+				"words": "cat",
+				"number": 7
+			},
+			"fetch": {
+				"address": "https://api.klipy.com/api/v1/kk/gifs/search?q=cat&per_page=30&content_filter=low",
+				"status": 429,
+				"body": ""
+			},
+			"reply": {
+				"answer": {
+					"number": 7,
+					"status": 429,
+					"body": ""
+				}
+			}
+		},
+		{
+			"send": {
+				"action": "visit",
+				"site": "giphy",
+				"page": "key"
+			},
+			"visit": "https://developers.giphy.com/dashboard",
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "visit",
+				"site": "imgflip",
+				"page": "home"
+			},
+			"visit": "https://imgflip.com",
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "visit",
+				"site": "imgflip",
+				"page": "key"
+			},
+			"reply": false
+		},
+		{
+			"why": "only HTTPS",
+			"send": {
+				"action": "take",
+				"address": "http://i.example/a.gif",
+				"number": 8
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "take",
+				"address": "file:///etc/passwd",
+				"number": 8
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "key",
+				"site": "giphy",
+				"key": ""
+			},
+			"erased": "stored:giphy",
+			"reply": {
+				"notice": "key_removed"
+			},
+			"ready": ["klipy_gif", "klipy_meme", "imgflip"]
+		},
+		{
+			"why": "Imgflip takes no key",
+			"send": {
+				"action": "key",
+				"site": "imgflip",
+				"key": "x"
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "turn",
+				"on": false
+			},
+			"save": false,
+			"reply": {
+				"on": false,
+				"notice": "not_kept"
+			}
+		},
+		{
+			"send": {
+				"action": "turn",
+				"on": true,
+				"session": "another"
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "unknown"
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "cancel",
+				"session": "another"
+			},
+			"reply": false
+		},
+		{
+			"send": {
+				"action": "cancel"
+			},
+			"close": true,
+			"reply": false
+		}
+	]
+}
