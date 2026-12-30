@@ -1212,6 +1212,14 @@ complex_key_delay_multiplier = 2
 # _shared/hotstrings/engine/matcher/collisions.lua M.DEFAULT_LIMIT.
 collision_report_items = 3
 
+# How many signs of one trigger (« , » « . » « ' ») are also read in the forms the
+# French Shift level gives them. The forms multiply with each sign, up to five
+# each: with more signs than this, only the trigger as it is written is read. A
+# plain count, not a duration.
+# AHK: hotstrings/engine/matcher/builder.ahk GenerateUppercaseVariants. The Lua,
+# web, Android and iOS engines hold a copy the single-source test pins to it.
+shifted_signs_per_trigger = 4
+
 # How long after a complex keystroke the widening still carries to the next one:
 # the lag between releasing Shift and pressing the next key. Beyond it the
 # bonus is dropped so it cannot stretch an expansion on an unrelated key.

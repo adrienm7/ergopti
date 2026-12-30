@@ -96,6 +96,10 @@ global _DriverDir := _AppDir . "\windows"
 
 #Include ../../core/ui/engine/window_utils.ahk
 #Include ../../core/text/engine/utils.ahk
+; The shared registry, as boot loads it: the engine reads its limits there.
+#Include ../../core/text/engine/toml/helpers.ahk
+#Include ../../core/timing/engine/config.ahk
+TimingsLoadShared(_SharedDir)
 #Include ../../hotstrings/engine/matcher/engine.ahk
 #Include ../../hotstrings/engine/matcher/engine_main.ahk
 ; The dispatcher asks it for the space after the magic key, off by default.

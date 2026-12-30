@@ -53,6 +53,8 @@ public final class Hotstrings {
 		",": ["\u{202F}:", "\u{202F};", "\u{00A0}:", "\u{00A0};"],
 		".": ["\u{202F}:", "\u{00A0}:"],
 	]
+	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
+	private static let mostShiftedSigns = 4
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
 	/// The fewest letters that call for suggestions.
 	private static let shortest = 2
@@ -93,19 +95,22 @@ public final class Hotstrings {
 		if flags.isDisjoint(with: [.fixedOutput, .sameCase]) { addShifted(entry) }
 	}
 
-	/// The capital forms of a trigger whose signs are shifted; `output` answers for the signs typed as they are.
+	/// The capital forms of a trigger with a sign shifted; `output` answers for the signs all typed as they are.
 	private func addShifted(_ entry: Entry) {
 		let scalars = Array(entry.lower.unicodeScalars)
-		guard let first = scalars.first, scalars.contains(where: { Hotstrings.shifted[$0] != nil }) else { return }
+		let signs = scalars.filter { Hotstrings.shifted[$0] != nil }.count
+		guard let first = scalars.first, signs > 0 else { return }
 		let rest = String(entry.lower.unicodeScalars.dropFirst())
 		// The Title form of a same text is placed first, so it wins.
 		for sign in Hotstrings.shifted[first] ?? [] { addForm(of: entry, sign + rest, Casing.title(entry.output)) }
+		guard signs <= Hotstrings.mostShiftedSigns else { return }
 		var uppers = [""]
 		for scalar in scalars {
-			let typed = Hotstrings.shifted[scalar] ?? [Casing.upper(String(scalar))]
+			let typed = (Hotstrings.shifted[scalar] ?? []) + [Casing.upper(String(scalar))]
 			uppers = uppers.flatMap { beginning in typed.map { beginning + $0 } }
 		}
-		for upper in uppers { addForm(of: entry, upper, Casing.upper(entry.output)) }
+		// The last form has every sign as it is.
+		for upper in uppers.dropLast() { addForm(of: entry, upper, Casing.upper(entry.output)) }
 	}
 
 	private func addForm(of entry: Entry, _ trigger: String, _ output: String) {

@@ -58,6 +58,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	const NNBSP = ' ';
 	// The Ergopti Shift level of these signs is a no-break space and a sign
 	// (core/text/engine/utils_core.lua UPPER_TRIGGERS): a trigger's capital form.
+	const MAX_SHIFTED_SIGNS = 4;
 	const UPPER_TRIGGER_SIGNS = Object.freeze({
 		"'": [NNBSP + '?', NBSP + '?'],
 		',': [NNBSP + ':', NNBSP + ';', NBSP + ':', NBSP + ';'],
@@ -119,16 +120,15 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		return Array.from(s, lowerChar).join('');
 	}
 
-	/** utils_core.lua trig_upper: every capital form, the signs shifted, then as they are. */
+	/** utils_core.lua trig_upper: every capital form, each sign shifted or as it is. */
 	function trigUpper(s) {
+		const signs = Array.from(s).filter((c) => UPPER_TRIGGER_SIGNS[c]).length;
 		let results = [''];
 		for (const c of s) {
-			const forms = UPPER_TRIGGER_SIGNS[c] || [upperChar(c)];
-			const next = [];
-			for (const r of results) for (const f of forms) next.push(r + f);
-			results = next;
+			const shifted = signs <= MAX_SHIFTED_SIGNS ? UPPER_TRIGGER_SIGNS[c] || [] : [];
+			results = results.flatMap((r) => [...shifted, upperChar(c)].map((f) => r + f));
 		}
-		return Array.from(s).some((c) => UPPER_TRIGGER_SIGNS[c]) ? [...results, replUpper(s)] : results;
+		return results;
 	}
 
 	/**
