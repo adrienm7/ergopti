@@ -92,6 +92,7 @@ helpers.describe("the language packs", function()
 	--- Boots over a user copy `fr_own` and three bundled packs, two of them routed.
 	local function boot()
 		local seen = {}
+		local loaded = require(PUBLISHER).loaded
 		seen.world = World.booted({ dirs = { [OWN] = { "a.toml" } },
 			files = { [OWN .. "_index.toml"] = "i", [OWN .. "fr/own.toml"] = "x",
 				[BUNDLED .. "fr/plain.toml"] = "x", [BUNDLED .. "fr/routed.toml"] = "x",
@@ -102,7 +103,7 @@ helpers.describe("the language packs", function()
 				end },
 				[EXPANDER] = { get_sections = function() return { { name = "one" } } end },
 				[LIVE] = { init = function(ports) seen.live = ports return true end },
-				[PUBLISHER] = { publish = function(judge) seen.judge = judge return true end },
+				[PUBLISHER] = { loaded = loaded, publish = function(judge) seen.judge = judge return true end },
 				[PACKS] = {
 					route = function(name, own)
 						if name == "fr_replaced" then return "/ext/replaced.toml" end

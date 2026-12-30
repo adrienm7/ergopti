@@ -222,9 +222,10 @@ helpers.describe("choice catalogue", function()
 	local function judge(options)
 		options = options or {}
 		local published
+		local loaded = require("hotstrings.engine.matcher.choice_catalogue").loaded
 		local world = boot({ dirs = { [OWN] = options.own or {}, [BUNDLED] = { "a.toml", "routed.toml",
 			"replaced.toml" } }, modules = {
-			["hotstrings.engine.matcher.choice_catalogue"] = { publish = function(fn)
+			["hotstrings.engine.matcher.choice_catalogue"] = { loaded = loaded, publish = function(fn)
 				published = fn
 				return true
 			end },
