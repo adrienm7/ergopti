@@ -1496,8 +1496,6 @@ _LayMgrWeb_BuiltinVariantSnapshot(Path) {
 		; The recent layouts a selection moves its layout to the head of: a list in
 		; another shape is outdated, read as none and replaced by the selection.
 		Recents := _TOML_DocumentLookup(Document, StrSplit(ConfigKey.LAYOUT_EMULATED_LAYOUT_RECENTS, "."))
-		if Recents["blocked"]
-			return Snapshot
 		Snapshot["recents"] := Recents["found"] && EmulationRecents_IsValid(Recents["value"]) ? Recents["value"] : []
 		Snapshot["valid"] := _TOML_WriteSourceMatches(Path, Snapshot["presence"], Snapshot["content"])
 	} catch {

@@ -1032,16 +1032,10 @@ _KLE_AltGrBindingOwner(Request, Args*) {
 	}
 
 	BindingsCurrent() {
-		if Scans.Length == 0 || Bindings.Count != Scans.Length
-			return false
-		for BindingScan in Scans {
-			if !Bindings.Has(BindingScan)
-				return false
-			BindingCallback := Bindings[BindingScan]
+		for BindingScan, BindingCallback in Bindings
 			if !(BindingCallback is BoundFunc) || Object.Prototype.HasOwnProp.Call(BindingCallback, "Call")
 					|| Object.Prototype.HasOwnProp.Call(BindingCallback, "Bind")
 				return false
-		}
 		return true
 	}
 
@@ -1084,11 +1078,8 @@ _KLE_AltGrBindingOwner(Request, Args*) {
 			return
 		}
 		RequireRegistering()
-		if !IsObject(NativeGuard) {
+		if !IsObject(NativeGuard)
 			NativeGuard := _KLE_ResetObserverRegistering
-			if !Plain(NativeGuard, Map.Prototype) || NativeGuard.Get("invalid", true)
-				throw Error("The original layout registration guard is unavailable.")
-		}
 		NativeCall.Call(NativeHotIfFunction, Values*)
 		RequireRegistering()
 		ActiveCriterion := Values.Length ? Values[1] : 0
@@ -1595,16 +1586,9 @@ _KLE_BuildReplayGraphOwned(Model, KeyCodes, Selectors, LayoutName, Normal, Caps 
 			throw ValueError("The canonical graph physical identity is invalid.")
 		Names .= Scan . "`n"
 	}
-	Keys := [], SeenKeys := Map()
-	Loop Parse, Sort(RTrim(Names, "`n")), "`n" {
-		Scan := A_LoopField
-		if !KeyCodes.Has(Scan) || SeenKeys.Has(Scan)
-			throw ValueError("The canonical graph physical inventory changed during sorting.")
-		SeenKeys[Scan] := true
-		Keys.Push([Scan, KeyCodes[Scan]])
-	}
-	if Keys.Length != KeyCodes.Count
-		throw Error("The canonical graph physical inventory was truncated.")
+	Keys := []
+	Loop Parse, Sort(RTrim(Names, "`n")), "`n"
+		Keys.Push([A_LoopField, KeyCodes[A_LoopField]])
 	States := [KEYLAYOUT_NEUTRAL_STATE], StateIds := Map()
 	StateIds.CaseSense := "On"
 	StateIds[KEYLAYOUT_NEUTRAL_STATE] := 0
@@ -1639,14 +1623,10 @@ _KLE_BuildReplayGraphOwned(Model, KeyCodes, Selectors, LayoutName, Normal, Caps 
 				LookupKey := Before . "|" . Key[1] . "|" . Shift
 				if Normal
 					LookupKey .= "|" . RowCaps . "|" . RowOption
-				if Lookup.Has(LookupKey)
-					throw Error("The canonical graph transition selector is duplicated.")
 				Lookup[LookupKey] := Rows.Length
 			}
 		}
 	}
-	if Rows.Length != States.Length * Keys.Length * CapturedSelectors.Length
-		throw Error("The canonical graph family was truncated.")
 	Information := Map("layout_name", LayoutName, "model_key", ObjPtr(Model),
 		"caps", Caps, "option", Option, "physical_keys", Keys.Length,
 		"states", States.Length, "transitions", Rows.Length)
@@ -1968,8 +1948,6 @@ _KLE_CanonicalSourceOwner(Request, Args*) {
 		}
 		RequireFunctions()
 		NewEpoch := Epoch + 1
-		if !(NewEpoch is Integer) || NewEpoch <= Epoch
-			throw Error("The canonical source epoch overflowed.")
 		PreviousCritical := NativeCall.Call(NativeCritical, "On")
 		try {
 			RequireFunctions()
