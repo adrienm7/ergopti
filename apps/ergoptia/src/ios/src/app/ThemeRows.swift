@@ -14,6 +14,7 @@ struct ReadyThemes: View {
 		static let key = CGSize(width: 36, height: 32)
 		static let accent = CGFloat(Tuning.Themes.accent)
 		static let ring = CGFloat(Tuning.Themes.ring)
+		static let line = CGFloat(Tuning.Themes.line)
 	}
 
 	@EnvironmentObject private var model: AppModel
@@ -24,7 +25,7 @@ struct ReadyThemes: View {
 			ForEach(model.catalog.themeGroups) { group in
 				VStack(alignment: .leading, spacing: Tile.gap) {
 					Text(group.name).font(.headline).accessibilityAddTraits(.isHeader)
-					LazyVGrid(columns: [GridItem(.adaptive(minimum: Tile.width), spacing: Tile.gap)], alignment: .leading, spacing: Tile.gap) {
+					LazyVGrid(columns: [GridItem(.adaptive(minimum: Tile.width), spacing: Tile.gap, alignment: .top)], alignment: .leading, spacing: Tile.gap) {
 						ForEach(model.catalog.readyThemes.filter { $0.group == group.id }) { theme in tile(theme) }
 					}
 				}
@@ -51,7 +52,11 @@ struct ReadyThemes: View {
 					}
 				}
 				.frame(height: Tile.height)
-				.overlay { if isWorn { RoundedRectangle(cornerRadius: Tile.gap).strokeBorder(Color.accentColor, lineWidth: Tile.ring) } }
+				// A white theme has no other edge on a white page.
+				.overlay {
+					RoundedRectangle(cornerRadius: Tile.gap)
+						.strokeBorder(isWorn ? Color.accentColor : Color.beside, lineWidth: isWorn ? Tile.ring : Tile.line)
+				}
 				.accessibilityHidden(true)
 				Text(theme.name).font(.footnote).foregroundStyle(Color.primary).multilineTextAlignment(.center)
 			}

@@ -100,6 +100,23 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Rooms: Decodable {
+		struct Offers: Decodable { let natural, widths: [Double]; let whole: Set<Int>?; let room, gap: Double }
+		struct Name: Decodable { let width, room: Double; let written: Bool }
+		let offers: [Offers]
+		let names: [Name]
+	}
+
+	func testTheLastOffersAndTheLongNamesGiveWay() throws {
+		let all = try JSONDecoder().decode(Rooms.self, from: cases("room_vectors"))
+		XCTAssertGreaterThan(all.offers.count, 8)
+		for item in all.offers {
+			XCTAssertEqual(TipWidths.shared(item.natural, whole: item.whole ?? [], width: item.room, gap: item.gap), item.widths, "\(item.natural) in \(item.room)")
+		}
+		XCTAssertEqual(Set(all.names.map(\.written)).count, 2)
+		for item in all.names { XCTAssertEqual(NameRoom.isRead(item.width, in: item.room), item.written, "\(item.width) in \(item.room)") }
+	}
+
 	private struct Screens: Decodable {
 		struct Case: Decodable {
 			let name: String

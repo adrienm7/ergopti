@@ -388,6 +388,50 @@ public class WordsTest extends Bench {
 			}
 	}
 
+	/** The last offers and the long names give way as on the other phone (room_vectors.json). */
+	@Test
+	public void theLastOffersAndTheLongNamesGiveWay() throws Exception {
+		java.nio.file.Path file = java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "room_vectors.json");
+		org.json.JSONObject all = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(file), "UTF-8"));
+		org.json.JSONArray offers = all.getJSONArray("offers"),
+			names = all.getJSONArray("names");
+		Assert.assertTrue(offers.length() > 8 && names.length() > 3);
+		for (int i = 0; i < offers.length(); i++) {
+			org.json.JSONObject x = offers.getJSONObject(i);
+			float[] natural = floats(x.getJSONArray("natural"));
+			boolean[] whole = new boolean[natural.length];
+			org.json.JSONArray places = x.optJSONArray("whole");
+			for (int j = 0; places != null && j < places.length(); j++) whole[places.getInt(j)] = true;
+			float[] seen = new float[natural.length];
+			int count = Tip.share(
+				natural,
+				whole,
+				Math.min(natural.length, Shared.Tuning.KEYBOARD_SHOWN),
+				(float) x.getDouble("room"),
+				(float) x.getDouble("gap"),
+				Shared.Tuning.BAR_LEAST_OFFER,
+				seen
+			);
+			Assert.assertArrayEquals(
+				x.toString(),
+				floats(x.getJSONArray("widths")),
+				java.util.Arrays.copyOf(seen, count),
+				.001f
+			);
+		}
+		for (int i = 0; i < names.length(); i++) {
+			org.json.JSONObject x = names.getJSONObject(i);
+			boolean read = Tip.reads((float) x.getDouble("width"), (float) x.getDouble("room"));
+			Assert.assertEquals(x.toString(), x.getBoolean("written"), read);
+		}
+	}
+
+	private static float[] floats(org.json.JSONArray given) throws Exception {
+		float[] all = new float[given.length()];
+		for (int i = 0; i < all.length; i++) all[i] = (float) given.getDouble(i);
+		return all;
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {

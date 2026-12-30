@@ -132,9 +132,14 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
-      key to letter and memory in a release build, with a picture behind the keys too: the run writes them in its
-      summary and in `figures.json`. Once two runs agree, hold them in a budget, as `tests/budgets.json` does for Android.
+- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
+      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
+      share is what each opening reads again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon; reading the hotstrings
+      four times faster more than halves it on Linux. Once, iOS did not ask for ours at all. Each run now says how far a
+      lost opening went: see on the next one what is left.
+- [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
+      in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
+      `tests/budgets.json` does for Android.
 
 - [ ] **Try on a real foldable iPhone,** which no one has done: the keyboard open and closed, upright and on its side,
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the

@@ -71,6 +71,9 @@ final class PagesTests: XCTestCase {
 	/// The cases of Android (WordsTest): one code, and no date, price nor telephone number.
 	func testACodeIsTakenOutOfItsMessage() {
 		XCTAssertEqual(Clips.code(in: "1234"), "1234")
+		XCTAssertTrue(Tip(label: "1234", kind: .copied("1234"), removed: "").isWhole, "half a code is no use")
+		XCTAssertFalse(Tip(label: "Code : 1234", kind: .copied("Code : 1234"), removed: "").isWhole)
+		XCTAssertFalse(Tip(label: "1234", kind: .word, removed: "").isWhole)
 		XCTAssertEqual(Clips.code(in: "G-123456 est votre code Google"), "123456")
 		XCTAssertEqual(Clips.code(in: "Code : 123-456"), "123456")
 		XCTAssertEqual(Clips.code(in: "Code postal 90210."), "90210")

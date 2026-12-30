@@ -3,9 +3,18 @@
 /// Changes of case. `lower`, `upper` and `title` never change the length of a text, so that a position before the change
 /// is the same after it: the rule of the hotstring engines. `next` is what Shift does, with the complete rules of Unicode.
 enum Casing {
-	private static func map(_ text: String, _ change: (Unicode.Scalar.Properties) -> String) -> String {
+	/// What separates a letter of ASCII from its capital.
+	private static let step = UInt8(ascii: "a") ^ UInt8(ascii: "A")
+
+	/// - Parameter plain: The letters of ASCII that change, which need no table: the triggers of the hotstrings hold little else.
+	private static func map(_ text: String, plain: ClosedRange<UInt8>, _ change: (Unicode.Scalar.Properties) -> String) -> String {
 		var out = String.UnicodeScalarView()
 		for scalar in text.unicodeScalars {
+			if scalar.isASCII {
+				let letter = UInt8(scalar.value)
+				out.append(plain.contains(letter) ? Unicode.Scalar(letter ^ step) : scalar)
+				continue
+			}
 			let changed = change(scalar.properties)
 			let isSameLength = changed.utf16.count == UTF16.width(scalar)
 			if isSameLength { out.append(contentsOf: changed.unicodeScalars) } else { out.append(scalar) }
@@ -13,9 +22,9 @@ enum Casing {
 		return String(out)
 	}
 
-	static func lower(_ text: String) -> String { map(text, \.lowercaseMapping) }
+	static func lower(_ text: String) -> String { map(text, plain: UInt8(ascii: "A")...UInt8(ascii: "Z"), \.lowercaseMapping) }
 
-	static func upper(_ text: String) -> String { map(text, \.uppercaseMapping) }
+	static func upper(_ text: String) -> String { map(text, plain: UInt8(ascii: "a")...UInt8(ascii: "z"), \.uppercaseMapping) }
 
 	/// The first letter as a capital, the rest as it is.
 	static func title(_ text: String) -> String {

@@ -77,18 +77,23 @@ function readLog(log) {
 /**
  * Gives the figures of two logs.
  * @param {string} opened The log of a keyboard that was only opened, without the UI tests.
- * @param {string} typed The log of a keyboard that a UI test typed with.
+ * @param {string|null} typed The log of a keyboard that a UI test typed with, null when that test failed: what it said
+ *   before is then no measure of the typing.
  * @param {string} mac The Mac that gave them, « Intel » or « Apple silicon »: they do not compare with another's.
- * @returns {{mac: string, grounds: Record<string, object>}} That Mac, then for each ground: the openings, the times of a key and of a drawing in
- *   milliseconds, and the memory at rest, after the last opening and at most in megabytes.
+ * @returns {{mac: string, grounds: Record<string, object>}} That Mac, then for each ground: the openings, the times of
+ *   a key and of a drawing in milliseconds (null when nothing was typed), and the memory at rest, after the last
+ *   opening and at most in megabytes.
  * @throws When the logs lack one of them.
  */
 function figuresOf(opened, typed, mac) {
 	if (!mac) throw new Error('the figures name no Mac');
-	const [alone, tested] = [readLog(opened), readLog(typed)];
+	const [alone, tested] = [readLog(opened), typed === null ? null : readLog(typed)];
 	const grounds = Object.fromEntries(
 		GROUNDS.map((name) => {
-			const all = { ...alone[name], key: tested[name].key, drawing: tested[name].drawing };
+			const { key, drawing, ...openings } = alone[name];
+			const all = tested
+				? { ...openings, key: tested[name].key, drawing: tested[name].drawing }
+				: openings;
 			const missing = Object.keys(all).filter((kind) => all[kind].length === 0);
 			if (missing.length > 0)
 				throw new Error(`no figure over a ${name} for: ${missing.join(', ')}`);
@@ -107,8 +112,8 @@ function figuresOf(opened, typed, mac) {
 				{
 					first: inAll(all.first),
 					again: inAll(all.again),
-					key: paced(all.key),
-					drawing: paced(all.drawing),
+					key: tested && paced(all.key),
+					drawing: tested && paced(all.drawing),
 					memory: {
 						rest: megabytes(middle(all.rest)),
 						last: megabytes(all.rest.at(-1)),
@@ -127,7 +132,8 @@ function figuresOf(opened, typed, mac) {
  * @returns {string} Markdown.
  */
 function tableOf({ mac, grounds }) {
-	const said = ({ median, slowest, times }) => `${median} ms, at most ${slowest} ms (${times})`;
+	const said = (figure) =>
+		figure ? `${figure.median} ms, at most ${figure.slowest} ms (${figure.times})` : 'not measured';
 	const rows = [
 		['First opening, from the start of the process', ({ first }) => said(first)],
 		['Later openings', ({ again }) => said(again)],

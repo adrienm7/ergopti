@@ -27,6 +27,7 @@ final class TipWidthsTests: XCTestCase {
 
 	func testLongOffersAreCutAndTheFourthIsNot() {
 		XCTAssertEqual(TipWidths.all([50, 200, 300, 90], width: 262, gap: 6, fills: true), [50, 100, 100, 90])
+		XCTAssertEqual(TipWidths.all([120, 90, 800], width: 260, gap: 6, fills: true), [120, 90, 260], "one left out is whole once slid to")
 	}
 
 	func testAnOfferAloneStandsInTheMiddleOfTheBar() {

@@ -378,6 +378,11 @@ final class KeyboardUITests: XCTestCase {
 		picture("look")
 		app.buttons["preview"].tap()
 		picture("preview")
+		app.buttons["preview"].tap()
+		// A name on two lines makes its tile longer: it is not to push the tile beside it down.
+		let (dark, light) = (app.buttons["theme-contrast_dark"], app.buttons["theme-contrast_light"])
+		for _ in 0..<6 where !dark.exists || !light.exists || !light.isHittable { app.swipeUp() }
+		XCTAssertEqual(dark.frame.minY, light.frame.minY, accuracy: 0.5)
 	}
 
 	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.

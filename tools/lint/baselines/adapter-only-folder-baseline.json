@@ -616,7 +616,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/TipWidths.swift": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
@@ -675,7 +675,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
-			"text": 2,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/ai/engine/agent/connectors.lua": {
