@@ -116,23 +116,44 @@ _EB_ReleasedEntry() {
 	return ".ergopti_entry_released.tmp"
 }
 
-; What a driver running from this checkout chose for its next start: a boot under test
-; loads the whole AI graph.
-_EB_SetAsideVariant(Driver) {
-	Variant := Driver . "\_generated\ai_off", Aside := Variant . ".kept"
-	if !DirExist(Variant)
-		return () => 0
-	DirMove(Variant, Aside, "R")
-	return () => DirMove(Aside, Variant, "R")
+; What a driver running from this checkout keeps beside itself: its choice for its next
+; start (a boot under test loads the whole AI graph) and, where no git folder tells a
+; developer's checkout, the file that names its folders.
+; ROOT CAUSE ENCODED: a first run under test left that file in a copy without git.
+_EB_SetAside(Driver) {
+	Back := []
+	for Name in ["ai_off", "paths.toml"] {
+		Path := Driver . "\_generated\" . Name
+		Back.Push(_EB_PutBack.Bind(Path, FileExist(Path) != ""))
+		if FileExist(Path)
+			DirExist(Path) ? DirMove(Path, Path . ".kept", "R") : FileMove(Path, Path . ".kept")
+	}
+	return () => (Back[1].Call(), Back[2].Call())
+}
+_EB_PutBack(Path, Kept) {
+	if DirExist(Path . ".kept")
+		return DirMove(Path . ".kept", Path, "R")
+	if InStr(Path, "paths.toml") && FileExist(Path)
+		FileDelete(Path)
+	if Kept
+		FileMove(Path . ".kept", Path)
 }
 
 ; The names a start would read beside the driver.
 _EB_BesideDriver(Driver) {
-	Names := ""
-	for Folder in ["\*", "\_generated\*"]
-		Loop Files Driver . Folder, "FD"
-			Names .= A_LoopFileName . "`n"
-	return Sort(Names)
+	Names := Map()
+	for Folder in ["", "_generated\"]
+		Loop Files Driver . "\" . Folder . "*", "FD"
+			Names[Folder . A_LoopFileName] := true
+	return Names
+}
+; What only one of two lists of names has.
+_EB_Changed(Before, After) {
+	Changed := ""
+	for Pair in [[Before, After, "gone: "], [After, Before, "new: "]]
+		for Name in Pair[1]
+			Changed .= Pair[2].Has(Name) ? "" : Pair[3] . Name . " "
+	return Changed
 }
 
 ; Runs the wrapper beside the entry and returns its exit code. Neither it nor the copy
@@ -158,7 +179,7 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
 		. "EntryProbe_Arm()`n#Include " . (Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
 	Restore := _EB_Environment(Root, Scenario, Extra)
-	PutBack := _EB_SetAsideVariant(Driver)
+	PutBack := _EB_SetAside(Driver)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
 	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
@@ -181,7 +202,7 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		. SubStr(_EB_Logs(Root, false), -1500))
 	; ROOT CAUSE ENCODED: a boot followed past its smoke wrote the driver's choice for its
 	; next start into the checkout, and the next tests read another AI graph.
-	AssertEqual(Beside, Left, "a boot leaves the checkout as it was")
+	AssertEqual("", _EB_Changed(Beside, Left), "a boot leaves the checkout as it was")
 	return Code
 }
 
@@ -319,11 +340,14 @@ _EB_HealthyStages(Log) {
 ; Up to the line the smoke logs before it is inspected, the boot is the user's.
 _EB_HealthyErrors(Boot) {
 	End := InStr(Boot["log"], "Startup smoke quarantined from session input.")
+	; A copy without git, such as a downloaded archive, has no commit to tell.
+	NoCommit := !FileExist(_EB_Driver() . "\..\..\..\..\.git")
 	for Line in StrSplit(SubStr(Boot["log"], 1, End), "`n", "`r")
 		Assert(!InStr(Line, "[ERROR]") || InStr(Line, "uxtheme exports no ordinal"),
 			"a healthy boot logs no error: " . Line)
 	for Line in StrSplit(SubStr(Boot["log"], 1, End), "`n", "`r")
-		Assert(!InStr(Line, "[WARNING]") || InStr(Line, "Over budget: "), "a healthy boot warns of nothing: " . Line)
+		Assert(!InStr(Line, "[WARNING]") || InStr(Line, "Over budget: ") || (NoCommit && InStr(Line, "[BuildCommit] Build commit unknown: ")),
+			"a healthy boot warns of nothing: " . Line)
 }
 
 _EB_Healthy() {
