@@ -19,13 +19,13 @@ final class LeaseGuardianHandshakeTests: XCTestCase {
 	private var filesBefore = 0
 
 	override func setUpWithError() throws {
-		filesBefore = openFileCount()
+		filesBefore = steadyOpenFileCount()
 		fixture = try LeaseGuardianFixture()
 		try fixture.startGuardian()
 	}
 	override func tearDownWithError() throws {
-		try fixture.remove()
-		XCTAssertEqual(openFileCount(), filesBefore, "every file is closed again")
+		try fixture.removeOnceIdle()
+		assertOpenFiles(comeBackTo: filesBefore, "every file is closed again")
 	}
 
 	private func armed(authorized: @escaping () -> Bool = { true }) throws -> LeaseGuardianRegistration {

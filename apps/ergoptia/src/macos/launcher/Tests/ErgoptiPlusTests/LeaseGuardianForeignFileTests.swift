@@ -25,7 +25,7 @@ final class LeaseGuardianForeignFileTests: XCTestCase {
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
 	override func tearDownWithError() throws {
 		owners.forEach { Darwin.close($0) }
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 
 	private func guardian(cap: Int = 64) -> RemapLeaseGuardianRuntime {
@@ -134,7 +134,7 @@ final class LeaseGuardianForeignFileTests: XCTestCase {
 			XCTAssertEqual(chmod(path, 0o400), 0)
 			try put(try XCTUnwrap(live.acknowledgement(guardianGeneration: other)), at: answer)
 			fixture.waitForNoGuardian()
-			let files = openFileCount()
+			let files = steadyOpenFileCount()
 			let running = guardian()
 			XCTAssertTrue(running.processRecordsOnceForTesting(), name)
 			if justified {
@@ -212,20 +212,20 @@ final class LeaseGuardianForeignFileTests: XCTestCase {
 
 	func testAPipeUnderARecordsNameIsClosedAgain() throws {
 		XCTAssertEqual(mkfifo(fixture.paths.recordPath(token: fixture.token), 0o600), 0)
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		let running = guardian()
 		XCTAssertTrue(running.processRecordsOnceForTesting())
 		settle()
-		XCTAssertEqual(openFileCount(), files + 2, "only its two locks stay open")
+		assertOpenFiles(comeBackTo: files + 2, "only its two locks stay open")
 		XCTAssertEqual(fences.calls, [])
 	}
 
 	func testAGateThatIsNoFileKeepsTheGuardianFromStarting() throws {
 		XCTAssertEqual(mkfifo(fixture.paths.activationGate, 0o600), 0)
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		let running = guardian()
 		XCTAssertFalse(running.processRecordsOnceForTesting())
-		XCTAssertEqual(openFileCount(), files + 1, "the pipe is not kept open")
+		assertOpenFiles(comeBackTo: files + 1, "the pipe is not kept open")
 		XCTAssertFalse(legacyGuardianIsHealthy(fixture.paths))
 	}
 

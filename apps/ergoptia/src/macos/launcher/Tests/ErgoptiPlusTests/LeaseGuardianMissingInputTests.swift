@@ -18,7 +18,7 @@ final class LeaseGuardianMissingInputTests: XCTestCase {
 	private let fences = RecordedFences()
 
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
-	override func tearDownWithError() throws { try fixture.remove() }
+	override func tearDownWithError() throws { try fixture.removeOnceIdle() }
 
 	/// Leaves the number 0 free during `body`, then puts the standard input back.
 	private func withoutInput<Result>(_ body: () throws -> Result) rethrows -> Result {

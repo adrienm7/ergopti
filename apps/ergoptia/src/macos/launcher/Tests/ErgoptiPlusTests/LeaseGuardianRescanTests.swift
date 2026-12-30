@@ -50,7 +50,7 @@ final class LeaseGuardianRescanTests: XCTestCase {
 	override func tearDownWithError() throws {
 		owners.forEach { Darwin.close($0) }
 		_ = chmod(fixture.paths.records, 0o700)
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 
 	private var ended: [Int32] { lock.lock(); defer { lock.unlock() }; return statuses }
@@ -235,16 +235,16 @@ final class LeaseGuardianRescanTests: XCTestCase {
 		XCTAssertTrue(running.processRecordsOnceForTesting())
 		let foreign = LeaseGuardianRecord(token: second, nonce: fixture.nonce, ownerPID: 1, state: .live, runtime: .owned)
 		try put(try XCTUnwrap(foreign.encoded), at: fixture.paths.recordPath(token: fixture.token))
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		running.terminateForTesting()
 		LeaseGuardianFixture.until("ended") { !self.ended.isEmpty }
 		XCTAssertEqual(fences.calls.map(\.endpoint), ["/bin/ls", "/bin/ls", "/bin/sh", "/bin/sh"])
-		XCTAssertEqual(openFileCount(), files, "the record it read is closed")
+		assertOpenFiles(comeBackTo: files, "the record it read is closed")
 	}
 
 	func testAStoppingGuardianLetsItsRecordsFolderGo() throws {
 		owners.append(try fixture.own(fixture.record()))
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		let running = guardian()
 		XCTAssertTrue(running.startObservingForTesting())
 		running.terminateForTesting()

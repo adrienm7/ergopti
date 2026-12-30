@@ -20,7 +20,7 @@ final class LeaseGuardianSecondLifeTests: XCTestCase {
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
 	override func tearDownWithError() throws {
 		fixture.waitForNoGuardian()
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 
 	private func guardian(probed: @escaping () -> Void = {}, contended: @escaping () -> Void = {},

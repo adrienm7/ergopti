@@ -36,7 +36,7 @@ final class LeaseGuardianAgentTests: XCTestCase {
 	private var installed: Data { Data(legacyGuardianPlist(executablePath: executable).utf8) }
 
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
-	override func tearDownWithError() throws { try fixture.remove() }
+	override func tearDownWithError() throws { try fixture.removeOnceIdle() }
 
 	private func install(_ data: Data? = nil) throws {
 		try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
@@ -159,7 +159,7 @@ final class LeaseGuardianAgentTests: XCTestCase {
 	}
 
 	func testAGuardianIsWellOnlyWhileItHoldsItsLockAndSaysItIsActive() throws {
-		let filesBefore = openFileCount()
+		let filesBefore = steadyOpenFileCount()
 		XCTAssertFalse(legacyGuardianIsHealthy(fixture.paths), "never started")
 		try fixture.startGuardian()
 		XCTAssertTrue(legacyGuardianIsHealthy(fixture.paths))
@@ -173,7 +173,7 @@ final class LeaseGuardianAgentTests: XCTestCase {
 		XCTAssertFalse(legacyGuardianIsHealthy(fixture.paths))
 		XCTAssertEqual(unlink(fixture.paths.activationGate), 0)
 		XCTAssertFalse(legacyGuardianIsHealthy(fixture.paths), "no gate")
-		XCTAssertEqual(openFileCount(), filesBefore)
+		assertOpenFiles(comeBackTo: filesBefore, "every file is closed")
 	}
 
 	func testAGuardianThatStartsLateIsWaitedFor() throws {
@@ -188,7 +188,7 @@ final class LeaseGuardianAgentTests: XCTestCase {
 	}
 
 	func testTheRunnerReportsTheExactEndOfItsProgram() throws {
-		let filesBefore = openFileCount()
+		let filesBefore = steadyOpenFileCount()
 		func status(_ script: String, timeout: TimeInterval = 20) -> Int32? {
 			PosixGuardianLaunchctlRunner(program: "/bin/sh", timeout: timeout).exitStatus(arguments: ["-c", script])
 		}
@@ -200,7 +200,7 @@ final class LeaseGuardianAgentTests: XCTestCase {
 		XCTAssertTrue(PosixGuardianLaunchctlRunner(program: "/bin/sh").run(arguments: ["-c", "exit 0"]))
 		XCTAssertFalse(PosixGuardianLaunchctlRunner(program: "/bin/sh").run(arguments: ["-c", "exit 1"]))
 		XCTAssertEqual(status("cat; echo unread; echo unread >&2"), 0, "nothing to read, and nobody listens")
-		XCTAssertEqual(openFileCount(), filesBefore)
+		assertOpenFiles(comeBackTo: filesBefore, "every file is closed")
 	}
 
 	func testAProgramThatHangsIsEndedHoweverItResists() throws {

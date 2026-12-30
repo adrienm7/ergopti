@@ -50,6 +50,13 @@ final class LeaseGuardianFixture {
 		stopGuardian()
 		try FileManager.default.removeItem(at: home)
 	}
+	/// Removes the home of a test whose guardians are gone: one that still revokes keeps its locks, and would
+	/// give them back in the middle of the next test.
+	func removeOnceIdle(line: UInt = #line) throws {
+		stopGuardian()
+		waitForNoGuardian(line: line)
+		try FileManager.default.removeItem(at: home)
+	}
 
 	// ===== The guardian played by hand =====
 
@@ -89,7 +96,7 @@ final class LeaseGuardianFixture {
 			defer { done.signal() }
 			let deadline = Date(timeIntervalSinceNow: 5)
 			while Date() < deadline {
-				if let data = FileManager.default.contents(atPath: paths.recordPath(token: token)), let record = LeaseGuardianRecord.parse(data) {
+				if let data = Self.contents(paths.recordPath(token: token)), let record = LeaseGuardianRecord.parse(data) {
 					try? answer(record)?.write(to: URL(fileURLWithPath: paths.acknowledgementPath(token: token)), options: .atomic)
 					return
 				}
@@ -117,7 +124,7 @@ final class LeaseGuardianFixture {
 		return owner
 	}
 	func acknowledgement(_ token: String? = nil) -> Data? {
-		FileManager.default.contents(atPath: paths.acknowledgementPath(token: token ?? self.token))
+		Self.contents(paths.acknowledgementPath(token: token ?? self.token))
 	}
 	var records: [String] { ((try? FileManager.default.contentsOfDirectory(atPath: paths.records)) ?? ["unreadable"]).sorted() }
 	var acknowledgements: [String] { ((try? FileManager.default.contentsOfDirectory(atPath: paths.acknowledgements)) ?? ["unreadable"]).sorted() }
@@ -126,6 +133,11 @@ final class LeaseGuardianFixture {
 		return "{\"ergopti_mode_\(token)\":0,\"ergopti_revoked_\(token)\":1}"
 	}
 
+	/// Reads a file once it is there. A refused opening takes a number for an instant, maybe the one another
+	/// thread is about to be given: asking for the name first takes none.
+	private static func contents(_ path: String) -> Data? {
+		access(path, F_OK) == 0 ? FileManager.default.contents(atPath: path) : nil
+	}
 	func open(_ path: String) throws -> Int32 {
 		let descriptor = Darwin.open(path, O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0o600)
 		guard descriptor >= 0 else { throw POSIXError(.EIO) }

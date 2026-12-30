@@ -44,12 +44,12 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("an outer " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		files = openFileCount()
+		files = steadyOpenFileCount()
 		renew()
 	}
 	override func tearDownWithError() throws {
 		closePipes()
-		XCTAssertEqual(openFileCount(), files, "every file is closed")
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 		var status: Int32 = 0
 		XCTAssertEqual(waitpid(-1, &status, WNOHANG), -1, "every process is collected")
 		try FileManager.default.removeItem(at: folder)

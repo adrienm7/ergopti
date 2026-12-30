@@ -22,6 +22,11 @@ func openDescriptors() -> Set<Int32> {
 		return fstat(descriptor, &value) == 0 && value.st_mode & mode_t(S_IFMT) != 0
 	})
 }
+/// Closes the files a test left open on purpose since `before`: an owner that was refused its end keeps them for
+/// good, and all the tests of a Mac share one process and its limit of open files.
+func closeFilesLeft(since before: Set<Int32>) {
+	for descriptor in openDescriptors().subtracting(before) { close(descriptor) }
+}
 
 final class OwnedRuntimeSharedLockTests: XCTestCase {
 	private typealias Lock = OwnedRuntimeServiceLifecycleLock
