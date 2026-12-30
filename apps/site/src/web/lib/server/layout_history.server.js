@@ -49,58 +49,54 @@ const MEASURES = ['sfb', 'roll_in'];
 const LAYERS = ['base', 'shift', 'option', 'shift_option'];
 const CONVENTION = 'iso';
 
-/** KLAnext's ErgoDox keys, by number, on keyviz's drawing. */
-const ERGODOX_KEYS = [
-	['Backquote', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'L_I0'],
-	['R_I0', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'],
-	['Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'L_I1'],
-	['R_I1', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft'],
-	['CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'],
-	['KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'],
-	['ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'L_I2'],
-	['R_I2', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash', 'ShiftRight'],
-	['L_B0', 'L_B1', 'L_B2', 'L_B3', 'L_B4'],
-	['R_B4', 'R_B3', 'R_B2', 'R_B1', 'R_B0'],
-	['L_T0', 'L_T1', 'L_T3', 'L_T4', 'L_T2', 'L_T5'],
-	['R_T1', 'R_T0', 'R_T2', 'R_T5', 'R_T4', 'R_T3']
-];
-/** KLAnext's ISO keys that type nothing, by number; the others come from its board table. */
-const ISO_FUNCTIONS = {
-	13: 'Backspace',
-	41: 'ShiftLeft',
-	53: 'ShiftRight',
-	54: 'ControlLeft',
-	55: 'MetaLeft',
-	56: 'AltLeft',
-	58: 'AltRight',
-	59: 'MetaRight',
-	60: 'ContextMenu'
-};
-const ISO_ROW_SIZES = [14, 14, 13, 13, 8];
-const ROWS = ['digits', 'top', 'home', 'bottom', 'last', 'thumb'];
+const ROWS = ['digits', 'top', 'home', 'bottom', 'last'];
+const THUMBS = 'thumb';
 
-/** Where each key of a board is, in KLAnext's order: its id on the drawing, its row, its half, its rank. */
-const BOARDS = {
-	ergodox: {
-		kla: 'ergodox',
-		places: ERGODOX_KEYS.flatMap((ids, line) =>
-			ids.map((id, i) => ({
-				id,
-				row: ROWS[Math.floor(line / 2)],
-				half: line % 2 ? 'right' : 'left',
-				rank: i + 1
-			}))
-		)
-	},
-	iso: {
-		kla: 'european',
-		places: ISO_ROW_SIZES.flatMap((size, line) =>
-			Array.from({ length: size }, (_, i) => ({ row: ROWS[line], rank: i + 1 }))
-		).map((place, number) => ({
-			...place,
-			id: drafts.formats.KLA_KEYS.european[number] ?? ISO_FUNCTIONS[number]
-		}))
+/**
+ * Where each key of a board is, in the order KLAnext numbers them: row after row
+ * from the left, then each thumb's upper keys and its columns. Read from keyviz's
+ * own drawing, so no key is written here.
+ * @param {string} geometry The board, by keyviz's id.
+ * @param {string} kla The same board, by KLAnext's name.
+ * @param {boolean} split Whether each half counts its own keys.
+ * @returns {{id: string, row: string, half: string|undefined, rank: number}[]} One place per key.
+ * @throws {Error} When KLAnext puts a letter elsewhere.
+ */
+function placesOn(geometry, kla, split) {
+	const lines = new Map();
+	const { keys } = getGeometry(geometry);
+	const top = Math.min(...keys.filter(({ finger }) => finger === THUMBS).map(({ y }) => y));
+	for (const key of keys) {
+		const thumb = split && key.finger === THUMBS;
+		const row = thumb ? THUMBS : ROWS[Math.round(key.y)];
+		const half = split ? key.hand : undefined;
+		const name = `${row}-${half}`;
+		if (!lines.has(name)) lines.set(name, { row, half, keys: [] });
+		lines.get(name).keys.push({ id: key.id, x: key.x, y: key.y, lower: thumb && key.y > top });
 	}
+	const line = ({ row, half }) =>
+		(row === THUMBS ? ROWS.length : ROWS.indexOf(row)) * 2 + (half === 'right');
+	const places = [...lines.values()]
+		.sort((a, b) => line(a) - line(b))
+		.flatMap(({ row, half, keys: members }) =>
+			members
+				.sort((a, b) => a.lower - b.lower || a.x - b.x || a.y - b.y)
+				.map(({ id }, i) => ({ id, row, half, rank: i + 1 }))
+		);
+	const letters = Object.entries(drafts.formats.KLA_KEYS[kla]).filter(([, code]) =>
+		/^Key[A-Z]$/.test(code)
+	);
+	for (const [number, code] of letters)
+		if (places[number]?.id !== code)
+			throw new Error(
+				`layout history: key ${number} of ${kla} is ${code}, not ${places[number]?.id}`
+			);
+	return places;
+}
+
+const BOARDS = {
+	ergodox: placesOn('ergodox', 'ergodox', true),
+	iso: placesOn('iso', 'european', false)
 };
 
 /** The signs KLAnext draws for keys that type nothing, by keyviz's legend. */
@@ -127,7 +123,7 @@ function sourceCell(value) {
 
 /** The keys of a released .keylayout; one it says nothing of is undefined. */
 function releasedKeys(model) {
-	return BOARDS.iso.places.map(({ id }) => {
+	return BOARDS.iso.map(({ id }) => {
 		const key = model.keys[id];
 		if (!key || Object.values(key).some(({ kind }) => kind === 'control')) return undefined;
 		return LAYERS.map((layer) => {
@@ -280,7 +276,7 @@ function drawingsOf({ id, board, keys }, changes) {
 		keys: {}
 	};
 	const [remap, custom] = [{}, {}];
-	for (const [number, { id: key }] of BOARDS[board].places.entries()) {
+	for (const [number, { id: key }] of BOARDS[board].entries()) {
 		const cell = keys[number]?.[0];
 		if (keys[number]) remap[key] = key;
 		if (cell?.text) model.keys[key] = { base: { kind: 'text', text: cell.text } };
@@ -372,7 +368,7 @@ export async function layoutHistory(language) {
 				measures: step.measures,
 				drawings: drawingsOf(step, step.changes),
 				changes: step.changes.map(({ number, former, row }) => {
-					const { row: line, half, rank } = BOARDS[step.board].places[number];
+					const { row: line, half, rank } = BOARDS[step.board][number];
 					return { line, half, rank, before: written(former), after: written(row) };
 				})
 			}))

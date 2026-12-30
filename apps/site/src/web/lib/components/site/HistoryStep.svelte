@@ -146,6 +146,11 @@ text all that the drawing marks.
 			max-inline-size: 56rem;
 		}
 
+		/* No halo here: ninety blurred gradients cost a weak computer more than they show. */
+		.board::before {
+			content: none;
+		}
+
 		/* The halves of a split keyboard: side by side, one above the other on a phone. */
 		.halves {
 			display: grid;
