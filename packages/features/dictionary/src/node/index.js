@@ -59,7 +59,7 @@ const DEFAULT_LIMIT = 5;
  * @property {(start: string, limit?: number) => string[]} complete The most frequent words that
  *   start so, accents aside.
  * @property {(before: string[], limit?: number) => string[]} next The words that usually follow
- *   the last one or two; an empty list is the start of a sentence.
+ *   the last one or two, capitals aside; an empty list is the start of a sentence.
  */
 
 /** @param {string} file @returns {any} A JSON file of the package. */
@@ -80,6 +80,9 @@ const fold = (word) =>
 		.replace(/œ/g, 'oe')
 		.replace(/æ/g, 'ae')
 		.replace(/ß/g, 'ss');
+
+/** @param {string} word @returns {string} A word as the context files write it. */
+const asContext = (word) => word.toLowerCase().replace(/'/g, '’');
 
 /**
  * Splits a data file into its sections.
@@ -209,7 +212,7 @@ function openDictionary(code) {
 		},
 		next(before, limit = DEFAULT_LIMIT) {
 			const { first, after } = context();
-			const last = [SENTENCE_START, ...before].slice(-2);
+			const last = [SENTENCE_START, ...before.map(asContext)].slice(-2);
 			const found = new Set();
 			for (const key of last.length > 1 ? [last.join(' '), last[1]] : last)
 				for (const group of after.get(key)?.split(';') ?? [])
