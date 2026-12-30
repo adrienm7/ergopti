@@ -14,8 +14,8 @@
  *              a joined text writes it, or a folder before a Lua search pattern
  *              (?.lua); only when the caller asks for them
  * The path ratchet counts these hits and the codemod replaces them, so what one
- * refuses is exactly what the other rewrites. The ratchet does not ask for the
- * rooted ones yet: its baseline has never counted them.
+ * refuses is exactly what the other rewrites. A caller that asks about some
+ * roots only (the rename drill) goes without the rooted ones.
  *
  * FEATURES & RATIONALE:
  * 1. No lookbehind in the patterns: V8 scans a literal-led alternation quickly

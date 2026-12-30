@@ -357,11 +357,14 @@ test('a composite action reads the paths before its first use', () => {
 // ==============================
 // ==============================
 
-test('the ratchet does not count a rooted path until it asks for it', () => {
-	const counted = makeFinder(Object.values(IDS), ROOTS, []);
+test('a rooted path is found where it is asked for, and not in an address', () => {
+	const unrooted = makeFinder(Object.values(IDS), ROOTS, []);
 	const text = '"$ROOT/kit/test/x" `${P_TOOLS}/kit/x` https://zz.org/prog/app/x';
-	assert.deepEqual(tally(counted('kit/a.sh', text)), {});
+	assert.deepEqual(tally(unrooted('kit/a.sh', text)), {});
 	assert.deepEqual(tally(find('kit/a.sh', text)), { rooted: 1 });
+	assert.deepEqual(tally(findHere('a.sh', `f "$ROOT/${repoPaths.rel('tools.test')}/x"`)), {
+		rooted: 1
+	});
 });
 
 test('a Windows spelling names its deepest folder, at the end of the text too', () => {

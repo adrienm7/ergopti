@@ -31,8 +31,8 @@ All generated files are registered in `tools/build/generators.cjs`, so
 ## Ratchets
 
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
-  backslash and piecewise forms of every root and anchor) and `../` chains that
-  climb out of the file's root. Baseline:
+  backslash and piecewise forms of every root and anchor, also after a root
+  variable: `"$ROOT/…"`) and `../` chains that climb out of the file's root. Baseline:
   `tools/lint/baselines/repo-path-literal-baseline.json`.
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
@@ -47,9 +47,7 @@ asserts the gate fails.
 ## Replacing the literals
 
 `tools/maintainer/derive-repo-paths.cjs` rewrites the literals the ratchet
-counts into reads of the manifest, in every language with a reader, and the
-paths written after a root variable (`"$ROOT/…"`), which the ratchet does not
-count yet. Comments name the id in braces: `{tools.test}/x.cjs`.
+counts into reads of the manifest, in every language with a reader. Comments name the id in braces: `{tools.test}/x.cjs`.
 
 ```sh
 node tools/maintainer/derive-repo-paths.cjs                        # dry run

@@ -12,6 +12,8 @@
  *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
+ *   rooted     "$ROOT/tools/test", `${root}/tools/test`: a path after the
+ *              repository's own folder, as a variable
  * and holds them to tools/lint/baselines/repo-path-literal-baseline.json, which may only
  * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
@@ -57,16 +59,17 @@ function selfTest() {
 		"const e = path.join(__dirname, '..', '..', '..');",
 		'f = Path(__file__).parents[5]',
 		"const g = 'node ./tools/test/x.cjs';",
-		"const h = path.join(REPO_ROOT, 'docs');"
+		"const h = path.join(REPO_ROOT, 'docs');",
+		'const i = `${root}/tools/test/x.cjs`;'
 	].join('\n');
 	const counts = count('tools/test/zz/planted.cjs', planted);
 	assert.deepEqual(
 		counts,
-		{ slash: 2, backslash: 1, piecewise: 2, hop: 3 },
+		{ slash: 2, backslash: 1, piecewise: 2, hop: 3, rooted: 1 },
 		JSON.stringify(counts)
 	);
 	const { rises } = compare({ 'tools/test/zz/planted.cjs': counts }, {});
-	assert.equal(rises.length, 4, 'every planted kind must fail the gate');
+	assert.equal(rises.length, 5, 'every planted kind must fail the gate');
 	// Module paths inside one root and foreign folders are not repository paths.
 	const clean = [
 		'#Include ..\\..\\lib\\x.ahk',
@@ -104,7 +107,7 @@ if (require.main === module)
 		name: 'repo-path literals',
 		baselineRel: BASELINE_REL,
 		comment:
-			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.',
+			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.',
 		exemptGlobs: EXEMPT_GLOBS,
 		exemptFiles: exemptFiles(),
 		count,

@@ -61,9 +61,7 @@ const finder = (options) => {
 	return (rel, text) => find(rel, withoutHistory(rel, text));
 };
 
-/** Finds the literal repository paths of one file, as the ratchet counts them. */
-const find = finder();
-/** The same, with those written after the repository's own folder. */
-const findEvery = finder({ rooted: true });
+/** Finds the literal repository paths of one file, those after a root variable included. */
+const find = finder({ rooted: true });
 
-module.exports = { BASELINE_REL, EXEMPT_GLOBS, exemptFiles, find, findEvery };
+module.exports = { BASELINE_REL, EXEMPT_GLOBS, exemptFiles, find };

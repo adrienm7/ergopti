@@ -35,7 +35,7 @@ const { readText, scannedFiles } = require('../lib/quality/literal-ratchet.cjs')
 const { EXPANDED } = require('../lib/path-literals/data.cjs');
 const { BY_EXTENSION } = require('../lib/path-literals/languages.cjs');
 const { rewrite } = require('../lib/path-literals/rewrite.cjs');
-const { EXEMPT_GLOBS, exemptFiles, find, findEvery } = require('../lib/path-literals/scope.cjs');
+const { EXEMPT_GLOBS, exemptFiles, find } = require('../lib/path-literals/scope.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const TOOLS = `${repoPaths.rel('tools')}/`;
@@ -78,11 +78,10 @@ function candidates() {
 		.sort();
 }
 
-/** Adds one file's figures to the row of its language; `counted` is the ratchet's own count. */
-function count(table, key, { counted, done, left }) {
-	const row = (table[key] ??= { files: 0, counted: 0, found: 0, rewritten: 0, left: 0 });
+/** Adds one file's figures to the row of its language. */
+function count(table, key, { done, left }) {
+	const row = (table[key] ??= { files: 0, found: 0, rewritten: 0, left: 0 });
 	row.files++;
-	row.counted += counted;
 	row.found += done + left;
 	row.rewritten += done;
 	row.left += left;
@@ -102,7 +101,7 @@ function main() {
 	});
 	const expanded = new Set(EXPANDED.map(repoPaths.expand));
 	const repository = {
-		find: findEvery,
+		find,
 		ids: repoPaths.ids,
 		isExpanded: (rel) => expanded.has(rel),
 		specifierOf
@@ -119,8 +118,7 @@ function main() {
 		if (text === null) continue;
 		const result = rewrite(rel, text, repository);
 		if (!result.done && !result.left.length) continue;
-		const counted = find(rel, text).length;
-		count(languages, language, { counted, done: result.done, left: result.left.length });
+		count(languages, language, { done: result.done, left: result.left.length });
 		for (const { hit, reason } of result.left) {
 			const key = `${language}: ${reason}`;
 			reasons[key] = (reasons[key] ?? 0) + 1;
