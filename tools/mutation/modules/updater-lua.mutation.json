@@ -3472,6 +3472,13 @@
 			"reason": "request_cancel returns at once when the install is done."
 		},
 		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "if settled then pcall(listener) else listeners[#listeners + 1] = listener end",
+			"original": "pcall(listener)",
+			"replacement": "do end",
+			"reason": "The one listener is the pump of install_owned, which registers it from inside its own run: that run refuses to start again, then looks at the settled child as soon as it goes on."
+		},
+		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
 			"source": "if type(directory) ~= \"string\" or directory == \"\" or directory:find(\"\\0\", 1, true)",
 			"original": "true",
