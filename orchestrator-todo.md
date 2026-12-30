@@ -159,6 +159,12 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Module roots (no-repo-paths, 30 Dec 12:30), decided:** before 2.0 (a) tests load modules from the packages, (b) shared data read through one function; after 2.0: shipping packages in the bundles and deleting the mounted copies (the installed 1.x Linux updater refuses an archive without `linux/updater/engine/version.lua`), so `hotstrings`, `ai`, `updater`, `i18n`, `lab.ui` stay fixed until then. New tests hold the paths the installed updaters demand on the three systems.
 - [ ] **12:50.** land-14 (local) = integration-15 + packages-lighter + coverage-lua f696c13894 + two test repairs; shared-cases-rest goes with it only if on GitHub in time, else with batch-5. `layouts-parity` finished at f46fc23bb9 (archived), last commit for batch-5 round 4. Android app: 2.7 KB left under its limit, android-typing-rest looks for 60 KB. feature-packages replayed on e415e91889: 14 groups, 43 minutes, suites running.
 - [ ] **To try on real computers:** `l`, pause, `a`, Backspace, `'` gives `l’`; the same with a click or an arrow before `'` gives `l'`.
+- 30 Dec, 14:05 (Paris): batch-5 round 3 is on GitHub, 0d09779b16 (dev cf2329df0c joined), complete CI 52755350586.
+  `land-14` (integration-15 + packages-lighter + coverage-lua + unstable-tests-causes 9e9472afe0 + repairs, among them
+  WebKit giving up before any answer) is in its last gate, then goes to dev, which is free since 14:05. Dev run
+  52713343754 ended red on known faults, all repaired in land-14, and on Mac jobs that got no machine.
+  GitHub is short of Apple silicon Macs: a job that gets none in 15 minutes is dropped. iOS runs are asked again in a loop.
+  Next batch-5 push: android-speed-systems, layouts-parity, unstable-tests-causes, ios-boards-rest 07b36a5af2.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
