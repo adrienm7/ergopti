@@ -141,6 +141,24 @@ local function reply_cases()
 		end
 	end)
 
+	helpers.it("asks for no byte past the header of a reply longer than the protocol allows", function()
+		for _, high in ipairs({ "\1\0", "\0\1" }) do
+			Receiving.captured(function(ports, x)
+				local sizes = {}
+				x.raw_reply = function(request)
+					local reply = Receiving.reply(request, Receiving.devices(x.devices))
+					return reply:sub(1, 6) .. high .. reply:sub(9)
+				end
+				x.on.string = function(default, pointer, size)
+					if size then sizes[#sizes + 1] = size end
+					return default(pointer, size)
+				end
+				helpers.assert_eq(ports.drive(), false)
+				helpers.assert_eq(sizes, { 32 })
+			end)
+		end
+	end)
+
 	helpers.it("reads the whole 32 bits of a key code", function()
 		for _, high in ipairs({ 65536, 16777216 }) do
 			helpers.assert_eq(settled_on(function(x)

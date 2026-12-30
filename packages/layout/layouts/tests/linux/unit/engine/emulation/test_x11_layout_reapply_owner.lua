@@ -392,6 +392,21 @@ local function production()
 		end)
 	end)
 
+	helpers.it("loads the rows again each time the desktop takes the keyboard back", function()
+		with_native(function(Reapply, seen)
+			local logger, logged = Logged.logger()
+			Logged.with({ ["core.logger.engine.shim"] = logger }, function() Reapply.arm("bepo") end)
+			seen.spawned[1].options.on_output("ready\n", "stdout")
+			for round = 1, 2 do
+				seen.spawned[1].options.on_output("keymap\n", "stdout")
+				seen.timers[round].fire()
+				seen.spawned[round + 1].answer({ ok = true, stdout = TAKEN })
+				seen.applied(true, nil, nil, nil)
+				helpers.assert_eq({ Reapply._shared_reapplies(), #logged.success }, { round, round })
+			end
+		end)
+	end)
+
 	helpers.it("runs no worker without its own interpreter", function()
 		with_native(function(Reapply, seen)
 			seen.interpreter = nil

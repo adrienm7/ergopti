@@ -116,6 +116,11 @@ local function describe_conflicts(helpers)
 		helpers.assert_contains(result.compose_text, '\n<dead_hook>\t: "^"\n')
 	end)
 
+	helpers.it("sends a hint's keysym for a dead key without a sign", function()
+		local changes = { hints = { keysym_overrides = { { "", "dead_hook" } } } }
+		helpers.assert_eq((triggers(helpers, dead_layout({ "s1" }, {}), 1, changes)), { "dead_hook" })
+	end)
+
 	helpers.it("keeps the line of a longer text a dead key also types alone", function()
 		local spec = dead_layout({ "s1" }, { s1 = "ab" })
 		spec.maps[0][2] = "ab"
