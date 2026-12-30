@@ -144,7 +144,8 @@ local function with_repeat(source, body)
 	local ok, err = pcall(function()
 		Sandbox.with_config(source, function(path)
 			local controls = { legacy_writes = 0 }
-			package.loaded["settings.engine.paths"] = { config = function() return path end }
+			package.loaded["settings.engine.paths"] = { config = function() return path end,
+				state = function(name) return path .. "-" .. name end }
 			package.loaded["core.fs.adapters.storage"] = {
 				get = function() return true end,
 				set = function() controls.legacy_writes = controls.legacy_writes + 1; return true end,

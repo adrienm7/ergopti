@@ -18,6 +18,7 @@ local function with_scope(body)
 		local backup = path .. ".scope-backup"
 		local ok, err = pcall(function()
 			package.loaded["settings.engine.paths"] = { config = function() return path end,
+				state = function(name) return path .. "-" .. name end,
 				cache = function() return path .. ".cache" end }
 			package.loaded["metrics.engine.privacy.text_cipher"] = {
 				vault_state = function() return "absent" end,

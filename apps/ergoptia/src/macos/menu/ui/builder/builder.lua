@@ -826,7 +826,7 @@ function M.generate(ctx, menu_mods, actions)
 				confirm_quit_enabled = function() return require("core.lifecycle.engine.shutdown.quit_confirmation").get() end,
 				dock_icon_with_windows_enabled = function() return require("core.ui.engine.dock_icon").get() end,
 				daily_copy_enabled = Transfer.keeps_copy,
-				keystats_enabled = function() return ctx.state.keystats_enabled == true end,
+				keystats_enabled = function() return ctx.state ~= nil and ctx.state.keystats_enabled == true end,
 			}
 			for key, value in pairs(ctx.state_getters or {}) do cfg_ctx.state_getters[key] = value end
 			-- The reading choices of the windows: each row's command and its tick

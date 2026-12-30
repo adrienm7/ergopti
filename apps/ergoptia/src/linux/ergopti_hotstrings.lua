@@ -3710,7 +3710,7 @@ local function main()
 			restart_after_update = function() return restart_on_installed_release(script_actions.is_paused()) end,
 			-- The setup wizard writes config.toml, which every module reads when
 			-- it starts: the daemon restarts on it, as the other drivers reload.
-			restart = privacy_owners.restart,
+			restart = function(reason) return restart_daemon(reason, script_actions.is_paused()) end,
 			notify_restart_required = function()
 				if notifier and ok_i18n and i18n_mod then
 					notifier.send(i18n_mod.get("onboarding.done.restart_required"), {
