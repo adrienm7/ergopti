@@ -150,8 +150,7 @@ local function is_missing(state, path)
 	return status == "absent"
 end
 
---- The shipped category that takes the place of a file nothing can be read from.
---- @return table|nil document nil when the category is not a shipped one.
+--- @see stand_in in the object M.new returns.
 local function stand_in(state, category, path, parse)
 	local shipped = not is_shipped(state, path) and not is_missing(state, path) and counterpart(state, path, category)
 	if not shipped then return nil end
@@ -228,6 +227,10 @@ function M.new(ports)
 	--- @return table|nil document
 	--- @return boolean committed
 	function reading.read(category, path, parse, refuse_empty) return read(state, category, path, parse, refuse_empty) end
+
+	--- The shipped category that takes the place of a file nothing can be read from.
+	--- @return table|nil document nil when the category is not a shipped one.
+	function reading.stand_in(category, path, parse) return stand_in(state, category, path, parse) end
 
 	--- `read`, else the shipped category.
 	function reading.load(category, path, parse)

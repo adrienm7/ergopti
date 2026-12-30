@@ -7,7 +7,7 @@
 --- written over several lines included: their first line reads as nothing alone.
 --- ==============================================================================
 
-local Readable = require("hotstrings.engine.catalogue.readable_source")
+local Readable = require("hotstrings.engine.catalogue.readable_lines")
 
 local HEAD = '[_meta]\nsections_order = ["a"]\n[[a]]\n'
 local LAST = '"last" = { output = "z" }\n'
