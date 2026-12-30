@@ -4366,6 +4366,48 @@
 			"reason": "the mode is only compared with the one of a last interval, and neither text is that one"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "Rejected := false",
+			"original": "Rejected := false",
+			"replacement": "",
+			"reason": "the logger it is handed to empties it as its first step, whatever it held"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "Rejected := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the logger it is handed to empties it as its first step, whatever it held"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.context_transition := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks whether it is an object or whether it is one given change, and neither number is"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.prev_app := \"\", KLHook.prev_title := \"\"",
+			"original": "KLHook.prev_app := \"\", KLHook.prev_title := \"\"",
+			"replacement": "",
+			"reason": "each name was empty when the interval was made, or was emptied when its clock moved, and nothing can fill it while the stop is owned"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "if IsSet(KL_Roi_AdmitWordContext)",
+			"original": "IsSet(KL_Roi_AdmitWordContext)",
+			"replacement": "(true)",
+			"reason": "the only program that includes this file also includes that function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/context_owner.ahk",
+			"source": "KLHook.context_stop := {EndTick: A_TickCount, Tail: false}",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks whether it is an object or whether it is one given interval, and neither number is"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
 			"source": "wpm_flow := (block_ms_flow > 0)",
 			"original": "0",
@@ -4394,6 +4436,48 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "this line is reached after twenty minutes of typing, never at zero"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x51, true,   ; Q",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x41, true,   ; A",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x5A, true,   ; Z",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x50, true,   ; P",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0xBA, true,   ; ;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x30, true    ; 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/filters.ahk",
