@@ -1,4 +1,4 @@
---- _shared/updater/engine/release_parser.lua
+--- common/updater/engine/release_parser.lua
 
 --- ==============================================================================
 --- MODULE: GitHub Release JSON Parser (Shared)
@@ -13,7 +13,7 @@
 ---
 --- The AHK driver cannot require Lua modules, so its copy in
 --- infra/updater/core.ahk is hand-maintained and pinned by the shared corpus
---- test (see _shared/tests/corpus/updater/).
+--- test (see common/tests/corpus/updater/).
 ---
 --- This module is PURE Lua — no driver imports, no io/network, no OS calls.
 --- ==============================================================================

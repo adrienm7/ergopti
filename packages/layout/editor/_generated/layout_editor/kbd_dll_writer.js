@@ -1387,7 +1387,7 @@ const deadId = (unit) => `dead_${unit.toString(16).padStart(4, '0')}`;
  * A Windows layout as an Ergopti layout source.
  * @param {object} model - A checked kbd tables model.
  * @param {{id: string, name?: string, physicalKeys: object}} options - physicalKeys: the
- *   physical-key registry (_shared/layouts/data/keycodes/physical_keys.json).
+ *   physical-key registry (common/layouts/data/keycodes/physical_keys.json).
  * @returns {object} The source document (validate it with LayoutSource).
  */
 function toSource(model, options) {
@@ -1519,7 +1519,7 @@ function selectorMask(selector, altgr) {
  * types each key's Shift column, else the source is refused.
  * @param {object} source - A validated structured source with exports.windows.
  * @param {{physicalKeys: object}} options - physicalKeys: the physical-key registry
- *   (_shared/layouts/data/keycodes/physical_keys.json).
+ *   (common/layouts/data/keycodes/physical_keys.json).
  * @returns {{model: object, omitted: {path: string, reason: string}[]}}
  */
 function fromSource(source, options) {

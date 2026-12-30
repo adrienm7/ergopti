@@ -4,7 +4,7 @@
 --- MODULE: TimerScheduler Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the TimerScheduler port contract defined in
---- apps/ergoptia/src/_shared/core/ports/TimerScheduler.spec.js. Provides the four
+--- apps/ergoptia/src/common/core/ports/TimerScheduler.spec.js. Provides the four
 --- canonical port methods (after, every, cancel, cancelAll) using LuaJIT's
 --- luv (libuv) timer handles so domain modules can schedule deferred work
 --- without a direct dependency on any OS-level timer API.

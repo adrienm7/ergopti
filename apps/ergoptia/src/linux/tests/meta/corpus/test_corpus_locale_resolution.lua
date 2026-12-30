@@ -4,7 +4,7 @@
 --- MODULE: Locale Resolution Corpus Consumer (Linux)
 --- DESCRIPTION:
 --- Loads the cross-driver locale resolution corpus from
---- _shared/tests/corpus/locale/resolution_vectors.json and replays each
+--- common/tests/corpus/locale/resolution_vectors.json and replays each
 --- vector through the shared locale.core module (initialised with mock
 --- JSON data and path resolver), then asserts the resolved string matches
 --- the expected golden value.
@@ -25,9 +25,9 @@ local assert_true = helpers.assert_true
 local assert_eq   = helpers.assert_eq
 
 local driver_root = helpers.driver_root()
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 
--- Bootstrap: inject _shared/ into package.path before requiring locale.core.
+-- Bootstrap: inject common/ into package.path before requiring locale.core.
 local function shared_lua_path()
 	return shared_root .. ""
 end

@@ -8,7 +8,7 @@
 
 local helpers = require("tests.helpers")
 local Catalog = require("tap_hold.engine.key_catalog")
-local path = helpers.driver_root() .. "/../_shared/tap_hold/data/defaults.toml"
+local path = helpers.driver_root() .. "/../common/tap_hold/data/defaults.toml"
 local handle = assert(io.open(path, "r"))
 local defaults = require("core.text.engine.toml_codec").decode(handle:read("*a"))
 assert(handle:close())

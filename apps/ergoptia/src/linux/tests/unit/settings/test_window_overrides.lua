@@ -76,7 +76,7 @@ helpers.describe("config window: delay actions", function()
 	-- bridge read `payload.value` too, so they agreed with each other and with
 	-- nothing else: the suite was green on a bridge that could not receive a
 	-- single message the real page emits. Every payload below is now copied from
-	-- _shared/ui/hotstrings_config_window/script.js.
+	-- common/ui/hotstrings_config_window/script.js.
 
 	helpers.it("applies a category delay, converting the window's milliseconds to seconds", function()
 		local log = send({ action = "set_delay", category = "rolls", section = "", ms = 1500 })

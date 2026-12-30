@@ -11,7 +11,7 @@
 ; 1. A save is refused, and nothing is written or reloaded, when the text is
 ;    not a string, is too large, names an action outside the vocabulary, or
 ;    binds something one of the three OSes cannot resolve.
-; 2. End to end: the scripted session (_shared/tests/corpus/layer_editor/
+; 2. End to end: the scripted session (common/tests/corpus/layer_editor/
 ;    edited_layers.toml) is written byte for byte with no staging debris, the
 ;    reload is requested, and the hotkey table then built from the folder
 ;    carries every Windows edit; a refused reload reports saved, not applied.
@@ -33,7 +33,7 @@
 ; ===================================
 ; ===================================
 
-_NLS_SharedDir() => A_ScriptDir . "\..\..\_shared"
+_NLS_SharedDir() => A_ScriptDir . "\..\..\common"
 
 _NLS_FixtureText() {
 	Path := _NLS_SharedDir() . "\tests\corpus\layer_editor\edited_layers.toml"

@@ -2,7 +2,7 @@
 --- Actual legacy adapter over closed native FS receipt ports; no SDK authority.
 local root = assert(arg[1])
 package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/macos/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?.lua;" .. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+	.. root .. "/apps/ergoptia/src/common/?.lua;" .. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 local Json = require("core.text.engine.json")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
 local assertions, cases = 0, 0

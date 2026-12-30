@@ -1,4 +1,4 @@
-# _shared/hotstrings/data/autocorrection/common_autocorrection_migration.toml
+# common/hotstrings/data/autocorrection/common_autocorrection_migration.toml
 # Owned override leaves fan out independently of config.toml schema versioning.
 # Explicit destination choices win; unknown legacy leaves remain untouched.
 

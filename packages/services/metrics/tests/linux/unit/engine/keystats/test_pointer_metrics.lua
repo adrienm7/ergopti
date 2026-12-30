@@ -124,7 +124,7 @@ helpers.describe("pointer metrics: what one evdev report adds", function()
 		-- text, shown verbatim in the Metrics submenu of a field tray.
 		local reason = PointerMetrics.new().availability().reason
 		helpers.assert_eq(reason, "platform_reason.pointer_distance_needs_cursor_position")
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/en.json", "rb"))
 		local locale = file:read("*a"); file:close()
 		helpers.assert_contains(locale, '"' .. reason .. '"')
 	end)

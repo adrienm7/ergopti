@@ -52,7 +52,7 @@ end
 
 --- What the daemon entry sees, whatever the focus scenario.
 local function assert_doubles(seen)
-	helpers.assert_eq(seen.arg, "--device /dev/null --config ../_shared/hotstrings/data/catalogue")
+	helpers.assert_eq(seen.arg, "--device /dev/null --config ../common/hotstrings/data/catalogue")
 	helpers.assert_eq(seen.env, "nil nil true kept")
 	helpers.assert_true(seen.scratch ~= os.getenv("HOME"), "a scratch HOME")
 	helpers.assert_eq(seen.config, "true every category on")

@@ -17,10 +17,10 @@ const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
 
 const SCRIPT = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/hotstring_editor/script.js'
+	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
 );
 // The page loads the shared DOM helpers (escapeHtml) before its own script.
-const DOM_UTILS = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/dom_utils.js');
+const DOM_UTILS = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/dom_utils.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 
 const source = fs.readFileSync(SCRIPT, 'utf8');

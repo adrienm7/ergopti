@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/archive_installer.lua
+--- common/ai/engine/ollama/archive_installer.lua
 
 --- ==============================================================================
 --- MODULE: Explicit Ollama Archive Installation Transaction (Scratch)
@@ -18,7 +18,7 @@ local function successful(result)
 end
 
 --- The native text of a failed transfer or extraction, kept beside the closed
---- reason so _shared/ai/engine/ollama/install_errors.lua can tell a full disk
+--- reason so common/ai/engine/ollama/install_errors.lua can tell a full disk
 --- or an unreachable host apart (OLL-05).
 --- @param result any The failed step's receipt.
 --- @return string|nil detail

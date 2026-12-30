@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/user_words.lua
+--- common/dictionary/engine/words/user_words.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, What The User's Typing Teaches (Shared)

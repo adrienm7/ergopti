@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shipped Hotstring Catalogue Regression Vectors
  * DESCRIPTION:
- * Replays _shared/tests/corpus/hotstrings/catalogue_regression_vectors.json
+ * Replays common/tests/corpus/hotstrings/catalogue_regression_vectors.json
  * against the SHIPPED catalogue: every rule of the sections a vector names (by
  * default every section « Restore recommended » turns on) is loaded together,
  * then the vector's text is typed key by key through the dependency-free
@@ -31,7 +31,7 @@ const {
 } = require('../lib/hotstrings/hotstring-web-replay.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CORPUS = path.join(
 	SHARED,
 	'tests',

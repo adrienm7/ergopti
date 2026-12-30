@@ -45,7 +45,7 @@ const PINNED = {
 	'linux/y/four.lua': code('s', 2),
 	'macos/y/four.lua': code('u', 2),
 	// One character and no newline is still one line.
-	'_shared/ui/prompt_editor/index.html': 'e',
+	'common/ui/prompt_editor/index.html': 'e',
 	'macos/ui/wpm_widget.lua': code('v', 2),
 	// A blank last line is a line too.
 	'macos/ui/wpm_surface.lua': `${code('f', 2)}\n`,
@@ -129,7 +129,7 @@ function plantCensus(repo) {
 		'linux/dot.ted': ['linux/dot.ted/d.lua'],
 		'linux/modules': ['linux/modules/renamed.lua', 'linux/modules/changed.lua'],
 		'linux/never': ['linux/never/seen.lua', 'linux/never/empty.lua'],
-		'_shared/ui': ['_shared/ui/prompt_editor/index.html'],
+		'common/ui': ['common/ui/prompt_editor/index.html'],
 		'macos/x': ['macos/x/one.lua', 'linux/x/one.lua', 'linux/y/four.lua', 'macos/y/four.lua'],
 		'linux/x': ['linux/x/four.lua', 'linux/core/init.lua']
 	});

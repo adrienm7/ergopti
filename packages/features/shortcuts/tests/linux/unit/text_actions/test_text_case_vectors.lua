@@ -5,14 +5,14 @@
 --- DESCRIPTION:
 --- Runs the case actions the shortcuts manager hands to the gesture executor,
 --- by their catalogue ids, on every vector of
---- _shared/tests/corpus/text_case/vectors.json, the corpus the macOS and
+--- common/tests/corpus/text_case/vectors.json, the corpus the macOS and
 --- Windows suites replay too, and compares the text each one pastes back.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/text_case/vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/text_case/vectors.json"
 
 --- The catalogue action each corpus field is produced by.
 local ACTION_BY_FIELD = {

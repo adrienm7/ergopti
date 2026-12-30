@@ -4,7 +4,7 @@
 ; MODULE: Composer Check (Windows)
 ; DESCRIPTION:
 ; The Debug menu's one-click « Test the composed layout »: builds a small
-; composition (the shipped _shared/layouts/data/composer_check files),
+; composition (the shipped common/layouts/data/composer_check files),
 ; installs it through the composer's real save path, verifies the installed
 ; copy against its record, asks the emulation's reader whether it would accept
 ; it, removes it again, and writes one evidence record. The result window shows
@@ -177,7 +177,7 @@ ComposerCheck_Text(Report, TranslateFn) {
 
 /**
  * One token of a step value in the user's language, as
- * _shared/diagnostics/engine/field_check/report.lua display_token spells it.
+ * common/diagnostics/engine/field_check/report.lua display_token spells it.
  * @param {string} Token
  * @param {Func} TranslateFn - Locale key -> text.
  * @returns {string}

@@ -4,7 +4,7 @@
 --- MODULE: Network Check Window (Linux)
 --- DESCRIPTION:
 --- The Debug menu's one-click « Test network (PAC, proxy, download) »: a click
---- runs the shared steps (_shared/core/network/engine/field_check_network.lua) over this
+--- runs the shared steps (common/core/network/engine/field_check_network.lua) over this
 --- driver's ports (core/network/adapters/check_ports.lua), writes the one evidence
 --- record to the log and shows the result, one line per step, with a « Copy
 --- report » button. macOS runs the same steps; Windows runs them in AutoHotkey.

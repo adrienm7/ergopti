@@ -19,7 +19,7 @@ need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }
 }
 for tool in cc curl zstd xvfb-run dbus-run-session luajit; do need "${tool}"; done
-export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
 export LUA_PATH="$LUA_PATH;/usr/share/lua/5.1/?.lua;/usr/share/lua/5.1/?/init.lua"
 export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
 

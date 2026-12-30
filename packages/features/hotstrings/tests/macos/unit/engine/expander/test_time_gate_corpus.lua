@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Expansion-delay corpus (time-gate-corpus)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/time_gate_vectors.json through the
+--- Replays common/tests/corpus/hotstrings/time_gate_vectors.json through the
 --- macOS delay gate. The expansion delay is the time between the LAST LETTER OF
 --- THE INPUT and the EXPANDER: the magic key when the trigger ends with it, else
 --- the end character that completes the trigger. The keyDown tap measures the

@@ -17,7 +17,7 @@ const { installThemeTokens } = require('./theme-tokens.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { scriptElements } = require('../lib/html-scan.cjs');
-const root = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/metrics_typing');
+const root = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui/metrics_typing');
 
 function frontend(host = 'macos') {
 	const timers = new Map();
@@ -198,7 +198,7 @@ function actualPurge(request, success) {
 		cwd: path.resolve(root, '../../../macos'),
 		encoding: 'utf8',
 		input: `
-package.path=package.path..';../_shared/?.lua;../_shared/?/init.lua;./?.lua;./?/init.lua'
+package.path=package.path..';../common/?.lua;../common/?/init.lua;./?.lua;./?/init.lua'
 local json=require('core.text.engine.json')
 require('tests.support.typing_delivery_fixture')(function(dashboard,context,_,errors,_,evaluations)
  package.loaded['hs.json'].encode=json.encode

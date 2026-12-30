@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Cross-driver vectors of the shared multi-tap counter (_shared/keyboard/engine/multi_tap.lua and its AutoHotkey and JavaScript twins), the one detector of the double-tap shortcuts and the tap dance. An event is [\"tap\", id, at_ms, expected_count], [\"interrupt\"], [\"repeat\", id], [\"released\", at_ms] (the run's key came up: the window runs from there) or [\"pending\", at_ms, expected_id_or_null, expected_count, expected_deadline_or_null].",
+	"description": "Cross-driver vectors of the shared multi-tap counter (common/keyboard/engine/multi_tap.lua and its AutoHotkey and JavaScript twins), the one detector of the double-tap shortcuts and the tap dance. An event is [\"tap\", id, at_ms, expected_count], [\"interrupt\"], [\"repeat\", id], [\"released\", at_ms] (the run's key came up: the window runs from there) or [\"pending\", at_ms, expected_id_or_null, expected_count, expected_deadline_or_null].",
 	"vectors": [
 		{
 			"id": "taps within the window count up to the maximum, then restart",

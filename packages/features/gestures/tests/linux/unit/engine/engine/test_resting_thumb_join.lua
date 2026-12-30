@@ -8,7 +8,7 @@
 --- swiping fingers join them within the landing window (tab_close fired) and a
 --- held tap with that thumb commit tap_3. The Linux decoder's join had the same
 --- gap: a third contact became the gesture's count with no spatial check. The
---- decoder now asks the shared rule (_shared/gestures/engine/contact_join.lua),
+--- decoder now asks the shared rule (common/gestures/engine/contact_join.lua),
 --- which the macOS engine asks too, in millimeters from the pad's resolution.
 --- ==============================================================================
 

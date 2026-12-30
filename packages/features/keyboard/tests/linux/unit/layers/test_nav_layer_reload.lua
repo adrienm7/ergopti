@@ -32,7 +32,7 @@ helpers.describe("native navigation reload transactions", function()
 			write(dir .. "/config.toml", '[tap_holds]\nenabled = true\n')
 			Manager.init({ keyboard_hook = hook, execute_action = function() end,
 				action_names = function() return {} end, on_text_injected = function() end,
-				defaults_path = helpers.driver_root() .. "/../_shared/tap_hold/data/defaults.toml",
+				defaults_path = helpers.driver_root() .. "/../common/tap_hold/data/defaults.toml",
 				user_path = dir .. "/tap_hold.toml" })
 			local original = assert(hook.engine)
 			write(dir .. "/config.toml", '[tap_holds]\nenabled = false\n')
@@ -70,7 +70,7 @@ helpers.describe("outdated layers.toml entries (config-outdated-layers)", functi
 				"[layers.symbols.all]", '"KeyK" = "none"', "",
 			}, "\n"))
 			local NavLayer = helpers.load_module("keyboard.engine.layers.nav_layer")
-			local shared_root = helpers.driver_root() .. "/../_shared"
+			local shared_root = helpers.driver_root() .. "/../common"
 			local layer = NavLayer.load({ shared_root = shared_root, config_dir = dir })
 			local ctx = require("layouts.engine.layers.layers").load_context({ shared_root = shared_root,
 				json_decode = require("core.text.engine.json").decode, toml_decode = require("core.text.engine.toml_codec").decode,
@@ -194,7 +194,7 @@ helpers.describe("boot navigation file isolation (nav-layer-boot-refusal)", func
 				local initialized, detail = pcall(Manager.init, {
 					keyboard_hook = hook, execute_action = function() end,
 					action_names = function() return {} end, on_text_injected = function() end,
-					defaults_path = helpers.driver_root() .. "/../_shared/tap_hold/data/defaults.toml",
+					defaults_path = helpers.driver_root() .. "/../common/tap_hold/data/defaults.toml",
 					user_path = dir .. "/tap_hold.toml",
 				})
 				return { initialized = initialized, detail = detail }
@@ -203,11 +203,11 @@ helpers.describe("boot navigation file isolation (nav-layer-boot-refusal)", func
 			if fault == "user_read" then
 				facts, state = with_read_fault(dir .. "/layers.toml", "open", initialize)
 			elseif fault == "shipped_read" then
-				facts, state = with_read_fault(helpers.driver_root() .. "/../_shared/layouts/data/keycodes/physical_keys.json", "open", initialize)
+				facts, state = with_read_fault(helpers.driver_root() .. "/../common/layouts/data/keycodes/physical_keys.json", "open", initialize)
 			elseif fault == "user_close_false" or fault == "user_close_nil" then
 				facts, state = with_read_fault(dir .. "/layers.toml", fault == "user_close_false" and "false" or "nil", initialize)
 			elseif fault == "shipped_close_false" then
-				facts, state = with_read_fault(helpers.driver_root() .. "/../_shared/layouts/data/keycodes/physical_keys.json", "false", initialize)
+				facts, state = with_read_fault(helpers.driver_root() .. "/../common/layouts/data/keycodes/physical_keys.json", "false", initialize)
 			else
 				if fault == "compile" then NavLayer.compile = function() error("owned native compilation refused") end end
 				state = initialize()

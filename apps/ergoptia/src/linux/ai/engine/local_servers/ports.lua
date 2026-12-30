@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Server Port Scan (Linux)
 --- DESCRIPTION:
---- Reads the machine for the shared port policy (_shared/ai/engine/
+--- Reads the machine for the shared port policy (common/ai/engine/
 --- ports.lua): the command lines of the catalogue's processes
 --- from /proc, the servers' settings files, and ss for the listening TCP ports
 --- of a running server that gave no port by its command line or settings

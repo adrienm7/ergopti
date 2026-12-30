@@ -1,9 +1,9 @@
---- _shared/hotstrings/engine/catalogue/palette_session.lua
+--- common/hotstrings/engine/catalogue/palette_session.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Palette Session (Shared)
 --- DESCRIPTION:
---- The page contract of the hotstring palette (_shared/ui/hotstring_palette)
+--- The page contract of the hotstring palette (common/ui/hotstring_palette)
 --- for the macOS and Linux hosts; the Windows host
 --- (hotstrings/ui/hotstring_palette.ahk) answers the same messages. The host
 --- supplies the catalogue and the ports that insert, copy, edit, write and
@@ -17,7 +17,7 @@
 ---    short strings; a malformed one is dropped, the action still runs.
 --- 3. « Share » is one line of a personal hotstrings file, quoted as TOML, so
 ---    a friend pastes it into their own file (vectors in
----    _shared/tests/corpus/hotstring_palette/share_vectors.json, replayed by
+---    common/tests/corpus/hotstring_palette/share_vectors.json, replayed by
 ---    the three drivers).
 --- ==============================================================================
 
@@ -28,7 +28,7 @@ local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
--- The page's identity, read by every host: its folder under _shared/ui/ and
+-- The page's identity, read by every host: its folder under common/ui/ and
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "hotstring_palette"
 M.BRIDGE_NAME = "hotstring_palette_bridge"

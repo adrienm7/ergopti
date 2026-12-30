@@ -4,9 +4,9 @@
 --- MODULE: SecureFieldDetector Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the SecureFieldDetector port contract defined in
---- apps/ergoptia/src/_shared/core/ports/SecureFieldDetector.spec.js. Wraps hs.axuielement
+--- apps/ergoptia/src/common/core/ports/SecureFieldDetector.spec.js. Wraps hs.axuielement
 --- and the shared list of known password-manager app names
---- (_shared/data/secure_apps.json) to detect whether the
+--- (common/data/secure_apps.json) to detect whether the
 --- user is currently focused on a secure text field or a security-sensitive app.
 ---
 --- FEATURES & RATIONALE:

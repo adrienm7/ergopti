@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: User Workflows Window Behaviour
  * DESCRIPTION:
- * Drives the shared workflow editor (_shared/ui/user_workflows/) in Chromium as
+ * Drives the shared workflow editor (common/ui/user_workflows/) in Chromium as
  * the macOS and Linux hosts do, through the WebKit bridge hsWorkflows:
  * 1. the page asks for its data with "ready" and lists the workflows;
  * 2. a step moves with its Down button from the keyboard alone and keeps the
@@ -35,7 +35,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
+const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/common');
 const read = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const en = read('core/i18n/data/locales/en.json');
 

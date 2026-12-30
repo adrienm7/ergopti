@@ -5,7 +5,7 @@
  * MODULE: Layout Registry Location Single Source
  * DESCRIPTION:
  * Pins where every driver downloads keyboard layouts from to one file,
- * _shared/layouts/data/defaults.json, and that file to the real repository
+ * common/layouts/data/defaults.json, and that file to the real repository
  * folder the index is committed in.
  *
  * WHY:
@@ -32,8 +32,8 @@ const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS_PATH = appPath('_shared', 'layouts', 'data', 'defaults.json');
-const UPDATER_DEFAULTS_PATH = appPath('_shared', 'updater', 'data', 'defaults.json');
+const DEFAULTS_PATH = appPath('common', 'layouts', 'data', 'defaults.json');
+const UPDATER_DEFAULTS_PATH = appPath('common', 'updater', 'data', 'defaults.json');
 
 let failures = 0;
 
@@ -158,7 +158,7 @@ check('no driver source spells the registry host or folder', () => {
 		...driverSources(appPath('windows'), ['.ahk']),
 		...driverSources(appPath('macos'), ['.lua']),
 		...driverSources(appPath('linux'), ['.lua']),
-		...driverSources(appPath('_shared'), ['.lua'])
+		...driverSources(appPath('common'), ['.lua'])
 	];
 	assert.ok(files.length > 300, `scanned only ${files.length} driver files`);
 	const offenders = [];
@@ -220,7 +220,7 @@ check('registry metadata lookup does not become a URL settings client', () => {
 
 // The Lua drivers share one registry client, which receives the decoded
 // defaults; each driver settings constructor reads the two files itself.
-const SHARED_LUA_CLIENT = appPath('_shared', 'layouts', 'engine', 'registry', 'registry_core.lua');
+const SHARED_LUA_CLIENT = appPath('common', 'layouts', 'engine', 'registry', 'registry_core.lua');
 
 /** Finds settings constructors through their real module binding, not pure lookups. */
 function constructsLuaRegistrySettings(source) {
@@ -371,7 +371,7 @@ check(
 			macos: driverSources(appPath('macos'), ['.lua']),
 			linux: driverSources(appPath('linux'), ['.lua'])
 		};
-		const shared = driverSources(appPath('_shared'), ['.lua']);
+		const shared = driverSources(appPath('common'), ['.lua']);
 		const code = (file) =>
 			stripComments(fs.readFileSync(file, 'utf8'), path.extname(file)).replace(/\\\\?/g, '/');
 		const templateUsers = [...Object.values(platforms).flat(), ...shared].filter(
@@ -403,7 +403,7 @@ check("every copy of the registry id rule is the index builder's", () => {
 	const canonical = ID_RE.source;
 	assert.ok(/^\^.+\$$/.test(canonical), `the builder's id rule ${canonical} is not anchored`);
 	const copies = {
-		'_shared/layouts/engine/registry/registry_core.lua': /M\.ID_PATTERN\s*=\s*"([^"]+)"/,
+		'common/layouts/engine/registry/registry_core.lua': /M\.ID_PATTERN\s*=\s*"([^"]+)"/,
 		'windows/layouts/engine/keylayout/registry.ahk': /LAYOUT_REGISTRY_ID_PATTERN\s*:=\s*"([^"]+)"/
 	};
 	for (const [rel, declaration] of Object.entries(copies)) {
@@ -417,7 +417,7 @@ check("every copy of the registry id rule is the index builder's", () => {
 	}
 	const schema = JSON.parse(
 		fs.readFileSync(
-			appPath('_shared', 'settings', 'data', 'config_schema', 'config.schema.json'),
+			appPath('common', 'settings', 'data', 'config_schema', 'config.schema.json'),
 			'utf8'
 		)
 	);
@@ -434,10 +434,10 @@ check("every copy of the registry id rule is the index builder's", () => {
 check("every copy of the registry user agent is the shared client's", () => {
 	const read = (rel) => fs.readFileSync(appPath(...rel.split('/')), 'utf8');
 	const shared = /^M\.USER_AGENT\s*=\s*"([^"]+)"$/m.exec(
-		read('_shared/layouts/engine/registry/registry_core.lua')
+		read('common/layouts/engine/registry/registry_core.lua')
 	);
-	assert.ok(shared, '_shared/layouts/engine/registry/registry_core.lua declares no M.USER_AGENT');
-	const catalogue = stripComments(read('_shared/layouts/engine/composer/catalogue.lua'), '.lua');
+	assert.ok(shared, 'common/layouts/engine/registry/registry_core.lua declares no M.USER_AGENT');
+	const catalogue = stripComments(read('common/layouts/engine/composer/catalogue.lua'), '.lua');
 	assert.ok(
 		!catalogue.includes(`"${shared[1]}"`),
 		'catalogue.lua repeats the user agent instead of Registry.USER_AGENT'

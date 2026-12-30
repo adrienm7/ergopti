@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/typed_sum.lua
+--- common/hotstrings/engine/matcher/typed_sum.lua
 
 --- ==============================================================================
 --- MODULE: Typed Sum (shared)
@@ -7,7 +7,7 @@
 --- « 42 » (hotstrings.typed_sums_enabled). The macOS expander and the Linux daemon
 --- call it; the AutoHotkey port (windows/hotstrings/engine/expander/typed_sum.ahk)
 --- and the phone keyboards (Sum.java, Sum.swift) replay the same vectors,
---- _shared/tests/corpus/hotstrings/typed_sum_vectors.json.
+--- common/tests/corpus/hotstrings/typed_sum_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Numbers, + − × ÷ and their look-alikes, parentheses and percents, in their
@@ -28,7 +28,7 @@
 
 local M = {}
 
--- The languages that write a decimal comma, below _shared/.
+-- The languages that write a decimal comma, below common/.
 local DATA_PATH = "hotstrings/data/typed_sum.json"
 
 -- The languages read from DATA_PATH, once.
@@ -310,7 +310,7 @@ function M.of(before, decimal_comma)
 end
 
 --- The languages that write a decimal comma, from the decoded typed_sum.json.
---- @param data table Decoded _shared/hotstrings/data/typed_sum.json.
+--- @param data table Decoded common/hotstrings/data/typed_sum.json.
 --- @return table languages Set of hotstrings.typography.language values.
 local function comma_languages(data)
 	if type(data) ~= "table" or data.schema_version ~= 1 or type(data.decimal_comma_languages) ~= "table" then
@@ -327,7 +327,7 @@ end
 --- Whether this language writes a decimal comma: the shipped list, read once.
 --- @param language string hotstrings.typography.language, the language the user
 ---   writes in; the interface language only says what the menus speak.
---- @param read_json function (path below _shared/) -> decoded document.
+--- @param read_json function (path below common/) -> decoded document.
 --- @return boolean
 function M.decimal_comma(language, read_json)
 	if _comma_languages == nil then _comma_languages = comma_languages(read_json(DATA_PATH)) end

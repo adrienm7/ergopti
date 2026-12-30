@@ -44,7 +44,7 @@ if [ "${1:-}" != "--inside" ]; then
 fi
 
 openbox >/dev/null 2>&1 &
-export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
 PASSWORD="ergopti-keyring-proof"
 # --unlock reads the password up to end of input: no trailing newline.
 eval "$(printf '%s' "${PASSWORD}" | gnome-keyring-daemon --unlock --components=secrets 2>/dev/null)"

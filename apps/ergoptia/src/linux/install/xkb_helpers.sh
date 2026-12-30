@@ -53,7 +53,7 @@ xkb_helpers_checkout_folders() {
 # when the driver source already carries them. Fails when neither layout has
 # them: an installation without them can install no keyboard layout.
 # @param $1 Driver source directory (the tarball's linux/ or the checkout's driver).
-# @param $2 Folder holding the driver and _shared/ sources.
+# @param $2 Folder holding the driver and common/ sources.
 xkb_helpers_source() {
 	local driver_source="$1"
 	local drivers_root="$2"

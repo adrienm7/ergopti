@@ -1,4 +1,4 @@
-# _shared/tests/corpus/tap_hold_shared_file/linux_written.config.toml
+# common/tests/corpus/tap_hold_shared_file/linux_written.config.toml
 # The config.toml rows the Linux writers publish beside linux_written.toml for
 # the same changes: the switch and the two timings are manifest rows.
 

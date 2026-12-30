@@ -23,7 +23,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\_generated\update_schedule.ahk
 
-; Read from former_name_migration.windows of _shared/updater/data/defaults.json,
+; Read from former_name_migration.windows of common/updater/data/defaults.json,
 ; which explains each value. The executable name of releases up to 1.1.x:
 global LEGACY_EXE_NAME := UpdateFormerNameData()["former_exe"]
 ; The single-owner mutex those releases take: held as well, so a stale copy of

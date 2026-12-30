@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/hotstring_usage.lua
+--- common/metrics/engine/view/hotstring_usage.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Usage Counter
@@ -15,7 +15,7 @@
 --- 3. Windows stores a private expansion with its characters masked. Such a row
 ---    names nothing and is left out; macOS and Linux store none.
 --- Windows runs its twin, windows/metrics/engine/view/hotstring_usage.ahk; both
---- replay _shared/tests/corpus/metrics/hotstring_usage_vectors.json.
+--- replay common/tests/corpus/metrics/hotstring_usage_vectors.json.
 --- ==============================================================================
 
 local Family = require("metrics.engine.privacy.hotstring_family")

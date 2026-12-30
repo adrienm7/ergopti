@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Statistics Backup (Windows)
 ; DESCRIPTION:
-; The Windows mirror of _shared/metrics/engine/transfer/backup_job.lua: copies
+; The Windows mirror of common/metrics/engine/transfer/backup_job.lua: copies
 ; vault.key, every device's data.sql and the personal hotstrings into the folder
 ; chosen in « Garder une copie de mes statistiques dans… ». The menu, the daily
 ; copy and the host action `metrics.backup_now` all run KL_Backup_Now.

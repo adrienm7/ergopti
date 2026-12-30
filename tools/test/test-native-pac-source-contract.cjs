@@ -360,10 +360,10 @@ for data in [previous,current]:
  for url,environment,expected in vectors:assert policy.route(url,environment)==expected
 print('LINUX_POLICY original=3 extended=3 unchanged=true')
 `,
-			path.join(root, 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json'),
+			path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_policy.json'),
 			path.join(
 				root,
-				'apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py'
+				'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py'
 			)
 		],
 		{ encoding: 'utf8', timeout: HANG_BOUND_MS }
@@ -764,7 +764,7 @@ check('the launcher Info.plist lets URLSession fetch an http PAC', () => {
 				'apps',
 				'ergoptia',
 				'src',
-				'_shared',
+				'common',
 				'core',
 				'network',
 				'data',

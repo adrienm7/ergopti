@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_interval.lua
+--- common/metrics/engine/capture/physical_interval.lua
 
 --- Pure permission policy over validated, ordered retained observations.
 --- Native clock conversion, history lifetime and capture gaps belong to callers.

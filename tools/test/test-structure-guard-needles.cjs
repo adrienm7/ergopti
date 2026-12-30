@@ -32,7 +32,7 @@ function guard(...needles) {
 function run() {
 	const before = [
 		'import x',
-		'    alias = Path(__file__).resolve().parents[3] / "_shared/ai/alias.py"',
+		'    alias = Path(__file__).resolve().parents[3] / "common/ai/alias.py"',
 		'    path = Path(__file__).parent / "network/native_http.py"',
 		'_logo_path  = _base .. "../../../img/logo/logo_simple.png"',
 		'keep()',
@@ -40,7 +40,7 @@ function run() {
 	].join('\n');
 	const after = [
 		'import x',
-		'    alias = Path(__file__).resolve().parents[4] / "_shared/ai/alias.py"',
+		'    alias = Path(__file__).resolve().parents[4] / "common/ai/alias.py"',
 		'    path = Path(__file__).parent.parent / "core/network/adapters/native_http.py"',
 		'_logo_path  = _base .. "../../../../../img/logo/logo_simple.png"',
 		'keep()',
@@ -48,7 +48,7 @@ function run() {
 	].join('\n');
 	const texts = (reader) => (reader === READER ? { before, after } : null);
 	const text = guard(
-		'Path(__file__).resolve().parents[3] / "_shared/ai/alias.py"',
+		'Path(__file__).resolve().parents[3] / "common/ai/alias.py"',
 		'Path(__file__).parent / "network/native_http.py"',
 		'_base .. "../../../img/logo/logo_simple.png"',
 		'keep()'
@@ -57,7 +57,7 @@ function run() {
 	assert.equal(
 		out,
 		guard(
-			'Path(__file__).resolve().parents[4] / "_shared/ai/alias.py"',
+			'Path(__file__).resolve().parents[4] / "common/ai/alias.py"',
 			'Path(__file__).parent.parent / "core/network/adapters/native_http.py"',
 			'_base .. "../../../../../img/logo/logo_simple.png"',
 			'keep()'

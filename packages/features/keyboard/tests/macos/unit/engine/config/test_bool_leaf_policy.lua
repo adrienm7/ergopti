@@ -61,7 +61,7 @@ local function with_file(original, body)
 end
 
 --- How a warning names a model leaf: both leaves audited here are config.toml
---- rows (`_shared/tap_hold/data/SCHEMA.md`), spelled as the model spells them.
+--- rows (`common/tap_hold/data/SCHEMA.md`), spelled as the model spells them.
 --- @param leaf table `{ section, key }` in the Karabiner model.
 --- @return string
 local function file_leaf(leaf)

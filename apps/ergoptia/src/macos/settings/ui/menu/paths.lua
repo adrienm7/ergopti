@@ -37,7 +37,7 @@ local ConfigPaths = require("settings.engine.paths")
 local LOG    = "menu_paths"
 
 -- Absolute path to the assets directory. The frontend (index.html, script.js,
--- style.css) lives in the cross-driver _shared/ui/ tree so the Windows WebView2
+-- style.css) lives in the cross-driver common/ui/ tree so the Windows WebView2
 -- host renders the identical UI; both drivers resolve it through Paths.shared
 -- (mirrors hotstring_editor / onboarding / model_browser).
 local ASSETS_DIR = (Paths.shared("ui/paths_editor") or "") .. "/"
@@ -541,7 +541,7 @@ local function open_editor_impl()
 	local screen  = hs.screen.mainScreen()
 	local sf      = screen and type(screen.frame) == "function" and screen:frame() or { h = 800 }
 	-- Manifest is the SSoT max; clamp to a screen fraction so the window fits on
-	-- small displays. See _shared/ui/apps.manifest.json (paths_editor).
+	-- small displays. See common/ui/apps.manifest.json (paths_editor).
 	local geo     = ui_builder.get_app_geometry("paths_editor")
 	if not geo then return false end
 	local win_h   = math.min(geo.height, math.floor(sf.h * 0.35))

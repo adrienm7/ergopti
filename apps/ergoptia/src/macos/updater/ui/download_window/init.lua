@@ -111,7 +111,7 @@ local function require_active_operation()
 	return false
 end
 
--- HTML/CSS/JS assets live in the cross-platform _shared/ folder so all drivers
+-- HTML/CSS/JS assets live in the cross-platform common/ folder so all drivers
 -- benefit from the same UI without duplication. Resolved through the single
 -- shared-tree resolver (Paths.shared); the trailing slash is preserved because
 -- ui_builder concatenates asset filenames directly onto this directory.
@@ -328,7 +328,7 @@ local function compute_frame(mode)
 
 		-- Both modes use the same footprint: bootstrap now shows the live terminal
 		-- log so the user can see uv output without needing to expand. The size
-		-- itself comes from _shared/ui/apps.manifest.json (SSoT) — it used to be a
+		-- itself comes from common/ui/apps.manifest.json (SSoT) — it used to be a
 		-- 460x380 literal here, a second copy of the manifest value free to drift
 		-- from it and from the other drivers. Only the corner placement below is
 		-- this window's own.
@@ -926,7 +926,7 @@ function M.set_progress(pct)
 end
 
 --- Shows a transfer from its raw byte counts: the shared page words them
---- (_shared/ui/transfer_progress.js) as on every system, filling the bar and
+--- (common/ui/transfer_progress.js) as on every system, filling the bar and
 --- the detail line of an install kind or the size, speed and time-left lines
 --- of a download kind.
 --- @param done number Bytes received so far.

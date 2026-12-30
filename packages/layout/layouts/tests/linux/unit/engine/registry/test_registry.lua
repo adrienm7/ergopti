@@ -31,7 +31,7 @@ local CONVERTER_DATA = "/pkg/linux/xkb_generation/data"
 local XKB_GENERATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_generation"]
 local XKB_INSTALLATION = require("core.text.engine.repo_paths").ids["ergopti.linux.xkb_installation"]
 local DATA_SOURCE = helpers.driver_root() .. "/" .. require("core.text.engine.repo_root").from_tree(XKB_GENERATION) .. "/data/"
-local KEYCODES_PATH = "/pkg/_shared/layouts/data/mac_keycodes.json"
+local KEYCODES_PATH = "/pkg/common/layouts/data/mac_keycodes.json"
 local INSTALLER = "/pkg/linux/xkb_installation/user_layout_installer.py"
 
 --- Reads a file of the repository registry byte for byte.

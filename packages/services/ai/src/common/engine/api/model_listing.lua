@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/model_listing.lua
+--- common/ai/engine/api/model_listing.lua
 
 --- ==============================================================================
 --- MODULE: API Model Listing Plan
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One rule, three drivers: this module (macOS, Linux) and its Windows port
 ---    in windows/ai/engine/api/remote.ahk replay
----    _shared/tests/corpus/llm/api_model_listing_vectors.json, so a provider
+---    common/tests/corpus/llm/api_model_listing_vectors.json, so a provider
 ---    reads the same on every OS.
 --- 2. Bounded: a page lists at most MAX_ENTRIES entries, one at a time; a
 ---    listing keeps at most MAX_MODELS ids, each at most
@@ -80,7 +80,7 @@ function M.model_ids(format, decoded)
 	return ids, nil
 end
 
---- Splits an entry's automatic name (_shared/ai/engine/api/entry_names.lua:
+--- Splits an entry's automatic name (common/ai/engine/api/entry_names.lua:
 --- "<provider>/<model>", then " (<host>[, <order>])" when two entries share
 --- it) around its model, so every row of the entry reads
 --- "<provider>/<row model><suffix>" and the typed-id row "<provider><suffix>":

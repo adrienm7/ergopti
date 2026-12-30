@@ -7,7 +7,7 @@
 --- Two lines wrote a user's personal_info value into the driver's own log, in
 --- full, on every expansion:
 ---
----   1. _shared/hotstrings/engine/dynamic/core.lua — "Buffer match: suffix='%s' →
+---   1. common/hotstrings/engine/dynamic/core.lua — "Buffer match: suffix='%s' →
 ---      result='%s'", at DEBUG, in code BOTH Lua drivers run.
 ---   2. linux/hotstrings/engine/dynamic/manager.lua — "Dynamic expansion: '%s'
 ---      → '%s'", at INFO.

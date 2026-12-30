@@ -419,7 +419,7 @@ _KL_LedgerPurge_Rewrite(Path, Asked, Own) {
 }
 
 ; Which statements of a history stay after a purge: the shared rule (ledger_survivors of
-; _shared/metrics/engine/maintenance.lua). Fed in the order of the file, it answers the
+; common/metrics/engine/maintenance.lua). Fed in the order of the file, it answers the
 ; text to write: whole transactions, each with the comment lines before it. The last one
 ; written tells the newest place of today.log, and stays even empty: an emptied one waits
 ; here, with what stays after it, until another follows or the file ends.

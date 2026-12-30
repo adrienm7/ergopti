@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Closed diagnostic sharing, rule by rule Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/healthcheck_share_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/healthcheck_share_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

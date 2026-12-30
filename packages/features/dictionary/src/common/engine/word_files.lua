@@ -1,13 +1,13 @@
---- _shared/dictionary/engine/word_files.lua
+--- common/dictionary/engine/word_files.lua
 
 --- ==============================================================================
 --- MODULE: Word Files Of A Computer (Shared)
 --- DESCRIPTION:
 --- Keeps on this computer the words of the languages the user writes, as the
 --- phone does (Languages.java): the file a release publishes for each
---- (_shared/dictionary/data/word_downloads.json), downloaded once, checked
+--- (common/dictionary/data/word_downloads.json), downloaded once, checked
 --- before it is kept, unpacked into a file named after its digest
---- (_shared/dictionary/engine/words/packed.lua).
+--- (common/dictionary/engine/words/packed.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Checked before it exists: the file is downloaded into a name of its own,

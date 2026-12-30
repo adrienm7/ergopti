@@ -664,7 +664,7 @@ passed++;
 		'no library the recipient list documents is staged'
 	);
 	const runtime = JSON.parse(
-		read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json')
+		read('apps/ergoptia/src/common/core/network/data/linux_native_runtime.json')
 	);
 	assert.ok(!Object.hasOwn(runtime.network_runtime.portable, 'gio_modules'));
 	// The release workflow runs the closure check, which now refuses them too.
@@ -683,7 +683,7 @@ assert.ok(!/export PATH=/.test(environment), 'owned programs run by absolute pat
 // daemon reads them from there; the template spells them as shell variable
 // names, so they are pinned here (a rename on one side alone loses the record).
 const HostRecord = JSON.parse(
-	read('apps/ergoptia/src/_shared/core/text/data/identifiers.json')
+	read('apps/ergoptia/src/common/core/text/data/identifiers.json')
 ).linux_host_environment;
 assert.ok(
 	environment.includes(`${HostRecord.names_env}="LUA_PATH `) &&
@@ -811,7 +811,7 @@ passed++;
 	const flatpakBuilder = read('tools/build/build-linux-flatpak.sh');
 	const flatpakModules =
 		require('../codegen/network/codegen-linux-native-runtime.cjs').flatpakModules(
-			JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
+			JSON.parse(read('apps/ergoptia/src/common/core/network/data/linux_native_runtime.json'))
 		);
 	assert.ok(
 		!/\blgi\b|girepository/.test(flatpakBuilder + flatpakModules),

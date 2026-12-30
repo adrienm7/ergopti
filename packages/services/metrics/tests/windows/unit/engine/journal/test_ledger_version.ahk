@@ -4,7 +4,7 @@
 ; MODULE: Ledger Version Tests
 ; DESCRIPTION:
 ; The version a metrics ledger states and the ones this app refuses, as
-; _shared/tests/lua/metrics/ledger_version_contract.lua pins them for macOS and
+; common/tests/lua/metrics/ledger_version_contract.lua pins them for macOS and
 ; Linux; then a real store where one device runs a newer app. Its ledger used to
 ; fail the replay, and the dashboards of every device with it.
 ; ==============================================================================

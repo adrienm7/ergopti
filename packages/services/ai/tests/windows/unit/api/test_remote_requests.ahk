@@ -137,7 +137,7 @@ _RemoteCatalog_InvalidScalarsNeverPublish() {
 	}
 	oldSharedDir := _SharedDir
 	testRoot := A_Temp . "\ergopti-ahk013-" . DllCall("GetCurrentProcessId") . "-" . A_TickCount
-	fixture := FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\api_provider_catalog_validation.json", "UTF-8")
+	fixture := FileRead(A_ScriptDir . "\..\..\common\tests\corpus\api_provider_catalog_validation.json", "UTF-8")
 	try {
 		DirCreate(testRoot . "\ai\data")
 		FileAppend(fixture, testRoot . "\ai\data\api_providers.json", "UTF-8")
@@ -217,7 +217,7 @@ Test("LLM_RemoteIsReady path: anthropic resolves to /messages endpoint", _Remote
 
 ; Windows checked a base URL against ^https?://\S+$ only, so an address with
 ; userinfo, a query or a fragment reached every request macOS and Linux refuse
-; through _shared/ai/engine/api/base_url.lua.
+; through common/ai/engine/api/base_url.lua.
 _RemoteBaseUrl_SharedCorpus() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\llm\remote_base_url_vectors.json", "UTF-8"))

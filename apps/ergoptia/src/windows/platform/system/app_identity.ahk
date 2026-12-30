@@ -22,7 +22,7 @@
 ;    DisplayName and IconUri. The driver installs no shortcut, so it owns that
 ;    key, rewritten only when a value differs and read back after the write.
 ; 3. One ID: the application's reverse-DNS identity
-;    (_shared/core/text/data/identifiers.json bundle_ids.launcher), the same
+;    (common/core/text/data/identifiers.json bundle_ids.launcher), the same
 ;    on the three OS, and the one the macOS bundle carries.
 ; 4. Fail fast: a refused ID or registry write raises with its reason; the
 ;    boot logs it as an error (core/lifecycle/engine/boot.ahk), since a

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm_widget_model.lua
+--- common/metrics/engine/wpm_widget_model.lua
 
 --- ==============================================================================
 --- MODULE: WPM Readouts — What To Draw (Shared)
@@ -9,7 +9,7 @@
 --- surface.
 ---
 --- FEATURES & RATIONALE:
---- 1. One canon, read and checked here. _shared/metrics/data/wpm_widget/constants.toml
+--- 1. One canon, read and checked here. common/metrics/data/wpm_widget/constants.toml
 ---    is validated key by key when it is loaded; a missing key refuses the
 ---    whole canon rather than drawing with a guess.
 --- 2. Pure. Every function takes the time and the stats it needs, so the whole
@@ -212,7 +212,7 @@ function M.active_source(stats, hold_s, now_s, canon)
 	return selected
 end
 
---- Reads the dictionary's [ledger] (_shared/dictionary/data/constants.toml):
+--- Reads the dictionary's [ledger] (common/dictionary/data/constants.toml):
 --- the category and the sections its outputs are recorded under.
 --- @param path string Path of the dictionary constants.
 --- @param decode function TOML text → table.

@@ -37,7 +37,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = appPath('macos', '_generated', 'gesture_emit_actions.lua');
 
 // Hammerspoon's hs.eventtap.keyStroke takes these modifier names verbatim.
@@ -79,7 +79,7 @@ const q = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '
 
 const lines = [];
 lines.push('--- _generated/gesture_emit_actions.lua');
-lines.push('--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.');
+lines.push('--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.');
 lines.push('--- DO NOT EDIT BY HAND — run `npm run codegen:gesture-emit-actions:hs` to refresh.');
 lines.push('');
 lines.push('--- ==============================================================================');

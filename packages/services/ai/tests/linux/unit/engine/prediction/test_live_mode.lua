@@ -28,7 +28,7 @@ local PreferencesFixture = require("tests.support.ai.preferences_fixture")
 local EvdevCodes = require("platform.input.evdev_codes")
 
 local ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
-local LIVE_JSON = helpers.driver_root() .. "/../_shared/ai/data/live.json"
+local LIVE_JSON = helpers.driver_root() .. "/../common/ai/data/live.json"
 -- Ends with a space: live mode asks at word boundaries only, never inside a word.
 local SENTENCE = "on se voit demain "
 
@@ -786,7 +786,7 @@ helpers.describe("manual profile selection retires retained Linux live actions",
 		} }, function(world)
 			local builder = helpers.load_module("menu.ui.builder.builder")
 			local i18n = require("core.i18n.engine.i18n")
-			local file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/llm_live_off.json", "r"))
+			local file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/llm_live_off.json", "r"))
 			local spec = Json.decode(file:read("*a")); file:close()
 			local redraws, calls, observed = 0, 0, {}
 			local ctx = { llm = world.engine, on_menu_changed = function() redraws = redraws + 1 end }
@@ -834,12 +834,12 @@ helpers.describe("manual profile selection retires retained Linux live actions",
 			local builder = helpers.load_module("menu.ui.builder.builder")
 			local i18n = require("core.i18n.engine.i18n")
 			local saved_get = i18n.get
-			local file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/llm_live_off.json", "r"))
+			local file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/llm_live_off.json", "r"))
 			local spec = Json.decode(file:read("*a")); file:close()
 			local count = 0
 			local ok, err = xpcall(function()
 				for _, code in ipairs(spec.locales) do
-					local locale = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. code .. ".json", "r"))
+					local locale = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/" .. code .. ".json", "r"))
 					local catalog = Json.decode(locale:read("*a")); locale:close()
 					i18n.get = function(key) return catalog[key] or key end
 					helpers.assert_true(world.engine.set_live("translate_en"))

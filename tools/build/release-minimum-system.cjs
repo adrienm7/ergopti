@@ -5,7 +5,7 @@
  * MODULE: Release Minimum System
  * DESCRIPTION:
  * States the oldest system a release runs on, from the app's declared floors
- * (_shared/updater/data/minimum_system.json), wherever a release says it: its
+ * (common/updater/data/minimum_system.json), wherever a release says it: its
  * notes, which every installed app reads before it offers or installs that
  * release, its macOS bundle and its Sparkle appcast.
  *

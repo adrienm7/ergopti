@@ -6,7 +6,7 @@
 ; Every driver feature is tested under every class of OS keyboard layout
 ; (maintainer decision of 2026-12-14): a tester on AZERTY had LAlt held as AltGr
 ; leave Ctrl stuck while the maintainer's Kana layout hid it. The classes come
-; from _shared/tests/fixtures/os_layout_classes.json; each test
+; from common/tests/fixtures/os_layout_classes.json; each test
 ; file registers one case per class and feature, named
 ; "layout matrix [<class>] <feature>: ...", which the CI summary reads.
 ;

@@ -21,8 +21,8 @@ const vm = require('node:vm');
 const { appPath } = require('../../../lib/paths.cjs');
 const { withMutant } = require('../../support/mutant-sandbox.cjs');
 
-const BRIDGE_SOURCE = fs.readFileSync(appPath('_shared/ui/host_bridge.js'), 'utf8');
-const SCRIPT_PATH = appPath('_shared/ui/model_browser/script.js');
+const BRIDGE_SOURCE = fs.readFileSync(appPath('common/ui/host_bridge.js'), 'utf8');
+const SCRIPT_PATH = appPath('common/ui/model_browser/script.js');
 const SCRIPT_SOURCE = fs.readFileSync(SCRIPT_PATH, 'utf8');
 
 /** Distinct texts per key, so an assertion names exactly which key the page read. */

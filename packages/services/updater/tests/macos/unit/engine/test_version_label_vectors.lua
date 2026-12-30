@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: About Version Row Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/updater/data/version_label_vectors.json through the
+--- Replays common/updater/data/version_label_vectors.json through the
 --- shared Lua formatter (updater.version_label). The Linux suite replays it
 --- through the same module and the AHK suite through Updater_VersionRowLabel,
 --- so the three drivers cannot word the version row differently, and every

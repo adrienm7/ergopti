@@ -23,8 +23,8 @@ process.on('unhandledRejection', (error) => {
 });
 
 const source = fs.readFileSync(repoPaths.abs('i18n.package', 'src', 'web', 'i18n.js'), 'utf8');
-const SCRIPT = 'file:///app/_shared/ui/i18n.js';
-const BASE = 'file:///app/_shared/ui/../core/i18n/data/locales/';
+const SCRIPT = 'file:///app/common/ui/i18n.js';
+const BASE = 'file:///app/common/ui/../core/i18n/data/locales/';
 const url = (code) => `${BASE}${code}.json`;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 /** Lets every pending promise of the page settle. */
@@ -249,9 +249,9 @@ async function urls() {
 	assert.equal(based.fetched[0], 'file:///seed/fr.json');
 	const bare = await boot({
 		script: null,
-		href: 'https://h.test/x/_shared/ui/app/index.html'
+		href: 'https://h.test/x/common/ui/app/index.html'
 	});
-	assert.equal(bare.fetched[0], 'https://h.test/x/_shared/core/i18n/data/locales/fr.json');
+	assert.equal(bare.fetched[0], 'https://h.test/x/common/core/i18n/data/locales/fr.json');
 }
 
 /** Waiting for the DOM, and a locale named after the head script ran. */

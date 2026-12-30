@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_file.lua
+--- common/metrics/engine/privacy/vault_file.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault File (Shared)
