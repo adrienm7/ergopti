@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Decides which gesture slots are usable. A slot is available when the Windows
 ; Precision Touchpad settings send the shortcut the app listens for (Ctrl + Win
-; + Shift + F1..F10, the generated touchpad table). The menu greys out every
+; + Shift + F1..F10, the generated touchpad table). The menu grays out every
 ; other slot with the reason, so no separate verification submenu exists.
 ;
 ; FEATURES & RATIONALE:
@@ -16,7 +16,7 @@
 ; 3. Re-evaluated at three moments: every menu build, the open of the Gestures
 ;    submenu (a stale tray is rebuilt once), and after the app's rewrites or
 ;    restores the registry.
-; 4. A registry read that fails is an ERROR and leaves the slots greyed with
+; 4. A registry read that fails is an ERROR and leaves the slots grayed with
 ;    their own reason; it is never treated as "available".
 ; ==============================================================================
 
@@ -126,7 +126,7 @@ GestureSystemSlotAvailable(Slot) {
 	return State["ready"] && State["slots"].Get(Slot, false)
 }
 
-; The locale key of why a slot is greyed; empty for an available slot. The
+; The locale key of why a slot is grayed; empty for an available slot. The
 ; menu row shows only the head of its text (the words before its colon), the
 ; « Infos… » dialog the whole of it.
 ; @param Slot {String} Gesture slot id.
@@ -139,7 +139,7 @@ GestureSystemUnavailableReasonKey(Slot) {
 		: "gestures.system.slot_unverified"
 }
 
-; The full reason a greyed slot has; empty for an available slot.
+; The full reason a grayed slot has; empty for an available slot.
 ; @param Slot {String} Gesture slot id.
 ; @return {String} Localized reason.
 GestureSystemUnavailableReason(Slot) {
@@ -147,7 +147,7 @@ GestureSystemUnavailableReason(Slot) {
 	return Key != "" ? t(Key) : ""
 }
 
-; The full reasons of the greyed slots in the cached snapshot, each once, in
+; The full reasons of the grayed slots in the cached snapshot, each once, in
 ; slot order; reads no registry.
 ; @return {Array} Localized reasons.
 GestureSystemUnavailableReasons() {

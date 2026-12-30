@@ -70,7 +70,7 @@ _GES_MenuCommands(ScopeOptions) {
 }
 
 /**
- * Shows why a gesture is offered or greyed out, behind the menu's « Infos… » row.
+ * Shows why a gesture is offered or grayed out, behind the menu's « Infos… » row.
  * It reads no registry and rebuilds nothing: the text is static apart from
  * the cached availability, so the click path stays a single dialog.
  * The text is several sentences long, and AutoHotkey refuses a menu item name
@@ -103,7 +103,7 @@ _GES_RecommendedInfoAnswer(Actions, Label) {
 
 /**
  * The « Infos… » text: the Windows reason, then the whole reason of every
- * greyed slot, whose row shows only its head (a Win32 menu row has no tooltip).
+ * grayed slot, whose row shows only its head (a Win32 menu row has no tooltip).
  * @returns {String}
  */
 GestureRecommendedInfoText() {
@@ -201,9 +201,9 @@ _GES_ScopeState(TouchpadFn, Snapshot, Updates) {
 ; the headers are the ones macOS declares per group.
 ; Row DATA since 2026-08-07, as on Linux: each label is the slot plus the action
 ; currently bound to it, which no static declaration can carry.
-; A slot the system does not map to Ergopti's shortcut is greyed out with its
+; A slot the system does not map to Ergopti's shortcut is grayed out with its
 ; reason key: the renderer ends the label with the reason's head only
-; (« not configured »), as every greyed row with a reason, so the menu stays
+; (« not configured »), as every grayed row with a reason, so the menu stays
 ; narrow; « Infos… » gives the whole reason. The availability is re-read at
 ; every build.
 ; @param ReadFn {Func|0} Injectable registry reader (tests); the real one when omitted.
@@ -284,7 +284,7 @@ _GES_SlotRow(Slot) {
 }
 
 ; The shared swipe template of one slot: its action picker, its mode (x1 or
-; incremental) and its step in millimetres, which only an incremental slot
+; incremental) and its step in millimeters, which only an incremental slot
 ; uses (gestures/adapters/raw_touchpad.ahk follows the fingers for it).
 ; @param Slot {String} A swipe slot with a mode.
 ; @param PickAction {Func} Opens the slot's action picker.

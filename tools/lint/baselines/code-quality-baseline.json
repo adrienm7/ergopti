@@ -1422,13 +1422,6 @@
 			"long_file": 40,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/linux/gestures/ui/menu/gestures.lua": {
-			"complex_function": 1,
-			"long_function": 2
-		},
 		"apps/ergoptia/src/linux/keyboard/ui/menu_key_combinations.lua": {
 			"long_function": 1
 		},
@@ -3714,15 +3707,6 @@
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/log_export.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/gestures/ui/menu/gestures.lua": {
-			"complex_function": 3,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/gestures/ui/menu/scope.lua": {
-			"import_cycle": 1,
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/init.lua": {
 			"complex_function": 3,
@@ -6509,6 +6493,13 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
+		"packages/features/gestures/src/linux/ui/conflicts.lua": {
+			"import_cycle": 1
+		},
+		"packages/features/gestures/src/linux/ui/menu/gestures.lua": {
+			"complex_function": 1,
+			"long_function": 2
+		},
 		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"complex_function": 2,
 			"long_file": 3,
@@ -6526,6 +6517,15 @@
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {
 			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/features/gestures/src/macos/ui/menu/gestures.lua": {
+			"complex_function": 3,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/features/gestures/src/macos/ui/menu/scope.lua": {
+			"import_cycle": 1,
 			"long_function": 1
 		},
 		"packages/features/gestures/tests/linux/unit/adapters/actions/test_workspace_switcher.lua": {

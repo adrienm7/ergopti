@@ -1032,9 +1032,6 @@
 			"text": 84,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/gestures/ui/conflicts.lua": {
-			"text": 4
-		},
 		"apps/ergoptia/src/linux/install/compile_bytecode.lua": {
 			"text": 8
 		},
@@ -2578,10 +2575,6 @@
 		"apps/ergoptia/src/windows/dictionary/engine/learned_addresses.ahk": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk": {
-			"regex": 1,
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
 			"regex": 1,
 			"word_list": 1
@@ -3211,6 +3204,9 @@
 			"number_constant": 1,
 			"text": 1
 		},
+		"packages/features/gestures/src/linux/ui/conflicts.lua": {
+			"text": 4
+		},
 		"packages/features/gestures/src/macos/engine/conflicts.lua": {
 			"text": 1,
 			"word_list": 6
@@ -3257,6 +3253,10 @@
 		},
 		"packages/features/gestures/src/windows/engine/terminal_chords.ahk": {
 			"word_list": 1
+		},
+		"packages/features/gestures/src/windows/ui/menu/gestures.ahk": {
+			"regex": 1,
+			"text": 1
 		},
 		"packages/features/hotstrings/src/linux/adapters/editor_selection.lua": {
 			"word_list": 1

@@ -242,6 +242,9 @@ tools/data/check-scans.json
 **/macos/shortcuts/ui/
 **/linux/shortcuts/ui/
 **/windows/shortcuts/ui/
+**/macos/gestures/ui/
+**/linux/gestures/ui/
+**/windows/gestures/ui/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/

@@ -8,7 +8,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Manifest-Driven: Structure (slot groups, separators, action buttons) is
 ---    read from ``common/menu_manifest.json`` via ``infra/manifest_menu``.
----    Dynamic blocks (slot items) and the scope rows' behaviour (scope_restore,
+---    Dynamic blocks (slot items) and the scope rows' behavior (scope_restore,
 ---    scope_clear) are supplied as handlers so runtime state stays in Lua.
 --- ==============================================================================
 
@@ -378,7 +378,7 @@ function M.build(ctx)
 			return type(gestures.get_sg_names) == "function" and gestures.get_sg_names() or gestures.SG_NAMES
 		end
 
-		-- A slot whose macOS gesture is on is greyed with a short suffix and the
+		-- A slot whose macOS gesture is on is grayed with a short suffix and the
 		-- engine holds it back (never a double action); the Infos dialog says
 		-- where to turn the macOS gesture off. The row stays short on purpose.
 		local system_state = type(gestures.system_slot_state) == "function"
@@ -391,7 +391,7 @@ function M.build(ctx)
 		local rowDisabled = not state.gestures or held_suffix ~= nil or nil
 
 		-- Provider data from here down: `label` / `action` / `items`, which the
-		-- renderer materialises. These rows used to be built in this driver's own
+		-- renderer materializes. These rows used to be built in this driver's own
 		-- dialect and translated one by one on the way out, so the tree was still
 		-- assembled here and every row of it counted as built outside the renderer.
 		local modeSubmenu
@@ -491,7 +491,7 @@ function M.build(ctx)
 
 	--- The slots the recommended defaults just assigned that macOS still
 	--- takes: the restore never touches the macOS settings, so such a slot
-	--- stays greyed and never fires until the user turns the macOS gesture off.
+	--- stays grayed and never fires until the user turns the macOS gesture off.
 	--- @return boolean claimed
 	local function recommended_slot_claimed()
 		if type(gestures.system_slot_state) ~= "function" then return false end
@@ -506,7 +506,7 @@ function M.build(ctx)
 
 	--- Restores the recommended assignments, then shows the Trackpad settings
 	--- dialog when macOS still takes one of them (field report 2026-11-05: the
-	--- restore said nothing, and the restored slot stayed greyed).
+	--- restore said nothing, and the restored slot stayed grayed).
 	--- @return boolean committed
 	local function cmd_scope_restore()
 		if apply_scope("recommended") ~= true then return false end
@@ -545,7 +545,7 @@ function M.build(ctx)
 	-- Build a slot group from the manifest gesture_slots table.
 	-- One provider per finger count. The slot ids come from the manifest's own
 	-- `gesture_slots` table, so these rows were already manifest DATA appended by
-	-- hand — the shared renderer materialises them now.
+	-- hand — the shared renderer materializes them now.
 	local function slots_provider(finger_count)
 		return function()
 			local root = ManifestMenu.get_root()
@@ -605,7 +605,7 @@ function M.build(ctx)
 		["gesture_slots_5"] = slots_provider(5),
 	}
 
-	-- A macOS gesture turned on or off since the last read greys or restores its
+	-- A macOS gesture turned on or off since the last read grays or restores its
 	-- slot: the recheck asks for the next build.
 	if type(gestures.set_system_gestures_listener) == "function" and type(ctx.updateMenu) == "function" then
 		gestures.set_system_gestures_listener(ctx.updateMenu)
@@ -621,7 +621,7 @@ function M.build(ctx)
 
 	-- The scope's restore and clear are `command` rows of the first group: the
 	-- renderer builds them from the declaration, right after the switch, and
-	-- this driver registers only the behaviour.
+	-- this driver registers only the behavior.
 	render_ctx.commands = {}
 	render_ctx.commands[require("settings.engine.keys").COMMAND.GESTURES_TOGGLE] = toggle_gestures
 	render_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = cmd_scope_restore
@@ -631,7 +631,7 @@ function M.build(ctx)
 
 	local gm = ManifestMenu.build("gestures_menu", "Gestures", dyn_handlers, nil, render_ctx, providers)
 	local item = receive(gm, { gestures_enabled = function() return state.gestures or nil end })
-	-- A pause does not grey the parent: a pause stops typing, not configuration
+	-- A pause does not gray the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
 	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end
