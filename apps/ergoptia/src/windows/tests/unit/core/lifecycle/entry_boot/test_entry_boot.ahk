@@ -162,7 +162,8 @@ _EB_Changed(Before, After) {
 _EB_Run(Root, Scenario, Options, Extra) {
 	Driver := _EB_Driver()
 	Wrapper := Driver . "\.ergopti_entry_probe.tmp"
-	Released := Scenario == "released"
+	; The other choices are those of a released driver once it is ready.
+	Released := Scenario == "released" || Scenario == "other"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
 	Beside := _EB_BesideDriver(Driver)
@@ -262,7 +263,7 @@ _EB_HealthyFiles() {
 		. '[hotstrings.personal.mine]`nenabled = true`n[metrics]`nenabled = true`n'
 		. '[category_enabled]`nhotstrings = true`ndistances_reduction = true`n'
 	Hotstrings := '[_meta]`ndescription = "own"`nsections_order = ["mine", "-"]`n'
-		. '[_meta.sections]`nmine = "Mine"`n[[mine]]`n'
+		. '[_meta.sections]`nmine = "Mine"`n[[mine]]`n[[-]]`n'
 	return Map("config\autohotkey\config.toml", Config,
 		"config\hotstrings\personal_hotstrings.toml", Hotstrings,
 		"config\personal_info.toml", '[info]`nfirst_name = "Camille"`n[letters]`np = "first_name"`n')
@@ -277,8 +278,8 @@ _EB_HealthyProcess(Boot) {
 	for Name, Value in Map("pid_is_own", "1", "priority", "32768", "suspended", "1",
 			"menu_mask", "vkFFsc000", "key_delay", "0", "send_mode", "Event",
 			"icon_hidden", "0", "working_dir_is_driver", "1", "mutex_handle", "0", "mutex_decision", "exempt",
-			"boot_icon_hidden", "1", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
-			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "shortcut_order", "1", "writes_open", "0",
+			"boot_icon_hidden", "1", "boot_priority", "32768", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
+			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "start_environment", "cleanup,ready,terminal", "shortcut_order", "1", "writes_open", "0",
 			"title_is_worker", "0", "click_shows", "nothing", "click_ports", "0,0,0,0")
 		_EB_Fact(Boot, Name, Value)
 	Assert(Integer(Boot["facts"]["boot_tray_rows"]) >= 1, "the tray has a row while the driver boots")
@@ -290,7 +291,7 @@ _EB_HealthyState(Boot) {
 	for Name, Value in Map("phase", "ready", "ready_flags", "1,0,0,1,1,1", "caps_layer", "0,0",
 			"magic_key", "§", "space_around", "[ ]", "own_section", "1", "separator_section", "0",
 			"own_section_enabled", "1", "first_name", "Camille",
-			"booting_flags", "0,1,0,1", "booting_space", "[ ]")
+			"booting_flags", "0,1,0,1", "booting_commands", "0", "booting_space", "[ ]")
 		_EB_Fact(Boot, Name, Value)
 }
 
@@ -314,8 +315,9 @@ _EB_HealthyLog(Boot) {
 	RegExMatch(Log, "Boot stage 'configuration' done in \d+ ms: (\d+) config\.toml value\(s\) applied, 0 tap-hold key\(s\)\.", &Applied)
 	Assert(Applied && Applied[1] > 0, "the configuration stage counts what it applied")
 	RegExMatch(Log, "Boot stage 'feature gates' done in \d+ ms: (\d+)/(\d+) feature switch\(es\) enabled, (\d+) forced off", &Gates)
-	Assert(Gates && Gates[1] > 0 && Gates[2] > Gates[1] && Gates[3] >= 0 && Gates[3] < Gates[2],
-		"the feature gates stage counts the switches")
+	Assert(Gates && Gates[1] > 0 && Gates[2] > Gates[1], "the feature gates stage counts the switches")
+	Assert(Gates[3] > 0, "a category is off by default")
+	_EB_Fact(Boot, "gated_off", Gates[3])
 	_EB_HealthyStages(Log)
 }
 
@@ -351,7 +353,9 @@ _EB_HealthyErrors(Boot) {
 }
 
 _EB_Healthy() {
-	Boot := _EB_Boot("healthy", _EB_HealthyFiles())
+	; A run from the sources takes nothing an update handed to a released driver.
+	Boot := _EB_Boot("healthy", _EB_HealthyFiles(), "", Map("ERGOPTI_UPDATER_RECOVERY_CLEANUP", "cleanup",
+		"ERGOPTI_UPDATER_BOOT_READY", "ready", "ERGOPTI_UPDATER_SWAP_TERMINAL", "terminal"))
 	_EB_HealthyProcess(Boot)
 	_EB_HealthyState(Boot)
 	_EB_HealthyLog(Boot)

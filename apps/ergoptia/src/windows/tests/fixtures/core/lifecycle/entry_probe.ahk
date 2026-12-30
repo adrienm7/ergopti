@@ -69,6 +69,10 @@ EntryProbe_Arm() {
 		EntryReplace(BuildTrayMenuDeferred, (*) => false)
 	else if EntryProbe.Scenario == "paused"
 		EntryReplace(InitSubMenus, EntryProbe_PausedOnce)
+	else if EntryProbe.Scenario == "held"
+		EntryProbe_ArmHeld()
+	else if EntryProbe.Scenario == "prepared"
+		EntryProbe_ArmPrepared()
 	else if EntryProbe.Scenario == "uncommitted"
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
@@ -125,11 +129,13 @@ EntryProbe_Revealing(Name) {
 ; What a click or a key meets while the driver still boots.
 EntryProbe_StillBooting() {
 	global _DriverReady, _DriverBootTailPending, _DriverMenuReady, _TrayRootBootDetailsPending, SpaceAroundSymbols
+	global _TrayStartupCommands
 	; A first run shows its icon before any of them is set.
 	if !IsSet(_DriverReady)
 		return
 	EntryFact("booting_flags", _DriverReady . "," . _DriverBootTailPending . "," . _DriverMenuReady . ","
 		. _TrayRootBootDetailsPending)
+	EntryFact("booting_commands", _TrayStartupCommands.InputReady())
 	EntryFact("booting_space", "[" . SpaceAroundSymbols . "]")
 	if EntryProbe.Scenario == "other"
 		Suspend(true)
@@ -138,6 +144,8 @@ EntryProbe_StillBooting() {
 ; The first tray: what a user can click while the driver still boots.
 EntryProbe_AtBootstrap() {
 	global _TrayStartupCommands, _TrayStartupClick
+	; The AI menu sets it again: here it is still what the entry chose.
+	EntryFact("boot_priority", DllCall("GetPriorityClass", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt"))
 	EntryFact("boot_icon_hidden", A_IconHidden ? 1 : 0)
 	EntryFact("boot_tray_rows", DllCall("GetMenuItemCount", "Ptr", A_TrayMenu.Handle, "Int"))
 	EntryFact("boot_commands", IsObject(_TrayStartupCommands) ? 1 : 0)
@@ -193,6 +201,8 @@ EntryProbe_StartFacts() {
 	EntryFact("start_paths", "[" . _UpdaterRecoveryPublishTarget . _UpdaterRecoveryPublishStage . _UpdaterRecoveryClaimPath
 		. _UpdaterRecoveryCleanupPath . _UpdaterInheritedBootReadyName . _UpdaterInheritedSwapFailurePath
 		. _UpdaterInheritedSwapFailure . _LegacyRenameRetirePath . _LegacyRenameOutcome . _ReloadInheritedLaunchTick . "]")
+	EntryFact("start_environment", EnvGet("ERGOPTI_UPDATER_RECOVERY_CLEANUP") . "," . EnvGet("ERGOPTI_UPDATER_BOOT_READY")
+		. "," . EnvGet("ERGOPTI_UPDATER_SWAP_TERMINAL"))
 	EntryFact("shortcut_order", _PersonalShortcutsRegistry["__Order"] is Array ? 1 : 0)
 	EntryFact("writes_open", IsObject(FSWriteGate.Fn) ? "held" : FSWriteGate.Fn)
 }
@@ -226,6 +236,9 @@ EntryProbe_StateFacts() {
 	EntryFact("phase", _DriverBootPhase)
 	EntryFact("ready_flags", _DriverReady . "," . _DriverInputInitPending . ","
 		. _DriverBootTailPending . "," . _DriverUiCleanupReady . "," . _SaveFullConfigReady . "," . _DriverMenuReady)
+	; What the user wants on, less what is on once whole categories are off.
+	EntryFact("gated_off", DiagSnapshot_CountFeatures(MasterGateState()["features"])["enabled"]
+		- DiagSnapshot_CountFeatures(Features)["enabled"])
 	EntryFact("caps_layer", CapsWordEnabled . "," . LayerEnabled)
 	EntryFact("magic_key", ScriptInformation["MagicKey"])
 	EntryFact("space_around", "[" . SpaceAroundSymbols . "]")

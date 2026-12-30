@@ -117,6 +117,10 @@ _EB_OtherParts() {
 			Parts.Push(StrReplace(StrReplace(Part, "§", ";"), "HTTP_ScheduleCurlCheck(0)", "HTTP_ScheduleCurlCheck(1)"))
 			if Part == "MenuPopulation.Start()"
 				Parts.Push("PauseLayoutSwitch_ApplyStartup(1)")
+			if Part == "HotstringPrefixWatcherInit()"
+				Parts.Push("KeyboardArbiterEnsureForLedger()")
+			if Part == "_Updater_ArmInheritedSwapFailureNotice()"
+				Parts.Push('LegacyRename_ArmAfterReady("", "")')
 		}
 	return Parts
 }
@@ -142,3 +146,25 @@ _EB_OtherChoices() {
 		"Developer source mode; the driver runs from ", "(clone root from the test).")
 }
 Test("entry boot: a boot leaves out what the user turned off (entry-boot)", _EB_OtherChoices)
+
+; The new driver of a reload prepares while the former one still has the keys.
+_EB_Prepared() {
+	Boot := _EB_Boot("prepared", _EB_HealthyFiles())
+	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
+	_EB_Fact(Boot, "write_asks", "1")
+	_EB_Fact(Boot, "asked", "everything is prepared")
+	_EB_Fact(Boot, "preparing_hotstrings", "1,0")
+	_EB_Fact(Boot, "preparing_served", "0,0")
+	_EB_Fact(Boot, "writes_open", "0")
+}
+Test("entry boot: a reload prepares, then asks once for the keys (entry-boot)", _EB_Prepared)
+
+_EB_Held() {
+	Boot := _EB_BootOnce("held", Map(), "")
+	_EB_Fact(Boot, "paused_while_building", "1")
+	; The smoke alone wants the menu there and then; the driver is ready without it.
+	_EB_Fact(Boot, "uncaught_first", "the complete configured menu was not published before input readiness")
+	Assert(InStr(Boot["log"], "Driver fully "), "the driver is ready while a pause holds its menu back")
+	Assert(!Boot["facts"].Has("click_released"), "no click opens a menu that is not there")
+}
+Test("entry boot: a click waits for the menu a pause holds back (entry-boot)", _EB_Held)

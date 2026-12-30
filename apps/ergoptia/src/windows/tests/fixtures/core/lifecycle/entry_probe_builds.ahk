@@ -6,13 +6,14 @@
 ; What the entry file does before it loads anything, when it runs as a released
 ; executable: a copy of the entry whose A_IsCompiled is true and whose own path is
 ; the one the test gives. The boot stops once the folders are known. The first run
-; stops where its wizard opens.
+; stops where its wizard opens. Also a driver that prepares beside the one it replaces,
+; and one whose menu a pause holds back.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
 ; What the copied entry reads instead of A_IsCompiled and A_ScriptFullPath.
-global ENTRY_PROBE_COMPILED := true, ENTRY_PROBE_EXE := EnvGet("ENTRY_PROBE_EXE")
+global ENTRY_PROBE_COMPILED := EntryProbe.Scenario == "released", ENTRY_PROBE_EXE := EnvGet("ENTRY_PROBE_EXE")
 
 ; No smoke stops these boots: nothing of them may reach the keyboard or a driver
 ; that runs beside the test.
@@ -82,4 +83,31 @@ EntryProbe_ClickFacts() {
 	EntryFact("click_shows", Click.ShowFn.IsVariadic ? "nothing" : "menu")
 	EntryFact("click_ports", EntryProbe_Shown(Click.PopupFn) . "," . EntryProbe_Shown(Click.CloseFn) . ","
 		. EntryProbe_Shown(Click.EarlyOwnerFn) . "," . EntryProbe_Shown(Click.EarlyNativeFn))
+}
+
+; A reload that prepares beside the driver it replaces: it asks for the keys once.
+EntryProbe_ArmPrepared() {
+	EntryReplace(ReloadHandover_TakeInherited, (*) => (BootHotkeyWindowOpen(), true))
+	EntryReplace(ReloadHandover_Ask, (Reason) => EntryFact("asked", Reason))
+	; A write asks too, so a first start would not go on preparing.
+	EntryReplace(ReloadTakeOver_BeforeWrite, EntryProbe_WriteAsks)
+	Register := EntryOriginal(RegisterAllHotstrings)
+	EntryReplace(RegisterAllHotstrings, (Values*) => (EntryProbe_Preparing("hotstrings"), Register(Values*)))
+	Started := EntryOriginal(ReloadTimingKeysServed)
+	EntryReplace(ReloadTimingKeysServed, (Values*) => (EntryProbe_Preparing("served"), Started(Values*)))
+}
+EntryProbe_WriteAsks(*) {
+	static Told := false
+	if !Told
+		EntryFact("write_asks", 1)
+	Told := true
+}
+EntryProbe_Preparing(When) => EntryFact("preparing_" . When, BootHotkeyWindowIsOpen() . "," . ReloadTakeOver_IsDone())
+
+; The user pauses while the first tray menu is built, and again while the watchdog
+; builds it: the driver is ready before its menu.
+EntryProbe_ArmHeld() {
+	EntryReplace(InitSubMenus, (*) => (EntryProbe_PausedOnce(), EntryReplace(_SuspendStateWatchdog, (*) => 0)))
+	EntryReplace(SuspendWatchdogStart, (*) => 0)
+	TrayStartupClick.Prototype.DefineProp("NotifyReady", {call: (*) => EntryFact("click_released", 1)})
 }

@@ -93,6 +93,10 @@ EntryProbe_WatchTold(Owner, Name) {
 
 ; What a function handed to a part answers, where its name says nothing.
 EntryProbe_Asked(Part, Values) {
+	global _DriverSmokeInputQuarantined
+	; From here on, this boot is one the user can type in.
+	if Part == HotstringPrefixWatcherInit && EntryProbe.Scenario == "other"
+		_DriverSmokeInputQuarantined := false
 	if Part == SFD_StartFieldWatch
 		return Values[1].Call()
 	if Part != _InstallNativeStartupTray
@@ -138,7 +142,7 @@ EntryProbe_Caller() {
 	Lines := StrSplit(Stack, "`n", "`r")
 	if InStr(Lines[3], ">") == 1 || InStr(Lines[3], " : [_HotPathRunTimerSpan] ")
 		return "timer"
-	return RegExMatch(Lines[3], "\\" . EntryProbe_AppStem() . "\.ahk \(\d+\) : \[\] ") ? "entry" : ""
+	return RegExMatch(Lines[3], "\\(" . EntryProbe_AppStem() . "\.ahk|\.ergopti_entry_released\.tmp) \(\d+\) : \[\] ") ? "entry" : ""
 }
 
 EntryProbe_AppStem() => RepoPaths.Products["app.file_stem"]
@@ -167,7 +171,7 @@ EntryProbe_Steady(Started) {
 }
 
 EntryProbe_LeaveSmoke(*) {
-	global _DriverStartupSmokeDir := ""
+	global _DriverStartupSmokeDir := "", ENTRY_PROBE_COMPILED := true
 	SetTimer(EntryProbe_AfterReady, -ENTRY_PROBE_AFTER_MS)
 }
 
