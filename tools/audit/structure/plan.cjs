@@ -1289,14 +1289,7 @@ function emptiesFolder(map, folder) {
  * the switch.
  * @param {Map<string, string|null>} map Tree-relative old path to target.
  */
-function switchesSharedRoot(map) {
-	let leaves = false;
-	for (const [o, t] of map) {
-		if (t && t.startsWith(SHARED_LUA_ROOT)) return false;
-		if (o.startsWith(SHARED_LUA_ROOT) && t !== o) leaves = true;
-	}
-	return leaves;
-}
+const switchesSharedRoot = (map) => emptiesFolder(map, '_shared/lua');
 
 /**
  * Classifies one module a runtime edit expects.
@@ -1577,25 +1570,21 @@ function folderGains(map) {
 	const gains = new Map();
 	for (const [old, target] of map) {
 		if (!target || old === target) continue;
-		const a = old.split('/');
-		const b = target.split('/');
-		let i = 0;
-		while (i < a.length - 1 && i < b.length - 1 && a[i] === b[i]) i++;
-		if (i === 0 || i >= a.length - 1 || i >= b.length - 1 || a[i] === b[i]) continue;
+		const a = path.posix.dirname(old).split('/');
+		const b = path.posix.dirname(target).split('/');
+		const i = a.findIndex((name, depth) => name !== b[depth]);
+		if (i < 1 || !b[i]) continue;
 		// A driver's own folders and its test suites': the shared tree's lists
 		// name languages and data kinds as often as folders.
 		if (!Census.DRIVERS.includes(a[0])) continue;
 		const parent = a.slice(0, i).join('/');
 		const key = `${parent}|${a[i]}|${b[i]}`;
-		if (!gains.has(key)) gains.set(key, { parent, from: a[i], to: b[i], siblings: new Set() });
+		gains.set(key, { parent, from: a[i], to: b[i], siblings: new Set() });
 	}
 	for (const gain of gains.values()) {
 		const depth = gain.parent.split('/').length;
-		for (const old of map.keys()) {
-			const parts = old.split('/');
-			if (parts.length > depth + 1 && parts.slice(0, depth).join('/') === gain.parent)
-				gain.siblings.add(parts[depth]);
-		}
+		for (const old of map.keys())
+			if (old.startsWith(`${gain.parent}/`)) gain.siblings.add(old.split('/')[depth]);
 	}
 	return [...gains.values()];
 }
@@ -1734,11 +1723,7 @@ function scanFile(file, text, ctx) {
 	// it moves into too (folderGains).
 	// The plan's own vocabularies (a feature's roles, these patterns) are
 	// not scans of a driver.
-	if (
-		/\.(ahk|lua|c?js|mjs)$/.test(file) &&
-		!file.startsWith('tools/audit/structure/') &&
-		treeGains.length > 0
-	) {
+	if (/\.(ahk|lua|c?js|mjs)$/.test(file) && !file.startsWith('tools/audit/structure/')) {
 		// A file inside a driver lists that driver's folders: a Windows suite
 		// folder's siblings say nothing about a macOS config list.
 		const gainsFor = (names) =>
@@ -1759,7 +1744,7 @@ function scanFile(file, text, ctx) {
 			const names = items.map((x) => x[2]);
 			const to = [...new Set(gainsFor(names).map((g) => g.to))];
 			if (to.length === 0) continue;
-			const [, quote, , slash] = items[items.length - 1];
+			const [, quote, , slash] = items.at(-1);
 			const close = m[0].match(/\s*[\]}]$/)[0];
 			const added = to.map((t) => `, ${quote}${t}${slash}${quote}`).join('');
 			add('tree-list', m[0], `${m[0].slice(0, -close.length)}${added}${close}`, {
@@ -1784,19 +1769,15 @@ function scanFile(file, text, ctx) {
 				if (!next || next[2] !== first[2] || next[1] !== first[1]) break;
 				j++;
 			}
-			if (j - i >= 2) {
-				const names = lines.slice(i, j).map((l) => l.match(element)[4]);
-				const to = [...new Set(gainsFor(names).map((g) => g.to))];
-				if (to.length) {
-					const block = lines.slice(i, j).join('\n');
-					const [, indent, base, quote, , slash] = first;
-					const added = to
-						.map((t) => `\n${indent}${base} .. ${quote}${t}${slash}${quote},`)
-						.join('');
-					add('tree-list', block, `${block}${added}`, {
-						oldRepo: `${PREFIX}${treeGains[0].parent}`
-					});
-				}
+			const names = lines.slice(i, j).map((l) => l.match(element)[4]);
+			const to = [...new Set(gainsFor(names).map((g) => g.to))];
+			if (to.length) {
+				const block = lines.slice(i, j).join('\n');
+				const [, indent, base, quote, , slash] = first;
+				const added = to.map((t) => `\n${indent}${base} .. ${quote}${t}${slash}${quote},`);
+				add('tree-list', block, `${block}${added.join('')}`, {
+					oldRepo: `${PREFIX}${treeGains[0].parent}`
+				});
 			}
 			i = j;
 		}
@@ -2649,7 +2630,6 @@ function scanFile(file, text, ctx) {
 				const under = [...presentNames]
 					.filter((k) => k.startsWith(`${r}|${stem}`) && !k.endsWith('.init'))
 					.map((k) => k.slice(r.length + 1));
-				if (under.length === 0) continue;
 				const fresh = under.map((u) => {
 					const hit = byLuaName.get(`${r}|${u}`);
 					return [u, hit ? hit[2] : u, hit];
@@ -2661,8 +2641,7 @@ function scanFile(file, text, ctx) {
 					if (fresh.some(([, , hit]) => hit)) verdicts.push({ to: m[0], oldRepo: null });
 					continue;
 				}
-				const first = out[0][2];
-				const oldRepo = first ? PREFIX + first[0] : null;
+				const oldRepo = PREFIX + out[0][2][0];
 				const heads = new Set(
 					fresh.map(([u, n]) => {
 						const tail = u.slice(stem.length);
@@ -2678,17 +2657,13 @@ function scanFile(file, text, ctx) {
 				let head = heads.size === 1 ? [...heads][0] : null;
 				if (!head && fresh.every(([, n]) => n)) {
 					const names = fresh.map(([, n]) => n);
-					let common = names.reduce((c, n) => {
-						let i = 0;
-						while (i < c.length && i < n.length && c[i] === n[i]) i++;
-						return c.slice(0, i);
-					});
-					const bounded = (q) =>
-						stem.endsWith('.')
-							? q.endsWith('.')
-							: names.every((n) => n === q || n[q.length] === '.');
-					while (common && !bounded(common)) common = common.slice(0, -1);
-					if (common && common.includes('.')) head = common;
+					const parts = names[0].split('.');
+					const dot = stem.endsWith('.') ? '.' : '';
+					const holds = (q) => names.every((n) => n.startsWith(`${q}.`) || (!dot && n === q));
+					const common = parts
+						.map((_, k) => parts.slice(0, parts.length - k).join('.'))
+						.find((q) => holds(q));
+					if (common && (common + dot).includes('.')) head = common + dot;
 				}
 				const alone = head && holdsOnly(head);
 				if (alone) {
