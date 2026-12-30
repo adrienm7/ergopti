@@ -28,5 +28,4 @@ with `null`, which no place is under.
 ## Left out
 
 - `packages/features/touch-keyboard/src/node/index.js` (94 mutants): rewritten on `site-v2-rest`. To measure after it lands.
-- `packages/layout/generator/src/windows/index.js` is a candidate for removal: neither the exports, the published files nor
-  any tool names it, only `tests/common/unit/entry.test.cjs` loads it.
+- `packages/layout/generator/src/windows/index.js`: removed on 30 December, nothing named it but its own test.

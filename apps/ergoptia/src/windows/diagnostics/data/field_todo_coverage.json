@@ -1025,6 +1025,18 @@
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
 		},
 		{
+			"id": "mutation_pages",
+			"title": "Import and typing charts",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
+			"id": "mutation_push_gates",
+			"title": "The gates of a push on this system",
+			"checks": [],
+			"not_testable": "A person looks at the result on the real system."
+		},
+		{
 			"id": "mutation_home_row_lock",
 			"title": "Home row over a lock or a sleep",
 			"checks": [],
