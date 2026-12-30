@@ -2331,6 +2331,14 @@
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "unit-durations-update",
+			"ordinal": 1473,
+			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
+			"cmd": "node",
+			"args": ["tools/test/test-unit-durations-update.cjs"],
+			"repro": "npm run test:unit-durations-update"
 		}
 	]
 }
