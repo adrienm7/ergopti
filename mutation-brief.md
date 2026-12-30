@@ -35,7 +35,7 @@ branch and what to merge first. What stands there wins over this page.
 - Measure one file at a time (`--file=`), the most dangerous for the user first, reports outside the checkout. A Windows
   lot whose tool can leave a kill without a name also uses `--rejudge-unnamed`. A change to a JSON, TOML or TSV of the
   checkout throws the verdicts away: batch those. Never two measures at once, never a measure beside a push (15 GB of memory).
-- `git fetch origin coordination && git show origin/coordination:nearest-killers.cjs` plays the likeliest Lua tests first (`node -r`):
+- (`nearest-killers.cjs` is retired, see the last section.)
   use it when the Lua lane is slow. It changes no verdict.
 - **Tool repaired on 29 December (AutoHotkey lane):** code reached only through a `static` value was credited to one test, so
   it left false survivors, and the coverage reddened tests that expect an empty output. Between two measures:
@@ -75,7 +75,7 @@ mutants are left to judge, with the broad equivalents its configuration still ho
 - `git show origin/coordination:only-new-mutants.cjs > <outside the checkout>/only-new-mutants.cjs`, then
   `node -r <that path> tools/mutation/run.cjs <configuration> --report=<json>`: it judges those mutants alone. A row « not in the
   configuration » moved to the configuration of another lot: leave it. « STALE equivalent » lines mean nothing under this filter:
-  never remove an entry on their word, only on a run without it. For Lua, add a second `-r` with `nearest-killers.cjs`.
+  never remove an entry on their word, only on a run without it.
 - Then the broad equivalents of your configurations: take the entry out, run its file, kill what survives, write back one
   mutant per entry, with its `occurrence` and its own reason. `broad-equivalents.cjs` must list nothing of yours.
 - What you report is « new mutants: killed, equivalent, invalid » and « broad entries: judged », not a new score of the whole
@@ -117,3 +117,11 @@ A kill given by a batch can be false: a run without the mutant leaves a remember
 of `origin/mutation/tools-maintainer-mutation-fin` repairs it and makes `no-batch.cjs` useless. Merge it at your next pause,
 never in the middle of a run; your cached verdicts stay valid. Before your final report, run your configuration once with
 `--prove-kept` (about 2 s for each batch kill on one core) and give in the report how many kills were proved and how many fell.
+
+## Added on 30 December, evening: Lua without `nearest-killers.cjs`
+
+That preload skipped the confirmation of a kill and still let it be recorded as confirmed. Do not use it any more: the tool
+plays the likeliest tests first by itself. Kills it gave are in doubt only where they rest on a test that can fail beside
+others: 22 files, « Tests that fail beside themselves » in `docs/plans/mutation-lots/diagnostics-menu-lua-fin.md` on
+`origin/mutation/diagnostics-menu-lua-fin`. Judge again, without a cache, the mutants those tests reach: `only_doubtful.cjs`
+of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>/only_doubtful.cjs tools/mutation/run.cjs …`).
