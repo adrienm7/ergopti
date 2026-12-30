@@ -203,6 +203,7 @@ test('a suite that cannot run here, or a condition the host cannot give, is no a
 const WINDOWS = {
 	tests: [{ file: 'a.ahk' }, { file: 'b.ahk' }, { file: 'a.ahk' }],
 	unlisted: [],
+	stale: [],
 	loadFailures: [],
 	notRun: []
 };

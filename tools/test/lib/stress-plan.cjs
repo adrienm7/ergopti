@@ -60,12 +60,14 @@ function shuffled(list, draw) {
  */
 function planRounds({ seed, rounds, conditions, perRound }) {
 	const draw = seeded(seed);
+	// Named twice, a condition would be waited for in a round that already holds it.
+	const names = [...new Set(conditions)];
 	let deck = [];
 	return Array.from({ length: rounds }, (_, index) => {
 		const chosen = [];
-		while (chosen.length < Math.min(perRound, conditions.length)) {
+		while (chosen.length < Math.min(perRound, names.length)) {
 			// Dealt from a deck, so every condition appears before one repeats.
-			if (deck.length === 0) deck = shuffled(conditions, draw);
+			if (deck.length === 0) deck = shuffled(names, draw);
 			const next = deck.shift();
 			if (!chosen.includes(next)) chosen.push(next);
 		}

@@ -34,7 +34,10 @@ Conditions.openConditions = (names) => {
 		env: { ROUND: String(round) },
 		wrap: plan.wrap ?? [],
 		with: (variables) => ({ env: { ROUND: String(round), ...variables }, wrap: plan.wrap ?? [] }),
-		close: () => seen('close', round)
+		close: () => {
+			seen('close', round);
+			return plan.ended?.[round - 1] ?? [];
+		}
 	};
 };
 
@@ -76,6 +79,10 @@ require(`${LIB}lua-shards.cjs`).runLuaShards = async ({ onShard, driverRoot, ...
 	return { shards: answer };
 };
 
+/** Whether a suite that left this ends with a red status. */
+const isRed = ({ journal = [], unlisted = [], stale = [] }) =>
+	unlisted.length + stale.length > 0 || journal.some(([, status]) => status !== 'PASS');
+
 /** Starts nothing: writes what the suite of this round would leave, then ends. */
 childProcess.spawn = (command, args, { env, stdio, cwd }) => {
 	const at = args.findIndex((each) => /\.cjs$/.test(each));
@@ -115,7 +122,9 @@ childProcess.spawn = (command, args, { env, stdio, cwd }) => {
 		setTimeout(() => process.kill(process.pid, answer.hold), 50);
 	} else
 		setImmediate(() =>
-			answer.error ? child.emit('error', new Error(answer.error)) : child.emit('close', 0)
+			answer.error
+				? child.emit('error', new Error(answer.error))
+				: child.emit('close', 'ends' in answer ? answer.ends : isRed(answer) ? 1 : 0)
 		);
 	return child;
 };
