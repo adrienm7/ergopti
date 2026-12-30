@@ -101,6 +101,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **android-speed-systems** reopened: Android 16 on its side, « The closed keyboard never came » (runs 52656674010, 52660488035).
 - [ ] **ios-typing**: one red left (testChangesTheLayout, run 52660208820).
 - [ ] **Swift on a Mac**: macOS lane run 52669016728 on a074926c0d.
+- [x] **computers-emoji** final b7f7fa149b (exe about -1.2 MB, calculated; the Windows build proves it), archived, given to `batch-5`.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
