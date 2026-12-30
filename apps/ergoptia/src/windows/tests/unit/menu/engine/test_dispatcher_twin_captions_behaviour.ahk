@@ -84,6 +84,33 @@ _DTC_Dropped(Menus) {
 Test("dispatcher twins: a dropped click on an updated row runs its new command (menu-twin-caption)",
 	(*) => _DRB_Isolated(_DTC_Dropped))
 
+; A click thread that starts while a caption is registered again must find the old
+; registration whole or the new one whole. Each side of the token table is read.
+_DTC_Whole(Menus) {
+	global _MenuDispatchTokens
+	Seen := []
+	Look(Self, Args*) => Seen.Push(A_IsCritical ? "whole" : "torn")
+	NativeMenu := _DRB_Menu(Menus)
+	RegisterMenuItem(NativeMenu, "Row", (*) => 0)
+	Tokens := _MenuDispatchTokens
+	Tokens.DefineProp("__Item", {
+		get: (Table, Id) => Table.Get(Id),
+		set: (Table, Token, Id) => (Look(0), Table.Set(Id, Token)) })
+	Previous := Critical("Off")
+	try {
+		_MWT_Override(MenuReloadReplay_RegisterIdentity, Look, () =>
+			_MWT_Override(_MenuDispatchTrackOwner, Look, () =>
+				RegisterMenuItem(NativeMenu, "Row", (*) => 0)))
+		AssertEqual(0, A_IsCritical, "clicks are heard again after the registration")
+	} finally {
+		Critical(Previous)
+		Tokens.DeleteProp("__Item")
+	}
+	AssertEqual("whole|whole|whole", _TSCS_Join(Seen))
+}
+Test("dispatcher twins: no click lands inside a registration (menu-twin-caption)",
+	(*) => _DRB_Isolated(_DTC_Whole))
+
 
 
 

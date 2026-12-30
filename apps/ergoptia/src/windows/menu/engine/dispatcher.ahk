@@ -471,7 +471,7 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 		; To avoid the double-Add penalty (placeholder then replace), we use a
 		; mutable object to capture the ItemId AFTER the Add call, while the
 		; closure is already registered.
-		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
+		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch }
 		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
 
 		; A new label appends exactly one native item. Record the count on both sides
@@ -500,16 +500,21 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 				return 0
 		}
 
-		; Update the mutable object so the already-registered closure knows its ID
-		TrackedObj.ItemId := ItemId
-		_MenuDispatchTokenCounter += 1
-		TrackedObj.Token := _MenuDispatchTokenCounter
-		_MenuDispatchCallbacks[ItemId] := Callback
-		_MenuDispatchLastFire[ItemId]  := 0
-		_MenuDispatchTokens[ItemId]    := TrackedObj.Token
-		MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
-		_MenuDispatchRegisterCheckedFn(ItemId, TrackedObj.Token, CheckedFn)
-		_MenuDispatchTrackOwner(MenuObj)
+		; Update the mutable object so the already-registered closure knows its ID.
+		; In one piece with the tables: a click that landed between two of these
+		; writes met the token of the registration this one replaces, and was dropped.
+		PreviousCritical := Critical("On")
+		try {
+				TrackedObj.ItemId := ItemId
+				_MenuDispatchTokenCounter += 1
+				TrackedObj.Token := _MenuDispatchTokenCounter
+				_MenuDispatchCallbacks[ItemId] := Callback
+				_MenuDispatchLastFire[ItemId]  := 0
+				_MenuDispatchTokens[ItemId]    := TrackedObj.Token
+				MenuReloadReplay_RegisterIdentity(ItemId, TrackedObj.Token, ReplayIdentity)
+				_MenuDispatchRegisterCheckedFn(ItemId, TrackedObj.Token, CheckedFn)
+				_MenuDispatchTrackOwner(MenuObj)
+		} finally Critical(PreviousCritical)
 		return 1
 }
 

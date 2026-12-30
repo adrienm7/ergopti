@@ -1766,18 +1766,18 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "Critical \"On\"",
+			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 3,
 			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "While its item is 0 a click runs the command before the token is read, and binding the row writes the real token right after the item."
+			"source": "Critical \"On\"",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -1838,22 +1838,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only an Array is read from it, and the hold call sets it before that when it has one."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 5,
-			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
