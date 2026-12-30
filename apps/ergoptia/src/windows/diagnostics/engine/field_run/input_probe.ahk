@@ -75,7 +75,6 @@ global INPUT_PROBE_MODES := ["Input", "Event"]
 ; driver uses. Virtual key and scan code are both pinned because AutoHotkey's
 ; hook matches a key declared by scan code on the scan code alone.
 global INPUT_PROBE_HOOK_VK := 0x87
-global INPUT_PROBE_HOOK_SC := 0x76
 global INPUT_PROBE_HOOK_KEYS := "{vk87sc076}"
 global INPUT_PROBE_HOOK_HOTKEY := "*SC076"
 
