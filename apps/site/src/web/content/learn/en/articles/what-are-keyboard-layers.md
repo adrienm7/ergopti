@@ -5,6 +5,7 @@ locale: en
 title: What are keyboard layers?
 summary: A layer is a second set of meanings for the same keys. Hold or switch on a layer key and the letters become arrows, numbers or symbols; let go and they are letters again. Shift and AltGr are small layers built into every layout; firmware and apps add bigger ones.
 description: 'Keyboard layers explained: shift levels and AltGr, momentary, toggle and one-shot layers, navigation, symbol and number layers, and how to design one.'
+category: input
 sources:
   - title: Layers
     url: https://docs.qmk.fm/feature_layers

@@ -283,10 +283,11 @@ export function definedTermSet(config, glossary) {
 }
 
 /**
- * An article (a Learn pillar page, a guide or a blog post).
+ * An article (a Learn page or a guide). It carries no date: schema.org and the search
+ * engines ask for none, and the site shows none.
  * @param {Readonly<object>} config The validated configuration.
- * @param {{type?: 'Article' | 'TechArticle' | 'BlogPosting', path: string, headline: string,
- *   description: string, inLanguage: string, dateModified: string, datePublished?: string,
+ * @param {{type?: 'Article' | 'TechArticle', path: string, headline: string,
+ *   description: string, inLanguage: string,
  *   keywords?: string[], sources?: string[], image?: string}} article The article; its
  *   sources (URLs it cites) become `citation`.
  * @returns {object} An Article node.
@@ -304,8 +305,6 @@ export function article(config, article) {
 		url,
 		mainEntityOfPage: { '@id': `${url}#webpage` },
 		inLanguage: need(article.inLanguage, 'article inLanguage'),
-		dateModified: need(article.dateModified, 'article dateModified'),
-		...(article.datePublished ? { datePublished: article.datePublished } : {}),
 		...(article.keywords?.length ? { keywords: [...article.keywords] } : {}),
 		...(article.sources?.length ? { citation: [...article.sources] } : {}),
 		...(article.image ? { image: absoluteUrl(config, article.image) } : {}),
@@ -353,13 +352,16 @@ const REQUIRED = {
 	Person: ['name'],
 	WebSite: ['name', 'url'],
 	Dataset: ['name', 'description'],
-	Article: ['headline', 'author', 'dateModified'],
-	TechArticle: ['headline', 'author', 'dateModified'],
-	BlogPosting: ['headline', 'author', 'dateModified'],
+	Article: ['headline', 'author'],
+	TechArticle: ['headline', 'author'],
 	DefinedTermSet: ['name', 'hasDefinedTerm'],
 	DefinedTerm: ['name', 'description'],
 	Offer: ['price', 'priceCurrency']
 };
+
+/** The types of a text of the site, and what may not be said of one (maintainer, 2026-12-29). */
+const UNDATED = new Set(['Article', 'TechArticle', 'BlogPosting', 'NewsArticle']);
+const DATES = ['datePublished', 'dateModified', 'dateCreated'];
 
 /**
  * Validates a parsed JSON-LD document.
@@ -391,6 +393,9 @@ function visit(node, where, problems, topLevel) {
 	if (!node || typeof node !== 'object') return;
 	const type = node['@type'];
 	if (topLevel && !type) problems.push(`${where}: node has no @type`);
+	if (UNDATED.has(type))
+		for (const property of DATES)
+			if (property in node) problems.push(`${where} (${type}): ${property} dates an article`);
 	if (typeof type === 'string' && REQUIRED[type]) {
 		for (const property of REQUIRED[type]) {
 			const value = node[property];
@@ -432,3 +437,11 @@ export function faqQuestions(document) {
 	walk(document);
 	return out;
 }
+
+/**
+ * Whether a document says its page is an article.
+ * @param {unknown} document A parsed JSON-LD document.
+ * @returns {boolean} True when it is one, or holds one in its graph.
+ */
+export const isArticle = (document) =>
+	[document, ...(document?.['@graph'] ?? [])].some((node) => UNDATED.has(node?.['@type']));

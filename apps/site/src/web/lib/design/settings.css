@@ -127,6 +127,15 @@
 		font-size: 200%;
 	}
 
+	/* So large a head would hide the lines it stands above: it leaves with them. */
+	:is([data-a11y-text='150'], [data-a11y-text='200']) .stuck {
+		max-block-size: none;
+	}
+
+	:is([data-a11y-text='150'], [data-a11y-text='200']) .stuck :is(thead, th) {
+		position: static;
+	}
+
 	[data-a11y-font='hyperlegible'] :is(body, body *) {
 		font-family: 'Atkinson Hyperlegible', var(--sans);
 	}

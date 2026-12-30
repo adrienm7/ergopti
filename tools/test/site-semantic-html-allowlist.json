@@ -211,13 +211,6 @@
 			"reason": "The row of links under a lead."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/learn/blog/+page.svelte",
-			"element": "div.shelf",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The centred column of the list of posts, the only content under the title."
-		},
-		{
 			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/learn/glossary/+page.svelte",
 			"element": "div (none)",
 			"count": 1,

@@ -80,7 +80,7 @@ const AUDITED_ROUTES = Object.freeze([
 	'/download/linux',
 	'/download/android',
 	'/download/ios',
-	'/learn/blog/rolls-or-alternation',
+	'/learn/rolls-or-alternation',
 	'/learn/glossary/same-finger-bigram'
 ]);
 const COLOR_SCHEMES = Object.freeze(['light', 'dark']);

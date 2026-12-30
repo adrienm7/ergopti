@@ -416,7 +416,6 @@
 	"learn": {
 		"name": "Learn",
 		"contents": "In this article",
-		"reviewed": "Checked against its sources on",
 		"reading": {
 			"one": "{count} minute read",
 			"other": "{count} minutes read"
@@ -431,27 +430,19 @@
 			"next": "transl. {count}",
 			"back": "Back to quotation {count}"
 		},
-		"accessed": "read on {date}",
 		"pending": "value pending",
 		"table": "Table {count}",
 		"title": "Learn: keyboard layouts, typing and text expansion",
-		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, each checked against its sources, with a glossary and measured posts.",
+		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, sorted by subject and checked against their sources, with a glossary.",
 		"heading": "Understand your keyboard.",
-		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources and the day we last checked them.",
-		"articles": "Start here.",
-		"posts": "Measured, then written.",
+		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources.",
+		"subjects": "Subjects",
 		"glossary": "Glossary",
-		"blog": "Blog",
-		"all_posts": "All posts",
 		"all_terms": {
 			"one": "{count} term explained",
 			"other": "{count} terms explained"
 		},
 		"glossary_lead": "Each one starts with one plain sentence.",
-		"blog_title": "Blog: keyboard layouts, measured and compared",
-		"blog_description": "Posts on keyboard layout research, metrics and the choices behind {@layout}, dated from the project's own history and checked against their sources.",
-		"blog_lead": "How we measure layouts, what the studies really say, and why {@layout} is the way it is.",
-		"published": "Published",
 		"aliases": "Also called: {names}",
 		"term_title": "{term}: definition",
 		"category": {
@@ -463,10 +454,6 @@
 			"typing": "Typing",
 			"ergonomics": "Comfort",
 			"text-expansion": "Text expansion"
-		},
-		"start": {
-			"kicker": "Articles",
-			"lead": "The questions everyone asks first."
 		},
 		"glossary_title": "Every word, explained.",
 		"figures": {
@@ -679,6 +666,11 @@
 				"ansi": "The {layout} layout, each key pressed alone, on an American keyboard."
 			}
 		}
+	},
+	"moved": {
+		"title": "Page moved",
+		"text": "This page has moved:",
+		"link": "go to its new address"
 	},
 	"layout": {
 		"title": "{@layout}: the keyboard layout for French, English and code",
@@ -894,7 +886,7 @@
 				"title": "Which one for which use.",
 				"lead": "The first is ours. The others are in alphabetical order."
 			},
-			"table_lead": "A dash means that we found no answer, not that the feature is missing.",
+			"table_lead": "A dash means that we found no answer, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
 			"each": {
 				"kicker": "One by one",
 				"title": "Strengths and weaknesses.",
@@ -934,7 +926,8 @@
 			"unknown": "Not found",
 			"kicker": "Side by side",
 			"title": "Who has what.",
-			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing."
+			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
+			"why": "Why “partly”"
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",
@@ -953,6 +946,10 @@
 			"text_expansion": "Text expansion",
 			"gui_configuration": "Settings window",
 			"keyboard_layout_install": "Installs layouts",
+			"autocorrection": "Fixes typos",
+			"typing_statistics": "Typing statistics",
+			"clipboard_history": "Clipboard history",
+			"touchpad_gestures": "Gestures",
 			"ai_features": "AI",
 			"custom_layouts": "Custom layouts",
 			"french_language": "French",
@@ -983,7 +980,8 @@
 			"fill_in_forms": "Forms",
 			"scripts": "Scripts",
 			"case_propagation": "Follows capitals",
-			"sync": "Sync"
+			"sync": "Sync",
+			"open_source": "Open source"
 		},
 		"os": {
 			"windows": "Windows",

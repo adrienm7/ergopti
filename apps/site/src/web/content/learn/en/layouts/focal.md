@@ -8,7 +8,7 @@ made_for: [en]
 summary: Focal is an English keyboard layout published by Keyhabit in July 2024. Its author's scoring table favors few pairs of letters on one finger, little fingers at rest, and few awkward stretches between rows.
 description: Where the Focal keyboard layout comes from, what its author's scoring table favors, what it does well, and what it costs.
 related_terms: [scissor, roll, redirect, same-finger-skipgram]
-related: [post:reading-a-layout-readme-critically, post:scissors-four-definitions]
+related: [article:reading-a-layout-readme-critically, article:scissors-four-definitions]
 sources:
   - title: Focal README
     url: https://github.com/Keyhabit/Focal-keyboard-layout

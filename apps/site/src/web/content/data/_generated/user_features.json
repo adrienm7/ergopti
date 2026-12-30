@@ -8633,8 +8633,11 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "done",
-					"reason": null,
+					"state": "impossible",
+					"reason": {
+						"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+						"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
+					},
 					"see": null,
 					"note": null
 				},
@@ -11628,7 +11631,7 @@
 				"en": {
 					"name": "Typing practice",
 					"summary": "Short exercises teach any layout, installed or not.",
-					"details": "They come from real texts, and follow the keys that are still slow.",
+					"details": "They come from real texts, and can keep to one row, one hand or one finger. The keys that were missed are listed at the end.",
 					"keywords": [
 						"typing tutor",
 						"practice",
@@ -11638,7 +11641,7 @@
 				"fr": {
 					"name": "S’exercer à taper",
 					"summary": "De courts exercices apprennent toute disposition, installée ou non.",
-					"details": "Ils viennent de vrais textes, et suivent les touches encore lentes.",
+					"details": "Ils viennent de vrais textes, et peuvent se limiter à une rangée, une main ou un doigt. Les touches ratées sont listées à la fin.",
 					"keywords": [
 						"apprendre à taper",
 						"exercices",

@@ -8,7 +8,7 @@ made_for: [en]
 summary: Graphite is an English keyboard layout published by rdavison in 2023. A program placed the letters, then its author tuned the punctuation by hand. It aims for smooth typing on ordinary keyboards without breaking shortcuts on symbols.
 description: Where the Graphite keyboard layout comes from, how a program and a person shaped it, what it does well, and what it costs.
 related_terms: [redirect, roll, layout-analyzer, alternation]
-related: [post:generated-or-hand-made-layouts, post:reading-a-layout-readme-critically]
+related: [article:generated-or-hand-made-layouts, article:reading-a-layout-readme-critically]
 sources:
   - title: Graphite README
     url: https://github.com/rdavison/graphite-layout

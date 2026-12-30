@@ -44,8 +44,8 @@ For a [split keyboard](term:split-keyboard), one half is the "central" and
 the others are "peripherals". The peripherals send key positions to the
 central, which runs the keymap and talks to the computer. By convention the
 left half is the central. The ZMK docs note that wireless splits are
-supported while wired split support was still in development when this page
-was reviewed.
+supported while wired split support was still in development in
+December 2026.
 
 Like [QMK](term:qmk), ZMK sends key codes; the computer's
 [keyboard layout](term:keyboard-layout) still decides which letters appear.

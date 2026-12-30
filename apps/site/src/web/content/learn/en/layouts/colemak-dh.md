@@ -8,7 +8,7 @@ made_for: [en]
 summary: Colemak-DH is a 2014 revision of the English layout Colemak. It moves the letters D and H out of the center columns, so that the index fingers curl down instead of stretching sideways. No letter changes finger.
 description: Where the Colemak-DH layout comes from, why it moves D and H, what it does well, what it costs, and the figures published by its project.
 related_terms: [colemak-dh, colemak, angle-mod, lateral-stretch-bigram]
-related: [post:why-colemak-dh-moved-d-and-h, article:what-are-ortholinear-and-split-keyboards]
+related: [article:why-colemak-dh-moved-d-and-h, article:what-are-ortholinear-and-split-keyboards]
 sources:
   - title: Colemak Mod-DH
     url: https://colemakmods.github.io/mod-dh/

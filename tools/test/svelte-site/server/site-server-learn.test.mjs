@@ -33,15 +33,6 @@ const dataValues = {
 };
 const fakes = {
 	'$app/paths': { resolve: (path) => `[${path}]` },
-	[`${up(2)}content/data/_history/site_history.json`]: {
-		default: {
-			posts: {
-				'en/old': { published: '2025-01-02T10:00:00Z' },
-				'en/beta': { published: '2026-03-04T10:00:00Z' },
-				'en/alpha': { published: '2026-03-04T23:00:00Z' }
-			}
-		}
-	},
 	[`${up(2)}content/learn/pages.json`]: {
 		default: { lab: { route: '/lab', title: 'The lab' } }
 	},
@@ -86,7 +77,7 @@ const BODY = [
 	'',
 	'::demo{name="keyboard"}',
 	'',
-	'See [ours](term:layer), [next](article:second), [news](post:beta), [the lab](page:lab),',
+	'See [ours](term:layer), [next](article:second), [news](article:beta), [the lab](page:lab),',
 	'[later](term:planned), [web](http://x.test/a), [safe](https://x.test/b) and [here](#http:x).',
 	'',
 	'Values : {{data:a.number}}, {{data:a.text}}, {{data:a.share}}, {{data:platforms.os.badge}}{{data:platforms.done.badge}},',
@@ -115,23 +106,26 @@ const files = [
 				'title: First',
 				'summary: Sum',
 				'description: Desc',
-				'category: basics',
+				'category: typing',
 				'aliases: [One, Uno]',
 				'last_reviewed: 2026-01-01',
-				'sources: [s1]',
+				'sources:',
+				'  - {title: T1, url: "https://s.test/1", publisher: P1, accessed: 2026-01-01}',
+				'  - {title: T2, url: "https://s.test/2", accessed: 2026-01-02}',
 				'related_terms: [layer, planned]',
 				'related: ["article:second", "term:planned", "page:lab"]'
 			].join('\n'),
 			BODY
 		)
 	),
-	file('en/articles/second.md', page('title: Second\nsummary: S2', words(329))),
-	file('en/articles/third.md', page('title: Third', words(330))),
-	file('en/articles/x.mdy.md', page('title: Odd', 'a\n\n---\n\nb')),
-	file('en/glossary/layer.md', page('title: What a layer is\nterm: Layer\nsummary: L', 'x')),
-	file('en/posts/old.md', page('title: Zed\nsummary: z', 'x')),
-	file('en/posts/beta.md', page('title: alpha', 'x')),
-	file('en/posts/alpha.md', page('title: Beta', 'x')),
+	file('en/articles/second.md', page('title: Second\nsummary: S2\nsources: []', words(329))),
+	file('en/articles/third.md', page('title: Third\nsources: []', words(330))),
+	file('en/articles/x.mdy.md', page('title: Odd\nsources: []', 'a\n\n---\n\nb')),
+	file(
+		'en/glossary/layer.md',
+		page('title: What a layer is\nterm: Layer\nsummary: L\nsources: []', 'x')
+	),
+	file('en/articles/beta.md', page('title: News', 'x')),
 	file('fr/articles/first.md', page('title: "Premier : un"\nsummary: Résumé', BODY)),
 	file('fr/glossary/layer.md', page('title: Couche\nterm: Couche', 'x'))
 ];
@@ -158,7 +152,7 @@ const HTML = (language, nbsp) => {
 		`<p>See <a href="${at('/learn/glossary/layer')}">ours</a>, `,
 		en ? `<a href="${at('/learn/second')}">next</a>` : 'next',
 		', ',
-		en ? `<a href="${at('/learn/blog/beta')}">news</a>` : 'news',
+		en ? `<a href="${at('/learn/beta')}">news</a>` : 'news',
 		`, <a href="${at('/lab')}">the lab</a>,\n`,
 		'later, <a href="http://x.test/a" rel="external">web</a>, ',
 		'<a href="https://x.test/b" rel="external">safe</a> and <a href="#http:x">here</a>.</p>\n',
@@ -179,6 +173,12 @@ const HTML = (language, nbsp) => {
 	].join('');
 };
 
+/** What a page says of its sources: not the day someone read them. */
+const SOURCES = [
+	{ title: 'T1', url: 'https://s.test/1', publisher: 'P1' },
+	{ title: 'T2', url: 'https://s.test/2', publisher: undefined }
+];
+
 test('an English page', () => {
 	const read = learn.readPage('en', 'articles', 'first');
 	const { html, ...rest } = read;
@@ -188,14 +188,12 @@ test('an English page', () => {
 		title: 'First',
 		pageTitle: 'First',
 		aliases: ['One', 'Uno'],
-		published: undefined,
 		summary: 'Sum',
 		description: 'Desc',
 		madeFor: undefined,
 		measured: undefined,
 		measuredVersion: undefined,
-		reviewed: '2026-01-01',
-		sources: ['s1'],
+		sources: SOURCES,
 		minutes: 1,
 		terms: [{ href: '/learn/glossary/layer', title: 'Layer' }],
 		related: [
@@ -216,7 +214,7 @@ test('a French page keeps the facts of the English one and sets its spaces', () 
 	assert.equal(read.title, `Premier${NBSP}: un`);
 	assert.equal(read.summary, 'Résumé');
 	assert.equal(read.description, 'Desc');
-	assert.deepEqual(read.sources, ['s1']);
+	assert.deepEqual(read.sources, SOURCES);
 	assert.deepEqual(read.terms, [{ href: '/learn/glossary/layer', title: 'Couche' }]);
 	assert.deepEqual(read.related, [{ href: '/lab', title: 'The lab' }]);
 	assert.deepEqual(read.contents, [
@@ -238,7 +236,7 @@ test('demo lines are removed only when alone on their line', async () => {
 		file(
 			'en/articles/d.md',
 			page(
-				'title: D',
+				'title: D\nsources: []',
 				'::demo{name="a"}\n\n x ::demo{name="b"}\n\n::demo{name="c"} y\n\n::demo{name=""}\n\nend'
 			)
 		)
@@ -273,9 +271,9 @@ test('a file without front-matter stops the build', async () => {
 });
 
 test('slugs, glossary sets and cards', () => {
-	assert.deepEqual(learn.slugs('en', 'articles'), ['first', 'second', 'third', 'x.mdy']);
+	assert.deepEqual(learn.slugs('en', 'articles'), ['beta', 'first', 'second', 'third', 'x.mdy']);
 	assert.deepEqual(learn.slugs('fr', 'glossary'), ['layer']);
-	assert.deepEqual(learn.slugs('fr', 'posts'), []);
+	assert.deepEqual(learn.slugs('fr', 'layouts'), []);
 	assert.deepEqual(learn.glossarySet('en'), { name: 'Words : all', description: 'D' });
 	assert.deepEqual(learn.glossarySet('fr'), { name: `Mots${NBSP}: tous`, description: 'D' });
 	assert.deepEqual(learn.card('en', 'glossary', 'layer'), {
@@ -284,32 +282,16 @@ test('slugs, glossary sets and cards', () => {
 		summary: 'L',
 		category: undefined,
 		aliases: [],
-		published: undefined,
 		madeFor: undefined
 	});
 	assert.deepEqual(learn.card('en', 'articles', 'first'), {
 		href: '/learn/first',
 		title: 'First',
 		summary: 'Sum',
-		category: 'basics',
+		category: 'typing',
 		aliases: ['One', 'Uno'],
-		published: undefined,
 		madeFor: undefined
 	});
-	assert.equal(learn.card('en', 'posts', 'old').published, '2025-01-02');
-});
-
-test('posts come newest first, then by title', () => {
-	assert.deepEqual(
-		learn.posts('en').map(({ title, published }) => [title, published]),
-		[
-			['alpha', '2026-03-04'],
-			['Beta', '2026-03-04'],
-			['Zed', '2025-01-02']
-		]
-	);
-	assert.equal(learn.readPage('en', 'posts', 'old').published, '2025-01-02');
-	assert.deepEqual(learn.slugs('en', 'posts'), ['alpha', 'beta', 'old']);
 });
 
 test('a glossary page is named by its term and keeps its page title', () => {
@@ -320,9 +302,34 @@ test('a glossary page is named by its term and keeps its page title', () => {
 	);
 });
 
-test('a post the history does not date stops the build', async () => {
-	const own = await load([file('en/posts/new.md', page('title: N', 'x'))]);
-	assert.throws(() => own.card('en', 'posts', 'new'), {
-		message: 'learn: no publication date for the post new'
+test('a list groups its pages by subject, then by title in its language', async () => {
+	const term = (name, title, category) =>
+		file(
+			`fr/glossary/${name}.md`,
+			page(`title: ${title}\ncategory: ${category}\ntranslates: none`, 'x')
+		);
+	const own = await load([
+		term('a', 'Ez', 'input'),
+		term('b', 'Éa', 'input'),
+		term('c', 'Zz', 'layouts'),
+		file('fr/articles/d.md', page('title: Other\ncategory: input\ntranslates: none', 'x'))
+	]);
+	const groups = own.bySubject('fr', 'glossary');
+	assert.deepEqual(
+		groups.map(({ id }) => id),
+		own.SUBJECTS
+	);
+	assert.deepEqual(
+		groups
+			.filter(({ pages }) => pages.length)
+			.map(({ id, pages }) => [id, pages.map(({ title }) => title)]),
+		[
+			['layouts', ['Zz']],
+			['input', ['Éa', 'Ez']]
+		]
+	);
+	const lost = await load([file('en/articles/n.md', page('title: N\ncategory: news', 'x'))]);
+	assert.throws(() => lost.bySubject('en', 'articles'), {
+		message: 'learn: N is in no listed subject'
 	});
 });

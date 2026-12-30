@@ -5,6 +5,7 @@ locale: en
 title: What are the most used keys on a keyboard?
 summary: The space bar comes first, then E, T, A, I, O, N, S, R and H. On a US keyboard those ten keys take more than two thirds of all presses in English text. Backspace belongs near the top too, but no count of finished text can show it.
 description: The most used keys on a US QWERTY keyboard, counted on a million English sentences and drawn on the board, with Backspace, Shift and French compared.
+category: metrics
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -22,7 +23,7 @@ related_terms:
 related:
   - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
-  - post:corpora-decide-layouts
+  - article:corpora-decide-layouts
 keywords:
   - most used keys on keyboard
   - top 10 most used keys on keyboard

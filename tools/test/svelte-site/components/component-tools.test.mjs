@@ -207,34 +207,85 @@ const TABLE = [
 		systems: ['Windows', 'macOS'],
 		features: { layers: 'yes', tap_hold: null }
 	},
-	{ id: 'b', name: 'B', systems: ['Linux'], features: { layers: 'partial', tap_hold: 'no' } }
+	{
+		id: 'b',
+		name: 'B',
+		price: 'Paid once',
+		systems: ['Linux'],
+		features: { layers: 'partial', tap_hold: 'no' }
+	}
 ];
+
+const OURS = {
+	id: 'ours',
+	name: 'Ours',
+	price: 'Free',
+	systems: ['Windows'],
+	features: { layers: 'partial', tap_hold: 'yes' },
+	details: { layers: ['Windows', 'One layer'], tap_hold: [] }
+};
+
+/** Ours stands in the head, which stays in sight, and says why an answer is partial below. */
+async function ourRow() {
+	const props = { label: 'Tools', features: ['layers', 'tap_hold'], ours: OURS, entries: TABLE };
+	const { out, t } = await on('fr', 'FeatureTable', props);
+	assert.deepEqual(classes(only(out, 'section')), ['scroll', 'stuck']);
+	const row = elements(only(out, 'thead').inner, 'tr')[1];
+	assert.deepEqual(classes(row), ['ours']);
+	assert.deepEqual(hrefs(row.inner), ['#ours'], 'its card is on the page');
+	assert.deepEqual(texts(row.inner, 'td'), [
+		'Windows',
+		t('compare.table.partial'),
+		t('compare.table.yes'),
+		'Free'
+	]);
+	const why = elements(only(out, 'tbody').inner, 'tr')[0];
+	assert.deepEqual(classes(why), ['why']);
+	assert.equal(only(why.inner, 'th').text, t('compare.table.why'));
+	assert.deepEqual(
+		elements(why.inner, 'td').map((cell) => texts(cell.inner, 'p')),
+		[[], ['Windows', 'One layer'], [], []]
+	);
+	const page = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, page: '/ergopti' } });
+	assert.deepEqual(hrefs(only(page.out, 'thead').inner), ['/fr/ergopti'], 'no card: its page');
+}
 
 /** Who has what, each name leading to its card. */
 async function featureTable() {
 	const { out, t } = await on('en', 'FeatureTable', {
 		label: 'Tools',
 		features: ['layers', 'tap_hold'],
+		ours: { ...OURS, details: { layers: [], tap_hold: [] } },
 		entries: TABLE
 	});
 	assert.equal(only(out, 'section').attributes['aria-label'], 'Tools');
-	assert.deepEqual(texts(only(out, 'thead').inner, 'th'), [
+	const titles = elements(only(out, 'thead').inner, 'tr')[0].inner;
+	assert.deepEqual(texts(titles, 'th'), [
 		t('compare.table.name'),
 		t('compare.table.systems'),
 		t('compare.features.layers'),
-		t('compare.features.tap_hold')
+		t('compare.features.tap_hold'),
+		t('compare.table.price')
 	]);
-	assert.deepEqual(hrefs(out), ['#a', '#b']);
+	assert.deepEqual(hrefs(out), ['#ours', '#a', '#b']);
 	const rows = elements(only(out, 'tbody').inner, 'tr');
-	assert.deepEqual(texts(rows[0].inner, 'td'), ['Windows, macOS', t('compare.table.yes'), '–']);
-	assert.equal(only(rows[0].inner, 'abbr').attributes.title, t('compare.table.unknown'));
-	assert.deepEqual(elements(rows[0].inner, 'td').map(classes), [[], ['yes'], []]);
+	assert.deepEqual(texts(rows[0].inner, 'td'), [
+		'Windows, macOS',
+		t('compare.table.yes'),
+		'–',
+		'–'
+	]);
+	assert.equal(elements(rows[0].inner, 'abbr').length, 2);
+	for (const dash of elements(rows[0].inner, 'abbr'))
+		assert.equal(dash.attributes.title, t('compare.table.unknown'));
+	assert.deepEqual(elements(rows[0].inner, 'td').map(classes), [[], ['yes'], [], []]);
 	assert.deepEqual(texts(rows[1].inner, 'td'), [
 		'Linux',
 		t('compare.table.partial'),
-		t('compare.table.no')
+		t('compare.table.no'),
+		'Paid once'
 	]);
-	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], [], []]);
+	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], [], [], []]);
 }
 
 /** Every comparison, the current one marked. */
@@ -269,7 +320,7 @@ const given = (out, name) =>
 async function toolFamily() {
 	const tools = [
 		{ id: 'x', name: 'X', best: 'For x' },
-		{ id: 'y', name: 'Y', best: 'For y' }
+		{ id: 'y', name: 'Y', best: 'For y', ours: true }
 	];
 	const props = {
 		id: 'editors',
@@ -289,7 +340,12 @@ async function toolFamily() {
 	]);
 	assert.equal(given(out, 'CompareNav').length, 1);
 	assert.deepEqual(given(out, 'FeatureTable'), [
-		{ label: t('compare.subnav.editors'), features: ['layers'], entries: tools }
+		{
+			label: t('compare.subnav.editors'),
+			features: ['layers'],
+			ours: tools[1],
+			entries: [tools[0]]
+		}
 	]);
 	assert.deepEqual(given(out, 'ToolCard'), [{ tool: tools[0] }, { tool: tools[1] }]);
 	familySections(out, t);
@@ -329,7 +385,8 @@ function familySections(out, t) {
 /** A comparison of other projects: the table, then what each does better. */
 async function compareCatalogue() {
 	const entries = [{ id: 'e', name: 'E' }];
-	const props = { id: 'apps', features: ['layers'], entries };
+	const ours = { id: 'ours', name: 'Ours', route: '/ergopti' };
+	const props = { id: 'apps', features: ['layers'], ours, entries };
 	const { out, t } = await on('fr', 'CompareCatalogue', props, '/compare/apps', {
 		stubs: sectionStubs()
 	});
@@ -342,7 +399,12 @@ async function compareCatalogue() {
 	]);
 	assert.equal(given(out, 'CompareNav').length, 1);
 	assert.deepEqual(given(out, 'FeatureTable'), [
-		{ label: t('compare.subnav.apps'), features: ['layers'], entries }
+		{
+			label: t('compare.subnav.apps'),
+			features: ['layers'],
+			ours: { ...ours, page: '/ergopti' },
+			entries
+		}
 	]);
 	assert.deepEqual(given(out, 'Catalogue'), [{ entries }]);
 	assert.deepEqual(texts(out, 'h2'), [t('compare.table.title'), t('compare.honest.title')]);
@@ -362,6 +424,7 @@ await run('tool comparison components', async () => {
 	await ownToolCard();
 	await catalogue();
 	await featureTable();
+	await ourRow();
 	await compareNav();
 	await toolFamily();
 	await compareCatalogue();

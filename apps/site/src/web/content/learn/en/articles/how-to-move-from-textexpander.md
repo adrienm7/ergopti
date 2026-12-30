@@ -5,6 +5,7 @@ locale: en
 title: How do you move from TextExpander to Ergoptia?
 summary: Export each TextExpander group, then drop the files on Ergoptia’s import window. Texts, dates, the clipboard and the cursor position come across. Fill-in forms, scripts, pictures and sharing with a team do not.
 description: 'Move your TextExpander snippets to Ergoptia: how to export a group, what is imported, what is not, and when it is better to keep TextExpander.'
+category: text-expansion
 sources:
   - title: Import from TextExpander
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/textexpander.md

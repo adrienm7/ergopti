@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Learn Content Gate
  * DESCRIPTION:
- * The site's Learn section (articles, glossary terms, posts, layouts) is Markdown with
+ * The site's Learn section (articles, glossary terms, layouts) is Markdown with
  * YAML front-matter that the site renders and turns into JSON-LD. Its contract
  * is the README of the content folder; this gate enforces it (the checker is
  * lib/learn-content-check.cjs) so a page cannot ship without a plain summary, a source, a review date, or with a link, a
@@ -18,11 +18,12 @@
  * 3. `sources` lists at least one https URL with a title and an access date;
  *    `last_reviewed` and every `accessed` are real dates, not in the future.
  * 4. `related_terms`, `related`, `pages`, `demo` and every body link
- *    (`term:`, `article:`, `post:`, `page:`), `{{data:…}}` key and
+ *    (`term:`, `article:`, `layout:`, `page:`), `{{data:…}}` key and
  *    `::demo{name="…"}` or `::figure{…}` line name something that exists.
- * 5. An article's second-level headings are questions ending with `?`.
- * 6. No page types a date; a post names the repository files and phrases
- *    (`history`) the build dates it from, and each phrase is in its file.
+ * 5. The second-level headings of an article whose title asks a question are
+ *    questions ending with `?`.
+ * 6. The articles are one collection: a language's folder holds nothing else. No
+ *    page carries a date, nor words that are true on one day only.
  * 7. A translation follows its English page (lib/learn-translation-check.cjs):
  *    same links, figures and quotations, no fact of its own, and written after
  *    the last change of the English words. Every English page has one.
@@ -74,11 +75,9 @@ function withEnglish(files, file) {
 function selfTest(today) {
 	const known = {
 		planned: plannedSets({ glossary: ['scissor'] }),
-		readRepoFile: (rel) => (rel === 'notes/a.md' ? 'The topic starts here.' : null),
 		slugs: {
 			articles: new Set(['what-is-x']),
 			glossary: new Set(['roll', 'sfb']),
-			posts: new Set(),
 			layouts: new Set(['qwerty'])
 		},
 		languages: new Set(['en', 'fr']),
@@ -197,26 +196,35 @@ function selfTest(today) {
 		text: `---\n${valid
 			.replace('type: term', 'type: article')
 			.replace('slug: sfb', 'slug: what-is-x')
+			.replace('title: Same-finger bigram (SFB)', 'title: What is X?')
 			.replace('demo: sfb-highlighter\n', '')
 			.replace('related: ["article:what-is-x"]\n', '')}\n---\n## ${heading}\n`
 	});
 	assert.deepEqual(checkFile(article('What is X?'), known), []);
-	refuses(`${valid}\npublished: 2026-01-02`, 'x\n', 'published is a typed date');
-	refuses(
-		`${valid}\nhistory:\n  - path: notes/a.md\n    text: topic`,
-		'x\n',
-		'only a post has a history'
+	const statement = article('About X');
+	assert.ok(checkFile(statement, known).some((p) => p.includes('is not a question')));
+	const plain = {
+		...statement,
+		text: statement.text.replace('title: What is X?', 'title: X, explained')
+	};
+	assert.deepEqual(checkFile(plain, known), [], 'a title that states allows headings that state');
+	for (const key of ['published', 'updated', 'history', 'changelog'])
+		refuses(`${valid}\n${key}: 2026-01-02`, 'x\n', `${key} dates the page`);
+	refuses(valid.replace('type: term', 'type: post'), 'x\n', 'type post in glossary/');
+	refuses(valid, 'See [x](post:what-is-x).\n', 'link post:what-is-x does not exist');
+	for (const words of ['this year', 'Last month', 'when this page was reviewed'])
+		refuses(valid, `It changed ${words}.\n`, `« ${words} » is true on one day only`);
+	assert.deepEqual(checkFile(term(valid, 'Still so in December 2026, that year.\n'), known), []);
+	assert.ok(
+		checkFile(
+			{
+				...article('What is X?'),
+				text: article('What is X?').text.replace('category: metrics\n', '')
+			},
+			known
+		).includes('missing category'),
+		'an article has a subject'
 	);
-	const post = (extra) => ({
-		kind: 'posts',
-		locale: 'en',
-		name: 'a-post.md',
-		text: `---\n${valid
-			.replace('type: term', 'type: post')
-			.replace('slug: sfb', 'slug: a-post')
-			.replace('demo: sfb-highlighter\n', '')
-			.replace('related: ["article:what-is-x"]\n', '')}${extra}\n---\nBody.\n`
-	});
 	const layout = (front) => ({
 		kind: 'layouts',
 		locale: 'en',
@@ -239,29 +247,6 @@ function selfTest(today) {
 			checkFile(layout(sheet.replace(from, to)), known).some((p) => p.includes(expected)),
 			expected
 		);
-	const history = (file, text) => `\nhistory:\n  - path: ${file}\n    text: ${text}`;
-	assert.deepEqual(
-		checkFile(post(`${history('notes/a.md', 'topic starts')}\nchangelog: ["2.1"]`), known),
-		[]
-	);
-	const postRefuses = (extra, expected) => {
-		const problems = checkFile(post(extra), known);
-		assert.ok(
-			problems.some((p) => p.includes(expected)),
-			`expected "${expected}" in ${JSON.stringify(problems)}`
-		);
-	};
-	postRefuses('', 'a post needs a history list');
-	postRefuses(history('notes/nope.md', 'topic'), 'names no repository file');
-	postRefuses(history('notes/a.md', 'absent phrase'), 'text is not in notes/a.md');
-	const gone = (file) => `${history(file, 'topic')}\n    removed: true`;
-	assert.deepEqual(checkFile(post(gone('notes/nope.md')), known), []);
-	postRefuses(gone('notes/a.md'), 'says notes/a.md is removed');
-	postRefuses(
-		`${history('notes/a.md', 'topic')}\nchangelog: [two]`,
-		'changelog is not a list of versions'
-	);
-	assert.ok(checkFile(article('About X'), known).some((p) => p.includes('is not a question')));
 }
 
 /** The checker holds a French page written on its own to every rule of a page and of French. */
@@ -275,6 +260,7 @@ function writtenAloneSelfTest(today) {
 		'title: Que veut dire roulement ?',
 		'summary: Deux touches tapées en un seul geste.',
 		'description: Ce que veut dire un roulement au clavier, avec un exemple sur AZERTY.',
+		'category: metrics',
 		'sources:',
 		'  - title: Une source',
 		'    url: https://example.org/a',
@@ -285,19 +271,21 @@ function writtenAloneSelfTest(today) {
 		''
 	].join('\n');
 	const known = {
-		slugs: { articles: new Set(['que-est-un-roulement']), glossary: new Set(), posts: new Set() },
+		slugs: { articles: new Set(['que-est-un-roulement']), glossary: new Set() },
 		planned: plannedSets({}),
 		pages: new Set(),
 		demos: new Set(),
 		figures: new Map(),
 		dataKeys: new Set(),
-		today,
-		readRepoFile: () => null
+		today
 	};
 	const problems = (changed, kind = 'articles') =>
 		checkFile({ kind, locale: 'fr', name: 'que-est-un-roulement.md', text: changed }, known);
 	assert.deepEqual(problems(text), []);
 	assert.match(problems(text.replace(/sources:[\s\S]*?last/, 'last')).join(), /missing sources/);
+	for (const words of ['cette année', 'de nos jours', 'À la dernière relecture'])
+		assert.match(problems(text.replace('Le doigt', `${words}, le doigt`)).join(), /one day only/);
+	assert.deepEqual(problems(text.replace('Le doigt', 'Cette année-là, le doigt')), []);
 	assert.match(problems(text.replace('Le doigt', 'Votre doigt')).join(), /addresses the reader/);
 	assert.match(
 		problems(text.replace('type: article', 'type: term'), 'glossary').join(),

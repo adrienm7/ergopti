@@ -5,6 +5,7 @@ locale: en
 title: How do you import snippets from another text expander?
 summary: Ergoptia reads exports from other text expanders and turns them into your personal hotstrings. You drop a file or folder, check a preview, then confirm. What it cannot reproduce, such as fill-in forms and scripts, is listed with the reason and left out.
 description: Move your snippets from TextExpander, Espanso, Alfred, Raycast, AutoHotkey and other tools into Ergoptia. What is imported and what is left out.
+category: text-expansion
 sources:
   - title: Importing from another app
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/README.md

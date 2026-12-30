@@ -6,6 +6,7 @@ translates: none
 title: Changer de disposition de clavier en vaut-il la peine ?
 summary: Pour taper plus vite, non, car rien ne le prouve. Pour moins bouger les doigts, oui, et cela se mesure, puisque la distance parcourue est presque divisée par deux par rapport à l’AZERTY. Il faut accepter quelques semaines de lenteur. Et pour beaucoup de gens, garder l’AZERTY reste le meilleur choix.
 description: Ce que l’on gagne vraiment à quitter l’AZERTY, ce que cela coûte, ce qu’aucune étude ne prouve, et les cas où il vaut mieux ne rien changer.
+category: layouts
 sources:
   - title: Analysis of Alternative Keyboards Using Learning Curves (Anderson, Mirka, Joines et Kaber, Human Factors 51(1), 2009)
     url: https://stacks.cdc.gov/view/cdc/216747
@@ -28,7 +29,7 @@ related_terms:
 related:
   - article:how-to-choose-a-keyboard-layout
   - article:how-to-learn-a-new-keyboard-layout
-  - post:dvorak-claims-and-the-fable-of-the-keys
+  - article:dvorak-claims-and-the-fable-of-the-keys
   - article:what-is-a-good-typing-speed
 keywords:
   - changer de disposition de clavier
@@ -62,7 +63,7 @@ Ces chiffres portent sur un million de phrases de Wikipédia en français. Les d
 ## Tape-t-on plus vite ensuite ?
 
 Rien ne le prouve. Les promesses les plus célèbres, celles du Dvorak, reposent sur [des preuves
-fragiles](post:dvorak-claims-and-the-fable-of-the-keys). Et les personnes les plus rapides sur AZERTY ou QWERTY
+fragiles](article:dvorak-claims-and-the-fable-of-the-keys). Et les personnes les plus rapides sur AZERTY ou QWERTY
 atteignent des vitesses que presque personne n’approche.
 
 Changer pour gagner du temps, c’est donc risquer d’être déçu, car les semaines perdues, elles, sont certaines.

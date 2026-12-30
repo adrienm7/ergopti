@@ -416,7 +416,6 @@
 	"learn": {
 		"name": "Apprendre",
 		"contents": "Dans cet article",
-		"reviewed": "Vérifié dans ses sources le",
 		"reading": {
 			"one": "{count} minute de lecture",
 			"other": "{count} minutes de lecture"
@@ -431,27 +430,19 @@
 			"next": "trad. {count}",
 			"back": "Retour à la citation {count}"
 		},
-		"accessed": "lu le {date}",
 		"pending": "valeur à venir",
 		"table": "Tableau {count}",
 		"title": "Apprendre : dispositions de clavier, frappe et abréviations",
-		"description": "Des réponses simples sur les dispositions de clavier, l’ergonomie de la frappe et les abréviations, vérifiées dans leurs sources, avec un glossaire.",
+		"description": "Des réponses simples sur les dispositions de clavier, l’ergonomie de la frappe et les abréviations, classées par sujet, avec leurs sources et un glossaire.",
 		"heading": "Comprendre son clavier.",
-		"lead": "Des réponses simples sur les dispositions, la frappe et les abréviations. Chaque page cite ses sources et le jour où nous les avons vérifiées.",
-		"articles": "Pour commencer.",
-		"posts": "Mesuré, puis écrit.",
+		"lead": "Des réponses simples sur les dispositions, la frappe et les abréviations. Chaque page cite ses sources.",
+		"subjects": "Sujets",
 		"glossary": "Glossaire",
-		"blog": "Blog",
-		"all_posts": "Tous les billets",
 		"all_terms": {
 			"one": "{count} mot expliqué",
 			"other": "{count} mots expliqués"
 		},
 		"glossary_lead": "Chacun commence par une phrase simple.",
-		"blog_title": "Blog : les dispositions de clavier, mesurées et comparées",
-		"blog_description": "Des billets sur la recherche, les mesures et les choix derrière {@layout}, datés d’après l’historique du projet et vérifiés dans leurs sources.",
-		"blog_lead": "Comment nous mesurons les dispositions, ce que disent vraiment les études, et pourquoi {@layout} est ainsi.",
-		"published": "Publié le",
 		"aliases": "Autres noms : {names}",
 		"term_title": "{term} : définition",
 		"category": {
@@ -463,10 +454,6 @@
 			"typing": "Frappe",
 			"ergonomics": "Confort",
 			"text-expansion": "Abréviations"
-		},
-		"start": {
-			"kicker": "Articles",
-			"lead": "Les questions que tout le monde pose d’abord."
 		},
 		"glossary_title": "Chaque mot, expliqué.",
 		"figures": {
@@ -679,6 +666,11 @@
 				"ansi": "Disposition {layout}, chaque touche frappée seule, sur un clavier américain."
 			}
 		}
+	},
+	"moved": {
+		"title": "Page déplacée",
+		"text": "Cette page a déménagé :",
+		"link": "aller à sa nouvelle adresse"
 	},
 	"layout": {
 		"title": "{@layout} : la disposition pour le français, l’anglais et le code",
@@ -894,7 +886,7 @@
 				"title": "Lequel pour quel usage.",
 				"lead": "Le premier est le nôtre. Les autres suivent l’ordre alphabétique."
 			},
-			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque.",
+			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque. Notre ligne vient de la liste de ce que fait notre outil sur chaque système.",
 			"each": {
 				"kicker": "Un par un",
 				"title": "Forces et faiblesses.",
@@ -934,7 +926,8 @@
 			"unknown": "Non trouvé",
 			"kicker": "Côte à côte",
 			"title": "Qui a quoi.",
-			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque."
+			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque. Notre ligne vient de la liste de ce que fait notre outil sur chaque système.",
+			"why": "Pourquoi « en partie »"
 		},
 		"read_on": "Lu le {date}",
 		"undated": "sans numéro de version",
@@ -953,6 +946,10 @@
 			"text_expansion": "Abréviations",
 			"gui_configuration": "Fenêtre de réglages",
 			"keyboard_layout_install": "Installe des dispositions",
+			"autocorrection": "Corrige les fautes",
+			"typing_statistics": "Statistiques de frappe",
+			"clipboard_history": "Historique du presse-papiers",
+			"touchpad_gestures": "Gestes",
 			"ai_features": "IA",
 			"custom_layouts": "Dispositions personnelles",
 			"french_language": "Français",
@@ -983,7 +980,8 @@
 			"fill_in_forms": "Formulaires",
 			"scripts": "Scripts",
 			"case_propagation": "Suit les majuscules",
-			"sync": "Synchronisation"
+			"sync": "Synchronisation",
+			"open_source": "Code ouvert"
 		},
 		"os": {
 			"windows": "Windows",

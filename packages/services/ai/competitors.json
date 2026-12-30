@@ -3,7 +3,7 @@
 	"ergopti": [
 		{
 			"key": "local-models",
-			"support": "yes",
+			"user_features": ["local-models"],
 			"fact": "Runs local models through a managed Ollama runtime, with no account.",
 			"source": "{ergoptia.shared}/ai/data/managed_ollama_runtime.json"
 		}

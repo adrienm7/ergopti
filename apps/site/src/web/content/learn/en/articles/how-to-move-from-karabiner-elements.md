@@ -5,6 +5,7 @@ locale: en
 title: What happens to your Karabiner rules with Ergoptia?
 summary: On a Mac, Ergoptia uses Karabiner-Elements for its own tap-holds, so you keep it. Ergoptia reads your rules and lists the ones its settings can reproduce. The others stay in Karabiner-Elements, on keys that Ergoptia does not use.
 description: 'Use Ergoptia with Karabiner-Elements: which rules its settings can reproduce, which ones stay in Karabiner, and how to avoid two rules on one key.'
+category: input
 sources:
   - title: Import remaps from Karabiner-Elements
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/karabiner.md

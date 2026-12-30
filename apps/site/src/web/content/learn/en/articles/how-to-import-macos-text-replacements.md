@@ -5,6 +5,7 @@ locale: en
 title: How do you import the text replacements of macOS?
 summary: Select your text replacements in System Settings, drag them to the desktop, then drop the file macOS writes on Ergoptia’s import window. Every shortcut and its text come across, and nothing is lost.
 description: 'Import the text replacements of macOS into Ergoptia: how to get them out of System Settings, what changes, and when the ones of macOS are enough.'
+category: text-expansion
 sources:
   - title: Import from macOS Text Replacements
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/macos_text_replacements.md

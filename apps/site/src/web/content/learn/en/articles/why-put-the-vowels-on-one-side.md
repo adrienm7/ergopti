@@ -5,6 +5,7 @@ locale: en
 title: 'Hand alternation: why put all the vowels on one side?'
 summary: Three out of four letter pairs in English join a vowel and a consonant. Give the vowels to one hand and the common consonants to the other, and the hands take turns almost by themselves. QWERTY splits its vowels, so words like "were" and "after" fall entirely on the left hand.
 description: How a keyboard layout makes the hands take turns, why the vowels decide it, what is lost in exchange, and how to do it in a layout of your own.
+category: layouts
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
@@ -22,9 +23,9 @@ related_terms:
   - hand-balance
   - bigram
 related:
-  - post:rolls-or-alternation
+  - article:rolls-or-alternation
   - article:how-to-avoid-same-finger-bigrams
-  - post:column-composition
+  - article:column-composition
   - article:what-is-keyboard-layout-optimization
 keywords:
   - hand alternation keyboard
@@ -48,7 +49,7 @@ studies of typewriter users, pairs typed by two hands were 30 to 60 ms faster th
 A 2018 study of 136 million keystrokes still finds a gain on modern keyboards, but of only 5 to 20 ms.
 For slow typists it is the other way round: alternating costs them time.
 
-So two fingers of one hand can come close, and [rolls or alternation](post:rolls-or-alternation) is
+So two fingers of one hand can come close, and [rolls or alternation](article:rolls-or-alternation) is
 still an open debate. Long runs on one hand have fewer friends. Lillian Malt, who argued for same-hand
 sequences in 1977, advised avoiding the long ones.
 
@@ -115,7 +116,7 @@ and you pick the wrong exchange.
 ## How do you do it in your own layout?
 
 1. **Pick the hand of the vowels.** On the left they take the place of Ctrl+C and Ctrl+V, so
-   [decide about shortcuts](post:keeping-shortcuts-on-the-left) at the same time.
+   [decide about shortcuts](article:keeping-shortcuts-on-the-left) at the same time.
 2. **Spread A, E, I, O and U over at least four fingers**, and separate the vowels that often meet.
 3. **Put T, N, S, H and R on the other hand**, one finger each if you can.
 4. **Fill the vowel hand with rare consonants.**

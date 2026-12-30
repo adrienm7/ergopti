@@ -2,7 +2,7 @@
 type: article
 slug: what-are-ortholinear-and-split-keyboards
 locale: fr
-translates: '5d4e53a7f17b'
+translates: 'ab20c020300e'
 title: Claviers orthogonaux, à colonnes décalées et en deux parties
 summary: 'Sur la plupart des claviers, les rangées sont décalées, un héritage des machines à écrire. D’autres alignent les touches en grille, décalent les colonnes selon la longueur des doigts ou séparent les mains. Certains modèles améliorent la posture des poignets, mais les preuves qu’ils évitent la douleur sont limitées.'
 description: Rangées décalées, grille ou colonnes décalées, claviers en deux parties et en tente, touches de pouce, QMK et ZMK, apprentissage, et ce que disent les études.
@@ -69,8 +69,8 @@ pouce »{en: a split keyboard with 3x6 column staggered keys and 3 thumb keys} d
 fait 42 touches en tout, bien moins que la centaine d’un clavier complet.
 
 Certains claviers vont plus loin et creusent la zone des touches en forme de bol, comme
-le Kinesis Advantage ou le Glove80. Le billet sur [les compromis
-d’Ergopti](post:ergopti-known-compromises-in-key-placement) cite ces claviers concaves à
+le Kinesis Advantage ou le Glove80. L’article sur [les compromis
+d’Ergopti](article:ergopti-known-compromises-in-key-placement) cite ces claviers concaves à
 propos des touches difficiles à atteindre.
 
 ## Qu’est-ce qu’un clavier en deux parties, et qu’est-ce que le tenting ?
@@ -98,8 +98,8 @@ deux parties donnent à chacun un petit groupe de [touches de pouce](term:thumb-
 pouces sont forts, on y met souvent Espace, Entrée, Retour arrière, Maj ou une touche de couche. Le
 Corne en a trois de chaque côté.
 
-Le fonctionnement d’une disposition s’en trouve changé. Le billet sur [les raccourcis à
-gauche](post:keeping-shortcuts-on-the-left) explique que, sur un clavier de type
+Le fonctionnement d’une disposition s’en trouve changé. L’article sur [les raccourcis à
+gauche](article:keeping-shortcuts-on-the-left) explique que, sur un clavier de type
 ErgoDox, Maj, Verr. Maj et Tab peuvent aller sous les pouces, ce qui libère des touches
 à gauche pour des raccourcis comme Copier, Coller et Couper. Sur un clavier ISO
 standard, ces touches sont déjà prises. Ergopti arrive donc au même résultat avec des
@@ -200,7 +200,7 @@ l’effort d’apprentissage. Beaucoup de gens changent donc l’un d’abord, l
 
 Une disposition faite pour un clavier standard ne convient pas toujours à un plus petit.
 Ergopti a été conçue pour un clavier standard complet, avec six colonnes à gauche et
-sept à droite. Le billet sur [ses limites](post:what-ergopti-is-not-built-for) dit
+sept à droite. L’article sur [ses limites](article:what-ergopti-is-not-built-for) dit
 qu’elle n’est pas adaptée aux claviers très compacts, qui n’ont que cinq ou six colonnes
 par main. Sa septième colonne ne contient que les touches mortes ^ et ¨, également
 disponibles sur la couche Maj + AltGr. Mais les notes d’analyse d’Ergopti ne cachent

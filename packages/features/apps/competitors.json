@@ -3,19 +3,19 @@
 	"ergopti": [
 		{
 			"key": "app-instances",
-			"support": "yes",
+			"user_features": ["app-cloner"],
 			"fact": "Makes a second copy of an application with its own name and icon, and its own data where the application allows it, on Windows, macOS and Linux.",
 			"source": "{apps.package}/catalog/common/app_cloner"
 		},
 		{
 			"key": "file-encryption",
-			"support": "yes",
+			"user_features": ["file-encryption"],
 			"fact": "Encrypts one file with a password; it opens on the two other systems.",
 			"source": "{apps.package}/catalog/common/encryptor"
 		},
 		{
 			"key": "free",
-			"support": "yes",
+			"project": ["free"],
 			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		}

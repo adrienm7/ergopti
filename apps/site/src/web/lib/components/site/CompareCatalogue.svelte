@@ -1,6 +1,6 @@
 <!-- apps/site/src/web/lib/components/site/CompareCatalogue.svelte -->
 
-<!-- A comparison read from other projects' pages: who has what, then what each does better than us. -->
+<!-- A comparison read from other projects' pages: who has what beside ours, then what each does better. -->
 
 <script>
 	import Catalogue from '#lib/components/site/Catalogue.svelte';
@@ -10,8 +10,8 @@
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{id: string, features: string[], entries: object[]}} */
-	let { id, features, entries } = $props();
+	/** @type {{id: string, features: string[], ours: object, entries: object[]}} */
+	let { id, features, ours, entries } = $props();
 	const { t } = pageTranslator();
 </script>
 
@@ -28,7 +28,12 @@
 	title={t('compare.table.title')}
 	lead={t('compare.table.lead')}
 >
-	<FeatureTable label={t(`compare.subnav.${id}`)} {features} {entries} />
+	<FeatureTable
+		label={t(`compare.subnav.${id}`)}
+		{features}
+		ours={{ ...ours, page: ours.route }}
+		{entries}
+	/>
 </Section>
 
 <Section

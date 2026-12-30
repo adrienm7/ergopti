@@ -4975,6 +4975,8 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+Our own answers are computed, never typed (2026-12-29): the `ergopti` list ties each column to user features or
+project facts, and `own-side.cjs` answers yes, partly (with the systems) or no for the published systems.
 
 ## The source reorganization is a priority and does not wait for v1.3 (2026-12-22)
 
@@ -5148,6 +5150,16 @@ are not concerned. The privacy, contact and licenses pages keep « vous », on p
 rights, naming that person is clearer. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/text/french-voice.cjs` is the check.
+
+## Learn is one collection of articles, and shows no date (2026-12-29)
+
+The blog of the site (34 texts with a publication date) and its articles (45 without) are one collection, listed by
+subject on `/learn`: the maintainer found the difference useless, and most of these texts need no regular update. No page
+of Learn shows a date, « updated on » included, nor gives one in its structured data or its social tags. The dates of a
+review and of a source stay in the files. The former addresses forward (`FORMER_POSTS` in `siteNavigation.js`).
+
+Action: add no second collection and no date there; a text that depends on its time names it (« in December 2026 »).
+`test-site-learn-one-collection.cjs`, the content check and the SEO gate (`article-date`) refuse the rest.
 
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 

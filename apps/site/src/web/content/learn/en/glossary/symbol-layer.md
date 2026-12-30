@@ -46,7 +46,7 @@ A good symbol layer groups pairs, such as `(` next to `)`, and puts the most
 frequent symbols on the strongest fingers. What is "frequent" depends on what
 you write: code, prose or math.
 
-[Symbols for programmers](post:symbol-layers-for-programmers) compares how Arensito, the
+[Symbols for programmers](article:symbol-layers-for-programmers) compares how Arensito, the
 French AFNOR standard and Ergopti placed theirs.
 
 ::demo{name="altgr-layer-demo"}

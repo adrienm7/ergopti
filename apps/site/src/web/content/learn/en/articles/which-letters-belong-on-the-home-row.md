@@ -5,6 +5,7 @@ locale: en
 title: Which letters belong on the home row?
 summary: We counted the choices of hundreds of layouts made for English. Seven letters are almost always under a resting finger, A, E, I, N, R, S and T. The eighth place is the real debate. H gets it in about half of the layouts and O in over a third, although O is the more frequent letter.
 description: Which letters keyboard layouts put on the home row, counted over hundreds of English layouts, why O is often left out, and which finger gets E.
+category: layouts
 sources:
   - title: Layout library of the analyzer
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/catalog/common/layout_library.json
@@ -20,7 +21,7 @@ related:
   - article:most-used-keys-on-a-keyboard
   - article:why-put-the-vowels-on-one-side
   - article:how-to-avoid-same-finger-bigrams
-  - post:why-ergopti-puts-e-where-it-is
+  - article:why-ergopti-puts-e-where-it-is
 keywords:
   - best home row letters
   - home row keyboard layout letters

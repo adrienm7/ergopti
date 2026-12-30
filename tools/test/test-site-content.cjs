@@ -24,9 +24,7 @@
  *    of the file it names, character shares summing to 100 %.
  * 4. History: stable tags newest first with their prereleases counted, a
  *    complete record on a full clone, a refusal on a shallow one unless
- *    --allow-incomplete; a Learn post dated by the first commit of its
- *    phrase or an earlier release of its changelog, a phrase no commit
- *    added refused, and unreadable front matter refused.
+ *    --allow-incomplete.
  * ==============================================================================
  */
 
@@ -373,19 +371,7 @@ for (const corpus of metrics.corpora) {
 		git(FIRST, 'add', 'a.txt');
 		git(FIRST, 'commit', '-q', '-m', 'one');
 		git(FIRST, 'tag', 'v1.9.0');
-		const posts = path.join(scratch, siteHistory.LEARN, 'en', 'posts');
-		fs.mkdirSync(posts, { recursive: true });
 		fs.writeFileSync(path.join(scratch, 'a.txt'), 'old phrase\nnew phrase\n');
-		const post = (history, changelog) =>
-			`---\ntype: post\nhistory:\n${history}\n${changelog}---\n\nBody.\n`;
-		fs.writeFileSync(
-			path.join(posts, 'phrase-only.md'),
-			post("  - path: a.txt\n    text: 'new phrase'", '')
-		);
-		fs.writeFileSync(
-			path.join(posts, 'with-release.md'),
-			post('  - path: a.txt\n    text: "new phrase"', 'changelog:\n  - "1.9"\n')
-		);
 		git(SECOND, 'add', '.');
 		git(SECOND, 'commit', '-q', '-m', 'two');
 		for (const tag of ['v1.10.0-dev.1', 'v1.10.0-dev.2', 'v1.10.0', 'v2.0.0-dev.1'])
@@ -401,61 +387,6 @@ for (const corpus of metrics.corpora) {
 			'stable tags ordered by version, not by name'
 		);
 		assert.equal(history.last_updated['a.txt'], SECOND);
-		assert.equal(
-			history.posts['en/phrase-only'].published,
-			SECOND,
-			'a post is published when its phrase was first committed, in Paris time'
-		);
-		assert.equal(
-			history.posts['en/with-release'].published,
-			FIRST,
-			'an earlier release of its changelog dates it'
-		);
-		// A file moved since: its phrase keeps the date it was written, not the move's.
-		const THIRD = '2026-05-05T12:00:00+02:00';
-		fs.writeFileSync(path.join(scratch, 'before.txt'), 'moved phrase\n');
-		git(SECOND, 'add', 'before.txt');
-		git(SECOND, 'commit', '-q', '-m', 'three');
-		git(THIRD, 'mv', 'before.txt', 'after.txt');
-		git(THIRD, 'commit', '-q', '-m', 'four');
-		fs.writeFileSync(
-			path.join(posts, 'moved.md'),
-			post("  - path: after.txt\n    text: 'moved phrase'", '')
-		);
-		assert.equal(
-			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
-			SECOND,
-			'a phrase is dated through the renames of its file'
-		);
-		// A file removed since: Git still says when its phrase was written.
-		git(THIRD, 'rm', '-q', 'after.txt');
-		git(THIRD, 'commit', '-q', '-m', 'five');
-		fs.writeFileSync(
-			path.join(posts, 'moved.md'),
-			post("  - path: after.txt\n    text: 'moved phrase'\n    removed: true", '')
-		);
-		assert.equal(
-			siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }).posts['en/moved'].published,
-			SECOND,
-			'a phrase keeps its date once its file is removed'
-		);
-		fs.writeFileSync(
-			path.join(posts, 'phrase-only.md'),
-			post("  - path: a.txt\n    text: 'never written'", '')
-		);
-		assert.throws(
-			() => siteHistory.buildHistory({ root: scratch, paths: ['a.txt'] }),
-			/no commit added « never written »/
-		);
-		fs.rmSync(path.join(posts, 'phrase-only.md'));
-		assert.throws(
-			() => siteHistory.frontMatterHistory('---\nchangelog:\n  - two\n---\n', 'p.md'),
-			/is not a version/
-		);
-		assert.throws(
-			() => siteHistory.frontMatterHistory('---\nhistory:\n  - path: a.txt\n---\n', 'p.md'),
-			/needs both path and text/
-		);
 		const shallow = `${scratch}-shallow`;
 		execFileSync('git', ['clone', '-q', '--depth=1', `file://${scratch}`, shallow], {
 			env: isolatedGitEnv(process.env)
@@ -472,7 +403,6 @@ for (const corpus of metrics.corpora) {
 			});
 			assert.equal(incomplete.complete, false);
 			assert.deepEqual(incomplete.last_updated, {});
-			assert.deepEqual(incomplete.posts, {}, 'no post date from a shallow clone');
 		} finally {
 			fs.rmSync(shallow, { recursive: true, force: true });
 		}

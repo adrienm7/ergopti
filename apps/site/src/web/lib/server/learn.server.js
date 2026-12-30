@@ -19,13 +19,14 @@
  * 3. A translation holds its words only: its sources, dates and relations are
  *    those of the English page, so the two cannot disagree on a fact. A page that
  *    says `translates: none` was written on its own and keeps its own facts.
+ * 4. A page shows no date (maintainer, 2026-12-29): the day a person last checked it, or read
+ *    one of its sources, stays in its file.
  * ==============================================================================
  */
 
 import { Marked } from 'marked';
 import YAML from 'yaml';
 import { resolve as address } from '$app/paths';
-import history from '../../content/data/_history/site_history.json';
 import pages from '../../content/learn/pages.json';
 import statuses from '../../content/learn/statuses.json';
 import { withFrenchSpaces } from '../i18n/core.js';
@@ -50,11 +51,21 @@ const glossarySets = import.meta.glob('../../content/learn/*/glossary-set.json',
 const PREFIX = {
 	articles: '/learn',
 	glossary: '/learn/glossary',
-	posts: '/learn/blog',
 	layouts: '/learn/layouts'
 };
 /** The content folder each link scheme names. */
-const FOLDER = { article: 'articles', term: 'glossary', post: 'posts', layout: 'layouts' };
+const FOLDER = { article: 'articles', term: 'glossary', layout: 'layouts' };
+/** The subjects of the articles and of the glossary, in the order the lists show them. */
+export const SUBJECTS = Object.freeze([
+	'layouts',
+	'metrics',
+	'typing',
+	'ergonomics',
+	'text-expansion',
+	'input',
+	'hardware',
+	'operating-systems'
+]);
 const WORDS_PER_MINUTE = 220;
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/;
 const DEMO_LINE = /^::demo\{name="([^"]+)"\}$/gm;
@@ -235,7 +246,7 @@ function withDemo(demo, body) {
 /**
  * The slugs of a content folder in a language.
  * @param {string} language The language.
- * @param {'articles'|'glossary'|'posts'|'layouts'} folder The folder.
+ * @param {'articles'|'glossary'|'layouts'} folder The folder.
  * @returns {string[]} The slugs, sorted.
  */
 export function slugs(language, folder) {
@@ -254,20 +265,12 @@ export function glossarySet(language) {
 	return typeset(language, glossarySets[`../../content/learn/${language}/glossary-set.json`]);
 }
 
-/** The day a post was first written, from the Git history; undefined for the other pages. */
-function publishedOn(folder, slug) {
-	if (folder !== 'posts') return undefined;
-	const post = history.posts[`${DEFAULT_LANGUAGE}/${slug}`];
-	if (!post) throw new Error(`learn: no publication date for the post ${slug}`);
-	return post.published.slice(0, 10);
-}
-
 /**
  * The card of a page: what a list shows of it.
  * @param {string} language The language.
  * @param {string} folder The content folder.
  * @param {string} slug The page.
- * @returns {{href: string, title: string, summary: string, published?: string, category?: string, aliases: string[], madeFor?: string[]}} The card.
+ * @returns {{href: string, title: string, summary: string, category?: string, aliases: string[], madeFor?: string[]}} The card.
  *   `madeFor` is a layout's: the languages it was made for.
  */
 export function card(language, folder, slug) {
@@ -278,22 +281,24 @@ export function card(language, folder, slug) {
 		summary: data.summary,
 		madeFor: data.made_for,
 		category: data.category,
-		aliases: data.aliases ?? [],
-		published: publishedOn(folder, slug)
+		aliases: data.aliases ?? []
 	};
 }
 
 /**
- * Every post, newest first; posts of one day in alphabetical order.
+ * Every page of a folder, by subject then by title.
  * @param {string} language The language.
- * @returns {ReturnType<typeof card>[]} The cards.
+ * @param {'articles'|'glossary'} folder The folder.
+ * @returns {{id: string, pages: ReturnType<typeof card>[]}[]} The subjects, in order.
+ * @throws {Error} On a page whose subject is not a listed one.
  */
-export function posts(language) {
-	return slugs(language, 'posts')
-		.map((slug) => card(language, 'posts', slug))
-		.sort(
-			(a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title, language)
-		);
+export function bySubject(language, folder) {
+	const pages = slugs(language, folder)
+		.map((slug) => card(language, folder, slug))
+		.sort((a, b) => a.title.localeCompare(b.title, language));
+	const lost = pages.find(({ category }) => !SUBJECTS.includes(category));
+	if (lost) throw new Error(`learn: ${lost.title} is in no listed subject`);
+	return SUBJECTS.map((id) => ({ id, pages: pages.filter(({ category }) => category === id) }));
 }
 
 /**
@@ -316,11 +321,9 @@ export function readPage(language, folder, slug) {
 		measured: data.measured === 'none' ? undefined : data.measured,
 		measuredVersion: data.measured_version,
 		aliases: data.aliases ?? [],
-		published: publishedOn(folder, slug),
 		summary: data.summary,
 		description: data.description,
-		reviewed: data.last_reviewed,
-		sources: data.sources,
+		sources: data.sources.map(({ title, url, publisher }) => ({ title, url, publisher })),
 		minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
 		terms: (data.related_terms ?? [])
 			.map((term) => resolve(language, `term:${term}`))

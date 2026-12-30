@@ -29,8 +29,8 @@ Hammerspoon is mostly a bridge. Its modules expose pieces of macOS, such as
 windows, the clipboard or the keyboard, to a scripting language. The original
 Hammerspoon, now called Hammerspoon 1, runs Lua scripts from
 `~/.hammerspoon/init.lua`. Its site now also presents Hammerspoon 2, a
-rewrite scripted in JavaScript, which was still in beta and required macOS 27
-or later when this page was reviewed. The site says Hammerspoon 1 "isn't going
+rewrite scripted in JavaScript, which was still in beta in December 2026 and
+required macOS 27 or later. The site says Hammerspoon 1 "isn't going
 anywhere".
 
 For typing, the key module is `hs.eventtap`. Its documentation says it can

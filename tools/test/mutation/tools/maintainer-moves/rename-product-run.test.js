@@ -50,8 +50,8 @@ const FILES = {
 	'site/oldapp/page.txt': 'oldapp\n',
 	'Oldapp.raw': '\0Oldapp',
 	'pins.txt': `${sha('Oldapp at fr.old\n')}\n`,
-	[`${POST}/en/posts/a.md`]: page('Oldapp'),
-	[`${POST}/fr/posts/a.md`]: french(print(page('Oldapp'))),
+	[`${POST}/en/articles/a.md`]: page('Oldapp'),
+	[`${POST}/fr/articles/a.md`]: french(print(page('Oldapp'))),
 	'evidence/log.txt': 'Oldapp\n',
 	'history/h.txt': 'Oldapp\n',
 	'kept.txt': 'nothing\n',
@@ -101,8 +101,8 @@ test('a dry run prints the plan and writes nothing', (t) => {
 			'manifest/products.json',
 			'pins.txt',
 			'site/oldapp/page.txt',
-			`${POST}/en/posts/a.md`,
-			`${POST}/fr/posts/a.md`
+			`${POST}/en/articles/a.md`,
+			`${POST}/fr/articles/a.md`
 		].sort()
 	);
 	assert.ok(lines[7].startsWith('Files rewritten: manifest/products.json, '));
@@ -123,7 +123,7 @@ test('an applied rename carries texts, names, pins and prints, then stages', (t)
 	assert.equal(repo.read('site/newapp/page.txt'), 'newapp\n');
 	assert.equal(repo.read('Newapp.raw'), '\0Oldapp');
 	assert.equal(repo.read('pins.txt'), `${sha('Newapp at fr.next\n')}\n`);
-	assert.equal(repo.read(`${POST}/fr/posts/a.md`), french(print(page('Newapp'))));
+	assert.equal(repo.read(`${POST}/fr/articles/a.md`), french(print(page('Newapp'))));
 	for (const file of ['evidence/log.txt', 'history/h.txt', 'kept.txt'])
 		assert.equal(repo.read(file), FILES[file], file);
 	const manifest = repo.json('manifest/products.json');

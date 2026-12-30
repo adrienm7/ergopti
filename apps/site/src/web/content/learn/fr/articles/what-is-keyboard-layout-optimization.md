@@ -2,10 +2,10 @@
 type: article
 slug: what-is-keyboard-layout-optimization
 locale: fr
-translates: 'c6fc5c805dec'
+translates: 'd451c0fd9d53'
 title: Comment optimise-t-on une disposition de clavier ?
 summary: Optimiser une disposition de clavier, c’est choisir la place de chaque lettre pour taper ses textes habituels avec moins d’effort. On compte les suites de deux et trois lettres d’un grand texte et on donne un coût à chaque type de mouvement. On cherche ensuite la disposition au total le plus bas.
-description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes d’aujourd’hui.
+description: Comment on mesure et optimise les dispositions de clavier, de l’histoire de QWERTY et du brevet de Dvorak aux analyseurs, mesures et méthodes actuels.
 keywords:
   - optimisation disposition clavier
   - meilleure disposition de clavier
@@ -122,8 +122,8 @@ différences infimes entre deux bonnes dispositions ne décident pas du classeme
 
 Comme des points bruts ne disent pas grand-chose, le Lab donne aussi à chaque disposition une note par rapport à
 QWERTY, avec le même corpus et les mêmes réglages. QWERTY vaut toujours 100, et une disposition dont le coût total est
-plus bas obtient plus de 100. Le billet
-[Comment Ergopti note une disposition de clavier](post:how-ergopti-scores-a-layout) donne les détails. Dans le
+plus bas obtient plus de 100. L’article
+[Comment Ergopti note une disposition de clavier](article:how-ergopti-scores-a-layout) donne les détails. Dans le
 [comparateur](page:lab-compare), chaque poids peut être changé, et le classement bouge aussitôt. C’est une bonne façon
 de voir à quel point la « meilleure disposition » dépend des choix que l’on fait.
 
@@ -209,8 +209,8 @@ ce qui ne compte pas. Le résultat se juge donc toujours avec les mains, et pas 
   l’anglais et le code. Elle garde les principaux raccourcis et les chiffres en accès direct.
 - **Optimot.** [Optimot](term:optimot), de Patrick Jamet, est optimisée pour le français et l’anglais, et conçue pour les
   claviers traditionnels comme pour les claviers orthogonaux.
-- **Aujourd’hui.** Grâce à des outils communautaires comme genkey, Oxeylyzer, cmini, keycraft et le Keyboard Layout
-  Optimizer, tout le monde peut mesurer et générer des dispositions. Il en existe désormais des centaines, dont
+- **Les outils communautaires.** Grâce à des programmes comme genkey, Oxeylyzer, cmini, keycraft et le Keyboard Layout
+  Optimizer, tout le monde peut mesurer et générer des dispositions. Il en existe des centaines, dont
   [Ergopti](term:ergopti), conçue pour le français, l’anglais et le code. Ses résultats mesurés figurent sur la
   [page de benchmarks](page:ergopti-benchmarks).
 
