@@ -1,0 +1,746 @@
+{
+	"files": {
+		"{ergoptia.linux}/core/fs/engine/paths.lua": [
+			{
+				"source": "logger().error(LOG, \"Shared tree not found: neither %s nor %s carries %s — the install is incomplete.\",",
+				"kind": "copied",
+				"reason": "test_paths_shared_root_layouts.lua runs it from a relocated copy of the file, as an installed package does."
+			}
+		],
+		"{ergoptia.linux}/core/network/adapters/curl_http_client.lua": [
+			{
+				"source": "local owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, \"%s\", message) end)",
+				"kind": "unreachable",
+				"reason": "The ledger only reports a settlement observer that raised, and the one given below protects its own calls."
+			},
+			{
+				"source": "local identity_owner = ExactIdentity.new(luv, function(message) Logger.error(LOG, \"%s\", message) end)",
+				"kind": "unreachable",
+				"reason": "The ledger only reports a settlement observer that raised, and the one given below protects its own calls."
+			}
+		],
+		"{ergoptia.linux}/core/process/adapters/sqlite_process_worker.lua": [
+			{
+				"source": "assert(package.loaded[\"core.lifecycle.engine.literal_module_loader\"]).prepend({ { root, \".lua\" } })",
+				"kind": "copied",
+				"reason": "test_sqlite_process_worker.lua runs it under the path of an installed driver."
+			}
+		],
+		"{ergoptia.linux}/platform/input/keyboard_hook.lua": [
+			{
+				"source": "Logger.error(LOG, \"Cannot load input_reader — keyboard hook will be inactive.\")",
+				"kind": "unreachable",
+				"reason": "This branch only serves the test harness: a real capture reads the layout through XKB."
+			},
+			{
+				"source": "record.release_committed = true",
+				"kind": "unreachable",
+				"reason": "The cleanup already told the layout of the release and marked it, so this second telling never happens."
+			},
+			{
+				"source": "owners[key] = nil; record.closed = true",
+				"kind": "unreachable",
+				"reason": "The caller retires the row when its source is lost, and the emergency stop that follows a refusal cleans the same record."
+			},
+			{
+				"source": "poll  = function() return queue[at + 1] ~= nil end,",
+				"kind": "unreachable",
+				"reason": "The replay's reader uses neither the number of the descriptor nor the poll."
+			}
+		],
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua": [
+			{
+				"source": "acquisition.cancel_requested = true",
+				"kind": "unreachable",
+				"reason": "Accepting a table or a live candidate changes nothing: the marker of an acquisition cannot leave its slot while the scheduler arms the timer (cancel_owner_timer only flags it and a second schedule of the slot is refused), so the displaced-candidate branch of schedule_owner_timer never runs."
+			},
+			{
+				"source": "owner.revoked = true",
+				"kind": "unreachable",
+				"reason": "The missing revocation is never reached: do_cancel is assigned before the first call of current_or_cancel, so the fallback branch of current_or_cancel never runs."
+			},
+			{
+				"source": "owner.paused = true",
+				"kind": "unreachable",
+				"reason": "In the loop of resume_reattached_download, schedule_owner_timer answers true only after it has seen the owner unpaused, unrevoked, unsettled and still in the slot. A pause while the new timer is armed cannot be undone there, since resume is refused then, and a pause and resume while the replaced timer is stopped leave the slot armed again, which schedule_owner_timer refuses; so the settled and lost-slot clauses are both false, joined by or or by and."
+			},
+			{
+				"source": "owner.paused = true",
+				"kind": "unreachable",
+				"reason": "Before the check that follows the loop of resume_reattached_download, the freshness check or the last accepted timer arming has just proved every clause false and only table writes run in between, so the settled and lost-slot clauses are both false, joined by or or by and."
+			},
+			{
+				"source": "cleanup_reattached()",
+				"kind": "unreachable",
+				"reason": "Do_cancel_reattached always runs inside a window, timer or tail callback or the dispatch, so the callback depth counts as native work and the branch for an owner without any, with this last cleanup, never runs."
+			}
+		],
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua": [
+			{
+				"source": "release_ui_timer(flow, owner)",
+				"kind": "unreachable",
+				"reason": "The release of pause_flow_ui_timers for an owner with no handle that is no longer arming is never reached: when the scheduler gives no handle, schedule_flow_ui_timer releases the owner before crossing any other port."
+			}
+		],
+		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua": [
+			{
+				"source": "Logger.warn(LOG, \"%s — no buffered server lines to dump (tail %s).\",",
+				"kind": "unreachable",
+				"reason": "The dump only runs after a matching line was appended, so the buffer is never empty."
+			}
+		],
+		"{ergoptia.macos}/ai/ui/menu/models/switcher.lua": [
+			{
+				"source": "local pause_requirement_intent = function() return true end",
+				"kind": "unreachable",
+				"reason": "The placeholder is replaced by the real function before anything can call it."
+			},
+			{
+				"source": "settle_requirement_intent(intent, authorization,",
+				"kind": "unreachable",
+				"reason": "A refused dispatch has already settled the intent through its failure continuation."
+			},
+			{
+				"source": "Logger.error(LOG, \"Cannot recommend a profile: recovery owner unavailable.\")",
+				"kind": "unreachable",
+				"reason": "Both transaction functions are defined before the switcher returns its interface."
+			},
+			{
+				"source": "Logger.error(LOG, \"Cannot apply the recommended profile: transaction owner unavailable.\")",
+				"kind": "unreachable",
+				"reason": "Both transaction functions are defined before the switcher returns its interface."
+			},
+			{
+				"source": "Logger.debug(LOG, \"Recommended profile already active — no action needed.\")",
+				"kind": "unreachable",
+				"reason": "This branch is reached only for an explicit request, so the other arm never runs."
+			}
+		],
+		"{ergoptia.macos}/ai/ui/menu/profiles_manager.lua": [
+			{
+				"source": "Logger.error(LOG, \"%s refused because the prior registry could not be restored in place.\",",
+				"kind": "unreachable",
+				"reason": "Restore_table refuses only a target or a snapshot that is no table, and activate_candidate builds the debt with two tables: this test never succeeds."
+			},
+			{
+				"source": "Logger.error(LOG, \"%s mutated the prior registry beyond in-place recovery.\",",
+				"kind": "unreachable",
+				"reason": "Restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+			},
+			{
+				"source": "Logger.error(LOG, \"%s could not restore the prior registry in place.\", label)",
+				"kind": "unreachable",
+				"reason": "Restore_table refuses only a target or a snapshot that is no table, and replace_profile builds the debt with two tables: this test never succeeds."
+			}
+		],
+		"{ergoptia.macos}/gestures/ui/menu/scope.lua": [
+			{
+				"source": "else result = gestures[item.setter](item.value) end",
+				"kind": "unreachable",
+				"reason": "Unreachable else branch: every entry with a setter has a slot, so this assignment never runs."
+			}
+		],
+		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": [
+			{
+				"source": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
+				"kind": "unreachable",
+				"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+			}
+		],
+		"{ergoptia.macos}/hotstrings/ui/menu/counter.lua": [
+			{
+				"source": "function M.invalidate_cache()",
+				"kind": "unreachable",
+				"reason": "It does nothing: no count is cached any more. The preferences transaction still calls it, on a double in the tests."
+			}
+		],
+		"{ergoptia.macos}/hotstrings/ui/menu/custom.lua": [
+			{
+				"source": "{ hotstring_scope_all_sections = function() return false end },",
+				"kind": "unreachable",
+				"reason": "The row action is replaced right after admission, so the declared command is never run."
+			}
+		],
+		"{ergoptia.macos}/platform/input/hotkey_registrar.lua": [
+			{
+				"source": "_claim_suspensions[handle] = nil",
+				"kind": "unreachable",
+				"reason": "SetEnabled() and unbind() replace or clear a stored receipt whenever they change the generation, so a stored receipt is always current here."
+			}
+		],
+		"{ergoptia.macos}/platform/input/keyboard_geometry.lua": [
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The map loaded at boot is checked to name a form for every keyboard type."
+			}
+		],
+		"{ergoptia.macos}/platform/input/synthetic_input.lua": [
+			{
+				"source": "return false, \"prepared mouse event was not handed off\"",
+				"kind": "unreachable",
+				"reason": "An owner that was used is refused by any one of its marks, and all are set together."
+			},
+			{
+				"source": "if stop_idle_waiter(owner) then finish_idle_waiter(owner) end",
+				"kind": "unreachable",
+				"reason": "The settlement observer already released this owner, or does it as soon as the scheduler confirms the stop."
+			},
+			{
+				"source": "stop_idle_waiter(owner)",
+				"kind": "unreachable",
+				"reason": "The settlement observer already released this owner, or does it as soon as the scheduler confirms the stop."
+			},
+			{
+				"source": "defer_diagnostic(\"error\", \"Synthetic dispatch confirmation failed - %s.\",",
+				"kind": "unreachable",
+				"reason": "Ending a batch and arming a timer protect their own calls and never raise; the end itself marks the failure."
+			},
+			{
+				"source": "if _inflight_batch == batch then _inflight_batch = nil end",
+				"kind": "unreachable",
+				"reason": "The batch was taken from the queue because it was queued: the branch guards against a future mistake."
+			},
+			{
+				"source": "if _inflight_batch == batch then _inflight_batch = nil end",
+				"kind": "unreachable",
+				"reason": "The batch was taken from the queue because it was queued: the branch guards against a future mistake."
+			},
+			{
+				"source": "_ordered_input.commit_replay(owner)",
+				"kind": "unreachable",
+				"reason": "The caller has just seen an accepted action waiting."
+			}
+		],
+		"{ergoptia.shared}/core/network/engine/http_redirect.lua": [
+			{
+				"source": "return { action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
+				"kind": "unreachable",
+				"reason": "Both schemes were already refused above; this second check stays as defense."
+			}
+		],
+		"{ergoptia.shared}/core/text/engine/toml_codec/codec.lua": [
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The caller only passes a token whose opening and closing marks were already matched, so a closure is always found first."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The value was decoded as a string just above, so one of its closing quotes always gives that same string."
+			}
+		],
+		"{ergoptia.shared}/core/text/engine/toml_codec/reader.lua": [
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The reader only parses a record once the record scanner has seen every text in it close."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The reader only parses a record once the record scanner has seen every list in it close."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The reader only parses a record once the record scanner has seen every table in it close."
+			}
+		],
+		"{packages}/features/actions/src/macos/adapters/apple_shortcuts_native.lua": [
+			{
+				"source": "invoke = function() return nil end,",
+				"kind": "unreachable",
+				"reason": "The picker only reads: its one role is discovery, and the owner invokes nothing for it."
+			}
+		],
+		"{packages}/features/actions/src/macos/engine/actions.lua": [
+			{
+				"source": "return rollback_resume()",
+				"kind": "unreachable",
+				"reason": "Nothing runs between the previous check of the same attempt (the start of the resume, or the last operand of the previous child's check) and this one, so the attempt is always current here."
+			},
+			{
+				"source": "return rollback_resume()",
+				"kind": "unreachable",
+				"reason": "Nothing runs between the last operand of the last child's check in the loop above and this one, so the attempt is always current here."
+			},
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "Reached only when the selected step is not a function; AX is a private table filled only by the 16 ax(...) calls of this file, each with two functions."
+			}
+		],
+		"{packages}/features/actions/src/macos/engine/shortcuts/apps.lua": [
+			{
+				"source": "return",
+				"kind": "unreachable",
+				"reason": "Release always succeeds there and nothing runs between the authorization test and this one, so both operands are always false. Tried a Finder path copy with a pause at each native read. Applied: the apps suites and 1200 random re-entrant operation sequences."
+			}
+		],
+		"{packages}/features/actions/src/macos/engine/shortcuts/system_mouse.lua": [
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "The branch above it already returned for a canvas that was made, and the one before it for one that was not."
+			}
+		],
+		"{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua": [
+			{
+				"source": "local called, result = pcall(probe, out.path)",
+				"kind": "unreachable",
+				"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
+			}
+		],
+		"{packages}/features/gestures/src/linux/engine/click_hold.lua": [
+			{
+				"source": "}, function() end)",
+				"kind": "machine",
+				"reason": "The finite runner calls this empty completion; the receipts are read by owner.pump()."
+			}
+		],
+		"{packages}/features/gestures/src/linux/engine/manager.lua": [
+			{
+				"source": "function owner.release() end",
+				"kind": "unreachable",
+				"reason": "The owner of the master switch is only asked for its debt; it keeps the interface of a scope's owner."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "Combination_guard is only called for the tap or the chord section."
+			},
+			{
+				"source": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",",
+				"kind": "unreachable",
+				"reason": "Walk_user_config only visits an action that is_assignable already accepted, so this line never runs (the call spans two source lines)."
+			}
+		],
+		"{packages}/features/gestures/src/macos/engine/conflicts.lua": [
+			{
+				"source": "require(\"gestures.ui.conflict_notice\").show(warning)",
+				"kind": "unreachable",
+				"reason": "All eight groups declare blocks=true and every warning key comes from that table, so « not (group and group.blocks == true) » is always false and the show call is unreachable."
+			}
+		],
+		"{packages}/features/gestures/src/macos/engine/engine.lua": [
+			{
+				"source": "Logger.debug(LOG, \"commitGesture: no direction computed — return\")",
+				"kind": "unreachable",
+				"reason": "ComputeDir is reached only with at least 8 mm of total travel (or NaN), above every swipe minimum, so it always names a direction. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+			},
+			{
+				"source": "Logger.warn(LOG, \"commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s\",",
+				"kind": "unreachable",
+				"reason": "The projected travel of a classified 8 mm swipe is at least 4 mm, so |sd| < SWIPE_MIN (1.5 mm) cannot occur. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+			},
+			{
+				"source": "Logger.debug(LOG, \"process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)\",",
+				"kind": "unreachable",
+				"reason": "Unreachable: an active gesture always has startPos and endPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
+			}
+		],
+		"{packages}/features/gestures/src/macos/engine/init.lua": [
+			{
+				"source": "Logger.warn(LOG, \"create_watcher: touchdevice unavailable, aborting\")",
+				"kind": "unreachable",
+				"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
+			},
+			{
+				"source": "return reject_attempt(\"startup superseded before final commit\")",
+				"kind": "unreachable",
+				"reason": "Unreachable: the same check passed a few lines above and only an assignment and a log call run in between."
+			}
+		],
+		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": [
+			{
+				"source": "return { outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
+				"kind": "unreachable",
+				"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+			}
+		],
+		"{packages}/features/hotstrings/src/common/catalogue/readable_source.lua": [
+			{
+				"source": "return nil, 0, {}",
+				"kind": "unreachable",
+				"reason": "The second pass reads each stretch behind everything it keeps, so what it keeps always reads whole; 6,000 random damaged files agree."
+			}
+		],
+		"{packages}/features/hotstrings/src/common/matcher/typed_sum.lua": [
+			{
+				"source": "error(value, 0)",
+				"kind": "unreachable",
+				"reason": "The parser only raises « no sum »; anything else is a defect, raised again rather than read as no sum."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/catalogue/config.lua": [
+			{
+				"source": "return \"override delay offset must be a finite number\"",
+				"kind": "unreachable",
+				"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+			},
+			{
+				"source": "return \"override unlimited delay must be true when present\"",
+				"kind": "unreachable",
+				"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+			},
+			{
+				"source": "Logger.error(LOG, \"Override save refused because the candidate schema is invalid: %s.\", refusal)",
+				"kind": "unreachable",
+				"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/dynamic/personal_info.lua": [
+			{
+				"source": "Logger.error(LOG, \"Personal-info serializer requires a table candidate.\")",
+				"kind": "unreachable",
+				"reason": "Both callers of serialize_config always pass a table: the candidate built by build_info_candidate and the info map, which start forces to a table."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The two states of the combination each return before it."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/expander.lua": [
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "A match without output is always an unchanged one, which the branch above has already answered."
+			},
+			{
+				"source": "Logger.warn(LOG, \"try_repeat_feature: utf8.offset returned nil — skipping.\")",
+				"kind": "unreachable",
+				"reason": "A buffer longer than the key in characters always has that offset; tried doubled keys and stray bytes."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/init.lua": [
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
+			},
+			{
+				"source": "return true",
+				"kind": "unreachable",
+				"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/registry.lua": [
+			{
+				"source": "return s:sub(-1)",
+				"kind": "unreachable",
+				"reason": "Tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one."
+			},
+			{
+				"source": "return s:sub(1, 1)",
+				"kind": "unreachable",
+				"reason": "Utf8.offset never fails on a non-empty text, the only one this function receives."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/registry_groups.lua": [
+			{
+				"source": "_state.group_order_counter = group_order",
+				"kind": "unreachable",
+				"reason": "Ensure_group_order stamps every group before record_group runs: dead fallback."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/terminator_replay.lua": [
+			{
+				"source": "remove_pending(pending)",
+				"kind": "unreachable",
+				"reason": "Guard or record that no caller can reach: dead code."
+			},
+			{
+				"source": "M.cancel_prepared(pending)",
+				"kind": "unreachable",
+				"reason": "Authorize_prepared returns true or raises, so this branch is dead."
+			}
+		],
+		"{packages}/features/hotstrings/src/macos/engine/expander/utils.lua": [
+			{
+				"source": "emission.run()",
+				"kind": "unreachable",
+				"reason": "This else branch runs only when the ordered owner has no transaction, which never happens because emit_tokens always opens one."
+			}
+		],
+		"{packages}/features/keyboard/src/common/engine/chord/init.lua": [
+			{
+				"source": "return nil, \"a chord must name a key\"",
+				"kind": "unreachable",
+				"reason": "The loop above either appends a token or returns, so the list is never empty."
+			}
+		],
+		"{packages}/features/keyboard/src/macos/adapters/karabiner/lease_controller.lua": [
+			{
+				"source": "fail_generation(generation, \"heartbeat failed outside a settled live phase\")",
+				"kind": "unreachable",
+				"reason": "Send_ping refuses any phase but active, paused and recovering, no phase changes while a ping is in flight, and recovering lasts only until a clean answer or a command resets the count, so a failure met there is the second one and returned above. Kept: a safety refusal."
+			},
+			{
+				"source": "fail_generation(generation, \"heartbeat recovery lost its settled phase\")",
+				"kind": "unreachable",
+				"reason": "The recovering phase is entered by one statement, just after the phase kept was written as active or paused, and only its end clears it. Kept: a safety refusal, as an unknown phase must not be published as live."
+			},
+			{
+				"source": "settle_callbacks(\"lease.command\", command.callbacks, false, \"generation-stopping\")",
+				"kind": "unreachable",
+				"reason": "Request_pause_state and reconcile_detached_command, its only callers, refuse a failed or stopping lease earlier in the same turn, with nothing run between. Kept: a stop guard before a write to the worker."
+			}
+		],
+		"{packages}/features/keyboard/src/macos/engine/init.lua": [
+			{
+				"source": "Logger.error(LOG, \"Failure-driven Karabiner recovery API is unavailable after STOPPED.\")",
+				"kind": "unreachable",
+				"reason": "Begin_lease_recovery is assigned once while the module loads and never cleared, so its type is always function."
+			},
+			{
+				"source": "settle(false, \"activation-request-rejected\")",
+				"kind": "unreachable",
+				"reason": "Every path of activate_lease_generation that does not return true has called finish() first, and finish() settles this transaction, so the condition never holds."
+			},
+			{
+				"source": "Logger.error(LOG, \"Deferred layout refresh scheduler is unavailable.\")",
+				"kind": "unreachable",
+				"reason": "Schedule_layout_refresh is assigned while the module loads and never cleared."
+			},
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "Every regeneration context is made with one of the four intents tested above."
+			},
+			{
+				"source": "and context.built_after_tis_settle == true then",
+				"kind": "unreachable",
+				"reason": "A context reaches this function only after its layout was found stale or before its first build, so the test never answers."
+			},
+			{
+				"source": "cancel_guardian_regeneration_wait(\"guardian-readiness-owner-stale\")",
+				"kind": "unreachable",
+				"reason": "A wait that is no longer current holds only answered callers, and the question it refuses answers the new caller with the same reason."
+			},
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "Each caller proved the lifecycle in the same synchronous call, and a revoke or a teardown run in between has already cleared the record."
+			},
+			{
+				"source": "lineage.layout_serial = _layout_event_serial",
+				"kind": "unreachable",
+				"reason": "Unreachable: every lineage is created with its serial."
+			},
+			{
+				"source": "function M.open_gui() KeLifecycle.open_gui() end",
+				"kind": "unreachable",
+				"reason": "No shipped code opens the Karabiner window; test_karabiner_stock_process_isolation.lua keeps this the one place that could."
+			},
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and the call answers true."
+			},
+			{
+				"source": "_enabled_preflight = nil",
+				"kind": "unreachable",
+				"reason": "Stop_loaded_onboarding calls back on every refusal before it returns, so the line above has already returned the refusal."
+			},
+			{
+				"source": "finish(false, \"activation-request-rejected\")",
+				"kind": "unreachable",
+				"reason": "Start_or_join_lease_activation() always answers its callback when it returns false, and finish() ignores a second call."
+			},
+			{
+				"source": "Logger.error(LOG, \"Karabiner variable-writer recovery API is unavailable.\")",
+				"kind": "unreachable",
+				"reason": "Begin_lease_recovery is assigned once while the module loads and never cleared, so its type is always function."
+			},
+			{
+				"source": "Logger.error(LOG, \"Wake watcher construction refused while exact cleanup is pending.\")",
+				"kind": "unreachable",
+				"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No previous watcher exists here, and the call answers true."
+			},
+			{
+				"source": "Logger.warn(LOG, \"Duplicate onboarding half of Karabiner revocation ignored.\")",
+				"kind": "unreachable",
+				"reason": "Stop_loaded_onboarding filters duplicate completions itself (callback_fired there), so its callback runs once."
+			},
+			{
+				"source": "onboarding_done = true",
+				"kind": "unreachable",
+				"reason": "Stop_loaded_onboarding calls its callback before every return other than true, so a refusal that arrives without a callback does not exist; only this defensive branch names it."
+			}
+		],
+		"{packages}/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": [
+			{
+				"source": "error(\"script chord rules: no event raises \" .. holder_var)",
+				"kind": "unreachable",
+				"reason": "M.apply_sequence calls this only after sets_variable found, with the same three comparisons over the same list, an event that raises the holder: the loop always returns first."
+			}
+		],
+		"{packages}/features/keyboard/src/macos/engine/runtime/generator.lua": [
+			{
+				"source": "return nil, LeaseContract.invalid_token_error(token)",
+				"kind": "unreachable",
+				"reason": "Gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+			},
+			{
+				"source": "return nil, \"managed rule mode must be 'normal' or 'pause'\"",
+				"kind": "unreachable",
+				"reason": "Gate_managed_rules is local and has two callers, build_karabiner_json and build_paused_script_control_rules: both return on an invalid token first and pass a mode constant, so both checks always pass. They stay as the last guard of the lease."
+			},
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The order check just above has already returned for a second rule of the same kind for a pair, so the setting is still empty here."
+			}
+		],
+		"{packages}/features/keyboard/src/macos/engine/runtime/onboarding.lua": [
+			{
+				"source": "if owner.mount_point == mount_point then owner.mount_point = nil end",
+				"kind": "unreachable",
+				"reason": "An install mounts one volume, by a single latched completion, and a successful ejection clears the mount point its only caller tests first, so no volume is asked for twice and this record never answers."
+			},
+			{
+				"source": "settle_stopped_install_owner(owner, \"checksum successor fence\")",
+				"kind": "unreachable",
+				"reason": "The checksum completion checks the ownership and calls this function in its next statements, with nothing in between that can stop the install."
+			},
+			{
+				"source": "settle_stopped_install_owner(owner, \"mount successor fence\")",
+				"kind": "unreachable",
+				"reason": "The mount completion checks the ownership and calls this function in its next statements, with only a log line in between."
+			},
+			{
+				"source": "cancel_timer_owner(owner, \"poll_until stale tick\")",
+				"kind": "unreachable",
+				"reason": "A wait becomes terminal only while its timer is being canceled, and the timer drops an uncommitted tick before it calls this function."
+			}
+		],
+		"{packages}/features/shortcuts/src/linux/engine/scope.lua": [
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "The split only names actions that have a parameter specification, and no owner claims a nil binding."
+			}
+		],
+		"{packages}/features/shortcuts/src/linux/engine/tap_keys.lua": [
+			{
+				"source": "Logger.error(LOG, \"Tap key '%s' pressed before init() — the key is typed instead.\", id)",
+				"kind": "unreachable",
+				"reason": "Init() sets the deferral with the admission, and a tap before it is refused by the admission first."
+			}
+		],
+		"{packages}/features/shortcuts/src/macos/adapters/physical_shortcut_hook.lua": [
+			{
+				"source": "else pending[record] = nil end",
+				"kind": "unreachable",
+				"reason": "A record with neither an installation in flight nor a timer is removed from pending as soon as Timer.after fails."
+			}
+		],
+		"{packages}/features/shortcuts/src/macos/engine/script_control.lua": [
+			{
+				"source": "admission_fence = _pause_admission_fence",
+				"kind": "unreachable",
+				"reason": "Unreachable: a pause reaches this line only with input drained, which always comes with a fence."
+			},
+			{
+				"source": ".. tostring(fence_or_error))",
+				"kind": "unreachable",
+				"reason": "Unreachable: a pause reaches this line only with input drained, which always comes with a fence."
+			}
+		],
+		"{packages}/layout/layouts/src/common/engine/layers/terminators.lua": [
+			{
+				"source": "return s:sub(-1)",
+				"kind": "unreachable",
+				"reason": "Len is the exact character count of valid text here, so utf8.offset(s, len) always succeeds and gives a position: both operands are always true."
+			}
+		],
+		"{packages}/services/ai/src/common/engine/api/parser_core.lua": [
+			{
+				"source": "table.remove(ops, 1)",
+				"kind": "unreachable",
+				"reason": "The two differ only for a list of one operation that inserts a blank. The first inserted token is the first of the correction, which was stripped of its leading blanks, and the next words are appended only after this loop."
+			}
+		],
+		"{packages}/services/ai/src/linux/engine/api/api_ollama.lua": [
+			{
+				"source": "return false",
+				"kind": "unreachable",
+				"reason": "This return is reached only by a request that has left _active, which only finish_request removes, just after setting request.terminal; request_current already refuses it on terminal, so the value returned here never decides."
+			}
+		],
+		"{packages}/services/ai/src/linux/engine/prediction/engine.lua": [
+			{
+				"source": "else Logger.debug(LOG, \"No live prediction asked for this keystroke: live mode has no usable configuration.\") end",
+				"kind": "unreachable",
+				"reason": "Live mode starts only after live_config() answered, which caches it for the whole run."
+			}
+		],
+		"{packages}/services/ai/src/macos/engine/api/mlx.lua": [
+			{
+				"source": "Logger.debug(LOG, \"Zombie kill deferred — new server PGID not yet known.\")",
+				"kind": "unreachable",
+				"reason": "The sweep has one caller, set_active_server_pgid, which sets the pending flag to false a few lines before the call, so this deferral never applies."
+			},
+			{
+				"source": "_warmup_settlement_recovery = nil",
+				"kind": "unreachable",
+				"reason": "Every path that changes the generation or the snapshot also drops the retained recovery, so the first identity test already returns."
+			}
+		],
+		"{packages}/services/ai/src/macos/engine/api/ollama.lua": [
+			{
+				"source": "return accepted == true",
+				"kind": "unreachable",
+				"reason": "Warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome."
+			}
+		],
+		"{packages}/services/ai/src/macos/engine/api/remote.lua": [
+			{
+				"source": "if _token_inflight[cache_key] == record then",
+				"kind": "unreachable",
+				"reason": "Whoever marks a read done also takes it out of the shared table, and no read can start during the cleanup: the slot is already empty, and emptying it again changes nothing."
+			}
+		],
+		"{packages}/services/updater/src/linux/engine/archive_output.lua": [
+			{
+				"source": "local install_readers_settled = function() return true end",
+				"kind": "unreachable",
+				"reason": "The placeholder install_readers_settled is replaced by readers_settled before the factory is returned."
+			}
+		],
+		"{packages}/services/updater/src/linux/engine/archive_tar_feeder.lua": [
+			{
+				"source": "state.drain_unknown = true -- No inferred retirement from a throw.",
+				"kind": "unreachable",
+				"reason": "Drain_once guards every port call with its own pcall, so its caller's refusal branch cannot run (tried throwing timer and process probes)."
+			}
+		],
+		"{packages}/services/updater/src/linux/engine/installer.lua": [
+			{
+				"source": "return fail(\"backup path escaped the installation parent\")",
+				"kind": "unreachable",
+				"reason": "Backup is install_root..'.old' and validate_context made install_root a direct child of parent, so the refusal is unreachable."
+			},
+			{
+				"source": "function operation:request_cancel() return true end",
+				"kind": "unreachable",
+				"reason": "The return value of the owned child's request_cancel is discarded."
+			}
+		],
+		"{packages}/services/updater/src/macos/engine/auto_check.lua": [
+			{
+				"source": "Logger.warn(LOG, \"Background check failed: %s.\", detail)",
+				"kind": "unreachable",
+				"reason": "Only a parse_failed answer reaches this branch: no_connection took the feed branch above."
+			},
+			{
+				"source": "Logger.debug(LOG, \"Automatic update checks are off.\")",
+				"kind": "unreachable",
+				"reason": "Schedule.next_due answers nil only for an interval that is not positive, and interval 0 returned above."
+			}
+		]
+	}
+}
