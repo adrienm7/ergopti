@@ -14,7 +14,9 @@
  * 2. The fixture holds the shapes that broke the first weaver: a defer, which
  *    ran at once under a condition; an unnamed closure parameter; a try inside a
  *    condition; an error number read after the switch.
- * 3. Without a Swift toolchain (Windows, most Linux hosts) only what needs none
+ * 3. The runs of a selection are started for real where Linux sets the limit: a
+ *    run with too many names never started, and stopped a measure hours in.
+ * 4. Without a Swift toolchain (Windows, most Linux hosts) only what needs none
  *    is checked, and the check says so.
  * ==============================================================================
  */
@@ -26,6 +28,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { MAX_NAMES_BYTES, runsOf } = require('../mutation/swift-lane.cjs');
 const Woven = require('../mutation/swift/woven-build.cjs');
 
 const SOURCE = `import Glibc
@@ -229,8 +232,40 @@ function checkRefusals() {
 	assert.throws(() => refused(75, 'something else'), /fails outside a mutant/);
 }
 
+/** Checks how a selection is cut into runs, by time and by what one argument holds. */
+function checkRuns() {
+	const lasting = (ms) => () => ms;
+	assert.deepEqual(runsOf([], lasting(1)), []);
+	assert.deepEqual(
+		runsOf(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'], lasting(500)),
+		[['a'], ['b', 'c', 'd', 'e', 'f', 'g'], ['h']],
+		'each run may last longer than the one before'
+	);
+	const names = Array.from(
+		{ length: 4000 },
+		(_, index) => `Module.Tests/test${'x'.repeat(60)}${index}`
+	);
+	const runs = runsOf(names, lasting(0));
+	assert.deepEqual(runs.flat(), names, 'no test is lost or run twice');
+	for (const run of runs) {
+		assert.ok(run.join(',').length <= MAX_NAMES_BYTES);
+		if (process.platform !== 'linux') continue;
+		const { error, status } = spawnSync('/bin/true', [run.join(',')]);
+		assert.ok(!error && status === 0, `a run does not start: ${error}`);
+	}
+	const full = ['x'.repeat(MAX_NAMES_BYTES - 2), 'y'];
+	assert.deepEqual(runsOf(full, lasting(0)), [full], 'the last byte is used');
+	assert.equal(runsOf([full[0], 'yz'], lasting(0)).length, 2);
+	assert.deepEqual(
+		runsOf([full[0], 'bb', 'cc', 'dd'], lasting(250)),
+		[[full[0]], ['bb', 'cc'], ['dd']],
+		'a run cut by its names does not let the next one last longer'
+	);
+}
+
 function main() {
 	checkRefusals();
+	checkRuns();
 	if (!Woven.toolchain()) {
 		console.log(
 			'[OK] swift mutation: errors are read right; no Swift toolchain here to weave with.'

@@ -47,6 +47,9 @@ const TIMEOUT_MARGIN_MS = 20000;
 // each following run may last this many times longer.
 const FIRST_RUN_MS = 500;
 const RUN_GROWTH = 6;
+// The names of a run are one argument of its program, and Linux refuses to start a
+// program with an argument of 32 pages (MAX_ARG_STRLEN), its closing zero counted.
+const MAX_NAMES_BYTES = 32 * 4096 - 1;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const swiftFiles = (folder) =>
@@ -56,6 +59,33 @@ const swiftFiles = (folder) =>
 		.sort()
 		.map((name) => path.join(folder, name));
 let opened = null;
+
+/**
+ * Splits a selection into runs that last longer and longer.
+ * @param {string[]} tests Their names, in ASCII as Swift lists them.
+ * @param {(id: string) => number} usual What a test lasts, in milliseconds.
+ * @returns {string[][]} The runs, each of names one argument can hold.
+ */
+function runsOf(tests, usual) {
+	const runs = [];
+	let limit = FIRST_RUN_MS;
+	let total = Infinity;
+	let bytes = 0;
+	for (const id of tests) {
+		const ms = usual(id);
+		const late = total + ms > limit;
+		if (late || bytes + 1 + id.length > MAX_NAMES_BYTES) {
+			if (late && runs.length > 0) limit *= RUN_GROWTH;
+			runs.push([]);
+			total = 0;
+			bytes = -1;
+		}
+		runs.at(-1).push(id);
+		total += ms;
+		bytes += 1 + id.length;
+	}
+	return runs;
+}
 
 /** The weaver and what it lists for the whole module, asked for once. */
 function listing() {
@@ -176,24 +206,6 @@ class SwiftLane {
 		return texts.map(() => true);
 	}
 
-	/** Splits a selection into runs that last longer and longer. */
-	chunks(tests) {
-		const runs = [];
-		let limit = FIRST_RUN_MS;
-		let total = Infinity;
-		for (const id of tests) {
-			const { ms } = this.tests.get(id);
-			if (total + ms > limit) {
-				if (runs.length > 0) limit *= RUN_GROWTH;
-				runs.push([]);
-				total = 0;
-			}
-			runs.at(-1).push(id);
-			total += ms;
-		}
-		return runs;
-	}
-
 	/** Runs the tests reaching a mutant until one notices it twice. */
 	async judgeMutant(worker, mutant, tests) {
 		const woven = mutant.form === 'woven';
@@ -203,7 +215,7 @@ class SwiftLane {
 		if (!folder) return { state: 'invalid', tests: [] };
 		activate(folder, woven ? mutant.id : 0);
 		let lacking = false;
-		const runs = this.chunks(tests);
+		const runs = runsOf(tests, (id) => this.tests.get(id).ms);
 		for (let index = 0; index < runs.length; index += 1) {
 			const ids = runs[index];
 			const verdict = await this.notice(folder, ids);
@@ -264,4 +276,4 @@ async function openSwiftLane(options) {
 	return lane;
 }
 
-module.exports = { listSwiftMutants, openSwiftLane };
+module.exports = { MAX_NAMES_BYTES, listSwiftMutants, openSwiftLane, runsOf };
