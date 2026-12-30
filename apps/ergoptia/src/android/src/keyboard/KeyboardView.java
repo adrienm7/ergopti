@@ -151,6 +151,66 @@ final class KeyboardView extends View {
 		void edit(String code);
 	}
 
+	/** A keyboard of a page of the application: what the page does not take has no effect there. */
+	interface Paged extends Host {
+		@Override
+		default void value(String v) {}
+
+		@Override
+		default void touched(String v, float x, float y) {}
+
+		@Override
+		default void enter() {}
+
+		@Override
+		default void back() {}
+
+		@Override
+		default void move(int by) {}
+
+		@Override
+		default void tab() {}
+
+		@Override
+		default void nextKeyboard() {}
+
+		@Override
+		default void hide() {}
+
+		@Override
+		default void word() {}
+
+		@Override
+		default void emojis() {}
+
+		@Override
+		default void list() {}
+
+		@Override
+		default void settings() {}
+
+		@Override
+		default void tool(int i) {}
+
+		@Override
+		default void voice() {}
+
+		@Override
+		default void speak() {}
+
+		@Override
+		default void clips() {}
+
+		@Override
+		default void paste(String text) {}
+
+		@Override
+		default void act(String action) {}
+
+		@Override
+		default void edit(String code) {}
+	}
+
 	/** The suggestion under a finger that may still become a long press. */
 	private Tip pressed;
 	private int presser;
@@ -158,7 +218,6 @@ final class KeyboardView extends View {
 		public void run() {
 			Tip t = pressed;
 			pressed = null;
-			if (t == null) return;
 			buzz(HapticFeedbackConstants.LONG_PRESS);
 			t.held.run();
 		}
@@ -188,6 +247,7 @@ final class KeyboardView extends View {
 		int words;
 		List<String> pick;
 		int at;
+		/** Its long press, or null: Android forgets nothing then. */
 		Runnable hold;
 		RectF pop;
 		/** Where it went, in pixels, while a word may be drawn; null when none may. */
@@ -2788,8 +2848,8 @@ final class KeyboardView extends View {
 	private void drop(int id) {
 		Finger f = fingers.remove(id);
 		if (f == null) return;
-		if (f.hold != null) hand.removeCallbacks(f.hold);
-		if (repeat != null) hand.removeCallbacks(repeat);
+		hand.removeCallbacks(f.hold);
+		hand.removeCallbacks(repeat);
 		repeat = null;
 		if (f.signs && sym) turn();
 		if (f.inside) {
@@ -2808,20 +2868,20 @@ final class KeyboardView extends View {
 		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
 		swept = Float.NaN;
 		group.clear();
-		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
+		for (Finger f : fingers.values()) hand.removeCallbacks(f.hold);
 		fingers.clear();
 		line.clear();
 		if (scan != null) scan.stop();
 		if (ink != null) ink.dry();
 		if (layout != null && layout.big != null) layout.big.turns.save(prefs());
 		motion.stop();
-		if (repeat != null) hand.removeCallbacks(repeat);
+		hand.removeCallbacks(repeat);
 		invalidate();
 	}
 
 	/** Repeats this while its finger stays; one at a time, so that a second finger never leaves the first one's behind. */
 	private void again(Runnable what) {
-		if (repeat != null) hand.removeCallbacks(repeat);
+		hand.removeCallbacks(repeat);
 		repeat = what;
 		hand.postDelayed(repeat, 400);
 	}
@@ -3069,7 +3129,7 @@ final class KeyboardView extends View {
 		f.y = f.sy = y;
 		f.at0 = t;
 		for (Finger o : fingers.values()) {
-			if (o.hold != null) hand.removeCallbacks(o.hold);
+			hand.removeCallbacks(o.hold);
 			if (!group.contains(o)) group.add(o);
 		}
 		fingers.put(id, f);
@@ -3253,7 +3313,7 @@ final class KeyboardView extends View {
 			f.stroke.to(x, y);
 			if (f.inks) ink.to(x, y);
 			if (f.loop != null) loop(f, x, y);
-			if (f.stroke.left() && f.hold != null) hand.removeCallbacks(f.hold);
+			if (f.stroke.left()) hand.removeCallbacks(f.hold);
 		} else if (f.pick != null) f.at = Math.max(
 			0,
 			Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp)))
@@ -3262,7 +3322,7 @@ final class KeyboardView extends View {
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", Shared.Defaults.SWIPE)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
-			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
+			if (f.swipe != 0) hand.removeCallbacks(f.hold);
 		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", Shared.Defaults.GLIDE)) glide(f, x, y);
 		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
 	}
@@ -3337,7 +3397,7 @@ final class KeyboardView extends View {
 	private void erase(Finger f, float x) {
 		int words = Math.max(0, (int) ((f.sx - x) / (Eraser.STEP * dp)));
 		if (words == f.words) return;
-		if (repeat != null) hand.removeCallbacks(repeat);
+		hand.removeCallbacks(repeat);
 		f.words = words;
 		feel.at(Feel.Touch.STEP);
 		host.slides(words);
@@ -3362,7 +3422,7 @@ final class KeyboardView extends View {
 		f.went(x, y);
 		if (!f.draws && (Math.abs(x - f.sx) > LEFT * unit || Math.abs(y - f.sy) > LEFT * rowH)) {
 			f.draws = f.moved = true;
-			if (f.hold != null) hand.removeCallbacks(f.hold);
+			hand.removeCallbacks(f.hold);
 		}
 		return f.draws;
 	}
@@ -3519,7 +3579,7 @@ final class KeyboardView extends View {
 		String a = Gestes.action(prefs(), Gestes.ALONE, move);
 		if (a.equals(Gestes.NONE)) return false;
 		f.done = true;
-		if (f.hold != null) hand.removeCallbacks(f.hold);
+		hand.removeCallbacks(f.hold);
 		buzz(HapticFeedbackConstants.LONG_PRESS);
 		host.act(a);
 		return true;
@@ -3531,10 +3591,8 @@ final class KeyboardView extends View {
 			release(true);
 		}
 		Finger f = fingers.remove(id);
-		if (repeat != null) {
-			hand.removeCallbacks(repeat);
-			repeat = null;
-		}
+		hand.removeCallbacks(repeat);
+		repeat = null;
 		if (f == null) return;
 		if (!f.draws) motion.left(f.key, SystemClock.uptimeMillis(), calm);
 		if (group.contains(f)) lifted(f);
@@ -3573,7 +3631,7 @@ final class KeyboardView extends View {
 		line.remove(f);
 		if (f.done) return;
 		f.done = true;
-		if (f.hold != null) hand.removeCallbacks(f.hold);
+		hand.removeCallbacks(f.hold);
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;

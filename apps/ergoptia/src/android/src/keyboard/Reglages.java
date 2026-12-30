@@ -37,7 +37,7 @@ import org.json.JSONException;
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
 public final class Reglages
 	extends Activity
-	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
+	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Paged, SharedPages.Slots
 {
 
 	static final int MENU = -1,
@@ -2477,56 +2477,4 @@ public final class Reglages
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
-
-	// A picture types nothing.
-	@Override
-	public void touched(String v, float x, float y) {}
-
-	@Override
-	public void value(String v) {}
-
-	@Override
-	public void enter() {}
-
-	@Override
-	public void back() {}
-
-	@Override
-	public void move(int by) {}
-
-	@Override
-	public void tab() {}
-
-	@Override
-	public void nextKeyboard() {}
-
-	@Override
-	public void hide() {}
-
-	@Override
-	public void word() {}
-
-	@Override
-	public void emojis() {}
-
-	@Override
-	public void settings() {}
-
-	@Override
-	public void tool(int i) {}
-
-	@Override
-	public void voice() {}
-
-	@Override
-	public void speak() {}
-
-	@Override
-	public void clips() {}
-
-	@Override
-	public void paste(String text) {}
-
-	@Override
-	public void act(String action) {}
 }
