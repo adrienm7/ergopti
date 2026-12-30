@@ -598,7 +598,7 @@ final class Predictor {
 		// The capital of a line that begins came by itself.
 		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);
 		if (lower == null) return null;
-		WordEngine.Correction k = engine.mend(apart(before) + left + BREAK + lower, next, strength(), all);
+		WordEngine.Correction k = engine.mend(before + left + BREAK + lower, next, strength(), all);
 		return k == null ? null : mark(k.text, before + left);
 	}
 

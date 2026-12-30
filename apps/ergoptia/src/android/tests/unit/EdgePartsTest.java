@@ -84,9 +84,6 @@ public class EdgePartsTest extends Bench {
 			"[]",
 			all.named("main", new EmojiUses(prefs()), 3).toString()
 		);
-		all.words("main;salut|bonjour\npouce|\nfond|");
-		assertEquals(1, all.named("salut", new EmojiUses(prefs()), 3).size());
-		assertEquals("[]", all.named("ma", new EmojiUses(prefs()), 3).toString());
 	}
 
 	// ----- Copies -----

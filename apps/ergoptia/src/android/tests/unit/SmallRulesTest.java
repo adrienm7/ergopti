@@ -121,32 +121,41 @@ public class SmallRulesTest extends Bench {
 		}
 	}
 
-	private static String dots(String letter) {
-		return Shared.Braille.LETTERS_DOTS[Arrays.asList(Shared.Braille.LETTERS_TEXT).indexOf(letter)];
+	private BrailleCode code() {
+		return BrailleCode.chosen(c);
+	}
+
+	private static String under(java.util.Map<String, String> cells, String text) {
+		for (java.util.Map.Entry<String, String> e : cells.entrySet()) if (e.getValue().equals(text)) return e.getKey();
+		throw new AssertionError("no cell writes " + text);
+	}
+
+	private String dots(String letter) {
+		return under(code().letters, letter);
 	}
 
 	/** The dots of a digit after the sign of numbers; a comma or a period stays in the number, a letter ends it. */
 	@Test
 	public void numbersInBraille() {
 		Told t = new Told();
-		Braille b = new Braille(prefs(), t);
-		String three = Shared.Braille.DIGITS_DOTS[Arrays.asList(Shared.Braille.DIGITS_TEXT).indexOf("3")];
+		Braille b = new Braille(prefs(), code(), null, t);
+		String three = under(code().digits, "3");
 		for (String mark : new String[] { ",", "." }) {
-			b.takes(Shared.Braille.NUMBER);
+			b.takes(code().number);
 			b.takes(three);
 			b.takes(dots(mark));
 			b.takes(three);
 			Assert.assertEquals("3" + mark + "3", t.now());
 			b.clear();
 		}
-		b.takes(Shared.Braille.NUMBER);
+		b.takes(code().number);
 		Assert.assertEquals("[Chiffres]", b.offers().toString());
 		Assert.assertTrue("the sign of numbers is taken back", b.back());
 		Assert.assertEquals("[]", b.offers().toString());
 		Assert.assertFalse("nothing waits any more", b.back());
-		b.takes(Shared.Braille.CAPITAL);
+		b.takes(code().capital);
 		Assert.assertEquals("[Majuscule]", b.offers().toString());
-		b.takes(Shared.Braille.CAPITAL);
+		b.takes(code().capital);
 		Assert.assertEquals("[Capitales]", b.offers().toString());
 		Assert.assertTrue(b.back());
 		b.takes(dots("a"));
@@ -164,13 +173,13 @@ public class SmallRulesTest extends Bench {
 	public void dotsThatWait() {
 		prefs().edit().putInt(Braille.PAUSE, 500).commit();
 		Told t = new Told();
-		Braille b = new Braille(prefs(), t);
+		Braille b = new Braille(prefs(), code(), null, t);
 		b.takes(dots("a"));
 		Assert.assertTrue(b.offers().toString(), b.offers().get(0).endsWith("   a"));
 		Assert.assertTrue("taken back before they are read", b.back());
-		b.takes(Shared.Braille.NUMBER);
+		b.takes(code().number);
 		org.robolectric.shadows.ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS);
-		String one = Shared.Braille.DIGITS_DOTS[Arrays.asList(Shared.Braille.DIGITS_TEXT).indexOf("1")];
+		String one = under(code().digits, "1");
 		b.takes(one);
 		Assert.assertTrue(b.offers().toString(), b.offers().get(0).endsWith("   1"));
 		org.robolectric.shadows.ShadowLooper.idleMainLooper(600, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -182,11 +191,11 @@ public class SmallRulesTest extends Bench {
 	public void howALetterIsMade() {
 		Told t = new Told();
 		for (String id : new String[] { Chords.ID, Loops.ID, Pen.ID }) {
-			Way w = Way.of(id, c, new HashMap<Character, Float>(), t);
+			Way w = Way.of(id, c, new HashMap<Character, Float>(), null, t);
 			Assert.assertNotNull(id, w.how("e"));
 			for (String no : new String[] { "", "ee", "É", "{", "`" }) Assert.assertNull(id + " " + no, w.how(no));
 		}
-		Way loops = Way.of(Loops.ID, c, new HashMap<Character, Float>(), t);
+		Way loops = Way.of(Loops.ID, c, new HashMap<Character, Float>(), null, t);
 		Set<String> turns = new TreeSet<>();
 		for (char l = 'a'; l <= 'z'; l++) {
 			String s = loops.how(String.valueOf(l));

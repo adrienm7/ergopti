@@ -268,16 +268,19 @@ public class PagesLimitsTest extends Bench {
 			Assert.assertEquals(1, Memes.all(k).size());
 		}
 		Assert.assertNull("the reason stands there", says(p, "Gardée dans « Mes images »"));
-		// Several are chosen: a picture is no text to paste with them.
+		// Several are chosen: another touch chooses the next one, a picture as well, and gives nothing yet.
 		clips().add("un");
 		p.filtered();
 		actions(p, 0);
 		press(p, "En choisir plusieurs");
 		k.i.contentMimeTypes = new String[] { "image/*" };
 		sent = null;
-		p.take(clips().all.get(1));
-		Assert.assertNotNull(sent);
+		Clips.Clip picture = clips().all.get(1);
+		Assert.assertFalse(picture.picture.isEmpty());
+		p.take(picture);
+		Assert.assertNull(sent);
 		eq("");
+		Assert.assertEquals("the second one", 2, p.place(picture));
 	}
 
 	/** A sensitive copy pinned already is not asked about again, and a search opened twice is one search. */

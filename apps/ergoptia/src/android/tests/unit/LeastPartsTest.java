@@ -51,8 +51,8 @@ public class LeastPartsTest extends Bench {
 	@Test
 	public void theKeysOfTheWays() {
 		String[][] all = {
-			{ Way.value("~"), "a b c" },
-			{ Way.value("#"), "1 2 3" },
+			{ Way.value("~"), Shared.Texts.PEN_ZONE.replace("{what}", Shared.Texts.SIGNS_LETTER) },
+			{ Way.value("#"), Shared.Texts.PEN_ZONE.replace("{what}", Shared.Texts.SIGNS_DIGIT) },
 			{ Way.value("_"), "·  –" },
 			{ Way.value("."), "·" },
 			{ Way.value("-"), "–" },

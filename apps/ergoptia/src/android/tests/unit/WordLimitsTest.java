@@ -68,7 +68,7 @@ public class WordLimitsTest {
 			"alors je aimes|bien|aime",
 			"alors j’aimes|bien|aime",
 			"alors j’manges|bien|mange",
-			"alors ils finis|bien|",
+			"alors ils finis|bien|finissent",
 			"alors il le|bien|"
 		);
 		all(engine(Tiny.rules(), english), "he know|that|knows", "we goes|to|go", "he as|home|was");

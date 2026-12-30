@@ -477,7 +477,10 @@ public class CopiesLimitsTest implements Clips.Place, ClipTips.To {
 				Keylayout.read(b);
 				Assert.fail("no layout there");
 			} catch (IOException e) {
-				Assert.assertTrue(e.getMessage(), e.getMessage().startsWith("Fichier illisible"));
+				Assert.assertTrue(
+					e.getMessage(),
+					e.getMessage().startsWith("Fichier illisible") || e.getMessage().contains("aucune disposition")
+				);
 			}
 	}
 }

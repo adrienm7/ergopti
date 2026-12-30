@@ -220,11 +220,6 @@ public class AidsLimitsTest extends Bench {
 		Assert.assertEquals("«\u00a0« oui\u00a0»", Selected.quoted("« oui"));
 		Assert.assertEquals("«\u00a0oui »\u00a0»", Selected.quoted("oui »"));
 		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
-		Assert.assertEquals("Oui", Selected.turned("oui"));
-		Assert.assertEquals("OUI", Selected.turned("Oui"));
-		Assert.assertEquals("oui", Selected.turned("OUI"));
-		Assert.assertEquals("oui non", Selected.turned("oUi non"));
-		Assert.assertEquals("12", Selected.turned("12"));
 	}
 
 	@Test

@@ -424,7 +424,8 @@ public class SettingEdgesTest extends Options {
 				"turned",
 				ClassParameter.from(Context.class, c),
 				ClassParameter.from(File.class, from),
-				ClassParameter.from(String.class, "image/jpeg")
+				ClassParameter.from(String.class, "image/jpeg"),
+				ClassParameter.from(boolean.class, true)
 			);
 			int color = BitmapFactory.decodeFile(made.getPath()).getPixel(15, 15);
 			int wanted = how == Bitmap.CompressFormat.PNG ? 0xffffffff : 0xff2266cc;

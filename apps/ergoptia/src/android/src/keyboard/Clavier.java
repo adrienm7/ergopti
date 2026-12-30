@@ -3004,7 +3004,7 @@ public class Clavier
 		for (Part p : m.parts) told |= p != last && p.changes();
 		if (!told || last.changes() || !last.typed.equals(last.stood)) return;
 		String text = before.substring(0, before.length() - from.length()) + to,
-			good = correction(text, doubtful(text), next);
+			good = doubtful(text).isEmpty() ? null : mended(text, next);
 		if (good == null) return;
 		m.parts.removeLast();
 		m.parts.add(new Part(last.lead, last.stood, last.typed, good));

@@ -51,10 +51,18 @@ public class FilesLimitsTest extends Bench {
 		Assert.assertEquals("abc", new String(r[0], "UTF-8"));
 		Assert.assertEquals("de", new String(r[1], "UTF-8"));
 		Assert.assertEquals("cut short", refusal("9\nabc".getBytes("UTF-8")));
-		Assert.assertEquals("without what follows the words", "cut short", refusal("3\nabc".getBytes("UTF-8")));
+		Assert.assertEquals(
+			"a list that ends with its words",
+			0,
+			Languages.read(packed("words.gz", "3\nabc".getBytes("UTF-8")))[1].length
+		);
 		Assert.assertEquals("cut short", refusal("-3\nabc".getBytes("UTF-8")));
-		Assert.assertEquals("no length", refusal("abc".getBytes("UTF-8")));
-		Assert.assertEquals("no length", refusal(new byte[0]));
+		for (String no : new String[] { "abc", "" })
+			Assert.assertThrows("it ends before its length", java.io.EOFException.class, () ->
+				Languages.read(packed("words.gz", no.getBytes("UTF-8")))
+			);
+		Assert.assertEquals("no length", refusal("abc\n".getBytes("UTF-8")));
+		Assert.assertEquals("no length", refusal("1234567890123\n".getBytes("UTF-8")));
 		Assert.assertEquals("a small file may unpack to fill the phone", "too large", refusal(new byte[(16 << 20) + 1]));
 	}
 

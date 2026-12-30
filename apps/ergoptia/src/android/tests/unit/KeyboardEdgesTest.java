@@ -329,8 +329,13 @@ public class KeyboardEdgesTest extends Bench {
 		tells[0] = 0;
 		assertEquals(false, call("stands", s("a")));
 		int type = k.i.inputType;
+		int id = k.i.fieldId;
 		k.i.inputType = InputType.TYPE_NULL;
-		assertEquals(true, call("awaited"));
+		k.i.fieldId = 1;
+		assertEquals("a terminal", true, call("awaited"));
+		k.i.fieldId = 0;
+		assertEquals("no field at all", false, call("awaited"));
+		k.i.fieldId = id;
 		k.i.inputType = type;
 		EditorInfo i = k.i;
 		k.i = null;

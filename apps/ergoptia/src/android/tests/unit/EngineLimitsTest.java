@@ -137,7 +137,7 @@ public class EngineLimitsTest {
 	@Test
 	public void aConjugationIsWhole() throws Exception {
 		String toml = Tiny.read("languages/context.toml"),
-			cut = toml.replaceAll("suis es est sommes êtes sont\"", "suis es est sommes êtes\"");
+			cut = toml.replace("\"suis es est sommes êtes sont /", "\"suis es est sommes êtes /");
 		Assert.assertNotEquals(toml, cut);
 		Vocabulary v = Tiny.words(Tiny.dictionary("50\tmot", "mo\tmot", ""), Tiny.context("60:mot", "^\t60:0", 0));
 		refused("one form for each of 6 persons", () ->

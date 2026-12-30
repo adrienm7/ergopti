@@ -216,7 +216,7 @@ public class MorePartsTest extends Options {
 		assertFalse(all.isEmpty());
 		android.widget.ListView l = list(p);
 		assertNotNull(l.getAdapter().getItem(0));
-		EmojiRows.Cell one = new EmojiRows.Cell(c, Palette.of(c));
+		EmojiRows.Cell one = new EmojiRows.Cell(c, new EmojiRows.Brush(c, Palette.of(c)));
 		one.layout(0, 0, 100, 100);
 		Bitmap b = AccessTest.drawn(one);
 		assertTrue("nothing is drawn", b.sameAs(Bitmap.createBitmap(b.getWidth(), b.getHeight(), b.getConfig())));
