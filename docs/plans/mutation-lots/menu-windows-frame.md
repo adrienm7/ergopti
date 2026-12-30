@@ -26,6 +26,19 @@ Branch `mutation/menu-windows-frame-fin`, started from the end of
 3. **`RegisterMenuItemInsert` is gone**, with the parser of its positions and the search for a
    caption carried once.
 
+4. **A caption check that could never refuse is gone** from `_MR_TemplateRows`: a titled row without
+   a slot is refused earlier, and a declared layout sets its own.
+
+## The lines no test ran
+
+`coverage_windows_missed.tsv` (branch `coordination`) named 75 lines of `menu/engine`:
+
+- 68 belonged to the removed frame path, 2 to the removed caption check.
+- 4 are now run by `test_menu_engine_failures_behaviour.ahk`: a timer that can be neither armed nor
+  withdrawn (two places), an owner ledger that cannot be read, the command of a file row.
+- 1 cannot be run: the empty callback of the « loading » row (`_MenuDeferred_AddPlaceholder`).
+  `Menu.Add` requires one, and the row is disabled at once, so no click reaches it.
+
 ## Seen, not changed
 
 - `TrayMenuFrameNative` (`tray/adapters/menu.ahk`) keeps one call, at start (`"current"`). Its
