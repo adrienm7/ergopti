@@ -931,8 +931,8 @@ _IP_HookInject(Target, Mode) {
 			SendEvent(INPUT_PROBE_HOOK_KEYS)
 	} finally
 		SendLevel(PreviousLevel)
-	Deadline := A_TickCount + INPUT_PROBE_HOOK_WAIT_MS
-	while (_InputProbeHookFired < 1 && A_TickCount < Deadline) {
+	Deadline := _IP_Now() + PerfClockFrequency() * INPUT_PROBE_HOOK_WAIT_MS // 1000
+	while (_InputProbeHookFired < 1 && _IP_Now() < Deadline) {
 		Reason := _IP_TargetAdmission(Target)
 		if Reason != ""
 			return Map("seen", _InputProbeHookSeen, "fired", _InputProbeHookFired, "reason", Reason)

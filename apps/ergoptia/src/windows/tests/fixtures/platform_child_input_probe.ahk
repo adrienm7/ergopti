@@ -269,8 +269,9 @@ SendPlain() {
 	for Name in Told
 		Out(Name)
 }
+; By a clock that only the waits move, so the wait for the hotkey ends on its limit.
 HookPlain() {
-	global INPUT_PROBE_HOOK_WAIT_MS := 0
+	global Tick := 0
 	Result := Plain(InputProbe_RunHookOrder)
 	Out(Outcome(Result) . " " . (Result["record"] == "" ? "unrecorded" : "recorded"))
 	for Name in Told

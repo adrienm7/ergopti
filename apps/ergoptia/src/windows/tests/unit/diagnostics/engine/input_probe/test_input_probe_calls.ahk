@@ -207,6 +207,7 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	focus?
 	inject Event at 1
 	level 0
+	clock
 	focus?
 	sleep 1000
 	focus?
@@ -216,6 +217,22 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	focus?
 	inject Input at 1
 	level 0
+	clock x2
+	focus?
+	sleep 1000
+	clock
+	focus?
+	sleep 1000
+	clock
+	focus?
+	sleep 1000
+	clock
+	focus?
+	sleep 1000
+	clock
+	focus?
+	sleep 1000
+	clock
 	focus?
 	sleep 1000
 	focus?
@@ -225,6 +242,7 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	focus?
 	inject Event at 1
 	level 0
+	clock
 	focus?
 	sleep 1000
 	focus?
@@ -237,6 +255,7 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	focus?
 	inject Event at 1
 	level 0
+	clock
 	focus?
 	sleep 1000
 	focus?
@@ -254,6 +273,11 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	done::1 recorded
 	adapters.input_probe_hook_estimate_ms
 	adapters.input_probe_settle_ms
+	adapters.input_probe_step_ms
+	adapters.input_probe_step_ms
+	adapters.input_probe_step_ms
+	adapters.input_probe_step_ms
+	adapters.input_probe_step_ms
 	adapters.input_probe_settle_ms
 	adapters.input_probe_settle_ms
 	adapters.input_probe_settle_ms
@@ -351,8 +375,10 @@ Test("input probe calls: a hook check paused anywhere stops, and gives everythin
 	aborted:paused:0: free 40, hotkey off, closed < callback _IP_HookProc Fast 3, focus?, hook off 50
 	aborted:paused:0: plan 1000/4, status, hook off 50, free 40, hotkey off, closed < hook on
 	aborted:paused:0: status, hook off 50, free 40, hotkey off, closed < plan 1000/4
-	aborted:paused:0: hook off 50, free 40, hotkey off, closed < status, focus?, level, sleep 1000, hook on, log
-	aborted:paused:0: level, hook off 50, free 40, hotkey off, closed < level, focus?, inject Event at 1, inject Input at 1
+	aborted:paused:0: hook off 50, free 40, hotkey off, closed < status, focus?, clock, sleep 1000, hook on, log
+	aborted:paused:0: level, hook off 50, free 40, hotkey off, closed < level, focus?
+	aborted:paused:0: level, clock, hook off 50, free 40, hotkey off, closed < inject Event at 1, inject Input at 1
+	aborted:paused:0: clock, hook off 50, free 40, hotkey off, closed < level, clock
 	aborted:paused:0: log, hook off 50, free 40, hotkey off, closed < status
 	done::1:  < hook off 50, free 40, hotkey off, on Close 0, on Click 0, destroy
 	)"))
