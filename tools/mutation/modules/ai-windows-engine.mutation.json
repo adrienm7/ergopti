@@ -760,13 +760,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "throw ValueError(\"Retirement cannot borrow a successor registration owner.\")",
-			"original": "\"Retirement cannot borrow a successor registration owner.\"",
-			"replacement": "\"\"",
-			"reason": "nothing foreign runs between the two checks of the retirement, so this one never speaks"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "try Stopped := LLM_NavEventOwner_Stop(true)",
 			"original": "true",
 			"replacement": "false",
