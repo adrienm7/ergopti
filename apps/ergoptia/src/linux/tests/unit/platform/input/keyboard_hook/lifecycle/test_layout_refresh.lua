@@ -77,6 +77,20 @@ helpers.describe("keyboard hook: a keymap changed under held keys", function()
 		end)
 	end)
 
+	helpers.it("feeds held letters that became modifiers in one fixed order", function()
+		Session.run({}, function(w)
+			local pressed = { 35, 30, 33, 31, 34, 32 }
+			for _, code in ipairs(pressed) do w.type(LEFT, { code, 1 }) end
+			w.happened()
+			helpers.assert_eq(w.hook.refresh_capture("azerty", function()
+				w.on.modifier_role = function() return "shift" end
+				return change(w)()
+			end, yes), true)
+			helpers.assert_eq(w.happened(),
+				{ "refresh", "xkb 30:1", "xkb 31:1", "xkb 32:1", "xkb 33:1", "xkb 34:1", "xkb 35:1" })
+		end)
+	end)
+
 	helpers.it("keeps a consumed key consumed and a hold running", function()
 		local holds = {}
 		local start = { onConsume = function(detail) return detail.code == 48 end,
