@@ -165,6 +165,11 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
   52713343754 ended red on known faults, all repaired in land-14, and on Mac jobs that got no machine.
   GitHub is short of Apple silicon Macs: a job that gets none in 15 minutes is dropped. iOS runs are asked again in a loop.
   Next batch-5 push: android-speed-systems, layouts-parity, unstable-tests-causes, ios-boards-rest 07b36a5af2.
+- 30 Dec, 14:55 (Paris), decisions of the maintainer (multiple choice): (1) YES, repair the lost stop at the start of the
+  launcher, RemapLeaseGuardian.swift:1182 (89d06184a1, swift part 1), and only that; (2) YES, every prerelease publishes
+  the language files of the phones, signed with the same key as the stable versions (session phone-language-files).
+- 30 Dec, 14:55: land-14 is in its push to dev (d7adde559a). New session desktop-packages-size (session_01Xt8dDwFaZ4G8LX55HvAsPJ):
+  Linux packages over budget because of the emoji words, cured by smaller corpora. Next batch-5: 51a3b5858b, about 16:00.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
