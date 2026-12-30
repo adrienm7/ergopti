@@ -112,4 +112,25 @@ final class SharedCasesTests: XCTestCase {
 		XCTAssertEqual(inner.mode(isSplit: true), .split)
 		XCTAssertEqual(inner.mode(isSplit: false), .whole)
 	}
+
+	private struct Kept: Decodable {
+		struct Case: Decodable {
+			let from: String
+			let own: [[String]]
+			let to: String?
+		}
+
+		let cases: [Case]
+	}
+
+	/// The hotstrings of the user, as a backup of either phone keeps them.
+	func testTheHotstringsOfTheUserComeBack() throws {
+		let all = try JSONDecoder().decode(Kept.self, from: cases("own_vectors")).cases
+		XCTAssertGreaterThan(all.count, 8)
+		for item in all {
+			let own = Backup.hotstrings(item.from)
+			XCTAssertEqual(own.map { [$0.trigger, $0.output] }, item.own, item.from)
+			XCTAssertEqual(Backup.lines(own), item.to ?? item.from, item.from)
+		}
+	}
 }

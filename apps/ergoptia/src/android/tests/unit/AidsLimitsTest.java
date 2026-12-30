@@ -244,11 +244,11 @@ public class AidsLimitsTest extends Bench {
 		s.save();
 		Assert.assertTrue("nothing typed yet", s.making());
 		k.value("b");
-		k.value("=");
-		Assert.assertTrue(bar(), bar().contains("Sans le signe ="));
+		for (String v : new String[] { " ", "=", " ", "c" }) k.value(v);
+		Assert.assertTrue(bar(), bar().contains("Sans = entre deux espaces"));
 		s.save();
 		Assert.assertTrue("this sign parts the two", s.making());
-		k.back();
+		for (int i = 0; i < 4; i++) k.back();
 		k.value("j");
 		Assert.assertTrue(bar(), bar().contains("bj★ → bonne journée"));
 		s.save();

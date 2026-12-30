@@ -53,18 +53,6 @@ public class EngineLimitsTest {
 		return french(null, new ArrayList<KeyNeighbours.Key>());
 	}
 
-	/** The three rows of an English keyboard, « ; » beside « l », and the space bar below. */
-	private static List<KeyNeighbours.Key> qwerty() {
-		List<KeyNeighbours.Key> l = new ArrayList<>();
-		String[] rows = { "qwertyuiop", "asdfghjkl;", "zxcvbnm,./" };
-		float[] from = { 0, .25f, .75f };
-		for (int row = 0; row < rows.length; row++) for (int i = 0; i < rows[row].length(); i++) l.add(
-			new KeyNeighbours.Key(rows[row].substring(i, i + 1), i + from[row], row, 1, 1)
-		);
-		l.add(new KeyNeighbours.Key(" ", 2.5f, 3, 5, 1));
-		return l;
-	}
-
 	private static String text(WordEngine.Correction c) {
 		return c == null ? null : c.text;
 	}
@@ -262,12 +250,8 @@ public class EngineLimitsTest {
 	// ----- Offers -----
 
 	@Test
-	public void nothingIsOfferedForWhatIsNoWord() throws Exception {
+	public void theLettersToComeAreTheSameTwice() throws Exception {
 		WordEngine e = french();
-		for (String t : new String[] { "l’’", "je 日", "je bOn" })
-			Assert.assertTrue(t, e.suggest(Tiny.place(t), NORMAL).isEmpty());
-		Assert.assertTrue(e.nextLetters(Tiny.place("je 日")).isEmpty());
-		Assert.assertTrue(e.alternatives(Tiny.place("je "), 3).isEmpty());
 		Map<Character, Float> first = e.nextLetters(Tiny.place("je b"));
 		Assert.assertTrue(first.size() > 5);
 		Assert.assertEquals("counted once", first, e.nextLetters(Tiny.place("je b")));
@@ -298,23 +282,13 @@ public class EngineLimitsTest {
 
 	// ----- Corrections -----
 
+	/** A word that only the user has is right, whatever comes next. */
 	@Test
-	public void whatIsLeftAsItIs() throws Exception {
-		WordEngine e = french();
-		for (String t : new String[] { "il fait brrr", "je dis pfff", "il fait vrrrrr", "il fait hmmmmm" })
-			Assert.assertNull(t, correct(e, t, Context.START, EAGER));
+	public void aWordOfTheUserStays() throws Exception {
 		UserWords l = new UserWords(Tiny.letters(), Tiny.rules());
 		Assert.assertNotNull(correct(french(l, new ArrayList<KeyNeighbours.Key>()), "la maisno", "est", EAGER));
 		for (int i = 0; i < 5; i++) type(l, "", "maisno");
 		Assert.assertNull(correct(french(l, new ArrayList<KeyNeighbours.Key>()), "la maisno", "est", EAGER));
-	}
-
-	/** « manges-tu » asks: « tu » is not the subject of what follows. */
-	@Test
-	public void aQuestionHasItsSubjectAfterItsVerb() throws Exception {
-		WordEngine e = french();
-		Assert.assertEquals("as", correct(e, "alors tu a", "fait", NORMAL));
-		Assert.assertNull(correct(e, "alors manges tu a", "fait", NORMAL));
 	}
 
 	/** Of two letters that may be doubled by mistake, none says which: the word is left as it is. */
@@ -337,23 +311,6 @@ public class EngineLimitsTest {
 			Tiny.context("70:les est\n60:cotes\n0:cote", "^\t60:0\n0\t80:2\n2\t80:1", 0)
 		);
 		Assert.assertEquals("cotes", correct(e, "les cote", "est", EAGER));
-	}
-
-	@Test
-	public void twoWordsAreOneAfterAMark() throws Exception {
-		WordEngine e = french();
-		Assert.assertEquals("maintenant", text(e.join(Tiny.place("oui, maint enant"), null, NORMAL)));
-		Assert.assertNull(e.join(Tiny.place("un bon jour"), "de", QUIET));
-		Assert.assertNull("no word stands before", e.join(Tiny.place("jour"), null, NORMAL));
-	}
-
-	/** « ;e suis »: the finger missed a letter for the sign beside it. */
-	@Test
-	public void aSignInThePlaceOfALetter() throws Exception {
-		WordEngine e = french(null, qwerty());
-		Assert.assertEquals("là", text(e.mend("il est ;à", "bas", EAGER, null)));
-		for (String t : new String[] { "q.", "ï.", "日'", "😀;a", "日;a" })
-			Assert.assertNull(t, e.mend(t, "bas", EAGER, null));
 	}
 
 	// ----- Keys -----

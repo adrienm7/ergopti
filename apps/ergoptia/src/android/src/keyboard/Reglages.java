@@ -770,7 +770,7 @@ public final class Reglages
 		);
 		int families = 0;
 		for (Store.Family f : Store.FAMILIES) if (Store.family(this, f.id)) families++;
-		int own = mine().size();
+		int own = Mine.read(Store.mine(this)).size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
 		entry(HELD, "Accents et signes, touche par touche");
@@ -1804,19 +1804,8 @@ public final class Reglages
 
 	// ----- Hotstrings -----
 
-	private List<String[]> mine() {
-		List<String[]> r = new ArrayList<String[]>();
-		for (String s : Store.mine(this).split("\n")) {
-			int i = s.indexOf('=');
-			if (i > 0) r.add(new String[] { s.substring(0, i).trim(), s.substring(i + 1).trim() });
-		}
-		return r;
-	}
-
 	private void keep(List<String[]> l) {
-		StringBuilder b = new StringBuilder();
-		for (String[] h : l) b.append(h[0]).append(" = ").append(h[1]).append('\n');
-		prefs.edit().putString("mine", b.toString()).apply();
+		prefs.edit().putString("mine", Mine.write(l)).apply();
 		show(page);
 	}
 
@@ -1825,12 +1814,12 @@ public final class Reglages
 			"Mes hotstrings",
 			"Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite."
 		);
-		List<String[]> l = mine();
+		List<String[]> l = Mine.read(Store.mine(this));
 		for (int i = 0; i < l.size(); i++) {
 			final int n = i;
 			ui.link(
 				l.get(i)[0],
-				l.get(i)[1].replace("\\n", " ⏎ "),
+				l.get(i)[1].replace("\n", " ⏎ "),
 				"",
 				new Act() {
 					void run() {
@@ -1871,7 +1860,7 @@ public final class Reglages
 
 	/** Adds a hotstring, or changes the one at `n`. */
 	private void one(final int n) {
-		final List<String[]> l = mine();
+		final List<String[]> l = Mine.read(Store.mine(this));
 		LinearLayout v = new LinearLayout(this);
 		v.setOrientation(LinearLayout.VERTICAL);
 		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
@@ -1881,7 +1870,7 @@ public final class Reglages
 		a.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
 		if (n >= 0) {
 			a.setText(l.get(n)[0]);
-			t.setText(l.get(n)[1].replace("\\n", "\n"));
+			t.setText(l.get(n)[1]);
 		}
 		AlertDialog.Builder d = new AlertDialog.Builder(this)
 			.setTitle(n < 0 ? "Nouvelle hotstring" : "Changer la hotstring")
@@ -1893,13 +1882,15 @@ public final class Reglages
 					public void onClick(DialogInterface x, int w) {
 						String k = a.getText().toString().trim(),
 							s = t.getText().toString().trim();
-						if (k.isEmpty() || s.isEmpty() || k.contains("=")) {
+						if (k.isEmpty() || s.isEmpty() || Mine.cut(k)) {
 							ui.say(
-								k.contains("=") ? "Une abréviation ne peut pas contenir =" : "Il faut une abréviation et un texte"
+								Mine.cut(k)
+									? "Une abréviation ne peut pas contenir = entre deux espaces"
+									: "Il faut une abréviation et un texte"
 							);
 							return;
 						}
-						String[] h = { k, s.replace("\n", "\\n") };
+						String[] h = { k, s };
 						if (n < 0) l.add(h);
 						else l.set(n, h);
 						keep(l);
