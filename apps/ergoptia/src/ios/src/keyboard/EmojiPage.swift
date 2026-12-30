@@ -58,15 +58,18 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 	private let texts: Emojis.Texts
 	private let uses: [String: Double]
 	private var tones: [String: String]
+	private let waits: String
 	private var sections: [(title: String, emojis: [Emojis.Emoji])] = []
 	private let grid: UICollectionView
 	private let tabs = UIStackView()
 	private var current = 0
 	private var toneRow: UIView?
 
-	/// - Parameter tones: The skin tone last chosen for each emoji.
-	init(emojis: Emojis, texts: Emojis.Texts, uses: [String: Double], tones: [String: String], look: Look) {
-		(self.emojis, self.texts, self.uses, self.tones) = (emojis, texts, uses, tones)
+	/// - Parameters:
+	///   - tones: The skin tone last chosen for each emoji.
+	///   - waits: What the search says while the names of the emojis are still to come.
+	init(emojis: Emojis, texts: Emojis.Texts, uses: [String: Double], tones: [String: String], waits: String, look: Look) {
+		(self.emojis, self.texts, self.uses, self.tones, self.waits) = (emojis, texts, uses, tones, waits)
 		let layout = UICollectionViewFlowLayout()
 		layout.itemSize = CGSize(width: EmojiPage.side, height: EmojiPage.side)
 		(layout.minimumInteritemSpacing, layout.minimumLineSpacing) = (0, 0)
@@ -98,7 +101,7 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 		if search != nil {
 			let found = asked.contains { !$0.isWhitespace } ? emojis.search(asked, uses: uses, usual: texts.usual) : most
 			sections = [("", found)]
-			let none = emojis.hasNames ? "Aucun emoji pour « \(asked) »" : "La recherche arrive avec les noms des emojis : ouvrir l’application \(Bundle.appName) les télécharge."
+			let none = emojis.hasNames ? "Aucun emoji pour « \(asked) »" : waits
 			grid.backgroundView = found.isEmpty ? notice(none) : nil
 		} else {
 			sections = [("Les plus utilisés", most)] + emojis.groups.map { (texts.titles[$0.name] ?? $0.name, $0.emojis) }

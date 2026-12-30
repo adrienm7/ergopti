@@ -42,10 +42,7 @@ struct HomeView: View {
 					jusqu’au clavier, qui garde ceux d’origine.
 					""")
 				if !Store.isOffline(downloads.policy) {
-					Text("""
-						Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne \
-						contient les mots de chaque langue, et son clavier les propose sans dossier commun.
-						""")
+					Text(downloads.texts.noFolder)
 				}
 			}
 		}
@@ -77,11 +74,7 @@ struct HomeView: View {
 		} header: {
 			Text("Langues que j’écris").aroundRows()
 		} footer: {
-			Text("""
-				L’application télécharge depuis GitHub les mots, les hotstrings, le nom des emojis et les autres dispositions. Elle n’envoie ni \
-				identifiant ni rien de ce qui est écrit ; GitHub voit l’adresse IP et le fichier demandé, donc la langue. Le clavier, lui, \
-				ne se connecte jamais.
-				""").aroundRows()
+			Text(downloads.texts.whatLeaves).aroundRows()
 		}
 		Section {
 			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in

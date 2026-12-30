@@ -8,8 +8,6 @@ import SwiftUI
 /// again each week, and asks iOS to wake the app for that when nobody opens it.
 @MainActor
 final class LanguageDownloads: ObservableObject {
-	/// How long to wait before each new try, in seconds: a network that comes back is used soon, one that is gone costs little.
-	private static let waits = [5.0, 30, 120, 600]
 	/// The name iOS wakes the app under, which its Info.plist lists.
 	static let task = "\(Bundle.main.bundleIdentifier!).language-files"
 
@@ -29,7 +27,7 @@ final class LanguageDownloads: ObservableObject {
 		(texts, policy) = (try Store.freshWords(), try Store.filePolicy())
 		served = Store.served(policy)
 		files = LanguageFiles(
-			folder: Store.languageFiles, carried: Store.carriedFiles, policy: policy, checks: SystemChecks(), site: WebSite(),
+			folder: Store.languageFiles, carried: Store.carriedFiles, policy: policy, checks: SystemChecks(), site: WebSite(policy.transfer),
 			charset: try Store.text("words/charset.txt"),
 			changed: { [weak self] said in
 				Task { @MainActor [weak self] in self?.said = said }
@@ -67,10 +65,12 @@ final class LanguageDownloads: ObservableObject {
 		let said = await files.state
 		self.said = said
 		guard said.isMissing, !said.isBusy else { return }
-		let wait = LanguageDownloads.waits[min(tries, LanguageDownloads.waits.count - 1)]
+		// A network that comes back is used soon, one that is gone costs little.
+		let waits = policy.look.openRetrySeconds
+		let wait = waits[min(tries, waits.count - 1)]
 		tries += 1
 		next = Task { [weak self] in
-			try? await Task.sleep(nanoseconds: UInt64(wait * 1e9))
+			try? await Task.sleep(nanoseconds: UInt64(wait) * NSEC_PER_SEC)
 			if !Task.isCancelled { await self?.turn(.needed) }
 		}
 	}

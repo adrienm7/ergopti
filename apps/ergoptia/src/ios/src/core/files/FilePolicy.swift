@@ -26,12 +26,20 @@ public struct FilePolicy: Decodable, Sendable {
 	public struct Look: Decodable, Sendable {
 		public let everySeconds: Int
 		let retrySeconds: [Int]
+		/// How long the application waits before each new try, while it is on the screen.
+		public let openRetrySeconds: [Int]
+	}
+
+	public struct Transfer: Decodable, Sendable {
+		/// How long to wait for the next bytes, and for a whole file.
+		public let silenceSeconds, longestSeconds: Double
 	}
 
 	public let catalog: Catalog
 	let release: String
 	public let kinds: [Kind]
 	public let look: Look
+	public let transfer: Transfer
 	public let address: String
 	/// The address of a file of a release: « {tag} » and « {asset} » stand for both.
 	let releases: String

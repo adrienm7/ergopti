@@ -1,5 +1,5 @@
 {
-	"_comment": "The files of the languages of the phone keyboards, which live apart from the applications (language-files.md of this package). catalog: its format, the header of the record its signature covers (the key is that of the updates, asset_signing.json), its file, the branch that holds it, its address and the most it may weigh. release: what the name of every release of files begins with. kinds, in the order they come: the format each is written in, whether it is one file for each language, the most it may weigh once unpacked and what its parts are; these kinds are also all that an offline application carries, so a model never belongs here. look: how often a phone looks for a newer catalog, how long it waits after one, two, then more failures in a row, and how long nobody must have typed. usual_layouts: those every application carries, by their source in the library (the systems and ours) or by their id; the boards of big keys are carried too.",
+	"_comment": "The files of the languages of the phone keyboards, which live apart from the applications (language-files.md of this package). catalog: its format, the header of the record its signature covers (the key is that of the updates, asset_signing.json), its file, the branch that holds it, its address and the most it may weigh. release: what the name of every release of files begins with. kinds, in the order they come: the format each is written in, whether it is one file for each language, the most it may weigh once unpacked and what its parts are; these kinds are also all that an offline application carries, so a model never belongs here. look: how often a phone looks for a newer catalog, how long it waits after one, two, then more failures in a row, how long nobody must have typed, and how long the application on the screen waits before each new try for a file that is missing. transfer: how long to wait for the next bytes, and for a whole file, where the system does not carry the files itself. usual_layouts: those every application carries, by their source in the library (the systems and ours) or by their id; the boards of big keys are carried too.",
 	"catalog": {
 		"format": 1,
 		"record_header": "ergopti-language-files-v1",
@@ -38,7 +38,12 @@
 	"look": {
 		"every_seconds": 604800,
 		"retry_seconds": [3600, 21600, 86400],
-		"quiet_seconds": 60
+		"quiet_seconds": 60,
+		"open_retry_seconds": [5, 30, 120, 600]
+	},
+	"transfer": {
+		"silence_seconds": 30,
+		"longest_seconds": 600
 	},
 	"usual_layouts": {
 		"sources": ["registry", "reference", "xkeyboard_config", "x_keyboard", "neo_layout", "optimot"],

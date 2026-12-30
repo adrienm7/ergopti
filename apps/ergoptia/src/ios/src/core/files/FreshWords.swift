@@ -19,12 +19,17 @@ public struct FreshWords: Decodable, Sendable {
 		let name, running, done, never: String
 	}
 
+	private struct Ios: Decodable {
+		let keyboard, noFolder, emojis: String
+	}
+
 	private let coming: String
 	private let waits: Waits
 	private let check: Check
 	private let dated: String
 	private let layouts: String
-	private let emojis: String
+	private let privacy: String
+	private let ios: Ios
 
 	public init(json: Data) throws {
 		let decoder = JSONDecoder()
@@ -77,8 +82,13 @@ public struct FreshWords: Decodable, Sendable {
 	/// What the list of the layouts says while the rarer ones are not there.
 	public func layoutsCome(_ status: String) -> String { layouts.replacingOccurrences(of: "{status}", with: status) }
 
-	/// What the page of the emojis says while their names are not there.
-	public func emojisCome(_ status: String) -> String { emojis.replacingOccurrences(of: "{status}", with: status) }
+	/// What the page of the emojis, in the keyboard, says while their names are not there.
+	public func emojisWait(_ app: String) -> String { ios.emojis.replacingOccurrences(of: "{app}", with: app) }
+
+	/// What leaves the phone for these files, and by which of the two programs.
+	public var whatLeaves: String { "\(privacy) \(ios.keyboard)" }
+	/// What to say when the keyboard cannot read the folder of the application.
+	public var noFolder: String { ios.noFolder }
 
 	private static let (kilo, mega) = (1e3, 1e6)
 

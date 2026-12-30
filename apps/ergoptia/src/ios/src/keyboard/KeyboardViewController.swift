@@ -771,7 +771,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func emojiPage() -> PageView {
 		do {
 			let page = EmojiPage(
-				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: try Store.emojiUses(), tones: try Store.emojiTones(), look: look)
+				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: try Store.emojiUses(), tones: try Store.emojiTones(),
+				waits: try Store.freshWords().emojisWait(Bundle.appName), look: look)
 			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
 			page.onTone = { emoji, written in
 				do {

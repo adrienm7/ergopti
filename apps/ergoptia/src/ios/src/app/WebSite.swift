@@ -9,8 +9,6 @@ import Network
 final class WebSite: NSObject, FileSite, URLSessionDataDelegate, @unchecked Sendable {
 	private static let found = 200
 	private static let missing = 404
-	/// How long to wait for the next bytes, and for a whole file, in seconds.
-	private static let (silence, longest) = (30.0, 600.0)
 	/// What a certificate that is not the one of the site ends with: something on the way answers in its place.
 	private static let intercepted: Set<URLError.Code> = [
 		.secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate, .serverCertificateHasUnknownRoot,
@@ -26,15 +24,18 @@ final class WebSite: NSObject, FileSite, URLSessionDataDelegate, @unchecked Send
 		var trouble: FileTrouble?
 	}
 
+	private let waits: FilePolicy.Transfer
 	private let lock = NSLock()
 	private var coming: [Int: Coming] = [:]
 	private lazy var session: URLSession = {
 		let options = URLSessionConfiguration.ephemeral
 		options.httpAdditionalHeaders = ["User-Agent": "keyboard", "Accept-Language": "*"]
-		(options.timeoutIntervalForRequest, options.timeoutIntervalForResource) = (WebSite.silence, WebSite.longest)
+		(options.timeoutIntervalForRequest, options.timeoutIntervalForResource) = (waits.silenceSeconds, waits.longestSeconds)
 		(options.httpShouldSetCookies, options.httpCookieAcceptPolicy, options.urlCache) = (false, .never, nil)
 		return URLSession(configuration: options, delegate: self, delegateQueue: nil)
 	}()
+
+	init(_ waits: FilePolicy.Transfer) { self.waits = waits }
 
 	private func locked<Value>(_ body: () -> Value) -> Value {
 		lock.lock()

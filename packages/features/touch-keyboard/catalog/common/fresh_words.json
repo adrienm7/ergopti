@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What they say of the files of the languages (language-files.md of this package): how far one is, what it waits for, why it cannot come, and of which day the words are. {size} is a size with its unit, {percent} a number, {date} a day in full, {status} one of these texts.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What they say of the files of the languages (language-files.md of this package): how far one is, what it waits for, why it cannot come, and of which day the words are. {size} is a size with its unit, {percent} a number, {date} a day in full, {status} one of these texts, {app} the name of the application. privacy: what leaves the phone for these files, on both; ios: what only iOS has to say.",
 	"coming": "{size}, {percent} %",
 	"waits": {
 		"network": "Pas de réseau : les mots arriveront dès qu’il y en aura. Les touches écrivent déjà.",
@@ -22,6 +22,12 @@
 	"dated": "Mots du {date}",
 	"layouts": "Les autres dispositions arrivent. {status}",
 	"emojis": "Les noms des emojis arrivent. {status}",
+	"privacy": "L’application télécharge depuis GitHub les fichiers des langues choisies, le nom des emojis et les autres dispositions, puis regarde environ une fois par semaine s’il y en a de plus récents, ce qui se désactive dans la page des suggestions. Elle n’envoie ni identifiant ni rien de ce qui est écrit ; GitHub voit l’adresse IP et le fichier demandé, donc la langue.",
+	"ios": {
+		"keyboard": "Le clavier, lui, ne se connecte jamais.",
+		"no_folder": "Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne contient les mots de chaque langue, et son clavier les propose sans dossier commun.",
+		"emojis": "La recherche arrive avec les noms des emojis : ouvrir l’application {app} les télécharge."
+	},
 	"setup": {
 		"layout": "Disposition",
 		"languages": "Langues que j’écris",

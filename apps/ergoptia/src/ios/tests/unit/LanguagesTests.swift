@@ -76,4 +76,15 @@ final class LanguagesTests: XCTestCase {
 		}
 		XCTAssertThrowsError(try Hotstrings.families("no tab"))
 	}
+
+	func testWhatThePagesSay() throws {
+		let texts = try FreshWords(json: Data(Fixtures.text("fresh_words.json").utf8))
+		XCTAssertTrue(texts.whatLeaves.contains("GitHub") && texts.whatLeaves.hasSuffix("ne se connecte jamais."))
+		XCTAssertTrue(texts.emojisWait("Clavier").contains("l’application Clavier"))
+		XCTAssertFalse(texts.emojisWait("Clavier").contains("{"))
+		XCTAssertFalse(texts.noFolder.isEmpty)
+		let policy = try FilePolicy(json: Data(Fixtures.text("language_files.json").utf8))
+		XCTAssertEqual(policy.look.openRetrySeconds, policy.look.openRetrySeconds.sorted(), "each try waits longer")
+		XCTAssertLessThan(policy.transfer.silenceSeconds, policy.transfer.longestSeconds)
+	}
 }
