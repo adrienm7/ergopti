@@ -49,7 +49,11 @@ const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
 const BUILD_LINE =
 	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
-const RELATIVE = String.raw`((?:\/\.\.)*(?:\/_shared)?\/core\/text\/data\/identifiers\.sh)`;
+// install.sh names the shared tree by the variable common_folder.sh sets: the
+// folder's checkout name in a checkout, its package name in a release tarball.
+const COMMON_VARIABLE = '${SRC_COMMON_NAME}';
+const CHECKOUT_NAME = path.posix.basename(repoPaths.rel('ergoptia.shared'));
+const RELATIVE = String.raw`((?:\/\.\.)*(?:\/_shared|\/\$\{SRC_COMMON_NAME\})?\/core\/text\/data\/identifiers\.sh)`;
 const PROPAGATE = String.raw`( \|\| return [1-9][0-9]*)?`;
 const RUNTIME_LINE = new RegExp(String.raw`^\. "${ANCHOR}${RELATIVE}"${PROPAGATE}$`, 'm');
 const RUNTIME_ASSIGNMENT = new RegExp(String.raw`^IDENTIFIERS_FILE="${ANCHOR}${RELATIVE}"$`, 'm');
@@ -77,7 +81,7 @@ function classify(file, text) {
 		[assignment, anchor, relative] = assigned;
 	}
 	const base = anchor.includes('DRIVERS_ROOT') ? DRIVERS_ROOT_REL : path.posix.dirname(file);
-	const resolved = path.posix.normalize(base + relative);
+	const resolved = path.posix.normalize(base + relative.replace(COMMON_VARIABLE, CHECKOUT_NAME));
 	return { form: 'runtime', match, assignment, anchor, resolved };
 }
 
@@ -101,6 +105,11 @@ for (const [file, line, expected] of [
 	[
 		'apps/ergoptia/src/linux/x.sh',
 		'. "${DRIVERS_ROOT}/_shared/core/text/data/identifiers.sh"',
+		IDENTIFIERS_REL
+	],
+	[
+		`${repoPaths.rel('ergoptia.linux')}/x.sh`,
+		'. "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	]
 ]) {
@@ -195,6 +204,7 @@ for (const file of scripts) {
 			`PROJECT_ROOT='${scratch}'`,
 			`SCRIPT_DIR='${folder}'`,
 			`DRIVERS_ROOT='${path.join(scratch, DRIVERS_ROOT_REL)}'`,
+			`SRC_COMMON_NAME='${CHECKOUT_NAME}'`,
 			...(found.assignment ? [found.assignment] : []),
 			// A function lets a sourced fragment's `|| return N` run as it does in its caller.
 			'probe() {',

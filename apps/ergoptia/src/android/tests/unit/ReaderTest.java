@@ -25,7 +25,12 @@ public class ReaderTest extends Bench {
 	@Before
 	public void open() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
 		ViewGroup above = new FrameLayout(k);

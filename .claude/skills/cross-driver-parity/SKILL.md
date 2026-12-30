@@ -23,6 +23,15 @@ one place — but per `project-shared-tree-layout` in
 bypass that SSOT, so **only the test suites catch a rename**. Never assume a move
 is safe because the code compiles.
 
+## Shared first (mandatory)
+
+This skill keeps today's copies in step; skill `shared-first` stops new ones.
+Before adding a behavior, a setting or a port, follow `shared-first`: data in
+the module's catalogue, generated into each system, engines in the shared
+Rust core, one shared case file every port replays. A system folder holds
+adapters only. The phones are drivers too: Android (Java) and iOS (Swift)
+follow the same rule.
+
 ## The rule
 
 When you change a value, default or behavior that more than one driver

@@ -17,6 +17,11 @@ many guards here are meta-tests rather than behavioral ones
 (`tests/meta/boot/test_lua_sources_compile.lua` exists because a stray `end` in
 `init.lua` shipped with CI green).
 
+## This folder holds adapters only
+
+`src/macos` (app and packages) holds only what calls Hammerspoon and macOS.
+Data, rule tables, defaults, texts and engines go shared: skill `shared-first`.
+
 ## An unpinned `hs.task` is collected, SIGTERMed, and never calls back
 
 An `hs.task` held only by a local is garbage-collected the moment the enclosing

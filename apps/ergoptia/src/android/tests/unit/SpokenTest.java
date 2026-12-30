@@ -21,7 +21,12 @@ public class SpokenTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void spoken() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
 		lay();

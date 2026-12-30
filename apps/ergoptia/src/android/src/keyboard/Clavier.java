@@ -496,7 +496,7 @@ public class Clavier
 	@android.annotation.TargetApi(30)
 	private void takeSigns() {
 		SharedPreferences p = Store.prefs(this);
-		boolean ours = drawn != null && p.getBoolean("bar", true) && !p.getBoolean(SIGNS_BELOW, false);
+		boolean ours = drawn != null && p.getBoolean("bar", Shared.Defaults.BAR) && !p.getBoolean(SIGNS_BELOW, false);
 		android.view.WindowInsetsController c = getWindow().getWindow().getInsetsController();
 		if (c == null) return;
 		if (ours) c.hide(android.view.WindowInsets.Type.captionBar());
@@ -1331,7 +1331,7 @@ public class Clavier
 				!searches &&
 				!quiet() &&
 				!Token.number(b.substring(0, n - 1)) &&
-				Store.prefs(this).getBoolean("point", true)
+				Store.prefs(this).getBoolean("point", Shared.Defaults.POINT)
 			) {
 				put(1, ". ");
 				last = new Hotstrings.Edit();
@@ -1649,7 +1649,7 @@ public class Clavier
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
-			Store.prefs(this).getBoolean("undo", true) &&
+			Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
 			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
@@ -2170,7 +2170,9 @@ public class Clavier
 		if (!sparing) view.likely.putAll(words.next(before()));
 		if (w.isEmpty()) ClipTips.add(l, Store.prefs(this), clips, this);
 		else ClipTips.named(l, clips, w, this);
-		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
+		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS)
+			? 0
+			: Store.prefs(this).getInt("tips", Shared.Defaults.TIPS);
 		if (most == 0) return;
 		if (
 			layout.big != null &&
@@ -3309,7 +3311,7 @@ public class Clavier
 			!searches &&
 			!quiet() &&
 			a.inputType != 0 &&
-			Store.prefs(this).getBoolean("caps", true);
+			Store.prefs(this).getBoolean("caps", Shared.Defaults.CAPS);
 		boolean up =
 			wanted &&
 			capitals.opens(
@@ -3539,7 +3541,7 @@ public class Clavier
 
 	private boolean barOnly() {
 		SharedPreferences p = Store.prefs(this);
-		return p.getBoolean(PHYSICAL, true) && p.getBoolean(PHYSICAL_BAR, true) && p.getBoolean("bar", true);
+		return p.getBoolean(PHYSICAL, true) && p.getBoolean(PHYSICAL_BAR, true) && p.getBoolean("bar", Shared.Defaults.BAR);
 	}
 
 	@Override

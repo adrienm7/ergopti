@@ -63,7 +63,7 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		);
 		above = colors.top;
 		under = colors.back;
-		veil.setBackgroundColor(k.isEmpty() ? 0 : (int) (s.getInt("veil", 25) * 2.55f) << 24);
+		veil.setBackgroundColor(k.isEmpty() ? 0 : (int) (s.getInt("veil", Shared.Defaults.VEIL) * 2.55f) << 24);
 		if (!t.equals(stamp)) {
 			clear();
 			stamp = t;
