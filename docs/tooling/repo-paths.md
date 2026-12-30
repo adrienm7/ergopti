@@ -32,17 +32,21 @@ All generated files are registered in `tools/build/generators/generators.cjs`, s
 
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
   backslash and piecewise forms of every root and anchor, also after a root
-  variable: `"$ROOT/…"`) and `../` chains that climb out of the file's root. A folder
-  the repository no longer has and whose name is one common word (`src`, `static`)
-  counts only after a root variable. Baseline:
-  `tools/lint/baselines/repo-path-literal-baseline.json`.
+  variable: `"$ROOT/…"`, and `escaped`: the same in a regular expression, with
+  `\/`) and `../` chains that climb out of the file's root. A folder the
+  repository no longer has and whose name is one common word (`src`, `static`)
+  counts only after a root variable. The gate is hard: no ledger, no count; it
+  prints the file and line of each place and fails. In a regular expression,
+  write `` matching`^{tools.test}/` `` (`tools/lib/path_pattern.cjs`).
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
   bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
   `tools/lint/baselines/product-name-literal-baseline.json`.
 
-A file may only go down; a new file starts at zero. After removing literals,
-run the test with `--shrink` and commit the lower baseline in the same commit.
+For the product names, a file may only go down and a new file starts at zero.
+After removing some, run the test with `--shrink` and commit the lower baseline
+in the same commit. The ledgers name their files by folder id
+(`tools/lib/quality/ledger.cjs`), so a moved folder changes none of them.
 Each test has `--self-test`, which plants a literal in a scratch copy and
 asserts the gate fails.
 

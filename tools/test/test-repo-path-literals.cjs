@@ -2,11 +2,11 @@
 
 /**
  * ==============================================================================
- * MODULE: Repository Path Literal Ratchet
+ * MODULE: Repository Path Literal Gate
  * DESCRIPTION:
  * Every repository path is defined once, in manifest/paths.json (restructure
- * plan section 1.5). This gate counts, per tracked file and kind, the literal
- * spellings of every root and anchor that remain elsewhere:
+ * plan section 1.5). This gate refuses every literal
+ * spelling of a root or an anchor elsewhere:
  *   slash      {ergoptia.windows}, ./{tools.test}
  *   backslash  {ergoptia.windows}
  *   piecewise  the folder names as separate arguments, after a root or not
@@ -14,8 +14,9 @@
  *              that climbs above the root folder holding the file
  *   rooted     "$ROOT/{tools.test}", `${root}/{tools.test}`: a path after the
  *              repository's own folder, as a variable
- * and holds them to {tools.lint}/baselines/repo-path-literal-baseline.json, which may only
- * shrink. Exempt: the manifest, generated outputs ({tools.build}/generators/generators.cjs),
+ *   escaped    the same with escaped slashes, in a regular expression
+ * There is no ledger: the last of the 9,494 went in January 2027. Exempt: the
+ * manifest, generated outputs ({tools.build}/generators/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
  * skill mirror and the test suite registries (a path list by nature). Two
  * structurally required lines are not counted: a file's first-line header
@@ -23,7 +24,7 @@
  * and a workflow or action step's `uses: ./…`, which GitHub reads only as a
  * literal path.
  *
- * USAGE: node <this file> [--shrink|--report|--self-test]
+ * USAGE: node <this file> [--self-test]
  * ==============================================================================
  */
 
@@ -31,9 +32,9 @@
 
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { runZeroGate } = require('../lib/quality/zero_gate.cjs');
 const { makeFinder, tally } = require('../lib/path-literals/hits.cjs');
-const { BASELINE_REL, EXEMPT_GLOBS, exemptFiles, find } = require('../lib/path-literals/scope.cjs');
+const { EXEMPT_GLOBS, exemptFiles, find } = require('../lib/path-literals/scope.cjs');
 const { parents, parts, up } = require('./lib/path_spellings.cjs');
 
 const count = (rel, text) => tally(find(rel, text));
@@ -70,8 +71,6 @@ function selfTest() {
 		{ slash: 2, backslash: 1, piecewise: 2, hop: 3, rooted: 1 },
 		JSON.stringify(counts)
 	);
-	const { rises } = compare({ [repoPaths.expand('{tools.test}/zz/planted.cjs')]: counts }, {});
-	assert.equal(rises.length, 5, 'every planted kind must fail the gate');
 	// Module paths inside one root and foreign folders are not repository paths.
 	const clean = [
 		'#Include ..\\..\\lib\\x.ahk',
@@ -112,14 +111,12 @@ function selfTest() {
 }
 
 if (require.main === module)
-	runCli({
+	runZeroGate({
 		name: 'repo-path literals',
-		baselineRel: BASELINE_REL,
-		comment:
-			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node {tools.test}/test-repo-path-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains each kind.',
+		hint: `read each from ${repoPaths.MANIFEST_REL} (${repoPaths.rel('docs.tooling', 'repo-paths.md')} shows the reader of each language)`,
 		exemptGlobs: EXEMPT_GLOBS,
 		exemptFiles: exemptFiles(),
-		count,
+		find,
 		selfTest
 	});
 

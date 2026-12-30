@@ -111,6 +111,6 @@ const iconBody = /\nI18nFlagIconPath\([^\n]*\) \{([\s\S]*?)\n\}/.exec(driver)?.[
 assert.ok(iconBody, 'the native icon path owner must exist');
 assert.ok(iconBody.includes('.bmp'), 'Windows loads generated native bitmaps');
 const generator = fs.readFileSync(repoPaths.abs('tools', 'locale/generate_flags.py'), 'utf8');
-assert.ok(generator.includes('parents[2]'));
+assert.ok(generator.includes('bmp_path.relative_to(REPO_ROOT)'));
 assert.ok(generator.includes('write_native_bitmap(img, bmp_path)'));
 console.log(`Native flags: ${names.length} bitmaps match every authoritative PNG pixel.`);

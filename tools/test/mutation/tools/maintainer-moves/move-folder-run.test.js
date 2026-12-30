@@ -21,7 +21,7 @@ import { matching } from '../../../../lib/path_pattern.cjs';
 
 const SCRIPT = 'move-folder.cjs';
 const UP = '..';
-const BASELINE = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
+const BASELINE = repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json');
 const DOCS = repoPaths.rel('docs');
 const GUIDE = `${DOCS}/guide.md`;
 const GEN = repoPaths.rel('tools.build', 'generators/gen-all.cjs');

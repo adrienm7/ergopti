@@ -19,7 +19,6 @@ const { formerFolders, makeFinder, manifestValues } = require('./hits.cjs');
 const { withoutHistory } = require('./history.cjs');
 
 const { manifest, ids, rel } = repoPaths;
-const BASELINE_REL = rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
 
 const EXEMPT_GLOBS = Object.freeze([
 	`${path.posix.dirname(repoPaths.MANIFEST_REL)}/**`,
@@ -48,8 +47,8 @@ const EXEMPT_GLOBS = Object.freeze([
 	'**/Package.swift'
 ]);
 
-/** What no rule reads: the baseline itself and every generated file. */
-const exemptFiles = () => [BASELINE_REL, ...allOutputs()];
+/** What no rule reads: every generated file. */
+const exemptFiles = () => allOutputs();
 
 const finder = (options) => {
 	const find = makeFinder(
@@ -64,4 +63,4 @@ const finder = (options) => {
 /** Finds the literal repository paths of one file, those after a root variable included. */
 const find = finder({ rooted: true });
 
-module.exports = { BASELINE_REL, EXEMPT_GLOBS, exemptFiles, find };
+module.exports = { EXEMPT_GLOBS, exemptFiles, find };

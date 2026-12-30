@@ -90,8 +90,8 @@ const IGNORE_FILE = '.prettierignore';
 const README_FILE = 'README.md';
 const FRENCH_README = 'README.fr.md';
 const COMPETITORS_FILE = 'competitors.json';
-/** The ratchets that count paths and names: a move lowers them, never raises them. */
-const RATCHETS = Object.freeze(['test-repo-path-literals.cjs', 'test-product-name-literals.cjs']);
+/** The ratchet that counts names: a move lowers it, never raises it. */
+const NAME_RATCHET = 'test-product-name-literals.cjs';
 /** The package's code folder, written {src} in move.json. */
 const CODE_DIR = 'src';
 /** Counted where the application holds the file, its mount, so a move leaves it alone. */
@@ -369,8 +369,7 @@ function ratchetBaselines() {
  * @returns {void}
  */
 function lowerRatchets(prettier) {
-	for (const test of RATCHETS)
-		run(process.execPath, [repoPaths.abs('tools.test', test), '--shrink']);
+	run(process.execPath, [repoPaths.abs('tools.test', NAME_RATCHET), '--shrink']);
 	const baselines = ratchetBaselines();
 	run(process.execPath, [prettier, '--write', '--log-level', 'warn', ...baselines]);
 	run('git', ['add', '-u', '--', ...baselines]);

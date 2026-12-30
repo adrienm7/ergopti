@@ -5,7 +5,7 @@
  * MODULE: Literal Ratchet Engine
  * DESCRIPTION:
  * The shared engine of the repository-path and product-name ratchets
- * ({tools.test}/test-repo-path-literals.cjs, test-product-name-literals.cjs):
+ * (test-product-name-literals.cjs, test-code-quality-ratchet.cjs…):
  * scans every tracked text file outside the exempt globs with a per-file
  * counter, compares the counts with a committed per-file, per-kind baseline,
  * and fails when a count rises or when a fall was not written back.
@@ -35,7 +35,6 @@ const { readLedger, writeLedger } = require('./ledger.cjs');
 
 /** The ledgers of every ratchet on this engine, for a tool that renames their files. */
 const BASELINES = [
-	'repo-path-literal',
 	'product-name-literal',
 	'css-quality',
 	'code-quality',
@@ -305,6 +304,7 @@ function renameCountedFiles(baseline, rename) {
 
 module.exports = {
 	BASELINES,
+	changeScope,
 	globToRegExp,
 	scannedFiles,
 	readText,
