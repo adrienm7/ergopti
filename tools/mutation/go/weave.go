@@ -3,14 +3,15 @@
 package main
 
 import (
-	"errors"
+	"cmp"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"go/types"
+	"math"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -21,6 +22,9 @@ const (
 	formInvalid = "invalid"
 	switchFile  = "ergopti_mutation_switch.go"
 )
+
+// switchImports are the packages of switchSource: a module without a test may use none of them.
+var switchImports = []string{"os", "strconv", "sync"}
 
 // switchSource answers the woven code: which mutant is on, and, in a coverage
 // run, which sites ran. A child process appends to the same file.
@@ -136,8 +140,8 @@ func (u *unit) sites(file *source, mutants []*located) []*site {
 			known[at] = &site{id: one.ID, start: start, end: end, kind: one.kind}
 			ordered = append(ordered, known[at])
 		}
-		// A returned expression answers with the type of the result.
-		if one.typed != nil && (known[at].typed == "" || one.Operator == "return") {
+		// The mutant of a returned expression comes first, with the type of the result.
+		if one.typed != nil && known[at].typed == "" {
 			known[at].typed = u.typeName(file, types.Default(one.typed))
 		}
 		one.Site = known[at].id
@@ -148,16 +152,10 @@ func (u *unit) sites(file *source, mutants []*located) []*site {
 
 // nest hangs each site under the smallest one that contains it.
 func nest(sites []*site) []*site {
-	sort.SliceStable(sites, func(a, b int) bool {
-		if sites[a].start != sites[b].start {
-			return sites[a].start < sites[b].start
-		}
-		if sites[a].end != sites[b].end {
-			return sites[a].end > sites[b].end
-		}
-		return sites[a].kind < sites[b].kind
+	slices.SortStableFunc(sites, func(a, b *site) int {
+		return cmp.Or(cmp.Compare(a.start, b.start), cmp.Compare(b.end, a.end), cmp.Compare(a.kind, b.kind))
 	})
-	root := &site{end: int(^uint(0) >> 1)}
+	root := &site{end: math.MaxInt}
 	open := []*site{root}
 	for _, one := range sites {
 		for one.start >= open[len(open)-1].end {
@@ -257,11 +255,8 @@ func (u *unit) refusals(texts map[string]string, spans map[string][]span, import
 	}
 	refused := []*located{}
 	for _, err := range typeErrors(u.path, set, trees, imports, nil) {
-		var typed types.Error
-		if !errors.As(err, &typed) {
-			return nil, err
-		}
-		at := set.Position(typed.Pos)
+		// The type checker hands over no other kind of error.
+		at := set.Position(err.(types.Error).Pos)
 		owners := smallest(spans[at.Filename], at.Offset)
 		if owners == nil {
 			return nil, fmt.Errorf("the woven source does not compile outside a mutant: %w", err)
@@ -277,11 +272,12 @@ func smallest(spans []span, offset int) []*located {
 	var best, next *span
 	for index := range spans {
 		one := &spans[index]
-		if one.start <= offset && offset < one.end && (best == nil || one.end-one.start < best.end-best.start) {
+		if one.start > offset {
+			if next == nil || one.start < next.start {
+				next = one
+			}
+		} else if offset < one.end && (best == nil || one.end-one.start < best.end-best.start) {
 			best = one
-		}
-		if one.start > offset && (next == nil || one.start < next.start) {
-			next = one
 		}
 	}
 	if best == nil {

@@ -53074,9 +53074,9 @@
 		],
 		"tests": {
 			"js_checks": 1476,
-			"windows_ahk_files": 4076,
-			"macos_lua_files": 5687,
-			"linux_lua_files": 3429,
+			"windows_ahk_files": 4077,
+			"macos_lua_files": 5689,
+			"linux_lua_files": 3430,
 			"shared_lua_files": 4
 		}
 	},
