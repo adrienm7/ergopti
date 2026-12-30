@@ -19,14 +19,13 @@ session that writes the tests measures them too.
 | --------------------------------------------------------- | -------- | ----: | ------: |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows  |    12 |   8,958 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows  |    24 |  10,858 |
-| [gestures-windows](gestures-windows.md)                   | windows  |    16 |   6,812 |
 | [entry-points](entry-points.md)                           | per file |    35 |  14,308 |
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node     |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
-[hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
+[gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
 [updater-lua](updater-lua.md),
@@ -41,7 +40,7 @@ The measuring tool missed some statements until 30 December; the mutants they ad
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
 `process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
-`hotstrings-common`, `hotstrings-macos` and `shared-dictionary`.
+`hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows` and `keyboard-windows`.
 
 ## Lots to finish
 
