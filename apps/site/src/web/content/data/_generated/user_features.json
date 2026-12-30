@@ -3536,7 +3536,7 @@
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient, se partagent et se rangent aussi dans l’ordre voulu, un texte qui a un nom est proposé quand ce nom est tapé, et la dernière capture d’écran peut être proposée.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient, se partagent et se rangent aussi dans l’ordre voulu. Un texte qui a un nom est proposé quand ce nom est tapé. La dernière capture d’écran peut aussi être proposée.",
 					"keywords": [
 						"presse-papiers",
 						"copier",
@@ -4414,7 +4414,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window. Their list is searched, completed, exported and imported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4425,7 +4425,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète, s’exporte et s’importe depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",

@@ -111,7 +111,7 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 
 ### dictionary
 
-Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones. (package, `@ergopti/dictionary`)
+Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones. (package, `@ergopti/dictionary`)
 
 - The module: [`packages/features/dictionary`](../packages/features/dictionary)
 - Tune how much is corrected by default, or how a correction is counted in the statistics: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)

@@ -4045,7 +4045,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/dictionary",
-			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones.",
+			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
