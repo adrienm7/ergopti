@@ -4,7 +4,7 @@
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs two APKs with the one key of the app, the light
-# one, uploaded with its checksum and the words the computers download as assets-android,
+# one, uploaded with its checksum as assets-android,
 # then the offline one that carries the files of its languages, as assets-android-offline.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
@@ -156,7 +156,6 @@ runs:
         path: |
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
-          ${{ runner.temp }}/android-apk/*-android-words-*.gz
         if-no-files-found: error
         retention-days: 7
 

@@ -29,6 +29,9 @@ const Contents = require('../lib/language-file-contents.cjs');
 const Keep = require('../lib/language-file-keeper.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Words = require('../lib/published-words.cjs');
+const products = require('../lib/product/products.cjs');
+const ComputerWords = require('../build/build-computer-words.cjs');
+const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 
 const TOUCH = repoPaths.abs('packages', 'features', 'touch-keyboard');
 const policy = Catalog.loadPolicy();
@@ -373,6 +376,49 @@ function checkOrder() {
 	}
 }
 
+/**
+ * The computers have the words of their own release, whatever becomes of the applications of the
+ * phones, and the exact bytes that they expect.
+ */
+function checkComputerWords() {
+	const files = ComputerWords.filesOf();
+	const licenses = ComputerWords.NOTICES.map(ComputerWords.noticeName);
+	assert.deepEqual(
+		[...files.keys()].filter((name) => !licenses.includes(name)),
+		Object.keys(Words.LANGUAGES).map((code) =>
+			Words.assetName(products.name('app', 'asset_stem'), code)
+		)
+	);
+	const notice = files.get(licenses[0]).toString('utf8');
+	for (const name of ComputerWords.NOTICES.slice(1))
+		assert.ok(notice.includes(name), `${name}: the notice says it is beside it`);
+	assert.ok(licenses.every((name) => files.get(name)?.length > 0));
+	const known = { code: 'fr', asset: 'fr.gz', bytes: 2, sha256: Words.digestOf(Buffer.from('ab')) };
+	const made = (text) => () =>
+		ComputerWords.filesOf({ languages: [known] }, () => Buffer.from(text));
+	assert.equal(made('ab')().get('fr.gz').toString(), 'ab');
+	for (const other of ['ac', 'abc'])
+		assert.throws(made(other), /^Error: fr\.gz: .* not what the applications expect/);
+
+	const read = (...parts) => fs.readFileSync(repoPaths.abs(...parts), 'utf8');
+	assert.doesNotMatch(read('github', 'actions/build-android/action.yml'), /words-/);
+	const uses = `./${repoPaths.rel('github', 'actions/build-words')}`;
+	for (const [file, job, publisher, { goesOn, required }] of [
+		['ci-release.yml', 'computer-words', 'release', PACKAGE_RULES],
+		['prerelease-fast.yml', 'words', 'publish', { goesOn: true, required: 'false' }]
+	]) {
+		const { jobs } = YAML.parse(read('github.workflows', file));
+		const step = jobs[job].steps.find((one) => one.uses === uses);
+		assert.equal(jobs[job]['continue-on-error'], undefined);
+		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
+		assert.deepEqual(step.with, { required });
+		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the words`);
+	}
+	// The release of the files of the phones holds the same words, so the same licenses.
+	const phones = read('github.workflows', 'publish-language-files.yml');
+	for (const name of ComputerWords.NOTICES) assert.ok(phones.includes(`/${name} `), name);
+}
+
 checkLists();
 checkCatalogs();
 checkPlans();
@@ -385,6 +431,7 @@ checkContents();
 checkWorkflow();
 checkAdmission();
 checkOrder();
+checkComputerWords();
 checkCarried().then(() =>
 	console.log('[PASS] language files: catalog, rules of a phone, publication, offline application')
 );

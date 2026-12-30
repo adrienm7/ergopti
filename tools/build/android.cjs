@@ -15,9 +15,8 @@
  *   node {tools.build}/android.cjs store              draws the pictures of the store page
  *   node {tools.build}/android.cjs check-key          opens the signing key, or says why it cannot sign
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
- *                                                     checksum, the App Bundle of Google Play
- *                                                     and the words of the computers, and
- *                                                     prints its version, size and SHA-256
+ *                                                     checksum and the App Bundle of Google Play,
+ *                                                     and prints its version, size and SHA-256
  *   PHONE_DATA=offline node {tools.build}/android.cjs release <folder>
  *                                                     adds the app that carries its languages
  * ==============================================================================
@@ -29,8 +28,6 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const products = require('../lib/product/products.cjs');
-const Words = require('../lib/published-words.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const MEGA = 1_000_000;
@@ -61,18 +58,13 @@ function signed(folder) {
 	};
 }
 
-/** The light app comes with its App Bundle and the words the computers download from the release; the offline one alone. */
+/** The light app comes with its App Bundle; the offline one alone. */
 function release(folder) {
 	const { OUT, said } = signed(folder);
 	if (require(tool('carried-files.cjs')).variant() === 'light') {
 		run('build-bundle.cjs', []);
 		const { BUNDLE } = require(tool('build-bundle.cjs'));
 		fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
-		for (const language of Object.keys(Words.LANGUAGES))
-			fs.writeFileSync(
-				path.join(folder, Words.assetName(products.name('app', 'asset_stem'), language)),
-				Words.packedWords(language)
-			);
 	}
 	console.log(said);
 }

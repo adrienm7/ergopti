@@ -7,7 +7,7 @@
  * The file of one language that every release publishes beside the apps
  * (« <stem>-android-words-<code>.gz »): the length of its dictionary on a first
  * line, the dictionary without its completions, then its words in context,
- * packed. The Android build uploads it (make-assets.mjs) and the computers'
+ * packed. A step of the release makes it (build-computer-words.cjs) and the computers'
  * drivers download it (codegen-word-downloads.cjs lists its size and SHA-256),
  * so both read the same bytes: one source for both.
  * ==============================================================================

@@ -734,7 +734,8 @@ const ALLOWED_STEP_CONTINUE_ON_ERROR = {
 	'Annotate AHK results': 'true',
 	'Install the Wine archives and AutoHotkey': 'true',
 	'Test the Android keyboard and sign its APK': PACKAGE_RULES.goesOn,
-	'Build and check the iOS packages': PACKAGE_RULES.goesOn
+	'Build and check the iOS packages': PACKAGE_RULES.goesOn,
+	'Make the word files of the computers': PACKAGE_RULES.goesOn
 };
 // Nor does a try of an upload that GitHub may refuse, as long as a later step of the
 // same shared action reads its outcome and fails the job (test-managed-ollama-handoff.cjs
@@ -824,6 +825,7 @@ check(
 		JSON.stringify([
 			'publication-plan',
 			'promo-film',
+			'computer-words',
 			'macos-update',
 			'language-files',
 			'emoji-fonts',

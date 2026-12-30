@@ -217,7 +217,16 @@ runs:
                 fi
             done
         fi
-        # The packages of the phones are the only optional assets, but never without their checksum.
+        # The words of the computers are their authors' only with their licenses beside them.
+        if compgen -G 'release-assets/Ergoptia-android-words-*.gz' > /dev/null; then
+            for license in Ergoptia-words-NOTICE.txt Ergoptia-words-en_agid_licence.txt; do
+                if [ ! -s "release-assets/$license" ]; then
+                    echo "::error::the words of the computers came without $license."
+                    missing=$((missing + 1))
+                fi
+            done
+        fi
+        # The packages of the phones and these words are the only optional assets, but no package ever comes without its checksum.
         # A stable release never comes here without them: their jobs are red then (ci-release.yml).
         if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
             echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
@@ -679,6 +688,13 @@ runs:
 
         Select your platform and download the corresponding file.
         EOF
+        # Made by a job of their own (build-words); a prerelease may lack them.
+        if [ -s release-assets/Ergoptia-words-NOTICE.txt ]; then
+            cat >> "$body_file" << EOF
+
+        The \`Ergoptia-android-words-*.gz\` files are for the application of the computers, which downloads them by itself. These words are under CC BY-SA 4.0: [their authors](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-NOTICE.txt), and [the notice](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-en_agid_licence.txt) one of them asks to keep.
+        EOF
+        fi
         # One install guide per OS of the release, a rule between two of them.
         first_section=true
         plus_section() {
@@ -800,7 +816,7 @@ runs:
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other. The \`Ergoptia-android-words-*.gz\` files are for the computers, which download them by themselves.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other.
         EOF
         fi
         # Likewise for the packages of iOS (build-ios). Both languages: who installs one must know what signing means.

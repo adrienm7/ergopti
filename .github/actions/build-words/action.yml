@@ -1,0 +1,49 @@
+# .github/actions/build-words/action.yml
+#
+# The one build of the word files the computers download, one for each language, with
+# the licenses of these words. They were made by the Android job, so a red Android left
+# macOS and Linux without a word. Every application downloads those of its own release,
+# prereleases included, and refuses a file whose digest it does not know.
+# ci-release.yml and prerelease-fast.yml run it; the publication attaches every
+# assets-* artifact. The caller checks out the source and sets Node up.
+# Every input of a composite action is a string: required is compared with 'true'.
+
+name: Build word files
+description: Makes, checks and uploads the word files of the computers and their licenses.
+
+inputs:
+  required:
+    description: "'true' when the release cannot go out without them; the caller then lets no error pass"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Make and check the word files
+      shell: bash
+      run: node tools/build/build-computer-words.cjs "$RUNNER_TEMP/computer-words"
+
+    - name: Upload the word files as release assets
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-words
+        path: |
+          ${{ runner.temp }}/computer-words/*-android-words-*.gz
+          ${{ runner.temp }}/computer-words/*-words-*.txt
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Say that the word files are missing
+      if: failure()
+      env:
+        REQUIRED: ${{ inputs.required }}
+      shell: bash
+      run: |
+        if [ "$REQUIRED" = 'true' ]; then
+            text='This release stops: the computers would have no word to correct or complete with. See above.'
+            echo "::error title=No word files::$text"
+        else
+            text='This release goes on without the word files: its computers have no word to correct or complete with. See above.'
+            echo "::warning title=No word files::$text"
+        fi
+        printf '## Words\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

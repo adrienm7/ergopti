@@ -7,7 +7,7 @@
  * Writes what the drivers of the computers need to download the words of a
  * language as the phones do: the name of its file in a release, its size and
  * its SHA-256, which the driver checks before it keeps a single byte. The file
- * is the one the Android build publishes (lib/published-words.cjs), so the
+ * is the one a release publishes (lib/published-words.cjs), so the
  * figures are those of the bytes on the release.
  *
  * USAGE:  npm run gen, or node this file

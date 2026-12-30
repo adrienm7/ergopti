@@ -50,6 +50,7 @@
 'use strict';
 
 const fs = require('fs');
+const { NOTICES, noticeName } = require('../build/build-computer-words.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
@@ -368,6 +369,14 @@ if (optional.some((name) => !phonePackages.includes(name.replace(/\.sha256$/, ''
 	errors.push(`the phone apps alone are optional in a release, not ${optional.join(', ')}`);
 if (optional.length !== 2 * phonePackages.length)
 	errors.push(`the packages of both phones each need their two guards, not ${optional.join(', ')}`);
+// The words of the computers may be missing from a prerelease, never without their licenses.
+const licenses = NOTICES.map(noticeName);
+if (
+	!preflight.includes(`for license in ${licenses.join(' ')}; do`) ||
+	!release.body.includes(`if [ -s release-assets/${licenses[0]} ]; then`)
+)
+	errors.push(`"${PREFLIGHT}" no longer refuses the words of the computers without a license`);
+optional.push(...licenses);
 if (required.length < linked.size - optional.length + UNLINKED_REQUIRED.length) {
 	errors.push(
 		`"${PREFLIGHT}" requires ${required.length} asset(s), fewer than the ${linked.size} linked plus ` +

@@ -98,8 +98,9 @@ jobs:
         run: |
           set -euo pipefail
           node tools/build/build-language-files.cjs check "$RUNNER_TEMP/files"
-          notes='The files that changed among those the phone keyboards download by themselves. The words are under CC BY-SA 4.0: NOTICE.txt names their authors.'
+          notes='The files that changed among those the phone keyboards download by themselves. The words are under CC BY-SA 4.0: NOTICE.txt names their authors, and en_agid_licence.txt is the notice one of them asks to keep.'
           gh release create "$RELEASE" "$RUNNER_TEMP"/files/*.gz packages/features/dictionary/catalog/common/dictionaries/NOTICE.txt \
+              packages/features/dictionary/catalog/common/dictionaries/en_agid_licence.txt \
               packages/features/touch-keyboard/catalog/common/emoji/license.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Language files of the phone keyboards, ${RELEASE##*-}" --prerelease --latest=false --notes "$notes"
 

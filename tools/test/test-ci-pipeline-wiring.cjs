@@ -596,6 +596,7 @@ const ANDROID_STEP_CONDITIONS = [
 );
 const STEP_CONDITIONS = [
 	...ANDROID_STEP_CONDITIONS,
+	[RELEASE_BOX, 'computer-words', 'Say that the word files are missing', 'failure()'],
 	[RELEASE_BOX, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],
 	[RELEASE_BOX, 'ios-packages', 'Say what the release misses', 'failure()'],
 	...releaseJobsContract.PHONE_STEP_CONDITIONS,

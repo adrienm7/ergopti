@@ -62,6 +62,7 @@ const ACTIONS = {
 	macos: ACTION('build-macos'),
 	android: ACTION('build-android'),
 	ios: ACTION('build-ios'),
+	words: ACTION('build-words'),
 	publish: ACTION('publish-release')
 };
 const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'release/fast-prerelease-plan.sh');
@@ -101,6 +102,7 @@ check('both workflows run the same build and publication actions', () => {
 		['package-macos', ACTIONS.macos],
 		['android-apk', ACTIONS.android],
 		['ios-packages', ACTIONS.ios],
+		['computer-words', ACTIONS.words],
 		['release', ACTIONS.publish]
 	]) {
 		const calls = pipeline
@@ -114,6 +116,7 @@ check('both workflows run the same build and publication actions', () => {
 	assert.equal(stepsUsing('macos', ACTIONS.macos).length, 1);
 	assert.equal(stepsUsing('android', ACTIONS.android).length, 1);
 	assert.equal(stepsUsing('ios', ACTIONS.ios).length, 1);
+	assert.equal(stepsUsing('words', ACTIONS.words).length, 1);
 	assert.equal(stepsUsing('publish', ACTIONS.publish).length, 1);
 	assert.deepEqual(
 		pipeline
@@ -139,6 +142,7 @@ check('neither caller keeps a copy of a shared step', () => {
 		[WORKFLOW('ci-macos.yml'), 'package-macos'],
 		[WORKFLOW('ci-release.yml'), 'android-apk'],
 		[WORKFLOW('ci-release.yml'), 'ios-packages'],
+		[WORKFLOW('ci-release.yml'), 'computer-words'],
 		[WORKFLOW('ci-release.yml'), 'release']
 	].map(([rel, id]) => ({
 		where: `${rel} ${id}`,

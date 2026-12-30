@@ -229,8 +229,7 @@ function checkAction() {
 		);
 		return steps.indexOf(upload);
 	};
-	// The words the computers download: the publication attaches every file it receives.
-	const kept = uploaded('assets-android', '.apk', '.apk.sha256', '-words-*.gz');
+	const kept = uploaded('assets-android', '.apk', '.apk.sha256');
 	assert.ok(kept < steps.indexOf(offline), 'the light one is kept before the offline one can fail');
 	const last = uploaded('assets-android-offline', '-offline.apk', '-offline.apk.sha256');
 	assert.ok(last > steps.indexOf(offline));

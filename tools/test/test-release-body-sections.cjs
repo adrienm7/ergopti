@@ -62,6 +62,7 @@ const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'actio
 const BODY_STEP = 'Write release body with platform sections';
 const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
+const { NOTICES, noticeName } = require('../build/build-computer-words.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -75,6 +76,8 @@ const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
 const OFFLINE_APK = ANDROID_APK.replace('.apk', '-offline.apk');
 const IOS_IPA = `${products.name('app', 'asset_stem')}-ios.ipa`;
 const OFFLINE_IPA = IOS_IPA.replace('.ipa', '-offline.ipa');
+/** The license of the words, which the job that makes them attaches with them. */
+const WORDS_NOTICE = noticeName(NOTICES[0]);
 /** The site's page that says how to install it, « downloadIos » among its routes. */
 const IOS_PAGE = '/download/ios';
 const CI_ENV = {
@@ -319,6 +322,10 @@ function buildCiBody(
 			conditions.push(env.OFFLINE_APK === true);
 			continue;
 		}
+		if (trimmed === `if [ -s release-assets/${WORDS_NOTICE} ]; then`) {
+			conditions.push(env.WORDS === true);
+			continue;
+		}
 		if (trimmed === `if [ -s release-assets/${IOS_IPA} ]; then`) {
 			conditions.push(env.IOS_IPA === true);
 			continue;
@@ -492,6 +499,20 @@ function checkAndroidSection(modules) {
 		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${OFFLINE_APK}]`),
 		'the four files stand in one table'
 	);
+}
+
+/** The words of the computers name their licenses, whether or not a phone's application is there. */
+function checkWords(modules) {
+	const said = (more) =>
+		modules.splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD)).downloads;
+	const linked = (text) =>
+		NOTICES.filter((name) =>
+			text.includes(`/releases/download/${CI_ENV.TAG}/${noticeName(name)})`)
+		);
+	expect(linked(said({})).length === 0, 'a release without the words must not link their licenses');
+	const text = said({ WORDS: true });
+	expect(linked(text).length === NOTICES.length, 'the words come with each of their licenses');
+	expect(text.includes('CC BY-SA 4.0'), 'and with the name of the license');
 }
 
 /**
@@ -1089,6 +1110,7 @@ for (const [name, check] of [
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
 	['Android section', checkAndroidSection],
 	['iOS section', checkIosSection],
+	['words of the computers', checkWords],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

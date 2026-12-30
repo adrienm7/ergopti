@@ -451,6 +451,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
 		'publication-plan',
 		'promo-film',
+		'computer-words',
 		'macos-update',
 		'language-files',
 		'emoji-fonts',

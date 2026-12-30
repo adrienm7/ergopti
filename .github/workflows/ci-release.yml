@@ -170,6 +170,27 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The words the computers download from the release of their own version. Missing, they stop
+  # a stable release; a prerelease goes on without them and says so.
+  computer-words:
+    name: 'Words of the computers'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Make the word files of the computers
+        continue-on-error: ${{ needs.publication-plan.outputs.prerelease == 'true' }}
+        uses: ./.github/actions/build-words
+        with:
+          required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
+
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
   # to it on a Mac, and Publish waits for the verdict.
@@ -193,7 +214,7 @@ jobs:
   # a skipped job would skip Publish.
   language-files:
     name: 'Language files of the phones'
-    needs: [publication-plan, promo-film, macos-update]
+    needs: [publication-plan, promo-film, computer-words, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-language-files.yml
     permissions:
@@ -206,7 +227,7 @@ jobs:
 
   emoji-fonts:
     name: 'Emoji fonts of the phones'
-    needs: [publication-plan, promo-film, macos-update]
+    needs: [publication-plan, promo-film, computer-words, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-emoji-fonts.yml
     with:
@@ -285,6 +306,7 @@ jobs:
     needs:
       - publication-plan
       - promo-film
+      - computer-words
       - macos-update
       - language-files
       - emoji-fonts

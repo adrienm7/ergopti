@@ -67,6 +67,11 @@ const JOBS = [
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'computer-words',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'macos-update',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],

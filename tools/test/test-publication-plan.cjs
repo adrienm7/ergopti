@@ -407,6 +407,8 @@ function validateWorkflow(workflow) {
 	// The film renders only for a release; a failed render leaves Publish unrun.
 	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['macos-update'].needs, ['publication-plan']);
+	assert.deepEqual(releaseJobs['computer-words'].needs, ['publication-plan']);
+	assert.equal(releaseJobs['computer-words'].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].secrets, undefined);
 	assert.equal(releaseJobs['promo-film'].if, releaseJobs.release.if);

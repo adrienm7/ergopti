@@ -504,6 +504,7 @@ function sourceProblems(pkg, mac, rootCaller) {
 			JSON.stringify([
 				'publication-plan',
 				'promo-film',
+				'computer-words',
 				'macos-update',
 				'language-files',
 				'emoji-fonts',

@@ -30,6 +30,7 @@ const UPDATE_PROOF_BOX = repoPaths.rel('github.workflows', 'macos-update-proof.y
 const RELEASE_NEEDS = Object.freeze([
 	'publication-plan',
 	'promo-film',
+	'computer-words',
 	'macos-update',
 	'language-files',
 	'emoji-fonts',
@@ -41,12 +42,17 @@ const RELEASE_NEEDS = Object.freeze([
 const RELEASE_NEEDS_TEXT = `    needs:\n${RELEASE_NEEDS.map((id) => `      - ${id}\n`).join('')}`;
 
 /** What the two publications for the phones wait for: every verdict of the computers. */
-const RELEASE_VERDICTS = Object.freeze(['publication-plan', 'promo-film', 'macos-update']);
+const RELEASE_VERDICTS = Object.freeze([
+	'publication-plan',
+	'promo-film',
+	'computer-words',
+	'macos-update'
+]);
 
 /** What the packages of the phones wait for: the published files of the languages. */
 const PACKAGE_NEEDS = Object.freeze(['publication-plan', 'language-files']);
 
-/** When a red package lets the release go on, and what its action is told. */
+/** When a red package, or the words of the computers, lets the release go on, and what its action is told. */
 const PACKAGE_RULES = Object.freeze({
 	goesOn: "${{ needs.publication-plan.outputs.prerelease == 'true' }}",
 	required: "${{ needs.publication-plan.outputs.prerelease != 'true' }}"
@@ -59,6 +65,7 @@ const RELEASE_ONLY_JOBS = Object.freeze([...RELEASE_NEEDS.slice(1), 'release']);
 const RELEASE_JOB_NAMES = Object.freeze({
 	'publication-plan': 'Verify all lanes and original plan',
 	'promo-film': 'Render the promotional film',
+	'computer-words': 'Words of the computers',
 	'macos-update': 'Update the published applications',
 	'language-files': 'Language files of the phones',
 	'emoji-fonts': 'Emoji fonts of the phones',
@@ -126,6 +133,7 @@ function statusFunctionFixtures(releaseIf) {
 		// A list, one line each: they no longer fit on one.
 		release: RELEASE_NEEDS_TEXT,
 		'promo-film': afterPreflight('promo-film'),
+		'computer-words': afterPreflight('computer-words'),
 		'macos-update': afterPreflight('macos-update'),
 		'language-files': afterVerdicts('language-files'),
 		'emoji-fonts': afterVerdicts('emoji-fonts'),
