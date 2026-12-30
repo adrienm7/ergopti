@@ -1427,6 +1427,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/apps/test_category_stage_retry.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_steps.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_vocabulary.ahk"] := true
+		Names["unit/metrics/engine/capture/test_capture_barriers.ahk"] := true
 		Names["unit/metrics/engine/capture/test_capture_hook.ahk"] := true
 		Names["unit/metrics/engine/capture/test_capture_steps.ahk"] := true
 		Names["unit/metrics/engine/capture/test_clipboard_paste_burst_owner.ahk"] := true
@@ -1620,6 +1621,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/privacy/test_vault_states.ahk"] := true
 		Names["unit/metrics/engine/privacy/test_vault_steps.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_collection_choice.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_collection_default.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_filter_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_journal_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_ledger_check_edges.ahk"] := true
@@ -3476,6 +3478,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_stage_retry.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_vocabulary.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_capture_barriers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_capture_hook.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_capture_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_clipboard_paste_burst_owner.ahk
@@ -3669,6 +3672,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_vault_states.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy/test_vault_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_collection_choice.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_collection_default.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_filter_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_journal_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_ledger_check_edges.ahk
