@@ -15,6 +15,7 @@
 . (Join-Path $PSScriptRoot 'lib/ollama_runtime.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_launch.ps1')
 . (Join-Path $PSScriptRoot 'lib/ollama_watch.ps1')
+. (Join-Path $PSScriptRoot 'lib/planned_clock.ps1')
 $Models = "$ManagedFolder\models"
 $Late = 'The original runtime readiness deadline expired.'
 $Other = 'The loopback listener is not the exact foreground runtime.'
@@ -23,7 +24,7 @@ $Other = 'The loopback listener is not the exact foreground runtime.'
 .SYNOPSIS
 A start whose helper has its hooks.
 #>
-function New-Watched { New-Launch; [Held]::Passed = 0; $World.Helper = Add-Hooks; [Drive]::Calls.Clear() }
+function New-Watched { New-Launch; [Clock]::Plan(0); $World.Helper = Add-Hooks; [Drive]::Calls.Clear() }
 
 <#
 .SYNOPSIS
@@ -85,7 +86,7 @@ Test-Case 'the models are kept in a private folder, made once' {
 Test-Case 'the lookups share one time, and each question has its own' {
 	New-Watched
 	$World.Lookup = { function Resolve-ErgoptiNativeNetworkRoutes($Origin, $Left) { "left $Left" } }
-	[Held]::Passed = 5
+	[Clock]::Plan(5)
 	Assert-Equal @((Invoke-Launch @{ ProxyListProbeMs = 1 }).code, $World.Asked[1], $World.Asked[3]) @(5, 'left 2995', 'reach http://p/ 1')
 	New-Watched
 	$World.Owned = @{ Ok = $true; Mode = 'relay'; Proxy = 'http://relay.example:8080'; Environment = [ordered]@{ HTTPS_PROXY = 'x' } }; $World.Tunnel = 'windows_login'

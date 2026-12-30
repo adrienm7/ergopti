@@ -3,15 +3,14 @@
 # ==============================================================================
 # MODULE: What the Ollama Scripts Hold, and Why They Refuse
 # DESCRIPTION:
-# Counts the digests and the readers a script opens and closes, plans the time its
-# lookups take, and lets a case act just before a file is read back. Dot-sourced
-# after ollama_runtime.ps1.
+# Counts the digests and the readers a script opens and closes, and lets a case act
+# just before a file is read back. Dot-sourced after ollama_runtime.ps1.
 # ==============================================================================
 
 Add-Doubles @'
 using System;
 using System.IO;
-public static class Held { public static int Digests, Readers; public static long Passed; }
+public static class Held { public static int Digests, Readers; }
 namespace Security.Cryptography {
 	public class SHA256 : IDisposable {
 		System.Security.Cryptography.SHA256 real = System.Security.Cryptography.SHA256.Create();
@@ -26,10 +25,6 @@ namespace IO {
 		public StreamReader(Stream stream, System.Text.Encoding encoding, bool detect, int size, bool open) : base(stream, encoding, detect, size, open) { Held.Readers++; }
 		protected override void Dispose(bool disposing) { if (disposing) Held.Readers--; base.Dispose(disposing); }
 	}
-}
-namespace Diagnostics {
-	/// A clock on which the time a case plans has passed.
-	public class Stopwatch { public static Stopwatch StartNew() { return new Stopwatch(); } public long ElapsedMilliseconds { get { return Held.Passed; } } }
 }
 '@
 
