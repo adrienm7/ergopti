@@ -818,6 +818,50 @@ Account and tester actions (maintainer, from the PC):
       layout manager shows its author and license, then downloads it; « Utiliser » then types it, its dead keys and its
       locked modes included.
 
+### Seen by the mutation campaign (2026-12-30)
+
+- [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
+      the session or put the computer to sleep, let go, then type the password: no modifier stays held.
+- [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
+      file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
+      other lines still expand. An additional file with a section `[[Équipe d'été]]` loads.
+- [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
+      neither in the message nor in the log.
+- [ ] <!-- field-point: mutation_start_pause --> **Pause in the second after a start:** pause at once after a start:
+      the start still finishes ([page](docs/plans/mutation-lots/entry-points.md)).
+- [ ] <!-- field-point: mutation_uninstall_question --> **Uninstall and take-over questions asked again:** make the
+      uninstall question fail, then click « Uninstall » again: it comes back. Make the take-over question fail during
+      a boot: the next boot asks again. Run `test_bundle_workspace_sweep.ahk` with each of the four linked-folder
+      changes of `bundle.ahk` its page lists: it turns red (Wine never reports a link).
+- [ ] <!-- field-point: mutation_native_answers --> **What Windows answers and Wine does not:** a text in an old code
+      page (`native_text.ahk`, `lpDefaultChar`); the answers of `GetFileInformationByHandleEx` and `GetMenuStringW`;
+      the page background before Windows build 19041; `test_notice_banner_window.ahk` and `test_choice_question.ahk`
+      on a screen at 125 % ([page](docs/plans/mutation-lots/core-windows-ui.md)).
+- [ ] <!-- field-point: mutation_diagnostic_tools --> **Two diagnostic tools:** `notepad-callers.ps1 -Interactive` on
+      the real Notepad, and `ahk-line-sampler.ahk` in front of a running test suite.
+- [ ] <!-- field-point: mutation_restore_settings --> **Settings put back with an older version:** install another
+      version from the Versions window, change a setting, restore: the former settings return and the replaced ones
+      are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it failed
+      and names the folder of the replaced settings ([page](docs/plans/mutation-lots/updater-windows-b.md)).
+- [ ] <!-- field-point: mutation_menu_look --> **The Windows menu:** grayed rows, their reasons and the ticks in both
+      themes; submenus that fill while the menu is open; the touchpad row on a precision touchpad (a click configures
+      it, a refusal shows its dialog); every row of a published tray opens, the languages complete after the start, a
+      toggle made during a pause shows at once ([page](docs/plans/mutation-lots/menu-windows-engine.md)).
+- [ ] <!-- field-point: mutation_go_helpers --> **Go helpers built for Windows:** run
+      `tools/mutation/modules/go.mutation.json` there: the mutants of `run_windows`, `sspi_windows` and
+      `network_bootstrap_unsupported` cannot be judged on Linux.
+- [ ] <!-- field-point: mutation_metrics_reader --> **Statistics over unusual folders:** an empty volume mounted as
+      the `by_device` folder (empty store, no error); a network folder lost while its ledgers are listed (refused, the
+      last good dashboard stays); two dashboards opened at once over a store larger than 32 MiB without a saved image
+      (the second waits, then shows it).
+- [ ] <!-- field-point: mutation_metrics_rest --> **Statistics, the checks of the lot page:** the 15 checks of the
+      [page](docs/plans/mutation-lots/metrics-windows-rest.md).
+- [ ] <!-- field-point: mutation_request_in_pause --> **A request allowed during a pause:** start a download the pause
+      allows (`SetAllowWhileSuspended`), pause: it goes to its end.
+- [ ] <!-- field-point: mutation_root_temp_file --> **A temporary file at the root of a drive:**
+      `_TOML_ReapStaleTemps("name.toml", 0)` leaves an abandoned `\name.toml.4294967295-1.tmp` at the root of the
+      drive.
+
 ## Layout matrix: features still to add (code work)
 
 The Windows layout matrix (`windows/tests/unit/layout_matrix/`, maintainer decision of

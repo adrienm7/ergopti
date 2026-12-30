@@ -13,10 +13,11 @@ Where the rest is written:
   [TODO-tests-windows.md](TODO-tests-windows.md), [TODO-tests-linux.md](TODO-tests-linux.md), and the phones and
   trials of [TODO-local.md](TODO-local.md), read by a session on the maintainer's own computer. That page also says
   who owns which files.
+- **After 2.0, up to 3.0:** [TODO-v3.md](TODO-v3.md).
 - **Live state of the sessions:** `orchestrator-todo.md` and `conversation.md` on the branch `coordination`.
 
 Goal (maintainer, 29 December): CI green, every folder move done, every feature branch on `dev`, mutation and coverage
-at 100 %, and every item below done, so that only « After 2.0 » remains.
+at 100 %, and every item below done, so that only [TODO-v3.md](TODO-v3.md) remains.
 
 ## In progress, already assigned
 
@@ -425,18 +426,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         letter typed late, a slow roll taken for a shortcut. Only the grave ones are repaired (decided on 29
         December).
   - [ ] **`swift` is not on `dev` before the trial on a real Mac** its page describes.
-  - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
-        Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
-  - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
-        a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
-        the AI off, press a chord bound to an AI action, which the application must receive.
   - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
         back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
-  - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
-        On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
-        text must be typed. On a Mac, two web searches in a row by gesture.
-        On a Mac, an MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left, then none),
-        and the port changed several times in a row (the last one wins).
   - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
         languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
@@ -450,14 +441,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         prompt chosen for one application and the agent's list of excluded applications say nothing when they are
         not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
         `a02a2915c1`; a test holds that macOS hands each reply over once).
-  - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
-        lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
-        damaged file; on macOS, a programmable output with two pastes, then the clipboard. On the Windows PC, an additional file
-        with a section `[[Équipe d'été]]` must load.
-  - [ ] **The keyboard on Linux, on a real machine**: unplug and replug a keyboard, and lose events, with « Touches de jeu »
-        on and Caps Lock held as a layout modifier; unplug a keyboard while a home row modifier is held on it; open a dialog
-        while a taken key is held; use the mouse of the navigation layer after a refused keymap change; hold a game key (J
-        as E) with a tap-hold key that must not act while that other key is down.
   - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
         Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
         after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
@@ -465,64 +448,27 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
         `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
         file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
-        that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
-        abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
+        that ends with a backslash and spaces.
   - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
         preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
         of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
         the table », and the text typed and not applied over a redraw.
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
-  - [ ] **The menu, on the Windows PC**: the touchpad row on a precision touchpad (a click configures it, a refusal shows its
-        dialog); a complete published tray: every row opens, the languages complete after the start, a toggle made during a
-        pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
   - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
         resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
         stop the daemon. No input that raises is known.
-  - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
-        starts and announces no move; a comment of the personal file survives a save from the editor.
-  - [ ] **The start of the drivers, on real machines**: the trials listed in
-        [entry-points](docs/plans/mutation-lots/entry-points.md) (a pause in the second after a Windows start; a Mac start with
-        the tap-hold defaults renamed).
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
   - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
         `epoch` of a direct capture. Remove them.
-  - [ ] **Windows, on a real PC:** make the uninstall question fail, then click « Uninstall » again: it comes back;
-        make the take-over question fail during a boot: the next boot asks again; run
-        `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
-        turns red (Wine never reports a link).
-  - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
-        `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
-        the page background on a Windows older than 19041.
   - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
         other languages until the next start, without a word; on the three systems, a words folder emptied but not
         removable keeps its old name in `paths.toml` until a later start.
-  - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
-        before, its tick follows a click and the notification names it.
-  - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
-        `ahk-line-sampler.ahk` in front of a running test suite.
-  - [ ] **The settings put back with an older version, on a real Windows** ([page](docs/plans/mutation-lots/updater-windows-b.md)):
-        install another version from the Versions window, change a setting, restore: the former settings return and the
-        replaced ones are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it
-        failed and names the folder of the replaced settings.
-  - [ ] **The shared Windows interface, on a real Windows** ([page](docs/plans/mutation-lots/core-windows-ui.md)): the text
-        conversion Wine accepts and Windows refuses (`native_text`), the page background before Windows build 19041, and
-        `test_notice_banner_window.ahk` and `test_choice_question.ahk` on a screen at 125 %.
-  - [ ] **The Windows menu, on a real Windows** ([page](docs/plans/mutation-lots/menu-windows-engine.md)): grayed rows, their
-        reasons and the ticks in both themes; submenus that fill while the menu is open.
-  - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
-        mutants of files built for those systems only (`run_windows`, `sspi_windows`, `network_bootstrap_unsupported`,
-        `gssapi_stub`, `run_other`, `worker_darwin`) could not be judged on Linux.
-  - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
-        try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
         a protected callback and cannot fail; the game subcategories are not translated.
-  - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
-        a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
-        once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
   - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
         them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
@@ -538,12 +484,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **A kill of the AutoHotkey batch can be false:** the run without the mutant leaves a remembered value the mutant then
         finds (`wall_clock.ahk`, `CachedSecondKey := SecondKey`). Repair `ahk-batch.cjs`, judge those kills again.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
-  - [ ] **On a real Windows:** a request with `SetAllowWhileSuspended` during a pause, to its end.
   - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
         and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.
   - [ ] **Metrics, Windows:** the callers of `KLWV_IsCurrent` must survive a window closed after their look; an open quote left in
         `data.sql` by a cut write must be repaired or isolated when `state.json` is lost.
-  - [ ] **Metrics, on a real Windows:** the 15 checks of the [page](docs/plans/mutation-lots/metrics-windows-rest.md).
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
@@ -561,58 +505,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
-
-## After 2.0
-
-Not now. Decision and shape:
-[maintainer decisions](docs/memory/maintainer-decisions.md#20-keeps-native-code-30-moves-the-engines-to-one-rust-core-2026-12-27).
-Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](docs/plans/core-hotstrings.md),
-[tap-hold](docs/plans/core-tap-hold.md), [layouts](docs/plans/shared-core-layouts.md).
-
-- [ ] **Engines in one Rust core,** in this order. The tested prototypes go under
-      `packages/core/ergopti-core/src/common/`; each passes every shared case on a system before the copy there is
-      deleted.
-  - [ ] **Sums:** replace `Sum.java`, `Sum.swift` and the three ports of the computers; the emulator of the site
-        through WebAssembly.
-  - [ ] **Word engine,** then the reader of `next_word.bin`, mixed half and half with the counts, with its own
-        download per language.
-  - [ ] **Hotstrings** with typography, CapsWord, dates and personal information (branch `core-hotstrings`,
-        `2dbb8cce`; 0.33 µs a key against 4.7 µs in Lua), then on both phones.
-  - [ ] **Tap-hold** with home row, tap dance and one-shot keys (branch `core-tap-hold`). Karabiner keeps executing it
-        on macOS, its rules generated from the core.
-  - [ ] **Clipboard, emoji search and glide** (branch `core-clipboard`): replay `history_vectors.json`,
-        `emoji_search_vectors.json` and `glide_vectors.json`. Clipboard patterns need lookbehind, a backreference and
-        a named group: `fancy-regex` for the match and `regex` for a superset that finds where it can start took 4.6
-        µs a text against 16.4 µs in Java. Convert Java's ASCII `\d` and `\w` first. No copied text in a log, a panic
-        message or a cache.
-  - [ ] **Layout formats and key mapping** (branch `core-layouts`, `tools/prototypes/shared-core/layouts`): casing,
-        the phones' reading, the canonical `.keylayout` reader, emulation, then the writers. Casing tables come from
-        `codegen-unicode-case.cjs`, never from the Rust toolchain.
-- [ ] **The core in each application:** the NDK build in the APK (three ABIs, size measured with the maintainer), a
-      static library in the iOS keyboard, LuaJIT FFI on Linux, a universal signed Lua module on macOS, DllCall on
-      Windows merged into the existing native DLL. Panics are caught at every exported function: the crate builds with
-      `panic = "abort"` today. Before relying on it: the unsigned DLL on the maintainer's PC (antivirus), the module
-      on a real Mac.
-- [ ] **3.0, everything in Rust, decided system by system on measures:** first a study of the Windows and Linux shells
-      with one small prototype each. Java and Swift stay as thin entries on the phones.
-- [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
-      `test-linux-legacy-update-probes.cjs` and the helpers of `tools/test/fixtures/linux-pre-move-ownership` let
-      v1.0.9 and older update themselves. The Linux packages keep the folder name `_shared`, which the updaters of
-      v1.0.10 to v1.2.0 require; it becomes `common` there too, and the probes go, once a release after 2.0.0 has been
-      out for one full release cycle.
-- [ ] **Ergoptia rename, macOS:** retire the `ErgoptiPlus.app.*` aliases, switch the appcast to `Ergoptia.app.tar.xz`
-      and drop `macos_former` once two stable releases after 1.2.0 are out and 2027-02-12 has passed; 2.0.0 keeps
-      them.
-- [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)): after
-      the maintainer's pass (`owned_runtime_wp9`), delete the shared mode and set the three macOS `follow_up` rows of
-      `owned_runtimes.json` to done.
-- [ ] **The other Windows tests that read source.**
-- [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
-      pass the same locale gates.
-- [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
-      lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
-      write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
 
 ## Maintainer decisions pending
 

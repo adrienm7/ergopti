@@ -141,7 +141,17 @@ commit.
 
 ### project-todo-checklist-conventions
 
-The root `TODO.md` is the only checklist: open work only, with no separate
+Each open item has one place, so that a session reads only the page it needs
+(maintainer, 2026-12-30). `TODO.md`: code work for 2.0. `TODO-v3.md`: whatever
+waits until after 2.0. `TODO-tests-windows.md`, `TODO-tests-macos.md` and
+`TODO-tests-linux.md`: every check a real machine or a person must do, never
+in `TODO.md`; a check for several systems gets one line in the page of each.
+A code item that waits for such a check stays in `TODO.md` and names it.
+A new line of those pages carries a `field-point` id: add the point to the
+`field_todo_coverage.json` of that system, then write the table again with
+`tools/dev/field-report/field-todo-summary.py --os <os> --doc`.
+
+These pages hold open work only, with no separate
 handoff file (an agent writes what is left into the item itself). A finished
 item is removed and its lessons go to `docs/memory`; its history stays in Git
 (`git log --follow -p -- TODO.md`; the long form before the 2026-11-17 pruning
@@ -153,7 +163,7 @@ is `git show e20edbf92b:TODO.md`, before the 2026-10-31 shrink
 line per check naming the field-run step or hand action and the commits it
 confirms; phone trials and other hands-on tasks are in `TODO-local.md`.
 `TODO.md` keeps what is in progress, the themes of "Remaining code work" (one
-session each, with the folders it owns), "Mutation and coverage", "After 2.0",
+session each, with the folders it owns), "Mutation and coverage",
 "Maintainer decisions pending" and "Maintainer's own tasks" (the form before
 the 2026-12-29 pass is `git show 97e6c51dca:TODO.md`). Commit ids written before
 2026-11-16 in older documents may name the pre-rewrite dev history (git

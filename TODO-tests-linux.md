@@ -445,6 +445,25 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       line leaves within two minutes. Then the same without a store after an update from
       1.2.0 with its encryption on: the menu says « former encryption », and no typed text is readable in `data.sql`.
 
+### Seen by the mutation campaign (2026-12-30)
+
+- [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
+      the session or put the computer to sleep, let go, then type the password: no modifier stays held.
+- [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
+      file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
+      other lines still expand.
+- [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
+      neither in the message nor in the log. Then start a screen reading, ask for a prediction meanwhile, let the
+      reading fail, accept the prediction: its text is typed.
+- [ ] <!-- field-point: mutation_keyboard_unplug --> **Keyboards unplugged and lost events:** unplug and replug a
+      keyboard, and lose events, with « Touches de jeu » on and Caps Lock held as a layout modifier; unplug a keyboard
+      while a home row modifier is held on it; open a dialog while a taken key is held; use the mouse of the
+      navigation layer after a refused keymap change; hold a game key (J as E) with a tap-hold key that must not act
+      while that other key is down.
+- [ ] <!-- field-point: mutation_read_only_settings --> **Hotstrings with a read-only `config.toml`:** with
+      `config.toml` read-only and an old per-category delay to move, the daemon starts and announces no move; a
+      comment of the personal file survives a save from the editor.
+
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their XKB

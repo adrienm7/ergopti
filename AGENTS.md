@@ -35,6 +35,10 @@ skills and durable technical knowledge in routed memory.
 
 - Before non-trivial work, read [docs/memory/README.md](docs/memory/README.md),
   then only the topics it routes for the current surface.
+- Read and write open work in the right page only: `TODO.md` (code for 2.0),
+  `TODO-v3.md` (after 2.0), `TODO-tests-<os>.md` (`windows`, `macos`, `linux`:
+  checks on a real machine, never in `TODO.md`); details in
+  [workflow memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
 - Reusable procedures live canonically in `.agents/skills/`. Select skills by
   their descriptions and load only matching `SKILL.md` bodies and references.
   `.claude/skills/` is a generated mirror; never edit it directly: edit
