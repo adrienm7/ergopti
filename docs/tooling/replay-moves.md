@@ -38,16 +38,23 @@ Everything is data in `tools/maintainer/moves/`:
 2. Follows the bare names whose folder the same file says elsewhere: a Python
    import of a sibling, `HERE / "a.py"`, `"$SCRIPT_DIR/a.sh"`, `load('a.cjs')`.
 3. Renews the path banners, the spelling and the format, then applies the listed
-   replacements. One that no longer fits stops the run and names its file.
+   replacements. The run stops and names every one that no longer fits.
 4. Renews the hash pins of every file it changed, chains included, with the byte
    count a roster keeps after a hash, and the prints of the French READMEs. A pin
-   that was already stale stays for its own gate.
-5. Runs the generators and stages everything.
+   that was already stale stays for its own gate. A fingerprint computed over
+   several files, such as the sources of the Windows navigation DLL, follows too.
+5. Runs the generators, lowers the ratchets whose counts fell (one that rose stops
+   the run), and stages everything.
+
+After the last group, `npm run record:check-scans -- --moved-since=<commit before
+the first group>` records what the checks read at the new places.
 
 ## When a replay stops
 
 - **« found 0 times, expected once »**: the line changed on `dev`. Read it, then
-  correct the entry of `<group>.edits.json`.
+  correct the entry of `<group>.edits.json`. A file another branch may remove first
+  is marked `mayBeGone`, and `names` in `groups.json` gives the folder names a
+  rename may change.
 - **« both go to »** or **« both exist »**: a branch added a file under a name the
   map already gives. Add an exact row for it.
 - **A check is red afterwards**: a name was built in a way no rule follows. Fix it
