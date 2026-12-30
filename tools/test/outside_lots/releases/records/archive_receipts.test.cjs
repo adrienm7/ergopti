@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/archive_receipts.test.cjs
+// tools/test/outside_lots/releases/records/archive_receipts.test.cjs
 
 /**
  * ==============================================================================
@@ -19,12 +19,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const vm = require('node:vm');
-const repoPaths = require('../../../lib/repo-paths.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 const {
 	readArchiveCount,
 	readFollowupCounts,
 	readSourceCounts
-} = require('../../linux-updater-archive-evidence.cjs');
+} = require('../../../linux-updater-archive-evidence.cjs');
 
 const TOOL = repoPaths.abs('tools', 'test', 'linux-updater-archive-evidence.cjs');
 const ARCHIVE =

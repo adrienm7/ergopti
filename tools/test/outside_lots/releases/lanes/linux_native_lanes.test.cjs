@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/linux_native_lanes.test.cjs
+// tools/test/outside_lots/releases/lanes/linux_native_lanes.test.cjs
 
 /**
  * ==============================================================================
@@ -19,13 +19,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, sha256 } = require('../support/native_run_world.cjs');
-const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
+const { ROOT, sha256 } = require('../../support/native_run_world.cjs');
+const { HANG_BOUND_MS } = require('../../../lib/hang-bound.cjs');
 
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const HARDWARE = path.join(DRIVER, 'tests/hardware');
 const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
-const tool = (name) => require.resolve(`../../${name}.cjs`);
+const tool = (name) => require.resolve(`../../../${name}.cjs`);
 const linux = (name, act) => test(name, { skip: process.platform !== 'linux' }, act);
 
 /** Calls a lane with doubles for its programs and its two outputs. */

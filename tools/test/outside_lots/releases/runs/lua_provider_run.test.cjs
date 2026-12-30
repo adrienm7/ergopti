@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/lua_provider_run.test.cjs
+// tools/test/outside_lots/releases/runs/lua_provider_run.test.cjs
 
 /**
  * ==============================================================================
@@ -19,9 +19,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ELF, ROOT, movedPlaces, program, sha256 } = require('../support/native_run_world.cjs');
+const { ELF, ROOT, movedPlaces, program, sha256 } = require('../../support/native_run_world.cjs');
 
-const PROVIDER = require.resolve('../../prepare-linux-lua54-native-provider.cjs');
+const PROVIDER = require.resolve('../../../prepare-linux-lua54-native-provider.cjs');
 const provider = require(PROVIDER);
 const COMMIT = '2621884230c9072ad77f7379609b74c9d6dbeb86';
 const TREE = '016c13e960e1776898fd49322f70e2e849339ad1';

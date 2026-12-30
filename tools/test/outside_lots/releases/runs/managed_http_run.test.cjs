@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/managed_http_run.test.cjs
+// tools/test/outside_lots/releases/runs/managed_http_run.test.cjs
 
 /**
  * ==============================================================================
@@ -28,9 +28,9 @@ const {
 	moving,
 	program,
 	sha256
-} = require('../support/native_run_world.cjs');
+} = require('../../support/native_run_world.cjs');
 
-const RUNNER = require.resolve('../../run-linux-managed-http-native.cjs');
+const RUNNER = require.resolve('../../../run-linux-managed-http-native.cjs');
 const HEAD = 'a'.repeat(40);
 const PID = 4242;
 const FACTS = {

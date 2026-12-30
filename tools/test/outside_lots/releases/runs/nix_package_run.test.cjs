@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/nix_package_run.test.cjs
+// tools/test/outside_lots/releases/runs/nix_package_run.test.cjs
 
 /**
  * ==============================================================================
@@ -19,11 +19,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const world = require('../support/native_run_world.cjs');
+const world = require('../../support/native_run_world.cjs');
 const { ROOT, atTheEnd, changingOnce, inWorld, linked, movedPlaces, program, sha256 } = world;
-const repoPaths = require('../../../lib/repo-paths.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 
-const RUNNER = require.resolve('../../run-linux-nix-native.cjs');
+const RUNNER = require.resolve('../../../run-linux-nix-native.cjs');
 const { COMMAND, HELP, LABELS, SUMMARY } = require(RUNNER);
 const HEAD = 'a'.repeat(40);
 const PROBE = 'tools/test/fixtures/linux-nix-installed-runtime.lua';

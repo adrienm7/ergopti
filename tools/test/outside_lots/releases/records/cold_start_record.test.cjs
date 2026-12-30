@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/cold_start_record.test.cjs
+// tools/test/outside_lots/releases/records/cold_start_record.test.cjs
 
 /**
  * ==============================================================================
@@ -22,9 +22,9 @@ const {
 	verifyColdBootstrap,
 	verifyColdBootstrapRecords,
 	verifyMacCells
-} = require('../../desktop-ci-evidence.cjs');
-const repoPaths = require('../../../lib/repo-paths.cjs');
-const roles = require('../../../ci/verdicts/macos-stage-roles.cjs');
+} = require('../../../desktop-ci-evidence.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
+const roles = require('../../../../ci/verdicts/macos-stage-roles.cjs');
 const {
 	ABSENT,
 	SHA,
@@ -32,7 +32,7 @@ const {
 	digestOf,
 	refusesEach,
 	sha256
-} = require('../support/evidence_records.cjs');
+} = require('../../support/evidence_records.cjs');
 
 const HIDDEN = [
 	'/Library/Frameworks/Python.framework/Versions/Current/bin/python3',

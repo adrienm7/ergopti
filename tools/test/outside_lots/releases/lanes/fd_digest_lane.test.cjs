@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/fd_digest_lane.test.cjs
+// tools/test/outside_lots/releases/lanes/fd_digest_lane.test.cjs
 
 /**
  * ==============================================================================
@@ -19,9 +19,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, sha256 } = require('../support/native_run_world.cjs');
+const { ROOT, sha256 } = require('../../support/native_run_world.cjs');
 
-const RUNNER = require.resolve('../../run-linux-fd-sha256-native.cjs');
+const RUNNER = require.resolve('../../../run-linux-fd-sha256-native.cjs');
 const HARDWARE = 'apps/ergoptia/src/linux/tests/hardware';
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const PASSED = [

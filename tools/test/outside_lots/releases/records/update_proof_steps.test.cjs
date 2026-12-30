@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/update_proof_steps.test.cjs
+// tools/test/outside_lots/releases/records/update_proof_steps.test.cjs
 
 /**
  * ==============================================================================
@@ -19,9 +19,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { partitionRecords, readRecords } = require('../../lib/macos-launch-records.cjs');
+const { partitionRecords, readRecords } = require('../../../lib/macos-launch-records.cjs');
 
-const PROOF = require.resolve('../../lib/update-proof.cjs');
+const PROOF = require.resolve('../../../lib/update-proof.cjs');
 
 /** Loads the shared checks with this answer in place of Python. */
 function checksWith(answer) {
@@ -124,7 +124,7 @@ test('each kind of Mac judges the records its own cells left', () => {
 });
 
 test('the engine of the installed application is the one users start', () => {
-	const { INSTALLED_ENGINE } = require('../../lib/installed-macos-engine.cjs');
+	const { INSTALLED_ENGINE } = require('../../../lib/installed-macos-engine.cjs');
 	assert.match(
 		INSTALLED_ENGINE,
 		/^\/Applications\/[^/]+\.app\/Contents\/Frameworks\/[^/]+\.app\/Contents\/MacOS\/[^/]+$/

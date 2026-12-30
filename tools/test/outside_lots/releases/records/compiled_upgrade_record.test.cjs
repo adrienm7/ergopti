@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/compiled_upgrade_record.test.cjs
+// tools/test/outside_lots/releases/records/compiled_upgrade_record.test.cjs
 
 /**
  * ==============================================================================
@@ -18,8 +18,8 @@ const {
 	verifyFullSave,
 	verifyInstalledUserBoundary,
 	verifyUpgrade
-} = require('../../compiled-upgrade-contract.cjs');
-const { verifyWindowsStartup } = require('../../desktop-ci-evidence.cjs');
+} = require('../../../compiled-upgrade-contract.cjs');
+const { verifyWindowsStartup } = require('../../../desktop-ci-evidence.cjs');
 const {
 	ABSENT,
 	PACKAGE,
@@ -29,7 +29,7 @@ const {
 	refusesEach,
 	upgrade,
 	upgradedLaunch
-} = require('../support/evidence_records.cjs');
+} = require('../../support/evidence_records.cjs');
 
 const SCHEMA = prior.config_schema_version + 1;
 const OTHER = '7'.repeat(64);

@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/updater_temporary_run.test.cjs
+// tools/test/outside_lots/releases/runs/updater_temporary_run.test.cjs
 
 /**
  * ==============================================================================
@@ -32,12 +32,12 @@ const {
 	moving,
 	program,
 	sha256
-} = require('../support/native_run_world.cjs');
-const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
-const { payloadInventory } = require('../../run-linux-updater-archive-native.cjs');
-const provider = require('../../prepare-linux-lua54-native-provider.cjs');
+} = require('../../support/native_run_world.cjs');
+const { bashExecutable } = require('../../../../lib/host/git-bash.cjs');
+const { payloadInventory } = require('../../../run-linux-updater-archive-native.cjs');
+const provider = require('../../../prepare-linux-lua54-native-provider.cjs');
 
-const RUNNER = require.resolve('../../run-linux-updater-temp-native.cjs');
+const RUNNER = require.resolve('../../../run-linux-updater-temp-native.cjs');
 const CANONICAL = '/var/tmp/ergopti-cloud-validation';
 const HEAD = 'a'.repeat(40);
 const DRIVER = 'apps/ergoptia/src/linux';
@@ -923,7 +923,7 @@ linux('the run is the one of its own repository, by default', async () => {
 });
 
 linux('the shell, the compiler and the modules named are ones that exist', async () => {
-	const host = require('../../../lib/host/git-bash.cjs');
+	const host = require('../../../../lib/host/git-bash.cjs');
 	const real = host.bashExecutable;
 	try {
 		for (const [shell, reason = REFUSED] of WRONG_SHELLS)

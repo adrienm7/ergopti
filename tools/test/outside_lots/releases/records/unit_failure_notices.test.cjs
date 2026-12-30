@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/unit_failure_notices.test.cjs
+// tools/test/outside_lots/releases/records/unit_failure_notices.test.cjs
 
 /**
  * ==============================================================================
@@ -20,7 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const TOOL = require.resolve('../../linux-unit-failure-excerpt.cjs');
+const TOOL = require.resolve('../../../linux-unit-failure-excerpt.cjs');
 const { annotations, failures } = require(TOOL);
 const RULE = '='.repeat(40);
 const TITLE = '::notice title=linux-lua failed case::';

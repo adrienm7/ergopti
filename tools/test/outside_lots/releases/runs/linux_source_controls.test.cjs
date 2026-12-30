@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/linux_source_controls.test.cjs
+// tools/test/outside_lots/releases/runs/linux_source_controls.test.cjs
 
 /**
  * ==============================================================================
@@ -18,10 +18,16 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, inWorld, movedPlaces, program, sha256 } = require('../support/native_run_world.cjs');
-const host = require('../../../lib/host/git-bash.cjs');
+const {
+	ROOT,
+	inWorld,
+	movedPlaces,
+	program,
+	sha256
+} = require('../../support/native_run_world.cjs');
+const host = require('../../../../lib/host/git-bash.cjs');
 
-const RUNNER = require.resolve('../../run-linux-archive-source-controls.cjs');
+const RUNNER = require.resolve('../../../run-linux-archive-source-controls.cjs');
 const { receipt } = require(RUNNER);
 const OWNER = 'tools/build/stage-linux-network-runtime.py';
 const WORKER = 'tools/test/run-linux-managed-http-phase.py';

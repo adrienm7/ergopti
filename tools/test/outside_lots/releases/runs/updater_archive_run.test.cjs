@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/updater_archive_run.test.cjs
+// tools/test/outside_lots/releases/runs/updater_archive_run.test.cjs
 
 /**
  * ==============================================================================
@@ -31,10 +31,10 @@ const {
 	moving,
 	program,
 	sha256
-} = require('../support/native_run_world.cjs');
-const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
+} = require('../../support/native_run_world.cjs');
+const { bashExecutable } = require('../../../../lib/host/git-bash.cjs');
 
-const RUNNER = require.resolve('../../run-linux-updater-archive-native.cjs');
+const RUNNER = require.resolve('../../../run-linux-updater-archive-native.cjs');
 const HEAD = 'a'.repeat(40);
 const BUILDER = 'tools/build/build-linux-driver.sh';
 const HARDWARE = 'apps/ergoptia/src/linux/tests/hardware';
@@ -797,7 +797,7 @@ linux('the run is the one of its own repository, by default', async () => {
 });
 
 linux('the shell of the build is a program found by an absolute path', async () => {
-	const host = require('../../../lib/host/git-bash.cjs');
+	const host = require('../../../../lib/host/git-bash.cjs');
 	const real = host.bashExecutable;
 	try {
 		for (const [shell, refusal] of WRONG_SHELLS)

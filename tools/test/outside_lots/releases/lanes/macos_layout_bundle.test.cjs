@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/macos_layout_bundle.test.cjs
+// tools/test/outside_lots/releases/lanes/macos_layout_bundle.test.cjs
 
 /**
  * ==============================================================================
@@ -21,7 +21,7 @@ const path = require('node:path');
 const { test } = require('node:test');
 const zlib = require('node:zlib');
 
-const TOOL = require.resolve('../../macos-layout-bundle-native.cjs');
+const TOOL = require.resolve('../../../macos-layout-bundle-native.cjs');
 const { build, iconPng, plan, MODIFIER_BITS } = require(TOOL);
 
 /** Calls the command in this process, on what it takes for a Mac. */

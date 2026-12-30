@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/desktop_launch_record.test.cjs
+// tools/test/outside_lots/releases/records/desktop_launch_record.test.cjs
 
 /**
  * ==============================================================================
@@ -17,7 +17,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const roles = require('../../../ci/verdicts/macos-stage-roles.cjs');
+const roles = require('../../../../ci/verdicts/macos-stage-roles.cjs');
 const {
 	currentSchemaVersion,
 	readColdBootstrapEvidence,
@@ -32,7 +32,7 @@ const {
 	verifyGuardianRecords,
 	verifyMacCells,
 	verifyWindowsStartup
-} = require('../../desktop-ci-evidence.cjs');
+} = require('../../../desktop-ci-evidence.cjs');
 const {
 	ABSENT,
 	EXECUTABLE,
@@ -47,7 +47,7 @@ const {
 	timer,
 	upgrade,
 	windowsStartup
-} = require('../support/evidence_records.cjs');
+} = require('../../support/evidence_records.cjs');
 
 const OTHER = '7'.repeat(64);
 

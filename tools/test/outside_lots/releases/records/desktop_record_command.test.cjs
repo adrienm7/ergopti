@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/desktop_record_command.test.cjs
+// tools/test/outside_lots/releases/records/desktop_record_command.test.cjs
 
 /**
  * ==============================================================================
@@ -18,9 +18,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../lib/repo-paths.cjs');
-const roles = require('../../../ci/verdicts/macos-stage-roles.cjs');
-const { currentSchemaVersion } = require('../../desktop-ci-evidence.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
+const roles = require('../../../../ci/verdicts/macos-stage-roles.cjs');
+const { currentSchemaVersion } = require('../../../desktop-ci-evidence.cjs');
 const {
 	PACKAGE,
 	SHA,
@@ -29,7 +29,7 @@ const {
 	timer,
 	upgrade,
 	windowsStartup
-} = require('../support/evidence_records.cjs');
+} = require('../../support/evidence_records.cjs');
 
 const TOOL = repoPaths.abs('tools', 'test', 'desktop-ci-evidence.cjs');
 

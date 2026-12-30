@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/linux_lane_record.test.cjs
+// tools/test/outside_lots/releases/records/linux_lane_record.test.cjs
 
 /**
  * ==============================================================================
@@ -18,13 +18,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../lib/repo-paths.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 const {
 	recordScopedOut,
 	validateManifest,
 	verifyAggregate
-} = require('../../linux-ci-evidence.cjs');
-const { ABSENT, SHA, changed } = require('../support/evidence_records.cjs');
+} = require('../../../linux-ci-evidence.cjs');
+const { ABSENT, SHA, changed } = require('../../support/evidence_records.cjs');
 
 const TOOL = repoPaths.abs('tools', 'test', 'linux-ci-evidence.cjs');
 

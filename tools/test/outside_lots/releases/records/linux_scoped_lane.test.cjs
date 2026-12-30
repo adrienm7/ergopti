@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/linux_scoped_lane.test.cjs
+// tools/test/outside_lots/releases/records/linux_scoped_lane.test.cjs
 
 /**
  * ==============================================================================
@@ -18,12 +18,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../lib/repo-paths.cjs');
-const { create } = require('../../../ci/release/publication-plan.cjs');
-const { loadPlan, lotsOfRun } = require('../../../ci/scope/linux-install-matrix.cjs');
-const UnitScope = require('../../../ci/scope/unit-scope.cjs');
-const { verifyAggregate } = require('../../linux-ci-evidence.cjs');
-const { SHA, changed } = require('../support/evidence_records.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
+const { create } = require('../../../../ci/release/publication-plan.cjs');
+const { loadPlan, lotsOfRun } = require('../../../../ci/scope/linux-install-matrix.cjs');
+const UnitScope = require('../../../../ci/scope/unit-scope.cjs');
+const { verifyAggregate } = require('../../../linux-ci-evidence.cjs');
+const { SHA, changed } = require('../../support/evidence_records.cjs');
 
 const [RUN, LEFT] = UnitScope.everyRow('linux');
 const install = loadPlan(repoPaths.REPO_ROOT);

@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/managed_http_tools.test.cjs
+// tools/test/outside_lots/releases/runs/managed_http_tools.test.cjs
 
 /**
  * ==============================================================================
@@ -18,9 +18,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, program, sha256 } = require('../support/native_run_world.cjs');
+const { ROOT, program, sha256 } = require('../../support/native_run_world.cjs');
 
-const TOOL = require.resolve('../../linux-managed-http-evidence.cjs');
+const TOOL = require.resolve('../../../linux-managed-http-evidence.cjs');
 const Evidence = require(TOOL);
 const REFUSED = { message: 'Managed HTTP evidence refused.' };
 const HEAD = 'a'.repeat(40);

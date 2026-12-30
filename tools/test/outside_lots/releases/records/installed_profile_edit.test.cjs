@@ -1,4 +1,4 @@
-// tools/test/outside_lots/releases/installed_profile_edit.test.cjs
+// tools/test/outside_lots/releases/records/installed_profile_edit.test.cjs
 
 /**
  * ==============================================================================
@@ -19,14 +19,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../lib/repo-paths.cjs');
+const repoPaths = require('../../../../lib/repo-paths.cjs');
 const {
 	inspectNativePriorProfile,
 	inspectSavedProfile,
 	prepareInstalledUserProfile
-} = require('../../compiled-upgrade-contract.cjs');
-const { currentSchemaVersion } = require('../../desktop-ci-evidence.cjs');
-const { prior, sha256 } = require('../support/evidence_records.cjs');
+} = require('../../../compiled-upgrade-contract.cjs');
+const { currentSchemaVersion } = require('../../../desktop-ci-evidence.cjs');
+const { prior, sha256 } = require('../../support/evidence_records.cjs');
 
 const SCHEMA = prior.config_schema_version;
 const HEADER = `[_meta]\nschema_version = ${SCHEMA}\n\n`;
