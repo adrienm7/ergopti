@@ -241,12 +241,13 @@ public class Clavier
 	private void load() {
 		SharedPreferences p = Store.prefs(this);
 		String id = physical.layout(PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT)));
-		if (dirty || layout == null || !id.equals(layout.id)) {
+		// An application that goes without hotstrings may give way to one that says nothing of them.
+		boolean off = PerApp.off(p, app, PerApp.HOT);
+		if (dirty || off != hotless || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
 			if (way != null) way.clear();
 			way = null;
-			boolean off = PerApp.off(p, app, PerApp.HOT);
 			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this);
 			hotless = off;
 			lessons = null;
