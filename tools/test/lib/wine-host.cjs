@@ -34,7 +34,8 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
-const { spawn, spawnSync } = require('node:child_process');
+const { execFile, spawn, spawnSync } = require('node:child_process');
+const { promisify } = require('node:util');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -77,6 +78,8 @@ const OWN_DESKTOP = [
 	['HKCU\\Software\\Wine\\Explorer', '/v', 'Desktop', '/d', 'Default'],
 	['HKCU\\Software\\Wine\\Explorer\\Desktops', '/v', 'Default', '/d', SCREEN]
 ];
+
+const execFileLater = promisify(execFile);
 
 /**
  * Reads the AutoHotkey runtime the Windows CI and releases use.
@@ -230,16 +233,18 @@ while ctypes.cast(event, ctypes.POINTER(ctypes.c_int))[0] != MAP_NOTIFY:
     x.XNextEvent(display, event)`;
 
 /**
- * Shows a desktop before any program uses it. The first program opened it otherwise,
+ * What shows a desktop before any program uses it. The first program opened it otherwise,
  * and those that started with it died on a window that was not there yet, or hung.
  * @param {{env: NodeJS.ProcessEnv}} desktop The desktop.
+ * @returns {[string, string[], object]} The command, its arguments and its options.
  */
-function showDesktop({ env }) {
+function desktopShower({ env }) {
 	const seconds = String(DISPLAY_TIMEOUT_MS / 1000);
-	must('python3', ['-c', SHOW_DESKTOP, seconds, `/desktop=Default,${SCREEN}`], {
-		env,
-		timeout: WINEBOOT_TIMEOUT_MS
-	});
+	return [
+		'python3',
+		['-c', SHOW_DESKTOP, seconds, `/desktop=Default,${SCREEN}`],
+		{ env, timeout: WINEBOOT_TIMEOUT_MS }
+	];
 }
 
 /**
@@ -406,8 +411,9 @@ function removeDeadSessions(sessions) {
  * Opens disposable Wine desktops.
  * @param {number} count How many.
  * @returns {{root: string, ahk: string, desktops: {env: NodeJS.ProcessEnv, temp: string}[],
- *   stop: (desktop: object) => void, dispose: () => void}} The session. stop()
- *   ends every process of one desktop, which stays usable.
+ *   kill: (desktop: object) => void, stop: (desktop: object) => Promise<void>,
+ *   dispose: () => void}} The session. kill() ends every process of one desktop,
+ *   stop() makes it usable again too.
  */
 function openSession(count) {
 	const reason = unavailable();
@@ -422,9 +428,11 @@ function openSession(count) {
 		// Exits 1 when the prefix has no server left, which is the wanted state.
 		spawnSync(wineServer(), ['--kill'], { env: desktop.env, stdio: 'ignore' });
 	};
-	const stop = (desktop) => {
+	// Over a second, during which the other desktops go on: a runner that waited here
+	// left four of them half the time they had.
+	const stop = async (desktop) => {
 		kill(desktop);
-		showDesktop(desktop);
+		await execFileLater(...desktopShower(desktop));
 	};
 	const dispose = () => {
 		for (const desktop of desktops) kill(desktop);
@@ -447,13 +455,13 @@ function openSession(count) {
 			desktops.push({ index, env: desktopEnv(prefix, display) });
 			for (const value of OWN_DESKTOP) addRegistryValue(desktops[index], value);
 			desktops[index].temp = shortenTemp(desktops[index]);
-			showDesktop(desktops[index]);
+			must(...desktopShower(desktops[index]));
 		}
 	} catch (error) {
 		dispose();
 		throw error;
 	}
-	return { root, ahk: path.join(root, INTERPRETER), desktops, stop, dispose };
+	return { root, ahk: path.join(root, INTERPRETER), desktops, kill, stop, dispose };
 }
 
 /**

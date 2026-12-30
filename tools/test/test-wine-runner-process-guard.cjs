@@ -16,6 +16,7 @@ const wine = require('./lib/wine-host.cjs');
 const OPENING_S = 10;
 const LOSS_S = 2;
 const TOGETHER_MS = 60000;
+const TURN_MS = 10;
 
 assert.equal(process.platform, 'linux', 'The /proc Wine admission guard requires Linux.');
 const source = fs.readFileSync(path.join(__dirname, 'run-ahk-under-wine.sh'), 'utf8');
@@ -122,8 +123,7 @@ try {
 }
 
 // A test that compares a path below TEMP must meet the short form a hosted Windows uses.
-const missing = wine.unavailable();
-if (missing === null) {
+async function desktopChecks() {
 	const session = wine.openSession(1);
 	try {
 		const [desktop] = session.desktops;
@@ -171,7 +171,11 @@ ExitApp()`
 			shown,
 			'#SingleInstance Off\nMain := Gui(), Main.Show("w120 h60 NA"), FileAppend("shown ", "*"), ExitApp()'
 		);
-		session.stop(desktop);
+		let turns = 0;
+		const turning = setInterval(() => (turns += 1), TURN_MS);
+		await session.stop(desktop);
+		clearInterval(turning);
+		assert.ok(turns > 0, 'the other desktops go on while one restarts');
 		const together = `for n in 1 2 3; do wine '${session.ahk}' '${shown}' & done; wait`;
 		const said = spawnSync('/bin/sh', ['-c', together], {
 			env: desktop.env,
@@ -183,4 +187,12 @@ ExitApp()`
 	} finally {
 		session.dispose();
 	}
-} else console.log(`Wine desktop: not tried here (${missing})`);
+}
+
+const missing = wine.unavailable();
+if (missing === null)
+	desktopChecks().catch((error) => {
+		console.error(error);
+		process.exitCode = 1;
+	});
+else console.log(`Wine desktop: not tried here (${missing})`);
