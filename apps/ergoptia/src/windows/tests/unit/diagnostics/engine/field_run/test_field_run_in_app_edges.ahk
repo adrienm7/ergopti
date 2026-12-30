@@ -122,7 +122,9 @@ _FRIA_Owner(Body) {
 _FRIA_Developer(Root) {
 	global _FieldRun, _DriverDir
 	AssertEqual("The field run runs only in developer source mode.", _LXO_Message(() => FieldRun_Start("", 0)))
-	Steps := Root . "\" . StrReplace(_FRI_Spec()["steps_file"]["windows"], "/", "\")
+	Steps := Root . "\apps\" . StrReplace(SubStr(_FRI_Spec()["steps_file"]["windows"], 6), "/", "\")
+	AssertEqual("The field run steps could not be read: " . Steps, _LXO_Message(() => FieldRun_Start(Root, 0)),
+		"a missing file is told by its Windows path")
 	SplitPath(Steps, , &StepsDir)
 	DirCreate(StepsDir)
 	FileCopy(_DriverDir . "\diagnostics\data\field_run_steps.json", Steps)
