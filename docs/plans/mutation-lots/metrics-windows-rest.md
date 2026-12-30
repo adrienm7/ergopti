@@ -43,10 +43,12 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
     later cleaning: what was purged stayed on the disk, with an error at each retry.
   - A history file rewritten in place and longer than before (a synchronization tool, a
     restored copy) was read as an append: rows counted twice, others never. The reader now
-    keeps a digest of the last 4 KB it read. Its image has a new version, so the first
+    keeps a digest of the last 6 KB it read. Its image has a new version, so the first
     dashboard after the update rebuilds it once. A change further back that leaves these
-    4 KB as they were, at the same place, is not seen. The Linux importer compares the
+    6 KB as they were, at the same place, is not seen. The Linux importer compares the
     whole part it read.
+    The 194 mutants of the lines this changed, five files of which three are in `reader/`,
+    are all killed: 192 in one run, two by tests written after it and tried by hand.
 - "AES refused" in `test_transfer_steps.ahk`: the test drew its salt, and a wrong key
   passes the padding of AES-CBC about once in 250 draws, which gives the empty answer
   that was seen. The fixed salt of `90d0db9680` ended it. With that salt it did not come
