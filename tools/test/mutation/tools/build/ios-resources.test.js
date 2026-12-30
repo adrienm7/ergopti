@@ -28,7 +28,7 @@ import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 const PACK = pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href;
 const { writeLayout } = await import(PACK);
 const TOUCH = path.join('packages', 'features/touch-keyboard');
-const [IOS, ANDROID] = ['ergoptia.ios', 'ergoptia.android'];
+const [IOS, ANDROID, COMMON] = ['ergoptia.ios', 'ergoptia.android', 'ergoptia.shared'];
 const OUT = `${IOS}/out`;
 const CARRIED = `${OUT}/carried`;
 
@@ -99,6 +99,10 @@ function plant(box, { rows, skipped, shared }) {
 	box.plant('keyboard.package/catalog/common/wrap_symbols/wrap_symbols.json', { groups: [group] });
 	box.plant(`${ANDROID}/tools/layout-pack.mjs`, `export * from ${JSON.stringify(PACK)};\n`);
 	box.plant('hotstrings.catalog/common/magic_key_space.json', '"spaces"');
+	box.plant(
+		`${COMMON}/core/timing/data/constants.toml`,
+		stringify({ hotstrings: { shifted_signs_per_trigger: 3, other: 1 } })
+	);
 	box.plant(`${TOUCH}/tests/android/unit/case.json`, 'a case');
 	box.plant('dictionary.package/tests/common/unit/learned_vectors.json', 'learned');
 	for (const id of ['ergopti', 'ergol', 'optimot'])
@@ -161,9 +165,18 @@ test('all that the keyboard carries is written, and what an earlier build left i
 	assert.deepEqual(out, [`${ROWS.length} settings, 2 vocabularies.`]);
 	assert.deepEqual(fs.readdirSync(box.at(CARRIED)).sort(), [
 		...['boards.json', 'clipboard.json', 'emoji-license.txt', 'emoji-list.txt', 'emoji-words.txt'],
-		...['emoji.json', 'families.json', 'hotstrings', 'index.json', 'layouts'],
+		...[
+			'emoji.json',
+			'families.json',
+			'hotstring_limits.json',
+			'hotstrings',
+			'index.json',
+			'layouts'
+		],
 		...['magic_key_space.json', 'mail.json', 'scores.tsv', 'settings.json', 'words', 'wraps.json']
 	]);
+	// The engine's limit alone, out of the constants of every system.
+	assert.deepEqual(box.json(`${CARRIED}/hotstring_limits.json`), { shifted_signs_per_trigger: 3 });
 	assert.deepEqual(box.json(`${CARRIED}/wraps.json`), {
 		groups: [{ name: 'quotes', pairs: [['«', '»']] }]
 	});
