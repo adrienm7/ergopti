@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/core/fs/adapters/ledger_scrub.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/fs/adapters/ledger/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.macos}/vendor/{karabiner-elements,remap-runtime}/manifest.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/platform/system/test_vendor_manifests.lua"]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{packages}/core/ergopti-core/src/linux/index.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/text/test_shared_core_sums.lua"]
+		},
+		{
+			"lane": "windows",
+			"mutate": ["{packages}/core/ergopti-core/src/windows/index.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/core/text/test_shared_core_sums.ahk"]
+		},
+		{
+			"lane": "go",
+			"mutate": ["{tools}/mutation/go/*.go", "!**/*_test.go"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{packages}/core/ergopti-core/src/windows/index.ahk",
+			"source": "Bytes := Buffer(Length + 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "One spare byte after the text: the core is given the length apart, and never reads past it."
+		}
+	]
+}
