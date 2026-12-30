@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const vm = require('node:vm');
+const { redLines } = require('../optitest/src/run_report.cjs');
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-hs274-receipts-'));
 const runner = 'run-hs274-diagnostics-tests.cjs';
@@ -118,25 +118,13 @@ healthy('independent compiler output');
 	return result;
 }
 
-/** Executes the actual outer failure formatter; only artifact retention is inert. */
+/** What the runner prints of this red. */
 function preview(result) {
-	const source = fs.readFileSync(path.join(__dirname, 'run-js-suite.cjs'), 'utf8');
-	const start = source.indexOf('function reportFailure(');
-	const end = source.indexOf('/** Preserve returned text', start);
-	assert.ok(start > 0 && end > start, 'the real bounded outer formatter is present');
-	const output = [];
-	vm.runInNewContext(source.slice(start, end) + '\nreportFailure(received, 1);', {
-		received: {
-			...result,
-			name: 'Independent HS-274 aggregate',
-			repro: 'owned fixture',
-			errorCode: result.error?.code
-		},
-		process: { env: {} },
-		console: { log: (value) => output.push(value) },
-		retainFailure() {}
-	});
-	return output.join('\n');
+	return redLines({
+		...result,
+		check: { name: 'Independent HS-274 aggregate', repro: 'owned fixture' },
+		errorCode: result.error?.code ?? null
+	}).join('\n');
 }
 
 function receipt(result) {

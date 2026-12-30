@@ -27,9 +27,9 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-scans.cjs'),
 	repoPaths.rel('tools', 'optitest', 'package.json'),
-	...['coverage', 'identity', 'job_slots'].map((name) =>
-		repoPaths.rel('tools', 'optitest', 'src', `${name}.cjs`)
-	),
+	...fs
+		.readdirSync(repoPaths.abs('tools', 'optitest', 'src'))
+		.map((name) => repoPaths.rel('tools', 'optitest', 'src', name)),
 	repoPaths.rel('tools.test', 'lib/check-sources.cjs'),
 	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs'),
 	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),

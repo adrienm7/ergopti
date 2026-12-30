@@ -4,8 +4,7 @@
  * ==============================================================================
  * MODULE: Guard Of The Files The JS Checks Read Units
  * DESCRIPTION:
- * A check that reads a file no selection runs it for is refused. These hold what is
- * watched, what is judged and what the refusal says.
+ * The guard of the check runner asks the record of this repository, then its planner.
  * ==============================================================================
  */
 
@@ -41,46 +40,15 @@ function planner(t, select) {
 	t.after(() => delete require.cache[PLANNER]);
 }
 
-test('the checkout is this one and the one whose packages it links', (t) => {
-	const real = t.mock.method(fs, 'realpathSync', () => path.join('main', 'node_modules'));
-	const exists = t.mock.method(fs, 'existsSync', () => true);
-	assert.deepEqual(Guard.checkouts(), [REPO_ROOT, 'main']);
-	assert.deepEqual(real.mock.calls[0].arguments, [path.join(REPO_ROOT, 'node_modules')]);
-	exists.mock.mockImplementation(() => false);
-	assert.deepEqual(Guard.checkouts(), [REPO_ROOT]);
-});
-
 test('a watched process knows the folders of the repository', () => {
 	const environment = Guard.watchedEnvironment('here');
 	assert.equal(environment[FOLDER_VARIABLE], 'here');
 	assert.equal(environment[ROOTS_VARIABLE], Guard.checkouts().join(path.delimiter));
 });
 
-test('Git lists the tracked files, and the others when asked', () => {
+test('Git lists the files of this repository', () => {
 	assert.ok(Guard.trackedFiles().has('package.json'));
-	assert.equal(Guard.trackedFiles().has(''), false);
-	assert.ok(Guard.trackedFiles(['--others', '--cached']).has('package.json'));
 	assert.equal(Guard.trackedFiles(['--others']).has('package.json'), false);
-	assert.equal(Guard.isRead('a/package.json'), false);
-	assert.equal(Guard.isRead('a/package.jsonc'), true);
-});
-
-test('only the tracked files that would not run the check are omitted, the first five', () => {
-	const files = ['own.cjs', 'package.json', 'untracked', 'known', 'a', 'b', 'c', 'd', 'e', 'f'];
-	const asked = [];
-	const omitted = (names) =>
-		Guard.omittedReads({ id: 'x', args: ['own.cjs'] }, names, {
-			tracked: new Set(files.filter((file) => file !== 'untracked')),
-			selects: (check, file) => {
-				asked.push([check.id, file]);
-				return file === 'known';
-			}
-		});
-	assert.deepEqual(omitted(files), ['a', 'b', 'c', 'd', 'e']);
-	assert.deepEqual(asked[0], ['x', 'known']);
-	assert.equal(asked.length, 6, 'the refusal needs no more');
-	assert.deepEqual(omitted(['a']), ['a']);
-	assert.deepEqual(omitted(['known']), []);
 });
 
 test('a guard judges on Linux alone, where the record is made', () => {

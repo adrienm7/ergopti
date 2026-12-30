@@ -1,11 +1,10 @@
-// tools/test/lib/js-suite-spawn.cjs
+// src/command.cjs
 
 /**
  * ==============================================================================
- * MODULE: JS Suite Spawn Plan
+ * MODULE: Command Of A Check
  * DESCRIPTION:
- * Maps one inventory check to the program, arguments and shell mode the JS
- * suite runner hands to spawnSync.
+ * Maps a check to the program, the arguments and the shell mode that start it.
  *
  * FEATURES & RATIONALE:
  * 1. "$NODE_EXECUTABLE" runs the current Node binary directly, without a
@@ -22,7 +21,7 @@
 const SHELL_COMMANDS = new Set(['node', 'npm']);
 
 /**
- * Return the spawnSync program, arguments and shell flag for one check.
+ * Return the program, arguments and shell flag for one check.
  * @param {{cmd: string, args: string[]}} check Inventory check.
  * @param {string} nodeExecutable Absolute path of the running Node binary.
  * @returns {{command: string, args: string[], shell: boolean}}

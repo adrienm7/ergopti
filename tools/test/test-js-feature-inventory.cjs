@@ -8,21 +8,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
-const { loadInventory, selectFeature } = require('./lib/js-feature-inventory.cjs');
+const { dispatch } = require('./fixtures/js-suite-dispatch.cjs');
+const Inventory = require('./lib/js-feature-inventory.cjs');
 
+const { loadInventory, selectFeature } = Inventory;
 const ROOT = path.resolve(__dirname, '../..');
-// Modules the runner loads for real in these fixtures.
-const RUNNER_IMPORTS = [
-	'path',
-	'node:fs',
-	'node:os',
-	'./lib/js-suite-spawn.cjs',
-	'./lib/host-capabilities.cjs',
-	'./lib/bound-measurements.cjs',
-	'./lib/job-slots.cjs',
-	'./lib/unit-durations.cjs',
-	'./lib/read-guard.cjs'
-];
 const inventory = loadInventory(ROOT);
 for (const platform of ['win32', 'linux', 'darwin']) {
 	const selected = selectFeature(inventory, null, platform);
@@ -314,75 +304,25 @@ try {
 	assert.throws(() => loadInventory(fixtureRoot));
 	writeFixtures();
 
-	const source = fs.readFileSync(path.join(__dirname, 'run-js-suite.cjs'), 'utf8');
+	/** The real entry point over the fixture's inventory, and what it would start. */
 	function run(arguments_, platform = 'linux') {
-		const stopped = {};
-		const calls = [];
-		const hostGuards = [];
-		const output = [];
-		const timingRoot = fs.mkdtempSync(path.join(temporaryRoot, 'run-'));
-		let exitCode;
-		let error;
-		let clock = 0;
-		try {
-			vm.runInNewContext(source, {
-				__dirname,
-				require(name) {
-					if (name === './lib/js-feature-inventory.cjs')
-						return {
-							loadInventory(root) {
-								assert.equal(root, ROOT);
-								return loadInventory(fixtureRoot);
-							},
-							selectFeature
-						};
-					if (name === 'child_process')
-						return {
-							spawnSync(cmd, args) {
-								calls.push({ cmd, args: [...args] });
-								return { status: 0 };
-							}
-						};
-					if (name === 'node:perf_hooks') return { performance: { now: () => ++clock } };
-					if (name === './lib/host-toolchain.cjs')
-						return { requireCiEquivalentHost: (entry) => hostGuards.push(entry) };
-					// The runner strips a hook's repository variables first; the fixture's
-					// process is synthetic, so there is nothing to strip.
-					if (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };
-					assert.ok(RUNNER_IMPORTS.includes(name), `unexpected import ${name}`);
-					return require(name);
-				},
-				console: { log: (value) => output.push(String(value)) },
-				process: {
-					argv: ['node', 'run-js-suite.cjs', ...arguments_],
-					platform,
-					arch: process.arch,
-					version: process.version,
-					execPath: process.execPath,
-					env: {
-						RUNNER_TEMP: timingRoot,
-						GITHUB_SHA: 'a'.repeat(40),
-						GITHUB_RUN_ID: '123',
-						GITHUB_RUN_ATTEMPT: '2'
-					},
-					exit(code) {
-						exitCode = code;
-						throw stopped;
+		const seen = dispatch(arguments_, {
+			platform,
+			env: { GITHUB_SHA: 'a'.repeat(40), GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: '2' },
+			modules: {
+				'./lib/js-feature-inventory.cjs': {
+					...Inventory,
+					loadInventory(root) {
+						assert.equal(root, ROOT);
+						return loadInventory(fixtureRoot);
 					}
 				}
-			});
-		} catch (caught) {
-			if (caught !== stopped) error = caught;
-		}
-		const directories = fs.readdirSync(timingRoot);
-		const rows = directories.length
-			? fs
-					.readFileSync(path.join(timingRoot, directories[0], 'timings.ndjson'), 'utf8')
-					.trim()
-					.split('\n')
-					.map(JSON.parse)
-			: [];
-		return { calls, output, exitCode, error, rows, hostGuards };
+			}
+		});
+		return {
+			...seen,
+			calls: Array.from(seen.checks ?? [], ({ cmd, args }) => ({ cmd, args: [...args] }))
+		};
 	}
 	const listed = run(['--list-features']);
 	assert.equal(listed.exitCode, 0);
@@ -393,7 +333,7 @@ try {
 		[],
 		'listing features executes nothing, so it needs no CI-equivalent host'
 	);
-	assert.equal(listed.rows.length, 0);
+	assert.equal(listed.checks, null);
 	assert.deepEqual(JSON.parse(listed.output[0]).features, ['alpha', 'beta']);
 	const defaultRun = run([]);
 	assert.deepEqual(
@@ -406,23 +346,21 @@ try {
 	assert.deepEqual(defaultRun.calls, [
 		{ cmd: 'node', args: ['one.cjs'] },
 		{ cmd: 'npm', args: ['run', '--silent', 'two'] },
-		{ cmd: process.execPath, args: ['three.cjs'] }
+		{ cmd: '$NODE_EXECUTABLE', args: ['three.cjs'] }
 	]);
 	const featureRun = run(['--feature', 'alpha', '--jobs=1']);
 	assert.equal(featureRun.exitCode, 0);
-	assert.equal(featureRun.rows[0].mode, 'feature');
-	assert.equal(featureRun.rows[0].feature, 'alpha');
-	assert.equal(featureRun.rows[0].inventory_sha256, plan.digest);
-	assert.equal(featureRun.rows[0].ci_source_sha, 'a'.repeat(40));
-	assert.equal(featureRun.rows[0].ci_run_id, '123');
-	assert.equal(featureRun.rows[0].ci_run_attempt, '2');
+	assert.equal(featureRun.options.header.mode, 'feature');
+	assert.equal(featureRun.options.header.feature, 'alpha');
+	assert.equal(featureRun.options.header.inventory_sha256, plan.digest);
+	assert.equal(featureRun.options.header.ci_source_sha, 'a'.repeat(40));
+	assert.equal(featureRun.options.header.ci_run_id, '123');
+	assert.equal(featureRun.options.header.ci_run_attempt, '2');
 	assert.deepEqual(
-		featureRun.rows
-			.filter((row) => row.type === 'result')
-			.map((row) => [row.ordinal, row.global_ordinal, row.check_id, row.name, row.reproduce]),
+		featureRun.checks.map((check) => [check.ordinal, check.id, check.name, check.repro]),
 		[
-			[1, 1, 'one', 'first', 'node one.cjs'],
-			[2, 3, 'three', 'third', 'node three.cjs']
+			[1, 'one', 'first', 'node one.cjs'],
+			[3, 'three', 'third', 'node three.cjs']
 		]
 	);
 	assert.deepEqual(run(['--feature=alpha', '--jobs=1'], 'win32').calls, [
@@ -434,8 +372,8 @@ try {
 		{ cmd: 'npm', args: ['run', '--silent', 'test:properties'] },
 		{ cmd: 'npm', args: ['run', '--silent', 'test:mutation'] }
 	]);
-	assert.equal(full.rows[0].mode, 'full');
-	assert.equal(full.rows[0].feature, null);
+	assert.equal(full.options.header.mode, 'full');
+	assert.equal(full.options.header.feature, null);
 	for (const arguments_ of [
 		['--unknown'],
 		['--full', '--full'],
@@ -451,7 +389,6 @@ try {
 		const refused = run(arguments_);
 		assert.ok(refused.error);
 		assert.equal(refused.calls.length, 0);
-		assert.equal(refused.rows.length, 0);
 	}
 } finally {
 	fs.rmSync(temporaryRoot, { recursive: true, force: true });

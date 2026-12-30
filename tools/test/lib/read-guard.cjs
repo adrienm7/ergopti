@@ -4,103 +4,30 @@
  * ==============================================================================
  * MODULE: Guard Of The Files The JS Checks Read
  * DESCRIPTION:
- * Refuses a check that opens a repository file no selection would run it for. A
- * push that changed the file would not run the check, and dev alone would see it
- * fail: on 2026-12-24 the Studio markup check had read a page of a small folder
- * its record left out, and 752 of 863 checks had such a hole.
+ * Tells the guard of the check runner which files run a JS check here: the names in
+ * its source, its feature and its record, as the push hook selects them.
  *
- * FEATURES & RATIONALE:
- * 1. Judged while the check runs, by the selection the hook uses: the names in its
- *    source, its feature, its record. A complete record costs one lookup a file.
- * 2. On Linux only, where strace makes the record and where CI runs the lots. On
- *    another OS the same check takes other branches and would ask for other files.
- * 3. Node reads every package.json above a script to load it, which says nothing of
- *    the check; one that judges the manifest names it, so its source picks it.
- * 4. A worktree often links the node_modules of the main checkout, whose workspace
- *    links lead to that checkout's packages: such a path is the same file here.
+ * ROOT CAUSE ENCODED:
+ * On 2026-12-24 the Studio markup check had read a page of a small folder its record
+ * left out, and 752 of 863 checks had such a hole.
  * ==============================================================================
  */
 
 'use strict';
 
-const { execFileSync } = require('node:child_process');
-const fs = require('node:fs');
-const path = require('node:path');
 const { REPO_ROOT } = require('#paths');
 const Scans = require('./check-scans.cjs');
+const Guard = require('../../optitest/src/guard.cjs');
 const Watch = require('../../optitest/src/watch.cjs');
-
-const { watchedReads } = Watch;
-
-// Enough to say which folder or module is missing.
-const SHOWN = 5;
-
-/** The folders whose files are the repository's: this checkout, and rationale 4. */
-function checkouts() {
-	const modules = path.join(REPO_ROOT, 'node_modules');
-	const linked = fs.existsSync(modules) ? path.dirname(fs.realpathSync(modules)) : REPO_ROOT;
-	return [...new Set([REPO_ROOT, linked])];
-}
-
-/**
- * The environment that makes a check and its Node children write what they read.
- * @param {string} folder Existing folder of the lists.
- * @returns {NodeJS.ProcessEnv}
- */
-const watchedEnvironment = (folder) => Watch.watchedEnvironment(folder, checkouts());
-
-/**
- * The files Git lists: the tracked ones, unless told otherwise.
- * @param {string[]} [kinds] Options of git ls-files.
- */
-function trackedFiles(kinds = []) {
-	const listed = execFileSync('git', ['ls-files', '-z', ...kinds], {
-		cwd: REPO_ROOT,
-		encoding: 'utf8',
-		maxBuffer: Number.POSITIVE_INFINITY
-	});
-	return new Set(listed.split('\0').filter(Boolean));
-}
-
-/** Whether reading a file says something of the check (rationale 3). */
-const isRead = (file) => path.posix.basename(file) !== 'package.json';
-
-/**
- * The first files a check read that would not run it once changed.
- * @param {object} check Inventory check.
- * @param {string[]} files Repo-relative paths it read.
- * @param {{tracked: Set<string>, selects: (check: object, file: string) => boolean}} repository
- * @returns {string[]}
- */
-function omittedReads(check, files, { tracked, selects }) {
-	const omitted = [];
-	for (const file of files) {
-		if (!tracked.has(file) || !isRead(file) || check.args.includes(file)) continue;
-		if (!selects(check, file)) omitted.push(file);
-		if (omitted.length === SHOWN) break;
-	}
-	return omitted;
-}
-
-/** What a refused check prints. */
-const refusal = (check, omitted) =>
-	[
-		`${check.id} read files whose change would not run it:`,
-		...omitted.map((file) => `  ${file}`),
-		`Its record of what it reads is incomplete. Run: npm run record:check-scans -- ${check.id}`
-	].join('\n');
 
 /**
  * The guard of one suite run.
- * @param {string} directory Folder of the run's own files.
- * @returns {{environment: (check: object) => NodeJS.ProcessEnv,
- *   refusalOf: (check: object) => string|null}|null} Null on an OS it does not judge.
+ * @param {string} folder Folder of the run's own files.
+ * @param {string} [platform] System the run is on.
+ * @returns {ReturnType<typeof Guard.createGuard>}
  */
-function createReadGuard(directory, platform = process.platform) {
-	if (platform !== 'linux') return null;
-	const folderOf = (check) => path.join(directory, 'reads', check.id);
+function createReadGuard(folder, platform = process.platform) {
 	const named = new Map();
-	let tracked = null;
 	// The record answers for nearly every file; the planner, for one it leaves out.
 	const selects = (check, file) => {
 		if (Scans.isRecordedRead(check.id, file)) return true;
@@ -114,28 +41,17 @@ function createReadGuard(directory, platform = process.platform) {
 		}
 		return named.get(file).has(check.id);
 	};
-	return {
-		environment(check) {
-			fs.mkdirSync(folderOf(check), { recursive: true });
-			return watchedEnvironment(folderOf(check));
-		},
-		refusalOf(check) {
-			if (check.always === true) return null;
-			const reads = watchedReads(folderOf(check));
-			fs.rmSync(folderOf(check), { recursive: true });
-			tracked ??= trackedFiles();
-			const omitted = omittedReads(check, reads, { tracked, selects });
-			return omitted.length === 0 ? null : refusal(check, omitted);
-		}
-	};
+	const recordCommand = 'npm run record:check-scans --';
+	return Guard.createGuard({ root: REPO_ROOT, folder, selects, recordCommand, platform });
 }
 
 module.exports = {
-	checkouts,
+	checkouts: () => Guard.linkedCheckouts(REPO_ROOT),
 	createReadGuard,
-	isRead,
-	omittedReads,
-	trackedFiles,
-	watchedEnvironment,
-	watchedReads
+	isRead: Guard.isRead,
+	omittedReads: Guard.omittedReads,
+	trackedFiles: (kinds) => Guard.trackedFiles(REPO_ROOT, kinds),
+	watchedEnvironment: (folder) =>
+		Watch.watchedEnvironment(folder, Guard.linkedCheckouts(REPO_ROOT)),
+	watchedReads: Watch.watchedReads
 };
