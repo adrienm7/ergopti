@@ -112,6 +112,18 @@ helpers.describe("system metrics: a tick never waits (linux-system-sample-blocks
 		end)
 	end)
 
+	helpers.it("counts nothing for a clock that moved backwards, then the whole interval once", function()
+		with_tick(function(metrics, at, pending)
+			local step = metrics._sample_interval_ms()
+			local function read_at(ms) at(ms); answer_all(pending, locked_and_muted) end
+			read_at(step)
+			read_at(1)
+			helpers.assert_eq({ metrics.current().battery_count, metrics.current().locked_ms }, { 1, 0 })
+			read_at(2 * step)
+			helpers.assert_eq({ metrics.current().battery_count, metrics.current().locked_ms }, { 2, step })
+		end)
+	end)
+
 	helpers.it("samples an answer that came sooner after its tick than the previous one", function()
 		with_tick(function(metrics, at, pending)
 			local step = metrics._sample_interval_ms()
