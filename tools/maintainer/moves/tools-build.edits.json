@@ -387,7 +387,8 @@
 	{
 		"file": "tools/maintainer/rename-shared-to-common.keep.json",
 		"old": "\t\t\t\"file\": \"{tools.build}/build-linux-*.sh\",",
-		"new": "\t\t\t\"file\": \"{tools.build}/linux/**/build-linux-*.sh\","
+		"new": "\t\t\t\"file\": \"{tools.build}/linux/**/build-linux-*.sh\",",
+		"mayBeGone": true
 	},
 	{
 		"file": "tools/test/lib/mutation-android-tools-assets.cjs",

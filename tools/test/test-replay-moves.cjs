@@ -170,6 +170,9 @@ try {
 	assert.throws(() => applyEdits(root, [drop], ['list.ahk']), /no file matches/);
 	assert.throws(() => applyEdits(root, [{ file: 'text.txt', old: 'one', new: '' }]), /found 0/);
 	assert.throws(() => applyEdits(root, [{ file: 'none.txt', old: 'a', new: 'b' }]), /not there/);
+	applyEdits(root, [{ file: 'none.txt', old: 'a', new: 'b', mayBeGone: true }]);
+	const misfits = ['none.txt', 'text.txt'].map((file) => ({ file, old: 'one', new: '' }));
+	assert.throws(() => applyEdits(root, misfits), /not there\.\n.*found 0/, 'every misfit is named');
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }

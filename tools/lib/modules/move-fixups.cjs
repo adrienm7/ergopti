@@ -161,38 +161,59 @@ function isCurrent(root, dir) {
 }
 
 /**
+ * Applies an edit that follows every file of a kind.
+ * @param {string} root The checkout.
+ * @param {{files: string, pattern: string, new: string}} edit
+ * @param {string[]} tracked The files the glob is read on.
+ * @returns {string | null} What stops it.
+ */
+function applyPattern(root, edit, tracked) {
+	const wanted = globToRegExp(edit.files);
+	const pattern = new RegExp(edit.pattern, 'gm');
+	let found = 0;
+	for (const file of tracked.filter((name) => wanted.test(name))) {
+		const text = readAt(root, file);
+		const next = text?.replace(pattern, edit.new);
+		if (text === null || next === text) continue;
+		fs.writeFileSync(path.join(root, file), next);
+		found++;
+	}
+	return found ? null : `${edit.files}: no file matches ${edit.pattern}`;
+}
+
+/**
+ * Applies an edit of one file.
+ * @param {string} root The checkout.
+ * @param {{file: string, old: string, new: string, all?: boolean, mayBeGone?: boolean}} edit
+ * @returns {string | null} What stops it.
+ */
+function applyText(root, edit) {
+	const text = readAt(root, edit.file);
+	if (text === null)
+		return edit.mayBeGone ? null : `${edit.file}: an edit names it, but it is not there.`;
+	const count = text.split(edit.old).length - 1;
+	if (count === 0 || (count > 1 && !edit.all))
+		return `${edit.file}: found ${count} times, expected once: ${edit.old}`;
+	fs.writeFileSync(path.join(root, edit.file), text.split(edit.old).join(edit.new));
+	return null;
+}
+
+/**
  * Applies the replacements no rule can derive.
  * @param {string} root The checkout.
  * @param {object[]} edits `file` is where the file stands after the move, `old` the
- *   text it holds once, or each time with `all`, and `new` what replaces it. With
- *   `files`, a glob, and `pattern`, a regular expression read line by line, an edit
- *   follows every file of a kind, the late ones too, and must find one at least.
+ *   text it holds once, or each time with `all`, and `new` what replaces it. A file
+ *   another branch removes is marked `mayBeGone`. With `files`, a glob, and
+ *   `pattern`, a regular expression read line by line, an edit follows every file of
+ *   a kind, the late ones too, and must find one at least.
  * @param {string[]} [tracked] The files a glob is read on.
- * @throws {Error} When an edit no longer fits its file.
+ * @throws {Error} When edits no longer fit their files: it names each, so one pass adapts the list.
  */
 function applyEdits(root, edits, tracked = []) {
-	for (const edit of edits) {
-		if (edit.files) {
-			const wanted = globToRegExp(edit.files);
-			const pattern = new RegExp(edit.pattern, 'gm');
-			let found = 0;
-			for (const file of tracked.filter((name) => wanted.test(name))) {
-				const text = readAt(root, file);
-				const next = text?.replace(pattern, edit.new);
-				if (text === null || next === text) continue;
-				fs.writeFileSync(path.join(root, file), next);
-				found++;
-			}
-			if (!found) throw new Error(`${edit.files}: no file matches ${edit.pattern}`);
-			continue;
-		}
-		const text = readAt(root, edit.file);
-		if (text === null) throw new Error(`${edit.file}: an edit names it, but it is not there.`);
-		const count = text.split(edit.old).length - 1;
-		if (count === 0 || (count > 1 && !edit.all))
-			throw new Error(`${edit.file}: found ${count} times, expected once: ${edit.old}`);
-		fs.writeFileSync(path.join(root, edit.file), text.split(edit.old).join(edit.new));
-	}
+	const problems = edits
+		.map((edit) => (edit.files ? applyPattern(root, edit, tracked) : applyText(root, edit)))
+		.filter(Boolean);
+	if (problems.length) throw new Error(problems.join('\n'));
 }
 
 /**
