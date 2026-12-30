@@ -127,6 +127,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **american-english part 1** 8ae870cc25 (codemod, 9,127 British forms to 0 in rehearsal); part 2 last of all. Decided by me: comments and documents by area then one commit; names held by data files stay.
 - [x] **coverage-windows** c1624cd25a pushed (98.23 %, floor by file, scheduled job).
 - [ ] **phone-language-files** 44abe6cd47 (Android and iOS, both stages; offline iOS data 21.9 MB): checks changed read by me (release assets stricter, pen weight as measured). iOS simulator run 52688115457; then what=ipa; then joins batch-5 round 3. Questions: first publication by hand, automatic afterwards, emoji fonts at the same time, no iOS package attached to releases yet (all advised yes).
+- [ ] **unstable-tests-causes** ff7c0b3c4b: 41 commits, root cause of each unstable test; follows dev now, then lands on dev WITH the next mutation lot. Then the three reds of dev run 52680298735: reload hang « prepared off », v1.2.0 update silent for 240 s, device name without « linux- » in the statistics.
+- [x] **Site pictures for the maintainer**: https://claude.ai/artifact/8PjmfPnGhvToNXbYk26873 (sent 07:08).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
