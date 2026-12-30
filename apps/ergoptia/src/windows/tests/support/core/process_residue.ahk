@@ -16,10 +16,11 @@
 ; undo, the text typed before the caret, the keyboard asked for a held modifier, the
 ; time of the last key, the runs of keys the ergonomics count, the translations, the
 ; application in front, the one the metrics time and the counts they have not
-; written, the log's level and the lines it holds back, the prediction on screen, the
-; pollers of finished child processes, a warm-up to ask again, the open latency
-; frames, the hotstring categories a menu build added, the owners of the keyboard
-; output, the menu redraws an update asked for and the clipboard a paste borrowed.
+; written, the keys and clicks no journal took, the log's level and the lines it holds
+; back, the prediction on screen, the pollers of finished child processes, a warm-up to
+; ask again, the open latency frames, the hotstring categories a menu build added, the
+; owners of the keyboard output, the menu redraws an update asked for and the clipboard
+; a paste borrowed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -128,6 +129,10 @@ ProcessStatePutBack() {
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
 	KLW_ResetBatch()
 	KLW.ctx := Map()
+	; Keys and clicks no journal has taken yet: a stop with nothing to save was refused.
+	Keystats.buffer_events := [], Keystats.buffer_text := "", Keystats.rich_chunks := []
+	Keystats.session_clicks := 0, Keystats.session_scrolls := 0, Keystats.mouse_distance := 0
+	Keystats._pending_entries := [], Keystats._retry_snapshots := []
 	; A warm-up asked again seconds later sends its request from another test, whose
 	; own children it then joins.
 	if IsSet(_LLM_Ollama_WarmupRetryFn) && _LLM_Ollama_WarmupRetryFn

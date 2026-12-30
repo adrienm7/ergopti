@@ -84,7 +84,13 @@ _TPR_UnownedStateIsPutBack() {
 	_PrefixBuffer := "residue", HSE_Buffer := "residue", _PrefixWatcherSuppressed := 1, HSE_Suppressed := 1
 	KLErgo.pinky_run := 3, KLErgo.pinky_vk := 0x41, KLErgo.bs_run := 2, KLErgo.bs_burst_app := "residue"
 	_I18nCacheLoaded := false
+	Keystats.buffer_events := [["x", 0, Map()]], Keystats.buffer_text := "x", Keystats.rich_chunks := ["x"]
+	Keystats.session_clicks := 1, Keystats.session_scrolls := 1, Keystats.mouse_distance := 1
+	Keystats._pending_entries := ["x"], Keystats._retry_snapshots := ["x"]
 	ProcessStatePutBack()
+	AssertEqual(0, Keystats.buffer_events.Length + Keystats.rich_chunks.Length + Keystats._pending_entries.Length
+		+ Keystats._retry_snapshots.Length + StrLen(Keystats.buffer_text), "no key waits to be saved")
+	AssertEqual(0, Keystats.session_clicks + Keystats.session_scrolls + Keystats.mouse_distance, "and no click")
 	AssertEqual("", _PrefixBuffer . HSE_Buffer, "no text of an earlier test is before the caret")
 	AssertEqual(0, _PrefixWatcherSuppressed + HSE_Suppressed, "and the next keys are heard")
 	AssertEqual(0, KLErgo.pinky_run + KLErgo.pinky_vk + KLErgo.bs_run, "no run of keys goes on")
