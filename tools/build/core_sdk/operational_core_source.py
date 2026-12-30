@@ -14,8 +14,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated projection)
 
-BUILD_SHA = "e0daa2e0373bede7ae6a1dce4a4d74fa38c2348c9c280de95e34498343af35b9"
-FACTORY_SHA = "a596514177860fa342aa92a3534b72e3337b0564cc7ffec8dce84c26729b48fe"
+BUILD_SHA = "515a33dc70aa9bd8e85d709c0347e5861d56771943f581754c3d06b4d39d700f"
+FACTORY_SHA = "203a79995093c9fb633242af86e376cfbd3aeb7bb55fc35089b6b7f195f7f854"
 _BUILD = None
 _BUILD_INPUT = None
 

@@ -25,6 +25,8 @@ const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const CAPTURED = 'captured from the sources of that day, whose hashes stand beside the paths';
 const RECEIPT = 'the command a session ran, at the commit it names';
 const FROZEN = 'a byte-exact copy, checked by its hash';
+const COMPILED =
+	'the origin of a source compiled into the program, whose bytes and size are pinned';
 const BUILT = 'the source the committed program was built from, checked by its hash';
 
 /**
@@ -87,6 +89,8 @@ const DECLARED = Object.freeze([
 	},
 	{ files: '{ergoptia.linux}/tests/hardware/desktop/receipts/*.txt', why: RECEIPT },
 	{ files: '{ergoptia.windows}/platform/script_native/ergopti_lua_export.c', why: BUILT },
+	{ files: '{tools.build}/core_sdk/inputs/*.source.hpp', why: COMPILED },
+	{ files: '{tools.build}/core_sdk/source/src/share/*.hpp', why: COMPILED },
 	{ files: '{tools}/diagnostics/fixtures/number-row-*/*.raw', why: FROZEN },
 	{ files: '{tools.test}/fixtures/linux-pre-move-ownership/*/*.frozen', why: FROZEN }
 ]);

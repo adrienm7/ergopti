@@ -93,7 +93,7 @@ DEPENDENCIES = (
     ),
     (
         rel("tools", "diagnostics/hs274-stream-cli.hpp"),
-        "f7d0ebf24d92fee2878bbf22fb85b8af33f25af8a995e20cf6856a577ccbee50",
+        "674aae5284c7d4d1c6ea65dae898741a63922d595caeb5cc8559ce47eee47c67",
     ),
     (
         rel("tools", "diagnostics/hs274-stream-clock.hpp"),
@@ -809,7 +809,7 @@ def prepare_owned_source(repository, upstream, absolute_deadline):
 
 
 SDK_SOURCE_PATH = rel("tools.build", "core_sdk/sdk_source.py")
-SDK_SOURCE_SHA256 = "d2d1c57f93f8b03bea3a6faf5365906805014773fba8a15f4e9deb38d860433d"
+SDK_SOURCE_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
 SDK_SOURCE_PREFIX = rel("tools.build", "core_sdk/source/")
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated projection)
 
-SOURCE_SHA = "7cc3312cb124c3ce0e7e542f6508010279252c7bb273750f46fb69900abf3afd"
+SOURCE_SHA = "a63fc1a38688a3c74fddaa2b7281adf930947031870c25bc0d1aa950023bb721"
 SOURCE_BYTES = 26425
 INPUT_PATH = rel("tools.build", "core_sdk/inputs/hs274-installed-cli.source.hpp")
 HEADER_PATH = rel("tools.build", "core_sdk/source/src/share/hs274-installed-intent.hpp")

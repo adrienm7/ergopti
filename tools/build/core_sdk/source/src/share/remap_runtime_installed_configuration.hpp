@@ -1,4 +1,4 @@
-// {tools.build}/remap_runtime_installed_configuration.hpp
+// tools/build/remap_runtime_installed_configuration.hpp
 #pragma once
 
 #include <nlohmann/json.hpp>

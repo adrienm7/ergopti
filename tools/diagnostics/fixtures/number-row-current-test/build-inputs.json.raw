@@ -759,7 +759,7 @@
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift",
-      "sha256": "b6c07984e4f76cf4758489bde588d617566a549c44eff1d56238e86ce2fd8f48"
+      "sha256": "408cd3fab2d98f7096ca93e15af27ed634d1893c83305d1e665f86d0a1e2e83c"
     },
     {
       "git_blob": "c807aa9b897de9173744d5724c624f9a6842c5db",
