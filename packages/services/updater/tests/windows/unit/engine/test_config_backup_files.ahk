@@ -108,6 +108,18 @@ _UpdBkf_Saved(Folder, Rules) {
 }
 Test("Settings backup: every settings file is copied and listed (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Saved))
 
+; What the user drew or wrote, by the rules the application ships with.
+_UpdBkf_Own(Folder, Rules) {
+	Own := ["layouts\user_mine.keylayout", "autohotkey\personal_shortcuts.ahk", "personal_dynamic_hotstrings.lua"]
+	for Name in Own
+		_UpdBkf_Write(Folder . "\" . Name, Name)
+	Record := ConfigBackup_Create(Folder, "pre_install")
+	for Name in Own
+		AssertEqual(Name, FileExist(Record["path"] . "\config\" . Name)
+			? FileRead(Record["path"] . "\config\" . Name, "UTF-8") : "", "saved: " . Name)
+}
+Test("Settings backup: the user's layouts and code are copied too (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Own))
+
 _UpdBkf_Empty(Folder, Rules) {
 	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
 	AssertEqual(0, Record["files"].Length)

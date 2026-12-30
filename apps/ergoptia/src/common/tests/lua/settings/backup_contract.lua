@@ -319,6 +319,20 @@ function M.register(helpers, env)
 			helpers.assert_eq(record.created_at, "2026-09-30T10:15:00Z")
 		end)
 
+		helpers.it("copies the layouts and the code the user wrote, and brings them back", function()
+			local owner, fs = fixture()
+			local own = {
+				["/cfg/layouts/user_mine.keylayout"] = "<keyboard/>",
+				["/cfg/autohotkey/personal_shortcuts.ahk"] = "#b::Run(\"notepad\")",
+				["/cfg/personal_dynamic_hotstrings.lua"] = "return {}",
+			}
+			for path, content in pairs(own) do fs.add_file(path, content) end
+			local record = assert(owner.create("pre_install"))
+			for path in pairs(own) do fs.files[path] = "changed by the new version" end
+			assert(owner.restore(record.id))
+			for path, content in pairs(own) do helpers.assert_eq(fs.files[path], content, path) end
+		end)
+
 		helpers.it("does not copy a file root twice when it lies in the configuration folder", function()
 			local owner = fixture({ roots = {
 				{ id = "config", dir = "/cfg" },
