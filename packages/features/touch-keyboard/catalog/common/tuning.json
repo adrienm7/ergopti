@@ -251,7 +251,8 @@
 		"height": 56,
 		"gap": 8,
 		"accent": 14,
-		"ring": 3
+		"ring": 3,
+		"line": 1
 	},
 	"board": {
 		"touching": 0.01,

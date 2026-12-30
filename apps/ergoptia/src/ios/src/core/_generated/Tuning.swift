@@ -290,6 +290,7 @@ public enum Tuning {
 		public static let gap: Int = 8
 		public static let accent: Int = 14
 		public static let ring: Int = 3
+		public static let line: Int = 1
 	}
 
 	public enum Board {

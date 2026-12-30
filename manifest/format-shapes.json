@@ -6586,6 +6586,7 @@
 				"themes.accent": ["number"],
 				"themes.gap": ["number"],
 				"themes.height": ["number"],
+				"themes.line": ["number"],
 				"themes.ring": ["number"],
 				"themes.width": ["number"],
 				"turns": ["table"],
