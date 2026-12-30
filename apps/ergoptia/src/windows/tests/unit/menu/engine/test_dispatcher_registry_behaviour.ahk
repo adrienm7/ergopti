@@ -153,10 +153,13 @@ _DRB_Insert(Menus) {
 	AssertEqual(Count, _MenuDispatchCallbacks.Count)
 	AssertEqual(1, _DRB_Count(Lines, "Ambiguous insert label (matched 2 items)"))
 	AssertEqual(1, _DRB_Count(Lines, "Could not resolve an item id for 'Last'"))
-	; The same twin in an Add degrades the same way.
-	Lines := _DRB_Logged(() => (Result["add"] := RegisterMenuItem(NativeMenu, "Last", (*) => 4)))
-	AssertEqual(0, Result["add"])
-	AssertEqual(1, _DRB_Count(Lines, "Ambiguous or unresolvable menu label 'Last'"))
+	; The same twin in an Add is the first row of that caption, the one AutoHotkey updates.
+	Updated := (*) => 4
+	Lines := _DRB_Logged(() => (Result["add"] := RegisterMenuItem(NativeMenu, "Last", Updated)))
+	AssertEqual(1, Result["add"])
+	AssertEqual("Last", TrayMenuHandleItemCaption(NativeMenu.Handle, 1))
+	AssertTrue(_MenuDispatchCallbacks[_MenuItemIdAtPosition(NativeMenu, 1)] == Updated)
+	AssertEqual(0, Lines.Length, "nothing is wrong with it")
 }
 Test("dispatcher registry: an inserted row is bound by position, else by its unique caption",
 	(*) => _DRB_Isolated(_DRB_Insert))

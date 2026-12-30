@@ -8,7 +8,7 @@
 ; AHK v2's Menu.Add with an already-present label MODIFIES that item in place
 ; instead of appending: two Adds of the same text leave GetMenuItemCount at 1 and
 ; the second callback owns the row. RegisterMenuItem then sees the count did not
-; grow, falls through to _FindUniqueMenuItemIdByName, gets the single surviving
+; grow, falls through to _MenuItemIdUpdatedByName, gets the single surviving
 ; id and rebinds it - with a fresh token - to the newcomer. The earlier row's
 ; TrackedObj is orphaned for good.
 ;
@@ -22,8 +22,7 @@
 ; one the checkmark is painted on the other profile's row.
 ;
 ; Nothing reports this. Menu.Add's in-place update is not an error, and
-; RegisterMenuItem's "Ambiguous or unresolvable menu label" warning fires only
-; when TWO items carry the text - here there is only ever one.
+; RegisterMenuItem warns only when no row carries the text - here there is one.
 ;
 ; THE FIX (the contract this test pins): every row label in the profile menu goes
 ; through a per-menu disambiguator that suffixes " #2", " #3"... to repeats,

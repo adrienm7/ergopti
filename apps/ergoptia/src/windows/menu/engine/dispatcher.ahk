@@ -461,7 +461,7 @@ MenuDispatcher_Shutdown(RootMenu := unset) {
 ; callback so the OnMessage handler can re-dispatch if AHK drops the
 ; click. Returns 1 on successful tracking, 0 if the item was added but
 ; its ID could not be discovered (in which case AHK's native dispatch is
-; the only path — same behavior as before the bypass was installed).
+; the only path: _TrackedDispatch runs such a row without its fences).
 RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn := 0) {
 		if !(ReplayIdentity is String)
 				throw TypeError("A menu replay identity must be a String.")
@@ -491,12 +491,12 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 				? _MenuItemIdAtPosition(MenuObj, CountAfter - 1)
 				: 0
 		; AHK Menu.Add with an already-present label modifies in place and does not
-		; grow the menu. Fall back to a uniqueness-checked scan only for that rare
-		; path; binding CountAfter-1 after an in-place update would target another row.
+		; grow the menu; binding CountAfter-1 would then target another row. Another
+		; row may bear the same caption: the first one is the row AutoHotkey updated.
 		if (!ItemId)
-				ItemId := _FindUniqueMenuItemIdByName(MenuObj, ItemName)
+				ItemId := _MenuItemIdUpdatedByName(MenuObj, ItemName)
 		if (!ItemId) {
-				try LoggerWarn("MenuDispatcher", "Ambiguous or unresolvable menu label '{1}' - degrading to native dispatch (no bypass).", ItemName)
+				try LoggerWarn("MenuDispatcher", "No menu row found for '{1}' - AutoHotkey alone delivers its clicks (no bypass).", ItemName)
 				return 0
 		}
 
@@ -596,6 +596,12 @@ _MenuCommandAlreadyApplied(Registration) {
 
 _TrackedDispatch(TrackedObj, Args*) {
 		global _MenuDispatchLastFire, _MenuDispatchTokens
+		; A row whose id was never found has no registration to compare with, and no
+		; retry: this delivery is the only one its click gets.
+		if !TrackedObj.ItemId {
+				MenuCommandRun(TrackedObj.Callback, Args)
+				return
+		}
 		; Fenced on ItemId + TOKEN. The registration-time epoch used to be part of
 		; this test and had to come out, because it contradicted the intent
 		; TrayMenuStage_Publish states in its own comment: "retain dispatcher entries
@@ -892,6 +898,17 @@ _MenuItemCount(MenuObj) {
 				return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
 		}
 		return -1
+}
+
+; The Win32 ItemId of the row a Menu.Add of ItemName just updated, or 0.
+; AutoHotkey updates the first row whose name lstrcmpi calls equal, which is the
+; "Locale" comparison: « alpha » and « Alpha » name one row.
+_MenuItemIdUpdatedByName(MenuObj, ItemName) {
+		Loop _MenuItemCount(MenuObj) {
+				if !StrCompare(TrayMenuHandleItemCaption(MenuObj.Handle, A_Index - 1), ItemName, "Locale")
+						return _MenuItemIdAtPosition(MenuObj, A_Index - 1)
+		}
+		return 0
 }
 
 ; Walk a Menu's items and return the Win32 ItemId of the entry whose visible

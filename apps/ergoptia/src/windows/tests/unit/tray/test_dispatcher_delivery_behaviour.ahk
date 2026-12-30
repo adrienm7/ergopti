@@ -74,9 +74,8 @@ _DPD_TrackedScenario() {
 	global _DPD_Runs, _MenuDispatchLastFire, _MenuDispatchClickSequences, _MenuDispatchBypassedClicks
 	Live := {ItemId: 40200, Token: 11, Callback: _DPD_Command}
 	_TrackedDispatch({ItemId: 40200, Token: 10, Callback: _DPD_Command}, "Row", 1, 0)
-	_TrackedDispatch({ItemId: 0, Token: 11, Callback: _DPD_Command}, "Row", 1, 0)
 	_TrackedDispatch({ItemId: 40201, Token: 11, Callback: _DPD_Command}, "Row", 1, 0)
-	AssertEqual(0, _DPD_Runs.Length, "a replaced, unbound or unknown registration runs nothing")
+	AssertEqual(0, _DPD_Runs.Length, "a replaced or unknown registration runs nothing")
 	AssertEqual(0, _MenuDispatchLastFire[40200], "and records no delivery")
 
 	Before := A_TickCount
@@ -94,6 +93,8 @@ _DPD_TrackedScenario() {
 	_MenuDispatchClickSequences[40200] := 3
 	_TrackedDispatch(Live, "Row", 1, 0)
 	AssertEqual(2, _DPD_Runs.Length, "a newer click on the same row runs")
+	_TrackedDispatch({ItemId: 0, Token: 0, Callback: _DPD_Command}, "Row", 1, 0)
+	AssertEqual(3, _DPD_Runs.Length, "a row whose id was never found has this delivery alone, and runs")
 }
 Test("menu_dispatcher behaviour: native delivery runs the live registration once per click",
 	_DPD_Isolated.Bind(_DPD_TrackedScenario))
