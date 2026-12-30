@@ -27,10 +27,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -2371,22 +2369,13 @@ public final class Reglages
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = open(u);
-		OutputStream out = new FileOutputStream(part);
-		byte[] b = new byte[65536];
-		int n;
-		long all = 0;
 		try {
-			while ((n = in.read(b)) > 0) {
-				all += n;
-				if (all > GROUND_MAX) throw new IOException("fichier de plus de 60 Mo");
-				out.write(b, 0, n);
-			}
+			ClipPictures.copy(open(u), part, GROUND_MAX, "fichier de plus de 60 Mo");
+			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
-			in.close();
-			out.close();
+			// Refused halfway, a film would stay on the phone for nothing.
+			part.delete();
 		}
-		if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		SharedPreferences.Editor e = prefs
 			.edit()
 			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
