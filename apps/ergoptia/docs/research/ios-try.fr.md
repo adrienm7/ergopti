@@ -75,6 +75,14 @@ les fichiers des langues depuis GitHub : elle ne transmet ni identifiant ni rien
 
 Pour l’activer : Réglages > Général > Clavier > Claviers > Ergoptia.
 
+## À essayer en premier
+
+- **La mémoire du clavier :** iOS arrête un clavier qui en prend trop ; Apple ne publie pas la limite, on cite souvent 60 Mo. Choisir trois langues,
+  attendre leurs mots, puis écrire deux minutes en changeant d’application, avec la page des emojis et les mots glissés.
+  Si le clavier d’Apple revient tout seul, le noter avec le modèle et la version d’iOS. Sur un Mac, Xcode montre le chiffre
+  exact (Debug > Attach to Process > Keyboard).
+- **Les mots :** choisir une langue dans l’application, avec puis sans réseau, et noter ce qui s’affiche sous son nom.
+
 ## Tous les 7 jours
 
 Avec un compte gratuit, Apple arrête l’application au bout de 7 jours. Il faut la renouveler avant :

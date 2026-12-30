@@ -288,12 +288,24 @@ final class LanguageFolderTests: XCTestCase {
 		let carried = root.appendingPathComponent("carried")
 		try FileManager.default.createDirectory(at: carried, withIntermediateDirectories: true)
 		try publishFirst()
-		for name in ["language-files.txt"] + (try publishedNames()) { try XCTUnwrap(site.file(name)).write(to: carried.appendingPathComponent(name)) }
+		// The build leaves in the package the signed list and what it made of each file, never the file as it comes.
+		let catalog = try XCTUnwrap(site.file("language-files.txt"))
+		try catalog.write(to: carried.appendingPathComponent("language-files.txt"))
+		for file in try publishedNames() {
+			let made = carried.appendingPathComponent(LanguageFile.folder(of: file))
+			try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
+			let parts = try LanguageFile.prepared(
+				XCTUnwrap(site.file(file)), XCTUnwrap(FileName(file)), policy(), site, charset: Fixtures.text("words/charset.txt"))
+			for (name, content) in parts { try content.write(to: made.appendingPathComponent(name)) }
+		}
 		site.trouble = .network
 		await (try files(carried: carried)).follow(choice(["en"]), .needed)
 		XCTAssertEqual(try offered("en", after: "the"), ["there"])
 		XCTAssertEqual(site.asked, [])
 		// The light one over it keeps them, and takes newer ones.
+		await (try files()).follow(choice(["en"]), .needed)
+		XCTAssertEqual(try offered("en", after: "the"), ["there"])
+		XCTAssertEqual(site.asked, [])
 		site.trouble = nil
 		try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])
 		await (try files()).follow(choice(["en"]), .asked)
@@ -301,11 +313,9 @@ final class LanguageFolderTests: XCTestCase {
 		let newest = try opened()
 		await (try files(carried: carried)).follow(choice(["en"]), .needed)
 		XCTAssertEqual(try opened(), newest, "the offline one over it brings back nothing older")
-		// A keyboard without a shared folder reads what its application carries, made ready by the build.
-		let ready = try XCTUnwrap(newest["words.en"])
-		try FileManager.default.copyItem(at: ready, to: carried.appendingPathComponent(ready.lastPathComponent))
-		XCTAssertEqual(LanguageFiles.served([folder, carried], try policy())["words.en"], ready)
-		XCTAssertEqual(LanguageFiles.served([carried], try policy()).keys.sorted(), ["words.en"])
+		// A keyboard without a shared folder reads what its application carries.
+		XCTAssertEqual(LanguageFiles.served([folder, carried], try policy())["words.en"], newest["words.en"])
+		XCTAssertTrue(LanguageFiles.served([carried], try policy()).keys.contains("words.en"))
 	}
 
 	private func publishedNames() throws -> [String] {

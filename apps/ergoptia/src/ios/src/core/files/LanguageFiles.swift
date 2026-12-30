@@ -143,6 +143,11 @@ public actor LanguageFiles {
 
 	private func names(_ folder: URL) -> [String] { (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] }
 
+	/// The files a folder holds: as they come, or only what was made of them, which is all an offline application carries.
+	private func files(_ folder: URL) -> [String] {
+		Set(names(folder).compactMap { FileName($0) == nil ? LanguageFile.file(of: $0) : $0 }).sorted()
+	}
+
 	private func place(_ name: String) -> URL { folder.appendingPathComponent(name) }
 
 	/// What the phone holds, read once.
@@ -151,10 +156,10 @@ public actor LanguageFiles {
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		if let data = try? Data(contentsOf: place(LanguageFiles.kept)), let read = try? JSONDecoder().decode(Kept.self, from: data) { kept = read }
 		(said.looked, said.dates) = (kept.looks.looked, kept.dates)
-		var keeper = FileKeeper(policy: policy, checks: checks, wanted: wanted, held: names(folder).filter { FileName($0) != nil })
+		var keeper = FileKeeper(policy: policy, checks: checks, wanted: wanted, held: files(folder))
 		if let text = try? Data(contentsOf: place(policy.catalog.file)) { _ = keeper.looked(text) }
 		if let carried, let text = try? Data(contentsOf: carried.appendingPathComponent(policy.catalog.file)) {
-			if keeper.install(text, names: names(carried)) == .newer { write(text, policy.catalog.file) }
+			if keeper.install(text, names: files(carried)) == .newer { write(text, policy.catalog.file) }
 		}
 		return keeper
 	}
@@ -218,7 +223,7 @@ public actor LanguageFiles {
 			let network = await network(why)
 			let copied = keeper.copy()
 			guard let entry = copied ?? keeper.fetch(network) else { break }
-			let trouble = await take(entry, keeper, isCarried: copied != nil)
+			let trouble = if copied != nil, let carried { copy(entry, from: carried) } else { await take(entry, keeper) }
 			// The user may have chosen others while it came.
 			keeper.choose(wanted)
 			if let trouble {
@@ -288,25 +293,29 @@ public actor LanguageFiles {
 		}
 	}
 
+	/// Copies what the application carries of a file, made already. The signature of the application covers it.
+	private func copy(_ entry: FileCatalog.Entry, from carried: URL) -> FreshWords.Wait? {
+		let made = LanguageFile.folder(of: entry.file)
+		do {
+			try put(made) { try FileManager.default.copyItem(at: carried.appendingPathComponent(made), to: $0) }
+			return nil
+		} catch { return .full }
+	}
+
 	/// Brings a file and makes what the keyboard opens of it. Says why it could not.
-	private func take(_ entry: FileCatalog.Entry, _ keeper: FileKeeper, isCarried: Bool) async -> FreshWords.Wait? {
+	private func take(_ entry: FileCatalog.Entry, _ keeper: FileKeeper) async -> FreshWords.Wait? {
 		let came: Data
 		do {
-			if isCarried, let carried {
-				came = try Data(contentsOf: carried.appendingPathComponent(entry.file))
-			} else {
-				said.running = .init(slot: entry.slot, bytes: entry.bytes, percent: 0)
-				changed(said)
-				defer { said.running = nil }
-				came = try await site.read(policy.address(of: entry), most: entry.bytes) { [weak self] count in
-					Task { await self?.progress(entry, count) }
-				}
+			said.running = .init(slot: entry.slot, bytes: entry.bytes, percent: 0)
+			changed(said)
+			defer { said.running = nil }
+			came = try await site.read(policy.address(of: entry), most: entry.bytes) { [weak self] count in
+				Task { await self?.progress(entry, count) }
 			}
 		} catch { return LanguageFiles.why(error) }
 		guard keeper.judge(entry, came) == .whole else { return .damaged }
 		do {
-			let ready = isCarried ? carried?.appendingPathComponent(LanguageFile.folder(of: entry.file)) : nil
-			try prepare(came, entry.file, entry.name, ready: ready)
+			try prepare(came, entry.file, entry.name)
 			try came.write(to: place(entry.file), options: .atomic)
 			return nil
 		} catch is KeyboardDataError {
@@ -323,20 +332,22 @@ public actor LanguageFiles {
 		changed(said)
 	}
 
-	/// Writes what the keyboard opens of a file, whole or not at all.
-	/// - Parameter ready: What an offline application carries, made already.
-	private func prepare(_ data: Data, _ file: String, _ name: FileName, ready: URL? = nil) throws {
-		let (part, whole) = (place(LanguageFiles.coming), place(LanguageFile.folder(of: file)))
+	/// Writes what the keyboard opens of a file.
+	private func prepare(_ data: Data, _ file: String, _ name: FileName) throws {
+		let parts = try LanguageFile.prepared(data, name, policy, checks, charset: charset)
+		try put(LanguageFile.folder(of: file)) { part in
+			try FileManager.default.createDirectory(at: part, withIntermediateDirectories: true)
+			for (name, content) in parts { try content.write(to: part.appendingPathComponent(name)) }
+		}
+	}
+
+	/// Puts a folder among those the keyboard opens, whole or not at all.
+	private func put(_ name: String, _ fill: (URL) throws -> Void) throws {
+		let (part, whole) = (place(LanguageFiles.coming), place(name))
 		let files = FileManager.default
 		try? files.removeItem(at: part)
 		defer { try? files.removeItem(at: part) }
-		if let ready, files.fileExists(atPath: ready.path) {
-			try files.copyItem(at: ready, to: part)
-		} else {
-			let parts = try LanguageFile.prepared(data, name, policy, checks, charset: charset)
-			try files.createDirectory(at: part, withIntermediateDirectories: true)
-			for (name, content) in parts { try content.write(to: part.appendingPathComponent(name)) }
-		}
+		try fill(part)
 		try? files.removeItem(at: whole)
 		try files.moveItem(at: part, to: whole)
 	}

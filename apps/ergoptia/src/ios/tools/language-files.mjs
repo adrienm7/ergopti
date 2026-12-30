@@ -82,18 +82,18 @@ async function prepareOne(tool, name, bytes, folder) {
 }
 
 /**
- * Writes files and what the application makes of them.
+ * Writes the signed list and what the application makes of the files, not the files themselves: they would only
+ * double the weight of a package.
  * @param {Map<string, Buffer>} files Each file by its name, the signed list among them.
  * @param {string} folder Where, emptied first.
  */
 async function prepare(files, folder) {
 	empty(folder);
 	const tool = imageTool();
-	const left = [...files];
-	for (const [name, bytes] of left) fs.writeFileSync(path.join(folder, name), bytes);
+	const left = [...files].filter(([name]) => Catalog.readName(name));
+	fs.writeFileSync(path.join(folder, policy.catalog.file), files.get(policy.catalog.file));
 	const worker = async () => {
-		for (let next = left.pop(); next; next = left.pop())
-			if (Catalog.readName(next[0])) await prepareOne(tool, ...next, folder);
+		for (let next = left.pop(); next; next = left.pop()) await prepareOne(tool, ...next, folder);
 	};
 	// The words of one language take most of a gigabyte of a small host for a moment.
 	await Promise.all(Array.from({ length: Math.min(2, os.availableParallelism()) }, worker));

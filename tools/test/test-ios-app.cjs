@@ -181,7 +181,7 @@ const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
 /** A file of the data of every application, and one of the languages of an offline one. */
 const DATA = 'carried/words/charset.txt';
-const WORDS = 'language-files/words.fr.1.0123456789abcdef.gz';
+const WORDS = 'language-files/words.fr.1.0123456789abcdef.gz.1/words';
 /** What nobody may slip in: a model is always a download of its own. */
 const MODELS = ['language-files/model.gguf', 'carried/model.task', 'model.mlmodelc/weights'];
 /** What Apple's strip adds to a program that kept no local symbol. */
@@ -285,13 +285,13 @@ async function checkPackage() {
 			fs.writeFileSync(path.join(out, name), text);
 		};
 		write(DATA, 'abc');
-		fs.mkdirSync(path.join(out, path.dirname(WORDS)));
+		fs.mkdirSync(path.join(out, path.dirname(path.dirname(WORDS))));
 		const right = rightPackage(names, ICON);
-		const faults = (change) => {
+		const faults = (change, most) => {
 			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
 			const file = path.join(folder, 'App.ipa');
 			fs.writeFileSync(file, pack(new Map(files)));
-			return faultsOf(file, out);
+			return faultsOf(file, out, most);
 		};
 		assert.deepEqual(await faults({}), []);
 		for (const [change, fault] of brokenPackages(names, right)) {
@@ -305,6 +305,13 @@ async function checkPackage() {
 		assert.deepEqual(await faults(offline('mots')), [], 'an offline one');
 		assert.match(String(await faults({})), /: missing$/);
 		assert.match(String(await faults(offline('maux'))), /not as the build wrote it$/);
+		const most = { carried: 1000, 'language-files': 1000 };
+		assert.deepEqual(await faults(offline('mots'), most), []);
+		for (const heavy of Object.keys(most))
+			assert.match(
+				String(await faults(offline('mots'), { ...most, [heavy]: 1 })),
+				new RegExp(`${heavy}: \\d+ bytes once packed, more than 1$`)
+			);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}

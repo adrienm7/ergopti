@@ -154,7 +154,7 @@ folder both share. The keyboard only reads.
   in the keyboard itself, so it is the one to take there.
 - **The keyboard never prepares anything.** Preparing the French words takes 63 MB of memory, and the English ones 42 MB
   (measured on a computer), which is more than iOS is known to leave to a keyboard. The application does it once, beside
-  the file, and the keyboard maps the result in memory. The offline application carries that result.
+  the file, and the keyboard maps the result in memory. The offline application carries that result alone, with the signed list: the file as it comes would double its weight, and `check-ipa.mjs` holds the package to a budget. A light application put over it keeps these words; if it prepares them otherwise, they come again from the site.
 
 ## Models
 

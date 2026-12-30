@@ -12,7 +12,9 @@
  *    the keyboard would share no folder, and nobody would be told.
  * 2. It reads the files itself, so that a package a Mac built is checked on any
  *    system.
- * 3. Everything beside the programs is compared with what the build wrote, byte for
+ * 3. What it carries has a budget: a light application stays light, and the offline
+ *    one holds each file once.
+ * 4. Everything beside the programs is compared with what the build wrote, byte for
  *    byte: a model, which is always a download of its own, has no place here.
  *
  * USAGE: node check-ipa.mjs <file.ipa>   (after make-resources.mjs)
@@ -33,7 +35,11 @@ const KEYBOARD = `${APP}PlugIns/Keyboard.appex/`;
 /** What make-resources.mjs and language-files.mjs write, and of it what the keyboard carries; the second is empty in a light one. */
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const CARRIED = 'carried';
-const DATA = [CARRIED, 'language-files'];
+/**
+ * The most each may weigh once packed, in bytes: what every application carries (182 KB at the end of 2026), and the
+ * files of every language of an offline one (21.7 MB). The offline one once held them twice, as they come and prepared.
+ */
+const MOST = { [CARRIED]: 220_000, 'language-files': 25_000_000 };
 
 /** What a bundle may hold beside its program and its data; the rest is a leftover of the build or of the tests. */
 const USUAL =
@@ -127,9 +133,10 @@ function filesOf(folder) {
  * Says what is wrong with a package.
  * @param {string} file The .ipa.
  * @param {string} out The folder of the build, which holds the folders of the data the keyboard must hold.
+ * @param {Record<string, number>} [most] The most each folder of data may weigh once packed.
  * @returns {Promise<string[]>} One line for each fault, none when it is right.
  */
-export async function faultsOf(file, out) {
+export async function faultsOf(file, out, most = MOST) {
 	const faults = [];
 	const expect = (isTrue, fault) => isTrue || faults.push(fault);
 	const { files } = await unzipper.Open.file(file);
@@ -187,7 +194,13 @@ export async function faultsOf(file, out) {
 	}
 
 	expect(filesOf(path.join(out, CARRIED)).length > 0, `${out}: no data to compare`);
-	for (const name of DATA.flatMap((folder) =>
+	for (const [data, limit] of Object.entries(most)) {
+		const weight = [...entries]
+			.filter(([name]) => name.startsWith(`${KEYBOARD}${data}/`))
+			.reduce((sum, [, { compressedSize }]) => sum + compressedSize, 0);
+		expect(weight <= limit, `${data}: ${weight} bytes once packed, more than ${limit}`);
+	}
+	for (const name of Object.keys(most).flatMap((folder) =>
 		filesOf(path.join(out, folder)).map((file) => `${folder}/${file}`)
 	)) {
 		const entry = entries.get(`${KEYBOARD}${name}`);
