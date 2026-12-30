@@ -2474,6 +2474,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/input_probe/test_input_probe_edges.ahk
 #Include unit/diagnostics/ui/error_dialog/test_page_edges.ahk
 #Include unit/diagnostics/ui/error_dialog/test_letting_go.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_limits.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
