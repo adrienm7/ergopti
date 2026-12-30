@@ -38,7 +38,9 @@ const LUA_ENGINES = [
 	{ name: 'Lua 5.4', commands: ['lua5.4', 'lua'], version: /^Lua 5\.4/ },
 	{ name: 'LuaJIT', commands: ['luajit'], version: /^LuaJIT 2\./ }
 ];
-const LUA_REPLAY = path.join(PACKAGE, 'tests', 'common', 'integration', 'replay_context_cases.lua');
+const LUA_TESTS = path.join(PACKAGE, 'tests', 'common', 'integration');
+const LUA_REPLAY = path.join(LUA_TESTS, 'replay_context_cases.lua');
+const LUA_DISTANT = path.join(LUA_TESTS, 'check_distant.lua');
 /** Where its modules are: those written by hand, then those generated. */
 const LUA_FOLDERS = ['src', '_generated'].map((root) =>
 	path.join(PACKAGE, root, 'common', 'engine', 'words')
@@ -395,6 +397,28 @@ async function checkInflate() {
 	}
 }
 
+/**
+ * Holds the search of the words two mistakes away to its definition and to its number of instructions, with the Lua
+ * of each interpreter here (check_distant.lua).
+ * @returns {string[]} Who was checked.
+ */
+function checkDistant() {
+	const engines = LUA_ENGINES.map((engine) => ({
+		name: engine.name,
+		command: luaCommand(engine)
+	})).filter(({ command }) => command);
+	for (const { name, command } of engines) {
+		const checked = spawnSync(
+			command,
+			[LUA_REPLAY, 'run', ...LUA_FOLDERS, SHARED, CATALOG, LUA_DISTANT],
+			{ encoding: 'utf8' }
+		);
+		assert.equal(checked.status, 0, `${name}: ${checked.stderr}`);
+		assert.equal(checked.stdout, 'ok\n', `${name}: the words two mistakes away`);
+	}
+	return engines.map(({ name }) => name);
+}
+
 /** Holds the word engine host to Java on every line, recorded or not. */
 async function replayHost(host, lines, names, answers) {
 	const answered = await askHost(host, lines, names);
@@ -433,6 +457,7 @@ function regressionLines() {
 
 module.exports = {
 	askHost,
+	checkDistant,
 	checkHostVectors,
 	checkInflate,
 	checkPackedVectors,

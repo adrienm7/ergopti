@@ -168,7 +168,7 @@ function Engine:is_listed(word)
 	-- The word lists write « coeur »: « cœur » is the same word, better written.
 	local apart = word:gsub("œ", "oe"):gsub("æ", "ae")
 	for _, vocabulary in ipairs(self.guards) do
-		if vocabulary:knows(word) or vocabulary:knows(apart) or self:is_other_spelling(vocabulary, word) then
+		if vocabulary:knows(word) or (apart ~= word and vocabulary:knows(apart)) or self:is_other_spelling(vocabulary, word) then
 			return true
 		end
 	end
