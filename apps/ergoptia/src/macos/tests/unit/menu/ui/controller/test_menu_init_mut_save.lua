@@ -94,10 +94,10 @@ helpers.describe("menu controller refused saves", function()
 			w.on["sync"] = function() return true, World.report({ repairs = { "words" } }) end
 			w.on["save"] = false
 			w.start()
-			helpers.assert_eq({ w.count("save"), w.count("hs.timer.doAfter"), w.count("notify") }, { 1, 0, 0 },
+			helpers.assert_eq({ w.count("save"), w.count("defer"), w.count("notify") }, { 1, 0, 0 },
 				"a repair at the start is only logged")
 			helpers.assert_eq(w.options("llm.create").save_prefs(), false)
-			w.last("hs.timer.doAfter")[2]()
+			w.last("defer")[2]()
 			helpers.assert_eq(w.last("notify")[3], "error")
 			w.on["save"] = true
 			helpers.assert_eq(w.options("llm.create").save_prefs(), true)
