@@ -675,7 +675,7 @@
 			"original": "engine:reset(false)",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "invalidate() then runs reset_text, whose reset empties the same buffer and leaves the last word « elsewhere », the state this earlier reset ends in too"
+			"reason": "invalidate() then runs reset_text, whose reset ends in the same buffer, word start and « elsewhere » last word: only the number of DEBUG « Buffer reset. » lines differs"
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
@@ -687,43 +687,11 @@
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if tooltip_preview then tooltip_preview.hide() end",
-			"original": "tooltip_preview",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "reset_text, run by invalidate() on the line above, hid the same bubble already"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if tooltip_preview then tooltip_preview.hide() end",
-			"original": "tooltip_preview.hide()",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "the bubble is hidden already: reset_text hid it in the invalidate() of the line above"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if llm_overlay then llm_overlay.hide() end",
-			"original": "llm_overlay",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "reset_text, run by invalidate() two lines above, hid the same overlay already"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
-			"source": "if llm_overlay then llm_overlay.hide() end",
-			"original": "llm_overlay.hide()",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "the overlay is hidden already: reset_text hid it in the invalidate() two lines above"
-		},
-		{
-			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
 			"source": "_undoable = nil",
 			"original": "_undoable = nil",
 			"replacement": "do end",
 			"occurrence": 6,
-			"reason": "on_char cleared the undo before matching, keys typed during the injection are queued until later, and only the committed branch sets it: it is nil already"
+			"reason": "on_char cleared the undo before matching and queues the keys typed during the injection: until this branch only a commit sets it, and the space after a magic key sets it later in the same call"
 		},
 		{
 			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",

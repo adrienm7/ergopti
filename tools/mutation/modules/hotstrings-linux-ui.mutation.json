@@ -631,7 +631,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "without a path the last test refuses too: opening_current() compares personal_path(state) with the path of the opening, which is never nil"
+			"reason": "an opening exists only once a path and a writer were found, and both stay for the life of the module: without either there is no opening, and the last test refuses"
 		},
 		{
 			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
@@ -655,7 +655,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "with the manager loaded and only the JSON module missing, json_mod is the error text: its encode is nil, and the pcall below logs the same failure and answers false"
+			"reason": "this file requires the JSON module when it loads, so that half never fails here; without the manager, Manager is the error text, its eval_js is nil and the last test refuses"
 		},
 		{
 			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",

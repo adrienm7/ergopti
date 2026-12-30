@@ -138,3 +138,26 @@ helpers.describe("an update found by a daemon that shows no tray", function()
 		end)
 	end)
 end)
+
+helpers.describe("a bubble the desktop refuses to hide once", function()
+	for name, module_name in pairs({ preview = "core.ui.ui.tooltip.preview", overlay = "core.ui.ui.tooltip.llm" }) do
+		helpers.it("is hidden all the same when a window takes the keyboard: the " .. name, function()
+			local gate, refused, visible = nil, false, true
+			World.ready({ prepare = Optional.with({ name }, function()
+				local new = require("platform.input.capture_gate").new
+				package.loaded["platform.input.capture_gate"] = { new = function(options)
+					gate = new(options)
+					return gate
+				end }
+			end) }, function()
+				package.loaded[module_name].hide = function()
+					if refused then visible = false end
+					refused = true
+				end
+				gate.acquire("test", 1)
+				helpers.assert_eq({ refused, visible }, { true, false })
+				gate.release("test", 1)
+			end)
+		end)
+	end
+end)
