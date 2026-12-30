@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. Coverage only rises: tests/coverage.json holds how many lines and branches of each
  *    file no test runs, tests/coverage-reasons.json why some never do, and --raise lowers
- *    the counts to what was measured (tools/coverage/phones/gate.cjs).
+ *    the counts to what was measured (gate.cjs).
  * 2. No network once the libraries are kept: Robolectric runs offline.
  * 3. The keyboard keeps the budgets of tests/budgets.json (bench.cjs), lowered by --raise.
  * 4. A download the network refused has its own exit code (libraries.cjs).

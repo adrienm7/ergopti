@@ -1,5 +1,5 @@
 {
-	"_comment": "The places of the Android keyboard that no test runs, each with its reason (tools/coverage/phones/ledger.cjs). A reason names its place by its text, the lines of a block joined; one that names nothing any more is refused.",
+	"_comment": "The places of the Android keyboard that no test runs, each with its reason (ledger.cjs, beside the measure of the phones). A reason names its place by its text, the lines of a block joined; one that names nothing any more is refused.",
 	"reasons": {
 		"shipped": {
 			"kind": "unreachable",

@@ -9,7 +9,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One list for the check of the answers (test-word-context.cjs) and for the
- *    coverage of the phones (tools/coverage/phones): what counts as run is what
+ *    coverage of the phones: what counts as run is what
  *    is compared.
  * 2. A part keeps every line that changes the engine and one question in so many,
  *    so its answers are those of the whole.

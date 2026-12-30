@@ -274,7 +274,7 @@ public class SmallRulesTest extends Bench {
 			{ "image/webp", "image/jpeg,image/png", "image/png" },
 			{ "image/webp", "image/jpeg", "image/jpeg" },
 			{ "image/webp", "image/webp", null },
-			{ "image/webp", "video/mp4", null },
+			{ "image/webp", "audio/mpeg", null },
 		};
 		for (String[] one : all) {
 			final List<String> takes = Arrays.asList(one[1].split(","));

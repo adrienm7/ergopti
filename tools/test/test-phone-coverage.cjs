@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Phone Coverage Gate Test
  * DESCRIPTION:
- * Holds the gate of what no test runs on the phones (tools/coverage/phones): it
+ * Holds the gate of what no test runs on the phones: it
  * refuses one more line or branch, a reason that names nothing, and never raises a
  * count by itself. Each refusal is provoked here on small reports, since the real
  * measures take minutes and are green when all is well.

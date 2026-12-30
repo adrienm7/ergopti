@@ -1,5 +1,5 @@
 {
-	"_comment": "The places of the core and the word engine of iOS that no test runs, each with its reason (tools/coverage/phones/ledger.cjs). A reason names its place by the text of the line; one that names nothing any more is refused.",
+	"_comment": "The places of the core and the word engine of iOS that no test runs, each with its reason (ledger.cjs, beside the measure of the phones). A reason names its place by the text of the line; one that names nothing any more is refused.",
 	"reasons": {
 		"caller": {
 			"kind": "unreachable",
