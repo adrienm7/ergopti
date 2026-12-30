@@ -11,55 +11,25 @@
  */
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import ui from '../../../../mutation/modules/ui-pages.check.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import { write } from './lib/repository.js';
+import { inTree, MODULES_REL, PATHS, REPO_PATHS } from './lib/harness-tree.js';
 
-const MODULES_REL = repoPaths.rel('tools', 'mutation/modules');
 const TESTS = repoPaths.rel('tools.test');
-const REPO_PATHS = repoPaths.rel('tools.lib', 'repo-paths.cjs');
-const MODULES = fileURLToPath(new URL('../../../../mutation/modules/', import.meta.url));
-
-/** A tree holding one harness in the mutation modules folder, with these files around. */
-function inTree(harness, files, body) {
-	const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-harnesses-')));
-	try {
-		write(base, files);
-		const copy = path.join(base, MODULES_REL, harness);
-		write(base, {
-			[`${MODULES_REL}/${harness}`]: fs.readFileSync(path.join(MODULES, harness), 'utf8')
-		});
-		const run = (args = [], extra = {}) => {
-			const env = { ...process.env, ...extra };
-			delete env.NODE_TEST_CONTEXT;
-			if (!('__STRYKER_ACTIVE_MUTANT__' in extra)) delete env.__STRYKER_ACTIVE_MUTANT__;
-			return spawnSync(process.execPath, [copy, ...args], {
-				cwd: base,
-				encoding: 'utf8',
-				env,
-				timeout: 60000
-			});
-		};
-		return body({ base, run });
-	} finally {
-		fs.rmSync(base, { recursive: true, force: true });
-	}
-}
 
 const FORMATS = {
 	[REPO_PATHS]:
 		"const root = require('node:path').resolve(__dirname, '../..');\n" +
-		`exports.REPO_ROOT = root;\nexports.rel = () => '${TESTS}';\n`,
+		`exports.REPO_ROOT = root;\nexports.rel = (id) => id === 'tools.test' && '${TESTS}';\n`,
 	[`${TESTS}/test-analyzer-formats-behaviour.cjs`]: `exports.testFiles = (names) => names;
 exports.run = async (names) => {
 	for (const name of names) {
+		// A handle left open by a failing test would keep the process alive.
+		if (name === 'throws') setInterval(() => {}, 1000);
 		if (name === 'throws') throw new Error('behaviour failed');
 		if (name === 'hangs') await new Promise(() => {});
 	}
@@ -68,7 +38,9 @@ exports.run = async (names) => {
 	[`${TESTS}/child.cjs`]: "if (process.env.CHILD_FAILS) throw new Error('child saw it');\n",
 	[`${TESTS}/armed.cjs`]: `const vm = require('node:vm');
 const read = 'typeof __stryker__ === "object" ? __stryker__.activeMutant : "none"';
+const own = { __stryker__: { activeMutant: 'own' } };
 const got = [vm.runInContext(read, vm.createContext({})), vm.runInNewContext(read)];
+if (vm.runInNewContext(read, own) !== 'own') throw new Error('the context of a test was changed');
 if (got.join() !== process.env.EXPECT) throw new Error(got.join());
 `,
 	[`${MODULES_REL}/analyzer-formats.targets.cjs`]: `module.exports = {
@@ -105,6 +77,19 @@ test('the layout analysis harness hands the active mutant to vm contexts', () =>
 			}).status;
 		assert.equal(armed('7,7', '7'), 0);
 		assert.equal(armed('none,none'), 0);
+	});
+});
+
+test('it runs an existing test from the root, and quotes the end of what it said', () => {
+	inTree('analyzer-formats.harness.cjs', FORMATS, ({ base, copy, planned }) => {
+		const { status, stderr, asked } = planned(
+			{ 'child.cjs': [{ status: 2, stdout: `${'a'.repeat(700)}b`, stderr: 'c'.repeat(598) }] },
+			{ MUTATION_TARGET: 'passes' }
+		);
+		assert.equal(status, 1);
+		assert.match(stderr, /Error: child\.cjs failed: abc{598}\n/);
+		assert.deepEqual(asked[0].args, ['-r', copy, path.join(base, TESTS, 'child.cjs')]);
+		assert.deepEqual(asked[0].options, { cwd: base, maxBuffer: 67108864 });
 	});
 });
 
@@ -149,10 +134,6 @@ test('the scores harness refuses to record over a failing or silent suite', () =
 	});
 });
 
-const PATHS = `const root = require('node:path').resolve(__dirname, '../..');
-exports.REPO_ROOT = root;
-exports.rel = (id, ...parts) => [id, ...parts].join('/');
-`;
 const LONG = 'nothing can observe it at all';
 const entry = (original, extra = {}) => ({
 	file: '{optimizer}/a.js',
@@ -164,8 +145,8 @@ const entry = (original, extra = {}) => ({
 });
 
 /** The optimizer harness's verdict over one report and these equivalents. */
-function verdict(mutants, equivalents) {
-	const report = { files: { 'optimizer/a.js': { source: 'const x = a + b;\n', mutants } } };
+function verdict(mutants, equivalents, source = 'const x = a + b;\n') {
+	const report = { files: { 'optimizer/a.js': { source, mutants } } };
 	const files = {
 		[REPO_PATHS]: PATHS,
 		[`${MODULES_REL}/optimizer.preload.cjs`]: '',
@@ -198,6 +179,33 @@ test('the optimizer verdict fails on a mutant alive, a stale or a mute entry', (
 	assert.equal(elsewhere.status, 0);
 });
 
+test('the optimizer verdict matches the text, the change, the line and the file', () => {
+	const twoLines = {
+		status: 'Survived',
+		replacement: 'a -\n\t\tb',
+		location: { start: { line: 2, column: 11 }, end: { line: 3, column: 4 } }
+	};
+	const source = 'let z;\nconst x = a +\n\t\tb;\n';
+	const listed = { ...entry('a + b'), source: 'const x = a +' };
+	const judged = (equivalents) => verdict([twoLines], equivalents, source);
+	assert.equal(judged([listed]).status, 0);
+	for (const key of ['source', 'original', 'replacement']) {
+		const { status, stdout } = judged([{ ...listed, [key]: 'other' }]);
+		assert.equal(status, 1, key);
+		assert.match(stdout, /ALIVE optimizer\/a\.js:2 a \+ b -> a - b\n/);
+		assert.match(stdout, /1 not explained, 1 stale/);
+	}
+	const elsewhere = judged([{ ...listed, file: '{optimizer}/other.js' }]);
+	assert.match(elsewhere.stdout, /1 not explained, 0 stale/);
+});
+
+test('a reason of twenty characters is the shortest', () => {
+	const reasoned = (length) =>
+		verdict([alive()], [entry('a + b', { reason: 'r'.repeat(length) })]).status;
+	assert.deepEqual([reasoned(19), reasoned(20)], [1, 0]);
+	assert.equal(verdict([alive()], [entry('a + b', { reason: undefined })]).status, 1);
+});
+
 const report = (status, line = 'x = 1;') => ({
 	files: {
 		'/r/apps/_shared/ui/p/a.js': {
@@ -212,7 +220,15 @@ test('the page verdict names survivors by their line and finds stale entries', (
 	assert.deepEqual(ui.judge([report('Survived')], []), { unlisted: [named], stale: [] });
 	assert.deepEqual(ui.judge([report('NoCoverage')], [named]), { unlisted: [], stale: [] });
 	assert.deepEqual(ui.judge([report('Killed')], [named]), { unlisted: [], stale: [named] });
+	for (const key of ['source', 'mutator', 'replacement']) {
+		const moved = { ...named, [key]: 'other' };
+		assert.deepEqual(ui.judge([report('Survived')], [moved]), {
+			unlisted: [named],
+			stale: [moved]
+		});
+	}
 	const other = { ...named, file: 'p/b.js' };
+	assert.deepEqual(ui.judge([report('Survived')], [other]), { unlisted: [named], stale: [] });
 	assert.deepEqual(ui.judge([report('Killed')], [other]), { unlisted: [], stale: [] });
 });
 
@@ -236,6 +252,10 @@ test('the page verdict command ends non-zero on what it names', () => {
 		judged({ 'reports/a.json': JSON.stringify(report('Killed')) }, ['reports'], [named]).status,
 		1
 	);
+	const both = judged(one, ['reports'], [{ ...named, source: 'gone' }]);
+	assert.equal(both.status, 1, 'one of each is no balance');
+	assert.match(both.stderr, /^SURVIVED .*\nSTALE .*gone/);
+	assert.equal(both.stdout, '1 report(s), 1 unlisted, 1 stale\n');
 	assert.match(judged({}).stderr, /no report in reports/);
 	assert.match(judged({}, []).stderr, /usage: node ui-pages\.check\.cjs/);
 });
