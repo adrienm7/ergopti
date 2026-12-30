@@ -14,17 +14,21 @@
 	'use strict';
 
 	/**
-	 * Folds a category name for matching: case, accents and spacing.
+	 * Folds a category name for matching: case, accents and spacing. Letters of
+	 * every script count, with the marks that are part of them: names that differ
+	 * must never fold to the same one, or an import mixes two categories.
 	 * @param {string} name - The name.
-	 * @returns {string} The folded name.
+	 * @returns {string} The folded name, a name without a letter as it is.
 	 */
 	function foldName(name) {
-		return String(name || '')
+		const text = String(name || '').trim();
+		const words = text
 			.normalize('NFD')
 			.replace(/[\u0300-\u036f]/g, '')
 			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, ' ')
+			.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
 			.trim();
+		return words || text;
 	}
 
 	/**
@@ -35,7 +39,8 @@
 	 * @returns {string} The id.
 	 */
 	function sectionId(name, taken) {
-		const base = foldName(name).replace(/ /g, '_') || 'imported';
+		const words = foldName(name).match(/[a-z0-9]+/g) || ['imported'];
+		const base = words.join('_');
 		let id = base;
 		for (let index = 2; taken.has(id); index++) id = `${base}_${index}`;
 		taken.add(id);

@@ -19,10 +19,22 @@ const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
 const read = (...parts) => fs.readFileSync(appPath('common', 'ui', ...parts), 'utf8');
-const load = (name, value) => vm.runInNewContext(`${read(...name)};${value}`, { console });
+const run = (name, context) =>
+	vm.runInContext(read(...name), context, { filename: appPath('common', 'ui', ...name) });
+/** What some scripts of the pages make, run in their order. */
+const make = (names, value) => {
+	const context = vm.createContext({ console });
+	for (const name of names) run(name, context);
+	return vm.runInContext(value, context);
+};
+const load = (name, value) => make([name], value);
 const model = load(['keyboard_map', 'model.js'], 'KeyboardMapModel');
-const view = vm.runInNewContext(
-	`${read('keyboard_map', 'model.js')};${read('keyboard_map', 'view.js')};KeyboardMapView`
+const view = make(
+	[
+		['keyboard_map', 'model.js'],
+		['keyboard_map', 'view.js']
+	],
+	'KeyboardMapView'
 );
 const routes = load(['keyboard_map', 'routes.js'], 'KeyboardMapRoutes');
 const { getGeometry } = load(['_generated', 'keyviz_bundle.js'], 'KEYVIZ');

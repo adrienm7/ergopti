@@ -977,7 +977,8 @@
 			"args": [
 				"--test",
 				"packages/features/tap-hold/tests/web/unit/decision_corpus.test.js",
-				"packages/features/tap-hold/tests/web/unit/engine.test.js"
+				"packages/features/tap-hold/tests/web/unit/engine.test.js",
+				"packages/features/tap-hold/tests/web/unit/key_names_data.test.js"
 			],
 			"repro": "npm test --workspace @ergopti/tap-hold"
 		},
