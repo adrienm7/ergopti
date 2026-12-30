@@ -25,6 +25,7 @@
 
 const path = require('node:path');
 const { NAME, below, followHelpers } = require('./named-tools.cjs');
+const { reachedFolders } = require('./reached-folders.cjs');
 
 const posix = path.posix;
 const OWN = String.raw`(?:pathlib\.)?Path\(__file__\)(?:\.resolve\(\))?`;
@@ -429,7 +430,8 @@ function followNames(text, oldFile, newFile, context) {
 	const isNamed = (text.match(/[\w@.-]+/g) || []).some((word) => context.words.has(word));
 	if (oldFile === newFile && !isNamed) return text;
 	let out = text;
-	for (const folder of context.folders) out = followFolder(out, oldFile, newFile, folder, context);
+	for (const folder of reachedFolders(text, oldFile, context))
+		out = followFolder(out, oldFile, newFile, folder, context);
 	return followHelpers(out, oldFile, context);
 }
 

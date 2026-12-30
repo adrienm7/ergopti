@@ -16,7 +16,13 @@
 
 const assert = require('node:assert/strict');
 const { parseMap, planSplit, rowsOfRange } = require('../lib/modules/path-moves.cjs');
-const { bareMentions, rewriteFile, rootedPatterns } = require('../lib/modules/path-rewrites.cjs');
+const {
+	bareMentions,
+	emptied,
+	rewriteFile,
+	rootedPatterns
+} = require('../lib/modules/path-rewrites.cjs');
+const { followNames } = require('../lib/modules/anchored-names.cjs');
 
 const MAP = 'kit/box/a.cjs\tkit/box/one/a.cjs\nkit/box/*-list.json\tkit/box/lists/\n';
 const tracked = [
@@ -224,6 +230,19 @@ for (const text of [
 	"rel('kit.box', 'lists', 'lists.cjs')"
 ])
 	assert.equal(rewriteFile(text, 'main.cjs', 'main.cjs', settled), text);
+
+// A name many folders hold asks only the folder the file says: a large map never ended.
+const crowd = new Map(
+	Array.from({ length: 50 }, (_, at) => [`kit/f${at}/n.cjs`, `kit/f${at}/in/n.cjs`])
+);
+let asked = 0;
+const watched = new Proxy({}, { ownKeys: () => (asked++, []) });
+const crowded = { places: crowd, folders: emptied(crowd), ids: watched, exists: () => false };
+assert.equal(
+	followNames("const BOX = 'kit/f7';\njoin(BOX, 'n.cjs');", 'main.cjs', 'main.cjs', crowded),
+	"const BOX = 'kit/f7';\njoin(BOX, 'in/n.cjs');"
+);
+assert.equal(asked, 2, 'the ids read once for the map, once for the one folder said');
 
 // Names a script may build go to a person, and so does a pattern over an emptied folder.
 const names = new Map([['a.cjs', 'kit/box/one']]);

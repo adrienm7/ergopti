@@ -75,9 +75,9 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * a path id. Each pattern captures what stands before the name, then the name.
  * @param {string} folder The crowded folder.
  * @param {Record<string, string>} ids Path ids and their folders.
- * @returns {{re: RegExp, whole: boolean, root: string}[]} `whole` when the folder
- *   itself is part of the match, so the new path may leave it; `root` is the folder
- *   that stands before the name otherwise.
+ * @returns {{re: RegExp, whole: boolean, root: string, marks: string[]}[]} `whole` when the
+ *   folder itself is part of the match, so the new path may leave it; `root` is the folder
+ *   that stands before the name otherwise; every match holds each of `marks`.
  */
 function spellings(folder, ids) {
 	const at = escapeRegExp(folder);
@@ -86,10 +86,14 @@ function spellings(folder, ids) {
 	const root = '\\$\\{?\\w+\\}?/|\\$\\((?:pwd|git rev-parse --show-toplevel)\\)/';
 	const name = '(?<name>[\\w.@-]+)';
 	const list = [
-		{ re: `(?<head>(?<![\\w@$.\\-/])(?:\\./)?)${at}/${name}`, whole: true },
+		{ re: `(?<head>(?<![\\w@$.\\-/])(?:\\./)?)${at}/${name}`, whole: true, marks: [`${folder}/`] },
 		// A step that runs in a folder climbs to the root first.
-		{ re: `(?<head>(?<![\\w@$.\\-/])(?:\\.\\./)+)${at}/${name}`, whole: true },
-		{ re: `(?<head>${root}|['"]/)${at}/${name}`, whole: true },
+		{
+			re: `(?<head>(?<![\\w@$.\\-/])(?:\\.\\./)+)${at}/${name}`,
+			whole: true,
+			marks: [`${folder}/`]
+		},
+		{ re: `(?<head>${root}|['"]/)${at}/${name}`, whole: true, marks: [`${folder}/`] },
 		{ re: `(?<head>(?<q>['"])${pieces(folder)}${next})${name}(?=\\k<q>)` }
 	];
 	// A loader rooted at the parent folder is given the rest: 'lint/x' or 'lint', 'x'.
@@ -102,21 +106,30 @@ function spellings(folder, ids) {
 		const slash = between ? `${escapeRegExp(between)}/` : '';
 		const listed = between ? `${pieces(between)}(?:/|${next})` : '';
 		const key = escapeRegExp(id);
+		const marks = [id, posix.basename(between)];
 		list.push(
 			{
 				re: `(?<head>\\{${key}\\}(?:['"]\\)\\}?(?:\\s*\\+\\s*['"])?)?/)${slash}${name}`,
-				root: dir
+				root: dir,
+				marks
 			},
-			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\}/)${slash}${name}`, root: dir },
-			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\s*\\+\\s*['"]/)${slash}${name}`, root: dir },
-			{ re: `(?<head>(?<q>['"])${key}${next})${listed}${name}(?=\\k<q>)`, root: dir }
+			{ re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\}/)${slash}${name}`, root: dir, marks },
+			{
+				re: `(?<head>(?:rel|abs)\\(['"]${key}['"]\\)\\s*\\+\\s*['"]/)${slash}${name}`,
+				root: dir,
+				marks
+			},
+			{ re: `(?<head>(?<q>['"])${key}${next})${listed}${name}(?=\\k<q>)`, root: dir, marks }
 		);
 	}
-	return list.map(({ re, whole = false, root: from = folder }) => ({
-		re: new RegExp(re, 'g'),
-		whole,
-		root: from
-	}));
+	return list.map(
+		({ re, whole = false, root: from = folder, marks = [posix.basename(folder)] }) => ({
+			re: new RegExp(re, 'g'),
+			marks,
+			whole,
+			root: from
+		})
+	);
 }
 
 /**
@@ -342,6 +355,22 @@ function rewriteRelative(text, oldFile, newFile, places, exists, late) {
 }
 
 /**
+ * Tells whether a text can match a pattern. The patterns share few marks: each is looked
+ * for once, since a long record is read for thousands of patterns.
+ * @param {string} text
+ * @param {Set<string>} named The folders whose moved files the text names.
+ * @returns {(pattern: {folder: string, marks: string[]}) => boolean}
+ */
+function heldBy(text, named) {
+	const answers = new Map();
+	const holds = (mark) => {
+		if (!answers.has(mark)) answers.set(mark, text.includes(mark));
+		return answers.get(mark);
+	};
+	return ({ folder, marks }) => named.has(folder) && marks.every(holds);
+}
+
+/**
  * Rewrites every reference of one file.
  * @param {string} text
  * @param {string} oldFile Its path before the split.
@@ -352,13 +381,17 @@ function rewriteRelative(text, oldFile, newFile, places, exists, late) {
 function rewriteFile(text, oldFile, newFile, { places, patterns, exists, late = false }) {
 	const named = namedFolders(text, places);
 	if (oldFile === newFile && !late && !named.size) return text;
+	// Many folders may hold a file of one name: only those the text spells are read for.
 	const folders = [...named];
-	const near = patterns.filter(({ folder }) => named.has(folder));
+	const near = patterns.filter(heldBy(text, named));
+	const spelledIn = (plain) => folders.filter((folder) => plain.includes(`${folder}/`));
+	const escaped = spelledIn(text.replace(/\\+/g, ''));
+	const backslashed = spelledIn(text.replace(/\\+/g, '/'));
 	const rooted = (part) =>
 		rewriteBackslashed(
-			rewriteEscaped(rewriteRooted(part, places, near), places, folders),
+			rewriteEscaped(rewriteRooted(part, places, near), places, escaped),
 			places,
-			folders
+			backslashed
 		);
 	return outsideHistory(
 		text,
@@ -399,4 +432,4 @@ function bareMentions(text, dir, { names, emptied: folders }) {
 	return out;
 }
 
-module.exports = { bareMentions, emptied, rewriteFile, rootedPatterns };
+module.exports = { bareMentions, emptied, namedFolders, rewriteFile, rootedPatterns };
