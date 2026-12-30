@@ -85,6 +85,26 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		helpers.assert_eq(Fixture.calls_of(state, "record_completion"), { { n = 4, "pe", "peux", 0, "ledger_category" } })
 	end)
 
+	helpers.it("says what kind of mistake it corrected, never the word", function()
+		local layer, state = words_ready(function(s)
+			s.words.corrections["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" }
+		end)
+		Recorder.take(state.lines)
+		layer.correction(Fixture.finished("je sius "))
+		helpers.assert_eq(state.lines, { "debug dictionary.layer Correction (edit, words in context): 4 char(s) replaced." })
+	end)
+
+	helpers.it("gives its reason when no word ends the one typed", function()
+		local layer = words_ready()
+		helpers.assert_eq(Fixture.results(layer.on_key(Fixture.typing("je pe"))), { n = 2, false, "no_completion" })
+	end)
+
+	helpers.it("follows the layout in use after a change of the settings", function()
+		local layer, state = words_ready()
+		helpers.assert_eq(layer.on_config_changed("test"), true)
+		helpers.assert_eq(state.words.calls[1], { n = 1, "refresh_keys" })
+	end)
+
 	helpers.it("follows the languages of the settings, and lets them go when both switches are off", function()
 		local layer, state = words_ready(function(s) s.typed_lists = { { "en" }, { "de", "fr" } } end)
 		layer.apply_settings("test")

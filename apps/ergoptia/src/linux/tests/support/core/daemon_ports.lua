@@ -282,7 +282,8 @@ local function session_ports(world, ports)
 		acquire = function() return world.lock_acquires, "held elsewhere", world.lock_contended end }
 	ports["core.lifecycle.engine.shutdown.signal_handlers"] = {
 		start = function(handlers) world.signals = handlers; return world.signals_start end,
-		stop = yes, is_settled = yes, reserve_webkit_gc_signal = yes }
+		stop = yes, is_settled = yes, reserve_webkit_gc_signal = yes,
+		survive_closed_pipes = nothing }
 	ports["core.lifecycle.engine.reload.restart_pause"] = { restore = function(actions)
 		world.script = actions
 		if world.restore_paused then actions.toggle_pause() end

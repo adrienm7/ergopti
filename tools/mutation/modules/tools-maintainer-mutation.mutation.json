@@ -79,6 +79,7 @@
 				"{tools.maintainer}/update-nixpkgs-pin.cjs",
 				"{tools}/social-preview/icons.cjs",
 				"{tools}/mutation/modules/svelte-site/trace.mjs",
+				"{tools}/mutation/modules/svelte-site/tree.mjs",
 				"{tools.maintainer}/windows-live-checks-config.cjs",
 				"{tools}/mutation/modules/editor.stryker.mjs",
 				"{tools}/mutation/node-hook.cjs",
@@ -88,6 +89,7 @@
 				"{tools}/social-preview/markup.cjs",
 				"{tools}/mutation/python-mutants.cjs",
 				"{tools}/site-seo/lib/statistics.js",
+				"{tools}/site-seo/lib/text.js",
 				"{tools}/mutation/modules/svelte-site/app/navigation.js",
 				"{tools}/mutation/modules/svelte-site/app/state.svelte.js",
 				"{tools}/mutation/modules/svelte-site/infrastructure.mjs",
@@ -129,6 +131,7 @@
 				"{tools}/mutation/ahk-syntax.cjs",
 				"{tools}/mutation/ahk-tree.cjs",
 				"{tools}/mutation/ahk-weave.cjs",
+				"{tools}/mutation/blind-sources.cjs",
 				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/shell-lane.cjs",
 				"{tools}/mutation/shell-mutants.cjs"

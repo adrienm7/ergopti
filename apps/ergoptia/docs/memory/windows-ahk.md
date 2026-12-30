@@ -821,7 +821,9 @@ an object still in use: a property that always exists goes missing, then « Inva
 read/write », anywhere. Seen in the published v1.1.5, whose update stopped when clicked
 during a slow start; that the ceiling caused that one is likely, not proven. Action: raise
 the ceiling with `#MaxThreads` only, and create every callback that counts references, or
-answers without running user code, with `F`.
+answers without running user code, with `F`. A key callback is dropped the same way: with
+callbacks of 60 ms and 10 threads, an InputHook gave 8 letters of 25. The test runners
+declare the driver's ceiling too, or they fail on what the driver does not lose.
 
 ### project-webview-must-end-before-the-script-does
 

@@ -175,5 +175,10 @@ _IHOW_BeforeTheRegister() {
 	AssertEqual(0, A_IsCritical)
 	_SIHO_Owners := unset
 	AssertTrue(SIHO_Count() == 0 && SIHO_HasActive() == false, "no register yet: no capture can run")
+	; 0 is the number of a capture that never started: it is refused with no look at the register.
+	Hook := _IHOW_Hook()
+	AssertTrue(SIHO_IsOwned(0, Hook) == false && SIHO_StopOwned(0, Hook) == false
+		&& SIHO_Unregister(0, Hook) == false, "a capture that never started")
+	AssertEqual("|0", Hook.Life . "|" . A_IsCritical, "the refusals leave the capture and the caller as they were")
 }
 Test("capture owner: before the register exists nothing is captured", _IHOW_Fresh.Bind(_IHOW_BeforeTheRegister))

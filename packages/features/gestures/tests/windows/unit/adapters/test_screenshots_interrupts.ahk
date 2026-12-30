@@ -237,3 +237,68 @@ _GShotI_SupersededAtClaim(World) {
 }
 Test("screenshots interrupts: superseded while claiming the clipboard",
 	_GShot_Clip(_GShotI_SupersededAtClaim))
+
+
+
+
+
+; ===============================================
+; ===============================================
+; ======= 4/ Ended as soon as it is known =======
+; ===============================================
+; ===============================================
+
+; Runs Body with Fn answered by Replacement(Original, Args*).
+_GShotI_Answering(Fn, Replacement, Body) {
+	Original := (Args*) => Func.Prototype.Call.Call(Fn, Args*)
+	Fn.DefineProp("Call", { Call: (Self, Args*) => Replacement.Call(Original, Args*) })
+	try Body.Call()
+	finally Fn.DeleteProp("Call")
+}
+
+; Plays Act once, at the last admission of a request: the only one asked uninterrupted.
+_GShotI_AtPublication(Act, World) {
+	Played := []
+	Admission(Original, Epoch) {
+		Admitted := Original.Call(Epoch)
+		if A_IsCritical && Admitted {
+			Played.Push(1)
+			Act.Call()
+		}
+		return Admitted
+	}
+	_GShotI_EndedAtOnce(World, _GestureRegionCaptureStartCurrent, Admission)
+	AssertEqual(1, Played.Length, "the capture was published once")
+}
+
+; The request opens no tool, and its owner hears once that it ended.
+_GShotI_EndedAtOnce(World, Fn, Replacement) {
+	Sent := []
+	Critical("Off")
+	_GShotI_Answering(Fn, Replacement, () => AssertFalse(_GShot_Region(World, (*) => Sent.Push(1))))
+	Suspend(false)
+	AssertEqual(0, Sent.Length, "the selection tool is not opened for a capture that is over")
+	AssertFalse(IsObject(_GShot_Current()), "nothing waits for an image")
+	_GShot_ExpectResult(World, false, "suspended")
+	_GShot_ClipboardBack()
+}
+Test("screenshots interrupts: paused as the capture is published",
+	_GShot_Clip(_GShotI_AtPublication.Bind(() => Suspend(true))))
+
+_GShotI_NewerEpoch() {
+	global _GestureRegionCaptureEpoch
+	_GestureRegionCaptureEpoch += 1
+}
+Test("screenshots interrupts: a newer request as the capture is published",
+	_GShot_Clip(_GShotI_AtPublication.Bind(_GShotI_NewerEpoch)))
+
+; Another thread took the capture back before the tool was opened.
+_GShotI_TakenBack(World) {
+	Asked := []
+	Ownership(Original, Args*) {
+		Asked.Push(1)
+		return Asked.Length == 1 ? 0 : Original.Call(Args*)
+	}
+	_GShotI_EndedAtOnce(World, _GestureRegionCaptureState, Ownership)
+}
+Test("screenshots interrupts: taken back as the capture is published", _GShot_Clip(_GShotI_TakenBack))

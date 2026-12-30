@@ -10,6 +10,12 @@
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
 			"tests": [
+				"{ergoptia.macos}/tests/unit/core/text/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/fs/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/watchers/test_awake_suppression.lua",
+				"{metrics}/tests/macos/unit/ui/test_typing_scenario_scope.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/text/**/test_*.lua",
 				"{hotstrings}/tests/macos/unit/engine/catalogue/test_entry_text_forms.lua"
 			]
@@ -23,6 +29,10 @@
 				"!{ergoptia.shared}/core/text/engine/repo_paths.lua"
 			],
 			"tests": [
+				"{ergoptia.linux}/tests/unit/core/text/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/{fs,timing}/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/**/*.lua",
+				"{gestures}/tests/linux/unit/engine/engine/test_axis_slots.lua",
 				"{ergoptia.linux}/tests/unit/core/text/**/test_*.lua",
 				"{hotstrings}/tests/linux/unit/engine/catalogue/test_entry_text_forms.lua"
 			]

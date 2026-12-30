@@ -19,6 +19,7 @@
  */
 
 import { absoluteUrl } from './config.js';
+import { compareText } from './text.js';
 
 function xml(text) {
 	return String(text)
@@ -54,7 +55,7 @@ export function feedEntries(releases, { includePrereleases = false, limit = 30 }
 				notes: typeof release.body === 'string' ? release.body.trim() : ''
 			};
 		})
-		.sort((a, b) => b.date - a.date || (a.tag < b.tag ? 1 : -1))
+		.sort((a, b) => b.date - a.date || compareText(b.tag, a.tag))
 		.slice(0, limit);
 }
 

@@ -1418,11 +1418,15 @@ KeyCombinationsReadConfig(_IniCache)
 TapHoldLoneTapReadConfig(_IniCache)
 TapHoldOneShotTimeoutReadConfig(_IniCache)
 #Include core/lifecycle/engine/shutdown/key_release.ahk
+#Include core/lifecycle/engine/shutdown/process_end.ahk
 #Include core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include core/lifecycle/engine/lifecycle.ahk
 ; Cleanup must own windows before the configured menu admits diagnostic clicks.
 ; Empty, uninitialized metrics now pass the reversible persistence preflight.
 OnExit(Ergopti_OnShutdown, -1)
+; Nothing runs after this one. A prepared driver starts its logger as it takes over, so
+; this waits for that turn too: the logger's last flush is registered first.
+ReloadTakeOver_Own(() => OnExit(Driver_EndProcess))
 global _DriverUiCleanupReady := true
 LoggerInfo("ErgoptiPlus", "Shutdown handler registered before configured menu publication.")
 global _DriverInputInitPending := true
@@ -1679,7 +1683,10 @@ BootProfile_Mark("Metrics/keystats started")
 ; first keystroke never waits for the menu build (maintainer decision, 3 November
 ; 2026). A tray clicked meanwhile keeps the bootstrap menu, or is queued until
 ; input is ready (_TrayStartupClick): an open native menu stops this thread.
-if !BuildTrayMenuDeferred()
+; A pause pressed while the root is staged refuses it: the lifecycle keeps the
+; request, and the watchdog armed just below publishes it under the pause. Only a
+; root nobody will build again ends the boot.
+if !BuildTrayMenuDeferred() && _TrayRootRequestedGeneration <= _TrayRootPublishedGeneration
 	throw Error("the configured startup menu could not be published")
 if (_DriverStartupSmokeDir != "" && IsSet(_DriverStartupSmokeInspectShell))
 	_DriverStartupSmokeInspectShell.Call()
@@ -1697,7 +1704,9 @@ if !ConfigTomlBootReadsRelease(ConfigurationFile)
 _DriverReady := true
 if _LLM_Menu_RuntimeActivated
 	_MenuStartupCommands.NotifyReady()
-_MenuPopulationPublished.Start()
+; Absent while the root waits for its watchdog, whose build then starts its own.
+if _MenuPopulationPublished is MenuPopulation
+	_MenuPopulationPublished.Start()
 _DriverBootPhase := "ready"
 ; The layout of the live pause state, as macOS applies once its boot settles. A
 ; quarantined smoke never touches the user's keyboard layout.

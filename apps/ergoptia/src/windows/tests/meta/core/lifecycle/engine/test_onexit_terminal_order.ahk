@@ -130,6 +130,11 @@ _OTO_MainRunsBeforeFinalLoggerFlush() {
 		"the refusal-capable lifecycle callback must be prepended")
 	Assert(InStr(Logger, "OnExit(_LoggerOnExitFlush)", true) > 0,
 		"the logger must remain a later callback that flushes terminal logs")
+	; AutoHotkey calls them in the order they were added: the process ends with the last one.
+	; A prepared driver starts its logger as it takes over, so both wait for that turn.
+	InitPos := InStr(Main, "`nReloadTakeOver_Own(LoggerInit)", true)
+	EndPos := InStr(Main, "`nReloadTakeOver_Own(() => OnExit(Driver_EndProcess))", true)
+	Assert(InitPos > 0 && EndPos > InitPos, "the process must end after the logger's last flush (exit-process-end)")
 }
 Test("OnExit: lifecycle precedes the final logger flush "
 	. "(onexit-logger-last)", _OTO_MainRunsBeforeFinalLoggerFlush)

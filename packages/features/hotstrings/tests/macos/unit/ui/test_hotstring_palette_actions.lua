@@ -29,6 +29,7 @@ local function doubles(world)
 	logger.warn = function(_, message, ...) world.warnings[#world.warnings + 1] = string.format(message, ...) end
 	logger.error = function(_, message, ...) world.errors[#world.errors + 1] = string.format(message, ...) end
 	logger.start = function(_, message) world.starts[#world.starts + 1] = message end
+	logger.debug = function(_, message) world.traces[#world.traces + 1] = message end
 	logger.success = function(_, message) world.successes[#world.successes + 1] = message end
 	return {
 		["core.logger.engine.logger"] = logger,
@@ -69,7 +70,7 @@ end
 --- Runs the real palette over one application the user came from.
 local function with_palette(run)
 	helpers.provide_timings()
-	local world = { timers = {}, typed = {}, intents = {}, paused = {}, warnings = {}, errors = {},
+	local world = { timers = {}, traces = {}, typed = {}, intents = {}, paused = {}, warnings = {}, errors = {},
 		successes = {}, starts = {}, translations = {}, answers = {}, digits = DIGITS, activations = {}, front = 1 }
 	world.delay = require("core.timing.engine.timings").ms("ui", "hotstring_palette_insert_delay_ms") / 1000
 	local keymap = {
@@ -245,6 +246,7 @@ helpers.describe("hotstring palette: typing the choice", function()
 				helpers.assert_eq(world.timers[1].seconds, world.delay)
 				world.timers[1].fn()
 				helpers.assert_eq(chosen, 1)
+				helpers.assert_contains(table.concat(world.traces, "\n"), "The choice list closed without a choice.")
 			end)
 		end
 	end)

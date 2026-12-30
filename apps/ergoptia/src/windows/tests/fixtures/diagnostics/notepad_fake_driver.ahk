@@ -98,6 +98,8 @@ _LLM_Accept_ClaimAndDispatch(Snapshot) {
 		throw Error("The fake driver died holding the worker.")
 	}
 	Rewrite.Record.Lifecycle.Outcome := Fault == "early-outcome" ? "accepted" : "claimed"
+	if Fault == "rights"
+		Note("rights " . HandleRights())
 	Kept := Fault != "no-owner"
 	Publish(Rewrite.Deleted, Rewrite.Inserted)
 	if !Kept
@@ -121,12 +123,15 @@ Complete(Owner, Deleted, Inserted, *) {
 	global _TEXT_NATIVE_OWNER, _LLM_Bridge_Buffer, PollAnswer, Ring
 	Port := _TextSenderNativeTestPort
 	PollAnswer := [0, Fault == "phase" ? 3 : 4, 0]
-	Port["poll"](Owner.Token)
+	if Fault != "unpolled"
+		Port["poll"](Owner.Token)
 	Port["decide"](Owner.Token, 1)
 	Port["close"](Owner.Token)
 	if Fault == "double-close"
 		Port["close"](Owner.Token)
 	Hse := Owner.HasOwnProp("Result")
+	if Fault == "handle-lost"
+		CloseWatchedHandle()
 	Before := FakeEditor.Doc
 	Text := SubStr(Before, 1, StrLen(Before) - StrLen(Deleted)) . Inserted
 	FakeEditor.Doc := Fault == "text" ? Text . "?" : Text

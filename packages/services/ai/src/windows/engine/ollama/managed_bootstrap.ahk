@@ -802,8 +802,12 @@ class OllamaManagedBootstrap {
 	}
 
 	_Tick() {
-		if this.Cancelled || this.Failed
+		if this.Cancelled
 			return this.Cancel()
+		; _Fail ends the flow once it has told the failure. A poll that came while the log
+		; was written ended it first, and the user saw no failure (failure-poll-race).
+		if this.Failed
+			return false
 		if this.MenuPull is Map && !this._MenuPullCurrent(this.MenuPull)
 			return this.Cancel()
 		if !this.Ready && this._DeadlineExpired() {
@@ -1630,19 +1634,25 @@ class OllamaManagedBootstrap {
 		if Claimed {
 			; A missing network is no fault (maintainer report 2026-12-18): INFO.
 			LogFailure := Level == "info" ? LoggerInfo : LoggerError
-			LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
-			; The log and the window can both yield to a cancellation.
-			if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
-				OllamaWV_SetError(this._Message(MessageKey, Model))
-			if this._FailureCurrent() {
-				if HasMethod(this.OnFailed, "Call")
-					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
-				else
-					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
-			}
-		}
-		this.Cancel()
+			try {
+				LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
+				this._TellFailure(this._Message(MessageKey, Model), Level)
+			} finally this.Cancel()
+		} else
+			this.Cancel()
 		return false
+	}
+
+	; The log and the window can both yield to a cancellation.
+	_TellFailure(Text, Level) {
+		if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
+			OllamaWV_SetError(Text)
+		if !this._FailureCurrent()
+			return
+		if HasMethod(this.OnFailed, "Call")
+			_LLM_Deps_PublishFailure(Text, this.OnFailed, this.Epoch, , Level)
+		else
+			_LLM_Deps_PublishFailure(Text, , this.Epoch, , Level)
 	}
 
 	; Whether a failure still has someone to tell: neither a canceled or paused

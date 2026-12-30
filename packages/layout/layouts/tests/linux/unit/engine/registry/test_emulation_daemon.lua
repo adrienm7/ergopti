@@ -263,6 +263,7 @@ local function file_cases()
 			helpers.assert_true(require("core.text.engine.json").is_null(deps.registry().keys.WheelUp.evdev),
 				"a key without a code says so, apart from one whose code is missing")
 			helpers.assert_eq(type(deps.keycodes()), "table")
+			helpers.assert_eq(deps.shortcut_layouts().layouts.azerty.KeyQ, "a", "another layout's shortcuts")
 		end)
 	end)
 end

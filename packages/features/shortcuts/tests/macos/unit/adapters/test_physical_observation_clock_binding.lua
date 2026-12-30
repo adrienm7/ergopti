@@ -236,6 +236,20 @@ helpers.describe("observation clock: what happens during a read", function()
 		end)
 	end)
 
+	helpers.it("(clock-frame) stays revoked when the API changed during a read comes back", function()
+		local root
+		read_with(function()
+			root = rawget(_G, "hs")
+			rawset(_G, "hs", { timer = {} })
+			return 5
+		end, function(state)
+			helpers.assert_eq({ state.clock.read(state.owner, state.token) }, { nil, "clock_binding_changed" })
+			rawset(_G, "hs", root)
+			helpers.assert_eq(state.clock.current(state.owner, state.token), false)
+			helpers.assert_eq({ state.clock.read(state.owner, state.token) }, { nil, "clock_subscription_revoked" })
+		end)
+	end)
+
 	helpers.it("(clock-frame) raises the host's own error and an unusable sample, then releases the frame", function()
 		local marker = {}
 		for _, case in ipairs({

@@ -54,9 +54,10 @@ local function shutdown()
 		helpers.assert_eq(#elsewhere.logged.warn, 0, "not even that its session is unsupported")
 		local R, deps, stage = machine({ session = "x11", files = { [Stage.SELECTION] = "ergol\n" } })
 		R.shutdown()
-		local settings = R.settings
-		R.settings = function() return nil, "unreadable" end
+		local settings, asked = R.settings, 0
+		R.settings = function() asked = asked + 1; return nil, "unreadable" end
 		for name, call in pairs(OPERATIONS) do helpers.assert_eq(call(R, function() end, nil), false, name) end
+		helpers.assert_eq(asked, 0, "nor reads its own settings")
 		R.restore_session_selection(nil, nil)
 		R.watch_session_reloads(nil)
 		R.composer_open(function() end, nil)
@@ -119,6 +120,43 @@ local function stopped_changes()
 		helpers.assert_true(stops > 15, "every kind of change was stopped in")
 	end)
 
+	helpers.it("does nothing with an installer report the stop happened in, whichever it was", function()
+		--- Runs an operation stopped while the installer's nth report is decoded.
+		--- @return boolean reached False when it reads fewer reports.
+		local function stopped_at(nth, name, session)
+			local R, deps, stage = machine({ session = session, desktop = "hyprland" })
+			local reports, after = 0, nil
+			for _, port in ipairs({ "exists", "read", "encode_json" }) do
+				local ask = deps[port]
+				deps[port] = function(...)
+					if after then after = after + 1 end
+					return ask(...)
+				end
+			end
+			local decode, said = deps.decode_json, nil
+			local function lines() return { #stage.trace, #stage.logged.warn, #stage.logged.error, #stage.logged.success } end
+			deps.decode_json = function(text)
+				local decoded = decode(text)
+				if type(decoded) == "table" and decoded.ok ~= nil then reports = reports + 1 end
+				if reports == nth and after == nil then R.shutdown(); after, said = 0, lines() end
+				return decoded
+			end
+			local outcome = Stage.ask(function(done) return OPERATIONS[name](R, done, deps) end)
+			if after == nil then return false end
+			local step = name .. " on " .. session .. ", report " .. nth
+			helpers.assert_eq({ outcome.answers, after, lines() }, { {}, 0, said }, step)
+			helpers.assert_eq(R.snapshot(deps).active, "", step)
+			return true
+		end
+		local stops = 0
+		for _, name in ipairs({ "install", "install_local", "uninstall", "select", "apply_rows" }) do
+			for _, session in ipairs({ "wayland", "x11" }) do
+				local nth = 1
+				while stopped_at(nth, name, session) do nth, stops = nth + 1, stops + 1 end
+			end
+		end
+		helpers.assert_eq(stops, 11, "one report an operation, two for the rows of an X11 session")
+	end)
 end
 
 local function shutdown_owners()
@@ -186,6 +224,22 @@ local function shutdown_owners()
 			stage.runs[1].answer(Stage.OK)
 			helpers.assert_eq(outcome.answers, {}, name)
 		end
+	end)
+end
+
+local function reset_refresh()
+	helpers.it("downloads nothing for an installation from before a reset", function()
+		local R, deps, stage = machine({})
+		deps.local_source = true
+		deps.registry_changes = function(_, callback) callback(" M index.json", nil) end
+		local read, resets = deps.read, 0
+		deps.read = function(path)
+			if path == Stage.RECORD and resets == 0 then resets = 1; R._reset() end
+			return read(path)
+		end
+		local outcome = Stage.ask(function(done) return OPERATIONS.install(R, done, deps) end)
+		helpers.assert_eq({ resets, outcome.answers }, { 1, {} })
+		helpers.assert_nil(stage.acquired)
 	end)
 end
 
@@ -403,6 +457,7 @@ end
 helpers.describe("layout registry lifetime: shutdown", shutdown)
 helpers.describe("layout registry lifetime: a stop inside a change", stopped_changes)
 helpers.describe("layout registry lifetime: what a shutdown ends", shutdown_owners)
+helpers.describe("layout registry lifetime: a reset during an installation", reset_refresh)
 helpers.describe("layout registry lifetime: the operation slot", slot)
 helpers.describe("layout registry lifetime: the next start", next_start)
 helpers.describe("layout registry lifetime: what is shown", shown)

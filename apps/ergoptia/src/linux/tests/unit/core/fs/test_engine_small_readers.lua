@@ -26,22 +26,15 @@ local function with_file(content, body)
 	if not ok then error(failure, 0) end
 end
 
---- Open descriptors of this process.
-local function open_descriptors()
-	local count = 0
-	for fd = 0, 255 do
-		if require("luv").fs_fstat(fd) then count = count + 1 end
-	end
-	return count
-end
+local Held = require("tests.support.core.fs.held_descriptors")
 
 helpers.describe("whole file (engine-whole-file)", function()
 	helpers.it("tells an absent file from one it cannot read", function()
 		with_file("abc\r\n\0def", function(path)
-			local before = open_descriptors()
+			local before = Held.take()
 			helpers.assert_eq(WholeFile.read(path), "abc\r\n\0def")
 			helpers.assert_eq(WholeFile.read_shipped(path, "owner"), "abc\r\n\0def")
-			helpers.assert_eq(open_descriptors(), before, "every handle is closed")
+			helpers.assert_eq(Held.since(before), {}, "every handle is closed")
 		end)
 		with_file("", function(path) helpers.assert_eq(WholeFile.read(path), "") end)
 		helpers.assert_nil(WholeFile.read("/nonexistent-dir/a"))
@@ -145,13 +138,9 @@ helpers.describe("file head (engine-file-head)", function()
 
 	helpers.it("closes the file it opened", function()
 		with_file("x", function(path)
-			collectgarbage()
-			collectgarbage("stop")
-			local before = open_descriptors()
+			local before = Held.take()
 			for _ = 1, 5 do FileHead.read(path, 1) end
-			local after = open_descriptors()
-			collectgarbage("restart")
-			helpers.assert_eq(after, before)
+			helpers.assert_eq(Held.since(before), {})
 		end)
 	end)
 end)

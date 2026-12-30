@@ -59,6 +59,35 @@ _SFDP2_ReadFocusedCases() {
 Test("secure field: a focus change asks about an unreadable field only (secure-field-read-ahead)",
 	_SFDM_WithState.Bind(_SFDP2_ReadFocusedCases))
 
+; A native read that never says whether it is conclusive is an unread field for its
+; three callers, whatever it returned.
+_SFDP2_UnansweredNativeRead() {
+	global SFD_FIELD_WATCH
+	Later := [], Probed := []
+	SFD_FIELD_WATCH := () => true
+	Stubs := [[WIGetFocusedControlToken, (Self) => 81],
+		[SFD_IsSecureAppWindow, (Self, *) => false],
+		[SFD_EnsureFocusTracking, (Self) => true],
+		[SFD_DetectNative, (Self, Hwnd, &Conclusive) => Hwnd == 82],
+		[SFD_TryGetCachedVerdict, (Self, *) => false],
+		[SFD_ScheduleUiaProbe, (Self, Hwnd, Generation) => Probed.Push(Hwnd)],
+		[SFD_ReadFieldLater, (Self, Hwnd) => Later.Push(Hwnd)]]
+	Check() {
+		SFD_ReadFocusedField()
+		AssertEqual(1, Later.Length, "a focus change asks the worker")
+		AssertEqual(81, Later[1])
+		AssertFalse(SFD_WithholdsExpansion(82), "an unread field withholds no expansion")
+		AssertEqual(2, Later.Length, "an expansion asks the worker for the next time")
+		AssertEqual(82, Later[2])
+		AssertTrue(SFD_IsSecureField(81), "an unread field is secure until it is read")
+		AssertEqual(1, Probed.Length, "and is probed")
+		AssertEqual(81, Probed[1])
+	}
+	_SFDM_Stubbed(Stubs, Check)
+}
+Test("secure field: a native read that answers nothing leaves the field unread (secure-field-read-ahead)",
+	_SFDM_WithState.Bind(_SFDP2_UnansweredNativeRead))
+
 _SFDP2_ReadLaterCases() {
 	global SFD_FIELD_CACHE
 	Scheduled := []
