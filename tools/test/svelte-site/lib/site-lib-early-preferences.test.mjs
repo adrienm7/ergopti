@@ -167,3 +167,47 @@ test('a distribution is named only by a Linux browser that says it', () => {
 });
 
 await run('site-lib-early-preferences');
+
+test('each device is known, whatever version of a page it asks for', () => {
+	const linux = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36';
+	const mac =
+		'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+	const finger = { maxTouchPoints: 5 };
+	const hints = (platform, mobile = false) => ({ userAgentData: { platform, mobile } });
+	const cases = [
+		[
+			'an Android tablet',
+			'android',
+			{ userAgent: 'Linux; Android 14; SM-X710', ...finger },
+			'coarse'
+		],
+		['… in computer mode', 'android', { userAgent: linux, ...finger }, 'coarse'],
+		[
+			'… in computer mode, with a mouse',
+			'android',
+			{ userAgent: linux, platform: 'Linux armv81', ...finger }
+		],
+		['… that its hints name', 'android', { userAgent: linux, ...hints('Android') }],
+		[
+			'a Linux laptop with a touch screen',
+			'linux',
+			{ userAgent: linux, platform: 'Linux x86_64', ...finger, ...hints('Linux') }
+		],
+		[
+			'a Linux computer',
+			'linux',
+			{ userAgent: linux, platform: 'Linux x86_64', maxTouchPoints: 0 }
+		],
+		['an iPad', 'ios', { userAgent: 'iPad; CPU OS 17_5 like Mac OS X', ...finger }, 'coarse'],
+		['… in computer mode', 'ios', { userAgent: mac, platform: 'MacIntel', ...finger }, 'coarse'],
+		['a Mac', 'macos', { userAgent: mac, platform: 'MacIntel', maxTouchPoints: 0 }],
+		[
+			'a Windows laptop with a touch screen',
+			'windows',
+			{ userAgent: WINDOWS, maxTouchPoints: 10 },
+			'coarse'
+		]
+	];
+	for (const [name, system, browser, pointer = 'fine'] of cases)
+		assert.equal(visitor.visitorSystem(browser, screen(pointer)), system, name);
+});
