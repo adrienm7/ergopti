@@ -488,6 +488,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         make the take-over question fail during a boot: the next boot asks again; run
         `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
         turns red (Wine never reports a link).
+  - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
+        `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
+        the page background on a Windows older than 19041.
   - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
         other languages until the next start, without a word; on the three systems, a words folder emptied but not
         removable keeps its old name in `paths.toml` until a later start.

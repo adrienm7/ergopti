@@ -38,7 +38,8 @@ Finished, their page kept for its notes and its equivalents:
 The measuring tool missed some statements until 30 December; the mutants they add are in
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
-`process-windows`, `core-windows-fs-text`, [core-windows-lifecycle](core-windows-lifecycle.md), `hotstrings-linux` (its windows and its daemon entry included),
+`process-windows`, `core-windows-fs-text`, [core-windows-lifecycle](core-windows-lifecycle.md),
+[diagnostics-windows-platform](diagnostics-windows-platform.md), `hotstrings-linux` (its windows and its daemon entry included),
 `hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows`, `keyboard-windows`, and the
 Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)), and the Lua actions,
 shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)).
@@ -56,7 +57,7 @@ Most of their mutants are killed; the page lists what is left.
 | [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                      | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                          | `dev`          |
 | [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                           | `dev`          |
-| [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                           | `dev`          |
+| [diagnostics-windows](diagnostics-windows.md) | windows         | the diagnostics themselves; `platform` is finished                                             | `dev`          |
 | [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                         | `dev`          |
 | [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                   | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                     | `dev`          |
