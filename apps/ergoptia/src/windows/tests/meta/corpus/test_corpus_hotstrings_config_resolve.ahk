@@ -4,7 +4,7 @@
 ; MODULE: Hotstrings Config Resolve Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; _shared/tests/corpus/hotstrings/config_resolve_vectors.json and validates
+; common/tests/corpus/hotstrings/config_resolve_vectors.json and validates
 ; the AHK resolution cascade (HotstringsResolve,
 ; hotstrings/engine/catalogue/catalogue.ahk) against it — proving
 ; delay/color/show_tooltip/priority precedence (user_section > user_category >
@@ -31,7 +31,7 @@
 ; ============================================
 
 _CorpusHCfg_Parse() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\config_resolve_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\config_resolve_vectors.json"
 	if !FileExist(Path) {
 		return ""
 	}
@@ -155,7 +155,7 @@ Test("hotstrings config resolve corpus — HotstringsResolve matches every vecto
 ; ============================================
 
 _CorpusBaseDelay_Parse() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\base_delay_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\base_delay_vectors.json"
 	Assert(FileExist(Path), "the base delay corpus must exist")
 	return JsonParse(FileRead(Path, "UTF-8"))
 }

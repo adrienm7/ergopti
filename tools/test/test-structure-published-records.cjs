@@ -5,7 +5,7 @@
  * MODULE: Structure Plan Published Records
  * DESCRIPTION:
  * Some text describes an artifact that already exists outside the tree: the
- * v1.0.9 release still extracts _shared/core/config_schema/migrations.toml,
+ * v1.0.9 release still extracts common/core/config_schema/migrations.toml,
  * and a hardware receipt names the files of a run at a past commit. S01
  * respelled the prior release's extracted asset paths and its bundle reads
  * to the new layout, and Windows Install and launch failed on dev. Paths in
@@ -46,7 +46,7 @@ function run() {
 	// A region holds the released payload while a live read in the same file
 	// follows the move.
 	const FILE = 'tools/test/test-compiled-save-upgrade.cjs';
-	const asset = 'apps/ergoptia/src/_shared/zz_probe/data/migrations.toml';
+	const asset = 'apps/ergoptia/src/common/zz_probe/data/migrations.toml';
 	const text = [
 		'const RELEASE = {',
 		'\t\textracted_assets: [',
@@ -59,7 +59,7 @@ function run() {
 		`const LIVE = path.join(ROOT, '${asset}');`,
 		''
 	].join('\n');
-	const moved = 'apps/ergoptia/src/_shared/zz_probe/settings/migrations.toml';
+	const moved = 'apps/ergoptia/src/common/zz_probe/settings/migrations.toml';
 	const rows = [
 		{
 			file: FILE,

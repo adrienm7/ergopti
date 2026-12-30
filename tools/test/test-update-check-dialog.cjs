@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Update Check Page Behaviour
  * DESCRIPTION:
- * Runs the shared update-check window (_shared/ui/update_check/) over a
+ * Runs the shared update-check window (common/ui/update_check/) over a
  * minimal DOM, with the scripts in the order index.html loads them, and
  * drives it as the three hosts do:
  * 1. the page asks for its state with "ready" and offers nothing but Close
@@ -39,7 +39,7 @@ const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const PAGE = path.join(SHARED, 'ui', 'update_check');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const LOCALE_COUNT = 21;

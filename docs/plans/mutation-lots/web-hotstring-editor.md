@@ -94,7 +94,7 @@ The first command traces the checks the lot's configuration lists (about two min
 | `hotstring_editor/entry_row.js`         |      69 |     69 |  17 % |       57 |            0 |      9 |
 | `hotstring_editor/space_marks.js`       |      39 |     39 |  15 % |       33 |            0 |      8 |
 
-Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+Paths are below `apps/ergoptia/src/common/ui/` unless they start with another folder.
 
 ### Tasks for up to six agents
 

@@ -89,7 +89,7 @@ local EVENT_TYPE_BYTES = 4 -- EV_MAX is 0x1f: one complete event-type bitmap.
 -- EVIOCGMTSLOTS(len): a __u32 axis code in, then one __s32 per slot out.
 local EVIOCGMTSLOTS_NR = 0x0a
 -- EVIOCGABS(abs) = _IOR('E', 0x40 + abs, struct input_absinfo): six __s32.
--- The axis codes and the slot bound: _shared/platform/input/keycodes/evdev_abs.lua.
+-- The axis codes and the slot bound: common/platform/input/keycodes/evdev_abs.lua.
 local EVIOCGABS_BASE = 0x80184540
 
 -- poll(2) event mask for "there is something to read".

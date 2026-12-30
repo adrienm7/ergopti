@@ -87895,11 +87895,11 @@
 			"unit": null
 		},
 		"counts.tests.js_checks": {
-			"value": 1464,
+			"value": 1470,
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 3361,
+			"value": 3362,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
@@ -91995,7 +91995,7 @@
 		"real_words": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"rolls": "packages/analysis/analyzer/src/common/analysis_engine.js",
 		"same_finger": "packages/analysis/analyzer/src/common/analysis_engine.js",
-		"tap_hold": "apps/ergoptia/src/_shared/core/timing/data/constants.toml",
+		"tap_hold": "apps/ergoptia/src/common/core/timing/data/constants.toml",
 		"typed.azerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",
 		"typed.azerty_be": "packages/analysis/analyzer/catalog/common/layout_library.json",
 		"typed.qwerty": "packages/layout/editor/src/common/layout_composer/reference_layouts.js",

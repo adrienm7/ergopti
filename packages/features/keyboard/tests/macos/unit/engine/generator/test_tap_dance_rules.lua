@@ -123,7 +123,7 @@ end
 
 helpers.describe("the macOS tap dance decides as the shared machine", function()
 	local corpus
-	local fh = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/tap_dance/vectors.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/tap_dance/vectors.json", "r"))
 	corpus = require("core.fs.adapters.json_codec").decode(fh:read("*a"))
 	fh:close()
 	local played = 0

@@ -35,12 +35,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const scanner = require('./lib/semantic-markup.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const LISTS = path.join(__dirname, 'app-windows-semantic-markup');
-// The shared helpers' list, for the files under _shared/ui/ itself.
-const SHARED_LIST = '_shared';
+// The shared helpers' list, for the files under common/ui/ itself.
+const SHARED_LIST = 'shared-helpers';
 
-// Pages under _shared/ui/ outside this gate, each with its reason.
+// Pages under common/ui/ outside this gate, each with its reason.
 const NOT_COVERED_HERE = Object.freeze({
 	ergotype:
 		'Studio page (the typing trainer the Lab tree mounts); test-studio-semantic-html.cjs and its allowlist cover its markup',
@@ -200,7 +200,7 @@ function checkScanner() {
 	);
 }
 
-/** The window folders: every folder under _shared/ui/ with an index.html. */
+/** The window folders: every folder under common/ui/ with an index.html. */
 function windowFolders() {
 	return fs
 		.readdirSync(UI, { withFileTypes: true })
@@ -227,7 +227,7 @@ function windowFiles(folder) {
 }
 
 /**
- * The helpers directly under _shared/ui/ that a covered window loads: its own
+ * The helpers directly under common/ui/ that a covered window loads: its own
  * script tags' `../name.js`, vendored and generated files left out.
  */
 function sharedHelpers(covered) {

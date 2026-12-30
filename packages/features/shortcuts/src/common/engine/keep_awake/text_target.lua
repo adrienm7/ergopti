@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/text_target.lua
+--- common/shortcuts/engine/keep_awake/text_target.lua
 
 --- ==============================================================================
 --- MODULE: Text Targets — Shared Lua Implementation
@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Normalised comparison: lower case, accents removed and a few ligatures
----    spelled out (_shared/core/text/data/text_fold.json), punctuation and
+---    spelled out (common/core/text/data/text_fold.json), punctuation and
 ---    every space read as one space, so « Autoriser  une fois… » is
 ---    « autoriser une fois ».
 --- 2. Tolerance: a target admits an edit distance (Levenshtein, counted in
@@ -25,7 +25,7 @@
 --- 5. Lua 5.1 syntax (LuaJIT on Linux): UTF-8 is walked byte by byte, no utf8
 ---    library and no integer division.
 ---
---- Pinned by _shared/tests/corpus/keep_awake/text_target_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/text_target_vectors.json.
 --- ==============================================================================
 
 local M = {}

@@ -17,7 +17,7 @@ _TestStartupOtherSourceConflict(Scenario) {
 		Driver := Directory . "\windows"
 		DirCreate(Driver . "\infra")
 		DirCreate(Driver . "\core\lifecycle\engine")
-		DirCreate(Directory . "\_shared\updater\data")
+		DirCreate(Directory . "\common\updater\data")
 		Script := Driver . "\Ergoptia.ahk"
 		Entry := "#Requires Autohotkey v2.0+" . Chr(10)
 			. "#Include core/lifecycle/engine/bundle.ahk" . Chr(10) . "#Include updater/updater.ahk" . Chr(10)
@@ -27,7 +27,7 @@ _TestStartupOtherSourceConflict(Scenario) {
 		FileAppend(Version . Chr(10), Driver . "\core\lifecycle\engine\bundle.ahk", "UTF-8")
 		Owner := Scenario == "wrong-repository" ? "foreign" : UPDATER_GH_OWNER
 		Json := '{"github":{"owner":"' . Owner . '","repo":"' . UPDATER_GH_REPO . '"}}'
-		FileAppend(Json, Directory . "\_shared\updater\data\defaults.json", "UTF-8")
+		FileAppend(Json, Directory . "\common\updater\data\defaults.json", "UTF-8")
 		Compiled := Directory . "\current.exe"
 		FileAppend("inert executable", Compiled)
 		Command := StartupLaunchCommand(false, Compiled, Compiled)
@@ -71,13 +71,13 @@ _TestStartupInterpreterArgument(Scenario) {
 		Driver := Directory . (InStr(Scenario, "spaced") ? "\source space" : "\windows")
 		DirCreate(Driver . "\infra")
 		DirCreate(Driver . "\core\lifecycle\engine")
-		DirCreate(Directory . "\_shared\updater\data")
+		DirCreate(Directory . "\common\updater\data")
 		Script := Driver . "\Ergoptia.ahk"
 		FileAppend("#Requires Autohotkey v2.0+`n#Include core/lifecycle/engine/bundle.ahk`n#Include updater/updater.ahk`n",
 			Script, "UTF-8")
 		FileAppend('global BUNDLE_VERSION := "__BUNDLE_VERSION__"' . "`n", Driver . "\core\lifecycle\engine\bundle.ahk", "UTF-8")
 		FileAppend('{"github":{"owner":"' . UPDATER_GH_OWNER . '","repo":"' . UPDATER_GH_REPO . '"}}',
-			Directory . "\_shared\updater\data\defaults.json", "UTF-8")
+			Directory . "\common\updater\data\defaults.json", "UTF-8")
 		Interpreter := Directory . "\interpreter.exe"
 		Compiled := Directory . "\current.exe"
 		FileAppend("inert interpreter", Interpreter)

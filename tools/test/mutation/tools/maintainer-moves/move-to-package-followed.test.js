@@ -50,7 +50,7 @@ test('a split folder, a single file and the pages in step follow the move', (t) 
 		],
 		edits: []
 	});
-	const script = `; [o](../../../_shared/other.md)\n`;
+	const script = `; [o](../../../common/other.md)\n`;
 	const repo = world(t, {
 		moved,
 		drop: OPTIONAL.map((file) => `${PREPARED}/${file}`),
@@ -71,8 +71,8 @@ test('a split folder, a single file and the pages in step follow the move', (t) 
 	for (const file of OPTIONAL) assert.equal(repo.has(`${PKG}/${file}`), false, file);
 	assert.doesNotMatch(repo.read(`${PKG}/README.md`), /<!--/);
 	assert.ok(repo.read(`${PKG}/module.json`).startsWith('{\n\t"schema": 1,\n'));
-	assert.match(repo.read('.prettierignore'), /\n\*\*\/_shared\/other\.md\n/);
-	assert.match(repo.read('.prettierignore'), /\n\*\*\/_shared\/feature\/data\/\n/);
+	assert.match(repo.read('.prettierignore'), /\n\*\*\/common\/other\.md\n/);
+	assert.match(repo.read('.prettierignore'), /\n\*\*\/common\/feature\/data\/\n/);
 	assert.equal(
 		repo.read(FOLDERS),
 		`Engine \`${PKG}/src/windows/engine/\` and data \`${DATA}/\`.\n`

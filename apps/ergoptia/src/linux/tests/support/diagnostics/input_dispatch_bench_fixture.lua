@@ -177,7 +177,9 @@ end
 function REPORT()
 	if REPORT_CODES then REPORT_CODES() end
 	print("FACT restored " .. tostring(os.getenv == replaced))
-	print("FACT removed " .. tostring(scratch and os.execute("test -e '" .. scratch .. "'") ~= 0))
+	-- LuaJIT answers 0 for a success, or true when it is built for Lua 5.2
+	local still = scratch and os.execute("test -e '" .. scratch .. "'")
+	print("FACT removed " .. tostring(scratch and not (still == true or still == 0)))
 end
 ]==]
 
@@ -195,11 +197,11 @@ function M.files(real_shared)
 		["driver/tests/support/layouts/cohort_fixture.lua"] = "return { layout = function(code) return code end }",
 		["driver/tests/support/platform/focus_watch_fixture.lua"] =
 			"return { new = function() return { barrier = function(...) return ... end } end }",
-		["_shared/settings/engine/paths.lua"] =
+		["common/settings/engine/paths.lua"] =
 			"return { config = function(relative) return 'shipped/' .. relative end }",
-		["_shared/core/lifecycle/engine/shutdown/signal_handlers/init.lua"] =
+		["common/core/lifecycle/engine/shutdown/signal_handlers/init.lua"] =
 			"return { is_settled = function() return SETTLED == true end }",
-		["_shared/core/text/engine/json.lua"] = string.format("package.path = package.path .. %q\nreturn dofile(%q)",
+		["common/core/text/engine/json.lua"] = string.format("package.path = package.path .. %q\nreturn dofile(%q)",
 			";" .. real_shared .. "/?.lua", real_shared .. "/core/text/engine/json.lua"),
 	}
 end

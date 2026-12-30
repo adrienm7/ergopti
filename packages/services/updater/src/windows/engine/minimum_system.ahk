@@ -6,11 +6,11 @@
 ; Reads the oldest system a release runs on from its notes and compares it with
 ; the running one, so an installed version neither offers nor installs a release
 ; this PC cannot run. On Windows that system is the WebView2 Runtime. The line is
-; written at publication from _shared/updater/data/minimum_system.json.
+; written at publication from common/updater/data/minimum_system.json.
 ;
 ; FEATURES & RATIONALE:
-; 1. Port of _shared/updater/engine/minimum_system.lua; both, with the page port,
-;    replay _shared/updater/data/minimum_system_vectors.json.
+; 1. Port of common/updater/engine/minimum_system.lua; both, with the page port,
+;    replay common/updater/data/minimum_system_vectors.json.
 ; 2. Offered as before when unsure: a release without the line, a name this
 ;    version does not know and a missing runtime (which every window reports on
 ;    its own) withhold nothing.

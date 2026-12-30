@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/parser.lua
+--- common/hotstrings/engine/template/parser.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Parser

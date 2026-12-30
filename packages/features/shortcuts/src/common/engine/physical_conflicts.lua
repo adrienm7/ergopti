@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/physical_conflicts.lua
+--- common/shortcuts/engine/physical_conflicts.lua
 
 --- Pure conflict matching; native source and configuration witnesses stay with hosts.
 local M = {}

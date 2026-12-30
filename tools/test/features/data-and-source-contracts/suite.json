@@ -160,7 +160,7 @@
 		{
 			"id": "js-0132",
 			"ordinal": 144,
-			"name": "glossaries match the code (port count + names derived from _shared/core/ports, no retired driver dirs)",
+			"name": "glossaries match the code (port count + names derived from common/core/ports, no retired driver dirs)",
 			"cmd": "node",
 			"args": ["tools/test/test-glossary-matches-code.cjs"],
 			"repro": "node tools/test/test-glossary-matches-code.cjs"
@@ -305,7 +305,7 @@
 		{
 			"id": "js-0255",
 			"ordinal": 269,
-			"name": "shared JS reachability (every _shared module is runtime-mirrored, an oracle, or declared with a reason)",
+			"name": "shared JS reachability (every common module is runtime-mirrored, an oracle, or declared with a reason)",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-js-is-reachable.cjs"],
 			"repro": "node tools/test/test-shared-js-is-reachable.cjs"
@@ -417,7 +417,7 @@
 		{
 			"id": "js-0398",
 			"ordinal": 399,
-			"name": "shared test.format single source (inspect/deep_equal/fail_msg_for consumed from _shared, no local copies)",
+			"name": "shared test.format single source (inspect/deep_equal/fail_msg_for consumed from common, no local copies)",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-test-format.cjs"],
 			"repro": "node tools/test/test-shared-test-format.cjs"
@@ -645,7 +645,7 @@
 		{
 			"id": "js-lua-undefined-globals",
 			"ordinal": 500,
-			"name": "Lua undefined global reads (no production Lua of macOS, Linux or _shared reads a global nothing defines)",
+			"name": "Lua undefined global reads (no production Lua of macOS, Linux or common reads a global nothing defines)",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-lua-undefined-globals.cjs"],
 			"repro": "npm run test:lua-undefined-globals"
@@ -661,7 +661,7 @@
 		{
 			"id": "js-owned-runtimes-doc",
 			"ordinal": 550,
-			"name": "Owned runtimes document tables are generated from _shared/core/network/data/owned_runtimes.json and in sync",
+			"name": "Owned runtimes document tables are generated from common/core/network/data/owned_runtimes.json and in sync",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-owned-runtimes-doc.cjs"],
 			"repro": "npm run test:owned-runtimes-doc"
@@ -711,7 +711,7 @@
 			"id": "js-0508",
 			"always": true,
 			"ordinal": 617,
-			"name": "shared literal inventory (Rule A: hand-typed driver values that belong in _shared, ratcheted)",
+			"name": "shared literal inventory (Rule A: hand-typed driver values that belong in common, ratcheted)",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-literal-inventory.cjs"],
 			"repro": "node tools/audit/shared-literal-inventory.cjs"
@@ -719,7 +719,7 @@
 		{
 			"id": "js-0509",
 			"ordinal": 618,
-			"name": "secure applications single source (macOS, Linux and Windows read _shared/data/secure_apps.json, ADD-1)",
+			"name": "secure applications single source (macOS, Linux and Windows read common/data/secure_apps.json, ADD-1)",
 			"cmd": "node",
 			"args": ["tools/test/test-secure-apps-single-source.cjs"],
 			"repro": "node tools/test/test-secure-apps-single-source.cjs"
@@ -743,7 +743,7 @@
 		{
 			"id": "js-0512",
 			"ordinal": 623,
-			"name": "structure plan switches every spelling of the shared Lua root in the step that empties _shared",
+			"name": "structure plan switches every spelling of the shared Lua root in the step that empties common",
 			"cmd": "node",
 			"args": ["tools/test/test-structure-shared-root-switch.cjs"],
 			"repro": "npm run test:structure-shared-root-switch"
@@ -1449,16 +1449,8 @@
 			"repro": "npm run test:split-folder"
 		},
 		{
-			"id": "replay-moves",
-			"ordinal": 1120,
-			"name": "replay-moves follows bare names, hash pins and listed replacements, and its list of moves is readable",
-			"cmd": "node",
-			"args": ["tools/test/test-replay-moves.cjs"],
-			"repro": "npm run test:replay-moves"
-		},
-		{
 			"id": "touch-keyboard-data",
-			"ordinal": 1134,
+			"ordinal": 1133,
 			"name": "the data the phone keyboards share agrees with itself and with the catalogs it names",
 			"cmd": "node",
 			"args": ["tools/test/test-touch-keyboard-data.cjs"],
@@ -1466,7 +1458,7 @@
 		},
 		{
 			"id": "windows-words-host-identity",
-			"ordinal": 1343,
+			"ordinal": 1342,
 			"name": "the committed Windows words host matches its pin, sources and identity, or neither is shipped",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-words-host-identity.cjs"],
@@ -1474,7 +1466,7 @@
 		},
 		{
 			"id": "user-features",
-			"ordinal": 1345,
+			"ordinal": 1344,
 			"name": "every feature of the app is described once, and nothing describes one it does not have",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features.cjs"],
@@ -1483,11 +1475,64 @@
 		},
 		{
 			"id": "user-features-lists",
-			"ordinal": 1350,
+			"ordinal": 1349,
 			"name": "the finder leads to a feature, and the full text of the site says each feature once",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
 			"repro": "npm run test:user-features-lists"
+		},
+		{
+			"id": "phone-setting-defaults",
+			"ordinal": 1350,
+			"name": "every phone setting default lives once, in pages.json: Android reads Shared.Defaults and types no new copy",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-defaults.cjs"],
+			"repro": "npm run test:phone-setting-defaults",
+			"always": true
+		},
+		{
+			"id": "adapter-only-folders",
+			"ordinal": 1351,
+			"name": "a system's folder holds only its adapters: no new list, constant, text or regex there (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-adapter-only-folders.cjs"],
+			"repro": "npm run test:adapter-only-folders",
+			"always": true
+		},
+		{
+			"id": "cross-language-duplicates",
+			"ordinal": 1352,
+			"name": "no rule is written again in a second system's folder, whatever the language (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-cross-language-duplicates.cjs"],
+			"repro": "npm run test:cross-language-duplicates",
+			"always": true
+		},
+		{
+			"id": "phone-setting-ids",
+			"ordinal": 1353,
+			"name": "every setting a phone stores is declared in the shared pages, or marked local state (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-ids.cjs"],
+			"repro": "npm run test:phone-setting-ids",
+			"always": true
+		},
+		{
+			"id": "ergopti-core",
+			"ordinal": 1354,
+			"name": "the shared Rust core gives every result of its shared case files",
+			"cmd": "node",
+			"args": ["tools/test/test-ergopti-core.cjs"],
+			"repro": "npm run test:ergopti-core",
+			"requires": ["cargo"]
+		},
+		{
+			"id": "replay-moves",
+			"ordinal": 1355,
+			"name": "replay-moves follows bare names, hash pins and listed replacements, and its list of moves is readable",
+			"cmd": "node",
+			"args": ["tools/test/test-replay-moves.cjs"],
+			"repro": "npm run test:replay-moves"
 		}
 	]
 }

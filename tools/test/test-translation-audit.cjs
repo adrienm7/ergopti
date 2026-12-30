@@ -48,7 +48,7 @@ const CALLED = {
 	windows: ['w.call', 'w.get', 'w.mod'],
 	macos: ['m.call'],
 	linux: ['l.tr', 'l.safe', 'l.i18n', 'l.mod', 'l.under'],
-	_shared: ['s.lua', 's.js', 's.html', 's.title', 's.placeholder']
+	common: ['s.lua', 's.js', 's.html', 's.title', 's.placeholder']
 };
 const NAMED = [
 	'named.quoted',
@@ -85,13 +85,13 @@ function plantCheckout(catalogueExtra = {}, baseline = []) {
 		'tr("l.tr") i18n_safe("l.safe", x) I18n.get("l.i18n") locale_mod.get("l.mod") _t("l.under")\n' +
 			't("prefix." .. name) obj.append("not.a.call") -- tr("comment.linux")\n'
 	);
-	plant(app('_shared', 'a.lua'), 't("s.lua")');
+	plant(app('common', 'a.lua'), 't("s.lua")');
 	plant(
-		app('_shared', 'a.js'),
+		app('common', 'a.js'),
 		't("s.js") // t("comment.js")\n/* t("comment.jsblock") */ x = "http://t"\n'
 	);
 	plant(
-		app('_shared', 'a.html'),
+		app('common', 'a.html'),
 		'<p data-i18n="s.html" data-i18n-title="s.title" data-i18n-placeholder="s.placeholder">'
 	);
 	plant(
@@ -160,7 +160,7 @@ try {
 	// The application's other folders are not driver sources.
 	ignored.push([
 		'ignored.beside',
-		path.join(path.dirname(path.dirname(appPath('_shared'))), 'aside', 'a.py')
+		path.join(path.dirname(path.dirname(appPath('common'))), 'aside', 'a.py')
 	]);
 	const planted = [...named, ...ignored];
 	plantCheckout(Object.fromEntries(planted.map(([key]) => [key, 'text'])));
@@ -217,7 +217,7 @@ try {
 		[app('linux', 'b.lua'), 'tr("absent.win")']
 	];
 	const others = [
-		[app('_shared', 'b.html'), '<p data-i18n="absent.html">'],
+		[app('common', 'b.html'), '<p data-i18n="absent.html">'],
 		[app('windows', 'c.ahk'), 't("menu.about.frequency.weekly")'],
 		// The other drivers have the one accessor shape.
 		[app('macos', 'b.lua'), 'tr("absent.mac")']

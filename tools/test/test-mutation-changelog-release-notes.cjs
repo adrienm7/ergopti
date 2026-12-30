@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Release Notes Pane Unit Tests
  * DESCRIPTION:
- * The update prompt's notes pane (_shared/ui/release_notes/): what it draws
+ * The update prompt's notes pane (common/ui/release_notes/): what it draws
  * from the body the host seeded, what it posts for a clicked link, and what it
  * does with a seed it cannot use or a document still loading.
  * ==============================================================================

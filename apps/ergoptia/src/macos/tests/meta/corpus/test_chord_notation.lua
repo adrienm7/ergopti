@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Chord Notation Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
---- Runs the shared chord corpus (_shared/keyboard/engine/chord/vectors.json) against the
+--- Runs the shared chord corpus (common/keyboard/engine/chord/vectors.json) against the
 --- shared notation core. The AutoHotkey driver runs the SAME file against its own
 --- twin (windows/tests/meta/test_chord_notation.ahk), which is the only thing that
 --- makes "one notation, two implementations" a fact rather than an intention: a

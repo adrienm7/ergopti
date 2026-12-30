@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/provider_config_policy.lua
+--- common/ai/engine/policy/provider_config_policy.lua
 
 --- ==============================================================================
 --- MODULE: Stored Provider Identity Policy

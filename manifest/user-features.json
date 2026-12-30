@@ -240,6 +240,7 @@
 		"generator": "Builds the files of the layouts.",
 		"keyviz": "Draws the keyboards of the other features.",
 		"layout-optimot": "One layout, as a file.",
+		"ergopti-core": "The engine of the other features, for every system.",
 		"clipboard": "Lends the clipboard to the other features.",
 		"site": "The website itself.",
 		"video": "The film and the clips of the project."

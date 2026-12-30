@@ -50,7 +50,7 @@
 	],
 	"sites": [
 		{
-			"path": "apps/ergoptia/src/_shared/ai/adapters/python/managed_ollama_pull.py",
+			"path": "apps/ergoptia/src/common/ai/adapters/python/managed_ollama_pull.py",
 			"counts": {
 				"ollama_pull": 1
 			},
@@ -60,7 +60,7 @@
 			"why": "the macOS managed Ollama pull helper; only manager_ollama.lua's pull_model starts it, from a model the user chose"
 		},
 		{
-			"path": "apps/ergoptia/src/_shared/ai/adapters/python/managed_ollama_runtime.py",
+			"path": "apps/ergoptia/src/common/ai/adapters/python/managed_ollama_runtime.py",
 			"counts": {
 				"ollama_pull": 1
 			},
@@ -70,7 +70,7 @@
 			"why": "the relay policy naming /api/pull among the admitted routes; the pull itself is the chosen model above"
 		},
 		{
-			"path": "apps/ergoptia/src/_shared/ai/engine/ollama/archive_installer.lua",
+			"path": "apps/ergoptia/src/common/ai/engine/ollama/archive_installer.lua",
 			"counts": {
 				"owned_http_download": 2
 			},
@@ -79,13 +79,13 @@
 			"why": "the Linux Ollama runtime archive, installed only through runtime_repair.lua with explicit_consent"
 		},
 		{
-			"path": "apps/ergoptia/src/_shared/ai/engine/ollama/install_phase.lua",
+			"path": "apps/ergoptia/src/common/ai/engine/ollama/install_phase.lua",
 			"counts": {
 				"owned_http_download": 2
 			},
 			"trigger": "consent",
 			"guard": "explicit_consent~=true or \\(action~='download' and action~='start'\\)",
-			"guard_path": "apps/ergoptia/src/_shared/ai/engine/local_servers/runtime_repair.lua",
+			"guard_path": "apps/ergoptia/src/common/ai/engine/local_servers/runtime_repair.lua",
 			"why": "the Linux runtime install phase; runtime_repair.lua starts it only for an explicit download choice"
 		},
 		{
@@ -482,7 +482,7 @@
 		},
 		{
 			"os": "linux",
-			"path": "apps/ergoptia/src/_shared/ai/engine/local_servers/runtime_repair.lua",
+			"path": "apps/ergoptia/src/common/ai/engine/local_servers/runtime_repair.lua",
 			"pattern": "if explicit_consent~=true or \\(action~='download' and action~='start'\\)",
 			"why": "the Ollama runtime installs only on an explicit download choice"
 		},
@@ -494,7 +494,7 @@
 		}
 	],
 	"default_ai": {
-		"path": "apps/ergoptia/src/_shared/ai/data/defaults.json",
+		"path": "apps/ergoptia/src/common/ai/data/defaults.json",
 		"key": "llm_enabled"
 	}
 }

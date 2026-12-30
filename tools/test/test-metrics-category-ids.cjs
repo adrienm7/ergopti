@@ -48,7 +48,7 @@ const ALIASES_FILE = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'metrics',
 	'data',
 	'metrics_general_category_aliases.json'
@@ -124,7 +124,7 @@ const corpus = JSON.parse(
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'tests',
 			'corpus',
 			'metrics',

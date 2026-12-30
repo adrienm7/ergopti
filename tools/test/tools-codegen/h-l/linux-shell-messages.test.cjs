@@ -50,7 +50,7 @@ test('each locale becomes a sorted name=value file with product names filled', (
 	const app = products.textPlaceholders().app;
 	const header = (code) =>
 		`# linux/_generated/shell_messages/${code}.msg\n` +
-		`# AUTO-GENERATED from _shared/core/i18n/data/locales/${code}.json (linux_shell.* keys).\n` +
+		`# AUTO-GENERATED from common/core/i18n/data/locales/${code}.json (linux_shell.* keys).\n` +
 		'# DO NOT EDIT BY HAND: run `npm run codegen:linux-shell-messages` to refresh.\n';
 	assert.equal(
 		box.read(`${OUT}/en.msg`),

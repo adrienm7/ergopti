@@ -50,7 +50,7 @@ ffi.cdef([[
 local AF_UNIX, SOCK_STREAM = 1, 1
 local POLLIN = 1
 -- The worker reads its protocol names from the shared identifiers.
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 local Worker = dofile("platform/focus/cosmic_toplevel_worker.lua")
 local ChildExit = require("tests.hardware.lib.child_exit")
 local MODE = arg and arg[1]
@@ -139,7 +139,7 @@ ffi.C.setenv("XDG_RUNTIME_DIR", runtime, 1)
 ffi.C.setenv("WAYLAND_DISPLAY", socket_name, 1)
 local parent = ffi.C.getpid()
 local argv_strings = { "luajit", "platform/focus/cosmic_toplevel_worker.lua", "libwayland-client.so.0", tostring(parent),
-	"../_shared" }
+	"../common" }
 local argv = ffi.new("char *[?]", #argv_strings + 1)
 local anchor = {}
 for index, text in ipairs(argv_strings) do

@@ -156,7 +156,7 @@ class ProductTree:
         self._directory = tempfile.TemporaryDirectory(prefix="bootstrap-mutation-")
         self.root = Path(self._directory.name).resolve()
         self.driver = self.root / "macos"
-        self.shared = self.root / "_shared"
+        self.shared = self.root / "common"
         self.engine = self.driver / "ai/engine"
         shutil.copytree(
             ENGINE_SOURCE / "bootstrap",

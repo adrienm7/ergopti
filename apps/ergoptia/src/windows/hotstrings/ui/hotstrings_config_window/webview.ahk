@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Renders the per-group hotstring delay / color / priority / tooltip editor on
 ; Windows via WebView2, loading the shared frontend at
-; _shared/ui/hotstrings_config_window/ so the AHK and Hammerspoon drivers show an
+; common/ui/hotstrings_config_window/ so the AHK and Hammerspoon drivers show an
 ; identical UI. Its data layer lives in hcw_helpers.ahk and hcw_mutations.ahk —
 ; _HCW_BuildCategoryList, _HCW_Resolve, _HCW_TomlDefaults, _HCW_UserOverride,
 ; _HCW_SetOverride / _HCW_ClearOverride and _HCW_PatchTomlMeta.

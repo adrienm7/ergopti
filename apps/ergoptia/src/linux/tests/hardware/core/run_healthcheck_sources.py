@@ -118,7 +118,7 @@ def main():
                     HC_REGULAR="1" if shape in ("regular", "file-link") else "0",
                     HC_CHAR="1" if shape == "char-link" else "0",
                     XDG_CONFIG_HOME=str(root / "config"),
-                    LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;",
+                    LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;",
                 )
                 try:
                     result = subprocess.run(

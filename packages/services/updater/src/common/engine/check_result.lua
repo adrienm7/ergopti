@@ -1,4 +1,4 @@
---- _shared/updater/engine/check_result.lua
+--- common/updater/engine/check_result.lua
 
 --- ==============================================================================
 --- MODULE: Manual Update Check Result (Shared Lua)
@@ -22,7 +22,7 @@
 ---    shared managed-network contract classified from a native receipt (proxy,
 ---    offline, certificate, a blocked host). The Windows host applies the same
 ---    rule (updater/ui/update_check.ahk UpdateCheck_FailureKey), both replaying
----    _shared/tests/corpus/updater/check_session_vectors.json failure_reasons.
+---    common/tests/corpus/updater/check_session_vectors.json failure_reasons.
 --- 5. A failed check is one of three answers, never all the same error: the
 ---    network is missing (state "offline": a calm notice, no Report, no log
 ---    line in the window), the service is late or refusing (state
@@ -40,7 +40,7 @@ local Parser = require("updater.engine.release_parser")
 
 local M = {}
 
--- The phases a result may carry, as the page (_shared/ui/update_check) knows them
+-- The phases a result may carry, as the page (common/ui/update_check) knows them
 M.STATES = { up_to_date = true, available = true, no_release = true, error = true, offline = true, unavailable = true }
 
 -- The phases of a failed check: only "error" offers Report and today's log

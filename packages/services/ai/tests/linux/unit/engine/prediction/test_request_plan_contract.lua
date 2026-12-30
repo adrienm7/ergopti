@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local Contract = require("tests.lua.ai.request_plan_contract")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/"
 
 Contract.run_debounce(helpers, CORPUS .. "request_plan_debounce_vectors.json", "linux")
 Contract.run_batching(helpers, CORPUS .. "request_plan_batching_vectors.json")

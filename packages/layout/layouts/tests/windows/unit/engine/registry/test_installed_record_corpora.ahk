@@ -4,7 +4,7 @@
 ; MODULE: Installed Record Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Replays the preservation, update and extension installed-record corpora of
-; _shared/tests/corpus/layouts/ through the Windows read and write path the
+; common/tests/corpus/layouts/ through the Windows read and write path the
 ; layout catalogue uses: each operation reads the record, installs an entry the
 ; way LayoutCatalogue_Install records it or deletes one the way
 ; LayoutCatalogue_Uninstall does, and writes the record back. The written JSON

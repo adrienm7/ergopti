@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Model
  * DESCRIPTION:
- * Runs the shared diagnostics page model (_shared/ui/healthcheck/model.js) the
+ * Runs the shared diagnostics page model (common/ui/healthcheck/model.js) the
  * way the page loads it, against the v2 schema
- * (_shared/diagnostics/data/schema.json) and one snapshot per driver:
+ * (common/diagnostics/data/schema.json) and one snapshot per driver:
  * 1. the schema is well formed: unique ids, known types and platforms, every
  *    probe a field names is declared, and every label it implies exists in
  *    all 21 locales;
@@ -33,7 +33,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const LOCALES_DIR = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const DRIVERS = ['windows', 'macos', 'linux'];
 const FIELD_TYPES = [

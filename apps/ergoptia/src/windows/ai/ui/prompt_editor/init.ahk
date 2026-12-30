@@ -4,7 +4,7 @@
 ; MODULE: Prompt Editor WebView2 Host
 ; DESCRIPTION:
 ; Renders the LLM prompt-profile editor on Windows via WebView2, loading the
-; shared frontend at _shared/ui/prompt_editor/ so the AHK and Hammerspoon drivers
+; shared frontend at common/ui/prompt_editor/ so the AHK and Hammerspoon drivers
 ; show an identical rich editor (token chips + autocomplete). It is the only
 ; profile form behind LLM_Menu_PromptCreateProfile and LLM_Menu_PromptEditProfile:
 ; without WebView2 the opening is refused with the shared WebView2 message and

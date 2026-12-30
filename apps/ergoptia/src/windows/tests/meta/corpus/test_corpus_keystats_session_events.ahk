@@ -92,7 +92,7 @@ _CTSE_Case(Row) {
 }
 
 _CTSE_All() {
-	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\session_events_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\keystats\session_events_vectors.json", "UTF-8"))
 	AssertEqual(KLWatchConst.MICRO_IDLE_TIMEOUT_MS, Corpus["timings"]["micro_idle_ms"], "the corpus timing moved")
 	AssertEqual(KLWatchConst.SESSION_TIMEOUT_MS, Corpus["timings"]["session_timeout_ms"], "the corpus timing moved")
 	AssertTrue(Corpus["cases"].Length >= 6, "the session cases must be read")

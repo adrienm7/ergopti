@@ -79,7 +79,7 @@ test -z "${ERGOPTI_LITERAL_NATIVE_MODULES:-}"
     install.mkdir()
     for entry in (source / "install").iterdir():
         (install / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-    (app / "_shared").symlink_to(source.parent / "_shared", target_is_directory=True)
+    (app / "_shared").symlink_to(source.parent / "common", target_is_directory=True)
     (driver / "_shared").symlink_to("../_shared", target_is_directory=True)
     usr = app / "usr"
     (usr / "bin").mkdir(parents=True)

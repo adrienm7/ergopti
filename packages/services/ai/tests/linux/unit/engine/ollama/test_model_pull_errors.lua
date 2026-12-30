@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.ai.engine.model_download_fixture")
 local Json = require("core.text.engine.json")
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/ollama_pull_error_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/ollama_pull_error_vectors.json"
 
 local function error_frame(message)
 	return Json.encode({ error = message }) .. "\n"

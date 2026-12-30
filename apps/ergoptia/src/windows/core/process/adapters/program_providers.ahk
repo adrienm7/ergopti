@@ -8,7 +8,7 @@
 ; Exact native handles survive refused close and block successor acquisition.
 ; ==============================================================================
 
-#Include ../../../../_shared/shortcuts/data/actions/program_providers.ahk
+#Include ../../../../common/shortcuts/data/actions/program_providers.ahk
 
 /** Native inventory lifetime, separate from the owned program execution Job. */
 class ProgramProvidersNative {

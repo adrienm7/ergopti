@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/url_template.lua
+--- common/ai/engine/api/url_template.lua
 
 --- ==============================================================================
 --- MODULE: API URL Template
@@ -12,8 +12,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One rule for the three drivers: macOS and Linux call this module, and
----    Windows ports it (_shared/ai/data/api_url_template.ahk). All three
----    replay _shared/tests/corpus/llm/api_url_template_vectors.json.
+---    Windows ports it (common/ai/data/api_url_template.ahk). All three
+---    replay common/tests/corpus/llm/api_url_template_vectors.json.
 --- 2. A placeholder is {name}, name lowercase letters, digits and _, so the
 ---    form can label it with menu.llm.api_prompt_field.<name>.
 --- 3. A value fills a host label or a path segment only: letters, digits,

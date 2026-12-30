@@ -53,7 +53,7 @@ helpers.describe("Remap defaults: where they are (defaults-load)", function()
 
 	helpers.it("walks up from its own file when the resolver has no answer", function()
 		local source = assert(package.searchpath(MODULE, package.path))
-		local expected = assert(source:match("^(.*)/macos/keyboard/engine/runtime/defaults%.lua$")) .. "/_shared/tap_hold/data/defaults.toml"
+		local expected = assert(source:match("^(.*)/macos/keyboard/engine/runtime/defaults%.lua$")) .. "/common/tap_hold/data/defaults.toml"
 		for name, paths in pairs({ raising = false, ["no table"] = true, ["no function"] = { shared = "/x" }, none = {},
 			empty = { shared = function() return "" end }, number = { shared = function() return 3 end },
 			["nil"] = { shared = function() return nil end } }) do
@@ -68,7 +68,7 @@ helpers.describe("Remap defaults: a broken install (defaults-load)", function()
 		for _, parsed in ipairs({ false, "text", {}, { sections = 3 } }) do
 			local ok, err = load({ parsed = parsed })
 			helpers.assert_eq(ok, false)
-			helpers.assert_contains(err, "[karabiner/defaults] _shared/tap_hold/data/defaults.toml not readable: " .. SHARED)
+			helpers.assert_contains(err, "[karabiner/defaults] common/tap_hold/data/defaults.toml not readable: " .. SHARED)
 		end
 	end)
 

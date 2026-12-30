@@ -15,7 +15,7 @@ import test from 'node:test';
 
 import { shell, standIn } from './lib/git-stand-in.js';
 import { json, repository } from './lib/repo.js';
-import repoPaths from '../../../../lib/repo-paths.cjs';
+import ratchet from '../../../../lib/quality/literal-ratchet.cjs';
 
 const PRODUCTS = {
 	schema: 1,
@@ -24,12 +24,7 @@ const PRODUCTS = {
 	literal_holders: { include: [], exclude: [] },
 	manual_actions: []
 };
-const BASELINES = Object.fromEntries(
-	['product-name-literal', 'repo-path-literal', 'css-quality', 'code-quality'].map((name) => [
-		repoPaths.rel('tools.lint', `baselines/${name}-baseline.json`),
-		json({ files: {} })
-	])
-);
+const BASELINES = Object.fromEntries(ratchet.BASELINES.map((file) => [file, json({ files: {} })]));
 const RENAME = ['--product', 'app', '--set', 'display=Newapp', '--apply'];
 const RENAMED = { 'manifest/products.json': json(PRODUCTS), 'Oldapp.md': 'Oldapp\n', ...BASELINES };
 

@@ -123,7 +123,7 @@ helpers.describe("remap engine install step log (install-step-log)", function()
 		for _, locale in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl", "no",
 			"pl", "pt", "ru", "sv", "tr", "uk", "zh" }) do
 			local text = assert(require("tests.support.source_file").read(helpers.driver_root()
-				.. "../_shared/core/i18n/data/locales/" .. locale .. ".json"))
+				.. "../common/core/i18n/data/locales/" .. locale .. ".json"))
 			for _, key in ipairs(keys) do
 				helpers.assert_true(text:find('"karabiner.install_progress.' .. key .. '"', 1, true) ~= nil,
 					locale .. " lacks " .. key)

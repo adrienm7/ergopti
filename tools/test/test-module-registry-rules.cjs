@@ -257,7 +257,7 @@ assert.deepEqual(
 		'apps/a/catalog/module.json: name « catalog » must be « a-catalog »',
 		'apps/b/module.json: name « b » is also declared by apps/a/module.json',
 		'apps/b/module.json: the module has no package.json',
-		`far/c/module.json: a module lives at apps/<name>, ${PACKAGES}/<analysis|features|layout|services>/<name>, <module>/catalog or <package>/web`
+		`far/c/module.json: a module lives at apps/<name>, ${PACKAGES}/<analysis|core|features|layout|services>/<name>, <module>/catalog or <package>/web`
 	]
 );
 assert.match(single('{', FILES, pkg('a'))[0], /^apps\/a\/module\.json: invalid JSON \(.+\)$/);
