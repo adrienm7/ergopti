@@ -119,6 +119,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **site-v2-rest** cba0d26f2b on GitHub (all the requests of 29 December evening); last commits about 06:40; then the rename.
 - [ ] **layouts-parity** fa7cbadba8 (three more faults repaired), in `batch-5` round 3. **swift-fin** 36f2c98990: the 46 Mac reds treated; start its macOS lane when `dev` needs no Mac.
 - [ ] **`batch-5` round 2** caf831e223 in its hook since 05:36 (phone texts and numbers in the shared catalog); then `ios-keyboard.yml` on it. Round 3 half joined.
+- [ ] **Reds of dev run 52680298735 (3de1a39d71):** « Windows reload loses no key (prepared off) » (the old driver hangs after its last log line, « Could not close the previous instance »): unstable-tests session, first.
+- [x] **no-repo-paths part 1** 2f0468e7f3 on GitHub (tools; 9,461 of 10,235 places rewritten in rehearsal); lands last with its replay; its gate's 427 newly seen places never as a raised count.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
