@@ -36,12 +36,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { app } = require('../../lib/product/identifiers.cjs');
+const { restoreKeys } = require('../../lib/product/bundle-key-template.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const { compareKnownDebt, withOrdinals } = require('../../test/lib/known-debt.cjs');
 
 const POLICY_PATH = path.join(__dirname, 'windows-exe-av-surface.json');
 const SITES_PATH = path.join(__dirname, 'windows-exe-av-sites.json');
+const MANIFEST_PATH = repoPaths.abs('tools.build', 'windows_bundle_manifest.json');
 const RT_RCDATA = 10;
 const SCRIPT_RESOURCE = 1;
 const BUNDLE_RESOURCE = 'BUILD\\STATIC_BUNDLE.ZIP';
@@ -503,12 +505,14 @@ function validatePolicy(policy) {
  * @param {Buffer} image The executable bytes.
  * @param {object} [policy] The policy; defaults to the tracked JSON.
  * @param {object} [ledger] The site ledger; defaults to the tracked JSON.
+ * @param {object} [manifest] The bundle's manifest; defaults to the tracked JSON.
  * @returns {{errors: string[], notes: string[]}}
  */
 function scanExecutable(
 	image,
 	policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),
-	ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8'))
+	ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8')),
+	manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
 ) {
 	validatePolicy(policy);
 	validateSiteLedger(ledger, policy);
@@ -517,7 +521,7 @@ function scanExecutable(
 	const bundle = resources.get(`${RT_RCDATA}/${BUNDLE_RESOURCE}`);
 	if (!script) throw new Error('The exe has no compiled script resource (RCDATA 1).');
 	if (!bundle) throw new Error(`The exe has no ${BUNDLE_RESOURCE} resource.`);
-	const members = readZip(bundle)
+	const members = restoreKeys(readZip(bundle), manifest)
 		.filter((member) => TEXT_MEMBER.test(member.name))
 		.map((member) => ({ name: member.name, text: member.data.toString('utf8') }));
 	const bundleText = members.map((member) => member.text).join('\n');
