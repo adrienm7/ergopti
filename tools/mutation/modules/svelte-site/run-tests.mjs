@@ -92,7 +92,7 @@ function mutantFiles() {
 	return owners;
 }
 
-/** Every test, without a mutant: the verdict, and the plan of the mutants' runs. */
+/** Every test, without a mutant: whether all pass, and the plan of the mutants' runs. */
 function runAll(files) {
 	const mutants = mutantFiles();
 	const instrumented = Object.keys(mutants).length > 0;
@@ -106,54 +106,55 @@ function runAll(files) {
 		const { status, ms } = runTest(file, instrumented ? traceFolder : undefined);
 		if (status !== 0) {
 			console.error(`[FAIL] ${path.relative(ROOT, file)} ended with ${status}.`);
-			return 1;
+			return false;
 		}
 		if (!instrumented) continue;
 		const used = fs
 			.readdirSync(traceFolder)
-			.flatMap((name) => JSON.parse(fs.readFileSync(path.join(traceFolder, name), 'utf8')));
+			.flatMap((name) => JSON.parse(fs.readFileSync(path.join(traceFolder, name))));
 		tests.push({ file: path.relative(ROOT, file), ms, used: [...new Set(used)] });
 	}
 	if (instrumented) fs.writeFileSync(PLAN, JSON.stringify({ mutants, tests }));
 	console.log(`[OK] ${files.length} site mutation test file(s).`);
-	return 0;
+	return true;
 }
 
-/** The tests that can see the active mutant, quickest first. */
+/** Whether a test notices the active mutant: those that can see it run, the quickest first. */
 function runMutant(files) {
 	let wanted = files;
 	const limits = new Map();
 	// A plan is missing only when the first run was not made here: then every test runs.
 	if (fs.existsSync(PLAN)) {
-		const { mutants, tests } = JSON.parse(fs.readFileSync(PLAN, 'utf8'));
+		const { mutants, tests } = JSON.parse(fs.readFileSync(PLAN));
 		const known = new Map(tests.map((test) => [path.join(ROOT, test.file), test]));
 		const owner = mutants[ACTIVE];
+		const timeOf = (file) => known.get(file)?.ms ?? 0;
 		for (const [file, { ms }] of known) limits.set(file, timeLimit(ms));
 		wanted = files
 			.filter((file) => {
 				const used = known.get(file)?.used ?? [];
 				return owner === undefined || used.length === 0 || used.includes(owner);
 			})
-			.sort((a, b) => (known.get(a)?.ms ?? 0) - (known.get(b)?.ms ?? 0));
+			.sort((a, b) => timeOf(a) - timeOf(b));
 	}
 	for (const file of wanted) {
 		const { status, blocked } = runTest(file, undefined, limits.get(file));
 		if (blocked) console.error(`[BLOCKED] ${file} could not run: mutant ${ACTIVE} is not judged.`);
-		else if (status !== 0) return 1;
+		else if (status !== 0) return true;
 	}
-	return 0;
+	return false;
 }
 
 const files = testFiles(process.argv.slice(2));
 if (files.length === 0) {
 	console.error('[FAIL] No site mutation test matches.');
 	process.exitCode = ACTIVE === undefined ? 1 : 0;
-} else if (ACTIVE === undefined) process.exitCode = runAll(files);
+} else if (ACTIVE === undefined) process.exitCode = runAll(files) ? 0 : 1;
 else {
 	// The command runner reads any failure as a kill, so a fault of this runner
 	// must leave the mutant alive and fail the score.
 	try {
-		process.exitCode = runMutant(files);
+		process.exitCode = runMutant(files) ? 1 : 0;
 	} catch (error) {
 		console.error(`[BLOCKED] the runner failed, mutant ${ACTIVE} is not judged.`, error);
 		process.exitCode = 0;

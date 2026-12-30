@@ -41,6 +41,17 @@ test('a test file that does not load stops the run with the line at fault', { sk
 	assert.match(said, /test_broken\.ahk \(1\) : ==> /);
 });
 
+test('a test file the suite does not include yet judges like the others', { skip }, () =>
+	inFolder((root) => {
+		writeShop(root, SOURCE, { 'helpers.ahk': ['Known() => 4'] });
+		writeFiles(root, {
+			[`${UNIT}/test_new.ahk`]: 'Test("new", () => AssertEqual(Scale(1), 2))\n'
+		});
+		const { mutants } = judge(root);
+		assert.deepEqual([mutants.killed.length, mutants.survivors.length], [3, 0]);
+	})
+);
+
 test('a changed helper of a test has its survivors judged again, no other', { skip }, () =>
 	inFolder((root) => {
 		writeShop(root, SOURCE, {

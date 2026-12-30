@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { CONFIG, LUA, openStubShop } from './lib/shop-repository.js';
 
 const NUMBER = '1 -> 2';
@@ -48,6 +49,21 @@ test('batches tell their progress by the same rule', { skip }, () => {
 	assert.deepEqual(progress(run().said), ['  linux: 2 of 3 mutants settled in batches']);
 	shop.scenario({ tickMs: PROGRESS_MS + 1, settle });
 	assert.equal(progress(run().said).length, 3);
+});
+
+test('a source whose tests are left out is named before anything runs', { skip }, () => {
+	const unit = `${repoPaths.expand('{ergoptia.linux}')}/tests/unit/test_a.lua`;
+	fs.mkdirSync(path.dirname(path.join(shop.root, unit)), { recursive: true });
+	shop.write(unit, 'require("mount.a")\n');
+	const target = { lane: 'linux', mutate: ['mount/a.lua'] };
+	shop.scenario({}, [{ ...target, tests: ['none.lua'] }]);
+	const [, first, second] = run().said.split('\n');
+	assert.match(first, /^WARNING: 1 mutated sources are named by unit tests/);
+	assert.equal(second, `  linux: mount/a.lua (1, such as ${unit})`);
+	assert.doesNotMatch(shop.run(CONFIG, '--list').said, /WARNING/);
+	shop.scenario({}, [target]);
+	assert.doesNotMatch(run().said, /WARNING/);
+	fs.rmSync(path.join(shop.root, unit));
 });
 
 test('a survivor is written down with everything that names it', { skip }, () => {
