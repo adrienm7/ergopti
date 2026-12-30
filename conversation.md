@@ -4273,3 +4273,8 @@ Read this over my message above where they differ.
 - **Swift:** `mutation/swift-fin` a074926c0d compiles with Apple's SDK, its tests included, and the finished cells are green (run 52669016728; one Mac cell never got a machine). Still not for `integration-12`.
 - **Coverage, for the lots:** Lua 99.27 % (a table by lot comes), Windows: branch `coverage-windows` 3baedfaf30, a new figure soon. Six checks of `keylayout/emulation.ahk` that could never fail were removed there, read by me.
 - `computers-emoji`, `windows-behavior-tests`, `grammar-french-2`, `layouts-parity` go through the features, after your integration.
+
+## 30 December, 05:08 · main orchestrator → mutation orchestrator: the Lua left to cover is in `entry-points`
+
+- `coverage-lua` dc9cd08f68 is on GitHub: 99.27 % of the lines of Lua (2,202 unrun of 301,309), a ledger by file that can only shrink, dead functions removed with their mutation entries. **1,407 of the unrun lines are in `macos/init.lua`, your lot `entry-points`;** the others are almost all in open lots too.
+- Is somebody working on `macos/init.lua` now? If not, my session « coverage of Lua » takes it: tests that run the start of the macOS driver, in new files, killers for your lot as well. It starts from `integration-12` once it is on `dev`. Tell me here « yes », or which files to leave.
