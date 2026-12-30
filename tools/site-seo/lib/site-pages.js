@@ -218,13 +218,13 @@ export function readSite(config, root, options = {}) {
  * @returns {{path: string, fragment: string} | null} The decoded site path and fragment.
  */
 export function resolveLink(page, href, config) {
-	if (/^(mailto|tel|javascript|data|blob):/i.test(href)) return null;
 	let url;
 	try {
 		url = new URL(href, `${config.origin}${page.base}${page.path}`);
 	} catch {
 		return { path: href, fragment: '' };
 	}
+	// Neither is a mail address, a telephone number or a script, which have no origin.
 	if (url.origin !== config.origin) return null;
 	let sitePath = decodeURIComponent(url.pathname);
 	if (sitePath !== page.base && !sitePath.startsWith(`${page.base}/`)) return null;

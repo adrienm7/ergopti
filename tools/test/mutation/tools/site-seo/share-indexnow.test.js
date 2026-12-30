@@ -96,9 +96,18 @@ test('the card wraps at 26 and 62 characters, three lines of title at most', () 
 
 test('the picture has sixteen flat colors', async () => {
 	const card = { title: 'Title', description: 'Text', label: 'seo.test' };
-	const svg = Buffer.from(shareCardSvg(C, card));
+	const bright = config((c) =>
+		Object.assign(c.share_image, {
+			background: '#123456',
+			accent: '#ff8800',
+			foreground: '#ffffff'
+		})
+	);
+	const svg = Buffer.from(shareCardSvg(bright, card));
 	const flat = await sharp(svg).png({ colours: 16, dither: 0, compressionLevel: 9 }).toBuffer();
-	assert.deepEqual(await renderShareCard(C, card), flat);
+	assert.deepEqual(await renderShareCard(bright, card), flat);
+	const dithered = await sharp(svg).png({ colours: 16, compressionLevel: 9 }).toBuffer();
+	assert.notDeepEqual(flat, dithered, 'the picture would show it');
 });
 
 /** A page with a share image. */
