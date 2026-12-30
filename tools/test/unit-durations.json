@@ -2,7 +2,6 @@
 	"js": {
 		"typical": 0.552,
 		"slow": {
-			"word-context": 372,
 			"web-layout-editor-mutation": 273,
 			"js-ci-part-plan": 217,
 			"js-0227": 200,
@@ -15,7 +14,9 @@
 			"tools-behaviour": 132,
 			"js-linux-private-runner-output": 123,
 			"js-0099": 119,
+			"word-context-quality": 118,
 			"js-0069": 116,
+			"word-context": 108,
 			"js-0226": 104,
 			"package-api": 100,
 			"js-linux-install-sandbox-3": 95,

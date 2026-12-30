@@ -120,12 +120,23 @@ session's runtime folder, where the unit suite that runs beside them held the
 driver's lock: a comment in a Linux source failed the local gate in both of the
 first runs. Each child now has a folder of its own.
 
-Left to do, the largest first:
+Then the three largest items left, done the same day. Each lot three times on
+the same host, median, lowest and highest:
 
-1. `word-context` takes 286 to 361 s and holds the whole Input and actions lot,
-   whose other checks need about 150 s. Split it into two checks.
-2. `js-0226`, `js-0227` and `js-0239` run the generators one after the
-   other, four times in all: 347 s of CI. Independent generators could run
-   together.
-3. The recorded times go stale unseen: eight of the 25 slowest checks had none.
-   Refresh them from CI's journals with `update-unit-durations.cjs`.
+| Lot                   |        Before |         After |
+| --------------------- | ------------: | ------------: |
+| Input and actions     | 201 (190–239) |  100 (96–107) |
+| Ai and network        |    73 (70–74) | 163 (152–195) |
+| Generators and parity | 125 (115–131) | 107 (104–121) |
+
+1. `word-context` is two checks. Side by side in one lot they gained nothing,
+   since each half uses every core, so the half that judges the quality of the
+   predictions moved to the lot with the most room. Here the longest of the
+   three lots only goes from 201 to 163; in CI, where Input and actions took
+   404 in run 52713343754, the gain is still to be read.
+2. The generators run at once when that proves the same result
+   (`settle-generators.cjs`): 17 instead of 35 for all of them on an up-to-date
+   tree. The lot gains less, because its longest check damages outputs on
+   purpose and keeps the declared order.
+3. `npm run update:unit-durations` brings the recorded times up to date from the
+   last CI run of `dev`.
