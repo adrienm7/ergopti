@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\support\shared_core_adapter.ahk
+#Include %A_LineFile%\..\shared_core_adapter.ahk
 
 ; The adapter over a module every Windows has, with its two functions scripted.
 class _CoreSumsTest_Scripted extends ErgoptiCoreSums {

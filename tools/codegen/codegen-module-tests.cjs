@@ -33,9 +33,12 @@ const ALONE = {
 		'unit/ai/nav_event_owner/terminal/terminal_registration_fixtures.ahk'
 };
 
-/** The source of a package no driver mounts, by the file through which a test loads it. */
+/** The source of a package no driver mounts, by the file below windows/tests/ that loads it. */
 const UNMOUNTED = {
-	'shared_core_adapter.ahk': rel('packages', 'core/ergopti-core/src/windows/index.ahk')
+	'unit/core/text/shared_core_adapter.ahk': rel(
+		'packages',
+		'core/ergopti-core/src/windows/index.ahk'
+	)
 };
 
 const isTest = ({ name }) => /\/test_[^/]+$/.test(name);
@@ -86,7 +89,7 @@ function renderAlone(output, name) {
  */
 function renderLoader(output, file, header) {
 	return [
-		`\uFEFF; tests/support/${path.posix.basename(output)}`,
+		`\uFEFF; tests/${path.posix.relative(TESTS, output)}`,
 		'; AUTO-GENERATED from the tests/windows/unit folders of the modules. DO NOT EDIT BY HAND.',
 		`; Refresh with: node ${SCRIPT}`,
 		'#Requires AutoHotkey v2.0',
@@ -150,7 +153,7 @@ if (require.main === module) {
 		'; Loads the source of a package for its tests, before any driver includes it.'
 	];
 	for (const [name, file] of Object.entries(UNMOUNTED)) {
-		const output = `${TESTS}/support/${name}`;
+		const output = `${TESTS}/${name}`;
 		writeOrCheck({ output, script: SCRIPT, render: () => renderLoader(output, file, header) });
 	}
 }
