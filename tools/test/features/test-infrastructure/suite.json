@@ -2403,6 +2403,14 @@
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "source-identities",
+			"ordinal": 1486,
+			"name": "The tracked Windows binaries name the sources of this tree, and a folder move carries their record",
+			"cmd": "node",
+			"args": ["tools/test/test-source-identities.cjs"],
+			"repro": "npm run test:source-identities"
 		}
 	]
 }
