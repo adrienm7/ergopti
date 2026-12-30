@@ -28,7 +28,10 @@ class ScriptedUpdaterRequest {
 		this.Sends := 0
 		this.Headers := Map()
 		this.OutputPath := ""
+		this.AllowWhileSuspended := false
 	}
+
+	SetAllowWhileSuspended(Allow := true) => this.AllowWhileSuspended := Allow
 
 	SetManagedRouting(SettingsReader := 0, OwnerCurrent := 0) {
 		this.SettingsReader := SettingsReader

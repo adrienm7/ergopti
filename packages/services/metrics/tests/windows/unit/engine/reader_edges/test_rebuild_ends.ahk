@@ -105,7 +105,7 @@ Test("Reader rebuild: a long ledger is indexed in little memory (reader-rebuild-
 ; =================================
 ; =================================
 
-_RQE_Snapshot(Size) => Map("ok", true, "size", Size, "volume", 1, "index_high", 2, "index_low", 3, "write_high", 4, "write_low", 5)
+_RQE_Snapshot(Size) => Map("ok", true, "size", Size, "volume", 1, "index_high", 2, "index_low", 3, "write_high", 4, "write_low", 5, "tail", "t")
 
 _RQE_State(Home) => Map("db", 7, "md", "md\", "log", "log", "done_boundary", "b", "oldest_complete", "o", "newest_complete", "n", "resumed_bytes", 0,
 	"ledgers", [Map("path", "one", "snapshot", _RQE_Snapshot(9), "end", 9, "cursor", 4, "carry", "é", "frontier", "f", "trimmed", false)])
@@ -119,7 +119,7 @@ _RQE_Saves(Home) {
 	AssertEqual(0, Save(0))
 	AssertTrue(RegExMatch(Asked, "^open (" . Stage . ") delete \1$"), "a stage that cannot be opened is removed: " . Asked)
 	AssertEqual(1, Save(8))
-	AssertTrue(RegExMatch(Asked, "^open " . Stage . " INSERT INTO klr_rebuild_ledger VALUES \('one',9,6,'f',0,1,2,3,9,4,5\);COMMIT;$"), "where each ledger stopped: " . Asked)
+	AssertTrue(RegExMatch(Asked, "^open " . Stage . " INSERT INTO klr_rebuild_ledger VALUES \('one',9,6,'f',0,1,2,3,9,4,5,'t'\);COMMIT;$"), "where each ledger stopped: " . Asked)
 }
 Test("Reader rebuild: a checkpoint says where each ledger stopped (reader-rebuild-saves)", ReaderLedger_Rebuild.Bind(_RQE_Saves))
 
@@ -135,7 +135,11 @@ _RQE_Resumes(Home) {
 	AssertEqual("0 KLR rebuild checkpoint discarded: page copy failed", Resume(false) . " " . Said, "one that cannot be copied")
 	Ledger := State["ledgers"][1]
 	AssertEqual("9 4 é", Ledger["end"] . " " . Ledger["cursor"] . " " . Ledger["carry"], "changes nothing")
-	AssertEqual(1, Resume(true))
+	Ledger["snapshot"]["size"] := 10
+	Grown(Continues) => StandIns_Run([KLR_LedgerContinues, (Path, Consumed) => Continues && Path = "one" && Consumed = Row], () => Resume(true))
+	Said := "", AssertEqual("0 KLR rebuild checkpoint discarded: ledger replaced or rewritten", Grown(false) . " " . Said, "one whose ledger grew over other bytes")
+	AssertEqual("9 4 é", Ledger["end"] . " " . Ledger["cursor"] . " " . Ledger["carry"], "changes nothing either")
+	AssertEqual(1, Grown(true), "one whose ledger only grew")
 	AssertEqual("7 3 <> g 1 0 4", Ledger["end"] . " " . Ledger["cursor"] . " <" . Ledger["carry"] . "> " . Ledger["frontier"] . " " . Ledger["trimmed"] . " "
 		. Ledger["finished"] . " " . State["resumed_bytes"], "a rebuild goes on from where it stopped, with nothing waiting")
 }
@@ -155,7 +159,7 @@ _RQE_Bounds() {
 	MiB := 1024 * 1024
 	AssertEqual(4 * MiB . " " . 64 * MiB . " " . 256 * MiB . " " . 32 * MiB, KLRRebuildConst.CHUNK_BYTES . " " . KLRRebuildConst.MAX_CARRY_CHARS . " "
 		. KLRRebuildConst.MAX_FRAME_BYTES . " " . KLRRebuildConst.MIN_LEDGER_BYTES, "what it reads, lets wait, and starts from")
-	AssertEqual("7", KLRRebuildConst.CHECKPOINT_FORMAT, "a checkpoint of another format is not read")
+	AssertEqual("8", KLRRebuildConst.CHECKPOINT_FORMAT, "a checkpoint of another format is not read")
 	AssertEqual("0 0 0 0", KLRRebuild.stop_after_rounds . " " . KLRRebuild.observer . " " . KLRRebuild.index_observer . " " . KLRRebuild.now_fn, "nothing watches or stops it")
 }
 Test("Reader rebuild: its bounds when nothing changes them (reader-rebuild-bounds)", _RQE_Bounds)

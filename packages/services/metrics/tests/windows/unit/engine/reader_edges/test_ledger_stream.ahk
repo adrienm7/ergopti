@@ -39,7 +39,7 @@ _RQL_Stream(Home, Reads, Runs, Extra*) {
 		FSOpenStrict, (*) => File, KLR_ReadStableLedgerChunk, (Reader, Path, Count) => (Story .= " read" . Count, Next(Reads, "reads")),
 		SQLite_ExecReturnCarry, (Db, Sql) => (Story .= " run<" . (StrLen(Sql) > 99 ? StrLen(Sql) : Sql) . ">", Next(Runs, "runs")),
 		SQLite_Exec, (Db, Sql) => (Story .= " last<" . (StrLen(Sql) > 99 ? StrLen(Sql) : Sql) . ">", Sql != "bad"),
-		SQLite_IsAutocommit, (*) => true, Extra*]
+		SQLite_IsAutocommit, (*) => true, KLR_LedgerContinues, (Path, Consumed) => (Story .= " same" . Consumed["size"], true), Extra*]
 	Offset := "-", Snapshot := "-"
 	Result := StandIns_Run(Answers, () => KLR_ExecLargeFile(7, "ledger", &Offset, &Snapshot))
 	for Line in ReaderLedger_Said(Home.Lines)
@@ -56,7 +56,9 @@ _RQL_Pieces(Home) {
 	AssertEqual("<0@0> read closed", _RQL_Stream(Home, [Map("ok", false)], []), "refused")
 	AssertEqual("<0@0> read run<a> read // KLR ledger changed between streamed chunks closed", _RQL_Stream(Home, [_RQL_Read("a", 9), _RQL_Read("b", 8), _RQL_Read("")], [Ran(), Ran()]), "smaller")
 	AssertEqual("<0@0> read run<a> read // KLR ledger changed between streamed chunks closed", _RQL_Stream(Home, [_RQL_Read("a", 9), _RQL_Read("b", 9, 2), _RQL_Read("")], [Ran(), Ran()]), "rewritten")
-	AssertEqual("<1@9> read run<a> read run<b> read closed", _RQL_Stream(Home, [_RQL_Read("a", 9), _RQL_Read("b", 10, 2), _RQL_Read("", 10, 2)], [Ran(), Ran()]), "grown")
+	Grown() => [_RQL_Read("a", 9), _RQL_Read("b", 10, 2), _RQL_Read("", 10, 2)]
+	AssertEqual("<1@9> read run<a> read same9 run<b> read closed", _RQL_Stream(Home, Grown(), [Ran(), Ran()]), "grown")
+	AssertEqual("<0@0> read run<a> read // KLR ledger changed between streamed chunks closed", _RQL_Stream(Home, Grown(), [Ran(), Ran()], KLR_LedgerContinues, (*) => false), "grown over other bytes")
 	Bare(Text, Size) => Map("ok", true, "text", Text, "snapshot", Map("size", Size))
 	AssertEqual("<0@9> read run<a> read run<b> read closed", _RQL_Stream(Home, [Bare("a", 9), Bare("b", 8), Bare("", 9)], [Ran(), Ran()]), "bare")
 	AssertEqual("<0@9> read run<a> read closed", _RQL_Stream(Home, [_RQL_Read("a", 8), _RQL_Read("", 8)], [Ran()]), "short")

@@ -70,4 +70,5 @@ return {
 	"tests.unit.shortcuts.caps_word.test_auto_off_reads",
 	"tests.unit.shortcuts.caps_word.test_auto_off_writes",
 	"tests.unit.shortcuts.text_actions.test_wrap_on_type_reentry",
+	"tests.unit.keyboard.test_tap_copy_revoked_proofs",
 }

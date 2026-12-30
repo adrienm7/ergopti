@@ -13,11 +13,13 @@
 
 'use strict';
 
+// Before the planner, which then asks Git once for what every plan reads.
+require('./lib/kept-git-reads.cjs');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const PartPlan = require('../ci/scope/part-plan.cjs');
@@ -40,13 +42,7 @@ const held = (action) => {
 	checks++;
 };
 
-const tracked = execFileSync('git', ['ls-files', '-z'], {
-	cwd: ROOT,
-	encoding: 'utf8',
-	maxBuffer: 1 << 28
-})
-	.split('\0')
-	.filter(Boolean);
+const tracked = gitPaths(ROOT, ['ls-files', '-z']);
 const PARTS = PartPlan.runParts(CommonLots.lotsOf(DEV));
 const sha = (letter) => letter.repeat(40);
 

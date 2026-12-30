@@ -106,22 +106,6 @@
 	"equivalents": [
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "The run generation is only compared for equality with an earlier value of itself, so its first value never decides."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The activity generation is only compared for equality with an earlier value of itself, so its first value never decides."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
 			"source": "self.activity_generation = self.activity_generation + 1",
 			"original": "+",
 			"replacement": "-",
@@ -219,30 +203,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "end_selection_window raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "on_pointer_down raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 3,
-			"reason": "on_key raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
@@ -1779,22 +1739,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if row then selection_rows[#selection_rows + 1] = row end",
-			"original": "row",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "A selection case command without a row then appends nil to the rows, which leaves the list as it is."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if row then selection_rows[#selection_rows + 1] = row end",
-			"original": "row",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "A selection helper command without a row then appends nil to the rows, which leaves the list as it is."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
 			"source": "if type(Chords.chords_enabled) == \"function\" then read, current = pcall(Chords.chords_enabled) end",
 			"original": "type(Chords.chords_enabled) == \"function\"",
 			"replacement": "true",
@@ -1806,54 +1750,6 @@
 			"original": "type(sc.is_enabled) == \"function\"",
 			"replacement": "true",
 			"reason": "Calling a missing reader under pcall fails and leaves no boolean state, so the switch is refused the same way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local read, current = false, nil",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "The script chord switch reads this flag only with a boolean state, which stays nil when no reader answered: the change is refused either way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local read, current = false, nil",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "The shortcuts master reads this flag only with a boolean state, which stays nil when no reader answered: the change is refused either way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local called, committed = false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "Without a call to the script chord writer « committed » stays false, and that alone refuses the change."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local called, committed = false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Without a call to the script chord writer « called » stays false, and that alone refuses the change; a call replaces both."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local called, committed = false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "Without a call to the writer of the shortcuts master « committed » stays false, and that alone refuses the change."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local called, committed = false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 4,
-			"reason": "Without a call to the writer of the shortcuts master « called » stays false, and that alone refuses the change; a call replaces both."
 		},
 		{
 			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
@@ -2087,6 +1983,110 @@
 			"original": "callback",
 			"replacement": "true",
 			"reason": "The callback is set whenever a host watches, and is taken only once: the host forgets its watch before it calls."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The copy generation starts at another number: it is only compared with a copy of itself read later."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The activity count starts at another number: it is only compared with a copy of itself read later."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The end of the window then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A pointer press then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A key then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if row then selection_rows[#selection_rows + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The case commands of the selection: storing nil after the last row of a list changes nothing, so a command without a row draws nothing either way."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if row then selection_rows[#selection_rows + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The helper commands of the selection: storing nil after the last row of a list changes nothing, so a command without a row draws nothing either way."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local read, current = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The switch of the script chords without a readable state: the value stays nil, which the test of its type refuses whatever this flag says."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local read, current = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The switch of the shortcuts without a readable state: the value stays nil, which the test of its type refuses whatever this flag says."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The switch of the script chords, the « called » flag when nothing was called: the outcome stays false, and one of the two is enough to report the failure."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The switch of the script chords, the « committed » flag when nothing was called: the call is still not made, and one of the two is enough to report the failure."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The switch of the shortcuts, the « called » flag when nothing was called: the outcome stays false, and one of the two is enough to report the failure."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The switch of the shortcuts, the « committed » flag when nothing was called: the call is still not made, and one of the two is enough to report the failure."
 		}
 	]
 }

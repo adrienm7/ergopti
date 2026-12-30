@@ -32,7 +32,6 @@
 	"app_category.weather": "Wetter",
 	"app_picker.add_another_app": "+ Eine weitere Anwendung hinzufügen…",
 	"app_picker.exclude_current": "{app} ausschließen (aktuell)",
-	"app_picker.no_app_excluded": "Keine Anwendung auszuschließen",
 	"app_picker.search_placeholder": "Anwendung suchen…",
 	"apps.cloner.btn_back": "Zurück",
 	"apps.cloner.btn_browse": "Durchsuchen…",

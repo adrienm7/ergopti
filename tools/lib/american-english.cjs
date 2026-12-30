@@ -131,7 +131,9 @@ function mayHoldBritish(text) {
 		const key = word.toLowerCase();
 		if (pairs.has(key) || wordsForUsers.has(key)) return true;
 	}
-	return [...phrases.keys()].some((phrase) => text.toLowerCase().includes(phrase));
+	// The words of a phrase may stand on two lines.
+	const line = text.toLowerCase().replace(/\s/g, ' ');
+	return [...phrases.keys()].some((phrase) => line.includes(phrase));
 }
 
 module.exports = { buildPairs, findBritish, list, mayHoldBritish, pairs };

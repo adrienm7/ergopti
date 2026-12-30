@@ -1,11 +1,10 @@
 ﻿; tests/unit/updater/engine/test_pause_notices.ahk
 
 ; ==============================================================================
-; MODULE: Notices Kept During A Pause Tests
+; MODULE: Menu After A Pause Tests
 ; DESCRIPTION:
-; What the end of a pause shows: one notice for each install the pause stopped,
-; none of them lost when another pause or a refused notification comes in
-; between, and then the menu whose drawing was put off.
+; What the end of a pause does for the updater: the menu whose drawing the pause
+; put off is drawn once, unless another pause came in between.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -13,159 +12,6 @@
 #Include %A_ScriptDir%/support/updater/scripted_request.ahk
 #Include %A_ScriptDir%/support/updater/fresh_requests.ahk
 #Include %A_ScriptDir%/support/updater/function_double.ahk
-
-; Queues one notice for each request number.
-_UpdPau_Queue(Numbers*) {
-	global _UpdaterPendingManualPauseNoticeIds
-	_UpdaterPendingManualPauseNoticeIds := Map()
-	List := []
-	for Number in Numbers
-		List.Push({RequestId: Number, Generation: Number * 10})
-	_Updater_RestoreManualPauseNotices(List, 1)
-}
-
-; The requests still waiting, as "number:generation" joined by blanks.
-_UpdPau_Waiting() {
-	global _UpdaterPendingManualPauseNoticeIds, _UpdaterPendingManualPauseNoticeCount
-	Text := ""
-	for Number, Generation in _UpdaterPendingManualPauseNoticeIds
-		Text .= (Text == "" ? "" : " ") . Number . ":" . Generation
-	AssertEqual(_UpdaterPendingManualPauseNoticeIds.Count, _UpdaterPendingManualPauseNoticeCount)
-	return Text
-}
-
-
-
-
-
-; ==============================
-; ==============================
-; ======= 1/ The notices =======
-; ==============================
-; ==============================
-
-_UpdPau_Told() {
-	Result := "unset"
-	Log(Notify, Suspended := unset) => UpdaterLog_Of(() => Result := Updater_OnSuspendResume(Notify, Suspended?))
-	Notices := UpdaterNotices()
-	AssertEqual("", Log(Notices))
-	AssertFalse(Result, "nothing waits")
-	_UpdPau_Queue(1, 2)
-	AssertEqual("1:10 2:20", _UpdPau_Waiting())
-	AssertEqual("", Log(Notices, true))
-	AssertFalse(Result, "the pause is still on")
-	Suspend(1)
-	AssertEqual("", Log(Notices))
-	Suspend(0)
-	AssertEqual("1:10 2:20", _UpdPau_Waiting())
-	AssertEqual(0, Notices.Seen.Length)
-	AssertEqual("[INFO] [Updater] Surfaced 2 manual update request(s) cancelled by suspend.`n", Log(Notices))
-	AssertTrue(Result)
-	AssertEqual("", _UpdPau_Waiting())
-	AssertEqual(2, Notices.Seen.Length)
-	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[2])
-	_UpdPau_Queue(3)
-	Shown := UpdaterNotices()
-	UpdaterDouble_During([NotifierSend, Shown], () => Log(0))
-	AssertEqual(1, Shown.Seen.Length, "the desktop shows it")
-	_Updater_RestoreManualPauseNotices([{RequestId: 1, Generation: 10}], 1)
-	_Updater_RestoreManualPauseNotices([{RequestId: 1, Generation: 99}, {RequestId: 2, Generation: 20}], 1)
-	AssertEqual("1:10 2:20", _UpdPau_Waiting(), "a request waits once")
-}
-Test("Pause notices: the end of a pause tells each stopped install (pause-notices)",
-	() => UpdaterRequests_Fresh(_UpdPau_Told))
-
-; Two ends of a pause close together: the notices are shown by one of them.
-_UpdPau_TwoEnds() {
-	Notices := UpdaterNotices(), Seen := {Outer: "unset", Inner: "unset"}
-	_UpdPau_Queue(1)
-	Meanwhile(Key) {
-		t.DeleteProp("Call")
-		Seen.Inner := Updater_OnSuspendResume(Notices, false)
-		return Key
-	}
-	Log := UpdaterLog_Of(() => UpdaterDouble_During([t, Meanwhile], () => Seen.Outer := Updater_OnSuspendResume(Notices, false)))
-	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) cancelled by suspend.`n", Log)
-	AssertEqual(true, Seen.Inner)
-	AssertEqual(false, Seen.Outer, "nothing was left to show")
-	AssertEqual(1, Notices.Seen.Length)
-}
-Test("Pause notices: two ends of a pause show each notice once (pause-notices)",
-	() => UpdaterRequests_Fresh(_UpdPau_TwoEnds))
-
-_UpdPau_Interrupted() {
-	global _UpdaterPauseGeneration
-	Seen := 0, Stop := 2
-	PauseAt(*) {
-		Seen += 1
-		if Seen == Stop
-			_UpdaterPauseGeneration += 1
-	}
-	_UpdPau_Queue(1, 2, 3)
-	AssertFalse(Updater_OnSuspendResume(PauseAt, false), "another pause stops the notices")
-	AssertEqual("3:30", _UpdPau_Waiting(), "the ones not shown wait for its end")
-	Seen := 0, Stop := 1
-	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) cancelled by suspend.`n",
-		UpdaterLog_Of(() => AssertTrue(Updater_OnSuspendResume(PauseAt, false))), "the last one was shown")
-	AssertEqual("", _UpdPau_Waiting())
-	_UpdPau_Queue(1, 2)
-	Seen := 0
-	SuspendNow(*) {
-		Seen += 1
-		Suspend(1)
-	}
-	AssertFalse(Updater_OnSuspendResume(SuspendNow))
-	Suspend(0)
-	AssertEqual(1, Seen)
-	AssertEqual("2:20", _UpdPau_Waiting())
-}
-Test("Pause notices: another pause in between loses none of them (pause-notices)",
-	() => UpdaterRequests_Fresh(_UpdPau_Interrupted))
-
-_UpdPau_Failures() {
-	Result := "unset"
-	Seen := 0
-	SecondFails(*) {
-		Seen += 1
-		if Seen == 2
-			throw Error("no desktop")
-	}
-	_UpdPau_Queue(1, 2, 3)
-	Log := UpdaterLog_Of(() => Result := Updater_OnSuspendResume(SecondFails, false))
-	AssertEqual("[ERROR] [Updater] Could not surface the paused-request terminal: no desktop.`n", Log)
-	AssertFalse(Result)
-	AssertEqual("2:20 3:30", _UpdPau_Waiting(), "a notice that failed is shown again later")
-	Untranslated(*) {
-		throw Error("no text")
-	}
-	Log := UpdaterLog_Of(() => UpdaterDouble_During([t, Untranslated],
-		() => Result := Updater_OnSuspendResume(UpdaterNotices(), false)))
-	AssertEqual("[ERROR] [Updater] Could not resolve paused-request notification text: no text.`n", Log)
-	AssertFalse(Result)
-	AssertEqual("2:20 3:30", _UpdPau_Waiting())
-	Notices := UpdaterNotices()
-	Refused := "[WARNING] [Updater] Install refused while suspended: the self-update stops at a pause.`n"
-	AssertEqual(Refused, UpdaterLog_Of(() => Result := _Updater_RefuseInstallWhileSuspended(Notices)))
-	AssertFalse(Result)
-	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[1])
-	AssertEqual(Refused, UpdaterDouble_During([NotifierSend, Notices], () => UpdaterLog_Of(_Updater_RefuseInstallWhileSuspended)))
-	AssertEqual(2, Notices.Seen.Length)
-	Log := UpdaterLog_Of(() => Result := _Updater_RefuseInstallWhileSuspended(UpdaterNotices(Error("no desktop"))))
-	AssertEqual("[ERROR] [Updater] Could not surface the paused install refusal: no desktop.`n", Log)
-	AssertFalse(Result)
-}
-Test("Pause notices: a notice that cannot be shown is logged and kept (pause-notices)",
-	() => UpdaterRequests_Fresh(_UpdPau_Failures))
-
-
-
-
-
-; ===========================
-; ===========================
-; ======= 2/ The menu =======
-; ===========================
-; ===========================
 
 ; Runs Fn while the tray menu's drawing answers Answer; returns the calls made.
 _UpdPau_Drawing(Answer, Fn) {
@@ -202,7 +48,7 @@ _UpdPau_Menu() {
 	AssertFalse(Result)
 	AssertTrue(_UpdaterMenuRebuildPending, "a menu that was not drawn is drawn after the next pause")
 }
-Test("Pause notices: a menu that could not be drawn is drawn later (pause-notices)",
+Test("Menu after a pause: a menu that could not be drawn is drawn later (menu-after-pause)",
 	() => UpdaterRequests_Fresh(_UpdPau_Menu))
 
 _UpdPau_MenuAfterPause() {
@@ -214,22 +60,18 @@ _UpdPau_MenuAfterPause() {
 	}
 	Draw(Authorize, Work, *) => Authorize.Call() ? Work.Call() : 0
 	Body() {
-		AssertFalse(Updater_OnSuspendResume(0, false, Worker), "no drawing waits")
+		AssertFalse(Updater_OnSuspendResume(false, Worker), "no drawing waits")
 		_Updater_MarkMenuRebuildPending()
-		AssertFalse(Updater_OnSuspendResume(0, true, Worker), "the pause is still on")
+		AssertFalse(Updater_OnSuspendResume(true, Worker), "the pause is still on")
 		Suspend(1)
-		AssertFalse(Updater_OnSuspendResume(0, , Worker))
-		AssertFalse(Updater_OnSuspendResume(0, false, Worker), "a pause in force refuses the drawing itself")
+		AssertFalse(Updater_OnSuspendResume(, Worker))
+		AssertFalse(Updater_OnSuspendResume(false, Worker), "a pause in force refuses the drawing itself")
 		Suspend(0)
 		AssertTrue(_UpdaterMenuRebuildPending)
 		AssertEqual(0, Drawn)
-		AssertTrue(Updater_OnSuspendResume(0, false, Worker))
+		AssertTrue(Updater_OnSuspendResume(false, Worker))
 		AssertEqual(1, Drawn)
 		AssertFalse(_UpdaterMenuRebuildPending)
-		_UpdPau_Queue(1)
-		_Updater_MarkMenuRebuildPending()
-		AssertTrue(Updater_OnSuspendResume(UpdaterNotices(), false, Worker))
-		AssertEqual(2, Drawn, "the menu follows the notices")
 		for Generation in [_UpdaterPauseGeneration + 1, String(_UpdaterPauseGeneration)] {
 			_UpdaterMenuRebuildPending := false
 			AssertFalse(_Updater_RunMenuRebuildForGeneration(Generation, Worker), "a drawing asked before another pause")
@@ -241,11 +83,11 @@ _UpdPau_MenuAfterPause() {
 		_UpdaterMenuRebuildPending := false
 		AssertFalse(_Updater_RunMenuRebuildForRequest(Automatic, Worker))
 		AssertTrue(_UpdaterMenuRebuildPending)
-		AssertEqual(3, Drawn)
+		AssertEqual(2, Drawn)
 	}
 	UpdaterDouble_During([RebuildTrayMenu, Draw], Body)
 }
-Test("Pause notices: the menu put off by a pause is drawn at its end (pause-notices)",
+Test("Menu after a pause: the menu put off by a pause is drawn at its end (menu-after-pause)",
 	() => UpdaterRequests_Fresh(_UpdPau_MenuAfterPause))
 
 _UpdPau_Schedule() {
@@ -255,7 +97,7 @@ _UpdPau_Schedule() {
 	Automatic := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_BACKGROUND, false)
 	Body() {
 		_Updater_MarkMenuRebuildPending()
-		AssertTrue(Updater_OnSuspendResume(0, false))
+		AssertTrue(Updater_OnSuspendResume(false))
 		AssertTrue(_Updater_ScheduleMenuRebuildForRequest(Automatic))
 		AssertTrue(_Updater_ScheduleMenuRebuildForRequest(Automatic, 70))
 		AssertEqual("-50 -50 -70", Timers[1].Period . " " . Timers[2].Period . " " . Timers[3].Period, "each runs once")
@@ -287,5 +129,5 @@ _UpdPau_Schedule() {
 ; What a refused schedule logs, whose answer must be false.
 _UpdPau_LogWithout(NoTimer, Schedule) => UpdaterDouble_During([SetTimer, NoTimer],
 	() => UpdaterLog_Of(() => AssertFalse(Schedule.Call())))
-Test("Pause notices: a menu is drawn a moment later unless a pause comes first (pause-notices)",
+Test("Menu after a pause: a menu is drawn a moment later unless a pause comes first (menu-after-pause)",
 	() => UpdaterRequests_Fresh(_UpdPau_Schedule))

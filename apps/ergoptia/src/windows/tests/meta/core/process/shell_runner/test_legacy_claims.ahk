@@ -349,7 +349,7 @@ _SRLC_FinalizersTakeClaimBeforeYielding() {
 		"tree finalization must be claimed before diagnostics and capture I/O can yield")
 	local admission := _StripFullLineComments(_DriverFuncBody("_SR_CompletionClaimCallback"))
 	Assert(admission != "", "callback admission must exist for the suspension guard")
-	local pause_pos := InStr(admission, "A_IsSuspended", true)
+	local pause_pos := InStr(admission, "_SR_HeldByPause(Claim)", true)
 	Assert(pause_pos > 0 && InStr(admission, '["DispatchClaimed"] := true', true) > pause_pos,
 		"pause must be checked before consuming the one-shot callback token")
 

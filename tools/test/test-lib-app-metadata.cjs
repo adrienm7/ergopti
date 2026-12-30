@@ -272,6 +272,11 @@ try {
 	git('2021-12-31T23:30:00Z', 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'b');
 	assert.equal(metadata.buildYear(root, {}), 2022);
 	assert.equal(metadata.buildYear(root, { ERGOPTI_BUILD_COMMIT: older }), 2019);
+	// What Git says of a commit it lacks, below the command it was given.
+	assert.throws(
+		() => metadata.buildYear(root, { ERGOPTI_BUILD_COMMIT: 'absent-commit' }),
+		/\n.*absent-commit/
+	);
 	assert.equal(metadata.buildYear(root, { SOURCE_DATE_EPOCH: '1' }), 1970);
 	for (const SOURCE_DATE_EPOCH of ['0', '-1', '1.5', 'now'])
 		refused(
@@ -281,6 +286,22 @@ try {
 } finally {
 	fs.readFileSync = real;
 	fs.rmSync(root, { recursive: true, force: true });
+}
+
+// A system whose stage has nothing to say adds no line to the description.
+{
+	const stages = require.resolve('../lib/platform-stages.cjs');
+	const loaded = require.cache[SCRIPT];
+	const { exports } = require.cache[stages];
+	require.cache[stages].exports = { ...exports, stageOf: () => ({ notice: undefined }) };
+	delete require.cache[SCRIPT];
+	try {
+		const { description } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+		assert.deepEqual(require(SCRIPT).readMetadata().description, description);
+	} finally {
+		require.cache[stages].exports = exports;
+		require.cache[SCRIPT] = loaded;
+	}
 }
 
 // The command line: each command prints its library value, and nothing on a refusal.

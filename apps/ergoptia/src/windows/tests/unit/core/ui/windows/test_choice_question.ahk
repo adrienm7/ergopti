@@ -32,11 +32,17 @@ _CHQ_Controls(Window) {
 	Controls := []
 	for Control in Window {
 		Control.GetPos(&X, &Y, &W, &H)
+		ControlGetPos(&PhysicalX, , &PhysicalW, , Control.Hwnd)
 		Controls.Push({ Type: Control.Type, Text: Control.Text, X: X, Y: Y, W: W, Hwnd: Control.Hwnd,
+			PhysicalX: PhysicalX, PhysicalEnd: PhysicalX + PhysicalW,
 			IsDefault: Control.Type == "Button" && (WinGetStyle(Control.Hwnd) & 0xF) == 1 })
 	}
 	return Controls
 }
+
+; The gap between two buttons on the screen. A position scaled back by GetPos is
+; rounded, so a gap is compared in physical pixels, at any display scale.
+_CHQ_Gap() => Round(20 * A_ScreenDPI / 96)
 
 ; Presses a button as its own window does, without any input.
 _CHQ_Press(Window, Hwnd) {
@@ -66,7 +72,7 @@ _CHQ_TwoButtonsBody(Shown) {
 	AssertFalse(Controls[3].IsDefault)
 	AssertEqual(210, Controls[2].W)
 	AssertEqual(210, Controls[3].W, "both buttons have the same width")
-	AssertEqual(Controls[2].X + 230, Controls[3].X, "side by side")
+	AssertEqual(Controls[2].PhysicalEnd + _CHQ_Gap(), Controls[3].PhysicalX, "side by side")
 	AssertEqual(Controls[2].Y, Controls[3].Y, "on one row")
 	_CHQ_Press(Window, Controls[3].Hwnd)
 	AssertEqual(1, Answers.Length, "the click answers")
@@ -89,8 +95,8 @@ _CHQ_ManyButtonsBody(Shown) {
 	AssertEqual(4, Controls.Length)
 	AssertEqual(560, Controls[1].W)
 	AssertTrue(Controls[3].W > Controls[2].W + 50, "each button is as wide as its label")
-	AssertEqual(Controls[2].X + Controls[2].W + 20, Controls[3].X)
-	AssertEqual(Controls[3].X + Controls[3].W + 20, Controls[4].X)
+	AssertEqual(Controls[2].PhysicalEnd + _CHQ_Gap(), Controls[3].PhysicalX, "the gap between two buttons")
+	AssertEqual(Controls[3].PhysicalEnd + _CHQ_Gap(), Controls[4].PhysicalX)
 	AssertTrue(Controls[2].IsDefault)
 	AssertFalse(Controls[3].IsDefault || Controls[4].IsDefault, "one default button")
 	Handle := Window.Hwnd

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2149,
-		"total": 9447,
-		"slash": 8051,
-		"hop": 908,
-		"piecewise": 449,
+		"files": 2148,
+		"total": 9294,
+		"slash": 7907,
+		"hop": 901,
+		"piecewise": 447,
 		"backslash": 39
 	},
 	"files": {
@@ -2479,17 +2479,15 @@
 			"slash": 1
 		},
 		"tools/audit/structure/apply-step.cjs": {
-			"hop": 2,
-			"slash": 8
+			"hop": 1,
+			"slash": 7
 		},
 		"tools/audit/structure/census.cjs": {
 			"hop": 1,
 			"slash": 5
 		},
 		"tools/audit/structure/edits.cjs": {
-			"hop": 2,
-			"piecewise": 2,
-			"slash": 138
+			"slash": 8
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -2497,14 +2495,12 @@
 			"slash": 18
 		},
 		"tools/audit/structure/repin.cjs": {
-			"hop": 1,
 			"slash": 4
 		},
 		"tools/audit/structure/rules.cjs": {
 			"slash": 1
 		},
 		"tools/audit/structure/run-phase2.cjs": {
-			"hop": 1,
 			"slash": 9
 		},
 		"tools/audit/workflow.cjs": {
@@ -3029,7 +3025,6 @@
 			"slash": 3
 		},
 		"tools/codegen/app/codegen-linux-shell-messages.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/codegen/app/codegen-locale-tables.cjs": {
@@ -3201,7 +3196,6 @@
 			"slash": 8
 		},
 		"tools/codegen/settings/codegen-config-migration-ops.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/codegen/settings/codegen-contracts-json.cjs": {
@@ -7023,9 +7017,6 @@
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"hop": 1
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"slash": 13
 		},
 		"tools/test/test-windows-keyboard-layout-builder.cjs": {
 			"slash": 1

@@ -1513,20 +1513,26 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal/test_sql_write_compensation.ahk"] := true
 		Names["unit/metrics/engine/journal/test_tail.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_append_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_clean_held.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_day_change_walk.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_document_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_fire_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_foreign_purge.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_history_receipts.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_left_copies.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_owner_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_answers.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_damaged.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_files.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rows.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rule.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_steps.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_torn.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_words.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_refusal_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_request_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_stage_edges.ahk"] := true
@@ -1628,6 +1634,11 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/privacy_edges/test_collection_choice.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_filter_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_journal_edges.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_ledger_check_edges.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_ledger_pauses.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_odd_bytes.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_stale_answers.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_vault_edges.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_attach.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_files.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_save.ahk"] := true
@@ -1715,6 +1726,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_frame_reads.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_image_upgrade.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_refusals.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_ledger_rewritten_in_place.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_stream.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_tails.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_listing_answers.ahk"] := true
@@ -1776,6 +1788,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/view_edges/test_page_limits.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_receivers.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_page_steps.ahk"] := true
+		Names["unit/metrics/engine/view_edges/test_page_successors.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_reset_retry.ahk"] := true
 		Names["unit/metrics/engine/view_edges/test_window_lookup.ahk"] := true
 		Names["unit/metrics/engine/walker/test_character_counts.ahk"] := true
@@ -1791,11 +1804,14 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_vault_rows.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows_transfer.ahk"] := true
 		Names["unit/metrics/ui/test_widget_burst_rules.ahk"] := true
+		Names["unit/metrics/ui/test_widget_canon.ahk"] := true
 		Names["unit/metrics/ui/test_widget_canon_load.ahk"] := true
 		Names["unit/metrics/ui/test_widget_config_store.ahk"] := true
 		Names["unit/metrics/ui/test_widget_display.ahk"] := true
 		Names["unit/metrics/ui/test_widget_drawing.ahk"] := true
 		Names["unit/metrics/ui/test_widget_gdip.ahk"] := true
+		Names["unit/metrics/ui/test_widget_hidden_tick.ahk"] := true
+		Names["unit/metrics/ui/test_widget_moments.ahk"] := true
 		Names["unit/metrics/ui/test_widget_samples.ahk"] := true
 		Names["unit/metrics/ui/test_widget_steps.ahk"] := true
 		Names["unit/metrics/ui/test_widget_surfaces.ahk"] := true
@@ -2016,6 +2032,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_managed_transport.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport_diagnostics.ahk"] := true
 		Names["unit/updater/engine/test_manual_check.ahk"] := true
+		Names["unit/updater/engine/test_manual_check_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_menu_redraw_between_tests.ahk"] := true
 		Names["unit/updater/engine/test_minimum_system.ahk"] := true
 		Names["unit/updater/engine/test_network_document_url.ahk"] := true
@@ -2041,6 +2058,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_release_offer.ahk"] := true
 		Names["unit/updater/engine/test_request_identity.ahk"] := true
 		Names["unit/updater/engine/test_request_pause.ahk"] := true
+		Names["unit/updater/engine/test_requests_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_result_dialog_states.ahk"] := true
 		Names["unit/updater/engine/test_schedule_publication.ahk"] := true
 		Names["unit/updater/engine/test_schedule_refusals.ahk"] := true
@@ -2066,6 +2084,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_swap_worker_owner.ahk"] := true
 		Names["unit/updater/engine/test_transport_ownership.ahk"] := true
 		Names["unit/updater/engine/test_tray_root.ahk"] := true
+		Names["unit/updater/engine/test_update_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_update_at_start.ahk"] := true
 		Names["unit/updater/engine/test_update_check_geometry_startup.ahk"] := true
 		Names["unit/updater/engine/test_update_prompt.ahk"] := true
@@ -3579,20 +3598,26 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_sql_write_compensation.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_tail.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_append_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_clean_held.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_walk.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_document_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_fire_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_purge.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_history_receipts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_left_copies.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_owner_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_damaged.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_files.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rule.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_torn.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_words.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_refusal_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_request_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stage_edges.ahk
@@ -3694,6 +3719,11 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_collection_choice.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_filter_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_journal_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_ledger_check_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_ledger_pauses.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_odd_bytes.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_stale_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_vault_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_attach.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_files.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_save.ahk
@@ -3781,6 +3811,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_frame_reads.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_image_upgrade.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_refusals.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_rewritten_in_place.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_stream.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_tails.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_listing_answers.ahk
@@ -3842,6 +3873,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_receivers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_steps.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_page_successors.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_reset_retry.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/view_edges/test_window_lookup.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/walker/test_character_counts.ahk
@@ -3857,11 +3889,14 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows_transfer.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_burst_rules.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon_load.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_config_store.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_display.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_drawing.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_gdip.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_hidden_tick.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_moments.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_samples.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_surfaces.ahk
@@ -4082,6 +4117,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport_diagnostics.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_menu_redraw_between_tests.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_minimum_system.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_network_document_url.ahk
@@ -4107,6 +4143,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_offer.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_identity.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_pause.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_requests_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_result_dialog_states.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_publication.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_refusals.ahk
@@ -4132,6 +4169,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_worker_owner.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_transport_ownership.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_tray_root.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_at_start.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_check_geometry_startup.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt.ahk

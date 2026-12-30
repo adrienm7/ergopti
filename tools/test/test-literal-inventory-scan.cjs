@@ -103,6 +103,7 @@ function logic(repo) {
 		fn('same', words('s', 4)),
 		fn('twin_mac', words('t', 6)),
 		fn('M.near', words('n', 6)),
+		fn('bare', []).replace('end', `${words('b', 6).join('\n')}\nend`),
 		fn('far', words('f', 5)),
 		fn('short', words('h', 3)),
 		fn('longer', words('g', 5)),
@@ -124,6 +125,7 @@ function logic(repo) {
 		fn('same', words('s', 4)),
 		fn('other', words('t', 6)),
 		fn('near', words('n', 8)),
+		fn('bare', []).replace('end', `${words('b', 8).join('\n')}\nend`),
 		fn('far', words('f', 7)),
 		fn('short', words('h', 3)),
 		fn('longer', words('g', 5)),
@@ -152,6 +154,8 @@ function logic(repo) {
 			['lua_function', 'same', 'same', '1.00'],
 			['lua_function', 'nested', 'renamed', '1.00'],
 			['lua_function', 'near', 'near', '0.75'],
+			// Words that only a line break sets apart stay words.
+			['lua_function', 'bare', 'bare', '0.75'],
 			['lua_table', 'BOTH', 'BOTH', '0.70']
 		]
 	);

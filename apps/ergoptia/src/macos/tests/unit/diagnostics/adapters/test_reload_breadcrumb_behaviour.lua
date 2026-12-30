@@ -20,7 +20,7 @@ end
 --- An opener over recording handles; `fault` names the step that refuses.
 --- @return function open, table state
 local function fake_open()
-	local state = { opens = {}, text = {}, closes = 0, size = 0 }
+	local state = { opens = {}, text = {}, closes = 0, size = 0, stamps = 0 }
 	return function(path, mode)
 		state.opens[#state.opens + 1] = { path, mode }
 		if state.fault == "open nil" then return nil, "denied" end
@@ -56,7 +56,7 @@ local function scripted()
 	local breadcrumb = load_breadcrumb()
 	local open, state = fake_open()
 	breadcrumb.configure_for_tests({ path = "/t/trail", open = open,
-		clock = function() return 1234567 end })
+		clock = function() state.stamps = state.stamps + 1; return 1234567 end })
 	return breadcrumb, state
 end
 
@@ -82,6 +82,7 @@ helpers.describe("reload breadcrumb: write sequence", function()
 			state.fault = fault
 			helpers.assert_eq(breadcrumb.record("reload", "accepted"), false, fault)
 			helpers.assert_eq(state.closes, fault:match("^open") and 0 or 1, fault)
+			helpers.assert_eq(state.stamps, fault:match("^open") and 0 or 1, fault .. ": no time is read without a trail")
 			state.fault = nil
 			helpers.assert_eq(breadcrumb.record("reload", "later"), false, "no trail after " .. fault)
 			helpers.assert_eq(#state.opens, 1, fault)

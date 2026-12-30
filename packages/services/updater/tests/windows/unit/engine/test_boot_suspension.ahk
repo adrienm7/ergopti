@@ -4,7 +4,8 @@
 ; MODULE: Updater During A Slow Start Tests
 ; DESCRIPTION:
 ; What the updater does while the boot registers the hotkeys: it suspends them itself,
-; and its menu is still to come. Only a pause of the user stops an update.
+; and its menu is still to come. Only a pause of the user stops the automatic checks and
+; reaches the new version; an update the user asked for goes on through both.
 ;
 ; ROOT CAUSE ENCODED:
 ; The updater read A_IsSuspended alone. On a hosted Windows whose start was held slow
@@ -41,17 +42,34 @@ _TBSU_Download() {
 		Seen := ""
 		UpdaterDoubles_With([
 			[_Updater_PublishDownloadProgress, (*) => 0],
-			[_Updater_EnforceDownloadDeadline, (*) => Seen .= "watched"],
-			[_Updater_CancelSelfUpdateForSuspend, (*) => Seen .= "canceled"]
+			[_Updater_EnforceDownloadDeadline, (*) => Seen .= "watched"]
 		], () => _TBSU_Suspended(ByBoot, () => _Updater_MonitorStagingWorker()))
 		return Seen
 	}
 	try {
 		AssertEqual("watched", Watch(true), "the boot registers its hotkeys")
-		AssertEqual("canceled", Watch(false), "the user paused the driver")
+		AssertEqual("watched", Watch(false), "the user asked for it, a pause does not stop it")
 	} finally _UpdaterDownloadInProgress := Saved
 }
-Test("updater slow start: a download accepted during the start goes on (updater-slow-start)", _TBSU_Download)
+Test("updater slow start: a download goes on during the start and a pause (updater-slow-start)", _TBSU_Download)
+
+; The new version starts paused only after a pause, not after a start.
+_TBSU_Swap() {
+	Seen := ""
+	Leave(ByBoot) {
+		Seen := ""
+		UpdaterDoubles_With([
+			[_SuspendHandoffCancelMarker, (*) => Seen .= "withdrawn "],
+			[_SuspendHandoffCarryPausedChords, (*) => true],
+			[_SuspendHandoffPrepareMarker, (*) => (Seen .= "prepared ", true)],
+			[_SuspendHandoffCommitMarker, (*) => (Seen .= "written", true)]
+		], () => _TBSU_Suspended(ByBoot, () => AssertTrue(_Updater_PrepareSwapPause() && _Updater_CommitSwapPause())))
+		return Seen
+	}
+	AssertEqual("withdrawn ", Leave(true), "the boot registers its hotkeys")
+	AssertEqual("prepared written", Leave(false), "the user paused the driver")
+}
+Test("updater slow start: the new version is not started paused for it (updater-slow-start)", _TBSU_Swap)
 
 _TBSU_Check() {
 	May(ByBoot) => UpdaterDoubles_With([[_Updater_BackgroundOwnerCurrent, (*) => true], [Updater_IsLocalSource, (*) => false]],

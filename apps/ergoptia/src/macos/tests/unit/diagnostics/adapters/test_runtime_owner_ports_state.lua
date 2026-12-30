@@ -259,6 +259,18 @@ helpers.describe("owned runtime ports: field run observer", function()
 		end)
 	end
 
+	helpers.it("offers no reload retry once either sign of a field run is there", function()
+		for sign, value in pairs({ env = "1", dev = true }) do
+			local options = {}
+			observing(options, function(_, observe, _, log)
+				options[sign] = value
+				observe("unavailable", "asleep")
+				helpers.assert_eq(log.watches[1].progress.origin, Origin.APPROVAL)
+				helpers.assert_nil(log.watches[1].progress.retry, sign)
+			end)
+		end
+	end)
+
 	helpers.it("builds the approval watch with its real ports and a reload retry", function()
 		observing({}, function(module, observe, _, log, world)
 			observe("unavailable", "asleep")

@@ -34,14 +34,6 @@
 			"reason": "Only a word that starts with a soft hyphen gains a break, a lone hyphen. It is the shortest start, so any other fitting break is taken first; without one, the rest has no fitting break either and the line stays refused."
 		},
 		{
-			"file": "{keyviz}/src/common/action_legend.js",
-			"source": "y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,",
-			"original": "*",
-			"replacement": "/",
-			"occurrence": 2,
-			"reason": "ACTION.lineHeight is 1, so multiplying and dividing by it give the same place."
-		},
-		{
 			"file": "{keyviz}/src/common/geometries/build.js",
 			"source": "const owner = key.code !== undefined ? FINGER_OF.get(key.code) : undefined;",
 			"original": "key.code !== undefined",
@@ -54,22 +46,6 @@
 			"original": "key.bottom",
 			"replacement": "true",
 			"reason": "Object.freeze(undefined) returns undefined without error, so freezing a missing bottom legend does nothing."
-		},
-		{
-			"file": "{keyviz}/src/common/geometries/ergonomic.js",
-			"source": "dy: ERGODOX_STAGGER[0],",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "The left outer column: ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the geometry is the same."
-		},
-		{
-			"file": "{keyviz}/src/common/geometries/ergonomic.js",
-			"source": "dy: ERGODOX_STAGGER[0],",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The right outer column: ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the geometry is the same."
 		},
 		{
 			"file": "{keyviz}/src/common/geometries/ergonomic.js",
@@ -241,14 +217,6 @@
 		},
 		{
 			"file": "{keyviz}/src/web/mount.js",
-			"source": "if (!button) return;",
-			"original": "!button",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "refocus only runs with a focusId that render() has just kept among the keys of the view, and every key of the view is drawn with its .keyviz-button."
-		},
-		{
-			"file": "{keyviz}/src/web/mount.js",
 			"source": "apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), false);",
 			"original": "false",
 			"replacement": "true",
@@ -281,22 +249,6 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "The only caller has already refused a code without a mac keycode and passes ctrl, alt or win, whose levels compileLevels always sets, so the branch is unreachable."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "return { char: null, emulated: false };",
-			"original": "{ char: null, emulated: false }",
-			"replacement": "undefined",
-			"occurrence": 1,
-			"reason": "The first refusal never runs: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes."
-		},
-		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "return { char: null, emulated: false };",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "The first refusal never runs: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes."
 		},
 		{
 			"file": "{layouts}/src/web/keylayout_emulation.js",
@@ -369,19 +321,67 @@
 			"reason": "Every 'none' resolution has the empty string as its text, so returning resolved.text gives the same ''."
 		},
 		{
-			"file": "{layouts}/src/web/keylayout_emulation.js",
-			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 3,
-			"reason": "The outer operator only: decide() alone calls chordChar, with a chord held and a code it has just found in macCodes, so both operands are false under either operator."
-		},
-		{
 			"file": "{layouts}/src/web/keylayout_model.js",
 			"source": "if (matches)",
 			"original": "matches",
 			"replacement": "true",
 			"reason": "The extra loop can only set matches to false, so running it when matches is already false changes nothing."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,",
+			"original": "*",
+			"replacement": "/",
+			"occurrence": 2,
+			"reason": "The second product of the line: ACTION.lineHeight is 1, so multiplying and dividing by it give the same place."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "dy: ERGODOX_STAGGER[0],",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The outer column of the left half: the first two values of ERGODOX_STAGGER are both 0.375, so the column stands at the same height."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "dy: ERGODOX_STAGGER[0],",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The outer column of the right half: the first two values of ERGODOX_STAGGER are both 0.375, so the column stands at the same height."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "if (!button) return;",
+			"original": "!button",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "refocus runs only with the key the drawing kept among those of the view, and each of them is drawn with a button."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "{ char: null, emulated: false }",
+			"replacement": "undefined",
+			"occurrence": 1,
+			"reason": "The refusal without a chord or for an unknown key: decide calls this private function only with a chord held and a key it knows."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The refusal without a chord or for an unknown key: decide calls this private function only with a chord held and a key it knows."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "The last operator of the condition: decide calls this private function with a chord held and a key it knows, so both sides are false whichever operator joins them."
 		}
 	]
 }

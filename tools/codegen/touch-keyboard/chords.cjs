@@ -20,23 +20,24 @@
 /** The fingers from the left little one to the right little one, as the board numbers its keys. */
 const FINGERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 const HAND = FINGERS.length / 2;
-/** What a press of each finger costs beside the index: the ring and little fingers are weaker. */
+/** What a press of each finger costs beside the index, one finger more being 1: the ring and little ones are weaker. */
 const WEAK = [0.6, 0.3, 0.1, 0, 0, 0.1, 0.3, 0.6];
-const TOGETHER = 1;
 /** Two fingers of one hand that are not neighbors pull on each other. */
 const APART = 0.8;
 const SAME_HAND = 0.2;
 
 /** What a chord costs, or Infinity when no hand should make it. */
 function cost(fingers) {
-	const hands = fingers.map((finger) => (finger < HAND ? 0 : 1));
-	const same = hands.every((hand) => hand === hands[0]);
+	// The fingers come from the left to the right.
+	const same = fingers.at(-1) < HAND || fingers[0] >= HAND;
 	const gaps = fingers.slice(1).map((finger, i) => finger - fingers[i] - 1);
 	const spread = same && gaps.some((gap) => gap > 0);
 	if (fingers.length > 2 && (!same || spread)) return Infinity;
+	// Without the 1, the roundings would put some equal chords in another order.
+	const more = fingers.length - 1;
 	return (
-		(fingers.length - 1) * TOGETHER +
-		(same && fingers.length > 1 ? SAME_HAND : 0) +
+		more +
+		(same ? SAME_HAND : 0) +
 		(spread ? APART : 0) +
 		fingers.reduce((sum, finger) => sum + WEAK[finger], 0)
 	);
@@ -52,7 +53,7 @@ function chords() {
 	}
 	return all.sort(
 		(a, b) =>
-			a.cost - b.cost || a.fingers.length - b.fingers.length || (a.fingers < b.fingers ? -1 : 1)
+			a.cost - b.cost || a.fingers.length - b.fingers.length || a.fingers.localeCompare(b.fingers)
 	);
 }
 
@@ -67,4 +68,4 @@ function table(characters) {
 	return characters.map((text, i) => ({ text, fingers: all[i].fingers }));
 }
 
-module.exports = { chords, table };
+module.exports = { table };

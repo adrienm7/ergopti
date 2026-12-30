@@ -61,11 +61,11 @@ _UpdOff_Activate(Check) {
 	Suspend(1)
 	Activate()
 	Suspend(0)
-	AssertEqual(false, Started)
-	AssertEqual(2, Installs.Length, "nothing is installed while paused")
-	AssertEqual(1, Notices.Seen.Length, "and the user is told")
+	AssertTrue(Started)
+	AssertEqual(3, Installs.Length, "a pause stops the typing, not the update asked for")
+	AssertEqual(0, Notices.Seen.Length)
 }
-Test("Offered release: it is installed when the user asks, not while paused (updater-offered-install)",
+Test("Offered release: it is installed when the user asks, paused or not (updater-offered-install)",
 	() => ManualCheck_With(_UpdOff_Activate))
 
 _UpdOff_Versions(Check) {

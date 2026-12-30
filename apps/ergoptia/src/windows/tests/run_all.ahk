@@ -1101,6 +1101,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
 #Include unit/core/text/toml/read_write_rules/test_integer_range.ahk
+#Include unit/core/text/toml/read_write_rules/test_broken_lines.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk
 #Include unit/core/text/toml/test_section_filter.ahk
@@ -1569,6 +1570,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_item_ref_grammar_behaviour.ahk
 #Include unit/menu/builder/test_hotstring_app_rows_behaviour.ahk
 #Include unit/menu/engine/test_manifest_descriptions_behaviour.ahk
+#Include unit/menu/engine/test_menu_label_boundaries.ahk
 #Include unit/menu/engine/test_manifest_loader_behaviour.ahk
 #Include unit/menu/engine/test_menu_formatting_behaviour.ahk
 #Include unit/menu/builder/test_menu_actions.ahk
@@ -1624,6 +1626,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_row_identity_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_edges_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_parent_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_late_withdrawal_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_second_reading_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_replaced_owners_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_group_edges_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_exact_refusals_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_drawing_seams_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_construction_sweep_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_withdrawal_sweep_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
@@ -1632,15 +1642,27 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
 #Include unit/menu/engine/test_menu_helpers_edges_behaviour.ahk
+#Include unit/menu/engine/test_menu_helpers_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_manifest_edges_behaviour.ahk
+#Include unit/menu/engine/test_manifest_loader_boundaries.ahk
 #Include unit/menu/engine/test_manifest_reader_api_behaviour.ahk
+#Include unit/menu/engine/test_manifest_reader_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_population_edges_behaviour.ahk
+#Include unit/menu/engine/test_population_leaf_boundaries.ahk
+#Include unit/menu/engine/test_population_boundaries_behaviour.ahk
+#Include unit/menu/engine/test_population_probe_boundaries.ahk
 #Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
+#Include unit/menu/engine/test_startup_commands_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_answers_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_item_ref_run_behaviour.ahk
+#Include unit/menu/engine/test_item_ref_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
+#Include unit/menu/engine/test_menu_second_reading.ahk
+#Include unit/menu/engine/test_dispatcher_boundaries_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_retirement_boundaries.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -2456,6 +2478,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_capture_lock.ahk
 #Include unit/core/process/shell_runner/test_creator_debt.ahk
 #Include unit/core/process/shell_runner/test_completion_pause.ahk
+#Include unit/core/process/shell_runner/test_task_while_suspended.ahk
+#Include unit/core/process/shell_runner/test_terminal_claim.ahk
 #Include unit/core/process/shell_runner/test_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_tree_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_command_requests.ahk
@@ -2724,6 +2748,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/network/refusals/test_proxy_override_steps.ahk
 #Include unit/core/network/refusals/test_request_and_lookup_reentry.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_edges.ahk
+#Include unit/core/network/refusals/test_request_during_pause.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_refusals.ahk
 #Include unit/core/network/refusals/test_request_over_failing_windows.ahk
 #Include unit/core/network/refusals/test_send_never_started.ahk

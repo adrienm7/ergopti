@@ -154,7 +154,7 @@ Test("lifecycle transition: every called owner is registered (system-intervals-l
 ; opened the error window and never reported the driver resumed. The test runs
 ; the updater's real answer through the reactor's own spelling of the step.
 _LT_ResumeAcceptsAnUpdaterWithNothingRetained() {
-	global _UpdaterPendingManualPauseNoticeCount, _UpdaterMenuRebuildPending
+	global _UpdaterMenuRebuildPending
 	global _LifecycleLatestTransition, _LifecycleTransitionsByPhase
 	Body := _DriverFuncBody("Ergopti_OnSuspendResume")
 	Assert(Body != "", "Ergopti_OnSuspendResume must exist")
@@ -162,13 +162,11 @@ _LT_ResumeAcceptsAnUpdaterWithNothingRetained() {
 		'_LifecycleRunRequiredStep\(\s*Transition\s*,\s*"updater"\s*,\s*Updater_OnSuspendResume\s*(,\s*true\s*)?\)',
 		&Step) > 0, "the resume reactor must run the updater owner")
 	RequireTrue := Step[1] != ""
-	SavedCount := _UpdaterPendingManualPauseNoticeCount
 	SavedPending := _UpdaterMenuRebuildPending
 	SavedLatest := _LifecycleLatestTransition
 	SavedPhases := _LifecycleTransitionsByPhase
 	try {
 		_LifecycleTransitionsByPhase := Map()
-		_UpdaterPendingManualPauseNoticeCount := 0
 		_UpdaterMenuRebuildPending := false
 		AssertEqual(false, Updater_OnSuspendResume(),
 			"an updater that retained nothing answers false")
@@ -180,7 +178,6 @@ _LT_ResumeAcceptsAnUpdaterWithNothingRetained() {
 		AssertEqual(1, Transition.debt.Length,
 			"an updater resume that throws is still a debt")
 	} finally {
-		_UpdaterPendingManualPauseNoticeCount := SavedCount
 		_UpdaterMenuRebuildPending := SavedPending
 		_LifecycleLatestTransition := SavedLatest
 		_LifecycleTransitionsByPhase := SavedPhases

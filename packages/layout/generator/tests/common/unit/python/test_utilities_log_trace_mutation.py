@@ -91,6 +91,11 @@ class SortingTraceTests(unittest.TestCase):
 
 
 class ActionTraceTests(unittest.TestCase):
+    def test_ensure_action_block(self):
+        body = '<actions>\n\t<action id="a">\n\t</action>\n</actions>'
+        trace = logged(self, ACTIONS.ensure_action_block_exists, body, "a")
+        self.assertEqual(trace, [("DEBUG", '\t\tEnsuring <action id="a"> block exists…')])
+
     def test_convert_actions(self):
         trace = logged(self, ACTIONS.convert_actions_to_outputs, "")
         self.assertEqual(trace, info("\t\t🔹 Converting all action attributes to output…"))

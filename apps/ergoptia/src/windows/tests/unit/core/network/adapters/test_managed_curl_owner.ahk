@@ -16,6 +16,8 @@ class _ManagedCurlControlJob {
 		this.State["starts"] += 1
 		return true
 	}
+	allowWhileSuspended() => true
+
 	terminate() {
 		this.State["terminates"].Push(ObjPtr(this))
 		return this.State["retire"]

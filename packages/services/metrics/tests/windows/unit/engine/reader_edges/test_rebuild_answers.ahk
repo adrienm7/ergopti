@@ -144,12 +144,14 @@ _RQB_Steps(Home) {
 
 	Snapshot(Size, Written := 1, Volume := 1) => Map("ok", true, "size", Size, "volume", Volume, "index_high", 1, "index_low", 1, "write_high", Written, "write_low", 1)
 	Ledger := Map("path", "one", "snapshot", Snapshot(9), "end", 8)
-	Bytes(Read) => _RQB_Ask(Home, () => _KLR_RebuildReadBytes(Ledger, 2, 3) = Read, FSReadRange, (Args*) => (Home.Story .= _WKB_Text(Args), Read))
+	Bytes(Read, Continues := true) => _RQB_Ask(Home, () => _KLR_RebuildReadBytes(Ledger, 2, 3) = Read,
+		KLR_LedgerContinues, (Path, Consumed) => Continues && Path = "one" && Consumed = Ledger["snapshot"], FSReadRange, (Args*) => (Home.Story .= _WKB_Text(Args), Read))
 	AssertEqual("<1>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(9))), "bytes")
 	AssertEqual(Refused . "a ledger range could not be read>[one 2 3 1]", Bytes(Map("ok", false)), "bytes refused")
 	AssertEqual(Refused . "a ledger was replaced or rewritten during the rebuild>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(9, 1, 2))), "bytes other")
 	AssertEqual(Refused . "a ledger was replaced or rewritten during the rebuild>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(9, 2))), "bytes rewritten")
 	AssertEqual("<1>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(10, 2))), "bytes grown")
+	AssertEqual(Refused . "a ledger was replaced or rewritten during the rebuild>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(10, 2)), false), "bytes grown over others")
 	AssertEqual("<1>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(8, 2))), "bytes still")
 	AssertEqual(Refused . "a ledger was replaced or rewritten during the rebuild>[one 2 3 1]", Bytes(Map("ok", true, "snapshot", Snapshot(7, 2))), "bytes shrunk")
 }

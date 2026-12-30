@@ -143,15 +143,15 @@ Test("updater swap: a worker that fails to answer ends the update, not the drive
 _TSWE_HandshakePaused() {
 	_TSWE_With(Check)
 	Check(Install, Stand, Owner) {
+		SwapStand_End(Owner["ReadyHandle"])
 		Suspend(1)
-		try
-			_TSWE_Failed(Install, Stand, "the driver was suspended before the swap handshake completed",
-				() => _Updater_PollSwapHandshake(Owner["Id"]))
-		finally
-			Suspend(0)
+		try _Updater_PollSwapHandshake(Owner["Id"])
+		finally Suspend(0)
+		AssertEqual("AwaitAck", Owner["Phase"], "the worker is told to go on")
+		AssertEqual(0, Stand.Ended.Length)
 	}
 }
-Test("updater swap: a pause ends the handshake", _TSWE_HandshakePaused)
+Test("updater swap: a pause lets the handshake go on", _TSWE_HandshakePaused)
 
 ; The process dies, or another transaction takes over, between two questions.
 _TSWE_HandshakeRaces() {
@@ -221,6 +221,9 @@ _TSWE_Shutdown(Id, Fn) {
 }
 
 _TSWE_ExitTransfers() {
+	global _UpdaterSwapTransactionCounter
+	; Not the first swap of this run: its number is no default a call could fall back on.
+	_UpdaterSwapTransactionCounter += 1
 	_TSWE_With(Check)
 	Check(Install, Stand, Owner) {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick, _UpdaterSwapOwner
@@ -266,12 +269,12 @@ _TSWE_ExitTransfers() {
 Test("updater swap: the worker takes over only inside the exit it asked for", _TSWE_ExitTransfers)
 
 _TSWE_ExitRevoked() {
-	Revoked := "suspend state or exact-child liveness revoked "
+	Ended := "the exact swap worker ended before the "
 	_TSWE_With(Request)
 	Request(Install, Stand, Owner) {
 		_Updater_PublishExitIntent(Owner["Id"], Owner)
 		SwapStand_End(Stand.Process)
-		_TSWE_Failed(Install, Stand, Revoked . "guarded shutdown", () => _Updater_RequestExitForIntent(Owner["Id"]))
+		_TSWE_Failed(Install, Stand, Ended . "guarded shutdown", () => _Updater_RequestExitForIntent(Owner["Id"]))
 	}
 	_TSWE_With(Second)
 	Second(Install, Stand, Owner) {
@@ -298,10 +301,10 @@ _TSWE_ExitRevoked() {
 		}
 	}
 	EndWorker := (Stand, Owner) => SwapStand_End(Stand.Process)
-	Late(Revoked . "FinalExit authorization", EndWorker, _Updater_SignalFinalExitForIntent)
+	Late(Ended . "FinalExit authorization", EndWorker, _Updater_SignalFinalExitForIntent)
 	Late("the FinalExit event could not be signaled",
 		(Stand, Owner) => (PLC_CloseNativeHandle(Owner["FinalExitHandle"]), Owner["FinalExitHandle"] := 0), _Updater_SignalFinalExitForIntent)
-	Late("suspend state, ownership, or exact-child liveness revoked final transfer", EndWorker, _Updater_TransferExitIntentAfterShutdownGates)
+	Late("the pause, ownership, or exact-child liveness revoked final transfer", EndWorker, _Updater_TransferExitIntentAfterShutdownGates)
 }
 Test("updater swap: a worker lost during the exit keeps the driver and says so", _TSWE_ExitRevoked)
 
@@ -309,10 +312,9 @@ _TSWE_Authorization() {
 	_TSWE_With(Check)
 	Check(Install, Stand, Owner) {
 		AssertTrue(_Updater_ExitIntentStillAuthorized(Owner))
-		AssertFalse(_Updater_ExitIntentStillAuthorized(Owner, true), "a paused driver is not replaced")
 		Suspend(1)
 		try
-			AssertFalse(_Updater_ExitIntentStillAuthorized(Owner))
+			AssertTrue(_Updater_ExitIntentStillAuthorized(Owner), "a paused driver is replaced too")
 		finally
 			Suspend(0)
 		AssertEqual(-1, _Updater_WaitHandleState(0))
@@ -323,7 +325,7 @@ _TSWE_Authorization() {
 		AssertFalse(_Updater_ExitIntentStillAuthorized(Owner))
 	}
 }
-Test("updater swap: only a live worker of a running driver may replace it", _TSWE_Authorization)
+Test("updater swap: only a live worker may replace the driver", _TSWE_Authorization)
 
 _TSWE_ExitRetries() {
 	Armed := []

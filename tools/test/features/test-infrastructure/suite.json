@@ -2323,8 +2323,24 @@
 			"repro": "npm run test:ci-voiceover-setup"
 		},
 		{
+			"id": "lib-locale-set",
+			"ordinal": 1365,
+			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"repro": "npm run test:lib-locale-set"
+		},
+		{
+			"id": "american-english-command",
+			"ordinal": 1366,
+			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
+			"cmd": "node",
+			"args": ["tools/test/test-american-english-command.cjs"],
+			"repro": "npm run test:american-english-command"
+		},
+		{
 			"id": "js-lua-coverage",
-			"ordinal": 1471,
+			"ordinal": 1472,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],

@@ -1,0 +1,2891 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/ui/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"!{ergoptia.windows}/tests/unit/core/process/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "global _UiStyleAppliedKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key is only compared with one built from a system state, which always holds three bars.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "if (w > sharedW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A width equal to the widest one leaves it as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyLink(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyLink(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyMagicKey(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyMagicKey(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsBackspaceRestore(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsBackspaceRestore(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsClickResetsWord(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsClickResetsWord(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsWordResetFlag(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsWordResetFlag(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorReloadAfterCommit(ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorGui := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a window."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorStopDebt := false",
+			"original": "_MagicKeyEditorStopDebt := false",
+			"replacement": "",
+			"reason": "A debt exists only while a capture is held, and no other is held where this line stands. Kept: a new capture never starts in debt.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_PersonalInfoReportSaveFailure(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/choice_question.ahk",
+			"source": "ChoiceQuestion_Ask(Title, Text, First, Second, Done, OwnerGui := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Gui is an owner, and the numbers 0 and 1 are both none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/choice_question.ahk",
+			"source": "ChoiceQuestion_AskAmong(Title, Text, Labels, Done, OwnerGui := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Gui is an owner, and the numbers 0 and 1 are both none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/notice_banner.ahk",
+			"source": "this.Gui := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The field is only asked whether it is an object, by Show, Close and IsVisible; no other file reads it, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/notice_banner.ahk",
+			"source": "this.Gui := 0, this.Text := \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The field is only asked whether it is an object, by Show, Close and IsVisible; no other file reads it, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/tooltip_renderer.ahk",
+			"source": "if DelayMs > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A delay of 0 gives SetTimer a period of -0, an Integer equal to the 0 of the other branch: both stop the timer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/tooltip_renderer.ahk",
+			"source": "static MOVE_ON_TOP := 0x0001 | 0x0010 | 0x0040",
+			"original": "0x0010",
+			"replacement": "17",
+			"reason": "The bit 0x0001 is already in the flags joined here, so 0x0010 and 0x0011 give the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/tooltip_renderer.ahk",
+			"source": "static MOVE_ON_TOP := 0x0001 | 0x0010 | 0x0040",
+			"original": "0x0040",
+			"replacement": "65",
+			"reason": "The bit 0x0001 is already in the flags joined here, so 0x0040 and 0x0041 give the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/webview_profiles.ahk",
+			"source": "\"subscription\", 0, \"pid\", 0, \"attempts\", 0, \"queued\", false)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The subscription is only asked whether it is an object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/webview_profiles.ahk",
+			"source": "if !Owner[\"exited\"] || !Owner[\"retired\"] || _WebView_ProfileOwners.Get(Path, 0) !== Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value taken for a path nobody owns is only compared with the owner, a Map, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/webview_profiles.ahk",
+			"source": "Loop Files A_Temp . \"\\\" . Prefix . \"*.retired\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "A file loop without a mode takes the files alone, as with F."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "Pref := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "Dest := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "Size := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical with a blank value turns it on, as On does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical with a blank value turns it on, as On does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/graphics_renderer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical with a blank value turns it on, as On does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "_WebView_DressedWindows[Window.Hwnd] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this Map are read: RefreshAppearance walks its handles, and no other file reads its values."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "Value := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The four bytes are written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk",
+			"source": "Output := Step.Get(\"Output\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a text, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk",
+			"source": "Text := Buffer((Length + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes the text and its closing zero over the whole buffer, an empty text included (checked byte by byte)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "global _LLM_TerminalOutputUnknown := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read that can see this value only asks whether it is an object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "__New(Token, State, Port := 0, Emitter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number can be called, so the emitter is nobody either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "__New(Token, State, Port := 0, Emitter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Neither number can be called, so the emitter is nobody either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "HasMethod(Emitter, \"Call\") ? this._EmitPackets.Bind(this) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number can be called, so the emitter is nobody either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "this.Attempt := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every reader asks whether the attempt is an object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "this.Attempt := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every reader asks whether the attempt is an object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Authority := IsObject(Record) ? _LLM_TerminalOutputCaptureAuthority(OriginalHandle, Record) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The proof is only read when there is a record, and it is then a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Authority := IsObject(Record) ? _LLM_TerminalOutputCaptureAuthority(OriginalHandle, Record) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The proof is only read when there is a record, and it is then a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Record is Map) || !(Record.Get(\"record_id\", \"\") is Integer) || Record[\"record_id\"] != ObjPtr(Record)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Handle.Get(\"delivery_enabled\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Handle.Get(\"cohort_complete\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Attempt.Get(\"unit_count\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Attempt.Get(\"delivery_enabled\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Attempt.Get(\"cohort_complete\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Record.Get(Name, \"\") is Integer) || Record[Name] != Authority[Name]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Authority[\"handle\"].Get(Name, \"\") is Integer) || Authority[\"handle\"][Name] != Authority[Name]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stand-in for a missing field only meets « is Integer »: both are texts, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Attempt is Map) || !(Attempt.Get(\"units\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field only meets « is Map » or « is Array »: both are numbers, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"status\", -1) != 0 || !(Snapshot.Get(\"route\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The stand-in for a missing field only meets « is Map » or « is Array »: both are numbers, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Snapshot.Get(\"event\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field only meets « is Map » or « is Array »: both are numbers, so both are refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"status\", -1) != 0 || !(Snapshot.Get(\"route\", 0) is Map)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"status\", -1) != 0 || !(Snapshot.Get(\"route\", 0) is Map)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"prefixes_before\", -1) != 0 || Snapshot.Get(\"prefixes_after\", -1) != 0",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"prefixes_before\", -1) != 0 || Snapshot.Get(\"prefixes_after\", -1) != 0",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"prefixes_before\", -1) != 0 || Snapshot.Get(\"prefixes_after\", -1) != 0",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot.Get(\"prefixes_before\", -1) != 0 || Snapshot.Get(\"prefixes_after\", -1) != 0",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot[\"composition_before\"].Get(\"dead_key_id\", -1) != 0",
+			"original": "-",
+			"replacement": "",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot[\"composition_before\"].Get(\"dead_key_id\", -1) != 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot[\"composition_after\"].Get(\"dead_key_id\", -1) != 0",
+			"original": "-",
+			"replacement": "",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Snapshot[\"composition_after\"].Get(\"dead_key_id\", -1) != 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is only compared with 0, and neither -1 nor the number put in its place is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Authority is Map) || Record.Get(\"handle\", 0) != Authority[\"handle\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Receipt != Record.Get(\"packet_receipt\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Receipt.Get(\"packets\", 0) != Record[\"packet_public\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if Attempt != Record.Get(\"owned_attempt\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| Record.Get(\"owned_attempt\", 0) != Attempt || Record[\"attempt_count\"] * 40 != ByteCount",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Record[\"packet_receipt\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This field is only asked whether it is an object or compared with one, and neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if IsObject(Record.Get(\"packet_receipt\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This field is only asked whether it is an object or compared with one, and neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| IsObject(Record.Get(\"packet_receipt\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This field is only asked whether it is an object or compared with one, and neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "LLM_NavEventOwner_ValidateTerminalOutputPackets(Handle, Receipt, Authority := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map, so the proof is taken from the record either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Receipt.Get(\"unit_count\", -1) is Integer) || Receipt[\"unit_count\"] != Record[\"attempt_count\"]",
+			"original": "-",
+			"replacement": "",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "if !(Receipt.Get(\"unit_count\", -1) is Integer) || Receipt[\"unit_count\"] != Record[\"attempt_count\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Receipt.Get(\"packet_size\", -1) is Integer) || Receipt[\"packet_size\"] != 40",
+			"original": "-",
+			"replacement": "",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Receipt.Get(\"packet_size\", -1) is Integer) || Receipt[\"packet_size\"] != 40",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Receipt.Get(\"delivery_enabled\", 1) is Integer) || Receipt[\"delivery_enabled\"] != 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "|| !(Receipt.Get(\"cohort_complete\", 1) is Integer) || Receipt[\"cohort_complete\"] != 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The stand-in for a missing field is an Integer either way, and the next test then reads the missing field itself, which raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Text := Buffer((Length + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes the text and its closing zero over the whole buffer, an empty text included (checked byte by byte), before the native owner gets it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Text := Buffer((StrLen(Output) + 1) * 2, 0), StrPut(Output, Text, \"UTF-16\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This local buffer is only read up to the length of the text, all of which StrPut has written."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Key := Buffer(24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The three numbers written next cover the whole buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Count := StrLen(Output) * 2, Units := Buffer(Count * 10, 0)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "This buffer is only read by offset, inside the count of units its record keeps; nobody reads its size."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Text := Buffer((StrLen(Output) + 1) * 2, 0), StrPut(Output, Text, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This local buffer is only read up to the length of the text; its size is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Text := Buffer((StrLen(Output) + 1) * 2, 0), StrPut(Output, Text, \"UTF-16\")",
+			"original": "2",
+			"replacement": "3",
+			"reason": "This local buffer is only read up to the length of the text; its size is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "Units := Buffer(10, 0)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "This buffer is only read by offset, inside its one unit of ten bytes; nobody reads its size."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk",
+			"source": "? _LLM_NavEventOwnerPortFn(\"observe_terminal_output_packet_copy\", Record[\"port\"]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number can be called, so nobody observes the copy either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_sendinput.ahk",
+			"source": "Witness := Buffer(ByteCount, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy that follows writes every byte of the buffer before it is read or given to the sender."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_sendinput.ahk",
+			"source": "EmittedBytes := Buffer(ByteCount, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The copy that follows writes every byte of the buffer before it is read or given to the sender."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_sendinput.ahk",
+			"source": "if Record.Get(\"handle\", 0) != Handle",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stand-in for a missing field is only compared with an object, which no number equals."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_sendinput.ahk",
+			"source": "_LLM_TerminalOutputRequireRecord(Handle, Record, Authority)",
+			"original": "_LLM_TerminalOutputRequireRecord(Handle, Record, Authority)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Guard of custody, kept: ValidateCopyIdentity on the next line starts with this same check, on the same handle, record and proof, before it reads anything else."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk",
+			"source": "|| Up != Mod(A_Index - 1, 2) || NumGet(Units, Offset + 8, \"UChar\") != 0",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two numbers two apart have the same parity."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "static Flags := 0x0001 | 0x0002 | 0x0010 | 0x0040",
+			"original": "0x0002",
+			"replacement": "3",
+			"reason": "The bit this adds is already set by the 0x0001 beside it: the flags keep the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "static Flags := 0x0001 | 0x0002 | 0x0010 | 0x0040",
+			"original": "0x0010",
+			"replacement": "17",
+			"reason": "The bit this adds is already set by the 0x0001 beside it: the flags keep the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "static Flags := 0x0001 | 0x0002 | 0x0010 | 0x0040",
+			"original": "0x0040",
+			"replacement": "65",
+			"reason": "The bit this adds is already set by the 0x0001 beside it: the flags keep the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipRevealPreparedSurfaces(Surface, Native := _TooltipRevealNative, Breakdown := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an Array, so a new breakdown is begun either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if Surface.Border",
+			"original": "Surface.Border",
+			"replacement": "(true)",
+			"reason": "Without a border the next line reads the window of a number: that raises inside its own try, and nothing is hidden either way. The check is kept: it spares that error to each hide."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (D > 0 and (EffectiveDur == 0 or D < EffectiveDur))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A duration equal to the one kept gives the same deadline."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Bounds.EarliestMs == 0 or Remaining < Bounds.EarliestMs)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A remainder equal to the one kept is the same bound."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Remaining > Bounds.LatestMs)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A remainder equal to the one kept is the same bound."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "global _TooltipLastAnnouncementTick := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tick is read only when the text is the one said last. That one starts empty, an empty text has left before, and saying a text sets the text then the tick."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject refuses any number: the module's own function answers either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "IsObject refuses any number: the module's own function answers either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "IsObject refuses any number: the module's own function answers either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Record := (IsObject(Surface) && Surface.HasOwnProp(\"LlmPresented\")) ? Surface.LlmPresented : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so no prediction is read from it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LifecyclePlan := 0, CommitFn := 0, &Breakdown := unset, PositionContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither value is an object with what the presenter looks for: no plan, no commit callback, no context to check."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LifecyclePlan := 0, CommitFn := 0, &Breakdown := unset, PositionContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither value is an object with what the presenter looks for: no plan, no commit callback, no context to check."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Reuse := Row.HasOwnProp(\"ReuseFrom\") ? Row.ReuseFrom : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object: no window is reused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "CommitError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an error object is looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "NavSwap := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map is looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "? _LLM_TooltipPresentedFromSurface(PreparedSurface) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "? _LLM_TooltipPresentedFromSurface(PreparedSurface) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "? ExpectedSurface.Anchor : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so the place is sought either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "GlyphH := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_TooltipMeasureTextSize never answers a height under 1, and without a glyph TooltipGlyphBadge reads no height."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "MaxW := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_TooltipMeasureTextSize never answers less than 1: a size Windows measures as 0 or less gives the estimate, at least 80 wide."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (S.W > MaxW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A width equal to the one kept is the same width."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (LS.W > MaxLabelW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A width equal to the one kept is the same width."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LabelSizes.Push({ W: 0, H: 0 })",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The size of a missing label is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LabelSizes.Push({ W: 0, H: 0 })",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The size of a missing label is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "G := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "global _TooltipParkedSurface := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object: the park is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Parked)",
+			"original": "!IsObject(Parked)",
+			"replacement": "(false)",
+			"reason": "_TooltipReusableSurface answers 0 for what is no object and _TooltipDisposeRetired returns at once: the answer is 0 all the same. Kept: it spares both calls when nothing is parked."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !Changed {",
+			"original": "!Changed",
+			"replacement": "(true)",
+			"reason": "The comparison of the texts only ever sets Changed to true, which it is already."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "FontCache := 0, Bold := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, so the module's own cache is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Size := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Windows writes two numbers of four bytes and the same two are read: one byte more is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Wp <= 0 or Hp <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "With a height of 0 the loop over the rows runs no time, so no pixel is read or written either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PoolKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A border without a key is looked for under this word, and no key is a word: _TooltipBorderPoolKey joins a size, a corner and an opacity."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Border)",
+			"original": "!IsObject(Border)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "What is no object has no Destroy: the call raises, and the catch of _TooltipDestroyBorder answers false as this line does. Kept: it spares the error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Hwnd := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows gives no window the handle 1: IsWindow refuses it, and the border is destroyed as one without a handle is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Border)",
+			"original": "!IsObject(Border)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "What is no object has no Destroy: the call raises, and the catch of _TooltipDestroyBorder answers false as this line does. Kept: it spares the error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "? _TooltipBorderPoolOrder.RemoveAt(1) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipBuildBorder(X, Y, W, H, Target := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "BorderGui := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PooledBorder := IsObject(Target) ? 0 : _TooltipTakePooledBorder(PoolKey, X, Y)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if IsObject(BorderGui) {",
+			"original": "IsObject(BorderGui)",
+			"replacement": "(true)",
+			"reason": "Without a window the destruction raises inside its own try. Kept: it spares that error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (StrLen(H) <= 4) {",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The form checked above has 3, 4, 6 or 8 digits, never 5."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "H := SubStr(H, 1, 1) . SubStr(H, 1, 1) . SubStr(H, 2, 1) . SubStr(H, 2, 1) . SubStr(H, 3, 1) . SubStr(H, 3, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The extra digit is the one the next piece repeats, and what it pushes past the sixth place is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "H := SubStr(H, 1, 1) . SubStr(H, 1, 1) . SubStr(H, 2, 1) . SubStr(H, 2, 1) . SubStr(H, 3, 1) . SubStr(H, 3, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 8,
+			"reason": "The digit this adds stands in the seventh place, and only six are read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Delta < 0.05) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The difference of two channels is a whole number of 255ths; 0.05 is 12.75 of them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (H6 < 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the border of two sectors one of the two moving channels has reached the other or 0: both branches give the same three numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "} else if (H6 < 2) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the border of two sectors one of the two moving channels has reached the other or 0: both branches give the same three numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "} else if (H6 < 3) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the border of two sectors one of the two moving channels has reached the other or 0: both branches give the same three numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "} else if (H6 < 4) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the border of two sectors one of the two moving channels has reached the other or 0: both branches give the same three numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "} else if (H6 < 5) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On the border of two sectors one of the two moving channels has reached the other or 0: both branches give the same three numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Logged[ProcName] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the name is asked (Has), never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Parts := StrSplit(Result.Get(\"Text\", \"\"), \"`n\", \"`r\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One word is no rectangle, as no text is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipUiaProbePending := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only an object is looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipUiaProbePending := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Only an object is looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Info := Buffer(InfoSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Even a call that says yes and writes nothing shows no difference: four equal bytes in the top and the bottom of the caret give a height of 0, and the line height answers. A refused call reads nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "ProcName := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The two texts only differ for a process of the mutant's own word that failed to answer: no program has this name without extension."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipCachePosition(Hwnd, Pos, Context := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, and a Map is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "if (Context is Map) && (Context.Get(\"Environment\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, and a Map is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only an object is an awaited answer: Pump and Finish ask IsObject before anything else."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Only an object is an awaited answer: Pump and Finish ask IsObject before anything else."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "&& _TooltipPositionReceiptsEqual(Left.Get(\"Environment\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so the places are not the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "Right.Get(\"Environment\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so the places are not the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "__New(Request, StateFn := 0, ScheduleFn := TooltipRScheduleRefinement,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value can be called, so the function's own source is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "IdleFn := 0, DecisionFn := _TooltipDecisionItemsStillCurrent) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value can be called, so the function's own source is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "CaretFn := TooltipRHasNativeCaret, IdleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value can be called, so the function's own source is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "Rows: [{ W: 1, H: 1 }] }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Nothing is drawn yet: the place worked out from this size is given to a move that does nothing, and the anchor kept for the render does not depend on it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "Rows: [{ W: 1, H: 1 }] }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Nothing is drawn yet: the place worked out from this size is given to a move that does nothing, and the anchor kept for the render does not depend on it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "(Surface, Pos) => true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Finish does not read the answer of its move."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "if !(Context is Map) || _TooltipUiaProcessIsHostile(Context.Get(\"ProcName\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Read only for a context without a name, which _TooltipCurrentUiaContext never gives; the two texts then differ only for a process of the mutant's own word that failed to answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "if !(Context is Map) || _TooltipUiaProcessIsHostile(Context.Get(\"ProcName\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Read only for a context without a name, which _TooltipCurrentUiaContext never gives; the two texts then differ only for a process of the mutant's own word that failed to answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
+			"source": "Info := Buffer(40, 0)",
+			"original": "40",
+			"replacement": "41",
+			"reason": "GetMonitorInfoW is told the size by the first field, and only the first 36 bytes are read: one byte more is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
+			"source": "WorkArea := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/caret_follow.ahk",
+			"source": "Anchor := IsObject(Rect) ? _TooltipAnchorFromUiaBounds(Rect) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/caret_follow.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty argument as \"On\": A_IsCritical and the former state it answers are the same with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipRetireSurfaceRecord(Surface, ReplacementLifecycle := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so no lifecycle is the same as it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Lifecycle := Meta.Get(\"lifecycle\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Meta.Get(\"accept_source\", \"\")),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a Map, so the source is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on either number, so the timer of AutoHotkey is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipReservationDeadlineFn(ExpectedSurface, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on either number, so the timer of AutoHotkey is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "LLM_TooltipCycleActiveIdx(Delta, SetActiveIdxFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on either number, so the repaint of the panel is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipReserveLlmRender(PresentationMeta := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, and a Map is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PresentationMeta := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, and a Map is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "LLM_TooltipShowLoading(PresentationMeta := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is a Map, and a Map is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "ExpectedRequestSerial := unset, ExpectedRecord := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Record := IsObject(Presentation) ? Presentation.Record : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Record := IsObject(Presentation) ? Presentation.Record : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Record := IsObject(Presentation) ? Presentation.Record : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Every reader of the presentation asks whether it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "Every reader of the presentation asks whether it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "LLM_TooltipClaimAcceptance(ExpectedRecord, ExpectedSurface := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, so nothing is claimed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Kind := Chunk.HasOwnProp(\"type\") ? Chunk.type : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The kind is compared with « insert » and « equal » only, and is neither."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Present[Part] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked which names it has, never for their value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_Tooltip_FooterSlots := (opts.Has(\"slot_count\") and opts[\"slot_count\"] > 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One line is what is given and what is assumed; a count between 0 and 1 gives 0 or 1, which the footer reads alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_FormatInfoLine(modelInfo, ttftMs := \"\", ttltMs := \"\", forSizing := false) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "IsNumber refuses either text, so the time counts as not measured."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_FormatInfoLine(modelInfo, ttftMs := \"\", ttltMs := \"\", forSizing := false) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "IsNumber refuses either text, so the time counts as not measured."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "ttftMs := 9999, hasTtft := true",
+			"original": "9999",
+			"replacement": "10000",
+			"reason": "With two decimals, 9.999 s and 10 s are both written 10.00 s."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "ttltMs := 9999, hasTtlt := true",
+			"original": "9999",
+			"replacement": "10000",
+			"reason": "With two decimals, 9.999 s and 10 s are both written 10.00 s."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Surface := IsSet(_TooltipActiveSurface) ? _TooltipActiveSurface : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line leaves out what is no object, 0 as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "if (Left > 0 && (Next == 0 || Left < Next))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A remainder equal to the one kept is that same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipHeaderLayout(Sizes, LabelSizes, Style, Badge := 0, Glyphs := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither value is an object: no badge and no glyph."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipHeaderLayout(Sizes, LabelSizes, Style, Badge := 0, Glyphs := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither value is an object: no badge and no glyph."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "if IsObject(Footer.Hint) and IsObject(Footer.InfoSizing) {",
+			"original": "IsObject(Footer.Hint) and IsObject(Footer.InfoSizing)",
+			"replacement": "(false)",
+			"reason": "_LLM_TooltipJoinFooter adds the widths of the hint and of the times: when their sum fits in the lines, neither is wider than them, and the greatest of the three is the lines again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "if (Footer.CombinedSizing.W > PredsW)",
+			"original": "(Footer.CombinedSizing.W > PredsW)",
+			"replacement": "(true)",
+			"reason": "_LLM_TooltipJoinFooter adds the widths of the hint and of the times: when their sum fits in the lines, neither is wider than them, and the greatest of the three is the lines again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "if (Footer.CombinedSizing.W > PredsW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "_LLM_TooltipJoinFooter adds the widths of the hint and of the times: when their sum fits in the lines, neither is wider than them, and the greatest of the three is the lines again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipDrawText(G, X, Y, H, ColorHex, FontSize, Text, Style := \"norm\", Size := 0, ClipW := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The span measures its text itself when it is handed no object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "_LLM_TooltipDrawSegments(G, X, Y, H, Segments, IsSelected, Pieces := 0, LimitW := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither value is an Array, so each piece is measured as it is drawn."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Pieces is Array ? Pieces[Index] : 0, LimitW > 0 ? Room : 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The span measures its text itself when it is handed no object, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "G := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The clean-up asks whether it is an object, and the window replaces it before any other use."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Header := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "Body := (i == 1) ? loading_label : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "On a panel that waits, the lines after the first leave the loop before they are measured and are not drawn: their text is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "PredRows.Push({ W: 0, H: 0 })",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The width of the panel is that of its widest line: the first one, its label with its prefix, is never narrower than one unit."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/llm.ahk",
+			"source": "ShortcutW := IsObject(SpanSizes.Shortcut) ? SpanSizes.Shortcut.W : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It only places the chord, and a line without a chord draws an empty text, which draws nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod finds no Call on either number, so the timer of AutoHotkey is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on either number, so the timer of AutoHotkey is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "_TooltipDequeuePollFn(ExpectedGeneration := unset, ExpectedSurface := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a generation the default is replaced by the active surface; with one, the owner test refuses 0 as 1, neither being an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "or _TooltipDequeueItems == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next condition refuses every value that is no object, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "RequestSerial := -1, CommitFn := 0, PreparedAnchor := 0, PreparedContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither value is an anchor, so the place is sought."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "Parked := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The disposal of the failed build refuses what is no object, 0 as 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "Reuse := OwnedPresentation ? 0 : _TooltipReusableSurface(_TooltipActiveSurface)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object: no window is reused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "Parked := OwnedPresentation ? 0 : _TooltipTakeParkedSurface(Plan.Signature)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is asked whether it is an object, then handed to a disposal that refuses what is none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "DismissedRecord := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an object is told as dismissed, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "NavSwap := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether it is a Map, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "? _LLM_TooltipPresentedFromSurface(_TooltipActiveSurface) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether it is an object, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "Surface := IsSet(_TooltipActiveSurface) ? _TooltipActiveSurface : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is an object, and an object is looked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/core.ahk",
+			"source": "? _LLM_TooltipPresentedFromSurface(Surface) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether it is an object, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if !IsObject(Sender) || !IsObject(Expected)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "With one object and one value that is none, the comparisons below answer false as this line does: such a value is no browser and is equal to no object. With two such values both forms answer here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if !SenderIsCore && !ExpectedIsCore",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "With one browser and one other item, the comparison of this line answers false, as the next line does: they are two objects."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "WebView_SharedEnvironment(loader, CreateEnvironmentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on either number, so the shared factory is used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 13,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 14,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 15,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 16,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 17,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 18,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 19,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 20,
+			"reason": "It is only reached once CloseRequested is true, which nothing in the class puts back to false: _Build then answers false and closes the window, whatever this line gives."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if this.ResetDone || this.CloseRequested",
+			"original": "this.ResetDone || this.CloseRequested",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A guard of cancellation, kept: _FlushQueue and _FireOnReady, the only two calls below, ask the same question first and do nothing for a window that is over."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if this.ResetDone || this.CloseRequested",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A guard of cancellation, kept: _FlushQueue and _FireOnReady, the only two calls below, ask the same question first and do nothing for a window that is over."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "|| WebViewHost._PendingReady.Get(this, 0) != Pending",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is equal to the receipt compared, whose fields were read just before: it is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "Pending := WebViewHost._PendingReady.Get(this, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The absent receipt is only asked whether it is an object, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "RetiredReady := WebViewHost._PendingReady.Get(this, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The absent receipt is only asked whether it is an object, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/browser_warmup.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/browser_warmup.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/browser_warmup.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Process: OwnerProcessId, Thread: OwnerThreadId, Cookie: Buffer(A_PtrSize, 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the address of this buffer is handed out and compared, never its bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Display := State.Display := Buffer(520, 0)",
+			"original": "520",
+			"replacement": "521",
+			"reason": "Windows writes at most 520 bytes there and nobody reads them: one byte more changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Display := State.Display := Buffer(520, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows only writes to this buffer, and nobody reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Body := State.Body := Buffer((StrLen(Prompt) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "StrPut writes the text and its end from the first byte; what is longer is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Body := State.Body := Buffer((StrLen(Prompt) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "StrPut writes the text and its end from the first byte; what is longer is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Body := State.Body := Buffer((StrLen(Prompt) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes the text and its end over every byte."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/native_folder_picker.ahk",
+			"source": "Info := State.Info := Buffer(A_PtrSize * 8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every field Windows reads is written below. The last one, the index of an icon, is Windows' own to write, and the four bytes after the flags are padding."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/availability.ahk",
+			"source": "WebView_RuntimeIsRefused(VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/availability.ahk",
+			"source": "WebView_UnavailableReason(VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/availability.ahk",
+			"source": "WebView_RequireAvailable(Surface, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/availability.ahk",
+			"source": "WebView_RefuseUnavailable(Surface, Reason, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/availability.ahk",
+			"source": "WebView_RecoveryText(VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/reading_preferences.ahk",
+			"source": "global _ReadingPrefsValues := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked whether it is a Map, which neither number is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/reading_preferences.ahk",
+			"source": "ReadingPrefs_Set(Key, Value, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if this.CloseRequested",
+			"original": "this.CloseRequested",
+			"replacement": "(false)",
+			"occurrence": 8,
+			"reason": "A guard of cancellation, kept: after the page folder is mapped, the loop over the other folders and the line that follows it ask the same question before anything else is done."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "Phase := State.Get(\"Phase\", \"idle\")",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "or !(State.Get(\"Phase\", \"idle\") == \"starting\"",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "or State.Get(\"Phase\", \"idle\") == \"cancelling\"))",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if (State.Get(\"Phase\", \"idle\") != \"starting\"",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if (State.Get(\"Phase\", \"idle\") != \"active\"",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "Phase := State.Get(\"Phase\", \"idle\")",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "or State.Get(\"Phase\", \"idle\") != \"cleaning\")",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "A state without a phase is only asked whether it is another one, which neither word is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if !(Receipt is Map) or !(Receipt.Get(\"windows\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "It stands for a missing list, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if !(Receipt is Map) or !(Receipt.Get(\"windows\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "It stands for a missing list, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if !(Receipt is Map) or !(Receipt.Get(\"windows\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "It stands for a missing list, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if !(Receipt is Map) or !(Receipt.Get(\"resources\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "It stands for a missing list, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "if !(Receipt is Map) or !(Receipt.Get(\"resources\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "It stands for a missing list, and neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "_SpotlightCreateOverlayWindow(Opts, DrawCallback, CreateFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "DrawBitmapFn := 0, ShowFn := 0, DestroyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "DrawBitmapFn := 0, ShowFn := 0, DestroyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "DrawBitmapFn := 0, ShowFn := 0, DestroyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "Status := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "A tool of an unknown kind is refused because its status is not zero, whichever number says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "Status := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A tool of an unknown kind is refused because its status is not zero, whichever number says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked whether it is an error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "_SpotlightAnnounce(Receipt, ScreenReaderFn := 0, AnnounceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value is only asked whether it is an object: both numbers mean that none is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/ownership.ahk",
+			"source": "_SpotlightAnnounce(Receipt, ScreenReaderFn := 0, AnnounceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is only asked whether it is an object: both numbers mean that none is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/init.ahk",
+			"source": "if Claim[\"previous\"]",
+			"original": "Claim[\"previous\"]",
+			"replacement": "(true)",
+			"reason": "Without an earlier session the claim holds 0, and settling a value that is no session does nothing: no debt is kept, no window is touched. Kept: it says when there is something to settle."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/init.ahk",
+			"source": "if Claim.Get(\"pending\", false)",
+			"original": "Claim.Get(\"pending\", false)",
+			"replacement": "(false)",
+			"reason": "Kept on purpose (cancellation). A start told to give up holds no session: settling 0 does nothing and answers true, its phase is « cancelling » and not « cleaning », so finishing it does nothing, and a later start has another number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/init.ahk",
+			"source": "if Claim.Get(\"pending\", false)",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "The default is given for the name \"\" too: a pending claim goes on to settle 0, which does nothing and answers true, and to finish a phase that is not « cleaning », which does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/spotlight/init.ahk",
+			"source": "if Claim.Get(\"pending\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a granted claim comes this far, and each of the two granted ones says whether it is pending: the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "global _MagicKeyEditorStopDebt := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The debt is read only while a capture is held, and the statement that publishes a capture clears the debt beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "GuiToShow := 0, IH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value is only asked whether it is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "GuiToShow := 0, IH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is only asked whether it is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "CaptureSettled := false",
+			"original": "CaptureSettled := false",
+			"replacement": "",
+			"reason": "Kept on purpose (nothing is saved without an answer). Without a capture an error is on its way out and the function never reads the answer; with one the next lines give it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "CaptureSettled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a capture an error is on its way out and the function never reads the answer; with one the next lines give it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "if IsObject(IH)",
+			"original": "IsObject(IH)",
+			"replacement": "(true)",
+			"reason": "Without a capture of its own the call finds another one held, or none: it stops nothing, and the debt it would clear is already clear when no capture is held."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "if IsObject(GuiToShow) {",
+			"original": "IsObject(GuiToShow)",
+			"replacement": "(true)",
+			"reason": "A window that was never made is 0: no published window equals it, not even the empty name, and closing it raises inside the try."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorWriteToml(Path, Context, BuildFn, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The configuration asks the writer for a Call method and no number has one: 0 and 1 both mean its own writer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorWriteToml(Path, Context, BuildFn, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorRebuildAfterCommit(RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleRepeatKeyEnabled(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleRepeatKeyEnabled(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsIdleResetSeconds(Seconds, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsIdleResetSeconds(Seconds, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsReminderMode(Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsReminderMode(Mode, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsIdleResetSeconds(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsIdleResetSeconds(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsIdleResetSeconds(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsBackspaceRestoreWindowMs(Milliseconds, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsBackspaceRestoreWindowMs(Milliseconds, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsPreviewSwitch(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsPreviewSwitch(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod finds no Call on a number: 0 and 1 both mean that no function is given, here and where the value is handed on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "global _MagicKeyEditorGui := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The driver reads it only in this file, to ask whether it is an object or the window at hand: neither text is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/caret_geometry.ahk",
+			"source": "Nearest := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked whether it is a monitor: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/caret_geometry.ahk",
+			"source": "Entry := (Key != \"\" && this.Entries.Has(Key)) ? this.Entries[Key] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked whether it is an entry: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "Key := Format(\"{1}|{2}|{3}|{4}\", State.HighContrast ? 1 : 0, State.TextScalePercent,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The key is only compared with the one of the settings applied before: any second value tells the two states apart."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NotifyFn goes through _EditorCommitWordReset to _EditorWriteToml, which asks HasMethod: no number has a Call, so a refused save shows the shared message with 0 as with 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "RebuildFn goes through _EditorCommitWordReset to _EditorRebuildAfterCommit, which asks HasMethod: no number has a Call, so a saved change redraws the tray with 0 as with 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsTypedSums(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NotifyFn goes through _EditorCommitWordReset to _EditorWriteToml, which asks HasMethod: no number has a Call, so a refused save shows the shared message with 0 as with 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsTypedSums(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "RebuildFn goes through _EditorCommitWordReset to _EditorRebuildAfterCommit, which asks HasMethod: no number has a Call, so a saved change redraws the tray with 0 as with 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "Next       := 0      ; the window asked for while this one was closing, built after it",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read of Next stands behind _Awaited, which first asks whether it is an object: neither number is one."
+		}
+	]
+}

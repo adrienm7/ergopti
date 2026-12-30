@@ -34,7 +34,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const Census = require('../audit/structure/census.cjs');
 const { compareKnownDebt } = require('./lib/known-debt.cjs');
 
@@ -148,9 +150,156 @@ function selfTest() {
 	assert.deepEqual(compare({ a: ['x/one'] }, ledger), []);
 }
 
+/** The bounds, the exemptions and each count, on planted trees. */
+function countsTest() {
+	const many = (folder, count) => Array.from({ length: count }, (_, i) => `${folder}/f${i}.lua`);
+	const { summary, folders, ...totals } = Census.measure([
+		'README.md',
+		'elsewhere/a/b.lua',
+		// Rule B's bounds, and the wider one of a test folder, from both sides.
+		...many('linux/full', 20),
+		...many('linux/over', 21),
+		...many('linux/tests/full', 40),
+		...many('linux/tests/over', 41),
+		...many('linux/tests/vast', 41),
+		'linux/tests/alone/a.lua',
+		'linux/tests/paired/a.lua',
+		...many('macos/tests/paired', 2),
+		// A test folder of a package counts as one; a tool's leavings do not count.
+		...many('linux/deep/test', 21),
+		'linux/deep/__pycache__/a.pyc',
+		'linux/deep/.cache/a.txt',
+		// Today's shared Lua stands under lua/, beside the driver folder it serves.
+		'common/lua/full/a.lua',
+		'common/lua/test/full/a.lua',
+		'common/tests/full/a.lua',
+		// A file at the top of a tree is no module of that name.
+		'macos/deep.lua',
+		...Census.DRIVERS.flatMap((driver) => many(`${driver}/input`, 2))
+	]);
+	assert.deepEqual(
+		folders.map((f) => [`${f.tree}/${f.folder}`, f.entries, f.tests, f.violation]),
+		[
+			['common/lua', 2, false, null],
+			['common/lua/full', 1, false, 'singleton_parity'],
+			['common/lua/test', 1, true, 'singleton'],
+			['common/lua/test/full', 1, true, 'singleton'],
+			['common/tests', 1, true, 'singleton'],
+			['common/tests/full', 1, true, 'singleton'],
+			['linux/deep', 3, false, null],
+			['linux/deep/__pycache__', 1, false, null],
+			['linux/deep/.cache', 1, false, null],
+			['linux/deep/test', 21, true, null],
+			['linux/full', 20, false, null],
+			['linux/input', 2, false, null],
+			['linux/over', 21, false, 'oversized'],
+			['linux/tests', 5, true, null],
+			['linux/tests/alone', 1, true, 'singleton'],
+			['linux/tests/full', 40, true, null],
+			['linux/tests/over', 41, true, 'oversized'],
+			['linux/tests/paired', 1, true, 'singleton_parity'],
+			['linux/tests/vast', 41, true, 'oversized'],
+			['macos/input', 2, false, null],
+			['macos/tests', 1, true, 'singleton_parity'],
+			['macos/tests/paired', 2, true, null],
+			['windows/input', 2, false, null]
+		]
+	);
+	assert.deepEqual(
+		folders.filter((f) => f.exempt).map((f) => [f.folder, f.exempt]),
+		[
+			['deep/__pycache__', 'tool residue'],
+			['deep/.cache', 'tool residue']
+		]
+	);
+	assert.deepEqual(summary.linux, {
+		folders: 13,
+		code_oversized: 1,
+		code_singleton: 0,
+		code_singleton_parity: 0,
+		tests_oversized: 2,
+		tests_singleton: 1,
+		tests_singleton_parity: 1,
+		exempt: 2
+	});
+	assert.equal(summary.common.code_singleton_parity, 1);
+	assert.deepEqual(totals, {
+		bounds: { min_entries: 2, max_entries: 20, max_test_entries: 40 },
+		architecture_union: 5,
+		architecture_shared: 1,
+		mismatches: ['deep', 'deep/test', 'full', 'over'].map((folder) => ({ folder, on: ['linux'] }))
+	});
+}
+
+/** Each folder with its direct entries, the outermost included. */
+function tableTest() {
+	assert.deepEqual(
+		[...Census.folderTable(['a/b/c.lua', 'a/d.lua'])].map(([folder, names]) => [
+			folder,
+			[...names]
+		]),
+		[
+			['a', ['b', 'd.lua']],
+			['a/b', ['c.lua']]
+		]
+	);
+}
+
+/** Git may list 64 MiB of paths, and not a byte more: a longer list is refused, never cut. */
+function budgetTest() {
+	const budget = 64 * 1024 * 1024;
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'census-git-'));
+	const search = process.env.PATH;
+	const listed = (bytes) => {
+		const size = `process.stdout.write('x'.repeat(${bytes}))`;
+		const program = `#!${process.execPath}\n${size};\n`;
+		fs.writeFileSync(path.join(folder, 'git'), program, { mode: 0o755 });
+		return Census.trackedFiles(folder);
+	};
+	process.env.PATH = folder + path.delimiter + search;
+	try {
+		assert.equal(listed(budget)[0].length, budget);
+		assert.throws(() => listed(budget + 1), { code: 'ENOBUFS' });
+	} finally {
+		process.env.PATH = search;
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+/** What the command prints is the same census, in words or whole. */
+function commandTest(census) {
+	const cli = (...args) =>
+		execFileSync(process.execPath, [require.resolve('../audit/structure/census.cjs'), ...args], {
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024
+		});
+	assert.deepEqual(JSON.parse(cli('--json')), JSON.parse(JSON.stringify(census)));
+	const { linux } = census.summary;
+	const printed = cli().split('\n');
+	assert.equal(printed[0], 'bounds: 2..20 direct entries per folder (40 in tests)');
+	assert.ok(
+		printed.includes(
+			`linux: ${linux.folders} folders; code ${linux.code_oversized} oversized, ` +
+				`${linux.code_singleton} singleton (+${linux.code_singleton_parity} kept for parity); ` +
+				`tests ${linux.tests_oversized} oversized, ${linux.tests_singleton} singleton; ${linux.exempt} exempt`
+		),
+		printed.join('\n')
+	);
+	assert.equal(
+		printed.at(-2),
+		`architecture folders shared by all three drivers: ${census.architecture_shared} of ` +
+			`${census.architecture_union}; ${census.mismatches.length} on one or two drivers only`
+	);
+}
+
 function main() {
 	selfTest();
+	countsTest();
+	tableTest();
+	// The planted Git is a POSIX program.
+	if (process.platform !== 'win32') budgetTest();
 	const census = Census.census();
+	commandTest(census);
 	const totalFolders = Object.values(census.summary).reduce((n, s) => n + s.folders, 0);
 	// A broken walk would measure nothing and pass forever.
 	assert.ok(totalFolders > 500, `the census walked only ${totalFolders} folders`);

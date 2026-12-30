@@ -110,6 +110,11 @@ for (const sources of [
 	{ [ROOT]: 'if x then' }
 ])
 	assert.match(parts.composeLinuxMenuRoot(sources).reason, /unreadable root/);
+// The very first word of the root is read like the others.
+assert.match(
+	parts.composeLinuxMenuRoot({ [ROOT]: '"menu.ui.builder.builder"' }).reason,
+	/the root names itself outside its LOG/
+);
 
 const BIND = 'local _build_reload = require("menu.ui.builder.reload").build';
 for (const [said, change] of [

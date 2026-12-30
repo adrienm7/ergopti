@@ -2,9 +2,9 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2215,
-		"total": 21888,
+		"total": 21764,
 		"number_constant": 2959,
-		"text": 16209,
+		"text": 16085,
 		"word_list": 1058,
 		"regex": 1662
 	},
@@ -5048,12 +5048,12 @@
 		"apps/ergoptia/src/windows/metrics/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 53
+			"text": 23
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 214,
+			"text": 185,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/manifest.ahk": {
@@ -5077,7 +5077,7 @@
 		"apps/ergoptia/src/windows/metrics/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 45,
+			"text": 43,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/system/event_owner.ahk": {
@@ -5522,7 +5522,7 @@
 		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 34,
+			"text": 33,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
@@ -7874,12 +7874,12 @@
 		"packages/services/metrics/src/windows/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 53
+			"text": 23
 		},
 		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 214,
+			"text": 185,
 			"word_list": 3
 		},
 		"packages/services/metrics/src/windows/engine/reader/manifest.ahk": {
@@ -7903,7 +7903,7 @@
 		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 45,
+			"text": 43,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/system/event_owner.ahk": {
@@ -8047,7 +8047,7 @@
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 34,
+			"text": 33,
 			"word_list": 4
 		}
 	}

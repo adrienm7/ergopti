@@ -52,6 +52,8 @@ try {
 	write('app/.java-format.json', OPTIONS);
 	write('app/src/A.java', MESSY);
 	write('other/A.java', MESSY);
+	// A file no formatter knows, in the folder that opted in.
+	write('app/src/notes.txt', MESSY);
 	git('add', '-A');
 
 	assert.equal(checkChanged('app/src/A.java'), 1, 'A messy file of an opted-in folder is refused');
@@ -62,6 +64,21 @@ try {
 	assert.equal(git('show', ':app/src/A.java'), CLEAN, 'The index holds the formatted file');
 	assert.equal(read('other/A.java'), MESSY);
 	assert.equal(checkChanged('app/src/A.java', 'other/A.java'), 0);
+
+	// A formatter that a signal ends has no status, and has checked nothing.
+	const dying = at('dying.cjs');
+	fs.writeFileSync(
+		dying,
+		"if (/prettier-java/.test(process.argv[1])) process.kill(process.pid, 'SIGKILL');"
+	);
+	const options = process.env.NODE_OPTIONS;
+	process.env.NODE_OPTIONS = `${options ?? ''} --require ${JSON.stringify(dying)}`;
+	try {
+		assert.equal(checkChanged('app/src/A.java'), 1, 'A killed formatter is no success');
+	} finally {
+		if (options === undefined) delete process.env.NODE_OPTIONS;
+		else process.env.NODE_OPTIONS = options;
+	}
 
 	write('app/src/A.java', MESSY);
 	assert.equal(format.main(['--staged'], { root }), 1, 'A partly staged Java file is refused');

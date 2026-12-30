@@ -224,12 +224,9 @@ function M.create(journal_path, overrides)
 			return true
 		end
 		owner.limit = { before = owner.current_bytes, phase = next_phase, entries = copy_entries(next_entries) }
-		-- Preserve a late-mutation postcondition so the exact inverse can still run.
-		local observed, status = read_disk()
-		if status == "ok" and observed.phase == next_phase
-			and same_entries(observed.entries, next_entries) then
-			owner.current_record = observed
-		end
+		-- The refused write may have reached the disk: read_disk keeps what it finds
+		-- there as this owner's record, so the exact inverse can still run.
+		read_disk()
 		return false, tostring(write_ok and write_detail or written)
 	end
 

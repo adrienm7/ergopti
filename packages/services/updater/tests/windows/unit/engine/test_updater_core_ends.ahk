@@ -59,13 +59,6 @@ _UCE_Stopped() {
 }
 Test("Updater core: requests stopped without a reason give none (updater-core-ends)", () => UpdaterRequests_Fresh(_UCE_Stopped))
 
-_UCE_PauseNotice() {
-	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
-	AssertEqual(true, _Updater_QueueManualPauseNotice(Request), "the first stop is to be told")
-	AssertEqual(false, _Updater_QueueManualPauseNotice(Request), "the next one was told already")
-}
-Test("Updater core: a stopped request is told once (updater-core-ends)", () => UpdaterRequests_Fresh(_UCE_PauseNotice))
-
 _UCE_ListCopy(Path) {
 	AssertEqual(0, _Updater_ParseListCache({}, Updater_ReleaseApiUrl()), "a copy that is no text is no copy")
 	AssertEqual(true, _Updater_PersistListCache(Updater_ReleaseApiUrl(), '"v1"', "[]"), "the list is kept by the machine's own clock")

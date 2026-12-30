@@ -24,6 +24,14 @@ const Census = require('../audit/keystats-sql-census.cjs');
 const read = (source, ext) =>
 	Census.chains(Census.tokenize(source, ext)).map((c) => [c.line, c.text]);
 
+// A dot at either end of an AutoHotkey file joins texts like any other between spaces.
+for (const source of ['. x', 'x .'])
+	assert.equal(
+		Census.tokenize(source, '.ahk').filter(({ kind }) => kind === 'concat').length,
+		1,
+		source
+	);
+
 /** Each case: what it shows, the source, the chains read from it. */
 const LUA = [
 	[

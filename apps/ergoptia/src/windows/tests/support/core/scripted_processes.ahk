@@ -13,6 +13,9 @@
 ; 2. The runner's registries are the test's own while it runs, so a child left
 ;    behind by the code under test is seen, and never reaches another test.
 ; 3. Timers are written down instead of armed: a test turns the poll by itself.
+; 4. The first capture of a process names in the log the folders dead processes
+;    left on this computer. The driver of a test has already done that cleaning:
+;    its log does not depend on what ran here before.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -177,12 +180,13 @@ NativeCalls_Store(Target, Value) => %Target% := Value
 ;   Windows functions, instead of standing for it.
 ScriptedProcesses_With(Body, Launches := false) {
 	global _SR_ActiveTasks, _SR_LegacyReleaseOwners, _SR_PendingCallbacks, _SR_PollRunning
-	global _SR_TreeOwnedTasks, _SR_TreeNativeDebts, _SR_TreeCaptureDebts, _SR_TreePollRunning
+	global _SR_TreeOwnedTasks, _SR_TreeNativeDebts, _SR_TreeCaptureDebts, _SR_TreePollRunning, _SR_CaptureSweepDone
 	Saved := [_SR_ActiveTasks, _SR_LegacyReleaseOwners, _SR_PendingCallbacks, _SR_PollRunning,
-		_SR_TreeOwnedTasks, _SR_TreeNativeDebts, _SR_TreeCaptureDebts, _SR_TreePollRunning]
+		_SR_TreeOwnedTasks, _SR_TreeNativeDebts, _SR_TreeCaptureDebts, _SR_TreePollRunning, _SR_CaptureSweepDone]
 	World := ScriptedProcesses()
 	_SR_ActiveTasks := Map(), _SR_LegacyReleaseOwners := Map(), _SR_PendingCallbacks := Map(), _SR_PollRunning := false
 	_SR_TreeOwnedTasks := Map(), _SR_TreeNativeDebts := Map(), _SR_TreeCaptureDebts := Map(), _SR_TreePollRunning := false
+	_SR_CaptureSweepDone := true
 	Answers := World.NativeAnswers()
 	if Launches
 		Answers.Push(World.LaunchAnswers()*)
@@ -199,5 +203,6 @@ ScriptedProcesses_With(Body, Launches := false) {
 	finally {
 		_SR_ActiveTasks := Saved[1], _SR_LegacyReleaseOwners := Saved[2], _SR_PendingCallbacks := Saved[3], _SR_PollRunning := Saved[4]
 		_SR_TreeOwnedTasks := Saved[5], _SR_TreeNativeDebts := Saved[6], _SR_TreeCaptureDebts := Saved[7], _SR_TreePollRunning := Saved[8]
+		_SR_CaptureSweepDone := Saved[9]
 	}
 }

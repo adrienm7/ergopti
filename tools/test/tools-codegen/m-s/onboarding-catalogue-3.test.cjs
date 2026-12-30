@@ -87,6 +87,16 @@ test('an empty translation passes the label over to the next candidate key', () 
 	assert.deepEqual(item.label, [k('shortcuts.behaviour.wrap')]);
 });
 
+test('a description key that folds to nothing never labels a feature', () => {
+	const catalogue = build((d) => {
+		feature(d, 'wrap').description_key = 'menu._';
+		addKey(d, '');
+		addKey(d, 'shortcuts.behaviour.wrap');
+	});
+	const item = itemOf(catalogue, 'windows', 'shortcuts', 'shortcuts.behaviour.wrap');
+	assert.deepEqual(item.label, [k('shortcuts.behaviour.wrap')]);
+});
+
 test('a feature without a description key is labeled by its path', () => {
 	const catalogue = build((d) => {
 		delete feature(d, 'wrap').description_key;

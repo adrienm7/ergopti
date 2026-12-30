@@ -88,6 +88,7 @@ _UVF_Sent(State, Browser) {
 		Before := A_TickCount
 		ScriptedUpdaterRequest_Serve(Request, _CLW_DoFetch.Bind(Context))
 		AssertEqual(1, Request.Sends, Stage)
+		AssertTrue(Request.AllowWhileSuspended, "the window the user opened loads during a pause")
 		AssertTrue(Request.Method == "GET" && Request.Async, Stage)
 		AssertEqual(Urls[Stage], Request.Url)
 		AssertEqual(Accepts[Stage], Request.Headers["Accept"])
