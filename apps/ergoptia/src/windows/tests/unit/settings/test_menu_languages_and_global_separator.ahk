@@ -265,7 +265,7 @@ Test("menu layout: the Configuration rows rewrite first, then open windows (menu
 ; before a separator. The keep_awake group is built by the same keep-awake builder.
 _MLG_ShortcutsActionsSection() {
 	Expected := "shortcuts_toggle, scope_restore, scope_clear, ---, "
-		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, caps_word_auto_off, ---, "
+		. "header menu.shortcuts.header_actions, user_workflows_editor, keep_awake, clipboard_history, caps_word_auto_off, ---, "
 	Order := _MLG_Order("shortcuts_menu")
 	AssertEqual(Expected, SubStr(Order, 1, StrLen(Expected)),
 		"shortcuts_menu must open with its first group, then the actions section")

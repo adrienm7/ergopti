@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "clipboard",
 	"kind": "package",
-	"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied.",
+	"description": "Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. Keeps the history of copies.",
 	"entry": "src/linux/adapters/clipboard.lua",
 	"test": "npm run test:port-compliance",
 	"platforms": {
@@ -10,7 +10,7 @@
 		"macos": true,
 		"linux": true,
 		"android": true,
-		"web": "A web page reaches the clipboard through the browser, and only on a user's gesture."
+		"web": true
 	},
 	"where": [
 		{
@@ -30,8 +30,24 @@
 			"path": "src/macos/borrowers.lua"
 		},
 		{
-			"task": "Change what the history of copies keeps on the phones",
+			"task": "Change what the history of copies keeps, on the phones and the computers",
 			"path": "catalog/common/clipboard.json"
+		},
+		{
+			"task": "Change how the computers keep the history of copies",
+			"path": "src/common/history.lua"
+		},
+		{
+			"task": "Change what macOS records in the history of copies",
+			"path": "src/macos/engine/history_watcher.lua"
+		},
+		{
+			"task": "Change where macOS keeps the history of copies and its key",
+			"path": "src/macos/engine/history_owner.lua"
+		},
+		{
+			"task": "Change the window of the history of copies",
+			"path": "src/web/clipboard_history/index.html"
 		}
 	]
 }

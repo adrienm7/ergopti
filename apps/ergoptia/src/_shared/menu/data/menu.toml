@@ -1626,6 +1626,15 @@ i18n = "menu.keep_awake.title"
 independent_of_category = true
 caption_count_policy = { value_getter = "keep_awake_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
+# The history of what was copied (design page clipboard-history.md), beside the
+# other function of the whole computer. It does not depend on the Shortcuts
+# switch either. Its rows are clipboard_history_menu.
+[[menu.shortcuts_menu]]
+type = "group"
+id = "clipboard_history"
+i18n = "clipboard_history.title"
+independent_of_category = true
+
 # « Caps Word »: what ends CapsWord on its own, the same submenu on the three
 # drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
 # désactivation automatique » among the modifier groups until 2026-12-20, when
@@ -2412,6 +2421,158 @@ type = "---"
 [[menu.script_control_group]]
 type = "list"
 id = "script_control_shortcuts"
+
+# The history of what was copied: its switch, its window, then every limit of
+# clipboard.json as one choice, and at the end the space it uses and what
+# forgets it. The space is a `list`: its numbers are the driver's.
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.history_enabled"
+
+[[menu.clipboard_history_menu]]
+type = "command"
+id = "clipboard_history_open"
+i18n = "menu.clipboard_history.open"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "section_header"
+i18n = "menu.clipboard_history.header_texts"
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_days"
+path = "clipboard.days"
+i18n = "menu.clipboard_history.days"
+choice_registry = "clipboard.days"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_most"
+path = "clipboard.most"
+i18n = "menu.clipboard_history.most"
+choice_registry = "clipboard.most"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_longest"
+path = "clipboard.longest"
+i18n = "menu.clipboard_history.longest"
+choice_registry = "clipboard.longest"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_heaviest"
+path = "clipboard.heaviest"
+i18n = "menu.clipboard_history.heaviest"
+choice_registry = "clipboard.heaviest"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_code_minutes"
+path = "clipboard.code_minutes"
+i18n = "menu.clipboard_history.code_minutes"
+choice_registry = "clipboard.code_minutes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_sensitive_minutes"
+path = "clipboard.sensitive_minutes"
+i18n = "menu.clipboard_history.sensitive_minutes"
+choice_registry = "clipboard.sensitive_minutes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.private_windows"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "section_header"
+i18n = "menu.clipboard_history.header_pictures"
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.pictures_enabled"
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_most"
+path = "clipboard.pictures_most"
+i18n = "menu.clipboard_history.pictures_most"
+choice_registry = "clipboard.pictures_most"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_days"
+path = "clipboard.pictures_days"
+i18n = "menu.clipboard_history.pictures_days"
+choice_registry = "clipboard.pictures_days"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_picture_megabytes"
+path = "clipboard.picture_megabytes"
+i18n = "menu.clipboard_history.picture_megabytes"
+choice_registry = "clipboard.picture_megabytes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_megabytes"
+path = "clipboard.pictures_megabytes"
+i18n = "menu.clipboard_history.pictures_megabytes"
+choice_registry = "clipboard.pictures_megabytes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.clean_links"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "list"
+id = "clipboard_history_usage"
+
+[[menu.clipboard_history_menu]]
+type = "command"
+id = "clipboard_history_forget"
+i18n = "clipboard_history.action.forget"
+
+# Above the space used, on a desktop that tells no background program what is
+# copied. Windows and macOS always tell.
+[[menu.clipboard_history_unwatched_rows]]
+type = "label"
+id = "clipboard_history_unwatched"
+i18n = "menu.clipboard_history.unwatched"
+platforms = ["linux"]
+unavailable = "hide"
 
 # « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 # The delay is one choice row whose values the caps_word.idle_timeout registry

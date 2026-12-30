@@ -63,7 +63,7 @@ session.
 | 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | after the rename                   |
 | 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after the rename, 4 and 6          |
 | 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | after the rename                   |
-| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | after the rename and a decision    |
+| 9. Bar of suggestions on the computers        | M    | a new shared surface, `src/{windows,macos,linux}/{ai,dictionary}`                                            | after the rename and theme 7       |
 | 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
 | 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
 
@@ -162,8 +162,8 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): check the computers' rows of `phone_features` for clipboard,
-      correction by language, a letter erased twice and « Masquer les gros mots » once their branches are joined.
+- [ ] **Parity table** (`phone_parity.toml`): check the computers' rows of `phone_features` for correction
+      by language, a letter erased twice and « Masquer les gros mots » once their branches are joined.
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -269,6 +269,7 @@ Theme 6. Paths are those of before the rename.
       them; the input box keeps the prompt and error strings.
 - [ ] **A sequence and a target:** `shortcut_sequences_engine.js` blocks a sequence over a longer one of another
       application; `auto_click_matcher.ahk` ignores a target no scale can search without saying why.
+- [ ] **Review of the translations by native readers:** the 21 languages of the clipboard history first.
 
 ### Windows
 
@@ -308,23 +309,11 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
       `packages/<group>/`.
 
-## Clipboard history on the computers
+## What the phone has and the computers do not
 
-Theme 9. When, and with which code, is the decision « History of copies on the computers » below; the content was
-decided on 2026-12-27.
+Theme 9.
 
-- [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
-      used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
-      together.
-  - [ ] Watch: `AddClipboardFormatListener` on Windows, `changeCount` from an owned timer on macOS, `wl-paste --watch`
-        or XFixes on Linux. Never record a copy one of Ergoptia's own borrowers made, nor one marked as excluded.
-  - [ ] Sensitive copies: one hour, in clear in memory only, encrypted at rest (DPAPI, Keychain, `secret-tool`), never
-        in a backup or a log, and a button « Tout oublier maintenant ».
-  - [ ] One shared page on the three hosts, by keyboard, AAA, nothing shown while the session is locked; a pick pastes
-        into the window the user came from and records no copy.
-  - [ ] The action « Historique du presse-papiers », and the menu rows of each limit.
-- [ ] **Other gap from phone to computers:** the bar of suggestions. One-handed modes are not possible: a computer has
-      no touch layout.
+- [ ] **The bar of suggestions.** One-handed modes are not possible: a computer has no touch layout.
 
 ## Names
 
@@ -503,8 +492,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
-- [ ] **116. History of copies on the computers:** before 2.0 with rules written again for each system, or after with
-      the Rust core.
 - [ ] **117. Rules iOS lacks** (dates, CapsWord, typography while typing, personal information): from the Rust core
       after 2.0, or in Swift before.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:

@@ -58,6 +58,7 @@ const GROUPS = [
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -90,6 +91,7 @@ const LUA_ONLY_GROUPS = new Set([
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -125,6 +127,7 @@ const AHK_GROUPS = [
 	'hotstring_template',
 	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'locales',
 	...WINDOWS_ONLY_GROUPS
 ];
@@ -346,6 +349,7 @@ const AHK_CLASS = {
 	hotstring_template: 'HotstringTemplate',
 	emoji_picker: 'EmojiPicker',
 	hotstring_import: 'HotstringImport',
+	clipboard_history: 'ClipboardHistory',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'
 };

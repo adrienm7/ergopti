@@ -335,6 +335,12 @@ global _DefaultLogsDir := _LogsDir
 #Include ../hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include ../hotstrings/ui/hotstring_palette.ahk
 #Include ../hotstrings/ui/hotstring_choice.ahk
+#Include ../clipboard/engine/history.ahk
+#Include ../clipboard/engine/service.ahk
+#Include ../clipboard/engine/store.ahk
+#Include ../clipboard/engine/watcher.ahk
+#Include ../clipboard/engine/runtime.ahk
+#Include ../clipboard/ui/clipboard_history.ahk
 ; Pure helpers (no boot-time side effects) — CountDynamicSection is exercised
 ; by the dynamic-hotstrings corpus parity test.
 #Include ../menu/engine/helpers.ahk
@@ -458,6 +464,7 @@ InstallHotstringHooks()
 #Include ../shortcuts/engine/workflows/editor_host.ahk
 #Include ../clipboard/adapters/clipboard.ahk
 #Include ../clipboard/adapters/picture.ahk
+#Include ../clipboard/adapters/picture_codec.ahk
 #Include ../diagnostics/engine/field_run/input_probe.ahk
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk

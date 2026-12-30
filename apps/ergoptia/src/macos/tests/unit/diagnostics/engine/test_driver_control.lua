@@ -594,9 +594,9 @@ helpers.describe("macOS local driver control", function()
 		helpers.assert_true(start ~= nil and start > ready, "the control starts once boot is complete")
 		helpers.assert_true(init:find("return TerminationCoordinator.request_reload_owned(reason, on_aborted)", start, true) ~= nil,
 			"a request goes through the owned controlled reload")
-		local step = init:find('name = "driver-control",', 1, true)
+		local step = init:find('{ name = "driver-control", module = "core.lifecycle.engine.driver_control" }', 1, true)
 		helpers.assert_true(step ~= nil and step < ready, "the local teardown retires the control")
-		helpers.assert_true(init:find('package.loaded["core.lifecycle.engine.driver_control"]', step, true) ~= nil)
+		helpers.assert_true(init:find("return module == nil or module.stop()", step, true) ~= nil)
 	end)
 
 	helpers.it("ignores other files in the folder and refuses a second start", function()

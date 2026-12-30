@@ -92,6 +92,10 @@ tools/data/check-scans.json
 **/_shared/ui/metrics_hotstrings.js
 **/_shared/ui/metrics_manifest_keys.js
 **/_shared/ui/metrics_rebuild_banner.js
+**/_shared/clipboard/clipboard.json
+**/_shared/clipboard/engine/
+**/_shared/ui/clipboard_history/
+**/_shared/tests/corpus/clipboard/history_vectors.json
 **/_shared/hotstrings/engine/
 **/_shared/hotstrings/data/
 **/_shared/shortcuts/data/workflows/

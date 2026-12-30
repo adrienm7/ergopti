@@ -17,6 +17,8 @@ local M = {}
 local TEXT_TARGETS = { "text/plain;charset=utf-8", "UTF8_STRING", "text/plain", "STRING", "TEXT" }
 M.HINT = { name = "x-kde-passwordManagerHint", data = "secret" }
 
+--- The one picture format the history of copies keeps, which every toolkit offers.
+M.PICTURE = "image/png"
 -- The same text targets as a set: an application that took one took the text.
 M.TEXT_NAMES = {}
 for _, name in ipairs(TEXT_TARGETS) do M.TEXT_NAMES[name] = true end

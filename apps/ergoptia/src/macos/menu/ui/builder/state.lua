@@ -768,6 +768,9 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 		or state[capsword.POINTER_KEY] ~= nil or state[capsword.KEYS_KEY] ~= nil) then
 		try_exact("shortcuts", "capsword_auto_off.apply_state", core_mods.capsword_auto_off.apply_state, state)
 	end
+	if core_mods.clipboard_history then
+		try_exact("clipboard", "clipboard_history.apply_state", core_mods.clipboard_history.apply_state, state)
+	end
 	if core_mods.dyn_hot_mod then
 		if state.dynamichotstrings_user_code_time_activation_seconds ~= nil then
 			try_exact("programmable hotstrings", "dyn_hot.set_user_code_time_activation",

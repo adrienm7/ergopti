@@ -324,6 +324,9 @@ function M.run(options)
 		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
 			-- Their work is deferred past this slice.
 			return { start = noop }
+		elseif name == "clipboard.engine.history_owner" then
+			-- Its own lifecycle: tests/unit/clipboard/engine/test_history_owner.lua.
+			return { start = function() record("clipboard.history") end, stop = noop, session_left = noop }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end

@@ -24,6 +24,7 @@
 //   hsEditor — hotstring_editor
 //   home_row_bridge — home_row
 //   hotstring_palette_bridge — hotstring_palette
+//   clipboard_history_bridge — clipboard_history
 //   hotstrings_config_bridge — hotstrings_config_window
 //   hsOnboarding — onboarding
 //   keyboard_map_bridge — keyboard_map

@@ -1825,6 +1825,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reading-sources.cjs"],
 			"repro": "npm run test:site-reading-sources"
+		},
+		{
+			"id": "js-clipboard-history-rules",
+			"ordinal": 1464,
+			"name": "clipboard history rules (kinds, parts, links without trackers, search and keeping, from the shared vectors)",
+			"cmd": "node",
+			"args": ["tools/test/test-clipboard-history-rules.cjs"],
+			"repro": "npm run test:clipboard-history-rules"
+		},
+		{
+			"id": "js-clipboard-history-page",
+			"ordinal": 1465,
+			"name": "clipboard history page (paste, paste together, parts, sensitive copies hidden, forgetting asked twice, Escape, blur, 21 locales)",
+			"cmd": "node",
+			"args": ["tools/test/test-clipboard-history-page.cjs"],
+			"repro": "npm run test:clipboard-history-page"
 		}
 	]
 }

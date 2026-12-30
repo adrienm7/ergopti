@@ -57,7 +57,13 @@ const LUA_ONLY = [
 	'linux_host_environment',
 	'linux_input'
 ];
-const LUA_AND_AHK = ['hotstring_template', 'emoji_picker', 'hotstring_import', 'locales'];
+const LUA_AND_AHK = [
+	'hotstring_template',
+	'emoji_picker',
+	'hotstring_import',
+	'clipboard_history',
+	'locales'
+];
 const MACOS_ONLY = ['macos_notifications', 'macos_former', 'macos_host'];
 
 /** One distinct value per group, so a group in the wrong projection shows. */
@@ -260,6 +266,7 @@ test('AutoHotkey gets its own groups as upper-cased statics, BOM first', (t) => 
 		'HotstringTemplate',
 		'EmojiPicker',
 		'HotstringImport',
+		'ClipboardHistory',
 		'Locales',
 		'WindowsVendor',
 		'ProductNames'

@@ -328,6 +328,7 @@ local BRIDGE_MODULES = {
 	config_cleanup        = "settings.ui.cleanup",
 	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "updater.ui.changelog.bridge",
+	clipboard_history     = "clipboard.ui.clipboard_history",
 	download_window       = "updater.ui.download_window.bridge",
 	emoji_picker          = "keyboard.ui.emoji_picker",
 	emulation_picker      = "layouts.ui.emulation_picker",

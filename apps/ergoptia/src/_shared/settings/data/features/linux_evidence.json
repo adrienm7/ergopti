@@ -692,6 +692,39 @@
 				"{hotstrings}/tests/linux/unit/engine/dynamic/typography/test_typography_settings.lua",
 				"{hotstrings}/tests/linux/unit/engine/dynamic/typography/test_typography_daemon.lua"
 			]
+		},
+		"clipboard_history": {
+			"members": [
+				"clipboard.history_enabled",
+				"clipboard.days",
+				"clipboard.most",
+				"clipboard.longest",
+				"clipboard.heaviest",
+				"clipboard.code_minutes",
+				"clipboard.sensitive_minutes",
+				"clipboard.private_windows",
+				"clipboard.pictures_enabled",
+				"clipboard.pictures_most",
+				"clipboard.pictures_days",
+				"clipboard.picture_megabytes",
+				"clipboard.pictures_megabytes",
+				"clipboard.clean_links"
+			],
+			"registered": "yes",
+			"production_caller": "yes",
+			"persisted": "yes",
+			"applied": "yes",
+			"hardware_proven": "no",
+			"proof_tier": "unit",
+			"intentional": true,
+			"evidence": [
+				"{ergoptia.linux}/clipboard/engine/clipboard_settings.lua",
+				"{ergoptia.linux}/clipboard/engine/history_owner.lua",
+				"{ergoptia.linux}/clipboard/ui/menu_history.lua",
+				"{ergoptia.linux}/ergopti_hotstrings.lua",
+				"{clipboard.package}/tests/linux/unit/engine/test_history_owner.lua",
+				"{clipboard.package}/tests/linux/unit/ui/test_history_menu.lua"
+			]
 		}
 	},
 	"overrides": {

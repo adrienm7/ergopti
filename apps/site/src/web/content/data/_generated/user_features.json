@@ -3124,6 +3124,7 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.16.0"
 			},
 			"page": null,
@@ -3131,29 +3132,20 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -3174,13 +3166,157 @@
 				}
 			},
 			"on": {
-				"windows": null,
-				"macos": null,
-				"linux": null,
+				"windows": true,
+				"macos": true,
+				"linux": true,
 				"android": true,
 				"ios": true
 			},
 			"settings": [
+				{
+					"id": "clipboard.history_enabled",
+					"name": {
+						"en": "Keep a history of what is copied",
+						"fr": "Garder un historique de ce qui est copié"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.days",
+					"name": {
+						"en": "Keep the copies for",
+						"fr": "Garder les copies pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.most",
+					"name": {
+						"en": "Number of copies kept",
+						"fr": "Nombre de copies gardées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.longest",
+					"name": {
+						"en": "Longest text kept",
+						"fr": "Texte le plus long gardé"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.heaviest",
+					"name": {
+						"en": "All the texts together",
+						"fr": "Tous les textes ensemble"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.code_minutes",
+					"name": {
+						"en": "Keep the codes received for",
+						"fr": "Garder les codes reçus pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_enabled",
+					"name": {
+						"en": "Keep the copied pictures",
+						"fr": "Garder les images copiées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_most",
+					"name": {
+						"en": "Number of pictures kept",
+						"fr": "Nombre d’images gardées"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_days",
+					"name": {
+						"en": "Keep the pictures for",
+						"fr": "Garder les images pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.picture_megabytes",
+					"name": {
+						"en": "Heaviest picture kept",
+						"fr": "Image la plus lourde gardée"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.pictures_megabytes",
+					"name": {
+						"en": "All the pictures together",
+						"fr": "Toutes les images ensemble"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.clean_links",
+					"name": {
+						"en": "Paste the links without their trackers",
+						"fr": "Coller les liens sans leurs traceurs"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
 				{
 					"id": "clipDays",
 					"name": {
@@ -3365,7 +3501,7 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited and shared, and the last screenshot can be offered.",
 					"keywords": [
 						"clipboard",
 						"copy",
@@ -3376,7 +3512,7 @@
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient et se partagent aussi, et la dernière capture d’écran peut être proposée.",
 					"keywords": [
 						"presse-papiers",
 						"copier",
@@ -4281,6 +4417,7 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.50.0"
 			},
 			"page": null,
@@ -4288,31 +4425,31 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"android": {
 					"state": "done",
@@ -4338,6 +4475,30 @@
 				"ios": null
 			},
 			"settings": [
+				{
+					"id": "clipboard.sensitive_minutes",
+					"name": {
+						"en": "Keep the sensitive copies for",
+						"fr": "Garder les copies sensibles pendant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "clipboard.private_windows",
+					"name": {
+						"en": "Keep what is copied in a private window (as a sensitive copy)",
+						"fr": "Garder ce qui est copié dans une fenêtre privée (comme copie sensible)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
 				{
 					"id": "clipSensitive",
 					"name": {
@@ -4401,7 +4562,7 @@
 				"en": {
 					"name": "Copied passwords, for one hour",
 					"summary": "A copied password stays in the history for one hour, encrypted, then goes away.",
-					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
+					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
 					"keywords": [
 						"password",
 						"private",
@@ -4412,7 +4573,7 @@
 				"fr": {
 					"name": "Les mots de passe copiés, pendant une heure",
 					"summary": "Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.",
-					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur le téléphone et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
+					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
 					"keywords": [
 						"mot de passe",
 						"privé",
@@ -16023,9 +16184,11 @@
 					"version": "2.0.0",
 					"features": [
 						"emojis",
+						"clipboard-history",
 						"hotstring-search",
 						"phone-sums",
 						"learned-words",
+						"sensitive-copies",
 						"dictation",
 						"gif-search",
 						"hotstring-reminder",

@@ -18,6 +18,22 @@ local LOG = "core.lifecycle.engine.shutdown.coordinator"
 -- restarts a daemon whose input stopped at run time instead of reading it as done.
 M.RUNTIME_FAILURE_EXIT_CODE = 70
 
+--- The stop of an owner that only some sessions load. What it exports is read at
+--- the first request and kept: a later export cannot replace a cleanup under way.
+--- @param loaded table The modules already loaded (package.loaded).
+--- @param name string The owner's module.
+--- @return function stop Returns whether the owner, when there is one, is stopped.
+function M.stop_when_loaded(loaded, name)
+	local resolved, owner, stop = false, nil, nil
+	return function()
+		if not resolved then
+			resolved, owner = true, loaded[name]
+			stop = owner and owner.shutdown
+		end
+		return not owner or (type(stop) == "function" and stop() == true)
+	end
+end
+
 --- Builds one shutdown owner.
 --- @param opts table { pre_wait, final_wait (optional strict-ACK registry), keyboard_hook, event_loop }
 --- @return table

@@ -30,5 +30,6 @@ return {
 	[COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
 	[COMMAND.LEARNED_WORDS_OPEN] = "learned_words",
 	[COMMAND.GIF_SEARCH_OPEN] = "gif_search",
+	[COMMAND.CLIPBOARD_HISTORY_OPEN] = "clipboard_history",
 	[COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",
 }

@@ -280,7 +280,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Abréviations sur le téléphone](#phone-hotstrings) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Mots proposés](#word-suggestions) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des emojis avec leur recherche](#emojis) | Oui | Oui | Oui | Oui | Oui |
-| [Ce qui a été copié](#clipboard-history) | Non | Non | Non | Oui | Oui |
+| [Ce qui a été copié](#clipboard-history) | Oui | Oui | Oui | Oui | Oui |
 | [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Retour arrière annule](#expansion-undo) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
@@ -288,7 +288,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
-| [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Non | Non | Non | Oui | Oui |
+| [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Oui | Oui | Oui | Oui | Oui |
 | [Dictée](#dictation) | Oui | Oui | Impossible | Oui | Impossible |
 | [GIF et mèmes](#gif-search) | Oui | Oui | Oui | Oui | Impossible |
 | [Un aperçu avant le texte](#expansion-preview) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
@@ -359,14 +359,13 @@ Réglages : Proposer l’emoji du mot · Emojis toujours visibles
 
 ### Ce qui a été copié
 
-Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
+Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient et se partagent aussi, et la dernière capture d’écran peut être proposée.
 
 Active au départ.
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
 
-Réglages : Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
+Réglages : Garder un historique de ce qui est copié · Garder les copies pendant · Nombre de copies gardées · Texte le plus long gardé · Tous les textes ensemble · Garder les codes reçus pendant · Garder les images copiées · Nombre d’images gardées · Garder les images pendant · Image la plus lourde gardée · Toutes les images ensemble · Coller les liens sans leurs traceurs · Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 
 <a id="live-hotstrings"></a>
 
@@ -446,12 +445,12 @@ Réglages : Apprendre mes mots · Proposer un mot après · Proposer aussi le mo
 
 ### Les mots de passe copiés, pendant une heure
 
-Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur le téléphone et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.
+Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- Windows, macOS, Linux : Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé.
 - iOS : Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure.
 
-Réglages : Garder les copies sensibles · Les proposer dans la barre · Les masquer · Garder aussi les fenêtres privées · Retenir les mots de passe tapés
+Réglages : Garder les copies sensibles pendant · Garder ce qui est copié dans une fenêtre privée (comme copie sensible) · Garder les copies sensibles · Les proposer dans la barre · Les masquer · Garder aussi les fenêtres privées · Retenir les mots de passe tapés
 
 <a id="dictation"></a>
 
@@ -1543,7 +1542,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Ce qui a été copié](#clipboard-history), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

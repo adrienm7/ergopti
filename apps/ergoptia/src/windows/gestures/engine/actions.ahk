@@ -244,6 +244,9 @@ global GESTURE_ACTIONS := Map(
 		"leave_text_alone", {
 				Fn: (*) => QuietTyping_Toggle(),
 		},
+		"clipboard_history", {
+				Fn: (*) => ClipboardHistory_Open(),
+		},
 		"activity_simulation", {
 				Fn: (*) => (
 						IsSet(ToggleActivitySimulation) ? ToggleActivitySimulation() : LoggerWarn("gestures", "Activity Simulation is disabled in shortcuts config.")

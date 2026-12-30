@@ -444,6 +444,20 @@ two disagree in either direction.
 | `category_enabled.key_combinations`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `network.proxy_override`                                      | n/a             | n/a                                    | —                    |
 | `ui.menubar_icon`                                             | —               | n/a                                    | n/a                  |
+| `clipboard.history_enabled`                                   | —               | —                                      | —                    |
+| `clipboard.days`                                              | —               | —                                      | —                    |
+| `clipboard.most`                                              | —               | —                                      | —                    |
+| `clipboard.longest`                                           | —               | —                                      | —                    |
+| `clipboard.heaviest`                                          | —               | —                                      | —                    |
+| `clipboard.code_minutes`                                      | —               | —                                      | —                    |
+| `clipboard.sensitive_minutes`                                 | —               | —                                      | —                    |
+| `clipboard.private_windows`                                   | —               | —                                      | —                    |
+| `clipboard.pictures_enabled`                                  | —               | —                                      | —                    |
+| `clipboard.pictures_most`                                     | —               | —                                      | —                    |
+| `clipboard.pictures_days`                                     | —               | —                                      | —                    |
+| `clipboard.picture_megabytes`                                 | —               | —                                      | —                    |
+| `clipboard.pictures_megabytes`                                | —               | —                                      | —                    |
+| `clipboard.clean_links`                                       | —               | —                                      | —                    |
 | `tap_holds.enabled`                                           | `karabiner`     | `evdev`, `uinput`                      | n/a                  |
 | `tap_holds.lone_modifier_tap_max_ms`                          | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `tap_holds.sticky_timeout_ms`                                 | —               | `evdev`, `uinput`                      | —                    |

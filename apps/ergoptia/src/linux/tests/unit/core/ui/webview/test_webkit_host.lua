@@ -11,7 +11,7 @@ local EXPECTED_BRIDGES = {
   "healthcheck", "error_dialog", "config_cleanup_bridge", "layout_manager_bridge",
   "layout_editor_window_bridge", "update_check_bridge", "field_report", "emulation_picker_bridge",
   "hsWorkflows", "hsKeepAwake", "ergotype_bridge", "keyboard_map_bridge", "keyboards_editor_bridge", "learned_words_bridge",
-  "home_row_bridge", "gif_search_bridge",
+  "home_row_bridge", "gif_search_bridge", "clipboard_history_bridge",
   "hotstring_palette_bridge", "emoji_picker_bridge", "shortcut_sequences_bridge",
 }
 

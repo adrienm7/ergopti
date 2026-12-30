@@ -18,6 +18,7 @@ function M.handlers(open_window)
 		emoji_picker = function() return open_window("emoji_picker") end,
 		learned_words = function() return open_window("learned_words") end,
 		gif_search = function() return open_window("gif_search") end,
+		clipboard_history = function() return open_window("clipboard_history") end,
 		-- Whether it is now on or off is no success or failure of the action.
 		leave_text_alone = function()
 			require("hotstrings.engine.matcher.quiet_typing").toggle()

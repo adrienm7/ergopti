@@ -508,6 +508,12 @@ function M.clipboard(opts)
 	fake.counter = 0
 	function fake.write(text) fake.contents = tostring(text) ; fake.counter = fake.counter + 1 ; return true end
 	fake.write_transient = fake.write
+	-- A picture replaces the text: a later read finds none.
+	function fake.write_picture(bytes, mime)
+		fake.write("")
+		fake.picture = { bytes = bytes, mime = mime }
+		return true
+	end
 	-- The transient hint: armed once, as the daemon's boot does.
 	function fake.arm_transient_hint()
 		if fake.transient_armed then error("the transient clipboard hint is already armed", 2) end

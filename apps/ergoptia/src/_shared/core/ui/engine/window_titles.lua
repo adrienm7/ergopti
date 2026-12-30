@@ -10,6 +10,7 @@ local PRODUCT_NAMES = { ["Ergopti Lab"] = true, }
 local TITLE_KEYS = {
 	["action_picker"] = "dialog.action_picker.label",
 	["changelog"] = "changelog_window.window_title",
+	["clipboard_history"] = "clipboard_history.title",
 	["config_cleanup"] = "dialog.unused_keys.title",
 	["download_window"] = "download_window.window_title",
 	["emoji_picker"] = "emoji_picker.title",
@@ -67,6 +68,7 @@ local NATIVE_PRESENTATIONS = {
 M.APP = setmetatable({
 	ACTION_PICKER = "action_picker",
 	CHANGELOG = "changelog",
+	CLIPBOARD_HISTORY = "clipboard_history",
 	CONFIG_CLEANUP = "config_cleanup",
 	DOWNLOAD_WINDOW = "download_window",
 	EMOJI_PICKER = "emoji_picker",

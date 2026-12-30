@@ -44,6 +44,8 @@ const PAUSE_POLICY = Object.freeze({
 	'windows/dictionary/engine/learned_words_window.ahk': { configuration: true },
 	// Its switch, site and key are settings; a search made while paused has no answer.
 	'windows/keyboard/engine/gifs/window.ahk': { configuration: true },
+	// Finds and forgets copies, which a pause of the typing functions leaves alone.
+	'windows/clipboard/ui/clipboard_history.ahk': { configuration: true },
 	'windows/hotstrings/ui/hotstring_choice.ahk': {
 		configuration: false,
 		reason: 'types the chosen text in place of a trigger, so a pause holds it'

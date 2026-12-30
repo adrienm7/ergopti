@@ -506,6 +506,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 #Include core/crypto/crypto.ahk
 #Include clipboard/adapters/clipboard.ahk
 #Include clipboard/adapters/picture.ahk
+#Include clipboard/adapters/picture_codec.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
 if !ReloadTakeOver_IsDone() {
@@ -689,6 +690,12 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstring_palette.ahk
 #Include hotstrings/ui/hotstring_choice.ahk
+#Include clipboard/engine/history.ahk
+#Include clipboard/engine/service.ahk
+#Include clipboard/engine/store.ahk
+#Include clipboard/engine/watcher.ahk
+#Include clipboard/engine/runtime.ahk
+#Include clipboard/ui/clipboard_history.ahk
 #Include shortcuts/ui/sequences_editor.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
@@ -1793,6 +1800,11 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
+; The clipboard history serves no key either. After ready too: a driver prepared
+; by a reload would read the file the running one still writes.
+try ClipboardHistory_Start()
+catch as _ClipboardHistoryErr
+	LoggerError("ClipboardHistory", "The clipboard history could not start: {1}.", _ClipboardHistoryErr.Message)
 ; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {

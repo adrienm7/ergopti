@@ -17,6 +17,7 @@ M.HANDLERS = {
 	emoji_picker = opens("keyboard.ui.emoji_picker"),
 	learned_words = opens("dictionary.engine.learned_words_window"),
 	gif_search = opens("keyboard.engine.gifs.window"),
+	clipboard_history = opens("clipboard.ui.clipboard_history"),
 	leave_text_alone = function() require("hotstrings.engine.matcher.quiet_typing").toggle() end,
 }
 

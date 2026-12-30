@@ -21,6 +21,11 @@ for _, key in ipairs({ CapsWordAutoOff.IDLE_KEY, CapsWordAutoOff.TERMINATORS_KEY
 	STATE_FIELDS[#STATE_FIELDS + 1] = key
 end
 
+-- [clipboard] belongs to the clipboard history, in the same way.
+local ClipboardHistory = require("clipboard.engine.history_owner")
+local CLIPBOARD_SECTION = require("settings.engine.keys").KEY.CLIPBOARD
+for _, key in pairs(ClipboardHistory.STATE_KEYS) do STATE_FIELDS[#STATE_FIELDS + 1] = key end
+
 -- The rows of the script chords' submenu: their section, and the parameters
 -- of the bindings they dispatch under (shortcuts/engine/script_control.lua
 -- BINDING_PREFIX).
@@ -175,6 +180,7 @@ function M.new(options)
 			for _, key in ipairs(STATE_FIELDS) do desired[key] = clone(state[key]) end
 			-- What CapsWord runs is its owner's, as each native posture above is.
 			for key, value in pairs(CapsWordAutoOff.current_values()) do desired[key] = value end
+			for key, value in pairs(ClipboardHistory.current_values()) do desired[key] = value end
 			captured = { native = native, state = desired }
 			return captured
 		end,
@@ -223,6 +229,9 @@ function M.new(options)
 						local flat = Preferences.flat_key_for(row.section .. "." .. row.key)
 						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
 						desired[flat] = value
+					elseif row.section == CLIPBOARD_SECTION then
+						desired[assert(ClipboardHistory.STATE_KEYS[row.section .. "." .. row.key],
+							"clipboard scope row has no settings owner: " .. row.key)] = value
 					else error("shortcut scope has no runtime owner: " .. row.section .. "." .. row.key) end
 				end
 			end
@@ -245,6 +254,8 @@ function M.new(options)
 				CapsWordAutoOff.apply_state(captured.state)
 				return false
 			end
+			-- Last: turning the history off forgets it, which nothing could put back.
+			if ClipboardHistory.apply_state(desired) ~= true then return false end
 			set_state(desired)
 			if reload_sequences then
 				require("core.timing.engine.deferred_work").after(0, function()
@@ -255,6 +266,7 @@ function M.new(options)
 		end,
 		restore = function(snapshot)
 			if CapsWordAutoOff.apply_state(snapshot.state) ~= true then return false end
+			if ClipboardHistory.apply_state(snapshot.state) ~= true then return false end
 			if apply_native(snapshot.native) ~= true then return false end
 			set_state(snapshot.state)
 			return true

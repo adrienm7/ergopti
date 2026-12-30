@@ -229,6 +229,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
 	Items.Push({ Kind: "action", Id: "learned_words" })
 	Items.Push({ Kind: "action", Id: "gif_search" })
+	Items.Push({ Kind: "action", Id: "clipboard_history" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
@@ -312,6 +313,7 @@ GestureActionCatalogueData() {
 	Actions["center_mouse"] := { Family: "sg", LabelKey: "sg_actions.center_mouse", Parameter: "", Confirm: false }
 	Actions["center_window"] := { Family: "sg", LabelKey: "sg_actions.center_window", Parameter: "", Confirm: false }
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
+	Actions["clipboard_history"] := { Family: "sg", LabelKey: "sg_actions.clipboard_history", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
 	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
 	Actions["copilot"] := { Family: "sg", LabelKey: "sg_actions.copilot", Parameter: "", Confirm: false }
