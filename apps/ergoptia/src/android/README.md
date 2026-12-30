@@ -109,6 +109,11 @@ has none.
 
 ## Build and test
 
+R8 packs the classes: it leaves out what nothing calls and renames nothing (`data/shrink.pro`). A class found by its
+name alone needs a line there. A crash report names the methods; `out/mapping.txt` gives their lines, with the
+`com.android.tools.r8.retrace.Retrace` of the same jar. The App Bundle carries that file for the Play Store, and
+building the same commit again makes it again.
+
 `npm run test:android` builds the app with a throwaway key, runs every suite over that
 build, one worker per core, and holds their coverage to `tests/coverage.json`, which only rises
 (`npm run test:android -- --raise`). `npm run test:android -- --classes` also prints

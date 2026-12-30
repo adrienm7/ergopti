@@ -47,7 +47,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 				...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 				...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
 				...['-I', '/libraries/api.jar', '-F', 'out/raw.apk', '-0', 'arsc'],
-				...['--output-text-symbols', 'out']
+				...['--output-text-symbols', 'out', '-G', 'out/started.pro']
 			],
 			inApp
 		],
@@ -61,8 +61,18 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			inApp
 		],
 		[
-			'dalvik-exchange',
-			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes'],
+			'jar',
+			['--create', '--no-manifest', '--file=out/classes.jar', '-C', 'out/classes', '.'],
+			inApp
+		],
+		[
+			'java',
+			[
+				...['-cp', '/libraries/r8.jar', 'com.android.tools.r8.R8', '--release', '--min-api', '26'],
+				...['--lib', '/libraries/api.jar', '--lib', platform],
+				...['--pg-conf', at(APP, 'data', 'shrink.pro'), '--pg-conf', 'out/started.pro'],
+				...['--pg-map-output', 'out/mapping.txt', '--output', 'out', 'out/classes.jar']
+			],
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
@@ -272,6 +282,7 @@ assert.deepEqual(JSON.parse(required.stdout), {
 	APK,
 	ANDROID: inApp,
 	OUT,
+	MAPPING: 'mapping.txt',
 	UBUNTU_SDK: '/usr/lib/android-sdk',
 	TEST_APK: 'test.apk',
 	VERSION: { name: '1.2.3', code: 45 },

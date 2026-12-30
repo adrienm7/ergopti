@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { manifest, name: productName } = require('#products');
-const { VERSION, VERSION_NAME, releaseKey } = require('./build-apk.cjs');
+const { MAPPING, VERSION, VERSION_NAME, releaseKey } = require('./build-apk.cjs');
 const { TEST_APKS, bundletool } = require('./bundletool.cjs');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./run-tool.cjs');
@@ -100,6 +100,8 @@ function pack() {
 	bundletool([
 		'build-bundle',
 		`--modules=${path.join(FOLDER, 'base.zip')}`,
+		// The store reads the reports of the crashes with it, and sends it to no phone.
+		`--metadata-file=com.android.tools.build.obfuscation/proguard.map:${path.join(OUT, MAPPING)}`,
 		`--output=${UNSIGNED}`
 	]);
 	bundletool(['validate', `--bundle=${UNSIGNED}`]);

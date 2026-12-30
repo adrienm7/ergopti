@@ -17,6 +17,9 @@
  *    counted as untested, whatever ran it.
  * 4. A run cut by a full disk left a record JaCoCo then added to: every later report stopped
  *    on it, until someone deleted the file by hand.
+ * 5. The probe of the phones finds two parts of the keyboard by their name, which nothing
+ *    in the app shows: what packs the classes takes them for useless. Android does the same
+ *    with the values of an enumeration: the packed keyboard stopped as it opened.
  * ==============================================================================
  */
 
@@ -83,6 +86,34 @@ function checkJava() {
 	);
 	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
 	assert.ok(Android.unavailable('/none').includes(`openjdk-${java}-`), 'and so does a computer');
+}
+
+/** What the probe asks by its name stays in the packed app: shrink.pro names each part. */
+function checkProbeNames() {
+	const probe = fs.readFileSync(
+		repoPaths.abs('ergoptia.android', 'tests', 'device', 'Probe.java'),
+		'utf8'
+	);
+	const rules = fs.readFileSync(repoPaths.abs('ergoptia.android', 'data', 'shrink.pro'), 'utf8');
+	const asked = [
+		...probe.matchAll(/forName\("(keyboard\.\w+)"\)\s*\.getDeclared(?:Field|Method)\("(\w+)"/g)
+	].map(([, owner, part]) => ({ owner, part }));
+	assert.equal(asked.length, probe.split('forName("keyboard.').length - 1, 'each name is read');
+	assert.ok(asked.length > 0, 'the probe asks something by its name');
+	const kept = ({ owner, part }) =>
+		new RegExp(`^-keep\\w* class ${owner.replace('.', '\\.')} \\{[^}]*\\b${part}\\b`, 'm').test(
+			rules
+		);
+	assert.deepEqual(
+		asked.filter((name) => !kept(name)),
+		[],
+		'data/shrink.pro keeps what the probe reads'
+	);
+	assert.match(rules, /^-keepclassmembers enum \* \{[^}]*\bvalues\(\);[^}]*\bvalueOf\(/m);
+	assert.ok(
+		!kept({ owner: 'keyboard.Clavier', part: 'gone' }),
+		'and the check sees one that is not'
+	);
 }
 
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
@@ -433,6 +464,7 @@ function checkRecords() {
 checkCoverage();
 checkRecords();
 checkQueue();
+checkProbeNames();
 checkScope();
 checkPlan();
 checkDownloads();
