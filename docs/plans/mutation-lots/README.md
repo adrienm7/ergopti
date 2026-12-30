@@ -38,7 +38,7 @@ Finished, their page kept for its notes and its equivalents:
 The measuring tool missed some statements until 30 December; the mutants they add are in
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
-`process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
+`process-windows`, `core-windows-fs-text`, [core-windows-lifecycle](core-windows-lifecycle.md), `hotstrings-linux` (its windows and its daemon entry included),
 `hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows`, `keyboard-windows`, and the
 Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)), and the Lua actions,
 shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)).
@@ -50,7 +50,7 @@ Most of their mutants are killed; the page lists what is left.
 | Lot                                           | Tests           | What is left                                                                                   | Start from     |
 | --------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------- | -------------- |
 | [core-windows-b](core-windows-b.md)           | windows         | tests written and equivalents read again; the official run and 32 entries remain               | `dev`          |
-| [core-windows](core-windows.md)               | windows         | 3,482 mutants without a verdict, 882 to confirm                                                | `dev`          |
+| [core-windows](core-windows.md)               | windows         | `core/ui`, `core/net` and `core/logger`; its other parts are finished                          | `dev`          |
 | [menu-windows](menu-windows.md)               | windows         | 718 open in `manifest_menu.ahk`; `menu/engine` and `tray` to measure again (`menu/ui` is done) | `dev`          |
 | [tap-hold](tap-hold.md)                       | linux and macos | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                       | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                      | `dev`          |
