@@ -1,4 +1,4 @@
-﻿; tests/support/feature_state_answers_smoke.ahk
+﻿; tests/fixtures/settings/feature_state_answers_smoke.ahk
 
 ; ==============================================================================
 ; MODULE: Feature-State Answer Harness
@@ -29,49 +29,49 @@ OnError(_FeatureStateSmokeFatal)
 global _FSA_FOLDER := A_Temp . "\ergopti_feature_state_answers\", _FSA_DRIVER_FOLDER := "driver\"
 global _ConfigDir := _FSA_FOLDER
 global _AhkSubDir := _FSA_DRIVER_FOLDER
-global _DriverDir := A_ScriptDir . "\..\.."
-global _SharedDir := A_ScriptDir . "\..\..\..\_shared"
+global _DriverDir := A_ScriptDir . "\..\..\.."
+global _SharedDir := A_ScriptDir . "\..\..\..\..\_shared"
 global HSE_RepeatEnabled := true
 
 ; This is the production boot dependency order: canonical config helpers,
 ; feature state, then the later-declared category-key normalizer.
-#Include ..\..\_generated\app_dirs.ahk
-#Include ..\..\core\fs\engine\app_folders.ahk
-#Include ..\..\settings\engine\migration\legacy_folder_migration.ahk
-#Include ..\..\core\logger\engine\tick_count.ahk
-#Include ..\..\core\logger\engine\wall_clock.ahk
-#Include ..\..\core\logger\engine\logger.ahk
-#Include ..\..\metrics\engine\perf\hotpath_profiler.ahk
-#Include ..\..\diagnostics\engine\reports\redact.ahk
-#Include ..\..\core\crypto\crypto.ahk
-#Include ..\..\core\fs\adapters\file_system.ahk
-#Include ..\..\platform\input\key_state.ahk
-#Include ..\..\core\text\engine\toml\helpers.ahk
-#Include ..\..\menu\engine\manifest_reader.ahk
+#Include ..\..\..\_generated\app_dirs.ahk
+#Include ..\..\..\core\fs\engine\app_folders.ahk
+#Include ..\..\..\settings\engine\migration\legacy_folder_migration.ahk
+#Include ..\..\..\core\logger\engine\tick_count.ahk
+#Include ..\..\..\core\logger\engine\wall_clock.ahk
+#Include ..\..\..\core\logger\engine\logger.ahk
+#Include ..\..\..\metrics\engine\perf\hotpath_profiler.ahk
+#Include ..\..\..\diagnostics\engine\reports\redact.ahk
+#Include ..\..\..\core\crypto\crypto.ahk
+#Include ..\..\..\core\fs\adapters\file_system.ahk
+#Include ..\..\..\platform\input\key_state.ahk
+#Include ..\..\..\core\text\engine\toml\helpers.ahk
+#Include ..\..\..\menu\engine\manifest_reader.ahk
 ; The getter consumes the actual configuration-owner binding policy.
-#Include ..\..\core\text\engine\toml\config_loader.ahk
+#Include ..\..\..\core\text\engine\toml\config_loader.ahk
 ; A second argument includes the tables as the syntax check does, before the boot
 ; owns a folder; the folder is there again for the owners that follow.
 if A_Args.Length > 1
 	_ConfigDir := unset, _AhkSubDir := unset
-#Include ..\..\settings\engine\preferences\feature_state.ahk
+#Include ..\..\..\settings\engine\preferences\feature_state.ahk
 _ConfigDir := _FSA_FOLDER, _AhkSubDir := _FSA_DRIVER_FOLDER
-#Include ..\..\settings\engine\io.ahk
-#Include ..\..\settings\engine\scope\scope.ahk
+#Include ..\..\..\settings\engine\io.ahk
+#Include ..\..\..\settings\engine\scope\scope.ahk
 ; Real journal dependencies; no test-only native issuer or READY metadata.
-#Include ..\..\settings\engine\migration\transition.ahk
-#Include ..\..\settings\engine\migration\transition_runtime.ahk
-#Include ..\..\settings\engine\migration\migrate.ahk
-#Include ..\..\onboarding\engine\first_boot.ahk
-#Include ..\..\gestures\engine\config.ahk
-#Include ..\..\shortcuts\engine\workflows\step_value.ahk
+#Include ..\..\..\settings\engine\migration\transition.ahk
+#Include ..\..\..\settings\engine\migration\transition_runtime.ahk
+#Include ..\..\..\settings\engine\migration\migrate.ahk
+#Include ..\..\..\onboarding\engine\first_boot.ahk
+#Include ..\..\..\gestures\engine\config.ahk
+#Include ..\..\..\shortcuts\engine\workflows\step_value.ahk
 ; LoggerInit admits the real shared privacy policy through this native codec.
-#Include ..\..\core\text\engine\json.ahk
+#Include ..\..\..\core\text\engine\json.ahk
 ; Canonical classification also consults the real language/category ownership
 ; registry, even when the authored file contains only script preferences.
-#Include ..\..\core\text\engine\toml\loader.ahk
-#Include ..\..\core\lifecycle\engine\master_gates.ahk
-#Include ..\..\hotstrings\engine\catalogue\cache.ahk
+#Include ..\..\..\core\text\engine\toml\loader.ahk
+#Include ..\..\..\core\lifecycle\engine\master_gates.ahk
+#Include ..\..\..\hotstrings\engine\catalogue\cache.ahk
 
 ; What the reader tells the engine, recorded: its owner is not part of the
 ; boot's first stage.

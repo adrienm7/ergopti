@@ -16,7 +16,7 @@
 
 
 _FSN_RunHarness(Mode) {
-	Harness := A_ScriptDir . "\support\feature_state_answers_smoke.ahk"
+	Harness := A_ScriptDir . "\fixtures\settings\feature_state_answers_smoke.ahk"
 	Report := TestLongTemp() . "\feature_state_answers_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
 	Command := ""
 	for Part in [A_AhkPath, Harness, Report]
