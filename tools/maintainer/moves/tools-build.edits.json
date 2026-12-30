@@ -215,39 +215,9 @@
 		"new": "\t\t\t\tpath.join(ROOT, `tools/build/linux/build-linux-${format}.sh`),"
 	},
 	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);",
-		"new": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfor (const folder of ['linux/appimage', 'release'])\n\t\t\t\tfs.mkdirSync(path.join(checkout, 'tools/build', folder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);"
-	},
-	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\t\t'build-linux-deb.sh',\n\t\t\t\t'build-linux-rpm.sh',\n\t\t\t\t'build-linux-appimage.sh',\n\t\t\t\t'build-linux-flatpak.sh',\n\t\t\t\t'build-linux-bundle-archive.sh',\n\t\t\t\t'build-linux-native-output.sh',\n\t\t\t\t'build-proxy-relay.sh',\n\t\t\t\t'write_build_stamp.sh'",
-		"new": "\t\t\t\t'linux/build-linux-deb.sh',\n\t\t\t\t'linux/build-linux-rpm.sh',\n\t\t\t\t'linux/appimage/build-linux-appimage.sh',\n\t\t\t\t'linux/build-linux-flatpak.sh',\n\t\t\t\t'linux/build-linux-bundle-archive.sh',\n\t\t\t\t'linux/build-linux-native-output.sh',\n\t\t\t\t'release/build-proxy-relay.sh',\n\t\t\t\t'release/write_build_stamp.sh'"
-	},
-	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\t\tconst probe = path.join(checkout, 'tools/build', `probe-${filename}`);",
-		"new": "\t\t\t\tconst probe = path.join(\n\t\t\t\t\tcheckout,\n\t\t\t\t\t'tools/build',\n\t\t\t\t\tpath.dirname(filename),\n\t\t\t\t\t`probe-${path.basename(filename)}`\n\t\t\t\t);"
-	},
-	{
 		"file": "tools/test/test-linux-tray-icon-assets.cjs",
 		"old": "\t\t\trepoPaths.abs('tools.build', `build-linux-${format}.sh`),",
 		"new": "\t\t\trepoPaths.abs(\n\t\t\t\t'tools.build',\n\t\t\t\t`linux/${format === 'appimage' ? 'appimage/' : ''}build-linux-${format}.sh`\n\t\t\t),"
-	},
-	{
-		"file": "tools/test/test-packaging-paths-exist.cjs",
-		"old": "const MANAGED_BUILDER = 'build_macos_app.sh';",
-		"new": "const MANAGED_BUILDER = 'macos/build_macos_app.sh';"
-	},
-	{
-		"file": "tools/test/test-packaging-paths-exist.cjs",
-		"old": "const scripts = fs.readdirSync(BUILD_DIR).filter((f) => f.endsWith('.sh'));",
-		"new": "const scripts = fs\n\t.readdirSync(BUILD_DIR, { recursive: true })\n\t.map((file) => file.split(path.sep).join('/'))\n\t.filter((f) => f.endsWith('.sh'));"
-	},
-	{
-		"file": "tools/test/test-packaging-paths-exist.cjs",
-		"old": "\t\t\tif (name === path.basename(BUILDER) && line.trim() === DEFAULT_OUTPUT) {",
-		"new": "\t\t\tif (BUILDER.endsWith(`/${name}`) && line.trim() === DEFAULT_OUTPUT) {"
 	},
 	{
 		"file": "tools/test/test-updater-constants-single-source.cjs",
@@ -268,5 +238,275 @@
 		"file": "tools/test/test-windows-builder-boundaries.cjs",
 		"old": "const builders = fs.readdirSync(BUILD_DIR).filter((name) => name.endsWith('.ps1'));",
 		"new": "const builders = fs\n\t.readdirSync(BUILD_DIR, { recursive: true })\n\t.map((file) => file.split(path.sep).join('/'))\n\t.filter((name) => name.endsWith('.ps1'));"
+	},
+	{
+		"file": ".github/workflows/publish-remap-runtime.yml",
+		"old": "          sys.path.insert(0, \"tools/build\")",
+		"new": "          sys.path.insert(0, \"tools/build/remap-runtime/artifact\")"
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/distro/e2e_install.sh",
+		"old": "mkdir -p \"${E2E_HOME}/ergopti/tools/build\"\ncp \"${SRC}/tools/build/linux/build-linux-native-output.sh\" \"${E2E_HOME}/ergopti/tools/build/\"",
+		"new": "mkdir -p \"${E2E_HOME}/ergopti/tools/build/linux\"\ncp \"${SRC}/tools/build/linux/build-linux-native-output.sh\" \"${E2E_HOME}/ergopti/tools/build/linux/\""
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh",
+		"old": "mkdir -p \"${PHYS_HOME}/ergopti/${TREES%/*}\" \"${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}\" \"${PHYS_HOME}/ergopti/tools/build\"",
+		"new": "mkdir -p \"${PHYS_HOME}/ergopti/${TREES%/*}\" \"${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}\" \"${PHYS_HOME}/ergopti/tools/build/linux\""
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/hardware/layouts/phys_live_guest.sh",
+		"old": "cp \"${SRC}/tools/build/linux/build-linux-native-output.sh\" \"${PHYS_HOME}/ergopti/tools/build/\"",
+		"new": "cp \"${SRC}/tools/build/linux/build-linux-native-output.sh\" \"${PHYS_HOME}/ergopti/tools/build/linux/\""
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/hardware/layouts/phys_reinstall_guest.sh",
+		"old": "\tmkdir -p \"${PHYS_HOME}/ergopti/${TREES%/*}\" \"${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}\" \"${PHYS_HOME}/ergopti/tools/build\"",
+		"new": "\tmkdir -p \"${PHYS_HOME}/ergopti/${TREES%/*}\" \"${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}\" \"${PHYS_HOME}/ergopti/tools/build/linux\""
+	},
+	{
+		"file": "apps/ergoptia/src/linux/tests/hardware/layouts/phys_reinstall_guest.sh",
+		"old": "\tcp \"$1/tools/build/linux/build-linux-native-output.sh\" \"${PHYS_HOME}/ergopti/tools/build/\"",
+		"new": "\tcp \"$1/tools/build/linux/build-linux-native-output.sh\" \"${PHYS_HOME}/ergopti/tools/build/linux/\""
+	},
+	{
+		"file": "tools/build/remap-runtime/product/owned_runtime_product_build.py",
+		"old": "                    str(repository / \"tools/build\"),",
+		"new": "                    str(repository / \"tools/build/remap-runtime/publisher\"),"
+	},
+	{
+		"file": "tools/build/remap-runtime/product/tests/owned_runtime_product_build_test.py",
+		"old": "                [str(self.root / \"hs-lua-headers\"), str(self.root / \"tools/build\")],",
+		"new": "                [\n                    str(self.root / \"hs-lua-headers\"),\n                    str(self.root / \"tools/build/remap-runtime/publisher\"),\n                ],"
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/remap_runtime_idle_test.py",
+		"old": "                str(BUILD),",
+		"new": "                str(BUILD / \"remap-runtime\"),"
+	},
+	{
+		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
+		"old": "\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs'",
+		"new": "\t\t\t\t'../../../lib/paths.cjs',\n\t\t\t\t'../../../lib/host/owned-descriptor-read.cjs'"
+	},
+	{
+		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
+		"old": "\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/product/identifiers.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs',\n\t\t\t\t'./release-minimum-system.cjs'",
+		"new": "\t\t\t\t'../../../lib/paths.cjs',\n\t\t\t\t'../../../lib/product/identifiers.cjs',\n\t\t\t\t'../../../lib/host/owned-descriptor-read.cjs',\n\t\t\t\t'../../release/release-minimum-system.cjs'"
+	},
+	{
+		"file": "tools/test/test-karabiner-package-manifest.cjs",
+		"old": "\t['-m', 'unittest', 'discover', '-s', 'tools/build', '-p', 'karabiner_*_test.py'],",
+		"new": "\t['-m', 'unittest', 'discover', '-s', 'tools/build/macos', '-p', 'karabiner_*_test.py'],"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst call = script.indexOf('if ! python3 \"${SCRIPT_DIR}/check_layout_extension_payload.py\"');",
+		"new": "\tconst call = script.indexOf(\n\t\t'if ! python3 \"${SCRIPT_DIR}/../release/check_layout_extension_payload.py\"'\n\t);"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');",
+		"new": "\tconst builder = (name) => fs.readFileSync(path.join(ROOT, 'tools', 'build', name), 'utf8');"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tfor (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {",
+		"new": "\tfor (const name of ['macos/build_macos_app.sh', 'linux/build-linux-driver.sh']) {"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst { exclude } = JSON.parse(builder('windows_bundle_manifest.json'));",
+		"new": "\tconst { exclude } = JSON.parse(builder('windows/windows_bundle_manifest.json'));"
+	},
+	{
+		"file": "tools/test/test-linux-appimage-portability.cjs",
+		"old": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/check-elf-glibc-ceiling\\.cjs\" \"\\$APPDIR\"\\n/);",
+		"new": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/\\.\\.\\/check-elf-glibc-ceiling\\.cjs\" \"\\$APPDIR\"\\n/);"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tconst scripts = path.join(scratch, 'scripts');",
+		"new": "\tconst scripts = path.join(scratch, 'tools/linux');"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tfs.mkdirSync(scripts);",
+		"new": "\tconst release = path.join(scratch, 'tools/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
+		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
+	},
+	{
+		"file": "tools/test/test-linux-ci-evidence.cjs",
+		"old": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build/linux'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-linux-dev-script.cjs",
+		"old": "\tfs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(clone, 'tools/build/linux'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-linux-elf-needed-closure.cjs",
+		"old": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/check-elf-needed-closure\\.cjs\" \"\\$APPDIR\"\\n/);",
+		"new": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/\\.\\.\\/check-elf-needed-closure\\.cjs\" \"\\$APPDIR\"\\n/);"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tconst scripts = path.join(scratch, 'scripts');",
+		"new": "\tconst scripts = path.join(scratch, 'tools/linux');"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tfs.mkdirSync(scripts);",
+		"new": "\tconst release = path.join(scratch, 'tools/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
+		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
+	},
+	{
+		"file": "tools/test/test-linux-nix-native.cjs",
+		"old": "\t\tsource.includes(\n\t\t\t\"owner: path.join(snapshot, 'tools/build/linux/network-runtime/stage-linux-network-runtime.py')\"",
+		"new": "\t\t/owner: path\\.join\\(\\s*snapshot,\\s*'tools\\/build\\/linux\\/network-runtime\\/stage-linux-network-runtime\\.py'\\s*\\)/.test(\n\t\t\tsource"
+	},
+	{
+		"file": "tools/test/test-linux-package-layout.cjs",
+		"old": "\t'node \"${SCRIPT_DIR}/copy-tracked-tree.cjs\" \"${REPO_ROOT}\" \"$src\" \"$dst\" \"$@\"',",
+		"new": "\t'node \"${SCRIPT_DIR}/../mounts/copy-tracked-tree.cjs\" \"${REPO_ROOT}\" \"$src\" \"$dst\" \"$@\"',"
+	},
+	{
+		"file": "tools/test/test-linux-package-setup.cjs",
+		"old": "\t\tconst builder = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${kind}.sh`), 'utf8');",
+		"new": "\t\tconst builder = fs.readFileSync(\n\t\t\tpath.join(ROOT, `tools/build/linux/build-linux-${kind}.sh`),\n\t\t\t'utf8'\n\t\t);"
+	},
+	{
+		"file": "tools/test/test-linux-portable-network-runtime.cjs",
+		"old": "\t\t\t'python3 \"$SCRIPT_DIR/stage-linux-network-runtime.py\"',",
+		"new": "\t\t\t'python3 \"$SCRIPT_DIR/../network-runtime/stage-linux-network-runtime.py\"',"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);",
+		"new": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfor (const folder of ['linux/appimage', 'release'])\n\t\t\t\tfs.mkdirSync(path.join(checkout, 'tools/build', folder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\t'build-linux-deb.sh',\n\t\t\t\t'build-linux-rpm.sh',\n\t\t\t\t'build-linux-appimage.sh',\n\t\t\t\t'build-linux-flatpak.sh',\n\t\t\t\t'build-linux-bundle-archive.sh',\n\t\t\t\t'build-linux-native-output.sh',\n\t\t\t\t'build-proxy-relay.sh',\n\t\t\t\t'write_build_stamp.sh'",
+		"new": "\t\t\t\t'linux/build-linux-deb.sh',\n\t\t\t\t'linux/build-linux-rpm.sh',\n\t\t\t\t'linux/appimage/build-linux-appimage.sh',\n\t\t\t\t'linux/build-linux-flatpak.sh',\n\t\t\t\t'linux/build-linux-bundle-archive.sh',\n\t\t\t\t'linux/build-linux-native-output.sh',\n\t\t\t\t'release/build-proxy-relay.sh',\n\t\t\t\t'release/write_build_stamp.sh'"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\tconst probe = path.join(checkout, 'tools/build', `probe-${filename}`);",
+		"new": "\t\t\t\tconst probe = path.join(\n\t\t\t\t\tcheckout,\n\t\t\t\t\t'tools/build',\n\t\t\t\t\tpath.dirname(filename),\n\t\t\t\t\t`probe-${path.basename(filename)}`\n\t\t\t\t);"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build'))],",
+		"new": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build/linux'))],"
+	},
+	{
+		"file": "tools/test/test-macos-build-scripts-bash32.cjs",
+		"old": "\tconst named = [...entry.matchAll(/tools\\/build\\/[A-Za-z0-9_.-]+\\.sh/g)].map((m) => m[0]);",
+		"new": "\tconst named = [...entry.matchAll(/tools\\/build\\/[A-Za-z0-9_./-]+\\.sh/g)].map((m) => m[0]);"
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "\tfs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "app=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)/build/macos/Ergoptia.app\"",
+		"new": "app=\"$(cd \"$(dirname \"$0\")/../../..\" && pwd)/build/macos/Ergoptia.app\""
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "printf '%s' \"$(cd \"$(dirname \"$0\")/../..\" && pwd)\" > \"$app/Contents/Info.plist\"\\n`",
+		"new": "printf '%s' \"$(cd \"$(dirname \"$0\")/../../..\" && pwd)\" > \"$app/Contents/Info.plist\"\\n`"
+	},
+	{
+		"file": "tools/test/test-macos-engine-folder-native-copies.cjs",
+		"old": "const READER = path.join(BUILD, 'remap_runtime_engine_folders.py');",
+		"new": "const READER = path.join(BUILD, 'remap-runtime/artifact/remap_runtime_engine_folders.py');"
+	},
+	{
+		"file": "tools/test/test-macos-field-run-contract.cjs",
+		"old": "\tfs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-macos-launcher-universal.cjs",
+		"old": "\t\tfs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });",
+		"new": "\t\tfs.mkdirSync(path.join(fixture, 'tools/build/release'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-macos-sparkle-feed.cjs",
+		"old": "\t\t.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR=\"$REPO_ROOT/tools/build\"')",
+		"new": "\t\t.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR=\"$REPO_ROOT/tools/build/macos\"')"
+	},
+	{
+		"file": "tools/test/test-macos-stable-signing-identity.cjs",
+		"old": "\t\t\t\t\t'repo/tools/build/macos-release-archives.cjs'",
+		"new": "\t\t\t\t\t'repo/tools/build/macos/release/macos-release-archives.cjs'"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\tfs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });",
+		"new": "\t\tfs.cpSync(SHARED, path.join(fixture, 'apps/ergoptia/src/_shared'), { recursive: true });\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-menu-manifest.cjs",
+		"old": "\t\t});\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });",
+		"new": "\t\t});\n\t\tfs.mkdirSync(path.join(fixture, 'tools/build/generators'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-native-missing-acl-is-empty.cjs",
+		"old": "\t\tfs.readFileSync(path.join(BUILD, name), 'utf8'),",
+		"new": "\t\tfs.readFileSync(path.join(BUILD, 'remap-runtime', 'publisher', name), 'utf8'),"
+	},
+	{
+		"file": "tools/test/test-package-builds-stamp-commit.cjs",
+		"old": "const PACKAGERS = ['deb', 'rpm', 'appimage', 'flatpak'].map(\n\t(kind) => `tools/build/build-linux-${kind}.sh`",
+		"new": "const PACKAGERS = ['deb', 'rpm', 'appimage/appimage', 'flatpak'].map(\n\t(kind) => `tools/build/linux/${kind.replace(/[^/]+$/, 'build-linux-$&.sh')}`"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "const MANAGED_BUILDER = 'build_macos_app.sh';",
+		"new": "const MANAGED_BUILDER = 'macos/build_macos_app.sh';"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "const scripts = fs.readdirSync(BUILD_DIR).filter((f) => f.endsWith('.sh'));",
+		"new": "const scripts = fs\n\t.readdirSync(BUILD_DIR, { recursive: true })\n\t.map((file) => file.split(path.sep).join('/'))\n\t.filter((f) => f.endsWith('.sh'));"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "\t\t\tif (NOT_STATIC.test(rel)) continue;",
+		"new": "\t\t\tif (NOT_STATIC.test(rel)) continue;\n\t\t\t// The folders of tools/build carry the names of the trees: a build tool is no source.\n\t\t\tif (line.slice(0, m.index + m[0].length - rel.length).endsWith('tools/build/')) continue;"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "\t\t\tif (name === path.basename(BUILDER) && line.trim() === DEFAULT_OUTPUT) {",
+		"new": "\t\t\tif (BUILDER.endsWith(`/${name}`) && line.trim() === DEFAULT_OUTPUT) {"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "\t\t\tif (\n\t\t\t\tname === path.basename(DRIVER) &&\n\t\t\t\trel === OUTPUT &&",
+		"new": "\t\t\tif (\n\t\t\t\tDRIVER.endsWith(`/${name}`) &&\n\t\t\t\trel === OUTPUT &&"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "\t\t\tif (\n\t\t\t\tname === path.basename(DRIVER) &&\n\t\t\t\trel === RELAY_OUTPUT &&",
+		"new": "\t\t\tif (\n\t\t\t\tDRIVER.endsWith(`/${name}`) &&\n\t\t\t\trel === RELAY_OUTPUT &&"
+	},
+	{
+		"file": "tools/test/test-release-packaging-workflow.cjs",
+		"old": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, name);",
+		"new": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, 'macos', 'release', name);"
 	}
 ]
