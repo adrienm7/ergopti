@@ -1282,6 +1282,30 @@
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
 			"repro": "npm run test:app-layout-vectors"
+		},
+		{
+			"id": "windows-key-combination-receivers",
+			"ordinal": 1325,
+			"name": "the supplemental Windows key combination probe accepts whole, ordered and retained observations only",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-receivers.cjs"],
+			"repro": "npm run test:windows-key-combination-receivers"
+		},
+		{
+			"id": "windows-key-combination-publisher",
+			"ordinal": 1326,
+			"name": "the supplemental Windows key combination probe accepts only the PAC helper its lane published",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-publisher.cjs"],
+			"repro": "npm run test:windows-key-combination-publisher"
+		},
+		{
+			"id": "windows-key-combination-command",
+			"ordinal": 1327,
+			"name": "the supplemental Windows key combination probe runs whole on a planted runtime and says why it refuses",
+			"cmd": "node",
+			"args": ["tools/test/test-windows-key-combination-command.cjs"],
+			"repro": "npm run test:windows-key-combination-command"
 		}
 	]
 }

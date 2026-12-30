@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2275,
-		"total": 10676,
-		"app": 10111,
+		"files": 2274,
+		"total": 10666,
+		"app": 10101,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -6865,9 +6865,6 @@
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
 			"app": 5
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"app": 10
 		},
 		"tools/test/test-windows-keyboard-layout-codegen.cjs": {
 			"app": 2

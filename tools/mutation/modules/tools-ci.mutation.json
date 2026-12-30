@@ -99,6 +99,9 @@
 				"{tools.test}/test-ci-av-surface-limits.cjs",
 				"{tools.test}/test-ci-changesets-command.cjs",
 				"{tools.test}/test-finished-branches.cjs",
+				"{tools.test}/test-windows-key-combination-receivers.cjs",
+				"{tools.test}/test-windows-key-combination-publisher.cjs",
+				"{tools.test}/test-windows-key-combination-command.cjs",
 				"{tools.test}/test-ci-rerun-limits.cjs",
 				"{tools.test}/test-ci-advisories.cjs",
 				"{tools.test}/test-ci-stable-signing-publication.cjs",
@@ -1973,6 +1976,159 @@
 			"original": ">=",
 			"replacement": ">",
 			"reason": "APP ends with a slash and a name namesOf gives never does, and each is a start of the same path, so none is exactly as long as APP."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "status: 'UNRUN',",
+			"original": "'UNRUN'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "The run always ends as PASS or FAIL before its receipt is written or printed."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "clearTimeout(disposalAlarm);",
+			"original": "clearTimeout(disposalAlarm)",
+			"replacement": "void 0",
+			"reason": "Left alone, the timer rejects a promise already settled, and the script exits by itself."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(entry.disposed, `${mode}: missing native exit receipt`);",
+			"original": "demand(entry.disposed, `${mode}: missing native exit receipt`)",
+			"replacement": "void 0",
+			"reason": "The promise before it resolves only once « close » marked the child as disposed; any other end was thrown above."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(entry.disposed, `${mode}: missing native exit receipt`);",
+			"original": "`${mode}: missing native exit receipt`",
+			"replacement": "``",
+			"reason": "The refusal cannot happen: only « close », which marks the child as disposed, gets here."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "return entry.tap_present ? fs.readFileSync(tap, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A child without its TAP is refused for its missing receipts before the text is read."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "Buffer.from(canonicalText, 'utf8').equals(canonical),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "toString takes an empty encoding as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "? new RegExp(`^# duration_ms ${Math.floor((index - 1) / 3) + 1} \\\\d+(?:\\\\.\\\\d+)?$`).test(",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The index of a time line is a multiple of three, and one or two less gives the same third."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.')",
+			"replacement": "void 0",
+			"reason": "Every path read is written in this script and holds no empty, « . » or « .. » piece, so the refusal cannot happen."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Every path read is written in this script and holds no empty, « . » or « .. » piece, so the refusal cannot happen."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Every piece differs from the three refused names, so each comparison is true and either operator gives true."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "'.'",
+			"replacement": "''",
+			"reason": "Every path read is written in this script and holds no empty, « . » or « .. » piece, so the refusal cannot happen."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Every piece differs from the three refused names, so each comparison is true and either operator gives true."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "'..'",
+			"replacement": "''",
+			"reason": "Every path read is written in this script and holds no empty, « . » or « .. » piece, so the refusal cannot happen."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(piece !== '' && piece !== '.' && piece !== '..', 'Unsafe PAC receipt path.');",
+			"original": "'Unsafe PAC receipt path.'",
+			"replacement": "''",
+			"reason": "Every path read is written in this script and holds no empty, « . » or « .. » piece, so the refusal cannot happen."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(path.isAbsolute(process.env.RUNNER_TEMP || ''), 'RUNNER_TEMP must be absolute.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is an absolute path, so an unset folder is refused with the same words."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "demand(/^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ID || ''), 'Actual CI run ID is missing.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a number, so an unset run is refused with the same words."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "/^[1-9][0-9]*$/.test(process.env.GITHUB_RUN_ATTEMPT || ''),",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is a number, so an unset attempt is refused with the same words."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "const gitEnv = { ...process.env, GIT_OPTIONAL_LOCKS: '0' };",
+			"original": "'0'",
+			"replacement": "''",
+			"reason": "git rev-parse takes no optional lock, whatever the variable says."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "status: 'UNRUN',",
+			"original": "'UNRUN'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The loop right after gives each cohort PASS or FAIL before the receipt is written."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' },",
+			"original": "'0'",
+			"replacement": "''",
+			"reason": "git rev-parse takes no optional lock, whatever the variable says."
+		},
+		{
+			"file": "{tools}/ci/windows/run-windows-key-combination-cohorts.cjs",
+			"source": "if (!receipt.native_children_retired) receipt.status = 'FAIL';",
+			"original": "!receipt.native_children_retired",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A child still running has already failed its cohort, and the whole run with it."
 		}
 	]
 }
