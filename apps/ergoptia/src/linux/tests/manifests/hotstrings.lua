@@ -34,6 +34,7 @@ return {
 	"tests.unit.settings.preferences.test_hotstring_preference_reading",
 	"tests.unit.settings.preferences.test_hotstring_preference_writes",
 	"tests.unit.settings.preferences.test_legacy_hotstring_refusals",
+	"tests.unit.hotstrings.engine.engine.test_shared_last_letters",
 	"tests.unit.hotstrings.engine.engine.test_engine_wrapper",
 	"tests.unit.hotstrings.engine.engine.test_repeat_key_refusals",
 	"tests.unit.hotstrings.engine.catalogue.test_personal_info_fields_loading",
