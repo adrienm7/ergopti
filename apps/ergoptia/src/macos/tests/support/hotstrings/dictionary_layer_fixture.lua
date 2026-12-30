@@ -54,7 +54,7 @@ local function new_layer()
 	local logger, lines = Recorder.logger()
 	local world = {
 		lines = lines, calls = {}, timers = {}, armed = true, constants = "constants text", watcher_absent = false,
-		front = { true, "com.example.Notes", "Notes" }, typed = { "en" }, defaults = {},
+		front = { true, "com.example.Notes", "Notes" }, typed = { "en" }, defaults = {}, filter = { source = "filter" },
 	}
 	for key, value in pairs(DEFAULTS) do world.defaults[key] = value end
 	local calls = world.calls
@@ -119,7 +119,7 @@ local function new_layer()
 		["hotstrings.engine.language_conflicts"] = {
 			languages_for = function(...) record(calls, "languages_for", ...); return world.typed, true end,
 		},
-		["hotstrings.engine.expander.language_filter"] = { settings = function() return { source = "filter" } end },
+		["hotstrings.engine.expander.language_filter"] = { settings = function() return world.filter end },
 		["menu.engine.manifest_reader"] = {
 			default_for = function(path) return world.defaults[path:match("^hotstrings%.dictionary%.([%w_]+)$")] end,
 		},

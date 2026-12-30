@@ -381,7 +381,7 @@ BundledApp_ParseArguments(Args) {
 
 /**
  * Runs a bundled app, then leaves the process.
- * @param {String} SharedDir The _shared folder.
+ * @param {String} SharedDir The common folder.
  */
 BundledApp_Main(SharedDir) {
 	Options := BundledApp_ParseArguments(A_Args)

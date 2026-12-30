@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Dates
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/datetime.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/datetime.lua: the
 ; civil-time arithmetic and formatting behind the `date`, `time`, `datetime`,
 ; `weekday`, `week` and related template variables. The driver supplies the
 ; local wall clock once (env.Now); offsets such as `+7d` or `-1m`, ISO weeks,

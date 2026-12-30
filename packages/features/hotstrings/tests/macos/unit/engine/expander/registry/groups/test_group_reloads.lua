@@ -12,6 +12,8 @@ local world = require("tests.support.hotstrings.worlds.registry_groups_world")
 
 local BUNDLED, EXTENSION = "/bundled/a.toml", "/ext/a.toml"
 local PERSONAL = "personal-file:6d696e652e746f6d6c"
+--- The two sections category "a" takes from the extension file.
+local SOURCES = { { path = EXTENSION, sections = { "bound", "added" } } }
 
 local function case(name, body, options)
 	helpers.it(name, function() world.with(options, body) end)
@@ -54,6 +56,19 @@ helpers.describe("Lua mapping files", function()
 		_G.__registry_world = nil
 	end)
 
+	case("a reload keeps its group's order and the next new group still comes after every other", function(w)
+		_G.__registry_world = w.registry
+		with_lua_file("__registry_world.add('lua', 'L', { is_case_sensitive = true })\n", function(path)
+			for _, name in ipairs({ "luaa", "luab", "luaa", "luac" }) do
+				helpers.assert_eq(w.groups.load_file(name, path), true, name)
+			end
+		end)
+		_G.__registry_world = nil
+		local orders = {}
+		for _, name in ipairs({ "luaa", "luab", "luac" }) do orders[#orders + 1] = w.state.groups[name].group_order end
+		helpers.assert_eq(orders, { 1, 2, 3 })
+	end)
+
 	case("a file that raises leaves no group behind", function(w)
 		with_lua_file("error('broken')", function(path)
 			helpers.assert_eq(w.groups.load_file("luag", path), false)
@@ -80,6 +95,15 @@ helpers.describe("TOML groups: reload and reroute", function()
 		package.loaded["core.logger.engine.logger"].debug = function() error("cannot disable") end
 		helpers.assert_eq(w.groups.reload_toml("a", BUNDLED), false)
 		helpers.assert_eq(w.logged("could not be disabled before its reload."), 1)
+	end)
+
+	case("lists the enabled TOML groups by name", function(w)
+		rules(w, BUNDLED, "one", "old")
+		local names = { "kilo", "alpha", "juliet", "bravo", "india", "charlie", "hotel", "delta", "golf", "echo" }
+		for _, name in ipairs(names) do helpers.assert_eq(w.groups.load_toml(name, BUNDLED), true, name) end
+		w.groups.disable_group("golf")
+		helpers.assert_eq(w.groups.list_toml_groups(),
+			{ "alpha", "bravo", "charlie", "delta", "echo", "hotel", "india", "juliet", "kilo" })
 	end)
 
 	case("a disabled group records its new route without loading it", function(w)
@@ -118,8 +142,6 @@ helpers.describe("TOML groups: reload and reroute", function()
 end)
 
 helpers.describe("TOML groups: sections bound to other files", function()
-	local SOURCES = { { path = EXTENSION, sections = { "bound", "added" } } }
-
 	case("bound sections, their metadata and delays come from the other file", function(w)
 		w.file(BUNDLED, { "bound", "own" }, {
 			bound = { entries = { { trigger = "old", output = "OLD" } } },
@@ -131,6 +153,11 @@ helpers.describe("TOML groups: sections bound to other files", function()
 			added = { entries = { { trigger = "add", output = "ADD" } } },
 		}, { description = "Extension", section_delays = { added = 0.5 }, sections = { added = { priority = 9 } } })
 		helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), true)
+		local errors = 0
+		for _, line in ipairs(w.lines) do
+			if line:sub(1, 6) == "error " then errors = errors + 1 end
+		end
+		helpers.assert_eq(errors, 0, table.concat(w.lines, " | "))
 		local listed = w.state.groups.a.sections
 		helpers.assert_eq(listed[1].name .. listed[2].name .. listed[3].name, "boundownadded")
 		helpers.assert_eq(#listed, 3)
@@ -154,15 +181,41 @@ helpers.describe("TOML groups: sections bound to other files", function()
 		helpers.assert_eq(w.live().new.repl, "NEW")
 	end)
 
-	for label, extension in pairs({ unreadable = "throw", partial = "partial", absent = false }) do
-		case("a bound file that is " .. label .. " refuses the whole category", function(w)
+	case("a file that lists its order in its metadata alone keeps that order around a bound section", function(w)
+		w.file(BUNDLED, {}, {
+			own = { entries = { { trigger = "own", output = "OWN" } } },
+			bound = { entries = { { trigger = "old", output = "OLD" } } },
+		}, { sections_order = { "own", "bound" } })
+		rules(w, EXTENSION, "bound", "new")
+		helpers.assert_eq(w.groups.load_toml("a", BUNDLED, { { path = EXTENSION, sections = { "bound" } } }), true)
+		local names = {}
+		for _, section in ipairs(w.state.groups.a.sections) do names[#names + 1] = section.name end
+		helpers.assert_eq(names, { "own", "bound" })
+		helpers.assert_eq(w.live().own.repl, "OWN")
+		helpers.assert_eq(w.live().new.repl, "NEW")
+	end)
+end)
+
+helpers.describe("TOML groups: a bound file that cannot serve its sections", function()
+	for label, extension in pairs({ unreadable = "throw", partial = "partial" }) do
+		case("a bound file that is " .. label .. " keeps the category's own section", function(w)
 			rules(w, BUNDLED, "bound", "old")
-			w.files[EXTENSION] = extension or nil
-			helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), false)
+			w.files[EXTENSION] = extension
+			helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), true)
 			helpers.assert_eq(w.logged("cannot parse the bound file '" .. EXTENSION .. "'"), 1)
-			helpers.assert_nil(w.groups.list_groups().a)
+			helpers.assert_eq(w.live().old.repl, "OLD")
 		end)
 	end
+
+	case("a bound file that is absent refuses the whole category", function(w)
+		rules(w, BUNDLED, "bound", "old")
+		w.files[EXTENSION] = nil
+		helpers.assert_eq(w.groups.load_toml("a", BUNDLED, SOURCES), false)
+		helpers.assert_eq(w.logged("cannot parse the bound file '" .. EXTENSION .. "'"), 1)
+		helpers.assert_eq(w.logged("cannot take its bound sections: cannot parse the bound file '"
+			.. EXTENSION .. "': the file is missing."), 1)
+		helpers.assert_nil(w.groups.list_groups().a)
+	end)
 
 	case("a bound file without the section refuses the whole category", function(w)
 		rules(w, BUNDLED, "bound", "old")

@@ -3,12 +3,12 @@
 ; ==============================================================================
 ; MODULE: User Workflow Model (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/shortcuts/engine/workflows/model.lua: the
+; The AutoHotkey port of common/shortcuts/engine/workflows/model.lua: the
 ; check of a user workflow file against
-; _shared/shortcuts/data/workflows/steps.json, the placeholder expansion of
+; common/shortcuts/data/workflows/steps.json, the placeholder expansion of
 ; step texts, the digest a shell approval is bound to and the JSON writer of a
-; checked document. The canonical JS check (_shared/ui/workflow_model.js) and
-; the Lua model replay the same _shared/tests/corpus/workflows/ vectors.
+; checked document. The canonical JS check (common/ui/workflow_model.js) and
+; the Lua model replay the same common/tests/corpus/workflows/ vectors.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One deterministic order: a Map enumerates its string keys in ordinal
@@ -71,7 +71,7 @@ class WorkflowRefusal extends Error {
 ; ===================================
 ; ===================================
 
-; @returns {String} Where the catalogue lives under _shared/.
+; @returns {String} Where the catalogue lives under common/.
 WorkflowCataloguePath() {
 	return "shortcuts\data\workflows\steps.json"
 }

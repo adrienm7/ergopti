@@ -1252,7 +1252,8 @@ TOML_RenderKey(k) {
 		; Bare key: only A-Z / a-z / 0-9 / _ / -. Otherwise quote. Asked first: such
 		; a key is ASCII, so it holds none of the scalars refused below, and a full
 		; save renders some seven thousand keys, nearly all of them bare.
-		if RegExMatch(k, "^[A-Za-z0-9_\-]+$")
+		; « \z » and not « $ », which also matches before a line break that ends the key.
+		if RegExMatch(k, "^[A-Za-z0-9_\-]+\z")
 				return k
 		if k is String
 				SourceTextRequireUnicodeScalars(StrPtr(k), 0, StrLen(k))

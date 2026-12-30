@@ -616,7 +616,8 @@ function M.restore_owned(owner, receipt)
 		if next(record.changed) ~= nil or record.attempt ~= nil then record.pending, gate.debt = true, record end
 		if not owned_backup_settled(record) or not owned_native_attempt_settled(record) then return false end
 		if not record.used or (next(record.changed) == nil and record.attempt == nil) then
-			record.restored, record.pending, gate.debt = true, false, nil; return true
+			-- Not marked restored: this receipt may still publish, and that would need its undo.
+			record.pending, gate.debt = false, nil; return true
 		end
 		if not owned_native_current(record, owned_native_cells(record.keys)) then return false end
 		for _, key in ipairs(record.keys) do

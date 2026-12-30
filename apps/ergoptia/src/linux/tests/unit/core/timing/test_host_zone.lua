@@ -51,6 +51,13 @@ helpers.describe("the host time zone adapter", function()
 		end)
 	end
 
+	helpers.it("gives an instant back from its fields in this machine's own zone", function()
+		local Zone = require("core.timing.host_zone")
+		for _, reading in ipairs(READINGS) do
+			helpers.assert_eq(Zone.local_epoch(Zone.local_fields(reading.seconds)), reading.seconds, reading.name)
+		end
+	end)
+
 	helpers.it("ignores a daylight-saving flag left in the fields", function()
 		-- os.date's own table says isdst; in winter a true flag would shift the hour
 		helpers.assert_eq(in_paris("io.write(string.format('%d', Zone.local_epoch({ year = 2026, month = 1,"

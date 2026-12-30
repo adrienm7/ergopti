@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Window Title Caption Corpus Consumer (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/native_presentations/original_captions.json
+; Replays common/tests/corpus/native_presentations/original_captions.json
 ; through the generated WindowTitle composer. The corpus captured, before the
 ; shared title policy existed, the prefixed captions a native notice showed in
 ; every locale; Windows composes every native caption through WindowTitle, so

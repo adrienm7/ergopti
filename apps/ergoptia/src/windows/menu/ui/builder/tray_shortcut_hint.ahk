@@ -15,7 +15,7 @@
 
 #Requires AutoHotkey v2.0
 
-#Include %A_LineFile%\..\..\..\..\..\_shared\keyboard\engine\layers\script_chord_hint.ahk
+#Include %A_LineFile%\..\..\..\..\..\common\keyboard\engine\layers\script_chord_hint.ahk
 ; The live chords and whether they are read yet (the entry includes it too; an
 ; already included file is skipped).
 #Include %A_LineFile%\..\..\..\..\settings\engine\io.ahk
@@ -26,7 +26,7 @@
 ; the chords are not read yet (a tray staged before ReadScriptShortcutsConfig):
 ; the menu never depends on a chord store that has not loaded.
 ; @param Label {String} The row's caption.
-; @param Action {String} Its action id (_shared/shortcuts/data/actions/actions.toml).
+; @param Action {String} Its action id (common/shortcuts/data/actions/actions.toml).
 ; @return {String}
 ScriptShortcutTrayLabel(Label, Action) {
 	global SCRIPT_SHORTCUT_SLOTS, SCRIPT_SHORTCUT_LABELS

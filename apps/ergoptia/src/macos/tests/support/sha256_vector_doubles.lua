@@ -8,7 +8,7 @@
 --- hs.hash (a length-carrying byte API).
 ---
 --- FEATURES & RATIONALE:
---- 1. The vectors come from _shared/core/crypto/data/crypto/sha256_vectors.json, the corpus
+--- 1. The vectors come from common/core/crypto/data/crypto/sha256_vectors.json, the corpus
 ---    the Linux suites also replay, so no digest is computed by the code under
 ---    test or by a second Lua implementation.
 --- 2. The shell double keeps the C-string boundary: popen(3) receives a char *

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/personal_features.lua
+--- common/shortcuts/engine/personal_features.lua
 
 --- ==============================================================================
 --- MODULE: Personal Features Registry — Shared Lua Implementation

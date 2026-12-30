@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Key Names Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/platform/keycodes_key_names_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/platform/keycodes_key_names_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

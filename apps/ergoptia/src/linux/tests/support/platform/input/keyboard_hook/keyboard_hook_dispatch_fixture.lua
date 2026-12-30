@@ -18,13 +18,17 @@ local M = {}
 local HOOK, READER, WRITER = "platform.input.keyboard_hook", "platform.input.evdev_reader", "platform.input.uinput_writer"
 local XKB, FINDER, ISSUER = "layouts.adapters.xkb_capture", "hotstrings.engine.device_finder", "keyboard.engine.keys.combination_engine"
 local CLOCK, LOGGER, PERF = "core.logger.engine.monotonic", "core.logger.engine.shim", "core.logger.engine.perf_counters"
-local FOCUS = "platform.focus.window_info"
-local REPLACED = { HOOK, READER, WRITER, XKB, FINDER, ISSUER, CLOCK, LOGGER, PERF, FOCUS }
+local FOCUS, TAKEN = "platform.focus.window_info", "platform.input.taken_presses"
+local REPLACED = { HOOK, READER, WRITER, XKB, FINDER, ISSUER, CLOCK, LOGGER, PERF, FOCUS, TAKEN }
 
 M.EV_SYN, M.EV_KEY, M.EV_REL, M.EV_ABS = 0, 1, 2, 3
 M.KEYBOARD, M.SECOND, M.MOUSE = "/dev/input/kb0", "/dev/input/kb1", "/dev/input/mouse0"
 M.KEYBOARD_SLOT, M.SECOND_SLOT = "keyboard:" .. M.KEYBOARD, "keyboard:" .. M.SECOND
 M.MOUSE_SLOT = "pointer:" .. M.MOUSE
+
+--- A home row whose A is Ctrl when held.
+M.HOME_ROW = { keys = { [30] = "ctrl" }, hands = {}, flow = {}, modifiers = { [42] = true }, escape = 1, tap_hold = true,
+	opposite_hand = false, hold_ms = 200, prior_idle_ms = 0, quick_tap_ms = 0, lone_tap_ms = 400 }
 
 -- What the fake layout types: { plain, shifted }.
 local TEXT = { [30] = { "a", "A" }, [31] = { "s", "S" }, [48] = { "b", "B" }, [2] = { "1", "!" }, [3] = { "2", "@" },
@@ -144,7 +148,7 @@ local function install(s, options)
 	package.loaded[ISSUER] = s.issuer
 	package.loaded[FOCUS] = { getFocused = function() return s.focused end }
 	-- The hook trusts only a reader its own load built.
-	package.loaded[READER], package.loaded[HOOK] = nil, nil
+	package.loaded[READER], package.loaded[HOOK], package.loaded[TAKEN] = options.warm_reader and reader or nil, nil, nil
 	package.preload[READER] = function() return reader end
 	s.writer = helpers.load_module(WRITER)
 	s.writer._set_backend(wire_backend(s))
@@ -246,7 +250,7 @@ local function close(s, saved, preloaded)
 end
 
 --- Runs `body(session)` with the hook capturing the scripted keyboard.
---- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, before?(s), idle? }
+--- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, warm_reader?, before?(s), idle? }
 ---   `start` adds or replaces start options (false removes a recorder), `idle`
 ---   leaves the hook stopped.
 --- @param body function

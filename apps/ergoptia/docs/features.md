@@ -666,7 +666,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 
@@ -1382,7 +1382,7 @@ Settings: Star key · When it glows · Slowness of the glow · Strength of the g
 
 ### The top bar
 
-Its buttons can be chosen, moved or hidden. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.
+Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.
 
 On at the start.
 

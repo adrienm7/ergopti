@@ -4,15 +4,15 @@
  * ==============================================================================
  * MODULE: Shared Hotstring Output Token Corpus Gate
  * DESCRIPTION:
- * Checks _shared/tests/corpus/hotstrings/output_token_vectors.json against a
+ * Checks common/tests/corpus/hotstrings/output_token_vectors.json against a
  * reference implementation of its documented rule over the vocabulary
- * _shared/shortcuts/data/actions/send_keys.json, checks that the tokens the editors
+ * common/shortcuts/data/actions/send_keys.json, checks that the tokens the editors
  * advertise are all in it, and checks that each driver suite replays the corpus.
  *
  * WHY:
  * The editor promised {Left} and the shipped magic-key pack holds {U+XXXX}, while
  * Windows and Linux typed both as text and macOS typed the second. The grammar is
- * implemented twice (_shared/platform/input, windows/settings/engine/send_input_parameter.ahk);
+ * implemented twice (common/platform/input, windows/settings/engine/send_input_parameter.ahk);
  * the corpus is what keeps them equal, and it pins nothing if no suite replays it.
  * ==============================================================================
  */
@@ -26,8 +26,8 @@ const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token_vectors.json'];
-const CORPUS = appPath('_shared', ...CORPUS_RELATIVE);
-const VOCABULARY = appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
+const CORPUS = appPath('common', ...CORPUS_RELATIVE);
+const VOCABULARY = appPath('common', 'shortcuts', 'data', 'actions', 'send_keys.json');
 
 const errors = [];
 let checks = 0;
@@ -130,7 +130,7 @@ for (const vector of corpus.vectors) {
 
 // What the shared editor's token palette offers is promised to the user, so each
 // one resolves and has a vector. Every driver shows this same page.
-const editor = fs.readFileSync(appPath('_shared', 'ui', 'hotstring_editor', 'script.js'), 'utf8');
+const editor = fs.readFileSync(appPath('common', 'ui', 'hotstring_editor', 'script.js'), 'utf8');
 const help = /const TOKEN_NAMES = \[([^\]]*)\]/.exec(editor);
 check(help !== null, 'the shared editor must still declare its TOKEN_NAMES palette');
 for (const name of help ? help[1].match(/[A-Za-z]+/g) : []) {
@@ -141,7 +141,7 @@ for (const name of help ? help[1].match(/[A-Za-z]+/g) : []) {
 
 // Every {U+XXXX} the shipped packs hold is a token of the grammar, not text.
 const magic = fs.readFileSync(
-	appPath('_shared', 'hotstrings', 'data', 'catalogue', 'magickey.toml'),
+	appPath('common', 'hotstrings', 'data', 'catalogue', 'magickey.toml'),
 	'utf8'
 );
 for (const match of magic.matchAll(/output = "(\{U\+[0-9A-Fa-f]+\})"/g)) {

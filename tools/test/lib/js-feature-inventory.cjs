@@ -12,6 +12,7 @@ const { createHash } = require('node:crypto');
 const HOST_PREREQUISITES = Object.freeze([
 	'7z',
 	'bzip2',
+	'cargo',
 	'cc',
 	'dpkg-deb',
 	'git-long-paths',

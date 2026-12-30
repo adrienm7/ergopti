@@ -32,7 +32,6 @@ const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { TREES_REL } = require('../lib/paths.cjs');
 // The shared build and publication actions the Linux lane and the release call.
 const ACTION = (name) => `${repoPaths.rel('github')}/actions/${name}/action.yml`;
 
@@ -285,7 +284,7 @@ for (const rel of ['tools/build/build-linux-deb.sh', 'tools/build/build-linux-rp
 }
 
 const NIX_FLAKE = 'tools/build/nix/flake.nix';
-if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/_shared/. $out/lib/ergopti/_shared/')) {
+if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/common/. $out/lib/ergopti/_shared/')) {
 	errors.push(
 		`${NIX_FLAKE}: the direct-source Nix path must copy the complete shared tree, including ui/.`
 	);
@@ -821,7 +820,7 @@ let installedFilesChecked = 0;
 for (const rel of PATH_NAMERS) {
 	for (const [, installed] of read(rel).matchAll(INSTALLED_FILE)) {
 		const source = installed.startsWith('_shared/')
-			? `${TREES_REL}/${installed}`
+			? repoPaths.rel('ergoptia.shared', installed.slice('_shared/'.length))
 			: `apps/ergoptia/src/linux/${installed.replace(/^linux\//, '')}`;
 		installedFilesChecked += 1;
 		if (!fs.existsSync(path.join(ROOT, source))) {

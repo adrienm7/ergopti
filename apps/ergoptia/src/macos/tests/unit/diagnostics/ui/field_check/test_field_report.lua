@@ -4,7 +4,7 @@
 --- MODULE: In-App Field Report (macOS)
 --- DESCRIPTION:
 --- Débogage's « Lancer le field report (tous les tests) » on macOS:
---- 1. the shared report's contract (_shared/tests/lua/diagnostics/field_report_contract.lua);
+--- 1. the shared report's contract (common/tests/lua/diagnostics/field_report_contract.lua);
 --- 2. the row stands just before Tests and the builder routes it;
 --- 3. a click hands the app's field run session its steps in-process and opens
 ---    the progress window, which follows each step and, when the run ends,

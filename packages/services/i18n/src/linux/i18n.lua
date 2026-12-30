@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Storage-backed: the active locale is saved to ~/.config/<app folder>/
 ---    storage.json on every change and loaded on init.
---- 2. Locale discovery: list_locales() scans _shared/core/i18n/data/locales/ for
+--- 2. Locale discovery: list_locales() scans common/core/i18n/data/locales/ for
 ---    available .json files so the language menu is always up-to-date.
 --- 3. Same surface as macOS: get(), get_locale(), set_locale().
 --- 4. Display provider passthrough: delegates to locale.set_display_provider().
@@ -80,7 +80,7 @@ function M.detect_system_locale(available, getenv)
 	for _, code in ipairs(available) do
 		if code == language then return code end
 	end
-	-- Declared once in _shared/core/text/data/identifiers.json (locales.system_fallback).
+	-- Declared once in common/core/text/data/identifiers.json (locales.system_fallback).
 	return require("core.text.engine.identifiers").locales.system_fallback
 end
 
@@ -94,7 +94,7 @@ end
 local UNRANKED = 9999
 
 --- Reads the canonical language order shared with the other drivers and the
---- site (_shared/core/i18n/data/locale_order.json) and returns a {code -> rank} map, or
+--- site (common/core/i18n/data/locale_order.json) and returns a {code -> rank} map, or
 --- nil if it can't be read/decoded — the caller then falls back to code order.
 --- @param order_path string Absolute path of locale_order.json.
 --- @return table|nil Map of locale code to 1-based rank.
@@ -115,7 +115,7 @@ local function _load_order(order_path)
 	return rank
 end
 
---- Scans _shared/core/i18n/data/locales/ for available .json files and returns the
+--- Scans common/core/i18n/data/locales/ for available .json files and returns the
 --- basename (without extension) as locale codes, in the canonical shared
 --- display order (falling back to code order if the order file is unreadable).
 --- @return table Array of locale code strings (e.g. {"en", "fr"}).

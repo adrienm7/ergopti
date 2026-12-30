@@ -11,6 +11,9 @@
 
 #Requires AutoHotkey v2.0
 
+; A delay no test waits for: the one-shot is delivered or retired by the test itself.
+global _TSTEST_UNREACHED_S := 10
+
 
 ; One fixture owner retires native callbacks before removing logical identities.
 ; Disarm both callbacks independently of the cancellation behavior under test,
@@ -68,18 +71,21 @@ _TSTest_DeliverOneShot(Handle) {
 ; ===================================================
 
 _TSTest_AfterHandleFiredFalseInitially() {
+	global _TSTEST_UNREACHED_S
 	_TS_ResetRegistry()
 	Fired := false
-	H := TimerAfter(0.001, () => (Fired := true))
+	; A real one-shot: a delay of 1 ms can elapse before the next line on a loaded host.
+	H := TimerAfter(_TSTEST_UNREACHED_S, () => (Fired := true))
 	AssertFalse(H["Fired"], "handle.Fired must start false")
 	_TS_ResetRegistry()
 }
 Test("TimerScheduler — after(): handle.Fired is false before callback", _TSTest_AfterHandleFiredFalseInitially)
 
 _TSTest_AfterCallbackFiresOnInvoke() {
+	global _TSTEST_UNREACHED_S
 	_TS_ResetRegistry()
 	Fired := false
-	H := TimerAfter(0.001, () => (Fired := true))
+	H := TimerAfter(_TSTEST_UNREACHED_S, () => (Fired := true))
 	; Simulate the OS firing the timer by invoking BoundFn directly
 	_TSTest_DeliverOneShot(H)
 	AssertTrue(Fired, "callback must have fired after invoking BoundFn")

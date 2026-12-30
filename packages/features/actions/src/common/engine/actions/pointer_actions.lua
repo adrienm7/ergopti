@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/pointer_actions.lua
+--- common/shortcuts/engine/actions/pointer_actions.lua
 
 --- ==============================================================================
 --- MODULE: Pointer Actions

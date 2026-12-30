@@ -89,6 +89,21 @@ function groupFiles(files, size, seed) {
 }
 
 /**
+ * The files one machine of several runs. The parts of one seed share no file and
+ * together hold them all; a file stays in its part in every round, so that its
+ * answers can be compared.
+ * @param {string[]} files Test files.
+ * @param {{index: number, count: number}} part Which part, from 1, of how many.
+ * @param {number} seed The run's seed, which is not a round's.
+ * @returns {string[]}
+ */
+function partOf(files, { index, count }, seed) {
+	const chosen = shuffled(files, seeded(seed)).filter((_, at) => at % count === index - 1);
+	if (chosen.length === 0) throw new Error(`Part ${index}/${count} holds no file.`);
+	return chosen;
+}
+
+/**
  * Sorts the outcomes of every round.
  * @param {{round: number, seed: number, conditions: string[], ran: string[], red: Map<string, string>}[]} rounds
  *   ran names every unit that gave an answer, red maps a red unit to its detail.
@@ -121,4 +136,4 @@ function judgeRounds(rounds) {
 	};
 }
 
-module.exports = { groupFiles, judgeRounds, planRounds, seeded, shuffled };
+module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shuffled };

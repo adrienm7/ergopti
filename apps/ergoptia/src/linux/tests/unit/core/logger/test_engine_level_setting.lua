@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 
-local Setting = dofile(helpers.driver_root() .. "/../_shared/core/logger/engine/level_setting.lua")
+local Setting = dofile(helpers.driver_root() .. "/../common/core/logger/engine/level_setting.lua")
 
 local NAMES = { "DEBUG", "TRACE", "DONE", "INFO", "START", "SUCCESS", "WARNING", "ERROR" }
 

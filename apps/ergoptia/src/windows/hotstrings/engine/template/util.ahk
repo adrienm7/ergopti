@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Text Helpers
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/util.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/util.lua: the
 ; small text primitives of the template engine. Characters are Unicode code
 ; points (a surrogate pair is one character, as one UTF-8 sequence is in Lua),
 ; whitespace is the six ASCII characters, and the two escape layers of a tag

@@ -671,7 +671,7 @@ do
 			local action_mode = options.mode or "none"
 			local terminal = app == "gnome-terminal"
 			local role = terminal and 60 or 61
-			package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+			package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 			require("core.lifecycle.engine.compat.utf8").install()
 			local Json = require("core.text.engine.json")
 			local state = { requests = {}, cancellations = 0, text = "", caret = 0, output = 0, overlays = {}, chars = 0, controls = 0, forwarded = 0, read_frame = 1 }
@@ -689,7 +689,7 @@ do
 			local scheduler = require("tests.fakes").timer_scheduler()
 			put("core.events.timer_scheduler", scheduler)
 			put("core.logger.engine.monotonic", { now_ms = function() return 1000 + scheduler.now * 1000 end, resolution_ms = function() return .001 end })
-			local logger = assert(dofile(root .. "/../_shared/core/logger/engine/init.lua")); logger.set_sink(function(line) state.last_log = tostring(line) end)
+			local logger = assert(dofile(root .. "/../common/core/logger/engine/init.lua")); logger.set_sink(function(line) state.last_log = tostring(line) end)
 			put("core.logger.engine.shim", logger)
 			put("core.logger.engine.sink", { install = yes })
 			put("core.lifecycle.engine.shutdown.session_lock", { protect = yes, acquire = yes })
@@ -702,7 +702,7 @@ do
 			  return ok, result
 			end })
 			put("platform.input.access", { is_denied = no, missing_program = function() return nil end, report = function() error("unexpected input access") end })
-			put("core.lifecycle.engine.shutdown.signal_handlers", { start = yes, stop = yes, is_settled = yes, reserve_webkit_gc_signal = yes })
+			put("core.lifecycle.engine.shutdown.signal_handlers", { start = yes, stop = yes, is_settled = yes, reserve_webkit_gc_signal = yes, survive_closed_pipes = noop })
 			put("core.lifecycle.engine.reload.restart_pause", { restore = yes })
 			put("hotstrings.engine.legacy_hotstring_storage", { import = yes })
 			local config = { init = noop, migrate_legacy_delays = yes, set_magic_key = yes, load_all = function() return 0, true, nil, { complete = true } end,

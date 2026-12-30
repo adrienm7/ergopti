@@ -29,7 +29,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // A floor, so a scan that reads nothing cannot pass.
 const MIN_LOCALES = 21;

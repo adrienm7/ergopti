@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Runtime Log Behaviour Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/runtime_log_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/runtime_log_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

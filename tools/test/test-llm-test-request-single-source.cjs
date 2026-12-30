@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The Test-API probe (minimal end-to-end completion both drivers send
  * verbatim from their Test-active-entry action) lives in exactly ONE place —
- * _shared/ai/data/api_providers.json (test_request). Both drivers read
+ * common/ai/data/api_providers.json (test_request). Both drivers read
  * the prompt, temperature and token budget from there; neither may restate
  * the probe text, or the two buttons stop proving the same thing.
  *

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Update Check Window (Linux)
 --- DESCRIPTION:
---- Opens the shared update-check window (_shared/ui/update_check) for the
+--- Opens the shared update-check window (common/ui/update_check) for the
 --- About menu's "Check for updates" row and serves its actions. The check used
 --- to answer with nothing but log lines, or a notification the user could not
 --- act on.
@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The phases and actions are the shared session's
----    (_shared/updater/engine/check_session.lua), identical on macOS: "checking",
+---    (common/updater/engine/check_session.lua), identical on macOS: "checking",
 ---    then the answer of updater/engine/manager.lua's check, with every other
 ---    channel whose latest release is newer than the installed build.
 --- 2. Update downloads and installs the offered release through the updater,
@@ -41,7 +41,7 @@ local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.update_check"
 
--- The window's app id (the _shared/ui directory)
+-- The window's app id (the common/ui directory)
 local APP = "update_check"
 
 -- The open window's session and the menu context it was opened with
@@ -85,7 +85,9 @@ end
 --- Downloads the exact consented offer for the dialog and the tray entrypoint.
 --- @param updater table Native updater owner.
 --- @param release table Exact cached authenticated release.
---- @param ctx table|nil Captured menu hooks and current pause owner.
+--- A pause stops typing and the automatic checks, never an update the user asked
+--- for (maintainer, 2026-12-29).
+--- @param ctx table|nil Captured menu hooks.
 --- @return boolean started
 function M.download_offered(updater, release, ctx)
 	if type(release) ~= "table" or updater.get_cached_release() ~= release
@@ -116,19 +118,10 @@ function M.download_offered(updater, release, ctx)
 	local I18n = require("core.i18n.engine.i18n")
 	local DownloadWindow = require("updater.ui.download_window.bridge")
 	local function current()
-		if serial ~= _offer_serial or owner.cancelled or owner.succeeded
-			or updater.get_cached_release() ~= release or release.tag ~= tag
-			or release.download_url ~= url or release.checksum_url ~= checksum
-			or updater.get_channel() ~= channel or Installation.is_source_run() then return false end
-		if type(ctx.is_paused) == "function" then
-			local ok, paused = pcall(ctx.is_paused)
-			if not ok or paused ~= false then return false end
-		elseif ctx.paused == true then return false end
-		-- A menu predicate may reenter the owner while checking current pause state.
 		return serial == _offer_serial and not owner.cancelled and not owner.succeeded
 			and updater.get_cached_release() == release and release.tag == tag
 			and release.download_url == url and release.checksum_url == checksum
-			and updater.get_channel() == channel
+			and updater.get_channel() == channel and not Installation.is_source_run()
 	end
 	local function can_retry()
 		if not current() or owner.active or not owner.failed_download then return false end
@@ -254,9 +247,9 @@ function M.download_offered(updater, release, ctx)
 		if started ~= true and not owner.terminal then done(nil, "update dispatch refused", "download") end
 		return started == true
 	end
-	-- A window opened for a dispatch that refuses is never ended (a paused script).
+	-- A window opened for a dispatch that refuses is never ended.
 	if not current() then
-		Logger.info(LOG, "Update refused: the script is paused or the offer changed.")
+		Logger.info(LOG, "Update refused: the offer changed.")
 		return false
 	end
 	session_id = DownloadWindow.show({

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Host Bridge Refused Challenges
  * DESCRIPTION:
- * A malformed document challenge is refused by _shared/ui/host_bridge.js before
+ * A malformed document challenge is refused by common/ui/host_bridge.js before
  * it draws the page's nonce or posts anything.
  * ==============================================================================
  */

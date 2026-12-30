@@ -32,6 +32,9 @@ const mode = (root, name) => fs.statSync(path.join(root, name)).mode & 0o777;
 /** Git answering that the folder is no work tree. */
 const noGit = () => ({ status: 128, stdout: '' });
 
+/** The module roots writes the loaded command made. */
+const rootsWrites = [];
+
 /**
  * Loads the module over a fake paths manifest.
  * @param {{root?: string, manifest?: object, git?: Function, main?: boolean}} [options]
@@ -53,6 +56,14 @@ function mounts({ root = '/nowhere', manifest = { ids: {} }, git = noGit, main =
 				REPO_ROOT: root,
 				manifest,
 				resolveIds: (given) => given.ids
+			},
+			// The module roots table: what the command hands it is checked below.
+			'./build-module-roots.cjs': {
+				OUTPUT: 'roots.lua',
+				write: (given, at) => {
+					rootsWrites.push({ given, at });
+					return true;
+				}
 			}
 		}
 	});
@@ -274,12 +285,17 @@ test('the command line runs the sources pass, loading alone runs none', (t) => {
 	const { root, manifest } = repository(t);
 	mounts({ root, manifest });
 	assert.equal(exists(root, 'm/a'), false);
+	rootsWrites.length = 0;
 	const { log } = mounts({ root, manifest, main: true });
 	assert.deepEqual(log.logs, [
 		'wrote m/a',
 		'removed m/old',
-		'module mounts (sources): 1 files, 1 written, 1 removed'
+		'module mounts (sources): 1 files, 1 written, 1 removed',
+		'wrote roots.lua'
 	]);
+	assert.equal(rootsWrites.length, 1, 'the command writes the module roots table once');
+	assert.equal(rootsWrites[0].at, root, 'in the checkout the command runs on');
+	assert.equal(rootsWrites[0].given.length, manifest.mounts.length, 'from every mount');
 	assert.equal(exists(root, 'g/b'), false);
 });
 

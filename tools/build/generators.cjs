@@ -60,7 +60,7 @@ const GENERATORS = [
 		// First, so a generator reading a mounted path reads the package's bytes.
 		script: 'build/build-module-mounts.cjs',
 		precommitInputs: mountInputs('sources'),
-		outputs: moduleMounts.mountOutputs('sources')
+		outputs: [...moduleMounts.mountOutputs('sources'), moduleMounts.ROOTS_OUTPUT]
 	},
 	{
 		script: 'codegen/repository/codegen-repo-paths.cjs',
@@ -79,6 +79,7 @@ const GENERATORS = [
 			'{ergoptia.windows}/tests/support/module_tests.ahk',
 			'{ergoptia.windows}/tests/support/key_combinations_test.ahk',
 			'{ergoptia.windows}/tests/support/process_lease_test.ahk',
+			'{ergoptia.windows}/tests/unit/core/text/shared_core_adapter.ahk',
 			'{ergoptia.windows}/tests/support/terminal_registration_fixtures.ahk'
 		]
 	},

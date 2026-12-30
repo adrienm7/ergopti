@@ -144,33 +144,30 @@ _TUCD_OpenUrlActionCase() {
 	Request := _TUCD_Request()
 	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
 	Effects := _TUCD_NewEffects()
-	Refusals := []
-	Effects["refuse_paused"] := () => Refusals.Push(true)
 	Link := "https://github.com/owner/repo/pull/1"
 	Message := '{"action":"open_url","url":"' . Link . '"}'
 	_UC_WindowEpoch += 1
 	Epoch := _UC_WindowEpoch
 	_UC_ResetDone := false
 	try {
-		_UpdateCheck_HandleMessage(Epoch, Message, false, Effects)
+		_UpdateCheck_HandleMessage(Epoch, Message, Effects)
 		AssertEqual(0, _TUCD_Effects.Links.Length, "no link opens while checking")
 		Release := { Tag: "v0.0.0-dev.150", RawJson: "{}", Body: "" }
 		UpdateCheck_ShowResult(Request, Map("state", "available", "current", "v0.0.0-dev.144",
 			"latest", Release.Tag, "others", [], "release", Release))
-		_UpdateCheck_HandleMessage(Epoch, '{"action":"open_url","url":1}', false, Effects)
+		_UpdateCheck_HandleMessage(Epoch, '{"action":"open_url","url":1}', Effects)
 		AssertEqual(0, _TUCD_Effects.Links.Length, "a URL that is not a string is refused")
-		_UpdateCheck_HandleMessage(Epoch, Message, false, Effects)
+		_UpdateCheck_HandleMessage(Epoch, Message, Effects)
 		AssertEqual(1, _TUCD_Effects.Links.Length, "the offered release's link is served")
 		AssertEqual(Link, _TUCD_Effects.Links[1])
-		_UpdateCheck_HandleMessage(Epoch, Message, true, Effects)
+		_UpdateCheck_HandleMessage(Epoch, Message, Effects)
 		AssertEqual(2, _TUCD_Effects.Links.Length, "the link opens while paused too (UPD-2)")
-		AssertEqual(0, Refusals.Length, "a paused link is not refused")
 		AssertEqual(0, _TUCD_Effects.Closes, "opening a link leaves the window open")
 	} finally {
 		_UC_ResetDone := true
 	}
 	Opened := []
-	AssertFalse(_Updater_OpenManualUrl(() => "https://example.com/owner/repo", , false, 0, (Url) => Opened.Push(Url)),
+	AssertFalse(_Updater_OpenManualUrl(() => "https://example.com/owner/repo", , false, (Url) => Opened.Push(Url)),
 		"the opener's allowlist refuses a foreign host")
 	AssertEqual(0, Opened.Length)
 }
@@ -261,44 +258,42 @@ Test("update check: the actions act only on the answer the window holds (update-
 	_TUCD_Actions)
 
 ; A page message and a native click bypass native Suspend: a click that arrives
-; while the driver is paused runs its action (UPD-2), except an install, which
-; the self-update transaction cannot carry through a pause: it is refused and
-; says so.
+; while the driver is paused runs its action (UPD-2), an install included.
 _TUCD_PausedClicks() {
-	_TUCD_Run(_TUCD_PausedClicksCase)
+	Suspend(1)
+	try _TUCD_Run(_TUCD_PausedClicksCase)
+	finally Suspend(0)
 }
 _TUCD_PausedClicksCase() {
 	global _TUCD_Effects
 	Request := _TUCD_Request()
-	Refusals := []
 	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
 	Release := { Tag: "v0.0.0-dev.150", RawJson: "{}", Body: "" }
 	UpdateCheck_ShowResult(Request, Map("state", "available", "current", "v0.0.0-dev.144",
 		"latest", Release.Tag, "others", [Map("channel", "main", "tag", "v1.0.0")], "release", Release))
 	Effects := _TUCD_NewEffects()
-	Effects["refuse_paused"] := () => Refusals.Push(true)
-	AssertFalse(UpdateCheck_Perform("update", "", Effects, true)["ok"], "an install is refused while paused")
-	AssertEqual(1, Refusals.Length, "the refusal tells the user the driver is paused")
-	AssertEqual(0, _TUCD_Effects.Installs.Length, "nothing installs while paused")
-	AssertTrue(UpdateCheck_Perform("whats_new", "", Effects, true)["ok"], "the Versions window opens while paused")
+	AssertTrue(UpdateCheck_Perform("update", "", Effects)["ok"], "the update the user asks for starts while paused")
+	AssertEqual(1, _TUCD_Effects.Installs.Length)
+	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
+	UpdateCheck_ShowResult(Request, Map("state", "available", "current", "v0.0.0-dev.144",
+		"latest", Release.Tag, "others", [Map("channel", "main", "tag", "v1.0.0")], "release", Release))
+	AssertTrue(UpdateCheck_Perform("whats_new", "", Effects)["ok"], "the Versions window opens while paused")
 	AssertEqual(1, _TUCD_Effects.Changelogs.Length, "the Versions window opens once")
 	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
 	UpdateCheck_ShowResult(Request, Map("state", "available", "current", "v0.0.0-dev.144",
 		"latest", Release.Tag, "others", [Map("channel", "main", "tag", "v1.0.0")], "release", Release))
-	AssertTrue(UpdateCheck_Perform("switch_channel", "main", Effects, true)["ok"], "the channel switches while paused")
+	AssertTrue(UpdateCheck_Perform("switch_channel", "main", Effects)["ok"], "the channel switches while paused")
 	AssertEqual(1, _TUCD_Effects.Switches.Length, "the channel owner is reached once")
-	AssertEqual(1, Refusals.Length, "only the install was refused")
 	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
 	UpdateCheck_ShowResult(Request, Map("state", "available", "current", "v0.0.0-dev.144",
 		"latest", Release.Tag, "others", [], "release", Release))
-	AssertTrue(UpdateCheck_Perform("close", "", Effects, true)["closed"], "the window still closes while paused")
+	AssertTrue(UpdateCheck_Perform("close", "", Effects)["closed"], "the window still closes while paused")
 
 	UpdateCheck_Begin(Request, "v0.0.0-dev.144")
 	UpdateCheck_ShowResult(Request, Map("state", "error", "current", "v0.0.0-dev.144",
 		"reason", "no_connection", "detail", "GitHub could not be reached"))
-	AssertTrue(UpdateCheck_Perform("report", "", Effects, true)["ok"], "a failure is still reported while paused")
-	AssertTrue(UpdateCheck_Perform("open_log", "", Effects, true)["ok"], "the log still opens while paused")
-	AssertEqual(1, Refusals.Length, "the error window's actions are not refused")
+	AssertTrue(UpdateCheck_Perform("report", "", Effects)["ok"], "a failure is still reported while paused")
+	AssertTrue(UpdateCheck_Perform("open_log", "", Effects)["ok"], "the log still opens while paused")
 }
 Test("update check: a click while paused runs its action, an install excepted (upd-2-manual-check-while-paused)",
 	_TUCD_PausedClicks)
@@ -367,29 +362,26 @@ _TUCD_PageMessagesCase() {
 	UpdateCheck_ShowResult(Request, Map("state", "up_to_date", "current", "v0.0.0-dev.144",
 		"latest", "v0.0.0-dev.144", "others", [Map("channel", "main", "tag", "v1.0.0")]))
 	Effects := _TUCD_NewEffects()
-	Refusals := []
-	Effects["refuse_paused"] := () => Refusals.Push(true)
 	SwitchMessage := '{"action":"switch_channel","channel":"main"}'
 	_UC_WindowEpoch += 1
 	Epoch := _UC_WindowEpoch
 	_UC_ResetDone := false
 	try {
-		_UpdateCheck_HandleMessage(Epoch - 1, SwitchMessage, false, Effects)
+		_UpdateCheck_HandleMessage(Epoch - 1, SwitchMessage, Effects)
 		AssertEqual(0, _TUCD_Effects.Switches.Length, "a message of a closed window does nothing")
-		_UpdateCheck_HandleMessage(Epoch, "not json", false, Effects)
-		_UpdateCheck_HandleMessage(Epoch, '{"action":"run"}', false, Effects)
-		_UpdateCheck_HandleMessage(Epoch, '{"action":"switch_channel","channel":1}', false, Effects)
+		_UpdateCheck_HandleMessage(Epoch, "not json", Effects)
+		_UpdateCheck_HandleMessage(Epoch, '{"action":"run"}', Effects)
+		_UpdateCheck_HandleMessage(Epoch, '{"action":"switch_channel","channel":1}', Effects)
 		AssertEqual(0, _TUCD_Effects.Switches.Length, "a message that is not an action does nothing")
-		_UpdateCheck_HandleMessage(Epoch, SwitchMessage, true, Effects)
+		_UpdateCheck_HandleMessage(Epoch, SwitchMessage, Effects)
 		AssertEqual(1, _TUCD_Effects.Switches.Length, "a switch that arrived while paused reaches the channel owner (UPD-2)")
-		AssertEqual(0, Refusals.Length, "the paused switch is not refused")
 		AssertEqual("main", _TUCD_Effects.Switches[1])
 
 		UpdateCheck_Abandon(_TUCD_Request())
 		AssertFalse(_UC_ResetDone, "another check's cancellation leaves the window open")
 		UpdateCheck_Abandon(Request)
 		AssertTrue(_UC_ResetDone, "the check's cancellation closes its window")
-		_UpdateCheck_HandleMessage(Epoch, SwitchMessage, false, Effects)
+		_UpdateCheck_HandleMessage(Epoch, SwitchMessage, Effects)
 		AssertEqual(1, _TUCD_Effects.Switches.Length, "a closed window's message does nothing")
 	} finally {
 		_UC_ResetDone := true

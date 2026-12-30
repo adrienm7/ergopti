@@ -164,9 +164,9 @@ class HintSelection(unittest.TestCase):
         self.addCleanup(self.owned.cleanup)
         self.home = Path(self.owned.name) / "home"
         self.driver = Path(self.owned.name) / "macos"
-        self.shared = self.driver.parent / "_shared/ai/data"
+        self.shared = self.driver.parent / "common/ai/data"
         self.shared.mkdir(parents=True)
-        retry_data = self.driver.parent / "_shared/core/network/data/bootstrap_retry.json"
+        retry_data = self.driver.parent / "common/core/network/data/bootstrap_retry.json"
         retry_data.parent.mkdir(parents=True)
         retry_data.write_bytes(
             b'{"schema_version":1,"admission_seconds":30,"idle_seconds":60,"retirement_seconds":600}'

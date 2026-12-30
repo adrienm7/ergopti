@@ -5,7 +5,7 @@
  * TEST: Lab Page Turns
  * DESCRIPTION:
  * The Lab's long computations run on the page's thread in short slices
- * (_shared/ui/page_turn.js), and the editor's analysis panel ranks the
+ * (common/ui/page_turn.js), and the editor's analysis panel ranks the
  * layout library through them.
  *
  * ROOT CAUSE:

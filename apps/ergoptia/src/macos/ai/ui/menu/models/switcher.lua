@@ -779,6 +779,11 @@ function M.new(ctx)
 				intent.on_cancel, "identity_changed")
 		end
 		if not runtime_available("Resumable requirement dispatch runtime gate") then
+			-- A replay waits for the next RESUME; nothing would retry a first dispatch
+			if intent.needs_replay ~= true then
+				settle_requirement_intent(intent, intent.authorization,
+					intent.on_cancel, "runtime_unavailable")
+			end
 			return false
 		end
 		intent.needs_replay = false
@@ -882,6 +887,9 @@ function M.new(ctx)
 		end
 		if type(model_name) ~= "string" or model_name == "" then return false end
 		if supersede_requirement_intent("superseded") ~= true then return false end
+		-- The superseded caller may have started a newer restart from its
+		-- cancellation: that one was accepted, so this one must not overwrite it
+		if requirement_intent ~= nil then return false end
 		local forwarded_opts = {}
 		for key, value in pairs(type(opts) == "table" and opts or {}) do
 			forwarded_opts[key] = value

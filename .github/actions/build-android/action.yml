@@ -61,7 +61,8 @@ runs:
       uses: actions/setup-java@v4
       with:
         distribution: temurin
-        java-version: '17'
+        # The Java the budgets were counted with (tests/budgets.json): bench.cjs refuses another.
+        java-version: '21'
 
     # The three steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.

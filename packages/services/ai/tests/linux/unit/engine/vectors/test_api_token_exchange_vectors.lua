@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API Token Exchange Corpus (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_token_exchange_vectors.json through
---- _shared/ai/engine/api/token_exchange.lua: the auth blocks a provider may
+--- Replays common/tests/corpus/llm/api_token_exchange_vectors.json through
+--- common/ai/engine/api/token_exchange.lua: the auth blocks a provider may
 --- declare, the exchange form of a stored key (IBM API key, Google
 --- authorized_user credentials, a Google service-account key's signed
 --- assertion), the answer read and the refresh decision.
@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local Exchange = require("ai.engine.api.token_exchange")
 
@@ -144,6 +144,8 @@ helpers.describe("api_token_exchange replays the shared corpus", function()
 		end
 		helpers.assert_true(steps > 10, "the signature is sliced, " .. steps .. " step(s)")
 		helpers.assert_eq(request.body, v.body)
+		helpers.assert_true(type(request.assertion) == "string" and #request.assertion > 100, "the signed assertion is told apart")
+		helpers.assert_contains(request.body, request.assertion, "so that a refusal quoting it can be masked")
 		local again, same = job.step()
 		helpers.assert_true(again)
 		helpers.assert_eq(same, request)

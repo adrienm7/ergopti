@@ -216,12 +216,12 @@ test("upd-08: physical-probe source withdrawal still leaves the cached offer ava
  scenario({ construct = function(h, terminal)
   h.flow_operation.started = false; h.flow_operation.closed_allocation_refusal = true; h.flow_physical = true
   terminal(nil, "independent allocator error", "download")
-  h.physical_probe = function() h.paused = true end
+  h.physical_probe = function() h.withdrawn = true; h.manager._http_client = {} end
  end }, function(h)
   h.manager._test_set_cached_release(h.release)
   local callbacks = 0
   assert(h.manager.download_update(nil, function(path) callbacks = callbacks + 1; assert(path == nil) end) == false)
-  assert(callbacks == 1 and h.paused == true and h.manager.get_state() == "available")
+  assert(callbacks == 1 and h.withdrawn == true and h.manager.get_state() == "available")
  end)
 end)
 assert(#tests == 8, "actual dispatch receiving floor")

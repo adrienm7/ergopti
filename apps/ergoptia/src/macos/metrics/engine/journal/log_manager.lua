@@ -62,6 +62,7 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
 local PurgeRows = require("metrics.engine.journal.purge_rows")
 local PurgeLedger = require("metrics.engine.journal.purge_ledger")
+local IdRepair = require("metrics.engine.journal.id_repair")
 local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
@@ -558,9 +559,6 @@ local function _schedule_deferred_log_drain(delay)
 		_deferred_log_timer = scheduled_handle
 	end
 	if committed ~= true then
-		if not scheduled_handle or scheduled_handle.timer == nil then
-			_deferred_log_timer = nil
-		end
 		Logger.error(LOG, "Cannot schedule deferred keystats drain transactionally.")
 		return false
 	end
@@ -1541,52 +1539,12 @@ local function _typing_replay_cutoffs(db, device_id)
 	return facts.cutoffs
 end
 
---- Rebuild UI aggregate tables from canonical raw rows.  Passing device ids
---- rebuilds only those partitions after a foreign ledger import; omitting it
---- repairs the entire cache (first start or an aggregate-version migration).
+--- Rebuilds the UI aggregate tables of some partitions from their canonical raw rows.
 ---@param db userdata
----@param requested_device_ids string[]|nil
+---@param device_ids string[] The local device last, so that its live context stays selected.
 ---@return boolean
-local function _rebuild_aggregates_from_raw(db, requested_device_ids)
-	local device_ids = {}
-	local rebuilding_local = false
-	if type(requested_device_ids) == "table" then
-		local seen = {}
-		for _, device_id in ipairs(requested_device_ids) do
-			if type(device_id) == "string" and device_id ~= "" and not seen[device_id] then
-				seen[device_id] = true
-				table.insert(device_ids, device_id)
-				if device_id == _device_id then rebuilding_local = true end
-			end
-		end
-	else
-		local device_sql = [[SELECT DISTINCT device_id FROM (
-			SELECT device_id FROM events_typing UNION SELECT device_id FROM events_app_switch
-			UNION SELECT device_id FROM events_window_switch UNION SELECT device_id FROM events_system
-		) ORDER BY device_id;]]
-		local ok_devices, device_err = pcall(function()
-			for row in db:nrows(device_sql) do
-				if type(row.device_id) == "string" and row.device_id ~= "" then
-					table.insert(device_ids, row.device_id)
-				end
-			end
-		end)
-		if not ok_devices then
-			Logger.error(LOG, "Cannot enumerate raw devices for aggregate recovery: %s.", tostring(device_err))
-			return false
-		end
-		-- Leave the live local context selected at the end of a full recovery.
-		for i = #device_ids, 1, -1 do
-			if device_ids[i] == _device_id then
-				rebuilding_local = true
-				table.remove(device_ids, i)
-				table.insert(device_ids, _device_id)
-				break
-			end
-		end
-		if not rebuilding_local then table.insert(device_ids, _device_id); rebuilding_local = true end
-	end
-	if #device_ids == 0 then return true end
+local function _rebuild_aggregates_from_raw(db, device_ids)
+	local rebuilding_local = device_ids[#device_ids] == _device_id
 
 	-- Validate every partition first; a later source refusal must not erase an earlier one.
 	local boundary_maps = {}
@@ -1605,6 +1563,11 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 	if not rebuilding_local then
 		local ok_ctx, encoded = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
 		if ok_ctx then saved_local_ctx = encoded end
+	end
+	-- What could not be set aside is emptied: the other device's words are not continued here
+	local function restore_local_ctx()
+		local ok, ctx = pcall(json.decode, saved_local_ctx)
+		if ok and type(ctx) == "table" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end
 	end
 
 	for _, replay_device_id in ipairs(device_ids) do
@@ -1727,23 +1690,13 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		if not ok then
 			Aggregator.set_device_id(_device_id)
 			Aggregator.reset_batch()
-			if saved_local_ctx then
-				local restored_ok, restored_ctx = pcall(json.decode, saved_local_ctx)
-				if restored_ok and type(restored_ctx) == "table" then Aggregator.set_ngram_ctx(restored_ctx)
-				else Aggregator.reset_ngram_ctx() end
-			else
-				Aggregator.reset_ngram_ctx()
-			end
+			restore_local_ctx()
 			Logger.error(LOG, "Device aggregate recovery failed: %s.", tostring(replay_err))
 			return false
 		end
 	end
 	Aggregator.set_device_id(_device_id)
-	if saved_local_ctx then
-		local restored_ok, restored_ctx = pcall(json.decode, saved_local_ctx)
-		if restored_ok and type(restored_ctx) == "table" then Aggregator.set_ngram_ctx(restored_ctx)
-		else Aggregator.reset_ngram_ctx() end
-	end
+	if not rebuilding_local then restore_local_ctx() end
 	return true
 end
 
@@ -2028,7 +1981,7 @@ function M.ledger_for_rewrite()
 	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
 	return {
 		path = _paths.data_sql_path,
-		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() end,
+		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() and not IdRepair.is_running() end,
 	}
 end
 
@@ -2460,6 +2413,7 @@ end
 _advance_maintenance = function(db, settled)
 	local removed = _forget_new_purge(db)
 	local rewrite = PurgeLedger.advance(_purge_owner(db))
+	if settled and rewrite ~= "running" then IdRepair.advance(db, _paths, _device_id, _ledger_idle) end
 	local request = _maintenance_request
 	if not request then return end
 	if request.kind == "purge" then
@@ -2975,7 +2929,7 @@ end
 local function _rollback_failed_init()
 	_state = nil
 	_device_obj = nil
-	_device_id = nil
+	-- The device id stays: the cleanup gives the aggregator back to this computer by it
 	_paths = {}
 	_init_cleanup_pending = true
 	local complete = _release_failed_init_resources()
@@ -3088,6 +3042,7 @@ local function _init(core_state)
 	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
 		require("metrics.engine.journal.purge_sources").rewritten_files(_paths))
 	PurgeLedger.sweep(_paths.data_sql_path)
+	IdRepair.sweep(_paths.data_sql_path)
 
 	-- Initialise submodules.
 	SqliteWriter.init({ paths = _paths, device_obj = _device_obj, device_id = _device_id })
@@ -3107,6 +3062,7 @@ local function _init(core_state)
 			_paths.today_log_path, _reset_rollover_cache) then
 			error("pending canonical ledger recovery was refused", 0)
 		end
+		if db and _get_local_outbox(db) == "" then db = IdRepair.renewed_cache(db, _paths) end
 		local replay_state, cache_is_fresh
 		if db then replay_state, cache_is_fresh = _admit_cache(db) end
 		local recovery_due = db and (replay_state ~= nil or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
@@ -3346,6 +3302,7 @@ function M.stop(opts)
 	end
 	-- After the final ingest, which may have started one: the next start resumes it
 	PurgeLedger.cancel()
+	IdRepair.cancel()
 	if not recovery_settled then
 		Logger.error(LOG, "Database close waits for exact recovery cleanup.")
 		return false

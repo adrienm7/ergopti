@@ -4,7 +4,7 @@
 --- MODULE: Linux Managed Ollama Uninstall Ports
 --- DESCRIPTION:
 --- The Linux owners behind each step of the shared uninstall sequence
---- (_shared/ai/engine/ollama/runtime_uninstall.lua, OLL-11 of the 2026-11-20
+--- (common/ai/engine/ollama/runtime_uninstall.lua, OLL-11 of the 2026-11-20
 --- managed Ollama campaign): the engine's model removal, the stop of this
 --- app's Ollama service, and the removal of runtimes/ollama/ in one
 --- `rm -r --one-file-system` child under the finite process port, as the

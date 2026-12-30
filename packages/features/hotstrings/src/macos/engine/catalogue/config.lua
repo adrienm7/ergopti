@@ -61,7 +61,7 @@ local LOG        = "hotstrings_config"
 
 -- Ultimate fallbacks when neither a user override nor a TOML default is set.
 -- LOADED AT REQUIRE-TIME from the shared cross-driver canon
--- (_shared/hotstrings/data/catalogue/defaults.toml) by load_shared_defaults() below — the
+-- (common/hotstrings/data/catalogue/defaults.toml) by load_shared_defaults() below — the
 -- SINGLE source shared verbatim with the AutoHotkey driver. They start nil so
 -- a missing file/key fails fast (rule 5.3) instead of masking driver drift
 -- behind a hardcoded literal (rules 5.2 / 5.4). ``GLOBAL_DEFAULT_COLOR`` remains
@@ -129,19 +129,6 @@ local function log_rejected_glyph(category, resolved)
 		Logger.warn(LOG, "Category '%s' declares %s = '%s', which is not one visible symbol or not an i18n key; "
 			.. "its preview shows the default instead.", tostring(category), field, tostring(value))
 	end
-end
-
---- Returns the first non-nil argument. Module-level rather than a closure built
---- inside M.resolve: it captures nothing, and the preview path calls resolve once
---- per candidate on every keystroke while a tooltip is eligible, so a fresh
---- closure per call is an allocation on the HID thread for no benefit.
---- @return any|nil The first argument that is not nil.
-local function first_set(...)
-	for i = 1, select("#", ...) do
-		local v = select(i, ...)
-		if v ~= nil then return v end
-	end
-	return nil
 end
 
 local function require_state(func_name)
@@ -270,15 +257,17 @@ local function parse_overrides(path)
 		_state.on_publication_error, _state.recovery.publish)
 	local accepted = read_ok and type(migrated) == "table"
 		and (migrated.status == "absent" or migrated.status == "current" or migrated.status == "migrated")
-	if not finish_publication_attempt(accepted) then return {}, "error", nil end
+	local finished = finish_publication_attempt(accepted)
 	local content = read_ok and migrated.content or nil
-	local read_status = read_ok and migrated.status or "error"
-	local read_detail = read_ok and migrated.detail or tostring(migrated)
-	if not read_ok or read_status == "error" then
+	local read_status = read_ok and migrated.status or "failed"
+	-- Reported before the attempt's verdict returns: a failed read is never
+	-- accepted, so a later report would never be reached.
+	if read_status == "failed" then
 		Logger.error(LOG, "Override source read did not commit: %s.",
-			tostring(read_ok and read_detail or content))
+			tostring(read_ok and migrated.detail or migrated))
 		return {}, "error", nil
 	end
+	if not finished then return {}, "error", nil end
 	if read_status == "absent" then
 		return {}, "absent", { status = "absent" }, true
 	end
@@ -457,7 +446,7 @@ local function prepare_override_content(overrides)
 			if prefix(header.segments, target) then return nil, "override scalar is already a table" end
 			if #header.segments == #section and prefix(section, header.segments) then
 				headers = headers + 1
-				local raw = TextUtils.trim(scan.lines[header.index].text)
+				local raw = TomlScanner.without_comment(TextUtils.trim(scan.lines[header.index].text))
 				if raw ~= "[" .. row.section .. "]" then return nil, "override header is not reader-owned" end
 			end
 		end
@@ -683,6 +672,8 @@ function M.init(opts)
 	if _state.delay_transaction
 		and _state.delay_transaction(delay_projection(overrides), function() return true end) ~= true then
 		_state.writes_blocked = true
+		-- A reload made while the owner was asked may have admitted it.
+		_state.common_admitted = false
 		Logger.error(LOG, "Override delay owner initialization was refused.")
 		return false
 	end
@@ -855,7 +846,7 @@ function M.resolve(category, section)
 	local meta = get_toml_meta(category)
 	local meta_sec = requested_section and meta.sections[requested_section] or nil
 
-	-- The cascade itself lives in _shared/hotstrings/engine/delay_resolver.lua.
+	-- The cascade itself lives in common/hotstrings/engine/delay_resolver.lua.
 	-- It was written once here and once in AutoHotkey, and the two had already
 	-- drifted on what an explicit `false` means — which matters, because a
 	-- category that ships `show_tooltip = false` is the common case and a rung
@@ -1097,6 +1088,11 @@ function M.set_override(category, section, field, value)
 	-- silently reorders every source against every other.
 	if field == "priority" and value ~= nil and not Overrides.is_priority(value) then
 		Logger.error(LOG, "set_override(): priority '%s' is refused by its shared declaration.", tostring(value))
+		return false
+	end
+	-- Any other value would be written as bytes that refuse every later change.
+	if field == "show_tooltip" and value ~= nil and type(value) ~= "boolean" then
+		Logger.error(LOG, "set_override(): show_tooltip must be true or false.")
 		return false
 	end
 
@@ -1574,7 +1570,7 @@ end
 -- ==========================================================
 -- ==========================================================
 
---- Reads _shared/hotstrings/data/catalogue/defaults.toml at require-time and populates the
+--- Reads common/hotstrings/data/catalogue/defaults.toml at require-time and populates the
 --- three hard-fallback constants from the single cross-driver source. A missing
 --- file, section, or key raises an error (fail fast — no driver-side literal).
 --- The path is resolved relative to THIS file (cwd-independent), mirroring
@@ -1588,11 +1584,11 @@ local function load_shared_defaults()
 
 	local parsed, committed = TomlReader.parse(toml_path)
 	if committed ~= true then
-		error("[hotstrings_config] _shared/hotstrings/data/catalogue/defaults.toml read did not commit: " .. toml_path)
+		error("[hotstrings_config] common/hotstrings/data/catalogue/defaults.toml read did not commit: " .. toml_path)
 	end
 	local sections = (type(parsed) == "table") and parsed.sections or nil
 	if type(sections) ~= "table" then
-		error("[hotstrings_config] _shared/hotstrings/data/catalogue/defaults.toml not readable: " .. toml_path)
+		error("[hotstrings_config] common/hotstrings/data/catalogue/defaults.toml not readable: " .. toml_path)
 	end
 
 	local delay_text = require("menu.engine.manifest_reader").default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY)

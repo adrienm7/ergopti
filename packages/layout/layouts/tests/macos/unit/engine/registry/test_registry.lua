@@ -1245,7 +1245,7 @@ require("tests.lua.layouts.composer_check_contract")(helpers, Json, {
 })
 
 helpers.describe("layout composer (macOS): a layout macOS turns on at the next login", function()
-	local fixture_dir = helpers.driver_root() .. "/../_shared/layouts/data/composer_check/"
+	local fixture_dir = helpers.driver_root() .. "/../common/layouts/data/composer_check/"
 	local function shipped(name)
 		local handle = assert(io.open(fixture_dir .. name, "rb"))
 		local text = handle:read("*a")

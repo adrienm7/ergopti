@@ -6,7 +6,7 @@
 // the injection contracts exist once.
 //
 // The windows are the same HTML/JS/CSS bundles the drivers open natively,
-// served as-is from apps/ergoptia/src/_shared/ui/<id>/. Injection goes
+// served as-is from apps/ergoptia/src/common/ui/<id>/. Injection goes
 // through the entry points the drivers call (i18n_apply, initData,
 // injectModels), so an embedded window can never diverge from the real UI.
 
@@ -69,12 +69,12 @@ function demoPerson(locale) {
  * URL of a driver window. The two dashboards support a bridge-less bootstrap:
  * a "#prefetch=<url>" hash makes them load the synthetic demo blob shipped
  * in the site_demo folder of manifest/paths.json (see tools/dev/site/gen-demo-metrics.cjs).
- * @param {string} id - Window id, a folder name under _shared/ui/.
+ * @param {string} id - Window id, a folder name under common/ui/.
  * @param {(file: string) => string} asset - The $app/paths static-file resolver.
  * @returns {string}
  */
 export function driverWindowSrc(id, asset) {
-	const page = asset(`ergopti_plus/_shared/ui/${id}/index.html`);
+	const page = asset(`ergopti_plus/common/ui/${id}/index.html`);
 	return id.startsWith('metrics_') ? `${page}#prefetch=${asset(`demo/${id}_prefetch.json`)}` : page;
 }
 
@@ -89,7 +89,7 @@ const stringsCache = new Map();
  * @returns {Promise<Record<string, string>>}
  */
 function localeStrings(asset, locale) {
-	const key = asset(`ergopti_plus/_shared/core/i18n/data/locales/${locale}.json`);
+	const key = asset(`ergopti_plus/common/core/i18n/data/locales/${locale}.json`);
 	if (!stringsCache.has(key)) {
 		stringsCache.set(
 			key,
@@ -117,7 +117,7 @@ function localeStrings(asset, locale) {
  */
 async function injectModelBrowser(win, asset, locale) {
 	win.i18n_apply?.(await localeStrings(asset, locale));
-	const res = await fetch(asset('ergopti_plus/_shared/ai/data/models.json'));
+	const res = await fetch(asset('ergopti_plus/common/ai/data/models.json'));
 	if (!res.ok) throw new Error(`Model catalog unavailable: HTTP ${res.status}`);
 	const catalog = await res.json();
 	const models = [];
@@ -354,7 +354,7 @@ export function settleDriverWindow(win, id) {
  * Populate a loaded driver window through the entry point the driver uses
  * for it.
  * @param {Window} win - The window's contentWindow (same origin).
- * @param {string} id - Window id, a folder name under _shared/ui/.
+ * @param {string} id - Window id, a folder name under common/ui/.
  * @param {{
  *   asset: (file: string) => string,
  *   locale?: string,

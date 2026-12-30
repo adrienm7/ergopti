@@ -3,13 +3,13 @@
 ; ==============================================================================
 ; MODULE: GitHub Issue Link Builder
 ; DESCRIPTION:
-; AHK port of _shared/ui/issue_link.js: builds the prefilled "new issue" URL
+; AHK port of common/ui/issue_link.js: builds the prefilled "new issue" URL
 ; of the repository's GitHub issue forms, bounded to the byte budget of
-; _shared/diagnostics/data/issue_templates.json.
+; common/diagnostics/data/issue_templates.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: the caller passes the templates document and the repository read
-;    from _shared/updater/data/defaults.json, so neither is typed here.
+;    from common/updater/data/defaults.json, so neither is typed here.
 ; 2. The budget is measured on the percent-encoded string, where an accented
 ;    letter costs 6 bytes and an emoji 12. A signed-out click goes through
 ;    /login?return_to=<the URL encoded again>, where each %XX becomes %25XX:
@@ -26,7 +26,7 @@
 ;    closes a code block it cut open, and ends with the truncation marker and
 ;    a note saying where the rest is.
 ; 6. The JS original and the Lua port replay the same vectors:
-;    _shared/tests/corpus/diagnostics/issue_link_vectors.json.
+;    common/tests/corpus/diagnostics/issue_link_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

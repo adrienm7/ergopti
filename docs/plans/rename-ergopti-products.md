@@ -142,16 +142,16 @@ them by hand once, into placeholders.
 
 Partial sources already exist and phase 0 builds on them, not beside them:
 
-- `apps/ergoptia/src/_shared/core/text/data/identifiers.json` (`app`,
+- `apps/ergoptia/src/common/core/text/data/identifiers.json` (`app`,
   `bundle_ids`, `signing_ids`, `service_labels`, `macos_notifications`,
   `linux_launchers`, `linux_desktop`); `tools/codegen/app/codegen-identifiers.cjs`
-  emits `identifiers.lua`, `.py`, `.sh`, `_shared/ui/_generated/identifiers.js`
+  emits `identifiers.lua`, `.py`, `.sh`, `common/ui/_generated/identifiers.js`
   and the Swift copy; `tools/lib/product/identifiers.cjs` serves Node.
-- `apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml` (folders, log
+- `apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml` (folders, log
   prefixes); `codegen-app-dirs.cjs` emits Lua, AHK and Swift.
-- `apps/ergoptia/src/_shared/core/text/data/app_metadata.json` (publisher,
+- `apps/ergoptia/src/common/core/text/data/app_metadata.json` (publisher,
   summary, descriptions) via `tools/lib/product/app-metadata.cjs`.
-- `apps/ergoptia/src/_shared/updater/data/defaults.json` `release_assets`
+- `apps/ergoptia/src/common/updater/data/defaults.json` `release_assets`
   (Linux tarball and AppImage, macOS archives).
 - `apps/site/src/web/lib/js/siteNavigation.js` `PRODUCTS` (site names, routes, legacy
   redirects through `LegacyRedirect.svelte`).
@@ -348,7 +348,7 @@ Nothing user-visible changes before phase 2.
 ### Phase 0: one source of truth, a ratchet, a rename command
 
 0a. **Product names source.** Create
-`apps/ergoptia/src/_shared/core/text/data/product_names.json`:
+`apps/ergoptia/src/common/core/text/data/product_names.json`:
 
 ```json
 {

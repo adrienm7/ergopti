@@ -50,7 +50,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 // Floors — a scan that finds nothing must not pass for free.
 const MIN_SOURCES = 400; // 533 non-test driver sources today (tests are excluded below).
@@ -130,7 +130,7 @@ const sources = [];
 			const rel = path.relative(DRIVERS, p).split(path.sep).join('/');
 			// The shared tree holds the manifest itself and its schema docs; only a
 			// DRIVER reading a key makes that key load-bearing.
-			if (rel.startsWith('_shared/')) continue;
+			if (rel.startsWith('common/')) continue;
 			// Nor do tests count. A test naming a section proves the section exists,
 			// not that anything renders from it — and this guard's own regression
 			// test names both group sections, so counting tests made it pass with
@@ -149,7 +149,7 @@ if (sources.length < MIN_SOURCES) {
 }
 
 // Shared policy is a reader only through a real native method delegation.
-sources.push(...delegatedMenuSources(sources, appPath('_shared')));
+sources.push(...delegatedMenuSources(sources, appPath('common')));
 
 // This owner captured every source before querying fields and sections. Keep
 // that exact ordered snapshot, splitting and excluding full-line comments once.
@@ -377,7 +377,7 @@ assert.deepEqual(
 	'absent actual compiler cannot read a section'
 );
 const nullPolicy = require('smol-toml').parse(
-	fs.readFileSync(appPath('_shared', 'menu', 'data', 'startup_tray.toml'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', 'data', 'startup_tray.toml'), 'utf8')
 );
 assert.deepEqual(
 	startupReaderSections({ ...startup, policy: nullPolicy }),
@@ -744,7 +744,7 @@ for (const withdrawn of [
 	const { platformReadViolations } = require('../lib/features/feature-platform-reads.cjs');
 	const featureManifest = parseToml(
 		fs
-			.readFileSync(appPath('_shared', 'settings', 'data', 'features', 'manifest.toml'), 'utf8')
+			.readFileSync(appPath('common', 'settings', 'data', 'features', 'manifest.toml'), 'utf8')
 			.replace(
 				/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 				(_match, section) => `[[entries]]\nsection = "${section}"`

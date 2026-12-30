@@ -20,23 +20,23 @@
 const ctx = require('./context.cjs');
 
 const ROOT = `${ctx.TREES_REL}/`;
-const ACTIONS_TOML = ROOT + '_shared/shortcuts/data/actions/actions.toml';
-const MENU_TOML = ROOT + '_shared/menu/data/menu.toml';
-const HOTSTRING_INDEX = ROOT + '_shared/hotstrings/data/catalogue/_index.toml';
-const FEATURES_MANIFEST = ROOT + '_shared/settings/data/features/manifest.toml';
-const TAP_HOLD_DEFAULTS = ROOT + '_shared/tap_hold/data/defaults.toml';
-const PROFILES_JSON = ROOT + '_shared/ai/data/profiles.json';
-const API_PROVIDERS = ROOT + '_shared/ai/data/api_providers.json';
-const TAP_KEYS_JSON = ROOT + '_shared/shortcuts/data/actions/tap_keys.json';
-const SCRIPT_CHORDS = ROOT + '_shared/shortcuts/data/actions/script_chords.json';
-const BRIGHTNESS = ROOT + '_shared/shortcuts/data/actions/brightness.json';
-const SHARED_SEND_INPUT = ROOT + '_shared/platform/input/send_input.lua';
-const STAR_CORE_LUA = ROOT + '_shared/shortcuts/engine/star_slot_core.lua';
-const STAR_CORE_AHK = ROOT + '_shared/shortcuts/data/star_slot.ahk';
-const DEBUG_REPORT = ROOT + '_shared/diagnostics/engine/healthcheck/report.lua';
-const SHARED_EMULATION_MENU = ROOT + '_shared/layouts/engine/emulation/menu.lua';
+const ACTIONS_TOML = ROOT + 'common/shortcuts/data/actions/actions.toml';
+const MENU_TOML = ROOT + 'common/menu/data/menu.toml';
+const HOTSTRING_INDEX = ROOT + 'common/hotstrings/data/catalogue/_index.toml';
+const FEATURES_MANIFEST = ROOT + 'common/settings/data/features/manifest.toml';
+const TAP_HOLD_DEFAULTS = ROOT + 'common/tap_hold/data/defaults.toml';
+const PROFILES_JSON = ROOT + 'common/ai/data/profiles.json';
+const API_PROVIDERS = ROOT + 'common/ai/data/api_providers.json';
+const TAP_KEYS_JSON = ROOT + 'common/shortcuts/data/actions/tap_keys.json';
+const SCRIPT_CHORDS = ROOT + 'common/shortcuts/data/actions/script_chords.json';
+const BRIGHTNESS = ROOT + 'common/shortcuts/data/actions/brightness.json';
+const SHARED_SEND_INPUT = ROOT + 'common/platform/input/send_input.lua';
+const STAR_CORE_LUA = ROOT + 'common/shortcuts/engine/star_slot_core.lua';
+const STAR_CORE_AHK = ROOT + 'common/shortcuts/data/star_slot.ahk';
+const DEBUG_REPORT = ROOT + 'common/diagnostics/engine/healthcheck/report.lua';
+const SHARED_EMULATION_MENU = ROOT + 'common/layouts/engine/emulation/menu.lua';
 const WIN_LAYOUT_MENU = ROOT + 'windows/layouts/ui/menu/layout.ahk';
-const SHARED_ITEM_REF = ROOT + '_shared/menu/engine/item_ref.lua';
+const SHARED_ITEM_REF = ROOT + 'common/menu/engine/item_ref.lua';
 const WIN_ITEM_REF = ROOT + 'windows/menu/engine/item_ref.ahk';
 // The pickers that offer the on, off and toggle modes of a switch row a menu
 // command names.
@@ -72,7 +72,7 @@ const MACOS_STAR_SLOT = ROOT + 'macos/shortcuts/engine/star_slot.lua';
 const MACOS_TAP_KEYS = ROOT + 'macos/shortcuts/engine/tap_keys.lua';
 const MACOS_REMAP = ROOT + 'macos/keyboard/engine/runtime/config.lua';
 const MACOS_INSTALL_PROGRESS = ROOT + 'macos/keyboard/engine/runtime/install_progress.lua';
-const SHARED_INSTALL_NAMES = ROOT + '_shared/keyboard/engine/runtime_install_names.lua';
+const SHARED_INSTALL_NAMES = ROOT + 'common/keyboard/engine/runtime_install_names.lua';
 const MACOS_INSTALL_PROGRESS_UI = ROOT + 'macos/keyboard/ui/runtime_install_progress.lua';
 const MACOS_SLOT_PICKER = ROOT + 'macos/tap_hold/ui/slot_picker.lua';
 const MACOS_REMAP_ACTIONS = ROOT + 'macos/keyboard/data/actions.json';
@@ -330,14 +330,14 @@ module.exports = [
 		prefix: 'dialog.gestures.param_',
 		files: [LINUX_GESTURES, MACOS_GESTURE_ACTIONS, WIN_GESTURE_CONFIG],
 		source:
-			'the send-input parameter kinds of _shared/platform/input/send_input.lua and SEND_INPUT_KINDS',
+			'the send-input parameter kinds of common/platform/input/send_input.lua and SEND_INPUT_KINDS',
 		keys: () => ctx.keysOf('dialog.gestures.param_', SEND_INPUT_SPECS())
 	},
 	{
 		prefix: 'dialog.gestures.param_err_',
 		files: [LINUX_GESTURES, MACOS_GESTURE_ACTIONS, WIN_GESTURE_CONFIG],
 		source:
-			'the send-input parameter kinds of _shared/platform/input/send_input.lua and SEND_INPUT_KINDS',
+			'the send-input parameter kinds of common/platform/input/send_input.lua and SEND_INPUT_KINDS',
 		keys: () => ctx.keysOf('dialog.gestures.param_err_', SEND_INPUT_SPECS())
 	},
 	{
@@ -445,7 +445,7 @@ module.exports = [
 		prefix: 'llm.profile.',
 		files: [MACOS_PROFILES, WIN_PROFILES_MENU],
 		source:
-			'the built-in profile ids of _shared/ai/data/profiles.json and LLM_PROFILE_BUILTIN_ORDER',
+			'the built-in profile ids of common/ai/data/profiles.json and LLM_PROFILE_BUILTIN_ORDER',
 		keys: () =>
 			[
 				...ctx.json(PROFILES_JSON).map((profile) => profile.id),
@@ -520,13 +520,13 @@ module.exports = [
 		prefix: 'menu.llm.api_prompt_field.',
 		files: [LINUX_BACKEND_ROWS, MACOS_API_PANEL, WIN_API_ENTRIES],
 		source:
-			'the address placeholders and optional address fields of _shared/ai/data/api_providers.json',
+			'the address placeholders and optional address fields of common/ai/data/api_providers.json',
 		keys: () => ctx.keysOf('menu.llm.api_prompt_field.', apiAddressFields().fields)
 	},
 	{
 		prefix: 'menu.llm.api_prompt_field_invalid.',
 		files: [LINUX_BACKEND_ROWS, MACOS_API_PANEL, WIN_API_ENTRIES],
-		source: 'the optional address fields of _shared/ai/data/api_providers.json',
+		source: 'the optional address fields of common/ai/data/api_providers.json',
 		keys: () => ctx.keysOf('menu.llm.api_prompt_field_invalid.', apiAddressFields().optional)
 	},
 	{
@@ -545,7 +545,7 @@ module.exports = [
 	{
 		prefix: 'menu.shortcuts.tap_keys.',
 		files: [LINUX_TAP_KEYS, MACOS_TAP_KEYS, WIN_TAP_KEYS],
-		source: 'the key ids of _shared/shortcuts/data/actions/tap_keys.json and TAP_KEY_ORDER',
+		source: 'the key ids of common/shortcuts/data/actions/tap_keys.json and TAP_KEY_ORDER',
 		keys: () =>
 			ctx.keysOf('menu.shortcuts.tap_keys.', [
 				...ctx.json(TAP_KEYS_JSON).keys.map((key) => key.id),
@@ -599,7 +599,7 @@ module.exports = [
 	{
 		prefix: 'sg_labels.',
 		files: [LINUX_SHORTCUTS_MENU, LINUX_TRAY_SHORTCUT_HINT, LINUX_TRAY_CHECK],
-		source: 'the slot ids of _shared/shortcuts/data/actions/script_chords.json',
+		source: 'the slot ids of common/shortcuts/data/actions/script_chords.json',
 		keys: () =>
 			ctx.keysOf(
 				'sg_labels.',
@@ -627,7 +627,7 @@ module.exports = [
 	{
 		prefix: 'karabiner.install_progress.note.',
 		files: [MACOS_INSTALL_PROGRESS_UI],
-		source: 'the notes of _shared/keyboard/engine/runtime_install_names.lua M.NOTE',
+		source: 'the notes of common/keyboard/engine/runtime_install_names.lua M.NOTE',
 		keys: () =>
 			ctx.keysOf(
 				'karabiner.install_progress.note.',
@@ -637,7 +637,7 @@ module.exports = [
 	{
 		prefix: 'tap_hold.hold.',
 		files: [WIN_TAP_HOLD_WRITER],
-		source: 'the layers of [tap_hold.hold_picker] in _shared/tap_hold/data/defaults.toml',
+		source: 'the layers of [tap_hold.hold_picker] in common/tap_hold/data/defaults.toml',
 		keys: () =>
 			ctx
 				.toml(TAP_HOLD_DEFAULTS)

@@ -327,7 +327,7 @@ end)
 --- expected text on the three drivers, so the end-character and arrow-count rules
 --- cannot drift apart.
 local function corpus_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/cascade_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade_vectors.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

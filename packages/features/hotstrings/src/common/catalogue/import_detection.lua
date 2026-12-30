@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/import_detection.lua
+--- common/hotstrings/engine/catalogue/import_detection.lua
 
 --- ==============================================================================
 --- MODULE: Import Tool Detection (Shared)
@@ -18,7 +18,7 @@
 ---    nor the editor ever waits for or loses its window to it.
 --- 5. Windows mirrors this module in hotstrings/engine/import_detection.ahk and
 ---    the command line in hotstring-import-file.cjs; the three replay
----    _shared/tests/corpus/import_detection/cases.json.
+---    common/tests/corpus/import_detection/cases.json.
 --- ==============================================================================
 
 local Json = require("core.text.engine.json")

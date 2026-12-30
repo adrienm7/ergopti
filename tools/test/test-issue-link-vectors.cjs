@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Issue Link Vectors (JS)
  * DESCRIPTION:
- * Replays _shared/tests/corpus/diagnostics/issue_link_vectors.json through the
- * shared page builder _shared/ui/issue_link.js: RFC 3986 percent-encoding of
+ * Replays common/tests/corpus/diagnostics/issue_link_vectors.json through the
+ * shared page builder common/ui/issue_link.js: RFC 3986 percent-encoding of
  * UTF-8, the byte-bounded prefilled GitHub issue URL and the line-bounded
  * pasted report. The Lua and AHK ports
  * replay the same file in their suites, so the three agree byte for byte.
@@ -19,7 +19,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 // The builder is a page script (it defines window.ErgoptiIssueLink), so it runs
 // in a sandbox exactly as the pages load it
 const IssueLink = (() => {

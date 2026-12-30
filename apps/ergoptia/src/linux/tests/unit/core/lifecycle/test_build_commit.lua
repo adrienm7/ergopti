@@ -130,7 +130,7 @@ describe("Build commit: the shared stamp parser and resolver", function()
 	it("answers a source run from its git checkout", function()
 		local commit, source = Snapshot.resolve_commit(fixture_fs({
 			["/repo/.git/HEAD"] = OTHER_SHA .. "\n",
-		}), "/repo/apps/ergoptia/src/_shared", "/repo/apps/ergoptia/src/linux")
+		}), "/repo/apps/ergoptia/src/common", "/repo/apps/ergoptia/src/linux")
 		assert_eq("3b924cd46", commit)
 		assert_eq(Snapshot.COMMIT_SOURCE_GIT, source)
 	end)
@@ -148,7 +148,7 @@ describe("Build commit: the shared stamp parser and resolver", function()
 	end)
 
 	it("answers unknown with both places it looked when neither exists", function()
-		local commit, source, detail = Snapshot.resolve_commit(fixture_fs({}), "/opt/e/_shared", "/opt/e/linux")
+		local commit, source, detail = Snapshot.resolve_commit(fixture_fs({}), "/opt/e/common", "/opt/e/linux")
 		assert_eq(Snapshot.UNKNOWN, commit)
 		assert_eq(Snapshot.COMMIT_SOURCE_UNKNOWN, source)
 		assert_true(detail:find(Snapshot.BUILD_STAMP_FILE, 1, true) ~= nil, detail)
@@ -187,7 +187,7 @@ describe("Build commit: the Linux snapshot resolves and logs", function()
 		local commit, source
 		local lines = capture_logs(function()
 			commit, source = Collector.resolve_commit({
-				env = fixture_fs({}), shared_root = "/opt/e/_shared", source_dir = "/opt/e/linux",
+				env = fixture_fs({}), shared_root = "/opt/e/common", source_dir = "/opt/e/linux",
 			})
 		end)
 		assert_eq(Snapshot.UNKNOWN, commit)

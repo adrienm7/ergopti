@@ -153,6 +153,15 @@ _UninstallAskDataPolicy(Locations) {
 	return Answer == "Yes" ? "Erase" : Answer == "No" ? "Keep" : ""
 }
 
+; Gives up a removal whose worker does not exist yet: the next click asks again.
+_UninstallAbandon(Owner, Step, Err) {
+	if UninstallState().Get("Owner", 0) == Owner
+		UninstallCancel()
+	LoggerError("Uninstall", "Removal abandoned ({1}): {2}.", Step, Err.Message)
+	Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
+	return false
+}
+
 ; The source checkout is never an uninstall target. Personal data and cached
 ; assets are deliberately outside this operation's single-file authority.
 ; On a source run the About row is greyed and names why, so a click that still
@@ -174,22 +183,18 @@ ShowUninstallErgopti(*) {
 		if !RegExMatch(ExecutableDigest, "^[0-9a-f]{64}$")
 			throw Error("Could not capture the executable identity")
 	} catch as Err {
-		if State.Get("Owner", 0) == Owner
-			UninstallCancel()
-		LoggerError("Uninstall", "Executable identity capture failed: {1}.", Err.Message)
-		Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
-		return false
+		return _UninstallAbandon(Owner, "identity_not_captured", Err)
 	}
 	try {
 		Locations := UninstallDataLocations(AppFoldersRoot(), _ConfigDir, LoggerLogsDir())
 	} catch as Err {
-		if State.Get("Owner", 0) == Owner
-			UninstallCancel()
-		LoggerError("Uninstall", "Data folders could not be resolved: {1}.", Err.Message)
-		Ui_MsgBox(t("dialog.uninstall.failed"), t("dialog.uninstall.window_title"), "Icon!")
-		return false
+		return _UninstallAbandon(Owner, "folders_not_resolved", Err)
 	}
-	Policy := _UninstallAskDataPolicy(Locations)
+	try {
+		Policy := _UninstallAskDataPolicy(Locations)
+	} catch as Err {
+		return _UninstallAbandon(Owner, "removal_not_confirmed", Err)
+	}
 	if Policy == "" {
 		if State.Get("Owner", 0) == Owner
 			UninstallCancel()

@@ -241,6 +241,7 @@ Test("managed flow edges: a poll logs no save that was not held", _NBF_With.Bind
 
 _MFE_TickEnded() {
 	global _LLM_Deps_State, _LLM_Deps_Checking
+	; While _Fail still tells the failure, the poll waits (failure-poll-race).
 	for Name in ["Cancelled", "Failed"] {
 		Rig := _NBF_Rig()
 		try {

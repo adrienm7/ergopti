@@ -1,4 +1,4 @@
---- _shared/layouts/engine/layers/source_observation.lua
+--- common/layouts/engine/layers/source_observation.lua
 
 --- ==============================================================================
 --- MODULE: Layer Source Observation

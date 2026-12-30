@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Layout Manager
 --- DESCRIPTION:
---- Implements the protocol of _shared/ui/layout_manager/script.js on Linux.
+--- Implements the protocol of common/ui/layout_manager/script.js on Linux.
 --- Bridge name: "layout_manager_bridge". The message rules and the page state
---- are shared with macOS (_shared/layouts/engine/manager_bridge.lua); this file
+--- are shared with macOS (common/layouts/engine/manager_bridge.lua); this file
 --- wires them to the Linux registry client, the WebKitGTK window and xdg-open.
---- The layout editor has its own window (_shared/ui/layout_editor_window, bridge
+--- The layout editor has its own window (common/ui/layout_editor_window, bridge
 --- "layout_editor_window_bridge"): M.editor is its handler, built by the same
 --- factory, and the manager page's open_editor shows it.
 --- When the manager window cannot open, on_window_unavailable offers its
@@ -24,7 +24,7 @@ local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.layout_manager"
 
--- The two windows: the app (a directory of _shared/ui), its bridge, the strings
+-- The two windows: the app (a directory of common/ui), its bridge, the strings
 -- its page declares and whether it is the layout editor's own window.
 local MANAGER_SPEC = {
 	app_name = require("settings.engine.keys").COMMAND.LAYOUT_MANAGER,
@@ -63,7 +63,7 @@ end
 
 --- The translated strings a page shows.
 --- @param i18n table|nil
---- @param strings_file string The page's strings.json under _shared.
+--- @param strings_file string The page's strings.json under common.
 --- @return table
 local function page_strings(i18n, strings_file)
 	return ManagerBridge.page_strings(Paths.shared(strings_file), FileSystem.read, function(key)

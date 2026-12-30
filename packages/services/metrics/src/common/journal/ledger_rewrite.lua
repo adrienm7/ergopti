@@ -1,4 +1,4 @@
---- _shared/metrics/engine/journal/ledger_rewrite.lua
+--- common/metrics/engine/journal/ledger_rewrite.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Rewrite (Shared)

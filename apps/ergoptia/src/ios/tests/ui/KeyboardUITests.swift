@@ -90,6 +90,7 @@ final class KeyboardUITests: XCTestCase {
 		let offers = app.buttons.matching(identifier: "tip")
 		for i in 0..<min(3, offers.count) { XCTAssertTrue(offers.element(boundBy: i).isHittable, "offer \(i) is out of sight") }
 		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden beside the offers")
+		XCTAssertLessThan(app.buttons["bar-hide"].frame.maxX, offers.firstMatch.frame.minX, "hiding begins the bar, as on Android")
 		press("alt")
 		picture("altgr")
 		press("alt", "alt")

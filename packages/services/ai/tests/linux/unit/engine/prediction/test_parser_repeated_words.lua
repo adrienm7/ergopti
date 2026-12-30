@@ -52,6 +52,12 @@ helpers.describe("parser repeated words", function()
 		{ "a", "", "" },
 		{ "?", "? a", "? a" },
 		{ "a", "a", "" },
+		{ "Bonjour", "bonjour» le monde", "le monde" },
+		{ "Le chat -", "chat, - noir", "noir" },
+		{ "Le chat, -", "chat, - noir", "noir" },
+		{ "Chat,", "chat , noir", "noir" },
+		{ "Le chat !", "chat !", "" },
+		{ "Il a dit «", " «~Bonjour", "~Bonjour" },
 	}
 	for _, case in ipairs(CASES) do
 		helpers.it(("leaves <%s> of <%s> after <%s>"):format(case[3], case[2], case[1]), function()
@@ -61,6 +67,8 @@ helpers.describe("parser repeated words", function()
 
 	helpers.it("refuses a text that is not UTF-8", function()
 		helpers.assert_eq(pcall(Overlap.strip_repeated, "\255", "a", 21), false)
-		helpers.assert_eq(pcall(Overlap.strip_repeated, "a", "\255", 21), false)
+		local accepted, reason = pcall(Overlap.strip_repeated, "a", "\255", 21)
+		helpers.assert_eq(accepted, false)
+		helpers.assert_contains(reason, "repeated words require valid UTF-8")
 	end)
 end)

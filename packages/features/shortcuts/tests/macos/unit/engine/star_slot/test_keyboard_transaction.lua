@@ -23,7 +23,7 @@ local function with_subject(assignments, scenario)
 	return helpers.with_stub_scope(MODULES, function()
 		local observed = { specs = {}, actions = {}, claims = {}, writes = 0, binds = 0 }
 		local controls = { admission_refuses = false, publication_refuses = false, stop_refuses = false }
-		local file = assert(io.open("../_shared/shortcuts/data/actions/modifier_chords.json", "rb"))
+		local file = assert(io.open("../common/shortcuts/data/actions/modifier_chords.json", "rb"))
 		local catalogue = Json.decode(file:read("*a"))
 		file:close()
 		catalogue.keys = { { id = "c", label = "C" } }

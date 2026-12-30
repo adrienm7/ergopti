@@ -145,6 +145,15 @@ local function bench(broken, config, refuse)
 end
 
 helpers.describe("macOS metrics reader bench", function()
+	helpers.it("runs a script when another test left a search path through the driver", function()
+		local shared = helpers.driver_root():gsub("/$", "") .. "/../common//"
+		local reached = assert(loadfile(shared .. "tests/lua/platform/spawned_script.lua"))()
+		local tree = reached.tree({ ["said.lua"] = "print('said')" })
+		local result = reached.run({ script = tree.root .. "/said.lua" })
+		tree.remove()
+		helpers.assert_eq(result.out, "said\n")
+	end)
+
 	helpers.it("seeds a synthetic database and publishes eleven manifest samples", function()
 		local result, seen = bench()
 		helpers.assert_eq(result.status, 0, result.err)

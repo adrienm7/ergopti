@@ -43,8 +43,8 @@ const SCHEMA_REL = path.posix.join(
 /** The folder holding the apps (restructure plan section 9.1). */
 const APPS_DIR = 'apps';
 
-/** The four package groups (restructure plan section 9.1). */
-const PACKAGE_GROUPS = Object.freeze(['analysis', 'features', 'layout', 'services']);
+/** The package groups (restructure plan section 9.1; core holds the shared Rust core, 2026-12-27). */
+const PACKAGE_GROUPS = Object.freeze(['analysis', 'core', 'features', 'layout', 'services']);
 /** The folder of a package that may hold a package of its own: its engine for the browser. */
 const NESTED_WEB = 'web';
 

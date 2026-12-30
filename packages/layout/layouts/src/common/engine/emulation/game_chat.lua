@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/game_chat.lua
+--- common/layouts/engine/emulation/game_chat.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat (Shared)
@@ -9,13 +9,13 @@
 --- then types (chat mode) until Enter sends or Escape cancels, or the focus
 --- moves. macOS and Linux run this module; Windows runs its twin in
 --- layouts/engine/keylayout/game_chat.ahk, and both replay
---- _shared/tests/corpus/layouts/game_chat_vectors.json.
+--- common/tests/corpus/layouts/game_chat_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One source for the settings: layout.game_chat_default_keys (the chat keys
 ---    of a game without its own), layout.game_chat_keys (game identity to its
 ---    chat keys) and layout.game_chat_resync_key, each a W3C code of the
----    physical-key registry from the vocabulary of _shared/layouts/data/game_keys.json.
+---    physical-key registry from the vocabulary of common/layouts/data/game_keys.json.
 --- 2. One state machine: focus, key and resync events in, the mode that governs
 ---    the event out. The key that changes the mode belongs to the mode it was
 ---    pressed in (the chat key reaches the game as QWERTY, the Enter that sends

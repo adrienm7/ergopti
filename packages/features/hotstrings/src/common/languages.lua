@@ -1,9 +1,9 @@
---- _shared/hotstrings/engine/languages.lua
+--- common/hotstrings/engine/languages.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Language Packs (Shared)
 --- DESCRIPTION:
---- The rules that turn _shared/hotstrings/data/catalogue/_index.toml [languages] into
+--- The rules that turn common/hotstrings/data/catalogue/_index.toml [languages] into
 --- the language packs both Lua drivers load and draw, and the default each
 --- bundled section ships with.
 ---
@@ -87,7 +87,7 @@ end
 --- The menu label of one language pack: its locale's flag, then its native name.
 ---
 --- Both come from the generated locale table (itself built from
---- _shared/core/i18n/data/locale_names.json), so the language submenus and the language
+--- common/core/i18n/data/locale_names.json), so the language submenus and the language
 --- selector cannot show two different flags for one locale. A locale the table
 --- lacks is a broken index and raises rather than rendering a raw code.
 --- @param locale string Locale code, e.g. "fr".
@@ -185,8 +185,8 @@ M.PERSONAL_GROUP = "personal"
 --- whose row declares no delay, for a section with no row and for the personal
 --- rows, so the caller falls through to the category file and the base.
 --- The AutoHotkey twin is HotstringsSectionDefaultDelay
---- (_shared/hotstrings/data/catalogue/scope_overrides.ahk); both replay
---- _shared/tests/corpus/hotstrings/section_default_delay_vectors.json.
+--- (common/hotstrings/data/catalogue/scope_overrides.ahk); both replay
+--- common/tests/corpus/hotstrings/section_default_delay_vectors.json.
 --- @param features table The generated manifest's `features` array.
 --- @param group string Hotstring group (file stem or language group id).
 --- @param section string|nil Section name; nil asks for the category, which declares none.

@@ -1,4 +1,4 @@
---- _shared/layouts/engine/layers/editor.lua
+--- common/layouts/engine/layers/editor.lua
 
 --- ==============================================================================
 --- MODULE: Layer File Validation and Save (Shared)
@@ -157,7 +157,7 @@ function M.read_shipped(path)
 end
 
 --- The shipped registry and action vocabulary every layer edit validates against.
---- @param shared_root string The _shared tree.
+--- @param shared_root string The common tree.
 --- @return table ctx Layers.load_context result; raises on a broken shipped file.
 function M.load_context(shared_root)
 	return Layers.load_context({

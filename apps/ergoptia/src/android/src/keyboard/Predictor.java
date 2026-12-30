@@ -462,9 +462,18 @@ final class Predictor {
 		END = ergopti.dictionary.Context.START,
 		CUT = ergopti.dictionary.Context.BREAK;
 
+	/** The setting that makes the words agree: « tu a fait » is « tu as fait ». */
+	static final String GRAMMAR = "grammar";
+
+	/** Whether the user lets the words be made to agree, as the settings say now. */
+	private void agreeing() {
+		engine.grammar(Store.prefs(c).getBoolean(GRAMMAR, true));
+	}
+
 	/** What a finished word should have been, or null; `next` is what the sign after it tells: OPEN, END or CUT. */
 	String correct(String before, String next) {
 		if (engine == null) return null;
+		agreeing();
 		String w = word(before);
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
@@ -491,6 +500,7 @@ final class Predictor {
 		boolean sign = END.equals(next) || CUT.equals(next);
 		String lower = sign ? next : letters.toLower(apart(next));
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
+		agreeing();
 		String text = before.substring(0, before.length() - word(before).length()) + typed,
 			last = context(text).typed;
 		Fell fell = earlier.containsKey(last) ? earlier.get(last) : Fell.UNKNOWN;

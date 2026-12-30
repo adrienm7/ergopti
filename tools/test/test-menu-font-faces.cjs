@@ -5,7 +5,7 @@
  * MODULE: Menu Font Faces
  * DESCRIPTION:
  * The tray menus draw with the reading font the reader picked
- * (script.reading_font), from the sfnt faces _shared/ui/fonts/menu_faces.json
+ * (script.reading_font), from the sfnt faces common/ui/fonts/menu_faces.json
  * names, because native menu text cannot load the WOFF2 the windows use. The
  * drivers select a face by the names the manifest declares (GDI by family,
  * AppKit by PostScript name), so a face whose name table says otherwise draws
@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'common');
 const FONTS = path.join(SHARED, 'ui', 'fonts');
 const FLAVOURS = Object.freeze({ '.ttf': 0x00010000, '.otf': 0x4f54544f });
 

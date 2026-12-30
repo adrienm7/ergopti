@@ -136,7 +136,8 @@ _I18nLd_RefusedSources(Probe, Folder) {
 	}
 	FileDelete(Json)
 	Probe.Lines := []
-	AssertFalse(_I18nLoadLocaleMap(Json, "ù").Ok)
+	Missing := _I18nLoadLocaleMap(Json, "ù")
+	AssertTrue(!Missing.Ok && !Missing.Fast && Missing.Cache.Count == 0, "no file: nothing loaded, nor read from a cache")
 	_LogIso_Lines(["[WARNING] [i18n] Locale file not found: '" . Json . "' — falling back to key names."], Probe.Lines, "no file")
 	_I18nIso_Write(Json, "{}")
 	Empty := _I18nLoadLocaleMap(Json, "ù")

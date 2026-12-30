@@ -4,14 +4,14 @@
  * ==============================================================================
  * MODULE: Shared JS Reachability Guard
  * DESCRIPTION:
- * Every `_shared/**\/*.js` module that exports via `module.exports` must have a
+ * Every `common/**\/*.js` module that exports via `module.exports` must have a
  * consumer that can actually load it, or be recorded as specification-only.
  *
  * ROOT CAUSE ENCODED:
  * package.json declares `"type": "module"`, so a bare `.js` file is ESM and
  * `module.exports = {…}` exports **nothing** — `require()` rejects it,
  * `import()` returns an empty namespace, and neither says a word. Measured
- * across `_shared/`: **32 modules** are in that state.
+ * across `common/`: **32 modules** are in that state.
  *
  * It only stayed survivable because codegen-contracts-json.cjs carried a
  * CommonJS-in-ESM shim, which happened to cover the 27 port specs. The five
@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 // Modules that no tool loads, on purpose. Each needs a reason, because the
 // alternative reading — "nothing can load it and nobody noticed" — is the bug.

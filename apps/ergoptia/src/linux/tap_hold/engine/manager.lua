@@ -290,7 +290,7 @@ function M.observe_copy_activity()
 end
 
 --- Reads what the one-shot Shift types for a character, from the table the
---- Windows driver reads too (_shared/tap_hold/data/one_shot_shift.json).
+--- Windows driver reads too (common/tap_hold/data/one_shot_shift.json).
 --- @return table { results = { [char] = result }, magic_key_result = string }
 local function _read_one_shot()
 	local path = Paths.shared("tap_hold/data/one_shot_shift.json")
@@ -650,7 +650,7 @@ local function _build(loaded, boot)
 		keyboards = KeyboardsApart.runtime(loaded.keyboards, action_admitted),
 		keyboard_of = _hook.keyboard_of,
 		roll_keys = loaded.roll_keys,
-		-- The tap-dance fields of _shared/tap_hold/data/shared_file.toml [tap_dance].
+		-- The tap-dance fields of common/tap_hold/data/shared_file.toml [tap_dance].
 		tap_dance_fields = loaded.tap_dance_fields,
 		release_partners = ReleasePartners.by_code, partners_live = ReleasePartners.live,
 		nav_layer = nav_layer,

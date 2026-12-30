@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: run_command and open_path (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/user_action_vectors.json
+--- Replays common/tests/corpus/action_parameters/user_action_vectors.json
 --- through the gesture validator, then runs both actions against recording
 --- process, notification, clipboard and typing owners: the hidden command,
 --- its bounds, its failure notice and its output, the session's terminal, a
@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/action_parameters/user_action_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/action_parameters/user_action_vectors.json"
 local ACTION_OF_KIND = { command = "run_command", path = "open_path", workflow = "run_workflow" }
 local SECRET = "curl -H 'Authorization: Bearer s3cr3t-T0KEN' https://example.invalid"
 

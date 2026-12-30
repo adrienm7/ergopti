@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 ; How long the holder keeps the receipt before its timer releases it.
 global _TCRR_HOLD_MS := 150
 
@@ -69,4 +71,21 @@ _TCRR_PublishedFileIsWaitedFor() {
 		FileDelete(Path)
 	}
 }
+; The same for a fixture without the framework, which also says why nothing came.
+_TCRR_FixtureReceipt() {
+	Path := A_Temp . "\ergopti_awaited_" . A_ScriptHwnd . "_" . A_TickCount . ".txt"
+	FileAppend("4711", Path, "UTF-8-RAW")
+	Holder := FileOpen(Path, "r-rwd")
+	Release := (*) => Holder.Close()
+	try {
+		AssertThrows(() => TestAwaitReceipt(Path, "Nobody answered.", 0), "the file is held first")
+		SetTimer(Release, -30)
+		AssertEqual("4711", TestAwaitReceipt(Path, "Nobody answered."))
+	} finally {
+		SetTimer(Release, 0), Holder.Close()
+		FileDelete(Path)
+	}
+	AssertThrows(() => TestAwaitReceipt(Path, "Nobody answered.", 0), "a receipt that never comes")
+}
+Test("child receipt: a fixture reads a receipt once it opens (child-receipt)", _TCRR_FixtureReceipt)
 Test("child receipt: a file a child just published is read once it opens (child-receipt)", _TCRR_PublishedFileIsWaitedFor)

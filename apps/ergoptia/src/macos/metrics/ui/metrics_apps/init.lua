@@ -968,10 +968,13 @@ local function inject_payload(generation, webview, manifest, categories, icons, 
 		end)
 end
 
+-- Declared first: a refresh a purge overtook starts itself again.
+local load_and_inject
+
 --- Read the current manifest from db.sqlite and inject it into the WebView.
 --- Cached on `meta.rev` so consecutive opens within the same revision skip
 --- the SQL pass entirely.
-local function load_and_inject(generation, webview)
+load_and_inject = function(generation, webview)
 	if not is_current_window(generation, webview) then return false end
 	local manifest_revision = next_publication_revision(_focus_owner, "manifest_revision")
 	local categories_revision = next_publication_revision(_focus_owner, "categories_revision")
@@ -1052,6 +1055,8 @@ local function load_and_inject(generation, webview)
 		end
 
 		continue_load("Apps dashboard payload publication", function()
+			-- The figures read before a purge must not reach the page after it
+			if PrivateCopies.generation() ~= purge_generation then return load_and_inject(generation, webview) end
 			local cached_manifest_json = json.encode(manifest)
 			local manifest_json        = json.encode(with_live_active_app_duration(manifest))
 			local user_cats_json = json.encode(user_cats)

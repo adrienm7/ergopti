@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Redactor Loader
  * DESCRIPTION:
- * Loads the page-side redactor (_shared/ui/redact.js) as the diagnostics page
+ * Loads the page-side redactor (common/ui/redact.js) as the diagnostics page
  * does, with the shipped rules, for the regression tests of one leak each. The
  * same leaks are vectors of redaction_vectors.json, which the Lua and AHK ports
  * replay.

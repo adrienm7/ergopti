@@ -116,8 +116,8 @@ function layerClaims(os, holder) {
 	}));
 }
 
-const manifest = TOML.parse(read('_shared', 'settings', 'data', 'features', 'manifest.toml'));
-const defaults = TOML.parse(read('_shared', 'tap_hold', 'data', 'defaults.toml'));
+const manifest = TOML.parse(read('common', 'settings', 'data', 'features', 'manifest.toml'));
+const defaults = TOML.parse(read('common', 'tap_hold', 'data', 'defaults.toml'));
 
 /** Every feature row of the manifest whose id matches, wherever its section nests. */
 function rowsNamed(pattern, node = manifest.features) {

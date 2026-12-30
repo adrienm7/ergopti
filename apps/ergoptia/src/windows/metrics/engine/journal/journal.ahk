@@ -84,7 +84,7 @@ _KL_JournalEncodeDefault(Entry) {
 	return KL_JsonEncode(KL_JournalSealEntry(Entry))
 }
 
-; The fields that hold a text, by event type, as _shared/metrics/engine/journal/
+; The fields that hold a text, by event type, as common/metrics/engine/journal/
 ; seal.lua lists them. Under an open vault today.log must not keep the readable
 ; copy that data.sql seals.
 global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()

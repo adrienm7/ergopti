@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_hint.py
+# common/ai/adapters/python/managed_ollama_hint.py
 """Provisional catalogue selection only; no source, signing or process authority."""
 
 import re

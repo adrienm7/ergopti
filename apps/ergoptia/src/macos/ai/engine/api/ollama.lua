@@ -7,7 +7,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Candidates at once: when the shared batching plan says `concurrent`
----    (_shared/ai/data/inference.json candidates), fetch_parallel sends every
+---    (common/ai/data/inference.json candidates), fetch_parallel sends every
 ---    candidate's request together, each on its own curl task (streamed) or its
 ---    own HTTP owner (not streamed), so Ollama decodes them on its parallel
 ---    slots over the shared cached prompt prefix instead of three full
@@ -64,7 +64,7 @@ local function ollama_think(model_name)
 end
 
 -- Ollama bind address. The default port is the single source in
--- _shared/ai/data/defaults.json (llm_ollama_owned_port, surfaced via DEFAULT_STATE); a user
+-- common/ai/data/defaults.json (llm_ollama_owned_port, surfaced via DEFAULT_STATE); a user
 -- override owned by OllamaEndpoint wins so a port collision can be resolved
 -- without editing any file. Host stays loopback.
 --- Reads a valid user port override from persistent storage, or nil when unset.
@@ -74,7 +74,7 @@ local function read_ollama_port_override()
 end
 
 --- Resolves the Ollama port: a valid user override wins, otherwise the canonical
---- default from _shared/ai/data/defaults.json (DEFAULT_STATE.llm_ollama_owned_port). init is
+--- default from common/ai/data/defaults.json (DEFAULT_STATE.llm_ollama_owned_port). init is
 --- required lazily to avoid the init <-> api_ollama require cycle.
 --- @return integer
 local function resolve_ollama_port()
@@ -115,7 +115,7 @@ local _ollama_start_pause_fenced = false
 local _ollama_start_acquisition_depth = 0
 local _ollama_server_retirement_depth = 0
 local DEDUPLICATION_ENABLED = ApiCommon.DEFAULT_DEDUPLICATION_ENABLED
--- Retry policy lives in _shared/ai/data/inference.json so the AHK twin can read
+-- Retry policy lives in common/ai/data/inference.json so the AHK twin can read
 -- the same numbers. ``max_mult`` is the upper bound on attempts as a
 -- multiple of requested_predictions; ``retry_temp_step`` is added on top of
 -- the diversity step for the 2nd attempt; ``retry_extra_tokens`` gives the

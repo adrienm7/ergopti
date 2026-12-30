@@ -17,6 +17,7 @@ local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.paths"
 local Paths = require(MODULE)
+local CommonFolder = require("core.fs.engine.common_folder")
 
 --- Runs a body with some loaded modules and io.popen replaced.
 --- @param modules table See Native.with.
@@ -154,11 +155,14 @@ helpers.describe("paths: the shared tree", function()
 		local probed = {}
 		local function probe(path)
 			probed[#probed + 1] = path
-			return path:sub(1, 9) == "/d/_share"
+			return path:sub(1, 5) ~= "/d/.."
 		end
-		helpers.assert_eq(Paths.shared_root_from("/d", probe), "/d/_shared")
-		helpers.assert_eq(#probed, 2)
-		helpers.assert_eq(probed[1]:sub(1, 14), "/d/../_shared/")
+		helpers.assert_eq(Paths.shared_root_from("/d", probe), "/d/" .. CommonFolder.PACKAGE)
+		local places = CommonFolder.candidates("/d")
+		helpers.assert_eq(#probed, #places)
+		for index, place in ipairs(places) do
+			helpers.assert_eq(probed[index]:sub(1, #place + 1), place .. "/")
+		end
 	end)
 
 	helpers.it("probes the real files when it is given no usable predicate", function()
@@ -172,8 +176,9 @@ helpers.describe("paths: the shared tree", function()
 	helpers.it("believes a real probe only once its file closed", function()
 		local Reader = require("core.fs.engine.regular_file_reader")
 		local original, closes = Reader.open_source, 0
-		for _, case in ipairs({ { function() return true end, "/d/../_shared", 1 }, { function() return nil, "EIO" end, nil, 2 },
-			{ function() return 1 end, nil, 2 }, { function() error("raised") end, nil, 2 } }) do
+		local places = CommonFolder.candidates("/d")
+		for _, case in ipairs({ { function() return true end, places[1], 1 }, { function() return nil, "EIO" end, nil, #places },
+			{ function() return 1 end, nil, #places }, { function() error("raised") end, nil, #places } }) do
 			closes = 0
 			Reader.open_source = function() return { close = function() closes = closes + 1; return case[1]() end } end
 			local ok, root = pcall(Paths.shared_root_from, "/d")
@@ -193,7 +198,7 @@ helpers.describe("paths: the shared tree of this driver", function()
 		local ok, err = pcall(with_doubles, { ["core.logger.engine.shim"] = logger }, nil, function()
 			local Fresh = helpers.fresh_module(MODULE)
 			local first = Fresh.shared_root()
-			helpers.assert_eq(first, Fresh.driver_root() .. "/../_shared")
+			helpers.assert_eq(first, Fresh.driver_root() .. "/../common")
 			helpers.assert_eq(Fresh.shared_root(), first)
 			helpers.assert_eq({ probes, #errors }, { 1, 0 })
 			local Lost = assert(loadstring(assert(helpers.read_module_source(MODULE)), "@/nonexistent/linux/core/fs/engine/paths.lua"))()
@@ -202,9 +207,8 @@ helpers.describe("paths: the shared tree of this driver", function()
 		Reader.open_source = original
 		if not ok then error(err, 0) end
 		helpers.assert_eq({ #errors, errors[1][1] }, { 1, "paths" })
-		for _, place in ipairs({ "/nonexistent/linux/../_shared", "/nonexistent/linux/_shared", "core/i18n/data/locales/en.json" }) do
-			helpers.assert_contains(errors[1][2], place)
-		end
+		for _, place in ipairs(CommonFolder.candidates("/nonexistent/linux")) do helpers.assert_contains(errors[1][2], place) end
+		helpers.assert_contains(errors[1][2], "core/i18n/data/locales/en.json")
 	end)
 
 	helpers.it("resolves nothing for a missing root", function()

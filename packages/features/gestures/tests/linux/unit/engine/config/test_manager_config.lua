@@ -407,7 +407,7 @@ helpers.describe("gestures.engine.manager", function()
 
   helpers.it("derives SINGLE_SLOTS / AXIS_SLOTS from the shared actions.toml in order", function()
     local codec = require("core.text.engine.toml_codec")
-    local path = helpers.driver_root() .. "/../_shared/shortcuts/data/actions/actions.toml"
+    local path = helpers.driver_root() .. "/../common/shortcuts/data/actions/actions.toml"
     local fh = io.open(path, "r")
     helpers.assert_true(fh ~= nil, "shared actions.toml must be readable")
     local content = fh:read("*a"); fh:close()
@@ -716,7 +716,7 @@ end)
 -- Independently authored shared identity vectors, also consumed by macOS and
 -- Windows. This native registration never regenerates their expectations.
 do
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/config_binding_identity/vectors.json", "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/config_binding_identity/vectors.json", "rb"))
 	local source = assert(handle:read("*a")); assert(handle:close())
 	require("tests.lua.settings.binding_identity_contract").register(helpers, require("core.text.engine.json").decode(source))
 end

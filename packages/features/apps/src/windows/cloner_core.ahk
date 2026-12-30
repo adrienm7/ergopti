@@ -10,7 +10,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Nothing of the source is copied or patched, as on macOS: the profile goes
 ;    through the program's own options, chosen by its family in
-;    _shared/apps/data/app_cloner/families.json (Chromium and Electron
+;    common/apps/data/app_cloner/families.json (Chromium and Electron
 ;    --user-data-dir, Firefox -profile, VS Code with the shared extensions).
 ; 2. A program of no family cannot be isolated on Windows: a shortcut cannot
 ;    give one process its own %APPDATA%, and redirecting it through a wrapper

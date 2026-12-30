@@ -9,7 +9,7 @@
 ; maintainer, macOS, 2026-12-09). In a known browser the expansion therefore
 ; reads the focused field's selection before it erases, and sends one more
 ; Backspace when a selection is there
-; (_shared/tests/corpus/hotstrings/inline_completion_erase_vectors.json).
+; (common/tests/corpus/hotstrings/inline_completion_erase_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Asked only when a replacement fires, never per key, and only in a known

@@ -4,8 +4,8 @@
 --- MODULE: Typed-Text Cipher (Hammerspoon)
 --- DESCRIPTION:
 --- macOS counterpart of linux/metrics/engine/privacy/text_cipher.lua. Supplies the
---- ports of the shared cipher policy (_shared/metrics/engine/privacy/text_cipher_core.lua),
---- which runs the shared at-rest codec (_shared/metrics/engine/privacy/text_crypto.lua)
+--- ports of the shared cipher policy (common/metrics/engine/privacy/text_cipher_core.lua),
+--- which runs the shared at-rest codec (common/metrics/engine/privacy/text_crypto.lua)
 --- against the columns that hold literal typed text. An open metrics vault seals
 --- them; the key derived from this Mac's hardware UUID only reads the rows a
 --- former version wrote with it.

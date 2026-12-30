@@ -6,7 +6,7 @@ import java.util.List;
 import org.junit.Assert;
 import org.junit.Test;
 
-/** The button that hides the keyboard: at the same corner whatever the bar shows, and never pressed for Enter. */
+/** The button that hides the keyboard: at the same corner, where the bar begins, whatever it shows, and never pressed for Enter. */
 public class HideTest extends Bench {
 
 	private int hidden;
@@ -72,8 +72,14 @@ public class HideTest extends Bench {
 					gear = box("gearBox");
 				shot(fr, "hide_" + said);
 				float dp = k.getResources().getDisplayMetrics().density;
-				Assert.assertEquals(said, (float) g("barTo"), hide.right, 1);
-				Assert.assertTrue(said, gear.right <= hide.left);
+				Assert.assertEquals(said, (float) g("barFrom"), hide.left, 1);
+				Assert.assertTrue(said, hide.right <= gear.left);
+				Assert.assertEquals(
+					said + ": the name of the layout ends the bar",
+					(float) g("barTo"),
+					box("nameBox").right,
+					1
+				);
 				Assert.assertTrue(said, hide.width() >= 48 * dp && hide.height() >= 38 * dp);
 				words("bonjour", "aujourd’hui", "bonsoir");
 				shot(fr, "hide_" + said + "_words");
@@ -108,14 +114,15 @@ public class HideTest extends Bench {
 		);
 	}
 
-	/** With the two signs of Android taken in, from the corner: hide, settings, the other keyboards. */
+	/** With the two signs of Android taken in: hide first, then the buttons, the other keyboards, settings, and the name. */
 	@Test
 	public void theOthersStandBesideIt() throws Exception {
 		open("w840dp-h900dp-xhdpi", 1680);
 		v.signs = true;
 		words();
+		Assert.assertTrue(box("hideBox").right <= box("worldBox").left);
 		Assert.assertTrue(box("worldBox").right <= box("gearBox").left);
-		Assert.assertTrue(box("gearBox").right <= box("hideBox").left);
+		Assert.assertTrue(box("gearBox").right <= box("nameBox").left);
 		shot(fr, "hide_signs");
 		Store.prefs(k)
 			.edit()
@@ -124,13 +131,13 @@ public class HideTest extends Bench {
 		v.stand(Stand.LEFT, 1);
 		words("un", "deux", "trois");
 		shot(fr, "hide_left");
-		Assert.assertEquals("at the thumb of a left hand", (float) g("barFrom"), box("hideBox").left, 1);
+		Assert.assertEquals("a keyboard at the left hand mirrors the bar", (float) g("barTo"), box("hideBox").right, 1);
 		Assert.assertEquals(3, ((List<?>) g("tipBoxes")).size());
 	}
 
-	/** A finger that falls short of Enter writes the line, and does not close the keyboard. */
+	/** A finger that falls short of the key under the button, the one of signs, presses it and does not close the keyboard. */
 	@Test
-	public void enterUnderAFingerThatSlipsIsStillEnter() throws Exception {
+	public void theKeyUnderAFingerThatSlipsIsStillThatKey() throws Exception {
 		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
 			.edit()
 			.putBoolean(KeyboardView.BAR_BELOW, true)
@@ -142,7 +149,7 @@ public class HideTest extends Bench {
 		ev(0, hide.centerX(), (float) g("barTop") + 4 * dp);
 		ev(1, hide.centerX(), (float) g("barTop") + 4 * dp);
 		Assert.assertEquals(0, hidden);
-		eq("\n");
+		Assert.assertEquals("AltGr, the key under it", 1, v.alt);
 	}
 
 	/** Over the finger, the letters of a password would be read by whoever looks at the screen. */
@@ -248,8 +255,8 @@ public class HideTest extends Bench {
 			open("w411dp-h914dp-port-420dpi", 1080);
 			words();
 			Assert.assertTrue(off, box("hideBox").isEmpty());
-			Assert.assertEquals(off, (float) g("barTo"), box("quietBox").right, 1);
-			Assert.assertTrue(box("gearBox").right <= (float) g("barTo"));
+			Assert.assertEquals(off, (float) g("barTo"), box("nameBox").right, 1);
+			Assert.assertTrue(box("quietBox").right <= box("nameBox").left);
 		}
 	}
 }

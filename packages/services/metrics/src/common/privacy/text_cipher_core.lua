@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_cipher_core.lua
+--- common/metrics/engine/privacy/text_cipher_core.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text Cipher Core (Shared)

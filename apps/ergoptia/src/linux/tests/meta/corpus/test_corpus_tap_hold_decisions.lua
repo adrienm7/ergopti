@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tap-Hold Decision Corpus Replay (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/tap_hold/decision_vectors.json through the
+--- Replays common/tests/corpus/tap_hold/decision_vectors.json through the
 --- production engine (platform/remap/tap_hold_engine) with the shipped typing
 --- keys of [tap_hold.rollover], the shared tap minimum and one-shot timeout,
 --- and the keyboard hook's order of calls: M:tick at each event's time, then
@@ -20,7 +20,7 @@ local Engine = require("tap_hold.engine.engine")
 local Fixture = require("tests.support.keyboard.engine.tap_hold_engine_fixture")
 local Contract = require("tests.lua.keyboard.tap_hold_decision_contract")
 
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 local DOWN, UP = 1, 0
 
 -- The ordinary keys the corpus strikes, by kernel code (input-event-codes.h).

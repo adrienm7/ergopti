@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/session.lua
+--- common/shortcuts/engine/sequences/session.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Session

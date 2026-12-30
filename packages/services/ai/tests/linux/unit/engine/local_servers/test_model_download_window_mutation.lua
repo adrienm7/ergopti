@@ -88,6 +88,22 @@ helpers.describe("Ollama model download: window and shutdown edges", function()
 	end)
 end)
 
+helpers.describe("Ollama model download: a window that refuses to open", function()
+	helpers.it("leaves nothing to cancel behind a window that refused to open", function()
+		World.run(function(world)
+			local retirements = 0
+			local window = package.loaded["updater.ui.download_window.bridge"]
+			local show = window.show
+			window.show = function() return nil end
+			helpers.assert_eq(world.start(nil, nil, function() retirements = retirements + 1 end), false)
+			window.show = show
+			helpers.assert_true(world.Download.cancel())
+			helpers.assert_eq(retirements, 0, "a pull that never began is not reported as ended")
+			helpers.assert_eq(#world.pulls, 0)
+		end)
+	end)
+end)
+
 --- Cancels a failed pull whose transport starts another one while it is retired.
 local function cancel_over_new_pull(world, after_start)
 	world.on_post = function(pull)

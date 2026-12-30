@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/renderer.lua
+--- common/hotstrings/engine/template/renderer.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Renderer

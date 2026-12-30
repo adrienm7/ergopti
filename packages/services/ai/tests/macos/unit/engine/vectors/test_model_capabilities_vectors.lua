@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Model Capabilities Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/model_capabilities_vectors.json through the
---- shared module (_shared/ai/engine/local_servers/model_capabilities.lua) and the thinking-off
+--- Replays common/tests/corpus/llm/model_capabilities_vectors.json through the
+--- shared module (common/ai/engine/local_servers/model_capabilities.lua) and the thinking-off
 --- resolver, which macOS and Linux use and the AutoHotkey port replays too:
 --- recorded OpenRouter, Anthropic and Gemini listings, the controls they say
 --- a model lacks, the request bodies that follow, and the listing cache.

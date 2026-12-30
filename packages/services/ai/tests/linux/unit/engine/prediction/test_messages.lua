@@ -19,7 +19,7 @@ local PreferencesFixture = require("tests.support.ai.preferences_fixture")
 
 --- The built-in profiles, by id, from the shared catalogue.
 local function builtin(id)
-	local fh = assert(io.open("../_shared/ai/data/profiles.json", "r"))
+	local fh = assert(io.open("../common/ai/data/profiles.json", "r"))
 	local profiles = Json.decode(fh:read("*a"))
 	fh:close()
 	for _, profile in ipairs(profiles) do

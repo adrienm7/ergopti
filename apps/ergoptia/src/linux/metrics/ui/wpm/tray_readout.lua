@@ -13,7 +13,7 @@
 ---    ignored by others (KDE among them); an icon is drawn by all of them, so
 ---    the number is painted into the icon itself.
 --- 2. Everything it decides is shared: the label, the color, when to show —
----    _shared/metrics/engine/wpm_widget_model.lua, the same code the macOS menu bar
+---    common/metrics/engine/wpm_widget_model.lua, the same code the macOS menu bar
 ---    readout runs, from the same canon.
 --- 3. Two icon files, alternated. Panels cache an icon by its path, so writing
 ---    a new number to the same file does not always redraw it; a new path does.

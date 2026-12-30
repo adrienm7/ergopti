@@ -147,7 +147,7 @@ test('the Lua table holds the same grammar as the page', (t) => {
 	expected.os_reserved.macos = [];
 	assert.deepEqual(lua, expected);
 	assert.ok(
-		tree.read(LUA).startsWith('--- _shared/shortcuts/engine/sequences/sequences_data.lua\n')
+		tree.read(LUA).startsWith('--- common/shortcuts/engine/sequences/sequences_data.lua\n')
 	);
 });
 

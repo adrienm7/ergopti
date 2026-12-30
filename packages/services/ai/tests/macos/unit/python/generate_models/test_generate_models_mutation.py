@@ -40,7 +40,7 @@ class LoadingTests(unittest.TestCase):
                 script, _ = stage(root)
                 _, left = load(script, dont_write_bytecode=initial)
                 self.assertEqual(left, initial)
-                shared = script.parents[3] / "_shared" / "core" / "text" / "data"
+                shared = script.parents[3] / "common" / "core" / "text" / "data"
                 self.assertEqual([p.name for p in shared.iterdir()], ["identifiers.py"])
 
     def test_the_shared_identifiers_win_over_a_namesake_already_on_the_path(self):

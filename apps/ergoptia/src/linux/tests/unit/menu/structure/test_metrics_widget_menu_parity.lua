@@ -9,10 +9,10 @@
 
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
-local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/metrics/widget_menu_vectors.json", "rb"))
+local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/metrics/widget_menu_vectors.json", "rb"))
 local fixture = assert(Json.decode(handle:read("*a")))
 handle:close()
-handle = assert(io.open(helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json", "rb"))
+handle = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "rb"))
 local declared = assert(Json.decode(handle:read("*a"))).metrics_menu
 handle:close()
 
@@ -143,7 +143,7 @@ end)
 -- Fixed status expectations are independent of the shared label implementation.
 helpers.describe("declared inert Metrics migration statuses", function()
 	local function read(relative)
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 		local text = file:read("*a")
 		file:close()
 		return assert(Json.decode(text))
@@ -231,7 +231,7 @@ helpers.describe("declared inert Metrics migration statuses", function()
 			local strings = read("core/i18n/data/locales/" .. code .. ".json")
 			for _, platform in ipairs({ "ahk", "hs", "linux" }) do
 				local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-					manifest_path = function() return helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json" end,
+					manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
 					json_decode = Json.decode,
 					i18n = { get = function(key) return assert(strings[key]) end, section = function(key) return assert(strings[key]) end },
 					logger = { error = function() end, warn = function() end, debug = function() end },
@@ -280,7 +280,7 @@ helpers.describe("shared checked and section-header templates", function()
 	local function with_rows(platform, rows, callback)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = platform,
-			manifest_path = function() return helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json" end,
+			manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
 			json_decode = Json.decode,
 			i18n = {
 				get = function(key) return key end,
@@ -369,7 +369,7 @@ helpers.describe("shared checked and section-header templates", function()
 	end
 
 	helpers.it("retains every existing id-less header declaration (template-header)", function()
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json", "rb"))
 		local manifest = assert(Json.decode(file:read("*a")))
 		file:close()
 		-- Every section_header a definition holds, nested ones included: counted
@@ -441,7 +441,7 @@ local function with_group_policy_rows(platform, row, callback)
 	local i18n = { get = function(key) return strings[key] or key end,
 		section = function(key) return strings[key] or key end }
 	local renderer = assert(require("menu.engine.renderer").new({ platform = platform,
-		manifest_path = function() return helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json" end,
+		manifest_path = function() return helpers.driver_root() .. "/../common/menu/data/menu_manifest.json" end,
 		json_decode = function() return { group_policy_probe = { row } } end,
 		i18n = i18n, logger = logger,
 	}))
@@ -583,7 +583,7 @@ local function metrics_parent_fixture(body)
 	for _, module in ipairs(names) do helpers.assert_true(rawequal(rawget(package.loaded, module), previous[module]), module) end
 	if not completed then error(failure, 0) end
 end
-local metrics_parent_file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/metrics_parent.json", "rb"))
+local metrics_parent_file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/metrics_parent.json", "rb"))
 local metrics_parent_raw = metrics_parent_file:read("*a");metrics_parent_file:close()
 require("tests.lua.metrics.parent_contract").register(helpers,metrics_parent_fixture,assert(Json.decode(metrics_parent_raw)),"linux")
 

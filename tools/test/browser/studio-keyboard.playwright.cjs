@@ -57,7 +57,7 @@ const TYPES = {
 	'.woff2': 'font/woff2',
 	'.toml': 'text/plain'
 };
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 // The pages the site frames under /lab, /lab/comparer, /lab/optimiser
 // and /lab/essayer.
 const PAGES = Object.freeze([

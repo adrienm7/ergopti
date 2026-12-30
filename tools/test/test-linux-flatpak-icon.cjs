@@ -44,7 +44,7 @@ try {
 	// sources (identifiers.sh, the updater defaults); both must expand to real URLs.
 	const github = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 			'utf8'
 		)
 	).hosts.github;
@@ -55,7 +55,7 @@ try {
 	// PIN), never from a moving branch.
 	const pinned = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'),
+			path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json'),
 			'utf8'
 		)
 	).network_runtime.portable.flatpak_sources.luajit;

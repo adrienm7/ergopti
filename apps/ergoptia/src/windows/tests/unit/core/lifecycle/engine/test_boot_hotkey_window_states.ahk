@@ -26,12 +26,14 @@ _BHS_EachStageAnswers() {
 		AssertEqual(0, State["took_suspend"])
 		AssertEqual(0, BootHotkeyWindowIsOpen(State))
 		AssertEqual(0, BootHotkeyWindowHoldsSuspend(State))
+		AssertEqual(0, BootHotkeyWindowIsOver(State), "no key is served before the window")
 		AssertEqual("The boot hotkey window is idle, not open.", _BHS_Thrown(BootHotkeyWindowClose.Bind(State, Record)))
 		AssertEqual("idle", State["stage"], "a refused close changes nothing")
 
 		AssertEqual(!AlreadySuspended, BootHotkeyWindowOpen(State, Record, _BHS_Same.Bind(AlreadySuspended)))
 		AssertEqual(1, BootHotkeyWindowIsOpen(State))
 		AssertEqual(!AlreadySuspended, BootHotkeyWindowHoldsSuspend(State), "only its own suspension is the window's")
+		AssertEqual(0, BootHotkeyWindowIsOver(State))
 		AssertEqual(AlreadySuspended ? 0 : 1, Asked.Length)
 		AssertEqual("The boot hotkey window is open, not idle.",
 			_BHS_Thrown(BootHotkeyWindowOpen.Bind(State, Record, _BHS_Same.Bind(false))))
@@ -40,6 +42,7 @@ _BHS_EachStageAnswers() {
 		AssertEqual("closed", State["stage"])
 		AssertEqual(0, BootHotkeyWindowIsOpen(State))
 		AssertEqual(0, BootHotkeyWindowHoldsSuspend(State), "after the window a suspension is a pause")
+		AssertEqual(1, BootHotkeyWindowIsOver(State))
 		AssertEqual(AlreadySuspended ? 0 : 2, Asked.Length)
 		if !AlreadySuspended {
 			AssertEqual(1, Asked[1], "the window suspends")

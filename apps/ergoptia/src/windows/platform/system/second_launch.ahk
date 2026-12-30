@@ -65,7 +65,6 @@ SecondLaunch_OwnerIn(Path) {
 	Handle := PLC_OpenProcessHandle(Pid, SECOND_LAUNCH_QUERY_LIMITED)
 	if !Handle
 		return Map("refusal", "session_process_gone")
-	Refusal := "unreadable_process", Window := 0
 	try {
 		Window := SecondLaunch_MainWindow(Pid, &Title)
 		Image := SecondLaunch_ImagePath(Handle)

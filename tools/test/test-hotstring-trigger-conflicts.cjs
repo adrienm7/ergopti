@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Hotstring Trigger Conflicts
  * DESCRIPTION:
- * Pins _shared/ui/hotstring_trigger_conflicts.js, which tells the personal hotstring
+ * Pins common/ui/hotstring_trigger_conflicts.js, which tells the personal hotstring
  * editor whether a trigger is free or taken and which entries share its letters,
  * lists the entries of a library that can never fire and proposes free triggers.
  * A ",d" expanding at once appears first in ",date", which then replaces it on

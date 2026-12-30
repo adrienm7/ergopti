@@ -9,7 +9,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Cheapest first: the selected range, then the insertion line, then the
 ---    field's frame. The source that last answered for an application is asked
----    first next time (_shared/core/ui/engine/tooltip/caret.lua).
+---    first next time (common/core/ui/engine/tooltip/caret.lua).
 --- 2. At most one unanswered read: each one holds the main thread for the whole
 ---    messaging timeout, so the first one stops the cascade and is reported.
 --- 3. Electron and Chromium expose their caret only once their tree is on

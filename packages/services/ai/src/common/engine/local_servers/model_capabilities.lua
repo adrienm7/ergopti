@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/model_capabilities.lua
+--- common/ai/engine/local_servers/model_capabilities.lua
 
 --- ==============================================================================
 --- MODULE: Model Capabilities — Shared Lua Implementation
@@ -22,8 +22,8 @@
 ---    meanwhile.
 --- 4. Bounded: at most MAX_MODELS models are kept per listing.
 ---
---- The AutoHotkey port is _shared/ai/data/model_capabilities.ahk. Both
---- replay _shared/tests/corpus/llm/model_capabilities_vectors.json.
+--- The AutoHotkey port is common/ai/data/model_capabilities.ahk. Both
+--- replay common/tests/corpus/llm/model_capabilities_vectors.json.
 --- ==============================================================================
 
 local M = {}

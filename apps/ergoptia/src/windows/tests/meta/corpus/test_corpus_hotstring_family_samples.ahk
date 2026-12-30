@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Shipped Hotstring Family Samples (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/family_samples.json: two or three
+; Replays common/tests/corpus/hotstrings/family_samples.json: two or three
 ; SHIPPED expansions per family of the menu manifest. Each entry is read from
 ; its shipped file with the pattern and the flags of LoadHotstringsSection,
 ; registered through HSE_RegisterFromTomlFlags, typed through HSE_FeedChar and
@@ -23,11 +23,11 @@
 ; ======================================
 ; ======================================
 
-; Samples each family needs, as _shared/tests/lua/hotstrings/family_samples.lua
+; Samples each family needs, as common/tests/lua/hotstrings/family_samples.lua
 ; requires, so a new family cannot ship without the data pin.
 global _CHFS_MIN_SAMPLES_PER_FAMILY := 2
 
-_CHFS_SharedPath(Relative) => A_ScriptDir . "\..\..\_shared\" . Relative
+_CHFS_SharedPath(Relative) => A_ScriptDir . "\..\..\common\" . Relative
 
 ; A sample's file is a manifest template ({id}/suffix), resolved from the repository root.
 _CHFS_Located(File) {

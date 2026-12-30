@@ -8,7 +8,7 @@
  * CapsWord ends on its own on what [shortcuts.caps_word] names, a delay
  * without a keystroke, a checked word delimiter, a checked kind of key or a
  * checked pointer kind. The policy is the browser port
- * of _shared/keyboard/engine/caps_word_auto_off.lua (macOS, Linux) and of its
+ * of common/keyboard/engine/caps_word_auto_off.lua (macOS, Linux) and of its
  * AutoHotkey twin; caps_word_session.js runs a session with it.
  *
  * FEATURES & RATIONALE:

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_lease_policy.lua
+--- common/metrics/engine/capture/physical_lease_policy.lua
 
 --- Normalizes bounded lease decisions; actual sources and event timers stay native-owned.
 local M = {}

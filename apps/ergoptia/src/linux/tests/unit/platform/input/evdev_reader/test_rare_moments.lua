@@ -109,6 +109,19 @@ helpers.describe("evdev_reader recovery", function()
 		end)
 	end)
 
+	helpers.it("trusts no keyboard the kernel refused to give back, until it is taken again", function()
+		with_held({ DROPPED, REPORT }, function(reader, kernel)
+			kernel.faults.ioctl = function(_, request) if request == reader.EVIOCGRAB then return -1, Kernel.ERRNO.EINVAL end end
+			helpers.assert_eq(reader.ungrab("a"), false)
+			kernel.faults.ioctl = nil
+			reader.read_event("a"); reader.read_event("a")
+			local function restore() return true end
+			helpers.assert_eq(reader.reconcile_sources({ "a" }, restore), false, "who holds the keyboard is not known")
+			helpers.assert_eq({ reader.ungrab("a"), reader.grab("a") }, { true, true })
+			helpers.assert_eq(reader.reconcile_sources({ "a" }, restore), true)
+		end)
+	end)
+
 	helpers.it("refuses a list with a hole inside its length", function()
 		with_held(nil, function(reader)
 			local lease = reader.capture_source_owner("a")
@@ -169,6 +182,19 @@ helpers.describe("evdev_reader questions", function()
 			local device, reason = reader.device_identity("b")
 			package.loaded.luv.fs_fstat = identify
 			helpers.assert_nil(device)
+			helpers.assert_contains(reason, "changed")
+		end)
+	end)
+
+	helpers.it("does not name a device its backend was bound again under", function()
+		with_held(nil, function(reader)
+			reader.close("a")
+			local backend = { open = function() return 7 end, close = function() return true end }
+			backend.device_number = function() reader._set_backend(backend); return 0x0d43 end
+			reader._set_backend(backend)
+			reader.open("/dev/input/event9", "t")
+			local device, reason = reader.device_identity("t")
+			helpers.assert_nil(device, "the place it was asked about is empty now")
 			helpers.assert_contains(reason, "changed")
 		end)
 	end)

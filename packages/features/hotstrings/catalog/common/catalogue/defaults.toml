@@ -1,4 +1,4 @@
-# _shared/hotstrings/data/catalogue/defaults.toml
+# common/hotstrings/data/catalogue/defaults.toml
 #
 # ==============================================================================
 # SCHEMA: Hotstring Resolution Defaults — Cross-Driver Canon
@@ -62,7 +62,7 @@ neutral = "#6e6e73"
 # cannot tell the tints apart still tells the categories apart (the
 # maintainer's decision of 2026-11-19). A category declares its own as
 # `glyph` and `glyph_name_key` in its [_meta]; these are the values a category
-# that declares none falls to, through _shared/hotstrings/engine/category_glyph.lua.
+# that declares none falls to, through common/hotstrings/engine/category_glyph.lua.
 # Each glyph is from the Dingbats or General Punctuation block, which Segoe UI
 # Symbol (linked behind Segoe UI on Windows), the macOS system fonts and DejaVu
 # Sans (Linux) all draw.
@@ -76,7 +76,7 @@ personal_name_key = "hs_config.cat_personal"
 # The most code points a glyph may hold: one symbol, optionally followed by a
 # variation selector. A longer value is a word, and the maintainer chose a
 # glyph. Every driver reads it with the glyphs above, before it checks them
-# (_shared/hotstrings/engine/category_glyph.lua is_glyph and its AHK port).
+# (common/hotstrings/engine/category_glyph.lua is_glyph and its AHK port).
 max_codepoints = 2
 
 

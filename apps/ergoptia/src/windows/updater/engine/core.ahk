@@ -26,8 +26,8 @@ global UPDATER_INI_SECTION := "updater"
 
 ; Locale key of the About version row for each build kind, and of the text
 ; shown for a commit that cannot be determined (Updater_VersionRowLabel). The
-; AHK port of _shared/updater/engine/version_label.lua; both are pinned to
-; _shared/updater/data/version_label_vectors.json.
+; AHK port of common/updater/engine/version_label.lua; both are pinned to
+; common/updater/data/version_label_vectors.json.
 global UPDATER_VERSION_ROW_KEYS := Map(
 	"release", "menu.about.version_release",
 	"local",   "menu.about.version_local",
@@ -38,7 +38,7 @@ global UPDATER_UNKNOWN_COMMIT_KEY := "menu.about.commit_unknown"
 ; through the shared registry (_Updater_SelectChannelRelease). GitHub's
 ; /releases/latest ignores prereleases and answers 404 while no stable release
 ; exists, which callers reported as an unreachable network. Mirrors
-; update_check.releases_url in _shared/updater/data/defaults.json (pinned
+; update_check.releases_url in common/updater/data/defaults.json (pinned
 ; by tools/test/test-updater-constants-single-source.cjs).
 global UPDATER_RELEASES_API_URL_TEMPLATE := "https://" . Identifiers.Hosts.GITHUB_API . "/repos/{owner}/{repo}/releases?per_page=100"
 ; The public releases Atom feed, read when api.github.com gives no list: a
@@ -52,7 +52,7 @@ global UPDATER_RELEASES_FEED_URL_TEMPLATE := UPDATER_GITHUB_WEB_ROOT . "{owner}/
 global UPDATER_NO_CHANNEL_RELEASE := "[]"
 
 ; Background update-check interval. 0 means "never" (disabled). The default and
-; the presets are the shared ones (_shared/updater/data/defaults.json, read
+; the presets are the shared ones (common/updater/data/defaults.json, read
 ; through updater/engine/schedule.ahk); a saved value outside them snaps to
 ; the nearest preset. Honoured by ``Updater_StartBackgroundChecks``.
 global UPDATER_INI_INTERVAL_KEY    := ConfigLeaf.CHECK_INTERVAL_SECONDS
@@ -112,7 +112,6 @@ global UPDATER_REQUEST_ORIGIN_BACKGROUND := "background"
 global UPDATER_REQUEST_ORIGIN_MANUAL     := "manual"
 global UPDATER_REQUEST_POLICY_ALLOW      := "allow"
 global UPDATER_REQUEST_POLICY_DROP       := "drop"
-global UPDATER_REQUEST_POLICY_NOTIFY     := "notify"
 global UPDATER_CANCEL_REASON_SUSPEND     := "suspend"
 global UPDATER_CANCEL_REASON_CHANNEL_SWITCH := "channel switch"
 global UPDATER_ASYNC_TERMINAL_CANCELLED  := "cancelled"
@@ -120,8 +119,6 @@ global _UpdaterPauseGeneration          := 0
 global _UpdaterBackgroundGeneration     := 0
 global _UpdaterChannelEpoch             := 1
 global _UpdaterRequestCounter           := 0
-global _UpdaterPendingManualPauseNoticeCount := 0
-global _UpdaterPendingManualPauseNoticeIds := Map()
 global _UpdaterMenuRebuildPending       := false
 
 ; Cadence + safety cap for polling an async background check to completion. The
@@ -977,7 +974,7 @@ Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 
 	}
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
 	; Exact registry ids only: AHK's != compares case-insensitively, which let
 	; "Main" through as a channel. Aliases are resolved where config is read.
@@ -1335,7 +1332,7 @@ Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, Notify
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
 	; The consuming boundary checks the shared value schema's declaration. A
 	; whole number written as a string ("300", from a config migration) is
@@ -1375,11 +1372,25 @@ Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, Notify
 ; ===== 1.3) Version helpers ==========
 ; ====================================
 
+; Whether the user paused the driver. The boot suspends the hotkeys while it registers
+; them: that window is not a pause. Taken for one, it canceled an update accepted during
+; a slow start and put the first check off by five minutes (29 December 2026).
+; @returns {Boolean}
+_Updater_IsPaused() {
+	return A_IsSuspended && !BootHotkeyWindowHoldsSuspend() ? true : false
+}
+
 ; Wrapper called from all updater SetTimer(-50) tray rebuild sites. initMenu()
 ; now stages child menus before publishing the replacement root; it advances the
 ; dispatcher epoch and prunes retired IDs at that publication point. Calling
 ; MenuDispatcher_Reset() here would erase registrations made during staging.
 _Updater_RebuildMenu(PublishAuthorizeFn := 0, WorkerFn := 0) {
+	global _DriverMenuReady
+	; The boot has not built its menu yet, and will read the update when it does.
+	if IsSet(_DriverMenuReady) && !_DriverMenuReady {
+		try LoggerDebug("Updater", "The first menu is still to come; it will show the update.")
+		return true
+	}
 	try {
 		Published := RebuildTrayMenu(PublishAuthorizeFn, WorkerFn, false)
 		if !_Updater_ResultSucceeded(Published) {
@@ -1556,7 +1567,7 @@ _Updater_NormalizeTag(Tag) {
 	return RegExReplace(Trim(Tag, " `t`r`n"), "^[vV]")
 }
 
-; Semver helpers — canonical algorithm in _shared/updater/data/version.js.
+; Semver helpers — canonical algorithm in common/updater/data/version.js.
 ; Parses "2.5.0-dev.3" into decimal strings { Maj, Min, Pat, PreParts } or 0 on failure.
 _Updater_ParseVersion(Tag) {
 	Norm := _Updater_NormalizeTag(Tag)
@@ -1614,7 +1625,7 @@ _Updater_CompareVersions(A, B) {
 		; Non-semver tag(s): refuse to order them. Fail closed (return 0 = "not
 		; newer") rather than guess lexicographically — "10" vs "9" and other
 		; ambiguous tags must never trigger or suppress an update by accident.
-		; Mirrors macOS updater/engine/init.lua + _shared/.../version.js; kept in
+		; Mirrors macOS updater/engine/init.lua + common/.../version.js; kept in
 		; lock-step by the version-compare parity gate (D-1)
 		return 0
 	}
@@ -1628,7 +1639,7 @@ _Updater_CompareVersions(A, B) {
 
 ; Returns true when Latest is strictly newer than Current (semver comparison).
 ; Handles pre-release tags (e.g. 2.5.0-dev.3 → 2.5.0-dev.4). Canonical
-; vectors live in _shared/updater/data/version.js:versionTestVectors().
+; vectors live in common/updater/data/version.js:versionTestVectors().
 _Updater_IsNewerVersion(Latest, Current) {
 	return _Updater_CompareVersions(Latest, Current) > 0
 }
@@ -1668,7 +1679,7 @@ _Updater_NewRequestContext(Origin, BornSuspended := unset, Channel := unset) {
 	}
 	PreviousCritical := Critical("On")
 	try {
-		BornSuspended := BornSuspended ?? A_IsSuspended
+		BornSuspended := BornSuspended ?? _Updater_IsPaused()
 		Channel := Channel ?? UPDATER_CHANNEL
 		_UpdaterRequestCounter += 1
 		RequestId := _UpdaterRequestCounter
@@ -1680,7 +1691,6 @@ _Updater_NewRequestContext(Origin, BornSuspended := unset, Channel := unset) {
 	}
 	return {
 		RequestId: RequestId,
-		PauseTerminalState: { Claimed: false },
 		Origin: Origin,
 		BornSuspended: BornSuspended ? true : false,
 		Generation: Generation,
@@ -1711,7 +1721,6 @@ _Updater_ReadManualBridgeMessage(ReadFn) {
 _Updater_RequestContextValid(Request) {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_ORIGIN_MANUAL
 	if (!Request.HasProp("RequestId")
-		or !Request.HasProp("PauseTerminalState")
 		or !Request.HasProp("Origin")
 		or !Request.HasProp("BornSuspended")
 		or !Request.HasProp("Generation")
@@ -1720,10 +1729,6 @@ _Updater_RequestContextValid(Request) {
 		or !Request.HasProp("ChannelEpoch"))
 		return false
 	RequestId := Request.RequestId
-	PauseTerminalState := Request.PauseTerminalState
-	if !PauseTerminalState.HasProp("Claimed")
-		return false
-	PauseTerminalClaimed := PauseTerminalState.Claimed
 	Origin := Request.Origin
 	BornSuspended := Request.BornSuspended
 	Generation := Request.Generation
@@ -1732,8 +1737,6 @@ _Updater_RequestContextValid(Request) {
 	ChannelEpoch := Request.ChannelEpoch
 	return Type(RequestId) == "Integer"
 		and RequestId > 0
-		and Type(PauseTerminalClaimed) == "Integer"
-		and (PauseTerminalClaimed == 0 or PauseTerminalClaimed == 1)
 		and (Origin == UPDATER_REQUEST_ORIGIN_BACKGROUND or Origin == UPDATER_REQUEST_ORIGIN_MANUAL)
 		and Type(BornSuspended) == "Integer"
 		and (BornSuspended == 0 or BornSuspended == 1)
@@ -1752,7 +1755,7 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_DROP
 	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration, _UpdaterChannelEpoch
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !_Updater_RequestContextValid(Request)
 		return UPDATER_REQUEST_POLICY_DROP
 	; A monotone epoch rejects stale main -> dev -> main completions even when
@@ -1766,98 +1769,26 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 			return UPDATER_REQUEST_POLICY_DROP
 	}
 	; A pause stops typing, not what the user asks for (UPD-2, the maintainer's
-	; real pause, as macOS check_now and Linux check_for_updates): a manual check,
-	; window or setting runs and answers whether or not the driver is paused.
-	; Installs keep their own pause policy (_Updater_InstallRequestPolicy).
+	; real pause, as on macOS and Linux): a manual check, install, window or
+	; setting runs and answers whether or not the driver is paused.
 	return UPDATER_REQUEST_POLICY_ALLOW
 }
 
-; The policy of an install's request: the self-update transaction stops at a
-; pause (suspend quiesce, staging monitor, staging completion, swap handshake),
-; so an install request born paused drops, and one caught by a pause, or by a
-; pause and resume since it was born, notifies once instead of running on.
-; @param Request {Object} The immutable request context.
-; @param IsSuspended {Boolean} The boundary's pause state; A_IsSuspended by default.
-; @returns {String} One of the UPDATER_REQUEST_POLICY_* values.
-_Updater_InstallRequestPolicy(Request, IsSuspended := unset) {
-	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_POLICY_ALLOW
-	global UPDATER_REQUEST_POLICY_DROP, UPDATER_REQUEST_POLICY_NOTIFY, _UpdaterPauseGeneration
-	IsSuspended := IsSuspended ?? A_IsSuspended
-	Policy := _Updater_RequestPolicy(Request, IsSuspended)
-	if (Policy != UPDATER_REQUEST_POLICY_ALLOW or Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
-		return Policy
-	if Request.BornSuspended
-		return UPDATER_REQUEST_POLICY_DROP
-	if (IsSuspended or Request.Generation != _UpdaterPauseGeneration)
-		return UPDATER_REQUEST_POLICY_NOTIFY
-	return UPDATER_REQUEST_POLICY_ALLOW
-}
+; Whether the user asked for this request: what it sends then runs through a pause,
+; which stops the typing and the automatic checks only.
+_Updater_AskedByUser(Request) => Request.Origin == UPDATER_REQUEST_ORIGIN_MANUAL
 
-; Tells that an install waits for the end of the pause: the self-update
-; transaction still stops at one (UPD-2 keeps this refusal for installs only).
-; @param NotifyFn {Func|Integer} Replaces NotifierSend (tests only).
-; @returns {Boolean} false, the refused action's result.
-_Updater_RefuseInstallWhileSuspended(NotifyFn := 0) {
-	try {
-		Message := t("script_control.paused")
-		Options := Map("title", t("updater.title_update"), "level", "warning")
-		if IsObject(NotifyFn)
-			NotifyFn.Call(Message, Options)
-		else
-			NotifierSend(Message, Options)
-		try LoggerWarn("Updater", "Install refused while suspended: the self-update stops at a pause.")
-		return false
-	} catch as Err {
-		try LoggerError("Updater", "Could not surface the paused install refusal: {1}.", Err.Message)
-		return false
-	}
-}
-
-_Updater_QueueManualPauseNotice(Request) {
-	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
-	if !_Updater_RequestContextValid(Request)
-		return false
-	; The immutable request owns a shared latch object. Every callback carrying
-	; that request observes the same claim, including callbacks delivered after
-	; the pending-id Map was drained. The latch is garbage-collected with the last
-	; request owner, so exact-once deduplication needs no unbounded tombstone Map.
-	Added := false
-	PauseTerminalState := Request.PauseTerminalState
-	PreviousCritical := Critical("On")
-	try {
-		if (!PauseTerminalState.Claimed
-				and !_UpdaterPendingManualPauseNoticeIds.Has(Request.RequestId)) {
-			_UpdaterPendingManualPauseNoticeIds[Request.RequestId] := Request.Generation
-			_UpdaterPendingManualPauseNoticeCount := _UpdaterPendingManualPauseNoticeIds.Count
-			PauseTerminalState.Claimed := true
-			Added := true
-		}
-	}
-	finally Critical(PreviousCritical)
-	if Added
-		try LoggerWarn("Updater", "Manual update request {1} from generation {2} cancelled at a later suspend boundary; visible terminal queued.", Request.RequestId, Request.Generation)
-	return Added
-}
-
-; Shared terminal policy for every updater/changelog async consumer. An install
-; passes ForInstall and is held to _Updater_InstallRequestPolicy.
-_Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInstall := false) {
-	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_NOTIFY
-	IsSuspended := IsSuspended ?? A_IsSuspended
+; Shared terminal policy for every updater/changelog async consumer.
+_Updater_RequestMayPublish(Request, IsSuspended := unset) {
+	global UPDATER_REQUEST_POLICY_ALLOW
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !_Updater_RequestContextValid(Request) {
 		try LoggerError("Updater", "Async completion discarded because request provenance is missing or malformed.")
 		return false
 	}
-	Policy := ForInstall ? _Updater_InstallRequestPolicy(Request, IsSuspended)
-		: _Updater_RequestPolicy(Request, IsSuspended)
+	Policy := _Updater_RequestPolicy(Request, IsSuspended)
 	if (Policy == UPDATER_REQUEST_POLICY_ALLOW)
 		return true
-	if (Policy == UPDATER_REQUEST_POLICY_NOTIFY) {
-		_Updater_QueueManualPauseNotice(Request)
-		if !IsSuspended
-			Updater_OnSuspendResume(NotifyFn)
-		return false
-	}
 	try LoggerDebug("Updater", "Update request from generation {1} discarded at a suspend boundary.", Request.Generation)
 	return false
 }
@@ -1876,7 +1807,7 @@ _Updater_AsyncTerminalIsCancelled(Terminal) {
 ; current lifecycle generation.
 _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_LATEST_RELEASE
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !Release.HasProp("Tag") {
 		try LoggerError("Updater", "Release publication refused malformed release data.")
 		return false
@@ -1899,7 +1830,7 @@ _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if (!_Updater_RequestContextValid(Request) or Tag == "")
 		return 0
 	Reservation := { Tag: Tag }
@@ -1924,7 +1855,7 @@ _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 _Updater_CommitReleaseNotification(Reservation, Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !IsObject(Reservation)
 		return false
 	Committed := false
@@ -2079,70 +2010,10 @@ _Updater_PersistListCache(Url, Etag, Json, StageClockFn := 0) {
 	}
 }
 
-; Drain one retained visible terminal per interrupted manual request after the
-; driver has resumed. Optional callables are deterministic test seams.
-Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
-	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
-	global _UpdaterPauseGeneration
-	if (_UpdaterPendingManualPauseNoticeCount <= 0)
-		return _Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
-	try {
-		Message := t("script_control.paused")
-		Options := Map("title", t("updater.title_update"), "level", "warning")
-	} catch as Err {
-		try LoggerError("Updater", "Could not resolve paused-request notification text: {1}.", Err.Message)
-		return false
-	}
-	Pending := []
-	PreviousCritical := Critical("On")
-	try {
-		if !(IsSuspended ?? A_IsSuspended) {
-			for RequestId, RequestGeneration in _UpdaterPendingManualPauseNoticeIds
-				Pending.Push({ RequestId: RequestId, Generation: RequestGeneration })
-			_UpdaterPendingManualPauseNoticeIds.Clear()
-			_UpdaterPendingManualPauseNoticeCount := 0
-			ResumeGeneration := _UpdaterPauseGeneration
-		}
-	} finally {
-		Critical(PreviousCritical)
-	}
-	PendingCount := Pending.Length
-	if (PendingCount <= 0)
-		return false
-	loop PendingCount {
-		if (IsSuspended ?? A_IsSuspended) or _UpdaterPauseGeneration != ResumeGeneration {
-			_Updater_RestoreManualPauseNotices(Pending, A_Index)
-			return false
-		}
-		try {
-			if IsObject(NotifyFn)
-				NotifyFn.Call(Message, Options)
-			else
-				NotifierSend(Message, Options)
-		} catch as Err {
-			_Updater_RestoreManualPauseNotices(Pending, A_Index)
-			try LoggerError("Updater", "Could not surface the paused-request terminal: {1}.", Err.Message)
-			return false
-		}
-	}
-	try LoggerInfo("Updater", "Surfaced {1} manual update request(s) cancelled by suspend.", PendingCount)
-	_Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
-	return true
-}
-
-_Updater_RestoreManualPauseNotices(Notices, StartIndex) {
-	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
-	PreviousCritical := Critical("On")
-	try {
-		loop Notices.Length - StartIndex + 1 {
-			Notice := Notices[StartIndex + A_Index - 1]
-			if !_UpdaterPendingManualPauseNoticeIds.Has(Notice.RequestId)
-				_UpdaterPendingManualPauseNoticeIds[Notice.RequestId] := Notice.Generation
-		}
-		_UpdaterPendingManualPauseNoticeCount := _UpdaterPendingManualPauseNoticeIds.Count
-	} finally {
-		Critical(PreviousCritical)
-	}
+; Draws, at the end of a pause, the menu whose drawing the pause put off.
+; @returns {Boolean} Whether one was asked for.
+Updater_OnSuspendResume(IsSuspended := unset, RebuildFn := 0) {
+	return _Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
 }
 
 _Updater_MarkMenuRebuildPending() {
@@ -2154,7 +2025,7 @@ _Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {
 	global _UpdaterMenuRebuildPending, _UpdaterPauseGeneration
 	if !_UpdaterMenuRebuildPending
 		return false
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if IsSuspended
 		return false
 	; A rebuild that does not happen marks itself pending again.
@@ -2166,7 +2037,7 @@ _Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {
 
 _Updater_MenuGenerationAuthorized(Generation) {
 	global _UpdaterPauseGeneration
-	return !A_IsSuspended and Type(Generation) == "Integer"
+	return !_Updater_IsPaused() and Type(Generation) == "Integer"
 		and Generation == _UpdaterPauseGeneration
 }
 
@@ -2287,15 +2158,15 @@ _Updater_IsAllowedManualUrl(Url) {
 	return !RegExMatch(Decoded, "(?:^|/)\.\.(?:/|$)|[\\\x00-\x1f\x7f]")
 }
 
-_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := (Url) => Run(Url)) {
+_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, RunFn := (Url) => Run(Url)) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
 	try {
 		Url := ResolveUrlFn.Call()
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		if !_Updater_IsAllowedManualUrl(Url) {
 			try LoggerWarn("Updater", "Refused a manual URL outside the repository HTTPS allowlist.")
@@ -2354,6 +2225,7 @@ Updater_FetchLatestJson(Channel) {
 	try {
 		Req := CurlAsyncRequest()
 		Req.SetManagedRouting(0, () => _Updater_RequestPolicy(RequestOwner) == UPDATER_REQUEST_POLICY_ALLOW)
+		Req.SetAllowWhileSuspended()
 		Req.SetDeadline(Started, UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)
@@ -2571,7 +2443,7 @@ _Updater_SpanSystemRefusal(Json, Span) {
 }
 
 ; The newest release of a channel that would be offered but for this PC's
-; system: the rule of select in _shared/updater/engine/check_result.lua.
+; system: the rule of select in common/updater/engine/check_result.lua.
 ; @param Index {Array} The list's index.
 ; @returns {Map|Integer} The refusal with its "tag", or 0.
 _Updater_WithheldRelease(Json, Index, Channel, FeedOnly) {
@@ -2692,8 +2564,8 @@ _Updater_NoChannelReleaseMessage(Channel) {
 ; Lists the releases of a GitHub releases Atom feed as the JSON array the update
 ; check reads: tag_name, published_at and, as its body, the minimum-system line
 ; its notes state; newest first as the feed orders them.
-; Port of feed_release_list in _shared/updater/engine/release_sources.lua, replaying
-; _shared/tests/corpus/updater/check_only_vectors.json: only an entry whose
+; Port of feed_release_list in common/updater/engine/release_sources.lua, replaying
+; common/tests/corpus/updater/check_only_vectors.json: only an entry whose
 ; alternate link is a release tag of this repository counts, and a tag outside
 ; [A-Za-z0-9._+-] is dropped.
 ; @param Body {String} The feed document.
@@ -3087,6 +2959,7 @@ _Updater_PrepareLatestAsyncTransport(Owner, FactoryFn := 0) {
 	; their original fixed-route test/compatibility surface.
 	if !IsObject(FactoryFn) {
 		Req.SetManagedRouting(0, () => _Updater_AsyncRequestOwned(Owner))
+		Req.SetAllowWhileSuspended(_Updater_AskedByUser(Record["request"]))
 		Req.SetDeadline(Record["network_start_tick"], UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 	} else {
@@ -3140,6 +3013,7 @@ _Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := "app
 	; their original fixed-route test/compatibility surface.
 	if !IsObject(FactoryFn) {
 		Req.SetManagedRouting(0, () => _Updater_AsyncRequestOwned(Owner))
+		Req.SetAllowWhileSuspended(_Updater_AskedByUser(Record["request"]))
 		Req.SetDeadline(Record["network_start_tick"], UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 	} else {
@@ -3310,18 +3184,15 @@ _Updater_PollAsync(id) {
 _Updater_SwapAsyncRequestsForBoundary(Reason, ReplacementRequests) {
 	global _UpdaterAsyncRequests, _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration, _UpdaterPendingReleaseNotification
-	global UPDATER_CANCEL_REASON_SUSPEND, UPDATER_REQUEST_ORIGIN_MANUAL, _UpdaterDownloadRequest
+	global UPDATER_CANCEL_REASON_SUSPEND
 	PendingRequests := _UpdaterAsyncRequests
 	if (Reason == UPDATER_CANCEL_REASON_SUSPEND) {
 		_UpdaterPauseGeneration += 1
 		; A manual request runs through a pause (UPD-2): it keeps its owner and
-		; its poll; the background checks stop, and so does an install's own
-		; request, which the self-update transaction cancels at a pause.
-		Install := IsSet(_UpdaterDownloadRequest) ? _UpdaterDownloadRequest : 0
+		; its poll; the background checks stop.
 		Kept := Map()
 		for Id, Record in PendingRequests {
-			if Record["request"].Origin == UPDATER_REQUEST_ORIGIN_MANUAL
-					&& !(IsObject(Install) && Record["request"] == Install)
+			if _Updater_AskedByUser(Record["request"])
 				Kept[Id] := Record
 		}
 		for Id, Record in Kept {
@@ -3497,6 +3368,7 @@ Updater_FetchReleasesListJson(*) {
 	try {
 		Req := CurlAsyncRequest()
 		Req.SetManagedRouting(0, () => _Updater_RequestPolicy(RequestOwner) == UPDATER_REQUEST_POLICY_ALLOW)
+		Req.SetAllowWhileSuspended()
 		Req.SetDeadline(Started, UPDATER_HTTP_RESOLVE_TIMEOUT_MS + UPDATER_HTTP_CONNECT_TIMEOUT_MS
 			+ UPDATER_HTTP_SEND_TIMEOUT_MS + UPDATER_HTTP_RECEIVE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)

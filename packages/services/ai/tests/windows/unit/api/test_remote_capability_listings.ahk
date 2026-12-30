@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -50,11 +52,14 @@ _LRTS_RefreshAdmission(Lines) {
 		["being read", Map("at", Now - 9999, "pending", true), false],
 		["read an hour ago", Map("at", Now - 3601, "pending", false), true]
 	]
-	for Row in Rows {
-		_LLM_RemoteCapabilities := Map("listed", Row[2])
-		AssertEqual(Row[3], _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m")), "a listing " . Row[1])
+	TestTimersHeld(AskEach)
+	AskEach() {
+		for Row in Rows {
+			_LLM_RemoteCapabilities := Map("listed", Row[2])
+			AssertEqual(Row[3], _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m")), "a listing " . Row[1])
+		}
+		AssertEqual(0, _LRTS_CountLines(Lines, "requested."), "nothing is asked before the request that needs it has left")
 	}
-	AssertEqual(0, _LRTS_CountLines(Lines, "requested."), "nothing is asked before the request that needs it has left")
 	_LRAW_Elapse(60)
 	AssertEqual(1, _LRTS_CountLines(Lines, "Capability listing of provider listed requested."), "a stale listing is asked once")
 	LLM_THINKING_FAMILIES := []
@@ -67,9 +72,9 @@ _LRTS_FetchRefused(Lines) {
 	global _LLM_RemoteCapabilities
 	Old := _LRTS_Records()
 	_LLM_RemoteCapabilities := Map("listed", Map("records", Old, "at", 5, "pending", false))
-	AssertEqual(true, _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m")))
-	AssertEqual(true, _LLM_RemoteCapabilities["listed"]["pending"], "a second request asks nothing meanwhile")
-	AssertEqual(false, _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m")))
+	TestTimersHeld(() => (AssertEqual(true, _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m"))),
+		AssertEqual(true, _LLM_RemoteCapabilities["listed"]["pending"], "a second request asks nothing meanwhile"),
+		AssertEqual(false, _LLMRemoteRefreshCapabilities(_LRTS_Resolved("listed", "m")))))
 	TestTimerTurn()
 	Entry := _LLM_RemoteCapabilities["listed"]
 	AssertEqual(false, Entry["pending"], "a listing that cannot be sent is no longer awaited")

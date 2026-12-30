@@ -78,7 +78,7 @@ function check(name, fn) {
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const registry = Generator.parseRegistry(
-	read(SP, '_shared', 'shortcuts', 'data', 'actions', 'actions.toml')
+	read(SP, 'common', 'shortcuts', 'data', 'actions', 'actions.toml')
 );
 const models = Object.fromEntries(DRIVERS.map((d) => [d, Generator.buildModel(registry, d)]));
 const localeFiles = fs.readdirSync(LOCALES).filter((f) => f.endsWith('.json'));
@@ -88,7 +88,7 @@ const locales = Object.fromEntries(
 
 // The picker page's own matcher, cut out of the page and run alone, so the test
 // follows any change to how the search matches.
-const pickerSource = read(SP, '_shared', 'ui', 'action_picker', 'script.js');
+const pickerSource = read(SP, 'common', 'ui', 'action_picker', 'script.js');
 const matcherSource = pickerSource.match(/^function matches\(actionEntry, q\) \{[\s\S]*?^\}/m);
 const alsoSource = pickerSource.match(/^function alsoCalled\(id\) \{[\s\S]*?^\}/m);
 assert.ok(matcherSource, 'the picker page must define function matches(actionEntry, q)');

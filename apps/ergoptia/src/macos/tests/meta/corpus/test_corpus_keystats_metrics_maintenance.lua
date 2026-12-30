@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Dashboard Export and Purge Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/keystats/metrics_maintenance_vectors.json
+--- Replays common/tests/corpus/keystats/metrics_maintenance_vectors.json
 --- through the macOS owners: the dashboard request of
 --- metrics/engine/journal/log_manager.lua, the events_system row of
 --- metrics/engine/journal/sqlite_writer.lua and the store that writer opens, which
---- installs _shared/metrics/data/db/purge_schema.sql. Linux replays the shared
+--- installs common/metrics/data/db/purge_schema.sql. Linux replays the shared
 --- helper and Windows its own module.
 ---
 --- FEATURES & RATIONALE:
@@ -25,7 +25,7 @@
 
 local function child()
 	local root, temporary = assert(arg[3]), assert(arg[2])
-	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/_shared"
+	local driver, shared = root .. "/apps/ergoptia/src/macos", root .. "/apps/ergoptia/src/common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;"
 		.. package.path
 	local json = require("core.text.engine.json")
@@ -191,7 +191,7 @@ root=Path(sys.argv[1]).resolve()
 path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
-vectors=json.loads((root/'apps/ergoptia/src/_shared/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
+vectors=json.loads((root/'apps/ergoptia/src/common/tests/corpus/keystats/metrics_maintenance_vectors.json').read_text('utf-8'))
 tomb,export,replay=vectors['tombstone'],vectors['export'],vectors['replay']
 # A POSIX zone east of UTC, needing no zone database: local ts and UTC differ.
 os.environ['TZ']='ERG-1'

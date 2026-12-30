@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; The last word typed, as it reads on screen, which starts a new hotstring when
 ; nothing is selected and no word is at the caret. TypedWordMemory is the rule of
-; the macOS and Linux drivers (_shared/hotstrings/engine/catalogue/typed_word.lua),
-; held by one corpus (_shared/tests/corpus/hotstrings/typed_word_vectors.json);
+; the macOS and Linux drivers (common/hotstrings/engine/catalogue/typed_word.lua),
+; held by one corpus (common/tests/corpus/hotstrings/typed_word_vectors.json);
 ; the functions below read it from the matcher's own buffer.
 ;
 ; FEATURES & RATIONALE:

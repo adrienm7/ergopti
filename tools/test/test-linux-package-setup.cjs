@@ -21,6 +21,10 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+/** The names of the shared tree, which the shell scripts read before the tree. */
+const COMMON_FOLDER = repoPaths.abs('ergoptia.linux', 'core', 'fs', 'engine', 'common_folder.sh');
 
 const ROOT = path.resolve(__dirname, '../..');
 const sourcePath = path.join(ROOT, 'apps/ergoptia/src/linux/install/setup_permissions.sh');
@@ -117,9 +121,12 @@ try {
 		fs.mkdirSync(path.join(bundle, '_shared/core/text/data'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'), script);
 		fs.copyFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh'),
+			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.sh'),
 			path.join(bundle, '_shared/core/text/data/identifiers.sh')
 		);
+		const commonFolder = path.join(bundle, 'linux', 'core', 'fs', 'engine', 'common_folder.sh');
+		fs.mkdirSync(path.dirname(commonFolder), { recursive: true });
+		fs.copyFileSync(COMMON_FOLDER, commonFolder);
 		for (const [args, cwd] of [
 			[[bashPath(script), '--help'], sandbox],
 			[['install.sh', '--help'], bundle]
@@ -1029,6 +1036,16 @@ show-session) case "$2" in
 			path.join(ROOT, 'apps/ergoptia/src/linux/install', name),
 			path.join(path.dirname(launcher), name)
 		);
+	const commonFolder = path.join(
+		path.dirname(launcher),
+		'..',
+		'core',
+		'fs',
+		'engine',
+		'common_folder.sh'
+	);
+	fs.mkdirSync(path.dirname(commonFolder), { recursive: true });
+	fs.copyFileSync(COMMON_FOLDER, commonFolder);
 	fs.writeFileSync(
 		launcher,
 		fs

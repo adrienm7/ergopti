@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Removes every cached production module whose source resolves inside either
 --- the Hammerspoon driver or the shared Lua tree before the next test file
---- (_shared/tests/lua/core_lifecycle/module_isolation.lua), and gives it a fresh hs stub.
+--- (common/tests/lua/core_lifecycle/module_isolation.lua), and gives it a fresh hs stub.
 --- ==============================================================================
 
 local M = {}

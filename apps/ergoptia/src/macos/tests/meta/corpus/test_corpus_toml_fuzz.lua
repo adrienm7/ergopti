@@ -4,7 +4,7 @@
 --- MODULE: TOML Fuzz Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver fuzz corpus from
---- _shared/tests/corpus/toml/fuzz_corpus.json and validates the shared TOML
+--- common/tests/corpus/toml/fuzz_corpus.json and validates the shared TOML
 --- codec against every vector — ensuring no crash, and that the codec honours
 --- the "ok" vs "error" contract on each input.
 ---
@@ -52,7 +52,7 @@ end
 
 local corpus, corpus_err = read_corpus()
 
--- Load the shared TOML codec (lives in _shared/core/text/engine/toml_codec/).
+-- Load the shared TOML codec (lives in common/core/text/engine/toml_codec/).
 local codec_ok, codec = pcall(require, "core.text.engine.toml_codec.codec")
 
 

@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: send_text / send_key / send_shortcut replay the shared vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/send_input_vectors.json, which
+--- Replays common/tests/corpus/action_parameters/send_input_vectors.json, which
 --- the macOS and Windows suites replay too, through the gesture validator and the
 --- shortcuts manager's parser over the real vocabulary
---- (_shared/shortcuts/data/actions/send_keys.json), then fires the three actions from a
+--- (common/shortcuts/data/actions/send_keys.json), then fires the three actions from a
 --- binding and checks the exact synthetic input: the text the injector types and
 --- the evdev codes pressed on the daemon's uinput device.
 ---
@@ -18,9 +18,9 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-require("tests.lua.core.action_parameter_label_contract")(helpers, json, helpers.driver_root() .. "/../_shared")
+require("tests.lua.core.action_parameter_label_contract")(helpers, json, helpers.driver_root() .. "/../common")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/action_parameters/send_input_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/action_parameters/send_input_vectors.json"
 
 local ACTIONS = { text = "send_text", key = "send_key", shortcut = "send_shortcut" }
 

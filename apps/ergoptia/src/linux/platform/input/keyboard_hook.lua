@@ -4,7 +4,7 @@
 --- MODULE: KeyboardHook Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the KeyboardHook port contract defined in
---- apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js. Turns the kernel
+--- apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js. Turns the kernel
 --- event streams from the owned /dev/input/eventN devices into the domain-level
 --- on_char / on_key / on_physical callbacks.
 ---
@@ -67,6 +67,7 @@ local InputEvent = require("platform.input.event")
 local XkbCapture = require("layouts.adapters.xkb_capture")
 local ModifierBroker = require("platform.input.modifier_broker")
 local _home_row = require("platform.input.home_row_stage")
+local TakenPresses = require("platform.input.taken_presses")
 local installed_output_broker = ModifierBroker.for_channel
 local INPUT_OUTPUT_PORT_NAMES = { "capture_output", "capture_output_observer", "output_view", "acquire_transaction", "transaction_view", "transaction_current",
 	"transaction_emit", "dispatch_transaction", "commit_transaction", "retire_transaction", "close_owned" }
@@ -123,7 +124,7 @@ local _last_stop = nil
 -- One captured publisher and one in-flight source transaction belong to a start.
 local _capture_session, _capture_options, _capture_republisher = nil, nil, nil
 local _source_reconciliation = nil
-local _source_recovery = { inverse = rawget(XkbCapture, "inverse_table"), inverse_current = rawget(XkbCapture, "inverse_current") }
+local _source_recovery = { native_handoff = {}, inverse = rawget(XkbCapture, "inverse_table"), inverse_current = rawget(XkbCapture, "inverse_current") }
 local _number_row = { retired = {}, suppressed = {}, mode = "native" }
 
 -- Every owned keyboard and observed pointer path. The first keyboard remains in
@@ -618,13 +619,17 @@ local function _track_modifier(source, code, value, role)
 	return true
 end
 
-local function _reset_modifier_state()
+--- Forgets every held modifier, and the presses with them.
+--- @param keep_presses boolean|nil True when the fingers stay on their keys: a press
+---   keeps the consumer that took it, the key held in its place and its hold time.
+local function _reset_modifier_state(keep_presses)
 	_modifier_down = {}
 	_modifier_count = { shift = 0, ctrl = 0, alt = 0, altgr = 0, meta = 0 }
 	_modifier_order = {}
 	_last_down_role, _prior_down_role = nil, nil
 	_held.shift, _held.ctrl, _held.alt = false, false, false
 	_held.altgr, _held.meta = false, false
+	if keep_presses then return end
 	_consumed_down = {}
 	_consumed_release = {}
 	_consumed_hold = {}
@@ -646,22 +651,17 @@ local _dispatch_owned_rows
 local _deliver_owned_rows
 -- A pair policy may suppress one keyboard's duplicate DOWN before the base
 -- engine sees it. Blocker rules need the physical cohort, including that key.
-function _source_recovery.physical_snapshot(source, code, value)
+-- A key the hook holds in another's place is down for the application alone.
+function _source_recovery.physical_snapshot()
 	local physical_down = {}
 	for _, down in pairs(_physical_down) do physical_down[down.code] = true end
-	for key, down in pairs(_forwarded_down) do
-		if key == source_key(down.source, down.code)
-			and not (value == InputEvent.VALUE_UP and down.source == source and down.code == code) then
-			physical_down[down.code] = true
-		end
-	end
 	for key in pairs(_remap_orphans) do
 		local code = tonumber(key:match(":(%d+)$"))
 		if code then physical_down[code] = true end
 	end
 	return physical_down
 end
-local function _combination_source(source, code, value)
+local function _combination_source(source)
 	local receipt = M.physical_source_receipt()
 	local slot = keyboard_slot(source)
 	local owner = _input_source_owners and _input_source_owners[slot]
@@ -692,7 +692,7 @@ local function _combination_source(source, code, value)
 		end
 	end
 	return { source = source, generation = receipt.generation, ready = receipt.ready,
-		physical_down = _source_recovery.physical_snapshot(source, code, value),
+		physical_down = _source_recovery.physical_snapshot(),
 		physical = _physical_sources[source] == true,
 		source_owner = original and original.owner or owner, source_current = current }
 end
@@ -1108,6 +1108,12 @@ local function _call_callback(label, callback, ...)
 	return ok, result, retired
 end
 
+--- The presses consumers took, as taken_presses.lua reads them.
+local function taken_state()
+	return { physical = _physical_down, consumed = _consumed_down, releases = _consumed_release,
+		holds = _consumed_hold, modifiers = _locks.held_modifier_keys }
+end
+
 local function _resynchronise(source, snapshot, cohort)
 	local pressed = {}
 	if cohort then
@@ -1144,13 +1150,18 @@ local function _resynchronise(source, snapshot, cohort)
 	for code in pairs(source_keys) do
 		pressed[source_key(source, code)] = { source = source, code = code, held_origin = held_receipt }
 	end
+	-- A press somebody took lasts as long as its finger: what the kernel says is
+	-- up has ended, the rest keeps its owner and the key held in its place.
+	local taken = taken_state()
+	local consumed, modifiers = taken.consumed, taken.modifiers
+	local lifted = TakenPresses.where(taken, function(key) return not pressed[key] end)
 	-- An orphan is owed only while its original physical key remains down.
 	-- Queue loss may have swallowed its UP; a held orphan must not be replayed.
 	for key in pairs(_remap_orphans) do
 		if pressed[key] then pressed[key] = nil
 		elseif cohort or key:match("^(.*):%d+$") == source then _remap_orphans[key] = nil end
 	end
-	for key in pairs(_source_recovery.native_handoff or {}) do
+	for key in pairs(_source_recovery.native_handoff) do
 		if not pressed[key] and (cohort or key:match("^(.*):%d+$") == source) then
 			_source_recovery.native_handoff[key] = nil
 		end
@@ -1163,14 +1174,14 @@ local function _resynchronise(source, snapshot, cohort)
 		if _release_remapped() == false then return false, "combination key retirement refused" end
 		if _remapper.activate and _remapper:activate() ~= true then return false, "combination activation refused" end
 		for key, current in pairs(pressed) do
-			if _remapper:handles(current.code, current.source) and not (_source_recovery.native_handoff and _source_recovery.native_handoff[key]) then
+			if not consumed[key] and not modifiers[key]
+				and _remapper:handles(current.code, current.source) and not _source_recovery.native_handoff[key] then
 				_remap_orphans[key] = true
 				pressed[key] = nil
 			end
 		end
 		_remap_owned = {}
 	end
-	local consumed = _consumed_down
 	local reset_ok, reset_err = _reset_capture_state()
 	if not reset_ok then return false, tostring(reset_err) end
 	_reset_modifier_state()
@@ -1191,7 +1202,7 @@ local function _resynchronise(source, snapshot, cohort)
 		local role = _modifier_role(current.code)
 		-- Already-consumed presses remain physical cleanup debt, but the output
 		-- no longer holds them. Replaying their modifiers here would invent text.
-		if not consumed[key] then
+		if not consumed[key] and not modifiers[key] then
 			if not _locks.keys[current.code] and (not role or not captured[current.code]) then
 				captured[current.code] = true
 				local _, _, capture_err = _capture(current.code, InputEvent.VALUE_DOWN)
@@ -1203,7 +1214,10 @@ local function _resynchronise(source, snapshot, cohort)
 			_hold_owners[key] = _on_hold_admission == nil
 				and { token = _legacy_hold_owner, callback = nil } or nil
 		end
-		if consumed[key] then _consumed_down[key] = true end
+		if consumed[key] then
+			_consumed_down[key], _consumed_hold[key], _consumed_release[key] = true, taken.holds[key], taken.releases[key]
+		end
+		_locks.held_modifier_keys[key] = modifiers[key]
 	end
 	local seeded, seed_err = _locks.seed_leds(leds)
 	if not seeded then return false, seed_err end
@@ -1211,9 +1225,13 @@ local function _resynchronise(source, snapshot, cohort)
 	if snapshot then
 		if snapshot.current() ~= true then return false, "pending source query revoked" end
 	elseif held_receipt and not EvdevReader.pressed_keys_current(held_receipt) then return false, "held source query revoked" end
+	local held = {}
+	for _, hold in pairs(_consumed_hold) do
+		if _forwarded_down[hold.key] == hold.entry then held[hold.key] = hold.entry end
+	end
 	if _intercept then
 		for key, forwarded in pairs(_forwarded_down) do
-			if not pressed[key] then
+			if not pressed[key] and not held[key] then
 				local emitted = _forward_raw({ type = EVDEV_TYPE_KEY, code = forwarded.code, value = InputEvent.VALUE_UP,
 					original_source = forwarded.source }, forwarded.owner_source or forwarded.source)
 				if not emitted then
@@ -1222,7 +1240,7 @@ local function _resynchronise(source, snapshot, cohort)
 			end
 		end
 		for key, current in pairs(pressed) do
-			if not _forwarded_down[key] and not consumed[key] then
+			if not _forwarded_down[key] and not consumed[key] and not modifiers[key] then
 				local emitted = _forward_raw({ type = EVDEV_TYPE_KEY, code = current.code, value = InputEvent.VALUE_DOWN }, current.source)
 				if not emitted then
 					return false, "could not restore a key held during queue overflow"
@@ -1235,11 +1253,16 @@ local function _resynchronise(source, snapshot, cohort)
 	_forwarded_down = {}
 	if _intercept then
 		for key, current in pairs(pressed) do
-			if not consumed[key] then
+			if not consumed[key] and not modifiers[key] then
 				_forwarded_down[key] = { code = current.code, source = current.source, owner_source = current.source }
 			end
 		end
+		for key, entry in pairs(held) do _forwarded_down[key] = _forwarded_down[key] or entry end
 	end
+	for key in pairs(lifted) do
+		_consumed_release[key], _locks.held_modifier_keys[key] = taken.releases[key], modifiers[key]
+	end
+	_source_recovery.end_lifted(lifted)
 	return true
 end
 
@@ -1345,39 +1368,6 @@ function M.arm_action_sticky(codes)
 	return true
 end
 
--- The fields a consumption receipt may carry.
-local RECEIPT_FIELDS = { consume = true, repeat_callback = true, release_callback = true,
-	hold_code = true, after_hold = true }
-
---- Accepts only the explicit native repeat receipt; boolean consumers stay once-only.
---- A receipt may also name the owner of the press's release, and a key to hold
---- on the wire in the press's place (hold_code, an evdev code) with the
---- callback to run once that down is written (after_hold): the press then
---- behaves like a pass-through of that key, its repeats and its up following.
---- @param receipt any Consumer result.
---- @return function|nil callback Exact callback owned by this physical press.
---- @return function|nil release_callback Called once on the press's key-up.
---- @return table|nil hold { code, after } The key held in the press's place.
-local function consumed_repeat_callback(receipt)
-	if type(receipt) ~= "table" or getmetatable(receipt) ~= nil or receipt.consume ~= true
-		or type(receipt.repeat_callback) ~= "function" then return nil end
-	for key in pairs(receipt) do
-		if not RECEIPT_FIELDS[key] then return nil end
-	end
-	local release = receipt.release_callback
-	if release ~= nil and type(release) ~= "function" then return nil end
-	local hold = nil
-	if receipt.hold_code ~= nil then
-		local code = receipt.hold_code
-		if type(code) ~= "number" or code ~= math.floor(code) or code < 1 or code > 0x2ff
-			or (receipt.after_hold ~= nil and type(receipt.after_hold) ~= "function") then return nil end
-		hold = { code = code, after = receipt.after_hold }
-	elseif receipt.after_hold ~= nil then
-		return nil
-	end
-	return receipt.repeat_callback, release, hold
-end
-
 --- Writes one edge of a consumed press's held key, only while the down it wrote
 --- is still the wire's: a reset or a stop that released it owes no other edge.
 --- @param held table The _consumed_hold record.
@@ -1403,6 +1393,37 @@ local function consumption_detail(ev, source, identity, char)
 		value = ev.value, mods = M.held_modifiers(), shift_side = M.held_shift_side(),
 		prior_role = _prior_down_role,
 	}
+end
+
+--- Ends a press its consumer took: the key held in its place goes up first, so the
+--- wire never keeps a key the hand released, then the consumer hears of the release.
+--- @param key string The press's source key.
+--- @param ev table Its key-up.
+--- @param source string Owned device path.
+--- @param identity string|nil Native layout identity.
+--- @param char string|nil Native layout character.
+function _source_recovery.end_press(key, ev, source, identity, char)
+	local session = _capture_session
+	local held, release_callback = _consumed_hold[key], _consumed_release[key]
+	_consumed_down[key], _consumed_hold[key], _consumed_release[key] = nil, nil, nil
+	if held ~= nil then
+		_forward_hold_edge(held, InputEvent.VALUE_UP, source)
+		if _capture_session ~= session then return end
+	end
+	if release_callback ~= nil then
+		_call_callback("consumed-key release callback", release_callback,
+			consumption_detail(ev, source, identity, char))
+	end
+end
+
+--- Ends the taken presses whose key-up was lost, as their own key-ups would.
+--- @param lifted table Physical key records, by source key.
+function _source_recovery.end_lifted(lifted)
+	for key, down in pairs(lifted) do
+		local key_up = { code = down.code, value = InputEvent.VALUE_UP }
+		if _locks.held_modifier_keys[key] then _locks.take_held_modifier_key(key_up, down.source)
+		else _source_recovery.end_press(key, key_up, down.source) end
+	end
 end
 
 --- Internal Hook consumer of the actual receiving-row producer.
@@ -1862,7 +1883,7 @@ function _locks.take_held_modifier_key(ev, source)
 		consumption_detail(ev, source, nil, nil))
 	-- A failed decision is no claim: the key keeps its own role.
 	if not called or receipt == nil then return false end
-	local repeat_callback, release_callback = consumed_repeat_callback(receipt)
+	local repeat_callback, release_callback = TakenPresses.receipt(receipt)
 	if repeat_callback == nil then
 		M.emergency_stop("held-modifier-key callback returned no receipt")
 		return true
@@ -2003,22 +2024,10 @@ local function _dispatch_post_remap(ev, source)
 
 	local consumed_key = source_key(source, ev.code)
 	if _consumed_down[consumed_key] then
-		local held = _consumed_hold[consumed_key]
 		if ev.value == InputEvent.VALUE_UP then
-			_consumed_down[consumed_key] = nil
-			local release_callback = _consumed_release[consumed_key]
-			_consumed_release[consumed_key] = nil
-			-- The held key's up first: the wire never keeps a key the hand released.
-			if held ~= nil then
-				_consumed_hold[consumed_key] = nil
-				_forward_hold_edge(held, InputEvent.VALUE_UP, source)
-				if not _running or _capture_session ~= session then return end
-			end
-			if release_callback ~= nil then
-				_call_callback("consumed-key release callback", release_callback,
-					consumption_detail(ev, source, identity, char))
-			end
+			_source_recovery.end_press(consumed_key, ev, source, identity, char)
 		else
+			local held = _consumed_hold[consumed_key]
 			-- XKB read each auto-repeat of the consumed press too, a dead key's
 			-- included, and the application saw none of them.
 			local compose_cancelled = _withdraw_capture_compose(compose_mark)
@@ -2052,7 +2061,7 @@ local function _dispatch_post_remap(ev, source)
 	if _intercept and not is_modifier and ev.value == InputEvent.VALUE_DOWN and _on_consume then
 		local ok_consume, consume, retired = _call_callback("key-consumption callback", _on_consume,
 			consumption_detail(ev, source, identity, char))
-		local repeat_callback, release_callback, hold = consumed_repeat_callback(consume)
+		local repeat_callback, release_callback, hold = TakenPresses.receipt(consume)
 		if not ok_consume then
 			if not retired then return end
 			_number_row.abandon(row_plan, ev, false)
@@ -2524,7 +2533,7 @@ local function _dispatch_event(ev, source)
 		if ev.value == InputEvent.VALUE_UP then _remap_orphans[owned_key] = nil end
 		return
 	end
-	if not ev.remapped and _source_recovery.native_handoff and _source_recovery.native_handoff[owned_key] then
+	if not ev.remapped and _source_recovery.native_handoff[owned_key] then
 		if ev.value == InputEvent.VALUE_UP then _source_recovery.native_handoff[owned_key] = nil end
 		if _remapper and _remapper.activity then _remapper:activity() end
 		return _dispatch_post_remap(ev, source)
@@ -2550,9 +2559,9 @@ local function _dispatch_event(ev, source)
 		local origin_view = origin and _input_exports_current() and _input_reader_ports.event_view(origin) or nil
 		local custody = {}
 		if _remapper then
-			local receipt = _remapper.has_combinations and _combination_source(source, ev.code, ev.value)
+			local receipt = _remapper.has_combinations and _combination_source(source)
 				or { source = source, generation = _remapper_generation,
-					physical_down = _source_recovery.physical_snapshot(source, ev.code, ev.value) }
+					physical_down = _source_recovery.physical_snapshot() }
 			local previous_buffer = _buffer_dispatch
 			_buffer_dispatch = {engine=_remapper,event=ev,source=source,origin=origin,at_ms=at_ms}
 			local process_started = Perf.clock()
@@ -3185,27 +3194,18 @@ local function _read_source(source)
 			M.emergency_stop("could not retire the failed source remapper")
 			return nil
 		end
-		local released, release_err = _release_forwarded_sources({ source.path })
+		local released, release_err = _source_recovery.release_departed({ source.path })
 		if not released then
 			M.emergency_stop("could not release keys from failed source: " .. tostring(release_err))
 			return nil
 		end
+		if not _running or _capture_session ~= session then return nil end
 		local any_open = _source_recovery.any_open(_devices)
 		if not any_open and not LayerPointer.release_for_recovery(session) then return nil end
 		_running = any_open
 		_reacquiring = true
 	end
 	return nil
-end
-
-local function _event_precedes(left_event, left_source, right_event, right_source)
-	local left_time = type(left_event.timestamp_us) == "number" and left_event.timestamp_us or 0
-	local right_time = type(right_event.timestamp_us) == "number" and right_event.timestamp_us or 0
-	if left_time ~= right_time then return left_time < right_time end
-	if left_source.priority ~= right_source.priority then
-		return left_source.priority < right_source.priority
-	end
-	return left_source.path < right_source.path
 end
 
 --- Reads the next event of every source that has none pending.
@@ -3226,7 +3226,7 @@ local function _earliest_pending(sources)
 	local selected = nil
 	for _, source in ipairs(sources) do
 		local event = _pending_events[source.slot]
-		if event and (not selected or _event_precedes(
+		if event and (not selected or InputEvent.precedes(
 			event, source, _pending_events[selected.slot], selected))
 		then
 			selected = source
@@ -3656,9 +3656,9 @@ local function _best_pointers()
 	return pointer and { pointer } or {}
 end
 
-local function _close_paths(paths, slot_for, tx, cancelled)
+local function _close_paths(paths, slot_for, tx, canceled)
 	for _, path in ipairs(paths) do
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 		local slot = slot_for(path)
 		-- A failed observer may reenter cleanup after this descriptor closed;
 		-- that nested pass must not send another reset for the same lifetime.
@@ -3673,13 +3673,13 @@ local function _close_paths(paths, slot_for, tx, cancelled)
 			local lease=_buffered_reader_cleanup[slot]
 			if lease then _input_reader_ports.retire_source(lease) end
 		else EvdevReader.close(slot) end
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 		_pending_events[slot] = nil
 		if slot_for == pointer_slot then _sync_dropped[slot] = nil end
 		if pointer_open and _on_pointer_event then
 			_call_callback("pointer event callback", _on_pointer_event, "reset", nil, nil, slot)
 		end
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 	end
 	return true
 end
@@ -3719,7 +3719,7 @@ _release_forwarded_sources = function(paths)
 	for key in pairs(_remap_orphans) do
 		if retiring[key:match("^(.*):%d+$")] then _remap_orphans[key] = nil end
 	end
-	for key in pairs(_source_recovery.native_handoff or {}) do
+	for key in pairs(_source_recovery.native_handoff) do
 		if retiring[key:match("^(.*):%d+$")] then _source_recovery.native_handoff[key] = nil end
 	end
 	for key, entry in pairs(_physical_down) do
@@ -3729,6 +3729,18 @@ _release_forwarded_sources = function(paths)
 		end
 	end
 	return true
+end
+
+--- Releases what keyboards that leave held, then ends the presses taken on them:
+--- no key-up will come, and an owner that heard of none would hold its key for good.
+--- @param paths table Keyboard source paths being retired.
+--- @return boolean released
+--- @return string|nil detail
+function _source_recovery.release_departed(paths)
+	local taken = TakenPresses.on(paths, taken_state())
+	local released, detail = _release_forwarded_sources(paths)
+	_source_recovery.end_lifted(taken)
+	return released, detail
 end
 
 local function _all_keyboards_open(paths)
@@ -3877,12 +3889,26 @@ local function _source_transaction_current(tx)
 	return true
 end
 
+--- Leaves the hand the keys a retired engine held: one the application or a consumer
+--- has goes on to its own release, any other stays swallowed until that release.
+--- The release of a keyboard that leaves drops the marks of its own keys.
+--- @param owned table Source keys of the engine's presses.
+function _source_recovery.disown(owned)
+	for key in pairs(owned) do
+		local kept = _forwarded_down[key] or _consumed_down[key] or _locks.held_modifier_keys[key]
+		local owners = kept and _source_recovery.native_handoff or _remap_orphans
+		owners[key] = true
+	end
+end
+
 --- Retires the shared engine only when a departing source owns consumed input.
 --- A retained physical press stays swallowed until UP rather than becoming a tap
 --- or replaying its remapped DOWN after the engine's state was retired.
 --- @param paths table Departing keyboard paths.
 --- @return boolean retired
 function _source_recovery.retire_remaps(paths)
+	-- No key-up will come from a keyboard that leaves: the home row lets go first.
+	if #paths > 0 then _home_row.release_all() end
 	if not _remapper then return true end
 	local departing, needed = {}, false
 	for _, path in ipairs(paths) do departing[path] = true end
@@ -3904,10 +3930,7 @@ function _source_recovery.retire_remaps(paths)
 	local replacement = _input_ports.capture_input_owner(exact)
 	if exact.has_combinations and (not replacement or not _input_ports.input_owner_current(replacement)) then return false end
 	if not current() then return false end
-	for key in pairs(owned) do
-		local physical = _physical_down[key]
-		if physical and not departing[physical.source] then _remap_orphans[key] = true end
-	end
+	_source_recovery.disown(owned)
 	_remap_owned, _remap_source_of = {}, {}
 	_remapper_input_owner = replacement
 	if tx then tx.issuer = replacement end
@@ -3994,11 +4017,14 @@ local function _retire_source_transaction(tx, reason)
 				pcall(Logger.error, LOG, "Keyboard capture retired — %s; the keyboard is back with the desktop.",
 					_last_stop.detail)
 			end
-			_running, _reacquiring, _capture_session = false, false, nil
-			_devices, _pointer_devices, _device = {}, {}, nil
+			_capture_session, _origin_ready = nil, false
+			-- The leases closed every device: what was read, held or lost on them
+			-- is over, and a later capture must not take a mouse for its own.
+			_source_recovery.forget_capture()
+			_pending_events = {}
 			_absolute_motion.reset()
-			_armed_input, _live_input_context = nil, nil
-			_origin_ready = false
+			-- The output is retired too: the session hears that its CapsLock is lost.
+			_locks.end_word(false, "keyboard capture retired")
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They
@@ -4051,7 +4077,7 @@ local function _acquire(paths, force_path, tx)
 		local slot = keyboard_slot(path)
 		if path == force_path then
 			if _source_recovery.retire_remaps({ path }) ~= true then return false, "reconnected source remapper retirement refused" end
-			local released, release_err = _release_forwarded_sources({ path })
+			local released, release_err = _source_recovery.release_departed({ path })
 			if not released then return false, release_err end
 			_close_paths({ path }, keyboard_slot, tx)
 		end
@@ -4098,7 +4124,7 @@ local function _acquire(paths, force_path, tx)
 	end
 	local retired = TableUtil.sorted_keys(retained)
 	if _source_recovery.retire_remaps(retired) ~= true then return false, "departed source remapper retirement refused" end
-	local released, release_err = _release_forwarded_sources(retired)
+	local released, release_err = _source_recovery.release_departed(retired)
 	if not released then
 		_close_paths(opened, keyboard_slot, tx)
 		return false, release_err
@@ -4285,13 +4311,11 @@ function M.refresh_capture(layout, refresh, selected)
 			if _forwarded_down[key] ~= row.original or row.original.code ~= row.code
 				or (row.original.owner_source or row.original.source) ~= row.source or _output_owners[key] ~= row.owner then return false end
 		end
-		local consumed, pressed_at, hold_owners = _consumed_down, _pressed_at, _hold_owners
-		_reset_modifier_state()
-		_consumed_down, _pressed_at, _hold_owners = consumed, pressed_at, hold_owners
+		_reset_modifier_state(true)
 		local captured_codes = {}
 		for _, key in ipairs(ordered) do
 			local row, output = rows[key], view.owners[rows[key].owner]
-			if output and output.state == "held" and not consumed[key] then
+			if output and output.state == "held" and not _consumed_down[key] then
 				local role, failed = _modifier_role(row.code)
 				if failed then return false end
 				if role then
@@ -4451,30 +4475,11 @@ function M.check_device()
 			-- A source/capture change retires every old repeat callback, but the
 			-- application still never saw its consumed down. Keep that debt only
 			-- on committed source/key owners until an actual release arrives.
-			local sources, suppressed, physical, snapshots = {}, {}, {}, {}
-			for _, path in ipairs(_devices) do sources[path] = true end
-			for key, down in pairs(_physical_down) do
-				-- A retained remap hold still needs its original physical source
-				-- for later unplug retirement, even when no consumer swallowed it.
-				if _remap_owned[key] and sources[down.source] then physical[key] = down end
-				if _consumed_down[key] and sources[down.source] then
-					local snapshot = snapshots[down.source]
-					if snapshot == nil then
-						local keys, query_err = EvdevReader.pressed_keys(keyboard_slot(down.source), KEY_MAX)
-						snapshot = { keys = keys }
-						snapshots[down.source] = snapshot
-						if keys == nil then
-							Logger.warn(LOG, "Suppressed-key state unavailable on recovered source %s — "
-								.. "retaining consumed presses until release (%s).", down.source, tostring(query_err))
-						end
-					end
-					-- The kernel can prove a release whose event was lost while the
-					-- descriptor was closed. An unavailable query proves no release.
-					if snapshot.keys == nil or snapshot.keys[down.code] == true then
-						suppressed[key], physical[key] = true, down
-					end
-				end
-			end
+			-- A press somebody took keeps its owner; its repeats end here.
+			local kept, lifted = TakenPresses.kept(_devices, taken_state(), function(source)
+				return EvdevReader.pressed_keys(keyboard_slot(source), KEY_MAX)
+			end)
+			_source_recovery.end_lifted(lifted)
 			_reset_modifier_state()
 			local captured = {}
 			for _, modifier in ipairs(modifiers) do
@@ -4485,7 +4490,8 @@ function M.check_device()
 				end
 				_track_modifier(modifier.source, modifier.code, InputEvent.VALUE_DOWN, modifier.role)
 			end
-			_consumed_down, _physical_down = suppressed, physical
+			_consumed_down, _consumed_release, _consumed_hold = kept.consumed, kept.releases, kept.holds
+			_locks.held_modifier_keys, _physical_down = kept.modifiers, kept.physical
 			_sync_dropped = {}
 			if _acquire_pointers(pointers, tx) == false then return false end
 			if not _source_cohort_current(tx) then return false end
@@ -4828,6 +4834,20 @@ function M.set_layout(layout)
 	return true
 end
 
+--- Forgets what an ended capture knew: its devices, its presses, and what they owed.
+function _source_recovery.forget_capture()
+	_running, _reacquiring = false, false
+	_devices, _pointer_devices, _device = {}, {}, nil
+	_pinned_device, _pinned_missing = nil, false
+	LayerPointer.slots, LayerPointer.buttons = {}, {}
+	_consumed_down, _consumed_release, _consumed_hold = {}, {}, {}
+	_remap_owned, _remap_orphans, _remap_source_of = {}, {}, {}
+	_source_recovery.native_handoff = {}
+	_clock.event_ms, _clock.read_ms = nil, nil
+	_sync_dropped, _forwarded_down, _physical_down = {}, {}, {}
+	_armed_input, _live_input_context = nil, nil
+end
+
 function M.stop()
 	local session = _capture_session
 	local retired = _number_row.retire()
@@ -4858,26 +4878,7 @@ function M.stop()
 	if not _close_paths(_pointer_devices, pointer_slot, nil, successor) then return false end
 	if not _close_paths(_devices, keyboard_slot, nil, successor) then return false end
 	_buffered_reader_cleanup=nil
-	_pointer_devices = {}
-	LayerPointer.slots, LayerPointer.buttons = {}, {}
-	_devices = {}
-	_device  = nil
-	_pinned_device = nil
-	_pinned_missing = false
-	_reacquiring = false
-	_running = false
-	_consumed_down = {}
-	_consumed_release = {}
-	_consumed_hold = {}
-	_remap_owned = {}
-	_remap_orphans = {}
-	_source_recovery.native_handoff = {}
-	_remap_source_of = {}
-	_clock.event_ms, _clock.read_ms = nil, nil
-	_sync_dropped = {}
-	_forwarded_down = {}
-	_physical_down = {}
-	_armed_input, _live_input_context = nil, nil
+	_source_recovery.forget_capture()
 	Logger.info(LOG, "Keyboard hook stopped.")
 end
 
@@ -4928,26 +4929,7 @@ function M.emergency_stop(reason)
 	if not _close_paths(_pointer_devices, pointer_slot, nil, successor) then return false end
 	if not _close_paths(_devices, keyboard_slot, nil, successor) then return false end
 	_buffered_reader_cleanup=nil
-	_pointer_devices = {}
-	LayerPointer.slots, LayerPointer.buttons = {}, {}
-	_devices = {}
-	_device = nil
-	_pinned_device = nil
-	_pinned_missing = false
-	_reacquiring = false
-	_running = false
-	_consumed_down = {}
-	_consumed_release = {}
-	_consumed_hold = {}
-	_remap_owned = {}
-	_remap_orphans = {}
-	_source_recovery.native_handoff = {}
-	_remap_source_of = {}
-	_clock.event_ms, _clock.read_ms = nil, nil
-	_sync_dropped = {}
-	_forwarded_down = {}
-	_physical_down = {}
-	_armed_input, _live_input_context = nil, nil
+	_source_recovery.forget_capture()
 end
 
 --- Runs a blocking modal (a native dialog) with the keyboard handed back to
@@ -5006,7 +4988,7 @@ function M.while_released(fn, opts)
 		local sources = {}
 		for _, path in ipairs(paths) do sources[#sources + 1] = path end
 		for slot in pairs(LayerPointer.slots) do sources[#sources + 1] = slot end
-		local release_call, released, release_err = pcall(_release_forwarded_sources, sources)
+		local release_call, released, release_err = pcall(_source_recovery.release_departed, sources)
 		if not release_call or not released then
 			stop_modal("could not release virtual keys before a dialog: " .. tostring(release_err or "release refused"))
 			observe("refused", { ok = false, reason = "release_failed" })
@@ -5092,13 +5074,12 @@ function M.set_remapper(engine, on_tap)
 	if _release_remapped() == false then return false end
 	-- A physical press already forwarded under the previous configuration must
 	-- keep its repeat and release on that same native output owner.
-	_source_recovery.native_handoff = _source_recovery.native_handoff or {}
 	for key, row in pairs(_forwarded_down) do
 		for _, path in ipairs(_devices) do
 			if key == source_key(path, row.code) then _source_recovery.native_handoff[key] = true end
 		end
 	end
-	for key in pairs(_remap_owned) do _remap_orphans[key] = true end
+	_source_recovery.disown(_remap_owned)
 	_remap_owned = {}
 	_remap_source_of = {}
 	if engine and engine.activate and engine:activate() ~= true then return false end

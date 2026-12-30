@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Key Names Have One Source
  * DESCRIPTION:
- * `_shared/layouts/data/keycodes/key_names.json` is the one table naming a key or a
+ * `common/layouts/data/keycodes/key_names.json` is the one table naming a key or a
  * modifier in visible text. This holds it to the locales, to the ids the
  * drivers name keys by, and to its two projections.
  *
@@ -131,7 +131,7 @@ for (const key of chords.keys) {
 }
 
 // A sticky label is a template its modifiers fill from this table
-// (_shared/shortcuts/engine/actions/sticky_label.lua): it spelled « Cmd+Shift » in every
+// (common/shortcuts/engine/actions/sticky_label.lua): it spelled « Cmd+Shift » in every
 // locale until 2026-11-03. sticky_hyper is named by its own word.
 const actionRows = TOML.parse(
 	fs.readFileSync(shared('shortcuts', 'data', 'actions', 'actions.toml'), 'utf8')

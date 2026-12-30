@@ -1,4 +1,4 @@
---- _shared/updater/engine/config_backup/binding.lua
+--- common/updater/engine/config_backup/binding.lua
 
 --- ==============================================================================
 --- MODULE: Configuration Backup Binding (Shared)

@@ -168,7 +168,7 @@ _MBPT_ChildSource(Directory) {
 		"AppPicker_SelectionsEqual", "UpdateChannels_Ids", "UpdateSchedule_Timing",
 		"Updater_LoadChannel", "LLM_ModelBrowser_Show", "LLM_AuxInvalidate", "OllamaWV_Close", "LLM_Deps_Cancel",
 		"WMHandleExists", "WPMTrayReadout_LoadConfig", "TimerSetCallback", "GetForegroundKeyboardLayout"] {
-		Root := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\_shared" : _DriverDir
+		Root := Symbol == "LLM_DisplayIndentValues" ? _DriverDir . "\..\common" : _DriverDir
 		Owner := _DriverProductionFileForSymbol(Symbol, Root)
 		AssertTrue(Owner != "", "The model-selection child requires its whole genuine owner: " . Symbol)
 		AssertFalse(Owners.Has(Owner), "Each explicit component owner must be distinct")

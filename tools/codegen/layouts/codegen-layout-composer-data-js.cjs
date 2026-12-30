@@ -8,11 +8,11 @@
  * the layout composer page and model know: the 49 keys a registry layout
  * defines, each with the macOS code the .keylayout numbers it by and its
  * geometry on an ANSI and an ISO board, from:
- *   - _shared/layouts/data/mac_keycodes.json (keys, macOS codes, conventions);
- *   - _shared/layouts/data/keycodes/physical_keys.json (geometry).
+ *   - common/layouts/data/mac_keycodes.json (keys, macOS codes, conventions);
+ *   - common/layouts/data/keycodes/physical_keys.json (geometry).
  *
  * FEATURES & RATIONALE:
- * 1. Classic script: `_shared/ui/*` pages load plain `<script src>` tags and
+ * 1. Classic script: `common/ui/*` pages load plain `<script src>` tags and
  *    the macOS and Linux hosts inline them, so the data is a top-level const,
  *    not a module or a fetch.
  * 2. The key list keeps the order of the shared table, which reads by row.

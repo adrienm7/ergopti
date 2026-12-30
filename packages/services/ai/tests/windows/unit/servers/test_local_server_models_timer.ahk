@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -55,8 +57,8 @@ _LSMT_CheckOneShot(Owner, TimeoutMs) {
 		AssertEqual(1, State.Calls, "the accepted native one-shot must really run")
 		Sleep(Period * 2)
 		AssertEqual(1, State.Calls, "an expired retry must not repeat without exact owner rearming")
-		AssertTrue(Owner._NativeTimer(Callback, -Period))
-		AssertTrue(Owner._NativeTimer(Callback, 0))
+		TestTimersHeld(() => (AssertTrue(Owner._NativeTimer(Callback, -Period)),
+			AssertTrue(Owner._NativeTimer(Callback, 0))))
 		Sleep(Period * 2)
 		AssertEqual(1, State.Calls, "exact cancellation must disarm the retained native callback")
 		return State.Calls

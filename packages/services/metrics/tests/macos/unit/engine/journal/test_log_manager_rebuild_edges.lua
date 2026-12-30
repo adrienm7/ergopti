@@ -111,7 +111,7 @@ end
 
 helpers.describe("the derived rows a rebuild clears", function()
 	helpers.it("empties every total and n-gram table of the cache schema", function()
-		local path = helpers.driver_root() .. "/../_shared/metrics/data/db/schema.sql"
+		local path = helpers.driver_root() .. "/../common/metrics/data/db/schema.sql"
 		local file = assert(io.open(path, "rb"))
 		local schema = assert(file:read("*a"))
 		file:close()

@@ -78,7 +78,7 @@ const REDACTORS = [
 // stringified, and a gate whose output is mostly noise is a gate that gets
 // skimmed. These directories are where a resolved @-tag can actually appear.
 const LUA_TREES = [
-	'_shared/hotstrings/engine/dynamic',
+	'common/hotstrings/engine/dynamic',
 	'linux/hotstrings/engine/dynamic',
 	'macos/hotstrings/engine/dynamic',
 	'linux/hotstrings/engine/catalogue/personal_info_fields.lua',

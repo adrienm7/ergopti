@@ -3,7 +3,7 @@
 ; =============================================================================
 ; MODULE: Tap-Dance Corpus Replay (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_dance/vectors.json through TapDanceMachine
+; Replays common/tests/corpus/tap_dance/vectors.json through TapDanceMachine
 ; (tap_hold/engine/tap_dance.ahk), the port of the shared Lua machine the
 ; Linux engine runs. Every step's decisions and deadline must match the
 ; corpus, as tests/meta/corpus/test_corpus_tap_dance.lua checks on Linux.
@@ -21,12 +21,12 @@
 ; ==================================
 ; ==================================
 
-; The case count, pinned as _shared/tests/lua/keyboard/tap_dance_contract.lua
+; The case count, pinned as common/tests/lua/keyboard/tap_dance_contract.lua
 ; pins it.
 global _CTD_CASE_COUNT := 40
 
 _CTD_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_dance\vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_dance\vectors.json", "UTF-8"))
 	return Corpus
 }
 
@@ -105,7 +105,7 @@ _CTD_TapPlan() {
 Test("tap dance: a count without a tap of its own types the single tap that many times", _CTD_TapPlan)
 
 ; The spec derives every field from the one maximum, and a count past it is
-; told from an unknown field (_shared/tap_hold/engine/tap_dance_fields.lua).
+; told from an unknown field (common/tap_hold/engine/tap_dance_fields.lua).
 _CTD_FieldsDeriveFromTheMaximum() {
 	Section := Map("max_tap_count", 7, "tap_field", "tap_action_{n}", "hold_field", "hold_after_taps_{n}",
 		"at_once_keys", [], "risky_keys", [], "superseded_by", Map())

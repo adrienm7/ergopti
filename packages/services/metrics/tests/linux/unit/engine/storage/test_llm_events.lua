@@ -6,7 +6,7 @@
 --- The dashboard's AI tab reads events_llm (generation, suggested, dismissed,
 --- accepted). Windows and macOS write it; this driver kept only per-application
 --- counters, so the tab stayed empty. This replays the shared vectors
---- (_shared/tests/corpus/keystats/llm_events_vectors.json) through the real
+--- (common/tests/corpus/keystats/llm_events_vectors.json) through the real
 --- writer, pins its columns to the canonical schema, and proves the keystats
 --- recorder buffers the events and flushes them once.
 --- ==============================================================================
@@ -24,7 +24,7 @@ local function read(path)
 	return text
 end
 
-local corpus = Json.decode_lossless(read(helpers.driver_root() .. "/../_shared/tests/corpus/keystats/llm_events_vectors.json"))
+local corpus = Json.decode_lossless(read(helpers.driver_root() .. "/../common/tests/corpus/keystats/llm_events_vectors.json"))
 
 --- Splits one SQL tuple "(a,'b',NULL,3)" into Lua values (nil for NULL).
 --- @param text string The text between the parentheses.
@@ -68,7 +68,7 @@ end
 --- The columns of events_llm in the canonical schema.
 --- @return table columns Names in declaration order.
 local function schema_columns()
-	local schema = read(helpers.driver_root() .. "/../_shared/metrics/data/db/schema.sql")
+	local schema = read(helpers.driver_root() .. "/../common/metrics/data/db/schema.sql")
 	local body = schema:match("CREATE TABLE IF NOT EXISTS events_llm %((.-)\n%);")
 	assert(body, "events_llm is not in the schema")
 	local columns = {}

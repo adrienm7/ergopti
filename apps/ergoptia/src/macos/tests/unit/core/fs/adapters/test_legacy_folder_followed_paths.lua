@@ -61,6 +61,13 @@ helpers.describe("macOS legacy folder migration: followed paths", function()
 		end
 	end)
 
+	helpers.it("follows both keys of one file", function()
+		local first, second = AppDirs.config.override_key, AppDirs.override_key
+		local _, text = run({ OLD_SUPPORT .. "/", OLD_SUPPORT .. "/a", OLD_CACHE .. "/", OLD_CACHE .. "/b" },
+			first .. ' = "' .. OLD_SUPPORT .. '"\n' .. second .. ' = "' .. OLD_CACHE .. '"\n')
+		helpers.assert_eq(text, first .. ' = "' .. SUPPORT .. '"\n' .. second .. ' = "' .. CACHE .. '"\n')
+	end)
+
 	helpers.it("follows a folder chosen inside one, the backup included (legacy-folder-followed-inside)", function()
 		local key = AppDirs.override_key
 		local _, text = run({ OLD_SUPPORT .. "/", OLD_SUPPORT .. "/mine/deep/a" }, key .. ' = "' .. OLD_SUPPORT .. '/mine/deep"\n')

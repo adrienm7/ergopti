@@ -4,7 +4,7 @@
 --- MODULE: Tooltip Layout Corpus Consumer (macOS)
 --- DESCRIPTION:
 --- Loads the cross-driver tooltip layout corpus from
---- _shared/tests/corpus/tooltip/layout_vectors.json and replays each
+--- common/tests/corpus/tooltip/layout_vectors.json and replays each
 --- position-resolution vector through the RENDERER's own positioning function,
 --- asserting the output matches the expected golden values.
 ---
@@ -57,7 +57,7 @@ local corpus_root, corpus_err = read_corpus()
 -- ===============================================
 -- ===============================================
 
--- Mirrors _shared/core/ui/data/tooltip/layout.js resolvePosition + clampToScreen.
+-- Mirrors common/core/ui/data/tooltip/layout.js resolvePosition + clampToScreen.
 -- Pure functions — no OS calls, no hs.*. Used to validate the layout corpus
 -- vectors against the canonical math without depending on the real renderer.
 

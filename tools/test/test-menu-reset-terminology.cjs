@@ -45,8 +45,8 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';

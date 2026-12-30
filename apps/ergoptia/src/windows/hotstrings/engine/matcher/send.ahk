@@ -589,6 +589,10 @@ SendInstant(Text, Prefix := "", ExpectedTarget := unset, TypesWhenRefused := tru
 			if CB_GetSequenceNumber() != OwnedSequence
 				throw Error("clipboard ownership changed before paste")
 			TextSender_SendBatch(Prefix . "^v")
+			; The application's time to paste starts here: the wait for the readers and a
+			; slow injection took it from the first count, down to none, and it then
+			; pasted the user's old clipboard in place of the text.
+			SetTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)
 		} finally Critical(SendCritical)
 		_SendInstantReport(Text)
 		return true

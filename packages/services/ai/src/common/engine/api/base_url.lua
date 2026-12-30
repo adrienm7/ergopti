@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/base_url.lua
+--- common/ai/engine/api/base_url.lua
 
 --- ==============================================================================
 --- MODULE: Remote Provider Base URL

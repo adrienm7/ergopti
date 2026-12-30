@@ -306,7 +306,7 @@ class ModulePaths(unittest.TestCase):
         self.assertIs(subject.NATIVE_PRODUCTION_QUALIFIED, True)
 
     def test_the_loader_returns_the_executed_file(self):
-        module = subject.load("serve_loader_probe", subject.SHARED / "../_shared" / self.POLICY)
+        module = subject.load("serve_loader_probe", subject.SHARED / "../common" / self.POLICY)
         self.assertEqual(module.__name__, "serve_loader_probe")
         self.assertTrue(re.fullmatch(r"[0-9a-f]{64}", module.RUNTIME.sha256(b"")))
 

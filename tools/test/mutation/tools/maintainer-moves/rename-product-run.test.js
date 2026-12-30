@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
+import ratchet from '../../../../lib/quality/literal-ratchet.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 import learn from '../../../lib/learn-content-check.cjs';
@@ -40,9 +41,7 @@ const BASELINES = repoPaths.rel('tools.lint', 'baselines');
 const BASELINE = `${BASELINES}/product-name-literal-baseline.json`;
 const GEN = repoPaths.rel('tools.build', 'gen-all.cjs');
 const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
-const OTHER_BASELINES = ['repo-path-literal', 'css-quality', 'code-quality'].map(
-	(name) => `${BASELINES}/${name}-baseline.json`
-);
+const OTHER_BASELINES = ratchet.BASELINES.filter((file) => file !== BASELINE);
 
 const FILES = {
 	'manifest/products.json': json(PRODUCTS),

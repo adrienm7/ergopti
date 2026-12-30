@@ -1,4 +1,4 @@
---- _shared/ai/engine/request_plan/batching.lua
+--- common/ai/engine/request_plan/batching.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Batching
@@ -18,13 +18,13 @@
 ---    whether the calls of one request may overlap, false when the switch is on,
 ---    when there is a single call and when the profile asks for a batch.
 --- 4. The backend is an input too: `concurrent` is true only for a backend of
----    _shared/ai/data/inference.json candidates.concurrent_backends (Ollama), which
+---    common/ai/data/inference.json candidates.concurrent_backends (Ollama), which
 ---    every driver then sends all the candidates' requests at once. Three
 ---    requests in a row cost three full latencies before the last candidate;
 ---    at once, they share the cached prompt prefix and the server's parallel
 ---    slots. M.backend_overlaps reads that list, so the drivers cannot differ.
 ---
---- Pinned by _shared/tests/corpus/llm/request_plan_batching_vectors.json.
+--- Pinned by common/tests/corpus/llm/request_plan_batching_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -39,7 +39,7 @@ local M = {}
 -- =================================
 
 --- Whether a backend serves the calls of one request concurrently.
---- @param candidates table The `candidates` section of _shared/ai/data/inference.json.
+--- @param candidates table The `candidates` section of common/ai/data/inference.json.
 --- @param backend string The backend kind ("ollama", "mlx", "remote", ...).
 --- @return boolean
 function M.backend_overlaps(candidates, backend)

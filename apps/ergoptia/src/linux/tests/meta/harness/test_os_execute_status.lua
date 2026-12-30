@@ -42,8 +42,11 @@ helpers.describe("os.execute status is read under both ABIs", function()
 			local number = 0
 			for line in (source .. "\n"):gmatch("([^\n]*)\n") do
 				number = number + 1
-				local at = line:find("os.execute(", 1, true)
-				if at and not line:match("^%s*%-%-") and line:find(") == 0", at, true) and not line:find("== true", 1, true) then
+				-- A script kept in a string may hold os.execute in a local of its own
+				local at = line:find("%f[%w_]execute%(")
+				local alone = at and (line:find(") == 0", at, true) or line:find(") ~= 0", at, true))
+				if alone and not line:match("^%s*%-%-") and not line:find("[=~]= true")
+					and not line:find("exit_code(os.execute(", 1, true) then
 					offenders[#offenders + 1] = path:sub(#helpers.driver_root() + 2) .. ":" .. number
 				end
 			end

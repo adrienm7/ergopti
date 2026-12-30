@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Extension Pack Discovery (macOS)
 --- DESCRIPTION:
---- Supplies the shared extension scanner (_shared/hotstrings/engine/extensions.lua)
+--- Supplies the shared extension scanner (common/hotstrings/engine/extensions.lua)
 --- with this driver's filesystem and roots, then registers the discovered packs
 --- through the existing keymap TOML loader. Linux (infra/paths.extension_roots)
 --- and Windows (hotstrings/engine/catalogue/extension_packs.ahk) discover the same roots in
@@ -16,7 +16,7 @@
 ---    or removal scans a candidate generation (rescan) that only the live
 ---    applier (extension_live) commits, together with the keymap groups it
 ---    registers, so no reader sees packs the loader did not register.
---- 2. Roots in overlay order: the bundled extensions shipped next to _shared,
+--- 2. Roots in overlay order: the bundled extensions shipped next to common,
 ---    the committed generations of installed layouts, the Ergopti extension the
 ---    app ships (installed by shipping), then the user's folder, whose copy of
 ---    an id wins, as the hotstring packs' own overlay rule does.
@@ -327,16 +327,17 @@ function M.routes()
 end
 
 --- The section sources a user's copy of a category leaves to the extensions:
---- the bound sections it does not declare itself. An unreadable copy declares
---- none; the loader then reports that file.
+--- the bound sections it does not declare itself. A damaged line costs only
+--- itself; a copy nothing can be read from declares none.
 --- @param section_sources table|nil Array of { path, sections }.
 --- @param path string The user's copy.
 --- @return table|nil
 local function sections_left_by(section_sources, path)
 	if section_sources == nil then return nil end
 	local ok, data, committed = pcall(require("core.text.engine.toml.reader").parse, path)
-	local declared = (ok and committed == true and type(data) == "table" and type(data.sections) == "table")
-		and data.sections or {}
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	local declared = readable and readable.sections or {}
 	local left = {}
 	for _, source in ipairs(section_sources) do
 		local sections = {}

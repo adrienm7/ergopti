@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API Model Listing Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_model_listing_vectors.json through the
---- shared listing plan (_shared/ai/engine/api/model_listing.lua) the model
+--- Replays common/tests/corpus/llm/api_model_listing_vectors.json through the
+--- shared listing plan (common/ai/engine/api/model_listing.lua) the model
 --- selector page draws its API rows with; Linux and the AutoHotkey port replay
 --- it too.
 ---

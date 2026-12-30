@@ -20,7 +20,7 @@
 
 /**
  * Layout > « Disposition à émuler »: the same rows as macOS and Linux
- * (_shared/layouts/engine/emulation/menu.lua): one radio group of « None » and
+ * (common/layouts/engine/emulation/menu.lua): one radio group of « None » and
  * the quick choices (the layout in force and the ones chosen last,
  * layouts/engine/keylayout/emulation_recents.ahk), then « Others… », which opens
  * the picker of every layout: the built-in Ergopti variants, the layouts the
@@ -633,7 +633,7 @@ _LAY_NumberRowChoose(Expected, WriterFn, RefreshFn, NotifyFn, Value) {
 
 /**
  * Layout > « Touches de jeu » (maintainer decision of 2026-11-26): the same rows
- * as macOS and Linux (_shared/layouts/engine/emulation/menu.lua game_keys_rows):
+ * as macOS and Linux (common/layouts/engine/emulation/menu.lua game_keys_rows):
  * the global choice as one single-choice group, each choice greyed with its
  * reason where Windows cannot honour it here and the checked choice's limit
  * beneath, then the application last typed in and its own choice, which makes

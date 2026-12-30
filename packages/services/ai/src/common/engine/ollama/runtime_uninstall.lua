@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/runtime_uninstall.lua
+--- common/ai/engine/ollama/runtime_uninstall.lua
 
 --- ==============================================================================
 --- MODULE: Managed Ollama Uninstall Sequence
@@ -6,7 +6,7 @@
 --- The order and outcome of uninstalling the Ollama Ergopti installed (OLL-11
 --- of the 2026-11-20 managed Ollama campaign). macOS and Linux run this module;
 --- Windows ports it (windows/ai/engine/ollama/runtime_uninstall.ahk). The three
---- replay _shared/tests/corpus/llm/ollama_uninstall_vectors.json.
+--- replay common/tests/corpus/llm/ollama_uninstall_vectors.json.
 ---
 --- Nothing is removed while a download or an installation runs. The models go
 --- first, through the running daemon, only when the user chose so; then the

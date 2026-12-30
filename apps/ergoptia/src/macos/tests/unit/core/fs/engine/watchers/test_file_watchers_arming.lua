@@ -66,7 +66,7 @@ local function with_native(body)
 		function world.start(overrides)
 			local context = {
 				hotstrings_dir = "/hot/", base_dir = "/app/", personal_hotstrings_dir = "/mine//",
-				personal_info_path = "/info/me.toml", shared_source_dir = "/clone/_shared",
+				personal_info_path = "/info/me.toml", shared_source_dir = "/clone/common",
 				config_source = { path = CONFIG, on_change = function() end },
 			}
 			for key, value in pairs(overrides or {}) do context[key] = value end
@@ -94,7 +94,7 @@ end
 -- ================================
 -- ================================
 
-local ALL_PATHS = { "/hot/", "/mine", "/info/me.toml", "/cfg/hs", "/app/", "/clone/_shared" }
+local ALL_PATHS = { "/hot/", "/mine", "/info/me.toml", "/cfg/hs", "/app/", "/clone/common" }
 
 helpers.describe("file watcher armed surface", function()
 	helpers.it("arms every root in order and stops them in reverse", function()
@@ -104,7 +104,7 @@ helpers.describe("file watcher armed surface", function()
 			helpers.assert_eq(world.paths, ALL_PATHS)
 			helpers.assert_eq(_G.script_watchers[1]:stop(), true)
 			helpers.assert_eq(world.stopped,
-				{ "/clone/_shared", "/app/", "/cfg/hs", "/info/me.toml", "/mine", "/hot/" })
+				{ "/clone/common", "/app/", "/cfg/hs", "/info/me.toml", "/mine", "/hot/" })
 			helpers.assert_eq(_G.script_watchers[1]:stop(), true)
 			helpers.assert_eq(#world.stopped, 6, "a settled watcher is not stopped twice")
 		end)

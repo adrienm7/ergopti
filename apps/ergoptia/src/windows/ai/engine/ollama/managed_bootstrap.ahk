@@ -1642,21 +1642,24 @@ class OllamaManagedBootstrap {
 		if Claimed {
 			; A missing network is no fault (maintainer report 2026-12-18): INFO.
 			LogFailure := Level == "info" ? LoggerInfo : LoggerError
+			; Whatever the log or a listener raises, no failed flow is left open.
 			try {
-				LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
-				; The log and the window can both yield to a cancellation.
-				if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
-					OllamaWV_SetError(this._Message(MessageKey, Model))
-				Told := this._FailureCurrent()
-			} finally this.Telling := false
-			if Told {
-				if HasMethod(this.OnFailed, "Call")
-					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
-				else
-					_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
-			}
-		}
-		this.Cancel()
+				try {
+					LogFailure("LLM.managed", "Managed bootstrap failed at {1}; retained owners remain explicit.", Phase)
+					; The log and the window can both yield to a cancellation.
+					if this._FailureCurrent() && !(this.Port is Map) && this.UiShown
+						OllamaWV_SetError(this._Message(MessageKey, Model))
+					Told := this._FailureCurrent()
+				} finally this.Telling := false
+				if Told {
+					if HasMethod(this.OnFailed, "Call")
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), this.OnFailed, this.Epoch, , Level)
+					else
+						_LLM_Deps_PublishFailure(this._Message(MessageKey, Model), , this.Epoch, , Level)
+				}
+			} finally this.Cancel()
+		} else
+			this.Cancel()
 		return false
 	}
 

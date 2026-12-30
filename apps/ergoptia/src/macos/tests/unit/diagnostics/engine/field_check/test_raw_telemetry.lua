@@ -97,7 +97,7 @@ helpers.describe("field_raw_telemetry: the Metrics event tables", function()
 			return
 		end
 		sqlite:close()
-		local schema = read(helpers.driver_root() .. "../_shared/metrics/data/db/schema.sql")
+		local schema = read(helpers.driver_root() .. "../common/metrics/data/db/schema.sql")
 		local ddl = {}
 		for _, entry in ipairs(Telemetry.TABLES) do
 			local statement = schema:match("(CREATE TABLE IF NOT EXISTS " .. entry.table .. "%s*%b());")

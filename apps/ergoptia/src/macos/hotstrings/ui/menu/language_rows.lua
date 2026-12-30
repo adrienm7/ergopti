@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Language Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's hotstring_typed_languages,
---- hotstring_disabled_entries (_shared/hotstrings/engine/language_menu.lua
+--- hotstring_disabled_entries (common/hotstrings/engine/language_menu.lua
 --- draws them) and hotstring_disabled_apps rows (the application picker) and
 --- their writes: the menu state is saved, then published to
 --- the expander (hotstrings/engine/expander/language_filter.lua). A language

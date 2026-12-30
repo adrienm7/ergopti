@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: My Keyboard Window
 --- DESCRIPTION:
---- « My keyboard » on macOS: gives the shared page (_shared/ui/keyboard_map)
+--- « My keyboard » on macOS: gives the shared page (common/ui/keyboard_map)
 --- what the engines hold in memory, through the shared snapshot
---- (_shared/keyboard/engine/keyboard_map.lua), and opens a setting's own editor
+--- (common/keyboard/engine/keyboard_map.lua), and opens a setting's own editor
 --- when the page asks.
 ---
 --- FEATURES & RATIONALE:

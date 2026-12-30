@@ -224,7 +224,7 @@ end
 -- =========================================
 
 --- Computes request temperature for a prediction variant through the shared
---- algorithm (_shared/ai/engine/policy/temperature.lua), which the Linux engine and the
+--- algorithm (common/ai/engine/policy/temperature.lua), which the Linux engine and the
 --- AHK twin's vectors follow too: the step depends on the base unless one is
 --- given, a base below the floor is raised from the second variant on, and the
 --- result is clamped at the policy's maximum.

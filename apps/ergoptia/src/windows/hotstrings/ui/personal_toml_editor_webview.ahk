@@ -4,7 +4,7 @@
 ; MODULE: Personal Hotstring Editor / WebView2 Host
 ; DESCRIPTION:
 ; Renders the personal-hotstring editor with an embedded WebView2 control that
-; loads the cross-driver frontend at _shared/ui/hotstring_editor/ — the SAME
+; loads the cross-driver frontend at common/ui/hotstring_editor/ — the SAME
 ; HTML/JS/CSS the macOS driver uses. It is the only editor: when WebView2
 ; cannot open, OpenPersonalEditor refuses with the WebView2-required message
 ; (maintainer decision 2026-11-11, docs/memory/maintainer-decisions.md).
@@ -31,7 +31,7 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\reading_preferences.ahk
 #Include %A_LineFile%\..\..\..\platform\input\recording_field.ahk
 
-; Virtual host mapped to the _shared tree so the editor loads from a stable
+; Virtual host mapped to the common tree so the editor loads from a stable
 ; origin (https://<host>/…) instead of an opaque file:// origin — file:// pages
 ; are unique security origins and the chrome.webview JS->AHK channel does not
 ; reliably deliver from them (see docs/memory project-webview2-bridge-gotchas).
@@ -323,7 +323,7 @@ _HsEdWeb_BackupNow(SessionEpoch) {
 }
 
 ; The page sends window_focus for its trigger field only
-; (_shared/ui/hotstring_editor/script.js): while that field has the focus it
+; (common/ui/hotstring_editor/script.js): while that field has the focus it
 ; records a trigger, so the emulation and the hotstrings are withheld and an
 ; existing trigger typed there is never expanded. Every other field of the
 ; editor types like any application (maintainer decision of 2026-11-25).
@@ -586,7 +586,7 @@ _HsEdWeb_RefusalJs(FunctionName, Reason) {
 }
 
 ; Answers a new hotstring's form with the clipboard text (the page asks when the
-; user opens the form, _shared/ui/hotstring_editor/clipboard_prefill.js). What a
+; user opens the form, common/ui/hotstring_editor/clipboard_prefill.js). What a
 ; password manager marked as concealed is refused before it is read, and no
 ; clipboard text reaches the log.
 _HsEdWeb_NewClipboard(Data) {
@@ -612,7 +612,7 @@ _HsEdWeb_NewClipboardJs(Data) {
 }
 
 ; Saves an export where the user chooses (the page builds the text,
-; _shared/ui/hotstring_editor/library_export.js) and says how it ended.
+; common/ui/hotstring_editor/library_export.js) and says how it ended.
 ; @param {Map} Data { name: String, content: String }.
 ; @param {Func} PickFn (DefaultName) -> chosen path or "".
 _HsEdWeb_ExportFile(Data, PickFn := _HsEdWeb_PickExportPath) {

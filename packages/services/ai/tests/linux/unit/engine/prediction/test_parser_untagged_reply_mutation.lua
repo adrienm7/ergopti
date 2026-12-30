@@ -115,6 +115,7 @@ end)
 helpers.describe("parser untagged reply: space before the text", function()
 	Report.each_outcome(outcome, {
 		{ "adds a space after a word", "a", "b", "delete 0, type [ b], new [ b], corrected=false, regular=false, rewrite=nil, chunks {}" },
+		{ "adds one before a letter that a comma follows", "oui", "a, b", "delete 0, type [ a, b], new [ a, b], corrected=false, regular=false, rewrite=nil, chunks {}" },
 		{ "adds none after a space", "a ", "b", "delete 0, type [b], new [b], corrected=false, regular=false, rewrite=nil, chunks {}" },
 		{ "adds none after a line feed", "a\n", "b", "delete 0, type [b], new [b], corrected=false, regular=false, rewrite=nil, chunks {}" },
 		{ "adds none after a no-break space", "a" .. NBSP, "b", "delete 0, type [b], new [b], corrected=false, regular=false, rewrite=nil, chunks {}" },

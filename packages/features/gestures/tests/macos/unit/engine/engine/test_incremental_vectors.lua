@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Incremental Step Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/gestures/incremental_steps.json, which the
---- Linux and Windows suites replay too, through _shared/gestures/incremental,
+--- Replays common/tests/corpus/gestures/incremental_steps.json, which the
+--- Linux and Windows suites replay too, through common/gestures/incremental,
 --- the step rule the engine counts with (Geometry.incrementalSteps).
 ---
 --- ROOT CAUSE ENCODED:
