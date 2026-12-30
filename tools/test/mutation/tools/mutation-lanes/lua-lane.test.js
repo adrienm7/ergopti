@@ -130,7 +130,7 @@ test('a line is judged by the unit files that execute it', { skip }, () =>
 		assert.equal(entries.size, 2);
 		assert.equal(lane.hashOf(unit('test_red')), 'not measured');
 		assert.match(lane.hashOf(unit('test_double')), /^[0-9a-f]{16}$/);
-		const lines = entries.get(`coverage:2:linux:${unit('test_double')}`);
+		const lines = entries.get(`coverage:3:linux:${unit('test_double')}`);
 		assert.deepEqual(Object.keys(lines.lines), [`${ROOT}/mod.lua`]);
 		assert.ok(lines.used.includes(unit('test_double')));
 		assert.deepEqual(lane.loads(['return 1', 'return (']), [true, false]);

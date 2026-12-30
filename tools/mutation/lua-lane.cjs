@@ -36,6 +36,7 @@ const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { stopTree } = require('./process-tree.cjs');
+const { withTemporary } = require('./sandbox.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const DRIVERS = {
@@ -46,8 +47,9 @@ const DRIVERS = {
 const RUN_FILES = [1, 2, 4, 8];
 const LATER_RUN_FILES = 10;
 const COVERAGE_TIMEOUT_MS = 600000;
-// Counted up when what a measure notes changes: 2, the files of a child behind a link.
-const COVERAGE_FORMAT = 2;
+// Counted up when what a measure notes changes: 2, the files of a child behind a link;
+// 3, a run with temporary files of its own, where another set of tests may be green.
+const COVERAGE_FORMAT = 3;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
 // Endless allocation in several workers at once must not exhaust a 16 GB machine.
@@ -251,11 +253,13 @@ class LuaLane {
 		const list = path.join(this.base, `list-${this.driver}-${worker}`);
 		const names = testFiles.map((file) => runnerPath(file).slice(this.root.length + 1));
 		fs.writeFileSync(list, `${names.join('\n')}\n`);
-		return run(this.interpreter, ['tests/run.lua', `--files=${list}`], {
-			cwd: path.join(this.roots[worker], this.root),
-			env: { ...process.env, ...extra },
-			timeoutMs
-		});
+		return withTemporary(this.base, (temporary) =>
+			run(this.interpreter, ['tests/run.lua', `--files=${list}`], {
+				cwd: path.join(this.roots[worker], this.root),
+				env: { ...process.env, ...temporary, ...extra },
+				timeoutMs
+			})
+		);
 	}
 
 	/**

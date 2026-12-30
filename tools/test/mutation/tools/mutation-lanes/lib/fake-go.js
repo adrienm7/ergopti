@@ -44,6 +44,7 @@ if (args[0] === 'tool') process.stdout.write(spawnSync(args[2], args.slice(3), {
 
 const BINARY = `#!${process.execPath}
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const own = process.env.FAKE_GO;
 const args = process.argv.slice(2);
@@ -54,9 +55,14 @@ if (args[0] === '-test.list') {
 	process.exit();
 }
 const { ERGOPTI_MUTATION_ACTIVE: active, ERGOPTI_MUTATION_REACHED: reached } = process.env;
-fs.appendFileSync(path.join(own, 'ran'), JSON.stringify({ binary: path.basename(process.argv[1]), args, cwd: process.cwd(), active }) + '\\n');
+const scratch = { folder: os.tmpdir(), held: fs.readdirSync(os.tmpdir()) };
+fs.appendFileSync(path.join(own, 'ran'), JSON.stringify({ binary: path.basename(process.argv[1]), args, cwd: process.cwd(), active, scratch }) + '\\n');
+// A test that gives its scratch file a fixed name, and leaves it.
+if (scratch.held.length === 0) fs.writeFileSync(path.join(scratch.folder, 'fixed'), '');
 const names = Object.keys(tests).filter((name) => new RegExp(args[0].slice('-test.run='.length)).test(name));
-if (reached) fs.appendFileSync(reached, names.map((name) => tests[name].sites ?? '').join(''));
+const sites = names.map((name) => tests[name].sites ?? '').join('');
+// As the woven code does: a test that reaches nothing writes no file.
+if (reached && sites) fs.appendFileSync(reached, sites);
 const times = fs.readFileSync(path.join(own, 'ran'), 'utf8').split('\\n').filter((line) => line.includes(args[0].replaceAll('\\\\', '\\\\\\\\'))).length;
 const red = names.some((name) => (tests[name].red ?? []).includes(times));
 if (red) console.log('red at ' + times);
