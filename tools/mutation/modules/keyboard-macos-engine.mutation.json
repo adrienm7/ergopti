@@ -4838,7 +4838,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "While the gesture watcher starts: a status that raised leaves no snapshot table, which the terms below refuse, and each place that stops the bridge raises the lifecycle epoch too, which the next term refuses."
+			"reason": "While the gesture watcher starts: a status that raised leaves no snapshot table, which the terms below refuse; a stop meanwhile raises the lifecycle epoch, which the next term refuses. A bridge stopped before the call has no live token left and no bound F17 handles (or tainted ones, released first), so it does not get here."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
