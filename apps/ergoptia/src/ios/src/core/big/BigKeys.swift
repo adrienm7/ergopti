@@ -136,7 +136,7 @@ public final class BigKeys: WayHost, Guess.Host {
 		if Group.isOne(value) { return Group.letters(value).joined(separator: ", ") }
 		guard Signal.isOne(value) else { return nil }
 		if case .chords(let table) = board.signals, let finger = Signal.of(value).first {
-			return "\(table.text(String(finger)) ?? ""), \(Chords.name(finger))"
+			return [table.text(String(finger)), Chords.name(finger)].compactMap { $0 }.joined(separator: ", ")
 		}
 		return Signal.spoken(value)
 	}

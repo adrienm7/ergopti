@@ -430,7 +430,9 @@ public struct Settings: Sendable {
 	public mutating func hold(_ code: String, of layout: String, _ signs: String?) {
 		var keys = held(layout)
 		keys[code] = signs.map { Held.parted($0).joined(separator: " ") }
-		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+		var all = saved.held ?? [:]
+		all[layout] = keys.isEmpty ? nil : keys
+		saved.held = all
 	}
 
 	/// Gives back to the keys of a layout the first signs of their long press.
