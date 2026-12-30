@@ -52,6 +52,11 @@ const PLANTED = {
 	'a.sh': ['# It normalises the path.', '# It normalizes the path.'],
 	'a.yml': ['# The artefacts of the job.', '# The artifacts of the job.'],
 	'a.css': ['/* The grey of the page. */', '/* The gray of the page. */'],
+	// The type of a field names it as the data does.
+	'c.cjs': [
+		'/**\n * @property {string} licence The licence of it.\n * @param {{ licence: string }} row\n */',
+		'/**\n * @property {string} licence The license of it.\n * @param {{ licence: string }} row\n */'
+	],
 	'a.svelte': ['<!-- The colour of it. -->', '<!-- The color of it. -->'],
 	'.gitignore': ['# The artefacts of a build.', '# The artifacts of a build.']
 };
@@ -123,7 +128,9 @@ const KEPT = {
 	'a/learn/fr/b.md': '## Quelle touche utiliser ?',
 	'README.fr.md': '## Licence',
 	'a/locales/no.json': '{ "k": "Kontroller ruten for modeller" }',
-	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }'
+	'a/locales/en.json': '{ "k": "leave words such as “theatre” unchanged" }',
+	// What a workflow or a browser writes, quoted.
+	'outside.cjs': '// The step runs under !cancelled() and says « Load request cancelled » to it.'
 };
 for (const [file, text] of Object.entries(KEPT)) assert.deepEqual(britishOf(file, text), [], file);
 

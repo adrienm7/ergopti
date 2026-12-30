@@ -114,6 +114,8 @@ const LANGUAGES = {
 	go: C_LIKE,
 	h: C_LIKE,
 	hpp: C_LIKE,
+	java: C_LIKE,
+	kt: C_LIKE,
 	swift: C_LIKE,
 	ts: C_LIKE,
 	tsx: C_LIKE,
@@ -149,6 +151,7 @@ const LANGUAGES = {
 	sql: { line: ['--'], block: [C_BLOCK], string: [] },
 	html: { line: [], block: [{ open: '<!--', close: '-->' }], string: [] }
 };
+LANGUAGES.xml = LANGUAGES.html;
 LANGUAGES.mm = C_LIKE;
 LANGUAGES.rc = C_LIKE;
 LANGUAGES.applescript = {
@@ -384,9 +387,9 @@ const SCRIPT = /<script(?![^>]*lang="ts")[^>]*>([\s\S]*?)<\/script>/g;
 const TYPED_SCRIPT = /<script[^>]*lang="ts"[^>]*>([\s\S]*?)<\/script>/g;
 const STYLE = /<style[^>]*>([\s\S]*?)<\/style>/g;
 
-/** The English stretches of a component: its script, its style, its comments. */
-function componentSpans(text) {
-	const spans = [];
+/** The comments and strings of each block of a component: scripts, styles, markup. */
+function componentBlocks(text) {
+	const blocks = [];
 	let markup = text;
 	for (const [pattern, read] of [
 		[SCRIPT, lexJavaScript],
@@ -395,15 +398,20 @@ function componentSpans(text) {
 	])
 		for (const match of text.matchAll(pattern)) {
 			const offset = match.index + match[0].indexOf('>') + 1;
-			for (const [start, end] of sourceSpans(match[1], read(match[1])))
-				spans.push([start + offset, end + offset]);
+			blocks.push(
+				read(match[1]).map(({ kind, start, end }) => ({
+					kind,
+					start: start + offset,
+					end: end + offset
+				}))
+			);
 			markup =
 				markup.slice(0, match.index) +
 				' '.repeat(match[0].length) +
 				markup.slice(match.index + match[0].length);
 		}
-	spans.push(...sourceSpans(markup, lex(markup, LANGUAGES.html)));
-	return spans;
+	blocks.push(lex(markup, LANGUAGES.html));
+	return blocks;
 }
 
 /** An English catalog or page: every value is a text. */
@@ -419,6 +427,25 @@ const OTHER_LANGUAGE = new RegExp(
 
 const JAVASCRIPT = /\.(?:js|cjs|mjs|jsx)$/;
 
+/** The kind of a file: a dotted configuration file and a Git hook have the comments of a shell. */
+const kindOf = (file) =>
+	/(?:^|\/)\.[a-z]+$|^\.husky\/[a-z-]+$/.test(file) ? 'sh' : file.split('.').pop();
+
+/**
+ * The comments and strings of a source file, one list for each block that is
+ * read apart (a component has several).
+ * @param {string} file Repository-relative path: its extension names the language.
+ * @param {string} text
+ * @returns {Array<Array<{kind: 'comment'|'string'|'text', start: number, end: number}>>|null}
+ *   Null for a file that is no source.
+ */
+function sourceBlocks(file, text) {
+	const kind = kindOf(file);
+	if (JAVASCRIPT.test(file)) return [lexJavaScript(text)];
+	if (kind === 'svelte' || kind === 'html') return componentBlocks(text);
+	return Object.hasOwn(LANGUAGES, kind) ? [lex(text, LANGUAGES[kind])] : null;
+}
+
 /**
  * The stretches of English prose of a file, in order.
  * @param {string} file Repository-relative path: its extension names the language.
@@ -427,23 +454,17 @@ const JAVASCRIPT = /\.(?:js|cjs|mjs|jsx)$/;
  */
 function englishSpans(file, text) {
 	if (OTHER_LANGUAGE.test(file)) return null;
-	// A dotted configuration file and a Git hook have the comments of a shell.
-	const extension = /(?:^|\/)\.[a-z]+$|^\.husky\/[a-z-]+$/.test(file)
-		? 'sh'
-		: file.split('.').pop();
+	const kind = kindOf(file);
 	let spans = null;
-	if (extension === 'md') spans = markdownSpans(text);
-	else if (extension === 'json')
+	if (kind === 'md') spans = markdownSpans(text);
+	else if (kind === 'json')
 		spans = jsonSpans(
 			text,
 			isComparison(file)
 				? { everyValue: true, identifiers: ['key', 'id'] }
 				: { everyValue: isEnglishCatalog(file) }
 		);
-	else if (JAVASCRIPT.test(file)) spans = sourceSpans(text, lexJavaScript(text));
-	else if (extension === 'svelte' || extension === 'html') spans = componentSpans(text);
-	else if (Object.hasOwn(LANGUAGES, extension))
-		spans = sourceSpans(text, lex(text, LANGUAGES[extension]));
+	else spans = sourceBlocks(file, text)?.flatMap((parts) => sourceSpans(text, parts)) ?? null;
 	return spans && spans.sort((a, b) => a[0] - b[0]);
 }
 
@@ -457,4 +478,4 @@ function withoutEscapes(file, text) {
 	return text.replace(file.endsWith('.ahk') ? /[`\\][nrt]/g : /\\[nrt]/g, '  ');
 }
 
-module.exports = { englishSpans, withoutEscapes };
+module.exports = { englishSpans, sourceBlocks, withoutEscapes };

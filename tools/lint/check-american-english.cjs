@@ -63,7 +63,8 @@ function patternsOf(table) {
 const SURFACES = patternsOf(list.surfaces);
 const DOCUMENTS = patternsOf(list.documents);
 const EXCEPTIONS = patternsOf(list.exceptions.files);
-const QUOTES = Object.keys(list.exceptions.texts);
+const OUTSIDE = Object.keys(list.exceptions.outside);
+const QUOTES = [...OUTSIDE, ...Object.keys(list.exceptions.texts)];
 // A mounted folder is a copy of a package, which is the one to correct.
 const MOUNTS = mountList().map(({ to }) => to);
 
@@ -89,22 +90,45 @@ const isQuotedAlone = (file, text, index, { length }) =>
 	(file.endsWith('.json') ? /'/ : /["']/).test(text[index - 1]) &&
 	text[index - 1] === text[index + length];
 
+/** « unknown field colour »: what follows is the name of the field. */
+const NAMES_A_FIELD = /\b(?:field|field type|unknown key) $/;
+
+/** « @property {string} licence », « @param {{licence: string}} entry »: a field, not a word. */
+function isDocumentedField(text, index, { length }) {
+	const line = text.slice(text.lastIndexOf('\n', index - 1) + 1, index);
+	if (/@prop(?:erty)?\s+(?:\{.*\}\s+)?\[?$/.test(line)) return true;
+	return (
+		/@\w+\s+\{.*[{,]\s*$/.test(line) && /^\??:/.test(text.slice(index + length, index + length + 2))
+	);
+}
+
+/** Tells whether a place of a text is inside one of these quotations. */
+function insideAny(text, quotes) {
+	const places = quotes.flatMap((quote) => {
+		const found = [];
+		for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))
+			found.push([at, at + quote.length]);
+		return found;
+	});
+	return (at) => places.some(([from, to]) => at >= from && at < to);
+}
+
+/** Tells whether a place of a text is in words an outside program writes. */
+const isFromOutside = (text) => insideAny(text, OUTSIDE);
+
 /** The British forms of a file's English texts, with their place in the file. */
 function britishOf(file, text) {
 	const readable = withoutEscapes(file, text);
 	if (!mayHoldBritish(readable)) return [];
-	const quoted = QUOTES.flatMap((quote) => {
-		const places = [];
-		for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))
-			places.push([at, at + quote.length]);
-		return places;
-	});
+	const isQuoted = insideAny(text, QUOTES);
 	const found = [];
 	for (const [start, end] of englishSpans(file, readable) ?? [])
 		for (const form of findBritish(readable.slice(start, end), isForUsers(file))) {
 			const index = start + form.index;
-			if (quoted.some(([from, to]) => index >= from && index < to)) continue;
+			if (isQuoted(index)) continue;
 			if (isQuotedAlone(file, readable, index, form.british)) continue;
+			if (NAMES_A_FIELD.test(readable.slice(0, index).slice(-20))) continue;
+			if (isDocumentedField(text, index, form.british)) continue;
 			found.push({ ...form, index, line: text.slice(0, index).split('\n').length });
 		}
 	return found;
@@ -212,10 +236,12 @@ function main(argv) {
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
 module.exports = {
+	NAMES_A_FIELD,
 	addedLines,
 	americanized,
 	britishOf,
 	isForUsers,
+	isFromOutside,
 	isLeftOut,
 	isWhole,
 	pathPattern,

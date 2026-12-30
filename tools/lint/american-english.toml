@@ -274,14 +274,28 @@ cataloguing = "cataloging"
 # written as above.
 [exceptions.files]
 "**/_shared/tests/corpus/**" = "test vectors shared by the drivers"
+"{hotstrings}/tests/common/unit/common_autocorrection_entries.json" = "the entries of a published version, compared as they were"
 "{docs.audits}/**2026**" = "the evidence of a dated audit, sealed by hashes"
 "{tools.test}/fixtures/**" = "files kept as another program or an old version wrote them"
 ".claude/skills/**" = "the mirror of {agents}/skills"
 "**/_generated/**" = "written by a generator from a source that is checked"
 "**/vendor/**" = "third-party code"
+"{tools.build}/core_sdk/source/**" = "the source of the macOS remap runtime, pinned by size and digest"
+"{tools.build}/core_sdk/inputs/**" = "a twin of that source, so its digest names both"
+"{dictionary.package}/catalog/languages/**" = "words a user types, the British spellings among them"
 "{corpus}/catalog/languages/**" = "words counted in published corpora"
 "{tools.lint}/american-english.toml" = "the list itself"
 "{tools.test}/test-american-english.cjs" = "British words planted for the check to refuse"
+"{tools.test}/test-americanize.cjs" = "British words planted for the codemod to respell"
+
+# What an outside program or a protocol writes, in the code as in the texts.
+[exceptions.outside]
+"!cancelled()" = "the function of a GitHub workflow, quoted by its tests"
+'!cancelled\(\)' = "the same function in a regular expression"
+"Load request cancelled" = "the reason WebKit gives for a request its page left"
+"}. Licence: " = "the header of the published dictionary files"
+"T. Licence: " = "the same header, in the test of its builder"
+"blob_range pass honoured" = "a line the network check of the macOS bootstrap prints, read by its tests"
 
 # A name or a quotation, wherever it stands.
 [exceptions.texts]
@@ -304,9 +318,11 @@ cataloguing = "cataloging"
 "This layout has not been analysed" = "quoted from the BEAKL site"
 "has not been analysed" = "quoted from the Halmak site"
 "cancelled at the administrator prompt" = "a log text of the macOS runtime install, quoted by its tests"
+"one batch 1 cancelled" = "a trace a test builds from the reason value"
+"cancelled no" = "another such trace"
+"no directory: cancelled" = "the reason value at the end of a log"
 "ended as cancelled" = "a GitHub job result, spelled as its API answers it"
 "conclusion: 'cancelled'" = "the same value in a planted API answer"
-"Load request cancelled" = "the reason WebKit gives for a request its page left"
 "[Updater] Cancelled " = "a log text of the Windows updater, quoted by its tests"
 "download cancelled from its window" = "a log text of the Windows updater, quoted by its tests"
 "retry cancelled because its exact" = "a log text of the Windows updater, quoted by its tests"
@@ -320,3 +336,63 @@ cataloguing = "cataloging"
 "down_at = now_ms, cancelled = true" = "code of the Linux tap-hold engine, quoted by its mutation list"
 "terminal or cancelled or _release_fetch_cancel" = "code of the Linux updater, quoted by its mutation list"
 "if settled or cancelled or owners" = "code of the shared AI process port, quoted by its mutation list"
+
+# Names of the code (variables, functions, keys, files) are American too, read by
+# {tools.lib}/english-names.cjs. A file below holds names that something outside
+# this version reads or writes: each of its British names stays, in every file.
+[names.held_by]
+"**/*.json" = "data: a key or a value that a file, a page or a published version reads"
+"**/*.toml" = "settings and tables: a key a user's file or a published version holds"
+"**/*.sql" = "the columns of the statistics a user keeps"
+"**/*.tsv" = "a published table"
+"**/*.txt" = "a list or a published text"
+"**/*.csv" = "a published table"
+"**/*.yml" = "a workflow: job results and names spelled as GitHub answers them"
+"{tools.build}/core_sdk/**" = "the source of the macOS remap runtime, pinned and patched over another project's code"
+"{tools.build}/remap_runtime*" = "the same runtime: patches applied to another project's code"
+"{tools}/diagnostics/hs274*" = "the same runtime's probes, built from its sources"
+
+# Files that only repeat a name the code owns: they follow the code.
+[names.follows]
+"package.json" = "the scripts"
+"{tools.test}/**" = "the lists of the checks and what they plant"
+"{tools}/data/check-scans.json" = "what each check reads"
+"{tools.lint}/baselines/**" = "counts by file"
+"{tools}/mutation/**" = "code quoted by the mutation lists"
+"{docs.plans}/**" = "code quoted by the plans"
+"{docs}/design/structure-plan/**" = "paths quoted by a plan"
+"{tools}/audit/**" = "paths and names an audit reads"
+"{tools.ci}/windows/windows-key-combination-cohort-original-inputs.json" = "paths a check reads"
+"pyproject.toml" = "paths the Python formatter reads"
+"{ergoptia.shared}/tests/**" = "names planted by a test"
+"{packages}/*/*/tests/**" = "names planted by a test"
+
+# Names that others gave, or that a published address or file holds.
+[names.kept]
+cancelled = "a result of GitHub, Apple, GLib and the app's own messages, stored and compared as text"
+EndeavourOS = "the name of a Linux system"
+ERROR_CANCELLED = "a Windows error code"
+CANCELLED = "a GLib and Windows error name, and a constant for the stored value"
+isCancelled = "a method of Apple's and Android's libraries"
+OperationCanceledException = "a .NET class"
+menu_badge_centring_v1 = "a key stored in the settings of the macOS app"
+NSURLErrorCancelled = "an error code of Apple's Foundation"
+XKB_COMPOSE_CANCELLED = "a state of libxkbcommon"
+centre-ville = "a French word of the corpora"
+pull_cancelled = "a code of a field report, built from the stored value"
+kalamine_analyse = "the published kalamine files whose name ends with « _analyse »"
+
+# Files and folders that keep their name.
+[names.files_kept]
+"{layouts}/docs/history/**" = "files as they were published"
+"{layouts.kalamine}/**" = "published under this address"
+"**/catalog/**" = "data files published under this name"
+"{site.routes}/**" = "an address of the site, in French"
+"{site}/content/legal/**" = "the address of a published page"
+"{docs.audits}/**2026**" = "the evidence of a dated audit, sealed by hashes"
+".claude/skills/**" = "the mirror of {agents}/skills"
+"**/_generated/**" = "named by its generator"
+"{ergoptia.shared}/dictionary/data/**" = "the mount of data files published under their name"
+"{tools}/data/wordlists/**" = "the name of a published word list"
+"**/_shared/tests/corpus/**" = "test vectors shared by the drivers"
+"**/vendor/**" = "third-party code"

@@ -134,4 +134,4 @@ function mayHoldBritish(text) {
 	return [...phrases.keys()].some((phrase) => text.toLowerCase().includes(phrase));
 }
 
-module.exports = { buildPairs, findBritish, list, mayHoldBritish, pairs };
+module.exports = { buildPairs, findBritish, inCaseOf, list, mayHoldBritish, pairs };
