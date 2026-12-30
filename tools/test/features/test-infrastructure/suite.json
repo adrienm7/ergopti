@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1474,
+			"ordinal": 1476,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1475,
+			"ordinal": 1477,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2358,7 +2358,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1476,
+			"ordinal": 1478,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2369,7 +2369,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1477,
+			"ordinal": 1479,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2380,7 +2380,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1478,
+			"ordinal": 1480,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],

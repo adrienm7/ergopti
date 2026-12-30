@@ -264,6 +264,33 @@ function strayedOf(places, draw, fell) {
 }
 
 /**
+ * What asks a question: it draws its strength and adds its line, as ReplayContextCases reads it, to the others.
+ * @param {object} to Where and how.
+ * @param {{line: string, where: string}[]} to.out The lines.
+ * @param {string[]} to.all The languages the engine knows.
+ * @param {string} to.keyboard The keyboard a question names when it names none.
+ * @param {(below: number) => number} to.draw The draw.
+ * @returns {(kind: string, languages: string[], before: string, how?: object) => void} The asker.
+ */
+function asking({ out, all, keyboard, draw }) {
+	return (kind, languages, before, how = {}) => {
+		const {
+			touches = '',
+			count = '',
+			next = '',
+			beyond = '',
+			strays = '',
+			keyboard: keys = keyboard
+		} = how;
+		const fields = [kind, languages.join(','), all.join(','), keys, STRENGTHS[draw(3)], before];
+		out.push({
+			line: [...fields, touches, count, next, beyond, strays].join('\t'),
+			where: `drawn ${kind} « ${before} » ${next} ${beyond} ${touches} ${strays}`
+		});
+	};
+}
+
+/**
  * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
  * alike far beyond the recorded cases, with words learned on the way.
  * @param {object} from What to draw from.
@@ -302,21 +329,7 @@ function drawnLines({ sources, keyboards, readHeld, readCoarse }) {
 	const sentencesOf = (held) => linesOf(readHeld(held));
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
-	const ask = (kind, languages, before, how = {}) => {
-		const {
-			touches = '',
-			count = '',
-			next = '',
-			beyond = '',
-			strays = '',
-			keyboard: keys = keyboard
-		} = how;
-		const fields = [kind, languages.join(','), all.join(','), keys, STRENGTHS[draw(3)], before];
-		out.push({
-			line: [...fields, touches, count, next, beyond, strays].join('\t'),
-			where: `drawn ${kind} « ${before} » ${next} ${beyond} ${touches} ${strays}`
-		});
-	};
+	const ask = asking({ out, all, keyboard, draw });
 	for (const source of sources) {
 		const others = all.filter((language) => language !== source.language);
 		const texts = [
@@ -342,4 +355,31 @@ function drawnLines({ sources, keyboards, readHeld, readCoarse }) {
 	return out;
 }
 
-module.exports = { drawnLines };
+/** How the questions of the speed measure are drawn: always the same ones, apart from those of the tests. */
+const FAR_SEED = 11;
+
+/**
+ * Only the words with two mistakes of every language, in a draw of their own: those word-two-mistakes.cjs times.
+ * @param {object} from Where they come from.
+ * @param {object[]} from.sources The languages, as context_sources.json has them.
+ * @param {Record<string, [string, number, number, number, number][]>} from.keyboards The recorded keyboards.
+ * @param {(held: object) => string} from.readHeld Reads a held-out text.
+ * @returns {{line: string, where: string, language: string}[]} The lines, each with the language asked.
+ */
+function farQuestions({ sources, keyboards, readHeld }) {
+	const random = seeded(FAR_SEED);
+	const draw = (below) => Math.floor(random() * below);
+	const [[keyboard, keys]] = Object.entries(keyboards);
+	const beside = lettersBeside(keys);
+	const all = sources.map(({ language }) => language);
+	const out = [];
+	for (const { language, held_out: held } of sources) {
+		const from = out.length;
+		const sentences = linesOf(readHeld(held));
+		askFar({ draw, ask: asking({ out, all, keyboard, draw }), sentences, language, beside });
+		for (let i = from; i < out.length; i++) out[i].language = language;
+	}
+	return out;
+}
+
+module.exports = { drawnLines, farQuestions };

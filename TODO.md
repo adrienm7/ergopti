@@ -159,13 +159,13 @@ Theme 3. Nothing is open here; what is being finished is on the branches `site-v
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
-      them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
-- [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
-      language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
-      was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
-      about 4 ms on the same benchmark.
+- [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides) and « sie » (« sie
+      kommt », « sie kommen »); Dutch « de het » and the adjective after them (needs a list of nouns with their gender).
+- [ ] **Train the next-word model of French, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`, about
+      80 minutes a language on 4 free cores), as German, English and Spanish are, and commit `next_word.bin` and
+      `next_word.json` beside each `context.txt`, with its line in `NOTICE.txt`. Its reader waits for the shared core.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.27 ms on a Linux server (1.42 in English to 2.68
+      in Dutch, `npm run bench:word-two-mistakes`); measure a real Mac. LuaJIT is at 3.48 ms, 1.9 ms with `-joff`.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.

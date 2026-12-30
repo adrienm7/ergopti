@@ -2843,6 +2843,31 @@
 				"languages[].spoken.sha256": ["string"]
 			}
 		},
+		"dictionary-next-word-model": {
+			"version": 1,
+			"shape": {
+				"bytes": ["number"],
+				"context_sha256": ["string"],
+				"figures": ["table"],
+				"figures.counts": ["table"],
+				"figures.counts.first": ["number"],
+				"figures.counts.three": ["number"],
+				"figures.mixed": ["table"],
+				"figures.mixed.first": ["number"],
+				"figures.mixed.three": ["number"],
+				"figures.model": ["table"],
+				"figures.model.first": ["number"],
+				"figures.model.three": ["number"],
+				"figures.step_ms": ["table"],
+				"figures.step_ms.*": ["number"],
+				"figures.words": ["number"],
+				"language": ["string"],
+				"sha256": ["string"],
+				"steps": ["number"],
+				"torch": ["string"],
+				"weights": ["number"]
+			}
+		},
 		"dictionary-dictionaries-sources": {
 			"version": 1,
 			"shape": {

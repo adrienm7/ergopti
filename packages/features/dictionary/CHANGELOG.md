@@ -13,9 +13,18 @@
 - In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich
   hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem
   neuen »). In English the verb stays bare after « doesn’t » or « can ».
+- In German, an adjective takes the ending « der » or « das » leaves it where they can only be articles: « mit der
+  kleiner Katze » is « mit der kleinen Katze ».
+- In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
+- In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
+- In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
+  gli amico » is « con gli amici ».
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
+- German, English and Spanish carry a model of the next word beside their words, for the engines to read once the
+  shared core does: mixed with the counts, it finds the first word 18.6 % of the time instead of 15.7 % in German,
+  20.4 % instead of 19.3 % in English, 19.1 % instead of 17.7 % in Spanish.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
 - Words written on keys of several letters are ordered with the kinds of words before them: one word in a hundred more

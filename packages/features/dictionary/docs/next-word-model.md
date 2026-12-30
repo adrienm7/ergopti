@@ -34,6 +34,30 @@ machine (99 %: 0.8 ms). A slow phone is perhaps 5 to 10 times slower, once per
 word and outside the key press; not measured on a phone yet. Its memory is the
 mapped file and about 100 KB; its energy, a few microjoules a word.
 
+## The languages
+
+`train-next-word.py` measures each language on its own sentences kept aside, as
+for French above: the counts alone, then the counts and the model mixed half and
+half. `next_word.json` beside each `context.txt` holds these figures, and
+`npm run test:next-word-models` refuses a model that finds no more words than the
+counts, or that numbers the words of another `context.txt`. Trained on
+2026-12-30 on 4 cores of a server, 20,000 steps, about 75 minutes each:
+
+| Language | Words asked | First, counts → mixed | In three, counts → mixed | Size    | A word, median / 99 % |
+| -------- | ----------- | --------------------- | ------------------------ | ------- | --------------------- |
+| German   | 13,712      | 15.7 → 18.6 %         | 29.7 → 33.5 %            | 1.97 MB | 0.97 / 1.55 ms        |
+| English  | 13,914      | 19.3 → 20.4 %         | 33.5 → 35.7 %            | 1.61 MB | 0.79 / 1.31 ms        |
+| Spanish  | 12,805      | 17.7 → 19.1 %         | 30.2 → 31.7 %            | 1.61 MB | 0.96 / 1.77 ms        |
+
+The model alone finds the first word as often as the mixed one in German (18.9 %)
+and English (19.8 %), but fewer words in three; in Spanish it finds fewer than
+the counts (16.8 % and 29.6 %), and only mixed with them more. German gains most: its counts,
+learned from fewer sentences, are the weakest.
+
+The models stay in this repository: the npm package of the dictionary leaves
+them out (`files` of its `package.json`), and so do the phone language files,
+until an engine reads them.
+
 ## The maintainer's choices
 
 - A download of its own for each language, offered with the words of the

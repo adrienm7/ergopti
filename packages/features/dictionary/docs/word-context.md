@@ -97,6 +97,14 @@ How to read it:
   6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
   macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
   and 1.5 MB more.
+- `npm run bench:word-two-mistakes` times a word of five letters or more with two mistakes, a
+  thousand drawn in each language, the same at every run, five times each in new interpreters.
+  On 2026-12-30, on 4 cores of an Intel Xeon at 2.1 GHz under Linux, Lua 5.4.6 paced as the macOS
+  driver paces it took 0.86 ms in the middle and 2.27 ms 99 times out of 100 (1.42 ms in English,
+  1.90 in German, 2.04 to 2.09 in Portuguese, Italian and French, 2.52 in Spanish, 2.68 in Dutch).
+  LuaJIT 2.1, as the Linux driver runs it, took 1.05 and 3.48 ms: its compiler slows this code,
+  and with it turned off (`luajit -joff`) the same words took about 0.6 and 1.9 ms. A real Mac is
+  to be measured.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
@@ -239,21 +247,51 @@ The right words of the same sentences that change:
 
 Most of the Spanish ones are mistakes of the texts (« nuestras diferencia »). The person of the verb, drawn from the
 short lists of `confused_words.txt` on the sentences kept in this repository, is repaired 0.8 → 75.4 % in Spanish,
-4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 53.7 in German (« sie » and « ihr » included) and
-22.4 → 77.9 in Dutch: `test:word-context` holds these floors.
+4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 61.6 in German (« sie » and « ihr » included) and
+22.4 → 77.9 in Dutch: `test:word-context` holds these floors. German « ihr » is a person of its own since
+2026-12-30, in the present, and but after a preposition (« mit ihr reden ») or its past forms (« möchtet ihr »): it
+raised 53.7 % to 61.6 % here and 50.9 % to 58.4 % of 2,582 aside, with fewer other wrong words (2.0 → 1.4 %,
+1.4 → 0.8 %), right words unchanged once its forms of the verbs a participle comes before were listed (« falls ihr
+mich brauchen solltet »). In the past, « ihr könnte » may be « könnt » with an « e » too many as well as « könntet ».
 
 Rules tried and left out, since they changed right sentences:
 
 - Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
   Portuguese « dois » and « três ». « você são » may be « vocês são ».
-- Italian « lo », « la », « le » and « gli »: « se le racconto ».
-- German « sie », « ihr », « es » and « man », and « der », « die », « das » and « ein »: several forms are right after
-  them. « ich kauft » may be « kaufe » or « kaufte ».
+- Italian « lo », « la », « le » and « gli » anywhere: « se le racconto ».
+- German « sie », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
+  « kaufte ». « der » and « das » anywhere: they are pronouns too. « die » and « ein »: the noun or an adverb decides.
 - Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
   Which of the two a noun takes needs a list of nouns.
 - English numbers, « this », « one », « both » and « few »: « a three-day event ».
 
-Known to be wrong: Spanish « nadie más que tú puede » becomes « puedes », German « von dem verstehe » becomes « verstehen ».
+German « der » and « das » tell the ending of the adjective after them where they can only be articles: at the start
+of a sentence and after a preposition (« mit der kleiner Katze » is « kleinen », « Das neuer Auto » is « neue »).
+Measured on 2026-12-30 with the endings « e en er es em » typed one for the other after « der », « die », « das » and
+« ein » (`confused_words.txt`), once the next word is known:
+
+|                                     | Tried | Repaired    | Made another wrong word | Right words changed, of 1,000 |
+| ----------------------------------- | ----- | ----------- | ----------------------- | ----------------------------- |
+| Sentences kept in this repository   | 142   | 11.3 → 20.4 | 1.4 → 2.1               | 0.47 → 0.47                   |
+| Sentences kept aside from the build | 845   | 7.7 → 16.0  | 0.7 → 3.4               | 0.82 → 0.82                   |
+
+« die » and « ein » in the same places repaired 33.1 % here, but made other mistakes wrong: the noun tells
+« die politischen Zwerge » from « die politische Partei », and « ein » goes before an adverb (« ein rein zufälliges »,
+« ein verrückt gewordener »). Anywhere, the four repaired 52 % but changed about five right words more in 77,607; after
+« ist », « hat » or « gibt », « der », « die » and « das » changed some too.
+
+Italian « lo », « la », « le » and « gli » tell it at the start of a sentence, after « con », « per », « tra » and
+« fra », which never join them, and after « è », « sono », « era », « erano », « ha », « hanno », « abbiamo », « avete »
+and « ho » (« con gli amico » is « amici », « Le ragazza sono » is « ragazze »). With « o a i e » typed one for the
+other after them: repaired 22.5 → 26.0 % on the 204 of the sentences kept here, 26.0 → 31.8 % on the 1,168 kept aside,
+right words unchanged but one in 76,719, « Le parola di », a mistake of the text. « la » lets « o e a » end its noun
+(« la mano », « la notte »), so most of these stay as they were typed.
+
+Known to be wrong: German « von dem verstehe » becomes « verstehen ».
+
+Spanish « más que » and « menos que » come before no subject (« nadie más que tú puede » stays): measured on
+2026-12-30, the person of a verb is repaired as before, 75.4 % of 126 here and 73.5 % of 456 aside, and one right word
+fewer is changed in the 46,143 kept aside (1.00 → 0.98 in 1,000).
 
 ## German
 

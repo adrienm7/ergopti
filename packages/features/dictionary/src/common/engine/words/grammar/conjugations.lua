@@ -15,6 +15,7 @@
 local Rules = require("dictionary.engine.words.data.rules")
 local Context = require("dictionary.engine.words.context")
 local Text = require("dictionary.engine.words.text")
+local Subjects = require("dictionary.engine.words.grammar.subjects")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -264,10 +265,14 @@ function Conjugations:is_verb(language, vocabulary, word)
 	return false
 end
 
---- Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown).
-function Conjugations:is_subject(language, vocabulary, word, before)
+--- Whether a word is the subject of what follows it, after these two words (START at the start, « » when unknown):
+--- « tú » is not in « más que tú puede ».
+function Conjugations:is_subject(language, vocabulary, word, before, further)
 	if contains(language.openers, word) then return before == Context.START or contains(language.opens_after, before) end
-	return before == "" or (not contains(language.not_after, before) and not self:is_verb(language, vocabulary, before))
+	return before == ""
+		or (not contains(language.not_after, before)
+			and not contains(language.not_after, further .. Subjects.JOINED .. before)
+			and not self:is_verb(language, vocabulary, before))
 end
 
 --- « je » and « ne » stand before no vowel, « j’ » and « n’ » before nothing else.
@@ -284,7 +289,7 @@ function Conjugations:subject_at(language, vocabulary, context)
 	for at = 0, REACH - 1 do
 		local word = context:back(at)
 		local person = person_of(language, word)
-		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1)) then return at, person end
+		if person ~= nil and self:is_subject(language, vocabulary, word, context:back(at + 1), context:back(at + 2)) then return at, person end
 		if contains(language.between, word) then
 			is_noun_near = is_noun_near and self.nouns:is_between(vocabulary, word)
 		else

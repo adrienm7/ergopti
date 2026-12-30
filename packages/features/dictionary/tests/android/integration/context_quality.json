@@ -735,10 +735,18 @@
 			"person": {
 				"repaired": 0,
 				"wrong": 0.4,
-				"repaired_next": 53.7,
-				"wrong_next": 2,
-				"repaired_beyond": 53.7,
-				"wrong_beyond": 2
+				"repaired_next": 61.6,
+				"wrong_next": 1.4,
+				"repaired_beyond": 61.6,
+				"wrong_beyond": 1.4
+			},
+			"agreement": {
+				"repaired": 0,
+				"wrong": 0.7,
+				"repaired_next": 20.4,
+				"wrong_next": 2.1,
+				"repaired_beyond": 20.4,
+				"wrong_beyond": 2.1
 			}
 		},
 		"signs": {
@@ -1125,6 +1133,14 @@
 				"wrong_next": 0,
 				"repaired_beyond": 73.9,
 				"wrong_beyond": 0
+			},
+			"agreement": {
+				"repaired": 0,
+				"wrong": 0,
+				"repaired_next": 26,
+				"wrong_next": 1,
+				"repaired_beyond": 26,
+				"wrong_beyond": 1
 			}
 		},
 		"signs": {

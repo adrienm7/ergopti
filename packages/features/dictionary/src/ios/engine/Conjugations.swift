@@ -256,7 +256,7 @@ struct Conjugations {
 		var isNounNear = true
 		for at in 0..<Conjugations.reach {
 			let word = context.back(at)
-			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1)) {
+			if let person = language.person(of: word), isSubject(language, vocabulary, word, context.back(at + 1), context.back(at + 2)) {
 				return (at, person)
 			}
 			if language.between.contains(word) {
@@ -355,11 +355,16 @@ struct Conjugations {
 		}
 	}
 
-	/// Whether a word is the subject of what follows it, after this word (`Context.start` at the start, empty when
-	/// unknown).
-	private func isSubject(_ language: Language, _ vocabulary: Vocabulary, _ word: Units, _ before: Units) -> Bool {
+	/// Whether a word is the subject of what follows it, after these two words (`Context.start` at the start, empty
+	/// when unknown): « tú » is not in « más que tú puede ».
+	private func isSubject(
+		_ language: Language, _ vocabulary: Vocabulary, _ word: Units, _ before: Units, _ further: Units
+	) -> Bool {
 		if language.openers.contains(word) { return before == Context.start || language.opensAfter.contains(before) }
-		return before.isEmpty || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before))
+		return before.isEmpty
+			|| (!language.notAfter.contains(before)
+				&& !language.notAfter.contains(further + [Subjects.joined] + before)
+				&& !isVerb(language, vocabulary, before))
 	}
 
 	/// Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ».

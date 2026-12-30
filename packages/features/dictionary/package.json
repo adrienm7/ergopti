@@ -31,6 +31,8 @@
 		"catalog/languages",
 		"!catalog/languages/context.toml",
 		"!catalog/languages/*/typed_as_is.txt",
+		"!catalog/languages/*/next_word.bin",
+		"!catalog/languages/*/next_word.json",
 		"types",
 		"README.md",
 		"CHANGELOG.md"
