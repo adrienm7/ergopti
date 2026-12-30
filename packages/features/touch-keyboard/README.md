@@ -62,7 +62,8 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
 - `emoji/names/`: one file for each language of the applications of the computers, one line for each emoji of the list:
-  its name as written, then `|` and its words when `words.txt` lacks that language.
+  its name as written, then `|` and the words `words.txt` lacks. A language of `words.txt` starts with `#` and the
+  place of its names there, and leaves a line empty when its name reads there as written.
 - `emoji/license.txt`: the license of these files, which each application carries.
 - `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
 - `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
