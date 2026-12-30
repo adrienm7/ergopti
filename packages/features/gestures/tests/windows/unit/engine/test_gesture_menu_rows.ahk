@@ -282,3 +282,26 @@ _GMNR_Receipts() {
 	}
 }
 Test("gestures scope: only a committed scope is followed by the menu", _GMNR_Receipts)
+
+; Each row's click, up to the owner it reaches.
+_GMNR_RowEffects() {
+	Asked := []
+	Record(Name) => {call: (This, Args*) => Asked.Push(Name . (Args.Length && !IsObject(Args[1]) ? " " . Args[1] : ""))}
+	Owners := [ToggleGesturesEnabled, GestureAutoConfigureAction, GestureShowManualTutorialDialog, GestureSlotOpenPicker]
+	try {
+		for Owner in Owners
+			Owner.DefineProp("Call", Record(Owner.Name))
+		Commands := _GES_MenuCommands(Map())
+		for Command in [MenuCommand.GESTURES_TOGGLE, MenuCommand.AUTO_CONFIGURE, MenuCommand.MANUAL_TUTORIAL]
+			Commands[Command].Call()
+		_GMNR_With(Map("gestures", Map("enabled", true)), Map(), () => _GES_SlotRow("tap_3")["action"].Call("tap_3", 1, 0))
+	} finally {
+		for Owner in Owners
+			Owner.DeleteProp("Call")
+	}
+	Told := ""
+	for Name in Asked
+		Told .= (A_Index > 1 ? "|" : "") . Name
+	AssertEqual("ToggleGesturesEnabled|GestureAutoConfigureAction|GestureShowManualTutorialDialog|GestureSlotOpenPicker tap_3", Told)
+}
+Test("gestures menu: the switch, the two setup rows and a gesture each do what they name", _GMNR_RowEffects)

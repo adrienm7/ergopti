@@ -71,6 +71,15 @@ _BI_Damaged(Text) {
 }
 _BI_empty_file() => _BI_Damaged('{"keys":[]}')
 _BI_no_keys() => _BI_Damaged('{}')
+_BI_keys_not_a_list() => _BI_Damaged('{"keys":{"ahk":"SC010"}}')
+
+; A table that carries something of its own is not the shared one.
+_BI_decorated_table() {
+	Table := LayoutRegistry_Keycodes()
+	Table["keys"].DefineProp("Extra", {value: 1})
+	_BI_Refused("inventory is not complete", () => KeylayoutEmulation_Register(Table))
+	_BI_Check(KeylayoutEmulation_AltGrBindingSource() == 0, "a decorated table issued a source")
+}
 _BI_unknown_scan() => _BI_Damaged('{"keys":[{"ahk":"SC1"}]}')
 _BI_repeated_scan() => _BI_Damaged('{"keys":[{"ahk":"SC010"},{"ahk":"SC010"}]}')
 

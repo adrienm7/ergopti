@@ -51,6 +51,8 @@ for _ABS_Row in [
 	["initialization", "nothing is registered before the module is initialized with its shared folder"],
 	["empty_file", "a shared file without a key is refused"],
 	["no_keys", "a shared file without its key list is refused"],
+	["keys_not_a_list", "a shared file whose keys are not a list is refused"],
+	["decorated_table", "a table that carries something of its own is refused"],
 	["unknown_scan", "a shared file with a malformed scan code is refused"],
 	["repeated_scan", "a shared file that lists a key twice is refused"],
 	["reentered", "a registration started while the shared file is read refuses both"],

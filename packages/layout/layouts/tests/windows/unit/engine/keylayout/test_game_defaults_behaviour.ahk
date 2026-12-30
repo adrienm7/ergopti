@@ -66,9 +66,11 @@ Test("game keys defaults: an unreadable application is asked once and has no nam
 _GDB_Installed() {
 	Changes := 1000, Answer := Map("status", "installed", "klid", "a000040c"), Listed := [Map("id", "0000040c"), Map("id", "a000040c")]
 	_LMDB_Watching(Map("LayoutRegistryWatch_ChangeCount", () => ++Changes, "SystemLayout_Spec", (*) => Map(),
-		"SystemLayout_Status", (*) => Answer is Map ? Answer : _LMDB_Fails(), "KLS_Choices", (*) => Listed), Body)
+		"SystemLayout_Status", (*) => Answer is Map ? Answer : _LMDB_Fails(), "KLS_Choices", (Pinned, Forced, Name) => Listed is Array ? Listed : [Map("id", Name.Call(Listed))]), Body)
 	Body(Log) {
 		AssertEqual("a000040c", GameKeys_InstalledKlid(), "installed and listed for this user")
+		Listed := "a000040c"
+		AssertEqual("a000040c", GameKeys_InstalledKlid(), "listed by its identifier, whatever its label")
 		Listed := [Map("id", "0000040c")]
 		AssertEqual("", GameKeys_InstalledKlid(), "installed, but not among this user's layouts")
 		Answer := Map("status", "absent")
@@ -114,6 +116,44 @@ _GDB_HoldBody() {
 	AssertContains(Sent.Length ? Sent[1] : "", "{Blind}{vk5A", "with the Windows key of its letter")
 }
 Test("game keys defaults: a held key asks which application is in front", _GDB_Hold)
+
+_GDB_Untypable() => _GDB_WithKeys(() => _LMDB_Watching(Map("KS_KeyScanForChar", (*) => -1, "WIGetForegroundHwnd", () => 77,
+	"GetForegroundKeyboardLayout", (*) => 1), (Log) => (
+	AssertFalse(GameKeys_TryHold("SC011", "z"), "a character Windows' layout does not type is not held"),
+	AssertFalse(InStr(_LMDB_Take(Log), "WIGetForegroundHwnd"), "and no application is asked for"))))
+Test("game keys defaults: a character without a Windows key keeps the text route", _GDB_Untypable)
+
+; The chat mode decides for the window of a listed game, whatever was decided before it.
+_GDB_ChatOwns() => _GDB_WithKeys(_GDB_ChatOwnsBody)
+_GDB_ChatOwnsBody() {
+	Passing := true
+	Owns(This, &Answer) {
+		Answer := Passing
+		return true
+	}
+	GameChatMode_OwnsPassThrough.DefineProp("Call", {call: Owns})
+	try _LMDB_Watching(Map("WIGetForegroundHwnd", () => 77), Body)
+	finally GameChatMode_OwnsPassThrough.DeleteProp("Call")
+	Body(Log) {
+		AssertTrue(GameKeys_PassThrough(), "chat mode on the installed layout lets the keys through")
+		Passing := false
+		AssertFalse(GameKeys_PassThrough(), "game mode does not")
+		AssertFalse(InStr(_LMDB_Take(Log), "WIGetForegroundHwnd"), "and the window is not asked for on a press")
+	}
+}
+Test("game keys defaults: the chat mode decides for a listed game's window", _GDB_ChatOwns)
+
+_GDB_Sends() {
+	global _SendHook
+	Saved := IsSet(_SendHook) ? _SendHook : unset
+	try {
+		_SendHook := unset
+		_LMDB_Watching(Map("SendEvent", (*) => 0), (Log) => (
+			_GameKeys_Send("{Blind}{vk5A down}"),
+			AssertEqual("SendEvent:{Blind}{vk5A down}", _LMDB_Take(Log), "the driver itself gives the key to Windows")))
+	} finally _SendHook := IsSet(Saved) ? Saved : unset
+}
+Test("game keys defaults: a held key is sent as one Windows event", _GDB_Sends)
 
 _GDB_Decide() => _GDB_WithKeys(_GDB_DecideBody)
 _GDB_DecideBody() {
@@ -167,7 +207,8 @@ _GDB_ChatDefaultsBody() {
 		"_GCM_TargetKlid", () => "", "GameChatPorts_BindAltGrChord", (*) => 0), Body)
 	Body(Log) {
 		GameChatMode_Refresh()
-		AssertEqual(0, _GCM, "a settings change before the start starts nothing")
+		GameChatMode_OnForeground()
+		AssertEqual(0, _GCM, "neither a settings change nor a new window starts it")
 		GameChatMode_Init(Map("app", () => "", "features", () => Map(), "indicator", (*) => 0, "subscribe", () => 0, "lock", (*) => 0,
 			"vision", _GDB_StillVision()))
 		_LMDB_Take(Log)
@@ -201,7 +242,7 @@ _GDB_VisionDefaultsBody() {
 	global _GCVL
 	GameChatVisionLoop_Settings(Map())
 	GameChatVisionLoop_Sync("chat", "game.exe", 77)
-	GameChatVisionLoop_KeyChanged(), GameChatVisionLoop_OnMode("chat", "game.exe")
+	GameChatVisionLoop_KeyChanged(), GameChatVisionLoop_OnMode("chat", "game.exe"), _GCVL_SelectRegion()
 	AssertEqual("0  0 0", _GCVL . " " . GameChatVisionLoop_Refused("game.exe") . " " . GameChatVisionLoop_Running() . " "
 		. GameChatVisionLoop_BeginCapture("game.exe", 77, (*) => 0), "before its start the detection looks at nothing")
 	_LMDB_Watching(Map("ScreenVisionCaptureRegion", (*) => 1, "ScreenVisionMatch", (*) => 1, "AutoClickVision", () => 1,
@@ -244,6 +285,29 @@ _GDB_CaptureBody() {
 	AssertTrue(_GCVL["generation"] > Generation, "and an answer still on its way is dropped")
 }
 Test("game chat defaults: a capture brings the game to the front, a removed reference ends the looks", _GDB_Capture)
+
+; The screen shows the chat closed, and leaving chat mode ends the detection.
+_GDB_LastLook() => _GDB_WithChat(_GDB_LastLookBody)
+_GDB_LastLookBody() {
+	global _GCM, _GCVL
+	Armed := [], Vision := _GDB_StillVision()
+	Vision["arm"] := (Delay, *) => Armed.Push(Delay)
+	GameChatVisionLoop_Init(Vision)
+	_GCM := Map("machine", Map("state", "chat"))
+	_GCVL["app"] := "game.exe", _GCVL["tracker"] := GameChatVision_New(200)
+	Ends := true
+	_LMDB_Watching(Map("GameChatVision_Observe", (*) => Map("visible", false), "GameChat_Vision", (*) => true,
+		"_GCM_Apply", (*) => Ends ? _GCVL_Stop() : 0, "GameChatVision_NextDelay", (*) => 200), Body)
+	Body(Log) {
+		_GCVL_Done(_GCVL["generation"], Map("visible", false), 5)
+		AssertEqual(0, Armed.Length, "no other look is planned")
+		AssertFalse(InStr(_LMDB_Take(Log), "GameChatVision_NextDelay"))
+		_GCVL["app"] := "game.exe", _GCVL["tracker"] := GameChatVision_New(200), Ends := false
+		_GCVL_Done(_GCVL["generation"], Map("visible", false), 5)
+		AssertEqual(1, Armed.Length, "a detection that goes on looks again")
+	}
+}
+Test("game chat defaults: a look that ends the chat mode is the last one", _GDB_LastLook)
 
 _GDB_BadManifest() {
 	Defaults := Map(), Entry := 0

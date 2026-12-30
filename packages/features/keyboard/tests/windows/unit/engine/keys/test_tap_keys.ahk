@@ -182,7 +182,13 @@ _TK_Rows() {
 			Rows[1]["label"], "the row names the key by what it types, then its action")
 		AssertEqual(") : " . t("menu.shortcuts.tap_keys.unassigned"), Rows[2]["label"],
 			"an unassigned key says it keeps its behavior")
-		AssertTrue(HasMethod(Rows[3]["action"], "Call"), "every row opens the picker")
+		Opened := ""
+		TapKeyOpenPicker.DefineProp("Call", {call: (This, Id, Name) => Opened .= Id . "=" . Name . "|"})
+		try {
+			for Row in Rows
+				Row["action"].Call(Row["label"], A_Index, 0)
+		} finally TapKeyOpenPicker.DeleteProp("Call")
+		AssertEqual("number_row_left=²|number_row_right_1=)|number_row_right_2==|", Opened, "every row opens the picker of its own key")
 	} finally {
 		TapKeyAssignments := Saved
 	}
