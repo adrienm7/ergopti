@@ -1003,7 +1003,7 @@ public class Clavier
 		if (autofills != null) autofills.clear();
 		remember();
 		if (learnedWords.isDone()) learned().save();
-		if (view != null) view.aims.save();
+		view.aims.save();
 		hand.removeCallbacks(slowed);
 		stats.save();
 		clips.tidy();
@@ -1012,9 +1012,9 @@ public class Clavier
 		lecture.hush();
 		view.listening = false;
 		notice = "";
-		if (view != null) view.stop();
+		view.stop();
 		if (way != null) way.clear();
-		if (fond != null) fond.live(false);
+		fond.live(false);
 	}
 
 	@Override
