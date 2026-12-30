@@ -8,7 +8,7 @@ local PICTURE = "clipboard.adapters.picture"
 
 --- Runs body(copy, world) over a pasteboard and a disk in memory.
 local function with_picture(body)
-	local world = { board = {}, disk = {} }
+	local world = { board = {}, disk = {}, temporary = function() return "/private/user/T/" end }
 	local modules = {
 		[PICTURE] = false,
 		["core.fs.adapters.file_system"] = {
@@ -21,11 +21,12 @@ local function with_picture(body)
 			end,
 		},
 	}
-	local saved, pasteboard = {}, hs.pasteboard
+	local saved, pasteboard, fs = {}, hs.pasteboard, hs.fs
 	for name, module in pairs(modules) do
 		saved[name] = package.loaded[name] or false
 		package.loaded[name] = module or nil
 	end
+	hs.fs = { temporaryDirectory = function() return world.temporary() end }
 	hs.pasteboard = { writeDataForUTI = function(name, data, add)
 		if world.refused == name then return false end
 		if not add then world.board = {} end
@@ -33,7 +34,7 @@ local function with_picture(body)
 		return true
 	end }
 	local ok, detail = xpcall(function() body(require(PICTURE).copy, world) end, debug.traceback)
-	hs.pasteboard = pasteboard
+	hs.pasteboard, hs.fs = pasteboard, fs
 	for name, module in pairs(saved) do package.loaded[name] = module or nil end
 	if not ok then error(detail, 0) end
 end
@@ -51,7 +52,7 @@ helpers.describe("a picture on the pasteboard (gif-search)", function()
 			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), true)
 			helpers.assert_eq(copy("two", "png", "ergopti-picture"), true)
 			local path, bytes = only_file(world)
-			helpers.assert_true(path:sub(-20) == "/ergopti-picture.png" and not path:find("//", 1, true), path)
+			helpers.assert_eq(path, "/private/user/T/ergopti-picture.png", "in the folder macOS names, whatever TMPDIR says")
 			helpers.assert_eq(bytes, "two")
 			helpers.assert_eq(world.board, { { "public.file-url", "file://" .. path }, { "public.png", "two" } })
 		end)
@@ -66,6 +67,16 @@ helpers.describe("a picture on the pasteboard (gif-search)", function()
 			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), false)
 			world.refused, world.full = nil, true
 			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), false)
+		end)
+	end)
+
+	helpers.it("is not copied, and raises nothing, when macOS names no temporary folder", function()
+		with_picture(function(copy, world)
+			for _, temporary in ipairs({ function() return nil end, function() return "T/" end, function() error("no folder") end }) do
+				world.temporary = temporary
+				helpers.assert_eq(copy("one", "gif", "ergopti-picture"), false)
+			end
+			helpers.assert_eq({ world.board, world.disk }, { {}, {} })
 		end)
 	end)
 end)
