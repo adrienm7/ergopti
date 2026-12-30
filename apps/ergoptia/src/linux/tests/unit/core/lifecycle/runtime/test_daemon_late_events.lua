@@ -55,6 +55,21 @@ helpers.describe("a Backspace on the space the driver added", function()
 	end)
 end)
 
+helpers.describe("an ordinary Backspace", function()
+	helpers.it("tells the typography which character went, or that none was left", function()
+		local erased = {}
+		World.ready({ prepare = function()
+			package.loaded["hotstrings.engine.dynamic.typography.layer"].erased = function(character)
+				erased[#erased + 1] = character or "none"
+			end
+		end }, function(world)
+			world.type("aé")
+			for _ = 1, 3 do world.backspace() end
+			helpers.assert_eq(erased, { "é", "a", "none" })
+		end)
+	end)
+end)
+
 helpers.describe("a field that turns private", function()
 	helpers.it("drops the reading interval of the field before it", function()
 		World.ready({ refreshes = true, blocked = true }, function(world)

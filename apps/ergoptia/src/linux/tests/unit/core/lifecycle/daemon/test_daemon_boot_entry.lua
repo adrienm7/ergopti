@@ -96,12 +96,12 @@ local function installed(world, name)
 	return root .. "/app"
 end
 
---- Starts `luajit <entry> --help` in a folder.
+--- Starts `luajit <entry> --help` in a folder, which `before` may change first.
 --- @return table report The probe's keys, plus `stderr`.
-local function run(world, cwd, entry, env)
+local function run(world, cwd, entry, env, before)
 	local out, errors = world.scratch .. "/report", world.scratch .. "/stderr"
 	os.remove(out)
-	local words = { "cd " .. quote(cwd), "&& unset LUA_PATH", table.concat(ROOTS, " "), "ERGOPTI_RUNTIME_PREFIX", "&&" }
+	local words = { "cd " .. quote(cwd), before or "", "&& unset LUA_PATH", table.concat(ROOTS, " "), "ERGOPTI_RUNTIME_PREFIX", "&&" }
 	for name, value in pairs(env or {}) do words[#words + 1] = name .. "=" .. quote(value) end
 	for _, word in ipairs({ assert(uv.exepath()), world.scratch .. "/probe.lua", entry, out }) do
 		words[#words + 1] = quote(word)
@@ -160,6 +160,17 @@ helpers.describe("the folder the daemon is started from", function()
 					helpers.assert_eq(report.find_engine:sub(1, 2), "./", label .. " keeps a plain folder as spelled")
 				end
 			end
+		end)
+	end)
+
+	helpers.it("says that the working folder is gone rather than crash", function()
+		in_scratch(function(world)
+			local gone = world.scratch .. "/gone"
+			mkdir(gone)
+			installed(world, "pkg")
+			local report = run(world, gone, "../pkg/app/ergopti_hotstrings.lua", nil, "&& rmdir " .. quote(gone))
+			helpers.assert_true(report.exit ~= "0")
+			helpers.assert_contains(report.stderr, "cannot resolve the working folder; was it deleted?")
 		end)
 	end)
 
