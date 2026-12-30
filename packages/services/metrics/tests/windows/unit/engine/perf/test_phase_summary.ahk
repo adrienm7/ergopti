@@ -66,12 +66,12 @@ _PST_Recent() {
 	AssertEqual("p4=30.0 ms, p2=9.0 ms, p5=6.0 ms, p6=5.0 ms, p1=4.0 ms", Store.RecentSince(1500), "the five longest, equal ones in their order")
 	Store.Reset()
 	loop 33
-		Context.Clock := A_Index, Store.Add("q" . A_Index, A_Index = 1 ? 90 : A_Index = 2 ? 80 : 3)
+		Context.Clock := A_Index, Store.Add("q" . A_Index, A_Index = 1 ? 90 : A_Index = 2 ? 80 : A_Index = 32 ? 70 : 3)
 	AssertEqual("q2=80.0 ms, ", SubStr(Store.RecentSince(0), 1, 12), "the last thirty-two are kept")
 	AssertEqual("q33=3.0 ms", Store.RecentSince(33))
 	loop 32
 		Context.Clock := 100 + A_Index, Store.Add("r" . A_Index, 5)
-	AssertFalse(InStr(Store.RecentSince(0), "q"), "a second round replaces them all")
+	AssertFalse(InStr(Store.RecentSince(0), "q"), "a second round replaces them all, the last one too")
 	AssertEqual("r32=5.0 ms", Store.RecentSince(132))
 }
 Test("Phase summary: a held driver names the long work of that time (phase-recent)", _PST_Recent)

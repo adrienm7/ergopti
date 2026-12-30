@@ -5508,17 +5508,17 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
-			"source": "if (Ms < this.NestMinMs && LimitMs != \"\" && Ms <= LimitMs && Depth > 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HotPath_LogIfSlow takes this same shortcut before it calls Close, and a sub-step has no limit: the driver never comes here with a segment this short and alone. The long way would answer the same and leave the same empty stack."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
 			"source": "this.Starts.Push(0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "A place of the stack is read no deeper than the depth, and the statement that raises the depth writes the stamp there: the filling is never read."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "if (Ms < this.NestMinMs && LimitMs != \"\" && Ms <= LimitMs && Depth > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HotPath_LogIfSlow takes this same shortcut before it calls Close, and a sub-step has no limit: in the driver only a rounding at exactly one millisecond comes here with a frame alone. The long way gives the same answer and the same depth. It also clears the time billed to the frame, which is 0 unless a segment that was never opened was closed inside it."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
@@ -5548,6 +5548,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The store is only read through IsObject(Store): 0 and 1 are both no object, so the driver's own store is used either way."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
+			"source": "if (ElapsedMs > Phase.Max)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equal times the longest is written again with the value it has."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/hotstring_usage.ahk",
