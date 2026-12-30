@@ -419,6 +419,9 @@ function main(argv) {
 	refuseStaleChanges(move, files);
 	console.log(`${files.length} files into ${move.dir}:`);
 	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
+	// Once files have moved, a page that cannot be tied would leave the move half done.
+	const pages = [README_FILE, FRENCH_README].map((name) => path.join(prepared, name));
+	if (pages.every((page) => fs.existsSync(page))) tiedFrenchPage(path.relative(ROOT, prepared));
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
 
 	for (const { from, to } of files) {
