@@ -325,8 +325,12 @@ test('the terms, pages and articles a page names exist', () => {
 test('each link of the body resolves', () => {
 	inBody([
 		['[a](term:roll) [b](article:later) [c](post:news) [d](layout:qwerty) [e](page:lab)'],
-		['[a](term:roll#part) [b](page:lab#part)'],
-		['[a](term:nope#part)', 'link term:nope does not exist'],
+		[
+			'[a](term:roll#part) [b](page:lab#part)',
+			'link term:roll#part does not exist',
+			'link page:lab#part does not exist'
+		],
+		['[a](term:nope)', 'link term:nope does not exist'],
 		['[a](article:roll)', 'link article:roll does not exist'],
 		['[a](page:roll)', 'link page:roll does not exist'],
 		[
