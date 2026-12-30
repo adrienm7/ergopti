@@ -826,3 +826,83 @@ linux('the pin that is read is one of a published release', async () => {
 		fs.readFileSync = readFileSync;
 	}
 });
+
+/** Reads a file while its facts change at one look, by its name or once open. */
+function withFacts(change, act) {
+	const { lstatSync, fstatSync } = fs;
+	const seen = { lstat: 0, fstat: 0 };
+	const other =
+		(name, real) =>
+		(...given) => {
+			const fact = real(...given);
+			seen[name] += 1;
+			const [at, time, facts] = change;
+			if (name !== at || seen[name] !== time) return fact;
+			return Object.assign(Object.create(Object.getPrototypeOf(fact)), fact, facts(fact));
+		};
+	fs.lstatSync = other('lstat', lstatSync);
+	fs.fstatSync = other('fstat', fstatSync);
+	try {
+		return act();
+	} finally {
+		Object.assign(fs, { lstatSync, fstatSync });
+	}
+}
+
+linux('a program or a spool that moves while it is read is refused', () => {
+	const { nativeExecutableHash, readGitInventory } = require(RUNNER);
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-nix-facts-'));
+	const refusal = { message: 'Nix native admission refused' };
+	const touched = ({ mtimeNs }) => ({ mtimeNs: mtimeNs + 1n });
+	try {
+		const file = program(folder, 'nix');
+		const none = ['lstat', 0, () => ({})];
+		assert.equal(
+			withFacts(none, () => nativeExecutableHash(file)),
+			sha256(fs.readFileSync(file))
+		);
+		for (const [look, time] of [
+			['fstat', 1],
+			['fstat', 2],
+			['lstat', 2]
+		])
+			assert.throws(
+				() => withFacts([look, time, touched], () => nativeExecutableHash(file)),
+				refusal,
+				`${look} ${time}`
+			);
+		const spooled = path.join(folder, 'spool');
+		const names = ['one', '\ufeffmarked', 'a/b'];
+		fs.writeFileSync(spooled, names.map((name) => `${name}\0`).join(''), { mode: 0o600 });
+		const { dev, ino, uid } = fs.lstatSync(spooled, { bigint: true });
+		const receipt = { dev: String(dev), ino: String(ino), uid: String(uid) };
+		const read = (change = none) =>
+			withFacts(change, () => readGitInventory(spooled, receipt, () => {}));
+		assert.deepEqual(read(), names);
+		for (const [look, time] of [
+			['fstat', 1],
+			['fstat', 2],
+			['lstat', 2],
+			['lstat', 3]
+		])
+			assert.throws(() => read([look, time, touched]), refusal, `${look} ${time}`);
+		fs.writeFileSync(spooled, '\ufeffone\0');
+		assert.deepEqual(read(), ['\ufeffone']);
+		for (const name of ['/one', '', 'a//b', '../a', './a', 'a/..']) {
+			fs.writeFileSync(spooled, `one\0${name}\0`);
+			assert.throws(() => read(), refusal, name);
+		}
+		fs.writeFileSync(path.join(folder, 'short'), Buffer.from([127, 69, 76]));
+		assert.throws(() => nativeExecutableHash(path.join(folder, 'short')), refusal);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+test('the help of the driver is said once, whole, after what it logs', () => {
+	const { helpReceipt } = require(RUNNER);
+	const said = (stdout) => helpReceipt({ status: 0, signal: null, stdout, stderr: '' });
+	assert.equal(said(`log\n${HELP}`), true);
+	for (const text of [`${HELP}${HELP}`, `${HELP}more\n`, HELP.trimEnd(), `x${HELP}`, ''])
+		assert.equal(said(text), false);
+});
