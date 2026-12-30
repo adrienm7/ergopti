@@ -101,27 +101,48 @@ const guidepup = (readerOf, Client, { asked, last }) => ({
 	}
 });
 
+/** A clock that runs as fast as it is asked, and what it was asked. */
+function fastClock() {
+	const slept = [];
+	let now = 0;
+	const sleep = async (ms) => {
+		now += ms;
+		slept.push(ms);
+		await new Promise((resolve) => setImmediate(resolve));
+	};
+	return { sleep, slept, clock: () => now };
+}
+
+/** What a command is called in the tests. */
+function nameOf(kind, given) {
+	if (kind === 'perform') return pathOf(given);
+	return kind === 'press' || kind === 'type' ? `${kind} ${given}` : kind;
+}
+
 /**
  * Loads the readers.
  * @param {function(string, object): (string|string[]|void)} says What the reader says of
  *   a command, given its name; it is said through the client's own event.
- * @param {{x?: function(string[]): string, starts?: function(): void}} [more] What
- *   xdotool answers, and what a start does.
+ * @param {{x?: function(string[]): string, starts?: function(): void, welcome?: string[],
+ *   dom?: object, phraseOf?: function(string): string, slow?: string}} [more] What xdotool answers, what a
+ *   start does and says, the globals of the page, what VoiceOver's last phrase reads as,
+ *   and a command that takes a while.
  */
 export function playedReaders(
 	says,
-	{ x = () => '7\n', starts = () => {}, inFocusMode = () => false } = {}
+	{ x = () => '7\n', starts = () => {}, inFocusMode = () => false, ...more } = {}
 ) {
+	const { dom = {}, welcome = ['welcome'], phraseOf = (last) => last, slow } = more;
 	const asked = [];
+	const silences = [];
 	const windows = [];
 	const console_ = fakeConsole();
-	let now = 0;
-	const sleep = async (ms) => {
-		now += ms;
-		await new Promise((resolve) => setImmediate(resolve));
-	};
+	const { sleep, slept, clock } = fastClock();
+	let lastSaid = 0;
 	class Client {
-		emit() {}
+		emit() {
+			lastSaid = clock();
+		}
 	}
 	Client.prototype.service = {
 		DocumentPresenter: { runtimeGetters: { InFocusMode: { get: async () => inFocusMode() } } }
@@ -129,23 +150,20 @@ export function playedReaders(
 	const client = new Client();
 	let last = '';
 	const command = (event, kind) => async (given, options) => {
-		const name =
-			kind === 'perform'
-				? pathOf(given)
-				: kind === 'press' || kind === 'type'
-					? `${kind} ${given}`
-					: kind;
+		const name = nameOf(kind, given);
 		asked.push([name, options ?? given]);
+		silences.push([name, clock() - lastSaid, clock()]);
 		for (const phrase of [says(name) ?? []].flat()) {
 			last = phrase;
 			client.emit(event, phrase);
 		}
+		if (name === slow) for (let count = 0; count < 3; count++) await sleep(100);
 	};
 	const readerOf = (event) => ({
 		start: async (options) => {
 			asked.push(['start', options]);
 			starts();
-			client.emit(event, 'welcome');
+			for (const phrase of welcome) client.emit(event, phrase);
 		},
 		stop: async () => asked.push(['stop']),
 		...Object.fromEntries(
@@ -157,7 +175,7 @@ export function playedReaders(
 	});
 	const { exports } = load(tool('test', 'screen-reader', 'readers.cjs'), {
 		console: console_,
-		globals: { setTimeout: (job, ms) => void sleep(ms).then(job) },
+		globals: { setTimeout: (job, ms) => void sleep(ms).then(job), ...dom },
 		fakes: {
 			child_process: {
 				execFileSync(program, args, options) {
@@ -167,20 +185,20 @@ export function playedReaders(
 			},
 			'./transcript.cjs': {
 				...transcripts,
-				createTranscript: () => transcripts.createTranscript({ now: () => now, sleep }),
+				createTranscript: () => transcripts.createTranscript({ now: clock, sleep }),
 				pollSpeech: (transcript, phrase) => transcripts.pollSpeech(transcript, phrase, { sleep })
 			},
-			...guidepup(readerOf, Client, { asked, last: () => last })
+			...guidepup(readerOf, Client, { asked, last: () => phraseOf(last) })
 		}
 	});
 	return {
 		...exports,
-		asked,
-		windows,
-		console: console_,
+		...{ asked, silences, slept, windows, console: console_ },
 		commands: () => asked.map(([name]) => name),
 		say: (event, phrase) => client.emit(event, phrase),
-		clock: () => now
+		/** When a command was last sent. */
+		enteredAt: (name) => silences.findLast(([asked]) => asked === name)[2],
+		clock
 	};
 }
 

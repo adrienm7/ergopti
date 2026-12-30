@@ -97,7 +97,9 @@ export function smallPage({
 		mainFrame: () => own,
 		frames: () => [
 			own,
-			...frames.map((text) => ({ locator: () => ({ ariaSnapshot: async () => text }) }))
+			...frames.map((text) => ({
+				locator: (name) => ({ ariaSnapshot: async () => (name === 'body' ? text : '') })
+			}))
 		],
 		locator: (name) => ({
 			ariaSnapshot: async () => (name === 'body' ? snapshot : ''),
@@ -173,15 +175,20 @@ function smallBrowser(pageOf, events) {
 }
 
 /** A server that says where it listens and when it closes. */
-const smallServer = (name, port, { served, events }) => ({
-	address: () => ({ port }),
-	close: () => events.push(`${name} closed`),
-	once: () => {},
-	listen: (_, address, ready) => {
-		served.push([name, address]);
-		ready();
-	}
-});
+const smallServer = (name, port, { served, events }, { answer, refused } = {}) => {
+	const waits = {};
+	return {
+		address: () => ({ port }),
+		close: () => events.push(`${name} closed`),
+		once: (event, told) => (waits[event] = told),
+		listen: (asked, address, ready) => {
+			served.push([name, asked, address]);
+			answer?.('a request', 'a response');
+			if (refused) waits.error(refused);
+			else ready();
+		}
+	};
+};
 
 /** The files the walk reads, but for its baseline and the size of the windows. */
 function filesWith(book, written, manifest) {
@@ -202,7 +209,7 @@ function filesWith(book, written, manifest) {
 }
 
 /** What the walk requires beside its files, each told to the test. */
-function modulesOf({ reader, windows, routes, spawn, browserError, browser, told }) {
+function modulesOf({ reader, windows, routes, spawn, browserError, siteError, browser, told }) {
 	const engine = (name) => ({
 		launch: async (options) => {
 			told.events.push('launch');
@@ -213,7 +220,9 @@ function modulesOf({ reader, windows, routes, spawn, browserError, browser, told
 	});
 	const shared = repoPaths.abs('ergoptia.shared');
 	return {
-		http: { createServer: (answer) => Object.assign(smallServer('site', 7002, told), { answer }) },
+		http: {
+			createServer: (answer) => smallServer('site', 7002, told, { answer, refused: siteError })
+		},
 		child_process: { spawn },
 		playwright: { chromium: engine('chromium'), firefox: engine('firefox') },
 		'./readers.cjs': {
@@ -258,13 +267,13 @@ export function walk({
 	platform = 'linux',
 	...more
 } = {}) {
-	const { dom, manifest, spawn, browserError } = more;
+	const { dom, manifest, spawn, browserError, siteError, main, now } = more;
 	const told = { launches: [], served: [], events: [] };
 	const written = new Map();
 	const book = { rows: baseline };
 	const browser = smallBrowser(pageOf, told.events);
 	const console_ = fakeConsole();
-	const process_ = fakeProcess({ platform });
+	const process_ = fakeProcess({ platform, ...more.process });
 	const { start } = reader;
 	reader.start = async () => {
 		told.events.push('reader started');
@@ -272,16 +281,20 @@ export function walk({
 	};
 	const { exports } = load(SCRIPT, {
 		extra: EXTRA,
+		main,
 		process: process_,
 		console: console_,
-		globals: dom && {
-			window: dom.window,
-			document: dom.document,
-			MutationObserver: dom.MutationObserver
+		globals: {
+			...(dom && {
+				window: dom.window,
+				document: dom.document,
+				MutationObserver: dom.MutationObserver
+			}),
+			...(now && { Date: { now } })
 		},
 		fakes: {
 			fs: filesWith(book, written, manifest),
-			...modulesOf({ reader, windows, routes, spawn, browserError, browser, told })
+			...modulesOf({ reader, windows, routes, spawn, browserError, siteError, browser, told })
 		}
 	});
 	return {

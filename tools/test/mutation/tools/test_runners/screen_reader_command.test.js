@@ -238,7 +238,10 @@ test('a site is served and each of its routes walked', async (t) => {
 		['http://127.0.0.1:7002/', 'http://127.0.0.1:7002/fr/']
 	);
 	assert.ok(world.contexts.every((context) => context.page.waited[0][0] === 'main'));
-	assert.deepEqual(world.served.slice(1), [['site', '127.0.0.1']]);
+	assert.deepEqual(world.served.slice(1), [
+		['site', 0, '127.0.0.1'],
+		['request', site, '', 'a request', 'a response', []]
+	]);
 	assert.deepEqual(world.events.slice(-3), ['browser closed', 'static closed', 'site closed']);
 });
 
@@ -291,7 +294,7 @@ test('a baseline is written from a whole walk only', async () => {
 		nvda: ['kept'],
 		orca: STUDIO.map((id) => `${id} | ${MISSING}`).sort()
 	});
-	assert.ok([...world.written.values()][0].endsWith('\n}\n'));
+	assert.equal([...world.written.values()][0], `${JSON.stringify(world.baseline(), null, '\t')}\n`);
 	assert.match(
 		world.console.out.at(-1),
 		/^screen-reader \(orca\): baseline written, 4 row\(s\), \d s\.$/
@@ -325,6 +328,7 @@ test('a baseline is seeded from the reports of a run, without a walk', async (t)
 		[world.events, world.console.out],
 		[[], ['screen-reader (orca): baseline seeded with 2 row(s).']]
 	);
+	assert.equal([...world.written.values()][0], `${JSON.stringify(world.baseline(), null, '\t')}\n`);
 	const none = await run(['--reader=voiceover', `--baseline-from=${one}`]);
 	assert.deepEqual(none.baseline(), { voiceover: ['a | live | x'] });
 });

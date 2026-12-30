@@ -141,17 +141,20 @@ test('a text a shown region receives is owed, and one said is no problem', async
 			'the body',
 			{ subtree: true, childList: true, characterData: true, attributes: true }
 		]);
-		dom.change([status, { textContent: ' 3  results\n' }]);
+		dom.change([status, { textContent: ' Two  results\n' }]);
 	};
 	const prepare = (dom) => ({ status: dom.region('s', { role: 'status', text: '' }) });
-	const said = await live(steps, { prepare, says: ['3', 'results'] });
-	assert.deepEqual([said.texts, said.said, said.problems], [['3 results'], ['3', 'results'], []]);
+	const said = await live(steps, { prepare, says: ['Two', 'results'] });
+	assert.deepEqual(
+		[said.texts, said.said, said.problems],
+		[['Two results'], ['Two', 'results'], []]
+	);
 	assert.equal(said.dom.observers.size, 0, 'the watch ends with the state');
 	const selector =
 		'[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"], output';
 	assert.ok(said.dom.selectors.length >= 2 && said.dom.selectors.every((one) => one === selector));
 	const silent = await live(steps, { prepare });
-	assert.deepEqual(silent.problems, ['live region not said: « 3 results »']);
+	assert.deepEqual(silent.problems, ['live region not said: « Two results »']);
 });
 
 test('only the last text of a region is owed', async () => {
