@@ -104,12 +104,6 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
 in the shared settings: its rows go in a last commit, on whichever side of the rename that falls.
 
-- [ ] **A page made anew by a turn of the screen hides the keyboard** on Android 14 to 16 until its field is touched
-      (`34-remade` of `type-on-systems.cjs`; three buttons above all, 5 or 6 times of 8 with gestures against 8 of 8
-      for Google's). It was 8 of 8 on `keyboard-more-4`: look for a question to the page, or slow work, added to the
-      opening (`Clavier.onStartInputView`, `turning`, `turned`). Untested idea: wait until the turned keyboard is
-      shown before the first look in `measure()`. The repairs of `829c8b058d`, `b54be18b2b` and `f8d810f883` were not
-      enough.
 - [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
       has two defaults; declare both in `pages.json`. Then, once `shared-core-study` is on `dev`, move every read that
       copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
