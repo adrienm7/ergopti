@@ -184,8 +184,12 @@ helpers.describe("linux test runner: UTF-8 timing frames", function()
 	helpers.it("(runner-output-utf8) retains valid diagnostic names for malformed byte inputs", function()
 		local quote = require("core.text.engine.utils_core").shell_quote
 		local root = helpers.driver_root()
+		-- The filter alone would load the 3,390 files of the suite to run these 17 cases, twice.
+		local list = os.tmpname()
+		local handle = assert(io.open(list, "wb"))
+		assert(handle:write("tests/unit/core/ui/editors/test_bridge_handlers_onboarding.lua\n") and handle:close())
 		local command = "cd " .. quote(root)
-			.. " && luajit tests/run.lua --only onboarding-linux-trigger 2>&1"
+			.. " && luajit tests/run.lua --files=" .. quote(list) .. " --only onboarding-linux-trigger 2>&1"
 		local native_popen = require("tests.lua.core.runner_poisoned_path").native(io.popen)
 		helpers.assert_eq(debug.getinfo(native_popen, "S").what, "C", "the capture must use native process I/O")
 		-- A private load cannot inherit another fixture's _set_runner seam.
@@ -243,5 +247,6 @@ helpers.describe("linux test runner: UTF-8 timing frames", function()
 		helpers.assert_eq(reason, Errors.COMMAND_EXITED_NONZERO)
 		helpers.assert_eq(status, late_status)
 		validate_output(late_output)
+		assert(os.remove(list))
 	end)
 end)
