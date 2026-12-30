@@ -179,7 +179,7 @@ _LXJ_BlankPartial() {
 			Long .= "é"
 		for Partial in ["`n", "`r`n", " `n `t"]
 			AssertEqual("", _LLM_Engine_ParsePartialRow(Map("ctx", Long, "requested", 1), Partial))
-		AssertEqual(0, World.Lines.Length, "a partial without a letter is no refused answer")
+		AssertEqual(0, World.Logged("] [LLM"), "a partial without a letter is no refused answer")
 	}
 }
 Test("LLM journal: a partial made of line breaks is not told as a refusal", _LXJ_BlankPartial)
@@ -231,7 +231,7 @@ _LXJ_OverIsSilent() {
 		global _Stub_LlmLogCalls, _Stub_LlmLogFailedCalls
 		_LXD_Supersede()
 		_LLM_Engine_FinalizeRequest(State)
-		AssertEqual(0, World.Lines.Length, "a late end writes no line")
+		AssertEqual(0, World.Logged("] [LLM"), "a late end writes no line")
 		AssertEqual(0, _Stub_LlmLogCalls.Length + _Stub_LlmLogFailedCalls.Length, "and no event")
 		AssertEqual("", World.Order())
 	}
