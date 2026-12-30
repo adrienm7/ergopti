@@ -2168,22 +2168,6 @@
 			"reason": "A list with an index out of place whose count still equals its highest index lacks a row at some place, and the loop below refuses that absent row with the same answer."
 		},
 		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 8,
-			"reason": "The operator between the two checks of the text key: each caller has already refused a missing or empty key, except beside a native caption, which the first check here refuses."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 4,
-			"reason": "The empty text key: each caller has already refused it, except beside a native caption, which the first check here refuses; only a key equal to the mutation sentinel differs."
-		},
-		{
 			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
 			"source": "if type(text) ~= \"string\" or #text == 0 or #text > M.max_ref_bytes() or text:find(\"%c\") then",
 			"original": "0",
