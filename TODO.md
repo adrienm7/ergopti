@@ -498,6 +498,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
         `ahk-line-sampler.ahk` in front of a running test suite.
+  - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
+        mutants of files built for those systems only (`run_windows`, `sspi_windows`, `network_bootstrap_unsupported`,
+        `gssapi_stub`, `run_other`, `worker_darwin`) could not be judged on Linux.
   - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
         try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
