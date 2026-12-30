@@ -49,9 +49,9 @@ Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effa
 
 ## Ce que fait le clavier {app} pour Android
 
-Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Rien de ce qui est tapé ne nous est envoyé.
 
-Il garde ceci sur votre téléphone seulement, dans son dossier privé :
+Le clavier garde ceci sur le téléphone, dans son dossier privé, et dans les sauvegardes d’Android :
 
 - **Les mots** que vous tapez souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
@@ -63,7 +63,9 @@ Une copie qu’une application signale comme privée, telle qu’un mot de passe
 
 Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
 
-Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
+Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés.
+
+Les sauvegardes d’Android prennent aussi les réglages, les hotstrings personnels et les statistiques, pour que le clavier revienne sur un nouveau téléphone. Sur le compte Google, les mots appris, les adresses, les copies et les images n’y vont que si le téléphone chiffre la sauvegarde. Cela demande un verrouillage de l’écran. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Un réglage retire le clavier des sauvegardes. Désinstaller l’application efface tout du téléphone, mais pas de la dernière sauvegarde.
 
 Il utilise Internet dans deux cas :
 
