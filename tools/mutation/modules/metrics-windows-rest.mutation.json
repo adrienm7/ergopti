@@ -5494,7 +5494,7 @@
 			"source": "if !KLWV_IsCurrent(which, Epoch) {",
 			"original": "!KLWV_IsCurrent(which, Epoch)",
 			"replacement": "(false)",
-			"reason": "Every way on refuses the lost page again: a failed or paused end through KLWV_SendRangeTerminal or KLWV_QueueRangeTerminal, a good one at line 878, each after deleting the same stage and answering false."
+			"reason": "Every way on refuses the lost page again: a failed or paused end through KLWV_SendRangeTerminal or KLWV_QueueRangeTerminal, a good one at the next check of its owner, each after deleting the same stage and answering false."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/webview.ahk",

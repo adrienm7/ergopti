@@ -12,7 +12,7 @@
 
 #Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
-; The page is opened again right after the last one was found current.
+; The page is opened again right after the driver first took the last one.
 _VPU_Range(Home) {
 	Late := Home.Root . "late", Kept := Home.Root . "kept"
 	for Path in [Late, Kept]
@@ -20,7 +20,7 @@ _VPU_Range(Home) {
 	Dashboard_Window(Home, "typing", 1)
 	Own := Map("token", "own", "stage", Kept), Reopened := false
 	Watched := KLWV.windows := Dashboard_Watch(KLWV.windows)
-	Watched.Told := (Verb, *) => Verb = "item" && !Reopened
+	Watched.Told := (Verb, *) => Verb != "has" && !Reopened
 		? (Reopened := true, Dashboard_Window(Home, "typing", 2, "range_stage", Own)) : 0
 	Answer := KLWV_OnRangeBuildTerminal("typing", 1, 7, "ok", Late)
 	Watched.Told := (*) => 0
