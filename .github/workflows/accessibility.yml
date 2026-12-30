@@ -24,6 +24,13 @@ name: Accessibility (screen readers)
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      mac:
+        # A walk that depends on the speed of the machine is proved on both.
+        description: 'The Mac VoiceOver runs on'
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
 
 permissions:
   contents: read
@@ -190,9 +197,10 @@ jobs:
       fail-fast: false
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8]
-    # Not on the Intel Macs, though GitHub has more of them: in run 52797245577 two parts
-    # never heard the first heading of a window that Apple silicon announces.
-    runs-on: macos-15
+    # A call from another workflow names no Mac. The Intel Macs are not the default, though
+    # GitHub has more of them: in run 52797245577 two parts never heard the first heading
+    # of a window that Apple silicon announces.
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     # VoiceOver is heard by polling its last phrase over AppleScript: 45 targets
     # passed 85 minutes, and one part has 19.
     timeout-minutes: 120

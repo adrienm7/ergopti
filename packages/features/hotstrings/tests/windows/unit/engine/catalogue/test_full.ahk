@@ -218,10 +218,10 @@ Test("CreateHotstring: default TimeActivationSeconds=0 never expires",
     TestCH_OptionsTimeActivationDefaultZero)
 
 TestCH_OptionsTimeActivationBlocks() {
-	; "a" was typed 60 s ago; option says 1 s → must expire and skip.
+	; "a" was typed 1.5 s ago; option says 1 s → must expire and skip.
 	for Flags in ["*", "*?"]
 		_HTF_AssertRefused(_HTF_Fire(CreateHotstring.Bind(Flags, "ab", "xy", Map("TimeActivationSeconds", 1)), "ab",
-			Map("a", A_TickCount - 60000)), "z ab", "« " . Flags . " » after a minute")
+			Map("a", A_TickCount - 1500)), "z ab", "« " . Flags . " » past its delay")
 }
 Test("CreateHotstring: TimeActivationSeconds blocks expansion when expired",
     TestCH_OptionsTimeActivationBlocks)

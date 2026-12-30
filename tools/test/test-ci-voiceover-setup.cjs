@@ -34,8 +34,14 @@ const workflow = fs.readFileSync(
 const voiceover = workflow.slice(workflow.indexOf('\n  voiceover:'));
 assert.ok(voiceover.includes(`run: bash ${HELPER}\n`), 'the workflow prepares VoiceOver with it');
 assert.ok(!voiceover.includes('guidepup setup'), 'and with nothing beside it');
+const macs = /^ {6}mac:\n[^]*?options: \[(.+)\]\n +default: (\S+)$/m.exec(workflow);
+assert.deepEqual(macs[1].split(', '), ['macos-15', 'macos-15-intel'], 'a person picks the Mac');
 // On the slower Intel Macs two parts of run 52797245577 lost the first heading of a window.
-assert.match(voiceover, /\n    runs-on: macos-15\n/, 'the walk runs where it hears every heading');
+assert.equal(macs[2], 'macos-15', 'the walk runs where it hears every heading');
+assert.ok(
+	voiceover.includes(`runs-on: \${{ inputs.mac || '${macs[2]}' }}\n`),
+	'and a call from CI takes the same one as a person who picks none'
+);
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-voiceover-'));
 try {
