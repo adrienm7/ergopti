@@ -15,6 +15,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _GKT_Vectors() {
 	global _SharedDir
 	return JsonParse(FileRead(_SharedDir . "\tests\corpus\layouts\game_keys_vectors.json", "UTF-8"))
@@ -265,10 +267,10 @@ _GKT_CriteriaNeverQueryTheWindow() {
 		AssertEqual(0, Queried, "the criterion asks Windows for no process")
 		AssertEqual(1, Deferred, "the decision is armed for the main thread")
 		_GK_Game := Map("hwnd", -1, "game", false, "settings", GameKeys_Resolve(Features))
-		AssertFalse(GameKeys_ForegroundIsGame(), "an undecided window keeps its tap-holds")
-		AssertEqual(0, Queried, "the tap-hold criterion reads no process either")
-		; It armed the real decision: canceled, it would read this test's real window.
-		SetTimer(_GameKeys_DecideNow, 0)
+		; It arms the real decision: canceled, it would read this test's real window.
+		TestTimersHeld(() => (AssertFalse(GameKeys_ForegroundIsGame(), "an undecided window keeps its tap-holds"),
+			AssertEqual(0, Queried, "the tap-hold criterion reads no process either"),
+			SetTimer(_GameKeys_DecideNow, 0)))
 		AssertEqual(-1, _GK_Game["hwnd"], "the criterion records no decision itself")
 		GameKeys_OnForeground(Ports)
 		AssertEqual(1, Queried, "the decision reads the process once, outside the criterion")

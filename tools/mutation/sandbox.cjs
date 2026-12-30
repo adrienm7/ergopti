@@ -31,15 +31,11 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 // The packages folder is linked into each copy, never copied.
 const MODULES = 'node_modules';
 
-/** Every file of the working tree Git tracks or would track, present on disk. */
-function treeFiles() {
-	return gitPaths(REPO_ROOT, [
-		'ls-files',
-		'-z',
-		'--cached',
-		'--others',
-		'--exclude-standard'
-	]).filter((file) => fs.existsSync(path.join(REPO_ROOT, file)));
+/** Every file of a working tree Git tracks or would track, present on disk. */
+function treeFiles(root = REPO_ROOT) {
+	return gitPaths(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).filter(
+		(file) => fs.existsSync(path.join(root, file))
+	);
 }
 
 /** Gives the owner back every folder under one, itself included; links are not followed. */
@@ -136,16 +132,17 @@ function openSandboxes(count, files) {
  * The files holding the same bytes under the same name: a source and its mounts.
  * @param {string} file Repository-relative path.
  * @param {string[]} files Every file of the tree.
+ * @param {string} [root] The tree.
  * @returns {string[]} The file itself first.
  */
-function twins(file, files) {
-	const bytes = fs.readFileSync(path.join(REPO_ROOT, file));
+function twins(file, files, root = REPO_ROOT) {
+	const bytes = fs.readFileSync(path.join(root, file));
 	const name = path.posix.basename(file);
 	const same = files.filter(
 		(other) =>
 			other !== file &&
 			path.posix.basename(other) === name &&
-			bytes.equals(fs.readFileSync(path.join(REPO_ROOT, other)))
+			bytes.equals(fs.readFileSync(path.join(root, other)))
 	);
 	return [file, ...same];
 }

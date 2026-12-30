@@ -34,6 +34,10 @@ const ROOT = REPO_ROOT;
 const TOOL_TESTS = new RegExp(
 	`^${rel('tools.test')}/(?:(?:lib|browser|support|fixtures)/)?[\\w.-]+$`
 );
+// A test of the tools anywhere below: it may write in no checkout either. A folder it
+// made under tools/ was a commit scope to a generator that ran beside it.
+const EVERY_TOOL_TEST = new RegExp(`^${rel('tools.test')}/`);
+const EVERYWHERE = ['checkout-write', 'fixed-port'];
 const BASELINE = path.join(__dirname, 'unstable-tests-baseline.json');
 const ALLOWED = /host-bound: \S/;
 const LISTED = 40;
@@ -68,7 +72,28 @@ const QUIET_BOUND_MS = 200;
 /** Whether a wait's bound, in milliseconds, could end a healthy wait. */
 const tooShort = (digits) => Number(digits) >= QUIET_BOUND_MS && Number(digits) < HANG_BOUND_MS;
 
+// How far below its wait a receipt is read.
+const RECEIPT_LINES = 10;
+
+/** Whether an AutoHotkey wait for a file's name is followed by one bare read of it. */
+function readsByName(line, following) {
+	const waited = /^\s*while !FileExist\((.+?)\)(?=\s*(?:&&|and\b|\{|$))/i.exec(line)?.[1];
+	if (waited === undefined) return false;
+	const bareReads = ['FileRead', 'FSReadUtf8Exact'].flatMap((read) => [
+		`${read}(${waited})`,
+		`${read}(${waited},`
+	]);
+	return following.some(
+		(next) => !/^\s*(?:\}\s*)?try\b/.test(next) && bareReads.some((read) => next.includes(read))
+	);
+}
+
 const SHAPES = {
+	'receipt-by-name': {
+		instead:
+			'read it with TestReadPublished, or TestAwaitReceipt in a fixture: the name exists before the file can be opened',
+		ahk: readsByName
+	},
 	'short-deadline': {
 		instead:
 			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS, or HANG_BOUND_MS of lib/hang-bound.cjs: it ends as soon as its condition holds',
@@ -123,7 +148,7 @@ const SHAPES = {
 	}
 };
 
-const LANGUAGE = { '.ahk': 'ahk', '.lua': 'lua', '.cjs': 'js', '.mjs': 'js' };
+const LANGUAGE = { '.ahk': 'ahk', '.lua': 'lua', '.cjs': 'js', '.js': 'js', '.mjs': 'js' };
 const COMMENT = { ahk: /^\s*;/, lua: /^\s*--/, js: /^\s*(?:\/\/|\*|\/\*)/ };
 
 /**
@@ -139,9 +164,21 @@ function findingsOf(source, language) {
 		if (COMMENT[language].test(line)) return;
 		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1] || '')) return;
 		for (const [shape, rule] of Object.entries(SHAPES))
-			if (rule[language]?.(line)) findings.push({ shape, line: index + 1, text: line.trim() });
+			if (rule[language]?.(line, lines.slice(index + 1, index + 1 + RECEIPT_LINES)))
+				findings.push({ shape, line: index + 1, text: line.trim() });
 	});
 	return findings;
+}
+
+/**
+ * Whether a shape is counted in a file.
+ * @param {string} file Repository-relative path.
+ * @param {string} shape A name of SHAPES.
+ * @returns {boolean}
+ */
+function countsIn(file, shape) {
+	if (EVERYWHERE.includes(shape)) return true;
+	return !EVERY_TOOL_TEST.test(file) || (TOOL_TESTS.test(file) && !file.endsWith('.js'));
 }
 
 /** Every tracked or new test source, with its findings. */
@@ -150,7 +187,7 @@ function scan() {
 		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
 	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>
-		TOOL_TESTS.test(file)
+		EVERY_TOOL_TEST.test(file)
 	);
 	const files = [...trackedUnder(trees, { untracked: true }), ...tooling]
 		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
@@ -159,9 +196,9 @@ function scan() {
 	return {
 		files: files.length,
 		findings: files.flatMap((file) =>
-			findingsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'), LANGUAGE[path.extname(file)]).map(
-				(finding) => ({ file, ...finding })
-			)
+			findingsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'), LANGUAGE[path.extname(file)])
+				.filter(({ shape }) => countsIn(file, shape))
+				.map((finding) => ({ file, ...finding }))
 		)
 	};
 }
@@ -238,6 +275,6 @@ function main(argv) {
 	return risen.length + fallen.length > 0 ? 1 : 0;
 }
 
-module.exports = { SHAPES, findingsOf };
+module.exports = { SHAPES, countsIn, findingsOf };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

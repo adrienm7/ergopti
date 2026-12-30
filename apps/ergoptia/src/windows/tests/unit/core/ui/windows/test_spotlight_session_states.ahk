@@ -305,8 +305,8 @@ _SPSS_Announcement() {
 	AssertEqual("", _SpotlightAnnounce(Map("windows", [71]), () => false, Announce), "no screen reader")
 	for Bad in [0, Map(), Map("windows", []), Map("windows", 5)]
 		AssertEqual("", _SpotlightAnnounce(Bad, () => true, Announce), "no window to speak from")
-	AssertEqual(Text, _SpotlightAnnounce(Map("windows", [71, 72]), () => true, Announce))
-	AssertEqual(0, Said.Length, "the shortcut does not wait for it")
+	TestTimersHeld(() => (AssertEqual(Text, _SpotlightAnnounce(Map("windows", [71, 72]), () => true, Announce)),
+		AssertEqual(0, Said.Length, "the shortcut does not wait for it")))
 	TestTimersDue(30)
 	AssertEqual("71 " . Text, ArrayJoin(Said, ","), "the disc speaks once")
 }

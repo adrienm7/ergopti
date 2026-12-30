@@ -322,11 +322,22 @@ function readQueue(queue, names) {
 	return { lines, problems };
 }
 
+/**
+ * Deletes the coverage records of earlier runs. JaCoCo adds to a record that exists: one a
+ * full disk had cut stopped every later report, and a whole one lent its coverage to them.
+ * @param {string} folder Where the runs write.
+ */
+function dropRecords(folder) {
+	for (const name of fs.readdirSync(folder))
+		if (/^coverage-(?:engine|suites-\d+)\.exec$/.test(name)) fs.rmSync(path.join(folder, name));
+}
+
 /** Runs every suite, as many at a time as there are cores, and returns their records. */
 async function runSuites(agent, engine, screens) {
 	const queue = path.join(OUT, 'queue');
 	fs.rmSync(queue, { recursive: true, force: true });
 	fs.mkdirSync(queue);
+	dropRecords(OUT);
 	const records = [];
 	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
 	const watch = (name) => {
@@ -418,6 +429,7 @@ module.exports = Object.freeze({
 	byClass,
 	classpath,
 	describeApp,
+	dropRecords,
 	ending,
 	fallen,
 	measured,

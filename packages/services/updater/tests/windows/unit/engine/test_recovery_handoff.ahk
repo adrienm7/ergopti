@@ -16,7 +16,8 @@
 #Include %A_ScriptDir%/support/updater/lifecycle_doubles.ahk
 
 ; Runs Fn(Folder) as a driver started from a recovery copy: every global of the
-; recovery is the test's own, and no timer of it survives.
+; recovery is the test's own, and no timer of it survives. A refused exit is asked
+; again by a timer, which on a busy host falls between two steps: it is refused too.
 _TRHO_With(Fn) {
 	global _UpdaterRecoveryPublishTarget, _UpdaterRecoveryPublishStage, _UpdaterRecoveryClaimPath
 	global _UpdaterRecoveryCleanupPath, _UpdaterRecoveryPublishAttemptCount, _UpdaterRecoveryCleanupAttemptCount
@@ -32,9 +33,12 @@ _TRHO_With(Fn) {
 	}
 	Reset()
 	_UpdaterRecoveryPublishTarget := ""
+	Refuse(*) => 1
+	OnExit(Refuse, -1)
 	try
 		_TRIN_InFolder(Fn)
 	finally {
+		OnExit(Refuse, 0)
 		for Callback in [_Updater_RecoveryRepublishPoll, _Updater_RecoveryCleanupPoll, _Updater_RequestRecoveryHandoffExit,
 			_Updater_SurfaceInheritedSwapFailure]
 			SetTimer(Callback, 0)
@@ -197,8 +201,8 @@ _TRHO_PublishRetries() {
 		AssertFalse(_UpdaterRecoveryHandoffPending)
 		SetTimer(_Updater_RecoveryRepublishPoll, 0)
 		_Updater_ArmRecoveryMaintenanceAfterReady()
-		_TRHO_Until(() => _UpdaterRecoveryPublishAttemptCount == 2, "a started recovery copy tries on its own")
-		_TRHO_Until(() => _UpdaterRecoveryPublishAttemptCount == 3, "a failed attempt is followed by another")
+		_TRHO_Until(() => _UpdaterRecoveryPublishAttemptCount >= 2, "a started recovery copy tries on its own")
+		_TRHO_Until(() => _UpdaterRecoveryPublishAttemptCount >= 3, "a failed attempt is followed by another")
 		SetTimer(_Updater_RecoveryRepublishPoll, 0)
 		_TRHO_CopyOfDriver(_UpdaterRecoveryPublishStage)
 		Text := ""
@@ -211,6 +215,8 @@ _TRHO_PublishRetries() {
 		AssertEqual(0, _UpdaterRecoveryPublishAttemptCount)
 		AssertEqual(FileGetSize(A_ScriptFullPath), FileGetSize(Target))
 		AssertEqual("", FileExist(_UpdaterRecoveryPublishStage))
+		; The refused exit is asked again: that one is not this call's.
+		SetTimer(_Updater_RequestRecoveryHandoffExit, 0)
 		AssertEqual(0, UpdaterExit_Asked(_Updater_RecoveryRepublishPoll), "a restored executable is not restored again")
 	}
 }
