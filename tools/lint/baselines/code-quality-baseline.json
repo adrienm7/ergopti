@@ -3,7 +3,7 @@
 	"totals": {
 		"files": 4064,
 		"total": 17425,
-		"complex_function": 2990,
+		"complex_function": 2987,
 		"dead_export": 375,
 		"long_function": 4862,
 		"duplicate_block": 3282,
@@ -13584,9 +13584,9 @@
 			"long_function": 2
 		},
 		"tools/test/find-false-greens.cjs": {
-			"complex_function": 6,
+			"complex_function": 2,
 			"long_file": 10,
-			"long_function": 4
+			"long_function": 2
 		},
 		"tools/test/fixtures/archive-contract-filesystem.cjs": {
 			"long_function": 1
@@ -13726,9 +13726,6 @@
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"tools/test/lib/known-debt.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/linux-menu-split.cjs": {
 			"dead_export": 2
 		},
@@ -13776,7 +13773,6 @@
 		},
 		"tools/test/linux-feature-parity.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
@@ -13805,7 +13801,6 @@
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-js-suite.cjs": {

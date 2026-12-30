@@ -211,7 +211,7 @@ function selfTest(today) {
 	for (const key of ['published', 'updated', 'history', 'changelog'])
 		refuses(`${valid}\n${key}: 2026-01-02`, 'x\n', `${key} dates the page`);
 	refuses(valid.replace('type: term', 'type: post'), 'x\n', 'type post in glossary/');
-	refuses(valid, 'See [x](post:what-is-x).\n', 'link post:what-is-x does not exist');
+	refuses(valid, 'See [x](post:what-is-x).\n', 'link post:what-is-x has no scheme the site knows');
 	for (const words of ['this year', 'Last month', 'when this page was reviewed'])
 		refuses(valid, `It changed ${words}.\n`, `« ${words} » is true on one day only`);
 	assert.deepEqual(checkFile(term(valid, 'Still so in December 2026, that year.\n'), known), []);

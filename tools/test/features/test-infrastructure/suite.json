@@ -2429,8 +2429,16 @@
 			"requires": ["lua", "luajit", "cc"]
 		},
 		{
-			"id": "unit-durations-update",
+			"id": "ci-readers",
 			"ordinal": 1489,
+			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
+			"cmd": "node",
+			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"repro": "npm run test:ci-readers"
+		},
+		{
+			"id": "unit-durations-update",
+			"ordinal": 1490,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
@@ -2438,7 +2446,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1490,
+			"ordinal": 1491,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
