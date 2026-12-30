@@ -96,6 +96,17 @@ helpers.describe("switch tables below a sub-section (nested-switches-2026-12-24)
 			end)
 		end
 	end
+
+	helpers.it("reads a setting beside a table no version of the app knows", function()
+		helpers.with_stub_scope(SCOPE, function()
+			local loaded, _, preferences, disk = load_document(
+				"[hotstrings.dynamic.user_code]\nenabled = true\n\n[hotstrings.dynamic.user_code.future]\nkept = 4\n")
+			helpers.assert_eq(loaded.dynamichotstrings_user_code_enabled, true)
+			helpers.assert_eq(preferences.save(PATH, preferences.build_initial_state({}, {}, {}), {}, {}), true)
+			local saved = require("core.text.engine.toml_codec").decode(disk[PATH])
+			helpers.assert_eq(saved.hotstrings.dynamic.user_code.future, { kept = 4 }, "a save keeps the unknown table")
+		end)
+	end)
 end)
 
 return true
