@@ -18,7 +18,7 @@
 		"test:keyviz": "node --test \"packages/layout/keyviz/tests/*/*/*.test.js\"",
 		"test:metrics-shared-purity": "node ./tools/test/test-metrics-shared-purity.cjs",
 		"test:tools-codegen-behaviour": "node ./tools/test/test-tools-codegen-behaviour.cjs",
-		"test:layouts-format-behaviour": "node --test \"packages/layout/layouts/tests/web/unit/mutation_*.test.js\" \"packages/layout/format/tests/common/unit/*.test.cjs\"",
+		"test:layouts-format-behaviour": "node --test \"packages/layout/layouts/tests/web/unit/mutation_*.test.js\" \"packages/layout/layouts/tests/common/unit/*.test.cjs\" \"packages/layout/format/tests/common/unit/*.test.cjs\"",
 		"test:hotstrings-web-catalogue": "node ./tools/test/test-hotstrings-web-catalogue.cjs",
 		"test:metrics-web-recorder": "node ./tools/test/test-metrics-web-recorder.cjs",
 		"test:absolute-command-paths": "node ./tools/test/test-absolute-command-paths.cjs",
