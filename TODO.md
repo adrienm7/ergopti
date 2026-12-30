@@ -143,12 +143,11 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
-      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
-      share was what each opening read again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon. Since then the
-      hotstrings and the emojis are read once the keys are drawn, and what was read is kept for the next opening: on Linux
-      a first one reads for 10 ms instead of 58 (`OpeningTests` holds it). Once, iOS did not ask for ours at all. Each run
-      now says how far a lost opening went and how long each part of ours took: see on the next one what is left.
+- [ ] **[CI] A keyboard that did not come on iOS.** Three causes, seen in runs 52839646389 and 52839650263: - iOS starts our process late, 3.5 to 14.6 s after the touch on a busy Mac, and shows its own keyboard before any
+      code of ours runs. On a calm one it takes 0.7 s of the 0.9 s of a first opening; ours are 0.15 s, before the
+      hotstrings and the emojis were moved after the drawing (`OpeningTests` holds what is left). - It was ready after 1.7 to 2.7 s and never shown, while others came after 3.4 s: no time tells them apart. Read
+      what the system says of each (`*-lost-*.log`). - Hidden by its own key, it did not come back to the same field the third time, though iOS said that a keyboard
+      came: no keyboard was on the screen. Try it on a real iPhone, twenty times in a row.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.

@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; ipa: the package to sign oneself'
+        description: 'simulator: build and type; figures: its times and memory alone; ipa: the package to sign oneself'
         type: choice
-        options: ['simulator', 'ipa']
+        options: ['simulator', 'figures', 'ipa']
         default: 'simulator'
       machine:
         description: 'The Mac of the simulator: apple when one is free, intel is slower and given at once'
@@ -57,13 +57,13 @@ jobs:
 
   simulator:
     name: 'Build and type on a simulator (${{ matrix.part }})'
-    if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
+    if: inputs.what == 'simulator' || inputs.what == 'figures' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
     # The parts of tools/lib/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-3","ipad-2-of-3","ipad-3-of-3","figures"]' || '["iphone","ipad","figures"]') }}
+        part: ${{ fromJSON(inputs.what == 'figures' && '["figures"]' || inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-3","ipad-2-of-3","ipad-3-of-3","figures"]' || '["iphone","ipad","figures"]') }}
     # A part is meant to take under an hour. Past it, each step ends at its own limit first, and leaves its log.
     timeout-minutes: 90
     steps:
@@ -104,8 +104,8 @@ jobs:
   screens:
     name: Add up the lines the simulators ran
     needs: simulator
-    # An Intel Mac measures none: it would open the keyboard even later.
-    if: always() && needs.simulator.result != 'skipped' && inputs.machine != 'intel'
+    # An Intel Mac measures none: it would open the keyboard even later. Nor do the figures, whose build is a release.
+    if: always() && needs.simulator.result != 'skipped' && inputs.machine != 'intel' && inputs.what != 'figures'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

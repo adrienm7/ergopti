@@ -18,18 +18,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
+const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
+const { quiet, quietOf } = require('../../lib/quiet-mac.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
-const { PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
+const { FIGURES, PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
+
+/** What the application and its keyboard write in the log, and how a verdict begins. */
+const line = (time, said, program = 'Keyboard[36780:193ae]') =>
+	`2026-12-30 14:${time} Df ${program} [app.keyboard:keyboard] ${said}`;
+const field = (time) => line(time, 'a field waits for a keyboard', 'App[41:c2]');
+const start = 'memory at start: 36784 KB, at most 40480 KB';
+const ready = 'opening again over color: 1669 ms';
+const shown = 'shown on 402.000000 points, 322.000000 high';
+const at = (time) => `opening at 2026-12-30 14:${time}`;
 
 /** Each opening is told with how far it went: the first ones as run 52765549495 wrote them. */
 function checkOpenings() {
-	const line = (time, said, program = 'Keyboard[36780:193ae]') =>
-		`2026-12-30 14:${time} Df ${program} [app.keyboard:keyboard] ${said}`;
-	const field = (time) => line(time, 'a field waits for a keyboard', 'App[41:c2]');
-	const start = 'memory at start: 36784 KB, at most 40480 KB';
-	const ready = 'opening again over color: 1669 ms';
-	const shown = 'shown on 402.000000 points, 322.000000 high';
 	const openings = openingsOf(
 		[
 			'Timestamp               Ty Process[PID:TID]',
@@ -48,16 +52,49 @@ function checkOpenings() {
 			line('43:00.250', shown)
 		].join('\n')
 	);
-	const at = (time) => `opening at 2026-12-30 14:${time}`;
 	assert.deepEqual(openings.map(verdictOf), [
-		`${at('34:33.389')}, asked after 0.0 s, ready after 1.5 s, never shown: iOS had given up waiting`,
+		`${at('34:33.389')}, asked after 0.0 s, ready after 1.5 s, never shown: iOS kept its own keyboard`,
 		`${at('36:32.437')}, asked after 0.0 s, ready after 1.6 s, shown after 4.6 s, it came`,
 		`${at('40:00.000')}, iOS never asked for ours`,
-		`${at('41:00.000')}, asked after 2.0 s, ready after 3.5 s, never shown: iOS had given up waiting`,
+		`${at('41:00.000')}, asked after 2.0 s, ready after 3.5 s, never shown: iOS kept its own keyboard`,
 		`${at('42:00.000')}, asked after 1.0 s, never ready: it ended, or still works`,
 		`${at('43:00.000')}, shown after 0.3 s, it came`
 	]);
 	assert.equal(lostOf(openings).length, 4);
+}
+
+/** A keyboard called back after it was hidden is another opening, as the end of run 52839650263 wrote it. */
+function checkHidden() {
+	const app = (time, said) => line(time, said, 'App[41:c2]');
+	const came = 'a keyboard came, 339 high';
+	const back = openingsOf(
+		[
+			field('59:14.946'),
+			app('59:15.533', 'a keyboard came, 75 high'),
+			line('59:15.722', start),
+			line('59:15.901', shown),
+			app('59:15.953', 'a keyboard came, 397 high'),
+			app('59:35.403', 'the keyboard left'),
+			app('59:40.786', came),
+			app('59:40.793', came),
+			line('59:40.827', shown),
+			app('59:41.283', 'a keyboard came, 414 high'),
+			app('59:55.283', 'the keyboard left'),
+			app('59:57.404', came),
+			app('59:57.409', came)
+		].join('\n')
+	);
+	assert.deepEqual(back.map(verdictOf), [
+		`${at('59:14.946')}, asked after 0.8 s, shown after 1.0 s, it came`,
+		`${at('59:40.786')}, shown after 0.0 s, it came`,
+		`${at('59:57.404')}, hidden before, not shown again though iOS said that a keyboard came`
+	]);
+	assert.deepEqual(lostOf(back), [back[2]]);
+	assert.equal(beganAt(back[2]), Date.parse('2026-12-30T14:59:57.404Z'));
+}
+
+/** What is read before the keys are drawn is told, and both programs write what these checks read. */
+function checkEarly() {
 	// The first one is as the run before wrote it: the emojis were read between the views and the drawing.
 	const emojis = '1908 emojis of 1923 read in 34 ms';
 	const hotstrings = 'read after the drawing in 9 ms: hotstrings 9';
@@ -72,7 +109,8 @@ function checkOpenings() {
 	for (const said of ['log("at start")', 'notice("shown on ', 'opening.log(over:'])
 		assert.ok(controller.includes(said), `the keyboard says ${said}`);
 	const watch = read('app', 'KeyboardWatch.swift');
-	assert.ok(watch.includes('notice("a field waits for a keyboard")'));
+	for (const said of ['a field waits for a keyboard', 'the keyboard left', 'a keyboard came, '])
+		assert.ok(watch.includes(`notice("${said}`), `the application says ${said}`);
 	assert.doesNotMatch(
 		watch.replace(/^\t*#if DEBUG \|\| MEASURED\n[^]*?^\t*#endif$/gm, ''),
 		/log\./
@@ -86,10 +124,11 @@ function checkParts() {
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	).jobs.simulator.strategy;
 	assert.deepEqual(strategy, { 'fail-fast': false }, 'a red part stops no other');
-	const [intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(([, list]) =>
+	const [figures, intel, apple] = [...matrix.part.matchAll(/'(\[[^']*\])'/g)].map(([, list]) =>
 		JSON.parse(list)
 	);
 	assert.deepEqual({ apple, intel }, PARTS);
+	assert.deepEqual(figures, [FIGURES], 'the figures can be asked for alone');
 	const source = fs.readFileSync(
 		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
 		'utf8'
@@ -162,4 +201,32 @@ function checkTouchTimes() {
 	assert.equal(controller.match(/time: view\.moment\)/g).length, 4);
 }
 
-module.exports = Object.freeze({ checkLines, checkOpenings, checkParts, checkTouchTimes });
+/** A Mac that never had a core to spare is not called calm: what run 52839650263 measured on it read as usual. */
+async function checkQuiet() {
+	const [every, longest, cores] = [30_000, 120_000, 3];
+	const waits = async (...said) => {
+		let waited = 0;
+		const wait = async (time) => void (waited += time);
+		const loads = await quiet({ longest, every, cores, load: () => said.shift() ?? 283, wait });
+		return [waited, quietOf(loads, every, cores)];
+	};
+	assert.deepEqual(await waits(2.5), [0, 'calm after 0 s, load 2.5 for 3 cores']);
+	assert.deepEqual(await waits(90, 40, 12, 3), [
+		90_000,
+		'calm after 90 s, load 90.0, 12.0, 3.0 for 3 cores'
+	]);
+	assert.deepEqual(await waits(), [
+		120_000,
+		'the Mac is still busy after 120 s, load 283.0, 283.0, 283.0 for 3 cores'
+	]);
+}
+
+module.exports = Object.freeze({
+	checkEarly,
+	checkHidden,
+	checkLines,
+	checkOpenings,
+	checkParts,
+	checkQuiet,
+	checkTouchTimes
+});

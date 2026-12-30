@@ -45,15 +45,16 @@ import { keepLines, pictures } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
-const { earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
+const { beganAt, earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
+const { quiet, quietOf } = lib('quiet-mac.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
 const MAX_OUTPUT = 1 << 28;
 /** How many lines are shown: the steps named as failed come after the errors that made them fail, the busiest first. */
-const SHOWN = { failures: 60, programs: 8 };
+const SHOWN = { failures: 60, programs: 8, lost: 4 };
 const MINUTE = 60_000;
 /** The Mac, as the figures name it, and how many times longer than Apple silicon it may take. */
 const MAC =
@@ -68,7 +69,7 @@ const LIMITS = {
 	tests: 22 * MINUTE * MAC.slower
 };
 /** How long a simulator that just started may stay busy, and how often it is asked. */
-const CALM = { longest: 6 * MINUTE, every: 10_000 };
+const CALM = { longest: 12 * MINUTE, every: 10_000 };
 /** What is kept of the system's log around an opening that was lost, in milliseconds: all of it takes minutes to read. */
 const AROUND = { before: 2_000, after: 12_000 * MAC.slower };
 /** What makes Xcode note the lines that run, and the keyboard keep its own (RunLines.swift). */
@@ -158,14 +159,17 @@ async function runTests(name, args, result) {
 	}
 }
 
-/** Waits until the Mac has a core to spare: a simulator goes on for minutes after it says it has started. */
+/** Waits until the Mac has a core to spare, and says on the page of the run when it never had one. */
 async function calm() {
-	const started = Date.now();
-	while (os.loadavg()[0] > os.cpus().length && Date.now() - started < CALM.longest)
-		await wait(CALM.every);
-	console.log(
-		`calm after ${Math.round((Date.now() - started) / 1000)} s, load ${os.loadavg()[0].toFixed(1)}`
-	);
+	const loads = await quiet({
+		...CALM,
+		cores: os.cpus().length,
+		load: () => os.loadavg()[0],
+		wait
+	});
+	const told = quietOf(loads, CALM.every, os.cpus().length);
+	console.log(told);
+	if (loads.at(-1) > os.cpus().length) summary(`**${told}: what follows is slower than it is.**\n`);
 	// A Mac that stays busy makes our keyboard late, and iOS then shows its own: this says who takes the time.
 	const busiest = spawnSync('ps', ['-Aceo', 'pcpu,rss,comm', '-r'], {
 		encoding: 'utf8',
@@ -226,7 +230,7 @@ async function open(name, device) {
 
 /**
  * Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. Says each opening
- * it was not shown for, and keeps what the whole system said during the first of them.
+ * it was not shown for, and keeps what the whole system said during the first of them, which differ in their cause.
  * @param {string} name What the logs are called.
  * @param {string} device A simulator that is on.
  * @param {number} since When the tests began, in milliseconds.
@@ -256,17 +260,20 @@ function diagnose(name, device, since) {
 	if (lost.length === 0) return;
 	// Seen even when the tests passed: an Intel Mac opens the field again.
 	summary(`- ${[count, ...lost.map(verdictOf)].join('\n  - ')}\n`);
-	const began = lost[0].touched ?? lost[0].asked;
 	// The log writes the hour of the Mac, and takes it back the same way.
 	const at = (time) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
-	const predicate = `process IN {"Keyboard", "App"} OR eventMessage CONTAINS "${APP_ID}.keyboard"`;
-	fs.writeFileSync(
-		path.join(RESULTS, `${name}-lost.log`),
-		ask(
-			...['log', 'show', '--style', 'compact', '--info', '--predicate', predicate],
-			...['--start', at(began - AROUND.before), '--end', at(began + AROUND.after)]
-		)
-	);
+	const ours = `process IN {"Keyboard", "App"} OR eventMessage CONTAINS "${APP_ID}.keyboard"`;
+	// The tests themselves write two lines out of three.
+	const predicate = `(${ours}) AND NOT subsystem BEGINSWITH "com.apple.dt.xctest"`;
+	for (const [i, opening] of lost.slice(0, SHOWN.lost).entries())
+		fs.writeFileSync(
+			path.join(RESULTS, `${name}-lost-${i + 1}.log`),
+			ask(
+				...['log', 'show', '--style', 'compact', '--info', '--predicate', predicate],
+				...['--start', at(beganAt(opening) - AROUND.before)],
+				...['--end', at(beganAt(opening) + AROUND.after)]
+			)
+		);
 }
 
 /** Adds to what GitHub shows on the page of the run. */
