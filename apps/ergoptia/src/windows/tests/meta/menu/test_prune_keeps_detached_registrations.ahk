@@ -61,7 +61,7 @@ _MPDR_RegistrarsRecordTheirOwningMenu() {
 		Names[M[1]] := true
 		Pos := Found + StrLen(M[0])
 	}
-	Assert(Names.Has("RegisterMenuItem"),
+	Assert(Names.Count >= 1 && Names.Has("RegisterMenuItem"),
 		"the registrar class must be derived from driver source and hold at least "
 		. "RegisterMenuItem - an empty class would make this test vacuous")
 	for Name in Names {
