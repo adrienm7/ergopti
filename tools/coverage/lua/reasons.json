@@ -14,6 +14,46 @@
 				"reason": "test_sqlite_process_worker.lua runs it under the path of an installed driver."
 			}
 		],
+		"{ergoptia.linux}/ergopti_hotstrings.lua": [
+			{
+				"source": "return candidates[#candidates]",
+				"kind": "copied",
+				"reason": "test_daemon_boot_entry.lua runs it from a package laid out without its shared folder."
+			},
+			{
+				"source": "local ffi = require(\"ffi\")",
+				"kind": "copied",
+				"reason": "test_daemon_boot_entry.lua runs it from a package whose folder name holds template characters."
+			}
+		],
+		"{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua": [
+			{
+				"source": "Logger.warn(LOG, \"Manifest renderer unavailable — the hotstrings submenu loses its declared rows.\")",
+				"kind": "unreachable",
+				"reason": "Without the renderer the group receiver is nil, so the submenu is refused before its rows are asked."
+			}
+		],
+		"{ergoptia.linux}/metrics/ui/menu/metrics.lua": [
+			{
+				"source": "Logger.warn(LOG, \"Manifest renderer unavailable — the metrics submenu loses its declared rows.\")",
+				"kind": "unreachable",
+				"reason": "Without the renderer the menu source is nil, so the submenu is refused before its rows are asked."
+			}
+		],
+		"{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua": [
+			{
+				"source": "local UsageRequests = Flush.new(APP_NAME, function() return false end)",
+				"kind": "unreachable",
+				"reason": "A usage request answers the page itself and returns no payload, so its controller never pushes."
+			}
+		],
+		"{ergoptia.linux}/onboarding/ui/bridge.lua": [
+			{
+				"source": "Logger.error(LOG, \"Onboarding cannot replace an outstanding scalar compensation owner.\")",
+				"kind": "unreachable",
+				"reason": "Each finish creates its own publication and settles once, so no compensation is outstanding."
+			}
+		],
 		"{ergoptia.linux}/platform/input/keyboard_hook.lua": [
 			{
 				"source": "Logger.error(LOG, \"Cannot load input_reader — keyboard hook will be inactive.\")",
@@ -72,6 +112,23 @@
 				"reason": "The dump only runs after a matching line was appended, so the buffer is never empty."
 			}
 		],
+		"{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua": [
+			{
+				"source": "is_current = type(opts) == \"table\" and opts.is_current or function() return true end,",
+				"kind": "unreachable",
+				"reason": "Both callers, the requirement check and the deletion, give their own freshness check."
+			},
+			{
+				"source": "return true",
+				"kind": "unreachable",
+				"reason": "Both callers, the requirement check and the deletion, give a lifecycle that can adopt."
+			},
+			{
+				"source": "settle_operation(false, label .. \"_completion_refused\")",
+				"kind": "unreachable",
+				"reason": "Every completion that answers false has settled the operation itself, with its own reason."
+			}
+		],
 		"{ergoptia.macos}/ai/ui/menu/models/switcher.lua": [
 			{
 				"source": "local pause_requirement_intent = function() return true end",
@@ -116,6 +173,13 @@
 				"reason": "Restore_table refuses only a target or a snapshot that is no table, and replace_profile builds the debt with two tables: this test never succeeds."
 			}
 		],
+		"{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua": [
+			{
+				"source": "local published, generation = pcall(Selftest.publish, reason)",
+				"kind": "unreachable",
+				"reason": "The wait for the classification publishes the window before it types the first key."
+			}
+		],
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": [
 			{
 				"source": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
@@ -135,6 +199,25 @@
 				"source": "{ hotstring_scope_all_sections = function() return false end },",
 				"kind": "unreachable",
 				"reason": "The row action is replaced right after admission, so the declared command is never run."
+			}
+		],
+		"{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua": [
+			{
+				"source": "Logger.error(LOG, \"Absent capture for '%s' acquired an unexpected pathname.\", entry.path)",
+				"kind": "unreachable",
+				"reason": "An absent capture is only ever classified as original or in conflict, and both are settled above."
+			},
+			{
+				"source": "Logger.error(LOG, \"Recoverable inverse has an unknown phase for '%s': %s.\",",
+				"kind": "unreachable",
+				"reason": "Conflict and original return above, and moved either returns or becomes linked."
+			}
+		],
+		"{ergoptia.macos}/onboarding/ui/init.lua": [
+			{
+				"source": "local delete_ok, delete_err = xpcall(function() webview:delete() end, debug.traceback)",
+				"kind": "unreachable",
+				"reason": "The outer branch holds a window only when it was closed, which this condition excludes."
 			}
 		],
 		"{ergoptia.macos}/platform/input/hotkey_registrar.lua": [
@@ -178,6 +261,13 @@
 				"reason": "The caller has just seen an accepted action waiting."
 			}
 		],
+		"{ergoptia.macos}/settings/engine/preferences/preferences.lua": [
+			{
+				"source": "take_value(fk, disk_val, sec_name, disk_key)",
+				"kind": "unreachable",
+				"reason": "The only scalar the key map places in [gestures] is enabled, which the condition above excludes."
+			}
+		],
 		"{ergoptia.shared}/core/network/engine/http_redirect.lua": [
 			{
 				"source": "return { action = \"refuse\", error = \"HTTP redirect protocol refused\" }",
@@ -212,6 +302,25 @@
 				"source": "return nil",
 				"kind": "unreachable",
 				"reason": "The reader only parses a record once the record scanner has seen every table in it close."
+			}
+		],
+		"{ergoptia.shared}/menu/engine/click_intent.lua": [
+			{
+				"source": "return nil",
+				"kind": "unreachable",
+				"reason": "Every path of the loop above returns: the last title answers its row and a missing one answers nil."
+			}
+		],
+		"{ergoptia.shared}/settings/engine/migration/migrate.lua": [
+			{
+				"source": "return refuse(\"newer\", \"the file declares schema v\" .. version_text(plan.version)",
+				"kind": "unreachable",
+				"reason": "The canonical version check at the top refuses a newer file first, and the plan reads the same version."
+			},
+			{
+				"source": "return refuse(\"invalid\", \"[_meta] schema_version is not a positive integer\")",
+				"kind": "unreachable",
+				"reason": "The canonical version check at the top refuses a version that is not a positive integer first."
 			}
 		],
 		"{packages}/features/actions/src/macos/adapters/apple_shortcuts_native.lua": [
@@ -252,6 +361,18 @@
 				"reason": "The branch above it already returned for a canvas that was made, and the one before it for one that was not."
 			}
 		],
+		"{packages}/features/apps/src/macos/engine/picker.lua": [
+			{
+				"source": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
+				"kind": "unreachable",
+				"reason": "Every caller has just checked that the request is active."
+			},
+			{
+				"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+				"kind": "unreachable",
+				"reason": "The menu always holds the row that adds an application."
+			}
+		],
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": [
 			{
 				"source": "return { outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
@@ -271,6 +392,39 @@
 				"source": "error(value, 0)",
 				"kind": "unreachable",
 				"reason": "The parser only raises « no sum »; anything else is a defect, raised again rather than read as no sum."
+			}
+		],
+		"{packages}/features/hotstrings/src/linux/engine/catalogue/config.lua": [
+			{
+				"source": "Logger.error(LOG, \"set_override(): a delay is a non-negative number of seconds.\")",
+				"kind": "unreachable",
+				"reason": "The shared declaration of a delay refuses the same values above."
+			},
+			{
+				"source": "return false, \"ambiguous-personal-preference-owner\"",
+				"kind": "unreachable",
+				"reason": "The same rows passed the same check on the same source above."
+			}
+		],
+		"{packages}/features/hotstrings/src/linux/engine/device_finder.lua": [
+			{
+				"source": "return false, path .. \" is not listed in \" .. PROC_INPUT_DEVICES",
+				"kind": "unreachable",
+				"reason": "The caller has just found this handler in the same snapshot of the device list."
+			}
+		],
+		"{packages}/features/hotstrings/src/linux/engine/dynamic/manager.lua": [
+			{
+				"source": "Logger.error(LOG,",
+				"kind": "unreachable",
+				"reason": "A tag that resolved to values is valid UTF-8: the resolver refuses any other."
+			}
+		],
+		"{packages}/features/hotstrings/src/linux/engine/expander/magic_key_space.lua": [
+			{
+				"source": "function M._reset_for_tests()",
+				"kind": "unreachable",
+				"reason": "No module and no test calls it."
 			}
 		],
 		"{packages}/features/hotstrings/src/macos/engine/catalogue/config.lua": [
@@ -539,6 +693,13 @@
 				"reason": "Unreachable: a pause reaches this line only with input drained, which always comes with a fence."
 			}
 		],
+		"{packages}/features/tap-hold/src/linux/engine/engine.lua": [
+			{
+				"source": "roll_origin_ports[self], self.keep_roll_origin_ports = ports, function() return ports end",
+				"kind": "unreachable",
+				"reason": "The function only keeps the ports alive: nothing calls it."
+			}
+		],
 		"{packages}/layout/layouts/src/common/engine/layers/terminators.lua": [
 			{
 				"source": "return s:sub(-1)",
@@ -591,6 +752,70 @@
 				"source": "if _token_inflight[cache_key] == record then",
 				"kind": "unreachable",
 				"reason": "Whoever marks a read done also takes it out of the shared table, and no read can start during the cleanup: the slot is already empty, and emptying it again changes nothing."
+			}
+		],
+		"{packages}/services/metrics/src/linux/engine/focus_guard.lua": [
+			{
+				"source": "return true, snapshot, snapshot.role == 40 and \"password_field\" or context_reason()",
+				"kind": "unreachable",
+				"reason": "A pending context has no observed identity, so the comparison above has already answered."
+			}
+		],
+		"{packages}/services/metrics/src/linux/engine/ledger_rebuild.lua": [
+			{
+				"source": "local Walker = SharedWalker.new({ timings = timings, finger_of = function() return nil end })",
+				"kind": "unreachable",
+				"reason": "The walker requires a finger map, but a walk over application switches never reads it."
+			}
+		],
+		"{packages}/services/metrics/src/macos/adapters/kc_bridge.lua": [
+			{
+				"source": "Logger.error(LOG, \"Persistence gate is unavailable — physical event discarded.\")",
+				"kind": "unreachable",
+				"reason": "The initialization refuses a gate that is no function, and no line is read before it succeeded."
+			},
+			{
+				"source": "Logger.error(LOG, \"Watcher start refused: prior cleanup remains pending.\")",
+				"kind": "unreachable",
+				"reason": "The start has just released both watchers or was refused, and the first initialization has none."
+			}
+		],
+		"{packages}/services/metrics/src/macos/engine/capture/physical_capture.lua": [
+			{
+				"source": "binding.busy = false; binding.active = false",
+				"kind": "unreachable",
+				"reason": "The converter is handed over only with a published clock, and neither is ever taken back."
+			},
+			{
+				"source": "source.life.bind_detach(function(candidate_owner, candidate_token)",
+				"kind": "unreachable",
+				"reason": "The source keeps the port that would call this detachment and hands out only what is current or retired."
+			}
+		],
+		"{packages}/services/metrics/src/macos/engine/capture/physical_history_session.lua": [
+			{
+				"source": "return operation(owner, budget, receive, refused)",
+				"kind": "unreachable",
+				"reason": "Each binder of the session either answers a boolean or takes the initial snapshot."
+			}
+		],
+		"{packages}/services/metrics/src/macos/engine/context_tracker.lua": [
+			{
+				"source": "if original.is_enabled ~= true or paused then return finish({}, paused, function() return false end) end",
+				"kind": "unreachable",
+				"reason": "The permission is asked only for a complete sample, and nothing is sampled while paused or disabled."
+			},
+			{
+				"source": "if not ok_app or app == nil then return finish(observed, paused, function() return false end) end",
+				"kind": "unreachable",
+				"reason": "The permission is asked only for a complete sample, and this one has no application."
+			}
+		],
+		"{packages}/services/metrics/src/macos/engine/journal/purge_offline.lua": [
+			{
+				"source": "files = require(\"core.fs.adapters.ledger_rewrite_files\").new(file.path, function() return true end) })",
+				"kind": "unreachable",
+				"reason": "The idleness is asked only to publish a file, which a reader of tombstones never does."
 			}
 		]
 	}

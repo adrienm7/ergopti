@@ -108,7 +108,7 @@ class ExitSignal extends Error {
  * @param {string[]} [options.argv] Command line arguments.
  * @param {boolean} [options.main] Run it as the entry point.
  * @returns {{exports: object, internals: object, writes: Map<string, string>,
- *   logs: string[], errors: string[], exit: (number|null), process: object}}
+ *   logs: string[], errors: string[], process: object, exit: (number|null)}}
  */
 function load(name, options = {}) {
 	const filename = path.join(CODEGEN, name);
@@ -151,7 +151,7 @@ function load(name, options = {}) {
 		// A script may import a package that only comes as an ES module.
 		{ filename, importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER }
 	);
-	const result = { writes, logs, errors, exit: null, internals: {}, process: fakeProcess };
+	const result = { writes, logs, errors, process: fakeProcess, exit: null, internals: {} };
 	try {
 		result.internals = run(
 			module_.exports,

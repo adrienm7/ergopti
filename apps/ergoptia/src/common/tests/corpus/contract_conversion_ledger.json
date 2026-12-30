@@ -1914,7 +1914,7 @@
 		},
 		{
 			"contract": "apps/ergoptia/src/common/tests/lua/menu/personal_info_source_contract.lua",
-			"lua_sites": 5,
+			"lua_sites": 6,
 			"data_driven": [],
 			"stays_in_lua": [
 				{
@@ -1931,6 +1931,10 @@
 				},
 				{
 					"case": "refuses a declaration that is not the single plain editor command",
+					"reason": "lua_hooks"
+				},
+				{
+					"case": "refuses a declaration that only its next read would find valid",
 					"reason": "lua_hooks"
 				},
 				{

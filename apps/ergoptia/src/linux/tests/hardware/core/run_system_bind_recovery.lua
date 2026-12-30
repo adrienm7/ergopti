@@ -4,7 +4,8 @@
 --- DESCRIPTION:
 --- Samples the actual machine while the intended database path is refused,
 --- then merges that retained history with a real preexisting SQLite baseline.
---- No clock, filesystem, sensor or database API is replaced.
+--- No clock, filesystem, sensor or database API is replaced; only the wait between
+--- two samples is shortened, which cost each suite 30 s of sleep.
 --- ==============================================================================
 
 local root = assert(arg[1])
@@ -23,6 +24,17 @@ local database = dir .. "/metrics.sqlite"
 -- shared <config>/metrics would bind the collector to that other device.
 local metrics_dir = dir .. "/metrics"
 assert(uv.fs_mkdir(database, 448))
+
+--- The sampling interval of this process: long enough for elapsed time to be counted.
+local FIXTURE_INTERVAL_MS = 300
+
+--- Shortens the sampler's own interval, which every one of its functions shares.
+--- @param system table The system metrics module.
+local function shorten_interval(system)
+	assert(debug.setupvalue(system._sample_interval_ms, 1, FIXTURE_INTERVAL_MS) == "SAMPLE_INTERVAL_MS",
+		"the sampler keeps its interval elsewhere")
+end
+
 local ok, failure = xpcall(function()
 	Preferences.with(function()
 		Fixture.with(function(k)
@@ -30,6 +42,7 @@ local ok, failure = xpcall(function()
 			local writer = require("metrics.engine.journal.sqlite_writer")
 			assert(not writer.is_available(), "an actual directory must refuse database admission")
 			local system = require("metrics.engine.system.metrics")
+			shorten_interval(system)
 			assert(system.sample())
 			local started = uv.hrtime()
 			uv.sleep(system._sample_interval_ms() + 100)

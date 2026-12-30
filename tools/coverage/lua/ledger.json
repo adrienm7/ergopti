@@ -58,7 +58,7 @@
 		},
 		"{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua": {
 			"lines": 6,
-			"functions": 1
+			"functions": 0
 		},
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": {
 			"lines": 3,
@@ -93,7 +93,7 @@
 			"functions": 0
 		},
 		"{ergoptia.macos}/settings/engine/preferences/preferences.lua": {
-			"lines": 2,
+			"lines": 1,
 			"functions": 0
 		},
 		"{ergoptia.shared}/core/network/engine/http_redirect.lua": {
@@ -107,10 +107,6 @@
 		"{ergoptia.shared}/core/text/engine/toml_codec/reader.lua": {
 			"lines": 3,
 			"functions": 0
-		},
-		"{ergoptia.shared}/menu/engine/_generated/capability_names.lua": {
-			"lines": 0,
-			"functions": 2
 		},
 		"{ergoptia.shared}/menu/engine/click_intent.lua": {
 			"lines": 1,
@@ -245,7 +241,7 @@
 			"functions": 0
 		},
 		"{packages}/features/keyboard/src/macos/engine/init.lua": {
-			"lines": 24,
+			"lines": 23,
 			"functions": 0
 		},
 		"{packages}/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
@@ -276,10 +272,6 @@
 			"lines": 11,
 			"functions": 0
 		},
-		"{packages}/features/tap-hold/src/common/engine/home_row_editor.lua": {
-			"lines": 0,
-			"functions": 3
-		},
 		"{packages}/features/tap-hold/src/linux/engine/engine.lua": {
 			"lines": 0,
 			"functions": 1
@@ -304,10 +296,6 @@
 			"lines": 4,
 			"functions": 0
 		},
-		"{packages}/services/ai/src/macos/engine/api/network_env.lua": {
-			"lines": 0,
-			"functions": 2
-		},
 		"{packages}/services/ai/src/macos/engine/api/ollama.lua": {
 			"lines": 1,
 			"functions": 0
@@ -316,27 +304,11 @@
 			"lines": 2,
 			"functions": 0
 		},
-		"{packages}/services/metrics/_generated/queries.lua": {
-			"lines": 1,
-			"functions": 0
-		},
 		"{packages}/services/metrics/src/linux/engine/focus_guard.lua": {
 			"lines": 1,
 			"functions": 0
 		},
-		"{packages}/services/metrics/src/linux/engine/journal/sqlite_writer.lua": {
-			"lines": 2,
-			"functions": 0
-		},
 		"{packages}/services/metrics/src/linux/engine/ledger_rebuild.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{packages}/services/metrics/src/linux/engine/reader/sqlite_reader.lua": {
-			"lines": 4,
-			"functions": 0
-		},
-		"{packages}/services/metrics/src/linux/engine/system/metrics.lua": {
 			"lines": 0,
 			"functions": 1
 		},

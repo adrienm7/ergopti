@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "js-corpus-tree-pack",
-			"ordinal": 1473,
+			"ordinal": 1475,
 			"name": "corpus characters, pairs and triples read back unchanged and in order",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-corpus-tree-pack.cjs"],
