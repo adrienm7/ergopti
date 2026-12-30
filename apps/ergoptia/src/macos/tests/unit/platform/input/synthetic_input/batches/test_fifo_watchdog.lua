@@ -242,6 +242,21 @@ helpers.describe("synthetic input batches: a watchdog that cannot serve", functi
 		end
 	end)
 
+	helpers.it("stops one that refused to start, which could fire on the next batch", function()
+		local stops = 0
+		Batches.run(function(world)
+			local record = world.queue("x")
+			world.settle()
+			helpers.assert_eq({ record.completions[1], stops }, { "failed", 1 })
+		end, { watchdog_start_returns_nil = true }, function(fixture)
+			Batches.shape_constructor(fixture.timer.delayed, "new", function(handle, _, delay)
+				if delay == 0 then return nil end
+				local stop = handle.stop
+				function handle:stop() stops = stops + 1; return stop(self) end
+			end)
+		end)
+	end)
+
 	helpers.it("makes a new watchdog after one refused to start", function()
 		for _, answer in ipairs({ "nothing", "false", "error" }) do
 			local created = 0

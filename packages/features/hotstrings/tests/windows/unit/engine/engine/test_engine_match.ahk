@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -973,7 +975,7 @@ TestHSE_DeferredSliceReadsItsJobUnderCritical() {
     }
 }
 Test("HSE a slice reads its job where no rebuild can interrupt it (hotstring-deferred-rank)",
-    TestHSE_DeferredSliceReadsItsJobUnderCritical)
+    TestTimersHeld.Bind(TestHSE_DeferredSliceReadsItsJobUnderCritical))
 
 TestHSE_DeferredRowsRegisterInSlices() {
     global HSE_RegistryByGroup, HSE_SeqReservations
@@ -997,7 +999,7 @@ TestHSE_DeferredRowsRegisterInSlices() {
     }
 }
 Test("HSE deferred rows register across bounded slices (hotstring-deferred-rank)",
-    TestHSE_DeferredRowsRegisterInSlices)
+    TestTimersHeld.Bind(TestHSE_DeferredRowsRegisterInSlices))
 
 TestHSE_DeferredRowsStopAtARegistryClear() {
     global HSE_RegistryByGroup

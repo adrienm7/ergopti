@@ -22,6 +22,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -193,7 +195,7 @@ _AFFL_SwitchWaitsForAnInFlightPress() {
 	} finally _AFFL_End(Saved)
 }
 Test("altgr family: a switch waits for an in-flight AltGr press or tap-hold (altgr-family-live-2026-09-27)",
-	_AFFL_SwitchWaitsForAnInFlightPress)
+	TestTimersHeld.Bind(_AFFL_SwitchWaitsForAnInFlightPress))
 
 
 

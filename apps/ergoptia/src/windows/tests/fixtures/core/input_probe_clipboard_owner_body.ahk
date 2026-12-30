@@ -5,6 +5,8 @@
 ; transaction ownership and restore-debt admission remain production code.
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _IPCO_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -16,13 +18,7 @@ _IPCO_Publish(Path, Text) {
 	FileMove(Path . ".pending", Path)
 }
 
-_IPCO_Wait(Path) {
-	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
-		Sleep(10)
-	_IPCO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
-	return FileRead(Path, "UTF-8")
-}
+_IPCO_Wait(Path) => TestAwaitReceipt(Path, "The exact independent clipboard writer did not acknowledge its phase.")
 
 _IPCO_Identity(Text, WithSequence := false) {
 	Pattern := WithSequence ? "^([0-9]+)\|([0-9]+)\|([0-9]+)$" : "^([0-9]+)\|([0-9]+)$"

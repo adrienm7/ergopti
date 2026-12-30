@@ -2220,7 +2220,7 @@
 		},
 		{
 			"id": "log-vocabulary-census",
-			"ordinal": 1205,
+			"ordinal": 1206,
 			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-log-vocabulary-census.cjs"],
@@ -2228,7 +2228,7 @@
 		},
 		{
 			"id": "parity-census",
-			"ordinal": 1212,
+			"ordinal": 1213,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],
@@ -2236,7 +2236,7 @@
 		},
 		{
 			"id": "mutation-shell",
-			"ordinal": 1216,
+			"ordinal": 1217,
 			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-mutation-shell.cjs"],
@@ -2244,7 +2244,7 @@
 		},
 		{
 			"id": "format-java",
-			"ordinal": 1230,
+			"ordinal": 1231,
 			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
 			"cmd": "node",
 			"args": ["tools/test/test-format-java.cjs"],
@@ -2252,7 +2252,7 @@
 		},
 		{
 			"id": "import-addresses",
-			"ordinal": 1240,
+			"ordinal": 1241,
 			"name": "no tool gives import() a file path, which only Windows refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-import-addresses.cjs"],
@@ -2260,7 +2260,7 @@
 		},
 		{
 			"id": "quiet-grep-pipes",
-			"ordinal": 1243,
+			"ordinal": 1244,
 			"name": "no script with pipefail pipes a command into grep -q, which misses a word now and then",
 			"cmd": "node",
 			"args": ["tools/test/test-quiet-grep-pipes.cjs"],
@@ -2268,7 +2268,7 @@
 		},
 		{
 			"id": "ci-apt-steps",
-			"ordinal": 1356,
+			"ordinal": 1355,
 			"name": "no CI step installs Ubuntu packages under the time limit of a test",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-apt-steps.cjs"],
@@ -2284,7 +2284,7 @@
 		},
 		{
 			"id": "check-outputs",
-			"ordinal": 1358,
+			"ordinal": 1359,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
@@ -2292,7 +2292,7 @@
 		},
 		{
 			"id": "wine-batches",
-			"ordinal": 1359,
+			"ordinal": 1360,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-batches.cjs"],
@@ -2300,7 +2300,7 @@
 		},
 		{
 			"id": "merge-check-scans",
-			"ordinal": 1360,
+			"ordinal": 1361,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
 			"args": ["tools/test/test-merge-check-scans.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1361,
+			"ordinal": 1362,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
@@ -2316,7 +2316,7 @@
 		},
 		{
 			"id": "ci-voiceover-setup",
-			"ordinal": 1363,
+			"ordinal": 1364,
 			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
@@ -2324,7 +2324,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1470,
+			"ordinal": 1471,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],

@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -354,8 +356,8 @@ Test("panel mutation: a throwing launcher is reported and schedules nothing", _P
 
 _PNL_PullRealTimer(State) {
 	global LLM_MENU_POST_PULL_REBUILD_MS := 30
-	AssertTrue(_LLM_Menu_PullModel("q:1", true, "", State.Run, 0))
-	AssertEqual(0, State.Builds.Length, "the rebuild waits")
+	TestTimersHeld(() => (AssertTrue(_LLM_Menu_PullModel("q:1", true, "", State.Run, 0)),
+		AssertEqual(0, State.Builds.Length, "the rebuild waits")))
 	; host-bound: a real SetTimer is watched past ten periods to prove it never repeats
 	Sleep(300)
 	AssertEqual(1, State.Builds.Length, "one rebuild, never a periodic one")

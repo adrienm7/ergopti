@@ -15,21 +15,25 @@
 #Include %A_ScriptDir%/support/updater/lifecycle_doubles.ahk
 
 ; Runs Fn(Install, Stand, Owner) with a started worker and no timer of the
-; handshake: the test takes each step itself.
+; handshake: the test takes each step itself. A refused exit is asked again 100 ms
+; later, which on a busy host falls between two steps: it is refused there too.
 _TSWE_With(Fn, Doubles := []) {
 	All := [[_Updater_ArmSwapHandshakePoll, (*) => 0]]
 	All.Push(Doubles*)
 	Run(Install, Stand) {
 		global _UpdaterLifecycleRecoveryPending
 		Install.Follow()
+		OnExit(Refuse, -1)
 		try
 			Fn(Install, Stand, SwapStand_Started(Install))
 		finally {
 			CloseLast()
+			OnExit(Refuse, 0)
 			SetTimer(_Updater_ShowDeferredSwapFailureNotice, 0)
 			_UpdaterLifecycleRecoveryPending := false
 		}
 	}
+	Refuse(*) => 1
 	CloseLast() {
 		global _UpdaterSwapOwner
 		if _UpdaterSwapOwner is Map
@@ -322,7 +326,9 @@ _TSWE_Authorization() {
 Test("updater swap: only a live worker of a running driver may replace it", _TSWE_Authorization)
 
 _TSWE_ExitRetries() {
-	_TSWE_With(Check)
+	Armed := []
+	; The test runs each retry itself: a real one, 100 ms later, would come between two steps.
+	_TSWE_With(Check, [[TimerArmOneShotMs, (Fn, Ms) => (Armed.Push([Fn, Ms]), true)]])
 	Check(Install, Stand, Owner) {
 		_Updater_DeferExitIntentRetry()
 		AssertEqual(0, Owner["ExitRetryCount"], "the user's own exit is not asked again")
@@ -331,7 +337,11 @@ _TSWE_ExitRetries() {
 		Gate(Reason, Code) => (Asked += 1, Codes .= Code, Asked == 1 ? _Updater_DeferExitIntentRetry() : 0, 1)
 		OnExit(Gate, -1)
 		try {
+			AssertEqual(0, Armed.Length)
 			SetTimer(() => _Updater_RequestExitForIntent(Owner["Id"]), -1)
+			SwapStand_Until(() => Armed.Length == 1, "a refused exit plans another")
+			AssertEqual(UPDATER_SWAP_EXIT_RETRY_MS, Armed[1][2])
+			SetTimer(Armed[1][1], -1)
 			SwapStand_Until(() => Asked == 2, "a refused exit is asked again")
 		} finally
 			OnExit(Gate, 0)
@@ -339,10 +349,13 @@ _TSWE_ExitRetries() {
 		AssertEqual(1, Owner["ExitRetryCount"])
 		Owner["ExitRetryCount"] := 49
 		AssertTrue(_TSWE_Shutdown(Owner["Id"], () => (_Updater_DeferExitIntentRetry(), _Updater_ClearExitInvocation(0))))
-		AssertTrue(_UpdaterSwapOwner is Map, "fifty tries are allowed")
+		AssertEqual(UPDATER_SWAP_EXIT_RETRY_MS, Armed[2][2], "fifty tries are allowed")
+		AssertTrue(_UpdaterSwapOwner is Map)
 		Owner["ExitRetryCount"] := 50
-		Log := UpdaterLog_Of(() => (_TSWE_Shutdown(Owner["Id"], _Updater_DeferExitIntentRetry),
-			SwapStand_Until(() => !(_UpdaterSwapOwner is Map), "the update is given up")))
+		_TSWE_Shutdown(Owner["Id"], _Updater_DeferExitIntentRetry)
+		AssertEqual(3, Armed.Length)
+		Log := UpdaterLog_Of(Armed[3][1])
+		AssertFalse(_UpdaterSwapOwner is Map, "the update is given up")
 		AssertContains(Log, "aborted: shutdown refusal gates did not clear inside the bounded retry budget.")
 		AssertEqual(1, Stand.Ended.Length)
 	}
@@ -370,7 +383,11 @@ _TSWE_Teardown() {
 		AssertFalse(_Updater_CancelExitIntentAfterLifecycleTeardown("test"), "an ordinary exit has no swap to cancel")
 		_Updater_PublishExitIntent(Owner["Id"], Owner)
 		_UpdaterBalloon := {Owned: true, ShowPending: true}
-		Log := UpdaterLog_Of(() => AssertTrue(_Updater_CancelExitIntentAfterLifecycleTeardown("the last gate refused")))
+		; Inside the exit, as the shutdown does: no timer runs before it returns. The
+		; notice of the failure would else come first, when no restart is planned yet.
+		Log := ""
+		AssertTrue(_TSWE_Shutdown(Owner["Id"], () => Log := UpdaterLog_Of(
+			() => AssertTrue(_Updater_CancelExitIntentAfterLifecycleTeardown("the last gate refused")))))
 		AssertContains(Log, "aborted: the last gate refused.")
 		AssertTrue(_UpdaterLifecycleRecoveryPending)
 		SwapStand_Until(() => Reloads.Length == 2, "a refused restart is tried again")
@@ -383,7 +400,9 @@ _TSWE_Teardown() {
 Test("updater swap: a driver whose services are closed restarts after a failed swap", _TSWE_Teardown)
 
 _TSWE_RecoveryDetails() {
-	_TSWE_With(Check)
+	Armed := []
+	; The restart itself is due 1 ms later: only its request is wanted here.
+	_TSWE_With(Check, [[TimerArmOneShotMs, (Fn, Ms) => (Armed.Push(Fn), true)]])
 	Check(Install, Stand, Owner) {
 		global _UpdaterLifecycleRecoveryPending, _UpdaterLifecycleRecoveryNoticeShown
 		global _UpdaterLifecycleRecoveryNoticeRequested, _UpdaterLifecycleRecoveryAttemptCount
@@ -391,13 +410,15 @@ _TSWE_RecoveryDetails() {
 		AssertFalse(_Updater_AttemptLifecycleRecovery((*) => 0, (*) => 0, (*) => 1), "a running driver does not restart")
 		_UpdaterLifecycleRecoveryNoticeShown := true, _UpdaterLifecycleRecoveryNoticeRequested := true
 		_UpdaterLifecycleRecoveryAttemptCount := 9
+		Armed := []
 		_Updater_ScheduleLifecycleRecoveryReload()
-		SetTimer(_Updater_ShowDeferredSwapFailureNotice, 0)
+		AssertEqual(1, Armed.Length, "the restart is asked for")
+		AssertTrue(Armed[1] == _Updater_ShowDeferredSwapFailureNotice)
 		AssertFalse(_UpdaterLifecycleRecoveryNoticeShown || _UpdaterLifecycleRecoveryNoticeRequested, "a new recovery starts afresh")
 		AssertEqual(0, _UpdaterLifecycleRecoveryAttemptCount)
 		_UpdaterLifecycleRecoveryNoticeShown := true, _UpdaterLifecycleRecoveryAttemptCount := 2
 		_Updater_ScheduleLifecycleRecoveryReload(true)
-		SetTimer(_Updater_ShowDeferredSwapFailureNotice, 0)
+		AssertEqual(2, Armed.Length)
 		AssertTrue(_UpdaterLifecycleRecoveryNoticeShown && _UpdaterLifecycleRecoveryNoticeRequested)
 		AssertEqual(2, _UpdaterLifecycleRecoveryAttemptCount, "a recovery under way keeps its count")
 		Raises(*) {
