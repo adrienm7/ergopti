@@ -6737,7 +6737,7 @@
 			"original": "8",
 			"replacement": "9",
 			"occurrence": 2,
-			"reason": "the eight bytes of the salt are the same; the ninth lands in the padding of a heap block, whose sizes are multiples of sixteen, and is never read"
+			"reason": "the eight bytes of the salt are the same; the ninth is read just after the header and lands in the padding of a heap block, whose sizes are multiples of sixteen in the 64-bit process the driver is"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
@@ -6758,58 +6758,10 @@
 		{
 			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
 			"source": "_KL_Backup_Copy(Folder, ListFn, Copied, ReplaceOnly := false, &Detail := \"\") {",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "both callers give it"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "_KL_Backup_Copy(Folder, ListFn, Copied, ReplaceOnly := false, &Detail := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "the first line of the body empties it"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "Files := [[KL_VAULT_FilePath, \"metrics/vault.key\", -1]]",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "any negative count means the whole file"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "KLBackup.purges += 1, KLBackup.refreshed_at := 0, KLBackup.told := false",
-			"original": "+=",
-			"replacement": "-=",
-			"occurrence": 1,
-			"reason": "the count is only compared with an earlier one, and differs from it either way"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "KLBackup.purges += 1, KLBackup.refreshed_at := 0, KLBackup.told := false",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "the count is only compared with an earlier one, and differs from it either way"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "KLBackup.purges += 1, KLBackup.refreshed_at := 0, KLBackup.told := false",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "the wait since the first second of 1970 is over too"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "KLBackup.refreshed_at := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "the wait since the first second of 1970 is over too"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/filters.ahk",
@@ -6882,22 +6834,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "neither title matches a private pattern, so scanning or skipping it answers no"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/filters.ahk",
-			"source": "if (title !== memo.title) {",
-			"original": "(title !== memo.title)",
-			"replacement": "(true)",
-			"occurrence": 1,
-			"reason": "the same title scanned again gives the same verdict: only time is saved"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/filters.ahk",
-			"source": "_private_memo := memo",
-			"original": "_private_memo := memo",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "without the memo each title is scanned again and gives the same verdict: only time is saved"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/filters.ahk",
