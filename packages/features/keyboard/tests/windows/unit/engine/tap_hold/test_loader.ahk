@@ -696,6 +696,18 @@ _TH_GlobalChangeMovesOnlyKeysWithoutOwnDelay() {
 Test("tap_hold delay: a global change moves a key without its own delay and never one with it; a reset follows the global again",
 	_TH_GlobalChangeMovesOnlyKeysWithoutOwnDelay)
 
+; Decision 110: macOS and Linux deploy whole milliseconds, so Windows does too.
+_TH_DelayRoundsToWholeMilliseconds() {
+	TH := Map("keys", Map("caps_lock", Map("tap_action", "enter"), "tab", Map("tap_action", "tab")), "layers", Map())
+	for Row in [[0.3005, 0.301], [0.2504, 0.25], [0.0014, 0.001], [9.9996, 10.0], [0.35, 0.35]] {
+		TH["time_activation_seconds"] := Row[1], TH["keys"]["caps_lock"]["time_activation_seconds"] := Row[1]
+		AssertEqual(Row[2], TapHoldDuration(TH, "tab"), "the global delay " . Row[1])
+		AssertEqual(Row[2], TapHoldDuration(TH, "caps_lock"), "the key's own delay " . Row[1])
+		AssertEqual(Row[1], TH["time_activation_seconds"], "the setting stays as written")
+	}
+}
+Test("tap_hold delay: a fraction of a millisecond is rounded as on macOS and Linux (tap-hold-delay-fraction)", _TH_DelayRoundsToWholeMilliseconds)
+
 _TH_InvalidGlobalDelayFallsBackToRegistry() {
 	for Bad in [0, -1, 10.5, "abc"] {
 		TH := Map("keys", Map(), "time_activation_seconds", Bad)

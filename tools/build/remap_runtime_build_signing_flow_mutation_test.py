@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from remap_runtime_build_signing_mutation_support import (
+    BROKEN_XML_PLIST,
     BUILD,
     CORE,
     CORE_PLIST,
@@ -220,6 +221,7 @@ class Metadata(SigningCase):
         identifier, executable = PRODUCTS[0][1], PRODUCTS[0][2]
         for plist in (
             b"not a property list",
+            BROKEN_XML_PLIST,
             b"<plist><array/></plist>",
             plist_for("fr.other", executable),
             plist_for(identifier, "Other"),

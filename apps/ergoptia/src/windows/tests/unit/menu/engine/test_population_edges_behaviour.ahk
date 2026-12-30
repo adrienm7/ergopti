@@ -270,13 +270,8 @@ _PEB_Copies() {
 	AssertEqual(3, Copy[2].Length)
 	AssertFalse(Copy[2].Has(2), "a hole stays a hole")
 	AssertEqual("c", Copy[2][3])
-	for Name in ["Handle", "Add", "Delete", "Check", "Disable", "Enable", "Uncheck", "SetIcon"] {
-		Altered := Menu()
-		Altered.DefineProp(Name, {Value: 0})
-		AssertFalse(_MenuSealedRows_ObjectIntact(Altered), "an altered " . Name)
-	}
 }
-Test("menu population edges: a sealed copy keeps case rules and holes, and any altered method is seen", _PEB_Copies)
+Test("menu population edges: a sealed copy keeps case rules and holes", _PEB_Copies)
 
 _PEB_Names() {
 	Kernel := DllCall("GetModuleHandle", "Str", "kernel32", "Ptr")

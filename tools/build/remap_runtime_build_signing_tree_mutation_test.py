@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from remap_runtime_build_signing_mutation_support import (
+    BROKEN_XML_PLIST,
     BUILD,
     CLI,
     CORE,
@@ -191,7 +192,7 @@ class Bytes(Tampering):
 
     def test_a_seal_that_is_not_a_dictionary_is_refused(self):
         seal = CORE_SIGNATURE + "/CodeResources"
-        for data in (b"not a property list", b"<plist><array/></plist>"):
+        for data in (b"not a property list", BROKEN_XML_PLIST, b"<plist><array/></plist>"):
             with self.subTest(data=data):
                 self.tampered(
                     "signed_inventory", lambda: self.rewrite(seal, data), "signing_0_0_sign"

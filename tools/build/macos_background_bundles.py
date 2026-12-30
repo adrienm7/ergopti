@@ -20,6 +20,7 @@ bundle that keeps its Dock presence (the application itself).
 from pathlib import Path
 import plistlib
 import sys
+from xml.parsers.expat import ExpatError
 
 # The keys that keep a bundle out of the Dock.
 BACKGROUND_KEYS = ("LSUIElement", "LSBackgroundOnly")
@@ -74,7 +75,7 @@ def violations(tree, main=None):
         try:
             with plist.open("rb") as handle:
                 info = plistlib.load(handle)
-        except (OSError, plistlib.InvalidFileException, ValueError) as error:
+        except (OSError, plistlib.InvalidFileException, ValueError, ExpatError) as error:
             problems.append(f"{bundle}: Info.plist cannot be read ({error})")
             continue
         if not isinstance(info, dict):

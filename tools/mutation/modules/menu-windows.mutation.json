@@ -224,20 +224,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the keys of this set are asked (Has); no code reads the values."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
 			"original": "true",
 			"replacement": "false",
@@ -815,56 +801,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TrayMenuFrameNative(Operation, Target := false, Handle := 0) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "true is no Menu either: an omitted target is refused by every operation that reads it, as false is."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if NativeDll != DllCall",
-			"original": "NativeDll != DllCall",
-			"replacement": "(false)",
-			"reason": "DllCall names the one built-in function, which a script cannot rebind, and NativeDll holds that very object: the two never differ."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if NativeClass != Menu || !(Target is NativeClass) || ObjGetBase(Target) != NativeClass.Prototype",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "NativeClass is Menu itself, so the conjunction is false, and ObjGetBase(Target) == Menu.Prototype, tested next, already proves that Target is a Menu."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "State := NativeDll.Call(\"GetMenuState\", \"ptr\", Handle, \"uint\", Position, \"uint\", 0x400, \"uint\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuState reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if Count >= 0 {",
-			"original": "Count >= 0",
-			"replacement": "(true)",
-			"reason": "A count of -1 runs a loop of -1 times, which is no iteration: the same empty list."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if Count >= 0 {",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "A count of 0 runs no iteration either way: the same empty list."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if Count >= 0 {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A count of 0 runs no iteration either way: the same empty list."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "_InstallSafeBootstrapTray(Label := unset, MenuObj := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -876,70 +812,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the previous state is restored either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "With a buffer size of zero GetMenuStringW only answers the caption's length and writes nothing, whatever the buffer address."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "With no buffer GetMenuStringW only answers the caption's length, whatever size it is told."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "2",
-			"replacement": "3",
-			"occurrence": 2,
-			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "GetMenuStringW writes the Length characters of the caption and one zero whatever larger bound it is given, and answers Length either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",

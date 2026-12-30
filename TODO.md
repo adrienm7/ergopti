@@ -211,8 +211,6 @@ Theme 6.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
       A low memory priority lets Windows take its pages before the driver's; simpler than a bounded page cache. To
       measure on a PC short of memory.
-- [ ] **A held Ctrl that is synthetic** (left Ctrl or Caps Lock as a tap-hold) is pressed only when its thread runs:
-      the V of a firmware macro struck within that delay finds no Ctrl and types « v ».
 - [ ] **Tests that read source instead of behavior:** the ones for lost settings, stuck keys and wrong text are
       converted, except tap-hold and the guards listed in `tools/test/source-read-baseline.json`; the others are for
       after 2.0.0. The file only shrinks.

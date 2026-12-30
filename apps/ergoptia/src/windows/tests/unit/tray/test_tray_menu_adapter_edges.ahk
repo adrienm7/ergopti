@@ -130,13 +130,6 @@ _TME_RefusalsNameTheirReason() {
 	M.Add("row", (*) => 0)
 	Err := _MWT_Thrown(() => TrayMenuItemCaption(M, 3))
 	AssertEqual("Native menu caption requires an existing row position", Err.Message)
-	Err := _MWT_Thrown(() => TrayMenuFrameNative("count"))
-	AssertTrue(Err is ValueError, "an owned operation without its handle")
-	AssertEqual("Owned native menu operation requires its captured handle", Err.Message)
-	AssertEqual(-1, TrayMenuFrameNative("count", false, 1), "any positive handle is asked of Windows")
-	Err := _MWT_Thrown(() => TrayMenuFrameNative("bogus", M, M.Handle))
-	AssertTrue(Err is ValueError)
-	AssertEqual("Unknown owned native menu operation", Err.Message)
 	Err := _MWT_Thrown(() => _InstallSafeBootstrapTray("", M))
 	AssertEqual("tray bootstrap label must be a non-empty string", Err.Message)
 }

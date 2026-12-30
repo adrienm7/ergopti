@@ -35,7 +35,7 @@ _OSRA_ChildSource() {
 		"TapHoldReleaseSyntheticKeys", "_TH_KeysIncludeAltGr", "TapCopyCheckStop", "_TH_MaskMenuModifierRelease", "_TH_SyntheticKeyList",
 		"_TH_SyntheticReleaseStaysWithUser", "_TH_ForgetSyntheticKeyForUser", "_TH_MarkSyntheticKeyReleasePending",
 		"_TH_RetrySyntheticKeyRelease", "_TH_SyntheticKeyLabel",
-		"TapHoldForgetTrackedKey", "TapHoldTapIsCommand", "_TapHoldTapEndsCapsWord", "TapHoldDuration",
+		"TapHoldForgetTrackedKey", "TapHoldTapIsCommand", "_TapHoldTapEndsCapsWord", "TapHoldDuration", "_TapHoldWholeMilliseconds",
 		"_TapHoldDurationValid", "TapHoldGlobalDuration",
 		"TapHoldIsEnabled", "_TapHoldGameSkips", "TapHoldEntryHasKnownAction", "TapHoldTapAction", "TapHoldConfiguredTapAction",
 		"AiActionBlocked", "AiActionIsAi", "TapHoldHoldModifier", "TapHoldHoldLayer"] {

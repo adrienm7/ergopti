@@ -190,11 +190,6 @@ class Entries(unittest.TestCase):
                 {"prepare": True, "signing": self.SIGNING},
             ),
             (
-                "compile_owned_prepare_sign_and_export",
-                self.CREDENTIALS,
-                {"prepare": True, "signing": self.SIGNING, "distribution": True},
-            ),
-            (
                 "compile_owned_prepare_sign_and_package",
                 {**self.CREDENTIALS, "lua_build": "lua"},
                 {

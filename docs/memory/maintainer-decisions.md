@@ -1515,24 +1515,14 @@ re-confirmed decisions already recorded here (change penalty free, Undo with no
 timer, `/ergopti-plus-old` retired, site texts in English, a switch for the
 screen-reader notices).
 
-## Pending leaf rows are sealed; frame receipts keep every check (2026-11-22)
+## Pending leaf rows are sealed (2026-11-22)
 
-The maintainer chose sealed rows (QCM 2026-11-22) over a faster frame that
-took its pending receipts only after the provider ran: that version no longer
-refused a provider editing a nested row of an earlier pending leaf, and was
-dropped. The contract a later change must keep:
-
-- `MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
-  (`windows/menu/engine/population.ahk`): one store, keyed by the ticket's
-  identity, holds a deep copy no caller references and only hands out fresh
-  copies; `Complete` and `CompleteReplayIdentity` read through it;
-- `MenuRenderer_AppendFrameData` takes its pending receipts before the
-  provider and checks them after every foreign call. A receipt holds each
-  ticket's stamp, which changes when the store is dropped or written again
-  and falls to 0 when a callable or menu of its rows gains an own property;
-- speed comes from sealing, never from checking less: do not move the capture
-  after the provider or skip a check to save cycles. The startup smoke fails a
-  Shortcuts build whose probe moves `menu.frame_pending_open_rows`.
+The maintainer chose sealed rows (QCM 2026-11-22). The contract a later change must keep:
+`MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
+(`windows/menu/engine/population.ahk`): one store, keyed by the ticket's identity, holds a deep
+copy no caller references and only hands out fresh copies; `Complete` and
+`CompleteReplayIdentity` read through it. The data frames whose receipts stamped those rows had
+no user since 2026-12-20 and were removed on 2026-12-30.
 
 ## The Optimizer's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
 
@@ -5295,3 +5285,10 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
+
+## A tap-hold delay is rounded to a whole millisecond (2026-12-30)
+
+Question 110, settled by the coordination. A `time_activation_seconds` with a fraction of a millisecond (`0.3005`) is
+applied as 301 ms on Windows, macOS and Linux, and the file keeps the number as written; refusing it was the other
+option. The rule is in `SCHEMA.md` of the tap-hold catalogue. Action: round where the delay is read for the engine,
+never in the file.

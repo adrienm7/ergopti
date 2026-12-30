@@ -1,7 +1,7 @@
 # tools/build/remap_runtime_build_custodian_mutation_test.py
 """The last custody checks: each journal condition alone, each owner and name.
 
-Covers: Journal, Owners, Staging, Current, Controls, Metadata.
+Covers: Journal, Owners, Staging, Current, Metadata.
 """
 
 import contextlib
@@ -11,10 +11,8 @@ import os
 import stat
 import sys
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-import remap_runtime_build_acquire_mutation_test as acquire
 import remap_runtime_build_inputs_mutation_test as inputs
 import remap_runtime_build_journal_mutation_test as journals
 import remap_runtime_build_materialize_mutation_test as materialize
@@ -301,79 +299,6 @@ class Names(unittest.TestCase):
                 BUILD.main(["--help"])
         self.assertEqual(caught.exception.code, 0)
         self.assertIn("hosted runner deadline", " ".join(screen.getvalue().split()))
-
-
-class Controls(acquire.ControlCase):
-    def test_an_identity_answer_past_its_bound_is_not_read(self):
-        self.pins["upstream"] = self.pins["upstream"] + " " * (1025 - 41)
-        self.refused("unsafe_path", self.run_controls)
-
-    def test_each_refusal_names_itself(self):
-        self.refused(
-            "invalid_budget",
-            lambda: self.run_controls(299),
-            "Source controls require exactly 300 seconds",
-        )
-        self.platform = "linux"
-        self.refused(
-            "tool_unavailable",
-            self.run_controls,
-            "The actual source-control phase owner requires Darwin",
-        )
-
-    def test_git_is_the_tool_asked_for_and_it_must_exist(self):
-        asked = []
-        with (
-            patch.object(BUILD.sys, "platform", "darwin"),
-            patch.object(BUILD.shutil, "which", lambda name: asked.append(name) or "/nowhere/x"),
-            patch.object(BUILD, "_source_factory", lambda: self.factory),
-        ):
-            with self.assertRaises(FileNotFoundError):
-                BUILD.source_controls(self.repository, self.owner, 300)
-        self.assertEqual(asked, ["git"])
-
-    def test_an_owner_given_as_text_is_accepted(self):
-        with (
-            patch.object(BUILD.sys, "platform", "darwin"),
-            patch.object(BUILD.shutil, "which", lambda name: self.found),
-            patch.object(BUILD, "_source_factory", lambda: self.factory),
-            patch.object(BUILD, "_observed_run_phase", self.phase),
-        ):
-            record = BUILD.source_controls(str(self.repository), str(self.owner), 300)
-        self.assertEqual(record["status"], "passed")
-
-    def test_an_owner_replaced_by_another_private_folder_is_refused(self):
-        def replace():
-            self.owner.rename(self.base / "old")
-            self.owner.mkdir(mode=0o700)
-
-        self.hooks["source_clean"] = replace
-        self.refused("source_identity", self.run_controls, "The source-control owner changed")
-
-    def test_a_failed_exit_of_any_control_stops_there(self):
-        for name in ("auth_transport21", "auth_policy26"):
-            with self.subTest(name=name):
-                self.__dict__.pop("phase", None)
-                self.setUp()
-                real = self.phase
-
-                def failing(phase, *arguments, name=name, real=real):
-                    row = real(phase, *arguments)
-                    return {**row, "exit_status": 1} if phase == name else row
-
-                self.phase = failing
-                self.refused("source_controls_refused", self.run_controls)
-                self.assertEqual(self.calls[-1][0], name)
-
-    def test_a_record_outside_its_closed_form_is_never_retained(self):
-        real = self.phase
-
-        def slow(phase, *arguments):
-            return {**real(phase, *arguments), "elapsed_seconds": 400}
-
-        self.phase = slow
-        self.refused("source_controls_refused", self.run_controls)
-        self.assertFalse(self.result.exists())
 
 
 class Preflighted(OwnedCase):

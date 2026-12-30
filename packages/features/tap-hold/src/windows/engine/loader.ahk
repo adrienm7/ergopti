@@ -546,6 +546,12 @@ _TapHoldDurationValid(Seconds) {
 	return ValueCheckValue(ValueCheckEntryFor("tap_hold.time_activation_seconds"), Seconds)["ok"]
 }
 
+; A delay in whole milliseconds, still in seconds: macOS and Linux round it so
+; when they deploy it. The setting itself stays as the user wrote it.
+_TapHoldWholeMilliseconds(Seconds) {
+	return Round(Seconds * 1000) / 1000
+}
+
 ; Return the GLOBAL delay in seconds: the user's ``[tap_hold]
 ; time_activation_seconds`` when the file sets a usable one, else the timing
 ; registry's default. It is the delay of every key that has none of its own.
@@ -561,7 +567,7 @@ TapHoldGlobalDuration(TapHold) {
 			Raw, TAPHOLD_DEFAULT_ACTIVATION_SECONDS)
 		return TAPHOLD_DEFAULT_ACTIVATION_SECONDS
 	}
-	return Raw
+	return _TapHoldWholeMilliseconds(Raw)
 }
 
 ; Whether ``KeyId`` carries a delay of its own that this build honours, as
@@ -601,7 +607,7 @@ TapHoldDuration(TapHold, KeyId) {
 			Raw, KeyId, GlobalSeconds)
 		return GlobalSeconds
 	}
-	return Raw
+	return _TapHoldWholeMilliseconds(Raw)
 }
 
 ; Return the configured hold modifier for ``KeyId`` (e.g. "ctrl", "shift",

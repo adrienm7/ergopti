@@ -111,8 +111,8 @@ apart (see "Product work left"). Most open survivors by function: `MenuRenderer_
 
 ## Product work left
 
-- `MenuRenderer_AppendFrameData` has no production caller. It was left in place and
-  passed to the integrator.
+- `MenuRenderer_AppendFrameData`, which had no production caller, was removed afterwards
+  with its helpers, the frame receipt of the tray adapter and the stamps of the sealed rows.
 - Rows differing only by case were merged into one on Windows; fixed here. macOS and
   Linux were not tested for case twins.
 - To do, no test yet: the high-contrast branch of `menu_style.ahk` (Wine cannot set it),

@@ -4780,16 +4780,15 @@
 		"apps/ergoptia/src/windows/menu/engine/manifest_menu.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 5,
-			"word_list": 8
+			"text": 2,
+			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/population.ahk": {
 			"number_constant": 4,
-			"text": 8,
-			"word_list": 1
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/menu/engine/row_entries.ahk": {
 			"regex": 1

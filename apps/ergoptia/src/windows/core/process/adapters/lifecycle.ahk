@@ -77,6 +77,8 @@ global PLC_TIMER_DRIVER    := 0
 global PLC_PROCESS_TERMINATE := 0x0001
 global PLC_SYNCHRONIZE       := 0x00100000
 global PLC_PROCESS_QUERY_LIMITED_INFORMATION := 0x1000
+global PLC_PROCESS_MEMORY_PRIORITY_CLASS := 0 ; system-api: PROCESS_INFORMATION_CLASS ProcessMemoryPriority
+global PLC_MEMORY_PRIORITY_LOW := 2 ; system-api: MEMORY_PRIORITY_LOW, where a process normally has 5
 global PLC_WAIT_OBJECT_0     := 0x00000000
 global PLC_WAIT_TIMEOUT      := 0x00000102
 
@@ -376,6 +378,18 @@ PLC_ProcessExitCode(Handle) {
 	if !DllCall("Kernel32\GetExitCodeProcess", "Ptr", Handle, "UInt*", &ExitCode, "Int")
 		throw OSError(A_LastError, "GetExitCodeProcess", "The process exit code could not be read")
 	return ExitCode
+}
+
+; Asks Windows to take this process's memory pages before those of others when
+; memory runs short. It changes nothing while memory is free.
+; @param Handle {Integer} The process, this one by default.
+; @returns {Boolean} Whether Windows accepted it.
+PLC_LowerMemoryPriority(Handle := DllCall("Kernel32\GetCurrentProcess", "Ptr")) {
+	global PLC_PROCESS_MEMORY_PRIORITY_CLASS, PLC_MEMORY_PRIORITY_LOW
+	Priority := Buffer(4, 0)
+	NumPut("UInt", PLC_MEMORY_PRIORITY_LOW, Priority)
+	return DllCall("Kernel32\SetProcessInformation", "Ptr", Handle, "Int", PLC_PROCESS_MEMORY_PRIORITY_CLASS,
+		"Ptr", Priority, "UInt", Priority.Size, "Int") != 0
 }
 
 PLC_TerminateProcessHandle(Handle, ExitCode := 1) {

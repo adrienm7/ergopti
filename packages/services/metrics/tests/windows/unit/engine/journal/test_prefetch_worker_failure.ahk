@@ -84,6 +84,7 @@ _KLPFWF_RefusalPreservesPrivacy(Field) {
 		Source := Chr(0xFEFF) . "#Requires AutoHotkey v2.0`n#Warn All, StdOut`n"
 			. 'global KLRCache := {disposable: false}' . "`n"
 			. 'global KLWConst := {}' . "`n"
+			. 'PLC_LowerMemoryPriority() => true' . "`n"
 			. '#Include ' . A_ScriptDir . '\..\metrics\engine\journal\prefetch.ahk' . "`n"
 			. 'KLPF_WorkerMain()' . "`nExitApp(92)`n"
 		AssertTrue(FSWriteCreateDurable(Script, Source) != 0)
