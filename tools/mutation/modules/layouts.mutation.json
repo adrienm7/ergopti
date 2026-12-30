@@ -153,66 +153,155 @@
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "_selected_group = nil",
-			"original": "_selected_group = nil",
+			"source": "_locale = nil",
+			"original": "_locale = nil",
 			"replacement": "do end",
-			"reason": "_selected_group is read only by reset_state, which needs _keymap_text; that is nil until a load, and load clears _selected_group itself."
+			"occurrence": 1,
+			"reason": "Replacing the backend: the locale is only read by reset_state, which needs a keymap text; that text is cleared here, and the load that sets it sets the locale too."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_locale = nil",
 			"original": "_locale = nil",
 			"replacement": "do end",
-			"reason": "_locale is read only by reset_state after its _keymap_text guard; _keymap_text is cleared beside it and load sets both again."
+			"occurrence": 2,
+			"reason": "In clear(): the locale is only read by reset_state, which needs a keymap text; that text is cleared one line above, and the load that sets it sets the locale too."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_source_group, _source_native_generation = nil, nil",
 			"original": "_source_group, _source_native_generation = nil, nil",
 			"replacement": "do end",
-			"reason": "Two statements each force a new source number: clearing _source_group makes the next observation differ, and the counter is bumped beside it. Either alone renumbers, and the session object differs too."
+			"occurrence": 1,
+			"reason": "Replacing the backend leaves no session, without which no source is read; the load that opens the next one clears the pair itself."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_group, _source_native_generation = nil, nil",
+			"original": "_source_group, _source_native_generation = nil, nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "In load() the source generation is raised three lines below: every receipt of the older source is refused by it and by its session, whether or not the next reading raises it once more."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_group, _source_native_generation = nil, nil",
+			"original": "_source_group, _source_native_generation = nil, nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "In reset_state() the source generation is raised two lines below: every receipt of the older state is refused by it and by its session, whether or not the next reading raises it once more."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_group, _source_native_generation = nil, nil",
+			"original": "_source_group, _source_native_generation = nil, nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "clear() leaves no session, without which no source is read; the load that opens the next one clears the pair itself."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
 			"original": "_capture_group, _capture_generation = nil, _capture_generation + 1",
 			"replacement": "do end",
-			"reason": "The next capture_identity finds another session, and every reader of _capture_generation (inverse and receiving receipts) also compares the session object, which is new."
+			"occurrence": 1,
+			"reason": "Replacing the backend leaves no session, without which no capture is numbered; the load that opens the next one does the same step, and every receipt also compares its session."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "clear() leaves no session, without which no capture is numbered; the load that opens the next one does the same step, and every receipt also compares its session."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+			"occurrence": 1,
+			"reason": "The capture generation raised when the backend is replaced is only compared for equality, and a counter that never goes down stays new with a step of two."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "_inverse_map_owner = _inverse_map_owner + 1",
-			"original": "_inverse_map_owner = _inverse_map_owner + 1",
-			"replacement": "do end",
-			"reason": "The map owner is read only with a live session, so a load always follows and bumps it by itself."
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The capture generation raised by load() is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The capture generation raised by reset_state() is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_capture_group, _capture_generation = nil, _capture_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The capture generation raised by clear() is only compared for equality, and a counter that never goes down stays new with a step of two."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_inverse_map_owner = _inverse_map_owner + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+			"occurrence": 1,
+			"reason": "The map owner number raised when the backend is replaced is only compared for equality, and a counter that never goes down stays new with a step of two."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "_source_generation = _source_generation + 1",
-			"original": "_source_generation = _source_generation + 1",
-			"replacement": "do end",
-			"reason": "Two statements each force a new source number: clearing _source_group makes the next observation differ, and the counter is bumped beside it. Either alone renumbers, and the session object differs too."
+			"source": "_inverse_map_owner = _inverse_map_owner + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The map owner number raised by load() is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_inverse_map_owner = _inverse_map_owner + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The map owner number raised by clear() is only compared for equality, and a counter that never goes down stays new with a step of two."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_source_generation = _source_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Opaque counter: only equality and order of its values are read, and a step of 2 keeps every earlier value distinct and lower."
+			"occurrence": 2,
+			"reason": "The source generation raised when the backend is replaced is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_generation = _source_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The source generation raised by load() is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_generation = _source_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The source generation raised by reset_state() is only compared for equality, and a counter that never goes down stays new with a step of two."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "_source_generation = _source_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "The source generation raised by clear() is only compared for equality, and a counter that never goes down stays new with a step of two."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
@@ -317,7 +406,16 @@
 			"source": "local sym = tonumber(lib.xkb_state_key_get_one_sym(probe, code + EVDEV_TO_XKB_OFFSET)) or 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The ffi returns a C integer, for which tonumber never gives nil, so the fallback after 'or' is never evaluated."
+			"occurrence": 1,
+			"reason": "In direct_sources the ffi returns a C integer, for which tonumber never answers nil: the value after 'or' is never taken."
+		},
+		{
+			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
+			"source": "local sym = tonumber(lib.xkb_state_key_get_one_sym(probe, code + EVDEV_TO_XKB_OFFSET)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "In number_row_levels the ffi returns a C integer, for which tonumber never answers nil: the value after 'or' is never taken."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
@@ -352,7 +450,8 @@
 			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"number-row-lock-modifier-unavailable\" end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+			"occurrence": 1,
+			"reason": "The index of Lock is an unsigned C integer, never nil nor negative: the two first terms are false with either operator, and the third one refuses the invalid index."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
@@ -373,7 +472,8 @@
 			"source": "if not shift_index or shift_index < 0 or shift_index >= 32 then return nil, \"number-row-shift-modifier-unavailable\" end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+			"occurrence": 1,
+			"reason": "The index of Shift is an unsigned C integer, never nil nor negative: the two first terms are false with either operator, and the third one refuses the invalid index."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
@@ -443,7 +543,8 @@
 			"source": "if not lock or lock < 0 or lock >= 32 then return nil, \"physical-lock-modifier-unavailable\" end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "xkb_mod_index_t is unsigned, so the index is never nil nor negative, and index 0 is always the real modifier Shift, never Lock."
+			"occurrence": 1,
+			"reason": "In chord_sources the index of Lock is an unsigned C integer, never nil nor negative: the two first terms are false with either operator, and the third one refuses the invalid index."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
@@ -524,13 +625,6 @@
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "return tonumber(lib.xkb_compose_state_feed(session.compose_state, sym or 0)) ~= 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The keysym an unknown name falls back to is only looked up in the Compose table, which holds neither 0 nor 1."
-		},
-		{
-			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "_physical_probe_epoch = _physical_probe_epoch + 1",
 			"original": "+",
 			"replacement": "-",
@@ -556,13 +650,6 @@
 			"original": "10",
 			"replacement": "11",
 			"reason": "The length was just checked to be 10, which means that nothing is stored at 11: only later positions reach this bound."
-		},
-		{
-			"file": "{layouts}/src/linux/adapters/xkb_source_probe.lua",
-			"source": "local function u32(bytes, offset) return u16(bytes, offset) + u16(bytes, offset + 2) * 65536 end",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The high half times this and the low half, below 65536, still give a different number for each value, and no value with a high half meets a bound or a code the reply is compared with: such a length, count, type or remainder is refused either way."
 		},
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_source_probe.lua",
@@ -604,7 +691,16 @@
 			"source": "_event_applied = false",
 			"original": "_event_applied = false",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "init() runs only on a fresh or a reset module, where the flag is already false, and nothing raises it without an owner."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/emulation/pause_layout_switch.lua",
+			"source": "_event_applied = false",
+			"original": "_event_applied = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The flag the test seam leaves up is lowered by init() before the next owner can read it, and nothing reads it without an owner."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/emulation/pause_layout_switch.lua",
@@ -618,14 +714,8 @@
 			"source": "_event_applied = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "init() lowers the flag again before the next owner can read it."
-		},
-		{
-			"file": "{layouts}/src/linux/engine/emulation/x11_layout_reapply.lua",
-			"source": "cancel_settle = nil",
-			"original": "cancel_settle = nil",
-			"replacement": "do end",
-			"reason": "cancel_timer is followed by a new assignment, or by the stopped status after which nothing cancels again."
+			"occurrence": 2,
+			"reason": "The flag the test seam raises is lowered by init() before the next owner can read it, and nothing reads it without an owner."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/emulation/x11_layout_reapply.lua",
@@ -667,14 +757,32 @@
 			"source": "if status == \"stopped\" then return end",
 			"original": "status == \"stopped\"",
 			"replacement": "false",
-			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
+			"occurrence": 2,
+			"reason": "The lines left in the chunk of a stopped worker then only reach stop(), which returns at once, and stop() has emptied the pending text."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/emulation/x11_layout_reapply.lua",
+			"source": "if status == \"stopped\" then return end",
+			"original": "status == \"stopped\"",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The end of a worker already stopped then only builds a reason and hands it to stop(), which returns at once."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/emulation/x11_layout_reapply.lua",
 			"source": "if status == \"stopped\" then return end",
 			"original": "\"stopped\"",
 			"replacement": "\"\"",
-			"reason": "Every line read after the end only leads to stop(), which returns at once on the stopped status."
+			"occurrence": 2,
+			"reason": "No status is empty, so the loop goes on after a stop: the lines left then only reach stop(), which returns at once."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/emulation/x11_layout_reapply.lua",
+			"source": "if status == \"stopped\" then return end",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "No status is empty, so the end of a worker already stopped then only hands a reason to stop(), which returns at once."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/game_keys_focus.lua",
@@ -807,7 +915,8 @@
 			"source": "local attaching, delivered, subscribed = true, false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The third flag, subscribed, is assigned before attaching is lowered and attaching refuses any earlier call, so its first value is never the one that decides."
+			"occurrence": 2,
+			"reason": "The first value of subscribed is replaced before attaching is lowered, and attaching refuses every earlier call by itself."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/registry/emulation.lua",
@@ -891,7 +1000,56 @@
 			"source": "if not current(epoch) then return end",
 			"original": "not current(epoch)",
 			"replacement": "false",
-			"reason": "The callback only runs through the collaborators the registry fences (scoped_deps), which drop a late answer; a stop met inside a disk change makes that change answer false, and finish() then refuses to answer."
+			"occurrence": 3,
+			"reason": "The download of install() answers through the fenced transport; a stop met while the shipped copy is read leaves only fenced writes, which answer false, and finish(), which refuses to answer."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The conversion of install() runs in one go after a fenced write: a stop met meanwhile makes its writes answer false, and finish() refuses to answer."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "The installer for all users runs through the fenced run and python ports, which drop the answer of a stopped registry before this callback."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 10,
+			"reason": "The conversion of apply_rows() runs in one go: a stop met meanwhile makes its writes answer false, and finish() refuses to answer."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 12,
+			"reason": "When the X11 install run of apply_rows() is over in a stopped registry, a refusal ends in finish(), which refuses to answer, and a success asks for the next run, whose fenced python port refuses before anything starts."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 15,
+			"reason": "The digest of install_local() answers through the fenced transport, which drops the answer of a stopped registry before this callback."
+		},
+		{
+			"file": "{layouts}/src/linux/engine/registry/registry.lua",
+			"source": "if not current(epoch) then return end",
+			"original": "not current(epoch)",
+			"replacement": "false",
+			"occurrence": 16,
+			"reason": "The conversion of install_local() runs in one go after a fenced write: a stop met meanwhile makes its writes answer false, and finish() refuses to answer."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/registry/registry.lua",
@@ -906,13 +1064,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "With no active layout the second half reads the record under an empty id, which is_valid_id never lets in, so both skip the branch."
-		},
-		{
-			"file": "{layouts}/src/linux/engine/registry/registry.lua",
-			"source": "if _stopping then return false end",
-			"original": "_stopping",
-			"replacement": "false",
-			"reason": "Once stopped, install_local meets acquire_slot, which refuses before anything is read, logged, run or written, so it still answers false in silence."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/registry/registry.lua",
@@ -1003,7 +1154,8 @@
 			"source": "while i <= #text do",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "The closing quote of a text ending on it is read again by the caller, which then steps past the end: the text is over either way."
+			"occurrence": 3,
+			"reason": "M.block then leaves the last character unread: alone it holds no block body, so the answer is nil either way."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/ui/emulation_picker.lua",
@@ -1024,7 +1176,8 @@
 			"source": "if ports.current() then return done(...) end",
 			"original": "ports.current()",
 			"replacement": "true",
-			"reason": "The text only reaches push, which checks again that the exact page still shows."
+			"occurrence": 2,
+			"reason": "The answer of a corpus text only reaches ports.push, which asks again whether the exact page still shows before it sends anything."
 		},
 		{
 			"file": "{ergoptia.linux}/layouts/ui/ergotype.lua",
@@ -1220,7 +1373,16 @@
 			"source": "if not lower:find(\"ergopti\", 1, true) then return nil end",
 			"original": "true",
 			"replacement": "false",
-			"reason": "'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+			"occurrence": 1,
+			"reason": "In extract_ergopti_version 'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
+		},
+		{
+			"file": "{layouts}/src/macos/engine/input_sources.lua",
+			"source": "if not lower:find(\"ergopti\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "In format_ergopti_display 'ergopti' holds no pattern character, so a plain and a pattern search find it alike."
 		},
 		{
 			"file": "{layouts}/src/macos/engine/input_sources.lua",
@@ -1269,7 +1431,8 @@
 			"source": "if type(value) ~= \"number\" or value ~= value or value % 1 ~= 0 then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "valid_timestamp only needs to refuse what os.date refuses: with an integer-valued check already covered by os.date (Lua 5.4 raises 'number has no integer representation' for NaN, infinities and fractions), the condition order cannot change the Boolean."
+			"occurrence": 2,
+			"reason": "NaN still meets both terms; a fraction or an infinity then reaches os.date, which raises in Lua 5.4 (no integer representation), and valid_timestamp answers false for that."
 		},
 		{
 			"file": "{layouts}/src/macos/engine/pending_layout_activation.lua",
@@ -1507,7 +1670,8 @@
 			"source": "and renderer.template_rows(section, commands or {}, getters or {}, children or {}) or nil",
 			"original": "or",
 			"replacement": "and",
-			"reason": "For the third or, on children: the only caller passes no children, so the renderer receives nil instead of an empty table and itself replaces nil by an empty table. The other three are killed by the menu tests."
+			"occurrence": 3,
+			"reason": "layout_declared_row is local and its callers pass no children: the renderer then receives nil instead of an empty table, and replaces nil by an empty table itself."
 		},
 		{
 			"file": "{ergoptia.macos}/layouts/ui/menu/keyboard_slots.lua",
@@ -1535,7 +1699,8 @@
 			"source": "id = true, name = true, family = true, keyboard_name = true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the entry for 'id' is only read when entry.id is nil, and with_installed indexes copy.layouts[entry.id], so a nil id never reaches the overlay."
+			"occurrence": 1,
+			"reason": "The flag of 'id' only matters for a verified entry without an id, and with_installed stores the entry under entry.id, so such an entry never gets that far."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/catalogue.lua",
@@ -1556,14 +1721,32 @@
 			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The keylayout was just checked to start with '<?xml', so no entity stands on its first character."
+			"occurrence": 1,
+			"reason": "The left operand has just required the .keylayout of a composition to start with '<?xml', so '<!ENTITY' cannot start on its first character."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/composer.lua",
+			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The left operand has just required the .keylayout of a layout source to start with '<?xml', so '<!ENTITY' cannot start on its first character."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/composer.lua",
 			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "'<!ENTITY' holds no pattern character, so it is found alike."
+			"occurrence": 1,
+			"reason": "'<!ENTITY' holds no pattern character, so the plain and the pattern search of the composition's .keylayout find the same place."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/composer.lua",
+			"source": "if not keylayout:match(\"^<%?xml\") or keylayout:find(\"<!ENTITY\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "'<!ENTITY' holds no pattern character, so the plain and the pattern search of the source's .keylayout find the same place."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/composer.lua",
@@ -1591,7 +1774,8 @@
 			"source": "if when.state ~= \"none\" and (when.next or \"\") ~= \"\" and not is_printable(when.output or \"\") then",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A missing next state then inserts nil in the list of chains, which adds nothing to it."
+			"occurrence": 1,
+			"reason": "A line without a next state then inserts nil, which adds nothing, in a list that may be new and empty; both readers of the chains take an absent list as an empty one. The output is only asked one pure question more, whether it shows."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/export_step.lua",
@@ -1619,28 +1803,48 @@
 			"source": "if #stack > 0 or root_count > 0 then return false, \"xml_declaration_position\" end",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The stack is only non-empty once a root <keyboard> was pushed (any other first element is refused by its parent), and that already made root_count 1: the second operand decides every such case."
+			"occurrence": 1,
+			"reason": "The stack holds an element only below a root <keyboard>, whose opening made root_count 1: the second operand refuses every declaration the first one would."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
 			"source": "if tag.attrs.next and tag.attrs.next ~= \"\" and tag.attrs.output and tag.attrs.output ~= \"\" then return false, \"simultaneous_output_and_next\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "For an action, an empty output or next was refused two lines above (empty_action_transition); for a terminator, any next was refused one line above. Both strings are non-empty here. The mutant differs only for a state literally named by the tool's own replacement text."
+			"occurrence": 1,
+			"reason": "An empty next never reaches this line: an action's was refused two lines above (empty_action_transition), a terminator's any next one line above that. A next named by the replacement text itself is an artificial difference."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
+			"source": "if tag.attrs.next and tag.attrs.next ~= \"\" and tag.attrs.output and tag.attrs.output ~= \"\" then return false, \"simultaneous_output_and_next\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "With a next present the <when> belongs to an action, whose empty output was refused one line above. An output spelled as the replacement text itself is an artificial difference."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
 			"source": "if is_optional then optional[folded] = true else required[folded] = true end",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The value stored in `optional` is never read: sorted() walks its keys, and only the `required` set is looked up by value."
+			"occurrence": 1,
+			"reason": "The set of optional tokens is only walked by its keys; the lookup by value reads the set of required tokens alone."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
 			"source": "local open = body:find(\"<\", pos, true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "\"<\" is not magic in a Lua pattern, so plain and pattern search find the same byte."
+			"occurrence": 1,
+			"reason": "'<' is not magic in a Lua pattern, so the parser finds the same next tag with either search."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
+			"source": "local open = body:find(\"<\", pos, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "'<' is not magic in a Lua pattern, so M.positions finds the same next tag with either search."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout.lua",
@@ -1752,7 +1956,16 @@
 			"source": "if type(result) == \"table\" and result.keylayout_rows_error then return nil, result.keylayout_rows_error end",
 			"original": "and",
 			"replacement": "or",
-			"reason": "Every error table raised inside the pcall comes from fail() and holds the field; a string error indexes the string library and gives nil under both operators."
+			"occurrence": 1,
+			"reason": "In M.cells an error table comes from fail() and always holds the field; an error text indexes the string library, which has no such field, and is raised again as before."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/keylayout_rows.lua",
+			"source": "if type(result) == \"table\" and result.keylayout_rows_error then return nil, result.keylayout_rows_error end",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "In the row build an error table comes from fail() and always holds the field; an error text indexes the string library, which has no such field, and is raised again as before."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout_rows.lua",
@@ -1780,7 +1993,8 @@
 			"source": "list[#list + 1] = \"\\n    \" .. original:gsub(\"^([^>]-%sindex%s*=%s*)([\\\"'])[^\\\"']*%2\", '%1\"' .. index .. '\"', 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The pattern is anchored with ^, so gsub replaces at most once whatever its limit."
+			"occurrence": 2,
+			"reason": "The pattern is anchored with ^, so gsub replaces once at most whatever limit it is given."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/keylayout_rows.lua",
@@ -1892,14 +2106,24 @@
 			"source": "or studio.setup_stub_file:find(\"//\", 1, true) or studio.setup_stub_file:find(\"..\", 1, true) then",
 			"original": "1",
 			"replacement": "2",
-			"reason": "the file pattern already forces a first character in [a-z0-9_], so neither '//' nor '..' can start at 1; and '//' has no pattern magic."
+			"occurrence": 1,
+			"reason": "The file pattern checked just before requires a first character in [a-z0-9_], so '//' cannot start at the first one."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/studio_store.lua",
+			"source": "or studio.setup_stub_file:find(\"//\", 1, true) or studio.setup_stub_file:find(\"..\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The file pattern checked just before requires a first character in [a-z0-9_], so '..' cannot start at the first one."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/studio_store.lua",
 			"source": "or studio.setup_stub_file:find(\"//\", 1, true) or studio.setup_stub_file:find(\"..\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "only the '//' find's plain flag survives: '//' holds no pattern magic, so plain and pattern search agree on every string."
+			"occurrence": 1,
+			"reason": "'//' holds no pattern character, so the plain and the pattern search agree on every file name."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -1962,7 +2186,16 @@
 			"source": "order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Moved and unmoved lines of one target then tie on this field, and the third one (fewer keys first) puts the moved strict prefixes first as before."
+			"occurrence": 1,
+			"reason": "A moved line then ties here with the longer line it starts, and the next field, fewer keys first, still puts the moved prefix before it."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "order[index] = { target, target < index and 0 or 1, keys and #keys or 0, index }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only a line without keys takes this value. Its first field is its own index, which no other line has: a line only moves to the index of a line with keys. So the third field never decides for it."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -2004,21 +2237,88 @@
 			"source": "if entry == nil then return { kind = \"none\", text = \"\", state = \"\", action = \"\" } end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A cell of kind none is only read for its kind, by every reader of the grid."
+			"occurrence": 1,
+			"reason": "The text of the cell of a key the layout does not define: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "if entry == nil then return { kind = \"none\", text = \"\", state = \"\", action = \"\" } end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The state of the cell of a key the layout does not define: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "if entry == nil then return { kind = \"none\", text = \"\", state = \"\", action = \"\" } end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The action of the cell of a key the layout does not define: a cell of kind none is only read for its kind, by every reader of the grid."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
 			"source": "if is_printable(value) then return { kind = \"text\", text = value, state = \"\", action = \"\" } end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The state of a text cell is never read, and its action only when it is one character long, which neither text is."
+			"occurrence": 1,
+			"reason": "The state of a cell is only read when its kind is dead, and this one is text."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "if is_printable(value) then return { kind = \"text\", text = value, state = \"\", action = \"\" } end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The action of a text cell is only read to replace its text when it is one character long, which neither text is."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
 			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A cell of kind none is only read for its kind, by every reader of the grid."
+			"occurrence": 1,
+			"reason": "The text of the cell of a key whose output shows nothing: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The state of the cell of a key whose output shows nothing: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The action of the cell of a key whose output shows nothing: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The text of the cell of an action that types nothing visible at rest: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "The state of the cell of an action that types nothing visible at rest: a cell of kind none is only read for its kind, by every reader of the grid."
+		},
+		{
+			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
+			"source": "return { kind = \"none\", text = \"\", state = \"\", action = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "The action of the cell of an action that types nothing visible at rest: a cell of kind none is only read for its kind, by every reader of the grid."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -2071,17 +2371,11 @@
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
-			"source": "local terminator = self.layout.terminators[state] or \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The word is only compared with sign tables and the texts of the hints, which name neither it nor the empty text, and it is longer than one character, so it borrows a keysym as an empty sign does."
-		},
-		{
-			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
 			"source": "return keysym",
 			"original": "keysym",
 			"replacement": "nil",
-			"reason": "convert_once asks for every trigger first and drops the answer; each later call answers from dead_triggers."
+			"occurrence": 4,
+			"reason": "This return ends the first question about a state only, the one that keeps the trigger: convert_once asks for every trigger first and drops the answer, and each later question is answered from dead_triggers."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -2123,7 +2417,8 @@
 			"source": "local eol = text:find(\"\\n\", e + 1, true) or (#text + 1)",
 			"original": "+",
 			"replacement": "-",
-			"reason": "Starting one or two characters earlier only rereads the end of 'key <NAME>', which holds no newline."
+			"occurrence": 1,
+			"reason": "The search for the end of the line then starts one character before the '>' of '<NAME>', and a key name holds no newline."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -2137,7 +2432,8 @@
 			"source": "local eol = text:find(\"\\n\", e + 1, true) or (#text + 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The loop then also reads the byte after the end of the text, which is nil and no semicolon."
+			"occurrence": 2,
+			"reason": "Without a last newline the loop then also reads the byte after the end of the text, which is nil and no semicolon."
 		},
 		{
 			"file": "{layouts}/src/common/engine/composer/xkb_converter.lua",
@@ -2333,7 +2629,8 @@
 			"source": "i = i + 2 + width",
 			"original": "+",
 			"replacement": "-",
-			"reason": "i - 2 + width lands on i + 2 (width 4) or i + 6 (width 8), inside the hex digits already checked: none is a backslash, so the scan walks over the rest and reaches the same next escape. (The other sign loops and is killed.)"
+			"occurrence": 1,
+			"reason": "i - 2 + width lands on a hex digit already checked (i + 2 for \\u, i + 6 for \\U): no digit is a backslash, so the scan walks to the same next escape."
 		},
 		{
 			"file": "{layouts}/src/common/engine/layers/layers.lua",
@@ -2417,7 +2714,16 @@
 			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "s is a non-empty string here: utf8.len never raises on it and gives nil or at least 1; for one character (len < 2), or for sub(-2) on malformed text, the bytes returned are never an enabled character after a no-break space, since enabled characters are valid UTF-8."
+			"occurrence": 1,
+			"reason": "A text of one character then gives its last byte: the character itself when it is one byte, else a byte that differs from the text but cannot follow a no-break space in it. Both callers answer false for it as before."
+		},
+		{
+			"file": "{layouts}/src/common/engine/layers/terminators.lua",
+			"source": "if not ok or not len or len < 1 then return s:sub(-1) end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Only malformed text comes here, and it then gives two bytes instead of one. Behind a no-break space, which is well formed, the malformed bytes remain, and no terminator is malformed: false either way."
 		},
 		{
 			"file": "{layouts}/src/common/engine/layers/terminators.lua",
@@ -2466,21 +2772,40 @@
 			"source": "if type(chars) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
 			"original": "or",
 			"replacement": "and",
-			"reason": "With one side text and the other not, the equality fails, and either the key is not in the spaced outputs or a non-string never equals a no-break space plus the key: false all the same. Both non-text is still refused by the remaining operand."
+			"occurrence": 1,
+			"reason": "With one argument that is no text the call goes on, and no comparison below holds: a text never equals a value of another type, and such a key is not in the spaced outputs. Two such arguments are still refused here."
 		},
 		{
 			"file": "{layouts}/src/common/engine/layers/terminators.lua",
 			"source": "if type(chars) == \"string\" and #chars > 0 then",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+			"occurrence": 1,
+			"reason": "The empty event then enters the block of is_terminator, where its first and last characters are the event itself, already looked up: false either way."
+		},
+		{
+			"file": "{layouts}/src/common/engine/layers/terminators.lua",
+			"source": "if type(chars) == \"string\" and #chars > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "The empty event then enters the block of terminator_is_consumed, where its last character is the event itself, already looked up: false either way."
 		},
 		{
 			"file": "{layouts}/src/common/engine/layers/terminators.lua",
 			"source": "if type(chars) == \"string\" and #chars > 0 then",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An empty event yields empty first and last characters, never in the lookups; a one-byte event is its own first and last character, already looked up. Entering or skipping the block gives the same false."
+			"occurrence": 1,
+			"reason": "A one-byte event then skips the block of is_terminator, where its first and last characters are the event itself, already looked up: false either way."
+		},
+		{
+			"file": "{layouts}/src/common/engine/layers/terminators.lua",
+			"source": "if type(chars) == \"string\" and #chars > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A one-byte event then skips the block of terminator_is_consumed, where its last character is the event itself, already looked up: false either way."
 		},
 		{
 			"file": "{layouts}/src/common/engine/manager_bridge.lua",
