@@ -75,4 +75,20 @@ final class TypingRulesTests: XCTestCase {
 			}
 		}
 	}
+
+	/// The same hotstrings leave the same text as on the computers, but for a final result, which no phone knows: its text
+	/// begins another trigger here.
+	func testEverySequence() throws {
+		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("sequence_vectors.json")) as? [String: Any])
+		let cases = try XCTUnwrap(all["vectors"] as? [[String: Any]])
+		let played = cases.filter { !($0["mappings"] as? [[String: Any]] ?? []).contains { $0["final_result"] as? Bool == true } }
+		XCTAssertEqual(played.count, cases.count - 1, "one is final")
+		let usual: [String: Any] = ["field": "text", "settings": ["correct": "off", "starSpace": false] as [String: Any]]
+		for one in played.map({ usual.merging($0) { $1 } }) {
+			(field.before, field.after) = ("", "")
+			let typist = try model(one).typist
+			for scalar in try XCTUnwrap(one["typed"] as? String).unicodeScalars { typist.type(String(scalar)) }
+			XCTAssertEqual(field.before, (one["expected"] as? [String: Any])?["screen"] as? String, one["id"] as? String ?? "")
+		}
+	}
 }

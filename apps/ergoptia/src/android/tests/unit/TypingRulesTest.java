@@ -132,4 +132,30 @@ public class TypingRulesTest extends Bench {
 		}
 		Assert.assertEquals("", wrong.toString());
 	}
+
+	/** The same hotstrings leave the same text as on the computers, but for a final result, which no phone knows: its text begins another trigger here. */
+	@Test
+	public void everySequence() throws Exception {
+		File cases = new File(System.getProperty("ergopti.typing"), "sequence_vectors.json");
+		JSONArray list = new JSONObject(new String(Files.readAllBytes(cases.toPath()), "UTF-8")).getJSONArray("vectors");
+		start(1170);
+		int played = 0;
+		StringBuilder wrong = new StringBuilder();
+		for (int i = 0; i < list.length(); i++) {
+			JSONObject one = list.getJSONObject(i);
+			if (one.getJSONArray("mappings").toString().contains("\"final_result\":true")) continue;
+			played++;
+			one.put("field", "text").put("before", "").put("after", "").put("name", one.getString("id"));
+			one.put("settings", new JSONObject().put(Clavier.CORRECT, Clavier.CORRECTS[2]).put(Clavier.STAR_SPACE, false));
+			one.put("screen", one.getJSONObject("expected").getString("screen") + "‸");
+			String why = wrong(one);
+			if (why != null) wrong
+				.append(" ⏎ « ")
+				.append(one.getString("name"))
+				.append(" »: ")
+				.append(why.replace("\n", "\\n"));
+		}
+		Assert.assertEquals("one is final", list.length() - 1, played);
+		Assert.assertEquals("", wrong.toString());
+	}
 }
