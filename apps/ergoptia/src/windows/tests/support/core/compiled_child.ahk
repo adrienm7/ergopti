@@ -22,7 +22,7 @@ _CompiledChildText(Path, Included := Map()) {
 	Out := ""
 	loop parse, Text, "`n", "`r" {
 		if RegExMatch(A_LoopField, "^#Include (?:%A_LineFile%\\\.\.\\)?(.+)$", &Match)
-			Out .= _CompiledChildText(Folder . "\" . Match[1], Included)
+			Out .= _CompiledChildText((Match[1] ~= "^\w:\\" ? "" : Folder . "\") . Match[1], Included)
 		else
 			Out .= A_LoopField . "`n"
 	}

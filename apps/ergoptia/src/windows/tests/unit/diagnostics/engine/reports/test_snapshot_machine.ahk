@@ -258,6 +258,19 @@ _SNM_FailureBody() {
 	AssertContains(_ENR_Logged(), "[DiagnosticsCollection] Resident state observation failed; "
 		. "functional qualification remains unavailable.")
 }
+
+_SNM_EarlyFailure() {
+	global _PrefixContentGeneration
+	Saved := _PrefixContentGeneration
+	try {
+		_PrefixContentGeneration := unset
+		Rows := _DSR_Observe(0, 2)["rows"]
+	} finally _PrefixContentGeneration := Saved
+	AssertEqual("FAIL", Rows[1]["status"])
+	AssertEqual(2, Rows[2]["values"]["identity_handle_debt"], "a failure before the AI server is looked at tells the debt too")
+}
+Test("diagnostic resident state: a failure of the first row still tells the AI debt (snapshot-early-failure)",
+	_LEX_Isolated.Bind(_SNM_EarlyFailure))
 Test("diagnostic resident state: a failed observation is logged and tells its debt (snapshot-failed)",
 	_LEX_Isolated.Bind(_SNM_FailureBody))
 
