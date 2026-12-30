@@ -487,16 +487,12 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Seen by the lot of the tools:** no gate runs the `*_test.py` files of `tools/`: decide which one does.
         `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
         `test_windows_key_combination_source_roster.py` matches no file.
-  - [ ] **A damaged settings line `x = a[`, where it is still misread** (the shared readers end it with its line since
-        c5504740d8): `record_editor.lua` of macOS (`scan_table`) counts its bracket; so does `migrate_records.ahk` of Windows
-        (`_ConfigMigrateRecordScan`), which also knows an array by its plain name only; `personal_toml_preservation.ahk`
-        refuses it when its row is deleted. Judge `migrate.lua` and `boot.lua` again: two of their guards are reached by
-        no text any more.
+  - [ ] **A damaged settings line `x = a[`, where it is still misread, on Windows** (the shared readers end it with its line
+        since c5504740d8): `migrate_records.ahk` (`_ConfigMigrateRecordScan`) counts its bracket, and also knows an array by
+        its plain name only; `personal_toml_preservation.ahk` refuses it when its row is deleted.
   - [ ] **Windows lots measured before 669597c3c7:** a kill of the AutoHotkey batch could be false (0 to 4 of 4,000 where
         it was checked). Prove the kept kills once with `--prove-kept`.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
-  - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
-        and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.
   - [ ] **Metrics, Windows:** the callers of `KLWV_IsCurrent` must survive a window closed after their look; an open quote left in
         `data.sql` by a cut write must be repaired or isolated when `state.json` is lost.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
