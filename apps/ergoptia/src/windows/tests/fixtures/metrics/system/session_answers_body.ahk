@@ -231,15 +231,19 @@ Case_KeyRefused() {
 
 ; A silence the watcher sees moves the clocks of the window in front.
 Case_Watermarks() {
-	Moved(Last, Now, Active) {
+	; The application was entered at Entered, at the latest when the last key came.
+	Moved(Last, Now, Active, Entered := 0) {
 		KLWatch.last_authorized_tick := Last, KLWatch.is_session_active := Active, KLWatch.session_started_at := 0
-		KLHook.app_entered_at := 100
+		KLHook.app_entered_at := Entered
 		KL_Watchers_OnKeystroke((*) => true, Now)
-		return KLHook.app_entered_at - 100
+		return KLHook.app_entered_at - Entered
 	}
 	Same("300001 300000 0 300000 0", Moved(5000, 305001, true) . " " . Moved(5000, 305000, true) . " " . Moved(5000, 304999, true) . " "
 		. Moved(1, 300001, false) . " " . Moved(0, 300001, false))
 	Same(300001, Moved(0, 300001, true), "a session may start at the first instant")
+	; The machine's own clock once capped it: started for less than the gap, it gave less.
+	Present := A_TickCount
+	Same(300001, Moved(Present, Present + 300001, true, Present), "the clock is the key's")
 	KLWatch.privacy_interrupted := true, KLWatch.privacy_started_at := 6000
 	Same("0 0 0", Moved(5000, 400000, false) . " " . KLWatch.privacy_interrupted . " " . KLWatch.privacy_started_at, "a private time is no silence")
 	Wrote(), Open()
