@@ -125,6 +125,45 @@ helpers.describe("field run native port edges", function()
 		end)
 	end)
 
+	helpers.it("closes the folder watch it could not start, and the one it is told to", function()
+		local calls = {}
+		local function called(name) return function() calls[#calls + 1] = name end end
+		local answer = { nil, "ENOSPC" }
+		with_ports({ new_fs_event = function()
+			return { start = function() return answer[1], answer[2] end, stop = called("stop"), close = called("close") }
+		end }, function(ports, root)
+			local watcher, why = ports.watch(root, function() end)
+			helpers.assert_eq({ watcher, why, calls }, { nil, "ENOSPC", { "close" } })
+			answer, calls = { true }, {}
+			watcher = ports.watch(root, function() end)
+			helpers.assert_eq(calls, {})
+			helpers.assert_eq(watcher.close(), true)
+			helpers.assert_eq(calls, { "stop", "close" })
+		end)
+	end)
+
+	helpers.it("stops and closes a timer it cancels, once", function()
+		with_ports({}, function(ports)
+			local calls, closing = {}, false
+			local timer = { is_closing = function() return closing end,
+				stop = function() calls[#calls + 1] = "stop" end,
+				close = function() calls[#calls + 1] = "close"; closing = true end }
+			ports.cancel(timer)
+			ports.cancel(timer)
+			helpers.assert_eq(calls, { "stop", "close" })
+		end)
+	end)
+
+	helpers.it("reads the time of the call, not of the loop's last turn", function()
+		local loop_time, real_time = 100, 100
+		with_ports({ update_time = function() loop_time = real_time end, now = function() return loop_time end },
+			function(ports)
+				helpers.assert_eq(ports.now_ms(), 100)
+				real_time = 450
+				helpers.assert_eq(ports.now_ms(), 450)
+			end)
+	end)
+
 	helpers.it("writes through a staging file", function()
 		with_ports({}, function(ports, root)
 			local path = root .. "/doc.json"

@@ -319,4 +319,16 @@ helpers.describe("scratch typing ended while the focus is read (selftest-window-
 		helpers.assert_eq(result.retracted, 7)
 		helpers.assert_nil(result.published, "nothing is published after the end")
 	end)
+
+	helpers.it("reads nothing more for the next key once the step was skipped", function()
+		local asked = 0
+		local result = Scratch.run({ keys = { "a", "b" }, on_key = function(_, run)
+			run.page_message({})
+			local front = hs.application.frontmostApplication
+			hs.application.frontmostApplication = function() asked = asked + 1; return front() end
+		end })
+		helpers.assert_eq(result.outcome.aborted, "skipped_by_person")
+		helpers.assert_eq(result.emitted, { "a" })
+		helpers.assert_eq(asked, 1, "only the check of the application that came back")
+	end)
 end)
