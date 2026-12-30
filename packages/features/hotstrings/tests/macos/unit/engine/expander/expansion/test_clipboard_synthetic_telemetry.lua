@@ -32,7 +32,6 @@ local function load_fixture(keystats)
 	package.loaded["hs"] = hs_stub
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["core.timing.engine.timings"] = {
-		count = function() return 1 end,
 		-- The hot-path profiler, loaded through the expander, reads its slow threshold.
 		ms = function(_, key)
 			assert(key == "hotpath_slow_ms", "unexpected millisecond timing " .. tostring(key))
@@ -41,6 +40,7 @@ local function load_fixture(keystats)
 		sec = function(_, key)
 			return key == "clipboard_restore_ms" and 0.15 or 0.08
 		end,
+		count = function() return 1 end,
 	}
 	if keystats then package.loaded["metrics.engine"] = keystats end
 
