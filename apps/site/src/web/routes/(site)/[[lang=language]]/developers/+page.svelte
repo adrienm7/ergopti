@@ -98,6 +98,11 @@
 			position: relative;
 		}
 
+		/* Two abreast on a wide screen, a card is wider than a line reads well. */
+		.bento p {
+			max-inline-size: 34rem;
+		}
+
 		h3 {
 			font-family: var(--mono);
 			font-size: 1.125rem;
