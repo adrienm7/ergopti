@@ -386,7 +386,7 @@ function readText(root, file) {
 
 /** Runs the gate on this checkout. */
 function main() {
-	const policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));
+	const policy = require('../../lib/repo-paths.cjs').readData(POLICY_PATH);
 	const lists = fileLists(ROOT);
 	const { errors, counts } = check(policy, lists, (file) => readText(ROOT, file));
 	for (const [id, files] of Object.entries(counts))

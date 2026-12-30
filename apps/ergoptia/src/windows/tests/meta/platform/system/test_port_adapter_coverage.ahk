@@ -73,8 +73,12 @@ _MetaRunAdapterPresenceTests() {
 	; (shared with the JS matrix and the macOS coverage test) follows each move.
 	Adapters := JsonParse(FileRead(StrReplace(SharedPorts . "/adapters.json", "/", "\"), "UTF-8"))["adapters"]
 	AdapterPath(Port, Driver) {
-		if Adapters.Has(Port) && Adapters[Port].Has(Driver)
-			return RepoRoot . "/" . Adapters[Port][Driver]
+		if Adapters.Has(Port) && Adapters[Port].Has(Driver) {
+			Home := Adapters[Port][Driver]
+			if RegExMatch(Home, "^\{([\w.]+)\}", &Id)
+				Home := RepoPaths.Ids[Id[1]] . SubStr(Home, Id.Len + 1)
+			return RepoRoot . "/" . Home
+		}
 		return "(no " . Driver . " entry in adapters.json)"
 	}
 

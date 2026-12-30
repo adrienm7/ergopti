@@ -30,7 +30,7 @@ const SOURCE_DIR = path.join(
 	'script_native',
 	'script_assemblies'
 );
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, 'assemblies.json'), 'utf8'));
+const MANIFEST = require('#paths').readData(path.join(SOURCE_DIR, 'assemblies.json'));
 
 /**
  * The manifest entry of a script's assembly, by the assembly's file name.

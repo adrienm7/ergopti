@@ -207,7 +207,7 @@ function integerAnalysis(registry) {
 
 const LIMIT_BASELINE = path.join(__dirname, 'limit-literal-baseline.json');
 const LIMIT_BASELINE_COMMENT =
-	'Lua and JavaScript *_BYTES constants that retype a [limits] value (tools/test/test-timings-registry-liveness.cjs). Shrink it with --update-limit-baseline; never add to it.';
+	'Lua and JavaScript *_BYTES constants that retype a [limits] value ({tools.test}/test-timings-registry-liveness.cjs). Shrink it with --update-limit-baseline; never add to it.';
 const BYTES_LITERAL =
 	/\b([A-Za-z_][A-Za-z0-9_]*(?:BYTES|bytes)[A-Za-z0-9_]*)\s*=\s*(\d+(?:\s*\*\s*\d+)*)(?![\w.*+\-/])/g;
 

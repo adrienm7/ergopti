@@ -153,7 +153,7 @@ const SOURCES = {
 		commit: '98b663bfa3',
 		date: '2026-11-25',
 		licence:
-			"the repository's own Kalamine builds of earlier Ergopti versions (apps/ergoptia/old/kalamine); arrangements re-encoded",
+			"the repository's own Kalamine builds of earlier Ergopti versions ({ergoptia}/old/kalamine); arrangements re-encoded",
 		licence_id: 'MIT',
 		reencoded: true
 	}

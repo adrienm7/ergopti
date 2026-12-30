@@ -69,9 +69,7 @@ const DECLARED_ABSENT = {
 // matrix and the macOS coverage test): the structure plan moves adapters out
 // of adapters/ into the feature they serve, often under another name, and
 // these paths follow each move.
-const ADAPTERS = JSON.parse(
-	fs.readFileSync(appPath('_shared/core/ports/adapters.json'), 'utf8')
-).adapters;
+const ADAPTERS = require('#paths').readData(appPath('_shared/core/ports/adapters.json')).adapters;
 
 const errors = [];
 

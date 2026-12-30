@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const Gate = require('../ci/security/download-sites.cjs');
 
-const raw = JSON.parse(fs.readFileSync(Gate.POLICY_PATH, 'utf8'));
+const raw = repoPaths.readData(Gate.POLICY_PATH);
 const policy = Gate.validatePolicy(raw);
 
 // 1. The checkout passes: every download site is registered and guarded.

@@ -54,9 +54,7 @@ const EXPECT_KEYS = new Set([
 	'reads'
 ]);
 
-const ledger = JSON.parse(
-	fs.readFileSync(path.join(CORPUS, 'contract_conversion_ledger.json'), 'utf8')
-);
+const ledger = require('#paths').readData(path.join(CORPUS, 'contract_conversion_ledger.json'));
 let checked = 0;
 
 /** Vector ids and schema checks of one family, by corpus shape. */

@@ -175,7 +175,7 @@ for (const file of ['features', repoPaths.rel('ergoptia.docs', 'feature-inventor
 
 // Behavioral declarations are independent of configuration paths. Changes to
 // either source must reach its own projections without silently changing the other.
-const behaviorCatalogue = JSON.parse(fs.readFileSync(path.join(ROOT, CATALOGUE), 'utf8'));
+const behaviorCatalogue = repoPaths.readData(path.join(ROOT, CATALOGUE));
 const behaviorRows = projectBehaviors(behaviorCatalogue, ROOT, inventoryLocales);
 const behaviorOutputs = ['behaviors', repoPaths.rel('ergoptia.docs', 'behavior-inventory.md')];
 for (const file of behaviorOutputs)

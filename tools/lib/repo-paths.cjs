@@ -109,6 +109,43 @@ function expand(template) {
 	return template.replace(/\{([\w.]+)\}/g, (_, id) => rel(id));
 }
 
+/** An id a text starts with, or one that a folder follows further on. */
+const DATA_PATH = /^\{[a-z][\w.]*\}(?=\/|$)|\{[a-z][\w.]*\}(?=\/)/g;
+
+/**
+ * Expands the ids of a data document, in every text and every key: an unknown id is
+ * refused, and a pattern such as `a{2}` or a `{word}` alone in a sentence is no path.
+ * @param {*} value A parsed document.
+ * @returns {*} The same document with its paths.
+ */
+function expandData(value) {
+	if (typeof value === 'string') return value.replace(DATA_PATH, expand);
+	if (Array.isArray(value)) return value.map(expandData);
+	if (value === null || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, child]) => [expandData(key), expandData(child)])
+	);
+}
+
+/**
+ * Writes a path by the deepest id that holds it, the inverse of expand.
+ * @param {string} target Repository-relative POSIX path.
+ * @returns {string} e.g. "{ergoptia.windows}/tests"; the path itself when no id holds it.
+ */
+function toTemplate(target) {
+	const [id] = Object.keys(ids)
+		.filter((each) => target === ids[each] || target.startsWith(`${ids[each]}/`))
+		.sort((a, b) => ids[b].length - ids[a].length);
+	return id ? `{${id}}${target.slice(ids[id].length)}` : target;
+}
+
+/**
+ * Reads a JSON file whose paths are written by id.
+ * @param {string} file Absolute path.
+ * @returns {*} The document, with repository-relative paths.
+ */
+const readData = (file) => expandData(JSON.parse(fs.readFileSync(file, 'utf8')));
+
 /**
  * Every former path of a manifest with the current place of its id, longest first.
  * @param {object} source A paths manifest.
@@ -165,6 +202,9 @@ module.exports = Object.freeze({
 	rel,
 	abs,
 	expand,
+	expandData,
+	readData,
+	toTemplate,
 	currentPath,
 	formerPaths,
 	findRepoRoot,

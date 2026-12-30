@@ -227,7 +227,7 @@ for (const abs of walk(DRIVER)) {
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const TIMER_LITERAL_BASELINE = path.join(__dirname, 'timer-literal-baseline.json');
 const TIMER_LITERAL_COMMENT =
-	'Timer and sleep calls per file that carry a non-zero numeric delay (tools/test/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.';
+	'Timer and sleep calls per file that carry a non-zero numeric delay ({tools.test}/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.';
 const MIN_LITERAL_SCAN_FILES = 1000;
 const LITERAL_SKIPPED_DIRECTORIES = new Set([
 	'node_modules',

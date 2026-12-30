@@ -92,9 +92,12 @@ helpers.describe("meta: port-adapter coverage", function()
 	local table_fh = assert(io.open(shared_ports .. "/adapters.json", "r"), "adapters.json is unreadable")
 	local adapters = require("core.text.engine.json").decode(table_fh:read("a")).adapters
 	table_fh:close()
+	local path_ids = require("core.text.engine.repo_paths").ids
 	local function adapter_path(port, driver)
 		local homes = adapters[port]
 		local rel = homes and homes[driver]
+		-- An id the manifest lacks must stop the test, not name a missing file.
+		rel = rel and rel:gsub("^{([%w_.]+)}", function(id) return assert(path_ids[id], "unknown path id " .. id) end)
 		return rel and (REPO_ROOT .. "/" .. rel) or ("(no " .. driver .. " entry in adapters.json)")
 	end
 

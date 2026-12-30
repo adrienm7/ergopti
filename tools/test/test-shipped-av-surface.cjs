@@ -21,7 +21,7 @@ const path = require('node:path');
 const Gate = require('../ci/security/shipped-av-surface.cjs');
 const { shared } = require('../lib/paths.cjs');
 
-const policy = Gate.validatePolicy(JSON.parse(fs.readFileSync(Gate.POLICY_PATH, 'utf8')));
+const policy = Gate.validatePolicy(require('#paths').readData(Gate.POLICY_PATH));
 const rule = (id) => policy.rules.find((candidate) => candidate.id === id);
 
 /** The errors of one fixture file against the whole policy. */

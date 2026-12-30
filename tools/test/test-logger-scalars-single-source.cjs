@@ -697,7 +697,9 @@ function vocabularyViolations(hits, enums, baseline) {
 
 {
 	const contracts = JSON.parse(read('_shared/core/ports/contracts.json'));
-	const vocabulary = JSON.parse(read('_shared/core/logger/data/vocabulary.json'));
+	const vocabulary = require('#paths').expandData(
+		JSON.parse(read('_shared/core/logger/data/vocabulary.json'))
+	);
 	const enums = contracts.enums || {};
 	for (const kind of LogVocabulary.KINDS) {
 		if (JSON.stringify(enums[kind]) !== JSON.stringify(vocabulary[kind]))
@@ -733,19 +735,19 @@ function vocabularyViolations(hits, enums, baseline) {
 		errors.push(
 			`the vocabulary scan found only ${hits.length} literal(s); the scanner stopped matching`
 		);
-	let baseline = JSON.parse(fs.readFileSync(FREE_FORM_BASELINE, 'utf8'));
+	let baseline = require('#paths').readData(FREE_FORM_BASELINE);
 	if (process.argv.includes('--shrink')) {
 		const { free } = vocabularyViolations(hits, enums, baseline);
 		for (const kind of FREE_FORM_KINDS) {
 			const lowered = {};
 			for (const file of Object.keys(baseline[kind] || {}).sort()) {
 				const n = Math.min(free[kind][file] || 0, baseline[kind][file]);
-				if (n > 0) lowered[file] = n;
+				if (n > 0) lowered[require('#paths').toTemplate(file)] = n;
 			}
 			baseline[kind] = lowered;
 		}
 		fs.writeFileSync(FREE_FORM_BASELINE, JSON.stringify(baseline, null, '\t') + '\n', 'utf8');
-		baseline = JSON.parse(fs.readFileSync(FREE_FORM_BASELINE, 'utf8'));
+		baseline = require('#paths').readData(FREE_FORM_BASELINE);
 	}
 	const { unknown, grown, stale } = vocabularyViolations(hits, enums, baseline);
 	for (const u of unknown)

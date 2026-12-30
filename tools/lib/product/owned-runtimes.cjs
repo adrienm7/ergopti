@@ -110,7 +110,7 @@ function validate(data) {
  * @returns {object}
  */
 function load() {
-	return validate(JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')));
+	return validate(repoPaths.readData(DATA_PATH));
 }
 
 /**

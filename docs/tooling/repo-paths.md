@@ -58,10 +58,27 @@ node tools/maintainer/derive-repo-paths.cjs --report=left.json     # what is lef
 ```
 
 A second run changes nothing. It leaves what it cannot decide with its reason:
-data whose reader must expand the ids first, a script that does not load its
-reader, a former path, a climb from another start than the file. A line marked
-`move-folder: history` keeps its path. Format the files after it, then lower the
-baseline.
+data whose reader must expand the ids first, a driver script that does not load
+its reader (a shell or PowerShell tool gets the line that loads it), a former
+path, a climb from another start than the file. Format the files after it, then
+lower the baseline.
+
+### Paths in data
+
+A data file writes `{tools.test}/x.cjs`, and its reader expands it:
+`repoPaths.readData(file)` in Node, `Expand-RepoPath` in PowerShell, the `ids`
+table in Lua and AutoHotkey. Then add the file to `EXPANDED` in
+`tools/lib/path-literals/data.cjs`, and the codemod converts it. A tool that
+writes such a file writes the ids too (`repoPaths.toTemplate`). A `description`,
+or a key that starts with `$` or `_`, is read by people only and needs no reader.
+
+### Paths kept as written
+
+A path that states a fact (the source a capture was taken from, the command of a
+receipt, a path at a named commit) is not a reference: neither the ratchet nor a
+move touches it. A source marks the line `move-folder: history`; a data file is
+declared in `tools/lib/path-literals/history.cjs`, by field when its other fields
+are references, with the reason. A declaration that hides no path fails its test.
 
 ## Moving a folder
 

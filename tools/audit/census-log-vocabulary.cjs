@@ -58,7 +58,7 @@ function driverOf(file) {
  * @returns {object} The data written to OUTPUT.
  */
 function census(root = ROOT, scanTree = Scan.scanTree) {
-	const vocabulary = JSON.parse(fs.readFileSync(path.join(root, VOCABULARY), 'utf8'));
+	const vocabulary = require('../lib/repo-paths.cjs').readData(path.join(root, VOCABULARY));
 	const { hits, missingFormatters } = scanTree(root, {
 		generated: new Set(allOutputs()),
 		formatters: vocabulary.evidence_record_formatters

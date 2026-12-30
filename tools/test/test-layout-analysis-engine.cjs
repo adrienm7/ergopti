@@ -2523,7 +2523,7 @@ let goldenGap = 0;
 if (UPDATE_GOLDEN) {
 	const golden = {
 		_description:
-			'Every metric of every library layout on both French corpora, on the default keyboard, and of the layouts with a thumb letter on the board of thumb_board (thumb_layouts), as analyse() gives them (tools/test/test-layout-analysis-engine.cjs, section 9): a speed-up of the engine must leave them unchanged. Values follow the order of metrics. Recorded again with node tools/test/test-layout-analysis-engine.cjs --update-golden only when a definition, a layout or a corpus changes on purpose.',
+			'Every metric of every library layout on both French corpora, on the default keyboard, and of the layouts with a thumb letter on the board of thumb_board (thumb_layouts), as analyse() gives them ({tools.test}/test-layout-analysis-engine.cjs, section 9): a speed-up of the engine must leave them unchanged. Values follow the order of metrics. Recorded again with node {tools.test}/test-layout-analysis-engine.cjs --update-golden only when a definition, a layout or a corpus changes on purpose.',
 		metrics: metricIds,
 		corpora: measured,
 		thumb_board: THUMB_GOLDEN_BOARD,

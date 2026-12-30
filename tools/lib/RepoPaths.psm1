@@ -5,8 +5,8 @@
 # DESCRIPTION:
 # Get-RepoRoot walks up to the folder holding manifest/paths.json; Get-RepoPath
 # resolves a root or anchor id of that manifest to an absolute path and
-# Get-RepoRel to its repository-relative POSIX path. Build
-# scripts call these instead of counting ..\ hops or spelling a folder.
+# Get-RepoRel to its repository-relative POSIX path; Expand-RepoPath does so for
+# a path a data file writes by id. Build scripts call these instead of counting ..\ hops or spelling a folder.
 # ==============================================================================
 
 Set-StrictMode -Version Latest
@@ -55,4 +55,12 @@ function Get-RepoRel {
 	return ((@(Resolve-RepoRel -Root $root -Id $Id) + $Child) -join '/')
 }
 
-Export-ModuleMember -Function Get-RepoRoot, Get-RepoPath, Get-RepoRel
+# A path a data file writes by id, "{ergoptia.windows}/vendor/x.dll", as Get-RepoRel gives it.
+function Expand-RepoPath {
+	param([Parameter(Mandatory)][string]$Path, [string]$Start = $PSScriptRoot)
+	if ($Path -notmatch '^\{([\w.]+)\}(.*)$') { return $Path }
+	$rest = $Matches[2]
+	return (Get-RepoRel -Id $Matches[1] -Start $Start) + $rest
+}
+
+Export-ModuleMember -Function Get-RepoRoot, Get-RepoPath, Get-RepoRel, Expand-RepoPath

@@ -62,7 +62,7 @@ function check(name, body) {
 	console.log(`PASS ${name}`);
 }
 
-const { vectors } = JSON.parse(fs.readFileSync(VECTORS, 'utf8'));
+const { vectors } = require('#paths').readData(VECTORS);
 const describe = analyse(['--repo', ROOT, '--describe']);
 assert.equal(describe.status, 0, describe.stderr);
 const described = JSON.parse(describe.stdout);

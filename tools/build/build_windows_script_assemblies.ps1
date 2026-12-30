@@ -31,8 +31,9 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$SourceDir = Join-Path $RepoRoot "apps\ergoptia\src\windows\platform\script_native\script_assemblies"
+Import-Module (Join-Path $PSScriptRoot "..\lib\RepoPaths.psm1")
+$RepoRoot = Get-RepoRoot
+$SourceDir = Get-RepoPath -Id "ergoptia.windows" -Child "platform\script_native\script_assemblies"
 $Manifest = Get-Content -LiteralPath (Join-Path $SourceDir "assemblies.json") -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($Manifest.schema -ne 1 -or @($Manifest.assemblies).Count -eq 0) { throw "assemblies.json must declare schema 1 and assemblies." }
 
@@ -43,7 +44,7 @@ $PowerShell = Join-Path $env:WINDIR "System32\WindowsPowerShell\v1.0\powershell.
 
 $Builds = foreach ($Entry in $Manifest.assemblies) {
 	$Source = Join-Path $SourceDir $Entry.source
-	$Output = Join-Path $RepoRoot ($Entry.output -replace "/", "\")
+	$Output = Join-Path $RepoRoot ((Expand-RepoPath $Entry.output) -replace "/", "\")
 	$References = @("mscorlib.dll") + @($Entry.references) | ForEach-Object { Join-Path $FrameworkDir ($_ -replace "/", "\") }
 	foreach ($Path in @($Source) + $References) {
 		if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "A script assembly build input is missing: $Path." }

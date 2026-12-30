@@ -209,7 +209,7 @@ function readRepo(file) {
 
 /** Runs the gate on this checkout; exits 1 on any violation. */
 function main() {
-	const policy = validatePolicy(JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')));
+	const policy = validatePolicy(require('../../lib/repo-paths.cjs').readData(POLICY_PATH));
 	const { errors, found } = check(policy, listSources(), readRepo);
 	if (process.argv.includes('--list')) {
 		for (const [file, counts] of Object.entries(found)) console.log(file, JSON.stringify(counts));

@@ -35,7 +35,7 @@ const LAUNCHER = 'apps/ergoptia/src/macos/launcher';
 const GENERATED = `${LAUNCHER}/Sources/ErgoptiPlus/LauncherTimings.generated.swift`;
 const BASELINE = path.join(__dirname, 'launcher-sleep-literal-baseline.json');
 const BASELINE_COMMENT =
-	'Launcher Swift files whose sleeps still spell a duration literal (tools/test/test-launcher-sleep-registry.cjs). Counts may only go down; lower them with --shrink.';
+	'Launcher Swift files whose sleeps still spell a duration literal ({tools.test}/test-launcher-sleep-registry.cjs). Counts may only go down; lower them with --shrink.';
 const MIN_SWIFT_FILES = 100;
 
 const SLEEP_CALL = /\b(?:usleep|sleep|Thread\.sleep|Task\.sleep)\(/g;
