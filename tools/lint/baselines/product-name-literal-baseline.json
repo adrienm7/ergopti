@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2263,
-		"total": 10586,
-		"app": 10021,
+		"files": 2254,
+		"total": 10406,
+		"app": 9841,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -1637,20 +1637,11 @@
 		"apps/ergoptia/src/macos/tests/support/keystats/absent_ledger_file_system.lua": {
 			"lab": 3
 		},
-		"apps/ergoptia/src/macos/tests/support/keystats/cold_rollover_context_process.lua": {
-			"app": 3
-		},
 		"apps/ergoptia/src/macos/tests/support/keystats/historical_rollover_context_campaign.py": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/tests/support/keystats/ledger_native_process.lua": {
-			"app": 4
-		},
 		"apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge_probe.lua": {
 			"app": 2
-		},
-		"apps/ergoptia/src/macos/tests/support/keystats/rollover_marker_process.lua": {
-			"app": 3
 		},
 		"apps/ergoptia/src/macos/tests/support/lease_controller_fixture.lua": {
 			"app": 2
@@ -3713,18 +3704,6 @@
 		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_native_partial_io.lua": {
 			"app": 3
 		},
-		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_legacy_replay.lua": {
-			"app": 2
-		},
-		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_marker_recovery.lua": {
-			"app": 2
-		},
-		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_settlement_restart.lua": {
-			"app": 2
-		},
-		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_llm_predictions_failure.lua": {
-			"app": 3
-		},
 		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_raw_json_failure.lua": {
 			"app": 3
 		},
@@ -4385,7 +4364,7 @@
 			"app": 5
 		},
 		"tools/codegen/settings/codegen-platform-parity.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/dev/ahk/bench-ahk-parse.cjs": {
 			"app": 2
@@ -5202,9 +5181,6 @@
 		"tools/test/run-linux-updater-archive-native.cjs": {
 			"app": 1
 		},
-		"tools/test/run-linux-updater-temp-native.cjs": {
-			"app": 12
-		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"app": 1
 		},
@@ -5437,7 +5413,7 @@
 			"reverse_dns": 1
 		},
 		"tools/test/test-bash-resolution.cjs": {
-			"app": 15
+			"app": 2
 		},
 		"tools/test/test-bench-ahk-startup-paths.cjs": {
 			"app": 1
@@ -5476,7 +5452,7 @@
 			"app": 2
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
-			"app": 42
+			"app": 20
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
 			"app": 43
@@ -5993,7 +5969,7 @@
 			"app": 3
 		},
 		"tools/test/test-linux-runtime-native-registration.cjs": {
-			"app": 22
+			"app": 1
 		},
 		"tools/test/test-linux-shared-path-resolver.cjs": {
 			"app": 1
@@ -6104,7 +6080,7 @@
 			"app": 1
 		},
 		"tools/test/test-macos-dev-app-script.cjs": {
-			"app": 14
+			"app": 10
 		},
 		"tools/test/test-macos-dev-native-receiver.cjs": {
 			"app": 8
@@ -6113,7 +6089,7 @@
 			"app": 4
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
-			"app": 29,
+			"app": 17,
 			"reverse_dns": 1
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
@@ -6139,7 +6115,7 @@
 			"app": 13
 		},
 		"tools/test/test-macos-native-selectors.cjs": {
-			"app": 44
+			"app": 17
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
 			"app": 33
@@ -6254,7 +6230,7 @@
 			"app": 1
 		},
 		"tools/test/test-menu-manifest.cjs": {
-			"app": 48
+			"app": 30
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
 			"app": 1,
@@ -6773,9 +6749,6 @@
 		},
 		"tools/test/test-verify-change-ahk-registration.cjs": {
 			"app": 1
-		},
-		"tools/test/test-verify-change-full-plan.cjs": {
-			"app": 31
 		},
 		"tools/test/test-verify-change-git-paths.cjs": {
 			"app": 2

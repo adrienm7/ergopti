@@ -40,7 +40,7 @@ const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { rel: repoRel } = require('#paths');
+const { REPO_ROOT: ROOT, rel: repoRel, expand: repoPath, abs: repoAbs } = require('#paths');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const {
@@ -50,11 +50,13 @@ const {
 	spawnBashScript
 } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TOOLS = path.join(ROOT, 'tools');
-const RESOLVERS = new Set(['tools/lib/host/git-bash.cjs', 'tools/lib/host/git_bash.py']);
+const TOOLS = repoAbs('tools');
+const RESOLVERS = new Set([
+	repoPath('{tools.lib}/host/git-bash.cjs'),
+	repoPath('{tools.lib}/host/git_bash.py')
+]);
 // This guard's own fixtures spell every rejected shape on purpose.
-const SELF = 'tools/test/test-bash-resolution.cjs';
+const SELF = repoPath('{tools.test}/test-bash-resolution.cjs');
 // The resolver's own test plants a fake Git for Windows, so it names the program.
 const RESOLVER_TEST = `${path.posix.dirname(SELF)}/test-lib-git-bash.cjs`;
 
@@ -153,18 +155,18 @@ function spawnsBareShell(text, pattern) {
 }
 
 const COMMAND_LINE_CASES = [
-	['bash tools/build/build-linux-driver.sh --skip-smoke', true],
-	["cd apps/ergoptia/src/linux && bash -c 'luajit tests/run.lua' --", true],
-	['sh ./tools/dev/install.sh', true],
-	['node ./tools/lib/host/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
-	['node ./tools/test/run-linux-lua.cjs tests/run.lua', false],
-	['shx rm -rf build && node ./tools/x.cjs', false]
-];
+	['bash {tools.build}/build-linux-driver.sh --skip-smoke', true],
+	["cd {ergoptia.linux} && bash -c 'luajit tests/run.lua' --", true],
+	['sh ./{tools}/dev/install.sh', true],
+	['node ./{tools.lib}/host/git-bash.cjs {tools.build}/build-linux-driver.sh --skip-smoke', false],
+	['node ./{tools.test}/run-linux-lua.cjs tests/run.lua', false],
+	['shx rm -rf build && node ./{tools}/x.cjs', false]
+].map(([line, isBare]) => [repoPath(line), isBare]);
 const JS_SPAWN_CASES = [
 	["spawnSync('bash', ['-c', 'true'])", true],
 	['spawn("sh", ["-c", "true"])', true],
 	["execFileSync('bash', [script])", true],
-	["execSync('bash tools/build/build-linux-driver.sh --skip-smoke')", true],
+	[repoPath("execSync('bash {tools.build}/build-linux-driver.sh --skip-smoke')"), true],
 	['exec(`cd ${dir} && bash x.sh`, done)', true],
 	["spawnSync('sh -c true', { shell: true })", true],
 	["spawnSync(bashExecutable(), ['-c', 'true'])", false],
@@ -256,11 +258,11 @@ for (const file of scanned) {
 	}
 	if (spawnsBareShell(text, JS_SPAWN_ARGUMENT))
 		errors.push(
-			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from tools/lib/host/git-bash.cjs`
+			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from ${repoPath('{tools.lib}')}/host/git-bash.cjs`
 		);
 	if (BASH_EXE.test(text))
 		errors.push(
-			`${file}: names a bash executable itself, a second resolver; use tools/lib/host/git-bash.cjs`
+			`${file}: names a bash executable itself, a second resolver; use ${repoPath('{tools.lib}')}/host/git-bash.cjs`
 		);
 	if (JS_CONSUMER.test(text)) jsConsumers++;
 }
@@ -280,7 +282,7 @@ for (const [name, commandLine] of npmScripts) {
 	if (runsBareShell(commandLine))
 		errors.push(
 			`package.json "${name}": starts a bare "bash"/"sh" through npm's shell, WSL's from PowerShell; ` +
-				'start a bash script with node ./tools/lib/host/git-bash.cjs, or spawn the program from a node script'
+				'start a bash script with node git-bash.cjs, or spawn the program from a node script'
 		);
 }
 
@@ -290,7 +292,7 @@ if (scanned.length < MIN_SCANNED)
 	errors.push(`scanned only ${scanned.length} tools/ file(s) (floor ${MIN_SCANNED})`);
 if (jsConsumers < MIN_JS_CONSUMERS) {
 	errors.push(
-		`only ${jsConsumers} script(s) use tools/lib/host/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
+		`only ${jsConsumers} script(s) use ${repoPath('{tools.lib}')}/host/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
 	);
 }
 if (pyConsumers < MIN_PY_CONSUMERS) {
@@ -494,20 +496,20 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 				path.join(checkout, repoRel('packages'))
 			);
 			for (const name of ['linux', 'macos']) {
-				const driver = path.join(checkout, 'apps/ergoptia/src', name);
+				const driver = path.join(checkout, repoPath('{ergoptia}/src'), name);
 				fs.mkdirSync(driver, { recursive: true });
-				for (const entry of fs.readdirSync(path.join(ROOT, 'apps/ergoptia/src', name), {
+				for (const entry of fs.readdirSync(repoAbs('ergoptia', 'src', name), {
 					withFileTypes: true
 				})) {
-					const source = path.join(ROOT, 'apps/ergoptia/src', name, entry.name);
+					const source = repoAbs('ergoptia', 'src', name, entry.name);
 					const target = path.join(driver, entry.name);
 					if (entry.name === 'tests') fs.cpSync(source, target, { recursive: true });
 					else fs.symlinkSync(source, target);
 				}
 			}
 			fs.symlinkSync(
-				path.join(ROOT, 'apps/ergoptia/src/common'),
-				path.join(checkout, 'apps/ergoptia/src/common')
+				repoAbs('ergoptia.shared'),
+				path.join(checkout, repoPath('{ergoptia.shared}'))
 			);
 			const tools = path.join(checkout, 'tools');
 			fs.mkdirSync(path.join(tools, 'test'), { recursive: true });
@@ -546,7 +548,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 							'tests/run.lua',
 							'--only=tests.unit.core.text.text_and_paths.paths.test_native_path'
 						],
-						cwd: path.join(checkout, 'apps/ergoptia/src/macos'),
+						cwd: path.join(checkout, repoPath('{ergoptia.macos}')),
 						count: 5,
 						marker: /ok   posix-backslash-separator-owner/,
 						env: isolated ? withoutMac : process.env
@@ -604,7 +606,7 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 					);
 				}
 			}
-			const e2eDriver = path.join(checkout, 'apps/ergoptia/src/macos');
+			const e2eDriver = path.join(checkout, repoPath('{ergoptia.macos}'));
 			for (const mode of ['ambient', 'without-lfs', 'without-sdk']) {
 				const isolated = mode === 'without-lfs';
 				const plain = mode === 'without-sdk';
@@ -731,8 +733,8 @@ end
 				'-e',
 				withoutSdkSource,
 				'-',
-				path.join(ROOT, 'apps/ergoptia/src/macos/tests/e2e/run_e2e.lua'),
-				path.join(ROOT, 'apps/ergoptia/src/macos')
+				repoAbs('ergoptia.macos', 'tests/e2e/run_e2e.lua'),
+				repoAbs('ergoptia.macos')
 			],
 			{
 				input: bootstrapFailureSource,
@@ -805,10 +807,10 @@ io.write("CENSUS_HIDDEN_ACCEPTED\n")
 				'-e',
 				withoutLfsSource,
 				'-',
-				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/core/hotpath_segments_contract.lua'),
+				repoAbs('ergoptia.shared', 'tests/lua/core/hotpath_segments_contract.lua'),
 				censusRoot,
-				path.join(ROOT, 'apps/ergoptia/src/common/core/timing/data/constants.toml'),
-				path.join(ROOT, 'apps/ergoptia/src/common')
+				repoAbs('ergoptia.shared', 'core/timing/data/constants.toml'),
+				repoAbs('ergoptia.shared')
 			],
 			{ input: censusSource, env: withoutMac, cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
@@ -859,8 +861,8 @@ io.write("NATIVE_TEMP_ALLOCATION_RETIRED\n")
 					'-e',
 					withoutLfsSource,
 					'-',
-					path.join(ROOT, 'apps/ergoptia/src/macos'),
-					path.join(ROOT, 'apps/ergoptia/src/common'),
+					repoAbs('ergoptia.macos'),
+					repoAbs('ergoptia.shared'),
 					expected
 				],
 				{

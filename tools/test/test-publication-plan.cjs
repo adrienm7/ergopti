@@ -3,6 +3,7 @@
 /** Exercises retained publication authority without native jobs or publication. */
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
@@ -316,6 +317,7 @@ try {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
 
+const PLANNER = repoPath('node {tools.ci}/release/publication-plan.cjs');
 /**
  * Requires the actual scheduler and artifact channels before trusting a plan:
  * ci.yml validates and calls Release once every lane finished; ci-release.yml
@@ -327,10 +329,7 @@ function validateWorkflow(workflow) {
 	const producer = jobs.validate.steps;
 	const createStep = producer.at(-2);
 	const upload = producer.at(-1);
-	assert.equal(
-		createStep.run,
-		'node tools/ci/release/publication-plan.cjs create ci-publication-plan.json'
-	);
+	assert.equal(createStep.run, `${PLANNER} create ci-publication-plan.json`);
 	const sources = {
 		release: 'meta',
 		version: 'meta',
@@ -369,7 +368,7 @@ function validateWorkflow(workflow) {
 	for (const lane of ['core', 'windows', 'macos', 'linux'])
 		assert.deepEqual(jobs[lane].needs, laneNeeds(lane));
 	const caller = jobs.publication;
-	assert.equal(caller.uses, './.github/workflows/ci-release.yml');
+	assert.equal(caller.uses, repoPath('./{github.workflows}/ci-release.yml'));
 	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(caller.if, 'always() && !cancelled()');
 	assert.deepEqual(caller.with, { os_lanes: selection, lane_results: '${{ toJSON(needs) }}' });
@@ -397,10 +396,7 @@ function validateWorkflow(workflow) {
 	assert.equal(receiveStep.id, 'plan');
 	assert.equal(receiveStep.env.CI_JOB_RESULTS, '${{ inputs.lane_results }}');
 	assert.equal(receiveStep.env.CI_OS_SELECTION, '${{ inputs.os_lanes }}');
-	assert.equal(
-		receiveStep.run,
-		'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
-	);
+	assert.equal(receiveStep.run, `${PLANNER} receive publication-plan/ci-publication-plan.json`);
 	// The planner's decisions stay in the plan; Release forwards the release fields.
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
@@ -430,7 +426,7 @@ function validateWorkflow(workflow) {
 		);
 }
 const readWorkflow = (file) =>
-	YAML.parse(readSpelled(path.resolve(__dirname, '../../.github/workflows', file)));
+	YAML.parse(readSpelled(path.resolve(repoAbs('github.workflows'), file)));
 const workflow = { root: readWorkflow('ci.yml'), release: readWorkflow('ci-release.yml') };
 validateWorkflow(workflow);
 checks++;

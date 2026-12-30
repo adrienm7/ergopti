@@ -19,11 +19,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 
-const ROOT = path.resolve(__dirname, '../..');
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
-const recipe = path.join(ROOT, 'tools/build/PKGBUILD');
+const recipe = repoAbs('tools.build', 'PKGBUILD');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-arch-package-'));
 const failures = [];
 function check(name, callback) {
@@ -47,7 +47,7 @@ try {
 	const build = path.join(scratch, 'build');
 	const assembled = spawnSync(
 		bashExecutable(),
-		[path.join(ROOT, 'tools/build/build-linux-driver.sh'), '--skip-smoke'],
+		[repoAbs('tools.build', 'build-linux-driver.sh'), '--skip-smoke'],
 		{
 			cwd: ROOT,
 			env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: build },
@@ -111,7 +111,7 @@ try {
 		fs.writeFileSync(path.join(prefix, relative), '');
 	}
 	fs.copyFileSync(
-		path.join(ROOT, 'tools/build/templates/linux-portable-runtime-env.sh'),
+		repoAbs('tools.build', 'templates/linux-portable-runtime-env.sh'),
 		path.join(build, 'linux/network-runtime-env.sh')
 	);
 	// The recipe with its application metadata filled, as the release renders
@@ -593,7 +593,7 @@ try {
 		// The release smoke builds in a bare archlinux container: makepkg must not
 		// demand the runtime depends of a package it only builds, and pacman -U
 		// must install them from the repositories, as a user's install does.
-		const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8');
+		const workflow = fs.readFileSync(repoAbs('github.workflows', 'ci-linux.yml'), 'utf8');
 		const step = (name) => {
 			const start = workflow.indexOf(`- name: ${name}`);
 			assert.ok(start >= 0, `missing workflow step: ${name}`);

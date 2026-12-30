@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Developer App Runner Tests
  * DESCRIPTION:
- * Runs the real tools/dev/run-app/run-macos-dev-app.sh from a fixture clone whose
+ * Runs the real {tools}/dev/run-app/run-macos-dev-app.sh from a fixture clone whose
  * build script, uname, pgrep, plutil, open, osascript, launchctl, ps and sleep
  * are recording shims. Proves it builds in developer source mode, opens only a
  * developer app recorded for this clone, stops a running ErgoptiPlus first
@@ -21,6 +21,7 @@ const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
@@ -29,13 +30,12 @@ const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const GUARDIAN_LABEL = require('../lib/product/identifiers.cjs').service_labels
 	.macos_remap_guardian;
 
-const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/run-app/run-macos-dev-app.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
+const SCRIPT = repoPath('{tools}/dev/run-app/run-macos-dev-app.sh');
+const IDENTIFIERS = repoPath('{ergoptia.shared}/core/text/data/identifiers.sh');
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
-	'tools/dev/field-report/field-report-paths.py',
-	'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml',
+	repoPath('{tools}/dev/field-report/field-report-paths.py'),
+	repoPath('{ergoptia.shared}/core/fs/data/paths/app_dirs.toml'),
 	// The folder name is the products manifest's (2026-12-16).
 	'manifest/products.json'
 ];
@@ -64,12 +64,12 @@ function fixture(name) {
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
 	plantPaths(clone);
-	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/macos'), { recursive: true });
-	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/macos/init.lua'), '-- driver\n');
-	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
+	fs.mkdirSync(path.join(clone, repoPath('{ergoptia.macos}')), { recursive: true });
+	fs.writeFileSync(path.join(clone, repoPath('{ergoptia.macos}/init.lua')), '-- driver\n');
+	fs.mkdirSync(path.join(clone, repoPath('{tools.build}')), { recursive: true });
 	// The real build records the clone root in Info.plist; the shim plist holds it raw.
 	fs.writeFileSync(
-		path.join(clone, 'tools/build/build_macos_app.sh'),
+		path.join(clone, repoPath('{tools.build}/build_macos_app.sh')),
 		`echo "build ERGOPTI_DEV_SOURCE=$ERGOPTI_DEV_SOURCE ERGOPTI_LAUNCHER_ARCHS=$ERGOPTI_LAUNCHER_ARCHS" >> "${log}"
 app="$(cd "$(dirname "$0")/../.." && pwd)/build/macos/Ergoptia.app"
 mkdir -p "$app/Contents"
@@ -77,7 +77,7 @@ printf '%s' "$(cd "$(dirname "$0")/../.." && pwd)" > "$app/Contents/Info.plist"\
 	);
 	// The catalogue stager records its call and answers the fixture's exit code.
 	fs.writeFileSync(
-		path.join(clone, 'tools/dev/run-app/stage-macos-dev-ollama-catalogue.py'),
+		path.join(clone, repoPath('{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py')),
 		`import os, sys\nopen(${JSON.stringify(log)}, "a").write("catalogue\\n")\nsys.exit(int(os.environ.get("FIXTURE_CATALOGUE_EXIT", "0")))\n`
 	);
 	fs.mkdirSync(home, { recursive: true });

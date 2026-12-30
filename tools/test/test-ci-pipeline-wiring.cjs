@@ -66,7 +66,7 @@
  *    before testing it (N5). Every assets-* upload fails on a missing file and
  *    outlives a next-day re-run, and release merges them into one folder. The
  *    asset list of the preflight is derived from the release notes by
- *    tools/test/test-release-notes-assets-are-uploaded.cjs.
+ *    {tools.test}/test-release-notes-assets-are-uploaded.cjs.
  * 7. Each rule is also run on a mutated copy of the real workflow, for every
  *    form a review used, and must report it: a rule that cannot fail is
  *    reported as broken.
@@ -74,6 +74,10 @@
  */
 
 'use strict';
+
+const repoPaths = require('../lib/repo-paths.cjs');
+const { expand: repoPath } = repoPaths;
+const { SITE_BUILD_REFUSALS, SITE_DEPLOY_REFUSALS } = require('./lib/ci-site-refusals.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -100,8 +104,9 @@ const YAML = require('yaml');
 const { commonGeneratorToolProblems } = require('./lib/common-job-tools.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
-const LEASE_SILENCE_NATIVE_BODY =
-	"    name: 'Native paired lease silence · ${{ matrix.architecture }}'\n    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: ${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node tools/test/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash tools/diagnostics/run_lease_silence_native.sh '${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-${{ github.sha }}-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            ${{ runner.temp }}/lease-silence-native/source.json\n            ${{ runner.temp }}/lease-silence-native/verdict.json\n            ${{ runner.temp }}/lease-silence-native/xctest.log\n            ${{ runner.temp }}/lease-silence-native/swift-status.txt\n            ${{ runner.temp }}/lease-silence-native/script-status.txt\n            ${{ runner.temp }}/lease-silence-native/capture-status.txt";
+const LEASE_SILENCE_NATIVE_BODY = repoPath(
+	"    name: 'Native paired lease silence · ${{ matrix.architecture }}'\n    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: ${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node {tools.test}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash {tools}/diagnostics/run_lease_silence_native.sh '${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-${{ github.sha }}-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            ${{ runner.temp }}/lease-silence-native/source.json\n            ${{ runner.temp }}/lease-silence-native/verdict.json\n            ${{ runner.temp }}/lease-silence-native/xctest.log\n            ${{ runner.temp }}/lease-silence-native/swift-status.txt\n            ${{ runner.temp }}/lease-silence-native/script-status.txt\n            ${{ runner.temp }}/lease-silence-native/capture-status.txt"
+);
 
 /** Builds a mutation seam from the actual retained step and independently fixed predicate. */
 function macConditionalPrefix(head, stage = null) {
@@ -137,7 +142,10 @@ function retainedManagedStep(original) {
 }
 function macConditionEntry(row) {
 	const [file, role, name, condition] = row;
-	if (file !== '.github/workflows/ci-macos.yml' || condition?.includes('steps.stage-admission'))
+	if (
+		file !== repoPath('{github.workflows}/ci-macos.yml') ||
+		condition?.includes('steps.stage-admission')
+	)
 		return row;
 	return [file, macRole.stage[role], name, macRole.condition(role, condition)];
 }
@@ -203,10 +211,10 @@ const manual = require('../ci/scope/manual-ci-lanes.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ENTRY = pipeline.ENTRY_REL;
-const COMMON_BOX = '.github/workflows/ci-common.yml';
-const MACOS_BOX = '.github/workflows/ci-macos.yml';
-const WINDOWS_BOX = '.github/workflows/ci-windows.yml';
-const LINUX_BOX = '.github/workflows/ci-linux.yml';
+const COMMON_BOX = repoPath('{github.workflows}/ci-common.yml');
+const MACOS_BOX = repoPath('{github.workflows}/ci-macos.yml');
+const WINDOWS_BOX = repoPath('{github.workflows}/ci-windows.yml');
+const LINUX_BOX = repoPath('{github.workflows}/ci-linux.yml');
 const BOXES = [MACOS_BOX, WINDOWS_BOX, LINUX_BOX];
 // GitHub renders a lane job as '<Lane> / <job name>': two levels, the lane
 // caller's name in ci.yml, then the job's own. A matrix job keeps the static
@@ -275,12 +283,11 @@ const LANE_JOB_NAMES = Object.freeze({
 });
 
 // Release verifies every lane against the persisted plan, then publishes.
-const RELEASE_BOX = '.github/workflows/ci-release.yml';
+const RELEASE_BOX = repoPath('{github.workflows}/ci-release.yml');
 const releaseJobsContract = require('./lib/ci-release-jobs.cjs');
 const { RELEASE_NEEDS, RELEASE_ONLY_JOBS, UPDATE_PROOF_BOX } = releaseJobsContract;
 // ci.yml's caller of RELEASE_BOX: it alone needs the lanes and grants write.
 const PUBLICATION = 'publication';
-const repoPaths = require('../lib/repo-paths.cjs');
 const { BESIDE, isBeside, liveCheckProblems } = require('./lib/ci-beside-jobs.cjs');
 // The run graph's single root: the repository-wide checks, then the release
 // plan every lane and release read.
@@ -333,7 +340,7 @@ const VALIDATE_SETUP = 'Prepare plan validation';
 const COMMON_FORMAT_CHECKS = [
 	[
 		'Check hotstring TOML files are sorted and formatted',
-		'python tools/format_toml.py --hotstrings --all --check'
+		repoPath('python {tools}/format_toml.py --hotstrings --all --check')
 	]
 ];
 // Then the plan: the clone is deepened only after every check, because
@@ -1328,9 +1335,9 @@ const STEP_CONDITIONS = [
 	].map((name) => [LINUX_BOX, 'install-linux', name, "env.INSTALL_KIND == 'update'"])
 ].map(macConditionEntry);
 // e2e-linux runs each harness under !cancelled(), so a red one hides no other;
-// tools/test/test-linux-ci-evidence.cjs pins which of its steps those are. The
+// {tools.test}/test-linux-ci-evidence.cjs pins which of its steps those are. The
 // job is a domain matrix: each harness condition also names its own row, as
-// tools/test/fixtures/linux-e2e-shards.json assigns it.
+// {tools.test}/fixtures/linux-e2e-shards.json assigns it.
 const HARNESS_JOB = 'e2e-linux';
 /** A Linux E2E condition narrowed to the step's own matrix row. */
 const linuxRow = (name, condition) =>
@@ -1576,7 +1583,9 @@ function commonPlanProblems(files) {
 					{ run: 'npm ci' },
 					{
 						name: 'Check formatting',
-						run: 'python3 -m pip install --disable-pip-version-check "ruff==$(node tools/lint/format.cjs --ruff-version)"\nnode tools/lint/format.cjs --check\n'
+						run: repoPath(
+							'python3 -m pip install --disable-pip-version-check "ruff==$(node {tools.lint}/format.cjs --ruff-version)"\nnode {tools.lint}/format.cjs --check\n'
+						)
 					},
 					{
 						name: 'Refuse AI assistant commit identities and attribution trailers',
@@ -1590,7 +1599,7 @@ function commonPlanProblems(files) {
 					{
 						name: 'Plan every canonical feature and additional suite',
 						id: 'plan',
-						run: 'set -euo pipefail\nnode tools/ci/scope/js-feature-matrix.cjs plan\n'
+						run: repoPath('set -euo pipefail\nnode {tools.ci}/scope/js-feature-matrix.cjs plan\n')
 					}
 				]
 			},
@@ -1625,7 +1634,7 @@ function commonPlanProblems(files) {
 				{
 					name: 'Admit the complete Common lot map',
 					id: 'common-lot',
-					run: 'node tools/ci/scope/js-feature-matrix.cjs select unit'
+					run: repoPath('node {tools.ci}/scope/js-feature-matrix.cjs select unit')
 				}
 			]
 		);
@@ -1648,7 +1657,7 @@ function commonPlanProblems(files) {
 				{
 					name: 'Admit the complete Common integration lot map',
 					id: 'common-lot',
-					run: 'node tools/ci/scope/js-feature-matrix.cjs select integration'
+					run: repoPath('node {tools.ci}/scope/js-feature-matrix.cjs select integration')
 				}
 			]
 		);
@@ -1685,7 +1694,7 @@ const LUA_TIMING_RETENTION = [
 		job: 'test-linux',
 		producer: 'Run the driver unit test suite',
 		after: 'Emit failed unit assertions from the unit log',
-		directory: 'apps/ergoptia/src/linux',
+		directory: repoPath('{ergoptia.linux}'),
 		step: 'Retain Linux Lua timing diagnostics',
 		// Only a module-group row runs the reporter; a distribution row keeps its raw log.
 		condition: '${{ !cancelled() && matrix.group }}',
@@ -1700,7 +1709,7 @@ const LUA_TIMING_RETENTION = [
 		job: 'test-hs',
 		producer: 'Run unit + meta tests',
 		after: 'Run unit + meta tests',
-		directory: 'apps/ergoptia/src/macos',
+		directory: repoPath('{ergoptia.macos}'),
 		step: 'Retain macOS Lua timing diagnostics',
 		condition: '${{ !cancelled() }}',
 		artifact:
@@ -1739,7 +1748,7 @@ function lotTransport(source, rel) {
 							matrix,
 							'e2e_metadata',
 							'Resolve exact E2E stage roles',
-							'node tools/ci/verdicts/macos-stage-roles.cjs plan e2e'
+							repoPath('node {tools.ci}/verdicts/macos-stage-roles.cjs plan e2e')
 						]),
 						...[
 							['launch', 'testbuild_matrix'],
@@ -1751,7 +1760,7 @@ function lotTransport(source, rel) {
 							matrix,
 							'testbuild_metadata',
 							'Resolve exact test-build stage roles',
-							'node tools/ci/verdicts/macos-stage-roles.cjs plan testbuild'
+							repoPath('node {tools.ci}/verdicts/macos-stage-roles.cjs plan testbuild')
 						])
 					]
 				: rel === COMMON_BOX
@@ -1763,7 +1772,7 @@ function lotTransport(source, rel) {
 								'site_matrix',
 								'site_metadata',
 								'Plan both production site targets',
-								'node tools/ci/scope/site-matrix.cjs plan'
+								repoPath('node {tools.ci}/scope/site-matrix.cjs plan')
 							],
 							[
 								'common-build',
@@ -1772,7 +1781,7 @@ function lotTransport(source, rel) {
 								'site_a11y_matrix',
 								'site_metadata',
 								'Admit the complete production site map',
-								'node tools/ci/scope/site-matrix.cjs admit'
+								repoPath('node {tools.ci}/scope/site-matrix.cjs admit')
 							],
 							[
 								'common-build',
@@ -1781,7 +1790,7 @@ function lotTransport(source, rel) {
 								'site_matrix',
 								'site_metadata',
 								'Admit the complete production site map',
-								'node tools/ci/scope/site-matrix.cjs admit'
+								repoPath('node {tools.ci}/scope/site-matrix.cjs admit')
 							]
 						]
 					: rel === LINUX_BOX
@@ -1793,7 +1802,7 @@ function lotTransport(source, rel) {
 									'install_matrix',
 									'install_metadata',
 									'Plan the authored installation lots of this run',
-									'node tools/ci/scope/linux-install-matrix.cjs'
+									repoPath('node {tools.ci}/scope/linux-install-matrix.cjs')
 								]
 							]
 						: [];
@@ -1866,7 +1875,7 @@ function lotTransport(source, rel) {
 						{
 							name: 'Admit the complete production site map',
 							id: 'site-plan',
-							run: 'node tools/ci/scope/site-matrix.cjs admit'
+							run: repoPath('node {tools.ci}/scope/site-matrix.cjs admit')
 						}
 					]
 				);
@@ -2007,7 +2016,7 @@ for (const [producer, consumer, stage, roleStep, role] of [
 		['wrong consumer', '  ' + consumer + ':\n', '  foreign-consumer:\n'],
 		[
 			'changed producer command',
-			'run: node tools/ci/verdicts/macos-stage-roles.cjs plan ' + stage + '\n',
+			repoPath('run: node {tools.ci}/verdicts/macos-stage-roles.cjs plan ') + stage + '\n',
 			'run: echo foreign-plan\n'
 		],
 		[
@@ -2100,7 +2109,7 @@ function rootProblems(files) {
 		upload = after.at(-1);
 	if (
 		pipeline.stepField(producer.body, 'run') !==
-		'node tools/ci/release/publication-plan.cjs create ci-publication-plan.json'
+		repoPath('node {tools.ci}/release/publication-plan.cjs create ci-publication-plan.json')
 	)
 		problems.push('Validate must persist its final source/run-bound plan.');
 	const uploadValue = YAML.parse('steps:\n' + upload.body).steps[0];
@@ -2477,7 +2486,9 @@ const COMMON_INPUTS = ['release', 'version', 'tag', 'prerelease', 'channel'];
 /** Keep production output custody separate from the existing source-rendering E2Es. */
 /** Pin the actual receipt pair consumer; a display-only final job cannot pass. */
 /** The union of every lot's timings: a declared check missing or run twice refuses. */
-const FEATURE_UNION = 'node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings';
+const FEATURE_UNION = repoPath(
+	'node {tools.ci}/verdicts/validate-js-feature-results.cjs feature-timings'
+);
 function commonVerdictProblems(source) {
 	const problems = [];
 	try {
@@ -2535,7 +2546,9 @@ function commonVerdictProblems(source) {
 				{
 					name: 'Require the site chain the plan decided',
 					env: { NEEDS: '${{ toJSON(needs) }}', CI_SITE: '${{ inputs.site }}' },
-					run: 'node tools/ci/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json'
+					run: repoPath(
+						'node {tools.ci}/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json'
+					)
 				},
 				{
 					name: 'Receive stable production browser proof',
@@ -2552,7 +2565,7 @@ function commonVerdictProblems(source) {
 				{
 					name: 'Require both exact Build and browser receipts',
 					if: site,
-					run: 'node tools/ci/verdicts/site-verdict.cjs verify site-proof'
+					run: repoPath('node {tools.ci}/verdicts/site-verdict.cjs verify site-proof')
 				}
 			]
 		});
@@ -2645,7 +2658,7 @@ function commonSiteProblems(source) {
 				{
 					name: 'Admit the complete production site map',
 					id: 'site-plan',
-					run: 'node tools/ci/scope/site-matrix.cjs admit'
+					run: repoPath('node {tools.ci}/scope/site-matrix.cjs admit')
 				},
 				'admit the whole source map before production'
 			);
@@ -2673,7 +2686,9 @@ function commonSiteProblems(source) {
 		command(
 			build,
 			'Build and seal production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- apps/site/src/web/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
+			repoPath(
+				'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- {site.cname} build/CNAME\nmv build "$bundle/site"\nnode {tools.ci}/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
+			)
 		);
 		same(
 			build.steps[5],
@@ -2701,7 +2716,7 @@ function commonSiteProblems(source) {
 			{
 				name: 'Install the accessibility scan browser',
 				'timeout-minutes': 30,
-				run: 'node tools/ci/runner/install-playwright.cjs chromium'
+				run: repoPath('node {tools.ci}/runner/install-playwright.cjs chromium')
 			},
 			'the scan browser engine'
 		);
@@ -2720,7 +2735,9 @@ function commonSiteProblems(source) {
 		command(
 			scan,
 			'Scan received production site accessibility — ${{ matrix.lot }}, ${{ matrix.shard }}',
-			'set -euo pipefail\nmkdir "$RUNNER_TEMP/site-a11y"\nnode tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"\n'
+			repoPath(
+				'set -euo pipefail\nmkdir "$RUNNER_TEMP/site-a11y"\nnode {tools.test}/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"\n'
+			)
 		);
 		same(
 			scan.steps[7],
@@ -2742,7 +2759,7 @@ function commonSiteProblems(source) {
 			{
 				name: 'Install production site browsers',
 				'timeout-minutes': 30,
-				run: 'node tools/ci/runner/install-playwright.cjs chromium webkit'
+				run: repoPath('node {tools.ci}/runner/install-playwright.cjs chromium webkit')
 			},
 			'both production browser engines'
 		);
@@ -2817,8 +2834,12 @@ function commonSiteProblems(source) {
 						name: 'Judge every accessibility shard of both sites',
 						run:
 							'set -euo pipefail\n' +
-							'node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" \'\'\n' +
-							'node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev\n'
+							repoPath(
+								'node {tools.test}/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" \'\'\n'
+							) +
+							repoPath(
+								'node {tools.test}/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev\n'
+							)
 					}
 				]
 			},
@@ -2971,7 +2992,9 @@ function siteDeploymentProblems(source) {
 				name: 'Admit exact completed producer',
 				id: 'admit',
 				env: { GH_TOKEN: '${{ github.token }}' },
-				run: 'node tools/ci/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"'
+				run: repoPath(
+					'node {tools.ci}/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"'
+				)
 			},
 			'actual metadata admission'
 		);
@@ -3024,7 +3047,7 @@ function siteDeploymentProblems(source) {
 			'preflight exact proof ID'
 		);
 		const verify = (admission) =>
-			'node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/' +
+			repoPath('node {tools.ci}/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/') +
 			admission +
 			'/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"';
 		same(
@@ -3115,10 +3138,12 @@ function siteDeploymentProblems(source) {
 			'dev) DEPLOY_DIR=dev; LABEL=ergopti.fr/dev/ ;;',
 			'*) exit 1 ;;',
 			'SITE="$RUNNER_TEMP/received-site/site"',
-			'cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"',
+			repoPath('cmp -- {site.cname} "$SITE/CNAME"'),
 			'if [[ "$SITE_TARGET" == main ]]; then',
 			'test ! -e "$SITE/dev"',
-			'node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"',
+			repoPath(
+				'node "$GITHUB_WORKSPACE/{tools.ci}/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"'
+			),
 			'GHP="$RUNNER_TEMP/gh-pages"',
 			'test ! -e "$GHP"',
 			'git worktree add -b gh-pages "$GHP" FETCH_HEAD',
@@ -3128,7 +3153,7 @@ function siteDeploymentProblems(source) {
 			'cp -r "$SITE"/. "$GHP"/',
 			'rm -rf "${GHP:?}/$DEPLOY_DIR"',
 			'cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"',
-			'cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"',
+			repoPath('cmp -- {site.cname} "$GHP/$DEPLOY_DIR/CNAME"'),
 			'touch "$GHP/.nojekyll"',
 			'git -C "$GHP" add -A',
 			'if git -C "$GHP" diff --cached --quiet; then',
@@ -3146,7 +3171,7 @@ function siteDeploymentProblems(source) {
 		)
 			errors.push('no source rebuild or default event identity fallback');
 		if (
-			publish.run.indexOf('cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"') >
+			publish.run.indexOf(repoPath('cmp -- {site.cname} "$SITE/CNAME"')) >
 			publish.run.indexOf('git config')
 		)
 			errors.push('domain before mutation');
@@ -3154,7 +3179,9 @@ function siteDeploymentProblems(source) {
 			errors.push('received main cannot overwrite dev');
 		if (
 			!publish.run.includes(
-				'node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\ngit -C "$GHP" push origin gh-pages'
+				repoPath(
+					'node "$GITHUB_WORKSPACE/{tools.ci}/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\ngit -C "$GHP" push origin gh-pages'
+				)
 			)
 		)
 			errors.push('current target tip immediately before push');
@@ -3163,214 +3190,6 @@ function siteDeploymentProblems(source) {
 	}
 	return errors;
 }
-
-const SITE_BUILD_REFUSALS = [
-	['missing production build', '  common-build:\n', '  foreign-build:\n'],
-	['missing production testbuild', '  common-testbuild:\n', '  foreign-testbuild:\n'],
-	['crossed Build dependency', '    needs: [common-site-plan]\n', '    needs: [common-verdict]\n'],
-	[
-		'Build waits for a browser suite again',
-		'    needs: [common-site-plan]\n',
-		'    needs: [common-site-plan, common-e2e]\n'
-	],
-	[
-		'crossed accessibility dependency',
-		"  common-site-a11y:\n    name: 'Install and launch'\n    needs: [common-build]\n",
-		"  common-site-a11y:\n    name: 'Install and launch'\n    needs: [common-e2e]\n"
-	],
-	[
-		'Testbuild after the accessibility shards again',
-		"  common-testbuild:\n    name: 'Install and launch'\n    needs: [common-build]\n",
-		"  common-testbuild:\n    name: 'Install and launch'\n    needs: [common-site-a11y]\n"
-	],
-	['missing accessibility judge', '  common-site-judge:\n', '  foreign-judge:\n'],
-	[
-		'judge before the browser tests',
-		'      - common-site-a11y\n      - common-testbuild\n      - common-site-geometry\n    runs-on',
-		'      - common-site-a11y\n    runs-on'
-	],
-	[
-		'skipped accessibility judge',
-		'      - name: Judge every accessibility shard of both sites\n',
-		'      - name: Judge every accessibility shard of both sites\n        if: false\n'
-	],
-	[
-		'unjudged accessibility shards',
-		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" \'\'\n',
-		'site-accessibility.playwright.cjs "$RUNNER_TEMP/site-a11y/main" \'\' --only=/\n'
-	],
-	[
-		'development shards judged as the stable site',
-		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev\n',
-		'site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" \'\'\n'
-	],
-	[
-		'foreign accessibility shards',
-		'          pattern: common-site-a11y-main-*\n',
-		'          pattern: common-site-a11y-*\n'
-	],
-	[
-		'unretained accessibility shard',
-		'          path: ${{ runner.temp }}/site-a11y/\n',
-		'          path: missing.json\n'
-	],
-	[
-		'one accessibility shard per lot',
-		'      SITE_A11Y_SHARD: ${{ matrix.shard }}\n',
-		'      SITE_A11Y_SHARD: pages-en\n'
-	],
-	[
-		'wrong scanned target',
-		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Scan',
-		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Scan'
-	],
-	[
-		'forgiven production build',
-		'  common-build:\n',
-		'  common-build:\n    continue-on-error: true\n'
-	],
-	[
-		'skipped production browser',
-		'      - name: Test received production site — ${{ matrix.lot }}\n',
-		'      - name: Test received production site — ${{ matrix.lot }}\n        if: false\n'
-	],
-	['unverified domain', '          cmp -- apps/site/src/web/static/CNAME build/CNAME\n', ''],
-	[
-		'unsealed output',
-		'          node tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n',
-		''
-	],
-	[
-		'hidden output omitted',
-		'          include-hidden-files: true\n',
-		'          include-hidden-files: false\n'
-	],
-	[
-		'Testbuild rebuild fallback',
-		'      - name: Test received production site — ${{ matrix.lot }}\n',
-		'      - run: npm run build\n\n      - name: Test received production site — ${{ matrix.lot }}\n'
-	],
-	[
-		'wrong downloaded target',
-		'          name: common-site-build-${{ env.ERGOPTI_SITE_TARGET }}\n          path: ${{ runner.temp }}/received-site\n\n      - name: Test received',
-		'          name: common-site-build-main\n          path: ${{ runner.temp }}/received-site\n\n      - name: Test received'
-	],
-	[
-		'missing browser proof',
-		'          path: ${{ runner.temp }}/site-proof/\n',
-		'          path: missing.json\n'
-	],
-	[
-		'false stable base',
-		'      BASE_PATH: ${{ fromJSON(needs.common-site-plan.outputs.site_metadata)[matrix.lot].base_path }}\n',
-		"      BASE_PATH: '/dev'\n"
-	]
-];
-const SITE_DEPLOY_REFUSALS = [
-	[
-		'steps.admit.outputs build_artifact_id must flatten the one exact admitted ID',
-		'          artifact-ids: ${{ steps.admit.outputs.build_artifact_id }}\n          merge-multiple: true\n',
-		'          artifact-ids: ${{ steps.admit.outputs.build_artifact_id }}\n'
-	],
-	[
-		'steps.admit.outputs testbuild_artifact_id must flatten the one exact admitted ID',
-		'          artifact-ids: ${{ steps.admit.outputs.testbuild_artifact_id }}\n          merge-multiple: true\n',
-		'          artifact-ids: ${{ steps.admit.outputs.testbuild_artifact_id }}\n'
-	],
-	[
-		'needs.preflight.outputs build_artifact_id must flatten the one exact admitted ID',
-		'          artifact-ids: ${{ needs.preflight.outputs.build_artifact_id }}\n          merge-multiple: true\n',
-		'          artifact-ids: ${{ needs.preflight.outputs.build_artifact_id }}\n'
-	],
-	[
-		'needs.preflight.outputs testbuild_artifact_id must flatten the one exact admitted ID',
-		'          artifact-ids: ${{ needs.preflight.outputs.testbuild_artifact_id }}\n          merge-multiple: true\n',
-		'          artifact-ids: ${{ needs.preflight.outputs.testbuild_artifact_id }}\n'
-	],
-	['main artifact overwrites dev', '              test ! -e "$SITE/dev"\n', ''],
-	[
-		'missing final source freshness',
-		'          node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\n',
-		''
-	],
-	[
-		'premature write permission',
-		'permissions:\n  contents: read\n',
-		'permissions:\n  contents: write\n'
-	],
-	['missing preflight edge', '    needs: [preflight]\n', '    needs: []\n'],
-	['forgiven preflight', '  preflight:\n', '  preflight:\n    continue-on-error: true\n'],
-	[
-		'run labelled with the default branch',
-		'  Deploy site (${{ github.event_name',
-		'  Deploy site (main ${{ github.event_name'
-	],
-	[
-		'receiver switched off',
-		" || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') }}\n",
-		' && false }}\n'
-	],
-	[
-		'receiver admits a failed main producer',
-		" && github.event.workflow_run.conclusion == 'success') }}\n",
-		') }}\n'
-	],
-	[
-		"dev's runs published by the tools of main",
-		'    branches: [main]\n',
-		'    branches: [main, dev]\n'
-	],
-	[
-		'publication job skipped on its own',
-		'    needs: [preflight]\n',
-		'    needs: [preflight]\n    if: false\n'
-	],
-	['domain-only changes excluded', '    branches: [main]\n', '    branches: [dev]\n'],
-	['missing exact manual identity', '      run_id:\n', '      latest:\n'],
-	[
-		'wrong source checkout',
-		'          ref: ${{ steps.admit.outputs.source_sha }}\n',
-		'          ref: main\n'
-	],
-	[
-		'wrong selected build ID',
-		'          artifact-ids: ${{ steps.admit.outputs.build_artifact_id }}\n',
-		'          artifact-ids: 1\n'
-	],
-	[
-		'wrong selected proof ID',
-		'          artifact-ids: ${{ needs.preflight.outputs.testbuild_artifact_id }}\n',
-		'          artifact-ids: 1\n'
-	],
-	[
-		'missing preflight verification',
-		'      - name: Verify tested bytes and source\n',
-		'      - name: Missing byte verification\n'
-	],
-	[
-		'missing publication verification',
-		'      - name: Verify tested bytes and source again\n',
-		'      - name: Missing repeated verification\n'
-	],
-	[
-		'root copy from source',
-		'              cp -r "$SITE"/. "$GHP"/\n',
-		'              cp -r build/. "$GHP"/\n'
-	],
-	[
-		'development overwrite root',
-		'              cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"\n',
-		'              cp -r "$SITE"/. "$GHP"/\n'
-	],
-	['main erases dev', "                     ! -name 'dev' \\\n", ''],
-	['missing root nojekyll', '          touch "$GHP/.nojekyll"\n', ''],
-	[
-		'missing copied domain check',
-		'          cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"\n',
-		''
-	],
-	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
-];
 
 function commonProblems(files) {
 	const problems = commonPlanProblems(files);
@@ -3386,7 +3205,7 @@ function commonProblems(files) {
 	const integration = byId.get('common-integration');
 	const browser = byId.get('common-e2e');
 	const studioBrowser = byId.get('common-e2e-studio');
-	if (!call || pipeline.field(call.body, 'uses') !== './.github/workflows/ci-common.yml')
+	if (!call || pipeline.field(call.body, 'uses') !== repoPath('./{github.workflows}/ci-common.yml'))
 		problems.push('core must call the exact reusable Common workflow');
 	if (
 		!call ||
@@ -3543,21 +3362,21 @@ function commonProblems(files) {
 	const plan = exactStep(
 		prepare,
 		'Plan every canonical feature and additional suite',
-		'set -euo pipefail\nnode tools/ci/scope/js-feature-matrix.cjs plan'
+		repoPath('set -euo pipefail\nnode {tools.ci}/scope/js-feature-matrix.cjs plan')
 	);
 	if (!plan || pipeline.stepField(plan, 'id') !== 'plan')
 		problems.push('Common matrix output must come from its actual plan step');
 	const selected = exactStep(
 		child,
 		'Admit the complete Common lot map',
-		'node tools/ci/scope/js-feature-matrix.cjs select unit'
+		repoPath('node {tools.ci}/scope/js-feature-matrix.cjs select unit')
 	);
 	if (!selected || pipeline.stepField(selected, 'id') !== 'common-lot')
 		problems.push('Common must admit the whole source-owned lot map before dispatch.');
 	const integrationSelected = exactStep(
 		integration,
 		'Admit the complete Common integration lot map',
-		'node tools/ci/scope/js-feature-matrix.cjs select integration'
+		repoPath('node {tools.ci}/scope/js-feature-matrix.cjs select integration')
 	);
 	if (!integrationSelected || pipeline.stepField(integrationSelected, 'id') !== 'common-lot')
 		problems.push('Common Integration must admit the whole source-owned lot map before dispatch.');
@@ -3597,7 +3416,10 @@ function commonProblems(files) {
 			problems.push(name + ' must acquire its exact source-bound evidence');
 	}
 	for (const [name, command] of [
-		['Install shared UI browsers', 'node tools/ci/runner/install-playwright.cjs chromium webkit'],
+		[
+			'Install shared UI browsers',
+			repoPath('node {tools.ci}/runner/install-playwright.cjs chromium webkit')
+		],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
 		['Test shared layout optimizer page', 'npm run test:browser:layout-optimizer'],
@@ -3616,7 +3438,10 @@ function commonProblems(files) {
 		exactStep(browser, name, command);
 	// The layout editor walk runs in its own job of the E2E column, once.
 	for (const [name, command] of [
-		['Install the layout editor browser', 'node tools/ci/runner/install-playwright.cjs chromium'],
+		[
+			'Install the layout editor browser',
+			repoPath('node {tools.ci}/runner/install-playwright.cjs chromium')
+		],
 		['Test shared layout editor page', 'npm run test:browser:layout-editor']
 	])
 		exactStep(studioBrowser, name, command);
@@ -3686,7 +3511,7 @@ for (const [label, from, to] of [
 	],
 	[
 		'Verdict omits actual receipt receiving',
-		'run: node tools/ci/verdicts/site-verdict.cjs verify site-proof',
+		repoPath('run: node {tools.ci}/verdicts/site-verdict.cjs verify site-proof'),
 		'run: echo passed'
 	],
 	[
@@ -3759,12 +3584,17 @@ mustCatch(
 	planReferenceProblems
 );
 for (const [what, file, from, to] of [
-	['missing Common workflow call', ENTRY, '    uses: ./.github/workflows/ci-common.yml\n', ''],
+	[
+		'missing Common workflow call',
+		ENTRY,
+		repoPath('    uses: ./{github.workflows}/ci-common.yml\n'),
+		''
+	],
 	[
 		'redirected Common workflow call',
 		ENTRY,
-		'./.github/workflows/ci-common.yml',
-		'./.github/workflows/foreign.yml'
+		repoPath('./{github.workflows}/ci-common.yml'),
+		repoPath('./{github.workflows}/foreign.yml')
 	],
 	[
 		'dropped Common plan input',
@@ -3840,8 +3670,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common substitutes matrix planner',
 		ENTRY,
-		'node tools/ci/scope/js-feature-matrix.cjs plan',
-		'node tools/ci/foreign-matrix.cjs'
+		repoPath('node {tools.ci}/scope/js-feature-matrix.cjs plan'),
+		repoPath('node {tools.ci}/foreign-matrix.cjs')
 	],
 	[
 		'Common drops planner identity',
@@ -3880,8 +3710,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common Integration admits a unit lot',
 		COMMON_BOX,
-		'        run: node tools/ci/scope/js-feature-matrix.cjs select integration\n',
-		'        run: node tools/ci/scope/js-feature-matrix.cjs select unit\n'
+		repoPath('        run: node {tools.ci}/scope/js-feature-matrix.cjs select integration\n'),
+		repoPath('        run: node {tools.ci}/scope/js-feature-matrix.cjs select unit\n')
 	],
 	[
 		'Common E2E waits for the unit lots again',
@@ -3922,7 +3752,7 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits qualified union consumer',
 		COMMON_BOX,
-		'node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings',
+		repoPath('node {tools.ci}/verdicts/validate-js-feature-results.cjs feature-timings'),
 		'echo skipped-union'
 	],
 	[
@@ -4228,12 +4058,12 @@ for (const role of [
 for (const [label, before, after] of [
 	[
 		'lease source runner wrong',
-		'tools/diagnostics/run_lease_silence_native.sh',
-		'tools/diagnostics/foreign_native.sh'
+		repoPath('{tools}/diagnostics/run_lease_silence_native.sh'),
+		repoPath('{tools}/diagnostics/foreign_native.sh')
 	],
 	[
 		'lease closed parser omitted',
-		'node tools/test/test-lease-silence-xctest-evidence.cjs',
+		repoPath('node {tools.test}/test-lease-silence-xctest-evidence.cjs'),
 		'echo omitted'
 	],
 	[
@@ -4621,8 +4451,8 @@ function permissionProblems(files) {
 // The independent benchmark also receives a repository token on every main push.
 // Include it here even though it is not called by the release workflow.
 const benchmarkWorkflow = {
-	rel: '.github/workflows/bench.yml',
-	text: readSpelled(path.resolve(__dirname, '../../.github/workflows/bench.yml'))
+	rel: repoPath('{github.workflows}/bench.yml'),
+	text: readSpelled(repoPaths.abs('github.workflows', 'bench.yml'))
 };
 errors.push(
 	...topJobProblems(pipeline.files()),
@@ -4635,11 +4465,11 @@ errors.push(
 {
 	const root = path.resolve(__dirname, '../..');
 	const read = (rel) => readSpelled(path.join(root, rel));
-	const rel = '.github/workflows/remap-runtime-build.yml';
+	const rel = repoPath('{github.workflows}/remap-runtime-build.yml');
 	const text = read(rel);
 	errors.push(...permissionProblems([{ rel, text }]));
 	const pinned = /UPSTREAM = "([0-9a-f]{40})"/.exec(
-		read('tools/build/remap_runtime_patch.py')
+		read(repoPath('{tools.build}/remap_runtime_patch.py'))
 	)?.[1];
 	if (!pinned || !text.includes(`ref: ${pinned}\n`))
 		errors.push(
@@ -4648,11 +4478,11 @@ errors.push(
 	// test-remap-runtime-run-admission.cjs holds which job of it may be forgiven.
 	if (!/\n {2}vendor-header-tests:\n/.test(text))
 		errors.push(`${rel} must keep one vendor-header-tests job`);
-	const names = fs.readdirSync(path.join(root, 'tools/diagnostics'));
-	const runner = read('tools/test/run-hs274-diagnostics-tests.cjs');
+	const names = fs.readdirSync(path.join(root, repoPath('{tools}/diagnostics')));
+	const runner = read(repoPath('{tools.test}/run-hs274-diagnostics-tests.cjs'));
 	const pythonTests = names
 		.filter((name) => /^hs274_.+_test\.py$/.test(name))
-		.map((name) => read(`tools/diagnostics/${name}`));
+		.map((name) => read(`${repoPath('{tools}')}/diagnostics/${name}`));
 	const uncovered = (workflowText) =>
 		names
 			.filter((entry) => /^hs274-.+-test\.cpp$/.test(entry))
@@ -4664,7 +4494,7 @@ errors.push(
 			);
 	for (const name of uncovered(text))
 		errors.push(
-			`tools/diagnostics/${name} is compiled by no lane (${rel}, the runner, a Python suite)`
+			`${repoPath('{tools}')}/diagnostics/${name} is compiled by no lane (${rel}, the runner, a Python suite)`
 		);
 	// The rule must fail when a vendor-header test leaves the workflow.
 	const dropped = text.replace(/ {10}compile hs274-baseline-v2-test\n.*\n/, '');
@@ -4800,11 +4630,11 @@ for (const [rel, id] of [
 const WINDOWS_GATES = [
 	{
 		name: 'Install the shipped Kana layout for real probes',
-		run: './tools/test/install-ci-kana-layout.ps1'
+		run: repoPath('./{tools.test}/install-ci-kana-layout.ps1')
 	},
 	{
 		name: 'Build and test native navigation event owner',
-		run: './tools/build/build_windows_nav_owner.ps1'
+		run: repoPath('./{tools.build}/build_windows_nav_owner.ps1')
 	},
 	{
 		name: 'Verify AHK source encoding (UTF-8 BOM + LF)',
@@ -4913,7 +4743,9 @@ function buildCacheProblems(files) {
 		for (const [what, step] of [
 			[
 				'a restored native PAC build in package-windows',
-				'      - name: Restore the native PAC evaluator built from these exact inputs\n        uses: actions/cache/restore@v4\n        with:\n          path: apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe\n          key: windows-native-pac-unit-x\n'
+				repoPath(
+					'      - name: Restore the native PAC evaluator built from these exact inputs\n        uses: actions/cache/restore@v4\n        with:\n          path: {ergoptia.windows}/vendor/ergopti_network_pac.exe\n          key: windows-native-pac-unit-x\n'
+				)
 			],
 			[
 				'a cached build tree in package-windows',
@@ -5006,7 +4838,7 @@ function stepProblems(files) {
 				) {
 					const commands = logicalLines(found.body).filter((line) => /\bswift test\b/.test(line));
 					const expectedCommand =
-						'script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher' +
+						repoPath('script -q /dev/null swift test --package-path {ergoptia.macos}/launcher') +
 						' --scratch-path "$RUNNER_TEMP/swift-launcher-ci"' +
 						" --filter 'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata'" +
 						' 2>&1 | tee "$transcript"';
@@ -5033,11 +4865,17 @@ function stepProblems(files) {
 }
 
 const WINDOWS_FILE_RECEIVER_LINES = [
-	'node "$root/tools/test/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err',
+	repoPath(
+		'node "$root/{tools.test}/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr'
+	),
+	repoPath(
+		'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/{ergoptia.windows}/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err'
+	),
 	'if ($modelsExit -ne 0) { throw "File component source models refused (exit $modelsExit)." }',
 	'if ($nativeExit -ne 0 -or $stderr.Length -ne 0 -or',
-	'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr',
+	repoPath(
+		'& "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/{ergoptia.windows}/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr'
+	),
 	'if ($bootstrapExit -ne 0 -or $bootstrapStderr.Length -ne 0 -or'
 ];
 
@@ -5159,7 +4997,7 @@ for (const command of WINDOWS_FILE_RECEIVER_LINES)
 // The Windows receiving scenarios ([PHYS-W] in TODO.md) run once, in the native
 // lot, through their one runner, whose census names every case it requires.
 const WINDOWS_RECEIVING_STEP = 'Receive the recovery and flow scenarios';
-const WINDOWS_RECEIVING_RUNNER = './tools/test/run-windows-receiving-scenarios.ps1';
+const WINDOWS_RECEIVING_RUNNER = repoPath('./{tools.test}/run-windows-receiving-scenarios.ps1');
 const WINDOWS_RECEIVING_SLUGS = [
 	'phys-w-receiving-migration-tree',
 	'phys-w-receiving-migration-acl',
@@ -5217,7 +5055,7 @@ errors.push(...windowsReceivingProblems(pipeline.files()));
 		);
 	// Every audited scenario keeps at least one case in the runner's census, and
 	// the census selects nothing else.
-	const census = readSpelled(path.join(__dirname, '..', '..', WINDOWS_RECEIVING_RUNNER));
+	const census = readSpelled(path.join(repoPaths.REPO_ROOT, WINDOWS_RECEIVING_RUNNER));
 	const block = census.match(/\$ExpectedNames = @\(\n([\s\S]*?)\n\)/);
 	const names = block ? [...block[1].matchAll(/^ {4}'(.+)',?$/gm)].map((match) => match[1]) : [];
 	if (names.length === 0)
@@ -5545,8 +5383,10 @@ const NATIVE_ACTION_PROBES = [
 		retain: 'Retain native notification constructor observations',
 		folder: 'native-notification-constructors',
 		commands: [
-			'python3 -m unittest discover -s tools/diagnostics/native_notification_constructors -p test_receipt.py -v',
-			'python3 tools/diagnostics/native_notification_constructors/run_native.py',
+			repoPath(
+				'python3 -m unittest discover -s {tools}/diagnostics/native_notification_constructors -p test_receipt.py -v'
+			),
+			repoPath('python3 {tools}/diagnostics/native_notification_constructors/run_native.py'),
 			'--source-root "$GITHUB_WORKSPACE"',
 			'--source-sha "$GITHUB_SHA"',
 			'--output "$RUNNER_TEMP/native-notification-constructors"',
@@ -5565,11 +5405,15 @@ const NATIVE_ACTION_PROBES = [
 		retain: 'Retain native global application switcher observations',
 		folder: 'native-global-switcher',
 		commands: [
-			"python3 -m unittest discover -s tools/diagnostics/native_global_switcher -p 'test_*.py' -v",
+			repoPath(
+				"python3 -m unittest discover -s {tools}/diagnostics/native_global_switcher -p 'test_*.py' -v"
+			),
 			'brew install lua@5.4',
 			'test -x "$global_switcher_lua54"',
-			'python3 tools/diagnostics/native_global_switcher/run_owner_controls.py --lua "$global_switcher_lua54"',
-			'python3 tools/diagnostics/native_global_switcher/run_ci_probe.py',
+			repoPath(
+				'python3 {tools}/diagnostics/native_global_switcher/run_owner_controls.py --lua "$global_switcher_lua54"'
+			),
+			repoPath('python3 {tools}/diagnostics/native_global_switcher/run_ci_probe.py'),
 			'--source-root "$GITHUB_WORKSPACE"',
 			'--output "$RUNNER_TEMP/native-global-switcher"',
 			'2>&1 | env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN tee "$RUNNER_TEMP/native-global-switcher-ci.log"'
@@ -6510,7 +6354,9 @@ function reporterLifecycleProblems(files) {
 			if (
 				admission.name !== 'Admit complete successful predecessor stage' ||
 				(pipeline.runOf(admission.body) ?? []).join('\n').trim() !==
-					'node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"' ||
+					repoPath(
+						'node {tools.ci}/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"'
+					) ||
 				!/^        env:\n          MACOS_STAGE_NEEDS: \$\{\{ toJSON\(needs\) \}\}\n        run:/m.test(
 					admission.body
 				) ||
@@ -6561,7 +6407,7 @@ function reporterLifecycleProblems(files) {
 }
 
 const REPORTER_STEP = 'Run reporter lifecycle self-tests';
-const REPORTER_COMMAND = 'node tools/test/test-report.cjs';
+const REPORTER_COMMAND = repoPath('node {tools.test}/test-report.cjs');
 // The macOS reporter self-test belongs to the launcher cell on the build host.
 const MAC_REPORTER_ROLE = "env.MACOS_STAGE_ROLE == 'launcher-native'";
 const MAC_REPORTER_CELLS = require('../ci/verdicts/macos-stage-roles.cjs')
@@ -6601,7 +6447,7 @@ for (const [rel, shell] of [
 		['duplicate native reporter self-test', block + '\n' + block],
 		[
 			'renamed native reporter command',
-			block.replace(REPORTER_COMMAND, 'node tools/test/report.cjs --help')
+			block.replace(REPORTER_COMMAND, repoPath('node {tools.test}/report.cjs --help'))
 		]
 	]) {
 		mustCatch(what, rel, block, replacement, reporterLifecycleProblems);
@@ -6983,7 +6829,7 @@ function manualLaneProblems(files) {
 		selects.length !== 1 ||
 		pipeline.stepField(selects[0].body, 'id') !== 'lanes' ||
 		pipeline.stepField(selects[0].body, 'run') !==
-			'node tools/ci/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"' ||
+			repoPath('node {tools.ci}/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"') ||
 		pipeline.stepField(selects[0].body, 'env') !==
 			'CI_EVENT: ${{ github.event_name }} CI_OS_SELECTION: ${{ inputs.os_lanes }}'
 	) {
@@ -7017,7 +6863,7 @@ function manualLaneProblems(files) {
 	if (
 		scopes.length !== 1 ||
 		pipeline.stepField(scopes[0].body, 'run') !==
-			'node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"' ||
+			repoPath('node {tools.ci}/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"') ||
 		pipeline.stepField(scopes[0].body, 'env') !== scopeEnv ||
 		pipeline.stepField(scopes[0].body, 'if') !== null ||
 		!(metaAt >= 0 && scopeAt > metaAt)
@@ -7045,7 +6891,9 @@ function manualLaneProblems(files) {
 		!check ||
 		check.length !== 1 ||
 		pipeline.stepField(check[0].body, 'run') !==
-			'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json' ||
+			repoPath(
+				'node {tools.ci}/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
+			) ||
 		pipeline.stepField(check[0].body, 'env') !==
 			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
 	) {
@@ -7070,8 +6918,11 @@ errors.push(...manualLaneProblems(pipeline.files()));
 for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
-	['node tools/ci/scope/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
-	['node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
+	[repoPath('node {tools.ci}/scope/manual-ci-lanes.cjs select'), 'echo lane_windows=true'],
+	[
+		repoPath('node {tools.ci}/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"'),
+		'echo lane_windows=false'
+	],
 	['CI_PR_BASE: ${{ github.event.pull_request.base.sha }}', 'CI_PR_BASE: HEAD~1'],
 	['CI_RELEASE: ${{ steps.meta.outputs.release }}', "CI_RELEASE: 'false'"],
 	[
@@ -7361,7 +7212,10 @@ const DISTRO_SUITE_ROWS = Object.freeze([
 ]);
 /** The one runner call of a distribution row. */
 const distroSuiteCommand = (row) =>
-	'bash "$GITHUB_WORKSPACE/tools/test/run-linux-distro-unit.sh" "' + row.distro + '" ' + row.suite;
+	repoPath('bash "$GITHUB_WORKSPACE/{tools.test}/run-linux-distro-unit.sh" "') +
+	row.distro +
+	'" ' +
+	row.suite;
 const DISTRO_UNIT_COMMAND = distroSuiteCommand(DISTRO_SUITE_ROWS[0]);
 const DISTRO_INTEGRATION_COMMAND = distroSuiteCommand(DISTRO_SUITE_ROWS[1]);
 const DISTRO_UNIT_HELPER = readSpelled(path.join(__dirname, 'prepare-linux-distro-unit.sh'));
@@ -7383,8 +7237,12 @@ const DISTRO_UNIT_RUNNER_CODE = [
 	"\t*) echo 'Unknown distribution suite: unit or integration.' >&2; exit 64 ;;",
 	'esac',
 	'repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"',
-	'image="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" image)"',
-	'prep="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" prep)"',
+	repoPath(
+		'image="$(node "$repo_root/{tools.ci}/scope/linux-install-matrix.cjs" distro "$distro" image)"'
+	),
+	repoPath(
+		'prep="$(node "$repo_root/{tools.ci}/scope/linux-install-matrix.cjs" distro "$distro" prep)"'
+	),
 	'exec docker run --rm --network host \\',
 	'\t-v "$repo_root:/src:ro" \\',
 	'\t${ERGOPTI_UNIT_DOCKER_ARGS:-} \\',
@@ -7432,7 +7290,9 @@ const DISTRO_SUITE_SELECTION = [
 // call. Pin its shell ownership envelope per row; a comment, unreachable call
 // or extra helper cannot satisfy this contract.
 const distroDiagnosticCommand = (row) =>
-	'python3 "$GITHUB_WORKSPACE/tools/test/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/apps/ergoptia/src/linux/tests/run.lua" "' +
+	repoPath(
+		'python3 "$GITHUB_WORKSPACE/{tools.test}/linux_distro_suite_diagnostic.py" "$suite_log" "$GITHUB_WORKSPACE/{ergoptia.linux}/tests/run.lua" "'
+	) +
 	row.distro +
 	'" "$native_status" ' +
 	row.suite;
@@ -7525,7 +7385,7 @@ function distroUnitProblems(
 		'test "$(id -u ergopti-ci)" -ge 1000',
 		'unit_root="$(mktemp -d /tmp/ergopti-distro-source.XXXXXXXX)"',
 		'cp -a "$source_root/." "$unit_root/"',
-		'cd "$unit_root/apps/ergoptia/src/linux"'
+		repoPath('cd "$unit_root/{ergoptia.linux}"')
 	]) {
 		if (code.split('\n').filter((row) => row.trim() === line).length !== 1)
 			problems.push('the distro helper must give the ordinary user a private copy: ' + line);
@@ -7695,8 +7555,8 @@ for (const [what, from, to] of [
 	['missing private source copy', 'cp -a "$source_root/." "$unit_root/"', 'true'],
 	[
 		'suite runs in the mounted checkout',
-		'cd "$unit_root/apps/ergoptia/src/linux"',
-		'cd "$source_root/apps/ergoptia/src/linux"'
+		repoPath('cd "$unit_root/{ergoptia.linux}"'),
+		repoPath('cd "$source_root/{ergoptia.linux}"')
 	],
 	['missing ordinary user', 'useradd -m -d /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],
 	['missing musl ordinary user', 'adduser -D -h /tmp/ergopti-home -s /bin/bash ergopti-ci', 'true'],
@@ -8027,7 +7887,7 @@ const distroControlRoot = fs.mkdtempSync(
 );
 try {
 	const log = path.join(distroControlRoot, 'unit.log');
-	const runner = path.resolve(__dirname, '../../apps/ergoptia/src/linux/tests/run.lua');
+	const runner = repoPaths.abs('ergoptia.linux', 'tests/run.lua');
 	const footer = (pipeline.runOf(distroUnitBody) ?? []).slice(-3).join('\n');
 	assert.equal(
 		footer,
@@ -8192,7 +8052,9 @@ try {
 		'set -euo pipefail\nsuite_log=' +
 		quote(log.replaceAll('\\', '/')) +
 		'\n' +
-		'unset BASH_XTRACEFD\nPS4="+ "\nset -x\n: "$GITHUB_WORKSPACE/tools/test/run-linux-distro-unit.sh"\n' +
+		repoPath(
+			'unset BASH_XTRACEFD\nPS4="+ "\nset -x\n: "$GITHUB_WORKSPACE/{tools.test}/run-linux-distro-unit.sh"\n'
+		) +
 		pipe +
 		'\ndiagnostic_status=0\n' +
 		footer;
@@ -8324,8 +8186,9 @@ try {
 // Package downloads have a separate clock from the unchanged native audio gate.
 const LINUX_AUDIO_SETUP = 'Install native virtual audio locale prerequisites';
 const LINUX_AUDIO_NATIVE = 'Parse native virtual audio state independently of user locale';
-const LINUX_AUDIO_INSTALL =
-	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends pulseaudio pulseaudio-utils locales language-pack-fr language-pack-de';
+const LINUX_AUDIO_INSTALL = repoPath(
+	'sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends pulseaudio pulseaudio-utils locales language-pack-fr language-pack-de'
+);
 const LINUX_AUDIO_LOCALES = 'sudo locale-gen fr_FR.UTF-8 de_DE.UTF-8';
 const LINUX_AUDIO_COMMANDS = [
 	'python3 tests/hardware/core/run_system_audio_locale_receipts.py',
@@ -8350,7 +8213,7 @@ function linuxAudioPrerequisiteProblems(files) {
 	for (const step of [setup[0], native[0]]) {
 		if (
 			pipeline.stepField(step.body, 'if') !== linuxRow(step.name, NOT_CANCELLED) ||
-			pipeline.stepField(step.body, 'working-directory') !== 'apps/ergoptia/src/linux' ||
+			pipeline.stepField(step.body, 'working-directory') !== repoPath('{ergoptia.linux}') ||
 			pipeline.stepField(step.body, 'continue-on-error') !== null
 		) {
 			problems.push(`${step.name} must remain an unforgiven Linux harness under !cancelled()`);
@@ -8362,7 +8225,7 @@ function linuxAudioPrerequisiteProblems(files) {
 			JSON.stringify(['set -euo pipefail', LINUX_AUDIO_INSTALL, LINUX_AUDIO_LOCALES])
 	) {
 		problems.push(
-			'native audio setup must install the exact packages/locales with its separate budget'
+			'native audio setup must install the exact packages and locales with its separate budget'
 		);
 	}
 	if (
@@ -8436,7 +8299,9 @@ for (const [what, from, to] of [
 
 // A disjoint mandatory cohort; literal ownership is narrower than a generic Swift filter.
 const PAC_SOURCE_STEP = retainedManagedStep(
-	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
+	repoPath(
+		'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node {tools}/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path {ergoptia.macos}/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node {tools}/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
+	)
 );
 function nativePacSourceProblems(files) {
 	const mac = files.find((file) => file.rel === MACOS_BOX)?.text ?? '';
@@ -8571,7 +8436,7 @@ function checkNativePacSourceReceipts() {
 	];
 	let count = 0;
 	try {
-		const tests = 'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/';
+		const tests = repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/');
 		for (const suite of [
 			'ManagedPACSourceTests',
 			'ReleaseArchiveStagingTests',
@@ -8582,10 +8447,10 @@ function checkNativePacSourceReceipts() {
 			write(relative, fs.readFileSync(path.join(root, relative)));
 		}
 		for (const relative of [
-			'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-			'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py',
-			'tools/diagnostics/native_pac_source_evidence.cjs',
-			'tools/diagnostics/swift_xctest_evidence.cjs'
+			repoPath('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+			repoPath('{ergoptia.macos}/tests/support/core/native_pac_source_fixture.py'),
+			repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+			repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs')
 		])
 			write(relative, fs.readFileSync(path.join(root, relative)));
 		git(['init', '-q']);
@@ -8666,13 +8531,13 @@ function checkNativePacSourceReceipts() {
 			count++;
 		}
 		write('capture.log', transcript);
-		const policy = 'apps/ergoptia/src/common/core/network/data/proxy_policy.json';
+		const policy = repoPath('{ergoptia.shared}/core/network/data/proxy_policy.json');
 		const original = fs.readFileSync(path.join(repository, policy));
 		write(policy, Buffer.concat([original, Buffer.from('\n')]));
 		assert.notEqual(judge(), 0);
 		count++;
 		write(policy, original);
-		const unbound = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Unbound.swift';
+		const unbound = repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/Unbound.swift');
 		write(unbound, '// unbound\n');
 		assert.notEqual(judge(), 0);
 		count++;
@@ -8702,7 +8567,7 @@ function checkNativePacSourceReceipts() {
 checkNativePacSourceReceipts();
 
 // Saved simultaneous actions must follow both unchanged kernel prerequisites.
-const LINUX_SIMULTANEOUS_HARNESS = 'apps/ergoptia/src/linux/tests/hardware/run_daemon_live.sh';
+const LINUX_SIMULTANEOUS_HARNESS = repoPath('{ergoptia.linux}/tests/hardware/run_daemon_live.sh');
 const LINUX_SIMULTANEOUS_COMMAND =
 	'python3 tests/hardware/core/run_native_subreaper.py luajit tests/hardware/run_simultaneous_configuration_real.lua';
 const LINUX_SIMULTANEOUS_ENVELOPE = [
@@ -8740,7 +8605,9 @@ const LINUX_SIMULTANEOUS_ENTRY = `bash ${LINUX_SIMULTANEOUS_HARNESS}`;
 const LINUX_SIMULTANEOUS_INSTALL_STEP = `Install prerequisites for ${LINUX_SIMULTANEOUS_STEP}`;
 const LINUX_SIMULTANEOUS_INSTALL_WORKFLOW = [
 	'set -euo pipefail',
-	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\',
+	repoPath(
+		'sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\'
+	),
 	'  dbus-x11 xvfb x11-xkb-utils libayatana-appindicator3-1 lua-luv lua-lgi xclip'
 ];
 const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [
@@ -8984,14 +8851,9 @@ console.log(
 // The temporary Mac exception still requires closed context and retained gates.
 require('./test-macos-native-selectors.cjs').run({ includeLeafControls: false });
 
-// GitHub Pages reads the domain from the deployed root after each replacement.
-const siteRoot = path.resolve(__dirname, '../..');
-assert.equal(
-	fs.readFileSync(path.join(siteRoot, 'apps/site/src/web/static/CNAME'), 'utf8'),
-	'ergopti.fr\n'
-);
+assert.equal(fs.readFileSync(repoPaths.abs('site.cname'), 'utf8'), 'ergopti.fr\n');
 const siteWorkflow = asRun(
-	fs.readFileSync(path.join(siteRoot, '.github/workflows/deploy-site.yml'), 'utf8')
+	fs.readFileSync(repoPaths.abs('github.workflows', 'deploy-site.yml'), 'utf8')
 );
 assert.deepEqual(
 	siteDeploymentProblems(siteWorkflow),
@@ -9025,7 +8887,9 @@ for (const [label, from, to] of SITE_DEPLOY_REFUSALS) {
 
 // Current read-only number-row cohort is mandatory independently of full package prerequisites.
 const NUMBER_ROW_NATIVE_STEP = retainedManagedStep(
-	'      - name: Qualify actual selected number-row Carbon XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          evidence="$RUNNER_TEMP/number-row-source-evidence"\n          mkdir "$evidence"\n          transcript="$evidence/number-row-xctest.log"\n          source="apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"\n          producer="apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"\n          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n          git show "$GITHUB_SHA:$source" | cmp - "$source"\n          git show "$GITHUB_SHA:$producer" | cmp - "$producer"\n          cp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          printf \'%s\\n\' "$GITHUB_SHA" > "$evidence/tested-sha.txt"\n          export ERGOPTI_TIS_EVIDENCE_DIR="$(mktemp -d "$evidence/tis-session.XXXXXX")"\n          export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e \'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))\')"\n          # The text-input agents bracket the selecting cohort so a refused\n          # selection receipt names whether com.apple.tsm.uiserver\'s owner ran.\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before\n          set +e\n          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])NumberRowSourceProbeTests([/.]|$)\' 2>&1 | tee "$transcript"\n          number_row_statuses=("${PIPESTATUS[@]}")\n          set -e\n          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after\n          # Names the text-input state and selection timeline of a refusal; never the verdict.\n          python3 tools/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"\n          test "${#number_row_statuses[@]}" -eq 2\n          set +e\n          python3 tools/diagnostics/keyboard_geometry_xctest_receipt.py \\\n            --class NumberRowSourceProbeTests --source "$evidence/NumberRowSourceProbeTests.swift" \\\n            --log "$transcript" --receipt "$evidence/number-row-verdict.json" \\\n            --test-exit "${number_row_statuses[0]}" --capture-exit "${number_row_statuses[1]}"\n          number_row_receipt_status=$?\n          node - "$evidence/number-row-verdict.json" "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION" <<\'NODE\'\n          const fs = require(\'node:fs\');\n          const transport = require(\'./tools/diagnostics/tis_evidence_transport.cjs\');\n          const receipt = JSON.parse(fs.readFileSync(process.argv[2], \'utf8\'));\n          if (!receipt.passed || receipt.scope !== \'NumberRowSourceProbeTests\' || receipt.expected_count !== 12 || receipt.received_count !== 12) throw new Error(\'exact twelve-case number-row receiving refused\');\n          const session = transport.validate(process.argv[3], process.argv[4]);\n          const expectedSources = {\n            testActualSelectedUSPlainAndShiftUseUnchangedIndependentExpectations: \'com.apple.keylayout.US\',\n            testActualFrenchDeadStateDoesNotLeakIntoNextPositionOrSuccessor: \'com.apple.keylayout.French\',\n            testFrozenNativeLayoutIsAlignedDetachedFromControlledMutableStorage: \'com.apple.keylayout.US\',\n            testActualUSCapsMaskChangesAnIndependentLetterExpectation: \'com.apple.keylayout.US\',\n            testActualCarbonCapsDomainsPreserveNativeModifierAndDeadStateABI: \'com.apple.keylayout.French\',\n            testActualLayoutRefusesChangedSourceTypeDataOrUnavailableFinalRead: \'com.apple.keylayout.US\',\n            testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject: \'com.apple.keylayout.US\'\n          };\n          const expected = Object.keys(expectedSources).sort();\n          const observed = session.receipts.map((row) => {\n            if (row.test.state !== \'present\' || row.omittedEvents !== 0) throw new Error(\'native diagnostic identity refused\');\n            const match = /^(?:(?:\\w+\\.)?NumberRowSourceProbeTests\\.|-\\[(?:\\w+\\.)?NumberRowSourceProbeTests )(test\\w+)(?:\\])?:(com\\.apple\\.keylayout\\.(?:US|French))$/.exec(row.test.value);\n            if (!match || !Object.hasOwn(expectedSources, match[1]) || match[2] !== expectedSources[match[1]]) throw new Error(\'foreign native method fixture\');\n            const captures = row.events.filter((event) => event.phase === \'original.capture\');\n            if (captures.length !== 1 || captures[0].original?.id?.state !== \'present\' || typeof captures[0].original.id.value !== \'string\' || captures[0].original.id.value.length === 0) throw new Error(\'captured original source unavailable\');\n            const originalID = captures[0].original.id.value;\n            for (const phase of [\'restore.inner.after\', \'restore.outer.after\']) {\n              const events = row.events.filter((event) => event.phase === phase);\n              if (events.length !== 1 || events[0].status !== 0) throw new Error(\'native source restoration refused\');\n              if (events[0].original?.id?.state !== \'present\' || events[0].original.id.value !== originalID || events[0].current?.id?.state !== \'present\' || events[0].current.id.value !== originalID) throw new Error(\'sampled selected source restoration refused\');\n            }\n            return match[1];\n          }).sort();\n          if (!session.complete || JSON.stringify(observed) !== JSON.stringify(expected)) throw new Error(\'exact seven native diagnostic closures refused\');\n          NODE\n          number_row_tis_status=$?\n          set -e\n          cmp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cmp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          test "$number_row_receipt_status" -eq 0\n          test "$number_row_tis_status" -eq 0\n        timeout-minutes: 10\n'
+	repoPath(
+		'      - name: Qualify actual selected number-row Carbon XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          evidence="$RUNNER_TEMP/number-row-source-evidence"\n          mkdir "$evidence"\n          transcript="$evidence/number-row-xctest.log"\n          source="{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"\n          producer="{ergoptia.macos}/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"\n          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n          git show "$GITHUB_SHA:$source" | cmp - "$source"\n          git show "$GITHUB_SHA:$producer" | cmp - "$producer"\n          cp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          printf \'%s\\n\' "$GITHUB_SHA" > "$evidence/tested-sha.txt"\n          export ERGOPTI_TIS_EVIDENCE_DIR="$(mktemp -d "$evidence/tis-session.XXXXXX")"\n          export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e \'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))\')"\n          # The text-input agents bracket the selecting cohort so a refused\n          # selection receipt names whether com.apple.tsm.uiserver\'s owner ran.\n          bash {tools}/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before\n          set +e\n          script -q /dev/null swift test --package-path {ergoptia.macos}/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])NumberRowSourceProbeTests([/.]|$)\' 2>&1 | tee "$transcript"\n          number_row_statuses=("${PIPESTATUS[@]}")\n          set -e\n          bash {tools}/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after\n          # Names the text-input state and selection timeline of a refusal; never the verdict.\n          python3 {tools}/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"\n          test "${#number_row_statuses[@]}" -eq 2\n          set +e\n          python3 {tools}/diagnostics/keyboard_geometry_xctest_receipt.py \\\n            --class NumberRowSourceProbeTests --source "$evidence/NumberRowSourceProbeTests.swift" \\\n            --log "$transcript" --receipt "$evidence/number-row-verdict.json" \\\n            --test-exit "${number_row_statuses[0]}" --capture-exit "${number_row_statuses[1]}"\n          number_row_receipt_status=$?\n          node - "$evidence/number-row-verdict.json" "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION" <<\'NODE\'\n          const fs = require(\'node:fs\');\n          const transport = require(\'./{tools}/diagnostics/tis_evidence_transport.cjs\');\n          const receipt = JSON.parse(fs.readFileSync(process.argv[2], \'utf8\'));\n          if (!receipt.passed || receipt.scope !== \'NumberRowSourceProbeTests\' || receipt.expected_count !== 12 || receipt.received_count !== 12) throw new Error(\'exact twelve-case number-row receiving refused\');\n          const session = transport.validate(process.argv[3], process.argv[4]);\n          const expectedSources = {\n            testActualSelectedUSPlainAndShiftUseUnchangedIndependentExpectations: \'com.apple.keylayout.US\',\n            testActualFrenchDeadStateDoesNotLeakIntoNextPositionOrSuccessor: \'com.apple.keylayout.French\',\n            testFrozenNativeLayoutIsAlignedDetachedFromControlledMutableStorage: \'com.apple.keylayout.US\',\n            testActualUSCapsMaskChangesAnIndependentLetterExpectation: \'com.apple.keylayout.US\',\n            testActualCarbonCapsDomainsPreserveNativeModifierAndDeadStateABI: \'com.apple.keylayout.French\',\n            testActualLayoutRefusesChangedSourceTypeDataOrUnavailableFinalRead: \'com.apple.keylayout.US\',\n            testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject: \'com.apple.keylayout.US\'\n          };\n          const expected = Object.keys(expectedSources).sort();\n          const observed = session.receipts.map((row) => {\n            if (row.test.state !== \'present\' || row.omittedEvents !== 0) throw new Error(\'native diagnostic identity refused\');\n            const match = /^(?:(?:\\w+\\.)?NumberRowSourceProbeTests\\.|-\\[(?:\\w+\\.)?NumberRowSourceProbeTests )(test\\w+)(?:\\])?:(com\\.apple\\.keylayout\\.(?:US|French))$/.exec(row.test.value);\n            if (!match || !Object.hasOwn(expectedSources, match[1]) || match[2] !== expectedSources[match[1]]) throw new Error(\'foreign native method fixture\');\n            const captures = row.events.filter((event) => event.phase === \'original.capture\');\n            if (captures.length !== 1 || captures[0].original?.id?.state !== \'present\' || typeof captures[0].original.id.value !== \'string\' || captures[0].original.id.value.length === 0) throw new Error(\'captured original source unavailable\');\n            const originalID = captures[0].original.id.value;\n            for (const phase of [\'restore.inner.after\', \'restore.outer.after\']) {\n              const events = row.events.filter((event) => event.phase === phase);\n              if (events.length !== 1 || events[0].status !== 0) throw new Error(\'native source restoration refused\');\n              if (events[0].original?.id?.state !== \'present\' || events[0].original.id.value !== originalID || events[0].current?.id?.state !== \'present\' || events[0].current.id.value !== originalID) throw new Error(\'sampled selected source restoration refused\');\n            }\n            return match[1];\n          }).sort();\n          if (!session.complete || JSON.stringify(observed) !== JSON.stringify(expected)) throw new Error(\'exact seven native diagnostic closures refused\');\n          NODE\n          number_row_tis_status=$?\n          set -e\n          cmp "$source" "$evidence/NumberRowSourceProbeTests.swift"\n          cmp "$producer" "$evidence/NumberRowSourceProbe.swift"\n          test "$number_row_receipt_status" -eq 0\n          test "$number_row_tis_status" -eq 0\n        timeout-minutes: 10\n'
+	)
 );
 const NUMBER_ROW_NATIVE_RETENTION = retainedManagedStep(
 	"      - name: Retain selected number-row Carbon XCTest diagnostics\n        if: ${{ always() && matrix.scenario != 'runtime' }}\n        uses: actions/upload-artifact@v4\n        with:\n          name: number-row-carbon-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.run_id }}-${{ github.run_attempt }}\n          if-no-files-found: error\n          retention-days: 7\n          path: |\n            ${{ runner.temp }}/number-row-source-evidence/number-row-xctest.log\n            ${{ runner.temp }}/number-row-source-evidence/number-row-verdict.json\n            ${{ runner.temp }}/number-row-source-evidence/tested-sha.txt\n            ${{ runner.temp }}/number-row-source-evidence/text-input-agents.txt\n            ${{ runner.temp }}/number-row-source-evidence/tsm-refusal.json\n            ${{ runner.temp }}/number-row-source-evidence/NumberRowSourceProbe.swift\n            ${{ runner.temp }}/number-row-source-evidence/NumberRowSourceProbeTests.swift\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/start.json\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/manifest.json\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/record-*.dat\n            ${{ runner.temp }}/number-row-source-evidence/tis-session.*/refusal.json\n"
@@ -9140,7 +9004,10 @@ for (const [label, before, after] of [
 		],
 		[
 			'missing receiver command',
-			body.replace('node tools/diagnostics/macos_release_stage_native_receiving.cjs', 'echo'),
+			body.replace(
+				repoPath('node {tools}/diagnostics/macos_release_stage_native_receiving.cjs'),
+				'echo'
+			),
 			/receiver exact command/
 		],
 		[
@@ -9342,7 +9209,7 @@ const SHORTCUTS_INDEPENDENT_OBSERVER = retainedManagedStep(
 		'        shell: bash',
 		'        run: |',
 		'          set -euo pipefail',
-		'          python3 tools/diagnostics/apple_shortcuts_probe/run_probe.py \\',
+		repoPath('          python3 {tools}/diagnostics/apple_shortcuts_probe/run_probe.py \\'),
 		'            --source-root "$GITHUB_WORKSPACE" \\',
 		'            --source-sha "$GITHUB_SHA" \\',
 		'            --output "$RUNNER_TEMP/group3-apple-shortcuts-probe-independent-${{ env.MACOS_STAGE_ARCHITECTURE }}"',

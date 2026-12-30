@@ -12,16 +12,16 @@
  * `mine_2.39` and XCompose, optimot.fr's Linux XKB and XCompose (in
  * Optimot_Linux_ISO_18.zip), the libX11 en_US.UTF-8 Compose table and
  * xorgproto's keysymdef.h, each pinned by its SHA-256.
- * USAGE: node tools/build/import-xkb-layouts.cjs <folder of the sources>
+ * USAGE: node <this file> <folder of the sources>
  *   [--check], the folder holding the files of SOURCE_FILES at their paths;
- *   then `node tools/lint/format.cjs --write` (the library) and
- *   `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
+ *   then `node {tools.lint}/format.cjs --write` (the library) and
+ *   `node {tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
  *   writes nothing and fails when the library differs from the files.
  *
  * FEATURES & RATIONALE:
  * 1. Every level: the seven levels a Neo key states (XKB levels 1 to 7:
  *    none, Shift, Mod3, Shift+Mod3, Mod4, Shift+Mod4, Mod3+Mod4) become the
- *    layout's own levels (packages/analysis/analyzer/docs/layout-analysis.md, « Levels »), the
+ *    layout's own levels ({analyzer}/docs/layout-analysis.md, « Levels »), the
  *    Mod3 and Mod4 keys read from the variant's includes (ISO_Level3_Shift,
  *    ISO_Level5_Shift), each held by the other hand when the board has it.
  *    Optimot keeps the four default levels (AltGr on AltRight); its fifth
@@ -38,7 +38,7 @@
  * 4. Only what the layout types: a rule reads a character the layout has on
  *    a key, or one of its dead keys; a standard accent's rules that Unicode
  *    normalisation gives anyway are left to the codegen (composeAccent).
- * 5. Only the arrangement is kept, never a file (docs/memory/
+ * 5. Only the arrangement is kept, never a file ({docs.memory}/
  *    maintainer-decisions.md, « Layout library »).
  * ==============================================================================
  */
@@ -558,10 +558,7 @@ function importContext(dir) {
  * @param {boolean} check - Write nothing; fail on a difference.
  */
 function main(dir, check) {
-	if (!dir)
-		throw new Error(
-			'usage: node tools/build/import-xkb-layouts.cjs <folder of the sources> [--check]'
-		);
+	if (!dir) throw new Error('usage: node import-xkb-layouts.cjs <folder of the sources> [--check]');
 	const ctx = importContext(dir);
 	const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
 	const differing = [];

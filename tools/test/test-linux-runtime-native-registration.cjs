@@ -39,33 +39,33 @@ const Pipeline = require('./ci-pipeline.cjs');
 const { run } = require('./run-linux-runtime-native.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const STEP = 'Qualify native runtime prerequisites';
-const RUNNER = 'tools/test/run-linux-runtime-native.cjs';
-const CONTRACT = 'tools/test/test-linux-runtime-native-registration.cjs';
+const RUNNER = repoPaths.expand('{tools.test}/run-linux-runtime-native.cjs');
+const CONTRACT = repoPaths.expand('{tools.test}/test-linux-runtime-native-registration.cjs');
 const CONDITION_ROW =
 	/\[\s*LINUX_BOX,\s*'e2e-linux',\s*'Qualify native runtime prerequisites',\s*NOT_CANCELLED,?\s*\]/;
 const SOURCES = [
-	'apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua',
-	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
-	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
-	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
-	repoPaths.rel('ai', 'engine/ollama/archive_installer.lua'),
-	'apps/ergoptia/src/linux/core/process/adapters/owned_process.lua',
-	'apps/ergoptia/src/linux/ai/engine/ollama/install_files.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_owned_process_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_finite_process_port_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_service_process_port_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_service_running_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_install_files_native.py',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper_teardown.py',
-	'apps/ergoptia/src/linux/core/network/adapters/http_client.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_http_owned_post_native.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_http_owned_post_native.py',
+	'{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua',
+	'{ai}/engine/policy/process_port.lua',
+	'{ai}/engine/policy/finite_process_port.lua',
+	'{ai}/engine/policy/process_limits.lua',
+	'{ai}/engine/ollama/archive_installer.lua',
+	'{ergoptia.linux}/core/process/adapters/owned_process.lua',
+	'{ergoptia.linux}/ai/engine/ollama/install_files.lua',
+	'{ergoptia.linux}/tests/hardware/run_owned_process_native.lua',
+	'{ergoptia.linux}/tests/hardware/run_finite_process_port_native.lua',
+	'{ergoptia.linux}/tests/hardware/run_service_process_port_native.lua',
+	'{ergoptia.linux}/tests/hardware/run_service_running_native.lua',
+	'{ergoptia.linux}/tests/hardware/ai/run_ollama_install_files_native.lua',
+	'{ergoptia.linux}/tests/hardware/ai/run_ollama_install_files_native.py',
+	'{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py',
+	'{ergoptia.linux}/tests/hardware/core/run_native_subreaper_teardown.py',
+	'{ergoptia.linux}/core/network/adapters/http_client.lua',
+	'{ergoptia.linux}/core/network/adapters/curl_http_client.lua',
+	'{ergoptia.linux}/tests/hardware/run_http_owned_post_native.lua',
+	'{ergoptia.linux}/tests/hardware/run_http_owned_post_native.py',
 	RUNNER,
-	'.github/workflows/ci-linux.yml'
-];
+	'{github.workflows}/ci-linux.yml'
+].map((each) => repoPaths.expand(each));
 
 const MANUAL_STEP = 'Run manual official runtime and model acceptance';
 const MANUAL_EVIDENCE_STEP = 'Upload manual runtime acceptance evidence';
@@ -74,8 +74,8 @@ const MANUAL_IF =
 	"${{ github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && matrix.shard == 'network-ai' }}";
 const MANUAL_EVIDENCE_IF = MANUAL_IF;
 const MANUAL_FIXTURES = [
-	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_runtime_acceptance.lua',
-	'apps/ergoptia/src/linux/tests/hardware/ai/run_ollama_runtime_acceptance.py'
+	repoPaths.expand('{ergoptia.linux}/tests/hardware/ai/run_ollama_runtime_acceptance.lua'),
+	repoPaths.expand('{ergoptia.linux}/tests/hardware/ai/run_ollama_runtime_acceptance.py')
 ];
 
 const LIVE_STEP = 'AI predictions against a real Ollama';
@@ -263,7 +263,7 @@ function validate(root) {
 	const scripts = JSON.parse(read('package.json')).scripts;
 	assert.equal(scripts['test:linux:runtime-native'], `node ./${RUNNER}`);
 	assert.equal(scripts['test:linux-runtime-native-registration'], `node ./${CONTRACT}`);
-	const plannerPath = path.join(root, 'tools/test/verify-change.cjs');
+	const plannerPath = path.join(root, repoPaths.expand('{tools.test}/verify-change.cjs'));
 	delete require.cache[require.resolve(plannerPath)];
 	const planner = require(plannerPath);
 	assert.equal(planner.GATE_COMMANDS['linux-runtime-native']?.npm, 'test:linux:runtime-native');
@@ -273,8 +273,12 @@ function validate(root) {
 			`${source}: mandatory native selection`
 		);
 	assert(ownsCheck(loadInventory(root), CONTRACT));
-	assert(read('tools/test/test-npm-aliases-match-the-suite.cjs').includes(`'${RUNNER}',`));
-	assert.match(read('tools/test/test-ci-pipeline-wiring.cjs'), CONDITION_ROW);
+	assert(
+		read(repoPaths.expand('{tools.test}/test-npm-aliases-match-the-suite.cjs')).includes(
+			`'${RUNNER}',`
+		)
+	);
+	assert.match(read(repoPaths.expand('{tools.test}/test-ci-pipeline-wiring.cjs')), CONDITION_ROW);
 	const pipeline = Pipeline.open(root);
 	const job = pipeline.job('e2e-linux');
 	const body = Pipeline.step(job, STEP);
@@ -368,7 +372,10 @@ function validateDiagnosticProjection(root) {
 		console.log('[DEFERRED] Controlled manual Linux diagnostics require the Linux preflight host.');
 		return;
 	}
-	const fixture = path.join(root, 'tools/test/test-linux-runtime-acceptance-diagnostics.py');
+	const fixture = path.join(
+		root,
+		repoPaths.expand('{tools.test}/test-linux-runtime-acceptance-diagnostics.py')
+	);
 	assert(fs.existsSync(fixture), 'the controlled diagnostics must be a durable repository fixture');
 	const result = spawnSync(
 		'python3',
@@ -424,9 +431,9 @@ function main() {
 	assert.deepEqual(
 		pairedPhysical.map((call) => call.argv.slice(1)),
 		['luajit', 'lua5.4'].map((abi) => [
-			path.join(ROOT, 'apps/ergoptia/src/linux'),
+			repoPaths.abs('ergoptia.linux'),
 			'--shared-lua',
-			path.join(ROOT, 'apps/ergoptia/src/common'),
+			repoPaths.abs('ergoptia.shared'),
 			'--lua',
 			abi
 		])
@@ -466,7 +473,7 @@ function main() {
 			'builder owns its existing subreaper internally'
 		);
 	for (const call of physical) {
-		assert.equal(call.options.cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
+		assert.equal(call.options.cwd, repoPaths.abs('ergoptia.linux'));
 		assert.equal(call.options.env.LUA_CPATH, 'existing-cpath');
 		assert(call.options.env.LUA_PATH.includes('../common/?.lua'));
 		assert.equal(call.options.timeout, 120000);
@@ -574,41 +581,49 @@ function main() {
 		for (const name of [
 			...MANUAL_FIXTURES,
 			'package.json',
-			'tools/test/verify-change.cjs',
+			'{tools.test}/verify-change.cjs',
 			...MANIFEST_DEPENDENCIES,
 			...PLANNER_DEPENDENCIES,
-			'tools/test/lib/host-toolchain.cjs',
-			'tools/test/validate-ahk-suite-manifest.cjs',
-			'tools/test/validate-ahk-e2e-manifest.cjs',
-			'tools/test/test-ahk-test-coverage.cjs',
-			repoPaths.rel('tools.lib', 'android-app.cjs'),
-			repoPaths.rel('tools.lib', 'ios-app.cjs'),
-			'tools/lib/drivers/script-source.cjs',
-			'tools/lint/format.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
-			'tools/test/run-js-suite.cjs',
-			'tools/test/test-npm-aliases-match-the-suite.cjs',
-			'tools/test/test-ci-pipeline-wiring.cjs'
-		]) {
+			'{tools.test}/lib/host-toolchain.cjs',
+			'{tools.test}/validate-ahk-suite-manifest.cjs',
+			'{tools.test}/validate-ahk-e2e-manifest.cjs',
+			'{tools.test}/test-ahk-test-coverage.cjs',
+			'{tools.lib}/android-app.cjs',
+			'{tools.lib}/ios-app.cjs',
+			'{tools.lib}/drivers/script-source.cjs',
+			'{tools.lint}/format.cjs',
+			'{ergoptia.shared}/tests/corpus/hotstrings/vectors.json',
+			'{tools.test}/run-js-suite.cjs',
+			'{tools.test}/test-npm-aliases-match-the-suite.cjs',
+			'{tools.test}/test-ci-pipeline-wiring.cjs'
+		].map((each) => repoPaths.expand(each))) {
 			const target = path.join(scratch, name);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
 			fs.copyFileSync(path.join(ROOT, name), target);
 		}
 
 		seedFeatureFolders(scratch);
-		fs.cpSync(path.join(ROOT, 'tools/test/features'), path.join(scratch, 'tools/test/features'), {
-			recursive: true
-		});
-		fs.cpSync(path.join(ROOT, '.github/workflows'), path.join(scratch, '.github/workflows'), {
-			recursive: true
-		});
+		fs.cpSync(
+			repoPaths.abs('tools.test', 'features'),
+			path.join(scratch, repoPaths.expand('{tools.test}/features')),
+			{
+				recursive: true
+			}
+		);
+		fs.cpSync(
+			repoPaths.abs('github.workflows'),
+			path.join(scratch, repoPaths.expand('{github.workflows}')),
+			{
+				recursive: true
+			}
+		);
 		// The pipeline loader inlines the composite actions the workflows run.
 		const actionsRel = require('../lib/repo-paths.cjs').rel('github', 'actions');
 		fs.cpSync(path.join(ROOT, actionsRel), path.join(scratch, actionsRel), {
 			recursive: true
 		});
 		validate(scratch);
-		const relative = '.github/workflows/ci-linux.yml';
+		const relative = repoPaths.expand('{github.workflows}/ci-linux.yml');
 		// Spelled out, as the bodies the pipeline answers, so a replaced body is found.
 		const workflow = readSpelled(path.join(scratch, relative));
 		const body = Pipeline.step(Pipeline.open(scratch).job('e2e-linux'), STEP);
@@ -704,7 +719,10 @@ function main() {
 			);
 		}
 		fs.writeFileSync(pyPath, pySource);
-		const stepContract = path.join(scratch, 'tools/test/test-ci-pipeline-wiring.cjs');
+		const stepContract = path.join(
+			scratch,
+			repoPaths.expand('{tools.test}/test-ci-pipeline-wiring.cjs')
+		);
 		const contract = fs.readFileSync(stepContract, 'utf8');
 		const missingCondition = contract.replace(CONDITION_ROW, '');
 		assert.notEqual(

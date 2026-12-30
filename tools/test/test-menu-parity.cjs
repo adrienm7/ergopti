@@ -58,6 +58,7 @@
 
 'use strict';
 
+const repoPaths = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
@@ -77,9 +78,9 @@ const {
 	combineMenuVisibility
 } = require('../lib/menu/menu-shared-delegation.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const ROOT = repoPaths.REPO_ROOT;
+const SP = repoPaths.abs('ergoptia', 'src');
+const MENU_PATH = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
@@ -1539,7 +1540,7 @@ for (const [driver, method] of [
 
 const errors = [];
 
-const manifest = JSON.parse(readSourceFile(MANIFEST));
+const manifest = JSON.parse(readSourceFile(MENU_PATH));
 
 // Windows owns a leaf command in the actual Build; Lua retains genuine submenus.
 {
@@ -3436,7 +3437,7 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 
 // Additive source-only fragment for existing test-menu-parity.cjs and
 // test-menu-category-coverage.cjs; UNRUN. Original controls remain unchanged.
-// Loader belongs in tools/lib/menu/menu-native-startup-binding.cjs, exported there.
+// Loader belongs in {tools.lib}/menu/menu-native-startup-binding.cjs, exported there.
 // It reads actual installed sources/artifact; no generated expected artifact.
 {
 	const assert = require('node:assert/strict');
@@ -5078,7 +5079,7 @@ function shortcutConstructionPublication(sources, target, nativeFile) {
 		])
 	)
 		return false;
-	const canonical = readSourceFile(path.join(ROOT, 'tools/test/test-ahk-loop-capture.cjs'));
+	const canonical = readSourceFile(repoPaths.abs('tools.test', 'test-ahk-loop-capture.cjs'));
 	const first = canonical.indexOf('function codeLines(src) {'),
 		last = canonical.indexOf('/**', first);
 	if (first < 0 || last <= first) return false;
@@ -6400,8 +6401,8 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const base = repoPaths.abs('ergoptia', 'src');
+	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'debug'),
 		[{ type: 'group', id: 'debug', i18n: 'menu.debug.title', rows: [] }]
@@ -6653,8 +6654,8 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const base = repoPaths.abs('ergoptia', 'src');
+	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'configuration'),
 		[
@@ -6960,8 +6961,8 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const base = repoPaths.abs('ergoptia', 'src');
+	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	assert.deepEqual(
 		menu.top_level.filter((row) => row.id === 'metrics'),
 		[
@@ -7237,8 +7238,8 @@ function languageParentSource(source, driver) {
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const base = path.resolve(__dirname, '../..', 'apps/ergoptia/src');
-	const menu = JSON.parse(readSourceFile(path.join(base, 'common/menu/data/menu_manifest.json')));
+	const base = repoPaths.abs('ergoptia', 'src');
+	const menu = JSON.parse(readSourceFile(MENU_PATH));
 	const hand = JSON.parse(
 		readSourceFile(path.join(base, 'common/tests/corpus/menus/linux_about_parent.json'))
 	);
