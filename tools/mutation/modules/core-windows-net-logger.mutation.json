@@ -639,13 +639,6 @@
 			"reason": "A buffer longer than what is written and read changes nothing."
 		},
 		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "return -1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Both callers only ask whether the answer is below zero."
-		},
-		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "_LOGGER_APPEND_DEBT_REPAIRS[Key] := true",
 			"original": "true",
@@ -867,13 +860,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The value is written over before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "guid := Buffer(16, 0)",
-			"original": "16",
-			"replacement": "17",
-			"reason": "A buffer longer than what is written and read changes nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
