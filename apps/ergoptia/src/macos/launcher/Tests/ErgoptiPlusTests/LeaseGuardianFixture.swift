@@ -178,13 +178,19 @@ private let timerFilesAreOpen: Bool = {
 }()
 
 extension XCTestCase {
-	/// Leaves the number 0 free during `body`, then puts the standard input back.
+	/// Leaves the number 0 free during `body`, then puts the standard input back. A guardian may close its last file
+	/// a little after the body: put back before that, the input would be what it closes, for every later test.
 	func withoutInput<Result>(_ body: () throws -> Result) rethrows -> Result {
 		XCTAssertTrue(timerFilesAreOpen)
 		let saved = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 100)
 		XCTAssertGreaterThanOrEqual(saved, 100)
 		Darwin.close(STDIN_FILENO)
 		defer {
+			var free = 0
+			LeaseGuardianFixture.until("the number 0 is given back") {
+				free = inputIsFree ? free + 1 : 0
+				return free >= 5
+			}
 			_ = dup2(saved, STDIN_FILENO)
 			Darwin.close(saved)
 		}

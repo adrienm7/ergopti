@@ -118,6 +118,7 @@ final class LeaseGuardianMissingInputTests: XCTestCase {
 		withoutInput {
 			XCTAssertEqual(Darwin.open(fixture.paths.singletonLock, O_RDWR | O_CLOEXEC), STDIN_FILENO)
 			XCTAssertTrue(guardianSingletonIsExclusivelyHeld(descriptor: STDIN_FILENO))
+			freeInput()
 		}
 	}
 }
