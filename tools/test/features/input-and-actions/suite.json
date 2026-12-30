@@ -1173,10 +1173,10 @@
 		{
 			"id": "word-context",
 			"ordinal": 1132,
-			"name": "words predicted, completed and corrected in context: pinned data, recorded cases on the Java engine, and a quality that only rises",
+			"name": "words predicted, completed and corrected in context: pinned data, and every engine gives the recorded and drawn answers",
 			"cmd": "node",
-			"args": ["tools/test/test-word-context.cjs"],
-			"repro": "npm run test:word-context",
+			"args": ["tools/test/test-word-context.cjs", "--part=answers"],
+			"repro": "npm run test:word-context -- --part=answers",
 			"requires": ["javac"]
 		},
 		{
@@ -1898,6 +1898,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],
 			"repro": "npm run test:app-layout-vectors"
+		},
+		{
+			"id": "word-context-quality",
+			"ordinal": 1472,
+			"name": "words predicted, completed and corrected in context: on sentences the data never learned from, the quality only rises",
+			"cmd": "node",
+			"args": ["tools/test/test-word-context.cjs", "--part=quality"],
+			"repro": "npm run test:word-context -- --part=quality",
+			"requires": ["javac"]
 		}
 	]
 }
