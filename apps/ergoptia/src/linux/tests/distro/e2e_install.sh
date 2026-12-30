@@ -171,7 +171,7 @@ E2E_HOME="$(getent passwd "${E2E_USER}" | cut -d: -f6)"
 # repository would drag node_modules along.
 rm -rf "${E2E_HOME}/ergopti"
 # shellcheck source=/dev/null
-. "${SRC}/tools/lib/_generated/paths.env"
+. "${SRC}/manifest/_generated/paths.env"
 LINUX_REL="${P_ERGOPTIA_LINUX}"
 # The folder that holds the driver, the shared tree and the extensions side by side.
 TREES_REL="${LINUX_REL%/*}"

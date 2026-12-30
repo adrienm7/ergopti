@@ -43,7 +43,7 @@ while [ ! -f "${REPO_ROOT}/manifest/paths.json" ]; do
 	REPO_ROOT="${REPO_ROOT%/*}"
 done
 # shellcheck source=/dev/null
-. "${REPO_ROOT}/tools/lib/_generated/paths.env"
+. "${REPO_ROOT}/manifest/_generated/paths.env"
 INSTALLER_DIR="${REPO_ROOT}/${P_ERGOPTI_LINUX_XKB_INSTALLATION:?the paths manifest names no ergopti.linux.xkb_installation}"
 SCRATCH="$(mktemp -d /tmp/ergopti-x11-reapply-XXXXXX)"
 PIDS=""

@@ -1,0 +1,53 @@
+// tools/test/lib/planted-paths.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Planted Path Readers
+ * DESCRIPTION:
+ * A program copied into a temporary checkout reads its folders from the paths
+ * manifest: this plants the manifest, its readers in every language and the
+ * imports that name them, as they stand here.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+const MANIFESTS = path.posix.dirname(repoPaths.MANIFEST_REL);
+
+/** What a program needs to know its folders, relative to the root. */
+const PATH_FILES = Object.freeze([
+	repoPaths.MANIFEST_REL,
+	`${MANIFESTS}/products.json`,
+	`${MANIFESTS}/_generated/paths.env`,
+	`${MANIFESTS}/_generated/paths.lua`,
+	repoPaths.rel('tools.lib', 'repo-paths.cjs'),
+	repoPaths.rel('tools.lib', 'product/products.cjs'),
+	repoPaths.rel('tools.lib', 'RepoPaths.psm1'),
+	repoPaths.rel('tools.lib', '_generated/paths.env'),
+	repoPaths.rel('tools.lib', '_generated/repo_paths.py')
+]);
+
+/**
+ * Plants the readers of the paths in a checkout. A package.json that is already
+ * there keeps its fields and gains the imports.
+ * @param {string} root The root of the checkout.
+ */
+function plantPaths(root) {
+	for (const rel of PATH_FILES) {
+		const to = path.join(root, rel);
+		fs.mkdirSync(path.dirname(to), { recursive: true });
+		fs.copyFileSync(path.join(repoPaths.REPO_ROOT, rel), to);
+	}
+	const file = path.join(root, 'package.json');
+	const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+	const { imports } = require('../../../package.json');
+	const readers = { '#paths': imports['#paths'], '#products': imports['#products'] };
+	manifest.imports = { ...manifest.imports, ...readers };
+	fs.writeFileSync(file, `${JSON.stringify(manifest, null, '\t')}\n`);
+}
+
+module.exports = { PATH_FILES, plantPaths };

@@ -40,8 +40,9 @@ const OUTPUTS = {
 	shell: paths.rel('tools.lib', '_generated', 'paths.env'),
 	lua: path.posix.join(LUA_SHARED, ...LUA_IN_SHARED),
 	// Beside the manifest, for a script that knows only the root of a checkout:
-	// it cannot require the shared module before it has these paths.
+	// it cannot require the shared module, or name the tools, before it has these paths.
 	lua_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.lua'),
+	shell_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.env'),
 	ahk: paths.rel('ergoptia.windows', '_generated', 'repo_paths.ahk'),
 	docs: paths.rel('docs.tooling', 'repo-paths.md')
 };
@@ -140,9 +141,9 @@ def expand(text: str) -> str:
 `;
 }
 
-function renderShell(ids, names) {
+function renderShell(ids, names, rel = OUTPUTS.shell) {
 	const lines = [
-		`# ${OUTPUTS.shell}`,
+		`# ${rel}`,
 		`# AUTO-GENERATED from ${BANNER_SOURCE}.`,
 		`# DO NOT EDIT BY HAND — ${REFRESH}`,
 		'',
@@ -267,6 +268,7 @@ function main() {
 	const names = productFields();
 	writeIfChanged(OUTPUTS.python, renderPython(ids, names));
 	writeIfChanged(OUTPUTS.shell, renderShell(ids, names));
+	writeIfChanged(OUTPUTS.shell_root, renderShell(ids, names, OUTPUTS.shell_root));
 	const inShared = path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED);
 	writeIfChanged(OUTPUTS.lua, renderLua(inShared, ids, names));
 	writeIfChanged(OUTPUTS.lua_root, renderLua(OUTPUTS.lua_root, ids, names));

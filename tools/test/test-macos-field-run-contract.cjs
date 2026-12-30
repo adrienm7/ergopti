@@ -27,6 +27,8 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/product/products.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -94,7 +96,7 @@ if (process.platform === 'win32') {
 }
 
 const spec = JSON.parse(fs.readFileSync(path.join(ROOT, SPEC_PATH), 'utf8'));
-const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
+const collector = readSpelled(path.join(ROOT, SCRIPT));
 
 /** Reads a dotted key of the declaration, as plutil -extract does. */
 function specValue(keyPath, document = spec) {
@@ -157,7 +159,7 @@ function fixture(name, { onDev = false } = {}) {
 		// The folder name is the products manifest's (2026-12-16).
 		'manifest/products.json',
 		// The collector reads the bundled catalogue's path from the generated paths file.
-		repoPaths.rel('tools.lib', '_generated/paths.env'),
+		...PATH_FILES,
 		ANALYSER,
 		STEPS_LIB,
 		DIAGNOSTICS,
@@ -451,7 +453,7 @@ runChecks(
 	'macOS field run contract',
 	async (check) => {
 		check('declares a step for every Debug field check and the person verdicts', () => {
-			const source = fs.readFileSync(path.join(ROOT, CHECKS_PATH), 'utf8');
+			const source = readSpelled(path.join(ROOT, CHECKS_PATH));
 			const table = source.match(/M\.checks = \{([^}]*)\}/);
 			assert(table, 'field_check_checks.lua has no M.checks table');
 			const names = [...table[1].matchAll(/(\w+)\s*=/g)].map((match) => match[1]);
@@ -483,10 +485,7 @@ runChecks(
 				assert(spec.verdicts.includes(step.person), `${step.id} names an undeclared verdict`);
 			// The maintainer reads what each step proves in the declaration, and its
 			// codes and reading notes in the macOS memory's field run entry.
-			const memory = fs.readFileSync(
-				repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'),
-				'utf8'
-			);
+			const memory = readSpelled(repoPaths.abs('ergoptia.docs', 'memory/macos-hammerspoon.md'));
 			const stepDetails = memory.slice(
 				memory.indexOf('### project-macos-field-run-step-details'),
 				memory.indexOf('\n## ', memory.indexOf('### project-macos-field-run-step-details'))
@@ -597,7 +596,7 @@ runChecks(
 				for (const name of fs
 					.readdirSync(path.join(ROOT, dir))
 					.filter((file) => file.endsWith('.lua'))) {
-					const source = fs.readFileSync(path.join(ROOT, dir, name), 'utf8');
+					const source = readSpelled(path.join(ROOT, dir, name));
 					// A step id built with .. names its subject in its suffix and keeps its code
 					for (const match of source.matchAll(/report\.step\(\s*"([a-z0-9_]+)"(?!\s*\.\.)/g)) {
 						seen++;
@@ -658,9 +657,8 @@ runChecks(
 		});
 
 		check('a managed Mac installs the dev prerelease with one administrator password', () => {
-			const installer = fs.readFileSync(
-				path.join(ROOT, 'tools/dev/run-app/install-macos-dev-prerelease.sh'),
-				'utf8'
+			const installer = readSpelled(
+				path.join(ROOT, 'tools/dev/run-app/install-macos-dev-prerelease.sh')
 			);
 			assert.doesNotMatch(
 				installer,
@@ -735,10 +733,7 @@ runChecks(
 			assert.match(collector, /printf '%-28s LogsDirPath\\n' "log_folder"/);
 			// The driver appends its folder to a LogsDirPath that does not end with it
 			// or with a former name of it (2026-12-16)
-			const paths = fs.readFileSync(
-				path.join(ROOT, 'tools/dev/field-report/field-report-paths.py'),
-				'utf8'
-			);
+			const paths = readSpelled(path.join(ROOT, 'tools/dev/field-report/field-report-paths.py'));
 			assert.match(
 				paths,
 				/os\.path\.basename\(log_dir\) not in \{app, \*former\}:\n\s+log_dir = os\.path\.join\(log_dir, app\)/
@@ -798,14 +793,14 @@ runChecks(
 				collector,
 				/field run still running: \$\{seen_count\} of \$\{requested_total\} step results/
 			);
-			const diagnostics = fs.readFileSync(path.join(ROOT, DIAGNOSTICS), 'utf8');
+			const diagnostics = readSpelled(path.join(ROOT, DIAGNOSTICS));
 			// The shell function log() would shadow macOS log(1).
 			assert.match(diagnostics, /\/usr\/bin\/log show --style compact --start/);
 			assert.doesNotMatch(diagnostics, /^\tlog show/m);
 			// Read only: the TCC databases are opened read-only and never written.
 			assert.match(diagnostics, /sqlite3 -readonly/);
 			assert.doesNotMatch(diagnostics, /tccutil|defaults write|INSERT|UPDATE access/);
-			const steps = fs.readFileSync(path.join(ROOT, STEPS_LIB), 'utf8');
+			const steps = readSpelled(path.join(ROOT, STEPS_LIB));
 			assert.match(
 				steps,
 				/^FIELD_HEARTBEAT_SECONDS="\$\{FIELD_HEARTBEAT_SECONDS_OVERRIDE:-15\}"$/m
@@ -831,7 +826,7 @@ runChecks(
 				reset > collector.indexOf('if [ "${installed}" = true ]; then'),
 				'only for --installed'
 			);
-			const todo = fs.readFileSync(path.join(ROOT, 'TODO-tests-macos.md'), 'utf8');
+			const todo = readSpelled(path.join(ROOT, 'TODO-tests-macos.md'));
 			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/run-app\/reset-macos-owned-runtime\.sh` first/);
 		});
 
@@ -845,7 +840,7 @@ runChecks(
 				/^step privacy_pane_urls field_privacy_pane_urls "\$\{REPO_ROOT\}"$/m
 			);
 			assert.match(collector, /^step system_bash field_system_bash$/m);
-			const checks = fs.readFileSync(path.join(ROOT, SHELL_CHECKS), 'utf8');
+			const checks = readSpelled(path.join(ROOT, SHELL_CHECKS));
 			assert.match(
 				checks,
 				/PRIVACY_PANES_SPEC="apps\/ergoptia\/src\/macos\/onboarding\/privacy_panes\.json"/
@@ -949,9 +944,8 @@ runChecks(
 		check(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
-				const probe = fs.readFileSync(
-					path.join(ROOT, 'tools/diagnostics/macos_tis_register_probe.swift'),
-					'utf8'
+				const probe = readSpelled(
+					path.join(ROOT, 'tools/diagnostics/macos_tis_register_probe.swift')
 				);
 				for (const question of [
 					'P0',

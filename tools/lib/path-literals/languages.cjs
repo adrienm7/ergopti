@@ -51,10 +51,10 @@ const BY_EXTENSION = Object.freeze({
 	'.xml': 'xml'
 });
 
-/** Whether a pattern stands above a place of the text. */
+/** Whether a line stands above the one that holds a place: a line cannot read what it loads. */
 const above = (pattern) => (text, index) => {
 	const at = text.search(pattern);
-	return at >= 0 && at < index;
+	return at >= 0 && at < text.lastIndexOf('\n', index - 1);
 };
 
 /**

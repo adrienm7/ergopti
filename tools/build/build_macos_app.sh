@@ -537,7 +537,7 @@ assemble_native_runtime() {
 bundle_layout_registry() {
 	local static_root="$1"
 	# shellcheck source=../lib/_generated/paths.env
-	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	. "$REPO_ROOT/manifest/_generated/paths.env"
 	local src_dir="$REPO_ROOT/$P_LAYOUTS_REGISTRY"
 	[ -f "$src_dir/index.json" ] || fail "Keyboard-layout registry index missing: $src_dir/index.json"
 	local dest_dir="$static_root/../$P_LAYOUTS_REGISTRY"
@@ -564,7 +564,7 @@ verify_layout_extension_payload() {
 	local static_root="$1"
 	log "Verifying the layout extension hotstring payload"
 	# shellcheck source=../lib/_generated/paths.env
-	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	. "$REPO_ROOT/manifest/_generated/paths.env"
 	python3 "$REPO_ROOT/tools/build/check_layout_extension_payload.py" \
 		"$REPO_ROOT/$P_LAYOUTS_REGISTRY" "$static_root/../$P_LAYOUTS_REGISTRY" \
 		|| fail "The packaged layout registry lacks a bound extension hotstring file"
@@ -640,7 +640,7 @@ assemble_app() {
 	# ``apps/ergoptia/src/macos`` subtree.
 	local res="$APP_PATH/Contents/Resources"
 	# shellcheck source=../lib/_generated/paths.env
-	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	. "$REPO_ROOT/manifest/_generated/paths.env"
 	# The static root is the folder that holds the app folder, as in the clone.
 	local static_root="$res/${P_ERGOPTIA%/*}"
 	# The folder that holds the driver and the shared tree side by side.
@@ -725,7 +725,7 @@ build_installed_source_module() {
 build_icon() {
 	log "Generating Ergoptia.icns from logo_macos_app_icon.png"
 	# shellcheck source=../lib/_generated/paths.env
-	. "$REPO_ROOT/tools/lib/_generated/paths.env"
+	. "$REPO_ROOT/manifest/_generated/paths.env"
 	local src="$REPO_ROOT/$P_SITE_IMG/logo/logo_macos_app_icon.png"
 	[ -f "$src" ] || fail "icon source missing: $src"
 	local iconset="$BUILD_DIR/Ergoptia.iconset"

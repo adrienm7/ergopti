@@ -90,7 +90,7 @@ runs:
       run: |
         set -euo pipefail
         # The layout's version folders, from the paths manifest.
-        . tools/lib/_generated/paths.env
+        . manifest/_generated/paths.env
         latest_dir=$(ls -d "${P_ERGOPTI_LINUX:?}"/v*_* | sort -V | tail -1)
         dir_name=$(basename "$latest_dir")
         mkdir -p build/linux/xkb

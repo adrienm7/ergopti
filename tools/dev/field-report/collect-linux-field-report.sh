@@ -110,7 +110,7 @@ set +e
 DRIVER_ROOT="$REPO_ROOT/apps/ergoptia/src/linux"
 SHARED_LUA="$REPO_ROOT/apps/ergoptia/src/common"
 # shellcheck source=../../lib/_generated/paths.env
-. "$REPO_ROOT/tools/lib/_generated/paths.env"
+. "$REPO_ROOT/manifest/_generated/paths.env"
 BUNDLED_HOTSTRINGS="$REPO_ROOT/$P_ERGOPTIA_HOTSTRINGS_CATALOGUE"
 
 fail() { printf '[field-report] ERROR: %s\n' "$*" >&2; exit 1; }

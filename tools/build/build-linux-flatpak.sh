@@ -94,7 +94,7 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 IFS= read -r -d '' PROJECT_ROOT < <(CDPATH= cd -Pe -- "${SCRIPT_DIR}/../.." && printf '%s\0' "$PWD")
 # shellcheck source=../lib/_generated/paths.env
-. "$PROJECT_ROOT/tools/lib/_generated/paths.env"
+. "$PROJECT_ROOT/manifest/_generated/paths.env"
 SHARED_RELATIVE="$P_ERGOPTIA_SHARED"
 # The external hosts are declared once in _shared/core/text/data/identifiers.json.
 # shellcheck source=../../apps/ergoptia/src/common/core/text/data/identifiers.sh

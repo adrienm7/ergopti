@@ -28,6 +28,8 @@
 'use strict';
 
 const { today } = require('./lib/away-from-midnight.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -92,9 +94,9 @@ const BUNDLED_SAMPLE =
 	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
-const collector = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
-const helper = fs.readFileSync(path.join(ROOT, FIELD_GIT), 'utf8');
-const appDirs = fs.readFileSync(path.join(ROOT, APP_DIRS), 'utf8');
+const collector = readSpelled(path.join(ROOT, SCRIPT));
+const helper = readSpelled(path.join(ROOT, FIELD_GIT));
+const appDirs = readSpelled(path.join(ROOT, APP_DIRS));
 const appDir = (key) => appDirs.match(new RegExp(`\\b${key} = "([^"]+)"`))[1];
 const LOG_FILES = {
 	main: appDir('unified_prefix'),
@@ -160,7 +162,7 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		BUNDLED_SAMPLE,
 		SHELL_CHECKS,
 		// The collector reads the bundled catalogue's path from the generated paths file.
-		repoPaths.rel('tools.lib', '_generated/paths.env'),
+		...PATH_FILES,
 		FIELD_RUN,
 		SERVICE,
 		ANALYSER,
@@ -305,12 +307,12 @@ runChecks(
 				'environment',
 				'folder'
 			]);
-			const identifiers = fs.readFileSync(path.join(ROOT, IDENTIFIERS), 'utf8');
+			const identifiers = readSpelled(path.join(ROOT, IDENTIFIERS));
 			assert.match(identifiers, /^ERGOPTI_FIELD_REPORT_BRANCH_PREFIX="field\/"$/m);
 			for (const [file, text] of [
 				[SCRIPT, collector],
 				[FIELD_GIT, helper],
-				[MAC_SCRIPT, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]
+				[MAC_SCRIPT, readSpelled(path.join(ROOT, MAC_SCRIPT))]
 			]) {
 				const code = text
 					.split('\n')
@@ -319,7 +321,7 @@ runChecks(
 				for (const value of Object.values(names))
 					assert(!code.includes(value), `${file} spells ${value} instead of the shared name`);
 			}
-			for (const text of [collector, fs.readFileSync(path.join(ROOT, MAC_SCRIPT), 'utf8')]) {
+			for (const text of [collector, readSpelled(path.join(ROOT, MAC_SCRIPT))]) {
 				assert.match(
 					text,
 					/^\. "\$REPO_ROOT\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m
@@ -362,7 +364,7 @@ runChecks(
 					ensure < collector.search(/^field_linux_run /m),
 					'Python is installed before the field run asks the daemon'
 				);
-				const runner = fs.readFileSync(path.join(ROOT, FIELD_RUN), 'utf8');
+				const runner = readSpelled(path.join(ROOT, FIELD_RUN));
 				assert.match(runner, /require\("layouts\.engine\.registry\.registry"\)\.install_python\(/);
 				assert.match(runner, /running this collector is the consent/);
 				assert.match(runner, /require\("diagnostics\.engine\.field_run\.field_run"\)/);

@@ -47,7 +47,7 @@ as_user() {
 install_from() { # tree log
 	rm -rf "${PHYS_HOME}/ergopti"
 	# shellcheck source=/dev/null
-	. "$1/tools/lib/_generated/paths.env"
+	. "$1/tools/lib/_generated/paths.env" # move-folder: history
 	# The folder that holds the driver, the shared tree and the extensions side by side.
 	TREES="${P_ERGOPTIA_LINUX%/*}"
 	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"

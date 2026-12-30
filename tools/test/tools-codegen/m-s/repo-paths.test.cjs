@@ -25,6 +25,7 @@ const OUT = {
 	shell: 'kit/lib/_generated/paths.env',
 	lua: 'app/shared/core/text/engine/repo_paths.lua',
 	lua_root: 'manifest/_generated/paths.lua',
+	shell_root: 'manifest/_generated/paths.env',
 	ahk: 'app/win/_generated/repo_paths.ahk',
 	docs: 'notes/tooling/repo-paths.md'
 };

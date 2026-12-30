@@ -30,6 +30,7 @@ const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULTS_PATH = appPath('common', 'layouts', 'data', 'defaults.json');
@@ -499,7 +500,7 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 // (modules/keymap/layout_registry.lua: <shared>/../../../<folder>), so the
 // build must copy it there and refuse to build without its index.
 check('the packaged macOS app ships the registry folder the layout manager reads', () => {
-	const script = fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8');
+	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'));
 	const fn = /^bundle_layout_registry\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no bundle_layout_registry()');
 	const assemble = /^assemble_app\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
@@ -511,9 +512,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-registry-pack-'));
 		const source = path.join(fixture, 'repo', ...registry.folder.split('/'));
 		// The build reads the registry's manifest path from the generated paths.env.
-		const pathsEnv = require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env');
-		fs.mkdirSync(path.join(fixture, 'repo', path.dirname(pathsEnv)), { recursive: true });
-		fs.copyFileSync(path.join(ROOT, pathsEnv), path.join(fixture, 'repo', pathsEnv));
+		require('./lib/planted-paths.cjs').plantPaths(path.join(fixture, 'repo'));
 		fs.mkdirSync(path.join(source, 'ergol'), { recursive: true });
 		fs.writeFileSync(path.join(source, 'ergol', 'ergol.keylayout'), 'layout');
 		// A layout the app only downloads stays out of the package.

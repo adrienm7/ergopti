@@ -126,7 +126,7 @@ eval "${field_paths}"
 APP_FOLDER="$(basename "${LOG_DEFAULT_DIR}")"
 export APP_FOLDER
 # shellcheck source=../../lib/_generated/paths.env
-. "${REPO_ROOT}/tools/lib/_generated/paths.env"
+. "${REPO_ROOT}/manifest/_generated/paths.env"
 BUNDLED_HOTSTRINGS="${P_ERGOPTIA_HOTSTRINGS_CATALOGUE}"
 FIELD_RUN_SPEC="apps/ergoptia/src/macos/diagnostics/data/field_run.json"
 # How long the collector keeps waiting for done after the request's own

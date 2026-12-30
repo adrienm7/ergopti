@@ -107,7 +107,7 @@ rm -rf "${PHYS_HOME}/.local/lib/ergopti" "${PHYS_HOME}/.local/lib/ergopti.old" "
 	"${PHYS_HOME}/.config/systemd/user/ergopti-hotstrings.service.d"
 rm -rf "${PHYS_HOME}/ergopti"
 # shellcheck source=/dev/null
-. "${SRC}/tools/lib/_generated/paths.env"
+. "${SRC}/manifest/_generated/paths.env"
 # The folder that holds the driver, the shared tree and the extensions side by side.
 TREES="${P_ERGOPTIA_LINUX%/*}"
 mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build"

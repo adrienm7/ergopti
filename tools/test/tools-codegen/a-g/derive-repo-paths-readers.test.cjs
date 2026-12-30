@@ -29,6 +29,13 @@ const { exemptFiles, find: findHere } = lib('scope.cjs');
 // ===========================
 // ===========================
 
+test('the line that loads the reader is not written with what it loads', () => {
+	const load = '\t. "$R/kit/lib/_generated/paths.env"\n';
+	const { text, left } = run('prog/a.sh', `f\n${load}g "$R/kit/test/x"\n`);
+	assert.equal(text, `f\n${load}g "$R/\${P_TOOLS_TEST}/x"\n`);
+	assert.match(left[0].reason, /before this line/);
+});
+
 test('a script without its reader, and a module path being built, are left', () => {
 	assert.match(run('kit/a.sh', 'cat kit/test/x').reasons[0], /does not load its path reader/);
 	assert.match(run('kit/a.ps1', "F 'kit/test/x'").reasons[0], /does not load its path reader/);

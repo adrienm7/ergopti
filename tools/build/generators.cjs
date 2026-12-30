@@ -70,6 +70,7 @@ const GENERATORS = [
 			'{tools.lib}/_generated/paths.env',
 			'{ergoptia.shared}/core/text/engine/repo_paths.lua',
 			'manifest/_generated/paths.lua',
+			'manifest/_generated/paths.env',
 			'{ergoptia.windows}/_generated/repo_paths.ahk',
 			'{docs.tooling}/repo-paths.md'
 		]

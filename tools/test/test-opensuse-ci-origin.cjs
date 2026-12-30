@@ -12,6 +12,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -360,8 +361,7 @@ try {
 	}
 	// The copy reads the registry's manifest path from the generated paths.env,
 	// which it does not carry into the checkout.
-	const pathsEnv = require('../lib/repo-paths.cjs').rel('tools.lib', '_generated', 'paths.env');
-	for (const relative of [...inputs, pathsEnv]) {
+	for (const relative of [...inputs, ...PATH_FILES]) {
 		const destination = path.join(sourceRoot, relative);
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), destination);
