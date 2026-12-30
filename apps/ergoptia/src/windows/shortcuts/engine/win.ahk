@@ -263,11 +263,12 @@ SimulateActivity(ResetOnly := False) {
 		global ActivitySimulation, AwakeOriginX, AwakeOriginY
 		; LastX/LastY track where the cursor was after the previous synthetic move,
 		; so we can distinguish a real user move from our own jitter.
-		static LastX := -1, LastY := -1
+		; Unset until a tick has moved the pointer: every number, -1 included, is a
+		; position on a screen left of or above the primary one.
+		static LastX, LastY
 
 		if ResetOnly {
-				LastX := -1
-				LastY := -1
+				LastX := unset
 				return
 		}
 
@@ -280,7 +281,7 @@ SimulateActivity(ResetOnly := False) {
 		JitterPx := AwakeJitterPx()
 		Position := MCGetPos()
 		CurX := Position["x"], CurY := Position["y"]
-		if (LastX != -1 and (Abs(CurX - LastX) > JitterPx or Abs(CurY - LastY) > JitterPx)) {
+		if (IsSet(LastX) and (Abs(CurX - LastX) > JitterPx or Abs(CurY - LastY) > JitterPx)) {
 				StopActivitySimulation()
 				return
 		}

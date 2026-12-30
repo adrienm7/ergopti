@@ -111,7 +111,7 @@ class WorkflowScreen {
 		_WorkflowRequirePorts(Vision, WORKFLOW_SCREEN_PORTS, "Workflow screen steps")
 		if !(Options is Map) || !(Options.Get("catalogue", 0) is Map)
 			throw ValueError("Workflow screen steps need the catalogue.", -1)
-		if !(Options.Get("poll_ms", 0) is Number) || Options["poll_ms"] <= 0
+		if !(Options.Get("poll_ms", "") is Number) || Options["poll_ms"] <= 0
 			throw ValueError("Workflow screen steps need a poll interval.", -1)
 		this.Vision := Vision
 		this.Options := Options
