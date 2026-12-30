@@ -2022,10 +2022,22 @@ local function _manifest_hotstring_rows(ctx, config)
 		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
 			return require("hotstrings.ui.hotstring_palette").open()
 		end,
+		[require("settings.engine.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
+			return require("dictionary.engine.learned_words_window").open()
+		end,
+		[require("settings.engine.keys").COMMAND.GIF_SEARCH_OPEN]        = function()
+			return require("keyboard.engine.gifs.window").open()
+		end,
+		-- « Leave my text alone »: the daemon's listener redraws the menu.
+		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
+			require("hotstrings.engine.matcher.quiet_typing").toggle()
+			return true
+		end,
 	}
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end
 	hs_ctx.state_getters["hotstrings_enabled"] = hotstrings_on
+	hs_ctx.state_getters["leave_text_alone_on"] = function() return require("hotstrings.engine.matcher.quiet_typing").is_on() end
 
 	local rows = ManifestMenu.build("hotstrings_menu", "Hotstrings", nil, group_builders, hs_ctx, providers)
 	if not personal_choices_admitted then return nil end

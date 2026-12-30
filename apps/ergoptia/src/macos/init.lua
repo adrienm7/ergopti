@@ -2474,7 +2474,7 @@ end
 -- The dictionary layer's ports; its dictionaries load only once the boot is
 -- complete (mark_ready below), on a timer turn of their own.
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
-DictionaryLayer.init(DictionaryLayer.production_deps())
+DictionaryLayer.init(require("dictionary.engine.layer_ports").production())
 if keymap.set_dictionary_settings({
 	autocorrect = boot_saved_prefs.dictionary_autocorrect,
 	completion = boot_saved_prefs.dictionary_completion,
@@ -2808,7 +2808,7 @@ end)
 
 Boot.mark("Boot complete (post-init deferrals scheduled)")
 Boot.complete()
-require("dictionary.engine.dictionary_layer").mark_ready()
+require("dictionary.engine.layer_ports").mark_ready()
 -- A release swap that opened this build keeps it only once it reports ready.
 require("updater.engine.boot_ready").report("boot complete")
 -- The reload this boot follows, from its reload call to this boot's end.

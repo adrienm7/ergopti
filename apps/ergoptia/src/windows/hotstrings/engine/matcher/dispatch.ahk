@@ -2163,6 +2163,8 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
 				TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
+		if Undo.HasOwnProp("Trigger")
+				DictionaryLayer_Undone(Undo.Trigger)
 		if Undo.HasOwnProp("OnUndone")
 				Undo.OnUndone.Call()
 		; The restored characters are the last ones sent, stamped now: the time

@@ -505,6 +505,7 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 ; that references adapter functions (e.g. NI_GetSsidHash in keystats_network).
 #Include core/crypto/crypto.ahk
 #Include clipboard/adapters/clipboard.ahk
+#Include clipboard/adapters/picture.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
 if !ReloadTakeOver_IsDone() {
@@ -1482,6 +1483,7 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include keyboard/engine/keyboard_map.ahk
 #Include keyboard/ui/keyboard_map_window.ahk
 #Include keyboard/ui/emoji_picker.ahk
+#Include keyboard/engine/gifs/window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk

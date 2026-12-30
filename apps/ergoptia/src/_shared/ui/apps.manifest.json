@@ -59,6 +59,22 @@
 			"min_height": 360,
 			"vhost": "ergopti.keyboardseditor"
 		},
+		"gif_search": {
+			"title_key": "gif_search.title",
+			"width": 760,
+			"height": 760,
+			"min_width": 360,
+			"min_height": 320,
+			"vhost": "ergopti.gifsearch"
+		},
+		"learned_words": {
+			"title_key": "learned_words.title",
+			"width": 640,
+			"height": 720,
+			"min_width": 360,
+			"min_height": 320,
+			"vhost": "ergopti.learnedwords"
+		},
 		"shortcut_sequences_editor": {
 			"title_key": "menu.shortcuts.sequences",
 			"width": 720,

@@ -79,7 +79,7 @@ helpers.describe("dictionary layer correction, exactly", function()
 			trigger = "tres", typed_trigger = "tres", replacement = "très", backspace_count = 5, terminator = " ",
 			end_char = true, consume_terminator = false, replay_terminator = " ", final_result = false,
 			group = "ledger_category", section = "ledger_section", is_private = false,
-			dictionary = { kind = "accent", language = "fr" },
+			dictionary = { kind = "accent", language = "fr", word = "tres" },
 		} })
 		helpers.assert_eq(state.calls, {
 			{ n = 2, "typed_languages", "gedit" },

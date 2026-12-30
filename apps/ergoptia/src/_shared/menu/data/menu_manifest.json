@@ -3389,6 +3389,24 @@
 			"i18n": "menu.hotstrings.palette"
 		},
 		{
+			"type": "check",
+			"id": "leave_text_alone",
+			"i18n": "menu.hotstrings.leave_text_alone",
+			"checked_when": [
+				"leave_text_alone_on"
+			]
+		},
+		{
+			"type": "command",
+			"id": "learned_words_open",
+			"i18n": "menu.hotstrings.learned_words"
+		},
+		{
+			"type": "command",
+			"id": "gif_search_open",
+			"i18n": "menu.hotstrings.gif_search"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_params",
 			"i18n": "menu.hotstrings.params"

@@ -32,6 +32,8 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\dictionary.ahk
+#Include %A_LineFile%\..\learned_words.ahk
+#Include %A_LineFile%\..\learned_words_window.ahk
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 
 ; The layer once DictionaryLayer_Init ran, 0 before.
@@ -73,9 +75,9 @@ DictionaryLayer_Init(DataDir := "") {
 		Constants: ParseTomlFile(DataDir . "\constants.toml"),
 		Engine: 0, Loaded: [], Job: 0, Generation: 0,
 		Autocorrect: false, Completion: false, Selected: [], DisabledApps: Map(),
-		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
+		Correction: 0, Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
-		SurfaceFn: TooltipSurfaceTokenIsCurrent
+		SurfaceFn: TooltipSurfaceTokenIsCurrent, TeachesFn: LearnedWords_WindowTeaches
 	}
 	_DictionaryLayer := Layer
 	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
@@ -89,9 +91,20 @@ DictionaryLayer_Init(DataDir := "") {
 DictionaryLayer_BootStart() {
 	try {
 		DictionaryLayer_Init()
+		_DictionaryLayer_StartLearned()
 		DictionaryLayer_Sync()
 	} catch as Err
 		LoggerError("Dictionary", "The dictionary layer could not start: {1}.", Err.Message)
+}
+
+; Reads the words kept. A failure stays here: the dictionary corrects without them.
+_DictionaryLayer_StartLearned() {
+	global _DictionaryLayer
+	try
+		LearnedWords_Init(LearnedWords_Ports(_DictionaryLayer.Constants["learned"],
+			Dictionary_LoadCharset(_DictionaryLayer.DataDir . "\charset.txt"), AppFoldersRoot()))
+	catch as Err
+		LoggerError("Dictionary", "The learned words could not start: {1}.", Err.Message)
 }
 
 /**
@@ -111,12 +124,15 @@ DictionaryLayer_Shutdown() {
  * @param {Func} SecureFieldFn () → Boolean, the focused field is secure.
  * @param {Func} AppFn () → String, the executable in front ("" when unknown).
  * @param {Func} SurfaceFn (Token) → Boolean, the bubble is still on screen.
+ * @param {Func} TeachesFn () → Boolean, a word typed in the window in front may be learned.
  */
-DictionaryLayer_ConfigureProbes(SecureFieldFn, AppFn, SurfaceFn := TooltipSurfaceTokenIsCurrent) {
+DictionaryLayer_ConfigureProbes(SecureFieldFn, AppFn, SurfaceFn := TooltipSurfaceTokenIsCurrent,
+		TeachesFn := LearnedWords_WindowTeaches) {
 	Layer := _DictionaryLayer_Require()
 	Layer.SecureFieldFn := SecureFieldFn
 	Layer.AppFn := AppFn
 	Layer.SurfaceFn := SurfaceFn
+	Layer.TeachesFn := TeachesFn
 }
 
 /**
@@ -331,6 +347,39 @@ _DictionaryLayer_Admit(Layer, &App) {
 ; ====================================
 ; ====================================
 
+; The correction of a word, or "" and why it stays: the user's own words always do.
+_DictionaryLayer_CorrectionOf(Layer, Word, Active, &Reason) {
+	Reason := !Layer.Autocorrect ? "off"
+		: StrLen(Word) < Layer.Constants["correction"]["min_word_length"] ? "too_short"
+		: LearnedWords_Owns(Word) ? "learned" : ""
+	if Reason != ""
+		return ""
+	Started := HotPath_Now()
+	Result := Dictionary_Correct(Layer.Engine, Word, Active, &Reason)
+	HotPath_LogIfSlow("Dictionary.Correct", Started, "letters=" . StrLen(Word))
+	return Result
+}
+
+/** Whether a word typed is learned: the correction or the completion is on. */
+DictionaryLayer_IsWanted() {
+	global _DictionaryLayer
+	return IsObject(_DictionaryLayer) && (_DictionaryLayer.Autocorrect || _DictionaryLayer.Completion)
+}
+
+/**
+ * A correction taken back by Backspace: the word typed is one of the user's own from now on.
+ * @param {String} Trigger What the Backspace typed back.
+ */
+DictionaryLayer_Undone(Trigger) {
+	global _DictionaryLayer
+	if !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Correction)
+		return
+	Correction := _DictionaryLayer.Correction
+	_DictionaryLayer.Correction := 0
+	if Correction.Teaches && Correction.Word == Trigger
+		LearnedWords_Keep(Trigger)
+}
+
 /**
  * The correction of the word an end character just finished, as a transient
  * hotstring Spec for HSE_DispatchMatch, or "". Asked by the watcher only when
@@ -341,7 +390,8 @@ _DictionaryLayer_Admit(Layer, &App) {
 DictionaryLayer_CorrectionSpec(Char) {
 	global _DictionaryLayer, HSE_Buffer, HSE_WORD_TERMINATORS, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !Layer.Autocorrect || !IsObject(Layer.Engine) || A_IsSuspended
+	if !IsObject(Layer) || !(Layer.Autocorrect || Layer.Completion) || !IsObject(Layer.Engine) || A_IsSuspended
+			|| QuietTyping_IsOn()
 		return ""
 	if Char == "" || !InStr(HSE_WORD_TERMINATORS, Char, true)
 			|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)
@@ -351,20 +401,24 @@ DictionaryLayer_CorrectionSpec(Char) {
 		return ""
 	if SubStr(HSE_Buffer, -StrLen(Char)) !== Char
 		return ""
-	Word := _DictionaryLayer_TrailingWord(SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - StrLen(Char)), &StartKnown)
-	if !StartKnown || StrLen(Word) < Layer.Constants["correction"]["min_word_length"]
+	Typed := SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - StrLen(Char))
+	Word := _DictionaryLayer_TrailingWord(Typed, &StartKnown)
+	if !StartKnown || Word == ""
 		return ""
 	Active := _DictionaryLayer_Admit(Layer, &App)
 	if !IsObject(Active)
 		return ""
-	Started := HotPath_Now()
-	Result := Dictionary_Correct(Layer.Engine, Word, Active, &Reason)
-	HotPath_LogIfSlow("Dictionary.Correct", Started, "letters=" . StrLen(Word))
+	Teaches := Layer.TeachesFn.Call()
+	Result := _DictionaryLayer_CorrectionOf(Layer, Word, Active, &Reason)
 	if !IsObject(Result) {
 		if LoggerIsDebugEnabled()
 			LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
+		; A word nothing corrects teaches, in an ordinary window alone.
+		if Teaches
+			LearnedWords_Learn(SubStr(Typed, 1, StrLen(Typed) - StrLen(Word)), Word)
 		return ""
 	}
+	Layer.Correction := { Word: Word, Teaches: Teaches }
 	LoggerDebug("Dictionary", "Correction ({1}, {2}) of a {3}-letter word.", Result.Kind, Result.Language, StrLen(Word))
 	return {
 		Trigger: Word,
@@ -420,7 +474,9 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	if !IsObject(Active)
 		return ""
 	Started := HotPath_Now()
-	Result := Dictionary_Complete(Layer.Engine, Word, Active, &Reason)
+	Result := LearnedWords_Ending(Word, Layer.Constants)
+	if !IsObject(Result)
+		Result := Dictionary_Complete(Layer.Engine, Word, Active, &Reason)
 	HotPath_LogIfSlow("Dictionary.Complete", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result)
 		return ""

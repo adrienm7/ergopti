@@ -53,6 +53,7 @@ Layer.init({
 	now_ns = function() return 0 end,
 	elapsed_ms = function() return 0 end,
 	start_words = function() return _words end,
+	learnable = function() return false end,
 	front = {
 		read = function() return true, "com.example.Notes", "Notes" end,
 		watch = function(callback)

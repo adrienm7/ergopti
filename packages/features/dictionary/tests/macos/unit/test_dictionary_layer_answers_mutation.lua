@@ -209,7 +209,9 @@ helpers.describe("dictionary layer production ports (macOS)", function()
 			["hotstrings.adapters.front_application"] = front, ["metrics.engine.perf.hotpath_profiler"] = profiler,
 		}, function()
 			local layer = new_layer()
-			local deps = layer.production_deps()
+			package.loaded["dictionary.engine.layer_ports"] = nil
+			local ports = require("dictionary.engine.layer_ports")
+			local deps = ports.production()
 			helpers.assert_eq(asked, "dictionary/data")
 			helpers.assert_eq(deps.data_dir, tree)
 			for _, pair in ipairs({
@@ -222,7 +224,7 @@ helpers.describe("dictionary layer production ports (macOS)", function()
 			end
 			layer.init(deps)
 			tree = nil
-			helpers.assert_contains(helpers.assert_throws(function() layer.production_deps() end),
+			helpers.assert_contains(helpers.assert_throws(function() ports.production() end),
 				"the shared tree is unreachable")
 		end)
 	end)

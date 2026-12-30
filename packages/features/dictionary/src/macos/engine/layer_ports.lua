@@ -1,0 +1,52 @@
+--- dictionary/engine/layer_ports.lua
+
+--- ==============================================================================
+--- MODULE: Dictionary Layer, Ports Of The Running Driver (macOS)
+--- DESCRIPTION:
+--- What dictionary_layer.lua takes from Hammerspoon and from the rest of the driver: its
+--- files, timers and application in front, the word engine and the learned words.
+--- ==============================================================================
+
+local M = {}
+
+--- The ports of the running driver.
+--- @return table
+function M.production()
+	local Paths = require("core.fs.engine.paths")
+	local TimerScheduler = require("core.events.timer_scheduler")
+	local FileSystem = require("core.fs.adapters.file_system")
+	local FrontApplication = require("hotstrings.adapters.front_application")
+	return {
+		data_dir = assert(Paths.shared("dictionary/data"), "the shared tree is unreachable"),
+		read_file = FileSystem.read,
+		after = TimerScheduler.after,
+		cancel = TimerScheduler.cancel,
+		now_ns = TimerScheduler.now_ns,
+		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
+		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
+		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
+		-- "field": an ordinary field, read for sure, in no private window nor password manager.
+		learnable = function()
+			return require("hotstrings.engine.expander.utils").text_automation_state() == "field"
+		end,
+		start_words = function()
+			local Words = require("dictionary.engine.word_owner")
+			Words.init(require("dictionary.engine.word_downloads").ports(Paths.shared("dictionary/data")))
+			return Words
+		end,
+	}
+end
+
+--- Starts the words the user types often, whatever the switches of the layer: their page lists them.
+local function start_learned()
+	require("dictionary.engine.learned_start").start(require("core.fs.engine.paths").shared("dictionary/data"),
+		require("core.fs.adapters.file_system").read, os, require("dictionary.engine.dictionary_layer").forgotten)
+end
+
+--- The driver is ready: the layer may load, and the learned words are read on a timer turn of their own.
+function M.mark_ready()
+	require("dictionary.engine.dictionary_layer").mark_ready()
+	require("core.events.timer_scheduler").after(0, start_learned)
+end
+
+return M

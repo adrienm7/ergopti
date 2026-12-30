@@ -287,10 +287,10 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des mots appris](#learned-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
 | [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Non | Non | Non | Oui | Oui |
-| [Dictée](#dictation) | Non | Non | Non | Oui | Impossible |
-| [GIF et mèmes](#gif-search) | Non | Non | Non | Oui | Impossible |
+| [Dictée](#dictation) | Oui | Oui | Impossible | Oui | Impossible |
+| [GIF et mèmes](#gif-search) | Oui | Oui | Oui | Oui | Impossible |
 | [Un aperçu avant le texte](#expansion-preview) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Un rappel des abréviations oubliées](#hotstring-reminder) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [★ répète la dernière lettre](#repeat-key) | Oui | Oui | Oui | Oui | Oui |
@@ -436,13 +436,9 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
-
-Active au départ.
-
-- Windows : Pas encore sur Windows.
 
 Réglages : Apprendre mes mots · Proposer un mot après · Proposer aussi le mot suivant · Accepter la première proposition avec
 
@@ -461,9 +457,9 @@ Réglages : Garder les copies sensibles · Les proposer dans la barre · Les mas
 
 ### Dictée
 
-La touche du micro écrit ce qui est dit. Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».
+Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- Linux : Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer.
 - iOS : iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste.
 
 Réglages : Langue · Continuer après une pause · Signes dits à voix haute · Ordres à voix haute · Son au départ
@@ -472,11 +468,8 @@ Réglages : Langue · Continuer après une pause · Signes dits à voix haute ·
 
 ### GIF et mèmes
 
-Une recherche dans la barre trouve un GIF ou un mème sur le site choisi. Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.
+Une recherche trouve un GIF ou un mème sur le site choisi. Elle est coupée au départ. Seuls les mots cherchés quittent l’appareil, avec sa langue et, pour Klipy sur un téléphone, son pays. Sur ordinateur, elle a sa propre page : un clic copie l’image, prête à coller. GIPHY et Klipy demandent une clé personnelle gratuite ; Imgflip n’en demande pas.
 
-Coupée au départ.
-
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : iOS laisse un clavier insérer du texte seulement, pas d’image.
 
 Réglages : Activer les GIF · Contenu tout public
@@ -622,7 +615,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Fautes courantes en anglais](#english-corrections) | Oui | Oui | Oui | Oui | Oui |
 | [Typographie](#typography) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des mots et des applications laissés tels quels](#hotstring-exceptions) | Oui | Oui | Oui | Oui | Pas encore |
-| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Pas encore |
+| [Un interrupteur qui laisse le texte tranquille](#leave-my-text) | Oui | Oui | Oui | Oui | Pas encore |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
@@ -706,11 +699,9 @@ Réglages : Mots jamais corrigés · Applications sans hotstrings · Application
 
 <a id="leave-my-text"></a>
 
-### Un bouton qui laisse le texte tranquille
+### Un interrupteur qui laisse le texte tranquille
 
-Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées. Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.
-
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées. Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.
 
 Réglages : Bouton « Laisser mon texte tranquille »
 
@@ -1552,7 +1543,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)
@@ -1561,7 +1552,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

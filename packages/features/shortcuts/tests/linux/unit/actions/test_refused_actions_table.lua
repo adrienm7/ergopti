@@ -53,13 +53,14 @@ local MAC_RUNS = {
 	"[wifi_toggle] bluetooth_toggle",
 	"[eject_all_disks] clear_notifications do_not_disturb_toggle",
 	"[remove_quarantine_selection] unblock_file_selection",
-	"[emoji_picker] take_note",
+	"[gif_search] take_note",
 	"one_shot_shift caps_word [space] caps_lock",
 	"[open_console] open_window_spy open_list_vars open_key_history",
 }
 
 local LINUX_REASONS = {
 	action_lookup_is_macos_dictionary = "lookup",
+	action_dictation_is_not_in_linux_desktops = "dictation",
 	action_application_switching_is_macos = "system_app_switcher app_previous app_previous_screen cmd_shift_tab",
 	action_same_action_under_another_name = "alt_tab_windows capsword sticky_shift",
 	action_shortcut_is_a_modifier_chord_here = "save",
@@ -96,6 +97,7 @@ local LINUX_RUNS = {
 	"[menu_command] run_apple_shortcut",
 	"remove_quarantine_selection unblock_file_selection [make_executable_selection]",
 	"[activity_simulation] display_mirror_toggle",
+	"[speak_selection] dictation",
 	"[caps_lock] layer_on layer_off capsword sticky_shift",
 	"[script_quit] open_console open_window_spy open_list_vars open_key_history",
 }

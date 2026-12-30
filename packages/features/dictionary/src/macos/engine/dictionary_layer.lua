@@ -36,6 +36,8 @@ local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local ConfigKeys = require("settings.engine.keys")
+local Learned = require("dictionary.engine.learned_owner")
+local LearnedTyping = require("dictionary.engine.learned_typing")
 local Manifest = require("menu.engine.manifest_reader")
 local Logger = require("core.logger.engine.logger")
 
@@ -266,18 +268,27 @@ local function schedule_load()
 	_load_handle = handle
 end
 
+local PORTS = { "read_file", "after", "cancel", "now_ns", "elapsed_ms", "start_words", "learnable" }
+local FRONT_PORTS = { "read", "watch" }
+
+--- Whether a table holds a function under each name.
+local function has_functions(holder, names)
+	for _, name in ipairs(names) do
+		if type(holder[name]) ~= "function" then return false end
+	end
+	return true
+end
+
 --- Gives the layer its ports. Once per driver life.
 --- @param deps table { data_dir, read_file(path), after(sec, fn) -> handle, committed,
 ---   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher },
----   start_words() -> the word engine shared with the phones, started }
+---   start_words() -> the word engine shared with the phones, started,
+---   learnable() -> whether the field in front may teach }
 function M.init(deps)
 	if _deps ~= nil then error("dictionary layer: init called twice", 2) end
-	if type(deps) ~= "table" or type(deps.data_dir) ~= "string" or type(deps.read_file) ~= "function"
-		or type(deps.after) ~= "function" or type(deps.cancel) ~= "function" or type(deps.now_ns) ~= "function"
-		or type(deps.elapsed_ms) ~= "function" or type(deps.start_words) ~= "function"
-		or type(deps.front) ~= "table" or type(deps.front.read) ~= "function"
-		or type(deps.front.watch) ~= "function" then
-		error("dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms, start_words and front ports", 2)
+	if not (type(deps) == "table" and type(deps.data_dir) == "string" and has_functions(deps, PORTS)
+		and type(deps.front) == "table" and has_functions(deps.front, FRONT_PORTS)) then
+		error("dictionary layer: init needs data_dir, " .. table.concat(PORTS, ", ") .. " and front ports", 2)
 	end
 	Logger.start(LOG, "Initializing the dictionary layer…")
 	_deps = deps
@@ -381,6 +392,37 @@ function M.trailing_word(charset, text, start_is_word_boundary)
 	return text:sub(start)
 end
 
+--- The correction the word engine shared with the phones makes, or nil and why it makes none.
+local function words_correction(before)
+	local made = _words.correct(before, _constants.words.strength)
+	if made == nil then
+		_words.learn(before)
+		return nil, "no_correction"
+	end
+	return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
+		section = _constants.ledger.correction_section, words = true }
+end
+
+--- The correction of a word, or nil and why it stays: the user's own words always do.
+local function correction_of(before, word)
+	if not settings().autocorrect then return nil, "off" end
+	if Learned.owns(word) then return nil, "learned" end
+	if _words ~= nil and _words.is_ready() then return words_correction(before) end
+	local result, reason = _engine:correct(word, active_languages())
+	if result == nil then return nil, reason end
+	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,
+		section = result.section }
+end
+
+--- Why an end character starts no judgment of the word before it, or nil.
+--- @param end_chars string
+--- @return string|nil
+local function no_word_to_judge(end_chars)
+	if NOT_A_WORD_END[end_chars] then return "not_a_word_end" end
+	if _engine == nil then return "not_loaded" end
+	return not wanted() and "off" or nil
+end
+
 --- The correction of the word that ends `before` (the buffer without the end
 --- character just typed), or nil and why there is none.
 --- @param before string
@@ -388,32 +430,30 @@ end
 --- @param end_chars string The end character typed.
 --- @return table|nil, string|nil { word, output, erase, kind, language }
 function M.correction_for(before, start_is_word_boundary, end_chars)
-	if NOT_A_WORD_END[end_chars] then return nil, "not_a_word_end" end
-	if _engine == nil then return nil, "not_loaded" end
-	if not settings().autocorrect then return nil, "off" end
-	local refusal = front_refusal()
+	local refusal = no_word_to_judge(end_chars)
 	if refusal then return nil, refusal end
-	local word = M.trailing_word(_engine.charset, before, start_is_word_boundary)
-	if word == nil then return nil, "no_word" end
-	if _words ~= nil and _words.is_ready() then
-		local made = _words.correct(before, _constants.words.strength)
-		if made == nil then
-			_words.learn(before)
-			return nil, "no_correction"
-		end
-		return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
-			section = _constants.ledger.correction_section, words = true }
+	local word, reason, result = nil, front_refusal(), nil
+	if reason == nil then
+		word = M.trailing_word(_engine.charset, before, start_is_word_boundary)
+		if word ~= nil then result, reason = correction_of(before, word) else reason = "no_word" end
 	end
-	local result, reason = _engine:correct(word, active_languages())
-	if result == nil then return nil, reason end
-	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,
-		section = result.section }
+	if result ~= nil then return result end
+	-- A word nothing corrects teaches, in an ordinary field alone.
+	if word ~= nil and _deps.learnable() then LearnedTyping.left(before, word, "") end
+	return nil, settings().autocorrect and reason or "off"
 end
 
---- A correction of the word engine taken back by Backspace: the word typed is a word from now on.
+--- A correction taken back by Backspace: the word typed is one of the user's own from now on.
 --- @param word string The word the correction had replaced.
 function M.undone(word)
+	if _deps.learnable() then Learned.keep(word) end
 	if _words ~= nil and _words.is_ready() then _words.keep(word) end
+end
+
+--- Forgets, in the word engine shared with the phones, what the user forgot among the learned words.
+--- @param word string|nil Nil for every word.
+function M.forgotten(word)
+	if _words ~= nil then _words.forget(word) end
 end
 
 --- Whether a completion may be asked for now (cheap, eventtap-safe).
@@ -432,50 +472,17 @@ function M.completion_for(buffer, start_is_word_boundary)
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, buffer, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
+	local own = LearnedTyping.ending(word, _constants)
+	if own then return own end
 	if _words ~= nil and _words.is_ready() then
 		local best = _words.best_ending(word, buffer, _constants.words.strength)
 		if best == nil then return nil, "no_completion" end
-		return { word = word, output = best, erase = utf8.len(word),
-			suffix = best:sub(1, #word) == word and best:sub(#word + 1) or nil,
-			section = _constants.ledger.completion_section }
+		return LearnedTyping.completion(word, best, _constants.ledger)
 	end
 	local result, reason = _engine:complete(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, suffix = result.suffix,
 		language = result.language, section = result.section }
-end
-
-
-
-
--- ============================================
--- ============================================
--- ======= 5/ Production ports ================
--- ============================================
--- ============================================
-
---- The ports of the running driver.
---- @return table
-function M.production_deps()
-	local Paths = require("core.fs.engine.paths")
-	local TimerScheduler = require("core.events.timer_scheduler")
-	local FileSystem = require("core.fs.adapters.file_system")
-	local FrontApplication = require("hotstrings.adapters.front_application")
-	return {
-		data_dir = assert(Paths.shared("dictionary/data"), "the shared tree is unreachable"),
-		read_file = FileSystem.read,
-		after = TimerScheduler.after,
-		cancel = TimerScheduler.cancel,
-		now_ns = TimerScheduler.now_ns,
-		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
-		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
-		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
-		start_words = function()
-			local Words = require("dictionary.engine.word_owner")
-			Words.init(require("dictionary.engine.word_downloads").ports(Paths.shared("dictionary/data")))
-			return Words
-		end,
-	}
 end
 
 return M

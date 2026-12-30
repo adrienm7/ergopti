@@ -617,6 +617,8 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
+		Names["unit/dictionary/test_learned_words.ahk"] := true
+		Names["unit/dictionary/test_learned_words_page.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
@@ -919,6 +921,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_engine_rules.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_match_at_end.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_plan_requests.ahk"] := true
+		Names["unit/hotstrings/engine/matching/test_quiet_typing.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_ranking.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_start_state.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_synthetic_effects.ahk"] := true
@@ -1289,6 +1292,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
 		Names["unit/keyboard/engine/test_emoji_picker.ahk"] := true
+		Names["unit/keyboard/engine/test_gif_search.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -2657,6 +2661,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_words_page.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk
@@ -2959,6 +2965,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_match_at_end.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_plan_requests.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_quiet_typing.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_ranking.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_start_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_synthetic_effects.ahk
@@ -3329,6 +3336,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_emoji_picker.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_gif_search.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk

@@ -18,6 +18,7 @@ local LANGUAGES = "hotstrings.engine.catalogue.language_settings"
 local LOGGER = "core.logger.engine.shim"
 local I18N = "core.i18n.engine.i18n"
 local WORDS = "dictionary.engine.word_owner"
+local LEARNED = "dictionary.engine.learned_owner"
 
 --- The word engine shared with the phones, silent, which records what it was started with.
 local function words_double()
@@ -26,9 +27,17 @@ local function words_double()
 	return words
 end
 
+--- The learned words, which records what they were started with and who follows them.
+local function learned_double()
+	local learned = {}
+	learned.init = function(given) learned.started = given end
+	learned.follow = function(listener) learned.listener = listener end
+	return learned
+end
+
 -- What these owners require is loaded now, with the runner's own logger: a
 -- dependency first loaded inside a case would keep that case's logger.
-for _, name in ipairs({ LAYER, SETTINGS, LANGUAGES, I18N, "dictionary.engine", "core.text.engine.toml_codec.codec" }) do
+for _, name in ipairs({ LAYER, SETTINGS, LANGUAGES, I18N, "dictionary.engine", "dictionary.engine.learned_ports", "core.text.engine.toml_codec.codec" }) do
 	require(name)
 end
 
@@ -53,9 +62,9 @@ local function started(language_settings, body)
 	local logger, lines = Recorder.logger()
 	local events, ports = {}, nil
 	local daemon = daemon_double()
-	daemon.words = words_double()
+	daemon.words, daemon.learned = words_double(), learned_double()
 	Recorder.with_modules({
-		[START] = false, [LOGGER] = logger, [WORDS] = daemon.words,
+		[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = daemon.words, [LEARNED] = daemon.learned,
 		[LANGUAGES] = { current = function() return language_settings end },
 		[I18N] = { get = function(key) return "text of " .. key end },
 		[LAYER] = {
@@ -122,7 +131,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()
 		Recorder.with_modules({
-			[START] = false, [LAYER] = false, [LOGGER] = logger, [WORDS] = words_double(),
+			[START] = false, [LAYER] = false, [LOGGER] = logger, [WORDS] = words_double(), [LEARNED] = learned_double(),
 			[LANGUAGES] = { current = function() return { languages = { "en" }, apps = {} } end },
 			[SETTINGS] = { current = function()
 				return { autocorrect = true, completion = false, languages = { "fr" }, disabled_apps = {} }
@@ -137,11 +146,29 @@ helpers.describe("dictionary layer start (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("dictionary layer start (Linux): a part that cannot start", function()
+	helpers.it("dictionary start gives the layer even when the learned words cannot start", function()
+		local logger, lines = Recorder.logger()
+		local daemon, layered = daemon_double(), false
+		Recorder.with_modules({
+			[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = words_double(),
+			[LEARNED] = { init = function() error("no key store", 0) end },
+			[LAYER] = { init = function() layered = true end, apply_settings = function() return "off" end },
+		}, function()
+			require(START).start(daemon)
+			daemon.deferred[1]()
+		end)
+		helpers.assert_eq(layered, true)
+		helpers.assert_true(lines[1]:find("error dictionary.learned The learned words were not started: no key store", 1, true) == 1, lines[1])
+	end)
+
 	helpers.it("dictionary start reports a refusal and lets the loop go on", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()
 		Recorder.with_modules({
-			[START] = false, [LOGGER] = logger, [WORDS] = words_double(),
+			[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = words_double(), [LEARNED] = learned_double(),
 			[LAYER] = { init = function() error("no dictionary data", 0) end, apply_settings = function() return "off" end },
 		}, function()
 			require(START).start(daemon)
@@ -158,7 +185,14 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			local given = daemon.words.started
 			helpers.assert_eq(given.shared_dir, ports.data_dir)
 			helpers.assert_true(rawequal(given.defer, daemon.defer), "the words load on the daemon's loop turns")
-			helpers.assert_eq(given.learned_path:match("dictionary/learned_words%.txt$"), "dictionary/learned_words.txt")
+			helpers.assert_eq(given.learned_path, nil, "what typing taught is learned_owner.lua's, sealed")
+			local forgotten = {}
+			daemon.words.forget = function(word) forgotten[#forgotten + 1] = word or "every word" end
+			helpers.assert_eq(daemon.learned.started.limits.times, 2)
+			daemon.learned.listener("zorblax", false)
+			daemon.learned.listener("wibbly", true)
+			daemon.learned.listener(nil, false)
+			helpers.assert_eq(forgotten, { "zorblax", "every word" })
 			helpers.assert_eq(type(given.files), "function")
 			helpers.assert_eq(type(given.keyboard), "function")
 		end)

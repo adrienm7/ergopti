@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Palette, Emoji Picker and Sequence Editor
+ * MODULE: App Windows Fixtures — Palette, Emoji Picker, Learned Words, GIF Search and Sequence Editor
  * DESCRIPTION:
- * The hotstring palette, the emoji picker and the shortcut sequence editor
- * (../app-windows-fixtures.cjs).
+ * The hotstring palette, the emoji picker, the page of the learned words, the GIF
+ * search and the shortcut sequence editor (../app-windows-fixtures.cjs).
  * ==============================================================================
  */
 
@@ -21,6 +21,72 @@ const EMOJI_NAMES = fs.readFileSync(
 );
 
 module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({ EMOJI_NAMES }, [
+	{
+		id: 'learned_words',
+		bridge: 'learned_words_bridge',
+		host: function (message) {
+			if (message !== 'ready') return;
+			window.receiveLearnedWords({
+				session: 'learned-words-1',
+				state: 'kept',
+				learning: true,
+				shortest: 3,
+				longest: 40,
+				words: [
+					{ word: 'zorblax', times: 12 },
+					{ word: 'été', times: 5 }
+				]
+			});
+		},
+		ready: '#list button',
+		states: [
+			{ name: 'asking', enter: (page) => page.click('#forget-all') },
+			{ name: 'no-match', enter: (page) => page.fill('#search', 'nothing') },
+			{
+				name: 'unreadable',
+				enter: (page) =>
+					page.evaluate(() =>
+						window.receiveLearnedWords({
+							session: 'learned-words-1',
+							state: 'unreadable',
+							learning: false,
+							shortest: 3,
+							longest: 40,
+							words: [],
+							notice: 'forget_failed'
+						})
+					)
+			}
+		]
+	},
+	{
+		id: 'gif_search',
+		bridge: 'gif_search_bridge',
+		host: function (message) {
+			const say = (state) => window.receiveGifSearch({ session: 'gif-search-1', ...state });
+			const site = { id: 'giphy', name: 'GIPHY', kind: 'gif', credit: 'Powered By GIPHY' };
+			const state = (more) => ({
+				on: true,
+				safe: true,
+				site: 'giphy',
+				sites: [{ ...site, needs_key: true, rated: true, ready: true, ...more }]
+			});
+			window.sayGifSearch = (more, change) => say({ ...state(more), ...change });
+			if (message === 'ready') say(state());
+			if (message.action !== 'search') return;
+			const picture = (title) => ({
+				title,
+				images: { small: { url: 'https://pictures.invalid/a.gif', width: '220' } }
+			});
+			const body = JSON.stringify({ data: [picture('Cat'), picture('')] });
+			say({ answer: { number: message.number, status: 200, body } });
+		},
+		ready: '#pictures button',
+		states: [
+			{ name: 'without-key', enter: (page) => page.evaluate(() => sayGifSearch({ ready: false })) },
+			{ name: 'off', enter: (page) => page.evaluate(() => sayGifSearch({}, { on: false })) }
+		]
+	},
 	{
 		id: 'hotstring_palette',
 		bridge: 'hotstring_palette_bridge',

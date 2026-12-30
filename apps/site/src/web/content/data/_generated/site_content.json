@@ -33620,6 +33620,72 @@
 			}
 		},
 		{
+			"path": "sg_actions.leave_text_alone",
+			"kind": "single",
+			"label": "🤫 Leave my text alone",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.learned_words",
+			"kind": "single",
+			"label": "📖 Learned words",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.gif_search",
+			"kind": "single",
+			"label": "🎞️ GIFs and memes",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -33814,6 +33880,30 @@
 					"available": true,
 					"reason": null,
 					"equivalents": []
+				}
+			}
+		},
+		{
+			"path": "sg_actions.dictation",
+			"kind": "single",
+			"label": "🎙️ Dictation",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": false,
+					"reason": "Not on Linux: Linux desktops come with no dictation that another program could start. If a dictation program is installed, run its command instead.",
+					"equivalents": [
+						"run_command"
+					]
 				}
 			}
 		},
@@ -52921,11 +53011,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 335,
+		"actions": 339,
 		"actions_per_os": {
-			"windows": 291,
-			"macos": 300,
-			"linux": 281
+			"windows": 295,
+			"macos": 304,
+			"linux": 284
 		},
 		"settings": 409,
 		"settings_per_os": {
@@ -52964,9 +53054,9 @@
 		],
 		"tests": {
 			"js_checks": 1463,
-			"windows_ahk_files": 3910,
-			"macos_lua_files": 5475,
-			"linux_lua_files": 3364,
+			"windows_ahk_files": 3914,
+			"macos_lua_files": 5481,
+			"linux_lua_files": 3370,
 			"shared_lua_files": 4
 		}
 	},

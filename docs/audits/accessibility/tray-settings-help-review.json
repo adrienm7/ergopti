@@ -145,6 +145,10 @@
 			"verdict": "self_explained",
 			"why": "above the sections it turns on"
 		},
+		"hotstrings_menu.leave_text_alone": {
+			"verdict": "self_explained",
+			"why": "the label says what happens while it is ticked: the text is left as it is typed"
+		},
 		"hotstrings_menu.hotstrings_toggle": {
 			"verdict": "self_explained",
 			"why": "the menu’s master switch"

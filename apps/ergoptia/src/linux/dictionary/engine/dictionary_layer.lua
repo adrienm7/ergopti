@@ -34,6 +34,9 @@ local Monotonic = require("core.logger.engine.monotonic")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
 local LEAF = require("settings.engine.keys").LEAF
+local Learned = require("dictionary.engine.learned_owner")
+local LearnedTyping = require("dictionary.engine.learned_typing")
+local TypedWord = require("dictionary.engine.typed_word")
 
 local LOG = "dictionary.layer"
 
@@ -41,9 +44,6 @@ local LOG = "dictionary.layer"
 -- apostrophe joins an elision to the next word (« jusqu' », « aujourd'hui »),
 -- and Enter or Tab submit or move instead of ending prose.
 local NOT_WORD_ENDS = { ["'"] = true, ["’"] = true, ["\n"] = true, ["\r"] = true, ["\t"] = true }
-
--- One UTF-8 code point.
-local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
 
 local _ports = nil
 local _available = nil
@@ -240,29 +240,8 @@ end
 -- ===================================
 -- ===================================
 
---- The letters typed since the last end character, when their start was seen.
---- @param buffer string The hotstring engine's buffer.
---- @param at_boundary boolean Whether that buffer began at a word start.
---- @param is_terminator function(ch) -> boolean
---- @param ends_with_terminator boolean True when the buffer's last character is the end character just typed.
---- @return string|nil word, string|nil reason
-function M.word_before(buffer, at_boundary, is_terminator, ends_with_terminator)
-	local cps = {}
-	for cp in buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
-	local last = ends_with_terminator and #cps - 1 or #cps
-	local first = last
-	while first >= 1 and not is_terminator(cps[first]) do first = first - 1 end
-	if first == 0 and not at_boundary then return nil, "word_start_unseen" end
-	if first == last then return nil, "empty" end
-	return table.concat(cps, "", first + 1, last)
-end
-
---- Counts code points.
-local function codepoints(text)
-	local count = 0
-	for _ in text:gmatch(CODEPOINT) do count = count + 1 end
-	return count
-end
+M.word_before = TypedWord.before
+local codepoints = TypedWord.length
 
 --- Why the application in front refuses the layer, or nil.
 local function app_refusal(settings, app_id)
@@ -289,9 +268,9 @@ end
 -- ===================================
 -- ===================================
 
---- Why the layer leaves the word an end character just finished, or nil.
-local function correction_refusal(settings, ctx)
-	if not settings.autocorrect then return "off" end
+--- Why the layer leaves the word an end character just finished, whatever the switches, or nil.
+local function word_refusal(settings, ctx)
+	if require("hotstrings.engine.matcher.quiet_typing").is_on() then return "quiet_typing" end
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
 	if NOT_WORD_ENDS[ctx.terminator] then return "not_a_word_end" end
@@ -322,9 +301,7 @@ end
 --- The correction of the word engine shared with the phones, which reads the text before the cursor; a word it
 --- leaves is learned.
 local function words_correction(ctx)
-	local cps = {}
-	for cp in ctx.buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
-	local before = table.concat(cps, "", 1, #cps - codepoints(ctx.terminator))
+	local before = ctx.buffer:sub(1, #ctx.buffer - #ctx.terminator)
 	local made = _ports.words.correct(before, _constants.words.strength)
 	if not made then
 		_ports.words.learn(before)
@@ -335,31 +312,48 @@ local function words_correction(ctx)
 		_constants.ledger.correction_section, { kind = made.kind, word = made.word })
 end
 
---- The autocorrection of the word an end character just finished, as a
---- hotstring match result the daemon commits like a catalogue one.
---- @param ctx table { buffer, at_boundary, terminator, app_id, is_terminator, preview_showing, blocked }
---- @return table|nil result, string|nil reason
-function M.correction(ctx)
-	if not M.is_ready() then return nil, "not_loaded" end
-	local settings = _ports.settings.current()
-	local reason = correction_refusal(settings, ctx)
-	if reason then return nil, reason end
-	local word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true)
-	if not word then return nil, unread end
+--- The correction of a word, or nil and why it stays: the user's own words always do.
+local function correction_of(word, settings, ctx)
+	if not settings.autocorrect then return nil, "off" end
+	if Learned.owns(word) then return nil, "learned" end
 	if words_ready() then return words_correction(ctx) end
 	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
 	local correction, refusal = _engine:correct(word, active_for(settings, ctx.app_id))
 	if not correction then return nil, refusal end
 	Logger.debug(LOG, "Correction (%s, %s): %d char(s) replaced.", correction.kind, correction.language, correction.erase)
 	return correction_result(ctx, word, correction.output, correction.erase, correction.category, correction.section,
-		{ kind = correction.kind, language = correction.language })
+		{ kind = correction.kind, language = correction.language, word = word })
 end
 
---- A correction of the word engine taken back by Backspace: the word typed is a word from now on.
-function M.undone(dictionary)
-	if type(dictionary) == "table" and type(dictionary.word) == "string" and words_ready() then
-		_ports.words.keep(dictionary.word)
+--- The autocorrection of the word an end character just finished, as a
+--- hotstring match result the daemon commits like a catalogue one.
+--- @param ctx table { buffer, at_boundary, terminator, app_id, is_terminator, preview_showing, blocked,
+---   learnable = whether the word may be learned: an ordinary field, no private window }
+--- @return table|nil result, string|nil reason
+function M.correction(ctx)
+	if not M.is_ready() then return nil, "not_loaded" end
+	local settings = _ports.settings.current()
+	if not (settings.autocorrect or settings.completion) then return nil, "off" end
+	local word, reason = nil, word_refusal(settings, ctx)
+	if not reason then word, reason = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true) end
+	local result = nil
+	if word then result, reason = correction_of(word, settings, ctx) end
+	if result then
+		result.dictionary.learnable = ctx.learnable
+		return result
 	end
+	-- A word nothing corrects teaches; one the dictionaries did not judge yet does not.
+	if word and reason ~= "not_loaded" and ctx.learnable then
+		LearnedTyping.left(ctx.buffer, word, ctx.terminator)
+	end
+	return nil, settings.autocorrect and reason or "off"
+end
+
+--- A correction taken back by Backspace: the word typed is one of the user's own from now on.
+function M.undone(dictionary)
+	if type(dictionary) ~= "table" or type(dictionary.word) ~= "string" then return end
+	if dictionary.learnable then Learned.keep(dictionary.word) end
+	if words_ready() then _ports.words.keep(dictionary.word) end
 end
 
 
@@ -393,14 +387,13 @@ end
 local function words_completion(word, ctx)
 	local best = _ports.words.best_ending(word, ctx.buffer, _constants.words.strength)
 	if best == nil then return nil, "no_completion" end
-	local ledger = _constants.ledger
-	return { output = best, erase = codepoints(word),
-		suffix = best:sub(1, #word) == word and best:sub(#word + 1) or nil,
-		category = ledger.category, section = ledger.completion_section, accept_label_key = ledger.accept_label_key }
+	return LearnedTyping.completion(word, best, _constants.ledger)
 end
 
 --- The completion of the word being typed, or nil and why.
 local function completion_of(word, settings, ctx)
+	local own = LearnedTyping.ending(word, _constants)
+	if own then return own end
 	if words_ready() then return words_completion(word, ctx) end
 	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
 	return _engine:complete(word, active_for(settings, ctx.app_id))

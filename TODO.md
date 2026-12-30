@@ -162,8 +162,8 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
-      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
+- [ ] **Parity table** (`phone_parity.toml`): check the computers' rows of `phone_features` for clipboard,
+      correction by language, a letter erased twice and « Masquer les gros mots » once their branches are joined.
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -257,8 +257,6 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       letters (check).
 - [ ] **Neighbor keys:** macOS gives none (`keyboard` returns nothing in `word_downloads.lua`): map the active input
       source to `word_keyboards.json`. Linux knows only the layout it emulates: map the system layout too.
-- [ ] **Learned words:** the page of the phone (see, search, add, remove, export); the shared `learned.lua` is not
-      wired to one.
 - [ ] **Words of the statistics in the completion** (`keyboard-metrics-words`), when the statistics lots of the
       mutation campaign are on `dev`.
 - [ ] **Retire the old engine** (`_shared/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
@@ -329,8 +327,8 @@ decided on 2026-12-27.
   - [ ] One shared page on the three hosts, by keyboard, AAA, nothing shown while the session is locked; a pick pastes
         into the window the user came from and records no copy.
   - [ ] The action « Historique du presse-papiers », and the menu rows of each limit.
-- [ ] **Other gaps from phone to computers:** « Laisser mon texte tranquille », GIF search (network, only if asked),
-      dictation. One-handed modes are not possible: a computer has no touch layout.
+- [ ] **Other gap from phone to computers:** the bar of suggestions. One-handed modes are not possible: a computer has
+      no touch layout.
 
 ## Names
 

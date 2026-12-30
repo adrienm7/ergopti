@@ -30,9 +30,7 @@ local function start_words(data_dir, defer)
 	local release = Version.SOURCE == Version.SOURCE_BUILD and Version.VERSION or nil
 	Words.init({
 		shared_dir = data_dir,
-		learned_path = require("settings.engine.paths").data("dictionary/learned_words.txt"),
 		read = FileSystem.read,
-		write = FileSystem.write,
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = require("core.logger.engine.monotonic").now_ms,
@@ -55,6 +53,9 @@ local function start_layer(daemon)
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
+	local words = start_words(data_dir, daemon.defer)
+	require("dictionary.engine.learned_start").start(data_dir, require("core.fs.adapters.file_system").read, os,
+		function(word) words.forget(word) end)
 	Layer.init({
 		data_dir = data_dir,
 		dictionary = require("dictionary.engine"),
@@ -72,7 +73,7 @@ local function start_layer(daemon)
 		record_completion = daemon.record_completion,
 		engine = daemon.engine,
 		dry_run = daemon.dry_run,
-		words = start_words(data_dir, daemon.defer),
+		words = words,
 	})
 	Layer.apply_settings("startup")
 end

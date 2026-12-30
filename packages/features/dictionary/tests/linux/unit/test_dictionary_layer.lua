@@ -199,6 +199,13 @@ helpers.describe("dictionary layer correction", function()
 			helpers.assert_eq(result, nil, case[2])
 			helpers.assert_eq(reason, case[2])
 		end
+		local Quiet = require("hotstrings.engine.matcher.quiet_typing")
+		Quiet.install(function() return "★" end)
+		Quiet.toggle()
+		local _, quiet = layer.correction(correction_ctx("tres "))
+		Quiet.toggle()
+		helpers.assert_eq(quiet, "quiet_typing")
+		helpers.assert_eq(layer.correction(correction_ctx("tres ")).replacement, "très", "and the correction is back")
 		state.settings.autocorrect = false
 		helpers.assert_eq(select(2, layer.correction(correction_ctx("tres "))), "off")
 		layer._reset_for_tests()

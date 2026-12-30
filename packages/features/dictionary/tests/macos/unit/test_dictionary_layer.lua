@@ -36,6 +36,7 @@ local function fresh_layer()
 		now_ns = function() return 0 end,
 		elapsed_ms = function() return 0 end,
 		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
+		learnable = function() return false end,
 		front = {
 			read = function()
 				ports.reads = ports.reads + 1

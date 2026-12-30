@@ -147,6 +147,15 @@ TestTypedSum_SharedVectors() {
 }
 Test("(typed-sum) the port answers every shared vector", TestTypedSum_SharedVectors)
 
+TestTypedSum_QuietTyping() {
+	global HSE_QuietTyping
+	HSE_QuietTyping := true
+	try AssertEqual("12 + 30 =", _TypedSumTyped("12 + 30 ="))
+	finally HSE_QuietTyping := false
+	AssertEqual("12 + 30 = 42", _TypedSumTyped("12 + 30 ="))
+}
+Test("(leave-text-alone) a sum gets no result", TestTypedSum_QuietTyping)
+
 TestTypedSum_Refusals() {
 	Threw := false
 	try TypedSum_Of(12, true)

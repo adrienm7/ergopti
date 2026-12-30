@@ -539,6 +539,10 @@ aux_shell_timeout_ms = 10000
 # LX: gestures/engine/system_actions.lua. HS: gestures/engine/system_actions.lua
 # and AHK: gestures/engine/system_actions.ahk keep a copy of the same count.
 new_text_file_name_attempts = 100
+# How long one element of a menu may take to answer while the dictation item of
+# the application in front is looked for: an application that hangs must not hold
+# the keyboard. HS: gestures/adapters/dictation.lua.
+dictation_menu_timeout_ms = 250
 # The longest selection, in bytes, the Linux voice is given: over half an hour
 # of reading. A shell takes its command as one argument of 128 KiB, and a quoted
 # apostrophe takes four bytes there.

@@ -493,6 +493,11 @@
 			"version": 1
 		},
 		{
+			"id": "keyboard-gif-sites",
+			"files": ["{keyboard.package}/catalog/common/gif_sites.json"],
+			"version": 1
+		},
+		{
 			"id": "keyboard-legacy-layer-keys",
 			"files": ["{keyboard.package}/catalog/platforms/macos/legacy_layer_keys.json"],
 			"version": 1

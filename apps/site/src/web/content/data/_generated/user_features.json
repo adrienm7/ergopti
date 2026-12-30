@@ -4154,31 +4154,29 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "planned",
-					"reason": {
-						"en": "Not on Windows yet.",
-						"fr": "Pas encore sur Windows."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"android": {
@@ -4256,7 +4254,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4267,7 +4265,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -4430,35 +4428,30 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
+					"state": "impossible",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Linux desktops come with no dictation that a program can start.",
+						"fr": "Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer."
 					},
 					"see": null,
 					"note": null
@@ -4546,8 +4539,8 @@
 			"text": {
 				"en": {
 					"name": "Dictation",
-					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
+					"summary": "What is said aloud is written.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4557,8 +4550,8 @@
 				},
 				"fr": {
 					"name": "Dictée",
-					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
+					"summary": "Ce qui est dit à voix haute s’écrit.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": [
 						"dictée",
 						"voix",
@@ -4574,36 +4567,28 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.30.0"
+				"android": "0.30.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -4660,8 +4645,8 @@
 			"text": {
 				"en": {
 					"name": "GIFs and memes",
-					"summary": "A search in the bar finds a GIF or a meme on the site you choose.",
-					"details": "It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.",
+					"summary": "A search finds a GIF or a meme on the site you choose.",
+					"details": "It is off until it is turned on. Only the words searched leave the device, with its language and, for Klipy on a phone, its country. On a computer, it has its own page: a click copies the picture, ready to paste. GIPHY and Klipy ask for a free key of your own; Imgflip needs none.",
 					"keywords": [
 						"gif",
 						"meme",
@@ -4670,8 +4655,8 @@
 				},
 				"fr": {
 					"name": "GIF et mèmes",
-					"summary": "Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.",
-					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.",
+					"summary": "Une recherche trouve un GIF ou un mème sur le site choisi.",
+					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent l’appareil, avec sa langue et, pour Klipy sur un téléphone, son pays. Sur ordinateur, elle a sa propre page : un clic copie l’image, prête à coller. GIPHY et Klipy demandent une clé personnelle gratuite ; Imgflip n’en demande pas.",
 					"keywords": [
 						"gif",
 						"mème",
@@ -6922,36 +6907,28 @@
 			"category": "correcting",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.50.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -6994,9 +6971,9 @@
 			},
 			"text": {
 				"en": {
-					"name": "A button that leaves the text alone",
-					"summary": "One tap in the bar stops the corrections, the automatic capitals and the added spaces.",
-					"details": "Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.",
+					"name": "A switch that leaves the text alone",
+					"summary": "One press stops the corrections, the automatic capitals and the added spaces.",
+					"details": "Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.",
 					"keywords": [
 						"pause",
 						"no autocorrect",
@@ -7004,9 +6981,9 @@
 					]
 				},
 				"fr": {
-					"name": "Un bouton qui laisse le texte tranquille",
-					"summary": "Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
-					"details": "Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.",
+					"name": "Un interrupteur qui laisse le texte tranquille",
+					"summary": "Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
+					"details": "Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.",
 					"keywords": [
 						"pause",
 						"sans correction",
@@ -16036,8 +16013,12 @@
 						"emojis",
 						"hotstring-search",
 						"phone-sums",
+						"learned-words",
+						"dictation",
+						"gif-search",
 						"hotstring-reminder",
 						"typography",
+						"leave-my-text",
 						"home-row-modifiers",
 						"keyboard-map",
 						"keys-per-keyboard",

@@ -45,6 +45,7 @@ local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local HotstringReminder = require("hotstrings.engine.expander.reminder")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -75,11 +76,8 @@ local LOG = "keymap"
 -- ================================
 -- ================================
 
--- Per-group expansion delay thresholds (in seconds).
--- A value of 0 means the expansion fires regardless of typing speed.
--- These values are the ULTIMATE fallback. The live values are resolved at
--- startup by `modules.hotstrings_config` from each category TOML's `[_meta]`
--- block and from `<config folder>/hotstrings_config.toml` user overrides.
+-- Expansion delays per group, in seconds; 0 expands at any typing speed. The last
+-- fallback: each category's `[_meta]` block and the user's overrides come first.
 M.DELAYS_DEFAULT = {
 	STAR_TRIGGER       = 2.0,  -- Manual expansions with ★ (magic key)
 	dynamichotstrings  = 2.0,  -- Phone numbers, SSN, dates…
@@ -90,9 +88,8 @@ M.DELAYS_DEFAULT = {
 	llm_prediction     = 20.0, -- AI prediction tooltip timeout
 }
 
--- Maps DELAYS_DEFAULT keys to the category names used by `hotstrings_config`
--- (i.e. the basename of each hotstring TOML file). Keys present here have
--- their delay sourced from the TOML metadata + user overrides; keys absent
+-- Maps DELAYS_DEFAULT keys to the category names (the basename of each hotstring
+-- TOML file). Keys present here have their delay sourced from the TOML metadata + user overrides; keys absent
 -- (`dynamichotstrings`, `llm_prediction`) keep DELAYS_DEFAULT as authoritative.
 M.DELAY_KEY_TO_CATEGORY = {
 	STAR_TRIGGER       = "magickey",
@@ -197,12 +194,14 @@ if Expander.init(CoreState, Registry, LLMBridge) ~= true then
 	error("Keymap expander initialization did not commit.", 0)
 end
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+-- « Leave my text alone »: the switch is new, and off, each time the keymap loads.
+QuietTyping.install(function() return CoreState.magic_key or M.DEFAULT_STATE.trigger_char end)
 local function reminder_now_ms() return TimerScheduler.hotstring_time() * 1000 end
 local Reminder = HotstringReminder.new(CoreState, {
 	erase = require("hotstrings.engine.expander.typed_text_erase").new(CoreState, Expander.perform_text_replacement,
 		reminder_now_ms), timings = require("core.timing.engine.timings"),
 	generation = require("hotstrings.engine.expander.registry_groups").publication_token,
-	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return not LanguageFilter.runs(true) end,
+	is_terminal = function() return M.focused_input_is_terminal() end, is_off = function() return QuietTyping.is_on() or not LanguageFilter.runs(true) end,
 	is_blocked = function(entry) return LanguageFilter.silences(entry) or LanguageFilter.blocks(entry.conflicts) end,
 	defer = function(fn)
 		if select(2, TimerScheduler.after(0, fn)) ~= true then Logger.error(LOG, "A reminder step could not be scheduled.") end
@@ -1664,7 +1663,7 @@ local function run_trigger_checks()
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
 	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
-	if reason == nil and not cased_magic and not _tc_window_mode
+	if reason == nil and not cased_magic and not _tc_window_mode and not QuietTyping.is_on()
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
 		local correction = DictionaryLayer.correction_for(
@@ -1677,7 +1676,7 @@ local function run_trigger_checks()
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
 	return TypographyLayer.is_on()
 		and require("hotstrings.engine.dynamic.typography.typography_output")
-			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
+			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or QuietTyping.is_on() or not LanguageFilter.runs(false))
 end
 
 
