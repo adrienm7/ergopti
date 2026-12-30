@@ -1,5 +1,10 @@
 [
 	{
+		"files": "packages/**/tests/windows/**/*.ahk",
+		"pattern": "%A_LineFile%(?:\\\\\\.\\.)+\\\\support\\\\(\\w+)\\\\",
+		"new": "%A_ScriptDir%/support/$1/"
+	},
+	{
 		"files": "{ergoptia.windows}/tests/run_all.ahk",
 		"pattern": "^#Include unit/(?:apps|dictionary|gestures|hotstrings|keyboard|metrics|shortcuts|updater|layouts)/.*\\n",
 		"new": ""
