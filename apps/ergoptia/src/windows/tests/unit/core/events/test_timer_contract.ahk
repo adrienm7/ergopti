@@ -232,12 +232,16 @@ _EvTm_Paused(Probe) {
 		_TimingsCache := Map("ui", Map("suspended_timer_requeue_ms", 5))
 		Handle := TimerAfter(60, _EvTm_Counter(Count)), Handles.Push(Handle)
 		Primary := Handle["Fn"]
+		Requeued := 0
 		Suspend(true)
-		SetTimer(Primary, 0), Primary.Call()
-		AssertEqual(0, Count.Calls, "nothing runs while paused")
-		AssertFalse(Handle["PrimaryArmed"])
-		AssertEqual(1, Handle["RequeueSerial"])
-		Requeued := Handle["RequeuedFn"]
+		TestTimersHeld(FirstDelivery)
+		FirstDelivery() {
+			SetTimer(Primary, 0), Primary.Call()
+			AssertEqual(0, Count.Calls, "nothing runs while paused")
+			AssertFalse(Handle["PrimaryArmed"])
+			AssertEqual(1, Handle["RequeueSerial"])
+			Requeued := Handle["RequeuedFn"]
+		}
 		AssertTrue(_EvTm_Until(() => Handle["RequeueSerial"] >= 2), "the paused re-queue polls again")
 		Critical("On")
 		Suspend(false)
@@ -368,8 +372,8 @@ _EvTm_OwnedCallbacks(Probe) {
 	Count := { Calls: 0 }
 	Callback := _EvTm_Counter(Count)
 	try {
-		AssertEqual(true, TimerArmOneShotMs(Callback, 5))
-		AssertEqual(true, TimerArmOneShotMs(Callback, 5), "the same callback coalesces")
+		TestTimersHeld(() => (AssertEqual(true, TimerArmOneShotMs(Callback, 5)),
+			AssertEqual(true, TimerArmOneShotMs(Callback, 5), "the same callback coalesces")))
 		AssertTrue(_EvTm_Until(() => Count.Calls >= 1))
 		TestTimersDue(20)
 		AssertEqual(1, Count.Calls)
@@ -383,8 +387,8 @@ _EvTm_OwnedCallbacks(Probe) {
 		Count.Calls := 0
 		AssertEqual(true, TimerArmNextTick(Callback))
 		AssertTrue(_EvTm_Until(() => Count.Calls >= 1))
-		AssertEqual(true, TimerArmNextTick(Callback))
-		AssertEqual(true, TimerCancelNextTick(Callback))
+		TestTimersHeld(() => (AssertEqual(true, TimerArmNextTick(Callback)),
+			AssertEqual(true, TimerCancelNextTick(Callback))))
 		AssertEqual(true, TimerCancelNextTick(Callback), "a callback not armed is left as it is")
 		TestTimersDue(20)
 		AssertEqual(1, Count.Calls, "a cancelled next tick does not run")
@@ -423,8 +427,8 @@ _EvTm_ServerProducers() {
 			AssertTrue(_EvTm_Until(() => Count.Calls >= 1), Row[2] . " are delivered")
 			TestTimersDue(20)
 			AssertEqual(1, Count.Calls, Row[2] . " run once")
-			AssertEqual(true, Adapter._NativeTimer(Callback, -5))
-			AssertEqual(true, Adapter._NativeTimer(Callback, 0))
+			TestTimersHeld(() => (AssertEqual(true, Adapter._NativeTimer(Callback, -5)),
+				AssertEqual(true, Adapter._NativeTimer(Callback, 0))))
 			TestTimersDue(20)
 			AssertEqual(1, Count.Calls, Row[2] . " are cancelled by 0")
 			for Bad in [1, -1.0, "-1"]

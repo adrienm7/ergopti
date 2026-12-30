@@ -75,10 +75,10 @@ _UpdCap_NotMade(Folder) {
 	Check(Rule, What) {
 		Capture := CaptureFiles_Ledger()
 		CaptureFiles_Known().Push(Capture)
-		AssertEqual(What, NativeRules_With(Rule, () => _UpdCap_Refusal(() => Capture.Acquire(Folder))))
-		AssertFalse(Capture.Acquiring, What)
-		AssertTrue(_UpdaterCurlCaptureDebt.Has(ObjPtr(Capture)), "it is tidied up a moment later")
-		AssertTrue(_Updater_RetryCurlCaptureDebt(), What)
+		TestTimersHeld(() => (AssertEqual(What, NativeRules_With(Rule, () => _UpdCap_Refusal(() => Capture.Acquire(Folder)))),
+			AssertFalse(Capture.Acquiring, What),
+			AssertTrue(_UpdaterCurlCaptureDebt.Has(ObjPtr(Capture)), "it is tidied up a moment later"),
+			AssertTrue(_Updater_RetryCurlCaptureDebt(), What)))
 		AssertTrue(Capture.Retired)
 		Left := 0
 		loop files Folder . "\*", "DFR"

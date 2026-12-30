@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _PCA_Call(Char, PrefeedFn) {
 	global _PrefixLastKeyTick
 	; Scenarios preset the buffers; a stamp left by an earlier test would read
@@ -583,6 +585,21 @@ _PCA_TerminalKeysFollowExpansion() {
 		return Map("token", Token, "phase", State.Capturing ? 1 : 0, "queued", State.Held.Length,
 			"replayed", 0, "last_os_error", 0, "release_kind", 0)
 	}
+	; The paced output leaves by a timer: none runs before the last key is typed.
+	TypeDuringTheExpansion() {
+		Input("c")
+		Input("t")
+		Input("★")
+		AssertTrue(_HSE_TerminalOwner is Map, "the terminal expansion is pending")
+		AssertEqual(0, State.Sends, "the paced terminal output is deferred")
+		_HSE_TerminalOwner["ReplayVisibleFn"] := ReplayVisible
+		; This key's OnChar was posted just before capture admission.
+		State.Capturing := false
+		Input("x")
+		State.Capturing := true
+		; This key was typed after admission: native capture holds it.
+		Input("y")
+	}
 	try {
 		HSE_TestReset()
 		KLHook.prev_app := "WindowsTerminal.exe"
@@ -610,18 +627,7 @@ _PCA_TerminalKeysFollowExpansion() {
 			"get_terminal", Snapshot)
 		HSE_Register("*", "ct★", 0, Map("Replacement", "c’était", "OnlyText", true,
 			"Category", "magickey", "Section", "replace"))
-		Input("c")
-		Input("t")
-		Input("★")
-		AssertTrue(_HSE_TerminalOwner is Map, "the terminal expansion is pending")
-		AssertEqual(0, State.Sends, "the paced terminal output is deferred")
-		_HSE_TerminalOwner["ReplayVisibleFn"] := ReplayVisible
-		; This key's OnChar was posted just before capture admission.
-		State.Capturing := false
-		Input("x")
-		State.Capturing := true
-		; This key was typed after admission: native capture holds it.
-		Input("y")
+		TestTimersHeld(TypeDuringTheExpansion)
 		Started := A_TickCount
 		while !State.Done && ((A_TickCount - Started) & 0xFFFFFFFF) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(-1)

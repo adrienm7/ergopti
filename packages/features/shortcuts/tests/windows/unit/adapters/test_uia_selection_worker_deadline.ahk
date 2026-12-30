@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0+
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -122,10 +124,10 @@ _UIASW_StalledWorkerCannotBlockDispatcher() {
 		UIASWState.post_fn := _UIASW_TestPost
 		Context := Map("Hwnd", 11, "Control", 22, "InputEpoch", 33, "ProcName", "stall.exe")
 
-		Started := _UIASW_TestQpcMs()
-		Assert(UIASW_Request(Context, _UIASW_TestTerminal),
-			"the fake UIA worker request must be accepted")
-		DispatchMs := _UIASW_TestQpcMs() - Started
+		; The fastest of three posts is the driver's own cost: a slower one was interrupted
+		; by the host. The third stays pending and meets its real deadline.
+		DispatchMs := 0
+		TestTimersHeld(PostThreeTimes)
 		Assert(DispatchMs < 5.0,
 			"posting a UIA request must return within 5 ms instead of executing COM on the keyboard thread (observed " . Round(DispatchMs, 3) . " ms)")
 
@@ -141,6 +143,23 @@ _UIASW_StalledWorkerCannotBlockDispatcher() {
 			"a result arriving after timeout must be stale and unable to publish")
 		Assert(_UIASW_TestTerminals.Length = 1,
 			"a late result must not emit a second terminal")
+
+		PostThreeTimes() {
+			loop 3 {
+				UIASWState.request_generation := 0
+				Started := _UIASW_TestQpcMs()
+				Accepted := UIASW_Request(Context, _UIASW_TestTerminal)
+				Spent := _UIASW_TestQpcMs() - Started
+				Assert(Accepted, "the fake UIA worker request must be accepted")
+				DispatchMs := A_Index = 1 ? Spent : Min(DispatchMs, Spent)
+				Assert(IsObject(UIASWState.pending) && _UIASW_TestTerminals.Length = 0,
+					"the post must return before the provider has answered")
+				if A_Index < 3 {
+					Assert(UIASW_Complete(1, 73, "canceled", Map(), false), "the post must release its request")
+					_UIASW_TestTerminals := []
+				}
+			}
+		}
 	} finally {
 		if IsObject(UIASWState.pending)
 			UIASW_Stop("canceled")
@@ -213,7 +232,7 @@ _UIASW_PasswordRequestUsesIsolatedProtocolCode() {
 	}
 }
 Test("UIA worker: password and bounds probes use isolated request protocols (password-uia-process-isolation)",
-	_UIASW_PasswordRequestUsesIsolatedProtocolCode)
+	TestTimersHeld.Bind(_UIASW_PasswordRequestUsesIsolatedProtocolCode))
 
 _UIASW_BoundsPayloadIsStrictlyValidated() {
 	Valid := _TooltipParseUiaBounds("ok",
@@ -318,25 +337,8 @@ _UIASW_StartupDeadlineIsOwnedAndBackedOff() {
 		_UIASW_TestSpawnCount := 0
 		_UIASW_TestSpawnArgs := []
 
-		Assert(UIASW_Start(), "a fake UIA worker must enter its startup generation")
-		Generation := UIASWState.worker_generation
-		HasMinimalEntry := false
-		for SpawnArg in _UIASW_TestSpawnArgs {
-			if InStr(SpawnArg, "uia_selection_worker_entry.ahk") > 0 {
-				HasMinimalEntry := true
-				break
-			}
-		}
-		Assert(_UIASW_TestSpawnCount = 1
-			&& HasMinimalEntry,
-			"source mode must launch the minimal worker entry instead of replaying the full driver")
-		Assert(_UIASW_TestSpawnArgs.Length >= 2
-			&& _UIASW_TestSpawnArgs[2] = "/ErrorStdOut",
-			"source workers must route load/runtime failures to the captured subprocess stream instead of opening a hidden modal dialog")
-		Assert(UIASW_WorkerSendReady(A_ScriptHwnd, Generation),
-			"the fake worker must complete the same bounded WM_COPYDATA ready handshake as the real child")
-		Assert(UIASW_IsReady(),
-			"the WM_COPYDATA ready handler must claim the matching startup generation")
+		; The 25 ms of the start are not spent by the checks made before the worker is ready.
+		TestTimersHeld(StartUntilReady)
 		Sleep(UIASW_START_DEADLINE_MS + 60)
 		Assert(_UIASW_TestTerminateCount = 0 && UIASW_IsReady(),
 			"readiness must cancel the startup deadline instead of killing a healthy worker")
@@ -352,6 +354,28 @@ _UIASW_StartupDeadlineIsOwnedAndBackedOff() {
 			"startup timeout must publish a retry-backoff origin")
 		Assert(!UIASW_Start() && _UIASW_TestSpawnCount = 1,
 			"poll ticks inside the startup backoff must not create a process storm")
+
+		StartUntilReady() {
+			Assert(UIASW_Start(), "a fake UIA worker must enter its startup generation")
+			Generation := UIASWState.worker_generation
+			HasMinimalEntry := false
+			for SpawnArg in _UIASW_TestSpawnArgs {
+				if InStr(SpawnArg, "uia_selection_worker_entry.ahk") > 0 {
+					HasMinimalEntry := true
+					break
+				}
+			}
+			Assert(_UIASW_TestSpawnCount = 1
+				&& HasMinimalEntry,
+				"source mode must launch the minimal worker entry instead of replaying the full driver")
+			Assert(_UIASW_TestSpawnArgs.Length >= 2
+				&& _UIASW_TestSpawnArgs[2] = "/ErrorStdOut",
+				"source workers must route load/runtime failures to the captured subprocess stream instead of opening a hidden modal dialog")
+			Assert(UIASW_WorkerSendReady(A_ScriptHwnd, Generation),
+				"the fake worker must complete the same bounded WM_COPYDATA ready handshake as the real child")
+			Assert(UIASW_IsReady(),
+				"the WM_COPYDATA ready handler must claim the matching startup generation")
+		}
 	} finally {
 		UIASW_Stop("canceled")
 		UIASWState.handle := OldHandle

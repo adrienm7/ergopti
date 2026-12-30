@@ -26,6 +26,19 @@ TestTimersDue(Ms) {
 	} finally Critical(Previous)
 }
 
+; Runs steps no timer may interrupt: one armed there is over before the next line on a
+; loaded host, and « it has not run yet » is then false. It runs after the last step,
+; unless a step canceled it.
+; @param {Func} Steps
+; @returns {Any} What Steps returned.
+TestTimersHeld(Steps) {
+	TestTimersHold(SetTimer, true)
+	try
+		return Steps.Call()
+	finally
+		TestTimersHold(SetTimer, false)
+}
+
 ; Holds back the timers of every module while a scenario answers in place of Fn, when
 ; Fn is SetTimer. One coming due in the middle armed itself again through the
 ; scenario, which read it as its own, and its module never heard of it again.
