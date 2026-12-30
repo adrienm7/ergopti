@@ -253,9 +253,13 @@ chmod -R u=rwX,go=rX "$DEB_ROOT"
 # dpkg-deb's own variables; a test that builds several packages asks for « none ».
 export DPKG_DEB_COMPRESSOR_TYPE="${DPKG_DEB_COMPRESSOR_TYPE:-xz}"
 export DPKG_DEB_COMPRESSOR_LEVEL="${DPKG_DEB_COMPRESSOR_LEVEL:-9}"
+# xz alone has the « extreme » strategy, and no variable sets it: 0.4 % less for
+# some ten seconds of build, read by the same dpkg and unpacked as fast.
+DEB_BUILD=(dpkg-deb --root-owner-group)
+if [ "$DPKG_DEB_COMPRESSOR_TYPE" = xz ]; then DEB_BUILD+=(-Sextreme); fi
 print_packaging_command() {
-  printf '%s DPKG_DEB_COMPRESSOR_TYPE=%q DPKG_DEB_COMPRESSOR_LEVEL=%q dpkg-deb --root-owner-group --build %q %q\n' \
-    "$1" "$DPKG_DEB_COMPRESSOR_TYPE" "$DPKG_DEB_COMPRESSOR_LEVEL" "$DEB_ROOT" "$DEB_FILE"
+  printf '%s DPKG_DEB_COMPRESSOR_TYPE=%q DPKG_DEB_COMPRESSOR_LEVEL=%q %s --build %q %q\n' \
+    "$1" "$DPKG_DEB_COMPRESSOR_TYPE" "$DPKG_DEB_COMPRESSOR_LEVEL" "${DEB_BUILD[*]}" "$DEB_ROOT" "$DEB_FILE"
 }
 
 if [ "$SKIP_DEB" = true ]; then
@@ -281,7 +285,7 @@ cleanup_deb_stage() {
   exit "$status"
 }
 trap cleanup_deb_stage EXIT
-dpkg-deb --root-owner-group --build "$DEB_ROOT" "$DEB_STAGE_FILE"
+"${DEB_BUILD[@]}" --build "$DEB_ROOT" "$DEB_STAGE_FILE"
 [ -f "$DEB_STAGE_FILE" ] && [ ! -L "$DEB_STAGE_FILE" ] && [ -s "$DEB_STAGE_FILE" ] || {
   echo "[ERR] dpkg-deb did not produce a nonempty package file." >&2
   exit 1

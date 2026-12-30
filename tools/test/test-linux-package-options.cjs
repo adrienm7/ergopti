@@ -215,7 +215,13 @@ try {
 						'-bb',
 						path.join(root, 'SPECS/ergoptia.spec')
 					]
-				: ['--root-owner-group', '--build', root, path.join(BUILD, `${PKG}_1.0.3_amd64.deb`)]
+				: [
+						'--root-owner-group',
+						'-Sextreme',
+						'--build',
+						root,
+						path.join(BUILD, `${PKG}_1.0.3_amd64.deb`)
+					]
 		);
 		if (format === 'rpm') {
 			assert.deepEqual(fs.readFileSync(publicationReceipt, 'utf8').split('\0').slice(0, -1), [
