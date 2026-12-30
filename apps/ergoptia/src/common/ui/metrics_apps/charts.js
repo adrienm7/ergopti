@@ -557,7 +557,8 @@ function renderAppsTable(_aggData, apps) {
 	const shown = (value, write) => (value ? write(value) : NO_FIGURE);
 	apps.forEach((app) => {
 		const row = document.createElement('tr');
-		row.title = _t('ui_apps.row_tooltip').replace('{name}', app.name);
+		// A function: a « $ » of the name is no replacement pattern.
+		row.title = _t('ui_apps.row_tooltip').replace('{name}', () => app.name);
 		const cell = (className, text) => {
 			const td = document.createElement('td');
 			td.className = className;
