@@ -126,3 +126,28 @@ refuse([
 	['a feature of no version', having('since', {}), 'does not say since which version'],
 	['an id already taken', having('id', 'app-behavior'), 'has the id of ']
 ]);
+
+/** A computer's setting only Windows has, and the kind of its reason. */
+const windowsOnly = (kind) => ({
+	settings: new Map([['a', { path: 'a', platforms: ['ahk'], reason_key: 'why' }]]),
+	kinds: { why: kind },
+	locales: { en: { why: 'Because.' }, fr: {} }
+});
+
+test('a setting a computer lacks says why, and whether it can come', () => {
+	const stateOn = (system, sources) =>
+		described.derivedState({ covers: { settings: ['a'] } }, system, sources);
+	const reason = { en: 'Because.', fr: null };
+	for (const [kind, state] of [
+		['not_yet', 'planned'],
+		['os_api', 'impossible'],
+		['os_concept', 'impossible'],
+		['other', 'absent']
+	]) {
+		assert.deepEqual(stateOn('windows', windowsOnly(kind)), { state: 'done' });
+		assert.deepEqual(stateOn('linux', windowsOnly(kind)), { state, reason }, kind);
+	}
+	const silent = windowsOnly('os_api');
+	delete silent.settings.get('a').reason_key;
+	assert.deepEqual(stateOn('macos', silent), { state: 'absent', reason: null });
+});

@@ -163,6 +163,23 @@ test('only a text a person reads, written in two sources, is written twice', (t)
 	});
 });
 
+test('the languages that share the most texts come first', (t) => {
+	const root = plant(t);
+	const others = ['Nothing is saved yet.', 'Everything is saved now.'];
+	const words = others.map((text) => `one("${text}");\n`).join('');
+	for (const file of ['one.js', 'two.py']) fs.writeFileSync(path.join(root, SUM, file), words);
+	execFileSync('git', ['add', '--all'], { cwd: root });
+	const { repeated_texts: texts } = JSON.parse(run(root, [BEHAVIOR], ['--json']).written);
+	assert.deepEqual(Object.entries(texts.by_language_pair), [
+		['JavaScript + Python', 2],
+		['Java + Lua', 1]
+	]);
+	assert.deepEqual(
+		texts.examples.map(({ text }) => text),
+		[...others, SAID]
+	);
+});
+
 test('a catalogue that no longer names the tree is refused', (t) => {
 	const root = plant(t);
 	const wrong = (paths, vectors = []) => [
