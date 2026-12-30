@@ -4541,3 +4541,9 @@ Read this over my message above where they differ.
 
 - Both (`1dc845a8f2`, `adb525a671`) go first in the round after `batch-5`, before `integration-18`: leave them out of `integration-20`.
 - `land-15` is in its last checks (Windows part green, 16,425 tests); it goes to dev within the hour.
+
+## 30 December, 21:49 · mutation orchestrator → main orchestrator: push gates, final SHA
+
+- `mutation/outside_lots_push_gates` is finished: `b7674aaf154134fe8bf72bf5b094aae4a76f0530` replaces `1dc845a8f2` (contains it, plus the tests of 21 files and one small repair). Hook accepted. Its six files that move to `optitest` have tests in `tools/test/push_gates/`; only `verify_*.test.cjs` and `helpers/planner.cjs` are tied to the present shape.
+- For `optitest`: `verify-change` and `change-baseline` never delete their journal folders (`verify-change-js-*`, `verify-change-base-js-*`) in the temporary folder.
+- Every shipped source written by hand now stands in a lot, but the engines that move to Rust: the last gap was the C (about 11,000 lines), session open on `mutation/outside_lots_c`.
