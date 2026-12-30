@@ -2,48 +2,50 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows-fin`. Tests: windows. Rules: [README.md](README.md).
 
-## Progress (29 December, 18:37 Paris)
+## Progress (30 December 2026, 01:45 Paris)
 
-16 of 24 files are judged by the final tool, one file at a time, with
+24 of 24 files are judged by the final tool, one file at a time, with
 `node tools/mutation/run.cjs tools/mutation/modules/actions-workflows-windows.mutation.json --file=<path> --rejudge-unnamed --workers=4`.
 The mutants listed as equivalent were not run again by these runs: a score below counts them on their written reason.
 
 | File                 | Mutants | Killed | Timeout | Invalid | Listed, not re-run | Survived | Score    |
 | -------------------- | ------: | -----: | ------: | ------: | -----------------: | -------: | -------- |
-| `actions`            |         |        |         |         |                    |          | to run   |
+| `actions`            |    1020 |    993 |       0 |       2 |                 25 |        0 | 100.00 % |
 | `brightness`         |     102 |     95 |       0 |       0 |                  7 |        0 | 100.00 % |
-| `editor_host`        |     490 |    480 |       0 |       0 |                 10 |        0 | 100.00 % |
-| `effects`            |         |        |         |         |                    |          | to run   |
-| `interpreter`        |     534 |    516 |       1 |       0 |                 17 |        0 | 100.00 % |
-| `model`              |         |        |         |         |                    |          | to run   |
+| `editor_host`        |     506 |    496 |       0 |       0 |                 10 |        0 | 100.00 % |
+| `effects`            |     726 |    702 |       5 |       3 |                 16 |        0 | 100.00 % |
+| `interpreter`        |     540 |    522 |       1 |       0 |                 17 |        0 | 100.00 % |
+| `model`              |     922 |    890 |       7 |       0 |                 25 |        0 | 100.00 % |
 | `mouse_control`      |      72 |     59 |       0 |       1 |                  7 |        5 | 92.19 %  |
-| `ocr_capture`        |     150 |    149 |       0 |       0 |                  1 |        0 | 100.00 % |
-| `ocr_capture_action` |      43 |     43 |       0 |       0 |                  0 |        0 | 100.00 % |
-| `open_target`        |         |        |         |         |                    |          | to run   |
+| `ocr_capture`        |     151 |    150 |       0 |       0 |                  1 |        0 | 100.00 % |
+| `ocr_capture_action` |      46 |     46 |       0 |       0 |                  0 |        0 | 100.00 % |
+| `open_target`        |     881 |    860 |      14 |       1 |                  6 |        0 | 100.00 % |
 | `power_actions`      |      57 |     54 |       0 |       1 |                  2 |        0 | 100.00 % |
-| `program_actions`    |     533 |    486 |      13 |       2 |                 32 |        0 | 100.00 % |
-| `program_providers`  |         |        |         |         |                    |          | to run   |
+| `program_actions`    |     540 |    493 |      13 |       2 |                 32 |        0 | 100.00 % |
+| `program_providers`  |     883 |    842 |       5 |       0 |                 36 |        0 | 100.00 % |
 | `radio_actions`      |      37 |     35 |       0 |       1 |                  1 |        0 | 100.00 % |
-| `runner`             |         |        |         |         |                    |          | to run   |
-| `screen`             |     348 |    334 |       0 |       0 |                 14 |        0 | 100.00 % |
-| `screen_brightness`  |     282 |    252 |       4 |       1 |                 25 |        0 | 100.00 % |
+| `runner`             |     710 |    673 |       5 |       0 |                 32 |        0 | 100.00 % |
+| `screen`             |     349 |    335 |       0 |       0 |                 14 |        0 | 100.00 % |
+| `screen_brightness`  |     284 |    254 |       4 |       1 |                 25 |        0 | 100.00 % |
 | `speech_actions`     |      56 |     53 |       0 |       0 |                  3 |        0 | 100.00 % |
 | `step_value`         |      22 |     21 |       0 |       0 |                  1 |        0 | 100.00 % |
-| `system_actions`     |         |        |         |         |                    |          | to run   |
-| `take_note`          |     611 |    591 |       3 |       1 |                 16 |        0 | 100.00 % |
-| `user_actions`       |         |        |         |         |                    |          | to run   |
-| `win`                |     651 |    646 |       0 |       0 |                  5 |        0 | 100.00 % |
+| `system_actions`     |     740 |    714 |       0 |       0 |                 26 |        0 | 100.00 % |
+| `take_note`          |     622 |    601 |       3 |       1 |                 17 |        0 | 100.00 % |
+| `user_actions`       |     869 |    840 |       2 |       1 |                 26 |        0 | 100.00 % |
+| `win`                |     653 |    648 |       0 |       0 |                  5 |        0 | 100.00 % |
 | `window_placement`   |     145 |    138 |       0 |       1 |                  6 |        0 | 100.00 % |
 
 Code that runs as the script loads, which the runs before this one left out: 563 of its mutants were judged alone,
 with the tests likeliest to kill them placed first and none removed. 552 were killed, 6 timed out, 5 were invalid and
 none survived.
 
+The list is the one of the repaired lister ([statement-hole.md](statement-hole.md)): its new mutants are judged like
+the others, by two new tests (a clipboard another window holds, a deadline that has already fired) and three new written reasons.
+
 Under way, in this order:
 
-1. the files marked « to run »;
-2. the listed equivalents of code that runs at load: 43 judged alone against the whole suite, 23 in batches;
-3. one last run of every file with `--check-equivalents`, the only one that proves the lot.
+1. the listed equivalents of code that runs at load, judged alone or in batches against the whole suite;
+2. one last run of every file with `--check-equivalents`, the only one that proves the lot.
 
 ## To try on a real machine
 
