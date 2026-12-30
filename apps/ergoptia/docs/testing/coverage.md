@@ -50,11 +50,12 @@ Coverage says that a place ran, never that a test looked at what it did: that is
 
 ## Go
 
-`npm run coverage:go` runs the Go tests of the application's native network helpers and
-names each statement none executes. On Linux on 2026-12-30: 1354 of 1365 statements for
-the helpers of the managed Ollama and the proxy relay, and all of them for the route plan.
-What is left is what the system refuses (no certificate store, no GSS library). It has no
-floor and CI does not run it. The files Windows and macOS alone build are measured there.
+`npm run coverage:go` runs the Go tests of the application's native network helpers. On
+Linux on 2026-12-30 they run 1364 of the 1365 statements of the helpers of the managed
+Ollama and the proxy relay, and all of the route plan. `tools/test/coverage/go-reasons.json`
+says why the last one cannot run; the command fails on a statement without a test nor a
+reason, and on a reason that names nothing left. CI does not run it. The files only Windows
+or macOS builds are not in this figure.
 
 ## What the measure does not see
 

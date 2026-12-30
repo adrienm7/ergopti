@@ -25,7 +25,7 @@ const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compare } = require('../lib/quality/literal-ratchet.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const { readProfile } = require('./coverage/go.cjs');
+const { explain, readProfile } = require('./coverage/go.cjs');
 const { countsOf, floorProblems, judge, readFloor } = require('./coverage/floor.cjs');
 const { openLedger } = require('./coverage/ledger.cjs');
 const { PythonRecorder, pythonUnits } = require('./coverage/python-recorder.cjs');
@@ -359,6 +359,15 @@ function testGo() {
 	];
 	assert.deepEqual(readProfile(profile.join('\n')), { all: 6, ran: 5, left: ['m/a.go:3'] });
 	assert.throws(() => readProfile('mode: set\n'), /holds no statement/);
+	const reasons = [
+		{ file: 'a.go', source: 'return err', reason: 'why' },
+		{ file: 'a.go', source: 'gone()', reason: 'old' }
+	];
+	// One reason answers for one place: the same line further down needs its own.
+	assert.deepEqual(
+		explain(['a.go:2', 'a.go:3'], reasons, () => 'if bad {\n\treturn err\n\treturn err\n'),
+		{ explained: ['a.go:2: why'], open: ['a.go:3: return err'], stale: ['a.go: gone()'] }
+	);
 }
 
 testRequired();
