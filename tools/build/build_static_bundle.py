@@ -423,7 +423,7 @@ def compact_sources(paths: list[Path]) -> dict[Path, bytes]:
     if not paths:
         return {}
     run = subprocess.run(
-        ["node", str(COMPACTOR)],
+        ["node", str(COMPACTOR), "windows"],
         input=json.dumps([str(path) for path in paths]).encode("utf-8"),
         capture_output=True,
         check=False,

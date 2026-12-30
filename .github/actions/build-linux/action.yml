@@ -84,7 +84,7 @@ runs:
         set -euo pipefail
         npm ci --ignore-scripts --no-audit --no-fund
         . tools/lib/_generated/paths.env
-        node tools/build/compact-bundle-sources.cjs --tree build/linux/_shared "$P_ERGOPTIA_SHARED"
+        node tools/build/compact-bundle-sources.cjs linux --tree build/linux/_shared "$P_ERGOPTIA_SHARED"
 
     - name: Build the native files and the AppImage on the oldest supported LTS
       # In an ubuntu:22.04 container, the release the AppImage catalogue tests

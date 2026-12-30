@@ -32,7 +32,7 @@ const postcss = require('postcss');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { compactSource } = require('../build/compact-bundle-sources.cjs');
+const { compactSource, leftOut } = require('../build/compact-bundle-sources.cjs');
 const { compactLua } = require('../build/compact-lua-payload.cjs');
 
 const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
@@ -94,7 +94,24 @@ function readLua(source) {
 	return { tokens: { code: compactLua(source), lines: source.split('\n').length }, comments: [] };
 }
 
-const READERS = { '.js': readScript, '.css': readStyle, '.lua': readLua, '.toml': readToml };
+/**
+ * A locale file; the texts a package leaves out are named by bundle-texts.json,
+ * which test-bundle-texts.cjs judges.
+ * @param {string} source
+ * @returns {{tokens: object, comments: string[]}} It, read.
+ */
+function readLocale(source) {
+	const texts = Object.entries(JSON.parse(source)).filter(([key]) => !leftOut(key, 'windows'));
+	return { tokens: texts, comments: [] };
+}
+
+const READERS = {
+	'.js': readScript,
+	'.json': readLocale,
+	'.css': readStyle,
+	'.lua': readLua,
+	'.toml': readToml
+};
 
 /**
  * What a compacted source lost beside its comments.
@@ -130,6 +147,11 @@ for (const [file, source, expected] of [
 	['a.js', "d('// kept', `/* kept */`, /\\/\\*/);", "d('// kept', `/* kept */`, /\\/\\*/);"],
 	['a.js', '// Copyright Someone\n// All rights reserved\ne();', null],
 	['a.js', '// Copyright Someone\n\n// a note\nf();', '// Copyright Someone\n\n \nf();'],
+	[
+		'a.json',
+		'{"linux_shell.a": "x", "mlx.b": "y", "mlx.use_ollama": "é"}',
+		'{\n\t"mlx.use_ollama": "é"\n}\n'
+	],
 	['a.css', 'a { b: c; /* note */ }', 'a { b: c;   }'],
 	['a.css', 'a::before { content: "/* kept */"; }', null],
 	['a.css', '/* SPDX-License-Identifier: OFL-1.1 */\na { b: c; }', null],
@@ -137,11 +159,15 @@ for (const [file, source, expected] of [
 	['a.toml', '# note\na = 1 # kept\n', ' \na = 1 # kept\n'],
 	['a.toml', '# Licence CC BY\na = "# kept"\n', null]
 ]) {
-	assert.equal(compactSource(file, source), expected ?? source, JSON.stringify(source));
+	assert.equal(compactSource(file, source, 'windows'), expected ?? source, JSON.stringify(source));
 }
-assert.throws(() => compactSource('a.toml', 'a = """\n# text\n"""\n'), /a\.toml: .*multi-line/);
-assert.throws(() => compactSource('a.js', 'a('), /a\.js: /);
-assert.throws(() => compactSource('a.html', ''), /no compactor/);
+assert.throws(
+	() => compactSource('a.toml', 'a = """\n# text\n"""\n', 'windows'),
+	/a\.toml: .*multi-line/
+);
+assert.throws(() => compactSource('a.js', 'a(', 'windows'), /a\.js: /);
+assert.throws(() => compactSource('a.js', '', 'phone'), /unknown system/);
+assert.throws(() => compactSource('a.html', '', 'windows'), /no compactor/);
 
 // The reader reports each loss it exists for.
 for (const [file, before, after] of [
@@ -182,7 +208,7 @@ let before = 0;
 let after = 0;
 const problems = compacted.flatMap((file) => {
 	const source = fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
-	const result = compactSource(file, source);
+	const result = compactSource(file, source, 'windows');
 	before += Buffer.byteLength(source);
 	after += Buffer.byteLength(result);
 	return losses(file, source, result);
@@ -248,7 +274,7 @@ try {
 		fs.writeFileSync(path.join(staged, name), text);
 	}
 	const run = (...args) =>
-		spawnSync(process.execPath, [COMPACTOR, '--tree', ...args], { encoding: 'utf8' });
+		spawnSync(process.execPath, [COMPACTOR, 'linux', '--tree', ...args], { encoding: 'utf8' });
 	assert.equal(run(staged, SHARED).status, 0);
 	for (const [name, [text, expected]] of Object.entries(files))
 		assert.equal(fs.readFileSync(path.join(staged, name), 'utf8'), expected ?? text, name);
@@ -270,7 +296,7 @@ for (const [file, next] of [
 	]
 ]) {
 	const text = fs.readFileSync(file, 'utf8');
-	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? --tree /m);
+	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? (?:linux|macos) --tree /m);
 	assert.ok(asked > 0 && asked < text.indexOf(next), `${file} ships its pages with their comments`);
 }
 

@@ -229,6 +229,7 @@
 			"**/*.js",
 			"**/*.css",
 			"**/*.lua",
+			"**/common/core/i18n/data/locales/*.json",
 			"**/common/core/**/*.toml",
 			"**/common/dictionary/**/*.toml",
 			"**/common/menu/**/*.toml",

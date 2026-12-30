@@ -542,6 +542,15 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-read-failures.cjs"],
 			"repro": "npm run test:linux-read-failures"
+		},
+		{
+			"id": "js-bundle-texts",
+			"ordinal": 1473,
+			"name": "each package leaves out only the texts none of its files names",
+			"cmd": "node",
+			"args": ["tools/test/test-bundle-texts.cjs"],
+			"repro": "npm run test:bundle-texts",
+			"requires": ["python3"]
 		}
 	]
 }
