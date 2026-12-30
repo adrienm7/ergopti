@@ -49,8 +49,8 @@ package.path = table.concat({
 	package.path,
 }, ";")
 -- A module that a package mounts comes from the package, not from its copy
--- (common/tests/lua/core/runner_module_roots.lua).
-require("tests.lua.core.runner_module_roots").install(drivers_root, "macos")
+-- (common/tests/lua/module_roots/runner.lua).
+require("tests.lua.module_roots.runner").install(drivers_root, "macos")
 
 -- Never let a suite touch the developer's own config.toml, logs or caches: a
 -- real HOME is replaced by a scratch directory for this process (see

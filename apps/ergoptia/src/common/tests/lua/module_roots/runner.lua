@@ -1,4 +1,4 @@
---- common/tests/lua/core/runner_module_roots.lua
+--- common/tests/lua/module_roots/runner.lua
 
 --- ==============================================================================
 --- MODULE: Runner Module Roots

@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.core.runner_module_roots_contract").run(helpers)
+require("tests.lua.module_roots.contract").run(helpers)
