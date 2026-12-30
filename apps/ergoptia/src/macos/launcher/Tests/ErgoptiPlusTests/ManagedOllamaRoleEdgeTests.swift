@@ -16,14 +16,14 @@ import XCTest
 final class ManagedOllamaRoleEdgeTests: XCTestCase {
 	private let home = "/private/home"
 	private var formerHome = ""
-	private var closed: Int32 = -1
 	private var number: UInt16 = 0
 
-	/// A local port that nothing listens on, held so that nothing else takes it.
+	/// A local port that nothing listens on. Its socket is closed again: a Mac leaves a connection to a
+	/// bound socket that does not listen without any answer, where a closed port refuses it.
 	override func setUp() {
 		formerHome = String(cString: getenv("HOME"))
 		setenv("HOME", home, 1)
-		closed = socket(AF_INET, SOCK_STREAM, 0)
+		let closed = socket(AF_INET, SOCK_STREAM, 0)
 		_ = fcntl(closed, F_SETFD, FD_CLOEXEC)
 		var address = sockaddr_in(), size = socklen_t(MemoryLayout<sockaddr_in>.size)
 		address.sin_family = sa_family_t(AF_INET)
@@ -34,10 +34,10 @@ final class ManagedOllamaRoleEdgeTests: XCTestCase {
 				XCTAssertEqual(getsockname(closed, $0, &size), 0)
 			}
 		}
+		Darwin.close(closed)
 		number = UInt16(bigEndian: address.sin_port)
 	}
 	override func tearDown() {
-		Darwin.close(closed)
 		setenv("HOME", formerHome, 1)
 	}
 

@@ -6,19 +6,25 @@ import Foundation
 enum OwnedRuntimeFixtureDirectory {
 	enum Failure: Error { case unresolved }
 
-	/// Creates a fresh directory under the POSIX realpath of the temporary root.
-	/// Foundation's resolvingSymlinksInPath strips /private from an existing
-	/// path, which leaves the /var alias that O_NOFOLLOW custody refuses as a
-	/// symlink. Every component of the returned path is a real directory.
+	/// Creates a fresh directory whose every component is a real directory and
+	/// whose path Foundation leaves as it is. A Mac's temporary folder is really
+	/// below /private/var, and standardizedFileURL and resolvingSymlinksInPath
+	/// strip that /private: what is left goes through the /var alias, which
+	/// O_NOFOLLOW custody refuses. The launcher is never installed there, so
+	/// these fixtures then live in the caches of the user instead.
 	static func create() throws -> URL {
-		let resolved: UnsafeMutablePointer<CChar>? = FileManager.default.temporaryDirectory.withUnsafeFileSystemRepresentation { value in
-			guard let value else { return nil }
-			return Darwin.realpath(value, nil)
-		}
-		guard let resolved else { throw Failure.unresolved }
-		defer { free(resolved) }
-		let parent = URL(fileURLWithPath: String(cString: resolved), isDirectory: true).appendingPathComponent(UUID().uuidString)
+		let caches = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches")
+		guard let root = physical(FileManager.default.temporaryDirectory) ?? physical(caches) else { throw Failure.unresolved }
+		let parent = root.appendingPathComponent(UUID().uuidString)
 		try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
 		return parent
+	}
+	/// The POSIX realpath of a folder, or nil when Foundation would spell it in another way.
+	private static func physical(_ folder: URL) -> URL? {
+		guard let resolved = Darwin.realpath(folder.path, nil) else { return nil }
+		defer { free(resolved) }
+		let path = String(cString: resolved)
+		let url = URL(fileURLWithPath: path, isDirectory: true)
+		return url.standardizedFileURL.path == path && url.resolvingSymlinksInPath().path == path ? url : nil
 	}
 }

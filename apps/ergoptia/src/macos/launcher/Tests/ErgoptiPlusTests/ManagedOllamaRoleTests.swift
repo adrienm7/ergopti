@@ -24,7 +24,8 @@ final class ManagedOllamaRoleTests: XCTestCase {
 									 "port": Int(port), "timeout_ms": milliseconds]
 		return String(decoding: try JSONSerialization.data(withJSONObject: fields), as: UTF8.self) + "\n"
 	}
-	/// A local port, which answers connections or refuses them.
+	/// A local port, which answers connections or refuses them. A refusal needs a closed socket: a Mac
+	/// leaves a connection to a bound one that does not listen without any answer.
 	private func port(listening: Bool) throws -> (descriptor: Int32, number: UInt16) {
 		let descriptor = socket(AF_INET, SOCK_STREAM, 0)
 		_ = fcntl(descriptor, F_SETFD, FD_CLOEXEC)
@@ -37,8 +38,10 @@ final class ManagedOllamaRoleTests: XCTestCase {
 				XCTAssertEqual(getsockname(descriptor, $0, &size), 0)
 			}
 		}
-		if listening { XCTAssertEqual(listen(descriptor, 4), 0) }
-		return (descriptor, UInt16(bigEndian: address.sin_port))
+		let number = UInt16(bigEndian: address.sin_port)
+		if listening { XCTAssertEqual(listen(descriptor, 4), 0); return (descriptor, number) }
+		Darwin.close(descriptor)
+		return (-1, number)
 	}
 	/// The one frame a refused role leaves.
 	private func lastWord(_ role: LauncherRoleProcess) throws -> [String: Any] {

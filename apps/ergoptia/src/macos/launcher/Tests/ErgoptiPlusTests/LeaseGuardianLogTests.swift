@@ -75,8 +75,15 @@ final class LeaseGuardianLogTests: XCTestCase {
 
 	func testARecordOverTheLimitIsNamed() throws {
 		owners.append(try fixture.own(fixture.record(token)))
-		let full = guardian(cap: 0)
-		XCTAssertTrue(full.processRecordsOnceForTesting())
+		// Said once in ten seconds for all sessions: another test of this process may just have said it.
+		let deadline = Date(timeIntervalSinceNow: 20)
+		repeat {
+			fixture.waitForNoGuardian()
+			let full = guardian(cap: 0)
+			XCTAssertTrue(full.processRecordsOnceForTesting())
+			if lines("unacknowledged record cap reached; refusing token=" + token) > 0 { break }
+			usleep(LauncherTimings.testGuardianSettle.microseconds)
+		} while Date() < deadline
 		XCTAssertEqual(lines("unacknowledged record cap reached; refusing token=" + token), 1)
 	}
 

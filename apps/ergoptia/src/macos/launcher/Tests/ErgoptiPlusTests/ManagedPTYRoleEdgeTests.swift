@@ -153,10 +153,11 @@ final class ManagedPTYRoleEdgeTests: XCTestCase {
 		XCTAssertEqual(try bridge("echo 'RETIRED 128 128 1 0 12' >&3"), 128)
 	}
 
-	/// The stop is said once, however long the guardian takes to obey.
+	/// The stop is said once, however long the guardian takes to obey. The listener inherits the
+	/// worker's ignored SIGTERM on a Mac: only SIGKILL ends it.
 	func testAStopIsSaidOnce() throws {
 		let words = home.path + "/words"
-		XCTAssertEqual(try bridge("cat <&3 > '\(words)' & listener=$!; sleep 2; kill $listener; wait $listener; echo 'RETIRED 0 0 1 1 1' >&3",
+		XCTAssertEqual(try bridge("cat <&3 > '\(words)' & listener=$!; sleep 2; kill -9 $listener; wait $listener; echo 'RETIRED 0 0 1 1 1' >&3",
 			milliseconds: "1000"), 124)
 		XCTAssertEqual(try String(contentsOfFile: words, encoding: .utf8), "CANCEL\n")
 	}

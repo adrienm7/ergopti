@@ -72,7 +72,8 @@ final class LauncherLogBoundaryTests: XCTestCase {
 			_ = Darwin.signal(SIGXFSZ, signalled)
 		}
 		var small = former
-		small.rlim_cur = rlim_t(held)
+		// Nothing at all: below a limit in the middle of the line, a Mac writes what still fits.
+		small.rlim_cur = 0
 		let written = write("second", beforeLock: { XCTAssertEqual(setrlimit(RLIMIT_FSIZE, &small), 0) })
 		XCTAssertEqual(setrlimit(RLIMIT_FSIZE, &former), 0)
 		XCTAssertFalse(written)

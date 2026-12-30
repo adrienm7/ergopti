@@ -123,6 +123,7 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 	}
 	/// Everything the Console held is given back, the runtime too.
 	private func assertNothingLeft(_ filesBefore: Int, line: UInt = #line) {
+		guard let peer else { return XCTFail("no runtime was held", line: line) }
 		peer.requestRetirement()
 		XCTAssertTrue(peer.retired(), line: line)
 		XCTAssertEqual(released, 1, line: line)

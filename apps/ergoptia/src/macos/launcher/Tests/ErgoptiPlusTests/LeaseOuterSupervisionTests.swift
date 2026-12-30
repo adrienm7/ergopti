@@ -333,7 +333,7 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 	}
 
 	func testAnythingSlowIsNamed() throws {
-		script["SET 2"] = "sleep 0.3; echo TRANSPORTED 2 >&3"
+		script["SET 2"] = "until [ -e late ]; do sleep 0.01; done; echo TRANSPORTED 2 >&3"
 		func advance(_ seconds: TimeInterval) { lock.lock(); clock += seconds; lock.unlock() }
 		let outer = try outer()
 		let status = run(outer) {
@@ -343,6 +343,7 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 			// The command is heard just before the supervisor notes when it was sent.
 			for _ in 0..<50 { usleep(LauncherTimings.testFastPoll.microseconds) }
 			advance(1.25)
+			XCTAssertTrue(FileManager.default.createFile(atPath: folder.appendingPathComponent("late").path, contents: nil))
 			XCTAssertEqual(next(), "PAUSED")
 			say("STOP")
 		}

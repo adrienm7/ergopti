@@ -9,6 +9,7 @@
 
 import Darwin
 import Foundation
+import Security
 import XCTest
 @testable import ErgoptiPlus
 
@@ -16,9 +17,20 @@ final class AutomationQueryImageEdgeTests: XCTestCase {
 	private typealias Worker = OwnedAutomationQueryWorker
 	private let discover = ["launcher", "--automation-query-worker", "discover", "19"]
 
+	/// Where the system says this program is.
+	private func runningProgram() throws -> String {
+		var code: SecCode?, file: SecStaticCode?, information: CFDictionary?
+		XCTAssertEqual(SecCodeCopySelf([], &code), errSecSuccess)
+		XCTAssertEqual(SecCodeCopyStaticCode(try XCTUnwrap(code), [], &file), errSecSuccess)
+		XCTAssertEqual(SecCodeCopySigningInformation(try XCTUnwrap(file), [], &information), errSecSuccess)
+		let fields = try XCTUnwrap(information as? [String: Any])
+		return try XCTUnwrap(fields[kSecCodeInfoMainExecutable as String] as? URL).path
+	}
+
 	/// Only the file this program runs from is its own image, and no file stays open after.
 	func testOnlyTheRunningProgramIsItsOwnImage() throws {
-		let own: String = CommandLine.arguments[0]
+		// Not the first argument: on a Mac xctest hands over to another program of the same name.
+		let own = try runningProgram()
 		let system = Worker.BridgeSystem()
 		func admits(_ path: String) -> Bool { system.image(path) != nil }
 		let files = openFileCount()
