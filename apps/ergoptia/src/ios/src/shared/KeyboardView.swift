@@ -823,7 +823,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard let press = presses[touch], press.level == nil else { return }
 		let signs = model.signs(over: press.key)
 		guard signs.count > 1 else { return }
-		(presses[touch]?.signs, presses[touch]?.chosen) = (signs, 1)
+		presses[touch]?.signs = signs
+		presses[touch]?.chosen = 1
 		presses[touch]?.trace = nil
 		delegate?.keyboardViewFeels(self, .opened)
 		redraw(presses[touch])
