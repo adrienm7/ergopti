@@ -5935,6 +5935,18 @@
 				"languages[].words[]": ["string"]
 			}
 		},
+		"touch-keyboard-drawn": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"afterElision": ["string"],
+				"elision": ["number"],
+				"only": ["list"],
+				"only[]": ["table"],
+				"only[].after": ["string"],
+				"only[].elision": ["string"]
+			}
+		},
 		"touch-keyboard-emoji": {
 			"version": 1,
 			"shape": {
@@ -6161,6 +6173,16 @@
 				"pages.*[].when.in": ["list"],
 				"pages.*[].when.in[]": ["boolean", "string"],
 				"pages.*[].wide": ["boolean"]
+			}
+		},
+		"touch-keyboard-strikes": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"action": ["string"],
+				"finished": ["string"],
+				"once": ["string"],
+				"remove": ["string"]
 			}
 		},
 		"touch-keyboard-themes": {
@@ -6395,6 +6417,78 @@
 				"runtime.sha256": ["string"],
 				"runtime.url": ["string"],
 				"runtime.version": ["string"]
+			}
+		},
+		"workflows-phone": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"conditions": ["table"],
+				"conditions.app_front": ["string"],
+				"conditions.matches": ["string"],
+				"conditions.visible": ["string"],
+				"opens": ["table"],
+				"opens.app": ["string"],
+				"opens.file": ["string"],
+				"opens.url": ["string"],
+				"reasons": ["table"],
+				"reasons.action": ["string"],
+				"reasons.file": ["string"],
+				"reasons.focus": ["string"],
+				"reasons.menu": ["string"],
+				"reasons.pointer": ["string"],
+				"reasons.screen": ["string"],
+				"reasons.shell": ["string"],
+				"repeats": ["list"],
+				"repeats[]": ["number"],
+				"steps": ["table"],
+				"steps.capture": ["string"],
+				"steps.click_target": ["string"],
+				"steps.clipboard_get": ["string"],
+				"steps.clipboard_set": ["string"],
+				"steps.focus_app": ["string"],
+				"steps.if": ["string"],
+				"steps.menu_command": ["string"],
+				"steps.mouse_click": ["string"],
+				"steps.mouse_move": ["string"],
+				"steps.notify": ["string"],
+				"steps.ocr": ["string"],
+				"steps.open": ["string"],
+				"steps.repeat": ["string"],
+				"steps.run_action": ["string"],
+				"steps.send_keys": ["string"],
+				"steps.set_variable": ["string"],
+				"steps.shell": ["string"],
+				"steps.type_text": ["string"],
+				"steps.wait": ["string"],
+				"steps.wait_for": ["string"],
+				"texts": ["table"],
+				"texts.aborted": ["string"],
+				"texts.about": ["string"],
+				"texts.action": ["string"],
+				"texts.add": ["string"],
+				"texts.address": ["string"],
+				"texts.apps": ["string"],
+				"texts.busy": ["string"],
+				"texts.edit": ["string"],
+				"texts.failed": ["string"],
+				"texts.inside": ["string"],
+				"texts.many": ["string"],
+				"texts.millis": ["string"],
+				"texts.missing": ["string"],
+				"texts.name": ["string"],
+				"texts.named": ["string"],
+				"texts.none": ["string"],
+				"texts.one": ["string"],
+				"texts.otherwise": ["string"],
+				"texts.running": ["string"],
+				"texts.secret": ["string"],
+				"texts.summary": ["string"],
+				"texts.times": ["string"],
+				"texts.title": ["string"],
+				"texts.use": ["string"],
+				"waits": ["list"],
+				"waits[]": ["number"]
 			}
 		},
 		"workflows-steps": {
