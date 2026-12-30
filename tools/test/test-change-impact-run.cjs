@@ -56,7 +56,8 @@ function repository(files, asked = []) {
 	};
 }
 
-function run(env, repo) {
+const noApi = () => assert.fail('the API must not be read');
+function run(env, repo, readApi = noApi) {
 	const written = { output: [], summary: [], log: [] };
 	const port = (name) => (text) => written[name].push(text);
 	const lanes = Impact.main(
@@ -65,7 +66,7 @@ function run(env, repo) {
 			output: port('output'),
 			summary: port('summary'),
 			log: port('log'),
-			readApi: () => assert.fail('the API must not be read'),
+			readApi,
 			repo
 		}
 	);
@@ -229,6 +230,24 @@ function onePhoneChanged() {
 	}
 }
 
+/** A phone job red on an older run runs again, and the run names it. */
+function aRedPhoneRunsAgain() {
+	const jobs = [
+		{ name: 'Android', conclusion: 'failure' },
+		{ name: 'iOS', conclusion: 'success' }
+	];
+	const head = { id: 1, head_sha: BASE, conclusion: 'failure', event: 'push' };
+	const readApi = (endpoint) =>
+		/\/jobs\?/.test(endpoint)
+			? { total_count: 2, jobs: endpoint.endsWith('&page=1') ? jobs : [] }
+			: { workflow_runs: [head] };
+	const push = { CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' };
+	const result = run(push, repository([]), readApi);
+	assert.deepEqual([result.out.android, result.out.ios], ['true', 'false']);
+	assert.equal(result.out.carried_reds, 'Android');
+	assert.ok(result.log.some((line) => /^Android app runs: red since run 1 \(Android: /.test(line)));
+}
+
 /** A lane the manual choice left out stays out whatever changed. */
 function unselected() {
 	const result = run(
@@ -259,6 +278,7 @@ complete();
 nothingChanged();
 oneLaneChanged();
 onePhoneChanged();
+aRedPhoneRunsAgain();
 unselected();
 redNames();
 console.log('Change impact run outputs: passed.');
