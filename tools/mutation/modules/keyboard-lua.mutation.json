@@ -369,13 +369,6 @@
 			"reason": "Both paths below ask the generation again before any keystroke; only a read-only focus capture happens between."
 		},
 		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "self.retry_destination, self.retry_source, self.retry_activity = nil, nil, nil",
-			"original": "self.retry_destination, self.retry_source, self.retry_activity = nil, nil, nil",
-			"replacement": "do end",
-			"reason": "Nothing reads these three after a stop: the pending check is dropped and each new run assigns them before arming."
-		},
-		{
 			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
 			"source": "local generation = 0",
 			"original": "0",
