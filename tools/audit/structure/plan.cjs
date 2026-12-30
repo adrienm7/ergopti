@@ -1284,7 +1284,10 @@ const SHARED_ROOT_REWRITES = [
 	// shared .. "/lua/?.lua;" and SHARED .. "lua/?.lua;".
 	[new RegExp(`${SHARED_IDENT}(\\s*\\.\\.\\s*)(["'])(\\/?)lua\\/`, 'g'), '$1$2$3$4'],
 	// '_shared' .. sep .. 'lua': the root joined with a separator variable.
-	[/(["'])_shared\1(\s*\.\.\s*[A-Za-z_]\w*\s*\.\.\s*)(["'])lua\3/g, '$1_shared$1'],
+	[
+		/(["'])_shared\1(\s*\.\.\s*[A-Za-z_]\w*\s*\.\.\s*)(["'])lua\3/g,
+		(_, quote) => `${quote}${'_shared'}${quote}`
+	],
 	// A template: `${shared}/lua/?.lua;`.
 	[new RegExp(`(\\$\\{\\s*${SHARED_IDENT}\\s*\\})\\/lua(?=[/'"\`;])`, 'g'), '$1'],
 	// A bare shell variable: LUA_PATH="$shared/lua/?.lua;" and "$SRC_SHARED/lua".

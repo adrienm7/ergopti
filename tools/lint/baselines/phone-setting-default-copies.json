@@ -1,0 +1,5 @@
+{
+	"_comment": "Android reads of a phone setting that type its default again instead of reading Shared.Defaults (pages.json), per file below the app's Java sources. Counts may only go down: test-phone-setting-defaults.cjs fails on a rise and on headroom left after a migration (lower it with --shrink). conflicting_ids lists the settings read with two different defaults today; none may join it.",
+	"files": {},
+	"conflicting_ids": ["captures", "last"]
+}

@@ -1,6 +1,6 @@
 ---
 name: bulk-edit
-description: Rewrite many tracked files, or one large file, with a script safely (text anchors, dry run, mojibake and LF guards, before/after proof). Use for edits too large or repetitive to do by hand, mass renames inside files, or "remplace partout", "réécris ces fichiers par script", "bulk replace", "rewrite this with a script".
+description: Rewrite many tracked files, or one large file, with a script safely (text anchors, dry run, mojibake and LF guards, before/after proof). Use for edits too large or repetitive to do by hand, mass renames inside files, moving or renaming a folder, or "remplace partout", "réécris ces fichiers par script", "bulk replace", "renomme ce dossier", "rename this folder", "rewrite this with a script".
 ---
 
 # Rewriting a tracked file with a script
@@ -82,6 +82,24 @@ survive. A section can be renamed legitimately; a rule disappearing is a bug.
 
 Finally read `git diff --stat`. A rewrite that reports the whole file changed is
 usually an encoding or line-ending accident, not real work.
+
+## Moving or renaming folders: use the movers, never a bulk edit
+
+A rewrite of paths across the repository is a move, and the repository keeps
+one tool per kind of move, reused for every later rearrangement
+(`docs/tooling/rename-folder.md` compares them):
+
+- `tools/maintainer/move-folder.cjs`: a folder whose readers follow
+  `manifest/paths.json`;
+- `tools/maintainer/move-to-package.cjs`: code into a package, behind a module
+  mount;
+- `tools/maintainer/rename-folder.cjs --move=<tools/maintainer/renames/x.json>`:
+  a folder that code still names (such as `_shared`). The move file holds the
+  rules as data, and `tools/maintainer/renames/drill.sh` rehearses the move in
+  a scratch worktree. A branch made before the move follows it with
+  `tools/maintainer/renames/follow.sh <rename commit> <move file>`.
+
+Add a move file or a keep rule; never edit the tools for one move.
 
 ## Then run the gates
 

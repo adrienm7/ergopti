@@ -802,10 +802,10 @@ function run() {
 	// What a rewrite leaves inconsistent beside the path it changed.
 	assert.equal(
 		Apply.repairCoupled(
-			'if r:sub(1, 12) == "_shared/lua/" then end',
-			'if r:sub(1, 12) == "_shared/" then end'
+			`if r:sub(1, ${'_shared/lua/'.length}) == "_shared/lua/" then end`,
+			`if r:sub(1, ${'_shared/lua/'.length}) == "_shared/" then end`
 		),
-		'if r:sub(1, 8) == "_shared/" then end',
+		`if r:sub(1, ${'_shared/'.length}) == "_shared/" then end`,
 		'a prefix check keeps measuring its literal'
 	);
 	assert.equal(

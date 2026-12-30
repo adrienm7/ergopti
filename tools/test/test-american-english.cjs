@@ -124,6 +124,16 @@ const KEPT = {
 };
 for (const [file, text] of Object.entries(KEPT)) assert.deepEqual(britishOf(file, text), [], file);
 
+// A moved file adds only the lines the move changes, not every line at its new path.
+withScratchRepository(({ root, git, write, commit }) => {
+	write('old/a.md', 'the colour of one\ntwo\nthree\nfour\nfive\n');
+	commit('start');
+	git('mv', 'old', 'new');
+	write('new/a.md', 'the colour of one\ntwo\nthree\nfour\nfive, moved\n');
+	git('add', '-A');
+	assert.deepEqual([...addedLines('new/a.md', root)], [5], 'a moved line is not added');
+});
+
 // A merge adds the lines neither side holds: those the merged branch wrote are its own.
 withScratchRepository(({ root, git, write, commit }) => {
 	const plant = (...lines) => write('a.md', `${lines.join('\n')}\n`);

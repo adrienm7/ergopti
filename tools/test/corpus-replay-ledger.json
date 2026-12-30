@@ -81,6 +81,16 @@
 				"updater/release_archives.json": ["windows", "linux"]
 			}
 		},
+		"to_replay": {
+			"why": "The OS named implements the rule and does not replay the table yet.",
+			"tables": {
+				"packages/core/ergopti-core/tests/common/unit/sum_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"checked_from_tools": {
 			"why": "A check under tools/ replays the table on this OS's own program, which its suite cannot load: PowerShell and Python for the download retry, the rows the AutoHotkey sources declare for the menu texts.",
 			"tables": {

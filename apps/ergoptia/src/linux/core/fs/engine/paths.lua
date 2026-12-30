@@ -46,6 +46,9 @@ local function logger()
 end
 local LOG = "paths"
 
+-- The folder names of the shared tree, in the checkout and in the packages.
+local CommonFolder = require("core.fs.engine.common_folder")
+
 -- The file a candidate directory must carry to BE the shared tree. Probing a
 -- file rather than the directory keeps a stale empty `_shared/` left by a
 -- partial install from resolving and then failing at every subsequent read.
@@ -147,9 +150,7 @@ end
 function M.shared_root_from(root, probe)
 	if type(root) ~= "string" or root == "" then return nil end
 	local exists = type(probe) == "function" and probe or shared_probe
-	local sibling = root .. "/../_shared"
-	local child = root .. "/_shared"
-	for _, candidate in ipairs({ sibling, child }) do
+	for _, candidate in ipairs(CommonFolder.candidates(root)) do
 		if exists(candidate .. "/" .. SHARED_PROBE_FILE) then return candidate end
 	end
 	return nil
@@ -180,14 +181,12 @@ end
 --- @return string|nil Absolute path with no trailing slash.
 function M.shared_root()
 	if _shared_root ~= nil then return _shared_root end
-	local sibling = _driver_root .. "/../_shared"
-	local child   = _driver_root .. "/_shared"
 	_shared_root = M.shared_root_from(_driver_root)
 	if _shared_root then return _shared_root end
-	-- Both candidates are named because the next reader's first question is which
+	-- Every candidate is named because the next reader's first question is which
 	-- layout was assumed, and a message carrying one path answers half of it.
-	logger().error(LOG, "Shared tree not found: neither %s nor %s carries %s — the install is incomplete.",
-		sibling, child, SHARED_PROBE_FILE)
+	logger().error(LOG, "Shared tree not found: none of %s carries %s — the install is incomplete.",
+		table.concat(CommonFolder.candidates(_driver_root), ", "), SHARED_PROBE_FILE)
 	return nil
 end
 

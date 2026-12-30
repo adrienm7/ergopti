@@ -338,7 +338,12 @@ public class ShapesTest extends Bench {
 		start(1838);
 		StringBuilder r = new StringBuilder();
 		for (String id : Bottom.IDS) if (!id.equals("|")) r.append(id).append(":1,");
-		Store.prefs(k).edit().putString("rowOpen", r.toString()).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putString("rowOpen", r.toString())
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		idle();
 		v.shift = 0;
 		lay();
@@ -380,6 +385,7 @@ public class ShapesTest extends Bench {
 			.putString("centerOpen", Center.MODELS[6][2])
 			.putBoolean("caps", false)
 			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
 			.commit();
 		ShadowLooper.idleMainLooper();
 		lay();

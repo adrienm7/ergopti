@@ -81,13 +81,12 @@ local boot_guard = ...
 -- @param dir string A driver directory.
 -- @return string
 local function shared_tree_of(dir)
-	local sibling = dir .. "/../_shared"
-	local probe = io.open(sibling .. "/core/lifecycle/engine/entry_guard.lua", "rb")
-	if probe then
-		probe:close()
-		return sibling
+	local candidates = assert(loadfile(dir .. "/core/fs/engine/common_folder.lua"))().candidates(dir)
+	for _, candidate in ipairs(candidates) do
+		local probe = io.open(candidate .. "/core/lifecycle/engine/entry_guard.lua", "rb")
+		if probe then probe:close(); return candidate end
 	end
-	return dir .. "/_shared"
+	return candidates[#candidates]
 end
 
 do
