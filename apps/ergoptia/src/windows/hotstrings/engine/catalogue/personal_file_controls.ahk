@@ -33,10 +33,19 @@ class PersonalFileControls {
 		return TOML_OneLineTexts(SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content)
 	}
 
-	/** Decode quoted native section identifiers without splitting a literal dotted name. */
+	/** Decode quoted native section identifiers without splitting a literal dotted name.
+	 * A name TOML refuses bare is taken as it is written, as in the personal file. */
 	static SectionName(Raw) {
-		Parts := TOML_ParseKeyPath(Trim(Raw), true)
+		try Parts := TOML_ParseKeyPath(Trim(Raw), true)
+		catch
+			return StrLower(Trim(Raw))
 		return Parts.Length == 1 ? StrLower(Parts[1]) : StrLower(Trim(Raw))
+	}
+
+	static IsKeyPath(Raw) {
+		try return TOML_ParseKeyPath(Raw, true).Length > 0
+		catch
+			return false
 	}
 
 	/** Build native evidence; no menu rendering or descriptor alone performs adoption. */
@@ -86,30 +95,28 @@ class PersonalFileControls {
 			Names := Map(), SourceSection := "", SourceCount := 0
 			global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
 			ExactContent := Packs[Index].Get("content", "")
-			try {
-				; One priority out of range must not cost the user every hotstring of the file.
-				Document := TOML_ParseHotstringDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
-				for PhysicalRecord in PhysicalRecords {
-					if PhysicalRecord.Kind == "opaque"
-						throw Error("The source has an unaddressable TOML record.")
-				}
+			; A damaged line costs that line alone, and is told when the file is adopted.
+			Readable := HotstringReadableSource.Read(ExactContent)
+			Record["readable"] := Readable.text, Record["left_out"] := Readable.lines, Record["exact"] := Readable.exact
+			if Readable.document {
 				; The adopted owner answers every metadata-availability question of
 				; this exact content from this one parse. A menu render asks four
 				; per section, and reparsing a whole personal file for each one
 				; made the tray take seconds to minutes (perf-personal-metadata-2026-10-17).
-				Record["parsed"] := Map("content", ExactContent, "document", Document,
-					"records", ParsedRecords, "physical", PhysicalRecords)
-			} catch {
+				Record["parsed"] := Map("content", ExactContent, "document", Readable.document,
+					"records", Readable.records, "physical", Readable.physical)
+			} else {
 				Record["admitted"] := false
 				Record["exclusive"] := false
 				Record["reason"] := "malformed-source"
 			}
 			Record["content"] := ExactContent
-			loop parse, this.ParseContent(ExactContent), "`n`r" {
+			loop parse, this.ParseContent(Readable.text), "`n`r" {
 				if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
 					Original := Trim(Header[1])
-					try Folded := this.SectionName(Original)
-					catch {
+					Folded := this.SectionName(Original)
+					; Between single brackets such a name is no header: a list on several lines.
+					if !InStr(Header[0], "[[") && !this.IsKeyPath(Original) {
 						Record["admitted"] := false
 						Record["exclusive"] := false
 						Record["reason"] := "unaddressable-section"
@@ -153,6 +160,7 @@ class PersonalFileControls {
 			if Record["admitted"] && Record["exclusive"] {
 				Owner := PersonalFileAdoptedOwner(Record, Stored)
 				Owners[Record["owner"]] := Owner
+				HotstringReadableSource.Tell(Record["path"], Record["left_out"])
 			}
 		}
 		this.inventory := Inventory, this.owners := Owners
@@ -250,7 +258,8 @@ class PersonalFileAdoptedOwner {
 		if !Record.Has("parsed") || !(Record["parsed"]["content"] == this.content)
 			throw Error("The adopted personal source has no parse of its admitted content.")
 		this.parsed := Record["parsed"]
-		this.parsedContent := PersonalFileControls.ParseContent(this.content)
+		this.exact := Record["exact"]
+		this.parsedContent := PersonalFileControls.ParseContent(Record["readable"])
 		this.config := this.ReadMetadata(this.parsedContent)
 		Groups := _TOML_DocumentLookup(Stored, ["hotstrings", "groups"])
 		Sections := _TOML_DocumentLookup(Stored, ["hotstrings", "modules", this.id])
@@ -370,6 +379,9 @@ class PersonalFileAdoptedOwner {
 
 	/** Refuse source metadata whose exact spelling aliases a folded native owner. */
 	MetadataAvailable(Section, Field, Content := unset) {
+		; A setting is written into the whole file, which TOML refuses when a line is damaged.
+		if !this.exact
+			return false
 		Target := Section == "" ? ["_meta"] : ["_meta", "sections", Section]
 		try {
 			; The owner's own content is immutable for its generation and was parsed

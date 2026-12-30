@@ -196,6 +196,28 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "device_id", "s"],
 			["literal", "`;"]
 		],
+		"ledger.event_tables", [
+			["literal", "SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name`;"]
+		],
+		"ledger.forget_rows", [
+			["literal", "DELETE FROM "],
+			["param", "table"],
+			["literal", " WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", "`;"]
+		],
+		"ledger.forget_system_rows", [
+			["literal", "DELETE FROM events_system WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", " AND action<>"],
+			["slot", "kept_action", "s"],
+			["literal", "`;"]
+		],
+		"ledger.renumber_purges", [
+			["literal", "UPDATE events_system SET id=-rowid WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", "`;"]
+		],
 		"agg.app_day", [
 			["literal", "INSERT INTO agg_app_day (device_id, date, app, chars, pauses, time_ms, think_time_ms, hs_chars, llm_chars, hs_triggers, llm_triggers, hs_suggested, llm_suggested, hs_input_chars, llm_input_chars, app_time_ms, category) VALUES ("],
 			["slot", "device_id", "s"],
