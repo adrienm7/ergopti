@@ -53,6 +53,45 @@ async function pageTitle() {
 	assert.equal(elements(bare.out, 'p').length, 0);
 }
 
+/** Features in the words given: one sentence each, or all that is said of them. */
+async function featureIdeas() {
+	const whole = {
+		id: 'one',
+		name: 'One',
+		summary: 'What it does.',
+		details: 'More of it.',
+		example: 'Such as this.',
+		on: false
+	};
+	const short = { id: 'two', name: 'Two', summary: 'Little.', details: null, example: null };
+	const features = [whole, { ...short, on: null }, { ...short, id: 'three', on: true }];
+	const { out, t } = await markup('FeatureIdeas', {
+		features,
+		full: true,
+		after: snippet('<i>A</i>')
+	});
+	const list = only(out, 'ul');
+	assert.deepEqual(classes(list), ['features', 'pairs']);
+	const items = elements(out, 'li');
+	assert.deepEqual(
+		items.map((item) => texts(item.inner, 'p')),
+		[
+			[
+				'What it does. More of it.',
+				`${t('features.system.example')} Such as this.`,
+				t('features.system.starts_off')
+			],
+			['Little.'],
+			['Little.']
+		]
+	);
+	assert.deepEqual(texts(out, 'h3'), ['One', 'Two', 'Two']);
+	assert.deepEqual(texts(out, 'i'), ['A', 'A', 'A']);
+	const cards = await markup('FeatureIdeas', { features, cards: true });
+	assert.deepEqual(classes(only(cards.out, 'ul')), ['cards', 'features', 'pairs']);
+	assert.deepEqual(texts(cards.out, 'p'), ['What it does.', 'Little.', 'Little.']);
+}
+
 /** Ideas of the catalogue, with what a page adds before and after each. */
 async function ideas() {
 	const { out, t } = await markup('Ideas', {
@@ -153,6 +192,7 @@ async function problems() {
 await run('page blocks', async () => {
 	await section();
 	await pageTitle();
+	await featureIdeas();
 	await ideas();
 	await figures();
 	await drawings();

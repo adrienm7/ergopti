@@ -215,7 +215,9 @@ public class SignsTest extends Bench {
 		return new int[] { x, x + v.getWidth() };
 	}
 
+	/** Android draws its buttons beside the keys on a screen on its side alone. */
 	@Test
+	@org.robolectric.annotation.Config(qualifiers = "land")
 	public void theButtonsBesideTheKeysCoverNone() throws Exception {
 		start(WIDE);
 		Stage s = stage();

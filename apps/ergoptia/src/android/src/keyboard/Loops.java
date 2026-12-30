@@ -18,15 +18,8 @@ final class Loops extends Way {
 	private static final char LIFTED = '.',
 		LOST = '?',
 		FIRST = 'A';
-	private static final String[] SIDES = {
-		"en haut",
-		"en haut à droite",
-		"en bas à droite",
-		"en bas",
-		"en bas à gauche",
-		"en haut à gauche",
-	};
-	private static final String[] TURNS = { "", "d’un secteur", "de deux secteurs", "de trois secteurs" };
+	private static final String[] SIDES = Shared.Texts.LOOPS_SIDES;
+	private static final String[] TURNS = Shared.Texts.LOOPS_TURNS;
 
 	private final SharedPreferences prefs;
 
@@ -60,9 +53,10 @@ final class Loops extends Way {
 	}
 
 	static String said(String v) {
-		return v.charAt(1) == LETTERS
-			? "Cercle d’où une boucle écrit une lettre"
-			: "Cercle d’où une boucle écrit un chiffre ou un signe";
+		return Shared.Texts.LOOPS_CIRCLE.replace(
+			"{what}",
+			v.charAt(1) == LETTERS ? Shared.Texts.SIGNS_LETTER : Shared.Texts.SIGNS_DIGIT_OR_SIGN
+		);
 	}
 
 	@Override
@@ -97,16 +91,11 @@ final class Loops extends Way {
 		int loop = of(letter);
 		if (loop < 0) return null;
 		int turn = (loop % Loop.TURNS) - Loop.MOST;
-		return (
-			"sortir " +
-			SIDES[loop / Loop.TURNS] +
-			(turn == 0
-				? ""
-				: ", tourner " +
-					TURNS[Math.abs(turn)] +
-					(turn > 0 ? " dans le sens des aiguilles d’une montre" : " dans l’autre sens")) +
-			", revenir"
-		);
+		String side = SIDES[loop / Loop.TURNS];
+		if (turn == 0) return Shared.Texts.LOOPS_STRAIGHT.replace("{side}", side);
+		return Shared.Texts.LOOPS_TURNED.replace("{side}", side)
+			.replace("{turn}", TURNS[Math.abs(turn) - 1])
+			.replace("{way}", turn > 0 ? Shared.Texts.LOOPS_CLOCKWISE : Shared.Texts.LOOPS_COUNTERCLOCKWISE);
 	}
 
 	@Override

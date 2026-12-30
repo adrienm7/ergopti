@@ -358,7 +358,11 @@ port (`shortcut_typing.js`), pinned by `collision_priority_vectors.json` and the
   registry's own arbitration) and `expander/longer_match.ahk` (Windows). It ends
   when the buffer no longer reads what the last key left. Only a hotstring that
   fires pays for it: 35 of the 3,371 immediate ones of the recommended catalogue
-  have a longer one. Windows used to hold an end-character rule back for good as
+  have a longer one. The text they are searched in is built once per registry:
+  15 ms under Wine for 12,000 triggers, which the first hotstring of a session
+  paid with its key held. Windows makes it between two keys
+  (`HSE_LongerIndexPrepare`), where a key interrupts it. Lua takes 6 to 9 ms and
+  nothing interrupts it there, so moving it would only move the pause. Windows used to hold an end-character rule back for good as
   soon as an immediate trigger could follow it; that rule and its prefix index are
   gone. A result that cannot be taken back (action, pressed key, template) waits
   instead: `_held`, `longer_over.lua` `wait`, `longer_match.ahk`
@@ -686,7 +690,10 @@ through `AppState_TouchLastSentKey` (`hotstrings/engine/matcher/send.ahk`)
 before feeding the engine. Action: a new path that feeds the engine a
 character already on screen stamps it through that owner. Never write the map
 elsewhere, and never push the ring (`_LSCPush`) from the watcher: the emulation
-has already pushed that character.
+has already pushed that character. A hotstring callback therefore reads what was
+typed from `HSE_Buffer`, never from the ring: without the emulation the ring
+holds only what the last expansion wrote, and the « ê » key judged « même » on
+it (« m✅e »).
 
 ### project-a-driver-that-types-also-types-into-its-own-keystats
 
@@ -742,8 +749,16 @@ and when a subject is none). `Conjugations.java`, `Conjugations.swift` and
 left alone, so adding one is a data change plus cases. The engines decide only
 once the next word is known and answer the kind `grammar`; a slip that wrote
 another word wins over it (« s’il vois plaît »). The phones judge ended words
-again; the computers' service asks the word before the last one again at each
-end of word and takes only a `grammar` answer. Each engine port must take every
+again, then the last one once more when an earlier one changed (« les voiture
+son rouge. »); the computers' service asks the word before the last one again
+at each end of word and takes a `grammar` answer or one between words that
+sound alike (`is_alike`): it is not told which sign ended the last word, so the
+last word of a sentence is judged on the phones alone. After « / » a line gives
+the second mood (« fasses »), which `conjugation_second_after` calls for;
+`noun_subjects` reads « la voiture » as « elle »; `bound_by` names up to four
+words, `^` for the start of a sentence. What only the rules find right stays
+however seldom it is written (« il faut que je voie », « les photos que j’ai
+prises »): without that, a rare right form lost to a frequent one. Each engine port must take every
 rule: corrector-2 reached Java and Lua but not Swift, and the iOS replay stayed
 red until it was ported. A Linux container replays Swift too with the
 swift.org toolchain on PATH (`test:word-context` uses it when `swift` runs).
@@ -915,7 +930,13 @@ same rule through `config_outdated.report_in_file`: one WARNING naming the
 file and the entry to fix by hand, since only config.toml has a cleanup, and
 never recorded by a cleanup scan. The entry is ignored and the rest of the
 file kept; a record the app writes back (installed.json, api_keys.json)
-carries such an entry over unchanged, never deleting it. A file its owner
+carries such an entry over unchanged, never deleting it. One exception: a key
+the app itself wrote and then retired in such a file gets a remedy in the
+window. `cleanup_session` takes `companions`, one per file with its owner's
+collector; the owner warns through `report_cleanable`. macOS does it for
+`[karabiner] enabled` of tap_hold.toml (`tap_hold/engine/retired_integration.lua`,
+issue 122), and marks everything else as used: the file is shared, so an entry
+one driver does not read may be another's. A file its owner
 refuses as a whole must still not stop a driver's startup: the installed
 layouts' packs are skipped with an ERROR on all three drivers.
 
@@ -1042,10 +1063,13 @@ manifest row when a `[scopes.hotstrings]` prefix covers it, but a dynamic
 identity (`category_enabled.<group>` without a row of its own,
 `hotstrings.groups.*`, `hotstrings.modules.*`) only when the driver's runtime
 inventory names it. Windows names the category gates in
-`_HotstringsScopeCategoryGatePaths`, from the same menu groups and language
-packs `HotstringsSeedLanguageCategoryGates` seeds; until 2026-12-21 it listed
-the language packs alone, and `category_enabled.french_distancesreduction`
-stayed off after a restore. The Lua drivers inventory every loaded category.
+`HotstringsUndeclaredCategoryGates`, from the same menu groups and language
+packs `HotstringsSeedLanguageCategoryGates` seeds; until 2026-12-21 the restore
+listed the language packs alone, and `category_enabled.french_distancesreduction`
+stayed off after it. The loader of config.toml kept that shorter list until
+2026-12-30: at every start it opened « Unused settings » and offered to delete
+this gate, so both now ask the same function. The Lua drivers inventory every
+loaded category.
 Action: a new hotstring category needs no scope edit, but a new kind of gate
 goes through that inventory; `test-hotstrings-restore-recommended-ticks.cjs`
 holds what a restore must leave ticked.

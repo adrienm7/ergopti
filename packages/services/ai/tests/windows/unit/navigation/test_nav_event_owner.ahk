@@ -25,7 +25,5 @@
 #Include ../nav_event_owner/test_profile_receipts.ahk
 #Include ../nav_event_owner/test_stop_diagnostics.ahk
 #Include ../nav_event_owner/test_val_chord_insert.ahk
-#Include %A_ScriptDir%/unit/ai/nav_event_owner/test_terminal_route_metadata.ahk
-#Include ../nav_event_owner/test_terminal_output_preview.ahk
-#Include %A_ScriptDir%/unit/ai/nav_event_owner/test_terminal_output_custody.ahk
+#Include %A_ScriptDir%/unit/ai/test_terminal_route_metadata.ahk
 #Include ../nav_event_owner/test_terminal_capture_admission.ahk

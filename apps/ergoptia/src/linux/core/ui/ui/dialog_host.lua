@@ -10,7 +10,7 @@ end
 --- ==============================================================================
 --- MODULE: Owned Native Dialog Host (Linux)
 --- DESCRIPTION:
---- Ergopti's own GTK 3 dialog program, run as a child of the daemon by
+--- The app's own GTK 3 dialog program, run as a child of the daemon by
 --- core/ui/ui/native_dialog.lua: a question, a message, a text entry, a list or a file
 --- chooser, answered on stdout and through the exit status. It replaces the
 --- host's zenity and kdialog (owned runtimes registry, Linux row « zenity,

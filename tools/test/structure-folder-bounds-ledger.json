@@ -13,7 +13,6 @@
 		"entries": [
 			"windows/tests/fixtures",
 			"windows/tests/fixtures/core",
-			"windows/tests/meta/gestures",
 			"windows/tests/unit/settings/engine/persistence"
 		]
 	},

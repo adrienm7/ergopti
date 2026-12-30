@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One owner of the desktop's layouts: the input source adapter the pause
----    switch already holds (the Ergopti GNOME Shell extension, the KDE keyboard
+---    switch already holds (the app's GNOME Shell extension, the KDE keyboard
 ---    daemon or setxkbmap). Each build draws its last reading and asks for a fresh one;
 ---    the tray is rebuilt only when the desktop's list or active layout changed.
 --- 2. A desktop with no supported backend shows the declared status line, and
@@ -96,7 +96,7 @@ function M.rows(ctx)
 						Logger.success(LOG, "Keyboard layout switched to '%s' from the menu.", id)
 					else
 						Logger.error(LOG, "Keyboard layout not switched to '%s': %s.", id, tostring(detail))
-						-- GNOME switches only through the Ergopti Shell extension: say so.
+						-- GNOME switches only through the app's Shell extension: say so.
 						local message = code == InputSourceSwitch.GNOME_EXTENSION_MISSING
 							and "menu.layout.select_failed_gnome_extension" or "menu.layout.select_failed"
 						ctx.show_error(ctx.t(message), ctx.t("common.error_title"))

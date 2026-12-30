@@ -365,7 +365,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		if (all.isEmpty()) return false;
 		int before = all.size();
 		ClipLimits limits = new ClipLimits(c);
-		long now = System.currentTimeMillis();
+		long now = ClipTimes.now();
 		for (int i = all.size() - 1; i >= 0; i--) if (now >= limits.end(all.get(i))) all.remove(i);
 		littered |= all.size() < before;
 		return all.size() < before;
@@ -564,7 +564,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		ready();
 		List<Clip> l = new ArrayList<Clip>();
 		ClipLimits limits = new ClipLimits(c);
-		for (Clip k : all) if (k.sensitive && System.currentTimeMillis() < limits.end(k)) l.add(k);
+		for (Clip k : all) if (k.sensitive && ClipTimes.now() < limits.end(k)) l.add(k);
 		return l;
 	}
 
@@ -608,7 +608,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	/** A line of now, with where the user is. */
 	Clip begin() {
 		Clip k = new Clip();
-		k.at = System.currentTimeMillis();
+		k.at = ClipTimes.now();
 		k.app = place.app();
 		k.label = ClipApps.label(c, k.app);
 		return k;

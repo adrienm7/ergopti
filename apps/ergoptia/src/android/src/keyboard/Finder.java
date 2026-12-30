@@ -50,8 +50,8 @@ final class Finder {
 	/** The pages read, one after the other, and their lines. */
 	final List<Line> all = new ArrayList<Line>();
 	/** The least letters of a word that may hold one mistake. */
-	private static final int FORGIVEN = 5;
-	static final int MOST = 40;
+	private static final int FORGIVEN = Shared.Tuning.FINDER_FORGIVEN;
+	static final int MOST = Shared.Tuning.FINDER_MOST;
 
 	/** What reads the lines of a page while it is drawn. */
 	Listener reading(final int page, final String title) {

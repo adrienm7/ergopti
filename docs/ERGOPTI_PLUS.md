@@ -379,7 +379,7 @@ le lecteur macOS ignore chaque `[tap_hold.*]`, et rien ne les recoupe.
 > sémantique et les seuils par touche de Windows, lus depuis `[tap_hold.*]`.
 
 > **Décidé le 2026-09-29 ([ADR 011](../apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)).**
-> Sur macOS, le tap-hold ne passera plus par l'application Karabiner-Elements : Ergopti
+> Sur macOS, le tap-hold ne passera plus par l'application Karabiner-Elements : Ergoptia
 > lancera son propre runtime en arrière-plan (le VirtualHIDDevice de pqrs non modifié et un
 > fork headless de Karabiner-Elements 16.3.0), seulement quand le Tap-Hold est activé, avec
 > une option activée par défaut qui ferme les autres instances de Karabiner. Le mode
@@ -1124,7 +1124,7 @@ Ce qui les remplace :
 
 | Question                                                      | Document                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — les thèmes, leur taille et leur ordre                                                                                                                                                                                                                                                                              |
+| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md), le travail qui reste                                                                                                                                                                                                                                                                                                |
 | « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/src/common/core/logger/data/SPEC.md)                                                                                                                                                                                    |
 | « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                       |
 | « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                   |

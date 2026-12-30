@@ -168,7 +168,7 @@ local function with_picker(world, body)
 		get_picker_parameter_fields = function(items, binding)
 			world.fields = { items, binding }
 			return { send_vocabulary = "sv", parameter_strings = "ps", prompt_choices = "pc", vision_choices = "vc",
-				language_choices = "lc", default_count = 4, edit_current_label = "edit" }
+				default_count = 4, edit_current_label = "edit" }
 		end,
 	}
 	doubles.with_modules({

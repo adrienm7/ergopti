@@ -166,4 +166,4 @@ function main() {
 	if (crash.length > 0 || results.some(({ ok }) => !ok)) process.exitCode = 1;
 }
 
-main();
+if (require.main === module) main();

@@ -99,7 +99,7 @@ helpers.describe("the guardian's approval opens the Login Items steps (guardian-
 		end)
 	end)
 
-	helpers.it("shows nothing while « Ergopti uses Karabiner » is off", function()
+	helpers.it("shows nothing while « The app uses Karabiner » is off", function()
 		with_remap({
 			enabled = false,
 			initial_phase = "idle",

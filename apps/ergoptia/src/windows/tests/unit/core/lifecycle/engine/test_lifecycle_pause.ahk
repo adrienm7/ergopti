@@ -199,6 +199,8 @@ _LCXP_Toggles() {
 		"resume: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,0) | " . StrReplace(Transition, "(1)", "(0)") . "» <I *Caller*>",
 		"cancel: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,0)» <I *Caller* | I *cancel*>",
 		"held: suspended=0 pending=1 since=1 «SetTimer(_SuspendPendingPoll,25)» <I *Caller* | W *SC138*>",
+		; A refused poller leaves no pending pause: the next press pauses instead of canceling.
+		"timer refused raises: suspended=0 pending=0 since=0 «SetTimer(_SuspendPendingPoll,25)» <I *Caller*>",
 		"refused: suspended=0 pending=0 since=0 «LLM_NavEventOwner_QuiesceForLifecycle(1)» <I *Caller*>",
 		"quarantined: suspended=0 pending=0 since=0 «» <I *quarantined*>",
 		"poll clear: suspended=1 pending=0 «SetTimer(_SuspendPendingPoll,0) | LLM_NavEventOwner_QuiesceForLifecycle(1) | " . Transition . "» <>",

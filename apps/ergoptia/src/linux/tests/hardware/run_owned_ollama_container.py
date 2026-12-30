@@ -3,7 +3,7 @@
 """Prove the owned Ollama start and its PAC-unreachable pull in a container.
 
 TODO « To confirm on Linux »: with `ollama serve` on 11434, enabling the AI
-starts Ergopti's Ollama on 11435; with the PAC unreachable, an Ollama pull
+starts the app's Ollama on 11435; with the PAC unreachable, an Ollama pull
 logs the WARNING and then succeeds direct. TODO « Linux PAC lists through
 GIO »: a PAC whose first relay is dead walks on to DIRECT or to a live relay.
 

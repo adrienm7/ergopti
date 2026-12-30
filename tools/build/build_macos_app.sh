@@ -81,7 +81,7 @@ ERGOPTI_CHANNEL="${ERGOPTI_CHANNEL:-main}"
 LAUNCHER_LOCALIZATIONS="$(python3 "$REPO_ROOT/tools/build/launcher_localizations.py")"
 
 # Ollama is not bundled either: the first selection of the Ollama backend
-# offers to install Ergopti's own pinned runtime into Application Support
+# offers to install the app's own pinned runtime into Application Support
 # (ai/engine/ensure-ollama-native-deps.sh). The 79.6 MB binary this build
 # used to copy under Resources/Tools/ weighed 29.4 MB of the zip.
 
@@ -626,7 +626,7 @@ assemble_app() {
 
 	# Disarm the embedded Hammerspoon's own Sparkle so it never tries to
 	# update itself behind our back. Updates are owned exclusively by the
-	# launcher's Sparkle instance, which targets the Ergopti release feed.
+	# launcher's Sparkle instance, which targets the app's release feed.
 	disarm_bundle_sparkle "$hs_plist"
 
 	assemble_native_runtime "$launcher_bin"

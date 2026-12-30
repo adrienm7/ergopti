@@ -4,6 +4,8 @@
 
 ## 0.1.0
 
+- `searchEmoji` ranks as the phone keyboards do: whole words first, then the emojis most people write.
+- Contracted braille, French and English, and the English code letter by letter.
 - Boards of big keys, with their letters placed for one thumb or two, and the Morse and French braille codes.
 - A board where loops around a circle write letters, without lifting the finger.
 - What reads a letter drawn with a finger, learned from UJI Pen Characters (Version 2), CC BY 4.0.

@@ -5,15 +5,16 @@ of the repository's library, expands the shipped hotstrings, suggests and
 corrects words, offline. What iOS allows and refuses, and why the engine is a
 port, is in
 [docs/research/ios-keyboard.md](../../docs/research/ios-keyboard.md); what it has of the Android keyboard is in
-[docs/research/ios-parity.md](../../docs/research/ios-parity.md).
+[docs/research/ios-parity.md](../../docs/research/ios-parity.md). Who tries it on a device without the App Store reads
+[docs/research/ios-try.fr.md](../../docs/research/ios-try.fr.md), in French.
 
 - `src/core/`: everything the keyboard decides, without UIKit, so that it is tested
   on Linux too. `KeyboardModel` is the state between two touches, `Typist` turns
   keys into text, `Hotstrings` is the engine, `Board` places the keys, `Palette`
-  derives every color, `Settings` reads what the user chose, `Sizes` says where the keys stand on each screen, `Backup`
-  writes the file both phones read.
+  derives every color, `big/` holds the boards of big keys (each `Way` makes letters of its signals), `Settings` reads what the user chose, `Sizes` says where the keys stand on each screen, `Backup`
+  writes the file both phones read, `Statistics` counts what was typed each day, in numbers alone.
 - `src/shared/`: what the app and the keyboard both use: `KeyboardView` draws and
-  follows the fingers, `Store` holds the files.
+  follows the fingers (`BigFingers` and `BigKeysDrawing` on a board of big keys), `Store` holds the files.
 - `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
   the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
@@ -21,6 +22,7 @@ port, is in
   phones share (`packages/features/touch-keyboard`), where their label, their
   choices and their default are. A new row needs no code in the app.
 - `project.yml`: the Xcode project, which `tools/make-project.mjs` generates in `out/`.
+  The icon is drawn there too, from the site's logo (`tools/make-icon.mjs`).
 
 The word engine is the Swift target of the dictionary package.
 
@@ -30,5 +32,11 @@ The word engine is the Swift target of the dictionary package.
 on a Mac with XcodeGen. `npm run test:ios` runs the tests without a screen, on
 Linux or a Mac. `npm run test:ios-simulator` builds the app, types with it on an
 iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
+
+`npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
+device and packs it in `out/ipa`, for anyone to sign with their own account; no
+account is ours. By hand, `ios-keyboard.yml` does it with `what: ipa`. On any
+system, `node tools/build/ios.cjs check-ipa <file>` says what is wrong in such a file.
+Its build number ends with that of the run which made it: elsewhere, give it as `GITHUB_RUN_NUMBER`.
 
 The texts are French only for now, like those of the Android keyboard.

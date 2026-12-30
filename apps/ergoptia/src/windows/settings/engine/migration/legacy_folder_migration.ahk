@@ -238,7 +238,7 @@ LegacyFolderNormalize(Value) {
 ; @param Kind {VarRef} Receives "basic" or "literal".
 ; @returns {Boolean} False when no valid string starts there.
 LegacyFolderReadTomlString(Line, Pos, &Value, &After, &Kind) {
-		static Escapes := Map("b", "`b", "t", "`t", "n", "`n", "f", "`f", "r", "`r", '"', '"', "\", "\")
+		static Escapes := Map("b", "`b", "t", "`t", "n", "`n", "f", "`f", "r", "`r", '"', '"', "\", "\") ; system-api: the escapes of AutoHotkey
 		Quote := SubStr(Line, Pos, 1)
 		if (Quote == "'") {
 				Close := InStr(Line, "'", true, Pos + 1)

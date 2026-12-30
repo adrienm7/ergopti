@@ -83,7 +83,7 @@ done <<< "$manifest_lines"
 [ "${#wheels[@]}" -gt 0 ] && [ "${#modules[@]}" -gt 0 ] || exit 78
 
 bootstrap_stage install
-# uv marks its managed Pythons externally managed; this private prefix is Ergopti's own.
+# uv marks its managed Pythons externally managed; this private prefix is Ergoptia's own.
 "$ROOT/bin/uv" pip install --python "$interpreter" --break-system-packages --no-deps --no-index \
 	--offline --no-config --reinstall "${wheels[@]}" >&2
 

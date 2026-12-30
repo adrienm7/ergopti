@@ -6,7 +6,7 @@
  * list edits, TOML import and export. Every function returns a new list.
  */
 
-import { lowerCase } from './matcher.js';
+import { lowerCase } from './casing.js';
 import { parseHotstrings, serializeHotstrings, type HotstringFileError } from './toml.js';
 import type { Hotstring } from './types.js';
 

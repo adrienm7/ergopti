@@ -21,13 +21,12 @@ export {
 	type ExpandedOutput,
 	type PlaceholderContext
 } from './placeholders.js';
+export { foldCase, lowerCase } from './casing.js';
 export {
 	DEFAULT_MAGIC_KEY,
 	DEFAULT_TERMINATORS,
 	HotstringMatcher,
-	foldCase,
 	isWordChar,
-	lowerCase,
 	type MatcherOptions
 } from './matcher.js';
 export { TypographyEngine } from './typography.js';

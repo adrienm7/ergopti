@@ -21,6 +21,8 @@ final class Replay {
 	private var user: UserWords
 	/// Whether the engines asked make the words agree, as the last « grammar » line said.
 	private var grammar = true
+	/// The coarse words of the engines asked, by language, as the last « coarse » line said.
+	private var coarse: [String: Set<[UInt16]>] = [:]
 
 	init(catalog: URL, sources: [String]) throws {
 		func text(_ path: String) throws -> String {
@@ -73,6 +75,14 @@ final class Replay {
 		}
 	}
 
+	/// The coarse words of each language, « fr=un,deux;en=one ».
+	private static func coarse(_ text: String) -> [String: Set<[UInt16]>] {
+		Dictionary(uniqueKeysWithValues: text.split(separator: ";").map { list in
+			let part = list.split(separator: "=")
+			return (String(part[0]), Set(part[1].split(separator: ",").map { units(String($0)) }))
+		})
+	}
+
 	private func named(_ list: String) -> [Vocabulary] { list.split(separator: ",").map { languages[String($0)]! } }
 
 	private func ask(_ f: [String]) throws -> String {
@@ -81,6 +91,7 @@ final class Replay {
 			user: user
 		)
 		engine.grammar = grammar
+		engine.setCoarse(coarse)
 		let first = String(f[1].split(separator: ",")[0])
 		let context = Context(before: f[5], signs: try rules.signs([first]), letters: letters)
 		let strength = Strength(rawValue: f[4])!
@@ -99,6 +110,7 @@ final class Replay {
 			return made.map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
 		case "alternatives":
 			return engine.alternatives(context, count: Int(f[7])!).joined(separator: "|")
+		case "language-of": return engine.language(of: context) ?? ""
 		case "next-letters":
 			let shares = engine.nextLetters(context).filter { $0.value >= expectedShare }
 			let order = shares.keys.sorted { shares[$0] == shares[$1] ? $0 < $1 : shares[$0]! > shares[$1]! }
@@ -125,6 +137,8 @@ final class Replay {
 		case "forget-all":
 			user = try UserWords(letters, rules)
 			grammar = true
+			coarse = [:]
+		case "coarse": coarse = Replay.coarse(f[1])
 		case "grammar":
 			precondition(["on", "off"].contains(f[1]), "on or off: \(f[1])")
 			grammar = f[1] == "on"
@@ -142,7 +156,7 @@ final class Replay {
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
 		case "each": return visited(languages[f[1]]!, f[2].split(separator: ",").map(String.init))
 		case "min-times": user.setMinTimes(Int(f[1])!)
-		case "suggest", "correct", "mend", "join", "next-letters", "alternatives": return try ask(f)
+		case "suggest", "correct", "mend", "join", "next-letters", "alternatives", "language-of": return try ask(f)
 		default: fatalError("unknown operation \(f[0])")
 		}
 		return ""

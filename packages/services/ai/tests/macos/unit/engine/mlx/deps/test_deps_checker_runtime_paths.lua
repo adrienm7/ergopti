@@ -324,7 +324,7 @@ end)
 -- ===================================
 
 helpers.describe("The folder an MLX repair may delete", function()
-	helpers.it("is Ergopti's own venv, present or not", World.scoped(function(world, checker)
+	helpers.it("is the app's own venv, present or not", World.scoped(function(world, checker)
 		for _, mode in ipairs({ "directory", false }) do
 			world.files[World.VENV] = mode
 			helpers.assert_eq(table.pack(checker.owned_venv_dir()), { World.VENV, n = 1 })
@@ -356,7 +356,7 @@ helpers.describe("The folder an MLX repair may delete", function()
 		world.env.HOME = false
 		helpers.assert_eq(table.pack(checker.owned_venv_dir()), { nil, "unnamed folder", n = 2 })
 		-- venv_dir() derives nothing else today; the guard is what keeps a later
-		-- layout from handing the repair a folder Ergopti does not own.
+		-- layout from handing the repair a folder the app does not own.
 		checker.venv_dir = function() return "driver/.venv" end
 		helpers.assert_eq(table.pack(checker.owned_venv_dir()), { nil, "unnamed folder", n = 2 })
 		checker.venv_dir = function() return "/Users/fixture/Documents" end

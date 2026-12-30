@@ -37,6 +37,31 @@ final class SizesTests: XCTestCase {
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: false).keyHeight, 60, "the upright ones stay")
 	}
 
+	/// An iPad takes its own sizes first, then those of a screen on its side, then the usual ones.
+	func testAnIPadHasItsOwnSizesWhenAsked() throws {
+		var settings = try settings {
+			$0["heightOpen"] = .number(60)
+			$0["height_flatOpen"] = .number(50)
+			$0["height_openOpen"] = .number(70)
+			$0["apart_openOpen"] = .number(30)
+			$0["space_flat"] = .number(8)
+		}
+		func sizes(_ width: Double, _ height: Double) -> Sizes { Sizes(settings, .split, screen: (width, height)) }
+		XCTAssertEqual(sizes(820, 1180).keyHeight, 60, "nothing is apart until asked")
+		settings["openApart"] = .flag(true)
+		XCTAssertEqual(sizes(820, 1180).keyHeight, 70)
+		XCTAssertEqual(sizes(1180, 820).keyHeight, 70, "held either way")
+		XCTAssertEqual(sizes(820, 1180).apart, 26)
+		XCTAssertEqual(sizes(844, 390).keyHeight, 60, "a phone on its side is no iPad")
+		settings["sizesApart"] = .flag(true)
+		XCTAssertEqual(sizes(844, 390).keyHeight, 50)
+		XCTAssertEqual(sizes(1180, 820).space, 8, "what the iPad has not chosen")
+		XCTAssertEqual(sizes(820, 1180).space, 4)
+		settings.restore("height_open", .split)
+		XCTAssertEqual(sizes(1180, 820).keyHeight, 50)
+		XCTAssertEqual(sizes(820, 1180).keyHeight, 60)
+	}
+
 	func testTheMarginsFollowTheSpaceBetweenTheKeys() throws {
 		var settings = try settings { $0["space"] = .number(10) }
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: false).keys(in: 400, isPad: false).left, 5)

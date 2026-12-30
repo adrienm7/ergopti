@@ -736,7 +736,7 @@ function M.stop_watch()
 	return true
 end
 
---- Reports native pinch configuration without inventing an Ergopti pinch slot.
+--- Reports native pinch configuration without inventing an app pinch slot.
 --- @return boolean|nil enabled Nil means the native setting was not readable.
 function M.native_pinch_enabled()
 	local values = cached_preferences.TrackpadPinch

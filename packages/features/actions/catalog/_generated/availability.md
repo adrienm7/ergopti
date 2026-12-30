@@ -218,6 +218,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `pick_color` | 🎨 HEX color under cursor | yes | yes | yes |
 | `open_emoji_picker` | 😀 Emoji picker | yes | yes | yes |
 | `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
+| `emoji_picker` | 🔎 Search emojis | yes | yes | yes |
 | `take_note` | 📝 Take a note | yes | no, R24 | yes (tool:gtk-launch, tool:xdg-mime) |
 | `activity_simulation` | 🖱 Simulate activity (anti-sleep) | yes | yes | yes (tool:systemd-inhibit) |
 | `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R25 |

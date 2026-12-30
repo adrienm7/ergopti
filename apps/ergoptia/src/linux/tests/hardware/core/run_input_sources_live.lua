@@ -178,7 +178,7 @@ local function pick(id)
 		.. desktop_active() .. ", " .. id .. " types " .. signature_of[id] .. ")")
 end
 
--- GNOME switches only through the Ergopti Shell extension: without it every
+-- GNOME switches only through the app's Shell extension: without it every
 -- choice is refused with the extension named and the desktop stays put.
 local GNOME_SOURCES = "[('xkb', 'us'), ('xkb', 'fr')]"
 if DESKTOP == "gnome" and os.getenv("ERGOPTI_LIVE_GNOME_EXTENSION") == "off" then

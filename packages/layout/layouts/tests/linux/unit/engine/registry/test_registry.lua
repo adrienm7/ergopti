@@ -113,7 +113,7 @@ local function manager(options)
 		delete = function(path) state.files[path] = nil; state.deleted[#state.deleted + 1] = path; return true end,
 		exists = function(path) return state.files[path] ~= nil end,
 		ensure_dir = function() return true end,
-		-- Ergopti's own Python, as layouts/engine/managed_python.lua answers once installed.
+		-- The app's own Python, as layouts/engine/managed_python.lua answers once installed.
 		python = function(callback)
 			state.python_asked = (state.python_asked or 0) + 1
 			if options.python_refusal then callback(false, options.python_refusal, "fixture refusal") return end
@@ -400,7 +400,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		end
 	end)
 
-	helpers.it("runs the installer on Ergopti's own Python, never the host's python3 (layout-registry-managed-python)", function()
+	helpers.it("runs the installer on the app's own Python, never the host's python3 (layout-registry-managed-python)", function()
 		local LayoutRegistry, deps, state = manager({ served = "offline", files = shipped_files(),
 			runs = { OK_RUN, INSTALLED_RUN } })
 		run(function(done) LayoutRegistry.install("ergol", done, deps) end)
@@ -518,7 +518,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		if not ok then error(err, 0) end
 	end)
 
-	helpers.it("asks once before downloading Ergopti's own Python, naming its size (layout-registry-managed-python)", function()
+	helpers.it("asks once before downloading the app's own Python, naming its size (layout-registry-managed-python)", function()
 		local saved = { registry = package.loaded["layouts.engine.registry.registry"],
 			managed = package.loaded["layouts.engine.managed_python"], dialogs = package.loaded["menu.ui.builder.dialogs"],
 			i18n = package.loaded["core.i18n.engine.i18n"] }
@@ -564,7 +564,7 @@ helpers.describe("layout manager (Linux): installing", function()
 		helpers.assert_eq(result.detail, LayoutRegistry.FAILURE_PYTHON)
 		helpers.assert_eq(result.user_message, PYTHON_MESSAGE)
 		helpers.assert_contains(result.extra, "python_declined")
-		helpers.assert_eq(#state.runs, 0, "no child runs without Ergopti's Python")
+		helpers.assert_eq(#state.runs, 0, "no child runs without the app's Python")
 		helpers.assert_eq(state.python_asked, 1)
 	end)
 
@@ -1296,7 +1296,7 @@ require("tests.lua.layouts.composer_check_contract")(helpers, Json, {
 		return count
 	end,
 	ready_step = "composer_ready=pass:verified",
-	-- The installer runs on Ergopti's own Python: without it the check skips.
+	-- The installer runs on the app's own Python: without it the check skips.
 	prerequisite_code = "python_missing",
 	-- The installer is not run again for a composition that already exists.
 	existing_ready_step = "composer_ready=info:not_reprobed",

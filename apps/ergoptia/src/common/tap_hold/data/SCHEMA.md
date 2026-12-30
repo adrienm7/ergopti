@@ -221,7 +221,7 @@ taps and holds (`[shortcuts.key_combination_taps]` and `_holds`) and the
 
 ### `[karabiner]` (macOS only, tap_hold.toml)
 
-`integration_enabled`, `runtime`, `close_other_instances`: « Ergopti uses
+`integration_enabled`, `runtime`, `close_other_instances`: « Ergoptia uses
 Karabiner » and the runtime choice (ADR 011). Windows and Linux never read or
 write it.
 

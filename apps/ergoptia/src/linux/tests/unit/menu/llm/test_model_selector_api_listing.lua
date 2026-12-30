@@ -264,7 +264,7 @@ helpers.describe("Ollama install state on Linux", function()
 		local cases = {
 			{ fields = {}, available = false, cause = "absent" },
 			{ fields = { managed = "installed" }, available = true, cause = "installed" },
-			-- An Ollama the user installed never counts: Ergopti runs only its own.
+			-- An Ollama the user installed never counts: the app runs only its own.
 			{ fields = { system = true }, available = false, cause = "absent" },
 			{ fields = { failure = "runtime_install_failed", managed = "installed" }, available = false, cause = "install_failed" },
 			{ fields = {}, models = { "qwen3:4b" }, available = true, cause = "answering" },

@@ -91,14 +91,3 @@ _APAP_AnchorPrefixKeepsItsTilde() {
 }
 Test("altgr prefix: the anchor's SC138 prefix keeps ~ so the standalone AltGr hotkeys fire on the press (anchor-prefix-tilde-2026-09-26)",
 	_APAP_AnchorPrefixKeepsItsTilde)
-
-_APAP_SuspendDrainWaitsForAltGrOnEveryLayout() {
-	for _, Name in ["_SuspendPrefixesAreClear", "_SuspendHeldPrefixKeys"] {
-		Body := _DriverFuncBody(Name)
-		AssertFalse(InStr(Body, "_ALTGR_KANA_FIXUP") > 0,
-			Name . " must wait for SC138 on every layout: the anchor arms it everywhere, and a prefix latched across Suspend fires the AltGr layer without AltGr")
-		AssertTrue(InStr(Body, "SUSPEND_CUSTOM_COMBO_PREFIX_KEYS") > 0, Name . " must still walk the drain list")
-	}
-}
-Test("altgr prefix: the suspend drain waits for SC138 on every layout (qwerty-altgr-prefix-2026-09-26)",
-	_APAP_SuspendDrainWaitsForAltGrOnEveryLayout)

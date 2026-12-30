@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: AI Window Mutation Tests: actions install and runtime rows
 ; DESCRIPTION:
-; The install warning row, the rescue hotkey and the Ergopti Ollama submenu.
+; The install warning row, the rescue hotkey and the app's Ollama submenu.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

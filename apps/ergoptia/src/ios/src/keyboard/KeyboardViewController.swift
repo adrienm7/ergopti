@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift
 
+import CoreMotion
 import ErgoptiDictionary
 import KeyboardCore
 import UIKit
@@ -32,6 +33,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 	}
 
+	/// What the big keys tell besides what a press does, on the main thread too.
+	private final class Teller: BigKeysScreen, @unchecked Sendable {
+		private weak var owner: KeyboardViewController?
+
+		init(_ owner: KeyboardViewController) { self.owner = owner }
+
+		func bigKeysChanged() { MainActor.assumeIsolated { owner?.changed() } }
+		func bigKeysLit() { MainActor.assumeIsolated { owner?.showLight() } }
+		func bigKeysRefused() { MainActor.assumeIsolated { owner?.feel(.refused) } }
+		func bigKeysSound(_ milliseconds: Int) { MainActor.assumeIsolated { owner?.beeps.play(milliseconds) } }
+	}
+
 	/// What to take apart once this controller ends. iOS keeps the view of a closed keyboard, and with it all that
 	/// stands on it: five openings held five engines.
 	private final class Remains: @unchecked Sendable {
@@ -51,12 +64,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private let strip = HandStrip()
 	private let ground = GroundView()
 	private let speech = Speech()
+	private let motion = CMMotionManager()
+	private let beeps = Beeps()
+	private lazy var teller = Teller(self)
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
 	private var barHeight: NSLayoutConstraint!
 	/// How far the bar, then the keys, stand from both sides of the screen.
 	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
+	private var wishesDate: Date?
 	private var likely: [String: Float] = [:]
 	private var emojis: Emojis?
 
@@ -84,13 +101,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			var settings = try Store.settings(Store.catalog())
 			choices = try Store.choices()
 			settings.follow(choices)
-			settingsDate = Store.settingsDate
+			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			words = try Store.words(settings)
 			let typist = Typist(
 				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
 				words: words, wraps: try Store.wraps(), target: target)
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
-			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
+			if settings.flag("stats") {
+				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())
+			}
+			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence())
+			model.thumbs = try Store.thumbs(settings)
+			model.screen = teller
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
 			fatalError("the keyboard cannot read its data: \(error)")
@@ -100,6 +122,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
 		if model.settings.flag("nameContacts") { offerNames() }
+		do { model.heldUses = try Store.heldUses() } catch { Store.log.error("the signs used most are not read: \(error)") }
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
@@ -146,7 +169,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private var look: Look {
 		let screen = UIScreen.main.bounds
-		let sizes = Sizes(model.settings, model.mode, isLying: screen.width > screen.height)
+		let sizes = Sizes(model.settings, model.mode, screen: (screen.width, screen.height))
 		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark, isCalm: isSparing)
 	}
 
@@ -162,7 +185,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		strip.show(stand.side, look.palette)
 		// A page is drawn once for all: it comes back with the new colors.
 		guard pageView != nil else { return }
-		if target.search != nil { model.start(field) }
+		if target.search != nil { startField() }
 		closePage()
 		showPage()
 	}
@@ -194,11 +217,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar = TipsBar(look: look, choices: BarChoices(model.settings))
 		bar.isBelow = model.settings.flag("barBelow")
 		keys.lentWidth = bar.lentWidth
-		bar.onTip = { [weak self] tip in
-			if case .copied = tip.kind { self?.read?.use() }
-			self?.model.take(tip)
-			self?.changed()
-		}
+		bar.onTip = { [weak self] in self?.take($0) }
 		bar.canForget = { [weak self] in self?.model.typist.canForget($0) ?? false }
 		bar.onForget = { [weak self] tip in
 			self?.model.typist.forget(tip)
@@ -239,10 +258,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		])
 	}
 
+	private func take(_ tip: Tip) {
+		if case .copied = tip.kind { read?.use() }
+		model.take(tip)
+		changed()
+	}
+
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
-		if Store.settingsDate != settingsDate { load() }
+		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
 		start()
+		followSteps()
 		keepClip()
 		Memory.log("shown")
 		DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("two seconds later") }
@@ -253,17 +279,51 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.viewWillDisappear(animated)
 		Pace.log()
 		speech.stop()
+		motion.stopAccelerometerUpdates()
+		model.walk = nil
+		// What waits for a silence, and the light, end with the keyboard.
+		model.bigKeysLeave()
 		model.typist.leave()
+		model.leaveAlone(false)
+		saveStatistics()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
-			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), now.unlearned == before.unlearned
+			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.wishesDate == wishesDate
 			else { return }
 			try Store.save(learned: words.learned)
+			if model.thumbs.isChanged { try Store.save(model.thumbs) }
 			let addresses = model.typist.addresses
 			if let addresses { try Store.save(addresses) }
-			if hasFullAccess { try Store.save(Store.Known(words: words.words, addresses: addresses?.all ?? [])) }
+			if hasFullAccess {
+				let known = words.known
+				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? []))
+			}
 		} catch { Store.log.error("what was learned is not kept: \(error)") }
+	}
+
+	/// Reads how the phone is shaken, to aim wider during a walk, for whoever asked for it and while the keyboard is open.
+	private func followSteps() {
+		guard model.settings.flag("walk"), !isSparing, motion.isAccelerometerAvailable, !motion.isAccelerometerActive else { return }
+		model.walk = Walk()
+		motion.accelerometerUpdateInterval = Walk.period
+		motion.startAccelerometerUpdates(to: .main) { @Sendable [weak self] data, _ in
+			guard let data else { return }
+			let (pull, time) = (data.acceleration, data.timestamp)
+			let strength = (pull.x * pull.x + pull.y * pull.y + pull.z * pull.z).squareRoot() * Walk.earth
+			MainActor.assumeIsolated { self?.model?.walk?.felt(strength, at: time) }
+		}
+	}
+
+	/// Writes what was counted, unless the user asked to erase it while this keyboard was open.
+	private func saveStatistics() {
+		slowed?.cancel()
+		guard let counter = model.typist.counter, counter.hasChanged else { return }
+		do {
+			let now = try Store.settings(Store.catalog())
+			guard now.forgottenStatistics == model.settings.forgottenStatistics else { return }
+			try Store.save(counter.saved(), isShared: hasFullAccess)
+		} catch { Store.log.error("the statistics are not kept: \(error)") }
 	}
 
 	/// Whether to do less because the battery is low, when the user asked for it.
@@ -297,8 +357,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
+		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)
+		// The hand or the width may have moved the keys.
+		keys.refresh()
 		let isWhole = model.page == .numbers || pageView != nil
 		func inset(_ free: Double) -> Double { isWhole ? 0 : max(0, free + sizes.space / 2 - TipsBar.inset) }
 		let right = screen - panel.left - panel.width
@@ -341,18 +404,59 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 	}
 
+	/// What the application asks of the text of this field, and of Enter there.
+	private var manners: FieldManners {
+		let proxy = textDocumentProxy
+		var manners = FieldManners()
+		manners.isCode = proxy.autocorrectionType == .no
+		manners.hasCapitals = proxy.autocapitalizationType != UITextAutocapitalizationType.none
+		switch proxy.returnKeyType {
+		case .search, .google, .yahoo: manners.enter = .search
+		case .send: manners.enter = .send
+		case .go, .join, .route, .continue, .emergencyCall: manners.enter = .open
+		case .next: manners.enter = .next
+		case .done: manners.enter = .done
+		default: manners.enter = .line
+		}
+		manners.isSearch = manners.enter == .search || proxy.keyboardType == .webSearch
+		return manners
+	}
+
+	/// Writes in the field of the application from now on.
+	private func startField() { model.start(field, manners) }
+
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing
-		model.start(field, isCode: textDocumentProxy.autocorrectionType == .no)
+		listen()
+		startField()
 		changed()
+	}
+
+	/// Counts the keys of this field, but for a password, which iOS should never give this keyboard, and for our own searches.
+	private func listen() {
+		model.typist.counter?.listens = target.search == nil && textDocumentProxy.isSecureTextEntry != true
+	}
+
+	/// What puts the speed back to 0 once the user stops.
+	private var slowed: DispatchWorkItem?
+
+	private func showSpeed() {
+		guard let counter = model.typist.counter, model.settings.flag("statsBar") else { return }
+		slowed?.cancel()
+		bar.wordsPerMinute = counter.speed
+		if counter.speed == 0 { return }
+		let work = DispatchWorkItem { [weak self] in self?.showSpeed() }
+		slowed = work
+		// A little after the silence, not at its very end: the speed would still stand.
+		DispatchQueue.main.asyncAfter(deadline: .now() + counter.idleSeconds + 0.1, execute: work)
 	}
 
 	override func textDidChange(_ textInput: UITextInput?) {
 		super.textDidChange(textInput)
 		guard isViewLoaded, model != nil, target.search == nil else { return }
-		if field != model.field { return start() }
+		if field != model.field || manners != model.manners { return start() }
 		model.capitalize()
 		changed()
 	}
@@ -360,14 +464,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// Draws what a key, the app or the user changed.
 	private func changed() {
 		likely = model.typist.nextLetters()
-		bar.keysHaveEmojis = model.keysHaveEmojis
+		(bar.keysHaveEmojis, bar.isWriting) = (model.keysHaveEmojis, model.typist.isWriting)
+		bar.isQuiet = model.takesQuiet ? model.isQuiet : nil
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + copyTips() + model.typist.tips())
+		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
 		}
+		showSpeed()
 		placeWords()
 		keys.refresh()
 		showPage()
@@ -376,6 +482,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		keys.ready(model.page == .letters && model.typist.isStarReady)
 		if let text = saying { bar.say(text) }
 		saying = nil
+		if model.big?.scan != nil { model.offered = bar.inSight }
+	}
+
+	/// The light of the writing with one button moved.
+	private func showLight() {
+		guard let keys else { return }
+		let scan = model.big?.scan
+		bar.light { scan?.lights(.tip($0)) ?? false }
+		keys.setNeedsDisplay()
 	}
 
 	/// Read only for a field of numbers: nothing else needs what was copied.
@@ -392,6 +507,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return clips.offers(
 			ClipStore.now, hasParts: settings.flag("clipParts"), cleans: settings.flag("clipClean"),
 			hasSensitive: settings.flag("clipSensitiveTips"), masks: settings.flag("clipSensitiveMask"))
+	}
+
+	/// The saved texts whose name is being typed.
+	private func namedTips() -> [Tip] {
+		guard hasFullAccess, model.field == .text, read?.isOn == true else { return [] }
+		return clips.named(target.before)
 	}
 
 	/// What the bar says until the next key.
@@ -440,17 +561,49 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		if target.search != nil, model.page.isList {
 			let page = model.page
 			closePage()
-			model.start(field)
+			startField()
 			model.show(page)
 		}
 		changed()
+	}
+
+	func keyboardView(_ view: KeyboardView, picked sign: String) {
+		let before = model.heldUses
+		model.pick(sign)
+		if model.heldUses != before {
+			do { try Store.save(model.heldUses) } catch { Store.log.error("the signs used most are not kept: \(error)") }
+		}
+		changed()
+	}
+
+	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {
+		model.press(key, gesture, on: level, time: ProcessInfo.processInfo.systemUptime)
+		changed()
+	}
+
+	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {
+		model.press(together: keys)
+		changed()
+	}
+
+	func keyboardViewPressedAnywhere(_ view: KeyboardView) {
+		feel(.key)
+		guard let chosen = model.pressScan(time: ProcessInfo.processInfo.systemUptime) else { return }
+		switch chosen {
+		case .tip(let tip): take(tip)
+		case .key(let action):
+			if let action { run(action) }
+			changed()
+		}
+		// Now that the bar shows what may follow, the light goes over it first.
+		model.big?.scan?.start()
 	}
 
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
 		var isWritten = false
 		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
 		changed()
-		if !isWritten { bar.say("Aucun mot reconnu") }
+		if !isWritten { bar.say(Texts.Keyboard.nothingRead) }
 	}
 
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
@@ -468,6 +621,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func press(_ kind: KeyKind) {
 		let key = Key(kind: kind)
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
+		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
 		changed()
 	}
 
@@ -481,7 +635,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .speak: readAloud()
 		case .stand: put(stand.side == .full ? .right : .full)
 		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
-		case .copy: copySelection()
+		case .copy: if copySelection(), model.settings.flag("copyDrops") { dropSelection() }
 		case .cut: if copySelection() { proxy.deleteBackward() }
 		case .paste: if let text = UIPasteboard.general.string { model.write(given(text)) }
 		case .move(let by): move(by)
@@ -535,6 +689,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return true
 	}
 
+	/// What was copied is selected no more: the next key would erase it. iOS has no word for that, but the cursor that
+	/// moves leaves the selection, and comes back to its end.
+	private func dropSelection() {
+		let step = target.after.isEmpty ? -1 : 1
+		move(step)
+		move(-step)
+	}
+
 	// ======= Pages =======
 
 	/// What full access is for, said where it is missing: typing never needs it.
@@ -561,6 +723,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func closePage() {
 		target.search = nil
+		listen()
 		pageView?.removeFromSuperview()
 		pageView = nil
 	}
@@ -580,8 +743,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	func pageSearches(_ page: PageView, _ text: SearchText?) {
 		let shown = model.page
 		target.search = text
-		if text != nil { model.start(.address) } else {
-			model.start(field)
+		listen()
+		if text != nil { model.start(.search) } else {
+			startField()
 			// Closing the search goes back to the list it was opened from.
 			if let list = [Page.emojis, .clips, .layouts].first(where: { $0.tag == page.tag }), !shown.isList { model.show(list) }
 		}
@@ -638,7 +802,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			let layout = try Store.layout(id, model.settings)
 			closePage()
 			choose(.text(id), for: "layout")
-			model.start(field)
+			startField()
 			model.use(layout)
 		} catch {
 			Store.log.error("layout \(id) not read: \(error)")
@@ -675,7 +839,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			do {
 				try ClipStore.copy(picture)
 				closePage()
-				model.start(field)
+				startField()
 				saying = "Image prête : toucher le texte, puis « Coller »"
 			} catch {
 				Store.log.error("picture not copied: \(error)")
@@ -689,7 +853,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func write(copied text: String) {
 		closePage()
-		model.start(field)
+		startField()
 		model.write(text)
 		changed()
 	}
@@ -732,7 +896,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	/// A copied text as the user wants it written: its links may lose their trackers.
 	private func given(_ text: String) -> String { model.settings.flag("clipClean") ? clips.rules.clean(text) : text }
 
-	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {
+	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) { feel(touch) }
+
+	private func feel(_ touch: Feedback.Touch) {
 		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))
 	}
 }

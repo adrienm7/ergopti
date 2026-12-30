@@ -12,7 +12,7 @@
 #    projects them to linux/_generated/shell_messages/<code>.msg, because these
 #    scripts run before LuaJIT, jq or Python can be assumed.
 # 2. The language follows the POSIX precedence LC_ALL, then LC_MESSAGES, then
-#    LANG. A language Ergopti does not ship selects English, the source
+#    LANG. A language the app does not ship selects English, the source
 #    language, and so do C, POSIX and an unset environment: that is the declared
 #    source catalogue, chosen by name, not a per-message fallback.
 # 3. Fail fast. The catalogue is loaded when this file is sourced, so a missing

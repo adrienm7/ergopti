@@ -148,6 +148,14 @@ enum OwnedRuntimeUninstall {
 			+ "task_step=stale_install; " + stages + ledgers
 	}
 
+	/// Starts the Core job after a service repair that succeeded. The helper of a runtime up to .11 leaves a loaded
+	/// job as it is, and launchd starts nothing at boot from the plist that runtime installed: after a Mac restart
+	/// its Core stayed stopped, and no repair started it (issue 122). kickstart refuses a job that already runs,
+	/// so its status decides nothing here: the driver's next admission reads whether the Core runs.
+	static func coreStartProgram() -> String {
+		"if [ \"$task_status\" = 0 ]; then /bin/launchctl kickstart system/\(Identifiers.ServiceLabels.macosCore) >/dev/null 2>&1 || :; fi; "
+	}
+
 	/// The AppleScript that asks macOS for the administrator prompt.
 	static func appleScript() -> String {
 		return "do shell script \"\(script())\" with administrator privileges"

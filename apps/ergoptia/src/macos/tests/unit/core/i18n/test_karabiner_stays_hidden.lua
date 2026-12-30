@@ -7,10 +7,10 @@
 --- the user must never have to care about it. So no text the macOS tray can
 --- show — a row, a section header, or a dialog one of its rows opens — may name
 --- it, in any locale, except the few that exist precisely because the user
---- may decide about it: the F2 « Ergopti uses Karabiner » switch, its removal
+--- may decide about it: the F2 « The app uses Karabiner » switch, its removal
 --- command, the hint explaining greyed tap-holds, the removal notice, and the
---- texts about the user's own Karabiner-Elements that Ergopti closed or whose
---- driver version blocks Ergopti's runtime, with its driver-only update. The
+--- texts about the user's own Karabiner-Elements that the app closed or whose
+--- driver version blocks the app's runtime, with its driver-only update. The
 --- keys are collected from what the tray actually draws: every i18n key the
 --- menu modules pass to i18n.get, and every label key the shared menu
 --- manifest declares for this platform.
@@ -42,10 +42,10 @@ local DELETED_SWITCH_KEYS = {
 	"notify.karabiner.removed",
 }
 
--- The texts about the user's own Karabiner-Elements, which Ergopti's own runtime
+-- The texts about the user's own Karabiner-Elements, which the app's own runtime
 -- acts on (ADR 011, the maintainer's rule of 2026-10-31): the consent to close
--- it while Ergopti runs, that it is closed, that its driver version blocks
--- Ergopti's runtime, and the row offering the driver-only update that changes its driver too.
+-- it while the app runs, that it is closed, that its driver version blocks
+-- the app's runtime, and the row offering the driver-only update that changes its driver too.
 -- They must name the product the user installed, or the user cannot tell what
 -- disappeared or what to change.
 local USER_KARABINER_KEYS = {

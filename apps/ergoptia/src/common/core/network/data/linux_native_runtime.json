@@ -262,7 +262,7 @@
 		}
 	},
 	"managed_python": {
-		"description": "Ergopti's own Python for the user XKB installer (owned runtimes, PIN): the python-build-standalone build of the shared managed Python release (common/ai/data/managed_python_release.json, same uv release, version and build), downloaded on consent into the private data folder. Each archive is the uv-reviewed install_only_stripped tarball, pinned by SHA-256 and size.",
+		"description": "The app's own Python for the user XKB installer (owned runtimes, PIN): the python-build-standalone build of the shared managed Python release (common/ai/data/managed_python_release.json, same uv release, version and build), downloaded on consent into the private data folder. Each archive is the uv-reviewed install_only_stripped tarball, pinned by SHA-256 and size.",
 		"uv_release": "0.13.17",
 		"version": "3.11.18",
 		"build": "20261215",

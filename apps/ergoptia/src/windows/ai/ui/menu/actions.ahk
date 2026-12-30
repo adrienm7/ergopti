@@ -94,7 +94,7 @@ _LLM_Menu_OnWarningInstallClick(ItemName := "", ItemPos := 0, MenuObj := 0) {
 }
 
 /**
- * The « Ergopti's Ollama » submenu (llm_ollama_runtime_rows, OLL-11). Each row
+ * The « The app's Ollama » submenu (llm_ollama_runtime_rows, OLL-11). Each row
  * runs the owner that already did it: the install warning row's bootstrap
  * installs; the same bootstrap starts the daemon and reinstalls a version
  * folder whose receipt no longer matches; the model page's prompt deletes the

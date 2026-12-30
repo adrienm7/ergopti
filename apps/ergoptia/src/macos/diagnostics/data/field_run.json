@@ -31,7 +31,7 @@
 			"kind": "field_check",
 			"check": "owned_install",
 			"deadline_seconds": 900,
-			"proves": "A Mac without Ergopti's own Karabiner runtime gets it installed with no click of Ergopti's (the macOS administrator prompt is the one human step), and pqrs' driver is reported active once macOS approved it."
+			"proves": "A Mac without the app's own Karabiner runtime gets it installed with no click of the app's (the macOS administrator prompt is the one human step), and pqrs' driver is reported active once macOS approved it."
 		},
 		{
 			"id": "owned_install_reload",
@@ -60,7 +60,7 @@
 			"kind": "field_check",
 			"check": "owned_start",
 			"deadline_seconds": 720,
-			"proves": "While Ergopti runs, its pinned Karabiner runtime is downloaded and verified, ready, and holds the user's Karabiner closed with the close recorded (after a resume too)."
+			"proves": "While the app runs, its pinned Karabiner runtime is downloaded and verified, ready, and holds the user's Karabiner closed with the close recorded (after a resume too)."
 		},
 		{
 			"id": "field_network",
@@ -81,7 +81,7 @@
 			"kind": "field_check",
 			"check": "login_items",
 			"deadline_seconds": 90,
-			"proves": "What starts Ergopti or Hammerspoon at login, whether each entry belongs to this copy, and what an ad hoc build did to its stale remap guardian registrations before registering."
+			"proves": "What starts the app or Hammerspoon at login, whether each entry belongs to this copy, and what an ad hoc build did to its stale remap guardian registrations before registering."
 		},
 		{
 			"id": "field_composer",
@@ -515,7 +515,7 @@
 			"gesture_seconds": 300,
 			"deadline_seconds": 360,
 			"gesture": "With « Un tap ou un hold sur une touche tap-hold commence un nouveau mot » on, type a word, use a tap-hold copy (Cmd+C tap), then type a word-start hotstring (Debug > Log level > DEBUG).",
-			"proves": "Karabiner's tap-hold command marker reaches Ergopti before its chord and resets the word, one marker line each at DEBUG."
+			"proves": "Karabiner's tap-hold command marker reaches the app before its chord and resets the word, one marker line each at DEBUG."
 		},
 		{
 			"id": "guided_number_row",
@@ -701,7 +701,7 @@
 			"kind": "field_check",
 			"check": "owned_pause",
 			"deadline_seconds": 150,
-			"proves": "The field run's own pause stops Ergopti's Karabiner runtime and gives the user's Karabiner back, and the resume is queued for after the run."
+			"proves": "The field run's own pause stops the app's Karabiner runtime and gives the user's Karabiner back, and the resume is queued for after the run."
 		},
 		{
 			"id": "driver_reload",

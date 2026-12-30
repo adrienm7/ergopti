@@ -1,5 +1,5 @@
 // Tests/ErgoptiPlusTests/OwnedRuntimeVirtualHIDProvisionOwnerTests.swift
-// The VirtualHIDDevice daemon job is pqrs' plist keys under Ergopti's label; the role installs only the pinned package.
+// The VirtualHIDDevice daemon job is pqrs' plist keys under the app's label; the role installs only the pinned package.
 import Foundation
 import XCTest
 @testable import ErgoptiPlus

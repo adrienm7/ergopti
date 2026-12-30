@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Ollama Dependency Checker Native Install
 --- DESCRIPTION:
---- The download of Ergopti's own runtime runs only under an issued choice that
+--- The download of the app's own runtime runs only under an issued choice that
 --- still names the current source and target, and stays current at every step
 --- of acquiring, starting and committing the native task.
 --- ==============================================================================

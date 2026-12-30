@@ -146,7 +146,7 @@ Native.start = function(executable, arguments, options, callback)
 end
 
 -- The download consent: the one scripted input, answering the native question
--- the AI enable asks when Ergopti's own Ollama is missing.
+-- the AI enable asks when the app's own Ollama is missing.
 local consents = 0
 package.loaded["ai.ui.enable_refusal"] = { show = function(_, rows)
 	consents = consents + 1
