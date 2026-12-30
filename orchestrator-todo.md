@@ -221,6 +221,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] To try on real machines: lua_host.exe with an antivirus (replaces words_host and lua_export), correction and learning on Windows, export of the layout editor, export then import of a file of words, « never propose this word ».
 - [ ] **windows-words 7fe9cf0672 and computers-joined push 2 (e0e78e513d) land together, never the first alone**: the first removes the old correction engine, the second makes a release refuse to go out without its word files. Words stay a download (choice of the maintainer, 29 December), nothing is corrected meanwhile.
 - [ ] First prerelease: look for the seven `*-android-words-*.gz` files in it.
+- [ ] **seen-faults-rest finished** at 81395d8fda (round after batch-5; session archived). To try: Mac, config.toml read-only, tick a menu row then change a Tap-Hold: one message each time and the tick goes back; Windows, tap_hold.toml read-only: the message shows; Linux, unplug and replug the keyboard: typing works again. In docs/plans/mutation-lots/settings.md, « Product work left »: last two points done.
+- [ ] desktop-packages-size finished at da4e5b98a9 (in batch-5; session archived): eight packages within their budgets, xz accepted by macOS 26.
+- [ ] VoiceOver on Intel: trial 52838250533 on 99c2a5454f (parts 1, 4, 6, 7: no new row, two baseline rows gone). If green, move the walk to Intel again: Apple silicon Macs are the bottleneck.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
