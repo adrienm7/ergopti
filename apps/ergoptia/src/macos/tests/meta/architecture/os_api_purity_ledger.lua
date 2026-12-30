@@ -42,7 +42,7 @@ return {
 			["core/ui/engine/dialog_util.lua"] = 10,
 			["core/ui/engine/notifications.lua"] = 4,
 			["diagnostics/engine/reports/crash_reporter.lua"] = 3,
-			["gestures/engine/actions.lua"] = 21,
+			["gestures/engine/actions.lua"] = 19,
 			["gestures/engine/actions_click.lua"] = 5,
 			["gestures/engine/engine.lua"] = 1,
 			["gestures/engine/init.lua"] = 17,

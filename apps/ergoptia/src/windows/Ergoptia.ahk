@@ -1733,6 +1733,8 @@ TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
 ; And keep the last word typed, for the shortcut that creates a hotstring.
 TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
+; A lock or a sleep lets go of the modifiers the home row holds.
+TimerArmOneShotMs(SessionEnd_Watch.Bind(HomeRowOnSessionEnd), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).

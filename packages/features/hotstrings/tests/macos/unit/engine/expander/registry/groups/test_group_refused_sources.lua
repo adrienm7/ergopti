@@ -33,13 +33,13 @@ helpers.describe("bound sections: the list must be well formed", function()
 		helpers.assert_eq(#w.parsed, 0, "nothing was read")
 	end)
 
-	case("names the bound file it cannot parse", function(w)
+	case("names the bound file it cannot parse, and keeps the category", function(w)
 		base(w)
 		for _, broken in ipairs({ "throw", "partial" }) do
 			w.files["/b.toml"] = broken == "throw" and "throw" or "partial"
 			local before = w.logged("cannot parse the bound file '/b.toml': ")
 			helpers.assert_eq(w.groups.load_toml("a", "/bundled/a.toml", { { path = "/b.toml", sections = { "one" } } }),
-				false, broken)
+				true, broken)
 			helpers.assert_eq(w.logged("cannot parse the bound file '/b.toml': "), before + 1, broken)
 		end
 	end)

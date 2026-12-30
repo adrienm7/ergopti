@@ -339,7 +339,7 @@ for (const folder of [
 ])
 	assert.deepEqual(root([`${folder}/a`]), [], folder);
 assert.deepEqual(root([`${PACKAGES}/far/a`]), [
-	`${PACKAGES}/far/: unknown folder; a package lives in analysis, features, layout, services`
+	`${PACKAGES}/far/: unknown folder; a package lives in analysis, core, features, layout, services`
 ]);
 assert.deepEqual(root(['apps/far/a']), [
 	'apps/far/: every app folder is a module with a module.json'
@@ -361,7 +361,7 @@ assert.deepEqual(
 	root([`${PACKAGES}/far/deep/a`], { legacy: [`${PACKAGES}/far/deep`] }),
 	[
 		`legacy « ${PACKAGES}/far/deep » (${PACKAGES}/far/deep) is already in the module tree: remove it from the legacy list`,
-		`${PACKAGES}/far/: unknown folder; a package lives in analysis, features, layout, services`
+		`${PACKAGES}/far/: unknown folder; a package lives in analysis, core, features, layout, services`
 	],
 	'only a folder right below the packages is a legacy package'
 );

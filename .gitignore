@@ -267,3 +267,6 @@ version.json
 # The site's Git history (releases, last-updated dates), written at site build
 # by tools/codegen/site/codegen-site-history.cjs: it changes with every commit.
 /apps/site/src/web/content/data/_history/
+
+# The shared Rust core builds here when cargo runs in its folder.
+/packages/core/ergopti-core/target/

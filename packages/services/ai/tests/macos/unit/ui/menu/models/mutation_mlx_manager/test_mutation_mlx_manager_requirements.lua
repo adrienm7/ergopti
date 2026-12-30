@@ -242,7 +242,9 @@ helpers.describe("MLX requirement whose caller went away", function()
 			helpers.assert_eq(#caller.successes, 0)
 		end)
 	end)
+end)
 
+helpers.describe("MLX requirement whose caller went away around the probe", function()
 	helpers.it("a caller gone stale during the probe reads no model cache", function()
 		with_world(function(world)
 			local current = true
@@ -250,6 +252,23 @@ helpers.describe("MLX requirement whose caller went away", function()
 			manager.check_requirements("m", caller.on_success, caller.on_cancel,
 				{ is_current = function() return current end })
 			current = false
+			import_succeeds(world)
+			helpers.assert_eq({ #world.listings, #world.server_starts, #world.pulls }, { 0, 0, 0 })
+			helpers.assert_eq(caller.cancels, { { "stale" } })
+		end)
+	end)
+
+	helpers.it("a caller gone stale right after the probe answered reads no model cache", function()
+		with_world(function(world)
+			-- Still wanted when the probe's answer is admitted, gone at the next question
+			local answers = nil
+			local manager, caller = prepare(world)
+			manager.check_requirements("m", caller.on_success, caller.on_cancel, { is_current = function()
+				if answers == nil then return true end
+				answers = answers + 1
+				return answers == 1
+			end })
+			answers = 0
 			import_succeeds(world)
 			helpers.assert_eq({ #world.listings, #world.server_starts, #world.pulls }, { 0, 0, 0 })
 			helpers.assert_eq(caller.cancels, { { "stale" } })

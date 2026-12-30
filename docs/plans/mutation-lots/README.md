@@ -15,68 +15,56 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests                                 | Files | Mutants |
-| --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
-| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
-| [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
-| [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
-| [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
-| [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
-| [entry-points](entry-points.md)                           | per file                              |    35 |  14,308 |
-| [web-metrics](web-metrics.md)                             | JavaScript                            |    24 |  12,140 |
-| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript                            |    25 |  10,987 |
-| [web-imports-palette](web-imports-palette.md)             | JavaScript                            |   101 |   6,913 |
-| [web-layout-editor](web-layout-editor.md)                 | JavaScript                            |    10 |   7,489 |
-| [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
-| [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
-| [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
-| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
+| Lot                                                       | Tests      | Files | Mutants |
+| --------------------------------------------------------- | ---------- | ----: | ------: |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows    |    12 |   8,958 |
+| [actions-workflows-windows](actions-workflows-windows.md) | windows    |    24 |  10,858 |
+| [gestures-windows](gestures-windows.md)                   | windows    |    16 |   6,812 |
+| [entry-points](entry-points.md)                           | per file   |    35 |  14,308 |
+| [web-layout-editor](web-layout-editor.md)                 | JavaScript |    10 |   7,489 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node       |   126 |  20,846 |
 
-211,537 mutants in all.
+Finished, their page kept for its notes and its equivalents:
+[ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
+[core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
+[hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
+[keyboard-macos-engine](keyboard-macos-engine.md),
+[tools-build-python-a](tools-build-python-a.md),
+[updater-lua](updater-lua.md),
+[tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
+verdict), [web-hotstring-editor](web-hotstring-editor.md),
+[web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
+[web-packages](web-packages.md). Finished and without a page: `gestures-linux`,
+`shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 
 ## Lots to finish
 
 Most of their mutants are killed; the page lists what is left.
 
-| Lot                                           | Tests              | What is left                                                                                | Start from     |
-| --------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------- | -------------- |
-| [core-windows-b](core-windows-b.md)           | windows            | tests written and equivalents read again; the official run and 32 entries remain            | `dev`          |
-| [core-windows](core-windows.md)               | windows            | 3,482 mutants without a verdict, 882 to confirm                                             | `dev`          |
-| [hotstrings-macos](hotstrings-macos.md)       | macos              | 43 files never measured in full, 12,680 mutants; 170 open                                   | `dev`          |
-| [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
-| [updater-lua](updater-lua.md)                 | linux and macos    | 32 files never measured, about 25,000 mutants with the rest; 708 open                       | `dev`          |
-| [tap-hold](tap-hold.md)                       | linux and macos    | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
-| [ai-windows-engine](ai-windows-engine.md)     | windows            | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
-| [ai-windows-ui](ai-windows-ui.md)             | windows            | about 800 open, 15 files to run again                                                       | `dev`          |
-| [ai-linux](ai-linux.md)                       | linux              | 361 open, 9 files never measured                                                            | `dev`          |
-| [settings-windows](settings-windows.md)       | windows            | 323 open, 22 files never judged by the repaired tool                                        | `dev`          |
-| [settings](settings.md)                       | linux and macos    | see the page                                                                                | `dev`          |
-| [diagnostics-windows](diagnostics-windows.md) | windows            | 85.2 % on one mutant in sixteen; the rest to measure                                        | `dev`          |
-| [layouts-windows](layouts-windows.md)         | windows            | 4,315 not run, 594 not judged, 45 open                                                      | `dev`          |
-| [updater-windows](updater-windows.md)         | windows            | about 190 open, `shell_runner.ahk` to finish                                                | `dev`          |
-| [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
-| [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
-| [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
-| [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                 | **its branch** |
-| [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
-| [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
-| [swift](swift.md)                             | swift              | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
+| Lot                                           | Tests           | What is left                                                                                | Start from     |
+| --------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------- | -------------- |
+| [core-windows-b](core-windows-b.md)           | windows         | tests written and equivalents read again; the official run and 32 entries remain            | `dev`          |
+| [core-windows](core-windows.md)               | windows         | 3,482 mutants without a verdict, 882 to confirm                                             | `dev`          |
+| [menu-windows](menu-windows.md)               | windows         | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
+| [tap-hold](tap-hold.md)                       | linux and macos | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
+| [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
+| [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                       | `dev`          |
+| [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                        | `dev`          |
+| [settings](settings.md)                       | linux and macos | see the page                                                                                | `dev`          |
+| [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                        | `dev`          |
+| [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                      | `dev`          |
+| [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                | `dev`          |
+| [hotstrings-linux](hotstrings-linux.md)       | linux           | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
+| [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                  | `dev`          |
+| [metrics-macos](metrics-macos.md)             | macos           | see the page                                                                                | `dev`          |
+| [metrics-windows](metrics-windows.md)         | windows         | see the page                                                                                | `dev`          |
+| [swift](swift.md)                             | swift           | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
 
 « `dev` »: the work done so far is already there; create `mutation/<lot>-end` from the
 latest `origin/dev`. « **its branch** »: `origin/mutation/<lot>` holds work `dev` does
 not have, which touches shipped code that moved since. Create `mutation/<lot>-end` from
 it, merge `origin/dev` first, resolve by reading both sides, get the checks green, and
 hand that SHA to the coordinator before measuring anything.
-
-« Purge » (the metrics and typed text of this computer are erased for good, the safety
-copy included) is one feature on three systems: the shared rule and Linux are on `dev`.
-The macOS and Windows lots replace their own workaround by the shared rule, and call the
-shared refresh of the safety copy after they rewrite `data.sql`. **One container takes
-both.** It also compares `origin/mutation/metrics-common-b` with `dev` and takes what is
-missing.
 
 ## Who does what
 
@@ -125,6 +113,19 @@ missing.
 From the largest risk to the smallest: what the user types or could lose first. File
 by file, with `--report`; for the Windows files, `--quick --mutant-budget=60`.
 Measure one file while the agents write the tests of another.
+
+## Broad equivalents to judge again
+
+An « equivalent » entry without its `occurrence` accepts every survivor that looks alike: the
+same change of the same line text, wherever it is in the file. Its reason was written for one
+of them; if another survives, the module still says 100 %, and `--check-equivalents` does not
+see it. Counted on `dev` `16b5a1b8e5` (27 December) with `tools/mutation/broad-equivalents.cjs`
+(branch `mutation/tools-equivalents-check`): 2,951 entries name 11,342 mutants. This is an
+upper bound: tests may kill many of them, and some are equivalent in every place.
+
+A separate work, one configuration at a time: take the broad entries out, run the files they
+name, kill what survives, and write the rest back with one mutant per entry. What is left, by
+configuration, is in [TODO.md](../../../TODO.md).
 
 ## Known faults of the tool
 

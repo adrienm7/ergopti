@@ -1264,6 +1264,17 @@
 					},
 					{
 						"type": "switch",
+						"id": "grammar",
+						"label": "Grammaire et conjugaison",
+						"help": "« tu a fait » devient « tu as fait » dès le mot suivant ; jamais dans une question",
+						"default": true,
+						"when": {
+							"id": "correct",
+							"in": ["auto", "offer"]
+						}
+					},
+					{
+						"type": "switch",
 						"id": "trustSlow",
 						"label": "Laisser les mots épelés lentement",
 						"help": "Près d’une seconde entre les lettres : le mot est voulu tel quel",

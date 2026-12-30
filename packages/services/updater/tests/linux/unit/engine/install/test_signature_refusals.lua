@@ -194,6 +194,7 @@ helpers.describe("update signature refusals", function()
 			helpers.assert_eq(refusal(V.public_key_spki_base64, V.valid.signature_base64 .. " "),
 				{ false, "malformed_signature" })
 			helpers.assert_eq(refusal(V.public_key_spki_base64 .. " ", V.valid.signature_base64), { false, "bad_key" })
+			helpers.assert_eq(refusal(nil, V.valid.signature_base64), { false, "bad_key" })
 		end)
 		package.loaded[name] = real
 		package.loaded[MODULE] = nil

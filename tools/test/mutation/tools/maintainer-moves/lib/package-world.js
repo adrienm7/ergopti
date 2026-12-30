@@ -159,6 +159,9 @@ const fakes = (more = {}) => ({
 	[`${TESTS}/test-format-versions.cjs`]: logs('formats')
 });
 
+/** The mount builder and the module it writes the mounts' roots with. */
+const MOUNT_BUILDER = ['build-module-mounts.cjs', 'build-module-roots.cjs'];
+
 /**
  * The repository of one test, with the real mount builder.
  * @param {import('node:test').TestContext} t
@@ -168,13 +171,12 @@ const fakes = (more = {}) => ({
 function world(t, { moved, more, fake, extra, drop = [] } = {}) {
 	const tracked = files({ moved, more });
 	for (const file of drop) delete tracked[file];
-	const builder = `${BUILD}/build-module-mounts.cjs`;
 	const repo = repository(t, {
 		files: tracked,
 		manifest: manifest(extra),
 		untracked: fakes(fake)
 	});
-	repo.copy(builder);
+	for (const script of MOUNT_BUILDER) repo.copy(`${BUILD}/${script}`);
 	return repo;
 }
 

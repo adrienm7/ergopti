@@ -953,6 +953,10 @@
 			"from": ["{actions}/src/macos/engine/ai_actions.lua"]
 		},
 		{
+			"to": "{ergoptia.macos}/gestures/adapters/search_timers.lua",
+			"from": ["{actions}/src/macos/adapters/search_timers.lua"]
+		},
+		{
 			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts.lua",
 			"from": ["{actions}/src/macos/adapters/apple_shortcuts.lua"]
 		},
@@ -1477,7 +1481,9 @@
 		"{tools.test}/studio-semantic-html-allowlist.json",
 		"{github.workflows}/*.yml",
 		"{github}/actions/*/action.yml",
-		"{ergoptia.macos}/launcher/Tests/**/*.swift"
+		"{ergoptia.macos}/launcher/Tests/**/*.swift",
+		"{packages}/*/*/Cargo.toml",
+		"{tools.test}/corpus-replay-ledger.json"
 	],
 	"history": [
 		"{docs.audits}/**",

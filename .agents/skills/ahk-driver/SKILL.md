@@ -9,6 +9,14 @@ Universal code rules live in `AGENTS.md`; the strict convention lint is the
 formatting authority. This skill covers only the language semantics that have
 caused real bugs here — every item below is a bug we actually shipped.
 
+## This folder holds adapters only
+
+The Windows folder (`src/windows`, in the app and in every package) holds only what calls the Windows and AutoHotkey APIs: hooks, injection, windows, menus,
+files, permissions. A rule table, a list of words or keys, a default, a limit
+or a text found here belongs in its module's catalogue, generated into this
+system; an engine (parsing, matching, correcting, deciding) belongs in the
+shared core. Follow skill `shared-first` before adding a behavior here.
+
 ## Encoding — non-negotiable
 
 Every `.ahk` file is **UTF-8 with BOM + LF**. Never write one with a tool that

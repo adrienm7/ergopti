@@ -23,6 +23,8 @@
  * 3. overlap tells the hook whether a remote that moved during the run
  *    touched the patch's files, so it can rebase and push instead of failing.
  * 4. The store lives in the Git common directory, never in the tree.
+ * 5. The patch of the range goes through a file, never through memory: one commit
+ *    of word data weighed 512 MB, more than any one git call may give.
  * ==============================================================================
  */
 
@@ -32,6 +34,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
@@ -41,13 +44,20 @@ const STORE_NAME = 'ergopti-push-verdicts.json';
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
+/**
+ * The most output one git call may give. The patch of a branch can be larger:
+ * on 2026-12-28 one commit of word data weighed 512 MB, and the planner stopped
+ * every push of its branch with ENOBUFS. The patch goes through a file.
+ */
+const GIT_OUTPUT_MOST = 1 << 28;
+
 /** Runs git in a checkout and returns its output. */
-function git(cwd, args, input) {
+function git(cwd, args, input, most = GIT_OUTPUT_MOST) {
 	return execFileSync('git', args, {
 		cwd,
 		encoding: 'utf8',
 		input,
-		maxBuffer: 1 << 28,
+		maxBuffer: most,
 		stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe']
 	});
 }
@@ -84,23 +94,59 @@ function filesBetween(cwd, from, to) {
 }
 
 /**
+ * The stable patch-ids of a range's non-merge commits, as git patch-id lists
+ * them, the patch written to a file in between.
+ * @param {string} cwd Checkout root.
+ * @param {string} base Verified base.
+ * @param {string} head Pushed head.
+ * @param {number} most The most output one git call may give.
+ * @returns {string} One line for each commit.
+ */
+function rangePatchIds(cwd, base, head, most) {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-push-patch-'));
+	const file = path.join(folder, 'range.patch');
+	try {
+		git(
+			cwd,
+			[
+				'log',
+				'-p',
+				'--no-merges',
+				'--no-color',
+				'--no-ext-diff',
+				'--output=' + file,
+				base + '..' + head
+			],
+			undefined,
+			most
+		);
+		const patch = fs.openSync(file, 'r');
+		try {
+			return execFileSync('git', ['patch-id', '--stable'], {
+				cwd,
+				encoding: 'utf8',
+				maxBuffer: most,
+				stdio: [patch, 'pipe', 'pipe']
+			});
+		} finally {
+			fs.closeSync(patch);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+/**
  * The patch identity of a pushed range: the sorted stable patch-ids of its
  * non-merge commits, the hash that keys the verdict, and the files they touch.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
+ * @param {number} [most] The most output one git call may give.
  * @returns {{key: string, patchIds: string[], files: string[]}}
  */
-function patchIdentity(cwd, base, head) {
-	const log = git(cwd, [
-		'log',
-		'-p',
-		'--no-merges',
-		'--no-color',
-		'--no-ext-diff',
-		base + '..' + head
-	]);
-	const patchIds = git(cwd, ['patch-id', '--stable'], log)
+function patchIdentity(cwd, base, head, most = GIT_OUTPUT_MOST) {
+	const patchIds = rangePatchIds(cwd, base, head, most)
 		.split('\n')
 		.filter(Boolean)
 		.map((line) => line.split(' ')[0])

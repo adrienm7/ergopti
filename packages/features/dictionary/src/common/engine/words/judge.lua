@@ -14,6 +14,7 @@ local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
 local Contest = require("dictionary.engine.words.contest")
+local Place = require("dictionary.engine.words.place")
 local U = require("dictionary.engine.words.util")
 
 local M = {}
@@ -217,6 +218,26 @@ local function alike_answer(self, places, context, typed, group, own, own_form, 
 	return alike
 end
 
+--- The groups of words written one for another, by how much proof they need; then those that grammar leaves out.
+local ALIKE_GROUPS = { MIXED_GROUP, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }
+local UNBOUND_GROUPS = { MIXED_GROUP, ELIDED, HOMOPHONE, CHOSEN }
+
+--- The word a short one written alone always stands for, with its capital at the start of a sentence: « u » is
+--- « you ». Only while the text is in that language: « u » means nothing in French, but it is no « you ».
+--- @return table|nil { text, kind }
+function M:shorthand(context, typed, shape)
+	if shape == Letters.MIXED or self.user:is_kept(typed) then return nil end
+	for _, vocabulary in ipairs(self.languages) do
+		local whole = self.shorthands[vocabulary.language][typed]
+		if whole ~= nil and Place.foreign(self, vocabulary, context) <= 0 then
+			if shape ~= Letters.LOWER or context:starts_sentence() then whole = self.letters:write(whole, Letters.TITLE) end
+			if whole == context.typed then return nil end
+			return { text = whole, kind = U.EDIT }
+		end
+	end
+	return nil
+end
+
 --- A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
 function M:out_of_place(places, context, typed, next_word, is_late, touches, strength)
 	local own, own_form, contest = itself_and_rivals(self, places, typed, touches)
@@ -224,7 +245,8 @@ function M:out_of_place(places, context, typed, next_word, is_late, touches, str
 	local least = own
 	if contest.score ~= NEVER then least = max(own, contest.score - self.homophone_ahead) end
 	local asked = { strength = strength, is_late = is_late }
-	for _, group in ipairs({ MIXED_GROUP, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }) do
+	-- Without grammar, no word before tells which ending is the only one allowed.
+	for _, group in ipairs(self.grammar and ALIKE_GROUPS or UNBOUND_GROUPS) do
 		local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
 		if alike.kind ~= nil and alike.score >= least then return { text = alike.shown, kind = alike.kind } end
 	end

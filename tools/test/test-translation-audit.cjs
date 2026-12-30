@@ -48,7 +48,7 @@ const CALLED = {
 	windows: ['w.call', 'w.get', 'w.mod'],
 	macos: ['m.call'],
 	linux: ['l.tr', 'l.safe', 'l.i18n', 'l.mod', 'l.under'],
-	_shared: ['s.lua', 's.js', 's.html', 's.title', 's.placeholder']
+	common: ['s.lua', 's.js', 's.html', 's.title', 's.placeholder']
 };
 const NAMED = [
 	'named.quoted',

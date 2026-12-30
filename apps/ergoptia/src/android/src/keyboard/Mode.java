@@ -63,12 +63,12 @@ enum Mode {
 
 	/** What is left at both sides of the keys, in dp: the space between two keys until the user chooses. */
 	int side(SharedPreferences p) {
-		return p.getInt("side" + key, p.getInt("space", KeyboardView.SPACE));
+		return p.getInt("side" + key, p.getInt("space", Shared.Defaults.SPACE));
 	}
 
 	/** What is left at both sides of the keys between the hands, in dp: the space between two keys until the user chooses. */
 	int apart(SharedPreferences p) {
-		return p.getInt("apart" + key, p.getInt("space", KeyboardView.SPACE));
+		return p.getInt("apart" + key, p.getInt("space", Shared.Defaults.SPACE));
 	}
 
 	/** The one a screen shows. */
@@ -96,7 +96,7 @@ enum Mode {
 	String edge(SharedPreferences p) {
 		String s = this == SPLIT && !p.contains("edge" + key) ? Bottom.SIDE : read(p, "edge", "");
 		// The copied texts stay in reach of who took their button out of the bar.
-		boolean bar = p.getBoolean("bar", true) && p.getBoolean("tool" + KeyboardView.CLIPS_TOOL, true);
+		boolean bar = p.getBoolean("bar", Shared.Defaults.BAR) && p.getBoolean("tool" + KeyboardView.CLIPS_TOOL, true);
 		return s.equals(Bottom.SIDE) && !bar ? Bottom.SIDE_CLIPS : s;
 	}
 

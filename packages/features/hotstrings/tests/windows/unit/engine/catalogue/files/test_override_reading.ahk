@@ -114,10 +114,26 @@ _ORF_OlderDelimiters() {
 			AssertExact(Row[2] . "|" . Row[3], _ParseGlobalKey(Path, "word_delimiters") . "|" . _ParseGlobalKey(Path, "consumed_delimiters"), "one key " . A_Index)
 		}
 		AssertExact("", _ParseGlobalKey("", "word_delimiters") . _ParseGlobalKey(Path . ".none", "word_delimiters"))
+		AssertExact("", _ParseGlobalKey("C:\a|b.toml", "word_delimiters"), "a name no file can have holds no key")
+		; A name without a folder is read from the working folder, whatever it is.
+		SplitPath(Path, , &Folder)
+		_ORL_Write(Folder . "\mutated", "[__global__]`nword_delimiters = 'ab'`n")
+		Working := A_WorkingDir
+		SetWorkingDir(Folder)
+		try Found := _ParseGlobalKey("mutated", "word_delimiters")
+		finally SetWorkingDir(Working)
+		AssertExact("ab", Found, "a file named from the working folder")
 	}
 	_ORL_With("", Body)
 }
 Test("override file: the delimiters of an earlier version are read apart (override-reading)", _ORF_OlderDelimiters)
+
+_ORF_SortedNames() {
+	Names := ["b", "A", "a", "B"]
+	_SortStringsInPlace(Names)
+	AssertExact("A a b B", _HUI_Join(Names, " "), "names alike but for case keep their order")
+}
+Test("override file: names are sorted and keep their order when alike (override-reading)", _ORF_SortedNames)
 
 
 

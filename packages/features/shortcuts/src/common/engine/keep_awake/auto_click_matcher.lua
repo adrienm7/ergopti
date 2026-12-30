@@ -26,7 +26,9 @@
 ---    strongest candidates within a margin of the tolerance are refined at full
 ---    size. Each level divides the work of a 700 ms tick by four.
 --- 4. A uniform template (a flat colour) matches everything and is refused
----    with a reason: the library import rejects it.
+---    with a reason: the library import rejects it. So is a template the coarse
+---    pass sees as uniform (a 1 px dither averages to one gray once halved):
+---    a full-size search of it would not fit a tick.
 ---
 --- 5. Lua 5.1 syntax: LuaJIT (Linux) has no integer division operator, so
 ---    every rounding is math.floor of an exact quotient.
@@ -300,6 +302,17 @@ local function prepare(template)
 	return { image = template, n = n, sum = s, variance = variance }
 end
 
+--- The template as the coarse pass sees it: halved while it keeps its least
+--- side, with the levels and the total factor of that halving.
+local function coarse_of(template, coarse_min_px)
+	local small, levels, factor = template, 0, 1
+	while math.floor(math.min(small.width, small.height) / 2) >= coarse_min_px do
+		small = M.halve(small)
+		levels, factor = levels + 1, factor * 2
+	end
+	return small, levels, factor
+end
+
 --- The normalised cross-correlation of the template at one window position.
 --- Integer sums until the square root, then floats: Lua 5.4 would wrap the
 --- product of two variances as integers.
@@ -373,6 +386,9 @@ function M.find(image, template, options)
 	-- The window's sums and halvings serve every scale of the template.
 	local cache = { variants = {} }
 	local best, uniform = nil, false
+	-- A scale the coarse pass cannot see only condemns the template when no
+	-- other scale could be searched.
+	local blind, searched = false, false
 	-- A template whose capture scale is known is tried at its one exact ratio
 	-- (most ticks find nothing, so the five fixed factors would cost five
 	-- passes on every miss); an unknown one at each fixed factor, best score wins.
@@ -395,7 +411,8 @@ function M.find(image, template, options)
 			if not prepared then
 				uniform = uniform or reason == "template_uniform"
 			else
-				local match = M.find_at_scale(image, prepared, threshold, options, cache)
+				local match, unseen = M.find_at_scale(image, prepared, threshold, options, cache)
+				if unseen then blind = true else searched = true end
 				if match and (not best or match.score > best.score) then
 					match.scale = attempt.factor
 					best = match
@@ -404,7 +421,7 @@ function M.find(image, template, options)
 		end
 	end
 	if best then return best end
-	if uniform then return nil, "template_uniform" end
+	if uniform or (blind and not searched) then return nil, "template_uniform" end
 	return nil
 end
 
@@ -440,17 +457,12 @@ end
 --- @param options table See M.find.
 --- @param cache table|nil Sums and halvings of the image shared across scales.
 --- @return table|nil match
+--- @return string|nil reason "template_uniform" when the coarse pass sees a uniform template.
 function M.find_at_scale(image, prepared, threshold, options, cache)
 	cache = cache or { variants = {} }
 	local t = prepared.image
 	local tw, th = t.width, t.height
-	-- Halve the template while it keeps its least side.
-	local levels, factor = 0, 1
-	local small_template = t
-	while math.floor(math.min(small_template.width, small_template.height) / 2) >= options.coarse_min_px do
-		small_template = M.halve(small_template)
-		levels, factor = levels + 1, factor * 2
-	end
+	local small_template, levels, factor = coarse_of(t, options.coarse_min_px)
 
 	local max_x, max_y = image.width - tw, image.height - th
 	local candidates
@@ -458,7 +470,7 @@ function M.find_at_scale(image, prepared, threshold, options, cache)
 		candidates = { { x0 = 0, y0 = 0, x1 = max_x, y1 = max_y } }
 	else
 		local coarse_prepared = prepare(small_template)
-		if not coarse_prepared then return nil end
+		if not coarse_prepared then return nil, "template_uniform" end
 		local found = {}
 		local key = levels .. ":" .. small_template.width .. ":" .. small_template.height
 		cache.variants[key] = cache.variants[key]
@@ -503,12 +515,15 @@ function M.find_at_scale(image, prepared, threshold, options, cache)
 	return best
 end
 
---- Validates a library image at import: refuses a flat template.
+--- Validates a library image at import: refuses a flat template, and with the
+--- search's coarse_min_px one the coarse pass would see as flat.
 --- @param template table Grayscale image.
+--- @param coarse_min_px integer|nil The matcher option of the same name.
 --- @return boolean ok, string|nil reason
-function M.check_template(template)
+function M.check_template(template, coarse_min_px)
 	check_image(template, "the template")
-	local prepared, reason = prepare(template)
+	local seen = coarse_min_px and coarse_of(template, coarse_min_px) or template
+	local prepared, reason = prepare(seen)
 	if not prepared then return false, reason end
 	return true
 end

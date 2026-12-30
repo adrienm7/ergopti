@@ -186,7 +186,7 @@
 		}
 
 		/* What a list item lays out as a box of its own is no running text. */
-		main :where(.ranking, .actions, .contents a, .next a, .expansions samp) {
+		main :where(.ranking, .actions, .contents a, .next a, .systems a, .expansions samp) {
 			text-align: start;
 		}
 	}

@@ -68,11 +68,9 @@ local function with_changelog(callback)
 			state.paused, state.pause_transition = false, false
 			state.script_control = {
 				is_pause_transition_pending = function()
-					if state.on_pause_transition_read then state.on_pause_transition_read() end
 					return state.pause_transition
 				end,
 				is_paused = function()
-					if state.on_pause_read then state.on_pause_read() end
 					return state.paused
 				end,
 			}

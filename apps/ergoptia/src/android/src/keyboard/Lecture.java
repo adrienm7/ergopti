@@ -79,12 +79,12 @@ final class Lecture implements TextToSpeech.OnInitListener {
 		SharedPreferences s = Store.prefs(c);
 		String text = waiting;
 		waiting = null;
-		Locale l = Locale.forLanguageTag(s.getString("dictationLanguage", "fr-FR"));
+		Locale l = Locale.forLanguageTag(s.getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE));
 		if (t.setLanguage(l) < TextToSpeech.LANG_AVAILABLE) {
 			host.said("Voix absente pour cette langue : installe-la dans les réglages d’Android");
 			return;
 		}
-		if (!s.getBoolean("voiceNetwork", false)) {
+		if (!s.getBoolean("voiceNetwork", Shared.Defaults.VOICE_NETWORK)) {
 			Voice now = t.getVoice(),
 				best = null;
 			Set<Voice> all = t.getVoices();
@@ -103,7 +103,7 @@ final class Lecture implements TextToSpeech.OnInitListener {
 				t.setVoice(best);
 			}
 		}
-		t.setSpeechRate(s.getInt("voiceRate", 100) / 100f);
+		t.setSpeechRate(s.getInt("voiceRate", Shared.Defaults.VOICE_RATE) / 100f);
 		int max = TextToSpeech.getMaxSpeechInputLength() - 1;
 		for (int i = 0, end; i < text.length(); i = end) {
 			end = cut(text, i, max);

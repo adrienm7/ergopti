@@ -38,7 +38,7 @@ const scanner = require('./lib/semantic-markup.cjs');
 const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
 const LISTS = path.join(__dirname, 'app-windows-semantic-markup');
 // The shared helpers' list, for the files under _shared/ui/ itself.
-const SHARED_LIST = '_shared';
+const SHARED_LIST = 'shared-helpers';
 
 // Pages under _shared/ui/ outside this gate, each with its reason.
 const NOT_COVERED_HERE = Object.freeze({
