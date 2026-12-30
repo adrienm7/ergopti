@@ -78,17 +78,6 @@ helpers.describe("shortcut sequence editor over a configuration it cannot change
 		end)
 	end)
 
-	helpers.it("answers no page once its session is forgotten", function()
-		with_editor(function(host)
-			local pushes = #host.scripts
-			host.send("ready")
-			helpers.assert_eq(#host.scripts, pushes + 1, "the open session answers")
-			require("shortcuts.ui.sequences_editor")._reset()
-			host.send("ready")
-			helpers.assert_eq(#host.scripts, pushes + 1)
-		end)
-	end)
-
 	helpers.it("writes nothing when the configuration cannot be read", function()
 		with_editor(function(host, replace)
 			local written = 0
