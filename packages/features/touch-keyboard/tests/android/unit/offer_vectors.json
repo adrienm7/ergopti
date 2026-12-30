@@ -1,0 +1,16 @@
+{
+	"_comment": "The offer of a learned word that a key writes (setting learnTake), in two: what is typed already, then what the key adds, which the bar shows in gray (palette.grayOffer). Case and accents do not count. When the word is not the letters typed and more, nothing is gray.",
+	"cases": [
+		{ "typed": "zor", "word": "Zorblax", "stands": "Zor", "left": "blax" },
+		{ "typed": "etager", "word": "étagerbo", "stands": "étager", "left": "bo" },
+		{ "typed": "ÉTAG", "word": "étagère", "stands": "étag", "left": "ère" },
+		{ "typed": "oe", "word": "œuvre", "stands": "œ", "left": "uvre" },
+		{ "typed": "coeu", "word": "cœur", "stands": "cœu", "left": "r" },
+		{ "typed": "o", "word": "œuvre", "stands": "œuvre", "left": "" },
+		{ "typed": "aujourd'h", "word": "aujourd'hui", "stands": "aujourd'h", "left": "ui" },
+		{ "typed": "vert", "word": "vert", "stands": "vert", "left": "" },
+		{ "typed": "verts", "word": "vert", "stands": "vert", "left": "" },
+		{ "typed": "zrb", "word": "Zorblax", "stands": "Zorblax", "left": "" },
+		{ "typed": "", "word": "Zorblax", "stands": "Zorblax", "left": "" }
+	]
+}

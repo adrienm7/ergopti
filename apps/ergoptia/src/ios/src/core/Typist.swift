@@ -83,9 +83,11 @@ public struct Tip: Equatable, Sendable {
 
 	/// The label in two: what is typed already, then what the key adds, which the bar shows in gray. Nothing is left for the
 	/// second part unless a key ends the word, nor when the label is not the letters typed and more.
-	public var parts: (typed: String, left: String) {
-		let typed = Tip.bare(removed)
-		guard taker != nil, !typed.isEmpty else { return (label, "") }
+	public var parts: (typed: String, left: String) { taker == nil ? (label, "") : Tip.split(label, typed: removed) }
+
+	static func split(_ label: String, typed: String) -> (typed: String, left: String) {
+		let typed = Tip.bare(typed)
+		guard !typed.isEmpty else { return (label, "") }
 		var end = label.startIndex
 		var read = ""
 		while read.count < typed.count, end < label.endIndex {

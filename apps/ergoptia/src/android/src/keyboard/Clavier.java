@@ -264,6 +264,14 @@ public class Clavier
 		return Dates.match(before, ch, java.util.Calendar.getInstance());
 	}
 
+	/** The same, unless the text around it keeps this key from it. */
+	private Hotstrings.Edit fired(String before, String ch) {
+		Hotstrings.Edit e = expansion(before, ch);
+		if (inside(e, ch)) return null;
+		if (!prose && !ch.equals(Hotstrings.MAGIC) && !Store.prefs(this).getBoolean(Extras.HOT_CODE, true)) return null;
+		return e;
+	}
+
 	/** Shows on Shift whether CapsWord holds, which a pause may have ended. */
 	private void capsShown() {
 		boolean on = capsWord.on();
@@ -1385,9 +1393,7 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = expansion(b, ch);
-			if (inside(e, ch)) e = null;
-			if (!prose && !ch.equals(Hotstrings.MAGIC) && !Store.prefs(this).getBoolean(Extras.HOT_CODE, true)) e = null;
+			Hotstrings.Edit e = fired(b, ch);
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
@@ -2413,6 +2419,10 @@ public class Clavier
 		if (mailField || (mails && w.indexOf('@') > 0)) return;
 		int start = l.size();
 		boolean guesses = !sparing;
+		taken(l);
+		// It stays first: no other offer goes before it, nor takes its place.
+		int led = l.size();
+		boolean spaced = led > start && l.get(start).bySpace();
 		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
 		List<Tip> later = new ArrayList<Tip>();
 		if (w.length() >= Hotstrings.SHORTEST && usable(hotstrings)) for (Hotstrings.Entry e : hot().suggest(w, most)) {
@@ -2427,7 +2437,7 @@ public class Clavier
 			else later.add(t);
 		}
 		if (guesses && !w.isEmpty() && usable(learnedWords)) for (final String s : learned().suggest(Learned.last(w), most))
-			if (!words.lacksAccents(s)) l.add(
+			if (!words.lacksAccents(s) && !offered(l, s)) l.add(
 				new Word(s) {
 					public void run() {
 						take(Learned.last(w).length(), s);
@@ -2491,9 +2501,10 @@ public class Clavier
 		}
 		// The word that Space will write comes first.
 		List<Tip> fixed = new ArrayList<Tip>();
-		corrections(fixed);
-		for (Tip x : fixed) for (int i = l.size() - 1; i >= start; i--) if (l.get(i).label.equals(x.label)) l.remove(i);
-		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? start : Math.min(l.size(), first), fixed);
+		corrections(fixed, spaced);
+		if (led > start && !fixed.isEmpty() && fixed.get(0).label.equals(l.get(start).label)) fixed.remove(0);
+		for (Tip x : fixed) for (int i = l.size() - 1; i >= led; i--) if (l.get(i).label.equals(x.label)) l.remove(i);
+		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? led : Math.min(l.size(), first), fixed);
 	}
 
 	/** The words of the keys of several letters, once one is at the cursor: the one Space leaves there comes first. */
@@ -3149,8 +3160,8 @@ public class Clavier
 	/** The letters from which a word being typed is worth judging: a shorter one waits for its end. */
 	private static final int SHORTEST = Shared.Tuning.TYPIST_SHORTEST;
 
-	/** Offers what the word will become, and what keeps it as typed; or only what it could be. */
-	private void corrections(List<Tip> l) {
+	/** Offers what the word will become, and what keeps it as typed; or only what it could be, also when Space is taken. */
+	private void corrections(List<Tip> l, boolean spaced) {
 		String how = corrects(),
 			b = before();
 		if (how.equals(CORRECTS[2]) || !usable(learnedWords)) return;
@@ -3163,7 +3174,7 @@ public class Clavier
 				take(w.length(), good);
 			}
 		};
-		t.sure = how.equals(CORRECTS[0]);
+		t.sure = how.equals(CORRECTS[0]) && !spaced;
 		l.add(t);
 		if (t.sure) l.add(
 			new Tip("", "« " + w + " »", null) {
@@ -3175,16 +3186,44 @@ public class Clavier
 		);
 	}
 
-	/** Ends the word with the first learned suggestion, when the user chose this key for it. */
-	private boolean accept(String before, String ch) {
-		if (quiet() && !ch.equals(Hotstrings.MAGIC)) return false;
+	/** The key the user chose to end a word, « ★ » or a space; null when only a tap does. */
+	private String taker() {
 		String how = Store.prefs(this).getString(Learned.TAKE, Learned.TAKES[0]);
-		if (!(how.equals("star") && ch.equals(Hotstrings.MAGIC)) && !(how.equals("space") && ch.equals(" "))) return false;
+		return how.equals("star") ? Hotstrings.MAGIC : how.equals("space") ? " " : null;
+	}
+
+	/** The learned word that this key writes in the place of the one being typed, or null. */
+	private String taken(String before, String ch) {
+		if (!ch.equals(taker()) || (quiet() && !ch.equals(Hotstrings.MAGIC))) return null;
 		String w = Learned.last(before);
 		List<String> l = learned().suggest(w, 1);
-		if (l.isEmpty() || (how.equals("space") && known(w))) return false;
+		return l.isEmpty() || (ch.equals(" ") && known(w)) ? null : l.get(0);
+	}
+
+	/** The same as an offer, for the bar to show what the key will do; a hotstring of that key comes before it. */
+	private void taken(List<Tip> l) {
+		String key = taker(),
+			b = before();
+		final String w = Learned.last(b),
+			s = key == null || w.isEmpty() || !usable(learnedWords) || fired(b, key) != null ? null : taken(b, key);
+		if (s == null) return;
+		Tip t = new Word(s) {
+			public void run() {
+				take(w.length(), s);
+			}
+		};
+		t.taker = key;
+		t.stands = Tip.stands(s, w);
+		l.add(t);
+	}
+
+	/** Ends the word with the first learned suggestion, when the user chose this key for it. */
+	private boolean accept(String before, String ch) {
+		String good = taken(before, ch);
+		if (good == null) return false;
+		String w = Learned.last(before);
 		Hotstrings.Edit e = new Hotstrings.Edit();
-		e.insert = l.get(0) + (ch.equals(" ") ? ch : "");
+		e.insert = good + (ch.equals(" ") ? ch : "");
 		e.restore = w + (ch.equals(" ") ? ch : "");
 		if (ch.equals(" ")) put(w.length(), e.insert);
 		else apart(w.length(), e.insert, TIP_SPACE);
