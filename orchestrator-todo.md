@@ -81,6 +81,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **iOS second file** waits for ios-typing's repair: the app stops when « Chercher un réglage » finds a setting that depends on the layout (Morse, braille, pen, loops, scan).
 - [ ] **Android 35 emulator** died in run 52656674010: run it again.
 - [ ] **`coverage-js-python`**: new session at 03:10 (base `restructure-land`). When `batch-5` round 2 is on GitHub: open coverage of the phones (Java, Swift) and a « leftovers » session that reads its TODO.md and does what no one owns.
+- [ ] **Swift lot**: `mutation/swift-fin` = cd196e4de7 on GitHub, not for dev before a Mac says yes. Three sessions: keys and start (session_01Xt8dDxDdjwFXSK7zGoQkpL), administrator rights (session_01Xt8dDuH8kr7Re7CtMtz1yi, `mutation/swift-rights`), network, programs, local AI (session_01Xt8dDvX1hxK2UhEkCk6QfY, `mutation/swift-network`). First Apple compile of its helpers: a manual « Remap runtime build » without artifact. Then the macOS lane of `ci.yml` on it once the Macs of GitHub are free. The maintainer's own half hour stays asked in the morning (commands in section 1 of its page).
+- [x] Archived: android-speed-systems (final ddab0466ae; Android 35 to run again), ci-branch-scope (final 2685e5bff6; its trial scope=changed, base=batch-5 is mine to read).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
