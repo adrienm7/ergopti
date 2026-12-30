@@ -23,6 +23,7 @@ const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const { abs } = require('#paths');
+const { headingsHeard } = require('./lib/fake-voiceover.cjs');
 const {
 	FIRST_SPEECH_MS,
 	QUIET_MS,
@@ -265,6 +266,15 @@ function fakeReader() {
 		assert.equal(headingIsWhole(['Rolls', 'heading 2']), true);
 		checks++;
 	}
+
+	// A page that begins by its title: VoiceOver's cursor entered on that title once the
+	// walk's field was removed, and its next heading was the second one.
+	assert.deepEqual(
+		await headingsHeard(['Model catalog', 'Ollama', 'OpenAI']),
+		['Model catalog', 'Ollama', 'OpenAI', 'No more headings'],
+		'the title of a page is heard first'
+	);
+	checks++;
 
 	// Eight machines share a walk of seven hours: together they hear every target
 	// once, and the workflow starts each of the parts it names.

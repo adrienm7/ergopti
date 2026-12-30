@@ -404,6 +404,10 @@ function voiceOverReader(applicationId) {
 			await voiceOver.perform({ keyCode: MacOSKeyCodes.Control }, { capture: false });
 			await page.bringToFront();
 			await page.locator('body').waitFor();
+			// Its cursor enters on the field below and moves to what follows once that is
+			// removed. A title there was then under the cursor, and the next heading skipped
+			// it: four windows that begin by their title had it « not announced ».
+			await insertTopMarker(page);
 			await page.evaluate(() => {
 				const marker = document.createElement('input');
 				marker.id = '__sr_marker__';
