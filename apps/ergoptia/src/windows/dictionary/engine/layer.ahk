@@ -857,7 +857,7 @@ DictionaryLayer_ToggleFeature(Path) {
 
 /**
  * Persists one setting of the group (a switch, a choice, the languages or the disabled applications), then applies it.
- * @param {String} Path ConfigKey.HOTSTRINGS_DICTIONARY_…
+ * @param {String} Path A setting of hotstrings.dictionary, by its ConfigKey.
  * @param {String|Integer|Array} Value
  * @returns {Boolean} True once written and applied.
  */

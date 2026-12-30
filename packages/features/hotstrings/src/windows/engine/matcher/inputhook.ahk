@@ -200,13 +200,14 @@ global _PREFIX_WATCHER_CATEGORIES := [
 ; Start the InputHook. The auxiliary catalogue is built later for analytics.
 ; Idempotent — calling it twice is a no-op (the second call only logs).
 HotstringPrefixWatcherInit() {
-	global _PrefixInputHook, _PrefixEndKeyProbe
+	global _PrefixInputHook, _PrefixEndKeyProbe, _PrefixSendChordProbe
 	if _PrefixInputHook {
 		LoggerWarn("PrefixWatcher", "Init called twice — ignoring duplicate.")
 		return
 	}
 	LoggerStart("PrefixWatcher", "Initializing prefix watcher…")
 	_PrefixEndKeyProbe := _PrefixClaimEndKey
+	_PrefixSendChordProbe := _PrefixClaimSendChord
 
 	; The ~3180-entry analytics catalogue is deferred to the boot tail. Preview is
 	; already complete during that window because it asks the live engine directly.
@@ -2100,8 +2101,15 @@ HotstringEndKeyPassed(VK) {
 ; The hotkey criterion of Ctrl+Enter and Shift+Enter: whether the word before one must be corrected first.
 ; @returns {Boolean}
 HotstringSendChordClaim() {
-	global _PrefixEndKeyProbe, _PrefixEndKeyClaim
-	if !IsSet(_PrefixEndKeyProbe) or !DictionaryLayer_HoldsEndKey("`n")
+	global _PrefixSendChordProbe
+	; Published by the watcher's start, as HotstringEndKeyClaim's own half is.
+	return IsSet(_PrefixSendChordProbe) ? _PrefixSendChordProbe.Call() : false
+}
+
+; The live half of HotstringSendChordClaim.
+_PrefixClaimSendChord() {
+	global _PrefixEndKeyClaim
+	if !DictionaryLayer_HoldsEndKey("`n")
 		return false
 	_PrefixEndKeyClaim := 0x0D
 	return true

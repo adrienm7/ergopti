@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "送信前に最後の単語を修正（Enter、Tab）",
 	"menu.hotstrings.dictionary.words_bold": "積極性",
 	"menu.hotstrings.dictionary.words_bold.quiet": "慎重：明らかなものだけ",
-	"menu.hotstrings.dictionary.words_bold.normal": "標準",
+	"menu.hotstrings.dictionary.words_bold.normal": "標準：ちょうどよいバランス",
 	"menu.hotstrings.dictionary.words_bold.eager": "積極的：より多く修正・提案",
 	"menu.hotstrings.dictionary.words_mild": "下品な言葉を隠す",
 	"menu.hotstrings.dictionary.learn_times": "新しい単語を提案するまでの入力回数",

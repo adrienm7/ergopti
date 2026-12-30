@@ -30,6 +30,19 @@ _EnterHoldModKey() {
 	return ResolveHoldModifierKey(TapHoldHoldModifier(TapHold, "enter"), "enter")
 }
 
+; Whether the text before this press of Enter must change before the key goes out.
+; Enter alone reads its tap-hold first, as the hook asks on every press: a key
+; with a role of its own is dispatched by the variants above.
+; @param HotkeyName {String} The hotkey the hook is asking about.
+; @returns {Boolean}
+_EnterWaitsForText(HotkeyName) {
+	if InStr(HotkeyName, "^") or InStr(HotkeyName, "+")
+		return HotstringSendChordClaim()
+	Tap := TapHoldTapAction(TapHold, "enter")
+	return (Tap == "" or Tap == "enter") and TapHoldHoldModifier(TapHold, "enter") == ""
+		and TapHoldHoldLayer(TapHold, "enter") == "" and HotstringEndKeyClaim(0x0D, "`n")
+}
+
 
 
 
@@ -134,19 +147,15 @@ $SC01C:: _EnterDispatch()
 
 ; With no tap-hold on the key Enter stays native, except for the press that
 ; completes a hotstring: the expansion must land before the key submits the line.
-; The criterion reads the tap-hold first, as the hook runs it on every Enter.
-#HotIf (TapHoldTapAction(TapHold, "enter") == "" or TapHoldTapAction(TapHold, "enter") == "enter") and TapHoldHoldModifier(TapHold, "enter") == "" and TapHoldHoldLayer(TapHold, "enter") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x0D, "`n")
+; The shortcuts that send, or that start a new line where Enter sends, wait too:
+; the last word is corrected before one reaches the application.
+#HotIf not LayerEnabled and not TapHoldKanaAltGrHeld() and _EnterWaitsForText(A_ThisHotkey)
 $SC01C:: {
 	if HotstringCompleteEndKey("`n")
 		return
 	HotstringEndKeyPassed(0x0D)
 	TapHoldEmitKeyTap("Enter")
 }
-#HotIf
-
-; The shortcuts that send, or that start a new line where Enter sends: the last
-; word is corrected before one reaches the application, as before Enter alone.
-#HotIf not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringSendChordClaim()
 $^SC01C:: HotstringSendAfterCorrection("Ctrl")
 $+SC01C:: HotstringSendAfterCorrection("Shift")
 #HotIf

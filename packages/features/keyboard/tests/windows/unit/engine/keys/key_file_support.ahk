@@ -38,8 +38,9 @@ _KFS_Unhook(Source) {
 			else if (Trim(Condition[1]) == "")
 				Criterion := "KeyFileAlways"
 			else {
+				; AutoHotkey sets A_ThisHotkey to the hotkey it asks about; no hook asks here.
 				Count += 1, Criterion := "_KFS_Criterion" . Count
-				Out .= Criterion . "(ThisHotkey) {`nreturn " . Condition[1] . "`n}`n"
+				Out .= Criterion . "(ThisHotkey) {`nreturn " . StrReplace(Condition[1], "A_ThisHotkey", "ThisHotkey") . "`n}`n"
 			}
 		} else if RegExMatch(Line, "^(" . Name . ")::\s*(.*)$", &Declared) {
 			Body := RegExReplace(Declared[2], "\s+;.*$")

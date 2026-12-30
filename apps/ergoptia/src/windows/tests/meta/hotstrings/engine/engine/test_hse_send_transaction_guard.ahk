@@ -47,17 +47,9 @@ _AHK04M_AllDispatchCallersConsumeTheVerdict() {
 		&& EndKeyCommit > EndKeyRefusal,
 		"an end key must transfer deferred ownership or consume the verdict before publishing the effect")
 
-	Before := _DriverFuncBody("_PrefixCorrectBeforeKey")
-	BeforeDispatch := InStr(Before, "Fired := HSE_DispatchMatch(Spec, Typed, &Effect")
-	BeforePending := InStr(Before, 'Fired.Has("Pending")', true, BeforeDispatch)
-	BeforeRefusal := InStr(Before, "if !Fired", true, BeforePending)
-	BeforeCommit := InStr(Before, "_PrefixCommitPostFireEffect(Effect)", true, BeforeRefusal)
-	Assert(BeforeDispatch > 0 && BeforePending > BeforeDispatch && BeforeRefusal > BeforePending
-		&& BeforeCommit > BeforeRefusal,
-		"the correction before a held key must transfer deferred ownership or consume the verdict before publishing the effect")
-
 	; ActivateHotstrings' verdict is driven in test_activate_hotstrings_commits_synchronously.ahk.
 	; MagicKeySpace_CompleteEnter's is driven in test_magic_key_space.ahk.
+	; _PrefixCorrectBeforeKey's is driven in test_watcher_keys.ahk.
 	; _PrefixFireLater's is driven in test_watcher_render.ahk.
 	OnChar := _DriverFuncBody("_OnPrefixChar")
 	SpaceTap := _DriverFuncBody("_SpaceTap")

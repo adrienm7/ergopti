@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "보내기 전에 마지막 단어 수정 (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "적극성",
 	"menu.hotstrings.dictionary.words_bold.quiet": "신중: 분명한 것만",
-	"menu.hotstrings.dictionary.words_bold.normal": "보통",
+	"menu.hotstrings.dictionary.words_bold.normal": "보통: 알맞은 균형",
 	"menu.hotstrings.dictionary.words_bold.eager": "과감: 더 많이 수정하고 제안",
 	"menu.hotstrings.dictionary.words_mild": "비속어 숨기기",
 	"menu.hotstrings.dictionary.learn_times": "새 단어를 제안하기까지 입력 횟수",

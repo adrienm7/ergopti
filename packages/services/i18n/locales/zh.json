@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "发送前纠正最后一个单词（Enter、Tab）",
 	"menu.hotstrings.dictionary.words_bold": "大胆程度",
 	"menu.hotstrings.dictionary.words_bold.quiet": "谨慎：仅纠正明显错误",
-	"menu.hotstrings.dictionary.words_bold.normal": "正常",
+	"menu.hotstrings.dictionary.words_bold.normal": "正常：恰当的平衡",
 	"menu.hotstrings.dictionary.words_bold.eager": "大胆：纠正和建议更多",
 	"menu.hotstrings.dictionary.words_mild": "隐藏粗俗词语",
 	"menu.hotstrings.dictionary.learn_times": "新单词输入多少次后开始建议",

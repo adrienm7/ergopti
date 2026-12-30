@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Letztes Wort vor dem Senden korrigieren (Eingabe, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Mut",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Vorsichtig: nur Offensichtliches",
-	"menu.hotstrings.dictionary.words_bold.normal": "Normal",
+	"menu.hotstrings.dictionary.words_bold.normal": "Normal: das richtige Maß",
 	"menu.hotstrings.dictionary.words_bold.eager": "Mutig: korrigiert und schlägt mehr vor",
 	"menu.hotstrings.dictionary.words_mild": "Derbe Wörter ausblenden",
 	"menu.hotstrings.dictionary.learn_times": "Neues Wort vorschlagen, nachdem es getippt wurde",

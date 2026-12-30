@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Opravit poslední slovo před odesláním (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Odvaha",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Opatrně: jen zjevné chyby",
-	"menu.hotstrings.dictionary.words_bold.normal": "Normálně",
+	"menu.hotstrings.dictionary.words_bold.normal": "Normálně: správná rovnováha",
 	"menu.hotstrings.dictionary.words_bold.eager": "Odvážně: více opravuje a navrhuje",
 	"menu.hotstrings.dictionary.words_mild": "Skrýt vulgární slova",
 	"menu.hotstrings.dictionary.learn_times": "Navrhovat nové slovo po jeho napsání",

@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Исправлять последнее слово перед отправкой (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Смелость",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Осторожно: только очевидное",
-	"menu.hotstrings.dictionary.words_bold.normal": "Обычно",
+	"menu.hotstrings.dictionary.words_bold.normal": "Обычно: разумный баланс",
 	"menu.hotstrings.dictionary.words_bold.eager": "Смело: больше исправляет и предлагает",
 	"menu.hotstrings.dictionary.words_mild": "Скрывать грубые слова",
 	"menu.hotstrings.dictionary.learn_times": "Предлагать новое слово после ввода",

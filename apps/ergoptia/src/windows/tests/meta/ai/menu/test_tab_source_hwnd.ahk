@@ -290,7 +290,6 @@ _TLTSH_EveryDirectAcceptCallIsCanonical() {
 	DispatcherBody := _DriverFuncBody("_LLM_Bridge_OnDispatcherKey")
 	FireTabBody := _DriverFuncBody("LLM_Tooltip_FireTabOrAccept")
 	InjectCompleteBody := _DriverFuncBody("_LLM_Bridge_OnInjectComplete")
-	PrefixBody := _DriverFuncBody("_OnPrefixKeyDown") . _DriverFuncBody("_PrefixLeaveOnKey")
 	PrefixStartBody := _DriverFuncBody("_StartInputHook")
 
 	Assert(InStr(FeedBody, "LLM_Tooltip_TryAcceptTab(IsPhysicalEvent, [])") > 0,
@@ -303,13 +302,14 @@ _TLTSH_EveryDirectAcceptCallIsCanonical() {
 		"the shared wrapper must fail closed unless a user Tab producer passes its provenance")
 	Assert(InStr(FireTabBody, 'TextPressKey("Tab", Modifiers)') > 0,
 		"a rejected acceptance must still emit the caller's configured Tab navigation")
-	AssertEqual(2, _TLTSH_Count(PrefixBody, "LLM_Bridge_FeedKeyDownIfActive(VK, true)"),
+	AssertEqual(2, _TLTSH_Count(DriverSrc, "LLM_Bridge_FeedKeyDownIfActive(VK, true)"),
 		"the Backspace and unified non-Space reset branches must preserve physical-event provenance")
 	Assert(InStr(PrefixStartBody, 'InputHook("V L0 I1")') > 0,
 		"PrefixWatcher may declare physical provenance only while I1 excludes synthetic events")
 	Assert(InStr(DispatcherBody, "LLM_Bridge_FeedKeyDownIfActive(vk)") > 0,
 		"the synthetic-visible dispatcher fallback must retain fail-closed default provenance")
-	Assert(InStr(PrefixBody, "LLM_Tooltip_TryAcceptTab(") == 0,
+	; Its definition, the bridge, the shared wrapper and the Tab key.
+	AssertEqual(4, _TLTSH_Count(DriverSrc, "LLM_Tooltip_TryAcceptTab("),
 		"PrefixWatcher must not grow a second raw acceptance path beside the bridge")
 	NormalizedComplete := RegExReplace(InjectCompleteBody, "\s+", " ")
 	Assert(InStr(NormalizedComplete,

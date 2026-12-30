@@ -119,9 +119,8 @@ _NCR_EngineResetsForEveryNavKey() {
 	Assert(Body != "", "_OnPrefixKeyDown() must exist in the driver source")
 	Gate := InStr(Body, "else if KS_IsContextResetKey(VK)")
 	Leaves := InStr(Body, "_PrefixLeaveOnKey(VK, IsArrow)", true, Gate)
-	Pair := InStr(_DriverFuncBody("_PrefixLeaveOnKey"),
-		"_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,")
-	Assert(Gate > 0 and Leaves > Gate and Pair > 0,
+	; That owner's paired transaction is asserted with the boundary each group promises, below.
+	Assert(Gate > 0 and Leaves > Gate,
 		"every key enumerated by ResetVKs must flow through the same paired engine+preview transaction; a second VK list is the N-of-M drift this test prevents")
 }
 

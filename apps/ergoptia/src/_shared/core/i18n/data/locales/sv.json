@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Rätta det sista ordet före sändning (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Djärvhet",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Försiktig: bara det uppenbara",
-	"menu.hotstrings.dictionary.words_bold.normal": "Normal",
+	"menu.hotstrings.dictionary.words_bold.normal": "Normal: lagom mycket",
 	"menu.hotstrings.dictionary.words_bold.eager": "Djärv: rättar och föreslår mer",
 	"menu.hotstrings.dictionary.words_mild": "Dölj grova ord",
 	"menu.hotstrings.dictionary.learn_times": "Föreslå ett nytt ord efter att det har skrivits",

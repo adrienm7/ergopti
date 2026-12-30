@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Correct the last word before sending (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Boldness",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Careful: only the obvious ones",
-	"menu.hotstrings.dictionary.words_bold.normal": "Normal",
+	"menu.hotstrings.dictionary.words_bold.normal": "Normal: the right balance",
 	"menu.hotstrings.dictionary.words_bold.eager": "Bold: corrects and suggests more",
 	"menu.hotstrings.dictionary.words_mild": "Hide coarse words",
 	"menu.hotstrings.dictionary.learn_times": "Suggest a new word after typing it",

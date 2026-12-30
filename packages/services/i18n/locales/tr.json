@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "Göndermeden önce son kelimeyi düzelt (Enter, Tab)",
 	"menu.hotstrings.dictionary.words_bold": "Cesaret",
 	"menu.hotstrings.dictionary.words_bold.quiet": "Temkinli: yalnızca apaçık olanlar",
-	"menu.hotstrings.dictionary.words_bold.normal": "Normal",
+	"menu.hotstrings.dictionary.words_bold.normal": "Normal: doğru denge",
 	"menu.hotstrings.dictionary.words_bold.eager": "Cesur: daha çok düzeltir ve önerir",
 	"menu.hotstrings.dictionary.words_mild": "Kaba kelimeleri gizle",
 	"menu.hotstrings.dictionary.learn_times": "Yeni bir kelimeyi yazıldıktan sonra öner",

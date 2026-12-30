@@ -8021,7 +8021,7 @@
 	"menu.hotstrings.dictionary.correct_send": "تصحيح الكلمة الأخيرة قبل الإرسال (Enter وTab)",
 	"menu.hotstrings.dictionary.words_bold": "الجرأة",
 	"menu.hotstrings.dictionary.words_bold.quiet": "حذر: الأخطاء الواضحة فقط",
-	"menu.hotstrings.dictionary.words_bold.normal": "عادي",
+	"menu.hotstrings.dictionary.words_bold.normal": "عادي: التوازن الأنسب",
 	"menu.hotstrings.dictionary.words_bold.eager": "جريء: يصحّح ويقترح أكثر",
 	"menu.hotstrings.dictionary.words_mild": "إخفاء الكلمات البذيئة",
 	"menu.hotstrings.dictionary.learn_times": "اقتراح كلمة جديدة بعد كتابتها",
