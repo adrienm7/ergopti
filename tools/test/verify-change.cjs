@@ -153,6 +153,8 @@ function parseChangedPaths(output, status) {
  * @returns {string[]} Human-readable problems.
  */
 function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
+	// Following every include of the runner takes seconds, and only AHK moves the answer.
+	if (!files.some((file) => /\.ahk$/i.test(file))) return [];
 	const runner = path.join(repoRoot, repoExpand('{ergoptia.windows}/tests/run_all.ahk'));
 	if (!fs.existsSync(runner)) return [];
 	const closure = [...includeClosure(runner)];

@@ -155,6 +155,26 @@ function searched(Impact, base) {
 	assert.equal(Impact.repositoryPorts(['notes/q.lua'], base).scriptLanes, undefined);
 }
 
+/**
+ * Root cause: a plan counts from one commit per part, and read what the lanes and
+ * the site run again for each of them, though the checkout alone decides it.
+ */
+function readsCheckoutOnce(Impact) {
+	const files = [[`${APP}/common/feature/q.lua`], ['notes/q.lua'], [`${rel('docs')}/a.lua`]];
+	const mentions = () =>
+		git.calls.filter((args) => args[0] === 'grep' && args.some((arg) => arg.startsWith('tools/[')))
+			.length;
+	const facts = ({ closure, domains, siteClosure }) => ({ closure, domains, siteClosure });
+	const read = Impact.repositoryPortsReader();
+	git.calls = [];
+	const shared = files.map((changed) => facts(read(changed)));
+	const once = mentions();
+	assert.ok(once > 0, 'the checkout is read');
+	const apart = files.map((changed) => facts(Impact.repositoryPorts(changed)));
+	assert.equal(mentions(), once * (files.length + 1), 'one reader searches the checkout once');
+	assert.deepEqual(shared, apart, 'and answers as separate reads do');
+}
+
 /** A script reaches what runs it by name, after npm, in a workflow or an action. */
 function scripts(Impact) {
 	const more = { win: 'echo', ma: 'echo', 'web.x': 'echo', extra: 'echo', tail: 'echo' };
@@ -235,6 +255,7 @@ try {
 	plantSearches();
 	searches(Impact);
 	searched(Impact, first);
+	readsCheckoutOnce(Impact);
 	failures(Impact, first);
 	scripts(Impact);
 } finally {

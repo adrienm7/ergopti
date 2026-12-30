@@ -958,12 +958,42 @@ function treeClosures() {
 }
 
 /**
+ * Reads the ports of several sets of changed files on one unchanged checkout.
+ * What the lanes and the site run depends on the checkout alone, so it is read
+ * once: a plan counts from up to one commit per part, and each repeated the
+ * same searches of the whole tree. A checkout that changes needs a new reader.
+ * @returns {(files: string[], base?: string|null) => object}
+ */
+function repositoryPortsReader() {
+	let read = null;
+	const checkout = () => {
+		if (read === null) {
+			read = { domains: Features.featureDomains(REPO_ROOT), ...treeClosures() };
+		}
+		return read;
+	};
+	return (files, base = null) => portsOf(checkout(), files, base);
+}
+
+/**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
  * @param {string|null} [base] The commit they are counted from.
  * @returns {object} classifyFile ports.
  */
 function repositoryPorts(files, base = null) {
+	return repositoryPortsReader()(files, base);
+}
+
+/**
+ * The ports of a set of changed files.
+ * @param {{domains: object, closure: object, siteClosure: Set<string>}} checkout What
+ *   the checkout alone decides.
+ * @param {string[]} files Changed files.
+ * @param {string|null} base The commit they are counted from.
+ * @returns {object} classifyFile ports.
+ */
+function portsOf({ domains, closure, siteClosure }, files, base) {
 	if (base !== null) fetchOldFiles(base);
 	const docs = (file) => DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file);
 	const guarded = files.filter((file) =>
@@ -980,9 +1010,8 @@ function repositoryPorts(files, base = null) {
 			(NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/')) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
-	const { closure, siteClosure } = treeClosures();
 	return {
-		domains: Features.featureDomains(REPO_ROOT),
+		domains,
 		closure,
 		named: quotedReadPort(guarded),
 		siteClosure,
@@ -1229,7 +1258,7 @@ function main(env, io) {
 	const repo = io.repo || {
 		changedSince,
 		forkPoint,
-		repositoryPorts,
+		repositoryPorts: repositoryPortsReader(),
 		unitScope: repositoryUnitScope,
 		commonChecks: repositoryChecks
 	};
@@ -1364,6 +1393,7 @@ module.exports = {
 	quotedReadPort,
 	toolsIndex,
 	repositoryPorts,
+	repositoryPortsReader,
 	summaryTable,
 	carriedNames,
 	main
