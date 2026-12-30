@@ -5,6 +5,32 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Last pass (30 December)
+
+The mutants the tool did not list before 29 December, then every broad equivalent. The rest keeps the verdicts below.
+
+| Configuration        | New mutants | Killed | Equivalent | Invalid | Left |
+| -------------------- | ----------: | -----: | ---------: | ------: | ---: |
+| `hotstrings-windows` |         383 |    368 |         15 |       0 |    0 |
+| `shortcuts-windows`  |          74 |     73 |          1 |       0 |    0 |
+| `process-windows`    |          18 |     18 |          0 |       0 |    0 |
+
+- `hotstrings-windows-b` is a part of `hotstrings-windows`: its 151 new mutants are among the 383.
+- **Broad entries:** the 42 of `hotstrings-windows-b` (208 mutants) and the 2 of `hotstrings-windows` were judged with every test:
+  148 mutants are equivalent, each with its own entry, the others are killed. `hotstrings-windows-b.mutation.json` now holds the
+  entries of `hotstrings-windows` for its files: change both together.
+- **Second reader:** of the 18 new or split equivalents, 2 were refuted and got a test (`test_menu_failed_delimiter`,
+  `test_sequences_pointer_once`), 3 had an inexact reason, rewritten.
+- **New tests:** `test_transient_specs`, `test_answers_of_their_own`, `test_override_replaced_settings`, `test_spaced_quotes`,
+  `test_notepad_place_taken`, `test_extended_key` and the two above. No shipped line changed.
+- **What only an interrupting thread would show** can often be tested: a stand-in or a property read inside the held span notes
+  `A_IsCritical`.
+- **Of the 30 survivors of 28 December, 8 are now killed:** `builder.ahk` 443 and 444 (six, by the repaired tool),
+  `dispatch.ahk` 1064 and `magic_key_rules.ahk` 95. The 22 others keep the reason given below. Three are in the matcher's
+  character callback, `inputhook.ahk` 1640 and 1641 (1639 and 1640 then), and were judged again: they resist.
+- **Never measured:** `typed_sum.ahk` and `magic_key_space.ahk` (899 mutants) came to `dev` on 27 December; only their 19
+  missed statements were judged.
+
 ## Finished (28 December, 22:21 Paris)
 
 **Take this part first**; the sections below are the history of the lot.

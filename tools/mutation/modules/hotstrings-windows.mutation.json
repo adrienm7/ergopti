@@ -205,7 +205,16 @@
 			"source": "Captions := Root is Map ? Root.Get(\"hotstrings_delay_captions\", false) : false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Only an Array or a Map is accepted next: a declaration that is absent was read."
+			"occurrence": 1,
+			"reason": "The value answered when the manifest lacks the declaration: true is no more a declaration than false, and both leave by the next test, « is Map »."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "Captions := Root is Map ? Root.Get(\"hotstrings_delay_captions\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The value taken when the manifest itself is no Map: true is no Map either, and the next test leaves with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -234,7 +243,16 @@
 			"source": "Frame := Root is Map ? Root.Get(\"hotstrings_magic_trigger_frame\", false) : false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Only an Array or a Map is accepted next: a declaration that is absent was read."
+			"occurrence": 1,
+			"reason": "The value answered when the manifest lacks the declaration: true is no more a declaration than false, and both leave by the next test, « is Array »."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "Frame := Root is Map ? Root.Get(\"hotstrings_magic_trigger_frame\", false) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The value taken when the manifest itself is no Map: true is no Array either, and the next test leaves with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
@@ -1506,13 +1524,6 @@
 			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
 			"source": "throw Error(\"The personal source receipt changed during discovery.\")",
 			"original": "\"The personal source receipt changed during discovery.\"",
-			"replacement": "\"\"",
-			"reason": "The error is caught a few lines below without a look at its message: the file is refused with a reason of its own."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk",
-			"source": "throw Error(\"The source has an unaddressable TOML record.\")",
-			"original": "\"The source has an unaddressable TOML record.\"",
 			"replacement": "\"\"",
 			"reason": "The error is caught a few lines below without a look at its message: the file is refused with a reason of its own."
 		},
@@ -6932,6 +6943,86 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every shipped owner reaching this line carries the MagicKeySpace key (the terminal, inline and insertion owner Map always sets it; raw and undo owners leave earlier), so the default is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
+			"source": "for _, BoundSection in _HCW_GetSections({ Path: BoundPath, IsPersonal: false, IsExtension: true }, ReadFn) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The record also says IsExtension: true, and both readers of IsPersonal in _HCW_GetSections ask « IsPersonal or IsExtension »."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk",
+			"source": "Result := { Char: \"\", Consume: false, OK: false }",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Consume of an unanswered dialog: it is read only once OK is set, and the handler that sets OK sets Consume before it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Seen[CanonicalName] := CanonicalName",
+			"original": "Seen[CanonicalName] := CanonicalName",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The last loop walks the keys of a Map, each met once, and nothing reads Seen after it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "pending: false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No request waits at the start: every reader of pending, or of the copy taken from it as the rejected request, asks « is Object » before using it, and neither value is an Object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "owner_active: false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No owner at the start: owner_active is read by « is Object », or compared with an owner token, which true never is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "resync: false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No reload is owed at the start: both readers of resync ask « is Object », which neither value is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk",
+			"source": "Deferred: false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Deferred of a kept reload: only _PersonalTomlNotifyDeferredCompletion reads it, a kept reload is never given to it, and its CompletionFn is 0."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/layer.ahk",
+			"source": "Loc := IsSet(Features) ? FeatureDesiredLocateV2(Features, Path) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Loc before the settings are loaded: the next line asks « is Map », which true is no more than false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "HSE_Undoable := { SpaceOnly: true, BufferAfter: HSE_Buffer,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SpaceOnly is a mark: its one reader, _MagicKeySpace_Without, asks HasOwnProp and never its value."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State.Stack.Push({ kind: \"repeat\", node: Node, list: Node.body, pos: Position, in_else: false })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "in_else of a « repeat » block: {else} is refused on the kind of the block, before in_else is read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State.Stack := [{ kind: \"root\", list: Root, in_else: false }]",
+			"original": "false",
+			"replacement": "true",
+			"reason": "in_else of the text itself: {else} is refused on its kind, « root », before in_else is read."
 		}
 	]
 }
