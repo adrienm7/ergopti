@@ -32,6 +32,8 @@ const SCRIPT_NATIVE = rel('ergoptia.windows', 'platform/script_native');
 const PAC = rel('ergoptia.shared', 'core/network/native');
 const PORTABLE = rel('tools.test', 'support/nav_event_owner_portable');
 const ARCHIVE = rel('updater.package', 'src/linux/native');
+const CASES = rel('tools.test', 'support');
+const LAUNCHER_TESTS = rel('ergoptia.macos', 'launcher/Tests/CPOSIXCompatibilityTests');
 const LAUNCHER = rel('ergoptia.macos', 'launcher/Sources/CPOSIXCompatibility');
 const DARWIN = rel('tools.test', 'support/darwin_portable');
 const ABSENT = rel('tools.test', 'support/windows_absent.h');
@@ -62,6 +64,25 @@ const NAVIGATION_CORE = navigation('replay_route_core.c', 'terminal_output_plan.
  * @property {string[]} [without] Cases of its table another host runs.
  * @property {(root: string) => string[]} [args] Its arguments; `{scratch}` is a new folder.
  */
+
+/** The macOS sources, read through the doubles of Apple's headers: a Linux host has no others. */
+const MACOS = {
+	defines: ['_GNU_SOURCE'],
+	includes: [DARWIN, `${LAUNCHER}/include`],
+	forced: `${DARWIN}/darwin.h`
+};
+
+/** A program of the macOS launcher: its sources, and the calls its test answers for. */
+const launcher = (name, sources, doors = []) => ({
+	name,
+	host: 'native',
+	test: `${LAUNCHER_TESTS}/${name.replaceAll('-', '_')}_test.c`,
+	sources: sources.map((source) => `${LAUNCHER}/${source}.c`),
+	includes: [CASES, ...MACOS.includes],
+	defines: MACOS.defines,
+	forced: MACOS.forced,
+	doors
+});
 
 /** @type {Program[]} */
 const PROGRAMS = [
@@ -178,15 +199,116 @@ const PROGRAMS = [
 		defines: ['ERGOPTI_LUA_EXPORT_FINGERPRINT=test'],
 		libraries: ['lua5.4', 'm'],
 		args: (root) => [path.join(root, rel('ergoptia.shared')), '{scratch}']
-	}
+	},
+	launcher(
+		'owned-program',
+		['OwnedProgramCompatibility'],
+		[
+			'getpid',
+			'getppid',
+			'getpgid',
+			'setpgid',
+			'getsid',
+			'setsid',
+			'getuid',
+			'geteuid',
+			'kill',
+			'killpg',
+			'waitpid',
+			'clock_gettime',
+			'close',
+			'stat',
+			'fstat',
+			'fcntl',
+			'isatty',
+			'calloc',
+			'strdup',
+			'free',
+			'posix_spawn',
+			'posix_spawnattr_init',
+			'posix_spawnattr_destroy',
+			'posix_spawnattr_setflags',
+			'posix_spawnattr_setpgroup',
+			'posix_spawnattr_setsigdefault',
+			'posix_spawnattr_setsigmask',
+			'posix_spawn_file_actions_init',
+			'posix_spawn_file_actions_destroy',
+			'posix_spawn_file_actions_addopen',
+			'posix_spawn_file_actions_adddup2'
+		]
+	),
+	launcher('exit-monitor', ['CPOSIXCompatibility'], ['close']),
+	launcher(
+		'loopback-listener',
+		['LoopbackListenerCompatibility'],
+		[
+			'clock_gettime',
+			'geteuid',
+			'getuid',
+			'getsid',
+			'calloc',
+			'lstat',
+			'realpath',
+			'getsockopt',
+			'getsockname',
+			'getpeername'
+		]
+	),
+	launcher(
+		'owned-image',
+		['OwnedSuspendedImageCompatibility'],
+		['clock_gettime', 'geteuid', 'fstat', 'fcntl']
+	),
+	{
+		...launcher(
+			'listener-event',
+			['OwnedListenerEventCompatibility'],
+			[
+				'getsid',
+				'calloc',
+				'open',
+				'fstat',
+				'lstat',
+				'fstatat',
+				'mkdtemp',
+				'socket',
+				'fcntl',
+				'bind',
+				'listen',
+				'clock_gettime',
+				'accept',
+				'getsockopt',
+				'read',
+				'close',
+				'unlinkat',
+				'rmdir'
+			]
+		),
+		args: () => ['{scratch}']
+	},
+	{
+		...launcher(
+			'image-alias',
+			['OwnedImageAliasCompatibility'],
+			[
+				'realpath',
+				'open',
+				'openat',
+				'close',
+				'fstat',
+				'lstat',
+				'fstatat',
+				'fcntl',
+				'mkdirat',
+				'linkat',
+				'unlinkat'
+			]
+		),
+		args: () => ['{scratch}']
+	},
+	launcher('report-socket', ['OwnedVHDReportSocketIdentity'], ['fstat', 'getsockopt'])
 ];
 
-/** The macOS sources, read through the doubles of Apple's headers: a Linux host has no others. */
-const MACOS = {
-	defines: ['_GNU_SOURCE'],
-	includes: [DARWIN, `${LAUNCHER}/include`],
-	forced: `${DARWIN}/darwin.h`
-};
 const WINDOWS = { target: MINGW };
 /** How the release compiles each source; a header is read through a source including it. */
 const SHIPPED = {
