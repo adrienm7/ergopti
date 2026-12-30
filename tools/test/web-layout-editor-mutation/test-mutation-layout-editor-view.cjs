@@ -70,3 +70,27 @@ test('the source and the level of « Fill » are each kept for the next drawing'
 	editor.fillSelects(select, sources, levels);
 	assert.deepEqual([drawn[4].value, drawn[5].value], ['s', 'l']);
 });
+
+test('a change of width is told once, a change of height or of a fraction never', () => {
+	const element = {};
+	let watched = null;
+	let resize = null;
+	let told = 0;
+	context.ResizeObserver = class {
+		constructor(callback) {
+			resize = (width) => callback([{ contentRect: { width } }]);
+		}
+		observe(target) {
+			watched = target;
+		}
+	};
+	view.onWidthChange(element, () => void told++);
+	assert.equal(watched, element);
+	const counts = [800.2, 799.8, 640, 640, 800].map((width) => {
+		resize(width);
+		return told;
+	});
+	assert.deepEqual(counts, [1, 1, 2, 2, 3]);
+	delete context.ResizeObserver;
+	view.onWidthChange(element, () => assert.fail('nothing watches the width'));
+});
