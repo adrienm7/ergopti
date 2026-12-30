@@ -55,7 +55,8 @@ local C = require("metrics.engine.aggregator.core")
 --- nineteen call sites, for two reasons: an extra argument is exactly the kind of
 --- parameter one site forgets, and the pattern below can only ever yield a bare
 --- SQL identifier ([%w_]+), so this diagnostic is structurally incapable of
---- carrying user content no matter what a future statement interpolates.
+--- carrying user content no matter what a future statement interpolates. It is
+--- anchored on the verb: an application's name can hold one too.
 --- @param db table Database handle owning the transaction.
 --- @param sql string The statement to execute.
 --- @return boolean True on success; false when the db is unavailable or the
@@ -66,10 +67,10 @@ local function execute(db, sql)
 	if not db then return false end
 	local rc = db:exec(sql)
 	if rc ~= sqlite3.OK then
-		local target = sql:match("INSERT%s+INTO%s+([%w_]+)")
-			or sql:match("INSERT%s+OR%s+%u+%s+INTO%s+([%w_]+)")
-			or sql:match("UPDATE%s+([%w_]+)")
-			or sql:match("DELETE%s+FROM%s+([%w_]+)")
+		local target = sql:match("^%s*INSERT%s+INTO%s+([%w_]+)")
+			or sql:match("^%s*INSERT%s+OR%s+%u+%s+INTO%s+([%w_]+)")
+			or sql:match("^%s*UPDATE%s+([%w_]+)")
+			or sql:match("^%s*DELETE%s+FROM%s+([%w_]+)")
 			or "?"
 		Logger.error(LOG, "exec failed on '%s': %s.", target, db:errmsg() or "?")
 		return false

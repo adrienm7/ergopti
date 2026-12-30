@@ -474,6 +474,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
+  - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
+        try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
+  - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
+        a protected callback and cannot fail; the game subcategories are not translated.
   - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
         a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
         once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
@@ -493,9 +497,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2. A `<`
         turned into `<=` in a `table.sort` comparator is not equivalent because two keys never match: the sort
         compares an element with itself.
-- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere; the
-      purge question says what a purge leaves (exported files, copies in a former folder); the macOS statistics files
-      whose row numbers restarted are repaired; a lock or a sleep releases a home row modifier; macOS starts without remapping
+- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere;
+      a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
 
