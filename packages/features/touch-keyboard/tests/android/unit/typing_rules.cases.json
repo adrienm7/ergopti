@@ -764,6 +764,156 @@
 			},
 			"typed": "oui ? 5 % ",
 			"screen": "oui ? 5 % ‸"
+		},
+		{
+			"name": "the same letters typed after a final text are others",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"final_result": true
+				},
+				{
+					"trigger": "cde",
+					"replacement": "xyz",
+					"auto_expand": true
+				},
+				{
+					"trigger": "gh",
+					"replacement": "ij",
+					"final_result": true
+				}
+			],
+			"settings": {
+				"correct": "off",
+				"point": false
+			},
+			"typed": "ab cde",
+			"screen": "cd xyz‸"
+		},
+		{
+			"name": "a final text once erased leaves its letters free",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"final_result": true
+				},
+				{
+					"trigger": "cde",
+					"replacement": "xyz",
+					"auto_expand": true
+				},
+				{
+					"trigger": "gh",
+					"replacement": "ij",
+					"final_result": true
+				}
+			],
+			"settings": {
+				"correct": "off",
+				"point": false
+			},
+			"typed": "ab",
+			"screen": "cd‸",
+			"steps": [
+				["backspace", "ab‸"],
+				["backspace", "a‸"],
+				["backspace", "‸"],
+				["c", "c‸"],
+				["d", "cd‸"],
+				["e", "xyz‸"]
+			]
+		},
+		{
+			"name": "a final text ends a long text as a short one",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"final_result": true
+				},
+				{
+					"trigger": "cde",
+					"replacement": "xyz",
+					"auto_expand": true
+				},
+				{
+					"trigger": "gh",
+					"replacement": "ij",
+					"final_result": true
+				}
+			],
+			"settings": {
+				"correct": "off",
+				"point": false
+			},
+			"typed": "abe",
+			"screen": "un texte bien plus long que ce qui suffit pour savoir à quel endroit de la page il se trouvait, cde‸",
+			"before": "un texte bien plus long que ce qui suffit pour savoir à quel endroit de la page il se trouvait, "
+		},
+		{
+			"name": "a final text that waited for the end of its word has it",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"final_result": true
+				},
+				{
+					"trigger": "cde",
+					"replacement": "xyz",
+					"auto_expand": true
+				},
+				{
+					"trigger": "gh",
+					"replacement": "ij",
+					"final_result": true
+				}
+			],
+			"settings": {
+				"correct": "off",
+				"point": false
+			},
+			"typed": "gh cde",
+			"screen": "ij xyz‸"
+		},
+		{
+			"name": "Enter writes a final text too",
+			"mappings": [
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"final_result": true
+				},
+				{
+					"trigger": "cde",
+					"replacement": "xyz",
+					"auto_expand": true
+				},
+				{
+					"trigger": "gh",
+					"replacement": "ij",
+					"final_result": true
+				}
+			],
+			"settings": {
+				"correct": "off",
+				"point": false
+			},
+			"typed": "gh",
+			"screen": "gh‸",
+			"steps": [
+				["enter", "ij\n‸"],
+				["c", "ij\nc‸"],
+				["d", "ij\ncd‸"],
+				["e", "ij\nxyz‸"]
+			]
 		}
 	]
 }

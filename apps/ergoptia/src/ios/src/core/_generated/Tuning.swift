@@ -247,6 +247,7 @@ public enum Tuning {
 	public enum Hotstrings {
 		public static let shortest: Int = 2
 		public static let ownPriority: Int = 1000
+		public static let sealed: Int = 40
 		public static let maxShiftedSigns: Int = 4
 	}
 

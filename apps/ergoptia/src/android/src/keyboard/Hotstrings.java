@@ -13,7 +13,9 @@ final class Hotstrings {
 	static final int WORD = 1,
 		AUTO = 2,
 		FOLD = 4,
-		STRICT = 8;
+		STRICT = 8,
+		/** Nothing that is typed next may begin inside what it writes. */
+		FINAL = 16;
 	static final String MAGIC = "★",
 		ENDS = " \t\n\r★,;.!?:";
 	/** The signs one shifted sign stands for, after either no-break space (utils_core.lua UPPER_TRIGGERS). */
@@ -33,6 +35,7 @@ final class Hotstrings {
 		/** Characters to remove before the caret, text to insert, what an undo gives back. */
 		int remove;
 		String insert, restore, trigger;
+		boolean isFinal;
 	}
 
 	private static final class Hit {
@@ -43,6 +46,9 @@ final class Hotstrings {
 
 	private final Map<String, List<Entry>> auto = new HashMap<String, List<Entry>>(),
 		end = new HashMap<String, List<Entry>>();
+	/** The final entries that wait for the end of the word, once more: they may hold back one that does not wait. */
+	private final Map<String, List<Entry>> finals = new HashMap<String, List<Entry>>();
+	private final Map<Character, java.util.BitSet> finalEnds = new HashMap<Character, java.util.BitSet>();
 	final List<Entry> all = new ArrayList<Entry>();
 	/** The entries by their trigger in small letters, so that a letter reads only those it begins; null until asked. */
 	private Entry[] sorted;
@@ -65,7 +71,9 @@ final class Hotstrings {
 		e.seq = all.size();
 		e.lower = lower(trigger);
 		all.add(e);
-		place(e);
+		boolean waits = (flags & AUTO) == 0;
+		place(e, waits ? end : auto, waits ? endEnds : autoEnds);
+		if (waits && (flags & FINAL) != 0) place(e, finals, finalEnds);
 		if ((flags & (FOLD | STRICT)) == 0) {
 			int signs = signsOf(trigger);
 			if (signs <= MAX_SHIFTED_SIGNS) mostSigns = Math.max(mostSigns, signs);
@@ -73,9 +81,7 @@ final class Hotstrings {
 		sorted = null;
 	}
 
-	private void place(Entry e) {
-		int flags = e.flags;
-		Map<String, List<Entry>> m = (flags & AUTO) != 0 ? auto : end;
+	private static void place(Entry e, Map<String, List<Entry>> m, Map<Character, java.util.BitSet> ends) {
 		String k = e.lower.replace('ς', 'σ');
 		List<Entry> l = m.get(k);
 		if (l == null) {
@@ -92,7 +98,6 @@ final class Hotstrings {
 			}
 		);
 		if (!k.isEmpty()) {
-			Map<Character, java.util.BitSet> ends = (flags & AUTO) != 0 ? autoEnds : endEnds;
 			java.util.BitSet lengths = ends.get(k.charAt(k.length() - 1));
 			if (lengths == null) ends.put(k.charAt(k.length() - 1), (lengths = new java.util.BitSet()));
 			lengths.set(k.length());
@@ -147,9 +152,10 @@ final class Hotstrings {
 		);
 	}
 
-	private Hit best(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
-		Hit plain = typed(text, from, ends),
-			shifted = shifted(text, from, ends);
+	/** The entry that the end of a text completes, among those of a priority above `over`. */
+	private Hit best(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends, int over) {
+		Hit plain = typed(text, from, ends, over),
+			shifted = shifted(text, from, ends, over);
 		if (plain == null || shifted == null) return plain != null ? plain : shifted;
 		int longer = shifted.typed.length() - plain.typed.length();
 		return longer > 0 || (longer == 0 && before(shifted.e, plain.e)) ? shifted : plain;
@@ -170,7 +176,7 @@ final class Hotstrings {
 	 * The longest trigger typed in capitals with its signs shifted. The forms are read back from the text rather than
 	 * kept beside the triggers, where they would weigh more than the words: a text without a shifted sign costs one scan.
 	 */
-	private Hit shifted(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
+	private Hit shifted(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends, int over) {
 		// The text with each shifted sign as one character, last first, and where each one begins in the text.
 		StringBuilder signs = new StringBuilder();
 		int start = text.length(),
@@ -188,7 +194,7 @@ final class Hotstrings {
 		int readings = 1;
 		for (int i = 0; i < signs.length(); i++) readings *= STANDS_FOR[SHIFTED.indexOf(signs.charAt(i))].length();
 		for (int r = 0; r < readings; r++) {
-			Hit h = reading(text, start, r, from, ends);
+			Hit h = reading(text, start, r, from, ends, over);
 			if (h == null) continue;
 			int longer = found == null ? 1 : h.typed.length() - found.typed.length();
 			if (longer > 0 || (longer == 0 && before(h.e, found.e))) found = h;
@@ -202,7 +208,8 @@ final class Hotstrings {
 		int start,
 		int r,
 		Map<String, List<Entry>> from,
-		Map<Character, java.util.BitSet> ends
+		Map<Character, java.util.BitSet> ends,
+		int over
 	) {
 		StringBuilder back = new StringBuilder();
 		List<Integer> begins = new ArrayList<Integer>();
@@ -231,7 +238,7 @@ final class Hotstrings {
 			int at = begins.get(n - 1);
 			String piece = read.substring(size - n);
 			for (Entry e : l) {
-				if ((e.flags & (STRICT | FOLD)) != 0) continue;
+				if ((e.flags & (STRICT | FOLD)) != 0 || e.priority <= over) continue;
 				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
 				Hit h = new Hit();
 				if (signs.nextSetBit(0) == n - 1 && piece.equals(e.lower)) h.out = title(e.output);
@@ -252,7 +259,7 @@ final class Hotstrings {
 		return signs;
 	}
 
-	private Hit typed(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
+	private Hit typed(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends, int over) {
 		if (text.isEmpty()) return null;
 		String last = lower(text.substring(text.offsetByCodePoints(text.length(), -1)));
 		java.util.BitSet lengths = ends.get(last.replace('ς', 'σ').charAt(last.length() - 1));
@@ -269,6 +276,7 @@ final class Hotstrings {
 			if (l == null) continue;
 			String typed = text.substring(at);
 			for (Entry e : l) {
+				if (e.priority <= over) continue;
 				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
 				String out = null;
 				if ((e.flags & STRICT) != 0) {
@@ -320,18 +328,60 @@ final class Hotstrings {
 		return s.endsWith(MAGIC) ? s.substring(0, s.length() - 1) : s;
 	}
 
-	/** What typing `key` after `before` replaces, or null when the key is typed as it is. */
+	/** What typing `key` after `before` would replace, or null when the key would be typed as it is. */
 	Edit match(String before, String key) {
-		Hit im = best(before + key, auto, autoEnds),
-			en = null;
-		String body = before,
+		Edit d = decide(before, key);
+		return d == null || d.insert == null ? null : d;
+	}
+
+	/** The end of the text that a final entry wrote: nothing begins inside it; null when there is none. */
+	private String sealed;
+	/** The text whose last word is that of a final entry that changes nothing: the next key ends no other there. */
+	private String claimed;
+	/** This much of a text tells where it stood, in fields that only give its end. */
+	private static final int SEALED = Shared.Tuning.HOTSTRINGS_SEALED;
+
+	/** As match, for a key that is typed: what a final entry wrote is no part of the next abbreviation. */
+	Edit press(String before, String key) {
+		if (open(before) == 0) sealed = null;
+		Edit d = decide(before, key);
+		claimed = d != null && d.insert == null && d.isFinal ? before + key : null;
+		if (d == null || d.insert == null) return null;
+		if (d.isFinal) {
+			String text = before.substring(0, before.length() - d.remove) + d.insert;
+			sealed = text.substring(Math.max(0, text.length() - SEALED));
+		}
+		return d;
+	}
+
+	/** Where what the next key may complete begins. */
+	private int open(String before) {
+		if (sealed == null) return 0;
+		int at = before.indexOf(sealed);
+		// A shorter one was the whole text: the same letters further on are others.
+		return at < 0 || (at > 0 && sealed.length() < SEALED) ? 0 : at + sealed.length();
+	}
+
+	/** Whether a final entry that waits for the end of the word is worth more than this one, which does not wait. */
+	private boolean held(String text, Hit now) {
+		Hit h = finals.isEmpty() ? null : best(text, finals, finalEnds, now.e.priority);
+		return h != null && h.typed.length() >= now.typed.length();
+	}
+
+	/** What a key does; without a text to insert, an entry was found that changes nothing. Null when there is none. */
+	private Edit decide(String whole, String key) {
+		String before = whole.substring(open(whole)),
+			body = before,
 			space = "";
-		if (key.length() == 1 && ENDS.contains(key)) {
+		Hit im = best(before + key, auto, autoEnds, Integer.MIN_VALUE),
+			en = null;
+		if (im != null && held(before + key, im)) im = null;
+		if (key.length() == 1 && ENDS.contains(key) && !whole.equals(claimed)) {
 			if ((key.equals(":") || key.equals(";")) && (before.endsWith("\u00a0") || before.endsWith("\u202f"))) {
 				body = before.substring(0, before.length() - 1);
 				space = before.substring(before.length() - 1);
 			}
-			en = best(body, end, endEnds);
+			en = best(body, end, endEnds, Integer.MIN_VALUE);
 		}
 		Edit d = new Edit();
 		if (
@@ -340,15 +390,18 @@ final class Hotstrings {
 				en.typed.length() > im.typed.length() ||
 				(en.typed.length() == im.typed.length() && en.e.priority > im.e.priority))
 		) {
-			if (en.out.equals(en.typed)) return null;
+			if (en.out.equals(en.typed)) return d;
 			String echo = key.equals(MAGIC) ? "" : space + key;
 			d.remove = en.typed.length() + space.length();
 			d.insert = en.out + echo;
 			d.restore = bare(en.typed) + echo;
 			d.trigger = en.typed;
+			d.isFinal = (en.e.flags & FINAL) != 0;
 			return d;
 		}
-		if (im == null || im.out.equals(im.typed)) return null;
+		if (im == null) return null;
+		d.isFinal = (im.e.flags & FINAL) != 0;
+		if (im.out.equals(im.typed)) return d;
 		d.remove = im.typed.length() - key.length();
 		d.insert = im.out;
 		d.restore = bare(im.typed);

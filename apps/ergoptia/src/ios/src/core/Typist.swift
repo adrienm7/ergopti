@@ -390,7 +390,7 @@ public final class Typist {
 		if writesAddress(key) { return }
 		let line = line
 		if options.takesWords {
-			var edit = hotstrings.match(line, key).flatMap { isInside($0, key) ? nil : $0 }
+			var edit = hotstrings.press(line, key).flatMap { isInside($0, key) ? nil : $0 }
 			let spelled = edit.flatMap { spelling(line, key, $0) }
 			// The word was given back: its hotstring would write it again.
 			if spelled != nil, let words, refused.contains(words.word(line)) { edit = nil }

@@ -215,7 +215,8 @@ function hotstrings() {
 				(h.wordStart ? 1 : 0) |
 					(h.expand === 'immediate' ? 2 : 0) |
 					(h.conformCase === false ? 4 : 0) |
-					(h.caseSensitive ? 8 : 0),
+					(h.caseSensitive ? 8 : 0) |
+					(h.finalResult ? 16 : 0),
 				h.priority
 			].join('\t');
 		fs.writeFileSync(

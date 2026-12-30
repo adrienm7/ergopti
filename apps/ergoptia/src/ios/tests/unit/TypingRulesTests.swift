@@ -13,7 +13,7 @@ final class TypingRulesTests: XCTestCase {
 		let all = Hotstrings()
 		for mapping in mappings {
 			var flags: Hotstrings.Flags = []
-			for (name, flag) in [("is_word", .wordStart), ("auto_expand", .immediate), ("is_case_sensitive", .sameCase)]
+			for (name, flag) in [("is_word", .wordStart), ("auto_expand", .immediate), ("is_case_sensitive", .sameCase), ("final_result", .final)]
 				as [(String, Hotstrings.Flags)] where mapping[name] as? Bool == true { flags.insert(flag) }
 			all.add(
 				try XCTUnwrap(mapping["trigger"] as? String), try XCTUnwrap(mapping["replacement"] as? String), flags,
@@ -79,15 +79,13 @@ final class TypingRulesTests: XCTestCase {
 		}
 	}
 
-	/// The same hotstrings leave the same text as on the computers, but for a final result, which no phone knows: its text
-	/// begins another trigger here.
+	/// The same hotstrings leave the same text as on the computers.
 	func testEverySequence() throws {
 		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("sequence_vectors.json")) as? [String: Any])
 		let cases = try XCTUnwrap(all["vectors"] as? [[String: Any]])
-		let played = cases.filter { !($0["mappings"] as? [[String: Any]] ?? []).contains { $0["final_result"] as? Bool == true } }
-		XCTAssertEqual(played.count, cases.count - 1, "one is final")
+		XCTAssertGreaterThanOrEqual(cases.count, 10)
 		let usual: [String: Any] = ["field": "text", "settings": ["correct": "off", "starSpace": false] as [String: Any]]
-		for one in played.map({ usual.merging($0) { $1 } }) {
+		for one in cases.map({ usual.merging($0) { $1 } }) {
 			(field.before, field.after) = ("", "")
 			let typist = try model(one).typist
 			for scalar in try XCTUnwrap(one["typed"] as? String).unicodeScalars { typist.type(String(scalar)) }

@@ -258,9 +258,13 @@ public class Clavier
 		}
 	}
 
-	/** What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for. */
-	private Hotstrings.Edit expansion(String before, String ch) {
-		Hotstrings.Edit e = hot().match(before, ch);
+	/**
+	 * What typing `ch` after `before` replaces: a shipped or own hotstring, else today's date when asked for.
+	 *
+	 * @param typed Whether the key is typed, not only announced.
+	 */
+	private Hotstrings.Edit expansion(String before, String ch, boolean typed) {
+		Hotstrings.Edit e = typed ? hot().press(before, ch) : hot().match(before, ch);
 		if (e != null || hotless || !Store.prefs(this).getBoolean(Dates.ON, Shared.Dates.ON)) return e;
 		return Dates.match(before, ch, java.util.Calendar.getInstance());
 	}
@@ -1397,7 +1401,7 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = expansion(b, ch);
+			Hotstrings.Edit e = expansion(b, ch, true);
 			if (inside(e, ch)) e = null;
 			if (!prose && !ch.equals(Hotstrings.MAGIC) && !Store.prefs(this).getBoolean(Extras.HOT_CODE, true)) e = null;
 			String spelled = spelling(b, ch, e);
@@ -1712,7 +1716,7 @@ public class Clavier
 		boolean fixed = false;
 		if (spaced()) put(1, "");
 		if (!secret && !numbers && !chosen && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = quiet() ? null : hot().match(before(), "\n");
+			Hotstrings.Edit e = quiet() ? null : hot().press(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
@@ -2335,7 +2339,7 @@ public class Clavier
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && usable(hotstrings) && expansion(before(), Hotstrings.MAGIC, false) != null);
 		if (selected.making()) {
 			selected.ask(l);
 			return;

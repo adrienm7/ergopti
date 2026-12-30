@@ -18,6 +18,59 @@ final class HotstringCasesTests: XCTestCase {
 		XCTAssertEqual(hotstrings.match("", "a")?.insert, "b\nc\td")
 	}
 
+	/// The text that the keys leave, each looking for its hotstring.
+	private func typed(_ rules: [[String: Any]], _ keys: String) throws -> String {
+		let all = Hotstrings()
+		for rule in rules {
+			var flags: Hotstrings.Flags = []
+			for (name, flag) in [("word_start", .wordStart), ("auto", .immediate), ("case_sensitive", .sameCase), ("final_result", .final)]
+				as [(String, Hotstrings.Flags)] where rule[name] as? Bool == true { flags.insert(flag) }
+			all.add(
+				try XCTUnwrap(rule["trigger"] as? String), try XCTUnwrap(rule["replacement"] as? String), flags,
+				priority: try XCTUnwrap(rule["priority"] as? Int))
+		}
+		return keys.map(String.init).reduce("") { text, key in
+			let announced = all.match(text, key)
+			let edit = all.press(text, key)
+			XCTAssertEqual(announced, edit, keys)
+			return edit.map { String(text.dropLast($0.remove)) + $0.insert } ?? text + key
+		}
+	}
+
+	/// What follows a final text, as on the computers, which replay the same file.
+	func testAFinalTextIsNeverMatchedAgain() throws {
+		let all = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("final_result_vectors.json")) as? [String: Any])
+		let told = try XCTUnwrap(all["vectors"] as? [[String: Any]])
+		XCTAssertGreaterThanOrEqual(told.count, 10)
+		for one in told {
+			let left = try typed(XCTUnwrap(one["rules"] as? [[String: Any]]), XCTUnwrap(one["typed"] as? String))
+			XCTAssertEqual(left, one["expect_screen"] as? String, one["id"] as? String ?? "")
+		}
+		let matrix = try XCTUnwrap(all["matrix"] as? [String: Any])
+		let trigger = try XCTUnwrap(matrix["trigger"] as? String)
+		var played = 0
+		// The two rules wait or not, and the case counts or not: eight ways.
+		for way in 0..<8 {
+			for output in try XCTUnwrap(matrix["output"] as? [String]) {
+				for end in try XCTUnwrap(matrix["end_char"] as? [String]) {
+					let rules: [[String: Any]] = [
+						[
+							"trigger": trigger, "replacement": output, "auto": way & 1 != 0, "word_start": true, "final_result": true,
+							"priority": try XCTUnwrap(matrix["personal_priority"]), "case_sensitive": way & 2 != 0,
+						],
+						[
+							"trigger": trigger, "replacement": try XCTUnwrap(matrix["bundled"]), "auto": way & 4 != 0, "word_start": true,
+							"priority": try XCTUnwrap(matrix["bundled_priority"]),
+						],
+					]
+					XCTAssertEqual(try typed(rules, trigger + end), output + end, "\(rules)")
+					played += 1
+				}
+			}
+		}
+		XCTAssertEqual(played, 8 * 3 * 3)
+	}
+
 	/// Both small sigmas end a word.
 	func testAGreekWordIsFoundByEitherSigma() {
 		hotstrings.add("λογος", "λόγος", .immediate, priority: 1)

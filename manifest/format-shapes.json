@@ -6438,6 +6438,7 @@
 				"held.most": ["number"],
 				"hotstrings": ["table"],
 				"hotstrings.ownPriority": ["number"],
+				"hotstrings.sealed": ["number"],
 				"hotstrings.shortest": ["number"],
 				"ink": ["table"],
 				"ink.near": ["number"],

@@ -216,7 +216,8 @@
 	},
 	"hotstrings": {
 		"shortest": 2,
-		"ownPriority": 1000
+		"ownPriority": 1000,
+		"sealed": 40
 	},
 	"macLayout": {
 		"deepest": 8,
