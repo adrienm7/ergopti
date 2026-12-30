@@ -18,6 +18,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const YAML = require('yaml');
@@ -37,12 +38,20 @@ const DEFAULT_MINUTES = 360;
 const MINUTE_MS = 60 * 1000;
 const RESULT = { passed: 'success', failed: 'failure', left: 'skipped' };
 
+/** The kernel Guidepup's manifest (screenReaders, orca, platformVersion) asks for. */
+const GUIDEPUP_ORCA_KERNEL = 7;
+
 /** What a step needs that this host may lack: its trace in the script, a probe and the reason. */
 const HOST_NEEDS = [
 	{
 		trace: /\/dev\/uinput|modprobe uinput/,
 		isHere: () => fs.existsSync('/dev/uinput'),
 		reason: 'the kernel of this host has no uinput module'
+	},
+	{
+		trace: /guidepup install orca|--reader=orca/,
+		isHere: () => Number.parseInt(os.release(), 10) >= GUIDEPUP_ORCA_KERNEL,
+		reason: `Guidepup's Orca is only made for Linux ${GUIDEPUP_ORCA_KERNEL}`
 	}
 ];
 
