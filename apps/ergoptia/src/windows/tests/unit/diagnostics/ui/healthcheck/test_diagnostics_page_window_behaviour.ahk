@@ -305,6 +305,25 @@ _HCPW_ControlFailures(Page) {
 Test("diagnostics control: every refused boundary is reported (healthcheck-page-host)",
 	_HCPW_Page.Bind(_HCPW_ControlFailures))
 
+; A control that neither registers nor lets go tells both failures.
+_HCPW_ControlHeld(Page) {
+	global _HealthCheckWindowControl
+	AssertFalse(IsObject(_HealthCheckWindowControl), "no foreign control may be active")
+	Raised := 0
+	Start() {
+		try HealthCheck_StartWindowControl()
+		catch as Err
+			Raised := Err
+	}
+	try _HCPW_WithStubs([[HealthCheck_ControlMessage, (*) => 0],
+		[HealthCheck_StopWindowControl, _CWRU_Throw.Bind("still held")]], Start)
+	finally _HealthCheckWindowControl := 0
+	AssertTrue(IsObject(Raised) && Raised.Message != "still held", "the first failure is the one raised")
+	AssertEqual("still held", Raised.ControlRetirementError.Message)
+}
+Test("diagnostics control: a failed registration that cannot be undone says so (healthcheck-page-host)",
+	_HCPW_Page.Bind(_HCPW_ControlHeld))
+
 _HCPW_ControlOwner(Page) {
 	global _HealthCheckWindowControl
 	AssertFalse(IsObject(_HealthCheckWindowControl), "no foreign control may be active")

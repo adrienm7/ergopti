@@ -78,6 +78,27 @@ _EDPE_ClosedWhileRead() {
 Test("error window: closed while a paused driver reads its message (error-page-closed)",
 	_EDX_Isolated.Bind(_EDPE_ClosedWhileRead))
 
+_EDPE_ClosedWhileLogged() {
+	global _ED_WindowEpoch
+	_EDLGM_Session()
+	Handled := [], Epoch := _ED_WindowEpoch
+	Close(*) {
+		global _ED_WindowEpoch += 1
+	}
+	Receive() {
+		_ErrorDialog_OnWebMessage(Epoch, 0, _EDLGM_Args("ready", []))
+		SetTimer(() => Handled.Push("later"), -1)
+		_CRWT_WaitUntil(() => Handled.Length)
+	}
+	WasSuspended := A_IsSuspended
+	Suspend(true)
+	try _LXO_With(LoggerDebug, Close, () => _LXO_With(_ErrorDialog_HandleMessage, (*) => Handled.Push("handled"), Receive))
+	finally Suspend(WasSuspended)
+	AssertEqual("later", _HC_Join(Handled, ","), "the message of a window closed meanwhile is dropped")
+}
+Test("error window: closed while a paused driver notes its message (error-page-closed)",
+	_EDX_Isolated.Bind(_EDPE_ClosedWhileLogged))
+
 _EDPE_OpenLog() {
 	global _ED_WindowEpoch
 	Page := _EDLGM_Session()

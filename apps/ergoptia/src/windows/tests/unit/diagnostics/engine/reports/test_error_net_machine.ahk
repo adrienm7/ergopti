@@ -109,6 +109,18 @@ _ENM_WorkerSaved() {
 Test("error net: a report the worker saved is named in the log and the notice (error-net-worker-saved)",
 	_LEX_Isolated.Bind(_ENM_WorkerSaved))
 
+_ENM_Unpruned() {
+	global _NotifierDisplaySink
+	SavedSink := IsSet(_NotifierDisplaySink) ? _NotifierDisplaySink : 0
+	try {
+		NotifierSetDisplaySink((*) => 1)
+		_LXO_With(CrashReport_PruneReports, _CWRU_Throw.Bind("in use"), () => _CrashReport_WorkerDone(0, 0, "OK:C:\r\one.json", ""))
+	} finally NotifierSetDisplaySink(SavedSink)
+	AssertContains(_ENR_Logged(), "Crash report saved by worker: C:\r\one.json.")
+	AssertContains(_ENR_Logged(), "Crash reports could not be pruned: in use.")
+}
+Test("error net: old reports that cannot be removed are logged (error-net-unpruned)", _LEX_Isolated.Bind(_ENM_Unpruned))
+
 
 
 

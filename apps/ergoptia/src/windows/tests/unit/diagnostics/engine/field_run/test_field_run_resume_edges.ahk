@@ -88,6 +88,17 @@ _FRX_Unmeasured(Folder) {
 Test("field run resume: a reload nobody measured fails its step (field-run-resume-unmeasured)",
 	_FRX_InFolder.Bind(_FRX_Unmeasured))
 
+; What the driver already knew of the reload goes in its result, after the reload itself.
+_FRX_Carried(Folder) {
+	Session := _FRX_Resumed(Folder, 10)
+	Session.Run.ResumeCodes := ["c1", "c2"]
+	Session.Resume()
+	Session.Run := 0
+	AssertEqual("reloaded:c1:c2", _HC_Join(_FRS_Read(Folder . "\results\rs\02_r.json")["codes"], ":"))
+}
+Test("field run resume: the codes known before the reload are kept (field-run-resume-codes)",
+	_FRX_InFolder.Bind(_FRX_Carried))
+
 ; Whether a boot still running after Age milliseconds is judged now.
 _FRX_JudgedAt(Folder, Age) {
 	Session := _FRX_Resumed(Folder, -1)
