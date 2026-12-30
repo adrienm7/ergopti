@@ -42,7 +42,8 @@ smaller than a finger, shows them as buttons too. Without a script it stays the 
 	<Drawing {svg} {label} tabindex={tappable ? 0 : undefined} data-layer={pressed && 'base'} />
 	{#if pressed}
 		<Drawing {label} width="chosen" hidden />
-		<fieldset class="board-keys" aria-label={t('board.press')}>
+		<fieldset class="board-keys">
+			<legend class="spoken">{t('board.press')}</legend>
 			{#each pressed.buttons as { press, name, label: said } (press)}
 				<button type="button" data-press={press} aria-pressed="false" aria-label={said}
 					>{name}</button
