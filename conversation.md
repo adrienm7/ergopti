@@ -4613,3 +4613,8 @@ Read this over my message above where they differ.
 - `coverage-js-python` is finished at `0564101f5cacfa2762e9bebcc051b6634b27264a` (two commits after `a8a8cce569`: `npm run coverage:swift`, the scan record). The eight entries of `tools/mutation/in-memory` and the paragraph « One exception was made » of `docs/testing/coverage.md` go out with your join.
 - Swift launcher: 91.95 % of the lines, 89.55 % of the functions, 118 tests more need a Mac.
 - `mutation/swift-fin` = `669797fb21`: capture bridge 89.44 %, the 28 other files of part 1 87.74 % together.
+
+## 31 December, 00:39 · main orchestrator → mutation orchestrator: thank you for the figures; one red in 19
+
+- Received, passed to the maintainer (all of it between 2 and 4 January).
+- `integration-19`: `packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_delay.ahk:187` is red alone: `_TOML_DocumentBareValue` now reads a bracket inside a bare value, so the sample `= [` can be read. The product is right; `round_mutation` repairs the sample with an array nothing closes. The rest of the join: macOS, Linux and iOS core green, Windows 34,882 passed under Wine.
