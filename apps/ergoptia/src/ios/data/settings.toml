@@ -252,6 +252,18 @@ rows = [
 	{ id = "word_en", type = "switch", default = true, label = "J’écris en anglais" },
 	{ id = "wordsFix_en", type = "switch", default = true, label = "Corriger en anglais", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_en", in = [true] } },
 	{ id = "wordsEnglish", help = "Le pays : colour ou color, realise ou realize" },
+	{ id = "word_de", type = "switch", default = false, label = "J’écris en allemand" },
+	{ id = "wordsFix_de", type = "switch", default = true, label = "Corriger en allemand", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_de", in = [true] } },
+	{ id = "word_es", type = "switch", default = false, label = "J’écris en espagnol" },
+	{ id = "wordsFix_es", type = "switch", default = true, label = "Corriger en espagnol", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_es", in = [true] } },
+	{ id = "word_it", type = "switch", default = false, label = "J’écris en italien" },
+	{ id = "wordsFix_it", type = "switch", default = true, label = "Corriger en italien", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_it", in = [true] } },
+	{ id = "word_pt", type = "switch", default = false, label = "J’écris en portugais" },
+	{ id = "wordsFix_pt", type = "switch", default = true, label = "Corriger en portugais", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_pt", in = [true] } },
+	{ id = "word_nl", type = "switch", default = false, label = "J’écris en néerlandais" },
+	{ id = "wordsFix_nl", type = "switch", default = true, label = "Corriger en néerlandais", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_nl", in = [true] } },
+	{ id = "freshWords", help = "Environ une fois par semaine, à l’ouverture de l’application ou quand iOS la réveille. Rien de ce qui est écrit n’est envoyé" },
+	{ id = "slot:freshWords", label = "Date des mots" },
 	{ id = "languageCue" },
 	{ id = "tips" },
 	{ id = "emojiTips" },
@@ -387,7 +399,7 @@ typedSecrets = "iOS puts its own keyboard in the fields of passwords"
 "slot:clipForget" = "slot:forgetCopies"
 floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
-"slot:languages" = "word_fr and word_en"
+"slot:languages" = "word_fr and the switches after it, one for each language"
 "slot:themes" = "theme"
 "slot:nightTheme" = "themeNight"
 "slot:between" = "apartOpen, or split_gap without keys between the hands"
@@ -402,7 +414,7 @@ aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"
 listCase = "a capital as the line before of a list"
-wordsGerman = "the country of German, which has no dictionary here yet"
+wordsGerman = "writing ss for ß in the words of German"
 wordsWhole = "offering two words at once"
 frenchSpace = "a no-break space before a French sign"
 unitSpace = "a no-break space before a unit"

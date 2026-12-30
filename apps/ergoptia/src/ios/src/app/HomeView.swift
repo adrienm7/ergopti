@@ -6,6 +6,7 @@ import SwiftUI
 /// The menu: how to turn the keyboard on, a place to try it, and the pages of settings.
 struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
+	@EnvironmentObject private var downloads: LanguageDownloads
 	@State private var tried = ""
 	@State private var number = ""
 	@State private var asked = ""
@@ -40,6 +41,12 @@ struct HomeView: View {
 					iOS n’a donné aucun dossier commun à l’application et au clavier : les réglages choisis ici n’arrivent pas \
 					jusqu’au clavier, qui garde ceux d’origine.
 					""")
+				if !Store.isOffline(downloads.policy) {
+					Text("""
+						Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne \
+						contient les mots de chaque langue, et son clavier les propose sans dossier commun.
+						""")
+				}
 			}
 		}
 		Section {
@@ -64,6 +71,17 @@ struct HomeView: View {
 				.accessibilityIdentifier("layouts")
 		} header: {
 			Text("Disposition").aroundRows()
+		}
+		Section {
+			LanguageRows()
+		} header: {
+			Text("Langues que j’écris").aroundRows()
+		} footer: {
+			Text("""
+				L’application télécharge depuis GitHub les mots, les hotstrings, le nom des emojis et les autres dispositions. Elle n’envoie ni \
+				identifiant ni rien de ce qui est écrit ; GitHub voit l’adresse IP et le fichier demandé, donc la langue. Le clavier, lui, \
+				ne se connecte jamais.
+				""").aroundRows()
 		}
 		Section {
 			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in

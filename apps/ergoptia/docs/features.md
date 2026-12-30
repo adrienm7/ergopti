@@ -15,7 +15,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 - No ads.
 - No subscription.
 - No tracking in the app, and no server of the project behind it.
-- iOS: The keyboard never uses the Internet.
+- iOS: The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.
 - Android: The keyboard uses the Internet for three things only. It downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
 
 ## Typing
@@ -656,10 +656,9 @@ For example: “Ma regle” becomes “Ma règle”: the words before help to de
 
 On at the start.
 
-- Android: In seven languages.
-- iOS: French and English only.
+- Android, iOS: In seven languages.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English · Correct in French · Correct in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · Correct in French · I write in English · Correct in English · I write in German · Correct in German · I write in Spanish · Correct in Spanish · I write in Italian · Correct in Italian · I write in Portuguese · Correct in Portuguese · I write in Dutch · Correct in Dutch
 
 <a id="brand-capitals"></a>
 

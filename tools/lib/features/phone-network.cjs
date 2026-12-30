@@ -19,6 +19,8 @@
  * 2. The sentence counts and names the uses found in the code, never those of the
  *    registry: one that is gone, or not there yet, is not told.
  * 3. A use may be named before its version is here (« since »): it then waits.
+ * 4. On iOS the keyboard never opens a connection, and the texts say so: one file of the
+ *    application does, « ios_door » of the registry.
  * ==============================================================================
  */
 
@@ -50,6 +52,18 @@ const files = (folder, ending) =>
 		.filter((file) => file.endsWith(ending))
 		.map((file) => [path.basename(file, ending), fs.readFileSync(path.join(folder, file), 'utf8')]);
 
+/** The files of iOS by their place, « app/WebSite »: the application and its keyboard are two programs. */
+const swiftFiles = (folder) =>
+	new Map(
+		fs
+			.readdirSync(folder, { recursive: true })
+			.filter((file) => file.endsWith('.swift'))
+			.map((file) => [
+				file.slice(0, -'.swift'.length).split(path.sep).join('/'),
+				fs.readFileSync(path.join(folder, file), 'utf8')
+			])
+	);
+
 /**
  * The source of both keyboards, as far as the network goes.
  * @returns {{android: Map<string, string>, downloads: string, ios: Map<string, string>,
@@ -66,7 +80,7 @@ function readPhoneSources() {
 	return {
 		android: new Map(files(android('src'), '.java')),
 		downloads: [assets, releases, list].join('\n'),
-		ios: new Map(files(repoPaths.abs('ergoptia.ios', 'src'), '.swift')),
+		ios: swiftFiles(repoPaths.abs('ergoptia.ios', 'src')),
 		version: JSON.parse(fs.readFileSync(android('data', 'release.json'), 'utf8')).name
 	};
 }
@@ -113,7 +127,8 @@ const reached = (version, since) => version.localeCompare(since, 'en', { numeric
  *   registry, and what the registry does not know or still promises.
  */
 function phoneNetwork(internet, { android, downloads, ios, version }) {
-	const { doors, sites, uses } = internet;
+	const { doors, ios_door: iosDoor, sites, uses } = internet;
+	const iosFound = [...ios].filter(([, source]) => SWIFT_OPENS.test(source)).map(([name]) => name);
 	const found = usersOf(android, doors);
 	const here = uses.filter((use) => found.includes(use.class));
 	const named = new Set(here.flatMap((use) => use.sites));
@@ -149,9 +164,14 @@ function phoneNetwork(internet, { android, downloads, ios, version }) {
 		...[...named]
 			.filter((site) => !Object.hasOwn(sites, site))
 			.map((site) => `« internet.sites » has no name for ${site}`),
-		...[...ios]
-			.filter(([, source]) => SWIFT_OPENS.test(source))
-			.map(([name]) => `${name}.swift uses the Internet, and the iOS keyboard says it never does`)
+		...iosFound
+			.filter((name) => name !== iosDoor)
+			.map(
+				(name) => `${name}.swift uses the Internet, and the texts say that only ${iosDoor} does`
+			),
+		...(iosFound.includes(iosDoor)
+			? []
+			: [`« internet.ios_door » still names ${iosDoor}, which no longer uses the Internet`])
 	];
 	return { uses: here, problems };
 }

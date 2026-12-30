@@ -705,7 +705,22 @@
 					"languageCue",
 					"wordsWhole"
 				],
-				"ios": ["word_fr", "word_en", "wordsFix_fr", "wordsFix_en"]
+				"ios": [
+					"word_fr",
+					"wordsFix_fr",
+					"word_en",
+					"wordsFix_en",
+					"word_de",
+					"wordsFix_de",
+					"word_es",
+					"wordsFix_es",
+					"word_it",
+					"wordsFix_it",
+					"word_pt",
+					"wordsFix_pt",
+					"word_nl",
+					"wordsFix_nl"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -725,8 +740,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "French and English only.",
-						"fr": "En français et en anglais seulement."
+						"en": "In {n:word_languages} languages.",
+						"fr": "En {n:word_languages} langues."
 					}
 				}
 			},

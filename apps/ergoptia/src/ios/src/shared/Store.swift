@@ -21,7 +21,6 @@ extension Bundle {
 /// since iOS lets it write nowhere else without full access.
 enum Store {
 	static let log = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "keyboard")
-	private static let languages = ["fr", "en"]
 
 	/// The folder of the data, which only the keyboard carries: the app reads it there.
 	static let resources: URL = {
@@ -126,6 +125,47 @@ enum Store {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
+	/// Whether the user has settings of their own yet.
+	static var hasSettings: Bool { FileManager.default.fileExists(atPath: settingsFile.path) }
+
+	// ======= Files of the languages =======
+
+	/// Where the app puts them. Without a folder both share, the keyboard sees only those of an offline application.
+	static var languageFiles: URL { shared.appendingPathComponent(LanguageFiles.folder) }
+	/// Those an offline application carries, ready for the keyboard; the folder of a light one is empty.
+	static let carriedFiles = resources.deletingLastPathComponent().appendingPathComponent(LanguageFiles.folder)
+	/// When one of them last came or left, so that the keyboard reads them again only then.
+	static var filesDate: Date? { date(languageFiles) }
+
+	static func filePolicy() throws -> FilePolicy { try FilePolicy(json: data("language_files.json")) }
+
+	static func freshWords() throws -> FreshWords { try FreshWords(json: data("fresh_words.json")) }
+
+	/// The folder of what serves each need, by « words.fr ».
+	static func served(_ policy: FilePolicy) -> [String: URL] { LanguageFiles.served([languageFiles, carriedFiles], policy) }
+
+	static func served() throws -> [String: URL] { served(try filePolicy()) }
+
+	/// Whether the application carries files of its own.
+	static func isOffline(_ policy: FilePolicy) -> Bool { !LanguageFiles.served([carriedFiles], policy).isEmpty }
+
+	/// A part of a file, mapped: the keyboard reads of it only what it needs.
+	private static func part(_ folder: URL, _ name: String) throws -> Data {
+		try Data(contentsOf: folder.appendingPathComponent(name), options: .alwaysMapped)
+	}
+
+	private static func part(_ folder: URL, text name: String) throws -> String { String(decoding: try part(folder, name), as: UTF8.self) }
+
+	/// Reads what came apart from the application. Unreadable, it counts as still to come: the keyboard writes all the same.
+	private static func came<Value>(_ what: String, _ read: () throws -> Value?) -> Value? {
+		do { return try read() } catch {
+			log.error("\(what, privacy: .public) that came: \(error, privacy: .public)")
+			return nil
+		}
+	}
+
+	private static let (allLayouts, emojiNames) = ("layouts.all", "emoji-names.all")
+
 	// ======= Layouts =======
 
 	/// The layouts the user imported, which the app writes and the keyboard reads.
@@ -138,8 +178,20 @@ enum Store {
 
 	/// A layout as its file has it.
 	static func layout(_ id: String) throws -> Layout {
-		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
-		return try Layout(id: id, json: json)
+		if isOwn(id) { return try Layout(id: id, json: Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json"))) }
+		if let usual = try usualLayout(id) { return usual }
+		if let folder = try served()[allLayouts], let other = came("layouts", { try Layout(id: id, among: part(folder, "packs")) }) { return other }
+		// Its file is still to come: the keys write with ours meanwhile.
+		log.notice("layout \(id, privacy: .public) is still to come")
+		guard let ours = try usualLayout(id, as: Settings.usualLayout) else { throw KeyboardDataError("no layout \(Settings.usualLayout)") }
+		return ours
+	}
+
+	/// A layout the application carries, which has one file for each first letter; nil for another one.
+	private static func usualLayout(_ id: String, as other: String? = nil) throws -> Layout? {
+		let file = resources.appendingPathComponent("layouts/\((other ?? id).prefix(1)).txt")
+		guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+		return try Layout(id: id, as: other, among: Data(contentsOf: file, options: .alwaysMapped))
 	}
 
 	static func remove(layout id: String) throws {
@@ -162,15 +214,19 @@ enum Store {
 
 	/// The layouts of the library, then those the user imported, which count as French ones as on Android.
 	static func layouts() throws -> [LayoutItem] {
-		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
-			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
-		}
+		var known = Set<String>()
+		// The application's own come first: it reads those in its place, whatever the file says of them.
+		let library = try ([data("index.json")] + [served()[allLayouts]].compactMap { try $0.map { try part($0, "index") } })
+			.flatMap { try JSONDecoder().decode([[String]].self, from: $0) }.filter { known.insert($0[0]).inserted }
+			.map { LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3]) }
 		return try library + importedLayouts().sorted { $0.key < $1.key }.map { id, file in
 			LayoutItem(id: id, name: try Layout(id: id, json: file).name, language: "fr", source: "Importée")
 		}
 	}
 
-	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
+	static func scores() throws -> LayoutScores {
+		try LayoutScores(tsv: served()[allLayouts].map { try part($0, text: "scores") } ?? text("scores.tsv"))
+	}
 
 	static func boards() throws -> [String: [Board.Column]] {
 		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
@@ -192,10 +248,27 @@ enum Store {
 			hotstrings.add(
 				own.trigger, own.output, isImmediate ? [.wordStart, .immediate] : .wordStart, priority: Hotstrings.ownPriority)
 		}
+		let served = try served()
+		var read: [String: [String: String]] = [:]
 		for family in try families() where settings.isOn(family) {
-			try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
+			guard let language = family.language else {
+				try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
+				continue
+			}
+			// Still to come, it brings none.
+			guard let folder = served["hotstrings.\(language)"] else { continue }
+			let all = read[language] ?? came("hotstrings", { try Hotstrings.families(part(folder, text: "families")) }) ?? [:]
+			read[language] = all
+			if let lines = all[family.id] { try hotstrings.add(lines: lines) }
 		}
 		return hotstrings
+	}
+
+	/// What the files of the languages have to follow: the words the user writes, and the hotstrings that are on.
+	static func choice(_ settings: Settings, _ catalog: SettingsCatalog, _ families: [SettingsCatalog.Family]) -> LanguageFiles.Choice {
+		var hotstrings: [String] = []
+		for language in families.filter(settings.isOn).compactMap(\.language) where !hotstrings.contains(language) { hotstrings.append(language) }
+		return .init(words: settings.written(catalog), hotstrings: hotstrings, isAutomatic: settings.flag("freshWords"))
 	}
 
 	/// The signs that go around a selection.
@@ -204,19 +277,30 @@ enum Store {
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
-	static func words(_ settings: Settings) throws -> WordService {
-		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
-		let offered = languages.filter { settings.flag("word_\($0)") }
-		let drawn = settings.flag("glideWords") ? offered : []
-		let words = try WordService(
-			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
-			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
-			learnedAfter: settings.number("learnTimes"),
-			learned: learned(settings),
-			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
+	static func words(_ settings: Settings, _ catalog: SettingsCatalog) throws -> WordService {
+		let served = try served()
+		// Those whose words are still to come offer none.
+		let written = settings.written(catalog).filter { served["words.\($0)"] != nil }
+		let words = try came("words") { try Store.words(settings, written, served) } ?? Store.words(settings, [], served)
 		words.fulfil(try wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
 		return words
+	}
+
+	/// - Parameter written: The languages the user writes whose words are here.
+	private static func words(_ settings: Settings, _ written: [String], _ served: [String: URL]) throws -> WordService {
+		func folder(_ language: String) -> URL { served["words.\(language)"]! }
+		func files(_ languages: [String], _ name: String) throws -> [WordFile] {
+			try languages.map { try WordFile(path: folder($0).appendingPathComponent(name).path) }
+		}
+		return try WordService(
+			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: files(written, LanguageFile.image),
+			trees: files(settings.flag("glideWords") ? written : [], LanguageFile.tree),
+			offered: Set(written), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
+			learnedAfter: settings.number("learnTimes"),
+			learned: learned(settings),
+			manners: WordService.Manners(
+				settings, languages: written, phone: Locale.preferredLanguages, typing: text("typing.json"),
+				refused: { try part(folder($0), text: "refused") }))
 	}
 
 	/// The words learned, but for those the user asked to forget since they were written.
@@ -325,8 +409,11 @@ enum Store {
 
 	/// Every emoji, its words left in their file.
 	static func emojis() throws -> Emojis {
-		try Emojis(
-			list: text("emoji-list.txt"), words: Data(contentsOf: resources.appendingPathComponent("emoji-words.txt"), options: .alwaysMapped))
+		// The names follow the order of their own list.
+		let named = try served()[emojiNames].flatMap { folder in
+			came("emojis") { try Emojis(list: part(folder, text: "list"), names: part(folder, "names")) }
+		}
+		return try named ?? Emojis(list: text("emoji-list.txt"), names: nil)
 	}
 
 	static func emojiTexts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }

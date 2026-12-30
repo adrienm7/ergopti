@@ -7,9 +7,9 @@ itself once the languages are chosen, and stays fresh without a new application:
 words, hotstrings of a language, names of the emojis, all the layouts, and
 later the models that write.
 
-**State:** the format, the generator, the publication and the shared cases exist, and
-Android reads them. Nothing is published yet: until then a light Android application says
-that its words are not published. iOS still carries French and English.
+**State:** the format, the generator, the publication and the shared cases exist, and both
+keyboards read them. Nothing is published yet: until then a light application says
+that its words are not published.
 
 ## Why the files do not follow the application
 

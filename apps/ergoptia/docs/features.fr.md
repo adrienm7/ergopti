@@ -15,7 +15,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 - Aucune publicité.
 - Aucun abonnement.
 - Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-- iOS : Le clavier n’utilise jamais Internet.
+- iOS : Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub.
 - Android : Le clavier n’utilise Internet que pour trois choses. Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
 
 ## Taper
@@ -656,10 +656,9 @@ Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident
 
 Active au départ.
 
-- Android : En sept langues.
-- iOS : En français et en anglais seulement.
+- Android, iOS : En sept langues.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais · Corriger en français · Corriger en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · Corriger en français · J’écris en anglais · Corriger en anglais · J’écris en allemand · Corriger en allemand · J’écris en espagnol · Corriger en espagnol · J’écris en italien · Corriger en italien · J’écris en portugais · Corriger en portugais · J’écris en néerlandais · Corriger en néerlandais
 
 <a id="brand-capitals"></a>
 

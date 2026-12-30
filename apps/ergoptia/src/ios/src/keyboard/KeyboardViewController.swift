@@ -74,6 +74,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
 	private var wishesDate: Date?
+	/// When a file of the languages last came or left.
+	private var filesDate: Date?
 	private var likely: [String: Float] = [:]
 	private var emojis: Emojis?
 
@@ -98,11 +100,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let started = ProcessInfo.processInfo.systemUptime
 		Memory.log("at start")
 		do {
-			var settings = try Store.settings(Store.catalog())
+			let catalog = try Store.catalog()
+			var settings = try Store.settings(catalog)
 			choices = try Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
-			words = try Store.words(settings)
+			// The names of the emojis may have come.
+			if filesDate != Store.filesDate { (filesDate, emojis) = (Store.filesDate, nil) }
+			words = try Store.words(settings, catalog)
 			let typist = Typist(
 				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
 				words: words, wraps: try Store.wraps(), target: target)
@@ -266,7 +271,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewWillAppear(_ animated: Bool) {
 		super.viewWillAppear(animated)
-		if (Store.settingsDate, Store.wishesDate) != (settingsDate, wishesDate) { load() }
+		if (Store.settingsDate, Store.wishesDate, Store.filesDate) != (settingsDate, wishesDate, filesDate) { load() }
 		start()
 		followSteps()
 		keepClip()

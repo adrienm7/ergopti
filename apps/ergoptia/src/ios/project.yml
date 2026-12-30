@@ -51,6 +51,9 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         AppGroup: ${APP_GROUP}
         UILaunchScreen: {}
+        # iOS wakes the application now and then for newer files of the languages (Languages.swift).
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: ['${APP_ID}.language-files']
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -68,6 +71,9 @@ targets:
       - path: ${APP_ROOT}/src/keyboard
       - path: ${APP_ROOT}/src/shared
       - path: ${APP_ROOT}/out/carried
+        type: folder
+      # The files of the languages of an offline application; empty in a light one.
+      - path: ${APP_ROOT}/out/language-files
         type: folder
     dependencies:
       - package: KeyboardCore

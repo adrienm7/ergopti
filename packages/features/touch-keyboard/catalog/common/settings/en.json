@@ -431,6 +431,21 @@
 		"word_en": {
 			"label": "I write in English"
 		},
+		"word_de": {
+			"label": "I write in German"
+		},
+		"word_es": {
+			"label": "I write in Spanish"
+		},
+		"word_it": {
+			"label": "I write in Italian"
+		},
+		"word_pt": {
+			"label": "I write in Portuguese"
+		},
+		"word_nl": {
+			"label": "I write in Dutch"
+		},
 		"bigSlide": {
 			"label": "Length of a slide",
 			"help": "On the keyboards of big keys, as a part of the height of a key"
@@ -863,6 +878,26 @@
 		},
 		"wordsFix_en": {
 			"label": "Correct in English",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_de": {
+			"label": "Correct in German",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_es": {
+			"label": "Correct in Spanish",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_it": {
+			"label": "Correct in Italian",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_pt": {
+			"label": "Correct in Portuguese",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_nl": {
+			"label": "Correct in Dutch",
 			"help": "Off, corrections are only offered"
 		},
 		"layersLocked": {

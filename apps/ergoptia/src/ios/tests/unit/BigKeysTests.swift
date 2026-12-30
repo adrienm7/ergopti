@@ -16,8 +16,7 @@ final class BigKeysTests: XCTestCase {
 	private var time = 0.0
 
 	private static func ids() throws -> [String] {
-		try FileManager.default.contentsOfDirectory(atPath: Fixtures.resources.appendingPathComponent("layouts").path)
-			.map { $0.replacingOccurrences(of: ".json", with: "") }.filter { try Fixtures.layout($0).big != nil }.sorted()
+		try Fixtures.layouts().filter { try Fixtures.layout($0).big != nil }.sorted()
 	}
 
 	private func model(_ id: String, _ field: Field, _ words: WordService? = nil, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {

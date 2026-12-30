@@ -70,7 +70,16 @@ struct SettingsPageView: View {
 	private func control(_ row: SettingsCatalog.Row) -> some View {
 		switch row.type {
 		case .switch:
-			Toggle(row.label, isOn: .init(get: { model.settings.flag(id(row)) }, set: { model.settings[id(row)] = .flag($0) }))
+			Toggle(isOn: .init(get: { model.settings.flag(id(row)) }, set: { model.settings[id(row)] = .flag($0) })) {
+				if let language = model.catalog.languages.first(where: { SettingsCatalog.writes($0) == row.id }) {
+					VStack(alignment: .leading) {
+						Text(row.label)
+						LanguageStatus(language: language)
+					}
+				} else {
+					Text(row.label)
+				}
+			}
 		case .choice:
 			// A menu cuts long names: those get a page, and the row shows the one chosen under its title, whole.
 			if (row.names ?? []).contains(where: { $0.count > SettingsPageView.longestInMenu }) {
@@ -137,6 +146,7 @@ struct SettingsPageView: View {
 			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
+		case "slot:freshWords": FreshWordsRow()
 		case "slot:stats": StatisticsRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}

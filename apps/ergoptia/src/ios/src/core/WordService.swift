@@ -36,14 +36,15 @@ public final class WordService {
 		/// - Parameters:
 		///   - languages: Those the keyboard has words of.
 		///   - phone: The languages of the phone, as iOS lists them: « en-GB ».
-		///   - text: Reads a file that the keyboard carries.
-		public init(_ settings: Settings, languages: [String], phone: [String], text: (String) throws -> String) throws {
+		///   - typing: The content of typing.json.
+		///   - refused: The words of a language never to write by itself, which came with it.
+		public init(_ settings: Settings, languages: [String], phone: [String], typing: String, refused: (String) throws -> String) throws {
 			countries = Dictionary(uniqueKeysWithValues: languages.map { ($0, Region.country(of: $0, settings, phone: phone)) })
 			unfixed = Set(languages.filter { !settings.flag("wordsFix_\($0)") })
 			if settings.flag("wordsMild") {
-				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
+				for language in languages { coarse[language] = try refused(language) }
 			}
-			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+			titles = try JSONDecoder().decode(Typing.self, from: Data(typing.utf8)).titles
 		}
 
 		/// What typing.json holds that this keyboard reads.

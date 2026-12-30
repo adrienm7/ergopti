@@ -112,6 +112,17 @@ function published(out, chosen) {
 const carriedName = (file) => file.replace(PACKED, `.${CARRIED_ENDING}`);
 
 /**
+ * The files an offline application carries, on both phones.
+ * @param {string} out The folder of the build, where makeTrial() put its own.
+ * @param {string} [trialKey] The public key it gave, for a build of the tests.
+ * @returns {Promise<Map<string, Buffer>>} Each file by its name, the signed list among them.
+ */
+async function taken(out, trialKey, env = process.env) {
+	const chosen = languages({ ...env, PHONE_DATA: OFFLINE });
+	return trialKey ? fromTrial(out, trialKey, chosen) : published(out, chosen);
+}
+
+/**
  * Prepares what an offline application carries, as its assets.
  * @param {string} out The folder of the build.
  * @param {string} [trialKey] The public key makeTrial() gave, for a build of the tests.
@@ -119,13 +130,14 @@ const carriedName = (file) => file.replace(PACKED, `.${CARRIED_ENDING}`);
  *   place in it.
  */
 async function prepare(out, trialKey, env = process.env) {
-	const chosen = languages({ ...env, PHONE_DATA: OFFLINE });
-	const taken = trialKey ? await fromTrial(out, trialKey, chosen) : published(out, chosen);
 	const root = path.join(out, 'carried');
 	fs.rmSync(root, { recursive: true, force: true });
 	fs.mkdirSync(path.join(root, 'assets', FOLDER), { recursive: true });
 	const files = new Map(
-		[...taken].map(([name, bytes]) => [`assets/${FOLDER}/${carriedName(name)}`, bytes])
+		[...(await taken(out, trialKey, env))].map(([name, bytes]) => [
+			`assets/${FOLDER}/${carriedName(name)}`,
+			bytes
+		])
 	);
 	for (const [place, bytes] of files) fs.writeFileSync(path.join(root, place), bytes);
 	return { root, files };
@@ -163,5 +175,5 @@ function checkPacked(light, offline, files) {
 
 module.exports = Object.freeze({
 	...{ ENDINGS, FOLDER, OFFLINE, TRIAL_KEY, VARIANTS },
-	...{ carriedName, checkPacked, languages, makeTrial, prepare, refuse, variant }
+	...{ carriedName, checkPacked, languages, makeTrial, prepare, refuse, taken, variant }
 });

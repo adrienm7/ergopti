@@ -4,7 +4,7 @@
  * DESCRIPTION:
  * Says what is wrong with an .ipa made for someone to sign themselves: it must
  * hold the app and its keyboard for a real device, the data the keyboard reads,
- * and nothing else.
+ * the files of the languages when it is offline, and nothing else.
  *
  * FEATURES & RATIONALE:
  * 1. The tools that sign with a free account (AltStore, SideStore) ask Apple for
@@ -12,6 +12,8 @@
  *    the keyboard would share no folder, and nobody would be told.
  * 2. It reads the files itself, so that a package a Mac built is checked on any
  *    system.
+ * 3. Everything beside the programs is compared with what the build wrote, byte for
+ *    byte: a model, which is always a download of its own, has no place here.
  *
  * USAGE: node check-ipa.mjs <file.ipa>   (after make-resources.mjs)
  * ==============================================================================
@@ -28,8 +30,10 @@ import { ICON } from './make-icon.mjs';
 
 const APP = 'Payload/App.app/';
 const KEYBOARD = `${APP}PlugIns/Keyboard.appex/`;
-/** What the keyboard carries, as make-resources.mjs wrote it. */
-export const CARRIED = path.join(repoPaths.abs('ergoptia.ios'), 'out', 'carried');
+/** What make-resources.mjs and language-files.mjs write, and of it what the keyboard carries; the second is empty in a light one. */
+const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
+const CARRIED = 'carried';
+const DATA = [CARRIED, 'language-files'];
 
 /** What a bundle may hold beside its program and its data; the rest is a leftover of the build or of the tests. */
 const USUAL =
@@ -122,10 +126,10 @@ function filesOf(folder) {
 /**
  * Says what is wrong with a package.
  * @param {string} file The .ipa.
- * @param {string} carried The folder of the data the keyboard must hold.
+ * @param {string} out The folder of the build, which holds the folders of the data the keyboard must hold.
  * @returns {Promise<string[]>} One line for each fault, none when it is right.
  */
-export async function faultsOf(file, carried) {
+export async function faultsOf(file, out) {
 	const faults = [];
 	const expect = (isTrue, fault) => isTrue || faults.push(fault);
 	const { files } = await unzipper.Open.file(file);
@@ -182,14 +186,14 @@ export async function faultsOf(file, carried) {
 			if (name.startsWith(folder) && USUAL.test(name.slice(folder.length))) left.delete(name);
 	}
 
-	const data = filesOf(carried);
-	expect(data.length > 0, `${carried}: no data to compare`);
-	for (const name of data) {
-		const entry = entries.get(`${KEYBOARD}carried/${name}`);
-		const isSame =
-			entry && (await entry.buffer()).equals(fs.readFileSync(path.join(carried, name)));
-		expect(isSame, `carried/${name}: ${entry ? 'not as the build wrote it' : 'missing'}`);
-		left.delete(`${KEYBOARD}carried/${name}`);
+	expect(filesOf(path.join(out, CARRIED)).length > 0, `${out}: no data to compare`);
+	for (const name of DATA.flatMap((folder) =>
+		filesOf(path.join(out, folder)).map((file) => `${folder}/${file}`)
+	)) {
+		const entry = entries.get(`${KEYBOARD}${name}`);
+		const isSame = entry && (await entry.buffer()).equals(fs.readFileSync(path.join(out, name)));
+		expect(isSame, `${name}: ${entry ? 'not as the build wrote it' : 'missing'}`);
+		left.delete(`${KEYBOARD}${name}`);
 	}
 	for (const name of left) faults.push(`${name}: has no place here`);
 	return faults;
@@ -198,7 +202,7 @@ export async function faultsOf(file, carried) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 	const [file] = process.argv.slice(2);
 	if (!file) throw new Error('usage: check-ipa.mjs <file.ipa>');
-	const faults = await faultsOf(file, CARRIED);
+	const faults = await faultsOf(file, OUT);
 	for (const fault of faults) console.error(fault);
 	if (faults.length > 0) process.exitCode = 1;
 	else console.log(`${path.basename(file)}: the app, its keyboard and its data, nothing else.`);

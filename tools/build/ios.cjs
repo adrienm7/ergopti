@@ -8,11 +8,15 @@
  * package.json and the workflows name none of its files.
  *
  * USAGE:
- *   node {tools.build}/ios.cjs prepare            writes the resources, and on a Mac the project
+ *   node {tools.build}/ios.cjs prepare [--test-key]
+ *                                                 writes the resources, and on a Mac the project
  *   node {tools.build}/ios.cjs unit               writes the resources, runs the tests that need no screen
- *   node {tools.build}/ios.cjs ipa [variant]      builds the app for a device, for anyone to sign (Mac only)
+ *   node {tools.build}/ios.cjs ipa                builds the light app for a device, for anyone to sign (Mac only)
+ *   node {tools.build}/ios.cjs ipa offline        makes the offline one of that same build
  *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
  *   node {tools.build}/ios.cjs simulator [type]…  builds the app and types with it (Mac only)
+ * PHONE_DATA=offline before « prepare » gives the simulator every language too; the files that --test-key makes are
+ * signed with a throwaway key, and no package is made of them.
  * ==============================================================================
  */
 
@@ -34,11 +38,11 @@ function run(program, args) {
 const tool = (name, args = []) => run(process.execPath, [path.join(APP, 'tools', name), ...args]);
 
 const [command, ...args] = process.argv.slice(2);
-if (command === 'prepare' && args.length === 0) {
-	tool('make-resources.mjs');
+if (command === 'prepare' && args.every((arg) => arg === '--test-key') && args.length <= 1) {
+	tool('make-resources.mjs', args);
 	if (process.platform === 'darwin') tool('make-project.mjs');
 } else if (command === 'unit' && args.length === 0) {
-	tool('make-resources.mjs');
+	tool('make-resources.mjs', ['--test-key']);
 	const scratch = path.join(APP, 'out', 'core');
 	// Optimized: every layout and every hotstring case then take seconds, not minutes.
 	// A read past the end of the data ends the tests, as it ends the keyboard.
@@ -50,5 +54,5 @@ else if (command === 'check-ipa' && args.length === 1) tool('check-ipa.mjs', arg
 else if (command === 'simulator') tool('run-simulator.mjs', args);
 else
 	throw new Error(
-		'usage: ios.cjs prepare | unit | ipa [variant] | check-ipa <file> | simulator [device type]…'
+		'usage: ios.cjs prepare [--test-key] | unit | ipa [variant] | check-ipa <file> | simulator [device type]…'
 	);

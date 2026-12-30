@@ -4,8 +4,9 @@
 # without a screen for every change that reaches it. Building the app and typing
 # with it holds a scarce Mac for a quarter of an hour: it runs when the pushed
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
-# does not follow, runs both. By hand too, and alone, it makes the package anyone
-# signs with their own free Apple account. No account and no secret is read.
+# does not follow, runs both. By hand too, and alone, it makes the two packages
+# anyone signs with their own free Apple account: the light one, and the offline one
+# with every language inside. No account and no secret is read.
 
 name: iOS keyboard
 
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; ipa: the package to sign oneself'
+        description: 'simulator: build and type; ipa: the packages to sign oneself'
         type: choice
         options: ['simulator', 'ipa']
         default: 'simulator'
@@ -70,8 +71,11 @@ jobs:
       - name: Install XcodeGen
         uses: ./.github/actions/install-xcodegen
 
+      # With every language inside, made here: its tests need neither the network nor a publication.
       - name: Write the resources and the project
-        run: npm run build:ios
+        env:
+          PHONE_DATA: offline
+        run: npm run build:ios -- --test-key
 
       - name: Build the app and type with it
         run: npm run test:ios-simulator
@@ -88,7 +92,7 @@ jobs:
           retention-days: 7
 
   ipa:
-    name: Build the package to sign oneself
+    name: Build the packages to sign oneself
     if: inputs.what == 'ipa'
     runs-on: macos-26
     timeout-minutes: 40
@@ -109,19 +113,34 @@ jobs:
       - name: Write the resources and the project
         run: npm run build:ios
 
-      - name: Build, pack and check
+      - name: Build, pack and check the light one
         run: npm run build:ios-ipa
 
-      - name: Keep the package and its digest
+      # The same build with the files of every language inside. It is made of the published files
+      # (publish-language-files.yml): until they exist, or when they cannot be downloaded, the
+      # light one is kept alone.
+      - name: Pack and check the offline one
+        id: offline
+        continue-on-error: true
+        run: npm run build:ios-ipa -- offline
+
+      - name: Say that there is no offline one
+        if: steps.offline.outcome == 'failure'
+        run: |
+          echo '::warning title=No offline iOS package::Its step failed, see above. The light one is there.'
+
+      - name: Keep the packages and their digests
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: apps/*/src/ios/out/ipa/
+          path: |
+            apps/*/src/ios/out/ipa/
+            !apps/*/src/ios/out/ipa/REFUSED-*
           if-no-files-found: error
           retention-days: 30
 
       - name: Keep a refused package, to read why
-        if: failure()
+        if: failure() || steps.offline.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa-REFUSED

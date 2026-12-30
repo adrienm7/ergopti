@@ -132,6 +132,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let name: String
 		public let hint: String
 		public let on: Bool
+		/// The language it comes with; nil for one the application carries.
+		public let language: String?
 	}
 
 	/// A color to try as the accent.
@@ -164,6 +166,17 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public let rows: [RowKeys.Model]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
+
+	/// What begins the names of the switches of the languages.
+	private static let writes = "word_"
+
+	/// The languages the user may write, in the order of their switches.
+	public var languages: [String] {
+		pages.flatMap(\.rows).filter { $0.id.hasPrefix(SettingsCatalog.writes) }.map { String($0.id.dropFirst(SettingsCatalog.writes.count)) }
+	}
+
+	/// The name of the switch of a language.
+	public static func writes(_ language: String) -> String { writes + language }
 }
 
 /// The three ways to show the keyboard, each with sizes of its own: a narrow screen, then two for a wide one. Their
@@ -428,6 +441,16 @@ public struct Settings: Sendable {
 
 	/// Whether a hotstring family is on.
 	public func isOn(_ family: SettingsCatalog.Family) -> Bool { saved.families[family.id] ?? family.on }
+
+	/// The languages the user writes.
+	public func written(_ catalog: SettingsCatalog) -> [String] { catalog.languages.filter { flag(SettingsCatalog.writes($0)) } }
+
+	/// Chooses the languages of who never chose any: English, which every phone meets, and those of the phone.
+	/// - Parameter phone: The languages of the phone, as iOS lists them: « en-GB ».
+	public mutating func start(_ catalog: SettingsCatalog, phone: [String]) {
+		let spoken = Set(phone.compactMap { Locale(identifier: $0).language.languageCode?.identifier } + ["en"])
+		for language in catalog.languages { self[SettingsCatalog.writes(language)] = .flag(spoken.contains(language)) }
+	}
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 

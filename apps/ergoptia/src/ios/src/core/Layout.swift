@@ -6,7 +6,7 @@ import Foundation
 public struct KeyboardDataError: Error, CustomStringConvertible {
 	public let description: String
 
-	init(_ description: String) { self.description = description }
+	public init(_ description: String) { self.description = description }
 }
 
 /// One file of the layout library: four levels per physical key, and the dead
@@ -51,8 +51,9 @@ public struct Layout: Sendable {
 	/// Whether a key other than Space writes something with AltGr.
 	public private(set) var hasAltgr: Bool
 
-	public init(id: String, json: Data) throws {
-		let file = try JSONDecoder().decode(File.self, from: json)
+	public init(id: String, json: Data) throws { self.init(id: id, try JSONDecoder().decode(File.self, from: json)) }
+
+	private init(id: String, _ file: File) {
 		self.id = id
 		name = file.name
 		rows = file.rows.mapValues { values in (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil } }
@@ -60,6 +61,64 @@ public struct Layout: Sendable {
 		big = file.board
 		layers = Set(file.dead.filter { name, table in Layout.isLayer(name, table) }.keys)
 		hasAltgr = rows.contains { $0.key != Layout.space && $0.value[Level.altgr.rawValue] != nil }
+	}
+
+	// ======= Packed =======
+
+	/// What stands between the values, the lists and the parts of a packed layout, and for a value that is missing (layout-pack.mjs).
+	private static let (nothing, part, list, separator) = ("\u{1C}", UInt8(0x1D), UInt8(0x1E), UInt8(0x1F))
+	private static let (newLine, tab) = (UInt8(ascii: "\n"), UInt8(ascii: "\t"))
+	/// A last part, which few have: made for a keyboard without a key after the left Shift, which no phone has.
+	private static let ansi = "ansi"
+
+	/// A layout among others, « id, tab, layout » to a line; nil when it is not there.
+	/// - Parameters:
+	///   - other: The one to read in its place, while it is still to come.
+	///   - lines: The file of them all, which iOS maps: only the line sought is read as a text.
+	public init?(id: String, as other: String? = nil, among lines: Data) throws {
+		guard let line = Layout.line(other ?? id, lines) else { return nil }
+		// A board of big keys is JSON: it holds the places of its keys.
+		if line.first == UInt8(ascii: "{") {
+			try self.init(id: id, json: Data(line))
+			return
+		}
+		func texts(_ list: Data) -> [String?] {
+			list.split(separator: Layout.separator, omittingEmptySubsequences: false).map { String(decoding: $0, as: UTF8.self) }
+				.map { $0 == Layout.nothing ? nil : $0 }
+		}
+		func lists(_ part: Data) -> [[String?]] { part.split(separator: Layout.list).map { texts($0) } }
+		let parts = line.split(separator: Layout.part, omittingEmptySubsequences: false)
+		guard parts.count == 4 || (parts.count == 5 && String(decoding: parts[4], as: UTF8.self) == Layout.ansi) else {
+			throw KeyboardDataError("layout \(id): these are not the parts of a layout")
+		}
+		func named<Value>(_ lists: [[String?]], _ value: ([String?]) throws -> Value) throws -> [String: Value] {
+			try lists.reduce(into: [:]) { all, list in
+				guard let name = list.first ?? nil else { throw KeyboardDataError("layout \(id): a list without a name") }
+				all[name] = try value(Array(list.dropFirst()))
+			}
+		}
+		self.init(id: id, File(
+			name: String(decoding: parts[0], as: UTF8.self),
+			rows: try named(lists(parts[2])) { $0 },
+			dead: try named(lists(parts[3])) { pairs in
+				guard pairs.count.isMultiple(of: 2), !pairs.contains(nil) else { throw KeyboardDataError("layout \(id): a sign without its result") }
+				let pairs = pairs.compactMap { $0 }
+				return Dictionary(stride(from: 0, to: pairs.count, by: 2).map { (pairs[$0], pairs[$0 + 1]) }, uniquingKeysWith: { $1 })
+			},
+			board: nil))
+	}
+
+	/// What follows a name at the start of a line.
+	private static func line(_ id: String, _ lines: Data) -> Data? {
+		let start = Data(id.utf8) + [tab]
+		var from = lines.startIndex
+		while let found = lines.range(of: start, in: from..<lines.endIndex) {
+			if found.lowerBound == lines.startIndex || lines[found.lowerBound - 1] == newLine {
+				return lines[found.upperBound...].prefix { $0 != newLine }
+			}
+			from = found.upperBound
+		}
+		return nil
 	}
 
 	/// The keys the user changed in a layout: what each gives, level by level.

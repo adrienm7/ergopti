@@ -133,11 +133,30 @@ function checkPackageJob() {
 	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
-	assert.ok(jobs.ipa.steps.some(({ run }) => run === 'npm run build:ios-ipa'));
+	// The light one first: what the offline one needs may not be published yet, or not come.
+	const runs = jobs.ipa.steps.filter(({ run }) => run?.includes('build:ios-ipa'));
+	assert.deepEqual(
+		runs.map((step) => [step.run, step['continue-on-error']]),
+		[
+			['npm run build:ios-ipa', undefined],
+			['npm run build:ios-ipa -- offline', true]
+		]
+	);
+	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
+	assert.equal(trial.run, 'npm run build:ios -- --test-key');
+	assert.deepEqual(trial.env, { PHONE_DATA: 'offline' }, 'its tests type words');
 	const kept = jobs.ipa.steps.filter(({ uses }) => uses?.startsWith('actions/upload-artifact@'));
 	const [right, refused] = kept.map((step) => ({ name: step.with.name, if: step.if }));
+	assert.match(
+		kept[0].with.path,
+		/^!.*REFUSED-\*$/m,
+		'a refused one is never among the right ones'
+	);
 	assert.deepEqual(right, { name: 'ios-ipa', if: undefined });
-	assert.deepEqual(refused, { name: 'ios-ipa-REFUSED', if: 'failure()' });
+	assert.deepEqual(refused, {
+		name: 'ios-ipa-REFUSED',
+		if: "failure() || steps.offline.outcome == 'failure'"
+	});
 }
 
 /** Each run of the workflow gives the app a number of its own, which the check then asks for. */
@@ -160,7 +179,11 @@ function checkBuildNumber() {
 
 const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
-const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
+/** A file of the data of every application, and one of the languages of an offline one. */
+const DATA = 'carried/words/charset.txt';
+const WORDS = 'language-files/words.fr.1.0123456789abcdef.gz';
+/** What nobody may slip in: a model is always a download of its own. */
+const MODELS = ['language-files/model.gguf', 'carried/model.task', 'model.mlmodelc/weights'];
 /** What Apple's strip adds to a program that kept no local symbol. */
 const STRIPPED = { name: 'radr://5614542', type: 0x3c };
 const KEYBOARD_POINT = 'com.apple.keyboard-service';
@@ -204,7 +227,7 @@ function rightPackage(names, icon) {
 			'Keyboard',
 			extensionAt(KEYBOARD_POINT)
 		),
-		[WORDS]: { data: Buffer.from('mots') }
+		[`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('abc') }
 	};
 	return { files, code, info };
 }
@@ -241,8 +264,9 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
-		[{ [WORDS]: null }, /fr\.words: missing$/],
-		[{ [WORDS]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
+		[{ [`${IPA_KEYBOARD}/${DATA}`]: null }, /charset\.txt: missing$/],
+		[{ [`${IPA_KEYBOARD}/${DATA}`]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
+		...MODELS.map((name) => [{ [`${IPA_KEYBOARD}/${name}`]: { data } }, /has no place here$/]),
 		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
 	];
 }
@@ -255,15 +279,19 @@ async function checkPackage() {
 	const { ICON } = await tool('make-icon.mjs');
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
 	try {
-		const carried = path.join(folder, 'carried');
-		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
-		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
+		const out = path.join(folder, 'out');
+		const write = (name, text) => {
+			fs.mkdirSync(path.dirname(path.join(out, name)), { recursive: true });
+			fs.writeFileSync(path.join(out, name), text);
+		};
+		write(DATA, 'abc');
+		fs.mkdirSync(path.join(out, path.dirname(WORDS)));
 		const right = rightPackage(names, ICON);
 		const faults = (change) => {
 			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
 			const file = path.join(folder, 'App.ipa');
 			fs.writeFileSync(file, pack(new Map(files)));
-			return faultsOf(file, carried);
+			return faultsOf(file, out);
 		};
 		assert.deepEqual(await faults({}), []);
 		for (const [change, fault] of brokenPackages(names, right)) {
@@ -271,6 +299,12 @@ async function checkPackage() {
 			const isSaid = said.some((line) => fault.test(line));
 			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
 		}
+		const offline = (text) => ({ [`${IPA_KEYBOARD}/${WORDS}`]: { data: Buffer.from(text) } });
+		assert.match(String(await faults(offline('mots'))), /has no place here$/, 'a light one');
+		write(WORDS, 'mots');
+		assert.deepEqual(await faults(offline('mots')), [], 'an offline one');
+		assert.match(String(await faults({})), /: missing$/);
+		assert.match(String(await faults(offline('maux'))), /not as the build wrote it$/);
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}

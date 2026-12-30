@@ -162,8 +162,8 @@
 			"systems": [
 				"ios"
 			],
-			"en": "The keyboard never uses the Internet.",
-			"fr": "Le clavier n’utilise jamais Internet."
+			"en": "The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.",
+			"fr": "Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub."
 		},
 		{
 			"id": "internet",
@@ -6351,8 +6351,8 @@
 					"reason": null,
 					"see": null,
 					"note": {
-						"en": "French and English only.",
-						"fr": "En français et en anglais seulement."
+						"en": "In seven languages.",
+						"fr": "En sept langues."
 					}
 				}
 			},
@@ -6404,7 +6404,8 @@
 						"fr": "Mettre à jour les mots automatiquement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6460,16 +6461,6 @@
 					]
 				},
 				{
-					"id": "word_en",
-					"name": {
-						"en": "I write in English",
-						"fr": "J’écris en anglais"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
 					"id": "wordsFix_fr",
 					"name": {
 						"en": "Correct in French",
@@ -6480,10 +6471,120 @@
 					]
 				},
 				{
+					"id": "word_en",
+					"name": {
+						"en": "I write in English",
+						"fr": "J’écris en anglais"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
 					"id": "wordsFix_en",
 					"name": {
 						"en": "Correct in English",
 						"fr": "Corriger en anglais"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "word_de",
+					"name": {
+						"en": "I write in German",
+						"fr": "J’écris en allemand"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_de",
+					"name": {
+						"en": "Correct in German",
+						"fr": "Corriger en allemand"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "word_es",
+					"name": {
+						"en": "I write in Spanish",
+						"fr": "J’écris en espagnol"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_es",
+					"name": {
+						"en": "Correct in Spanish",
+						"fr": "Corriger en espagnol"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "word_it",
+					"name": {
+						"en": "I write in Italian",
+						"fr": "J’écris en italien"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_it",
+					"name": {
+						"en": "Correct in Italian",
+						"fr": "Corriger en italien"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "word_pt",
+					"name": {
+						"en": "I write in Portuguese",
+						"fr": "J’écris en portugais"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_pt",
+					"name": {
+						"en": "Correct in Portuguese",
+						"fr": "Corriger en portugais"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "word_nl",
+					"name": {
+						"en": "I write in Dutch",
+						"fr": "J’écris en néerlandais"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_nl",
+					"name": {
+						"en": "Correct in Dutch",
+						"fr": "Corriger en néerlandais"
 					},
 					"systems": [
 						"ios"

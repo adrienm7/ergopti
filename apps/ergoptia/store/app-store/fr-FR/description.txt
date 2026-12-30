@@ -25,10 +25,9 @@ TAPER
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
-• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
+• Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
 • Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
-• Un bouton qui laisse le texte tranquille : Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.
 
 STATISTIQUES
 • Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
@@ -45,4 +44,4 @@ VIE PRIVÉE
 • Aucune publicité.
 • Aucun abonnement.
 • Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-• Le clavier n’utilise jamais Internet.
+• Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub.
