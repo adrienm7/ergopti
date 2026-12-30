@@ -32,6 +32,9 @@ const LEDGER_FILE = path.join(__dirname, '..', LEDGER_NAME);
 const RED = new Set(['fail', 'abort']);
 // Names the result of a file whose process ended before listing its tests.
 const WHOLE_FILE = '(whole file)';
+// Names what a process did wrong once each of its tests had a result.
+const END_OF_PROCESS = '(end of the process)';
+const OF_A_PROCESS = [WHOLE_FILE, END_OF_PROCESS];
 
 /**
  * Reads the ledger, which groups its files by folder.
@@ -90,6 +93,23 @@ function identity(test) {
 }
 
 /**
+ * Whether a second run says that a suspect of the first one is none: it ran the
+ * test and did not find it so again. A run that did not load, that its budget cut
+ * short or that never reached the test proves nothing.
+ * @param {object|null} again Report of the second run.
+ * @param {'unlisted'|'stale'} kind What the test is suspected of.
+ * @param {{file: string, test: string}} test The suspect.
+ * @returns {boolean}
+ */
+function isCleared(again, kind, test) {
+	if (again === null || again.notRun.includes(test.file)) return false;
+	if (again[kind].some((other) => identity(other) === identity(test))) return false;
+	const settled = again.tests.filter(({ file, status }) => file === test.file && status !== 'skip');
+	// Another process has no test of that name: the tests of the file answer for it.
+	return settled.some((other) => OF_A_PROCESS.includes(test.test) || other.test === test.test);
+}
+
+/**
  * Splits a red report into what the change introduced and what it did not:
  * each red is re-run, then looked up on the base of the change. A stale ledger
  * entry blocks once a second run passes too, since only this checkout holds
@@ -115,10 +135,8 @@ function classifyRed(report, { retry, baseline }) {
 	const filesOf = (tests) => [...new Set(tests.map((test) => test.file))];
 	const suspects = [...report.unlisted, ...report.stale];
 	const again = retry(filesOf(suspects));
-	const repeats = (kind) => (test) =>
-		again === null || again[kind].some((other) => identity(other) === identity(test));
-	const red = report.unlisted.filter(repeats('unlisted'));
-	const stale = report.stale.filter(repeats('stale'));
+	const red = report.unlisted.filter((test) => !isCleared(again, 'unlisted', test));
+	const stale = report.stale.filter((test) => !isCleared(again, 'stale', test));
 	verdict.passedAlone = suspects
 		.filter((test) => !red.includes(test) && !stale.includes(test))
 		.map(identity);
@@ -156,4 +174,4 @@ function print(tests, notRun, { unlisted, listed, stale }, seconds) {
 	return unlisted.length + stale.length > 0 ? 1 : 0;
 }
 
-module.exports = { RESIDUE, WHOLE_FILE, read, judge, classifyRed, print };
+module.exports = { RESIDUE, WHOLE_FILE, END_OF_PROCESS, read, judge, classifyRed, print };
