@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Magic Key Rules (macOS)
 --- DESCRIPTION:
---- The macOS side of the shared magic key rules (_shared/hotstrings/engine/magic_key_rules.lua,
---- data in _shared/hotstrings/data/magic_key.json): the layout default of
+--- The macOS side of the shared magic key rules (common/hotstrings/engine/magic_key_rules.lua,
+--- data in common/hotstrings/data/magic_key.json): the layout default of
 --- `hotstrings.trigger_char` and the « ★ (ù) » display every macOS surface shows.
 ---
 --- FEATURES & RATIONALE:
@@ -40,7 +40,7 @@ local _registry = nil
 
 --- Reads one bundled shared data file. Read directly, as other bundled data
 --- is: these files ship with the driver and are never user configuration.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table parsed
 local function read_json(relative)
 	local parsed, detail = JsonCodec.decode_file(Paths.shared(relative))

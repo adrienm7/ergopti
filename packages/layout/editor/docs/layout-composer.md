@@ -190,7 +190,7 @@ sends (bounds, schema, name, map set) and never trust it.
 
 ### Hosts
 
-The editor window (`_shared/ui/layout_editor_window`) is the composer's only
+The editor window (`common/ui/layout_editor_window`) is the composer's only
 page on the three drivers; what differs per OS comes from the host as data,
 never from a test of the platform in the page. On Windows the WebView2
 controller is parented to a placeholder control, which every Size handler
@@ -204,11 +204,11 @@ grows to the window through `WebView_FitToWindow` before filling it
   `layout_rows_policy.*`): they narrow an emulation row by row between the
   Ergopti layers and the OS layout. They stay as they are; they cannot take one
   level from another layout, which is the point of the composer.
-- **Layer editor** (`_shared/ui/layer_editor`): edits the _navigation_ layer
+- **Layer editor** (`common/ui/layer_editor`): edits the _navigation_ layer
   (what a held key does), a different thing; the composer reuses its page
   mechanics (host bridge, legends from the active layout, locale files) and
   nothing of its data.
-- **Layout manager** (`_shared/ui/layout_manager`): installs and selects
+- **Layout manager** (`common/ui/layout_manager`): installs and selects
   registry layouts; the composer reads the same bundled and installed files as
   sources, and selecting the composition goes through the same
   `emulated_layout` write.
@@ -220,7 +220,7 @@ grows to the window through `WebView_FitToWindow` before filling it
   against the source layout, mixed compositions, dead-key composition across
   sources, overrides, shortcuts, validation, and a round trip of every
   serialized composition through the reader.
-- Per driver, all replaying the shared corpus: Windows AHK (`test_layout_composer_host.ahk`), the shared Lua contract (`_shared/tests/lua/layouts/composer_contract.lua`) run by the macOS and Linux registry tests, and the converter test `test_composer_corpus.py` (WSL, `python3 -m unittest`). The Linux driver converts in Lua (`packages/layout/layouts/src/common/engine/composer/xkb_converter.lua`); `tools/test/test-keylayout-canonical-parity.cjs` requires its XKB and XCompose to equal the Python converter's on the composer corpus layout and every registry layout.
+- Per driver, all replaying the shared corpus: Windows AHK (`test_layout_composer_host.ahk`), the shared Lua contract (`common/tests/lua/layouts/composer_contract.lua`) run by the macOS and Linux registry tests, and the converter test `test_composer_corpus.py` (WSL, `python3 -m unittest`). The Linux driver converts in Lua (`packages/layout/layouts/src/common/engine/composer/xkb_converter.lua`); `tools/test/test-keylayout-canonical-parity.cjs` requires its XKB and XCompose to equal the Python converter's on the composer corpus layout and every registry layout.
 
 ## The Debug check
 
@@ -246,7 +246,7 @@ record (`check=composer verdict=... steps=N id=state:value ...`, values from a
 closed grammar, never a path or a name) and a window with a « Copy report »
 button. The steps live in `windows/layouts/ui/layout_manager/composer_check.ahk` on
 Windows and in `packages/layout/layouts/src/common/engine/composer/check_core.lua` on macOS and Linux
-(`_shared/tests/lua/layouts/composer_check_contract.lua` replays them over each
+(`common/tests/lua/layouts/composer_check_contract.lua` replays them over each
 registry).
 
 ## What needs a person

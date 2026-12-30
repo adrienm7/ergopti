@@ -19,7 +19,7 @@ function actualLuaPublications(empty = false, applicationName) {
 		cwd: path.join(root, 'macos'),
 		encoding: 'utf8',
 		input: `
-package.path=package.path..';../_shared/?.lua;../_shared/?/init.lua;./?.lua;./?/init.lua'
+package.path=package.path..';../common/?.lua;../common/?/init.lua;./?.lua;./?/init.lua'
 local json=require('core.text.engine.json')
 local empty=${empty ? 'true' : 'false'}
 local application_name=${applicationName === undefined ? 'nil' : JSON.stringify(applicationName)}
@@ -104,7 +104,7 @@ function actualLuaFallback() {
 		cwd: path.join(root, 'macos'),
 		encoding: 'utf8',
 		input: `
-package.path=package.path..';../_shared/?.lua;../_shared/?/init.lua;./?.lua;./?/init.lua'
+package.path=package.path..';../common/?.lua;../common/?/init.lua;./?.lua;./?/init.lua'
 local json=require('core.text.engine.json')
 local now=0
 local timers,evaluations,publications={},{},{}

@@ -4,10 +4,10 @@
  * MODULE: Locale Display-Order Single-Source Guard
  * DESCRIPTION:
  * Verifies that the language-menu display order is single-sourced from
- * _shared/core/i18n/data/locale_order.json and can never desync across the surfaces that
+ * common/core/i18n/data/locale_order.json and can never desync across the surfaces that
  * list locales:
  *   - The order array covers EXACTLY the locale JSON files shipped in
- *     _shared/core/i18n/data/locales/ (no missing, no extra, no duplicates) — so adding
+ *     common/core/i18n/data/locales/ (no missing, no extra, no duplicates) — so adding
  *     or removing a locale forces a matching order edit.
  *   - The macOS locale table (macos/_generated/locale_table.lua) is emitted in
  *     that order. It used to be hand-written in infra/i18n.lua, with the native
@@ -32,7 +32,7 @@ const p = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = p.resolve(__dirname, '..', '..');
-const SHARED = p.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = p.join(ROOT, 'apps/ergoptia/src/common');
 const ORDER_PATH = p.join(SHARED, 'core/i18n/data/locale_order.json');
 const LOCALES_DIR = p.join(SHARED, 'core/i18n/data/locales');
 

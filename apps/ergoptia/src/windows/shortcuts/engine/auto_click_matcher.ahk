@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Auto-Click Template Matcher (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher the
+; Port of common/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher the
 ; macOS and Linux drivers share for the anti-sleep auto-clicker (Ctrl+M,
 ; sg_actions.activity_simulation): a library button image is searched for in a
 ; grayscale capture of the foreground window.
@@ -24,7 +24,7 @@
 ; 4. An image is an object { Width, Height, Pixels }, Pixels a row-major Array
 ;    of gray integers 0 to 255, index 1 at the top-left corner.
 ;
-; Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json,
+; Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json,
 ; which tests/unit/shortcuts/engine/test_auto_click_matcher.ahk replays.
 ; ==============================================================================
 
@@ -374,7 +374,7 @@ _AutoClickPhaseVariants(Image, Levels, MinW, MinH) {
 
 ; Finds the best match of one template in an image, across scales.
 ; @param Options {Map} threshold, scales, display_scales, coarse_min_px, coarse_margin and
-;   coarse_candidates, as in _shared/shortcuts/data/auto_click_defaults.json, and
+;   coarse_candidates, as in common/shortcuts/data/auto_click_defaults.json, and
 ;   optionally capture_scale and display_scale: a template captured at one known
 ;   display scale is tried at the exact ratio only, else at each fixed scale.
 ; @param Reason {VarRef} Set to "template_uniform" when the template cannot match.

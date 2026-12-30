@@ -5,8 +5,8 @@
  * MODULE: Shared Open-Target Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the copy_selected_path action,
- * _shared/tests/corpus/shortcuts/open_target_vectors.json, pins the two ports
- * of its rule together (_shared/shortcuts/engine for macOS and Linux,
+ * common/tests/corpus/shortcuts/open_target_vectors.json, pins the two ports
+ * of its rule together (common/shortcuts/engine for macOS and Linux,
  * windows/shortcuts/engine/open_target.ahk for Windows) and checks that every driver
  * suite replays it.
  *
@@ -29,12 +29,12 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath('_shared', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
-const LUA = appPath('_shared', 'shortcuts', 'engine', 'open_target.lua');
+const CORPUS = appPath('common', 'tests', 'corpus', 'shortcuts', 'open_target_vectors.json');
+const LUA = appPath('common', 'shortcuts', 'engine', 'open_target.lua');
 const AHK = appPath('windows', 'shortcuts', 'engine', 'open_target.ahk');
-const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
-const ACTIONS = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const ACTIONS = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 const KINDS = ['url', 'path', 'registry', 'search', 'file_name', 'unsupported', 'empty'];
 const REPORT_KEYS = [
@@ -239,7 +239,7 @@ const CONSUMERS = [
 	},
 	{
 		file: 'linux/tests/unit/shortcuts/actions/test_open_selection.lua',
-		path: '_shared/tests/corpus/shortcuts/open_target_vectors.json'
+		path: 'common/tests/corpus/shortcuts/open_target_vectors.json'
 	},
 	{
 		file: 'windows/tests/unit/shortcuts/engine/test_open_target_vectors.ahk',

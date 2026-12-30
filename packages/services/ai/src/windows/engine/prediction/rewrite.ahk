@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Rewrite Request Helpers (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/prediction/rewrite.lua. A "rewrite" prompt asks the
+; AutoHotkey port of common/ai/engine/prediction/rewrite.lua. A "rewrite" prompt asks the
 ; model to rewrite the sentence being typed (expand abbreviations, fix spelling,
 ; punctuation and typography) instead of predicting the next words.
 ;
@@ -24,7 +24,7 @@
 ; unit can never be mistaken for one. Lengths that reach the user (the token
 ; budget, the Backspace count) are counted in codepoints, like the Lua module.
 ;
-; Pinned with the Lua module by _shared/tests/corpus/llm/rewrite_vectors.json.
+; Pinned with the Lua module by common/tests/corpus/llm/rewrite_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

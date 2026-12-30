@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Screen Reading Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/vision_vectors.json through the shared
---- screen-reading helpers (_shared/ai/engine/prediction/vision.lua), which macOS and Linux
+--- Replays common/tests/corpus/llm/vision_vectors.json through the shared
+--- screen-reading helpers (common/ai/engine/prediction/vision.lua), which macOS and Linux
 --- use and the AutoHotkey port replays too: the binding parameter, the vision
 --- model it resolves to, each API dialect's request body and the answer reading.
 ---

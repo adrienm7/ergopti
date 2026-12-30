@@ -38,9 +38,9 @@ const constants = read(
 const LAUNCHER = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift';
 const launcher = read(LAUNCHER);
 // The Swift constant reads the generated Identifiers enum (PAR-83); resolve it
-// through the one declaration, _shared/core/text/data/identifiers.json.
+// through the one declaration, common/core/text/data/identifiers.json.
 const { bundle_ids: bundleIds } = JSON.parse(
-	read('apps/ergoptia/src/_shared/core/text/data/identifiers.json')
+	read('apps/ergoptia/src/common/core/text/data/identifiers.json')
 );
 const swiftBundleId = (name) => {
 	const value = constants.match(
@@ -211,7 +211,7 @@ const admission = read(
 );
 // Both Lua sites read the ids from identifiers.json (generated into identifiers.lua);
 // the ids below are what that file declares, compared with the build script's.
-const identifiers = JSON.parse(read('apps/ergoptia/src/_shared/core/text/data/identifiers.json'));
+const identifiers = JSON.parse(read('apps/ergoptia/src/common/core/text/data/identifiers.json'));
 const luaLauncherId = /^M.LAUNCHER_BUNDLE_ID = Identifiers\.bundle_ids\.launcher$/m.test(admission)
 	? identifiers.bundle_ids.launcher
 	: undefined;

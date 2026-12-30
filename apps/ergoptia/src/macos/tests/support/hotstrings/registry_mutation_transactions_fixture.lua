@@ -108,7 +108,7 @@ local function dynamic_personal_scope_fixture(enabled, outcome, absent)
 	local preferences = require("settings.engine.preferences.preferences")
 	preferences.load("config")
 	local shared = assert(require("core.text.engine.toml_codec").decode(require("tests.support.source_file").read(
-		helpers.driver_root() .. "../_shared/hotstrings/data/catalogue/_index.toml")))
+		helpers.driver_root() .. "../common/hotstrings/data/catalogue/_index.toml")))
 	local observations, starts, updates, saves = {}, 0, 0, 0
 	registry.start = function() starts = starts + 1; return true end
 	local ctx = { state = menu_state, paused = true, keymap = registry, personal_info = personal,

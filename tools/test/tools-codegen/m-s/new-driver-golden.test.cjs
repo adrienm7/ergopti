@@ -21,7 +21,7 @@ const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
 const TOOL = `${repoPath('{tools.codegen}')}/new-driver.js`;
 const DRIVER = `${repoPath('{ergoptia}')}/src/mine`;
-const SHARED = `${repoPath('{ergoptia}')}/src/_shared/core`;
+const SHARED = `${repoPath('{ergoptia}')}/src/common/core`;
 
 function scaffold(t, args) {
 	const tree = makeTree(t, {

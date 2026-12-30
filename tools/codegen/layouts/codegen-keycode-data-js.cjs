@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Keycode Data JS Codegen (DC-1)
  * DESCRIPTION:
- * Generates `_shared/ui/metrics_typing/_generated/keycode_data.js` from the
- * shared canon `_shared/layouts/data/keycodes/azerty.json` — the macOS virtual-keycode
+ * Generates `common/ui/metrics_typing/_generated/keycode_data.js` from the
+ * shared canon `common/layouts/data/keycodes/azerty.json` — the macOS virtual-keycode
  * to finger/hand/home mapping used by the typing-heatmap dashboard.
  *
  * FEATURES & RATIONALE:
@@ -13,7 +13,7 @@
  *    key set as a literal `KEYCODE_DATA` array with no mechanism catching drift
  *    against the canonical JSON. This generator makes azerty.json the loaded
  *    (via build-time generation) source instead.
- * 2. Classic-script compatible: `_shared/ui/*` pages load plain `<script src>`
+ * 2. Classic-script compatible: `common/ui/*` pages load plain `<script src>`
  *    tags (no bundler/ES modules), so the generated file is included via a
  *    `<script>` tag placed before `state.js` in `metrics_typing/index.html` —
  *    top-level `const` declarations in one classic script are visible to
@@ -22,7 +22,7 @@
  *    the same three fields the hand-written KEYCODE_DATA array carried;
  *    `qwerty`/`azerty`/`hand` are display/derivable fields state.js never used.
  * 4. Encoding: written as plain UTF-8 with LF line endings, no BOM — matching
- *    every sibling file already committed under `_shared/ui/metrics_typing/`.
+ *    every sibling file already committed under `common/ui/metrics_typing/`.
  * ==============================================================================
  */
 
@@ -115,7 +115,7 @@ function loadMediaKeys() {
 function buildJsSource(keys, mediaKeys) {
 	const lines = [];
 
-	lines.push('// _shared/ui/metrics_typing/_generated/keycode_data.js');
+	lines.push('// common/ui/metrics_typing/_generated/keycode_data.js');
 	lines.push('');
 	lines.push('// ==========================================');
 	lines.push('// AUTO-GENERATED — do not edit manually');
@@ -150,7 +150,7 @@ function buildJsSource(keys, mediaKeys) {
 
 /**
  * Writes content to outPath with LF line endings and no BOM, matching every
- * sibling file already committed under `_shared/ui/metrics_typing/`.
+ * sibling file already committed under `common/ui/metrics_typing/`.
  * @param {string} outPath  Absolute path to the output file.
  * @param {string} content  Source text with bare LF newlines.
  */

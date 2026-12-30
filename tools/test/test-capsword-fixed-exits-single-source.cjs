@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * A key ends CapsWord by its kind (maintainer decision of 2026-12-23, which
  * replaced the fixed exits of 2026-11-06). The shared policy
- * (_shared/keyboard/engine/caps_word_auto_off.lua) lists which keys delete,
+ * (common/keyboard/engine/caps_word_auto_off.lua) lists which keys delete,
  * navigate or only wait. This test pins the AutoHotkey port's lists to it, and
  * the names the Windows and Linux key maps report to those lists: a name spelled
  * another way would silently fall in the "other key" kind.
@@ -64,8 +64,8 @@ const failures = [];
 
 // The AHK port spells the Lua policy's lists of keys and actions, which the
 // corpus only samples.
-const lua = read('_shared/keyboard/engine/caps_word_auto_off.lua');
-const ahk = read('_shared/settings/data/features/caps_word_auto_off_policy.ahk');
+const lua = read('common/keyboard/engine/caps_word_auto_off.lua');
+const ahk = read('common/settings/data/features/caps_word_auto_off_policy.ahk');
 const names = (text) => [...text.matchAll(/"(\w+)"/g)].map((m) => m[1]);
 const LISTS = [
 	'KEY_KINDS',

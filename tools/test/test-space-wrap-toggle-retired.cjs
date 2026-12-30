@@ -42,8 +42,8 @@ const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
-const MIGRATIONS = appPath('_shared', 'settings', 'data', 'config_schema', 'migrations.toml');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
+const MIGRATIONS = appPath('common', 'settings', 'data', 'config_schema', 'migrations.toml');
 
 // Identifiers that existed only for the toggle. "space_wrap" also matches the
 // state key gesture_space_wrap and the getter/setter get_/set_space_wrap.
@@ -52,21 +52,21 @@ const RETIRED_KEY = 'menu.gestures.circular_spaces';
 
 // Every tree a driver or a generated copy of the manifests lives in. The
 // migration registry, its corpora and the shared migration contract
-// (_shared/tests/lua) are the deliberate exception: they must name the old key
+// (common/tests/lua) are the deliberate exception: they must name the old key
 // to prove its preservation until explicit cleanup.
 const SCANNED = [
 	{ dir: appPath('macos'), exts: ['.lua', '.toml', '.json'] },
 	{ dir: appPath('windows'), exts: ['.ahk', '.toml', '.json'] },
 	{ dir: appPath('linux'), exts: ['.lua', '.toml', '.json'] },
-	{ dir: appPath('_shared'), exts: ['.toml', '.json', '.lua'], skip: ['tests', 'settings'] },
-	{ dir: appPath('_shared', 'settings'), exts: ['.toml', '.json', '.lua'], skip: ['data'] },
+	{ dir: appPath('common'), exts: ['.toml', '.json', '.lua'], skip: ['tests', 'settings'] },
+	{ dir: appPath('common', 'settings'), exts: ['.toml', '.json', '.lua'], skip: ['data'] },
 	{
-		dir: appPath('_shared', 'settings', 'data'),
+		dir: appPath('common', 'settings', 'data'),
 		exts: ['.toml', '.json', '.lua'],
 		skip: ['config_schema']
 	},
 	{
-		dir: appPath('_shared', 'settings', 'data', 'config_schema', 'examples'),
+		dir: appPath('common', 'settings', 'data', 'config_schema', 'examples'),
 		exts: ['.toml']
 	}
 ];

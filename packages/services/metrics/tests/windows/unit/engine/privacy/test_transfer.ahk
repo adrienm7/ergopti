@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Statistics Transfer, Backup and Vault Rows Tests (Windows)
 ; DESCRIPTION:
-; Opens the transfer file of _shared/tests/corpus/keystats/vault_vectors.json,
+; Opens the transfer file of common/tests/corpus/keystats/vault_vectors.json,
 ; made by Node, tar and gzip as macOS and Linux make theirs, then exports,
 ; imports and copies real folders through CNG, DPAPI and the system's tar, and
 ; plays the menu rows with scripted dialogs. The Lua drivers run the same cases

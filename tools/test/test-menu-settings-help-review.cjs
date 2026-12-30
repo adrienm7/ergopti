@@ -37,7 +37,7 @@ const MENU_DATA = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'menu',
 	'data'
 );

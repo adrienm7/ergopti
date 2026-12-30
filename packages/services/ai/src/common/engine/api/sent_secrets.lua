@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/sent_secrets.lua
+--- common/ai/engine/api/sent_secrets.lua
 
 --- ==============================================================================
 --- MODULE: Secrets A Request Sent

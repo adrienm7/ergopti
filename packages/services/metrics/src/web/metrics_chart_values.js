@@ -1,4 +1,4 @@
-// _shared/ui/metrics_chart_values.js
+// common/ui/metrics_chart_values.js
 
 // ==============================================================================
 // MODULE: Metrics chart values

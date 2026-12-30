@@ -44,7 +44,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';
 
@@ -331,14 +331,14 @@ for (const driver of DRIVERS) {
 		);
 }
 let sharedLua = 0;
-for (const file of sourceFiles(appPath('_shared'), '.lua')) {
+for (const file of sourceFiles(appPath('common'), '.lua')) {
 	const rel = path.relative(SP, file).split(path.sep).join('/');
 	sharedLua += checkQuestions(rel, stripComments(fs.readFileSync(file, 'utf8'), '.lua'), '.lua');
 }
 
 let pages = 0;
 let restorePages = 0;
-for (const file of sourceFiles(appPath('_shared', 'ui'), '.js')) {
+for (const file of sourceFiles(appPath('common', 'ui'), '.js')) {
 	const rel = path.relative(SP, file).split(path.sep).join('/');
 	const text = stripJsComments(fs.readFileSync(file, 'utf8'));
 	if (JS_RESTORE.test(text)) restorePages += 1;

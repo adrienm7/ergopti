@@ -9,7 +9,7 @@
 --- the mark in front of the selected line, the typed text grey, the corrected
 --- part green and the continuation orange on it, grey on every other line.
 ---
---- The rule itself is _shared/core/ui/engine/tooltip/llm_line.lua; the first half replays
+--- The rule itself is common/core/ui/engine/tooltip/llm_line.lua; the first half replays
 --- the cross-driver corpus against it, the second drives the overlay's rows
 --- (llm-line-style). The last part pins the shortcut column: the chord that
 --- inserts each line, right-aligned and muted, bare digits included, from the
@@ -18,7 +18,7 @@
 
 local helpers = require("tests.helpers")
 
-local shared_root = helpers.driver_root() .. "/../_shared"
+local shared_root = helpers.driver_root() .. "/../common"
 local corpus_path = shared_root .. "/tests/corpus/tooltip/llm_line_vectors.json"
 
 --- Reads the corpus, or raises: a missing cross-driver contract must fail.

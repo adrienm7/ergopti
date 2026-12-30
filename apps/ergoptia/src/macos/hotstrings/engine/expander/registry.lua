@@ -71,7 +71,7 @@ end
 -- hotstrings outrank "ext." packages, which outrank bundled common ones. The cascade above
 -- these defaults (individual > section > file) is resolved by the loader before
 -- M.add; these are the final fallback.
--- SINGLE SOURCE OF TRUTH: _shared/hotstrings/data/catalogue/priority.json, LOADED at
+-- SINGLE SOURCE OF TRUTH: common/hotstrings/data/catalogue/priority.json, LOADED at
 -- module-init time (fail-fast: a missing or malformed file logs ERROR and falls
 -- back to the hardcoded tier values). The AHK driver still mirrors the same
 -- values (HSE_PRIORITY_*), locked by tools/test/test-priority-parity.cjs.
@@ -598,7 +598,7 @@ end
 
 --- The collision report of the live registry: the triggers its enabled groups
 --- resolve against each other, the winner and why, as one log line
---- (_shared/hotstrings/engine/matcher/collisions.lua). Private entries never
+--- (common/hotstrings/engine/matcher/collisions.lua). Private entries never
 --- reach it, since their trigger is a fragment of a secret. It compares the whole
 --- catalogue: init.lua asks for it after the boot.
 --- @return string|nil line Nil when nothing collides.
@@ -1071,7 +1071,7 @@ end
 -- =============================
 -- =============================
 
---- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- The live hotstrings as the palette lists them (common/hotstrings/engine/
 --- catalogue/palette_catalogue.lua): the enabled groups' mappings, each with
 --- what it types. A key output lists its typed text and keeps its keys to press.
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, repl }.

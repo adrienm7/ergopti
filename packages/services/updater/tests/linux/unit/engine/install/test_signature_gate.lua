@@ -24,7 +24,7 @@ local Signature = helpers.load_module("updater.engine.asset_signature")
 local Json = require("core.text.engine.json")
 
 local function read_json(relative)
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 	local raw = handle:read("*a")
 	handle:close()
 	return Json.decode(raw)

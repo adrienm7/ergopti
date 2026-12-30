@@ -82,7 +82,7 @@ function M.prepare(model, port, python_bin)
 	local policy = driver .. "/ai/engine/network-retry.sh"
 	local script = driver .. "/ai/engine/ollama/managed_ollama_pull.py"
 	if not FileSystem.exists(policy) or not FileSystem.exists(script) then return nil, false end
-	local policy_path = driver .. "/../_shared/core/network/data/proxy_policy.json"
+	local policy_path = driver .. "/../common/core/network/data/proxy_policy.json"
 	local read_ok, bytes, read_status = pcall(FileSystem.read_with_status, policy_path, fixed_failure)
 	if not read_ok or read_status ~= "ok" then return nil, false end
 	local parsed, proxy_policy = pcall(Json.decode, bytes)

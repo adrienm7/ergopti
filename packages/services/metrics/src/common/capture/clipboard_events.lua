@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/clipboard_events.lua
+--- common/metrics/engine/capture/clipboard_events.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard Copy/Paste Bursts (Shared)
@@ -26,7 +26,7 @@
 ---    Windows reads the clipboard text length on each change; the Lua drivers
 ---    would need a clipboard read for it, which this module leaves out.
 --- 4. The INSERT is spelled here, once, for both Lua drivers. It is not in the
----    named catalogue (_shared/metrics/data/db/queries.sql) because adding it there
+---    named catalogue (common/metrics/data/db/queries.sql) because adding it there
 ---    regenerates the Windows _generated/keystats_queries.ahk; Windows writes
 ---    events_clipboard through its own keystats_sql.ahk builder.
 --- ==============================================================================

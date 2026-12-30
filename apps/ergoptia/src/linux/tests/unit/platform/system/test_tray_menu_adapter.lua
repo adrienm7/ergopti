@@ -376,7 +376,7 @@ end)
 helpers.describe("tray_menu: the icon is the Ergopti logo", function()
 
 	helpers.it("shows the bundled logo from the shared tree", function()
-		-- The candidates used to hang off "<driver root>/../_shared/tray/data", a
+		-- The candidates used to hang off "<driver root>/../common/tray/data", a
 		-- directory that did not exist: every Linux user got the themed
 		-- "input-keyboard" glyph instead of the logo macOS and Windows show.
 		local Paths = helpers.load_module("core.fs.engine.paths")
@@ -407,8 +407,8 @@ helpers.describe("tray_menu: the icon is the Ergopti logo", function()
 	end)
 
 	helpers.it("resolves from the shared root, whichever layout found it", function()
-		-- /usr/lib/ergopti nests _shared INSIDE the driver root; the old
-		-- "<driver>/../_shared" candidate addressed /usr/lib/_shared there.
+		-- /usr/lib/ergopti nests common INSIDE the driver root; the old
+		-- "<driver>/../common" candidate addressed /usr/lib/common there.
 		local Protocol = helpers.load_module("tray.protocol")
 		local Paths = helpers.load_module("core.fs.engine.paths")
 		local root = Paths.shared_root()

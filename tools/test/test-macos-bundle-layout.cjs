@@ -18,7 +18,7 @@
  * The bundle must mirror the repo layout exactly: the payload manifest
  * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
  * Contents/Resources/apps) maps the driver to apps/ergoptia/src/macos and
- * _shared to apps/ergoptia/src/_shared, and main.swift points MJConfigDir at
+ * common to apps/ergoptia/src/common, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
  * ==============================================================================
@@ -53,9 +53,9 @@ if (/drivers\/hammerspoon/.test(build)) {
 		"build_macos_app.sh: still bundles the driver under drivers/hammerspoon — must be the app folder's macos/ under the static root."
 	);
 }
-if (/drivers\/_shared/.test(build)) {
+if (/drivers\/common/.test(build)) {
 	errors.push(
-		"build_macos_app.sh: still bundles _shared under drivers/_shared — must be the app folder's _shared/ under the static root."
+		"build_macos_app.sh: still bundles common under drivers/common — must be the app folder's common/ under the static root."
 	);
 }
 // ...and the payload manifest must place both at the repo-mirroring location,
@@ -65,8 +65,8 @@ const mirrors = (source, target) =>
 if (!mirrors(`${APP_REL}/macos`, `${APP_TARGET}/macos`)) {
 	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/macos to ${APP_TARGET}/macos.`);
 }
-if (!mirrors(`${APP_REL}/_shared`, `${APP_TARGET}/_shared`)) {
-	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/_shared to ${APP_TARGET}/_shared.`);
+if (!mirrors(`${APP_REL}/common`, `${APP_TARGET}/common`)) {
+	errors.push(`macos-bundle-manifest.json: must map ${APP_REL}/common to ${APP_TARGET}/common.`);
 }
 if (
 	!build.includes('local static_root="$res/${P_ERGOPTIA%/*}"') ||

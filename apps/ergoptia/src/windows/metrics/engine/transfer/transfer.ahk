@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Statistics Transfer (Windows)
 ; DESCRIPTION:
-; The Windows mirror of _shared/metrics/engine/transfer/transfer_file.lua and
+; The Windows mirror of common/metrics/engine/transfer/transfer_file.lua and
 ; transfer_job.lua: the ledgers of every device of the metrics folder become one
 ; compressed, encrypted file, and come back on another computer. The format and
 ; its reasons are written in transfer_file.lua; the AHK suite opens the vector
-; `transfer` of _shared/tests/corpus/keystats/vault_vectors.json.
+; `transfer` of common/tests/corpus/keystats/vault_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The payload is encrypted here through CNG, slice by slice, exactly as

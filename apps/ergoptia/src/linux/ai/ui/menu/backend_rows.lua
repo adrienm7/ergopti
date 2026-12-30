@@ -22,7 +22,7 @@
 ---    predictions' one: it is listed with its own test and removal, and adding
 ---    it keeps the entry predictions already use.
 --- 5. Every entry reads <provider>/<model>, told apart by host then order when
----    two share it (_shared/ai/engine/api/entry_names.lua), on every driver. The
+---    two share it (common/ai/engine/api/entry_names.lua), on every driver. The
 ---    label an entry stores is written for older builds and never read.
 --- ==============================================================================
 

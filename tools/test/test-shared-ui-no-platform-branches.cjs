@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Pages Branch On Host Capabilities, Never On Platform Names
  * DESCRIPTION:
- * The shared pages (_shared/ui) run unchanged in the WebView2, WKWebView and
+ * The shared pages (common/ui) run unchanged in the WebView2, WKWebView and
  * WebKitGTK hosts. A page that compared a platform or driver name to decide
  * what to show (`driver === 'windows'`, `platform === 'linux'`, the Linux
  * `__ergopti_host` marker) duplicated a host fact in every page and drifted
@@ -15,7 +15,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Every page script: each .js file and each inline <script> of each .html
- *    file under _shared/ui, generated data included; only vendored libraries
+ *    file under common/ui, generated data included; only vendored libraries
  *    are skipped. A floor on the files read keeps the walk from passing empty.
  * 2. Every comparison shape: ===, !==, == and != with the name on either side,
  *    `case 'name':`, user-agent sniffing and the retired host marker.
@@ -31,7 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const UI_ROOT = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 
 // Platform and driver names as the hosts and the manifest spell them.
 const PLATFORM_NAMES = ['windows', 'macos', 'linux', 'ahk', 'hs', 'win', 'mac', 'darwin', 'win32'];

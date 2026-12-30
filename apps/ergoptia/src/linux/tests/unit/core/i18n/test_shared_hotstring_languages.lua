@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Language Packs (shared)
 --- DESCRIPTION:
---- Covers _shared/hotstrings/engine/languages.lua, which both Lua drivers use to
+--- Covers common/hotstrings/engine/languages.lua, which both Lua drivers use to
 --- turn _index.toml [languages] into language packs and to answer the shipped
 --- default of a bundled section.
 ---

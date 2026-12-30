@@ -7,7 +7,7 @@
  * Measures, anonymously, how long a prefilled "new issue" URL github.com still
  * serves, and how long one survives the login redirect a signed-out click goes
  * through (/login?return_to=<the URL encoded again>). The bug link's budget,
- * max_url_bytes of _shared/diagnostics/data/issue_templates.json, is set by
+ * max_url_bytes of common/diagnostics/data/issue_templates.json, is set by
  * that redirect: this probe is the measurement the TODO item « The URL budget
  * stays 4,000 bytes » asks for before the budget is counted on the re-encoded
  * length in the three issue_link ports.

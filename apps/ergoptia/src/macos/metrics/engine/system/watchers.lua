@@ -41,7 +41,7 @@ local _active_tasks = {}
 
 
 -- Timing thresholds come from the shared cross-driver registry
--- (_shared/core/timing/data/constants.toml [keystats]) so the AHK and macOS
+-- (common/core/timing/data/constants.toml [keystats]) so the AHK and macOS
 -- keystatss stay in sync; mirrored from keystats/init.lua.
 -- Typing session idle threshold before a "micro-idle" event is logged (30 s)
 local MICRO_IDLE_TIMEOUT_MS      = Timings.ms("keystats", "micro_idle_timeout_ms")

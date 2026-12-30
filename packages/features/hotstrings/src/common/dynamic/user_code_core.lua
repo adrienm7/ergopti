@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/user_code_core.lua
+--- common/hotstrings/engine/dynamic/user_code_core.lua
 
 --- ==============================================================================
 --- MODULE: Programmable Dynamic Hotstring Ownership

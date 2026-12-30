@@ -1,4 +1,4 @@
---- _shared/ai/engine/settings/request_settings.lua
+--- common/ai/engine/settings/request_settings.lua
 
 --- ==============================================================================
 --- MODULE: Request Settings — Shared Lua Implementation

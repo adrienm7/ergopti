@@ -71,7 +71,7 @@ platforms = ["ahk"]
 `;
 
 const AHK = `; _generated/features_manifest.ahk
-; AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+; AUTO-GENERATED from common/settings/data/features/manifest.toml.
 ; DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 
 global FEATURES_MANIFEST := Map(
@@ -94,8 +94,8 @@ global FEATURES_MANIFEST := Map(
 )
 `;
 
-const LUA_DATA = `--- _shared/settings/engine/features/manifest_data.lua
---- AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+const LUA_DATA = `--- common/settings/engine/features/manifest_data.lua
+--- AUTO-GENERATED from common/settings/data/features/manifest.toml.
 --- DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 ---
 --- The features manifest both Lua drivers load, written once. A driver does
@@ -141,7 +141,7 @@ return M
 
 /** The whole table one Lua driver loads, as the text the parity tests read. */
 const MAC_VIEW = `--- _generated/features_manifest.lua
---- AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+--- AUTO-GENERATED from common/settings/data/features/manifest.toml.
 --- DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 ---
 --- NOTE (F-LOW-15): description_key is emitted here for structural
@@ -190,11 +190,11 @@ return M
 
 /** The file through which a Lua driver asks for its projection. */
 const luaDriver = (platform) => `--- _generated/features_manifest.lua
---- AUTO-GENERATED from _shared/settings/data/features/manifest.toml.
+--- AUTO-GENERATED from common/settings/data/features/manifest.toml.
 --- DO NOT EDIT BY HAND — run \`npm run build:manifest\` to refresh.
 ---
 --- This driver's features manifest: the table the macOS and Linux drivers share
---- (_shared/settings/engine/features/manifest_data.lua), projected for this driver when it
+--- (common/settings/engine/features/manifest_data.lua), projected for this driver when it
 --- loads. Nothing else is declared here.
 
 return require("settings.engine.features.manifest").for_platform("${platform}")

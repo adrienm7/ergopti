@@ -266,7 +266,7 @@ end)
 
 -- The macOS suite replays this exact ledger through its foreign-ledger scanner
 -- (test_linux_ledger_admission.lua), so the two drivers are pinned together.
-local FIXTURE = "/../_shared/tests/fixtures/keystats/linux_ledger.sql"
+local FIXTURE = "/../common/tests/fixtures/keystats/linux_ledger.sql"
 
 helpers.describe("Linux metrics ledger cross-driver fixture", function()
 	if not Store.available then return end

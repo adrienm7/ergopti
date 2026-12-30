@@ -41,7 +41,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CONTRACTS = appPath('_shared/core/ports/contracts.json');
+const CONTRACTS = appPath('common/core/ports/contracts.json');
 
 const EXT = { windows: '.ahk', macos: '.lua', linux: '.lua' };
 
@@ -70,7 +70,7 @@ const DECLARED_ABSENT = {
 // of adapters/ into the feature they serve, often under another name, and
 // these paths follow each move.
 const ADAPTERS = JSON.parse(
-	fs.readFileSync(appPath('_shared/core/ports/adapters.json'), 'utf8')
+	fs.readFileSync(appPath('common/core/ports/adapters.json'), 'utf8')
 ).adapters;
 
 const errors = [];

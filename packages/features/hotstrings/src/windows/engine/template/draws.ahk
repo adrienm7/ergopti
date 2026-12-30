@@ -7,7 +7,7 @@
 ; several results in choose mode shows them in a list at the caret,
 ; `{palette:#category}` opens the palette on a category, and `{random:#category}`
 ; draws one of its hotstrings at once. The category rules are those of
-; _shared/hotstrings/engine/template/draws.lua, whose header explains them.
+; common/hotstrings/engine/template/draws.lua, whose header explains them.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The same gate as any template: a paused driver, a password field or a focus
