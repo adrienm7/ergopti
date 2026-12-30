@@ -753,6 +753,7 @@
 		"build:ios": "node ./tools/build/ios.cjs prepare",
 		"test:ios": "node ./tools/build/ios.cjs unit",
 		"test:ios-simulator": "node ./tools/build/ios.cjs simulator",
+		"pictures:site": "node ./tools/dev/site/page-pictures.cjs",
 		"pictures:android": "node ./tools/build/android.cjs pictures",
 		"test:site-content": "node ./tools/test/test-site-content.cjs",
 		"codegen:site-content": "node ./tools/codegen/site/codegen-site-content.cjs",
