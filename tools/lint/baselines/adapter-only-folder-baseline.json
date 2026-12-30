@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2188,
-		"total": 21569,
+		"total": 21460,
 		"number_constant": 2785,
 		"word_list": 1036,
-		"text": 16085,
+		"text": 15963,
 		"regex": 1662
 	},
 	"files": {
@@ -588,9 +588,6 @@
 		"apps/ergoptia/src/ios/src/core/Glide.swift": {
 			"number_constant": 5
 		},
-		"apps/ergoptia/src/ios/src/core/KeyboardModel.swift": {
-			"number_constant": 9
-		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
 			"number_constant": 3
 		},
@@ -617,9 +614,6 @@
 		"apps/ergoptia/src/ios/src/core/TipWidths.swift": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/ios/src/core/Typist.swift": {
-			"number_constant": 7
-		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
 		},
@@ -627,8 +621,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/ClipPage.swift": {
-			"number_constant": 4,
-			"text": 15
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiFont.swift": {
 			"number_constant": 1
@@ -649,12 +642,8 @@
 			"number_constant": 2,
 			"text": 2
 		},
-		"apps/ergoptia/src/ios/src/keyboard/OfferView.swift": {
-			"number_constant": 8
-		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
-			"number_constant": 4,
-			"text": 1
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
 			"text": 2

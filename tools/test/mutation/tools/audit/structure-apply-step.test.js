@@ -274,8 +274,7 @@ test('a Git that fails is an error, never an empty answer', (t) => {
 	const noGuards = {
 		...childProcess,
 		execFileSync: (program, args, options) => {
-			if (args[0] === 'ls-files' && args.at(-1).startsWith('tools/test/'))
-				throw new Error('broken');
+			if (args[0] === 'ls-files' && args.at(-1).endsWith('.cjs')) throw new Error('broken');
 			return childProcess.execFileSync(program, args, options);
 		}
 	};
