@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Social Preview Languages Tests
  * DESCRIPTION:
- * Runs tools/social-preview/languages.cjs: English is the content itself, another
+ * Runs languages.cjs of the social preview: English is the content itself, another
  * language says every text its own way, and a text without words is refused.
  * ==============================================================================
  */
