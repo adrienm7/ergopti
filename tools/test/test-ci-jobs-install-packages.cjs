@@ -25,8 +25,8 @@ const WORKFLOWS = rel('github.workflows');
 // Only a require at the start of a line runs when the module loads: one inside a
 // function belongs to a path the job may never take.
 const LOADED = /^(?:const |let |var |\}|require\()?[^\t\n]*?\brequire\(\s*['"]([^'"]+)['"]\s*\)/gm;
-// Straight in a command, or as PowerShell and shell scripts name it from the root they found.
-const STARTED = /\bnode['"]?\s[^|;&]*?\b(tools[\\/][\w.\\/-]+\.cjs)\b/g;
+// Straight in a command, or as PowerShell and shell scripts name it from a folder they found.
+const STARTED = /\bnode['"]?\s[^|;&]*?([\w.\\/-]+\.cjs)\b/g;
 const ACTION = /^\s*(?:- )?uses:\s*['"]?\.\/(\.github\/actions\/[\w.-]+)\/?['"]?\s*$/;
 const SCRIPT = /\b(tools[\\/][\w.\\/-]+\.(?:ps1|sh))\b/g;
 const NPM_SCRIPT =
@@ -100,6 +100,18 @@ function commandsOf(text, within = []) {
 }
 
 /**
+ * The repository script a command names, from the root or from the folder of the tools.
+ * @param {string} name Its name in the command.
+ * @returns {string|undefined} Its absolute path.
+ */
+function scriptFile(name) {
+	const relative = name.replaceAll('\\', '/');
+	return ['', rel('tools')]
+		.map((folder) => path.join(pipeline.ROOT, folder, relative))
+		.find((file) => fs.existsSync(file));
+}
+
+/**
  * The scripts of one job that need a package before any `npm ci` ran.
  * @param {string} body The job's text.
  * @returns {string[]} One sentence per script.
@@ -111,8 +123,8 @@ function missingInstallations(body) {
 		if (/\bnpm ci\b/.test(line)) installed = true;
 		if (installed) continue;
 		for (const [, script] of line.matchAll(STARTED)) {
-			const file = path.join(pipeline.ROOT, script.replaceAll('\\', '/'));
-			if (!fs.existsSync(file)) continue;
+			const file = scriptFile(script);
+			if (!file) continue;
 			for (const [name, owner] of packagesOf(file))
 				problems.push(`${script} loads ${name} (from ${owner})`);
 		}
@@ -139,7 +151,7 @@ assert.deepEqual(problems, [], problems.join('\n'));
 const load = `      - run: node ${rel('tools.test')}/run-ahk-wine-suite.cjs --load-check`;
 assert.match(missingInstallations(load).join('\n'), /smol-toml/, 'the original miss is seen');
 assert.deepEqual(missingInstallations(`      - run: npm ci\n${load}`), []);
-const powershell = `Invoke 'node' @((Join-Path $Root '${rel('tools.test')}/run-ahk-wine-suite.cjs'), '--load-check')`;
+const powershell = `Invoke 'node' @((Join-Path $Tools 'test/run-ahk-wine-suite.cjs'), '--load-check')`;
 assert.match(
 	missingInstallations(powershell).join('\n'),
 	/smol-toml/,
