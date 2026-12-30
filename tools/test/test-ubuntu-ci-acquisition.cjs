@@ -8,6 +8,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
+const archives = require('./lib/browser-archive-steps.cjs');
+const { rel: ownerRel } = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
@@ -349,12 +351,11 @@ for (const [file, floor] of scopes) {
 const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.py'), 'utf8');
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
-const ACTIONS_DIR = '.github/actions';
 for (const [rel, floor] of [
-	['.github/workflows/ci-linux.yml', 5],
-	[`${ACTIONS_DIR}/install-wine/action.yml`, 5],
-	[`${ACTIONS_DIR}/restore-browser-archives/action.yml`, 3],
-	[`${ACTIONS_DIR}/save-browser-archives/action.yml`, 2]
+	[ownerRel('github.workflows', 'ci-linux.yml'), 5],
+	[`${archives.ACTIONS_REL}/install-wine/action.yml`, 5],
+	[`${archives.ACTIONS_REL}/restore-browser-archives/action.yml`, 3],
+	[`${archives.ACTIONS_REL}/save-browser-archives/action.yml`, 2]
 ]) {
 	const mentions =
 		fs
@@ -374,7 +375,9 @@ function browserArchiveProblems(text, rel) {
 	for (const job of pipeline.jobsOfText(text, rel)) {
 		const steps = pipeline.steps(job.body).map((step) => step.body);
 		const uses = (action) =>
-			steps.findIndex((body) => pipeline.stepField(body, 'uses') === `./${ACTIONS_DIR}/${action}`);
+			steps.findIndex(
+				(body) => pipeline.stepField(body, 'uses') === `./${archives.ACTIONS_REL}/${action}`
+			);
 		const install = steps.findIndex((body) =>
 			(pipeline.runOf(body) || []).some((line) =>
 				line.includes('tools/ci/runner/install-playwright.cjs')
@@ -390,7 +393,7 @@ function browserArchiveProblems(text, rel) {
 	}
 	return found;
 }
-const accessibilityRel = '.github/workflows/accessibility.yml';
+const accessibilityRel = ownerRel('github.workflows', 'accessibility.yml');
 const accessibility = fs.readFileSync(path.join(root, accessibilityRel), 'utf8');
 assert.deepEqual(browserArchiveProblems(coreWorkflow, coreOwner.file), []);
 assert.deepEqual(browserArchiveProblems(accessibility, accessibilityRel), []);
@@ -398,7 +401,10 @@ for (const [action, expected] of [
 	['restore-browser-archives', 5],
 	['save-browser-archives', 2]
 ]) {
-	const without = coreWorkflow.replaceAll(`./${ACTIONS_DIR}/${action}`, 'actions/checkout@v4');
+	const without = coreWorkflow.replaceAll(
+		`./${archives.ACTIONS_REL}/${action}`,
+		'actions/checkout@v4'
+	);
 	assert.equal(browserArchiveProblems(without, coreOwner.file).length, expected, action);
 }
 
@@ -456,7 +462,7 @@ for (const [suite, tests] of [
 ]) {
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
-		[`tools/ci/runner/${suite}`],
+		[ownerRel('tools.ci', `runner/${suite}`)],
 		{ cwd: root, encoding: 'utf8' }
 	);
 	assert.ifError(result.error);

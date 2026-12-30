@@ -80,6 +80,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
+const archives = require('./lib/browser-archive-steps.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
@@ -676,16 +677,8 @@ const STEP_CONDITIONS = [
 		'Load the driver and its test runners': "steps.wine.outputs.installed == 'true'",
 		'Say that the driver was not loaded here': "steps.wine.outputs.installed != 'true'"
 	}).map(([name, condition]) => [ENTRY, 'windows-load', name, condition]),
-	// The jobs that install both browsers keep their Ubuntu archives, also after
-	// a stopped install, so a slow mirror's next run resumes (2026-11-05).
-	...['common-e2e', 'common-testbuild'].flatMap((job) =>
-		Object.entries({
-			"Keep the browsers' Ubuntu archives": '${{ !cancelled() }}',
-			'Name the used browser archive set': '${{ !cancelled() }}',
-			'Save the browser archive cache':
-				"${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != inputs.matched_key }}"
-		}).map(([name, condition]) => [COMMON_BOX, job, name, condition])
-	),
+	// Both browsers' archives, kept even after a stopped install.
+	...archives.conditions(COMMON_BOX),
 	// The reading screenshots are kept for a visual review even when the
 	// reading assertions failed: that is when a reviewer needs them.
 	[COMMON_BOX, 'common-e2e', 'Retain the app windows reading screenshots', '${{ !cancelled() }}'],
@@ -2589,27 +2582,7 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
-		const ARCHIVES = `./${repoPaths.rel('github')}/actions/`;
-		const RESTORE_ARCHIVES = {
-			name: "Restore the browsers' Ubuntu archives",
-			uses: `${ARCHIVES}restore-browser-archives`
-		};
-		const KEEP_ARCHIVES = {
-			name: "Keep the browsers' Ubuntu archives",
-			if: '${{ !cancelled() }}',
-			uses: `${ARCHIVES}save-browser-archives`,
-			with: { matched_key: '${{ steps.browser-archives.outputs.matched_key }}' }
-		};
-		// The loader lists an action's own steps after the step that calls it.
-		const unrolled = new Set(
-			pipeline
-				.actions()
-				.filter(({ rel }) => /\/(?:restore|save)-browser-archives\//.test(rel))
-				.flatMap(({ text }) => [...text.matchAll(/^ {4}- name: (.+)$/gm)].map((match) => match[1]))
-		);
-		same(unrolled.size, 5, 'the steps of the two browser archive actions');
-		for (const job of [scan, test])
-			job.steps = job.steps.filter((step) => !unrolled.has(step.name));
+		archives.keepDeclaredSteps(scan, test);
 		same(build.needs, ['common-site-plan'], 'Build once the sites are planned');
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-site-plan', 'Build', 60],
@@ -2676,11 +2649,9 @@ function commonSiteProblems(source) {
 				},
 				'admit the whole source map before production'
 			);
-			// Keeping the downloaded archives judges nothing of the site.
-			for (const step of job.steps)
+			for (const step of archives.judgedSteps(job))
 				for (const key of ['if', 'continue-on-error'])
-					if (step[key] !== undefined && step.name !== KEEP_ARCHIVES.name)
-						errors.push('production step ' + key);
+					if (step[key] !== undefined) errors.push('production step ' + key);
 			same(
 				job.steps.slice(0, 3),
 				[
@@ -2725,7 +2696,7 @@ function commonSiteProblems(source) {
 			`set -euo pipefail\nnode ${SEO} --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"\n`
 		);
 		same(scan.steps.length, 9, 'closed accessibility shard steps');
-		same(scan.steps[4], RESTORE_ARCHIVES, 'the scan reuses the browser archives');
+		same(scan.steps[4], archives.restoreStep(), 'the scan reuses the browser archives');
 		same(
 			scan.steps[5],
 			{
@@ -2767,12 +2738,8 @@ function commonSiteProblems(source) {
 			'retain each shard result'
 		);
 		same(test.steps.length, 10, 'closed production receiving steps');
-		same(
-			test.steps[4],
-			{ name: RESTORE_ARCHIVES.name, id: 'browser-archives', uses: RESTORE_ARCHIVES.uses },
-			'the browser tests reuse the browser archives'
-		);
-		same(test.steps[6], KEEP_ARCHIVES, 'the browser archives are kept for the next run');
+		same(test.steps[4], archives.restoreStep('browser-archives'), 'tests reuse the archives');
+		same(test.steps[6], archives.KEEP_STEP, 'the archives are kept');
 		same(
 			test.steps[5],
 			{
