@@ -57,7 +57,7 @@ final class LearnedFileTests: XCTestCase {
 		let shared = try JSONDecoder().decode(Stories.self, from: Fixtures.learnedCases())
 		let most = shared.limits.most_words
 		let limits = LearnedFile.Limits(
-			bytes: Self.bytes, shortest: shared.limits.shortest, longest: shared.limits.longest, mostTimes: Self.mostTimes,
+			header: Tuning.Learned.fileHeader, version: Tuning.Learned.fileVersion, bytes: Self.bytes, shortest: shared.limits.shortest, longest: shared.limits.longest, mostTimes: Self.mostTimes,
 			usualTimes: shared.usual, mostNever: most)
 		var asked = 0
 		for story in shared.stories where story.steps.contains(where: { ["bring", "read", "text"].contains($0.ask) }) {
@@ -98,7 +98,7 @@ final class LearnedFileTests: XCTestCase {
 						let (why, refused) = Self.name(error)
 						found = [why, "0", "0", "0", "0", "\(refused)", "0"]
 					}
-				case (_, "text"): found = [Self.story(LearnedFile.text(times: device.times, never: device.never))]
+				case (_, "text"): found = [Self.story(LearnedFile.text(times: device.times, never: device.never, limits))]
 				case (_, "never"): found = device.never.sorted()
 				default: continue
 				}

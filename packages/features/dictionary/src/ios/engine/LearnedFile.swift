@@ -4,16 +4,17 @@
 /// how many times it was typed, and « !word » for a word never to offer. It is read whole before anything changes, and
 /// its words are added to those known without taking any away.
 public struct LearnedFile: Sendable, Equatable {
-	private static let title = "# learned words, version "
-	private static let version = 1
 	/// Alone, or before a space: « #word » is no remark.
 	private static let comment = "#"
 	private static let neverMark: Character = "!"
 	private static let byteOrderMark = "\u{FEFF}"
 	private static let inside: Set<Unicode.Scalar> = ["'", "’", "-"]
 
-	/// The numbers that every system shares.
+	/// What every system shares of the file.
 	public struct Limits: Sendable {
+		/// What a file begins with, before its version.
+		let header: String
+		let version: Int
 		/// The bytes of a file.
 		let bytes: Int
 		let shortest: Int
@@ -25,7 +26,10 @@ public struct LearnedFile: Sendable, Equatable {
 		/// The most words never to offer that a device keeps.
 		public let mostNever: Int
 
-		public init(bytes: Int, shortest: Int, longest: Int, mostTimes: Int, usualTimes: Int, mostNever: Int) {
+		public init(
+			header: String, version: Int, bytes: Int, shortest: Int, longest: Int, mostTimes: Int, usualTimes: Int, mostNever: Int
+		) {
+			(self.header, self.version) = (header, version)
 			(self.bytes, self.shortest, self.longest) = (bytes, shortest, longest)
 			(self.mostTimes, self.usualTimes, self.mostNever) = (mostTimes, usualTimes, mostNever)
 		}
@@ -61,9 +65,9 @@ public struct LearnedFile: Sendable, Equatable {
 		if text.hasPrefix(LearnedFile.byteOrderMark) { text.unicodeScalars.removeFirst() }
 		// CR LF is one character of Swift, and a new line.
 		let lines = text.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" }
-		let isDated = lines.first?.hasPrefix(LearnedFile.title) ?? false
+		let isDated = lines.first?.hasPrefix(limits.header) ?? false
 		if isDated, let first = lines.first {
-			guard let version = Int(first.dropFirst(LearnedFile.title.count)), version <= LearnedFile.version else { throw .newer }
+			guard let version = Int(first.dropFirst(limits.header.count)), version <= limits.version else { throw .newer }
 		}
 		for line in lines where !line.allSatisfy(\.isWhitespace) && !LearnedFile.isComment(line) {
 			take(line, isDated, limits)
@@ -181,9 +185,9 @@ public struct LearnedFile: Sendable, Equatable {
 	// ======= Writing =======
 
 	/// Every word kept, the most typed first, then the keys of those never to offer.
-	public static func text(times: [String: Int], never: Set<String>) -> String {
+	public static func text(times: [String: Int], never: Set<String>, _ limits: Limits) -> String {
 		let words = times.filter { !never.contains(key($0.key)) }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-		return "\(title)\(version)\n" + words.map { "\($0.key)\t\($0.value)\n" }.joined()
+		return "\(limits.header)\(limits.version)\n" + words.map { "\($0.key)\t\($0.value)\n" }.joined()
 			+ never.sorted().map { "\(neverMark)\($0)\n" }.joined()
 	}
 }

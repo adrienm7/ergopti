@@ -107,7 +107,7 @@ public struct LearnedList: Sendable {
 	}
 
 	/// The words as a file holds them, those never offered at the end.
-	public var file: String { LearnedFile.text(times: times, never: away) }
+	public func file(_ rules: LearnedRules) -> String { LearnedFile.text(times: times, never: away, rules.limits) }
 
 	private var away: Set<String> { Set(banned.map(LearnedFile.key)) }
 
@@ -145,7 +145,7 @@ public struct LearnedRules: Sendable {
 	var mostKept: Int
 	/// What a file may hold, the same on every system.
 	var limits = LearnedFile.Limits(
-		bytes: Tuning.Learned.importMostBytes, shortest: Tuning.Learned.shortest, longest: Tuning.Learned.longest,
+		header: Tuning.Learned.fileHeader, version: Tuning.Learned.fileVersion, bytes: Tuning.Learned.importMostBytes, shortest: Tuning.Learned.shortest, longest: Tuning.Learned.longest,
 		mostTimes: Tuning.Learned.mostTimes, usualTimes: Tuning.Learned.usualTimes, mostNever: Tuning.Learned.mostWords)
 
 	/// - Parameters:

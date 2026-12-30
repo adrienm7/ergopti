@@ -23,7 +23,7 @@ final class LearnedTests: XCTestCase {
 		XCTAssertEqual(list.found("", .recent).map(\.word), ["étoilix", "ergoptix", "zorblax"])
 		XCTAssertEqual(list.found("", .alphabet).map(\.word), ["ergoptix", "étoilix", "zorblax"])
 		XCTAssertEqual(list.found(" ETO", .frequent).map(\.word), ["étoilix"])
-		XCTAssertEqual(list.file, "# learned words, version 1\nzorblax\t3\nétoilix\t2\nergoptix\t1\n")
+		XCTAssertEqual(list.file(try rules()), "# learned words, version 1\nzorblax\t3\nétoilix\t2\nergoptix\t1\n")
 		let today = LearnedWord.day()
 		XCTAssertEqual(list.words[0].used(least: 2), "Écrit 3 fois, aujourd’hui")
 		XCTAssertEqual(list.words[2].used(least: 2, today: today + 1), "Écrit 1 fois, hier. Pas encore proposé")
@@ -89,8 +89,8 @@ final class LearnedTests: XCTestCase {
 		let now = list(words)
 		XCTAssertEqual(Set(now.words.map { "\($0.word) \($0.times)" }), ["zorblax 7", "nouvix 3", "vieux 1"])
 		XCTAssertEqual(now.banned, ["ergoptix", "truquix"])
-		XCTAssertEqual(now.file, "# learned words, version 1\nzorblax\t7\nnouvix\t3\nvieux\t1\n!ergoptix\n!truquix\n")
-		XCTAssertTrue(now.change(try rules.file(Data(now.file.utf8)), rules, least: 2).states.isEmpty, "the same file again changes nothing")
+		XCTAssertEqual(now.file(rules), "# learned words, version 1\nzorblax\t7\nnouvix\t3\nvieux\t1\n!ergoptix\n!truquix\n")
+		XCTAssertTrue(now.change(try rules.file(Data(now.file(rules).utf8)), rules, least: 2).states.isEmpty, "the same file again changes nothing")
 	}
 
 	/// A word sent away stays so, whichever apostrophe it was sent away or is typed with.
@@ -98,7 +98,7 @@ final class LearnedTests: XCTestCase {
 		let words = try Fixtures.words()
 		words.ban("Prud'hommix")
 		XCTAssertEqual(words.known.banned, ["prud’hommix"])
-		let file = LearnedFile.text(times: ["prud'hommix": 4, "nouvix": 2], never: Set(words.known.banned))
+		let file = LearnedFile.text(times: ["prud'hommix": 4, "nouvix": 2], never: Set(words.known.banned), try rules().limits)
 		XCTAssertEqual(file, "# learned words, version 1\nnouvix\t2\n!prud’hommix\n")
 		words.fulfil(["prud'hommix": Wish(.forgotten)])
 		XCTAssertEqual(words.known.banned, [])

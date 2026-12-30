@@ -127,7 +127,7 @@ private struct WordsView: View {
 			Button("Enregistrer") { [edited] in model.write(edited ?? "", as: text) }
 			Button("Annuler", role: .cancel) {}
 		}
-		.fileExporter(isPresented: $isExporting, document: Document(learned.file), contentType: .plainText, defaultFilename: WordsView.file) {
+		.fileExporter(isPresented: $isExporting, document: Document(learned.file(model.learnedRules)), contentType: .plainText, defaultFilename: WordsView.file) {
 			if case .failure(let error) = $0 { model.problem = "Mots non exportés : \(error.localizedDescription)" }
 		}
 		.fileImporter(isPresented: $isImporting, allowedContentTypes: [.plainText]) { result in

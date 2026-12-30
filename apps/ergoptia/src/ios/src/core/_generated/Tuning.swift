@@ -357,13 +357,18 @@ public enum Tuning {
 	}
 
 	public enum Learned {
+		public static let times: Int = 2
 		public static let shortest: Int = 3
 		public static let longest: Int = 40
 		public static let mostWords: Int = 3000
 		public static let mostPairs: Int = 6000
-		public static let usualTimes: Int = 5
+		public static let mostAddresses: Int = 0
+		public static let saveAfterMs: Int = 3000
 		public static let importMostBytes: Int = 1048576
+		public static let usualTimes: Int = 5
 		public static let exportFile: String = "learned-words.txt"
+		public static let fileHeader: String = "# learned words, version "
+		public static let fileVersion: Int = 1
 		public static let mostTimes: Int = 999999
 	}
 }
