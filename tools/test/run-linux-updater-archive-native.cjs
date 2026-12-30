@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
 const ROOT = path.resolve(__dirname, '../..');
@@ -185,7 +186,9 @@ const OWNER_INPUTS = [
 	'tools/test/prepare-linux-updater-archive-snapshot.py',
 	'tools/lib/host/git-bash.cjs',
 	'package.json',
-	'tools/build/write_build_stamp.sh'
+	'tools/build/write_build_stamp.sh',
+	// The Python programs name their folders through the generated reader.
+	...repoPaths.PYTHON_FILES
 ];
 async function run({
 	root = ROOT,

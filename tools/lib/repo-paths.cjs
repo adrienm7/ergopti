@@ -91,6 +91,12 @@ function rel(id, ...segments) {
 }
 
 /**
+ * What a Python program needs beside it to read its folders, relative to the
+ * root: a run that copies one into a private folder copies these too.
+ */
+const PYTHON_FILES = Object.freeze([MANIFEST_REL, rel('tools.lib', '_generated/repo_paths.py')]);
+
+/**
  * The absolute filesystem path of a root or anchor, optionally extended.
  * @param {string} id Root or anchor id.
  * @param {...string} segments Path segments below it.
@@ -196,6 +202,7 @@ const APP_ID = Object.keys(manifest.anchors)
 module.exports = Object.freeze({
 	APP_ID,
 	MANIFEST_REL,
+	PYTHON_FILES,
 	REPO_ROOT,
 	manifest: Object.freeze(manifest),
 	ids,

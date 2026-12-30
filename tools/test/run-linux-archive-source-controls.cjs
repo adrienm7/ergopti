@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const {
 	ownPhase,
@@ -106,7 +107,8 @@ async function run({
 			'tools/test/test-linux-updater-archive-snapshot.py',
 			'tools/test/prepare-linux-updater-archive-snapshot.py',
 			'tools/test/fixtures/linux-connect-terminal-protocol.py',
-			'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
+			'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py',
+			...repoPaths.PYTHON_FILES
 		];
 		const identities = new Map();
 		for (const relative of inputs) {

@@ -430,7 +430,7 @@ check('Git index observation does not refresh original locks', () => {
 	assert.ok(source.includes("LUA_INIT: '@' + path.join(snapshot, PROBE)"));
 	assert.ok(source.includes("const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py'"));
 	assert.ok(
-		/PROBE,\s*GIT_INVENTORY\s*\]/.test(source),
+		/PROBE,\s*GIT_INVENTORY,[^\]]*\.\.\.repoPaths\.PYTHON_FILES\s*\]/.test(source),
 		'helper belongs to the actual input hash fences'
 	);
 	assert.ok(source.includes('unchanged(source, inspectSource(root, tracked))'));

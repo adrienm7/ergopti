@@ -501,7 +501,9 @@ async function run({
 			'tools/lib/host/git_bash.py',
 			'tools/__init__.py',
 			PROBE,
-			GIT_INVENTORY
+			GIT_INVENTORY,
+			// The Python programs name their folders through the generated reader.
+			...repoPaths.PYTHON_FILES
 		];
 		const inputHashes = {};
 		for (const relative of inputs) {

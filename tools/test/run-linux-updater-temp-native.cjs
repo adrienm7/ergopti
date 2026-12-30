@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { ownPhase, requestActiveCancellation } = require('./run-linux-managed-http-native.cjs');
 const { payloadInventory, refusalSite } = require('./run-linux-updater-archive-native.cjs');
 const { endUpdaterRun } = require('./lib/updater-run-end.cjs');
@@ -329,7 +330,8 @@ async function run({
 			'apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua',
 			'tools/test/prepare-linux-lua54-native-provider.cjs',
 			'tools/test/fixtures/lua54-provider-entry.c',
-			...Object.values(FIXTURES).map((file) => 'apps/ergoptia/src/linux/tests/hardware/' + file)
+			...Object.values(FIXTURES).map((file) => 'apps/ergoptia/src/linux/tests/hardware/' + file),
+			...repoPaths.PYTHON_FILES
 		];
 		const ownerRoot = path.join(work, 'owner'),
 			identities = {};

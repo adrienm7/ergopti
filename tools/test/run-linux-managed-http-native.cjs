@@ -15,6 +15,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const MAX_RECEIPT_BYTES = 1024 * 1024;
 const PUBLIC_CASES = [
@@ -482,7 +483,9 @@ async function run({
 			'tools/build/stage-linux-network-runtime.py',
 			'tools/lib/host/git_bash.py',
 			'tools/test/run-linux-managed-http-phase.py',
-			'tools/__init__.py'
+			'tools/__init__.py',
+			// The Python programs name their folders through the generated reader.
+			...repoPaths.PYTHON_FILES
 		];
 		for (const relative of ownerInputs) {
 			const actual = path.join(root, relative);
