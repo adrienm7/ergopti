@@ -1839,9 +1839,12 @@ _LoggerNowMs() {
 }
 
 ; Elapsed milliseconds between two readings of that clock, safe across the
-; 32-bit tick rollover exactly like the dedup window's own comparison.
+; 32-bit tick rollover. 0 when Since is the later one: a hotkey may log, and open
+; a streak, after its interrupted thread read the clock. No streak lives half the
+; 32-bit range (24 days), since each one closes with its day.
 _LoggerElapsedMs(Now, Since) {
-	return (Now - Since + 0x100000000) & 0xFFFFFFFF
+	Age := (Now - Since) & 0xFFFFFFFF
+	return Age < 0x80000000 ? Age : 0
 }
 
 ; Arms repeat collapsing (spec section 4.2). LoggerInit's one-time block is the
