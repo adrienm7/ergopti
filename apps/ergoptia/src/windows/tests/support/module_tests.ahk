@@ -1698,11 +1698,28 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_usage_counter.ahk"] := true
 		Names["unit/metrics/engine/reader/test_zone_offsets.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_build_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_cache_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_cache_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_cold_build.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_file_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_first_steps.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_frame_reads.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_image_upgrade.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_ledger_refusals.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_ledger_stream.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_ledger_tails.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_listing_answers.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_manifest_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_manifest_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_manifest_no_store.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_ngram_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ngram_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_rebuild_answers.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_rebuild_ends.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_replay_answers.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_typing_pages.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_usage_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_warm_build.ahk"] := true
 		Names["unit/metrics/engine/system/test_network_transitions.ahk"] := true
 		Names["unit/metrics/engine/system/test_observed_states.ahk"] := true
 		Names["unit/metrics/engine/system/test_session_spans.ahk"] := true
@@ -3737,11 +3754,28 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_usage_counter.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_zone_offsets.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_build_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cold_build.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_file_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_first_steps.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_frame_reads.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_image_upgrade.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_refusals.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_stream.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_tails.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_listing_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_no_store.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ngram_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ngram_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_rebuild_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_rebuild_ends.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_replay_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_typing_pages.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_usage_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_warm_build.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_network_transitions.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_observed_states.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_session_spans.ahk
