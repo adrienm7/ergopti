@@ -1350,14 +1350,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
-			"source": "Layout := { Size: Bitmap + P, Type: 8, State: 12, SubMenu: SubMenu, Data: SubMenu + 3 * P,",
-			"original": "12",
-			"replacement": "13",
-			"occurrence": 1,
-			"reason": "No code reads the offset of the state: only the type, data, text, count and bitmap fields are."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
 			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
 			"original": "0x20",
 			"replacement": "33",
