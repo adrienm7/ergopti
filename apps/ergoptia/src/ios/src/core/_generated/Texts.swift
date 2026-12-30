@@ -219,4 +219,13 @@ public enum Texts {
 		public static let damaged: String = "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début."
 		public static let more: String = "Plus de réglages ({count})"
 	}
+
+	public enum Hotstrings {
+		public static let find: String = "Chercher dans les hotstrings actives"
+		public static let findHint: String = "Par abréviation ou par texte"
+		public static let active: String = "{count} hotstrings actives"
+		public static let none: String = "Aucune hotstring"
+		public static let others: String = "… et {count} autres"
+		public static let offered: String = "{key} écrit {text}"
+	}
 }

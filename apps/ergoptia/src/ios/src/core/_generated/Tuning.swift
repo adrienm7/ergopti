@@ -367,4 +367,10 @@ public enum Tuning {
 	public enum Braille {
 		public static let joined: Int = 2
 	}
+
+	public enum Lessons {
+		public static let least: Int = 2
+		public static let shown: Int = 16
+		public static let found: Int = 100
+	}
 }

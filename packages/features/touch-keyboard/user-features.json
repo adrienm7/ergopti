@@ -336,7 +336,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["undo", "tipInput", "hotCode"]
+				"phone": ["undo", "tipInput", "hotCode", "lessons"]
 			},
 			"systems": {
 				"windows": {

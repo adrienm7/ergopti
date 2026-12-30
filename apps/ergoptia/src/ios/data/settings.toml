@@ -266,6 +266,7 @@ rows = [
 	{ id = "frenchSpace" },
 	{ id = "unitSpace" },
 	{ id = "hotCode" },
+	{ id = "lessons" },
 	{ id = "selected", help = "Majuscules, guillemets, accents, espaces. iOS ne laisse aucun clavier garder le texte sélectionné" },
 	{ id = "tipInput" },
 	{ id = "sums" },

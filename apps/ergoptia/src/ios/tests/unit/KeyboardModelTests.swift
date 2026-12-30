@@ -462,6 +462,39 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertTrue(model.release(.shift), "the key was used, not pressed alone")
 	}
 
+	/// Off until asked for; then a word typed in full shows its hotstring until the next key, or until a tap.
+	func testTheHotstringOfAWordTypedInFull() throws {
+		func write(_ text: String, _ model: KeyboardModel) { for letter in text { model.typist.type(String(letter)) } }
+		func lessons(_ model: KeyboardModel) -> [String] { model.tips().filter { $0.kind == .lesson }.map(\.label) }
+		let usual = try model()
+		write("bonjour ", usual)
+		XCTAssertEqual(lessons(usual), [])
+		field.before = ""
+		let model = try model { $0["lessons"] = .flag(true) }
+		write("Bonjour ", model)
+		let lesson = try XCTUnwrap(model.tips().first)
+		XCTAssertEqual(lesson.kind, .lesson, "it comes first")
+		XCTAssertTrue(lesson.label.hasSuffix("★ → bonjour  −5"), lesson.label)
+		model.take(lesson)
+		XCTAssertEqual(field.before, "Bonjour ")
+		XCTAssertEqual(lessons(model), [], "a tap only makes it leave")
+		for text in ["Bonjour l", "bjr★ ", "bonjour-"] {
+			field.before = ""
+			model.typist.moved()
+			write(text, model)
+			XCTAssertEqual(lessons(model), [], text)
+		}
+		field.before = ""
+		write("bonjour,", model)
+		XCTAssertEqual(lessons(model).count, 1)
+		model.typist.back()
+		XCTAssertEqual(lessons(model), [])
+		field.before = ""
+		write("bonjour", model)
+		model.typist.enter()
+		XCTAssertEqual(lessons(model).count, 1, "Enter ends a word too")
+	}
+
 	func testTheActionsOfGestures() throws {
 		let model = try model { $0["gesture_3_tap"] = .text("lock") }
 		XCTAssertTrue(model.hasGestures)

@@ -202,7 +202,7 @@ public class WindowsTest extends Options {
 	@Test
 	public void searchedHotstrings() throws Exception {
 		open(1170);
-		press(Reglages.HOTSTRINGS, "Chercher dans les hotstrings actives");
+		press(Reglages.HOTSTRINGS, Shared.Texts.HOTSTRINGS_FIND);
 		View w = dialog().getWindow().getDecorView();
 		fill("Chercher", "BÔNJOUR");
 		Assert.assertNotNull(contains(w, "bjr★  →  bonjour\n"));

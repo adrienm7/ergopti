@@ -1850,18 +1850,12 @@ public final class Reglages
 				}
 			}
 		);
-		ui.toggle(
-			"Entraînement",
-			"Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
-			Lessons.ON,
-			false
-		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
 		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
 		ui.link(
-			"Chercher dans les hotstrings actives",
-			"Par abréviation ou par texte",
+			Shared.Texts.HOTSTRINGS_FIND,
+			Shared.Texts.HOTSTRINGS_FIND_HINT,
 			"",
 			new Act() {
 				void run() {
@@ -1920,7 +1914,7 @@ public final class Reglages
 		d.show();
 	}
 
-	private static final int FOUND = 100;
+	private static final int FOUND = Shared.Tuning.LESSONS_FOUND;
 
 	private void search() {
 		final List<Hotstrings.Entry> all = Store.hotstrings(this).all;
@@ -1945,13 +1939,15 @@ public final class Reglages
 					if (Words.fold(e.trigger).contains(k) || Words.fold(e.output).contains(k)) {
 						if (n++ < FOUND) b.append(e.trigger).append("  →  ").append(e.output.replace("\n", " ⏎ ")).append('\n');
 					}
-				r.setText(n == 0 ? "Aucune hotstring" : n > FOUND ? b + "… et " + (n - FOUND) + " autres" : b.toString());
+				if (n == 0) b.append(Shared.Texts.HOTSTRINGS_NONE);
+				if (n > FOUND) b.append(Shared.Texts.HOTSTRINGS_OTHERS.replace("{count}", String.valueOf(n - FOUND)));
+				r.setText(b.toString());
 			}
 		};
 		w.typed("");
 		q.addTextChangedListener(w);
 		new AlertDialog.Builder(this)
-			.setTitle(all.size() + " hotstrings actives")
+			.setTitle(Shared.Texts.HOTSTRINGS_ACTIVE.replace("{count}", String.valueOf(all.size())))
 			.setView(v)
 			.setPositiveButton("Fermer", null)
 			.show();

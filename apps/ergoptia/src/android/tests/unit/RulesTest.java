@@ -164,28 +164,27 @@ public class RulesTest extends Bench {
 		Assert.assertEquals("[9, 2]", ClipFilter.days(all).values().toString());
 	}
 
-	/** Training shows what saves two keys at least, on the whole words of what a hotstring writes. */
+	/** The cases both phones replay. */
 	@Test
-	public void lessons() {
+	public void everyLessonOfTheSharedCases() throws Exception {
 		Hotstrings h = new Hotstrings();
-		h.add("bjr", "bonjour", 0, 0);
-		h.add("jour", "bonjour", 0, 0);
-		h.add("ab", "abc", 0, 0);
-		h.add("xy", "wxyz", 0, 0);
-		h.add("td", "tu dis", 0, 0);
-		h.add("pt", "!!!!!!", 0, 0);
+		org.json.JSONArray all = ExtrasTest.shared("lessons_vectors.json", "hotstrings"),
+			cases = ExtrasTest.shared("lessons_vectors.json", "cases");
+		for (int i = 0; i < all.length(); i++) {
+			org.json.JSONObject x = all.getJSONObject(i);
+			h.add(x.getString("trigger"), x.getString("output"), 0, 0);
+		}
+		Assert.assertTrue(cases.length() > 11);
 		Lessons l = new Lessons(h);
-		Assert.assertEquals("bjr", l.of("Bonjour").trigger);
-		Assert.assertEquals("bjr", l.of("et bonjour").trigger);
-		h.add("bjo", "bonjour", 0, 0);
-		Assert.assertEquals("the first of two that save as much", "bjr", new Lessons(h).of("bonjour").trigger);
-		Assert.assertNull("one key is not worth it", l.of("abc"));
-		Assert.assertEquals("two are", "xy", l.of("wxyz").trigger);
-		Assert.assertEquals("td", l.of("Tu dis").trigger);
-		Assert.assertEquals("td", l.of("que tu dis").trigger);
-		Assert.assertNull("the end of another word", l.of("battu dis"));
-		Assert.assertNull("not all of it", l.of("elle dis"));
-		Assert.assertNull("no word", l.of("!!!!!!"));
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			Hotstrings.Entry e = l.of(x.getString("text"));
+			Assert.assertEquals(
+				x.toString(),
+				x.isNull("shown") ? null : x.getString("shown"),
+				e == null ? null : Lessons.shown(e)
+			);
+		}
 	}
 
 	static Layout layout(String rows, String dead) throws Exception {

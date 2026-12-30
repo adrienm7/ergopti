@@ -40,6 +40,62 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Taught: Decodable {
+		struct Entry: Decodable {
+			let trigger, output: String
+		}
+		struct Case: Decodable {
+			let text: String
+			let shown: String?
+		}
+		let hotstrings: [Entry]
+		let cases: [Case]
+	}
+
+	func testTheHotstringThatWouldHaveWrittenAWord() throws {
+		let all = try JSONDecoder().decode(Taught.self, from: cases("lessons_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 11)
+		let hotstrings = Hotstrings()
+		for own in all.hotstrings { hotstrings.add(own.trigger, own.output, [], priority: 0) }
+		let lessons = Lessons(hotstrings)
+		for item in all.cases { XCTAssertEqual(lessons.of(item.text).map(Lessons.shown), item.shown, item.text) }
+	}
+
+	private struct Moves: Decodable {
+		struct Case: Decodable {
+			let action, from, to: String
+		}
+		let cases, ends: [Case]
+	}
+
+	/// An action moves the cursor or erases up to the end of its line, and Undo gives back what it erased.
+	func testAnActionMovesTheCursorOrErasesTheLine() throws {
+		let all = try JSONDecoder().decode(Moves.self, from: cases("caret_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 12)
+		XCTAssertEqual(all.ends.count, 5)
+		for item in all.cases + all.ends {
+			let field = Field()
+			func place(_ text: String) -> [String] { text.components(separatedBy: "|") }
+			(field.before, field.after) = (place(item.from)[0], place(item.from)[1])
+			let model = try Fixtures.model(field, Fixtures.words())
+			if case .move(let by) = model.act(item.action, time: 0) { field.move(by) }
+			XCTAssertEqual([field.before, field.after], place(item.to), "\(item.action) in \(item.from)")
+			guard item.action.hasPrefix("delete") else { continue }
+			XCTAssertNil(model.act("undo", time: 1))
+			XCTAssertEqual(field.before + field.after, place(item.from).joined(), "undo after \(item.action) in \(item.from)")
+		}
+	}
+
+	/// With a selection, only the selection goes, as with the keys of a Mac.
+	func testErasingTheLineErasesTheSelectionAlone() throws {
+		for action in ["deletestart", "deleteend"] {
+			let field = Field()
+			(field.before, field.selected, field.after) = ("un ", "deux", " trois")
+			_ = try Fixtures.model(field, Fixtures.words()).act(action, time: 0)
+			XCTAssertEqual([field.before, field.selected, field.after], ["un ", nil, " trois"], action)
+		}
+	}
+
 	func testANoBreakSpaceTiesAUnitAndAFrenchSign() throws {
 		let all = try JSONDecoder().decode(Tied.self, from: cases("no_break_vectors"))
 		let rules = try Fixtures.rules()

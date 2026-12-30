@@ -17,11 +17,9 @@ import android.view.inputmethod.InputConnection;
  */
 final class Actions {
 
-	/** The identities a gesture or a key may hold, in the order of their names. */
+	/** The identities a gesture or a key may hold beside those both phones share, in the order of their names. */
 	static final String[] IDS = {
 		"capsword",
-		"deletestart",
-		"deleteend",
 		"search",
 		"playpause",
 		"nexttrack",
@@ -33,15 +31,11 @@ final class Actions {
 		"find",
 		"selectline",
 		"parens",
-		"paraprev",
-		"paranext",
 		"pageup",
 		"pagedown",
 	};
 	static final String[] NAMES = {
 		Shared.Texts.ACTIONS_CAPS_WORD,
-		Shared.Texts.ACTIONS_ERASE_TO_START,
-		Shared.Texts.ACTIONS_DELETE_TO_END,
 		Shared.Texts.ACTIONS_SEARCH_WEB,
 		Shared.Texts.ACTIONS_PLAY_PAUSE,
 		"Morceau suivant",
@@ -53,8 +47,6 @@ final class Actions {
 		Shared.Texts.ACTIONS_FIND,
 		Shared.Texts.ACTIONS_SELECT_LINE,
 		Shared.Texts.ACTIONS_WRAP_LINE,
-		"Paragraphe précédent",
-		"Paragraphe suivant",
 		"Page précédente",
 		"Page suivante",
 	};
@@ -63,7 +55,9 @@ final class Actions {
 
 	private Actions() {}
 
+	/** Whether run() or keys() does it. */
 	static boolean has(String id) {
+		if (edits(id) || id.equals("paraprev") || id.equals("paranext")) return true;
 		for (String a : IDS) if (a.equals(id)) return true;
 		return false;
 	}
@@ -170,7 +164,7 @@ final class Actions {
 		open(k, id.equals(Needs.APP) ? Needs.opening(k, given) : new Intent(Intent.ACTION_VIEW, Needs.link(given)));
 	}
 
-	/** Runs one action of IDS but CapsWord and those of keys(), which the keyboard holds; `word` is the word before the cursor. */
+	/** Runs one action that has() knows but CapsWord and those of keys(), which the keyboard holds; `word` is the word before the cursor. */
 	static void run(Context k, InputConnection c, String id, String word) {
 		AudioManager audio = (AudioManager) k.getSystemService(Context.AUDIO_SERVICE);
 		if (id.equals("deletestart")) {

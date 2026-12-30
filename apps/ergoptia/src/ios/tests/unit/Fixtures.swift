@@ -109,7 +109,10 @@ final class Field: TextTarget {
 		selected = nil
 		before += text
 	}
-	func deleteBackward() { _ = before.popLast() }
+	func deleteBackward() {
+		if selected == nil { before.removeLast(before.isEmpty ? 0 : 1) }
+		selected = nil
+	}
 
 	func move(_ characters: Int) {
 		let text = before + after

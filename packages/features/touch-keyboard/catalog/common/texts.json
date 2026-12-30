@@ -231,5 +231,13 @@
 	"settings": {
 		"damaged": "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début.",
 		"more": "Plus de réglages ({count})"
+	},
+	"hotstrings": {
+		"find": "Chercher dans les hotstrings actives",
+		"findHint": "Par abréviation ou par texte",
+		"active": "{count} hotstrings actives",
+		"none": "Aucune hotstring",
+		"others": "… et {count} autres",
+		"offered": "{key} écrit {text}"
 	}
 }

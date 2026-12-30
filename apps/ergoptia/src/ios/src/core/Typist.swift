@@ -57,6 +57,8 @@ public struct Tip: Equatable, Sendable {
 		case copied(String)
 		/// The text to write for the name being typed, which it takes the place of.
 		case saved(String)
+		/// The hotstring that would have written what was just typed: a tap only makes it leave.
+		case lesson
 		/// The selected text changed: the text to write in its place, which the label only names.
 		case changed(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
@@ -69,6 +71,11 @@ public struct Tip: Equatable, Sendable {
 	public let kind: Kind
 	/// The characters before the cursor it replaces.
 	public let removed: String
+
+	/// The hotstring the star writes right now, for a screen reader to say it, unless it was already offered.
+	public static func announced(in tips: [Tip], after shown: [Tip]) -> Tip? {
+		tips.first { $0.kind == .hotstring(left: Hotstrings.magic) }.flatMap { shown.contains($0) ? nil : $0 }
+	}
 }
 
 /// Turns keys into text: dead keys, hotstrings, corrections, what Backspace
@@ -122,6 +129,8 @@ public final class Typist {
 		public var isProse = true
 		/// Whether hotstrings are written in code too; the star always writes them.
 		public var expandsCode = true
+		/// Whether the bar shows the hotstring that would have written the word just typed in full.
+		public var teaches = false
 		/// Whether a no-break space ties a unit to its number, and a French sign to its word.
 		public var (tiesUnits, tiesSigns) = (false, false)
 		/// Whether a word whose letters came one by one, slowly, is left as it is.
@@ -233,6 +242,9 @@ public final class Typist {
 	private var mended: [String: String] = [:]
 	/// The word the last key corrected, as it was typed and as it is now.
 	private(set) var corrected: (typed: String, good: String)?
+	private lazy var lessons = Lessons(hotstrings)
+	/// The hotstring that would have written the word just ended, until the next key.
+	private var lesson: Hotstrings.Entry?
 	/// The words just ended by the keys, the last one first: the next ones may still tell more about them.
 	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
@@ -284,7 +296,7 @@ public final class Typist {
 	public func moved() {
 		(last, undone) = (nil, nil)
 		(hasOwnSpace, faced, slid) = (false, nil, "")
-		recased = nil
+		(recased, lesson) = (nil, nil)
 		drawn = nil
 		words?.lift()
 	}
@@ -372,7 +384,7 @@ public final class Typist {
 		let isPaced = time != nil && deadKey == nil && value.unicodeScalars.count == 1 && value.unicodeScalars.first!.isLetter
 		if isPaced { pace = pace.suffix(rules.mostPaced - 1) + [time!] }
 		defer { if !isPaced { pace = [] } }
-		(recased, undone, corrected) = (nil, nil, nil)
+		(recased, undone, corrected, lesson) = (nil, nil, nil, nil)
 		(drawn, slid) = (nil, "")
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
@@ -419,6 +431,7 @@ public final class Typist {
 			// The word was given back: its hotstring would write it again.
 			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
 			if edit == nil, take(line, with: key) { return }
+			if edit == nil { teach(line, endedBy: key) }
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
 				put(edit.remove, edit.insert)
@@ -441,6 +454,14 @@ public final class Typist {
 		} else {
 			put(0, key)
 		}
+	}
+
+	/// Looks for the hotstring that would have written the word a key ends, but for one that a hotstring just wrote.
+	private func teach(_ line: String, endedBy key: String) {
+		guard options.teaches, options.isProse, key != Hotstrings.magic, let sign = key.unicodeScalars.first,
+			!sign.isLetterOrDigit, !"'’-_@".contains(key), last.map({ !line.hasSuffix($0.insert) }) ?? true
+		else { return }
+		lesson = lessons.of(line)
 	}
 
 	/// Whether two spaces are a period here: neither in a code, nor in what is looked for.
@@ -585,7 +606,7 @@ public final class Typist {
 
 	/// Ends the line, or sends what the field holds: iOS makes both of a new line.
 	public func enter() {
-		corrected = nil
+		(corrected, lesson) = (nil, nil)
 		words?.lift()
 		slid = ""
 		counted { type(one: "\n") }
@@ -602,7 +623,7 @@ public final class Typist {
 	}
 
 	private func erase(edge: (x: Float, y: Float)? = nil) {
-		(undone, corrected) = (nil, nil)
+		(undone, corrected, lesson) = (nil, nil, nil)
 		deadKey = nil
 		(drawn, faced, slid) = (nil, nil, "")
 		if hasOwnSpace, line.last == " " {
@@ -651,6 +672,21 @@ public final class Typist {
 		moved()
 		put(change.restore.utf16.count, change.insert)
 		last = change
+	}
+
+	/// Erases the line up to the cursor, or from it, or the selection alone as on a Mac; Undo gives it back.
+	public func eraseLine(toEnd: Bool) {
+		guard let target else { return }
+		counter?.key(erases: true)
+		let gone = target.selected ?? (toEnd ? String(target.after.prefix(Jump.end.characters(before: "", after: target.after))) : line)
+		if target.selected != nil {
+			target.deleteBackward()
+		} else {
+			// The application may show the old text until it moved the cursor: what is gone was read before.
+			if toEnd, !gone.isEmpty { target.move(gone.count) }
+			for _ in gone { target.deleteBackward() }
+		}
+		slides(over: gone)
 	}
 
 	/// Removes the word before the cursor.
@@ -922,7 +958,8 @@ public final class Typist {
 	/// What to offer now, the best first: what the end of the word will write, what the star writes, the
 	/// words, then the emojis and the hotstrings with letters left to type.
 	public func tips() -> [Tip] {
-		guard options.tips > 0, deadKey == nil else { return [] }
+		let taught = lesson.map { [Tip(label: Lessons.shown($0), kind: .lesson, removed: "")] } ?? []
+		guard options.tips > 0, deadKey == nil else { return taught }
 		let known = addressTips()
 		// Inside an address no word is expected.
 		if takesAddresses, isInAddress(token) { return known }
@@ -936,7 +973,7 @@ public final class Typist {
 		let others = otherDrawn(line)
 		if !others.isEmpty { return others }
 		let token = token
-		var out: [Tip] = []
+		var out = taught
 		func offer(_ tips: [Tip], at place: Int? = nil) {
 			let new = tips.filter { tip in !out.contains { $0.label.isSame(as: tip.label) } }
 			out.insert(contentsOf: new, at: min(place ?? out.count, out.count))
@@ -1030,7 +1067,7 @@ public final class Typist {
 	/// Writes what the bar offered. A text the user copied is no typing, nor one that they saved or selected.
 	public func take(_ tip: Tip) {
 		switch tip.kind {
-		case .copied, .saved, .changed: write(tip)
+		case .copied, .saved, .changed, .lesson: write(tip)
 		default: counted(isKey: false) { write(tip) }
 		}
 	}
@@ -1039,6 +1076,7 @@ public final class Typist {
 		moved()
 		switch tip.kind {
 		case .keep: return refuse(tip.removed)
+		case .lesson: return
 		case .instead(let after):
 			// What was typed is shown between quotes.
 			let typed = mended[tip.removed + after].flatMap { tip.label == "« \($0) »" ? $0 : nil }

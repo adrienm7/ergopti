@@ -2821,6 +2821,17 @@
 						"android",
 						"ios"
 					]
+				},
+				{
+					"id": "lessons",
+					"name": {
+						"en": "Training",
+						"fr": "Entraînement"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {

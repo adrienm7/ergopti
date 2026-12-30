@@ -575,6 +575,10 @@
 			"label": "Hotstrings in fields without help",
 			"help": "Code, user names; ★ always works there"
 		},
+		"lessons": {
+			"label": "Training",
+			"help": "After a word typed in full, the bar shows the hotstring that would have written it and the keys saved"
+		},
 		"trustSlow": {
 			"label": "Leave words spelled slowly",
 			"help": "Nearly a second between letters: the word is meant as it is"

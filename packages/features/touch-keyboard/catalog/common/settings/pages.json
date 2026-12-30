@@ -1181,6 +1181,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "lessons",
+						"label": "Entraînement",
+						"help": "Après un mot tapé en entier, la barre montre la hotstring qui l’aurait écrit et les touches gagnées",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "selected",
 						"label": "Agir sur le texte sélectionné",
 						"help": "Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
