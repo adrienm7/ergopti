@@ -126,6 +126,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **`batch-5` rounds 2 and 3 in one push**, expected 07:55; **computers-joined** d27b4b5a68 in its hook, expected 07:35 (ratchet 142 to 78, by owner); **windows-repairs** cure on dev locally, push after its records; **coverage-windows** 98.21 %; **coverage-js-python** 95.80 % (not pushed).
 - [x] **american-english part 1** 8ae870cc25 (codemod, 9,127 British forms to 0 in rehearsal); part 2 last of all. Decided by me: comments and documents by area then one commit; names held by data files stay.
 - [x] **coverage-windows** c1624cd25a pushed (98.23 %, floor by file, scheduled job).
+- [ ] **phone-language-files** 44abe6cd47 (Android and iOS, both stages; offline iOS data 21.9 MB): checks changed read by me (release assets stricter, pen weight as measured). iOS simulator run 52688115457; then what=ipa; then joins batch-5 round 3. Questions: first publication by hand, automatic afterwards, emoji fonts at the same time, no iOS package attached to releases yet (all advised yes).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
