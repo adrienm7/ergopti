@@ -31,6 +31,8 @@ function stays(title, paths) {
 }
 
 moves('a file of infra goes to the engine of the feature its name or folder gives', {
+	// The end of a name can say more than its start.
+	'windows/infra/boot_scope.ahk': 'windows/settings/engine/scope/boot_scope.ahk',
 	'windows/infra/logger.ahk': 'windows/core/logger/engine/logger.ahk',
 	'windows/infra/config/save.ahk': 'windows/settings/engine/save.ahk',
 	'windows/infra/registry.ahk': 'windows/settings/engine/registry.ahk',
@@ -64,6 +66,7 @@ moves('a platform domain takes its files without a sub-folder', {
 });
 
 moves('a file no table places goes to the default domain of its layer', {
+	'windows/platform/input': 'windows/platform/system/input',
 	'windows/infra/zzz.ahk': 'windows/core/lifecycle/engine/zzz.ahk',
 	'windows/infra/zzz/x.ahk': 'windows/core/lifecycle/engine/zzz/x.ahk',
 	'windows/adapters/zzz.ahk': 'windows/platform/system/zzz.ahk',
@@ -72,6 +75,9 @@ moves('a file no table places goes to the default domain of its layer', {
 });
 
 moves('the remap folder of the macOS platform splits between tap-hold and the keyboard', {
+	'macos/platform/remap': 'macos/keyboard/adapters/remap',
+	'macos/infra/remap/tap_hold_x.lua': 'macos/keyboard/engine/tap_hold_x.lua',
+	'macos/adapters/remap/tap_hold_x.lua': 'macos/keyboard/adapters/tap_hold_x.lua',
 	'macos/platform/remap/tap_hold_engine.lua': 'macos/tap_hold/engine/tap_hold_engine.lua',
 	'macos/platform/remap/deep/tap_hold_engine.lua': 'macos/keyboard/engine/deep/tap_hold_engine.lua',
 	'macos/platform/remap/old_tap_hold.lua': 'macos/keyboard/engine/old_tap_hold.lua',
