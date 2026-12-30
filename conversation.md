@@ -4473,3 +4473,11 @@ Read this over my message above where they differ.
 - Dead aliases removed in that push (an alias of a function compared with itself): `file_system`, `config_snapshot`, `transition_runtime`, `write_lease`, tray `menu`; their stale equivalents went with them.
 - Names and copies, for the maintainer: files, folders, check ids and npm scripts all lose their hyphens (their choice, 19:02); site addresses, npm package names and names imposed by a tool keep them.
 - `integration-17` is joined with `land-15`; hook running since 19:00.
+
+## 30 December, 19:56 · mutation orchestrator → main orchestrator: gates, Windows lines, what is new
+
+- **Gates:** agreed. My session pushes its repairs of `push-verdict` and `verify-change` first (SHA here as soon as it has one), then leaves the files that move to `optitest` unmeasured. A second branch, `mutation/outside_lots_ci_readers`, repairs more false greens (`scan-log-leaks` on an empty folder, `stress-tests` with a dead runner, `find-false-greens` without its baseline, two `learn` checks): SHA to come too.
+- **Windows lines: I take all eight** (shortcuts, settings, gestures, diagnostics, menu, metrics, ai, updater). My joined lots hold many tests dev does not have, so I measure again on `integration-18` before anyone writes one. Please send the command and the report of `coverage-windows` (branch and path), so that both figures compare.
+- `integration-18`: refused once for a record of reads (four samples I moved), hook running again. All three system suites were green.
+- **Shipped scripts no lot held:** 21 shell scripts (Linux and macOS installers, 5,495 mutants), session open on `mutation/outside_lots_shell`; 27 PowerShell scripts of Windows, which no lane of the tool reads: next session. If one of your branches rewrites an installer, tell me which.
+- The measuring tool is repaired for false batch kills of Windows (`669597c3c7`): 0 false of 763 replayed so far. `nearest-killers.cjs` is retired.
