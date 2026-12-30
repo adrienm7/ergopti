@@ -34,6 +34,28 @@ The new tests hold: the last owner a shutdown waits for is named at once; a pipe
 is closing keeps its request owned; a fault of a file curl reads is logged; the page of a
 session window passes its messages, close and reset on; a closed paste report claims no later paste.
 
+## Doubtful kills judged again (30 December)
+
+22 test files can fail beside others ([diagnostics-menu-lua-fin.md](diagnostics-menu-lua-fin.md),
+« Tests that fail beside themselves »), so an old kill that rests on one could be false. The
+mutants those tests reach were judged again without any kept verdict, on `5e29da56ab`; each
+kill was confirmed by a second run. No kill fell: no new test, no new equivalent.
+
+| Judged again                                  | Mutants |
+| --------------------------------------------- | ------- |
+| Killed in the first run                       | 1,295   |
+| Killed once every Linux test could judge them | 295     |
+| Listed equivalents, alive again               | 37      |
+| Kills that fell                               | 0       |
+| Total                                         | 1,627   |
+
+- The 295 are no gap: only a macOS test of the list reaches them, so the first run left the
+  Linux lane out, and a Linux test outside the list kills each of them.
+- Four kills still rest on a test of the list, `test_webview_pages_carry_their_strings.lua`
+  (`i18n_seed.lua`, `reading_font.lua`, `reading_spacing.lua`). By hand on an idle machine:
+  red five times out of five with each mutant, green five times out of five without.
+- The other mutants were not judged again: no test of the list reaches them.
+
 ## Decisions taken
 
 - No guard in safety, privacy, history, capture, update or write code leaves the
