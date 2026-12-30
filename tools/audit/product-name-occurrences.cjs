@@ -10,8 +10,14 @@
  * classifies each one with the data rules of product-name-occurrences.rules.json:
  * layout, lab, domain, reverse_dns, repo, former_record, or app (means the
  * application, so it should be renamed after manifest/products.json). An app
- * occurrence whose rule states a `defer` reason is counted apart; an occurrence
- * no rule matches is reported as unclassified.
+ * rule states either the `step` of rename-app-names.cjs that renames it, or a
+ * `defer` reason, counted apart; an occurrence no rule matches is reported as
+ * unclassified.
+ *
+ * Each source counts once: the exact copies the build keeps of a package (the
+ * module mounts, the mirrored folders) are left out, as they follow their source.
+ * Until 2026-12-29 they were counted, so every move into a package raised the
+ * count of names to rename without adding one.
  *
  * It is a measurement for the application rename (maintainer request 2026-12-17),
  * not a gate: the gates that hold the names are test-product-name-literals.cjs
@@ -34,39 +40,37 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/product/products.cjs');
-const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
-const { gitPaths } = require('../lib/host/git-paths.cjs');
-
-// This script and its rules, beside it, by their repository paths.
-const SELF_REL = repoPaths.rel('tools', 'audit', path.basename(__filename));
-const RULES_REL = SELF_REL.replace(/\.cjs$/, '.rules.json');
 const identifiers = require('../lib/product/identifiers.cjs');
+const products = require('../lib/product/products.cjs');
+const {
+	RULES_REL,
+	classify,
+	compileRules,
+	escapeRegExp,
+	expandNames,
+	expandPath,
+	readRules
+} = require('./product-name-rules.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { mountOutputs } = require('../build/build-module-mounts.cjs');
+const { mirrorOutputs } = require('../build/build-remote-mirrors.cjs');
+
+// This script, by its repository path.
+const SELF_REL = repoPaths.rel('tools', 'audit', path.basename(__filename));
 const REPORT_REL = repoPaths.rel('docs.audits', 'product-name-occurrences.json');
-const CLASSES = [
-	'layout',
-	'lab',
-	'lab_rename',
-	'domain',
-	'reverse_dns',
-	'repo',
-	'former_record',
-	'app'
-];
 const UNCLASSIFIED = 'unclassified';
 
 // The layout's name, from the manifest, matched case-insensitively and never as
 // the start of the application's name.
 const LAYOUT_SLUG = products.name('layout', 'slug');
 const APP_SLUG = products.name('app', 'slug');
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Matches the layout's name where it does not start the application's. */
 function nameHit(layout, app) {
 	if (app === layout)
 		throw new Error(`The inventory cannot tell the app from the layout: both are ${app}.`);
-	const ending = app.startsWith(layout) ? `(?!${esc(app.slice(layout.length))})` : '';
-	return new RegExp(`${esc(layout)}${ending}`, 'gi');
+	const ending = app.startsWith(layout) ? `(?!${escapeRegExp(app.slice(layout.length))})` : '';
+	return new RegExp(`${escapeRegExp(layout)}${ending}`, 'gi');
 }
 
 const HIT = nameHit(LAYOUT_SLUG, APP_SLUG);
@@ -74,111 +78,11 @@ const SEGMENT_CHAR = /[\p{L}\p{N}_+➕-]/u;
 const SPAN_CHAR = /[\p{L}\p{N}_+➕\-./\\@:]/u;
 // Characters of line context kept on each side of a hit.
 const LINE_WINDOW = 240;
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Rules
-// ──────────────────────────────────────────────────────────────────────────────
-
-/**
- * Expands the name templates of a rule regex from the products manifest.
- * @param {string} source Regex source with {PRODUCT.former.FIELD}, {PRODUCT.current.FIELD}, {rdns}, {rdns.former}.
- * @param {object} manifest Products manifest.
- * @returns {string}
- */
-function expandNames(source, manifest = products.manifest) {
-	const alt = (values) => {
-		const kept = [...new Set(values.filter((v) => typeof v === 'string' && v))];
-		if (!kept.length) throw new Error(`${RULES_REL}: a template expands to no name.`);
-		return kept
-			.sort((a, b) => b.length - a.length)
-			.map(esc)
-			.join('|');
-	};
-	return source.replace(
-		/\{(?:(\w+)\.(former|current)\.(\w+)|rdns(\.former)?)\}/g,
-		(_, id, era, field, former) => {
-			if (!id) return alt(former ? manifest.reverse_dns.former : [manifest.reverse_dns.current]);
-			const product = manifest.products[id];
-			if (!product) throw new Error(`${RULES_REL}: unknown product ${id} in a template.`);
-			if (era === 'former')
-				return alt(
-					product.former.filter((entry) => !entry.folder_only).map((entry) => entry[field])
-				);
-			return alt([product.current[field]]);
-		}
-	);
-}
-
-/**
- * Compiles the rules file.
- * @param {object} raw Parsed rules file.
- * @param {object} [manifest] Products manifest.
- * @returns {{exclude: RegExp[], areas: {id: string, path: RegExp[]}[], rules: object[]}}
- */
-function compileRules(raw, manifest = products.manifest) {
-	if (raw.schema !== 1) throw new Error(`${RULES_REL}: unsupported schema ${raw.schema}.`);
-	// {APP} and {APP.x} name the application root's path ids: derived here, so the
-	// rules spell no product name.
-	const globs = (list) =>
-		(list || []).map((g) =>
-			globToRegExp(repoPaths.expand(g.replace(/\{APP(?=[.}])/g, `{${repoPaths.APP_ID}`)))
-		);
-	const ids = new Set();
-	const rules = raw.rules.map((rule) => {
-		if (!CLASSES.includes(rule.class))
-			throw new Error(`${RULES_REL}: rule ${rule.id} has an unknown class ${rule.class}.`);
-		if (ids.has(rule.id)) throw new Error(`${RULES_REL}: duplicate rule id ${rule.id}.`);
-		ids.add(rule.id);
-		if (typeof rule.why !== 'string' || !rule.why)
-			throw new Error(`${RULES_REL}: rule ${rule.id} does not say why.`);
-		if (rule.defer !== undefined && rule.class !== 'app')
-			throw new Error(`${RULES_REL}: rule ${rule.id}: only an app rule can defer.`);
-		const re = (key) =>
-			rule[key] === undefined
-				? null
-				: new RegExp(expandNames(rule[key], manifest), rule.flags || '');
-		const compiled = {
-			id: rule.id,
-			class: rule.class,
-			deferred: typeof rule.defer === 'string',
-			path: rule.path ? globs(rule.path) : null,
-			notPath: globs(rule.not_path),
-			segment: re('segment'),
-			whole: re('whole'),
-			span: re('span'),
-			notSpan: re('not_span'),
-			line: re('line')
-		};
-		if (!compiled.path && !compiled.segment && !compiled.span && !compiled.line)
-			throw new Error(`${RULES_REL}: rule ${rule.id} states no condition.`);
-		return compiled;
-	});
-	return {
-		exclude: globs(raw.exclude),
-		areas: raw.areas.map((area) => ({ id: area.id, path: globs(area.path) })),
-		rules
-	};
-}
-
-/**
- * The first rule matching one occurrence.
- * @param {object[]} rules Compiled rules.
- * @param {{file: string, segment: string, span: string, line: string}} hit
- * @returns {object|null}
- */
-function classify(rules, hit) {
-	for (const rule of rules) {
-		if (rule.path && !rule.path.some((re) => re.test(hit.file))) continue;
-		if (rule.notPath.some((re) => re.test(hit.file))) continue;
-		if (rule.segment && !rule.segment.test(hit.segment)) continue;
-		if (rule.whole && !rule.whole.test(hit.whole)) continue;
-		if (rule.span && !rule.span.test(hit.span)) continue;
-		if (rule.notSpan && rule.notSpan.test(hit.span)) continue;
-		if (rule.line && !rule.line.test(hit.line)) continue;
-		return rule;
-	}
-	return null;
-}
+// Characters of phrase context (`near`) kept on each side of a hit: a clause, so
+// the words of another sentence of a long line say nothing about this one.
+const NEAR_WINDOW = 60;
+// What a wrapped comment or list puts between two words of one sentence.
+const WRAP = /\s*\n\s*(?:--+|\/\/+|#+|;+|\*+|>)?\s*/g;
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Scan
@@ -212,10 +116,24 @@ function tail(text, start, end) {
 }
 
 /**
+ * The phrase around a hit, read across the line breaks and the comment marks of
+ * a wrapped sentence, the hit itself between ⟦ and ⟧.
+ * @returns {string}
+ */
+function phrase(text, start, end) {
+	const flat = (part) => part.replace(WRAP, ' ');
+	// Twice the window is cut first: the marks of a wrapped line take room.
+	const before = flat(text.slice(Math.max(0, start - 2 * NEAR_WINDOW), start));
+	const after = flat(text.slice(end, end + 2 * NEAR_WINDOW));
+	return `${before.slice(-NEAR_WINDOW)}⟦${text.slice(start, end)}⟧${after.slice(0, NEAR_WINDOW)}`;
+}
+
+/**
  * Every occurrence in one file's text.
  * @param {string} file Repository-relative path.
  * @param {string} text File content.
- * @returns {{file: string, lineNo: number, segment: string, whole: string, span: string, line: string}[]}
+ * @returns {{file: string, index: number, lineNo: number, segment: string, whole: string,
+ *   span: string, near: string, line: string}[]}
  */
 function occurrences(file, text) {
 	const out = [];
@@ -238,10 +156,12 @@ function occurrences(file, text) {
 		// LINE_WINDOW characters on each side of the hit.
 		out.push({
 			file,
+			index: m.index,
 			lineNo,
 			segment: tail(text, m.index, end),
 			whole: around(text, m.index, end, SEGMENT_CHAR),
 			span: around(text, m.index, end, SPAN_CHAR),
+			near: phrase(text, m.index, end),
 			line: text.slice(
 				Math.max(lineStart, m.index - LINE_WINDOW),
 				Math.min(lineEnd === -1 ? text.length : lineEnd, end + LINE_WINDOW)
@@ -261,8 +181,13 @@ function scan(compiled, visit, root) {
 	// git grep lists the text files holding the name without reading the whole
 	// tree in Node (it skips binaries itself, -I).
 	// Git lists them in path order.
+	const copies = new Set([
+		...mountOutputs('sources'),
+		...mountOutputs('generated'),
+		...mirrorOutputs()
+	]);
 	const files = gitPaths(root, ['grep', '-z', '-l', '-I', '-i', '-e', LAYOUT_SLUG]).filter(
-		(f) => !compiled.exclude.some((re) => re.test(f))
+		(f) => !copies.has(f) && !compiled.exclude.some((re) => re.test(f))
 	);
 	for (const file of files) {
 		const text = fs.readFileSync(path.join(root, file), 'utf8');
@@ -325,7 +250,7 @@ function summarize(compiled, root = repoPaths.REPO_ROOT) {
 }
 
 function loadCompiled(root) {
-	return compileRules(JSON.parse(fs.readFileSync(path.join(root, RULES_REL), 'utf8')));
+	return compileRules(readRules(root));
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -349,7 +274,8 @@ function selfTest(root) {
 		at(TOOL_FILE, `git clone https://${identifiers.hosts.github}/adrienm7/${LAYOUT_SLUG}`),
 		'repo'
 	);
-	assert.equal(at(TOOL_FILE, `exe = "${former.file_stem}.exe"`), 'app');
+	assert.equal(at(TOOL_FILE, `exe = "${former.file_stem}.exe"`), 'former_record');
+	assert.equal(at(TOOL_FILE, `// quit ${layout} first`), 'app');
 	assert.equal(at(TOOL_FILE, `variant = "${LAYOUT_SLUG}_base"`), 'layout');
 	assert.equal(at(TOOL_FILE, `the ${layout} Lab editor`), 'lab');
 	assert.equal(at('CHANGELOG.md', `${former.file_stem}.exe`), 'former_record');
@@ -401,4 +327,15 @@ function main(argv, { root = repoPaths.REPO_ROOT } = {}) {
 
 if (require.main === module) main(process.argv.slice(2));
 
-module.exports = { compileRules, classify, occurrences, expandNames, summarize, main, nameHit };
+module.exports = {
+	compileRules,
+	classify,
+	occurrences,
+	expandNames,
+	expandPath,
+	summarize,
+	main,
+	nameHit,
+	readRules,
+	scan
+};

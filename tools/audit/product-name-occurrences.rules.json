@@ -1,5 +1,5 @@
 {
-	"_comment": "Classification rules of the product-name-occurrences.cjs audit beside this file. Every occurrence of the layout's name not followed by « a » (the application's name) is classified by the first rule that matches it. A rule matches when every condition it states holds: `path` (globs, any), `not_path` (globs, none), `segment` (the identifier from the hit to its end: letters, digits, _, -, +, ➕), `whole` (the same identifier with what is glued before the hit), `span` (the wider token: also . / \\ @ :) and `line` (the whole line), each regex tested case-sensitively unless `flags` says otherwise. Templates keep the names out of this file: {PRODUCT.former.FIELD} is every former value of a product field (folder_only entries excluded), {PRODUCT.current.FIELD} the current one, {rdns} and {rdns.former} the reverse-DNS roots; path globs take manifest/paths.json ids ({docs.audits}; {APP} and {APP.x} stand for the application root ids, named after its slug). Classes: layout (the keyboard layout, its variants, files, ids and the project brand), lab (the layout editor), lab_rename (the Lab former name outside history: to rename), domain (ergopti.fr), reverse_dns (the reverse-DNS root), repo (the adrienm7/ergopti repository and its checkout), former_record (history and the tables that name former names on purpose), app (means the application: to rename). An app rule with `defer` states why that occurrence keeps its name for now; the report counts it apart. An occurrence no rule matches is reported as unclassified.",
+	"_comment": "What each occurrence of the layout's name in the tree means, read by product-name-occurrences.cjs, beside this file. The first rule whose every condition holds names an occurrence. Conditions are regular expressions: segment (the name to the end of its identifier), whole (the identifier around it), span (the path or address around it), near (60 characters on each side, wrapped lines joined, the name between ⟦ and ⟧), line; path, not_path and not_span narrow a rule. {product.current.field}, {product.former.field} and {rdns} take the names of the products manifest, {APP} and the ids of the paths manifest the paths. An app rule names the step of rename-app-names.cjs that renames its occurrences, or says in defer why they keep their name. The names of reviewed_literals are written between quotes by shipped code and a person read each one; rename-app-names.md tells how to add one.",
 	"schema": 1,
 	"exclude": [
 		"{tools}/audit/product-name-occurrences.cjs",
@@ -7,7 +7,9 @@
 		"{docs.audits}/product-name-occurrences.json",
 		"**/package-lock.json",
 		"uv.lock",
-		".claude/**"
+		".claude/**",
+		"{tools}/data/check-scans.json",
+		"{tools.maintainer}/rename-app-names.cjs"
 	],
 	"areas": [
 		{
@@ -43,13 +45,39 @@
 			"path": ["**"]
 		}
 	],
+	"steps": [
+		{
+			"id": "text",
+			"subject": "docs: give the application its own name in comments and pages",
+			"by_place": true
+		},
+		{
+			"id": "identifiers",
+			"subject": "refactor: name the internal identifiers after the application"
+		},
+		{
+			"id": "environment",
+			"subject": "refactor(tools): name the internal variables after the application"
+		},
+		{
+			"id": "launcher",
+			"subject": "refactor(macos): name the launcher module after the application",
+			"by_place": true,
+			"folders": [
+				"{APP.macos}/launcher/Sources/{app.former.file_stem}",
+				"{APP.macos}/launcher/Tests/{app.former.file_stem}Tests",
+				"{APP.macos}/launcher/Tests/{app.former.file_stem}PackageTests"
+			]
+		}
+	],
 	"rules": [
 		{
-			"id": "history.paths_manifest",
+			"id": "history.records",
 			"class": "former_record",
 			"path": [
 				"{docs.audits}/**",
 				"{docs}/design/structure-plan/**",
+				"{docs}/field-reports/**",
 				"{APP.docs}/adr/**",
 				"CHANGELOG*.md",
 				"**/CHANGELOG*.md",
@@ -57,10 +85,24 @@
 				"{docs.memory}/rejected_proposals.md",
 				"{docs.plans}/**",
 				"manifest/**",
-				"{tools.lint}/baselines/product-name-literal-baseline.json",
-				"{tools.lint}/baselines/repo-path-literal-baseline.json"
+				"{tools.lint}/baselines/**"
 			],
-			"why": "Dated records (audits, plans, ADRs, changelogs, decisions), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
+			"why": "Dated records (audits, plans, ADRs, changelogs, decisions, field reports), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
+		},
+		{
+			"id": "history.evidence",
+			"class": "former_record",
+			"path": [
+				"{tools}/diagnostics/fixtures/**",
+				"{tools.test}/fixtures/**/*.frozen",
+				"{tools.test}/fixtures/managed-ollama-go/**",
+				"{tools.test}/fixtures/macos-published-swap/**",
+				"{tools.test}/fixtures/badge-root-predecessor/**",
+				"{tools.test}/fixtures/windows-upgrade-prior.json",
+				"**/feed_install_vectors.json",
+				"{tools.ci}/windows/windows-key-combination-cohort-original-inputs.json"
+			],
+			"why": "Frozen evidence: what a published build, a probe or a compiler wrote, kept byte for byte and pinned by digest."
 		},
 		{
 			"id": "domain",
@@ -87,59 +129,555 @@
 			"why": "The repository checkout folder."
 		},
 		{
-			"id": "former.migration_tables",
+			"id": "repo.checkout_name",
+			"class": "repo",
+			"span": "(?:/Users/maintainer|/runner/work|/work|Documents|github\\.workspace \\}\\})/ergopti(?:/|$)|^ergopti$",
+			"line": "/Users/maintainer/ergopti|/runner/work/ergopti|working-directory: ergopti\\b|path: ergopti\\b|/work/ergopti|cd ergopti\\b|clone",
+			"why": "The checkout folder of the repository, as a workflow or a maintainer's path names it."
+		},
+		{
+			"id": "repo.packages",
+			"class": "repo",
+			"span": "@ergopti(?:/|$)|(?:^|[^\\w.])ergopti\\.(?:dictionary|taphold|typing|touch|words|clipboard)(?:\\.|$)|node_modules/@?ergopti|\\bErgoptiDictionary\\b|ergopti-hammerspoon|ergopti-mtplx",
+			"why": "The published packages: the npm scope, and the Java and Swift packages of the same folders, are named after the repository."
+		},
+		{
+			"id": "repo.secret",
+			"class": "repo",
+			"segment": "^ERGOPTI$",
+			"whole": "^PAT_ERGOPTI$",
+			"why": "The access token secret of the repository on GitHub."
+		},
+		{
+			"id": "history.published_notes",
 			"class": "former_record",
-			"line": "(?:former|legacy|retired|old name|older name|renamed|rename|alias|migrat|ancien|before-folder-migration|1\\.1\\.x|pre-1\\.2)",
-			"flags": "i",
-			"segment": "^(?:{app.former.file_stem}|{app.former.slug}|{app.former.tarball_stem}|{app.former.env_prefix}|{app.former.cask}|{app.former.route})",
-			"why": "A line about the former name (migrations, aliases of published assets, retired log prefixes) names it on purpose."
+			"segment": "^[Ee]rgopti$",
+			"path": [
+				"**/release_body_feed.atom",
+				"**/releases_feed.atom",
+				"**/release_body_vectors.json"
+			],
+			"why": "The notes of releases already published, as the feed gives them."
 		},
 		{
-			"id": "layout.variant_display",
+			"id": "text.devices",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "setFallbackMenu\\(\\\"⟦|⟦Ergopti⟧(?: (?:qwerty|azerty)\\\"| \\\" \\+ \\$EmDash| Roundtrip Touchpad| Pad\\b|'s Ollama\\b| [\\\"'] \\.\\. title)",
+			"why": "The virtual touchpads of the tests, and the owned Ollama as a label."
+		},
+		{
+			"id": "keep.saved_pictures",
+			"class": "app",
+			"defer": "The name of the screenshots in the user's own folder: theirs sort and are searched together with those an earlier version saved.",
+			"segment": "^ergopti_(?:win_|full_|reg_)?$",
+			"near": "⟦ergopti⟧_(?:%s_%s|win_|full_\\\"|reg_\\\")",
+			"why": "The start of the name of a saved screenshot."
+		},
+		{
+			"id": "layout.id_in_tests",
 			"class": "layout",
-			"segment": "^Ergopti(?:\\+\\+?|➕)",
-			"line": "(?:dispos|layout|variant|AltGr|altgr|clavier|keyboard|hotstring|touche|key|★|Disposition|Layout|Tastatur|disposici|indeling|oppsett|layout|układ|раскладк|розклад|配列|자판|布局|キー)",
-			"flags": "i",
-			"why": "The plus variants of the layout name next to a layout word: the layout variants."
+			"segment": "^ergopti$",
+			"near": "\\\"uninstall ⟦ergopti⟧\\\"|10 each to ⟦|⟦ergopti⟧ loads through",
+			"why": "The id of the layout in what a test expects."
 		},
 		{
-			"id": "layout.variant_id",
+			"id": "layout.named_in_code",
 			"class": "layout",
-			"segment": "^(?:{app.former.folder})(?:_[a-z0-9]+)*$",
-			"not_span": "[/\\\\](?:{app.former.folder})|(?:{app.former.folder})[/\\\\]",
-			"why": "The former app folder name used as a layout variant id or a file of that variant, never a path segment."
+			"segment": "^Ergopti$",
+			"near": "(?:(?:[Cc]opy|the order|ANSI version|new version|analysis|layout|« c »|character staying) of |AZERTY \\+ |QWERTY and |since only |instead of |unrelated to |published by |« Hotstrings |dynamic / |user off |layouts are |then uninstall |install and activate |character staying |Français — |window-less )⟦Ergopti⟧|⟦Ergopti⟧(?: is free and open| submenu when| as installed| the top row|['’]s (?:CapsLock key|KbdEdit|macOS layout|own (?:KLC|Option)|file, so|six dead)| — keyboard| (?:[Ss]ources?|KLC|SC012|suffixes|input source|entries|IDs|tables?|copies|rows?|package|setup)\\b| v\\$| [cz]\\)| '\\.'| puts| keeps (?:its d|j\\b)| types (?:«|o\\b|its (?:digits|magic)|digits)| without k| deploys the ANSI| alternates| shows no way| for all users| must not be selected| is not (?:installed|the active)| stays installed| on Windows leaves| declares no| id form| plus\\b)",
+			"why": "The layout in a comment, a log line or the notes of a release: « a copy of Ergopti », « an Ergopti source », « install and activate Ergopti »."
 		},
 		{
-			"id": "app.root_folder",
-			"class": "app",
-			"span": "(?:^|[/\\\\'\"`])(?:{app.former.folder})(?:[/\\\\'\"`]|$)",
-			"defer": "The app root folder: restructure batch M6 moves it with the folder mover (move-folder.cjs), its mirrors and the reseal in one commit (TODO.md « Restructure batches »).",
-			"why": "The application's root folder in the repository."
+			"id": "layout.documents",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"path": [
+				"{docs}/site-redesign/**",
+				"{tools}/site-seo/**",
+				"{tools.test}/test-layout-*.cjs",
+				"{tools.test}/test-layouts-*.cjs",
+				"{tools.test}/test-keylayout-row-options.cjs",
+				"{tools.test}/test-kbd-dll.cjs",
+				"{tools.test}/test-ergopti-shortcut-letters.cjs",
+				"{tools.test}/test-windows-keyboard-layout-codegen.cjs",
+				"{tools.test}/test-mutation-kbd-source-ini.cjs",
+				"{tools.test}/install-ci-kana-layout.ps1",
+				"{tools.test}/analyzer-formats/**",
+				"{tools.test}/browser/layout-editor*",
+				"{tools.test}/browser/studio-*",
+				"{tools.test}/ui-pages/dialogs/layout-editor*",
+				"{tools.test}/tools-codegen/h-l/layout-*",
+				"{ergotype}/docs/research/typing-trainers.md",
+				"**/unit/page-exercise.test.js",
+				"**/unit/page-host.test.js",
+				"**/keyboard_layout/test_keyboard_layout.lua",
+				"**/expander/test_ergopti_keylayout_tables.ahk"
+			],
+			"why": "The tests of the layouts, their analysis and their editor, and the documents of the site."
 		},
 		{
-			"id": "app.former_file_stem",
+			"id": "keep.redirect_marker",
 			"class": "app",
-			"segment": "^(?:{app.former.file_stem})",
-			"why": "The application's former file stem in names, classes, test targets, logs."
+			"defer": "The network helper prints it and an earlier daemon may still read it.",
+			"segment": "^ERGOPTI_GET$",
+			"why": "The start of the redirect marker, as its test cuts it."
 		},
 		{
-			"id": "app.former_slug",
+			"id": "layout.site_spoken",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"path": ["{tools.test}/test-screen-reader-transcript.cjs"],
+			"why": "The title of the site, as the screen reader of the test says it."
+		},
+		{
+			"id": "repo.release_title",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧ (?:v\\d|\\$\\{?(?:tag|TAG|VERSION|escape)|' \\+ p\\.tag|C#)",
+			"path": [
+				"{github}/**",
+				"{site}/**",
+				"{ergotype}/**",
+				"{tools.build}/**",
+				"{tools}/ci/release/**",
+				"{tools.test}/**"
+			],
+			"not_path": ["{tools.test}/test-layout-*.cjs"],
+			"why": "The title of a release, which holds the layout and the application: published ones keep it, and tools compare it."
+		},
+		{
+			"id": "keep.composer_signature",
 			"class": "app",
-			"segment": "^(?:{app.former.slug}|{app.former.tarball_stem}|{app.former.route})(?![a-z])",
+			"defer": "Composed files on a user's disk carry this line, and a new one would make each of them differ from what the application writes.",
+			"segment": "^{app.former.file_stem}$",
+			"near": "Written by the ⟦Ergopti⟧Plus layout composer",
+			"why": "The line that signs a composed layout file."
+		},
+		{
+			"id": "layout.owned_objects",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"near": "IsObject\\(⟦Ergopti⟧\\)|\\[Publisher\\] REG_SZ ⟦Ergopti⟧",
+			"why": "The layout pack and the publisher of its keyboard entry, as two tests name them."
+		},
+		{
+			"id": "text.uninstall_refusal",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧ did not install",
+			"why": "The answer to a request to remove a layout that the application did not install."
+		},
+		{
+			"id": "repo.release_heading",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"path": ["{tools.test}/mutation/changelog-release-body*.test.js"],
+			"why": "The title of a release, as the tests of its notes and of the update feed write it."
+		},
+		{
+			"id": "repo.release_line",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"near": "(?:<title>|## )⟦Ergopti⟧ (?:\\\\?\\$)",
+			"path": ["{tools}/**"],
+			"why": "The title of a release, as the tests of its notes and of the update feed write it."
+		},
+		{
+			"id": "repo.former_name",
+			"class": "repo",
+			"segment": "^{app.former.file_stem}$",
+			"near": "⟦Ergopti⟧Plus repository",
+			"why": "The repository, called by a former name."
+		},
+		{
+			"id": "keep.setting_key_spelling",
+			"class": "app",
+			"defer": "The property list of an installed application holds this key.",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧&#",
+			"why": "A key of an installed application, spelled with a character reference by a test."
+		},
+		{
+			"id": "repo.fix_worktree",
+			"class": "repo",
+			"segment": "^ergopti-fix-",
+			"why": "The worktree of an audit, named after the folder of the clone."
+		},
+		{
+			"id": "keep.shell_messages",
+			"class": "app",
+			"defer": "These functions form one family with ergopti_text, a name the layout also uses.",
+			"segment": "^ergopti_msg(?:_with)?$",
+			"why": "The functions that print a message in the shell scripts."
+		},
+		{
+			"id": "keep.pinned_recipes",
+			"class": "app",
+			"defer": "The text enters the fingerprint of a committed binary's sources.",
+			"segment": "^(?:ergopti-(?:nav-owner|network-pac)-source-recipe-v1|ergopti_pac_\\w+)$",
+			"why": "The first line of a source recipe, and the C names it covers."
+		},
+		{
+			"id": "keep.pinned_builder",
+			"class": "app",
+			"defer": "The builder of the owned runtime is pinned by its digest, and a test rebuilds its former version from it.",
+			"segment": "^ERGOPTI_DAEMON_REPORT$",
+			"why": "A variable the pinned builder reads."
+		},
+		{
+			"id": "text.fixture_folder",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "Applications ⟦Ergopti⟧",
+			"why": "A folder with a space in its name, in a test of the installer."
+		},
+		{
+			"id": "text.field_report",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧ drivers at most",
+			"why": "The line of the field report that counts the running drivers."
+		},
+		{
+			"id": "layout.path_variables",
+			"class": "layout",
+			"segment": "^ERGOPTI_LINUX(?:_XKB_\\w+)?$",
+			"whole": "^P_ERGOPTI_LINUX",
+			"why": "The variables of the paths manifest that name the folders of the layout."
+		},
+		{
+			"id": "keep.pinned_model",
+			"class": "app",
+			"defer": "The test compares the digest of the model file this name goes into.",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧ native transport fixture",
+			"why": "The name inside the small model the diagnostics build."
+		},
+		{
+			"id": "keep.pinned_worker",
+			"class": "app",
+			"defer": "A test rebuilds the released source of this worker and compares its digest: the flag is part of that source.",
+			"segment": "^ERGOPTI_MANAGED_HTTP_FIXTURE_DIAGNOSTICS$",
+			"why": "The flag that turns on the evidence of the native HTTP worker."
+		},
+		{
+			"id": "layout.constant",
+			"class": "layout",
+			"segment": "^ERGOPTI(?:_(?:ALTGR_KLID|GLYPHS|ID|KEY_DEVIATIONS|MORE|REGISTRY|TEXT))?$",
+			"why": "A constant of the code that holds the layout, its text, its rows or its id."
+		},
+		{
+			"id": "layout.board_rows",
+			"class": "layout",
+			"segment": "^ERGOPTI_(?:ROWS|SOURCE)$",
+			"path": ["{tools.codegen}/**"],
+			"why": "The rows of the layout, and its source, in the makers of its boards and of its emulation."
+		},
+		{
+			"id": "layout.system_label",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"near": "\\w \\(⟦Ergopti⟧\\)|⟦Ergopti⟧ \\(Scope ",
+			"why": "The layout as the systems and the layout menu name it: « French (Ergopti) », « Update Ergopti (…) v2.2.1 »."
+		},
+		{
+			"id": "keep.field_rows_name",
+			"class": "app",
+			"defer": "The name of a keyboard layout that a hardware check installs on the user's Mac: a later run finds and removes it by this name.",
+			"segment": "^Ergopti$",
+			"near": "⟦Ergopti⟧ Field Rows",
+			"why": "The layout of the rows check."
+		},
+		{
+			"id": "keep.pinned_graph",
+			"class": "app",
+			"defer": "The pinned graph of the generated Karabiner rules holds this folder of the tests: another name would hide a real change of the rules behind a new digest.",
+			"segment": "^ergopti_test$",
+			"near": "/tmp/⟦ergopti⟧_test",
+			"why": "The settings folder of the tests of the macOS keyboard."
+		},
+		{
+			"id": "keep.signed_vector",
+			"class": "app",
+			"defer": "The expected signature covers this account name: another one needs the test key to sign again.",
+			"segment": "^ergopti-test$",
+			"near": "⟦ergopti⟧-test@example-project",
+			"why": "The account of the signed test vectors."
+		},
+		{
+			"id": "keep.signed_caption",
+			"class": "app",
+			"defer": "The expected signature is computed over this caption: a new value would come from the code it checks.",
+			"segment": "^Ergopti$",
+			"near": "caption = \"⟦Ergopti⟧ \\\\226",
+			"why": "The caption of the signed menu content."
+		},
+		{
+			"id": "former.folder_ollama",
+			"class": "former_record",
+			"segment": "^[Ee]rgopti[-_]ollama$",
+			"why": "The folder of the owned Ollama in the builds up to 1.1.x: the migration still looks for it."
+		},
+		{
+			"id": "keep.windows_native_sources",
+			"class": "app",
+			"defer": "Compiled into binaries this repository commits or pins with the digest of their sources (ergopti_nav_owner.dll, ergopti_network_pac.exe, ergopti_lua_export.exe, ergopti-proxy-relay.exe, the script assemblies): the name moves with a rebuild on Windows and new pins, never by a text edit.",
+			"path": [
+				"{APP.windows}/platform/native/**",
+				"{APP.windows}/platform/script_native/**",
+				"{APP.shared}/core/network/native/**"
+			],
+			"why": "The sources behind the native files of the Windows driver."
+		},
+		{
+			"id": "keep.windows_native_abi",
+			"class": "app",
+			"defer": "Compiled into binaries this repository commits or pins with the digest of their sources (ergopti_nav_owner.dll, ergopti_network_pac.exe, ergopti_lua_export.exe, ergopti-proxy-relay.exe, the script assemblies): the name moves with a rebuild on Windows and new pins, never by a text edit.",
+			"segment": "^(?:Ergopti(?:Nav|Replay|Output|Editor|Ledger|Trace|Tray|TrayIcon|Wlan)_|ERGOPTI_(?:NAV|OUTPUT|EDITOR|LEDGER_(?!IO|BOOTSTRAP)|TRACE|TRAY_(?!CLICK)|WLAN|REPLAY_(?!SELECTION|CHILD|AHK))|ERGOPTI_(?:PAC|LUA_EXPORT)|ergopti(?:Dns|LocalAddresses|SortAddresses)\\b)",
+			"why": "The exports, types and constants of the native files."
+		},
+		{
+			"id": "keep.windows_native_types",
+			"class": "app",
+			"defer": "Compiled into binaries this repository commits or pins with the digest of their sources (ergopti_nav_owner.dll, ergopti_network_pac.exe, ergopti_lua_export.exe, ergopti-proxy-relay.exe, the script assemblies): the name moves with a rebuild on Windows and new pins, never by a text edit.",
+			"span": "Ergopti\\.Ollama\\.|(?:^|[^\\w])Ergopti(?:Diagnostic(?:UiaProxy|Private)|NativeProxyEx|NetworkPac|RelayHop|UpdaterMonotonicClock|WindowsProxyConfig|WinHttpTransport|ScreenVision)",
+			"why": "The .NET types of the script assemblies."
+		},
+		{
+			"id": "keep.windows_helper_files",
+			"class": "app",
+			"defer": "Files of the Windows bundle that the running version starts by name while it installs the next one, and that the bundle manifest and the antivirus surface check list: they are renamed together with the native rebuild.",
+			"segment": "^(?:ergopti_(?:nav_owner|network_pac|lua_export|screen_vision|native_proxy_ex|network_routes|route_plan|diagnostics|ollama_managed_native|ollama_runtime_observation|relay_hop|updater_(?:clock|download|staging|swap|cleanup)|windows_proxy_config|winhttp_transport|system_proxy_worker|managed_http_worker|brightness_worker|crash_worker|crash_fallback_worker|uninstall|user_hotstrings)|ergopti-proxy-relay)",
+			"why": "The helper files shipped beside the Windows driver."
+		},
+		{
+			"id": "keep.native_protocol",
+			"class": "app",
+			"defer": "Spoken between the driver and a native helper that is compiled apart (the network helper, the managed Ollama build, the relay): both sides must change in one rebuild, and a daemon of the previous version can still be running after an update.",
+			"segment": "^(?:ERGOPTI_OLLAMA_(?:NATIVE|NETWORK|LISTENER)|ERGOPTI_NATIVE_(?!HS|HTTP_PYTHON|PYTHONS|ARCH)|ERGOPTI_(?:PROXY_RELAY|RELAY|GSS|MANAGED_(?:DAEMON|LISTENER)|LISTENER|RETAINED_IMAGE|KNOWN_PEER|PEER)|[Ee]rgopti-(?:Native|native-http|native-body|native-challenge|native-operation|native-proof|native-session|Relay)|ergoptinativehttp)",
+			"why": "The variables, headers and receipts of the native helpers."
+		},
+		{
+			"id": "keep.go_module",
+			"class": "app",
+			"defer": "The Go module path is compiled into the committed relay and pinned by the digest of its sources.",
+			"span": "ergopti/(?:nativehttp|native)",
+			"why": "The Go module of the application native network bootstrap."
+		},
+		{
+			"id": "keep.remap_runtime",
+			"class": "app",
+			"defer": "The patched Karabiner runtime is a published, notarized artifact pinned by digest: its names move with a new runtime build and its release, not with a text edit.",
+			"path": [
+				"{tools.build}/core_sdk/**",
+				"{tools.build}/remap_runtime_*",
+				"{tools.build}/hs274_*"
+			],
+			"why": "The sources and the producer of the owned remapping runtime."
+		},
+		{
+			"id": "keep.remap_runtime_names",
+			"class": "app",
+			"defer": "The patched Karabiner runtime is a published, notarized artifact pinned by digest: its names move with a new runtime build and its release, not with a text edit.",
+			"segment": "^(?:ERGOPTI_(?:OWNED|MAINTENANCE)_|ERGOPTIPLUS_OWNED|ergopti_owned_runtime)",
+			"why": "The names the runtime and the driver share."
+		},
+		{
+			"id": "keep.karabiner_rules",
+			"class": "app",
+			"defer": "Written in the user's karabiner.json: the driver finds, switches and removes its own rules by these variables and labels, also those an earlier version wrote.",
+			"segment": "^(?:ergopti_(?:(?:modes?|revoked|pause|lease|layer_active|capsword|nav_repeat_count|mine)(?:[_-]|$)|ke_|nav_layer$)|{app.former.file_stem}-(?:owned|marked)|{app.former.file_stem}Remap)",
+			"why": "The variables and labels of the managed Karabiner rules."
+		},
+		{
+			"id": "keep.karabiner_label",
+			"class": "app",
+			"defer": "Written in the user's karabiner.json, as the rule above.",
+			"line": "{app.former.file_stem} managed",
+			"segment": "^{app.former.file_stem}$",
+			"why": "The label of the managed Karabiner rules."
+		},
+		{
+			"id": "keep.update_handover",
+			"class": "app",
+			"defer": "Set by one version and read by another: an update starts the next version with the variables of the previous one, the macOS launcher and its Lua sources can come from two builds (ERGOPTI_DEV_SOURCE_ROOT), and the upgrade test drives the last published build with them.",
+			"segment": "^(?:ERGOPTI_(?:UPDATER?_(?!LIVE)|RELOAD_|RESTART_(?!TEST)|STARTUP_SMOKE|LAUNCHER_(?!ARCHS)|DEV_SOURCE|LOG_(?:PORT|TOKEN)|FATAL_REPORT|CONFIG_(?:DIR|TRANSITION)|PATHS_FILE|REMAP_|GUARDIAN|BOOTSTRAP_|SESSION_LOCK|PORTABLE_LAUNCH|APPIMAGE_|APP_CLONE|RUNTIME_PREFIX|LITERAL_|HOST_ENV_|DIALOG_|INHIBITED|KARABINER_OUT|TYPING_METRICS_SNAPSHOT|KEYBOARD_GEOMETRY_V1|INSTALLED_CAPTURE)|ergopti-(?:boot-ready|update-watch)|ergopti-boot)",
+			"why": "The variables one version hands to another."
+		},
+		{
+			"id": "keep.user_environment",
+			"class": "app",
+			"defer": "A user can set or read it: a command of a workflow, a user script, a shell profile, an installation command copied from the documentation.",
+			"segment": "^ERGOPTI_(?:VAR(?:_|$)|USER_(?:COMMAND|HOTSTRINGS|QUIT)|ROOT$|CONFIG$|VERSION$|XKB_(?:SYSTEM|USER|EXTENSIONS|CACHE)|XKB_$|PROXY_OVERRIDE|INSTALL_LOG|OLLAMA_BIN|FIELD_RUN_ROOT|MLX_REPAIR|CLONER_PYTHON|LOCALES?(?:_DIR)?$|MESSAGES_)",
+			"why": "The variables users write in their own files."
+		},
+		{
+			"id": "keep.linux_installed",
+			"class": "app",
+			"defer": "A name on the disk of a Linux install (service, desktop entry, command, udev rule, library folder, ownership list, entry script): the previous version checks the next archive for it, and the installer finds, restarts and removes the old one by it.",
+			"segment": "^(?:ergopti[-_]hotstrings(?!-ext)|ergopti-(?:uinput|ibus|source|appimage|owned|canonical|migrations|autostart|service|launcher\\.|focus|restore|uninstall|portal|distribution)|ergopti_archive_publication|ergopti_native-build)",
+			"why": "The files a Linux install owns."
+		},
+		{
+			"id": "keep.linux_desktop_keys",
+			"class": "app",
+			"defer": "A key written in the desktop entries of the user, by which the driver finds its own entries again.",
+			"segment": "^Ergopti-(?:Startup|Clone|Bundled|Key)\\b",
+			"why": "The marks of the desktop entries."
+		},
+		{
+			"id": "keep.linux_paths",
+			"class": "app",
+			"defer": "The library folder of the installed Linux packages (/usr/lib/ergopti) and the places an earlier version wrote: an installed updater and the package managers know them.",
+			"span": "(?:lib|opt|share|config|state|cache|tmp|Logs|Caches|Application Support|doc|metainfo|e|app|LOCALAPPDATA%|APPDATA%|bin|libexec)[/\\\\]+ergopti(?:[/\\\\]|$)|^/?ergopti/(?:bin|runtime|linux|_shared)|ergopti\\.(?:lock|desktop|conf|service)\\b",
 			"flags": "i",
-			"why": "The application's former slugs."
+			"segment": "^ergopti$",
+			"why": "An application folder still spelled with the layout name (the folder_only former entry): app_dirs names it after the application now."
 		},
 		{
-			"id": "app.former_env_prefix",
+			"id": "keep.stored_formats",
 			"class": "app",
-			"segment": "^(?:{app.former.env_prefix})",
-			"why": "The application's former environment prefix."
+			"defer": "A mark in a file or a record already on the user's disk (encryption, vault, journal, backup, cache, ownership): a reader that looks for another mark loses the data.",
+			"segment": "^(?:ergopti-(?:enc|encrypted|vault|transfer|recovery|bytecode|update-asset|release-list|i18n-cache|storage|profile|metrics|reset|abandoned|touchpad|lease|image|vhd|save|transition|stage|log|managed-runtime|backup|day-log|diagnostic|field-probe|secret-tool|studio-ngrams|demo|shortcuts)|ERGOPTI-CLIPBOARD|ERGOPTI_[A-Z0-9_]*_V\\d|ERGOPTI_(?:SYNTHETIC|STORAGE_V|OPAQUE|PAC_DIRECT|SELECTION|SQL_|HTTP_STATUS|PROXY_STATUS|GET_REDIRECT|CAPTURE_COMPLETE|OPENSSL_EXIT)|ErgoptiEnc\\b)",
+			"why": "The marks of the stored formats."
 		},
 		{
-			"id": "app.former_display",
+			"id": "keep.setting_keys",
 			"class": "app",
-			"segment": "^Ergopti(?:\\+|➕)$",
-			"why": "The plus variant name without a layout word nearby: the application's former display name until reviewed."
+			"defer": "A key of a store the user already has (macOS preferences, the storage of the web pages and the address that owns it, the property lists, the saved theme): another key loses the setting.",
+			"span": "(?:^|[^\\w@])(?:http[s]?://)?ergopti\\.(?!fr\\b|com\\b|test\\b)[a-z_*(]|^\\.?ergopti\\.$|{app.former.folder}\\.synthetic",
+			"why": "The keys of the stored settings."
+		},
+		{
+			"id": "keep.setting_ids",
+			"class": "app",
+			"defer": "As the keys above.",
+			"segment": "^(?:ergopti_(?:hs_boot_ready|reload_in_progress|ui_restore_state|former_identity|interim_guardian|embedded_engine|day|night|version|plus_http_server|plus_expander)\\b|ergoptiFieldBase|ErgoptiDevSourceRoot|ErgoptiUpdateChannel|ErgoptiDescription|ergopti-(?:theme|a11y|keyboard-map))",
+			"why": "The identifiers saved in a store."
+		},
+		{
+			"id": "keep.profile_prefix",
+			"class": "app",
+			"defer": "Each start removes the browser profiles an earlier version left in the temporary folder, and this pattern proves that they are its own.",
+			"segment": "^ergopti_$",
+			"near": "\\^⟦ergopti⟧_\\[a-z0-9_\\]",
+			"why": "The pattern a browser profile's folder must match before it is deleted."
+		},
+		{
+			"id": "keep.pinned_bytes",
+			"class": "app",
+			"defer": "The expected bytes of the test hold this name.",
+			"segment": "^ERGOPTI_PROGRAM_LITERAL",
+			"why": "A test's name whose bytes the same test spells in hexadecimal."
+		},
+		{
+			"id": "keep.temporary_files",
+			"class": "app",
+			"defer": "Each start removes what an earlier run left in the temporary folder by this prefix, and some of these files hold typed text: under another name the last files of the previous version would stay there for ever.",
+			"segment": "^(?:ergopti_(?:\\w*_wv|page|edge|sweep|profile_test|native_profile|apps_dom|metrics_sender|action_picker_native|http|llm|ollama|remote|metrics|webview2|wv|agent|vision|sr_capture|screenshot|feed_asset|touchpad|user_command|user_hotstrings|workflow_shell|gesture_config|media|registry|config_dir|studio_ngrams|mlx_lsof)(?:_|$)|ergopti-(?:ocr|import|agent|clipboard|screen|dialog|window|log-export|permissions|pwa|appcloner|release-install|native-python|native-runtime|pyobjc|uv|field-fifo|listener|mlx-input|python-input|network-check|clone|region)(?:[-.]|$))",
+			"why": "The prefixes of the swept temporary files."
+		},
+		{
+			"id": "keep.system_objects",
+			"class": "app",
+			"defer": "The mutexes, devices, services and keychain entries by which two versions, or the user's own desktop settings, find the same object.",
+			"line": "Local\\\\{1,2}Ergopti|Ergopti Virtual (?:Keyboard|Pointer)|secret_service_application|{app.former.slug}://|{app.former.file_stem}Driver|{app.former.file_stem}-Updater|{app.former.file_stem}_signing|{app.former.file_stem}-signing",
+			"why": "The names of system objects."
+		},
+		{
+			"id": "keep.extension_identity",
+			"class": "app",
+			"defer": "The name of an application extension or of a file the user keeps: an exported archive of logs, the Nix options of a user's configuration.",
+			"segment": "^Ergopti-logs|^ErgoptiDemo|^ergopti$",
+			"line": "Ergopti-logs|services\\.ergopti|nixosModules|homeManagerModules|programs\\.ergopti|ErgoptiDemo",
+			"why": "Names users have in their own files."
+		},
+		{
+			"id": "keep.persisted_names",
+			"class": "app",
+			"defer": "The user's machine holds it: a key of the application's defaults, a prefix the next start sweeps in the temporary folder, a function a user's own code file defines, or a line a recording made by a tester carries.",
+			"segment": "^(?:ergopti_hs_boot_ready_v1|ergopti_embedded_engine_bundle|ergopti_former_identity_migrated|ergopti_interim_guardian_retired|ergopti-guardian-lifetime-?|ergopti-guardian-?|ergopti-launcher-log-?|ErgoptiFieldRows-?|ergopti-update|ErgoptiDynamicHotstrings|ergopti-step|ergopti_boot_guard|ergopti-expect|ergopti_download_retry|ergopti-screenshot|ergopti_native_http_capability)$",
+			"why": "Names an installed version wrote."
+		},
+		{
+			"id": "keep.prototypes",
+			"class": "app",
+			"defer": "A study of the shared core in another language: its names are chosen with version 3, which moves or drops it.",
+			"path": ["{tools}/prototypes/**"],
+			"why": "The prototypes."
+		},
+		{
+			"id": "launcher.module",
+			"class": "app",
+			"step": "launcher",
+			"span": "(?:Sources|Tests)/{app.former.file_stem}|^{app.former.file_stem}(?:Package)?Tests\\b|{app.former.file_stem}(?:Package)?Tests[./]?",
+			"why": "The Swift package, target and test target of the macOS launcher, and the folders of its sources."
+		},
+		{
+			"id": "launcher.path_parts",
+			"class": "app",
+			"step": "launcher",
+			"segment": "^{app.former.file_stem}(?:Tests)?$",
+			"near": "(?:(?:Sources|Tests)['\\\"],? ?/? ?['\\\"]|appendingPathComponent\\(\\\"|launcher_bin/|built_bin/|did not produce |arguments: \\[\\\"|--product['\\\"]?, ?['\\\"]|--product\\\\s\\+)⟦Ergopti⟧Plus",
+			"why": "The same folders, spelled in parts, and the product the Swift build writes."
+		},
+		{
+			"id": "launcher.import",
+			"class": "app",
+			"step": "launcher",
+			"segment": "^{app.former.file_stem}$",
+			"line": "import {app.former.file_stem}\\b|name: \\\"{app.former.file_stem}\\\"|targets: \\[\\\"{app.former.file_stem}|dependencies: \\[\\\"{app.former.file_stem}|--product {app.former.file_stem}|/{app.former.file_stem}\\.build|{app.former.file_stem}\\.swiftmodule|debug/{app.former.file_stem}|release/{app.former.file_stem}",
+			"why": "The module as Swift names it."
+		},
+		{
+			"id": "text.former_name",
+			"class": "app",
+			"step": "text",
+			"segment": "^{app.former.file_stem}$",
+			"line": "^\\s*(?:--|//|#|;|\\*|/\\*|<!--|\\\"\\\"\\\"|- )(?!.*(?:former|legacy|retired|old|older|renamed?|alias|migrat|1\\.1|1\\.2|before|earlier|previous|published|{app.former.file_stem}\\.(?:exe|app)|[/\\\\]{app.former.file_stem}|{app.former.file_stem}[/\\\\]))",
+			"why": "A comment or a page that names the application by its former name, with no word about the rename."
+		},
+		{
+			"id": "text.former_phrase",
+			"class": "app",
+			"step": "text",
+			"segment": "^{app.former.file_stem}$",
+			"near": "⟦Ergopti⟧Plus(?:'s|’s)? (?:application bundle|driver tree|runtime\\b|itself\\b|Karabiner remapping|rules remain|layer editor|LaunchAgent must|KeepAwake|feature\\b|redistributes|derives|repository|tracks|suit\\b|quits \\(|switch|to close|and boots|version, and|window holds|is reopened|during the wait|when the saved|while its helper|refuses as|\\.\\\\\\\")|(?:installed by|reopen|reopening|reactivate) ⟦Ergopti⟧Plus|Logger\\w+\\(\\\"⟦Ergopti⟧Plus\\\"|Context == \\\"⟦Ergopti⟧Plus\\\"|Chr\\(34\\) \\. \\\"⟦Ergopti⟧Plus\\\" \\. Chr\\(34\\)|\\[INFO\\] \\[⟦Ergopti⟧Plus\\] Keyboard|Test\\(\\\"⟦Ergopti⟧Plus:",
+			"why": "A message or a label that names the application by its former name."
+		},
+		{
+			"id": "text.former_sentence",
+			"class": "app",
+			"step": "text",
+			"segment": "^{app.former.file_stem}$",
+			"near": "(?<!(?:older|earlier|[Ll]egacy|[Hh]istorical|unleased|stale|former|was|application|product|executable) )⟦Ergopti⟧Plus(?:'s|’s)? (?!until|session opened|did not quit|left after|managed|v\\d)[a-z(—]",
+			"not_path": ["**/receipts/**"],
+			"why": "A sentence about the application under its former name, with no word about the past."
+		},
+		{
+			"id": "former.names",
+			"class": "former_record",
+			"segment": "^(?:{app.former.file_stem}|{app.former.slug}|{app.former.tarball_stem}|{app.former.route})(?![a-z])",
+			"flags": "i",
+			"why": "Every other spelling of the former name: migrations, published assets and their aliases, retired log names, identifiers an installed version still carries."
+		},
+		{
+			"id": "identifiers.known",
+			"class": "app",
+			"step": "identifiers",
+			"segment": "^(?:Ergopti_On(?:Shutdown|Suspend\\w+)|ERGOPTI_AHK_RESULTS_FILE|ERGOPTI_DIGIT_RECEIVING_SCENARIO|ergopti_reading|ErgoptiXI\\w+|ErgoptiTests|ergopti-tests?|ergopti-fixture|ergopti-e2e|ERGOPTI_LINUX)$",
+			"why": "Names of the application that a file about the layout also uses."
+		},
+		{
+			"id": "layout.plus",
+			"class": "layout",
+			"segment": "^(?:Ergopti(?:\\+\\+?|➕)|ergopti\\+|{app.former.env_prefix}|{app.former.folder})",
+			"why": "The plus variant of the layout, and what is typed with it."
 		},
 		{
 			"id": "lab.former_display",
@@ -158,7 +696,7 @@
 		{
 			"id": "lab.ids",
 			"class": "lab",
-			"segment": "^ergopti[_-]studio",
+			"segment": "^(?:ergopti[_-]studio|ERGOPTI_STUDIO|ErgoptiStudio)",
 			"why": "The Lab's former tool id (studio), kept by its route alias."
 		},
 		{
@@ -188,20 +726,6 @@
 			"why": "Localized compounds « the Ergopti layout »."
 		},
 		{
-			"id": "app.former_folder_paths",
-			"class": "app",
-			"segment": "^ergopti$",
-			"span": "(?:lib|opt|share|config|state|cache|tmp|Logs|Caches|Application Support|LOCALAPPDATA%|APPDATA%|bin|libexec)[/\\\\]+ergopti(?:[/\\\\]|$)|^/?ergopti/bin",
-			"flags": "i",
-			"why": "An application folder still spelled with the layout name (the folder_only former entry): app_dirs names it after the application now."
-		},
-		{
-			"id": "app.go_module",
-			"class": "app",
-			"span": "ergopti/(?:nativehttp|native)",
-			"why": "The Go module of the application native network bootstrap."
-		},
-		{
 			"id": "layout.areas",
 			"class": "layout",
 			"path": [
@@ -229,33 +753,403 @@
 			"why": "The layout hotstring extension, its site route and section markers."
 		},
 		{
-			"id": "layout.prose",
+			"id": "layout.identifier",
+			"class": "layout",
+			"segment": "^(?:ergopti[-_](?:v?\\d[\\d_]*|a|b|on|prefix|phys|klrdc|page|id|ids|altgr|alt|azerty|caps|capsword|distance|layer|sfb|rollover|rolls|dead|on\\b|spec|heatmap|extension|personal|shift|ctrl|keylayout|xkb|kana|kbd|known|scores?|ranking|count|custom|shortcut|qwerty|dvorak|fr|thumb|variants?|names?|visuel|character|fingering|section|groups|hotstrings-ext|ext|deferred|total|info|menu|typography|composed|loadables?|catalog(?:ue)?|vs|for|in|and|is|to|of|not|has|key|setup|x64|x86|wow64|arm64|suffixes|single|dir$|active$)(?:[-_.]|$)|ERGOPTI_(?:SPEC|PHYS|PHYSICAL|KALAMINE|LAYOUT|ANSI|ISO|LAYERS?|DEAD|SEVEN|ELEVEN|LINUX_XKB)|Ergopti(?:Variant|Typography|Caps|Expansion|Hotstrings|Hotstring|Ink|Layouts?|Base|Installed|Exclusives|Shortcut|Tables|Rows|Text$)|ergopti(?:Tables|Family|Variant|Base|Layout))",
+			"why": "An identifier about the layout, its hotstrings or its place in the analyses."
+		},
+		{
+			"id": "layout.identifier_suffix",
+			"class": "layout",
+			"segment": "^(?:Ergopti|ergopti|ERGOPTI)$",
+			"whole": "[\\w-](?:Ergopti|ergopti|ERGOPTI)$",
+			"why": "An identifier that ends with the layout's name."
+		},
+		{
+			"id": "environment.names",
+			"class": "app",
+			"step": "environment",
+			"segment": "^ERGOPTI_",
+			"why": "A variable of the builds, the tests, CI and the internal messages between two parts of one version."
+		},
+		{
+			"id": "identifiers.code",
+			"class": "app",
+			"step": "identifiers",
+			"segment": "^(?:Ergopti[A-Z_]|ergopti[A-Z_]|ergopti-(?!\\d)|ergopti_|Ergoptis[A-Z]|ergoptifixture)",
+			"why": "A function, a class, a variable, a test or a temporary name of the application."
+		},
+		{
+			"id": "text.compound",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti-(?!family|layout|typed|like|style|only|specific)[a-z]+$",
+			"why": "A compound of a comment or a message: « Ergopti-owned », « Ergopti-managed »."
+		},
+		{
+			"id": "former.folder",
+			"class": "former_record",
+			"segment": "^Ergopti$",
+			"near": "(?:[/\\\\]⟦Ergopti⟧|⟦Ergopti⟧[/\\\\]|⟦Ergopti⟧[\\\"'\\x60], ?[\\\"']{app.former.file_stem}|⟦Ergopti⟧[\\\"'\\x60](?: \\(| |, )[^.]{0,30}(?:folder|copy)|(?:folder|LogsDirPath)[^.]{0,30}[\\\"'\\x60]⟦Ergopti⟧[\\\"'\\x60])",
+			"why": "The folder the builds up to 1.2.0 wrote in, named after the layout: a segment of a path, or its quoted name beside the word folder."
+		},
+		{
+			"id": "keep.window_messages",
+			"class": "app",
+			"defer": "A window message or a control name another version, or a tool of the maintainer, sends to the running application.",
+			"span": "Ergopti\\.(?!ScreenVision)[A-Z]\\w+\\.",
+			"why": "The messages of the running application."
+		},
+		{
+			"id": "keep.native_type_spans",
+			"class": "app",
+			"defer": "A .NET type of a helper assembly that is committed and pinned: the script that names it moves with the assembly.",
+			"span": "Ergopti\\.ScreenVision",
+			"why": "A type of a pinned helper assembly."
+		},
+		{
+			"id": "keep.http_headers",
+			"class": "app",
+			"defer": "Compiled into binaries this repository commits or pins with the digest of their sources (ergopti_nav_owner.dll, ergopti_network_pac.exe, ergopti_lua_export.exe, ergopti-proxy-relay.exe, the script assemblies): the name moves with a rebuild on Windows and new pins, never by a text edit.",
+			"segment": "^Ergopti-",
+			"whole": "^X-Ergopti-",
+			"why": "A header of the local HTTP requests."
+		},
+		{
+			"id": "keep.relay_account",
+			"class": "app",
+			"defer": "Compiled into binaries this repository commits or pins with the digest of their sources (ergopti_nav_owner.dll, ergopti_network_pac.exe, ergopti_lua_export.exe, ergopti-proxy-relay.exe, the script assemblies): the name moves with a rebuild on Windows and new pins, never by a text edit.",
+			"near": "https?://⟦ergopti⟧:",
+			"segment": "^ergopti$",
+			"why": "The account name of the local sign-in relay."
+		},
+		{
+			"id": "keep.ledger_header",
+			"class": "app",
+			"defer": "The first line of the metrics file on the user's disk.",
+			"near": "-- ⟦ergopti⟧ metrics",
+			"segment": "^ergopti$",
+			"why": "The header of the metrics file."
+		},
+		{
+			"id": "repo.brand",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"near": "\\[⟦Ergopti⟧\\]\\(|MIT packages of ⟦|⟧['’]s (?:first |own |old )?(?:web)?site\\b|⟧ (?:web)?site\\b|⟧ (?:repository|project|sources|repo|checkout|versions|contributors|release assets|npm)\\b|⟧[\\\"'] ?,? ?$|title[=:] ?[\\\"'\\x60]⟦Ergopti⟧ (?:\\$\\{tag|v?\\d)|publisher\\W+⟦|CompanyName:?[\\\"']?,? [\\\"']?⟦|Name: ⟦Ergopti⟧ ?$",
+			"why": "The project: its site, its repository, and the title of a release, which holds the layout and the application."
+		},
+		{
+			"id": "layout.quoted_name",
+			"class": "layout",
+			"near": "[\\\"'\\x60«>]\\s?⟦Ergopti⟧\\s?(?:[\\\"\\x60»<]|'(?!s\\b))",
+			"segment": "^Ergopti$",
+			"why": "The name alone between quotes: the value the registry of the layouts gives the layout, or the publisher."
+		},
+		{
+			"id": "layout.trees",
+			"class": "layout",
+			"segment": "^(?:Ergopti|ergopti|ERGOPTI)$",
+			"path": [
+				"{packages}/analysis/**",
+				"{packages}/layout/generator/**",
+				"{packages}/layout/keyviz/**",
+				"{packages}/layout/layouts/catalog/**",
+				"{packages}/layout/editor/**",
+				"{site}/**",
+				"{tools.lib}/site/**",
+				"{docs}/research/**",
+				"**/competitors*.json"
+			],
+			"why": "The analyses, the layouts, the site and the comparison with other layouts speak of the layout."
+		},
+		{
+			"id": "text.owned",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "⟧['’]s (?:own (?!layout|letters|hotstrings|keys?\\b|base|spec|arrangement)|managed |private |Ollama|daemon|certificate|Python|launcher|Karabiner|menu|tray|dialogs?\\b|gestures?\\b|windows?\\b)|(?:[Dd]aemon|[Oo]llama d[e'’] ?|[Gg]estes d['’]) ?⟦|⟦Ergopti⟧[\\\"'’]? (?:starts?|started|catches|closed|runs|deploys)\\b",
+			"path": [
+				"{APP}/**",
+				"{packages}/features/**",
+				"{packages}/services/**",
+				"{docs}/**",
+				"{github}/**",
+				"{agents}/**",
+				"{tools}/**",
+				"TODO*.md"
+			],
+			"not_path": [
+				"{packages}/analysis/**",
+				"{packages}/layout/generator/**",
+				"{packages}/layout/keyviz/**",
+				"{packages}/layout/layouts/catalog/**",
+				"{packages}/layout/editor/**",
+				"{site}/**",
+				"{tools.lib}/site/**",
+				"{docs}/research/**",
+				"**/competitors*.json"
+			],
+			"why": "What the application owns: « Ergopti's own runtime », « the daemon Ergopti starts »."
+		},
+		{
+			"id": "layout.code",
 			"class": "layout",
 			"segment": "^Ergopti$",
-			"line": "(?:dispos|layout|variant|AltGr|clavier|keyboard|Tastatur|disposici|indeling|oppsett|układ|раскладк|розклад|配列|자판|布局|lettres|letters|letter|typing|frappe)",
+			"near": "[Ss]tandard, ⟦|[A-Za-z_]\\.⟦Ergopti⟧|⟦Ergopti⟧(?: :=|\\.(?!app\\b|exe\\b|dmg\\b)[a-z_]\\w+)|\\w:\\s+⟦Ergopti⟧,\\s+\\w+:",
+			"why": "A variable or a field named after the layout, beside the standard and the dynamic categories."
+		},
+		{
+			"id": "text.strong",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "⟧ (?:GNOME|Shell|KWin|Encryptor|types\\b)|(?:[Rr]estart|[Qq]uit|[Pp]ause|[Rr]elaunch|[Rr]edémarrer|[Rr]elancer|[Qq]uitter|[Rr]echarger|[Dd]émarrer|while|64-bit) ⟦",
+			"path": [
+				"{APP}/**",
+				"{packages}/features/**",
+				"{packages}/services/**",
+				"{docs}/**",
+				"{github}/**",
+				"{agents}/**",
+				"{tools}/**",
+				"TODO*.md"
+			],
+			"not_path": [
+				"{packages}/analysis/**",
+				"{packages}/layout/generator/**",
+				"{packages}/layout/keyviz/**",
+				"{packages}/layout/layouts/catalog/**",
+				"{packages}/layout/editor/**",
+				"{site}/**",
+				"{tools.lib}/site/**",
+				"{docs}/research/**",
+				"**/competitors*.json"
+			],
+			"why": "The application's own parts, and what is done to it: « the Ergopti GNOME Shell extension », « restart Ergopti »."
+		},
+		{
+			"id": "layout.phrase",
+			"class": "layout",
+			"segment": "^(?:Ergopti|ergopti|ERGOPTI)$",
+			"near": "⟧ is an? (?:free|ergonomic|optimi|open|French|keyboard)|⟧ (?:Windows |Linux |macOS )?(?:keyboard layout|ergonomic)|(?:Optimot|Ergo-L|[Bb][éÉ]po|B[ÉE]PO),? (?:and|et|or|ou) ⟦|⟧ ?»? ?(?:(?:system |keyboard )?layouts?\\b|emulation|emulated|keylayout|extension|pack\\b|packs\\b|variants?\\b|ANSI|ISO|Kana|family|bundle|presets?\\b|XKB|keys?\\b|letters?|characters?|glyph|base\\b|shift\\b|altgr\\b|dead|kbd|hotstring|manifest|rolls?\\b|logo|v?\\d|arrangement|geometry|typist|text\\b|modes?\\b|en grand|has\\b|where\\b|\\(?AltGr|compose|letters|\\(layout)|⟧['’]s (?:[a-zé]\\b|[A-Z]\\b|« |base|shift|altgr|dead|number|layer|rolls|keys\\b|letters|own (?:layout|letters|hotstrings)|comma|arrangement|preset|rules in force|home|place|\\W\\b)|(?:types?|typed|typing|emulat\\w+|layouts?|disposition|dispositions|AZERTY|QWERTY|QWERTZ|B[ÉEé]PO|Ergo-L|Bone|Colemak|Dvorak|Optimot|both|on|over|[Ss]ur|keymap|than|where|letters of|[Ll]ayer of|[Vv]ariant of|[Ll]etters of|AltGr de|[Vv]ariante de|[Ll]ettres de|keys of|vs\\.?|in) (?:the |« |the installed |installed )?⟦|[+]⟦|⟧(?:,| and| or| et| ou|/| \\+|:) ?(?:AZERTY|QWERTY|B[ÉEé]PO|Ergo-L|US\\b|Dvorak|Colemak|Ergopti\\+)",
 			"flags": "i",
-			"why": "The bare name next to a layout word."
+			"why": "The bare name in a phrase about the layout: « the Ergopti layout », « types Ergopti », « Ergopti's C »."
 		},
 		{
-			"id": "app.code_identifier",
+			"id": "text.phrase",
 			"class": "app",
-			"segment": "^(?:Ergopti[A-Z_]|ergopti[A-Z_]|ERGOPTI_|ergopti-(?!\\d))",
-			"why": "A code identifier, file or command of the application (ErgoptiNav_*, ERGOPTI_*, ergopti_nav_owner, ergopti-hotstrings, ...)."
-		},
-		{
-			"id": "app.dotted_identifier",
-			"class": "app",
-			"segment": "^[Ee]rgopti$",
-			"span": "^(?:[Ee]rgopti\\.[A-Za-z_]|[\\w.]*\\.[Ee]rgopti\\.)",
-			"why": "A dotted namespace of the application (Ergopti.Ollama.*, ergopti.lock, ergopti.metrics)."
-		},
-		{
-			"id": "app.prose",
-			"class": "app",
-			"segment": "^Ergopti(?:'s|s)?$",
-			"line": "(?:driver|\\bapp\\b|application|Ergopti's own|runtime|menu|tray|quit|launch|\\blogs?\\b|dialog|uninstall|field test|focus|extension|daemon|starts?|update|config|folder|notification|window|Karabiner|Ollama|Hammerspoon|AutoHotkey|crash|restart|reload|setting)",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"near": "⟧['’]s (?:own |managed |private |bundled |embedded |first |other |automatic |system )*(?:ollama|python|port|ports|service|daemon|windows?|menu|tray|process|processes|folders?|rules|logs?|gestures?|clients|relay|settings?|config\\w*|runtimes?|shortcuts?|hotkeys?|hooks?|leases?|children|files?|karabiner|binary|engine|notifications?|pages?|dialogs?|icon|updates?|updater|mtplx|mlx|server|launcher|native|worker|driver|remap\\w*|tap-?holds?|helper|data|storage|card|clipboard|event|input|synthetic|internal|unit|autostart|AI\\b|models?|copy|provenance|gtk|curl|webview|grant|permission\\w*|tables?|startup|hold)|⟧(?: itself| then| also| still| no longer| never| always| already| only)* (?:runs?|owns?|starts?|started|stops?|stopped|installs?|installed|keeps?|never|quits?|creates?|created|writes?|wrote|reads?|adds?|removes?|removed|embeds?|asks?|depends|must|can|could|may|cannot|does|did|will|would|is|was|are|uses?|used|put|puts|opens?|sends?|sent|shows?|says?|sees?|holds?|takes?|listens?|captures?|catches|registers?|loads?|restarts?|resumes?|pauses?|closes?|follows?|leaves?|makes?|sets?|gives?|wants?|needs?|finds?|checks?|waits?|synthes\\w+|injects?|posts?|turns?|picks?|launch\\w*|spawns?|downloads?|manages?|updates?|switche?s?|exits?|ships?|drives?|should|receives?|requires?|itself|as an app|process|app\\b|application|daemon|driver|windows?|menu|tray|web-?view|dialog|notification|installation|install\\b|config\\w*|folders?|logs?\\b|settings|instance|session|service|sources|root|update|lease|shortcut|action|tests?\\b|temporary|python|ollama)|(?:pause|paused|pausing|quit|quits|quitting|restart|restarting|reload|reloading|start|starting|starts|launch|launching|stop|stopping|stops|relaunch|close|closing|resume|resuming|update|updating|uninstall|uninstalling|suspend|allow|remove|removing|inside|outside|through|kill|killing|leave|from|tells?|lets?|when|while|until|once|before|after|if|because|since|unless|by|for|with|without|to|of|no|an?|another|second|every|which|that|what|whose|and|where|only) (?:« )?⟦",
 			"flags": "i",
-			"why": "The bare name next to an application word, with no layout word on the line: the application, named before the rename settled."
+			"why": "The bare name in a phrase about the application: « quit Ergopti », « Ergopti's own runtime », « Ergopti never starts »."
+		},
+		{
+			"id": "layout.prose",
+			"class": "layout",
+			"segment": "^(?:Ergopti|ergopti|ERGOPTI)$",
+			"line": "(?:[dD]ispos|[lL]ayout|[vV]ariant|AltGr|[cC]lavier|[kK]eyboard|Tastatur|[dD]isposici|[iI]ndeling|[oO]ppsett|[uU]kład|раскладк|розклад|配列|자판|布局|[lL]ettres|[lL]etters?\\b|[fF]rappe|[kK]eymap|[kK]eycap|[dD]ead.key|[tT]ouches|\\bOptimot|[bB]épo|BÉPO|AZERTY|QWERTY|Dvorak|Colemak|[hH]eatmap|[fF]inger|\\bSFB|[gG]eometry|\\bANSI\\b|\\bISO\\b|\\b[eE]mulat|[mM]agic key|★|\\b[rR]olls?\\b|[hH]ome.row|[bB]ase layer|[kK]alamine|\\b[xX]kb|[cC]orpus|[sS]tudio|\\bLab\\b|[cC]omparer|[oO]ptimizer|\\\\b[lL]ayers?\\\\b|[aA]naly[sz]|[gG]eometr|Kana\\b)",
+			"why": "The bare name next to a word of the layouts."
+		},
+		{
+			"id": "text.name",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"line": "(?:[dD]river|\\b[aA]pp\\b|\\b[aA]pps\\b|[aA]pplication|[rR]untime|[mM]enu|[tT]ray|[qQ]uit|[lL]aunch|\\b[lL]ogs?\\b|[dD]ialog|[uU]ninstall|[fF]ocus|[dD]aemon|[sS]tarts?|[uU]pdate|[cC]onfig|[fF]older|[nN]otification|[wW]indow|Karabiner|Ollama|Hammerspoon|AutoHotkey|[cC]rash|[rR]estart|[rR]eload|[sS]etting|[pP]rocess|[uU]ser|[cC]lipboard|[mM]odel|[mM]etrics|[iI]nstall|[pP]ermission|[sS]ervice|[vV]ersion|[rR]elease|[rR]un)",
+			"why": "The bare name next to a word of the application, with no word of the layouts on the line."
+		},
+		{
+			"id": "text.other",
+			"class": "app",
+			"step": "text",
+			"segment": "^Ergopti$",
+			"path": [
+				"{APP}/**",
+				"{packages}/features/**",
+				"{packages}/services/**",
+				"{docs}/**",
+				"{github}/**",
+				"{agents}/**",
+				"{tools}/**",
+				"TODO*.md"
+			],
+			"not_path": [
+				"{packages}/analysis/**",
+				"{packages}/layout/generator/**",
+				"{packages}/layout/keyviz/**",
+				"{packages}/layout/layouts/catalog/**",
+				"{packages}/layout/editor/**",
+				"{site}/**",
+				"{tools.lib}/site/**",
+				"{docs}/research/**",
+				"**/competitors*.json"
+			],
+			"why": "The bare name in the application's own trees, where no word around it speaks of a layout."
+		},
+		{
+			"id": "layout.other",
+			"class": "layout",
+			"segment": "^(?:Ergopti|ergopti|ERGOPTI)(?:$|[-_x]|v?\\d)",
+			"why": "What is left: the layout's name in the analyses, the layouts and the site, its id, or a made-up value of a test. Never renamed."
 		}
-	]
+	],
+	"shipped": {
+		"path": ["{APP}/src/**", "{packages}/**/src/**", "{packages}/**/web/**"],
+		"not_path": ["**/tests/**", "**/Tests/**", "**/test/**", "**/docs/**"]
+	},
+	"reviewed_literals": {
+		"why": "Names that shipped code writes between quotes, each read once: none reaches a user's file, a service, or another version of the application.",
+		"names": [
+			"ERGOPTI_",
+			"ERGOPTI_APPCLONER_LOG",
+			"ERGOPTI_CONFIG_KEYS",
+			"ERGOPTI_CURL_COMMAND",
+			"ERGOPTI_CURL_EXIT",
+			"ERGOPTI_CURL_STATUS",
+			"ERGOPTI_DESKTOP_DIRECT_EXEC",
+			"ERGOPTI_DEV",
+			"ERGOPTI_FIXTURE_UNLINK_ORIGINAL_IMAGE",
+			"ERGOPTI_HOST_GITHUB",
+			"ERGOPTI_LAUNCHER_ARCHS",
+			"ERGOPTI_MESSAGES",
+			"ERGOPTI_MISSING_PROGRAM",
+			"ERGOPTI_NATIVE_ARCH",
+			"ERGOPTI_NATIVE_PYTHONS",
+			"ERGOPTI_NONEXISTENT_KEY_XYZ",
+			"ERGOPTI_OWNER_STAMP",
+			"ERGOPTI_PWA_LOG",
+			"ERGOPTI_READ_WATCH",
+			"ERGOPTI_READ_WATCH_ROOTS",
+			"ERGOPTI_RELEASE",
+			"ERGOPTI_SECRET_TOOL_INPUT",
+			"ERGOPTI_SQL",
+			"ERGOPTI_STDIN",
+			"ErgoptiBundleId",
+			"ErgoptiDBusIter",
+			"ErgoptiDialogEntryChanged",
+			"ErgoptiDialogRowActivated",
+			"ErgoptiExitCode",
+			"ErgoptiFailure",
+			"ErgoptiGError",
+			"ErgoptiGPollFD",
+			"ErgoptiInterfaceVTable",
+			"ErgoptiMenuDispatcherOwner",
+			"ErgoptiMethodCall",
+			"ErgoptiOwnerClear",
+			"ErgoptiOwnerDisplay",
+			"ErgoptiOwnerErrorHandler",
+			"ErgoptiOwnerEvent",
+			"ErgoptiOwnerNotify",
+			"ErgoptiOwnerProperty",
+			"ErgoptiOwnerRequest",
+			"ErgoptiPayload",
+			"ErgoptiProxyError",
+			"ErgoptiReplayMenuIdentity",
+			"ErgoptiRowEntry",
+			"ErgoptiSelectionStampEvent",
+			"ErgoptiSelectionStampNotify",
+			"ErgoptiSignalHandler",
+			"ErgoptiSniGError",
+			"ErgoptiStatx107",
+			"ErgoptiUpdater",
+			"ergopti-android",
+			"ergopti-android-reads-",
+			"ergopti-emoji-",
+			"ergopti-exec-checked",
+			"ergopti-field-check-absent-shortcut",
+			"ergopti-unscaled",
+			"ergoptiChartReading",
+			"ergoptiChartValues",
+			"ergoptiSymbolPrompt",
+			"ergopti_account_home",
+			"ergopti_bootstrap_network_status",
+			"ergopti_bootstrap_session_owner",
+			"ergopti_clipboard_test_42",
+			"ergopti_commands_statx",
+			"ergopti_daemon_authority_alias",
+			"ergopti_daemon_authority_runtime",
+			"ergopti_daemon_session_owner",
+			"ergopti_desktop_entry_launcher",
+			"ergopti_desktop_exec",
+			"ergopti_duk_alloc",
+			"ergopti_duk_fatal",
+			"ergopti_duk_free",
+			"ergopti_duk_function",
+			"ergopti_duk_realloc",
+			"ergopti_ec",
+			"ergopti_hint_native",
+			"ergopti_hint_policy",
+			"ergopti_hint_runtime",
+			"ergopti_holder_clone",
+			"ergopti_host_capabilities",
+			"ergopti_identifiers",
+			"ergopti_image_trusted_guardian",
+			"ergopti_import_out",
+			"ergopti_import_status",
+			"ergopti_managed_https_seen",
+			"ergopti_managed_ollama_bootstrap",
+			"ergopti_managed_ollama_policy",
+			"ergopti_managed_ollama_proxy",
+			"ergopti_managed_relay_policy",
+			"ergopti_managed_source_alias",
+			"ergopti_messages_install_dir",
+			"ergopti_messages_locale",
+			"ergopti_msg",
+			"ergopti_native",
+			"ergopti_native_admission",
+			"ergopti_native_deadline",
+			"ergopti_native_http",
+			"ergopti_network_status",
+			"ergopti_next_entry",
+			"ergopti_next_section",
+			"ergopti_nonexistent_proc_xyz",
+			"ergopti_pac_addrinfo",
+			"ergopti_pac_ifaddrs",
+			"ergopti_pending_authority",
+			"ergopti_pending_ports",
+			"ergopti_pending_receipt",
+			"ergopti_pending_runtime",
+			"ergopti_private_statx",
+			"ergopti_product_fill",
+			"ergopti_proxy_policy",
+			"ergopti_pull_authority",
+			"ergopti_pull_bootstrap_policy",
+			"ergopti_pull_bootstrap_proxy",
+			"ergopti_pull_cleanup",
+			"ergopti_pull_daemon_authority",
+			"ergopti_pull_native_ports",
+			"ergopti_pull_native_runtime",
+			"ergopti_pull_owner",
+			"ergopti_pull_private_receipt",
+			"ergopti_pull_sessions",
+			"ergopti_read_statx",
+			"ergopti_release_layout_key__",
+			"ergopti_serve_admission_owner",
+			"ergopti_serve_alias_owner",
+			"ergopti_serve_bootstrap_owner",
+			"ergopti_serve_daemon_authority",
+			"ergopti_serve_image_owner",
+			"ergopti_serve_native_api",
+			"ergopti_serve_native_helper",
+			"ergopti_serve_proxy_policy",
+			"ergopti_serve_proxy_relay",
+			"ergopti_serve_runtime",
+			"ergopti_sha256_ctx",
+			"ergopti_shared_daemon_authority",
+			"ergopti_shared_network_bootstrap",
+			"ergopti_sqlite_child_pollfd",
+			"ergopti_systemd_exec",
+			"ergopti_trusted_guardian_engine",
+			"ergopti_upg_group",
+			"ergopti_write_statx",
+			"ERGOPTI_LINUX",
+			"Ergopti_OnShutdown",
+			"Ergopti_OnSuspendResume",
+			"ergopti_reading",
+			"ErgoptiXIPropertyCookieV2",
+			"ErgoptiXIPropertyEventV2",
+			"ErgoptiXIPropertyMaskV2"
+		]
+	}
 }

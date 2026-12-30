@@ -34,7 +34,9 @@ const PLANTED = [
 	{ id: 'domain', class: 'domain', span: '//{layout.current.slug}\\.fr' },
 	{ id: 'rdns', class: 'reverse_dns', span: '{rdns}' },
 	{ id: 'repo', class: 'repo', span: 'adrienm7/{layout.current.slug}$' },
-	{ id: 'app', class: 'app', segment: '{app.former.file_stem}' },
+	{ id: 'exe', class: 'former_record', path: [`${rel('tools')}/**`], span: '\\.exe$' },
+	{ id: 'word', class: 'app', step: 'one', near: 'quit ⟦' },
+	{ id: 'app', class: 'app', step: 'one', segment: '{app.former.file_stem}' },
 	{ id: 'later', class: 'app', defer: 'kept for now', segment: '_PLUS' },
 	{ id: 'variant', class: 'layout', segment: '_base' },
 	{ id: 'lab', class: 'lab', line: 'Lab editor' }
@@ -44,6 +46,7 @@ const rulesFile = (rules) =>
 	JSON.stringify({
 		schema: 1,
 		exclude: ['skipped/**'],
+		steps: [{ id: 'one', subject: 'refactor: one' }],
 		areas: [{ id: 'docs', path: [`${rel('docs')}/**`, '*.md'] }],
 		rules
 	});
@@ -199,7 +202,7 @@ function top(repo) {
 function selfTest(repo) {
 	plant(repo);
 	assert.equal(run(repo, '--self-test'), 'product-name occurrences self-test: OK\n');
-	const needed = ['record', 'domain', 'rdns', 'repo', 'app', 'variant', 'lab'];
+	const needed = ['record', 'domain', 'rdns', 'repo', 'exe', 'word', 'variant', 'lab'];
 	for (const id of needed) {
 		repo.write(RULES, rulesFile(PLANTED.filter((rule) => rule.id !== id)));
 		assert.throws(() => run(repo, '--self-test'), assert.AssertionError, id);

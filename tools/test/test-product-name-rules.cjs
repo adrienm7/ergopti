@@ -66,8 +66,26 @@ function refusals() {
 	for (const why of [undefined, '', 3])
 		assert.throws(() => compile([rule({ why })]), /rule r does not say why/);
 	assert.throws(() => compile([rule({ defer: 'later' })]), /only an app rule can defer/);
+	assert.throws(
+		() => compile([rule({ step: 'one' })]),
+		/only an app rule can defer or name a step/
+	);
+	// An application rule renames its occurrences in a step, or says why it does not.
+	const steps = { steps: [{ id: 'one' }] };
+	const app = (more) => compile([rule({ class: 'app', ...more })], steps);
+	assert.throws(() => app({}), /app rule r needs either a step or a defer reason/);
+	assert.throws(() => app({ step: 'one', defer: 'later' }), /needs either a step or a defer/);
+	assert.throws(() => app({ step: 'two' }), /rule r names an unknown step two/);
+	assert.equal(app({ step: 'one' }).rules[0].step, 'one');
+	assert.equal(app({ defer: 'later' }).rules[0].deferred, true);
 	assert.throws(() => compile([rule({ line: undefined, whole: 'a' })]), /states no condition/);
-	for (const condition of [{ path: ['a'] }, { segment: 'a' }, { span: 'a' }, { line: 'a' }])
+	for (const condition of [
+		{ path: ['a'] },
+		{ segment: 'a' },
+		{ span: 'a' },
+		{ near: 'a' },
+		{ line: 'a' }
+	])
 		assert.equal(compile([rule({ line: undefined, ...condition })]).rules.length, 1);
 }
 
@@ -88,7 +106,14 @@ function paths() {
 
 /** The first rule whose every condition holds names an occurrence. */
 function conditions() {
-	const hit = { file: 'a/f', segment: 'seg', whole: 'whole', span: 'span', line: 'line' };
+	const hit = {
+		file: 'a/f',
+		segment: 'seg',
+		whole: 'whole',
+		span: 'span',
+		near: 'near',
+		line: 'line'
+	};
 	const first = (more) =>
 		Inventory.classify(compile([rule({ line: undefined, ...more })]).rules, hit)?.id ?? null;
 	const each = {
@@ -96,6 +121,7 @@ function conditions() {
 		segment: ['^seg$', 'whole'],
 		whole: ['^whole$', 'seg'],
 		span: ['^span$', 'line'],
+		near: ['^near$', 'line'],
 		line: ['^line$', 'span']
 	};
 	for (const [key, [met, missed]] of Object.entries(each)) {
@@ -126,10 +152,12 @@ function cuts() {
 	const found = read(text);
 	assert.deepEqual(found[0], {
 		file: 'f',
+		index: text.indexOf(LAYOUT.toUpperCase()),
 		lineNo: 3,
 		segment: `${LAYOUT.toUpperCase()}_nav➕2`,
 		whole: `Get-${LAYOUT.toUpperCase()}_nav➕2`,
 		span: `./x@Get-${LAYOUT.toUpperCase()}_nav➕2.dll:3`,
+		near: `one run ./x@Get-⟦${LAYOUT.toUpperCase()}⟧_nav➕2.dll:3 ${LAYOUT} two ${LAYOUT}`,
 		line: `run ./x@Get-${LAYOUT.toUpperCase()}_nav➕2.dll:3 ${LAYOUT}`
 	});
 	assert.deepEqual(
@@ -154,6 +182,17 @@ function window() {
 	for (const key of ['segment', 'whole', 'span', 'line']) assert.equal(short[key], LAYOUT, key);
 }
 
+/** The phrase reads a wrapped sentence as one, and stops 60 characters away. */
+function phrases() {
+	const near = (text) => Inventory.occurrences('f', text)[0].near;
+	assert.equal(near(`-- quit\n-- ${LAYOUT}\n-- itself`), `-- quit ⟦${LAYOUT}⟧ itself`);
+	assert.equal(near(`// a\n\t// ${LAYOUT}`), `// a ⟦${LAYOUT}⟧`);
+	assert.equal(
+		near(`${'a'.repeat(300)}${LAYOUT}${'b'.repeat(300)}`),
+		`${'a'.repeat(60)}⟦${LAYOUT}⟧${'b'.repeat(60)}`
+	);
+}
+
 /** An application's name that extends the layout's is not an occurrence of the layout's. */
 function slugs() {
 	assert.throws(() => Inventory.nameHit('abc', 'abc'), {
@@ -165,5 +204,6 @@ function slugs() {
 	assert.deepEqual(found('xab'), ['ABC', 'abc', 'abc']);
 }
 
-for (const scenario of [slugs, templates, refusals, paths, conditions, cuts, window]) scenario();
+for (const scenario of [slugs, templates, refusals, paths, conditions, cuts, window, phrases])
+	scenario();
 console.log('product-name inventory rules: ok');

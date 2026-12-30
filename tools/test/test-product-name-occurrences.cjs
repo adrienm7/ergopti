@@ -18,9 +18,17 @@
 
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const { mountOutputs } = require('../build/build-module-mounts.cjs');
+const { mirrorOutputs } = require('../build/build-remote-mirrors.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const {
+	compileRules,
+	readRules,
+	scan,
+	summarize
+} = require('../audit/product-name-occurrences.cjs');
 
-const ROOT = repoPaths.ROOT;
+const ROOT = repoPaths.REPO_ROOT;
 const TOOL = repoPaths.rel('tools', 'audit', 'product-name-occurrences.cjs');
 
 /**
@@ -43,4 +51,24 @@ const counted = [...summary.matchAll(/^ {2}\w+: (\d+)$/gm)].reduce(
 	0
 );
 assert.equal(counted, total, 'every occurrence is counted in exactly one class');
+
+// A folder that moved left its rule behind and its names without their reason to
+// stay: a rule that protects a user's machine must still find what it protects.
+const raw = readRules(ROOT);
+const { by_rule: found } = summarize(compileRules(raw), ROOT);
+assert.deepEqual(
+	raw.rules.filter((rule) => rule.defer && !found[rule.id]).map((rule) => rule.id),
+	[],
+	'these rules match nothing any more: their paths or their names moved'
+);
+
+// A tracked copy of a file counts nothing: its source already did.
+const read = new Set();
+scan(compileRules({ ...raw, rules: [] }), (hit) => read.add(hit.file), ROOT);
+const copied = [...mountOutputs('sources'), ...mountOutputs('generated'), ...mirrorOutputs()];
+assert.ok(copied.length > 0 && read.size > 0);
+assert.deepEqual(
+	copied.filter((file) => read.has(file)),
+	[]
+);
 console.log(`product-name inventory: OK (${total} occurrences classified)`);
