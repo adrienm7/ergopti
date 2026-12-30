@@ -136,7 +136,8 @@ function ahkWords(code) {
 				place === 'object' &&
 				/[{,]\s*$/.test(before) &&
 				/^\s*:(?!=)/.test(code.slice(index + token.length, index + token.length + 20));
-			const field = /\.\s*$/.test(before) || key || place === 'class';
+			// « x . Name » joins two values: a field touches its dot.
+			const field = /\.$/.test(before) || key || place === 'class';
 			words.push({ index, name: token, variable: !field });
 		}
 	}

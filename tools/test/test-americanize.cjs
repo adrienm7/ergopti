@@ -66,6 +66,7 @@ const VARIABLES = {
 		'class A {\n\tstatic Cancelled := 1\n\tF(Cancelled) {\n\t\tx := y ? Cancelled : 0\n\t\treturn {Cancelled: Cancelled, b: this.Cancelled}\n\t}\n}',
 		'class A {\n\tstatic Cancelled := 1\n\tF(Canceled) {\n\t\tx := y ? Canceled : 0\n\t\treturn {Cancelled: Canceled, b: this.Cancelled}\n\t}\n}'
 	],
+	'b.ahk': ['F := (Grey) => A . Grey . B.Grey', 'F := (Gray) => A . Gray . B.Grey'],
 	'a.cjs': [
 		'const { colour, grey = 1 } = o; f({ colour }, o.colour, `${grey}`);',
 		'const { colour: color, grey: gray = 1 } = o; f({ colour: color }, o.colour, `${gray}`);'
