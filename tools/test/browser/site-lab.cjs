@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const products = require('../../lib/product/products.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
-const { compared, openSheet, openTable, shownView } = require('./comparer-frame.cjs');
+const { compared, openSheet, openTable, openView, shownView } = require('./comparer-frame.cjs');
 const { visit } = require('./site-new-pages.cjs');
 
 const TRAINER = products.name('trainer', 'display');
@@ -168,6 +168,24 @@ async function exerciseAddress(page, origin, basePath) {
 	await page.waitForURL(`${origin}${basePath}/lab/essayer?layout=colemak`);
 }
 
+/** The names of the layouts start where the legend over their bars does. */
+async function exerciseFigureEdges(page, origin, basePath) {
+	await visit(page, origin, basePath, '/lab/comparer');
+	const comparer = page.frameLocator('iframe.lab-tool');
+	await compared(comparer);
+	for (const view of ['trigrams', 'rows']) {
+		await openView(comparer, view);
+		const figure = comparer.locator(`#view_${view} .la-legend + .la-bars`).first();
+		await figure.locator('.la-chart-name').first().waitFor();
+		const apart = await figure.evaluate(
+			(bars) =>
+				bars.querySelector('.la-chart-name').getBoundingClientRect().left -
+				bars.previousElementSibling.getBoundingClientRect().left
+		);
+		assert.ok(Math.abs(apart) <= TOUCHING, `The names of ${view} are ${apart} px off their legend`);
+	}
+}
+
 /**
  * (studio-site-handoff) The Lab's two tools share one keyboard
  * format, and the editor's « Compare with other layouts » opens « Comparer »
@@ -234,6 +252,7 @@ async function exerciseLab(page, origin, basePath) {
 	await exerciseMenu(page, origin, basePath);
 	await exerciseTheme(page, origin, basePath);
 	await exerciseAddress(page, origin, basePath);
+	await exerciseFigureEdges(page, origin, basePath);
 	await exerciseStudioHandoff(page, origin, basePath);
 }
 

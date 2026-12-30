@@ -660,8 +660,9 @@ body:has(> main.layout-analysis) {
 	display: block;
 }
 
-/* Its names start under a sentence above: the rows' own padding stays outside. */
-.la-muted + .la-bars {
+/* Its names start under a sentence or a legend above: the rows' own padding stays outside. */
+.la-muted + .la-bars,
+.la-legend + .la-bars {
 	margin-inline: -0.25rem;
 }
 
