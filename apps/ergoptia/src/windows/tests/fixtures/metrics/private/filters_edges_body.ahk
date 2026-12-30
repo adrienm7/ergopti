@@ -4,7 +4,7 @@
 ; MODULE: Privacy Filter Edge Child
 ; DESCRIPTION:
 ; A window without a title asked first, a reader whose clock breaks, a list that
-; is no longer shown, the watch of the front window under a dry run, and a caller
+; is no longer shown, a title that is scanned once, the watch of the front window under a dry run, and a caller
 ; whose first moments nothing may interrupt.
 ; ==============================================================================
 
@@ -57,15 +57,35 @@ Case_DryRun() {
 	} finally _AHK_DRY_RUN := unset
 }
 
+; Every event of a window asks: its title is looked through the first time only.
+Case_ScannedOnce() {
+	global MF_PRIVATE_TITLE_PATTERNS
+	Scans := 0
+	Counted(This, Count) {
+		Scans += 1
+		return ["i)Secret"].__Enum(Count)
+	}
+	Shipped := MF_PRIVATE_TITLE_PATTERNS, MF_PRIVATE_TITLE_PATTERNS := {__Enum: Counted}
+	try {
+		for Title, Private in Map("A letter", false, "A secret", true) {
+			MetricsFocusCache.state := _MF_NormalizeFocusProbe(Front("app.exe", Title), 1000)
+			Same(Private, MF_ShouldFilter())
+			Same(Private, MF_ShouldFilter())
+			Same(A_Index, Scans, Title)
+		}
+	} finally MF_PRIVATE_TITLE_PATTERNS := Shipped
+}
+
 ; AutoHotkey lets nothing interrupt the first moments of a thread.
 Case_FirstMoments() {
+	static APP_MESSAGE := 0x8001
 	Seen := [], Interrupted := false, Done := false
-	Interrupt() {
+	Interrupt(*) {
 		Interrupted := true
 	}
 	Clock() {
-		SetTimer(Interrupt, -1)
-		Sleep(50)
+		PostMessage(APP_MESSAGE, 0, 0, , A_ScriptHwnd)
+		Sleep(-1)
 		Seen.Push(Interrupted)
 		return 2000
 	}
@@ -73,12 +93,14 @@ Case_FirstMoments() {
 		try MF_RefreshFocus(true, (*) => Front(), Clock)
 		finally Done := true
 	}
+	OnMessage(APP_MESSAGE, Interrupt)
 	Thread("Interrupt", 5000)
 	SetTimer(Caller, -1)
 	while !Done
-		Sleep(10)
+		Sleep(-1)
 	Thread("Interrupt", 17)
 	Same(false, Seen[1], "nothing runs before the request has its number")
 }
 
-Child_RunCases(Reset, Case_NoTitle, Case_BrokenClock, Case_StaleList, Case_StartReplaced, Case_DryRun, Case_FirstMoments)
+Child_RunCases(Reset, Case_NoTitle, Case_BrokenClock, Case_StaleList, Case_StartReplaced, Case_DryRun, Case_ScannedOnce,
+	Case_FirstMoments)
