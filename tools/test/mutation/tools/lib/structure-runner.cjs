@@ -15,7 +15,8 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { plantTools } = require('./structure-tree.cjs');
+const { rel } = require('../../../../lib/repo-paths.cjs');
+const { STRUCTURE, plantTools } = require('./structure-tree.cjs');
 
 // The stand-in of every command: its answers are read in order, the last one is
 // repeated, and a command nobody planned succeeds in silence.
@@ -64,12 +65,12 @@ if (require.main === module) {
 
 const FILES = {
 	'stand-in.cjs': STAND_IN,
-	'tools/audit/structure/apply-step.cjs': APPLY,
-	'tools/lint/lint-conventions.js': standIn('lint'),
-	'tools/lint/format.cjs': standIn('format'),
-	'tools/test/test-structure-folder-bounds.cjs': standIn('bounds'),
-	'tools/test/test-driver-tree-parity.cjs': standIn('parity'),
-	'tools/test/test-shared-literal-inventory.cjs': standIn('literals'),
+	[`${STRUCTURE}/apply-step.cjs`]: APPLY,
+	[rel('tools.lint', 'lint-conventions.js')]: standIn('lint'),
+	[rel('tools.lint', 'format.cjs')]: standIn('format'),
+	[rel('tools.test', 'test-structure-folder-bounds.cjs')]: standIn('bounds'),
+	[rel('tools.test', 'test-driver-tree-parity.cjs')]: standIn('parity'),
+	[rel('tools.test', 'test-shared-literal-inventory.cjs')]: standIn('literals'),
 	'one/old': '1\n',
 	'two/old': '2\n',
 	'three/old': '3\n',
@@ -95,7 +96,7 @@ const APPLIED = 'warming up\nS01 one: 1 move(s)\nS99 later\n';
  */
 function plantRunner(context, answers = {}) {
 	const repo = plantTools(context, FILES);
-	const repin = 'tools/audit/structure/repin.cjs';
+	const repin = `${STRUCTURE}/repin.cjs`;
 	repo.write(repin, REPIN(repo.read(repin)));
 	repo.commit('stand-ins');
 	repo.write('.git/bin/npm', NPM);

@@ -19,18 +19,19 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { isolatedGitEnv } = require('../../../lib/isolated-git-env.cjs');
-const { REPO_ROOT } = require('../../../../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../../../../lib/repo-paths.cjs');
 
 // What the structure tools read of the repository, besides the tree they plan.
+const STRUCTURE = rel('tools', 'audit', 'structure');
 const TOOLS = [
-	'tools/audit/structure',
-	'tools/lib/paths.cjs',
-	'tools/lib/repo-paths.cjs',
-	'tools/lib/drivers/script-source.cjs',
-	'tools/lib/text/text-escape.cjs',
-	'tools/test/lib/isolated-git-env.cjs',
+	STRUCTURE,
+	rel('tools.lib', 'paths.cjs'),
+	rel('tools.lib', 'repo-paths.cjs'),
+	rel('tools.lib', 'drivers', 'script-source.cjs'),
+	rel('tools.lib', 'text', 'text-escape.cjs'),
+	rel('tools.test', 'lib', 'isolated-git-env.cjs'),
 	'manifest/paths.json',
-	'docs/design/structure-plan/2026-11'
+	rel('docs', 'design', 'structure-plan', '2026-11')
 ];
 const IDENTITY = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.autocrlf=false'];
 
@@ -84,7 +85,7 @@ function plant(context, files, copied = []) {
 function plantTools(context, files) {
 	const repo = plant(context, files, TOOLS);
 	const run = (script, args = [], env = {}) => {
-		const result = spawnSync(process.execPath, [`tools/audit/structure/${script}`, ...args], {
+		const result = spawnSync(process.execPath, [`${STRUCTURE}/${script}`, ...args], {
 			cwd: repo.root,
 			encoding: 'utf8',
 			env: { ...isolatedGitEnv(), ...env }
@@ -95,4 +96,4 @@ function plantTools(context, files) {
 	return { ...repo, run };
 }
 
-module.exports = { plant, plantTools, sha256 };
+module.exports = { STRUCTURE, plant, plantTools, sha256 };

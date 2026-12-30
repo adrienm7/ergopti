@@ -37,7 +37,7 @@
 const { readTables } = require('./migration.cjs');
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Vocabulary of the migration (docs/design/structure-plan/, rules.json)
+// Vocabulary of the migration (its rules.json, read by migration.cjs)
 // ──────────────────────────────────────────────────────────────────────────────
 
 const Tables = readTables('rules');

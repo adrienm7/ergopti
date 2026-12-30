@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Migration Data
  * DESCRIPTION:
- * Reads the tables of one migration from docs/design/structure-plan/<date>/:
+ * Reads the tables of one migration, in the dated folder beside its plan:
  * rules.json, the vocabulary that gives each file its feature folder, and
  * edits.json, the exact edits no rule can compute. The tools beside this file
  * hold the method, the data files hold what one rearrangement decided.

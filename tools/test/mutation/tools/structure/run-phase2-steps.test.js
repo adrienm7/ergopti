@@ -13,7 +13,9 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { PINS_HOLD, plantRunner } from '../lib/structure-runner.cjs';
+import { STRUCTURE } from '../lib/structure-tree.cjs';
 
 const GO = '(go)';
 const RISE = ['--update-baseline', '--allow-rise', GO];
@@ -61,7 +63,13 @@ test('a step runs its follow-ups in order, then its gates, then one commit', (t)
 	);
 	assert.ok(repo.has('one/new') && repo.has('two/old'));
 	assert.equal(repo.git('status', '--porcelain'), '');
+});
 
+test('the receipt of a step says what ran, how long and what came out of it', (t) => {
+	const repo = plantRunner(t);
+	const gate = "node stand-in.cjs gate 'a b'";
+	assert.equal(repo.start(['--from', 'one', '--to', 'one', '--gate', gate]).status, 0);
+	const [head] = repo.git('rev-parse', 'HEAD').split('\n');
 	const [receipt] = repo.receipts();
 	const labels = (list) => list.map(({ label, status }) => [label, status]);
 	assert.deepEqual(labels(receipt.actions), [
@@ -85,7 +93,7 @@ test('a step runs its follow-ups in order, then its gates, then one commit', (t)
 	assert.equal(receipt.gates[2].command, gate);
 	assert.equal(
 		receipt.gates[1].command.split(' ').slice(1).join(' '),
-		'tools/lint/lint-conventions.js --fail-on-violations'
+		`${repoPaths.rel('tools.lint', 'lint-conventions.js')} --fail-on-violations`
 	);
 	const { key, summary, commit, followUps, boundsRaised, requalified } = receipt;
 	assert.deepEqual(
@@ -164,7 +172,7 @@ test('a step an earlier one emptied is skipped', (t) => {
 		repin: [{}, { out: PINS_HOLD }]
 	});
 	repo.write('one/old', '1\n');
-	const apply = 'tools/audit/structure/apply-step.cjs';
+	const apply = `${STRUCTURE}/apply-step.cjs`;
 	repo.write(
 		apply,
 		repo

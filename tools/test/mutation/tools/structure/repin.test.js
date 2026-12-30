@@ -20,8 +20,10 @@ import {
 	repin,
 	requalificationSection
 } from '../../../../audit/structure/repin.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { plant, sha256 } from '../lib/structure-tree.cjs';
 
+const HISTORY = repoPaths.rel('docs.audits', 'old.md');
 const none = { derived: [], requalify: [] };
 
 test('the changed files are paired with their new place, from the list of moves alone', (t) => {
@@ -50,7 +52,7 @@ test('every pin of a changed file follows it, and is reported once per file', (t
 		'same.txt': 'same\n',
 		'pins.txt': `${sha256('alpha\n')} ${sha256('beta\n')} ${sha256('same\n')} ${'0'.repeat(64)}\n`,
 		'glued.txt': `x${sha256('alpha\n')}\n`,
-		'docs/audits/old.md': sha256('alpha\n')
+		[HISTORY]: sha256('alpha\n')
 	});
 	repo.write('é/a.txt', 'alpha 2\n');
 	repo.move('b.txt', 'c/b.txt', 'beta 2\n');
@@ -58,7 +60,7 @@ test('every pin of a changed file follows it, and is reported once per file', (t
 	const [a, b] = [sha256('alpha 2\n'), sha256('beta 2\n')];
 	assert.equal(repo.read('pins.txt'), `${a} ${b} ${sha256('same\n')} ${'0'.repeat(64)}\n`);
 	assert.equal(repo.read('glued.txt'), `x${sha256('alpha\n')}\n`, 'part of a longer word');
-	assert.equal(repo.read('docs/audits/old.md'), sha256('alpha\n'), 'history keeps its hashes');
+	assert.equal(repo.read(HISTORY), sha256('alpha\n'), 'history keeps its hashes');
 	assert.deepEqual(edits, [
 		{
 			file: 'pins.txt',
@@ -292,7 +294,7 @@ test('a derivation gets the source, the holder, a loader and the source path', (
 });
 
 test('a file an earlier step moved is found through the committed move map', (t) => {
-	const map = 'docs/design/structure-plan/move-map.tsv';
+	const map = repoPaths.rel('docs', 'design', 'structure-plan', 'move-map.tsv');
 	const repo = plant(t, {
 		[map]: 'old\tnew\tstep\nw/src\tx/src\tS01\nw/holder\tx/holder\tS02\nw/lost\tx/lost\tS03\n',
 		'x/src': 'a\n',

@@ -13,7 +13,7 @@
 'use strict';
 
 const { sha256 } = require('./structure-tree.cjs');
-const { currentPath } = require('../../../../lib/repo-paths.cjs');
+const { currentPath, rel } = require('../../../../lib/repo-paths.cjs');
 const { DERIVED_PINS } = require('../../../../audit/structure/edits.cjs');
 
 // The places the entries give, in the order of the table.
@@ -78,7 +78,7 @@ const ownerManifest = (files, pin) =>
 const FILES = {
 	[MENU.source]: PRODUCER,
 	[MENU.holder]: `const ORIGINAL_SECTION_ROW = \`${ROW}\`;\nconst PIN = '${MENU_PIN}';\n`,
-	'tools/lib/drivers/config-key-tokens.cjs':
+	[rel('tools.lib', 'drivers', 'config-key-tokens.cjs')]:
 		"exports.expandConfigKeys = (text) => text.replace('KEY', 'key');\n",
 	...Object.fromEntries(Object.entries(GO).map(([k, v]) => [`${RELAY_FOLDER}/${k}`, v])),
 	// Neither a test nor another file of the folders is a source.
