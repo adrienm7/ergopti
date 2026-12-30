@@ -12,6 +12,9 @@
 # typing pace, each key made slow to serve as on a loaded PC. No press may be lost:
 # before the fix of 2026-12-24, one reload in three lost one there.
 #
+# A third job runs the Windows suite with every line of the driver reporting. A file with
+# more lines no test runs than tools/lint/baselines/ahk-coverage-floor.json lists turns it red.
+#
 # It blocks no push and no release: the change that runs beside it did not cause
 # what it finds.
 
@@ -126,6 +129,52 @@ jobs:
           path: |
             ${{ runner.temp }}/unstable-${{ matrix.suite }}.json
             ${{ runner.temp }}/unstable-${{ matrix.suite }}.log
+          if-no-files-found: ignore
+          retention-days: 30
+
+  windows-coverage:
+    name: 'Windows lines run by a test'
+    runs-on: ubuntu-latest
+    # The suite runs once with every line reporting, then its red files once more: an
+    # hour and a half on four processors.
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Some tests of the driver read the history.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install Wine and the pinned AutoHotkey
+        id: wine
+        uses: ./.github/actions/install-wine
+        with:
+          deadline_seconds: '900'
+
+      - name: Require Wine
+        if: steps.wine.outputs.installed != 'true'
+        run: |
+          echo "::error::Wine could not be installed in time."
+          exit 1
+
+      - name: Find the lines no test runs
+        run: node tools/mutation/ahk-line-coverage.cjs --report="$RUNNER_TEMP/ahk-coverage.json"
+
+      - name: Refuse a file that loses lines
+        run: node tools/mutation/ahk-coverage-floor.cjs --report="$RUNNER_TEMP/ahk-coverage.json"
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-coverage
+          path: ${{ runner.temp }}/ahk-coverage.json
           if-no-files-found: ignore
           retention-days: 30
 
