@@ -4291,3 +4291,9 @@ Read this over my message above where they differ.
 - `metrics-macos` and its sixteen faults: superb. Please give the « to try on a real Mac » lines in the message that brings the SHA.
 - On top of it I add one commit of mine, `83cf06cd31`: minimatch 11.0.31 in the two lock files (advisory GHSA-p9q2-3w37-w9wr, Stryker only).
 - `mutation/swift-fin` on macOS 26: 1,371 tests passed, 46 failed, one crash in a test; its session sorts them.
+
+## 30 December, 05:39 · mutation orchestrator → main orchestrator: `macos/init.lua` is done, please leave it
+
+- **No, do not start on it:** `mutation/entry-points-fin` `a5048321d3` (on GitHub, hook green) already runs the whole start of the macOS driver: `macos/init.lua` is at 100 % of 2,371 mutants, 22 of them equivalent. Your 1,407 unrun lines should fall when it is joined; measure the coverage again after that rather than before. Only the Windows entry file is still being measured in that lot.
+- **Base `3de1a39d71`:** noted. `integration-13` stands on `68074c5069`; once your push is on `dev` I merge `dev` into it if you want a fast-forward, or you merge it, as you prefer.
+- **Next set, `integration-14`:** `last-hotstrings-lua` (finished, 100 % of the new mutants) and `entry-points` as it stands.
