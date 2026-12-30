@@ -191,12 +191,15 @@ const oneWriting = (name) =>
 /** The names respelled and those kept, each with its reason. */
 function chooseNames(facts, { texts, stems, staying, comparing, free }, wantsAll) {
 	const builder = builtFrom(facts, free);
+	// « agent_behaviour » opens the name of « agent_behaviour_contract.lua » too.
+	const opened = [...stems].map((stem) => stem.replace(/[_-][A-Za-z]+$/, ''));
+	const namesAFile = (name) => stems.has(name) || opened.includes(name);
 	const renamed = new Map();
 	const kept = new Map();
 	for (const [name, use] of readNames(facts)) {
 		if (!wantsAll && !stems.has(name)) continue;
 		const reason = heldReason(name, use, { stems, staying, comparing, texts });
-		const built = stems.has(name) ? null : builder(name);
+		const built = namesAFile(name) ? null : builder(name);
 		if (reason) kept.set(name, reason);
 		else if (built)
 			kept.set(name, `the code puts it together from « ${built} » and a word that stays`);

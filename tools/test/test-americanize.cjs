@@ -210,6 +210,13 @@ const BUILT = {
 	'b.html': '<i data-view="analysers" id="view_analysers"></i>'
 };
 assert.deepEqual(rewritten(BUILT).result, BUILT);
+// Unless it opens the name of a file, which moves: the code then puts that name together.
+const OPENED = {
+	'a.lua': 'local id = "agent_" .. kind\nlocal state = "behaviour"',
+	'tests/agent_behaviour_contract.lua': 'return {}',
+	'tests/b.lua': 'require("tests." .. "agent_behaviour" .. "_contract")'
+};
+assert.match(rewritten(OPENED).result['tests/b.lua'], /"agent_behavior"/);
 
 // Published names stay: an address of the site, a file another version wrote.
 const PUBLISHED = {
