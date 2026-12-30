@@ -165,8 +165,8 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 
 - [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides) and « sie » (« sie
       kommt », « sie kommen »); Dutch « de het » and the adjective after them (needs a list of nouns with their gender).
-- [ ] **Train the next-word model of French, Spanish, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`,
-      about 80 minutes a language on 4 free cores), as German and English are, and commit `next_word.bin` and
+- [ ] **Train the next-word model of French, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`, about
+      80 minutes a language on 4 free cores), as German, English and Spanish are, and commit `next_word.bin` and
       `next_word.json` beside each `context.txt`, with its line in `NOTICE.txt`. Its reader waits for the shared core.
 - [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.27 ms on a Linux server (1.42 in English to 2.68
       in Dutch, `npm run bench:word-two-mistakes`); measure a real Mac. LuaJIT is at 3.48 ms, 1.9 ms with `-joff`.

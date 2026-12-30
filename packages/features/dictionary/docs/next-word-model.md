@@ -47,9 +47,11 @@ counts, or that numbers the words of another `context.txt`. Trained on
 | -------- | ----------- | --------------------- | ------------------------ | ------- | --------------------- |
 | German   | 13,712      | 15.7 → 18.6 %         | 29.7 → 33.5 %            | 1.97 MB | 0.97 / 1.55 ms        |
 | English  | 13,914      | 19.3 → 20.4 %         | 33.5 → 35.7 %            | 1.61 MB | 0.79 / 1.31 ms        |
+| Spanish  | 12,805      | 17.7 → 19.1 %         | 30.2 → 31.7 %            | 1.61 MB | 0.96 / 1.77 ms        |
 
 The model alone finds the first word as often as the mixed one in German (18.9 %)
-and English (19.8 %), but fewer words in three. German gains most: its counts,
+and English (19.8 %), but fewer words in three; in Spanish it finds fewer than
+the counts (16.8 % and 29.6 %), and only mixed with them more. German gains most: its counts,
 learned from fewer sentences, are the weakest.
 
 The models stay in this repository: the npm package of the dictionary leaves
