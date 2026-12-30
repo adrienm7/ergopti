@@ -177,7 +177,7 @@ async function checkRounds() {
 		.map((mutant) => ({ ...mutant, source, file: 'f.ahk' }));
 	const tests = [
 		{ file: 'quick.ahk', test: 'quick', ms: 10 },
-		{ file: 'slow.ahk', test: 'slow', ms: 90000 }
+		{ file: 'slow.ahk', test: 'slow', ms: 9000 }
 	];
 	const batches = new BatchJudge(parts(tests, ''));
 	const ran = [];
@@ -187,7 +187,9 @@ async function checkRounds() {
 		const verdict = (job) =>
 			job.mutant === mutants[0] && names.includes('slow') ? 'killed' : 'survived';
 		return ended({
-			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)]))
+			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)])),
+			killers: new Map(jobs.map((_, index) => [index + 1, { index: 0, by: 'test' }])),
+			tests: [tests[1]]
 		});
 	};
 	const told = [];
@@ -197,7 +199,8 @@ async function checkRounds() {
 		null
 	);
 	assert.deepEqual(ran, ['3: quick', '3: quick,slow']);
-	assert.deepEqual(told, ['0 killed', '1 survived', '2 survived']);
+	// A kill waits for its proof.
+	assert.deepEqual(told, ['1 survived', '2 survived', '0 killed']);
 	assert.deepEqual([...batches.met], mutants.slice(1), 'every usable test let these live');
 }
 
