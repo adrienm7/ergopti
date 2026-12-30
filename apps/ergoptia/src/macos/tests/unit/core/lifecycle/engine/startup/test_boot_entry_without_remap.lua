@@ -47,6 +47,7 @@ helpers.describe("a remap engine that cannot load", function()
 		helpers.assert_contains(notice.title, "startup.remap_unavailable_title")
 		helpers.assert_contains(notice.body, "startup.remap_unavailable")
 		helpers.assert_eq(notice.kind, "error")
+		helpers.assert_nil(world:logged("error", "notice was not shown"), "a shown notice is not reported as lost")
 	end)
 
 	helpers.it("says in the log when that notice could not be shown", function()
