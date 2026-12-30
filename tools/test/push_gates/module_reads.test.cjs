@@ -53,7 +53,7 @@ const loads = (...names) =>
 
 test('a script of the branch is asked for the modules it did not load on dev', (t) => {
 	outputs = {
-		'merge-base HEAD origin/dev': 'fork\n',
+		'merge-base --all HEAD origin/dev': 'fork\n',
 		'diff --name-only -z fork': list('t/old.cjs', 't/new.js', 't/gone.cjs', 't/doc.md'),
 		'show fork:t/old.cjs': loads('kept.cjs')
 	};
@@ -76,13 +76,13 @@ test('without origin/dev the branch is what is not committed', (t) => {
 	outputs = { 'diff --name-only -z HEAD': list('t/a.cjs') };
 	plantedCheckout(t, { 't/a.cjs': loads('b.cjs') });
 	assert.deepEqual(Modules.createAddedModules()('t/a.cjs'), ['t/b.cjs']);
-	outputs = { 'merge-base HEAD origin/dev': new Error('no git') };
+	outputs = { 'merge-base --all HEAD origin/dev': new Error('no git') };
 	assert.throws(() => Modules.createAddedModules(), { message: 'no git' });
 });
 
 test('the added files stand beside those of their kind already there', () => {
 	outputs = {
-		'merge-base HEAD origin/dev': 'fork\n',
+		'merge-base --all HEAD origin/dev': 'fork\n',
 		'diff --name-only --no-renames --diff-filter=A -z fork': list('a/new.lua', 'b/first.lua'),
 		'ls-files --others --exclude-standard -z': list('a/draft.toml'),
 		'ls-files -z': list('a/one.lua', 'a/two.lua', 'a/new.lua', 'a/x.toml', 'c/one.lua')
@@ -95,6 +95,27 @@ test('the added files stand beside those of their kind already there', () => {
 			['a/draft.toml', ['a/x.toml']]
 		]
 	);
+});
+
+test('what any of several bases holds is not new', (t) => {
+	outputs = {
+		'merge-base --all HEAD origin/dev': 'one\ntwo\n',
+		'diff --name-only -z one': list('t/ours.cjs', 't/theirs.cjs'),
+		'diff --name-only -z two': list('t/ours.cjs'),
+		'show one:t/ours.cjs': loads('kept.cjs'),
+		'show two:t/ours.cjs': loads('taken.cjs'),
+		'diff --name-only --no-renames --diff-filter=A -z one': list('a/ours.lua', 'a/theirs.lua'),
+		'diff --name-only --no-renames --diff-filter=A -z two': list('a/ours.lua'),
+		'ls-files -z': list('a/ours.lua', 'a/theirs.lua')
+	};
+	plantedCheckout(t, {
+		't/ours.cjs': loads('kept.cjs', 'taken.cjs', 'added.cjs'),
+		't/theirs.cjs': loads('other.cjs')
+	});
+	const added = Modules.createAddedModules();
+	assert.deepEqual(added('t/ours.cjs'), ['t/added.cjs']);
+	assert.deepEqual(added('t/theirs.cjs'), [], 'one base had it so already');
+	assert.deepEqual([...Modules.addedBeside()], [['a/ours.lua', ['a/theirs.lua']]]);
 });
 
 const graph = (edges) => (file) => edges[file] ?? [];

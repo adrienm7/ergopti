@@ -221,14 +221,16 @@ test('a Nix store is used only when it is of this user', { skip: !process.getuid
 	assert.equal(probe('nix-single-user', {}).why, 'no single-user Nix store: no /nix/var/nix');
 });
 
-test('each native gate names what only its host can give it', () => {
+test('each gate names what only its host can give it', () => {
 	assert.deepEqual(GATE_REQUIRES, {
 		'linux-nix-native': ['nix-single-user'],
 		'linux-updater-temp-native': ['zstd', 'meson'],
 		'linux-updater-archive-native': ['zstd', 'linux-packaging-host', 'managed-curl'],
 		'linux-managed-http-native': ['managed-curl'],
 		'linux-runtime-native': ['zstd'],
-		'linux-portable-network-native': ['zstd', 'linux-packaging-host']
+		'linux-portable-network-native': ['zstd', 'linux-packaging-host'],
+		'rename-drill': ['luajit', 'lua5.4', 'makensis', 'xmllint', 'sqlite3'],
+		site: ['chromium']
 	});
 });
 

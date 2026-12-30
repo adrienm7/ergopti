@@ -170,7 +170,7 @@ function planner(options = {}) {
 			return ['b.txt'];
 		},
 		diffTextReader: (range) => `text of ${range}`,
-		selectGates: (files, { changedText }) => {
+		selectPushGates: (files, { changedText }) => {
 			asked.push(['gates', files, changedText]);
 			return new Map([['js', {}]]);
 		},
