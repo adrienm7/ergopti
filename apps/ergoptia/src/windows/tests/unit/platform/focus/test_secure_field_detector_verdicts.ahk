@@ -148,7 +148,9 @@ _SFV_Native() {
 		"1 conclusive 1", "WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)", "1 conclusive 1",
 		"WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)", "1 conclusive 1", "WinGetClass(ahk_id 600)",
 		"0 conclusive 0", "WinGetClass(ahk_id 600)", "0 conclusive 0", "WinGetClass(ahk_id 600)",
-		"WinGetStyle(ahk_id 600)", "0 conclusive 1", "WinGetClass(ahk_id 600)",
+		"WinGetStyle(ahk_id 600)", "0 conclusive 1", "WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)",
+		"debug SecureField: Native field classification failed for hwnd 600: Expected a Number but got a String..",
+		"0 conclusive 0", "WinGetClass(ahk_id 600)",
 		"debug SecureField: Native field classification failed for hwnd 600: WinGetClass failed.", "0 conclusive 0",
 		"WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)",
 		"debug SecureField: Native field classification failed for hwnd 600: WinGetStyle failed.", "0 conclusive 0")

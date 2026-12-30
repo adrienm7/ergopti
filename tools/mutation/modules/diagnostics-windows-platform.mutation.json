@@ -163,22 +163,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "Conclusive := false",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "SFD_DetectNative sets it to false before anything else"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "SFD_DetectNative sets it to false before anything else"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
 			"source": "CachedSecure := true",
 			"original": "CachedSecure := true",
 			"replacement": "",
@@ -190,30 +174,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "SFD_TryGetCachedVerdict sets it to true before anything else"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "Conclusive := false",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "SFD_DetectNative sets it to false before anything else"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "SFD_DetectNative sets it to false before anything else"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "SFD_DetectNative sets it to false before anything else"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
@@ -235,14 +195,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the try assigns it, or its catch returns before it is read"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
-			"source": "Conclusive := false",
-			"original": "Conclusive := false",
-			"replacement": "",
-			"occurrence": 4,
-			"reason": "only the class and style reads can raise, and both run while it is still false"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",

@@ -198,6 +198,9 @@ Native() {
 	; A neighboring style bit is not the password style.
 	Set("class", "Edit", "style", 0x50010001)
 	Out(SFD_DetectNative(600, &Seen) . " conclusive " . Seen)
+	; A style that is no number fails after the read: still no verdict.
+	Set("style", "unreadable")
+	Out(SFD_DetectNative(600, &Seen) . " conclusive " . Seen)
 	for Failing in ["WinGetClass", "WinGetStyle"] {
 		Set("throws", Failing)
 		Out(SFD_DetectNative(600, &Seen) . " conclusive " . Seen)
