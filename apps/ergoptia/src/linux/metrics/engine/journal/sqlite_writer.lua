@@ -497,11 +497,12 @@ local function _ensure_linux_device_schema(current_sql)
 	local purge = _read_media_resource("metrics/data/db/purge_schema.sql")
 	if purge == nil then return false end
 	local owned_names, drops = {}, {}
-	for name in purge:gmatch("CREATE TRIGGER IF NOT EXISTS ([%w_]+)") do
+	-- What it creates, and the older triggers it drops. Its view reads no device: it stays
+	for kind, name in purge:gmatch("(%u+) IF [NOT ]*EXISTS ([%w_]+)") do
 		owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
-		drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
+		if kind == "TRIGGER" then drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";" end
 	end
-	if #owned_names == 0 then
+	if #drops == 0 then
 		Logger.error(LOG, "The packaged purge schema declares no trigger — the device registry is not upgraded.")
 		return false
 	end

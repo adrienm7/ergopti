@@ -1680,6 +1680,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader/test_ngram_projection.ahk"] := true
 		Names["unit/metrics/engine/reader/test_ngram_sources.ahk"] := true
 		Names["unit/metrics/engine/reader/test_partial_read.ahk"] := true
+		Names["unit/metrics/engine/reader/test_purge_damaged_rows.ahk"] := true
 		Names["unit/metrics/engine/reader/test_query_catalogue.ahk"] := true
 		Names["unit/metrics/engine/reader/test_reader.ahk"] := true
 		Names["unit/metrics/engine/reader/test_reader_build.ahk"] := true
@@ -3715,6 +3716,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_ngram_projection.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_ngram_sources.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_partial_read.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_purge_damaged_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_query_catalogue.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_reader.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_reader_build.ahk
