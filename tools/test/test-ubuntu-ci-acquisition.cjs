@@ -8,7 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
-const archives = require('./lib/browser-archive-steps.cjs');
+const archives = require('./lib/ubuntu-archive-steps.cjs');
 const { rel: ownerRel } = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
@@ -352,10 +352,8 @@ const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.p
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
 for (const [rel, floor] of [
-	[ownerRel('github.workflows', 'ci-linux.yml'), 5],
-	[`${archives.ACTIONS_REL}/install-wine/action.yml`, 5],
-	[`${archives.ACTIONS_REL}/restore-browser-archives/action.yml`, 3],
-	[`${archives.ACTIONS_REL}/save-browser-archives/action.yml`, 2]
+	[`${archives.ACTIONS_REL}/restore-ubuntu-archives/action.yml`, 3],
+	[`${archives.ACTIONS_REL}/save-ubuntu-archives/action.yml`, 2]
 ]) {
 	const mentions =
 		fs
@@ -366,47 +364,48 @@ for (const [rel, floor] of [
 		assert.ok([debCache, debCache + '/used'].includes(mention), 'foreign archive path ' + mention);
 }
 
-/**
- * Lists the browser installs that fetch every archive again. On 2026-12-30 the
- * site job had no cache, and a slow mirror held it for its 30 minutes.
- */
-function browserArchiveProblems(text, rel) {
-	const found = [];
-	for (const job of pipeline.jobsOfText(text, rel)) {
-		const steps = pipeline.steps(job.body).map((step) => step.body);
-		const uses = (action) =>
-			steps.findIndex(
-				(body) => pipeline.stepField(body, 'uses') === `./${archives.ACTIONS_REL}/${action}`
-			);
-		const install = steps.findIndex((body) =>
-			(pipeline.runOf(body) || []).some((line) =>
-				line.includes('tools/ci/runner/install-playwright.cjs')
-			)
-		);
-		if (install === -1) continue;
-		const restored = uses('restore-browser-archives');
-		if (restored === -1 || restored > install) found.push(`${job.id}: archives not restored`);
-		// Chromium alone needs fewer archives: saving them would replace the whole set.
-		const whole = pipeline.runOf(steps[install]).some((line) => line.includes(browserCommand));
-		if (uses('save-browser-archives') > install !== whole)
-			found.push(`${job.id}: ${whole ? 'archives not kept' : 'a partial set is kept'}`);
-	}
-	return found;
-}
-const accessibilityRel = ownerRel('github.workflows', 'accessibility.yml');
-const accessibility = fs.readFileSync(path.join(root, accessibilityRel), 'utf8');
-assert.deepEqual(browserArchiveProblems(coreWorkflow, coreOwner.file), []);
-assert.deepEqual(browserArchiveProblems(accessibility, accessibilityRel), []);
-for (const [action, expected] of [
-	['restore-browser-archives', 5],
-	['save-browser-archives', 2]
-]) {
-	const without = coreWorkflow.replaceAll(
-		`./${archives.ACTIONS_REL}/${action}`,
-		'actions/checkout@v4'
+// On 2026-12-30 the site job had no cache, and a slow mirror held it for its 30 minutes.
+const folder = (rel, name) => fs.readdirSync(path.join(root, rel)).map((entry) => name(rel, entry));
+const sources = [
+	...folder(ownerRel('github.workflows'), (rel, entry) => `${rel}/${entry}`),
+	...folder(archives.ACTIONS_REL, (rel, entry) => `${rel}/${entry}/action.yml`)
+]
+	.filter((rel) => rel.endsWith('.yml'))
+	.map((rel) => ({ rel, text: fs.readFileSync(path.join(root, rel), 'utf8') }));
+assert.deepEqual(archives.archiveProblems(sources), []);
+/** The faults once one file is changed. */
+function archiveFaults(name, from, to) {
+	const changed = sources.map((source) =>
+		source.rel.endsWith(name) ? { ...source, text: source.text.replaceAll(from, to) } : source
 	);
-	assert.equal(browserArchiveProblems(without, coreOwner.file).length, expected, action);
+	return archives
+		.archiveProblems(changed)
+		.map((problem) => problem.replace(/^\S*\/(?=[\w-]+(\/action)?\.yml)/, ''));
 }
+for (const [action, fault, jobs] of [
+	['restore', 'is not restored before its install', 5],
+	['save', 'is not kept', 2]
+]) {
+	const browsers = '\n        with:\n          set: shared-ui';
+	const call = `./${archives.ACTIONS_REL}/${action}-ubuntu-archives${browsers}`;
+	const faults = archiveFaults('ci-common.yml', call, `actions/checkout@v4${browsers}`);
+	// Without a keeper left, no list is the one to keep.
+	if (action === 'save') assert.deepEqual(faults, ['shared-ui: 0 package lists are kept, not one']);
+	else assert.equal(faults.filter((problem) => problem.includes(fault)).length, jobs, action);
+}
+assert.deepEqual(archiveFaults('unstable-tests.yml', 'set: native-tools', 'set: other'), [
+	'unstable-tests.yml stress: native-tools is not restored before its install'
+]);
+assert.deepEqual(
+	archiveFaults('android-emulator.yml', 'steps.archives.outputs', 'steps.a.outputs'),
+	['android-emulator.yml build: android is kept wrongly']
+);
+const siteInstall =
+	'Install production site browsers\n        timeout-minutes: 30\n        run: ' + browserCommand;
+assert.equal(
+	archiveFaults('ci-common.yml', siteInstall, siteInstall.replace(' webkit', ''))[0],
+	'shared-ui: 2 package lists are kept, not one'
+);
 
 // The locked Playwright admits only the Ubuntu releases its own host check
 // names. ubuntu-latest moved to 26.04 under it (2026-11) and every browser

@@ -42,9 +42,9 @@
  *    is followed, in the loaded text, by that action's steps, indented as job
  *    steps: the build and publication steps moved into shared actions still
  *    belong to the job that runs them, so every lookup above sees them there.
- *    The call step itself is kept, and actions() lists every inlined file. A
- *    missing action, one that is not composite, or a nested local action
- *    throws.
+ *    The call step itself is kept, and actions() lists every inlined file. An
+ *    action another action runs is followed the same way. A missing action, one
+ *    that is not composite, or one that runs itself throws.
  * ==============================================================================
  */
 
@@ -469,14 +469,14 @@ function compositeSteps(text, rel) {
 }
 
 /**
- * Follows every local composite action a workflow text runs, inserting the
- * action's steps after the step that calls it.
+ * Inserts the steps of every local composite action after the step that calls it.
  * @param {string} text Workflow YAML.
  * @param {string} rel The workflow path, for errors.
  * @param {(actionRel: string, caller: string) => string} readAction Reads an action file.
+ * @param {string[]} [running] The actions whose steps this text is, outermost first.
  * @returns {string}
  */
-function inlineActions(text, rel, readAction) {
+function inlineActions(text, rel, readAction, running = []) {
 	const lines = text.split('\n');
 	const out = [];
 	for (let index = 0; index < lines.length; index++) {
@@ -493,10 +493,10 @@ function inlineActions(text, rel, readAction) {
 		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
 		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
 		const actionRel = `${call[1]}/action.yml`;
-		const steps = compositeSteps(readAction(actionRel, rel), actionRel);
-		if (steps.some((line) => LOCAL_ACTION.test(line)))
-			fail(`${actionRel} runs another local action; the loader inlines one level only`);
-		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
+		if (running.includes(actionRel)) fail(`${actionRel} runs itself`);
+		const steps = compositeSteps(readAction(actionRel, rel), actionRel).join('\n');
+		out.push('', `      # ci-pipeline: steps of ${actionRel}`);
+		out.push(inlineActions(steps, actionRel, readAction, [...running, actionRel]));
 		index = end - 1;
 	}
 	return out.join('\n');

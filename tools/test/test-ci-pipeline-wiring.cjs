@@ -80,7 +80,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
-const archives = require('./lib/browser-archive-steps.cjs');
+const archives = require('./lib/ubuntu-archive-steps.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
@@ -662,23 +662,13 @@ const STEP_CONDITIONS = [
 		'Save the Flatpak module cache',
 		"steps.flatpak-builder-cache.outputs.cache-hit != 'true'"
 	],
-	// Each E2E row saves the Ubuntu archives it used only when the set changed.
-	[LINUX_BOX, 'e2e-linux', 'Name the used Ubuntu archive set', '${{ !cancelled() }}'],
-	[
-		LINUX_BOX,
-		'e2e-linux',
-		'Save the Ubuntu archive cache',
-		"${{ !cancelled() && steps.ubuntu-apt-used.outputs.count != '0' && steps.ubuntu-apt-used.outputs.key != steps.ubuntu-apt-cache.outputs.cache-matched-key }}"
-	],
-	// Wine's archives too; without Wine, the Windows lane loads the driver itself.
+	// Without Wine, the Windows lane loads the driver itself.
 	...Object.entries({
-		'Save the Ubuntu archive cache':
-			"${{ steps.used.outputs.count != '0' && steps.used.outputs.key != steps.cache.outputs.cache-matched-key }}",
 		'Load the driver and its test runners': "steps.wine.outputs.installed == 'true'",
 		'Say that the driver was not loaded here': "steps.wine.outputs.installed != 'true'"
 	}).map(([name, condition]) => [ENTRY, 'windows-load', name, condition]),
-	// Both browsers' archives, kept even after a stopped install.
-	...archives.conditions(COMMON_BOX),
+	// The Ubuntu archives a job installed, kept even after a stopped install.
+	...archives.conditions(COMMON_BOX, LINUX_BOX, ENTRY, RELEASE_BOX),
 	// The reading screenshots are kept for a visual review even when the
 	// reading assertions failed: that is when a reviewer needs them.
 	[COMMON_BOX, 'common-e2e', 'Retain the app windows reading screenshots', '${{ !cancelled() }}'],

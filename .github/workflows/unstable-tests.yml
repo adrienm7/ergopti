@@ -66,6 +66,12 @@ jobs:
 
       - run: npm ci
 
+      # Saved by the unit lots of ci-common.yml, which install nearly the same packages.
+      - name: Restore the lots' Ubuntu archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: native-tools
+
       - name: Install the interpreters of the driver suites
         timeout-minutes: 10
         run: |

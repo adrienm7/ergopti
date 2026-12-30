@@ -1,0 +1,52 @@
+# .github/actions/restore-ubuntu-archives/action.yml
+#
+# The Ubuntu archives a job installs, kept between runs: Wine is 60 of them, the
+# browsers of the locked Playwright 126 MB, and the slow Azure mirror serves
+# 70 KB/s on a bad day. It held a 20-minute install three runs in a row
+# (2026-11-05), a 30-minute one on 2026-12-30 (run 52755350586, a job that did
+# not have this cache), and an E2E row for 658 s (run 40498535042).
+# ubuntu_apt.py of the CI tools uses the cache only when its directory (DEB_CACHE there) exists, and
+# reuses a file only when it matches the signed index it has just fetched.
+# Call it before the install, then save-ubuntu-archives after it. A `set` holds
+# the archives of one package list: a job that installs only a part of a set, or
+# a little more, restores it and saves nothing, since its own would replace it.
+
+name: Restore Ubuntu archives
+description: Restores the signed Ubuntu archives an earlier run installed.
+
+inputs:
+  set:
+    description: The name of the archive set, one per package list
+    required: true
+
+outputs:
+  matched_key:
+    description: The key of the restored set, empty when there was none
+    value: ${{ steps.cache.outputs.cache-matched-key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create the Ubuntu archive cache directory
+      shell: bash
+      run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
+
+    - name: Restore the Ubuntu archive cache
+      id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ubuntu-apt-debs-${{ inputs.set }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+        restore-keys: ubuntu-apt-debs-${{ inputs.set }}-${{ runner.os }}-${{ runner.arch }}-
+
+    # A job may restore a second set: the first one's archives left restored/ then.
+    - name: Prepare the Ubuntu archive cache
+      shell: bash
+      run: |
+        set -euo pipefail
+        cache=/var/cache/ergopti-ubuntu-apt-debs
+        mkdir -p "$cache/used"
+        rm -rf "$cache/restored"
+        mv "$cache/used" "$cache/restored"
+        mkdir "$cache/used"
+        echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"

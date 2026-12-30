@@ -44,12 +44,25 @@ jobs:
           path: ${{ env.ANDROID_LIBRARIES }}
           key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
+      - name: Restore the Android tools' Ubuntu archives
+        id: archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: android
+
       - name: Install the build tools and the packages
         run: |
           set -euo pipefail
           read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
           sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
           npm ci --ignore-scripts
+
+      - name: Keep the Android tools' Ubuntu archives
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        uses: ./.github/actions/save-ubuntu-archives
+        with:
+          set: android
+          matched_key: ${{ steps.archives.outputs.matched_key }}
 
       - name: Build both with one key of their own
         run: |

@@ -1,0 +1,41 @@
+# .github/actions/save-ubuntu-archives/action.yml
+#
+# Keeps the Ubuntu archives a job installed for the next run, when they differ
+# from the restored set (restore-ubuntu-archives). The key carries a digest of
+# the file list, so an unchanged set is a hit. Call it with `!cancelled()`: a
+# stopped install keeps the archives it completed, so the next run resumes.
+
+name: Save Ubuntu archives
+description: Saves the signed Ubuntu archives a job installed when the set changed.
+
+inputs:
+  set:
+    description: The name of the archive set, as restore-ubuntu-archives was given
+    required: true
+  matched_key:
+    description: The key restore-ubuntu-archives found
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Name the used Ubuntu archive set
+      id: used
+      if: ${{ !cancelled() }}
+      shell: bash
+      env:
+        ARCHIVE_SET: ${{ inputs.set }}
+      run: |
+        set -euo pipefail
+        used=/var/cache/ergopti-ubuntu-apt-debs/used
+        count="$(find "$used" -maxdepth 1 -name '*.deb' | wc -l)"
+        digest="$(find "$used" -maxdepth 1 -name '*.deb' -printf '%f %s\n' | sort | sha256sum | cut -c1-16)"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
+        echo "key=ubuntu-apt-debs-$ARCHIVE_SET-${{ runner.os }}-${{ runner.arch }}-$digest" >> "$GITHUB_OUTPUT"
+
+    - name: Save the Ubuntu archive cache
+      if: ${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != inputs.matched_key }}
+      uses: actions/cache/save@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ${{ steps.used.outputs.key }}

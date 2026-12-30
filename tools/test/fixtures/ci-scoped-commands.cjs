@@ -39,6 +39,7 @@ const DISTRO_UNIT_IF = "        if: matrix.distro && steps.unit-scope.outputs.ru
 
 // A lot the change impact plan left out installs nothing.
 const LEFT_OUT_CONDITIONS = [
+	['shared-validation', "Restore the lots' Ubuntu archives"],
 	['shared-validation', 'Install native validation tools'],
 	['common-integration', 'Install native integration tools']
 ].map((step) => [...step, "steps.common-lot.outputs.suite != 'left-out'"]);

@@ -37,6 +37,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const pipeline = require('./ci-pipeline.cjs');
+const { ACTIONS_REL } = require('./lib/ubuntu-archive-steps.cjs');
 
 const ENTRY = '.github/workflows/ci.yml';
 const BOX = '.github/workflows/ci-box.yml';
@@ -436,6 +437,25 @@ check('a step key set twice throws', () => {
 		() => pipeline.stepField(pipeline.step(ci.job('gate'), 'Judge'), 'if'),
 		/step key 'if' in one step appears 2 times/
 	);
+});
+
+check('an action another action runs is followed, one that runs itself is refused', () => {
+	const action = (name) => `${ACTIONS_REL}/${name}/action.yml`;
+	const text = (...steps) =>
+		['name: A', 'runs:', '  using: composite', '  steps:', ...steps, ''].join('\n');
+	const call = (name) => [`    - name: Call ${name}`, `      uses: ./${ACTIONS_REL}/${name}`];
+	const files = {
+		[ENTRY]: edit(ENTRY_TEXT, '        run: echo plan', `        uses: ./${ACTIONS_REL}/outer`),
+		[action('outer')]: text(...call('inner'), '    - name: After', '      run: echo after'),
+		[action('inner')]: text('    - name: Inner', '      run: echo inner')
+	};
+	const ci = fixture(files);
+	const names = pipeline.steps(ci.job('plan')).map(({ body }) => /- name: (.+)/.exec(body)[1]);
+	assert.deepEqual(names, ['Compute', 'Call inner', 'Inner', 'After']);
+	const read = ci.actions().map(({ rel }) => rel);
+	assert.deepEqual(read, [action('outer'), action('inner')]);
+	const looped = fixture({ ...files, [action('inner')]: text(...call('outer')) });
+	refuses(() => looped.files(), /actions\/outer\/action\.yml runs itself/);
 });
 
 // ========================================

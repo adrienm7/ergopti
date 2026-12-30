@@ -64,7 +64,13 @@ runs:
         # The Java the budgets were counted with (tests/budgets.json): bench.cjs refuses another.
         java-version: '21'
 
-    # The three steps below are the only ones that download: a red one is the
+    - name: Restore the Android tools' Ubuntu archives
+      id: archives
+      uses: ./.github/actions/restore-ubuntu-archives
+      with:
+        set: android
+
+    # The steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
       shell: bash
@@ -72,6 +78,13 @@ runs:
         set -euo pipefail
         read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
         sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+
+    - name: Keep the Android tools' Ubuntu archives
+      if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+      uses: ./.github/actions/save-ubuntu-archives
+      with:
+        set: android
+        matched_key: ${{ steps.archives.outputs.matched_key }}
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4

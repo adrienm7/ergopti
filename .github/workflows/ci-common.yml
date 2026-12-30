@@ -89,11 +89,27 @@ jobs:
         id: common-lot
         run: node tools/ci/scope/js-feature-matrix.cjs select unit
 
+      # The compilers of the Windows layout files are most of what a lot downloads.
+      - name: Restore the lots' Ubuntu archives
+        id: archives
+        if: steps.common-lot.outputs.suite != 'left-out'
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: native-tools
+
       - name: Install native validation tools
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
           sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit clang lld llvm nsis p7zip-full
+
+      # Every lot installs the same packages: they keep one set.
+      - name: Keep the lots' Ubuntu archives
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        uses: ./.github/actions/save-ubuntu-archives
+        with:
+          set: native-tools
+          matched_key: ${{ steps.archives.outputs.matched_key }}
 
       - name: Check hotstring TOML files are sorted and formatted
         id: hotstrings-format
@@ -250,7 +266,9 @@ jobs:
 
       - name: Restore the browsers' Ubuntu archives
         id: browser-archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       # Usually 3 minutes. The native download retries on another mirror and the
       # browser download three times, each resuming what the previous attempt
@@ -262,8 +280,9 @@ jobs:
       # Saved even when the install failed, so the next run resumes the download
       - name: Keep the browsers' Ubuntu archives
         if: ${{ !cancelled() }}
-        uses: ./.github/actions/save-browser-archives
+        uses: ./.github/actions/save-ubuntu-archives
         with:
+          set: shared-ui
           matched_key: ${{ steps.browser-archives.outputs.matched_key }}
 
       - name: Test shared hotstring editor rendering
@@ -413,7 +432,9 @@ jobs:
       - run: npm ci
 
       - name: Restore the browsers' Ubuntu archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       # Usually under a minute. The browser download retries three times with
       # a 10-minute deadline per attempt; this bound ends a run that never
@@ -545,7 +566,9 @@ jobs:
         run: node tools/ci/scope/site-matrix.cjs admit
 
       - name: Restore the browsers' Ubuntu archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       - name: Install the accessibility scan browser
         timeout-minutes: 30
@@ -614,7 +637,9 @@ jobs:
 
       - name: Restore the browsers' Ubuntu archives
         id: browser-archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       - name: Install production site browsers
         timeout-minutes: 30
@@ -623,8 +648,9 @@ jobs:
       # Saved even when the install failed, so the next run resumes the download
       - name: Keep the browsers' Ubuntu archives
         if: ${{ !cancelled() }}
-        uses: ./.github/actions/save-browser-archives
+        uses: ./.github/actions/save-ubuntu-archives
         with:
+          set: shared-ui
           matched_key: ${{ steps.browser-archives.outputs.matched_key }}
 
       - name: Receive exact production site
@@ -681,7 +707,9 @@ jobs:
       - run: npm ci
 
       - name: Restore the browsers' Ubuntu archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       - name: Install the visual geometry browser
         timeout-minutes: 30

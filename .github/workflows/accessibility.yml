@@ -44,7 +44,9 @@ jobs:
       - run: npm ci
 
       - name: Restore the browsers' Ubuntu archives
-        uses: ./.github/actions/restore-browser-archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: shared-ui
 
       - name: Install Chromium
         timeout-minutes: 30
@@ -271,6 +273,12 @@ jobs:
           path: ~/.cache/guidepup
           key: guidepup-orca-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
+      - name: Restore the Ubuntu archives of Orca and Firefox
+        id: archives
+        uses: ./.github/actions/restore-ubuntu-archives
+        with:
+          set: screen-reader
+
       # Guidepup's own setup installs the same packages with a bare apt-get;
       # here they come through the signed archive owner the Linux lane uses
       # (tools/ci/runner/ubuntu_apt.py), with the libraries the locked Playwright's
@@ -292,6 +300,13 @@ jobs:
           # first start, it missed Guidepup's 10 s wait for its D-Bus service.
           python3 -m compileall -q "$HOME/.cache/guidepup/orca"
           npx --no-install playwright install firefox
+
+      - name: Keep the Ubuntu archives of Orca and Firefox
+        if: ${{ !cancelled() && steps.archives.outcome == 'success' }}
+        uses: ./.github/actions/save-ubuntu-archives
+        with:
+          set: screen-reader
+          matched_key: ${{ steps.archives.outputs.matched_key }}
 
       - name: Receive the built site
         uses: actions/download-artifact@v4
