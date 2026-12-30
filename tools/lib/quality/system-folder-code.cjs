@@ -20,6 +20,8 @@
  * 3. A line that says `system-api: <reason>` holds a value of that system's
  *    own API (a virtual key, an Android flag) and is never counted.
  * 4. Comments are blanked first, so an example in a comment is not data.
+ * 5. A copy that the generator writes from a package (`mounts` of the paths
+ *    manifest) is no production code of its own: its source is read, once.
  * ==============================================================================
  */
 
@@ -28,6 +30,7 @@
 const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { stripComments } = require('../drivers/script-source.cjs');
+const { mountFiles } = require('../../build/build-module-mounts.cjs');
 
 const SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios']);
 const EXTENSIONS = new Set(['.java', '.swift', '.lua', '.ahk', '.js', '.cjs', '.mjs', '.ts']);
@@ -86,8 +89,17 @@ function familyOf(rel) {
 	return ['.cjs', '.mjs', '.ts'].includes(extension) ? '.js' : extension;
 }
 
+let mountCopies = null;
+
+/** Whether the generator writes this file as the copy of a package's file. */
+function isMountCopy(rel) {
+	mountCopies ??= new Set(mountFiles().map(({ mount }) => mount));
+	return mountCopies.has(rel);
+}
+
 /**
- * The system whose production folder holds this file, or null.
+ * The system whose production folder holds this file, or null: also for a copy
+ * that the generator writes, whose source answers for it.
  * @param {string} rel Repository-relative path.
  * @returns {string|null}
  */
@@ -98,7 +110,7 @@ function systemOf(rel) {
 	const parts = rel.split('/');
 	if (rel.startsWith(app)) {
 		const system = parts[app.split('/').length - 1];
-		return SYSTEMS.includes(system) ? system : null;
+		return SYSTEMS.includes(system) && !isMountCopy(rel) ? system : null;
 	}
 	if (!rel.startsWith(packages)) return null;
 	const src = parts.indexOf('src');

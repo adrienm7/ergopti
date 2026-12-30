@@ -28,6 +28,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
@@ -61,6 +63,18 @@ function selfTest() {
 		systemOf(`${FIXTURE}/src/common/a.lua`),
 		null,
 		'a shared folder is not a system folder'
+	);
+	// A package's file and the copy the generator writes from it are one file: the source counts.
+	const copied = mountFiles().filter(({ source }) => systemOf(source));
+	assert.ok(copied.length > 0, 'a system folder of a package is mounted into the app');
+	for (const { mount } of copied)
+		assert.equal(systemOf(mount), null, `${mount} is a generated copy, counted at its source`);
+	const appLinux = `${repoPaths.rel('ergoptia.linux')}/`;
+	const beside = copied.map(({ mount }) => mount).find((mount) => mount.startsWith(appLinux));
+	assert.equal(
+		systemOf(`${path.posix.dirname(beside)}/not_a_mounted_file.lua`),
+		'linux',
+		'a file of the app that no mount writes still counts, even beside a copy'
 	);
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
 	assert.deepEqual(
