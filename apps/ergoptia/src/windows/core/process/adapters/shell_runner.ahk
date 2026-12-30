@@ -215,12 +215,14 @@ _SR_RecordExit(Program, Status, DurationMs) {
 	Now := A_TickCount
 	PhaseStats_AddMs("process." . Program, DurationMs)
 	if (LastLogged.Has(Program) && (Now - LastLogged[Program]) < WINDOW_MS && DurationMs < SLOW_MS) {
-		Suppressed[Program] := Suppressed.Get(Program, 0) + 1
+		Suppressed[Program] += 1
 		return false
 	}
 	Skipped := Suppressed.Get(Program, 0)
-	LastLogged[Program] := Now
+	; The count comes first: a timer that ends the same program between the two
+	; lines must find one.
 	Suppressed[Program] := 0
+	LastLogged[Program] := Now
 	try {
 		LoggerFn := %"LoggerDebug"%
 		LoggerFn.Call("adapters.shell_runner",
@@ -2002,7 +2004,7 @@ _SR_TreeCreateSuspended(Executable, CommandLine, CapturePath, OwnTree := true,
 		local output_target := CapturePath != "" ? CapturePath : "NUL"
 		local output_disposition := CapturePath != "" ? 1 : 3
 		local process_info := Buffer(2 * A_PtrSize + 8, 0)
-		local command_buffer := Buffer(StrPut(CommandLine, "UTF-16") * 2, 0)
+		local command_buffer := Buffer(StrPut(CommandLine, "UTF-16"))
 		StrPut(CommandLine, command_buffer, "UTF-16")
 		local creation_flags := SR_TREE_CREATE_SUSPENDED | SR_TREE_CREATE_NO_WINDOW
 			| SR_EXTENDED_STARTUPINFO_PRESENT
