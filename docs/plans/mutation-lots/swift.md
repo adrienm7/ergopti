@@ -19,10 +19,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `eb9ecd6a6fa306e343cfe553906ce286eb8bbf06`; the commit after
+The version to try is `cb70607535be67ec6584c9c52405193836d0f38c`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift eb9ecd6a6fa306e343cfe553906ce286eb8bbf06 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift cb70607535be67ec6584c9c52405193836d0f38c && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -115,6 +115,12 @@ survived; mutants no test reaches are not in that count.
   with `removeOnceIdle()`. Never look for a guardian by taking its lock. A refused
   `open` takes a file number for an instant: ask with `access` first where a test
   gives number zero away.
+- Every test was run three times alone on a loaded machine (12 at a time on four
+  cores), which shows what a slower or faster Mac may meet. Four were unsteady and are
+  repaired. A test that runs a keyboard session outside its role calls
+  `ignoreBrokenPipesAsARole()` first: the role refuses SIGPIPE, and without that one
+  write to a child that left kills the process of all the tests. A wait is only asked
+  for when its answer is not there yet: hold the answer until the wait began.
 
 ## What the first Mac run taught (30 December)
 

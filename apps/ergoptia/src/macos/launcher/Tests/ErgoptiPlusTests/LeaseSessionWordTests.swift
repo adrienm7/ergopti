@@ -14,6 +14,8 @@ import XCTest
 @testable import ErgoptiPlus
 
 final class LeaseSessionWordTests: XCTestCase {
+	override func setUp() { super.setUp(); ignoreBrokenPipesAsARole() }
+
 	private let token = "0123456789abcdef0123456789abcdef"
 
 	private var identity: LeaseIdentity {

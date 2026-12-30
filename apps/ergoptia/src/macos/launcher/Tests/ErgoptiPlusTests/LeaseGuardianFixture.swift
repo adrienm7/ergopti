@@ -78,9 +78,19 @@ final class LeaseGuardianFixture {
 			activationDevice: Int64(attributes.st_dev) + device, activationInode: UInt64(attributes.st_ino) + inode)
 		XCTAssertTrue(replaceGuardianData(try XCTUnwrap(record.encoded), descriptor: singleton))
 	}
-	/// Waits until the guardian of an earlier step has let its lock go: its last queued work may still hold it.
+	/// Waits until the guardian of an earlier step has let its lock go: its last queued work may still hold it,
+	/// and one that leaves no longer calls itself active before that. Only for when no other one starts: this
+	/// look shares the lock for an instant.
 	func waitForNoGuardian(line: UInt = #line) {
-		Self.until("the guardian before is gone", line: line) { !legacyGuardianIsHealthy(paths) }
+		Self.until("the guardian before is gone", line: line) { !lockIsHeld }
+	}
+	private var lockIsHeld: Bool {
+		let lock = Darwin.open(paths.singletonLock, O_RDWR | O_CLOEXEC | O_NOFOLLOW)
+		guard lock >= 0 else { return false }
+		defer { Darwin.close(lock) }
+		guard ergoptiFlock(lock, LOCK_SH | LOCK_NB) == 0 else { return true }
+		_ = ergoptiFlock(lock, LOCK_UN)
+		return false
 	}
 	/// Whether nobody holds the gate against the guardian.
 	var gateIsFree: Bool {

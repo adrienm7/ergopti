@@ -42,6 +42,7 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 	private var script: [String: String] = [:]
 
 	override func setUpWithError() throws {
+		ignoreBrokenPipesAsARole()
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("an outer " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		files = steadyOpenFileCount()
@@ -299,7 +300,6 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 	}
 
 	func testAnEngineThatNoLongerListensEndsTheSession() throws {
-		signal(SIGPIPE, SIG_IGN)
 		Darwin.close(answers[0]); answers[0] = -1
 		XCTAssertEqual(run(try outer()), success)
 		XCTAssertEqual(diagnostics, ["Hammerspoon closed its input without STOP; last private command ACTIVATE 1 sent 0.00 s earlier, answered."])
