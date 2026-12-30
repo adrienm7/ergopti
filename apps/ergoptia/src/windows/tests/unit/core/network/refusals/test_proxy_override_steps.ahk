@@ -72,6 +72,7 @@ _PoStep_Row(Report) {
 		["row refused", "<0>", Before, Asks . Says("invalid", "Icon!"), "Proxy override refused: the typed value is not a relay URL, direct or empty."],
 		["row not written", "<0>", Before, Commits("direct") . Says("not_saved", "Icon!"), Refused],
 		["row not sealed", "<0>", Before, Asks . Says("not_saved", "Icon!"), Refused],
+		["credentials that cannot be sealed", "<0>", _PoStep_State(), ""],
 		["store of a value nobody can use", "<0>", _PoStep_State(), ""],
 		["publication without its feature", "Error: The native proxy feature state was withdrawn before live publication.", _PoStep_State(), ""],
 		["worker", "<task>", _PoStep_State("direct"),

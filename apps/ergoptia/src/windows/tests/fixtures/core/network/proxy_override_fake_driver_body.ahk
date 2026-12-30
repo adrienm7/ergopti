@@ -272,6 +272,7 @@ PO_With("row cancelled", () => PO_Typed("", "Cancel"))
 PO_With("row refused", () => PO_Typed("h:80"))
 PO_With("row not written", () => PO_Typed("direct", , false))
 PO_With("row not sealed", () => (PoStore.Sealing := false, PO_Typed(PO_Relay)))
+PO_With("credentials that cannot be sealed", () => (PoStore.Sealing := false, ProxyOverride_Seal(PO_Relay)))
 PO_With("store of a value nobody can use", () => _ProxyOverride_Store("h:80"))
 for Shape in [0, Map(), Map("network", 0), Map("network", Map()), Map("network", Map("proxy_override", 5))] {
 	PO_Withdraw(Shape)
