@@ -184,7 +184,16 @@ export const build = (given = {}) =>
 	own(given.build?.write === false ? { ...given, build: { ...given.build, sourcemap: 'inline' } } : given);`;
 /** The CommonJS file of Playwright beside the module an import found. */
 const playwrightOf = (url) => join(path.dirname(fileURLToPath(url)), 'index.js');
-const VITE = pathToFileURL(__filename).href + '?vite=';
+/**
+ * Writes that module where the reports are. A file, not a hook that gives its text:
+ * with such a hook Node loads the CommonJS an import asks for in its own way, which
+ * cannot require an ES module, and a green check would turn red.
+ */
+function viteModule(address) {
+	const file = join(folder, `vite-${process.pid}-${threadId}.mjs`);
+	writeFileSync(file, vite(address));
+	return pathToFileURL(file).href;
+}
 
 /** Puts that module in the place of Vite for those that import it, and records Playwright. */
 function recordImports() {
@@ -194,14 +203,8 @@ function recordImports() {
 			// An import of Playwright takes the instance that is loaded, and recorded, here.
 			if (specifier === 'playwright')
 				recordPlaywright(Module.createRequire(__filename)(playwrightOf(found.url)));
-			if (specifier !== 'vite' || context.parentURL?.startsWith(VITE)) return found;
-			const url = VITE + encodeURIComponent(found.url);
-			return { url, format: 'module', shortCircuit: true };
-		},
-		load(url, context, next) {
-			if (!url.startsWith(VITE)) return next(url, context);
-			const source = vite(decodeURIComponent(url.slice(VITE.length)));
-			return { source, format: 'module', shortCircuit: true };
+			if (specifier !== 'vite') return found;
+			return { url: viteModule(found.url), format: 'module', shortCircuit: true };
 		}
 	});
 }

@@ -161,6 +161,20 @@ load();`,
 	assert.deepEqual(named(PAGE), { lines: [1, 3], functions: [2], branches: [] });
 }
 
+/** The bug of the first hook: an imported CommonJS file could no longer require an ES module. */
+function testRequiredModule() {
+	plant('text.mjs', "export const text = 'a';\n");
+	plant(
+		'reads.cjs',
+		"module.exports = require('./text.mjs').text + require('./other.cjs')().F_OK;\n"
+	);
+	const { named } = executed(
+		"import read from './reads.cjs';\nif (read !== 'a0') throw new Error(read);\n",
+		'reads.mjs'
+	);
+	assert.deepEqual(named('other.cjs').functions, [2]);
+}
+
 /** TypeScript, and a child process the program starts. */
 function testTypesAndChildren() {
 	const typed = executed("import { typed } from './typed.ts';\ntyped(1);\n", 'program.mjs');
@@ -318,6 +332,7 @@ testRequired();
 testEvaluated();
 testSameOpening();
 testShortAndPrefixed();
+testRequiredModule();
 testTypesAndChildren();
 testStartedByTheRunner();
 testComponent();
