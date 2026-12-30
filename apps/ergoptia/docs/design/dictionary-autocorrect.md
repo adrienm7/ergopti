@@ -195,16 +195,15 @@ Nothing can be erased once a line is sent, so the key waits for the correction:
 
 ## Measurements
 
-The engine alone, French offered and English typed, 14 phrases, on 2026-12-29 in a
-Linux cloud container that ran a test suite meanwhile. Budget: `[logger]
-hotpath_slow_ms = 5`.
+The engine alone, French offered and English typed, 14 phrases, on 2026-12-30 in a
+Linux cloud container. Budget: `[logger] hotpath_slow_ms = 5`.
 
 | Measure                    | macOS engine (Lua 5.4) | Linux engine (LuaJIT) |
 | -------------------------- | ---------------------- | --------------------- |
-| Load fr + en (after ready) | 586 ms                 | 215 ms                |
-| Memory                     | 21 MB                  | 19 MB                 |
-| Correction, median / 95 %  | 0.8 / 6.1 ms           | 0.5 / 2.2 ms          |
-| Completion, median / 95 %  | 0.7 / 1.9 ms           | 0.4 / 1.2 ms          |
+| Load fr + en (after ready) | 484 ms                 | 239 ms                |
+| Memory                     | 25 MB                  | 21 MB                 |
+| Correction, median / 95 %  | 0.6 / 1.1 ms           | 1.2 / 3.4 ms          |
+| Completion, median / 95 %  | 0.8 / 2.1 ms           | 0.4 / 1.2 ms          |
 
 A correction runs once per word end; the slowest are words with a wrong letter. On
 Windows the engine runs in its own process: the key only queues the request.
