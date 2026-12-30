@@ -351,6 +351,37 @@ public class WindowsTest extends Options {
 		};
 	}
 
+	/** Android 16 went on drawing a window that hideWindow() had closed: it must leave the screen, and come back. */
+	@Test
+	public void theWindowItselfLeaves() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Leaving.class).create().get();
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = 0;
+		k.f = new Fake(new View(k));
+		k.onStartInput(k.i, false);
+		// Android gives the window its place among those of the screen.
+		org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			k.getWindow(),
+			"setToken",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.os.IBinder.class, new android.os.Binder())
+		);
+		k.showWindow(true);
+		View window = k.getWindow().getWindow().getDecorView();
+		Assert.assertEquals("open", View.VISIBLE, window.getVisibility());
+		k.onShowInputRequested(0, true);
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("over the home screen", View.GONE, window.getVisibility());
+		k.showWindow(true);
+		Assert.assertEquals("opened again", View.VISIBLE, window.getVisibility());
+	}
+
+	/** A keyboard Android does not answer when it asks to be closed. */
+	static class Leaving extends K {
+
+		@Override
+		public void requestHideSelf(int flags) {}
+	}
+
 	/** Android 16 lets a page that has left tell its cursor, and the keyboard stayed over the home screen. */
 	@Test
 	public void aPageOfTheFormerScreenHasLeft() throws Exception {
