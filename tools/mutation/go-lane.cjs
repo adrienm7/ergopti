@@ -28,7 +28,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { run } = require('./lua-lane.cjs');
-const { removeTree } = require('./sandbox.cjs');
+const { removeTree, withTemporary } = require('./sandbox.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
@@ -144,6 +144,9 @@ class GoLane {
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
+		// A run that is interrupted ends without closing its lanes.
+		this.end = () => removeTree(this.base);
+		process.once('exit', this.end);
 	}
 
 	/** Compiles the woven test binaries of one module and names their tests. */
@@ -191,11 +194,13 @@ class GoLane {
 	/** Runs some tests of one package's binary. */
 	launch(name, binary, tests, env, timeoutMs) {
 		const pattern = `^(?:${tests.map((id) => this.tests.get(id).test).join('|')})$`;
-		return run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
-			cwd: this.packages.get(name).folder,
-			env: { ...process.env, ...env },
-			timeoutMs
-		});
+		return withTemporary(this.base, (temporary) =>
+			run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
+				cwd: this.packages.get(name).folder,
+				env: { ...process.env, ...temporary, ...env },
+				timeoutMs
+			})
+		);
 	}
 
 	/** Runs one test without any mutant, and keeps what it reaches. */
@@ -275,7 +280,8 @@ class GoLane {
 	}
 
 	dispose() {
-		removeTree(this.base);
+		process.off('exit', this.end);
+		this.end();
 	}
 }
 

@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -234,7 +235,7 @@ test('each package is compiled once with every mutant, and its tests run alone',
 		);
 		assert.deepEqual([...lane.tests.keys()], [FAST, SLOW, DEEP]);
 		assert.deepEqual(
-			ran(),
+			ran().map(({ scratch: _, ...asked }) => asked),
 			[
 				['Fast', 'm', 0],
 				['Slow', 'm', 0],
@@ -308,6 +309,40 @@ test('a test may be red once without any mutant, never twice', { skip }, async (
 		assert.deepEqual(left(), before, 'nothing is left of a lane that did not open');
 	});
 });
+
+test('each run has temporary files of its own, and none stays', { skip }, () =>
+	play(async ({ open, ran, mutants }) => {
+		const lane = await open();
+		await lane.judgeMutant(0, mutants[0], lane.select([], mutants[0]));
+		const folders = ran().map(({ scratch }) => {
+			assert.deepEqual(scratch.held, [], 'what a run left is not there for the next');
+			return scratch.folder;
+		});
+		assert.ok(folders.length > 3);
+		for (const folder of folders) {
+			assert.equal(path.dirname(folder), lane.base, 'it goes with the lane');
+			assert.equal(fs.existsSync(folder), false);
+		}
+	})
+);
+
+test('a run that is interrupted leaves nothing of the lane', { skip }, () =>
+	play(({ folder }) => {
+		const own = path.join(folder, 'interrupted');
+		fs.mkdirSync(own);
+		const module = require.resolve('../../../../mutation/go-lane.cjs');
+		const script = `const { listGoMutants, openGoLane } = require(${JSON.stringify(module)});
+const root = ${JSON.stringify(path.join(folder, 'root'))};
+listGoMutants('m/a.go', root);
+openGoLane({ tests: () => true, root, each: () => process.exit(130) });`;
+		const { status, stderr } = spawnSync(process.execPath, ['-e', script], {
+			encoding: 'utf8',
+			env: { ...process.env, TMPDIR: own }
+		});
+		assert.equal(status, 130, stderr);
+		assert.deepEqual(fs.readdirSync(own), []);
+	})
+);
 
 test('a test that reaches nothing is given no mutant woven in', { skip }, () =>
 	play(async ({ open, mutants, replan }) => {
