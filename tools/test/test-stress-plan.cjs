@@ -13,7 +13,18 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { groupFiles, judgeRounds, planRounds, seeded, shuffled } = require('./lib/stress-plan.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+const YAML = require('yaml');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const {
+	groupFiles,
+	judgeRounds,
+	partOf,
+	planRounds,
+	seeded,
+	shuffled
+} = require('./lib/stress-plan.cjs');
 
 const conditions = ['cpu', 'disk', 'memory', 'no-ipv6', 'no-network'];
 const options = { seed: 42, rounds: 10, conditions, perRound: 2 };
@@ -44,6 +55,30 @@ assert.notDeepEqual(groups.flat(), files, 'in another order');
 assert.deepEqual(groups, groupFiles(files, 5, 7), 'the order of a seed is stable');
 // The two test runners pin the same order for the same seed.
 assert.deepEqual(shuffled(['a', 'b', 'c', 'd', 'e'], seeded(7)), ['c', 'b', 'a', 'd', 'e']);
+
+const parts = [1, 2, 3].map((index) => partOf(files, { index, count: 3 }, 7));
+assert.deepEqual(parts.flat().sort(), [...files].sort(), 'the parts together are the suite, once');
+assert.ok(Math.max(...parts.map((part) => part.length)) <= 8, 'no part is much longer');
+assert.notDeepEqual(parts[0], partOf(files, { index: 1, count: 3 }, 8), 'another cut each run');
+assert.throws(
+	() => partOf(['a'], { index: 2, count: 2 }, 7),
+	/no file/,
+	'an empty part is refused'
+);
+
+// The workflow must ask for every part: a missing one would leave its files untried.
+const workflow = YAML.parse(
+	fs.readFileSync(path.join(REPO_ROOT, rel('github.workflows', 'unstable-tests.yml')), 'utf8')
+);
+const asked = workflow.jobs.stress.strategy.matrix.include
+	.filter(({ suite }) => suite === 'windows')
+	.map(({ part }) => part);
+assert.ok(asked.length > 0);
+assert.deepEqual(
+	asked,
+	asked.map((_, at) => `${at + 1}/${asked.length}`),
+	'the Windows parts are 1/n to n/n'
+);
 
 const round = (number, ran, red) => ({
 	round: number,

@@ -37,9 +37,6 @@ Do not start these again. Each leaves the list once it is on `dev`.
   - [ ] the drivers' tests beside their modules (about 8,900 files);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
-- [ ] **Five tests that fail now and then** (branch `unstable-tests-causes`): `ahk-reload-prepared`, `test_swap_exit`,
-      `test_sendinstant_clipboard_owner`, `test_swap_handles`, `test_install_phases`. Find the cause; never loosen
-      them.
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
       `sparkle-appcasts` and `coordination` stay. (orchestrator, then [TODO-branches.md](TODO-branches.md))
