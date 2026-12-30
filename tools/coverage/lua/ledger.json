@@ -204,20 +204,8 @@
 			"lines": 1,
 			"functions": 1
 		},
-		"{packages}/features/dictionary/src/common/engine/words/data/inflate.lua": {
-			"lines": 10,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/data/keys.lua": {
-			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/data/letters.lua": {
-			"lines": 1,
-			"functions": 0
-		},
 		"{packages}/features/dictionary/src/common/engine/words/data/vocabulary.lua": {
-			"lines": 4,
+			"lines": 1,
 			"functions": 1
 		},
 		"{packages}/features/dictionary/src/common/engine/words/distant.lua": {
@@ -225,15 +213,11 @@
 			"functions": 1
 		},
 		"{packages}/features/dictionary/src/common/engine/words/engine.lua": {
-			"lines": 2,
-			"functions": 1
-		},
-		"{packages}/features/dictionary/src/common/engine/words/grammar/conjugations.lua": {
-			"lines": 3,
+			"lines": 1,
 			"functions": 0
 		},
-		"{packages}/features/dictionary/src/common/engine/words/homophones.lua": {
-			"lines": 1,
+		"{packages}/features/dictionary/src/common/engine/words/grammar/conjugations.lua": {
+			"lines": 2,
 			"functions": 0
 		},
 		"{packages}/features/dictionary/src/common/engine/words/host.lua": {
@@ -241,28 +225,16 @@
 			"functions": 4
 		},
 		"{packages}/features/dictionary/src/common/engine/words/mend.lua": {
-			"lines": 3,
+			"lines": 1,
 			"functions": 0
 		},
 		"{packages}/features/dictionary/src/common/engine/words/packed.lua": {
 			"lines": 12,
 			"functions": 1
 		},
-		"{packages}/features/dictionary/src/common/engine/words/service.lua": {
-			"lines": 8,
-			"functions": 1
-		},
 		"{packages}/features/dictionary/src/common/engine/words/suggest.lua": {
 			"lines": 11,
 			"functions": 1
-		},
-		"{packages}/features/dictionary/src/common/engine/words/text.lua": {
-			"lines": 12,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/words/user_words.lua": {
-			"lines": 19,
-			"functions": 2
 		},
 		"{packages}/features/dictionary/src/linux/engine/word_downloads.lua": {
 			"lines": 31,
