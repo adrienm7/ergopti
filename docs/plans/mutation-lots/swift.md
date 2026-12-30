@@ -128,7 +128,8 @@ A file of the launcher may take the number 0. Test it inside `withoutInput`
 (`LeaseGuardianFixture.swift`), which knows three traps:
 
 - On Linux the system opens one file per clock at the first timer, and it may take the
-  number just freed: they are all opened before.
+  number just freed: they are all opened before. A role that runs whole goes in a
+  process of its own instead (`LauncherRoleProcess(…, withoutInput: true)`).
 - A guardian closes its last file a little after it stopped. If the input is already
   back, that is what it closes, for every later test of the process: the helper waits
   until the number is free, so a test must free what it took itself.
@@ -155,10 +156,13 @@ confirms them or not.
 `/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
 build puts one there, so nothing was changed.
 
-To try on a real Mac, not repaired: `RemapLeaseGuardian` ignores SIGTERM before its
-listener is registered, which another thread does. A stop asked in between is lost and
-the guardian stays. Seen on Linux 4 times in 150 on a loaded machine; on a Mac it is
-only read in the code.
+To try on a real Mac: `RemapLeaseGuardian` ignores SIGTERM before its listener is
+registered, which another thread does. A stop asked in between is lost and the
+guardian stays. On Linux a stop asked at once is lost 193 times of 200 on a loaded
+machine; on a Mac it is only read in the code. A repair and its test wait for the
+maintainer's word and are not in this branch. `ManagedPTYWorker`,
+`ManagedOllamaAPIWorker` and `InstalledPhysicalSourceBridge` listen in the same order;
+no loss was seen or looked for there.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
