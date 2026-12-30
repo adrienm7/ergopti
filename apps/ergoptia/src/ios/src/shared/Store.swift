@@ -8,6 +8,12 @@ import os
 extension Bundle {
 	/// The name of the app and of its keyboard, as the phone shows it.
 	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
+
+	/// The version and, in parentheses, which build of it this is.
+	static let version: String = {
+		let said = ["CFBundleShortVersionString", "CFBundleVersion"].map { main.object(forInfoDictionaryKey: $0) as! String }
+		return "\(said[0]) (\(said[1]))"
+	}()
 }
 
 /// The files of the app and of the keyboard. The app writes the settings, the
@@ -25,13 +31,26 @@ enum Store {
 		return plugIns.appendingPathComponent("Keyboard.appex").appendingPathComponent(folder)
 	}()
 
-	private static let shared: URL = {
-		let group = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as! String
-		guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) else {
-			fatalError("the app was signed without its group \(group)")
+	/// The folder of the group the app was signed with; nil when the signature gave it none.
+	private static let group: URL? = {
+		let declared = Bundle.main.object(forInfoDictionaryKey: "AppGroup") as! String
+		var others = Bundle.main.object(forInfoDictionaryKey: SharedGroup.toldKey) as? [String] ?? []
+		// An app of the App Store carries no profile.
+		if let profile = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision") {
+			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
 		}
-		return folder
+		for name in SharedGroup.names(declared: declared, others: others) {
+			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return folder }
+		}
+		log.error("no group among \(others): the keyboard keeps its first settings")
+		return nil
 	}()
+
+	/// Whether what the app writes reaches the keyboard.
+	static var isShared: Bool { group != nil }
+
+	/// Without a group each has a folder of its own: the keyboard, which finds no settings there, types with the first ones.
+	private static let shared: URL = group ?? ownFolder
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
 	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }

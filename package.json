@@ -757,6 +757,7 @@
 		"test:android": "node ./tools/build/android.cjs test",
 		"bench:android": "node ./tools/build/android.cjs bench",
 		"build:ios": "node ./tools/build/ios.cjs prepare",
+		"build:ios-ipa": "node ./tools/build/ios.cjs ipa",
 		"test:ios": "node ./tools/build/ios.cjs unit",
 		"test:site": "node ./tools/test/run-site-gate.cjs",
 		"test:ios-simulator": "node ./tools/build/ios.cjs simulator",

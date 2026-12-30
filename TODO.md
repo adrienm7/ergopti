@@ -443,8 +443,14 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **121. Phone keyboard on Google Play:** publish or not, with or without access to the photos, and our signing
       key given to Google or not ([Publish on Google Play](docs/howto/publish-on-google-play.md)).
 - [ ] **122. Keys of the GIF services:** does the application bring its own, or does each user bring one?
-- [ ] **123. TestFlight for the iOS keyboard:** a workflow that signs and sends it needs a paid Apple account. No
-      certificate or key in the repository.
+- [ ] **123. The iOS keyboard on real devices, free ways first,** with no certificate or key in the repository. TestFlight
+      waits for one of them, or for a paid account.
+      (a) The `.ipa` anyone signs with a free account (`ios-keyboard.yml`, `what: ipa`): try it on a device with SideStore,
+      then Sideloadly, after [the guide](apps/ergoptia/docs/research/ios-try.fr.md).
+      (b) Apple's [fee waiver](https://developer.apple.com/support/fee-waiver/) for nonprofit organizations, through the
+      Ergodis association (bépo): the maintainer raises it with its board. It takes an officially recognized
+      association, a D-U-N-S number, a public site and an e-mail address on the association's domain, a person entitled
+      to bind it, and no paid application or in-app purchase. The App Store would show the association as the seller.
 
 ## Maintainer's own tasks
 
