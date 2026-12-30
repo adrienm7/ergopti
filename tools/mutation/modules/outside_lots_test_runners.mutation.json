@@ -76,6 +76,7 @@
 				"{tools.test}/mutation/tools/test_runners/*.test.js",
 				"{tools.test}/mutation/tools/mutation-in-memory/*.test.js",
 				"{tools.test}/mutation/tools/dev/private-ahk*.test.js",
+				"{tools.test}/mutation/tools/dev/merge-check-scans*.test.js",
 				"{tools.test}/mutation/tools/fixes/personal-section.test.js",
 				"{tools.test}/mutation/tools/bench-ahk/*.test.js",
 				"{tools.test}/tools-codegen/a-g/app-dirs.test.cjs",
@@ -107,5 +108,686 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.test}/lib/ahk-wine-ledger.cjs",
+			"source": "const { tests: folders, ...ledger } = JSON.parse(fs.readFileSync(LEDGER_FILE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/ahk-wine-ledger.cjs",
+			"source": "const excuses = (cause, { detail }) => Boolean(cause) && !(detail || '').includes(RESIDUE);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text only stands for a missing detail and is only searched for the residue sentence, which neither text holds."
+		},
+		{
+			"file": "{tools.test}/lib/pe-export-forwards.cjs",
+			"source": "const sorted = [...names].sort((left, right) => (left.name < right.name ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A valid export table names each function once (its names are sorted and searched by halves), and a missing name is added once, so two never compare equal; a table that repeats a name is no DLL Windows could search."
+		},
+		{
+			"file": "{tools.test}/lib/pe-export-forwards.cjs",
+			"source": "const sorted = [...names].sort((left, right) => (left.name < right.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "sort() reads only the sign of what the comparison answers."
+		},
+		{
+			"file": "{tools.test}/lib/pe-export-forwards.cjs",
+			"source": "const sorted = [...names].sort((left, right) => (left.name < right.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "sort() reads only the sign of what the comparison answers."
+		},
+		{
+			"file": "{tools.test}/lib/pe-export-forwards.cjs",
+			"source": "image.write(SECTION_NAME, headers.newHeaderAt, 'latin1');",
+			"original": "'latin1'",
+			"replacement": "''",
+			"reason": "The section name is the ASCII constant .fwd: Latin-1 and the default UTF-8 write the same four bytes."
+		},
+		{
+			"file": "{tools.test}/lib/unit-durations.cjs",
+			"source": "if (table === null) table = JSON.parse(fs.readFileSync(DURATIONS_FILE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/wine-boot.cjs",
+			"source": "config: fs.readFileSync(path.join(driver, '_generated', 'config_template.toml'), 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding the template is read as bytes, and those same bytes are written to the profile: nothing else reads the value."
+		},
+		{
+			"file": "{tools.test}/lib/wine-boot.cjs",
+			"source": ".map((name) => fs.readFileSync(path.join(logs, name), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding each log is bytes, and the join() that follows turns bytes into the same UTF-8 text."
+		},
+		{
+			"file": "{tools.test}/lib/wine-boot.cjs",
+			"source": "fs.rmSync(folder, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/lib/wine-gate.cjs",
+			"source": "return { ...result, wine: JSON.parse(fs.readFileSync(report, 'utf8')) };",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/wine-gate.cjs",
+			"source": "fs.rmSync(dir, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/lib/wine-host.cjs",
+			"source": "return JSON.parse(fs.readFileSync(file, 'utf8')).runtime;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/wine-host.cjs",
+			"source": "const pins = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/wine-host.cjs",
+			"source": "fs.rmSync(path.dirname(report), { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "const ledger = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "fs.rmSync(tempDir, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "? JSON.parse(fs.readFileSync(durationsFile, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/find-order-culprit.cjs",
+			"source": "const [file, ...test] = (options.red || '').split(' - ');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing --red; neither text ends with .ahk, so both are refused with the same words."
+		},
+		{
+			"file": "{tools.test}/find-order-culprit.cjs",
+			"source": "if (!/^[1-9]\\d*$/.test(options.shuffle ?? (together ? '1' : '')))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing seed; neither text is a number, so both are refused with the same words."
+		},
+		{
+			"file": "{tools.test}/lib/lua-shards.cjs",
+			"source": "const lines = (receipt || '').split('\\n');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing receipt; neither text ends with the line « complete », so every file of the shard is red either way."
+		},
+		{
+			"file": "{tools.test}/lib/lua-shards.cjs",
+			"source": "function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, host = null }) {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The default is never read: runLuaShards(), the only caller, always gives the option."
+		},
+		{
+			"file": "{tools.test}/lib/lua-shards.cjs",
+			"source": "fs.writeFileSync(list, `${files.join('\\n')}\\n`, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The default encoding of a text written to a file is UTF-8."
+		},
+		{
+			"file": "{tools.test}/lib/lua-shards.cjs",
+			"source": "const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));",
+			"original": "runtime.wsl",
+			"replacement": "true",
+			"reason": "Without WSL the host is POSIX (luaRuntime), where path.join() writes the same slash."
+		},
+		{
+			"file": "{tools.test}/lib/lua-shards.cjs",
+			"source": "fs.rmSync(folder, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "const LISTED = 'listed';",
+			"original": "'listed'",
+			"replacement": "''",
+			"reason": "The value is only compared with itself: every caller passes the exported constant, and no seed is an empty text (--shuffle takes a number)."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "let size = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No file has a negative size: the first look at the results differs from either start value."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "fs.rmSync(dir, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The option only matters for a missing folder; this one was made by this call and nothing removes it before."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "done += 1;",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The counter is only read as a multiple of five, and 1, 2 and -1 are all prime to five: it is one after the same processes."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "done += 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter is only read as a multiple of five, and 1, 2 and -1 are all prime to five: it is one after the same processes."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "const relative = target.replace(/\\\\/g, '/').replace(/^%A_LineFile%\\/\\.\\.\\//i, '');",
+			"original": "/^%A_LineFile%\\/\\.\\.\\//i",
+			"replacement": "/(?!)/",
+			"reason": "What is left is joined to the folder of the including file, and path.posix.join() reduces « %A_LineFile%/.. » to that folder by itself."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "const test = named.startsWith(tests) ? named.slice(tests.length) : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a file outside the tests and is only looked at for a leading meta/ or unit/, which neither text has."
+		},
+		{
+			"file": "{tools.test}/run-ahk-wine-suite.cjs",
+			"source": "/^[1-9]\\d*$/.test(value || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing value; neither text is a number, so the option is refused either way."
+		},
+		{
+			"file": "{tools.test}/run-lua-shards.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The default encoding of a text written to a file is UTF-8."
+		},
+		{
+			"file": "{tools.test}/update-unit-durations.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The units are the keys of a Map: two never have the same name."
+		},
+		{
+			"file": "{tools.test}/update-unit-durations.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "sort() reads only the sign of what the comparison answers."
+		},
+		{
+			"file": "{tools.test}/update-unit-durations.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "sort() reads only the sign of what the comparison answers."
+		},
+		{
+			"file": "{tools.test}/update-unit-durations.cjs",
+			"source": "const table = JSON.parse(fs.readFileSync(DURATIONS_FILE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/update-unit-durations.cjs",
+			"source": "fs.writeFileSync(temporary, `${JSON.stringify(table, null, '\\t')}\\n`, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The default encoding of a text written to a file is UTF-8."
+		},
+		{
+			"file": "{tools}/coverage/lua/file-names.cjs",
+			"source": "const { files } = JSON.parse(fs.readFileSync(kept, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools}/coverage/lua/ledger.cjs",
+			"source": "(at.length > limit ? worse : better).push({",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An equal count was left by the line above."
+		},
+		{
+			"file": "{tools}/dev/ahk/personal-section.js",
+			"source": "if (three.titles[0] < two.titles[0])",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The titles stand on two lines: a line that holds both is in no whole banner, and was refused above as damaged."
+		},
+		{
+			"file": "{tools}/dev/coordinator/merge-check-scans.cjs",
+			"source": "const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.maintainer}/rename-folder.cjs",
+			"source": "classifyToken(href, index, move.oldName.length, '') === 'path' ? move.newName : match",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The extension only tells apart the kinds that are no path: a path is known by what stands beside the name."
+		},
+		{
+			"file": "{tools.maintainer}/rename-folder.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(path.resolve(opts.move), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/judge.cjs",
+			"source": "if (red.length === 0) return null;",
+			"original": "red.length === 0",
+			"replacement": "false",
+			"reason": "A worker gives no red case only with sure: true (worker.cjs), and pool.cjs always names a case it lost: undefined is returned, and judge() and settle() only ask whether it is truthy."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/judge.cjs",
+			"source": "for (let at = 0; at < ids.length; at += CHUNK) chunks.push(ids.slice(at, at + CHUNK));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One more turn adds an empty chunk, for which nothing is asked."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/rank.cjs",
+			"source": "return text.split(/^test\\(/m).find((part) => bare(part.split('\\n', 3).join(' ')).includes(name));",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "The space stands where a line ends, and the name of a case is a literal on one line: no name holds it."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/run.cjs",
+			"source": "const lot = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/ahk-session-resources.cjs",
+			"source": "while (index < source.length) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One more turn past the end finds no character and adds an empty piece."
+		},
+		{
+			"file": "{tools.test}/ahk-session-resources.cjs",
+			"source": "while (stop < source.length && source[stop] !== char && source[stop] !== '\\n')",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One more turn past the end is undone by the Math.min() of the next line."
+		},
+		{
+			"file": "{tools.test}/ahk-session-resources.cjs",
+			"source": "if (added.length) fixture.uses = [...fixture.uses, ...added].sort();",
+			"original": "added.length",
+			"replacement": "true",
+			"reason": "With nothing to add, the uses are the same list, sorted again."
+		},
+		{
+			"file": "{tools.test}/ahk-session-resources.cjs",
+			"source": "if (!byFile.has(file)) {",
+			"original": "!byFile.has(file)",
+			"replacement": "true",
+			"reason": "The map only spares a second read of the same file: the answer is the same."
+		},
+		{
+			"file": "{tools.test}/ahk-session-resources.cjs",
+			"source": "source: fs.readFileSync(file, 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The value is only searched with includes(), which finds the same UTF-8 name in the bytes."
+		},
+		{
+			"file": "{tools.test}/fetch-real-ollama.cjs",
+			"source": "fs.readFileSync(path.join(runtime.SHARED, 'ai/data/ollama_release.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/ahk-startup-fixture.cjs",
+			"source": "fs.mkdirSync(path.dirname(manifest), { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cpSync() just above made the container and its first folders, and nothing makes the manifest folder before this line: it is absent and its parent is there."
+		},
+		{
+			"file": "{tools.test}/lib/nearest-ahk-tests.cjs",
+			"source": "const [CALLS_REMOVED, IS_CHANGED, NAMES_CHANGED, OTHER] = [0, 1, 2, 3];",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The value is only compared: it stays above the three others."
+		},
+		{
+			"file": "{tools.test}/lib/nearest-ahk-tests.cjs",
+			"source": "for (let at = opening[0].length - 1; at < line.length; at += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One more turn past the end finds no parenthesis: the depth stays above zero and the loop ends without an answer."
+		},
+		{
+			"file": "{tools.test}/lib/script-assembly.cjs",
+			"source": "const MANIFEST = JSON.parse(fs.readFileSync(path.join(SOURCE_DIR, 'assemblies.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/windows-real-ollama.cjs",
+			"source": "fs.readFileSync(path.join(runtime.SHARED, 'ai/data/ollama_release.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/lib/windows-real-ollama.cjs",
+			"source": "const stamp = JSON.parse(fs.readFileSync(stampPath, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/run-hs274-diagnostics-tests.cjs",
+			"source": "const bytes = Buffer.from(text || '', 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "UTF-8 is the encoding Buffer.from() uses for a text when none is named."
+		},
+		{
+			"file": "{tools.test}/run-hs274-diagnostics-tests.cjs",
+			"source": "const ran = /^Ran (\\d+) tests? in /m.exec(summary || '')?.[1] ?? 0;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing summary; neither text holds a count, so both read as no test."
+		},
+		{
+			"file": "{tools.test}/run-hs274-diagnostics-tests.cjs",
+			"source": "const skipped = /^OK \\(.*?\\bskipped=(\\d+)/m.exec(summary || '')?.[1] ?? 0;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing summary; neither text holds a count, so both read as no test."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (active === entry) forward(entry);",
+			"original": "active === entry",
+			"replacement": "true",
+			"reason": "The interval is cleared when its fixture ends, and the next one starts after that: while it fires, its entry is the active one."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (!receipt) fault = true;",
+			"original": "!receipt",
+			"replacement": "false",
+			"reason": "Without a receipt nothing ever sets its end, and the close handler believes no supervisor whose receipt did not end."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (!receipt) fault = true;",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Without a receipt nothing ever sets its end, and the close handler believes no supervisor whose receipt did not end."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (cancellation) forward(entry);",
+			"original": "cancellation",
+			"replacement": "true",
+			"reason": "forward() itself returns while nothing was canceled."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (active === entry) active = null;",
+			"original": "active === entry",
+			"replacement": "true",
+			"reason": "Only one fixture runs at a time and active is set when one starts: at its close, active is always this entry."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (active === entry) active = null;",
+			"original": "active === entry",
+			"replacement": "false",
+			"reason": "Only one fixture runs at a time, and forward() refuses an entry whose supervisor has ended: keeping it as the active one signals nothing."
+		},
+		{
+			"file": "{tools.test}/run-linux-window-switch-receipts.cjs",
+			"source": "if (active === entry) active = null;",
+			"original": "===",
+			"replacement": "!==",
+			"reason": "Only one fixture runs at a time, and forward() refuses an entry whose supervisor has ended: keeping it as the active one signals nothing."
+		},
+		{
+			"file": "{tools.test}/run-python-network-tests.cjs",
+			"source": "const count = Number(/^Ran (\\d+) tests? in /m.exec(result.stderr || '')?.[1] ?? 0);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing output; neither text holds a count, so both read as no test."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "fs.readFileSync(path.join(STATIC_ROOT, APP_FOLDER, 'common', 'ui', 'apps.manifest.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "return fs.existsSync(BASELINE_PATH) ? JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')) : {};",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "const flag = (name) => args.find((arg) => arg.startsWith('--' + name + '='))?.split('=')[1];",
+			"original": "'='",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "The command line was refused before unless each argument is --<name>= or --update-baseline, and no name is the beginning of another."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "...reports.map((file) => JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "...STUDIO_PAGES.map((page) => ({ kind: 'page', ...page, url: origin + page.path })),",
+			"original": "'page'",
+			"replacement": "''",
+			"reason": "The kind is only compared with « native » and « window »: any other value is a page."
+		},
+		{
+			"file": "{tools.test}/screen-reader/run.cjs",
+			"source": "kind: 'page',",
+			"original": "'page'",
+			"replacement": "''",
+			"reason": "The kind is only compared with « native » and « window »: any other value is a page."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "while (count < names.length && count < limits.chunkMaxTests) {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "One more turn counts a name past the end: splice() then takes the names there are."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "const read = parseTap(fs.existsSync(tap) ? fs.readFileSync(tap, 'utf8') : '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing file; neither text holds a line of results."
+		},
+		{
+			"file": "{tools.test}/ahk-parallel.cjs",
+			"source": "return 0;",
+			"original": "0",
+			"replacement": "undefined",
+			"reason": "process.exit() without a code ends with 0: nothing set another one."
+		},
+		{
+			"file": "{tools.test}/lib/app-window-host.cjs",
+			"source": "const answer = seed.host ? (0, eval)('(' + seed.host + ')') : null;",
+			"original": "seed.host",
+			"replacement": "true",
+			"reason": "Without a host the text evaluated is « (null) » or « (undefined) »: as empty as null."
+		},
+		{
+			"file": "{tools.test}/lib/app-window-host.cjs",
+			"source": "const answer = seed.host ? (0, eval)('(' + seed.host + ')') : null;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is thrown away by the comma: it only makes the call an indirect one."
+		},
+		{
+			"file": "{tools.test}/lib/windows-real-ollama.cjs",
+			"source": "const source = fs.readFileSync(BOOTSTRAP_SOURCE, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without an encoding the source is bytes, which exec() turns into the same UTF-8 text."
+		},
+		{
+			"file": "{tools.test}/run-linux-lua.cjs",
+			"source": "const receipt = String(probe.stdout || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text stands for a missing answer; neither text has two lines, so both are refused with the same words."
+		},
+		{
+			"file": "{tools.test}/run-macos-tooltip-canvas-tests.cjs",
+			"source": "const output = `${result.stdout || ''}\\n${result.stderr || ''}`;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "The text stands for an empty stream; neither text holds a line the checks look for."
+		},
+		{
+			"file": "{tools.test}/run-macos-tooltip-canvas-tests.cjs",
+			"source": "const output = `${result.stdout || ''}\\n${result.stderr || ''}`;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 2,
+			"reason": "The text stands for an empty stream; neither text holds a line the checks look for."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "let version = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared with the one of the last compilation, which starts below every version: each new text still gets another number."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "let at = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only says that nothing was compiled yet: no version is negative."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "version += 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared with the one of the last compilation, which starts below every version: each new text still gets another number."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "found.push([start, end < 0 ? executed.length : end]);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The end is after the start of the interval: it is -1 or at least 1, never 0."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "found.push([start, end < 0 ? executed.length : end]);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The end is after the start of the interval: it is -1 or at least 1, never 0."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "start = end < 0 ? -1 : executed.indexOf(1, end);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The end is after the start of the interval: it is -1 or at least 1, never 0."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "start = end < 0 ? -1 : executed.indexOf(1, end);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The end is after the start of the interval: it is -1 or at least 1, never 0."
+		},
+		{
+			"file": "{tools}/mutation/in-memory/worker.cjs",
+			"source": "start = end < 0 ? -1 : executed.indexOf(1, end);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The loop ends on any negative start."
+		}
+	]
 }
