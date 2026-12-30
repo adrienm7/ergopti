@@ -2389,6 +2389,7 @@ reload with these figures, and turn the setting on by default only after the mai
 A PC with 92 to 98 % of its memory in use logged 203 keyboard hook stalls in a day (17 December 2026), 175 naming no
 segment: the thread waited for its pages and computed nothing. Two causes were ours and are repaired: a worker process
 created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
-warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB). Action:
-create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
+warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB), so it
+runs at a low memory priority (`PLC_LowerMemoryPriority`): Windows takes its pages before the driver's. Not yet measured
+on a PC short of memory. Action: create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
 code.

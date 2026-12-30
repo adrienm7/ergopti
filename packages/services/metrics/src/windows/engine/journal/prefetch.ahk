@@ -1362,6 +1362,10 @@ KLPF_WorkerMain() {
 				KLPF_WorkerRefuse("expected at least 11 arguments after "
 						. "--keystats-prefetch-worker (index " . flag . "), received "
 						. (A_Args.Length - flag) . " of " . A_Args.Length)
+		; The reader image is mapped whole: on a PC short of memory, its pages
+		; leave before those of the driver, which a key would wait for.
+		if !PLC_LowerMemoryPriority()
+				KLPF_WorkerReportFailure("memory priority", "Win32 " . A_LastError)
 		which := A_Args[flag + 1]
 		metrics_dir := A_Args[flag + 2]
 		mode := A_Args[flag + 3]
