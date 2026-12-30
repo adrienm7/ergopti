@@ -36,7 +36,6 @@ branch and what to merge first. What stands there wins over this page.
   lot whose tool can leave a kill without a name also uses `--rejudge-unnamed`. A change to a JSON, TOML or TSV of the
   checkout throws the verdicts away: batch those. Never two measures at once, never a measure beside a push (15 GB of memory).
 - (`nearest-killers.cjs` is retired, see the last section.)
-  use it when the Lua lane is slow. It changes no verdict.
 - **Tool repaired on 29 December (AutoHotkey lane):** code reached only through a `static` value was credited to one test, so
   it left false survivors, and the coverage reddened tests that expect an empty output. Between two measures:
   `git fetch origin mutation/tools-maintainer-mutation-fin && git cherry-pick 0e54c48686 134d29215b 61770c5bec`
