@@ -95,6 +95,17 @@ const lineHook = (name, defines) => ({
 	args: () => ['{scratch}']
 });
 
+/** A program of the update archive, and the calls its test stands before. */
+const archive = (name, doors) => ({
+	name,
+	host: 'native',
+	test: rel('updater.package', `tests/linux/unit/native/${name.replaceAll('-', '_')}_test.c`),
+	sources: [`${ARCHIVE}/archive_publication.c`],
+	includes: [CASES, ARCHIVE],
+	doors: doors.split(' '),
+	args: () => ['{scratch}']
+});
+
 /** The host of the Lua exports: a Windows build runs the cases of its Windows code. */
 const luaExport = (name, fields) => ({
 	name,
@@ -120,32 +131,16 @@ const pacWindows = (half, fields) => ({
 
 /** @type {Program[]} */
 const PROGRAMS = [
-	{
-		name: 'archive-publication',
-		host: 'native',
-		test: rel('updater.package', 'tests/linux/unit/native/archive_publication_test.c'),
-		sources: [`${ARCHIVE}/archive_publication.c`],
-		includes: [ARCHIVE],
-		doors: [
-			'open',
-			'openat',
-			'close',
-			'fstat',
-			'fstatat',
-			'fcntl',
-			'mkdirat',
-			'linkat',
-			'unlinkat',
-			'getrandom',
-			'clock_gettime',
-			'fstatfs',
-			'fdopendir',
-			'readdir',
-			'closedir',
-			'calloc'
-		],
-		args: () => ['{scratch}']
-	},
+	archive(
+		'archive-publication',
+		'open openat close fstat fstatat fcntl mkdirat linkat unlinkat getrandom clock_gettime ' +
+			'fstatfs fdopendir readdir closedir calloc'
+	),
+	archive(
+		'archive-publication-edges',
+		'openat close fstat fstatat mkdirat unlinkat getrandom clock_gettime readdir fdopendir ' +
+			'closedir calloc strdup free snprintf'
+	),
 	{
 		name: 'replay-route',
 		host: 'native',
