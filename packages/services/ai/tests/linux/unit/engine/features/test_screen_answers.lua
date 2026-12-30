@@ -367,6 +367,16 @@ end
 -- ==============================================
 -- ==============================================
 
+-- Asks for a region whose screenshot is a FIFO, with the writer that frees a stuck reader.
+local function capture_as_fifo(world)
+	helpers.assert_true(world.handlers.llm_screen_region("tap_3", "openai|gpt-4.1-mini"))
+	local capture = world.captures[1]
+	assert(os.remove(capture.path))
+	local made = os.execute("mkfifo '" .. capture.path .. "'")
+	assert(made == 0 or made == true)
+	return capture, FifoWriter.start(capture.path)
+end
+
 helpers.describe("screen actions: a region read by an API model, answered by the menu's backend", function()
 
 	helpers.it("registers both screen actions", function()
@@ -379,13 +389,7 @@ helpers.describe("screen actions: a region read by an API model, answered by the
 	helpers.it("refuses a FIFO screenshot without sending its contents", function()
 		scenario({}, function(world)
 			local uv = require("luv")
-			helpers.assert_true(world.handlers.llm_screen_region("tap_3", "openai|gpt-4.1-mini"))
-			local capture = world.captures[1]
-			assert(os.remove(capture.path))
-			local made = os.execute("mkfifo '" .. capture.path .. "'")
-			assert(made == 0 or made == true)
-			-- Release a blocking reader so the regression fails rather than hanging.
-			local writer = FifoWriter.start(capture.path)
+			local capture, writer = capture_as_fifo(world)
 			capture.on_done({ status = "ok", scaled = true })
 			writer.stop()
 			helpers.assert_eq(#world.posts, 0, "special files must not be sent as screenshots")
@@ -397,12 +401,7 @@ helpers.describe("screen actions: a region read by an API model, answered by the
 	helpers.it("does not block checking an undeletable FIFO screenshot", function()
 		scenario({}, function(world)
 			local uv = require("luv")
-			helpers.assert_true(world.handlers.llm_screen_region("tap_3", "openai|gpt-4.1-mini"))
-			local capture = world.captures[1]
-			assert(os.remove(capture.path))
-			local made = os.execute("mkfifo '" .. capture.path .. "'")
-			assert(made == 0 or made == true)
-			local writer = FifoWriter.start(capture.path)
+			local capture, writer = capture_as_fifo(world)
 			local remove = os.remove
 			os.remove = function(path)
 				if path == capture.path then return nil, "injected deletion failure" end
