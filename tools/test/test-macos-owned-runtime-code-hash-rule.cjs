@@ -75,7 +75,7 @@ check("the helper's report path admits its image through the same rule", () => {
 
 check('the admission rule is compiled into every installer helper roster', () => {
 	const build = fs.readFileSync(
-		path.join(ROOT, 'tools/build/owned_runtime_product_build.py'),
+		path.join(ROOT, 'tools/build/remap-runtime/product/owned_runtime_product_build.py'),
 		'utf8'
 	);
 	for (const roster of ['HELPER_SOURCES', 'VALIDATOR_SOURCES']) {

@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
-const { FOLDER, LAYOUTS, layoutLibrary } = require('../../build/site-layout-library.cjs');
+const { FOLDER, LAYOUTS, layoutLibrary } = require('../../build/site/site-layout-library.cjs');
 
 const KEY = 'KeyQ';
 const PAGES = [

@@ -23,13 +23,15 @@ import Layers from '../../../../lib/layouts/keymap-layers.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { load } from '../lib/load-source.js';
 
-const SCRIPT = repoPaths.rel('tools.build', 'gen-tap-hold-android-data.cjs');
+const SCRIPT = repoPaths.rel('tools.build', 'generators/gen-tap-hold-android-data.cjs');
 
 /** Loads the generator; `resolved` answers the reading of the recommended layers. */
 function generator({ resolved, main = false, preset } = {}) {
 	const written = [];
 	const asked = [];
-	const real = load(repoPaths.rel('tools.build', 'gen-tap-hold-web-data.cjs'), { fakes: { fs } });
+	const real = load(repoPaths.rel('tools.build', 'site/gen-tap-hold-web-data.cjs'), {
+		fakes: { fs }
+	});
 	const { exports } = load(SCRIPT, {
 		main,
 		fakes: {

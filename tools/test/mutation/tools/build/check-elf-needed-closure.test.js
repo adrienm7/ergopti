@@ -20,7 +20,7 @@ import harness from './lib/linux-release-harness.cjs';
 const require = createRequire(import.meta.url);
 const repoPaths = require('#paths');
 const { BUILD, load, tmp } = harness;
-const closure = require(path.join(BUILD, 'check-elf-needed-closure.cjs'));
+const closure = require(path.join(BUILD, 'linux/check-elf-needed-closure.cjs'));
 
 const REASON = 'r'.repeat(40);
 
@@ -275,7 +275,7 @@ test('the descriptor of an inspected header is closed', (t) => {
 	const dir = tmp(t, { 'a.so': header() });
 	const open = [];
 	const closed = [];
-	const got = load('check-elf-needed-closure.cjs', {
+	const got = load('linux/check-elf-needed-closure.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -301,7 +301,7 @@ test('a link to a shared object outside the walked roots is followed safely', (t
 test('an unexpected link failure is not swallowed', (t) => {
 	const dir = tmp(t);
 	fs.symlinkSync('x', path.join(dir, 'link'));
-	const loaded = load('check-elf-needed-closure.cjs', {
+	const loaded = load('linux/check-elf-needed-closure.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -324,7 +324,7 @@ const LIST = () => ({
 /** Runs the command line with a fake readelf and recipient list. */
 function cli(argv, output = '', main = true) {
 	const calls = [];
-	const got = load('check-elf-needed-closure.cjs', {
+	const got = load('linux/check-elf-needed-closure.cjs', {
 		argv,
 		main,
 		fakes: {
@@ -354,7 +354,7 @@ test('the command without a root prints the usage', () => {
 	const got = cli([]);
 	assert.equal(got.proc.exitCode, 2);
 	assert.deepEqual(got.err, [
-		`Usage: node ${repoPaths.rel('tools.build', 'check-elf-needed-closure.cjs')} <file or directory>...`
+		`Usage: node ${repoPaths.rel('tools.build', 'linux/check-elf-needed-closure.cjs')} <file or directory>...`
 	]);
 });
 

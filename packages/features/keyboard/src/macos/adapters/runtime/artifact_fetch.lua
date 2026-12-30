@@ -56,7 +56,7 @@ local CLI = SEALED .. "bin/ergoptia_remap_cli"
 
 --- The products a payload must hold, relative to the payload root: the
 --- helper's executable and the three runtime products it seals
---- ({tools}/build/remap_runtime_publish.py REQUIRED_MEMBERS).
+--- ({tools}/build/remap-runtime/artifact/remap_runtime_publish.py REQUIRED_MEMBERS).
 M.PRODUCTS = { M.HELPER .. "/Contents/MacOS/Ergoptia-Runtime-Installer", CORE, CONSOLE, CLI }
 
 --- Each sealed product with the installed copy the helper publishes it to.

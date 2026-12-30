@@ -49,7 +49,7 @@ function run(script) {
 try {
 	const sourceDriver = path.join(scratch, 'model repository\n/apps/ergoptia/src/linux');
 	const sourceDirectory = path.join(sourceDriver, 'updater/native');
-	const builderRelative = 'tools/build/build-linux-native-output.sh';
+	const builderRelative = 'tools/build/linux/build-linux-native-output.sh';
 	fs.mkdirSync(sourceDirectory, { recursive: true });
 	for (const file of ['archive_publication.c', 'archive_publication.h'])
 		fs.copyFileSync(path.join(driver, 'updater/native', file), path.join(sourceDirectory, file));
@@ -425,7 +425,7 @@ assert.match(pipeline.runOf(check).join('\n'), /native_source_compile_probe/);
 assert.ok(job.indexOf(check) < job.indexOf(pipeline.step(job, 'Create the installation user')));
 assert.ok(
 	fs
-		.readFileSync(path.join(root, 'tools/build/build-linux-driver.sh'), 'utf8')
+		.readFileSync(path.join(root, 'tools/build/linux/build-linux-driver.sh'), 'utf8')
 		.includes('"linux/install/native_source_build.sh"')
 );
 const recipe = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));

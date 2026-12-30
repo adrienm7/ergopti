@@ -21,7 +21,7 @@ const MISSING = repoPaths.rel('ergoptia.windows', '_generated/prompt_builder.ahk
 
 test('one output missing from disk fails the build and is named', () => {
 	const exits = [];
-	const { out } = toolLoader.loadTool('build-domain.cjs', {
+	const { out } = toolLoader.loadTool('generators/build-domain.cjs', {
 		exit: (code) => exits.push(code),
 		stubs: {
 			child_process: { spawnSync: () => ({ status: 0 }) },

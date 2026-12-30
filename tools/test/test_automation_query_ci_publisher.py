@@ -17,7 +17,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
-    "publisher", ROOT / "tools/build/automation_query_ci_publisher.py"
+    "publisher", ROOT / "tools/build/remap-runtime/publisher/automation_query_ci_publisher.py"
 )
 P = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(P)
@@ -46,8 +46,8 @@ class PublisherTests(unittest.TestCase):
             "tools/diagnostics/macos/processes/macos_owned_process.py",
             "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
             "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-            "tools/build/automation_query_ci_publisher.py",
-            "tools/build/build_macos_app.sh",
+            "tools/build/remap-runtime/publisher/automation_query_ci_publisher.py",
+            "tools/build/macos/build_macos_app.sh",
         ]
         self.tracked = {}
         for relative in self.inputs:

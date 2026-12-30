@@ -33,7 +33,7 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
-const { mountFiles } = require('../build/build-module-mounts.cjs');
+const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */

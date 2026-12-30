@@ -15,7 +15,7 @@ const path = require('node:path');
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 const { loadTool, memoryFs } = require('./tool-loader.cjs');
 
-const TOOL = 'import-kalamine-layouts.cjs';
+const TOOL = 'imports/import-kalamine-layouts.cjs';
 const LIBRARY = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const COMMITTED = JSON.parse(fs.readFileSync(LIBRARY, 'utf8'));
 const FOLDER = path.resolve('/checkouts');

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The committed ergopti-proxy-relay.exe must be the one its sources build: its
  * digest and source fingerprint in the manifest are recomputed here, so editing the
- * relay's Go without tools/build/build_windows_proxy_relay.ps1 -Publish fails on
+ * relay's Go without tools/build/windows/build_windows_proxy_relay.ps1 -Publish fails on
  * every OS, and the bundle ships both files. Needs no Go: the Windows CI package
  * job proves the rebuild itself (-Verify). The launcher's check of this digest is
  * proven live by test-windows-proxy-relay-e2e.cjs.
@@ -59,11 +59,11 @@ for (const relative of sources.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)))
 assert.equal(
 	sha256(Buffer.from(identity, 'utf8')),
 	manifest.source_fingerprint,
-	'the relay sources changed: run tools/build/build_windows_proxy_relay.ps1 -Publish'
+	'the relay sources changed: run tools/build/windows/build_windows_proxy_relay.ps1 -Publish'
 );
 
 const bundle = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'tools/build/windows_bundle_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(ROOT, 'tools/build/windows/windows_bundle_manifest.json'), 'utf8')
 );
 const shipped = JSON.stringify(bundle);
 for (const name of ['ergopti-proxy-relay.exe', 'ergopti-proxy-relay.json'])

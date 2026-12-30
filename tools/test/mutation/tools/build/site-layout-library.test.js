@@ -14,7 +14,7 @@ import test from 'node:test';
 import paths from '../../../../lib/paths.cjs';
 import { loadBuildTool, tableFs } from './lib/load-build-tool.cjs';
 
-const TOOL = 'site-layout-library.cjs';
+const TOOL = 'site/site-layout-library.cjs';
 const DATA = paths.shared('ui', 'layout_analysis', '_generated', 'analysis_data.js');
 const FOLDER = 'ui/layout_analysis/_generated';
 const WHOLE = {

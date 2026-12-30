@@ -77,10 +77,10 @@ besoin de `keyText`, `planText` et `oneShotResult`.
 
 ## Données
 
-<!-- translates: 86dc6fe7b9e3 -->
+<!-- translates: b0119280988a -->
 
 Aucune n’est écrite à la main. `_generated/web/tap_hold_data.js` est généré par
-`node tools/build/gen-tap-hold-web-data.cjs` à partir de :
+`node tools/build/site/gen-tap-hold-web-data.cjs` à partir de :
 
 - `packages/features/tap-hold/catalog/common/defaults.toml` (le catalogue, les touches dont les appuis se
   chevauchent, le sélecteur d’appui long, le préréglage) ;

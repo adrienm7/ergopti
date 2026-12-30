@@ -66,9 +66,9 @@ function fixture(name) {
 		path.join(clone, DRIVER, 'install/launch.sh'),
 		`echo "launch $* root=$ERGOPTI_DEV_SOURCE_ROOT path=$LUA_PATH" >> "${log}"\n`
 	);
-	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });
+	fs.mkdirSync(path.join(clone, 'tools/build/linux'), { recursive: true });
 	fs.writeFileSync(
-		path.join(clone, 'tools/build/build-linux-native-output.sh'),
+		path.join(clone, 'tools/build/linux/build-linux-native-output.sh'),
 		`echo "native $*" >> "${log}"\n[ "\${FIXTURE_NATIVE_FAILS:-0}" = 1 ] && exit 1\nprintf so > "$4/libergopti_archive_publication.so"\n`
 	);
 	fs.mkdirSync(bin);

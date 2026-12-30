@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 const { BUILD, load, tmp } = harness;
 const require = createRequire(import.meta.url);
 
-const aliases = require(path.join(BUILD, 'linux-release-aliases.cjs'));
+const aliases = require(path.join(BUILD, 'linux/linux-release-aliases.cjs'));
 
 const { current, former } = products.manifest.products.app;
 const STEM = current.asset_stem;
@@ -139,7 +139,7 @@ test('an existing alias file refuses the asset before anything is written', (t) 
 test('every write is exclusive', (t) => {
 	const dir = tmp(t, { [APP]: 'image', [`${APP}.zsync`]: ZSYNC });
 	const calls = [];
-	const loaded = load('linux-release-aliases.cjs', {
+	const loaded = load('linux/linux-release-aliases.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -158,13 +158,13 @@ test('every write is exclusive', (t) => {
 });
 
 test('requiring the module runs no command', () => {
-	const got = load('linux-release-aliases.cjs', { argv: ['names', TAR], main: false });
+	const got = load('linux/linux-release-aliases.cjs', { argv: ['names', TAR], main: false });
 	assert.equal(got.stdout(), '');
 	assert.equal(got.proc.exitCode, undefined);
 });
 
 test('names prints every file of the assets', () => {
-	const got = load('linux-release-aliases.cjs', { argv: ['names', TAR, APP] });
+	const got = load('linux/linux-release-aliases.cjs', { argv: ['names', TAR, APP] });
 	assert.equal(got.stdout(), `${aliases.aliasFiles([TAR, APP]).join('\n')}\n`);
 	assert.equal(got.proc.exitCode, 0);
 	assert.deepEqual(got.err, []);
@@ -172,7 +172,7 @@ test('names prints every file of the assets', () => {
 
 test('make writes the aliases and logs each base name', (t) => {
 	const dir = tmp(t, { [TAR]: 'bundle' });
-	const got = load('linux-release-aliases.cjs', { argv: ['make', dir, TAR] });
+	const got = load('linux/linux-release-aliases.cjs', { argv: ['make', dir, TAR] });
 	assert.deepEqual(got.log, [`[linux-aliases] ${OLD_TAR}`, `[linux-aliases] ${OLD_TAR}.sha256`]);
 	assert.equal(got.proc.exitCode, 0);
 	assert.deepEqual(got.err, []);
@@ -180,7 +180,7 @@ test('make writes the aliases and logs each base name', (t) => {
 
 test('an incomplete command prints the usage and returns 2', () => {
 	for (const argv of [[], ['names'], ['make'], ['make', '/x'], ['other', 'a', 'b']]) {
-		const got = load('linux-release-aliases.cjs', { argv });
+		const got = load('linux/linux-release-aliases.cjs', { argv });
 		assert.equal(got.proc.exitCode, 2, JSON.stringify(argv));
 		assert.equal(got.stdout(), '');
 		assert.deepEqual(got.err, [
@@ -190,7 +190,7 @@ test('an incomplete command prints the usage and returns 2', () => {
 });
 
 test('a failure is reported with exit code 1', () => {
-	const got = load('linux-release-aliases.cjs', { argv: ['names', 'nope'] });
+	const got = load('linux/linux-release-aliases.cjs', { argv: ['names', 'nope'] });
 	assert.equal(got.proc.exitCode, 1);
 	assert.deepEqual(got.err, ['[linux-aliases] ERROR: no former name is known for nope']);
 });

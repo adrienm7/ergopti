@@ -8,7 +8,7 @@
  * tools/diagnostics: every hs274_*_test.py suite and the two C++ tests that
  * need no vendor headers. The owned runtime build (ADR 011, TODO item 31) pins
  * the producer patch set and headers these tests cover, so they guard inputs
- * of tools/build/remap_runtime_source.py, not a finished investigation.
+ * of tools/build/remap-runtime/source/remap_runtime_source.py, not a finished investigation.
  *
  * ROOT CAUSE ENCODED:
  * Deleting the hs274-*.yml dispatch workflows left these tests run by no

@@ -65,11 +65,26 @@ const LEFT_OUT = [
 		'reads the inputs a preparation writes, which no lane starts'
 	],
 	['{ergoptia.macos}/tests/support/core/native_http_receiving_test.py', 'needs httpcore2'],
-	['{tools.build}/remap_runtime_idle_test.py', 'compiles the sources of Karabiner'],
-	['{tools.build}/remap_runtime_queue_test.py', 'compiles the sources of Karabiner'],
-	['{tools.build}/vhd_driver_resource_build_test.py', 'reads the driver sources it is given'],
-	['{tools.build}/vhd_driver_resource_callback_test.py', 'reads the driver sources it is given'],
-	['{tools.build}/vhd_driver_resource_custody_test.py', 'reads the driver sources it is given'],
+	[
+		'{tools.build}/remap-runtime/tests/remap_runtime_idle_test.py',
+		'compiles the sources of Karabiner'
+	],
+	[
+		'{tools.build}/remap-runtime/tests/remap_runtime_queue_test.py',
+		'compiles the sources of Karabiner'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_build_test.py',
+		'reads the driver sources it is given'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_callback_test.py',
+		'reads the driver sources it is given'
+	],
+	[
+		'{tools.build}/remap-runtime/virtual-device/tests/vhd_driver_resource_custody_test.py',
+		'reads the driver sources it is given'
+	],
 	[
 		'{tools}/diagnostics/macos/processes/tests/installed_cli_frontend_test.py',
 		'compiles sources given on a Mac'

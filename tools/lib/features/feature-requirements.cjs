@@ -47,7 +47,7 @@ const TABLE_PATH = repoPaths.abs('ergoptia.docs', 'design/feature-requirements.m
 const OS_OF_PLATFORM = Object.freeze({ hs: 'macos', linux: 'linux', ahk: 'windows' });
 const OS_ORDER = Object.freeze(['macos', 'linux', 'windows']);
 // A feature that declares no platforms at any level is on every driver, as in
-// tools/build/build-features-manifest.js.
+// tools/build/generators/build-features-manifest.js.
 const ALL_PLATFORMS = Object.freeze(['ahk', 'hs', 'linux']);
 
 const STATE_TABLE = 'REQUIREMENT_STATE_FEATURES';
@@ -62,7 +62,7 @@ const ID_PATTERN = /^[a-z][a-z0-9_]*$/;
 
 /**
  * Rewrites nested `[[features.a.b]]` blocks into one flat array, the same
- * preprocessing tools/build/build-features-manifest.js applies, so nested
+ * preprocessing tools/build/generators/build-features-manifest.js applies, so nested
  * arrays of tables do not attach to the previous entry.
  * @param {string} raw Manifest source.
  * @returns {object} Parsed manifest.

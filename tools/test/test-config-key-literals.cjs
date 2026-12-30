@@ -39,7 +39,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const Codegen = require('../codegen/settings/codegen-config-keys.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASELINE = 'tools/lint/baselines/config-key-literal-baseline.json';

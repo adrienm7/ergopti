@@ -53,7 +53,7 @@ reuses for its own file.
   `vendor/remap-runtime/manifest.json`, which pins `16.3.0-ergopti.6`, the
   hosted `runtime-artifact` job's digest, published under the prerelease
   `remap-runtime-v16.3.0-ergopti.6` and written by the `apply` command of
-  `tools/build/remap_runtime_publish.py`; `../adapters/runtime/artifact_fetch.lua`
+  `tools/build/remap-runtime/artifact/remap_runtime_publish.py`; `../adapters/runtime/artifact_fetch.lua`
   downloads and verifies it into
   `~/Library/Application Support/Ergoptia/RemapRuntime/` on the first
   admission and reuses it after. A missing runtime is offered once by itself:

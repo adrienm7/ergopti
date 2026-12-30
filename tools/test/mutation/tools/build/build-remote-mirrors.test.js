@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { fakeConsole, load } = require('./lib/load-source.cjs');
 const { fakeFs } = require('./lib/fake-tree.cjs');
 
-const NAME = 'build-remote-mirrors.cjs';
+const NAME = 'mounts/build-remote-mirrors.cjs';
 
 const MANIFEST = {
 	ids: { reg: 'new/reg', still: 'still' },
@@ -43,12 +43,12 @@ function mirrors({ manifest = MANIFEST, tracked = [], files = {}, main = false }
 		console,
 		modules: {
 			'node:fs': fs,
-			'../lib/repo-paths.cjs': {
+			'../../lib/repo-paths.cjs': {
 				REPO_ROOT: '/repo',
 				manifest,
 				resolveIds: (given) => given.ids
 			},
-			'../lib/host/git-paths.cjs': {
+			'../../lib/host/git-paths.cjs': {
 				gitPaths: (...args) => {
 					asked.push(args);
 					return tracked;

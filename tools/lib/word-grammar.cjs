@@ -21,7 +21,7 @@
 
 'use strict';
 
-const { fold, readCharset } = require('../build/build-dictionaries.cjs');
+const { fold, readCharset } = require('../build/generators/build-dictionaries.cjs');
 const { seeded } = require('./seeded-random.cjs');
 const { BREAK, START } = require('./word-context-inputs.cjs');
 

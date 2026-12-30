@@ -26,7 +26,7 @@ const products = require('#products');
 const { BRAND, CARDS, FOOTER, TITLE } = require('./content.cjs');
 const { escape } = require('./markup.cjs');
 const { SIZE } = require('./page.cjs');
-const { publicUrl } = require(paths.abs('tools.build', 'build-site-static.cjs'));
+const { publicUrl } = require(paths.abs('tools.build', 'site/build-site-static.cjs'));
 
 /**
  * The one picture: GitHub, the README and the site all show this file. GitHub

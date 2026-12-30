@@ -254,7 +254,7 @@ raises when two extensions supply one section.
 - `Critical`, the preview's rebuild check and other orders between threads cannot be
   shown by a test: they are listed with that reason.
 - Sources of the package are mounted into the driver: run
-  `node tools/build/build-module-mounts.cjs` after an edit. `matcher/*.ahk` changes also need the
+  `node tools/build/mounts/build-module-mounts.cjs` after an edit. `matcher/*.ahk` changes also need the
   receipts of `behaviors.json`, then `npm run gen`.
 - JS gates quote some functions of the menu word for word (`_HS_PersonalRows`,
   `_HS_RenderTree`, `_HS_TomlFileRow`, `_HS_LanguageSwitchRow`).

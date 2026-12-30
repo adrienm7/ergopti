@@ -20,7 +20,7 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { LAYOUTS, hash, shardOf, books, measuring } from './lib/count-tables.cjs';
 
 const { Exit, loadTool, memoryFs } = loader;
-const TOOL = 'import-count-tables.cjs';
+const TOOL = 'imports/import-count-tables.cjs';
 const EXPOSE = ['archiveOf', 'booksCounts', 'main', 'option'];
 const SOURCES = repoPaths.abs('corpus.common', 'count_table_sources.json');
 const REGISTER = repoPaths.abs('corpus.common', 'register.json');
@@ -207,7 +207,7 @@ function command({ tables, argv = [], sources = {}, files = {}, register = {}, .
 				...memory,
 				createReadStream: (file) => Readable.from([memory.store.get(file)])
 			},
-			'../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
+			'../../codegen/layouts/codegen-layout-analysis-data-js.cjs': {
 				ENGINE_PATH: '/engine.js',
 				COUNT_TABLE_FORMAT: 'f',
 				COUNT_TABLE_VERSION: 9,

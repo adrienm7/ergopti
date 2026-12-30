@@ -50,7 +50,7 @@ every pull request into them, and on manual dispatch:
    application must be left running. It also runs in every complete run, and on dev pushes
    that change the updater, the launcher or the bundle. The release build itself
    refuses an update key or a signing certificate other than the published ones
-   (`tools/build/macos-update-identity.json`).
+   (`tools/build/macos/release/macos-update-identity.json`).
 
 ```text
 Validate and plan ─┬─ macOS ─────────────────────┬─ Release

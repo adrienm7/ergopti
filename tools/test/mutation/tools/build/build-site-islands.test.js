@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'build-site-islands.cjs';
+const NAME = 'site/build-site-islands.cjs';
 const ALIASES = {
 	'@ergopti/hotstrings-web': '/repo/hotstrings_web/src/web/index.ts',
 	'#layouts-registry': '/repo/layouts.registry',
@@ -76,7 +76,7 @@ async function islands({ main = false, failure } = {}) {
 		main,
 		console,
 		process,
-		modules: { '../lib/repo-paths.cjs': fakeRepoPaths },
+		modules: { '../../lib/repo-paths.cjs': fakeRepoPaths },
 		importer: async (id) => {
 			imports.push(id);
 			return modules[id];

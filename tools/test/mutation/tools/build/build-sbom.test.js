@@ -19,7 +19,7 @@ import harness from './lib/linux-release-harness.cjs';
 
 const require = createRequire(import.meta.url);
 const { BUILD, ROOT, load, tmp } = harness;
-const sbom = require(path.join(BUILD, 'build-sbom.cjs'));
+const sbom = require(path.join(BUILD, 'release/build-sbom.cjs'));
 const repoPaths = require('#paths');
 const products = require('#products');
 
@@ -278,7 +278,7 @@ test('the sources are read below the given root', (t) => {
 function cli(argv, main = true) {
 	const writes = [];
 	const read = [];
-	const got = load('build-sbom.cjs', {
+	const got = load('release/build-sbom.cjs', {
 		argv,
 		main,
 		fakes: {

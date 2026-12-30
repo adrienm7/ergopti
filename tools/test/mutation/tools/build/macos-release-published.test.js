@@ -17,7 +17,9 @@ import test from 'node:test';
 import { defaults, ok, sha } from './lib/macos-publication.js';
 import { refuses, require, source, temporary } from './lib/macos-release.js';
 
-const { selectPublished, downloadPublished } = require(source('macos-release-publication.cjs'));
+const { selectPublished, downloadPublished } = require(
+	source('macos/release/macos-release-publication.cjs')
+);
 
 // ===== Published selection =====
 

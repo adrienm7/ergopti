@@ -19,7 +19,7 @@ import Analysis from '../../../../codegen/layouts/codegen-layout-analysis-data-j
 import { tarEntry } from './lib/archives.cjs';
 
 const { loadTool } = loader;
-const TOOL = 'import-count-tables.cjs';
+const TOOL = 'imports/import-count-tables.cjs';
 const { exports: Import } = loadTool(TOOL);
 const engine = Analysis.loadEngine();
 

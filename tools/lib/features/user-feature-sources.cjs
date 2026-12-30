@@ -20,7 +20,7 @@ const repoPaths = require('../repo-paths.cjs');
 const { fillCatalogue } = require('../product/products.cjs');
 const { loadModules } = require('../modules/modules.cjs');
 const { readPhoneSources } = require('./phone-network.cjs');
-const { loadFeatureModel } = require('../../build/build-features-manifest.js');
+const { loadFeatureModel } = require('../../build/generators/build-features-manifest.js');
 
 /** The driver of each computer system, as the features manifest names it. */
 const DRIVERS = Object.freeze({ windows: 'ahk', macos: 'hs', linux: 'linux' });

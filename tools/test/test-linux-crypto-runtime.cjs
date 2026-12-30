@@ -46,7 +46,7 @@ check('original identities/providers retained and Nix OpenSSL appears once', () 
 });
 // The .deb and the .rpm carry the AppImage's private runtime prefix, whose
 // libcrypto, openssl and sqlite3 answer instead of a host package
-// (tools/build/stage-linux-private-runtime.sh).
+// (tools/build/linux/stage-linux-private-runtime.sh).
 check('Debian takes libcrypto from its private runtime and preserves old requirements', () => {
 	const required = generator.requirements(data, 'deb');
 	for (const host of ['libssl3t64 | libssl3', 'libssl3t64', 'libssl3'])

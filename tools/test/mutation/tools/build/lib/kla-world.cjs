@@ -15,7 +15,7 @@ const paths = require('../../../../../lib/paths.cjs');
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 const { loadBuildTool, plain, tableFs } = require('./load-build-tool.cjs');
 
-const TOOL = 'import-kla-layouts.cjs';
+const TOOL = 'imports/import-kla-layouts.cjs';
 const DIR = path.join(path.sep, 'kla');
 const LIBRARY = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const CREDITS = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json');

@@ -34,8 +34,8 @@ function bash(file, args = []) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'native GNU install replay requires Linux');
-	bash(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
-	bash(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(path.join(ROOT, 'tools/build/linux/build-linux-driver.sh'));
+	bash(path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
 	const staging = path.join(BUILD, 'flatpak');
 	const payload = path.join(staging, 'payload');
 	const manifest = parse(fs.readFileSync(path.join(staging, 'fr.ergopti.Ergoptia.yml'), 'utf8'));
@@ -137,7 +137,7 @@ try {
 	try {
 		const absentAsset = spawnSync(
 			bashExecutable(),
-			[path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), '--skip-flatpak'],
+			[path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), '--skip-flatpak'],
 			{
 				cwd: ROOT,
 				env,
@@ -165,7 +165,7 @@ try {
 	for (const key of ['dev', 'ino', 'mode', 'uid', 'gid', 'nlink', 'size', 'mtimeNs']) {
 		assert.equal(restoredMetadata[key], originalMetadata[key], `original icon ${key} must survive`);
 	}
-	bash(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(path.join(ROOT, 'tools/build/linux/build-linux-flatpak.sh'), ['--skip-flatpak']);
 	console.log(
 		'PASS flatpak-real-canonical-icon staging=1 native-install=1 missing-source-refusals=2'
 	);

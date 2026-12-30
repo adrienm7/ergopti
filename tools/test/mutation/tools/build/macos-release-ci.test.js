@@ -19,7 +19,9 @@ import test from 'node:test';
 import { put, refuses, require, source, temporary } from './lib/macos-release.js';
 
 const { fakeTool } = require('./fake-native.cjs');
-const { createCIReceipt, installCIArchive } = require(source('macos-release-archives.cjs'));
+const { createCIReceipt, installCIArchive } = require(
+	source('macos/release/macos-release-archives.cjs')
+);
 
 const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 const defaults = () => ({

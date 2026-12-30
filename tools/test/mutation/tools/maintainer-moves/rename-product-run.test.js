@@ -39,7 +39,7 @@ const PRODUCTS = {
 
 const BASELINES = repoPaths.rel('tools.lint', 'baselines');
 const BASELINE = `${BASELINES}/product-name-literal-baseline.json`;
-const GEN = repoPaths.rel('tools.build', 'gen-all.cjs');
+const GEN = repoPaths.rel('tools.build', 'generators/gen-all.cjs');
 const RATCHET = repoPaths.rel('tools.test', 'test-product-name-literals.cjs');
 const OTHER_BASELINES = ratchet.BASELINES.filter((file) => file !== BASELINE);
 

@@ -55,8 +55,8 @@ function prepareLintFixture() {
 		'tools/lint/lint-conventions.js',
 		'tools/lint/hex-colours.cjs',
 		// The module mounts the lint leaves out.
-		path.relative(REPO_ROOT, require.resolve('../build/build-module-mounts.cjs')),
-		path.relative(REPO_ROOT, require.resolve('../build/build-module-roots.cjs')),
+		path.relative(REPO_ROOT, require.resolve('../build/mounts/build-module-mounts.cjs')),
+		path.relative(REPO_ROOT, require.resolve('../build/mounts/build-module-roots.cjs')),
 		// The hex-colour rule reads the keyviz bundle's path from its generator.
 		path.relative(REPO_ROOT, require.resolve('../codegen/layouts/codegen-keyviz-bundle.cjs')),
 		'tools/lib/paths.cjs',

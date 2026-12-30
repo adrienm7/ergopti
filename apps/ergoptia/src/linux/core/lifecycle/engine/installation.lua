@@ -17,7 +17,7 @@
 ---    its commit (source=checkout, no release version), so that tree is still
 ---    a local version, installed.
 --- 2. A build stamp is a build, wherever it runs from: the release packages and
----    bundles carry the stamp tools/build/write_build_stamp.sh writes.
+---    bundles carry the stamp tools/build/release/write_build_stamp.sh writes.
 --- 3. Anything else is a source run: an unstamped tree outside every install
 ---    layout, which is what a checkout is.
 --- ==============================================================================

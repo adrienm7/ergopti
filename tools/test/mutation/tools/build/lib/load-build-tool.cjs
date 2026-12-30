@@ -135,7 +135,7 @@ function loadBuildTool(name, options) {
 	});
 	let failure = null;
 	try {
-		run(module.exports, required, module, file, BUILD_DIR, fakeProcess, fakeConsole);
+		run(module.exports, required, module, file, path.dirname(file), fakeProcess, fakeConsole);
 	} catch (error) {
 		if (!options.argv) throw error;
 		failure = error;

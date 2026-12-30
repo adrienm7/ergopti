@@ -60,8 +60,8 @@ const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
-const { mountList } = require('../build/build-module-mounts.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { mountList } = require('../build/mounts/build-module-mounts.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const { applyChanges, refuseStaleChanges } = require('../lib/modules/package-changes.cjs');
 const { npmCli } = require('../ci/publishing/pack-package.cjs');
 const {
@@ -384,10 +384,10 @@ function regenerate() {
 	run(process.execPath, [
 		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
 	]);
-	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
+	run(process.execPath, [repoPaths.abs('tools.build', 'generators/gen-all.cjs')]);
 	npm('run', '-s', 'sync:agent-skills');
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
-	const registry = require.resolve('../build/generators.cjs');
+	const registry = require.resolve('../build/generators/generators.cjs');
 	const outputs = JSON.parse(run(process.execPath, ['-e', list, registry]));
 	return [...outputs, 'package-lock.json', '.claude/skills'];
 }

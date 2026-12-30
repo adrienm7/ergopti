@@ -19,7 +19,7 @@ const require = createRequire(import.meta.url);
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { tmpTree } = require('./lib/tmp-tree.cjs');
 
-const NAME = 'compact-lua-payload.cjs';
+const NAME = 'release/compact-lua-payload.cjs';
 const { compactLua, compactTree } = load(NAME).exports;
 
 /** A temporary tree of files, removed when the test ends. */

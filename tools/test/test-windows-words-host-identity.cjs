@@ -13,7 +13,7 @@
 
 'use strict';
 
-const { WORDS_SOURCE } = require('../build/build-lua-export-host.cjs');
+const { WORDS_SOURCE } = require('../build/linux/build-lua-export-host.cjs');
 const { checkLuaHost } = require('./lib/lua-host-identity.cjs');
 
 checkLuaHost({

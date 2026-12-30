@@ -1393,8 +1393,8 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 	const generatorControls = [
 		[
 			'withdraw actual import',
-			"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';",
-			"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';"
+			"menu/codegen-startup-tray.cjs';",
+			"menu/another-startup-tray.cjs';"
 		],
 		[
 			'dead generator statement',

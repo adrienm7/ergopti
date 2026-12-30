@@ -29,7 +29,7 @@ function run(only) {
 		}),
 		[repoPaths.abs('corpus.common', 'register.json')]: JSON.stringify({ files: {} })
 	});
-	const tool = load('import-corpus-texts.cjs', {
+	const tool = load('imports/import-corpus-texts.cjs', {
 		main: true,
 		argv: ['node', 'tool', '--only', only],
 		modules: { 'node:fs': fs }

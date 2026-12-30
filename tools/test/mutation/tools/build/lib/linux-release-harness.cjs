@@ -67,7 +67,7 @@ function load(name, { argv = [], fakes = {}, main = true, env = process.env } = 
 		error: (...parts) => err.push(parts.join(' ')),
 		warn: (...parts) => err.push(parts.join(' '))
 	};
-	wrapper(module.exports, required, module, file, BUILD, proc, capture);
+	wrapper(module.exports, required, module, file, path.dirname(file), proc, capture);
 	return {
 		exports: module.exports,
 		proc,

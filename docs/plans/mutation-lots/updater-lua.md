@@ -95,7 +95,7 @@ Nobody tried these:
 - Run git, node, npm and luajit as the unprivileged test user: root breaks git
   ownership and some tests.
 - Package sources are mounted into the drivers: after editing one, run
-  `node tools/build/build-module-mounts.cjs`, never edit the mount.
+  `node tools/build/mounts/build-module-mounts.cjs`, never edit the mount.
 - Linux updater tests are registered in
   `apps/ergoptia/src/linux/tests/manifests/updater.lua`.
 - Measure in a second worktree: the tool reads the checkout while it runs, so a test

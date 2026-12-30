@@ -23,7 +23,7 @@ const { stringify } = require('smol-toml');
 
 const repoPaths = require('../../../../../lib/repo-paths.cjs');
 
-const SCRIPT = repoPaths.abs('tools.build', 'build-word-context.cjs');
+const SCRIPT = repoPaths.abs('tools.build', 'generators/build-word-context.cjs');
 const languagesFile = (name) => repoPaths.abs('dictionary.package', `catalog/languages/${name}`);
 
 /** The files the builder reads at fixed places, and the name each has in a world. */

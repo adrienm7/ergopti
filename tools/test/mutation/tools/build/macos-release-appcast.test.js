@@ -17,7 +17,9 @@ import test from 'node:test';
 
 import { APP, cli, put, refuses, require, ROOT, source, temporary } from './lib/macos-release.js';
 
-const { generateAppcast, signArchives } = require(source('macos-release-publication.cjs'));
+const { generateAppcast, signArchives } = require(
+	source('macos/release/macos-release-publication.cjs')
+);
 
 const SIG = `${'A'.repeat(86)}==`;
 const fragmentText = (size) => `sparkle:edSignature="${SIG}" length="${size}"\n`;
@@ -237,7 +239,8 @@ const fake = `
 			? 'sparkle:edSignature="${SIG}" length="' + fs.statSync(args[2]).size + '"\\n' : '');
 	};`;
 
-const run = (t, args, env) => cli(t, 'macos-release-publication.cjs', args, { preload: fake, env });
+const run = (t, args, env) =>
+	cli(t, 'macos/release/macos-release-publication.cjs', args, { preload: fake, env });
 
 test('sign, validate, preferred and appcast print their results', (t) => {
 	const directory = temporary(t);

@@ -20,7 +20,7 @@ const repoPaths = require('#paths');
 const { ExitError, fakeConsole, fakeProcess, load } = require('./lib/load-source.cjs');
 const { fakeFs } = require('./lib/fake-tree.cjs');
 
-const NAME = 'build-lua-export-host.cjs';
+const NAME = 'linux/build-lua-export-host.cjs';
 const NATIVE = `/repo/${repoPaths.rel('ergoptia.windows')}/platform/script_native`;
 const HOST_C = `${NATIVE}/ergopti_lua_export.c`;
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -94,7 +94,7 @@ function host(over = {}) {
 			modules: {
 				'node:fs': fs,
 				'node:child_process': { spawnSync: spawn },
-				'../lib/paths.cjs': { REPO_ROOT: '/repo', shared: () => '/repo/shared' }
+				'../../lib/paths.cjs': { REPO_ROOT: '/repo', shared: () => '/repo/shared' }
 			}
 		});
 	return { attempt, fs, calls, console, process };

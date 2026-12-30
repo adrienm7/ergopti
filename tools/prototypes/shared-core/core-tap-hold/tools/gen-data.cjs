@@ -29,7 +29,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
-const { collect } = require(repoPaths.abs('tools.build', 'gen-tap-hold-web-data.cjs'));
+const { collect } = require(repoPaths.abs('tools.build', 'site/gen-tap-hold-web-data.cjs'));
 
 const OUT = path.join(__dirname, '..', 'src', 'keys', 'tap_hold_data.rs');
 /** The roles of the hold picker, as the core's `Role` names them. */

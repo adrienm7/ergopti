@@ -29,7 +29,7 @@ jobs:
       - name: Build the native helper and record its identity
         run: |
           set -euo pipefail
-          bash tools/build/build_macos_app.sh --native-helper-only
+          bash tools/build/macos/build_macos_app.sh --native-helper-only
           python3 tools/diagnostics/macos/launch/macos_native_helper.py \
             build/macos-native-helper/*.app build/macos-native-helper/native-helper.json
       - name: Acquire the pinned official Hammerspoon runtime

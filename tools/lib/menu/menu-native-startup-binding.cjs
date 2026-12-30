@@ -232,8 +232,8 @@ function generatorHook(source) {
 	if (
 		!one("import { parse as parseToml } from 'smol-toml';") ||
 		!one("import { readFileSync, writeFileSync } from 'fs';") ||
-		!one(`import sharedPaths from '../${'lib/paths.cjs'}';`) ||
-		!one(`import startupProjection from '../${'lib/menu/codegen-startup-tray.cjs'}';`) ||
+		!one(`import sharedPaths from '../../${'lib/paths.cjs'}';`) ||
+		!one(`import startupProjection from '../../${'lib/menu/codegen-startup-tray.cjs'}';`) ||
 		!one('const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;') ||
 		!one('const MANIFEST_PATH = shared(FEATURES_MANIFEST_REL);') ||
 		!one('const MENU_SOURCE_PATH = shared(MENU_SOURCE_REL);') ||
@@ -512,7 +512,7 @@ function startupInputs(repositoryRoot, manifest) {
 		),
 		generated: readShared('menu/data/startup_tray_projection.ahk'),
 		generator: fs.readFileSync(
-			path.join(repositoryRoot, 'tools', 'build', 'build-menu-manifest.js'),
+			path.join(repositoryRoot, 'tools', 'build', 'generators/build-menu-manifest.js'),
 			'utf8'
 		)
 	};

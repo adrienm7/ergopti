@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
-const { allOutputs } = require('../build/generators.cjs');
+const { allOutputs } = require('../build/generators/generators.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { convertSheet, convert, ROOT_PX } = require('../dev/site/css-px-to-rem.cjs');
 

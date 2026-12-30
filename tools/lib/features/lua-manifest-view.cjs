@@ -16,7 +16,7 @@
 
 'use strict';
 
-const Generator = require('../../build/build-features-manifest.js');
+const Generator = require('../../build/generators/build-features-manifest.js');
 
 // Driver directory under apps/ergoptia -> platform key of the manifest.
 const PLATFORMS = { macos: 'hs', linux: 'linux' };

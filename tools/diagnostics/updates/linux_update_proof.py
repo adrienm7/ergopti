@@ -64,7 +64,7 @@ LOG_LINES = 60
 
 def linux_archives(package_name):
     """Return the names a release publishes its Linux package under, the current one first."""
-    aliases = repo_root() / rel("tools.build", "linux-release-aliases.cjs")
+    aliases = repo_root() / rel("tools.build", "linux/linux-release-aliases.cjs")
     return (package_name, command("node", str(aliases), "names", package_name).split()[0])
 
 
@@ -94,7 +94,7 @@ def make_offered_package(package, directory):
     shutil.rmtree(tree)
     digest = hashlib.sha256(offered.read_bytes()).hexdigest()
     (directory / f"{package.name}.sha256").write_text(f"{digest}  {package.name}\n")
-    aliases = repo_root() / rel("tools.build", "linux-release-aliases.cjs")
+    aliases = repo_root() / rel("tools.build", "linux/linux-release-aliases.cjs")
     command("node", str(aliases), "make", str(directory), package.name)
 
 

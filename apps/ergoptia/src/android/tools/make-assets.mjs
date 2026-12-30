@@ -35,7 +35,9 @@ const ASSETS = path.join(OUT, 'assets');
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 
-const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
+const { default: ranking } = await import(
+	repoPaths.abs('tools.build', 'site/site-library-ranking.cjs')
+);
 const { default: brailleWords } = await import(
 	repoPaths.abs('tools.codegen', 'touch-keyboard', 'braille-words.cjs')
 );

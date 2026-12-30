@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 const { BUILD, load, tmp } = harness;
 const require = createRequire(import.meta.url);
 
-const rpm = require(path.join(BUILD, 'publish-linux-rpm.cjs'));
+const rpm = require(path.join(BUILD, 'linux/publish-linux-rpm.cjs'));
 
 const SLUG = products.name('app', 'slug');
 const EXPECTED = { name: SLUG, version: '1.2.3', arch: 'x86_64' };
@@ -154,7 +154,7 @@ test('a native node that is not a package or directory is refused', (t) => {
 
 test('the packages are read in name order', (t) => {
 	const w = world(t, { 'b.rpm': 'debuginfo', 'a.rpm': 'main', 'c.rpm': 'debugsource' });
-	const loaded = load('publish-linux-rpm.cjs', {
+	const loaded = load('linux/publish-linux-rpm.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -234,7 +234,7 @@ function failingLink(w, overrides = () => ({})) {
 	const refusal = new Error('link refused');
 	const directory = path.join(w.publishedRoot, 'x86_64');
 	const copies = [];
-	const loaded = load('publish-linux-rpm.cjs', {
+	const loaded = load('linux/publish-linux-rpm.cjs', {
 		main: false,
 		fakes: {
 			'node:fs': {
@@ -305,7 +305,7 @@ test('a directory holding a foreign entry is not removed', (t) => {
 /** Loads the script with a fake rpm. */
 function withRpm(query, options = {}) {
 	const calls = [];
-	const got = load('publish-linux-rpm.cjs', {
+	const got = load('linux/publish-linux-rpm.cjs', {
 		main: false,
 		...options,
 		fakes: {
@@ -384,18 +384,18 @@ test('the command refuses a wrong argument count and reports failures', () => {
 		['a', 'b', 'c', 'd'],
 		['a', 'b', 'c', 'd', 'e', 'f']
 	]) {
-		const got = load('publish-linux-rpm.cjs', { argv });
+		const got = load('linux/publish-linux-rpm.cjs', { argv });
 		assert.deepEqual(got.err, [usage]);
 		assert.equal(got.proc.exitCode, 1);
 		assert.equal(got.stdout(), '');
 	}
-	const failed = load('publish-linux-rpm.cjs', { argv: ['a', 'b', 'n', '', 'x'] });
+	const failed = load('linux/publish-linux-rpm.cjs', { argv: ['a', 'b', 'n', '', 'x'] });
 	assert.deepEqual(failed.err, ['[rpm-publish] ERROR: RPM identity has an invalid version']);
 	assert.equal(failed.proc.exitCode, 1);
 });
 
 test('requiring the module runs no command', () => {
-	const got = load('publish-linux-rpm.cjs', { main: false });
+	const got = load('linux/publish-linux-rpm.cjs', { main: false });
 	assert.deepEqual(got.err, []);
 	assert.equal(got.proc.exitCode, undefined);
 });

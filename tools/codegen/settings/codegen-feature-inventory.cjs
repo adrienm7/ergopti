@@ -19,7 +19,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const { derived } = require('../../lib/host/derived-cache.cjs');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 const toml = require('smol-toml');
-const { loadFeatureModel } = require('../../build/build-features-manifest.js');
+const { loadFeatureModel } = require('../../build/generators/build-features-manifest.js');
 const { loadBehaviors } = require('../../lib/features/behavior-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');

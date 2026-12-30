@@ -59,7 +59,7 @@ const BODIES = {
 	[`${repoPath('{tools.lib}')}/host/git-paths.cjs`]: 'exports.gitPaths = () => [...F.tracked];\n',
 	[`${repoPath('{tools.test}')}/lib/js-feature-inventory.cjs`]:
 		'exports.loadInventory = () => ({ checks: F.checks });\n',
-	[`${repoPath('{tools.build}')}/build-features-manifest.js`]:
+	[`${repoPath('{tools.build}')}/generators/build-features-manifest.js`]:
 		'exports.loadFeatureModel = () => F.featureModel;\n',
 	[`${repoPath('{tools.codegen}')}/settings/codegen-feature-inventory.cjs`]:
 		'exports.readSources = () => [F.inventory, "rest"];\n' +

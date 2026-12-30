@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const { fakeConsole, load } = require('./lib/load-source.cjs');
 const { tmpTree } = require('./lib/tmp-tree.cjs');
 
-const NAME = 'build-module-mounts.cjs';
+const NAME = 'mounts/build-module-mounts.cjs';
 
 /** A temporary tree of files, removed when the test ends. */
 const tree = (t, files) => tmpTree(t, 'mounts-', files);
@@ -52,7 +52,7 @@ function mounts({ root = '/nowhere', manifest = { ids: {} }, git = noGit, main =
 					return git(...args);
 				}
 			},
-			'../lib/repo-paths.cjs': {
+			'../../lib/repo-paths.cjs': {
 				REPO_ROOT: root,
 				manifest,
 				resolveIds: (given) => given.ids
@@ -299,7 +299,7 @@ test('the command line runs the sources pass, loading alone runs none', (t) => {
 
 test('the second script runs the generated pass', () => {
 	const passes = [];
-	load('build-generated-mounts.cjs', {
+	load('mounts/build-generated-mounts.cjs', {
 		modules: { './build-module-mounts.cjs': { runPass: (pass) => passes.push(pass) } }
 	});
 	assert.deepEqual(passes, ['generated']);

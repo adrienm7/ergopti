@@ -12,7 +12,7 @@
 ; 1. Read only: the layout manager's « Install for all users » installs it
 ;    (layouts/ui/layout_manager/init.ahk, through the composer's elevated
 ;    registration); the stand-alone package the release publishes
-;    (release_asset, tools/build/build_windows_keyboard_layout.ps1) installs the
+;    (release_asset, tools/build/windows/build_windows_keyboard_layout.ps1) installs the
 ;    same DLL, and either install reads as installed here.
 ; 2. Fail fast: an unreadable or malformed description throws, and the caller
 ;    logs it.

@@ -74,7 +74,7 @@ disagree.
 Done on branch `restructure-final` (commit « resolve mounted Lua modules to
 their package files »):
 
-- **Table.** `tools/build/build-module-roots.cjs` turns the mounts below
+- **Table.** `tools/build/mounts/build-module-roots.cjs` turns the mounts below
   the shared, macOS and Linux trees (210 of them) into
   `{ergoptia.shared}/_generated/module_roots_data.lua`. Each entry is a
   path below its root, a kind (file or folder) and its ordered sources,
@@ -117,8 +117,8 @@ Each package's `src/{common,<os>}`, `catalog` and `_generated` folders are
 added at their repository-relative paths, as the layout registry already
 is:
 
-- Windows: the `include` list of `tools/build/windows_bundle_manifest.json`;
-- macOS: the `external` list of `tools/build/macos-bundle-manifest.json`;
+- Windows: the `include` list of `tools/build/windows/windows_bundle_manifest.json`;
+- macOS: the `external` list of `tools/build/macos/macos-bundle-manifest.json`;
 - Linux: the `copy_tree` lines of `build-linux-driver.sh`, below `linux/`,
   because the 1.x updaters accept no other top-level folder (section 5).
 

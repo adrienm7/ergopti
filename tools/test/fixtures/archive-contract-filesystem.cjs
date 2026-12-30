@@ -323,12 +323,9 @@ function loadArchiveProducer(
 				}
 			};
 		if (
-			[
-				'node:path',
-				'node:crypto',
-				'../lib/paths.cjs',
-				'../lib/host/owned-descriptor-read.cjs'
-			].includes(name)
+			['node:path', 'node:crypto', 'paths.cjs', 'owned-descriptor-read.cjs'].includes(
+				path.basename(name)
+			)
 		)
 			return resolve(name);
 		throw new Error('Unowned archive fixture dependency: ' + name);
@@ -361,11 +358,11 @@ function loadPublicationProducer(filename, filesystem) {
 			[
 				'node:path',
 				'node:crypto',
-				'../lib/paths.cjs',
-				'../lib/product/identifiers.cjs',
-				'../lib/host/owned-descriptor-read.cjs',
-				'./release-minimum-system.cjs'
-			].includes(name)
+				'paths.cjs',
+				'identifiers.cjs',
+				'owned-descriptor-read.cjs',
+				'release-minimum-system.cjs'
+			].includes(path.basename(name))
 		)
 			return resolve(name);
 		throw new Error('Unowned publication fixture dependency: ' + name);

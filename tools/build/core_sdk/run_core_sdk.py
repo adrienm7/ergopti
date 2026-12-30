@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import sys
 
-RECEIVER_SHA = "4ad4e551db3ac242f79df6a852666ed9999f8fe38e875f402cf03c24705e5b08"
+RECEIVER_SHA = "7ef8c604de424a1bb87553b38aea55ee03b5d49d9721c541ff18a3cbff8e6e72"
 _path = Path(__file__).resolve().with_name("receive_core_sdk.py")
 _before = _path.lstat()
 _data = _path.read_bytes()

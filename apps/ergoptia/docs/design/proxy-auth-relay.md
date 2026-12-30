@@ -194,7 +194,7 @@ that one child. So the relay is the daemon's sibling, under the same owner.
 
 ## Packaging
 
-`tools/build/build-proxy-relay.sh` is the one builder: offline, cgo required,
+`tools/build/release/build-proxy-relay.sh` is the one builder: offline, cgo required,
 no-replace output, a smoke run of the host slice. CI installs the repository's
 one Go pin (`managed_ollama_runtime.json` `go_version`) or the module's
 `go.mod` floor through `actions/setup-go`.
@@ -205,7 +205,7 @@ one Go pin (`managed_ollama_runtime.json` `go_version`) or the module's
   `libc.so.6` (`check-elf-glibc-ceiling.cjs`). The Flatpak never takes a
   host-built ELF: it rebuilds the relay from the shipped Go sources with the
   SDK's `org.freedesktop.Sdk.Extension.golang`.
-- Windows: `tools/build/build_windows_proxy_relay.ps1` builds the amd64 binary with
+- Windows: `tools/build/windows/build_windows_proxy_relay.ps1` builds the amd64 binary with
   the Go pin, without cgo, and publishes it with its manifest into `windows/vendor`,
   committed like the PAC worker. The owner passes the manifest's digest and the
   launcher refuses another image. Nested vendor binaries ship unsigned for now.

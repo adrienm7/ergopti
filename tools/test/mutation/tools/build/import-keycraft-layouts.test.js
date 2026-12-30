@@ -17,7 +17,7 @@ import loader from './lib/tool-loader.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { loadTool, memoryFs } = loader;
-const TOOL = 'import-keycraft-layouts.cjs';
+const TOOL = 'imports/import-keycraft-layouts.cjs';
 const OUT = repoPaths.abs('analyzer', 'catalog', 'common', 'keycraft_reference.json');
 const DIR = path.resolve('/keycraft');
 const FOLDER = path.join(DIR, 'data', 'layouts');
@@ -176,7 +176,7 @@ test('the command writes the document, and only as the command', () => {
 
 test('the command needs a checkout holding data/layouts', () => {
 	const usage = {
-		message: `usage: node ${repoPaths.rel('tools.build', 'import-keycraft-layouts.cjs')} <checkout of rbscholtus/keycraft>`
+		message: `usage: node ${repoPaths.rel('tools.build', 'imports/import-keycraft-layouts.cjs')} <checkout of rbscholtus/keycraft>`
 	};
 	for (const argv of [[], [DIR]]) {
 		const memory = memoryFs({ [path.join(DIR, 'LICENSE')]: 'x' });

@@ -11,7 +11,7 @@
 --- 1. The release build stamps it. The version used to be a "3.0.0" literal that
 ---    no build rewrote, while releases are published as X.Y.Z-dev.N and X.Y.Z:
 ---    every installed driver showed a version that never existed, and the
----    updater compared releases against it. tools/build/write_build_stamp.sh now
+---    updater compared releases against it. tools/build/release/write_build_stamp.sh now
 ---    writes `version=` next to `commit=` in the shared tree's build stamp,
 ---    from the version the workflow's release job resolved.
 --- 2. A source run has no stamp and reports M.LOCAL, the token the macOS driver

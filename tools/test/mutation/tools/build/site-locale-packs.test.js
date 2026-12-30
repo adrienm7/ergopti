@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'site-locale-packs.cjs';
+const NAME = 'site/site-locale-packs.cjs';
 const UI = '/repo/shared/ui';
 const LOCALES = '/repo/shared/core/i18n/data/locales';
 const PAGES = ['ergotype', 'layout_analysis', 'layout_editor', 'layout_optimizer', 'layout_try'];
@@ -83,8 +83,8 @@ function packs(files = {}) {
 	const loaded = load(NAME, {
 		modules: {
 			'node:fs': fs,
-			'../lib/paths.cjs': fakePaths,
-			'../lib/product/products.cjs': {
+			'../../lib/paths.cjs': fakePaths,
+			'../../lib/product/products.cjs': {
 				fillCatalogue: (all) =>
 					Object.fromEntries(Object.entries(all).map(([k, v]) => [k, `${v}!`]))
 			}

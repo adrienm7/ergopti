@@ -19,7 +19,7 @@ import test from 'node:test';
 import { APP, cli, put, require, source, temporary } from './lib/macos-release.js';
 
 const { fakeTool } = require('./fake-native.cjs');
-const { createCIReceipt } = require(source('macos-release-archives.cjs'));
+const { createCIReceipt } = require(source('macos/release/macos-release-archives.cjs'));
 
 const sha = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
@@ -45,7 +45,8 @@ const fake = `
 			? real(executable, args, options)
 			: { status: 0, ...fakeTool(executable, args) };`;
 
-const run = (t, args, cwd) => cli(t, 'macos-release-archives.cjs', args, { preload: fake, cwd });
+const run = (t, args, cwd) =>
+	cli(t, 'macos/release/macos-release-archives.cjs', args, { preload: fake, cwd });
 
 /** A bundle under the repository's declared name, with a launcher plist. */
 function released(t, body = '') {

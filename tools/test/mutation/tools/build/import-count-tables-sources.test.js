@@ -18,7 +18,7 @@ import Analysis from '../../../../codegen/layouts/codegen-layout-analysis-data-j
 import { tarEntry, zipOf } from './lib/archives.cjs';
 
 const { loadTool, memoryFs } = loader;
-const TOOL = 'import-count-tables.cjs';
+const TOOL = 'imports/import-count-tables.cjs';
 const { exports: Import, out } = loadTool(TOOL);
 const engine = Analysis.loadEngine();
 const plain = (value) => JSON.parse(JSON.stringify(value));

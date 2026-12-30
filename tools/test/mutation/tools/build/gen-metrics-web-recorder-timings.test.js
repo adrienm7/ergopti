@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { load } = require('./lib/load-source.cjs');
 const { fakeFs, fakePaths, fakeRepoPaths } = require('./lib/fake-tree.cjs');
 
-const NAME = 'gen-metrics-web-recorder-timings.cjs';
+const NAME = 'site/gen-metrics-web-recorder-timings.cjs';
 const SOURCE = '/repo/shared/core/timing/data/constants.toml';
 const DIR = '/repo/metrics/_generated/web';
 const OUT = `${DIR}/recorder_timings.js`;
@@ -82,7 +82,7 @@ function generator({ wpm = `/**\n * Notes.\n */\n${WPM_CODE}\n`, ...options } = 
 	const fs = fakeFs({ [SOURCE]: toml(VALUES), [WPM_SOURCE]: wpm });
 	const loaded = load(NAME, {
 		...options,
-		modules: { fs, '../lib/repo-paths.cjs': fakeRepoPaths, '../lib/paths.cjs': fakePaths }
+		modules: { fs, '../../lib/repo-paths.cjs': fakeRepoPaths, '../../lib/paths.cjs': fakePaths }
 	});
 	return { ...loaded, fs, api: loaded.exports };
 }

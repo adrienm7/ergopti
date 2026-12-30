@@ -426,7 +426,9 @@ check('Git index observation does not refresh original locks', () => {
 		source.includes("worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py')")
 	);
 	assert.ok(
-		source.includes("owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py')")
+		/owner: path\.join\(\s*snapshot,\s*'tools\/build\/linux\/network-runtime\/stage-linux-network-runtime\.py'\s*\)/.test(
+			source
+		)
 	);
 	assert.ok(source.includes("LUA_INIT: '@' + path.join(snapshot, PROBE)"));
 	assert.ok(source.includes("const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py'"));
@@ -926,7 +928,7 @@ async function inventoryPhaseControls() {
 	const inputs = [
 		'tools/test/run-linux-nix-git-inventory.py',
 		'tools/test/run-linux-managed-http-phase.py',
-		'tools/build/stage-linux-network-runtime.py',
+		'tools/build/linux/network-runtime/stage-linux-network-runtime.py',
 		'tools/lib/host/git_bash.py',
 		'tools/__init__.py'
 	];

@@ -38,7 +38,7 @@ $WindowsRoot = Join-Path $Repository 'apps/ergoptia/src/windows'
 $Probe = Join-Path $WindowsRoot 'tests/hardware/group7_send_receiving.ahk'
 $Dll = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.dll'
 $Manifest = Join-Path $WindowsRoot 'vendor/ergopti_nav_owner.manifest.json'
-$Builder = Join-Path $Repository 'tools/build/build_windows_nav_owner.ps1'
+$Builder = Join-Path $Repository 'tools/build/windows/build_windows_nav_owner.ps1'
 $Reader = Join-Path $PSScriptRoot 'windows_group7_receipt.cjs'
 $Node = (Get-Command node -ErrorAction Stop).Source
 [IO.Directory]::CreateDirectory($OutputDirectory) | Out-Null

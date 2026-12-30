@@ -108,16 +108,18 @@ try {
 		fs.readFileSync(path.join(privateRoot, Codegen.AHK_OUTPUT), 'utf8').startsWith('﻿; '),
 		'the AutoHotkey output keeps its UTF-8 BOM'
 	);
-	const { GENERATORS } = require('../build/generators.cjs');
+	const { GENERATORS } = require('../build/generators/generators.cjs');
 	const entry = GENERATORS.find((g) => g.script === 'codegen/settings/codegen-config-keys.cjs');
-	assert.ok(entry, 'codegen-config-keys.cjs is not in tools/build/generators.cjs');
+	assert.ok(entry, 'codegen-config-keys.cjs is not in tools/build/generators/generators.cjs');
 	assert.deepEqual(entry.outputs, [
 		Codegen.LUA_OUTPUT,
 		Codegen.JS_OUTPUT,
 		Codegen.CJS_OUTPUT,
 		Codegen.AHK_OUTPUT
 	]);
-	const menuBuild = GENERATORS.findIndex((g) => g.script === 'build/build-menu-manifest.js');
+	const menuBuild = GENERATORS.findIndex(
+		(g) => g.script === 'build/generators/build-menu-manifest.js'
+	);
 	assert.ok(
 		GENERATORS.indexOf(entry) > menuBuild,
 		'the constants are read from menu_manifest.json, so they must be generated after it'

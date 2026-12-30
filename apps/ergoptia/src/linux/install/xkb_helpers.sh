@@ -6,7 +6,7 @@
 # installer with the two modules it imports. The daemon looks for them below
 # the driver root (layouts/engine/registry/registry.lua converter_data_path and
 # installer_path). The release tarball and every package already carry them
-# below linux/ (tools/build/build-linux-driver.sh stages them with this file);
+# below linux/ (tools/build/linux/build-linux-driver.sh stages them with this file);
 # a source checkout keeps them in three folders the paths manifest names
 # (ergopti.linux, ergopti.linux.xkb_generation, ergopti.linux.xkb_installation,
 # read from the checkout's generated paths.env), outside the copied driver tree,
