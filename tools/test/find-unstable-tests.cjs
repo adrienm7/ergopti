@@ -28,6 +28,7 @@ const path = require('node:path');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = REPO_ROOT;
@@ -162,7 +163,7 @@ function findingsOf(source, language) {
 	const findings = [];
 	lines.forEach((line, index) => {
 		if (COMMENT[language].test(line)) return;
-		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1] || '')) return;
+		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1])) return;
 		for (const [shape, rule] of Object.entries(SHAPES))
 			if (rule[language]?.(line, lines.slice(index + 1, index + 1 + RECEIPT_LINES)))
 				findings.push({ shape, line: index + 1, text: line.trim() });
@@ -205,22 +206,19 @@ function scan() {
 
 /** The files this branch changed, or null when it has no known base. */
 function changedFiles() {
-	const git = (...args) =>
-		spawnSync('git', args, {
-			maxBuffer: 64 * 1024 * 1024,
-			cwd: ROOT,
-			encoding: 'utf8',
-			env: isolatedGitEnv()
-		});
-	const base = git('merge-base', 'origin/dev', 'HEAD');
+	const env = isolatedGitEnv();
+	const base = spawnSync('git', ['merge-base', 'origin/dev', 'HEAD'], {
+		cwd: ROOT,
+		encoding: 'utf8',
+		env
+	});
 	if (base.status !== 0) return null;
-	const changed = git('diff', '--name-only', base.stdout.trim());
-	return new Set(changed.stdout.split('\n').filter(Boolean));
+	return new Set(gitPaths(ROOT, ['diff', '--name-only', '-z', base.stdout.trim()], { env }));
 }
 
 /** Prints the findings of one shape. */
 function list(findings, listed) {
-	if (!SHAPES[listed])
+	if (!Object.hasOwn(SHAPES, listed))
 		throw new Error(`unknown shape ${listed}: ${Object.keys(SHAPES).join(', ')}`);
 	for (const finding of findings.filter(({ shape }) => shape === listed))
 		console.log(`${finding.file}:${finding.line}: ${finding.text.slice(0, 160)}`);
@@ -259,7 +257,7 @@ function main(argv) {
 	const counts = Object.fromEntries(
 		shapes.map((shape) => [shape, findings.filter((finding) => finding.shape === shape).length])
 	);
-	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+	const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE)) : {};
 	const risen = shapes.filter((shape) => counts[shape] > (baseline[shape] ?? 0));
 	const fallen = shapes.filter((shape) => counts[shape] < (baseline[shape] ?? 0));
 	console.log(`Unstable test shapes in ${files} files: ${JSON.stringify(counts)}`);
@@ -275,6 +273,6 @@ function main(argv) {
 	return risen.length + fallen.length > 0 ? 1 : 0;
 }
 
-module.exports = { SHAPES, countsIn, findingsOf };
+module.exports = { SHAPES, countsIn, findingsOf, main };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
