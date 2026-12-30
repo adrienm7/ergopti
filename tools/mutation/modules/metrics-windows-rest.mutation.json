@@ -54,13 +54,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
-			"source": "throw OSError(0, -1, \"PBKDF2 refused\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
 			"source": "Out := \"\", Acc := 0, Bits := 0",
 			"original": "0",
 			"replacement": "1",
@@ -124,13 +117,6 @@
 			"original": "4",
 			"replacement": "5",
 			"reason": "the text is exactly 36 characters long, so nothing follows the check group"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
-			"source": "throw OSError(0, -1, \"AES refused\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
@@ -448,13 +434,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/transfer/transfer.ahk",
-			"source": "throw OSError(A_LastError, -1, \"short write\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/transfer.ahk",
 			"source": "try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), TimingsGet(\"limits\", \"transfer_header_bytes\")), true)",
 			"original": "true",
 			"replacement": "false",
@@ -498,13 +477,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
-			"source": "Files := [[KL_VAULT_FilePath, Current, -1]]",
-			"original": "1",
-			"replacement": "2",
-			"reason": "any negative count means the whole file"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
 			"source": "Hotstrings := RTrim(ConfigDir, \"\\/\") . \"\\hotstrings\"",
 			"original": "\"\\/\"",
 			"replacement": "\"\"",
@@ -540,13 +512,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/adapters/transfer_files.ahk",
-			"source": "throw OSError(A_LastError, -1, \"short write\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
-		},
-		{
-			"file": "{metrics}/src/windows/adapters/transfer_files.ahk",
 			"source": "KL_TransferFiles_Copy(Source, Destination, Count := -1) {",
 			"original": "1",
 			"replacement": "2",
@@ -558,13 +523,6 @@
 			"original": "\"UTF-8-RAW\"",
 			"replacement": "\"\"",
 			"reason": "only raw bytes are written"
-		},
-		{
-			"file": "{metrics}/src/windows/adapters/transfer_files.ahk",
-			"source": "throw OSError(A_LastError, -1, \"'\" . Destination . \"' could not be replaced\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/capture/password.ahk",
@@ -4258,13 +4216,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/transfer/transfer.ahk",
-			"source": "throw OSError(A_LastError, -1, \"short write\")",
-			"original": "-",
-			"replacement": "",
-			"reason": "the second argument of the error only names the call in its stack text; no caller reads it"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/transfer/transfer.ahk",
 			"source": "KL_Transfer_Export(MetricsDir, Path, &Reason := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -6744,6 +6695,278 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "the start value of an answer a caller may leave out: each path that returns nothing writes the reason first, and no caller reads it otherwise"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault_keeper.ahk",
+			"source": "KL_VaultKeeper_Create(&Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "KL_Vault_Create writes the reason before any read of it, on each way out that is a refusal; after a success nobody reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Data := Buffer(36, 0)",
+			"original": "36",
+			"replacement": "37",
+			"occurrence": 1,
+			"reason": "one byte more than Windows writes, and nobody reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Data := Buffer(36, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "read only after Windows filled it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "32",
+			"replacement": "33",
+			"occurrence": 1,
+			"reason": "one byte more than Windows writes, and nobody reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "read only after Windows filled it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Now := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 1,
+			"reason": "one byte more than Windows writes, and nobody reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/left_files.ahk",
+			"source": "Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GetSystemTimeAsFileTime cannot fail and fills the eight bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/adapters/transfer_files.ahk",
+			"source": "Found := Buffer(592)",
+			"original": "592",
+			"replacement": "593",
+			"occurrence": 1,
+			"reason": "one byte more than Windows writes, and nobody reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/transfer/transfer.ahk",
+			"source": "FSBufferMove(Salt.Ptr, Head[\"buffer\"].Ptr + 8, 8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 2,
+			"reason": "the eight bytes of the salt are the same; the ninth is read just after the header and lands in the padding of a heap block, whose sizes are multiples of sixteen in the 64-bit process the driver is"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
+			"source": "if (Value is Map) && Value.Get(\"folder\", \"\") is String {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a text either way, and only its type is asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
+			"source": "if Value.Get(\"purge_told\", \"\") == 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text equals 1"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/transfer/backup.ahk",
+			"source": "_KL_Backup_Copy(Folder, ListFn, Copied, ReplaceOnly := false, &Detail := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the first line of the body empties it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "_MF_FocusNow(NowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "neither number has a Call, so the system clock is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "ok: false, failure_reason: \"malformed_probe\", timed_out: false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "without a hwnd the same record is refused as malformed one call deeper, with the same answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "MF_RefreshFocus(Force := false, AcquireFn := 0, NowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "neither number has a Call, so the real window is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "MF_RefreshFocus(Force := false, AcquireFn := 0, NowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "neither number has a Call, so the system clock is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "static _private_memo := { title: \"\", is_private: false }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a window of that title is not a private one, which is what the memo says; every other title is scanned"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "static _private_memo := { title: \"\", is_private: false }",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the memo starts with an empty title, which is never looked up: the first titled window replaces both"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "if (proc != \"\" && MF_SYSTEM_AUTH_PROCESSES.Has(proc))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is a key of the list, so the question behind it answers no"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "if (cls != \"\" && MF_SYSTEM_AUTH_CLASSES.Has(cls))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is a key of the list, so the question behind it answers no"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "if MetricsFilters.private_browsing && title != \"\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither title matches a private pattern, so scanning or skipping it answers no"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "if (MetricsFilters.system_auth && proc != \"\" && MF_SYSTEM_AUTH_PROCESSES.Has(proc))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither text is a key of the list, so the question behind it answers no"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "if (MetricsFilters.private_browsing && title != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither title matches a private pattern, so scanning or skipping it answers no"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "global MF_FOCUS_TRANSIENT_FAILURES := Map(\"focus_changed\", true, \"no_foreground_window\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "global MF_FOCUS_TRANSIENT_FAILURES := Map(\"focus_changed\", true, \"no_foreground_window\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"window_closed\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"consent.exe\",                 true,    ; UAC",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"logonui.exe\",                 true,    ; lock screen",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"credentialuibroker.exe\",      true,    ; modern credential prompts",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"credui.exe\",                  true,    ; legacy credential prompts",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"winlogon.exe\",                true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"Credential Dialog Xaml Host\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"ConsentUI\",                   true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/filters.ahk",
+			"source": "\"LogonUI\",                     true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a set: only its keys are asked"
 		}
 	]
 }

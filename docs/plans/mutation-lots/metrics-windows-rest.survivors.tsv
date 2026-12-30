@@ -139,11 +139,16 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/widget.ahk	566	equivalent-recorded	number	0	1
+{metrics}/src/windows/adapters/left_files.ahk	40	equivalent-recorded	number	36	37
+{metrics}/src/windows/adapters/left_files.ahk	40	equivalent-recorded	number	0	1
+{metrics}/src/windows/adapters/left_files.ahk	54	equivalent-recorded	number	32	33
+{metrics}/src/windows/adapters/left_files.ahk	54	equivalent-recorded	number	0	1
+{metrics}/src/windows/adapters/left_files.ahk	63	equivalent-recorded	number	8	9
+{metrics}/src/windows/adapters/left_files.ahk	63	equivalent-recorded	number	0	1
 {metrics}/src/windows/adapters/transfer_files.ahk	33	equivalent-recorded	number	1	2
-{metrics}/src/windows/adapters/transfer_files.ahk	44	equivalent-recorded	number	1	2
 {metrics}/src/windows/adapters/transfer_files.ahk	52	equivalent-recorded	number	1	2
 {metrics}/src/windows/adapters/transfer_files.ahk	61	equivalent-recorded	string	"UTF-8-RAW"	""
-{metrics}/src/windows/adapters/transfer_files.ahk	70	equivalent-recorded	number	1	2
+{metrics}/src/windows/adapters/transfer_files.ahk	126	equivalent-recorded	number	592	593
 {metrics}/src/windows/engine/apps/categories.ahk	247	equivalent-recorded	assignment	cats := Map()	
 {metrics}/src/windows/engine/apps/categories.ahk	307	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/apps/categories.ahk	307	equivalent-recorded	number	0	1
@@ -281,10 +286,25 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/filters.ahk	172	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/filters.ahk	190	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/filters.ahk	191	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	269	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	308	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/filters.ahk	350	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/filters.ahk	360	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/filters.ahk	370	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	420	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	420	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	421	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	483	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/filters.ahk	483	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/filters.ahk	503	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	543	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	544	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	545	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	546	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	547	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	550	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	551	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/filters.ahk	552	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/filters.ahk	561	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/filters.ahk	588	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/filters.ahk	605	equivalent-recorded	string	"On"	""
@@ -302,6 +322,13 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/filters.ahk	752	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/filters.ahk	758	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/filters.ahk	783	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/filters.ahk	823	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/filters.ahk	823	equivalent-recorded	boolean	false	true
+{metrics}/src/windows/engine/filters.ahk	867	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/filters.ahk	869	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/filters.ahk	874	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/filters.ahk	919	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/filters.ahk	923	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/filters.ahk	947	equivalent-recorded	string	"new_state"	""
 {metrics}/src/windows/engine/filters.ahk	947	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/filters.ahk	961	equivalent-recorded	boolean	true	false
@@ -568,12 +595,6 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	476	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	490	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	539	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	358	survived	boolean	true	false
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	362	survived	comparison	>	>=
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	363	survived	assignment	Next := End	
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	364	survived	arithmetic	-	+
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	18	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	33	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	45	equivalent-recorded	string	"On"	""
@@ -644,7 +665,6 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/vault.ahk	80	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	89	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	97	equivalent-recorded	number	0	1
-{metrics}/src/windows/engine/privacy/vault.ahk	139	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/vault.ahk	177	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	213	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	216	equivalent-recorded	comparison	>=	>
@@ -656,7 +676,6 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/vault.ahk	260	equivalent-recorded	assignment	Groups := ""	
 {metrics}/src/windows/engine/privacy/vault.ahk	269	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	280	equivalent-recorded	number	4	5
-{metrics}/src/windows/engine/privacy/vault.ahk	309	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/vault.ahk	310	equivalent-recorded	assignment	Cipher.Size := Cipher.UsedSize	
 {metrics}/src/windows/engine/privacy/vault.ahk	317	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	321	equivalent-recorded	string	""	"mutated"
@@ -678,6 +697,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/vault.ahk	842	equivalent-recorded	assignment	Reason := ""	
 {metrics}/src/windows/engine/privacy/vault.ahk	842	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	895	equivalent-recorded	string	"absent"	""
+{metrics}/src/windows/engine/privacy/vault_keeper.ahk	63	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/shortcuts.ahk	52	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/shortcuts.ahk	52	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/shortcuts.ahk	79	equivalent-recorded	number	0	1
@@ -736,14 +756,16 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/system/window_topology.ahk	261	equivalent-recorded	assignment	KLTopo.state := cur_state	
 {metrics}/src/windows/engine/system/window_topology.ahk	269	equivalent-recorded	assignment	KLTopo.pending_data  := change_data	
 {metrics}/src/windows/engine/system/window_topology.ahk	306	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/transfer/backup.ahk	67	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/backup.ahk	74	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/transfer/backup.ahk	133	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/transfer/backup.ahk	139	equivalent-recorded	string	"\/"	""
 {metrics}/src/windows/engine/transfer/backup.ahk	169	equivalent-recorded	string	"\/"	""
 {metrics}/src/windows/engine/transfer/backup.ahk	170	equivalent-recorded	string	"F"	""
 {metrics}/src/windows/engine/transfer/backup.ahk	171	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/transfer/transfer.ahk	62	equivalent-recorded	number	16	17
 {metrics}/src/windows/engine/transfer/transfer.ahk	63	equivalent-recorded	string	"UTF-8"	""
-{metrics}/src/windows/engine/transfer/transfer.ahk	88	equivalent-recorded	sign	-	
-{metrics}/src/windows/engine/transfer/transfer.ahk	88	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/transfer/transfer.ahk	66	equivalent-recorded	number	8	9
 {metrics}/src/windows/engine/transfer/transfer.ahk	199	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/transfer/transfer.ahk	217	equivalent-recorded	statement	DirDelete(Work . "\files", true)	
 {metrics}/src/windows/engine/transfer/transfer.ahk	244	equivalent-recorded	string	""	"mutated"
