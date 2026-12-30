@@ -22,7 +22,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import isolatedGit from '../../../lib/isolated-git-env.cjs';
 import { REPO, fakeProcess, load, tool } from '../lib/load-source.js';
+
+isolatedGit.isolateProcessGitEnv();
 
 const SCRIPT = tool('audit', 'shared-core-inventory.cjs');
 const CATALOGUE = path.join(REPO, tool('audit', 'shared-core', 'behaviors.json'));

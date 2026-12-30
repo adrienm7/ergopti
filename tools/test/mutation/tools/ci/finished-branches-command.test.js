@@ -21,7 +21,10 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
+import isolatedGit from '../../../lib/isolated-git-env.cjs';
 import { fakeProcess, load, tool } from '../lib/load-source.js';
+
+isolatedGit.isolateProcessGitEnv();
 
 const HOUR_MS = 60 * 60 * 1000;
 const AUTHOR = ['-c', 'user.name=Test', '-c', 'user.email=test@example.org'];

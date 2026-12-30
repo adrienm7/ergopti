@@ -18,6 +18,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
@@ -86,7 +87,7 @@ test('a setting with a list that is gone, two defaults or two owners stops the b
 
 test('a layout may hold a dead key, and no other sign that parts its values', async () => {
 	const { DEAD, writeLayout } = await import(
-		repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')
+		pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs')).href
 	);
 	const layout = (sign) => ({ name: 'One', language: '', rows: { KeyA: [sign] }, dead: {} });
 	assert.ok(writeLayout(layout(`${DEAD}circ`)).includes(`${DEAD}circ`));
