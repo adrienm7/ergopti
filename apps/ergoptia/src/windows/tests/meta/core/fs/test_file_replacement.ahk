@@ -10,28 +10,26 @@
 
 #Requires AutoHotkey v2.0
 
-; The calls of FileMove that may replace: a third argument other than a literal no.
-_FRPL_Replacing(Source) {
-	Found := [], At := 1
-	while At := RegExMatch(Source, "i)\bFileMove(\((?:[^()]++|(?1))*\))", &Match, At) {
-		Arguments := SubStr(Match[1], 2, -1)
-		loop
-			Arguments := RegExReplace(Arguments, "\([^()]*\)", "", &Count)
-		until !Count
-		Parts := StrSplit(Arguments, ",", " `t`r`n")
-		if Parts.Length > 2 && !RegExMatch(Parts[3], "i)^(?:false|0)$")
-			Found.Push(Match[0])
-		At += Match.Len
-	}
-	return Found
+; Whether these arguments of FileMove, « (…) » included, may replace: a third one other
+; than a literal no.
+_FRPL_Replaces(Arguments) {
+	Arguments := SubStr(Arguments, 2, -1)
+	loop
+		Arguments := RegExReplace(Arguments, "\([^()]*\)", "", &Count)
+	until !Count
+	Parts := StrSplit(Arguments, ",", " `t`r`n")
+	return Parts.Length > 2 && !RegExMatch(Parts[3], "i)^(?:false|0)$")
 }
 
 _FRPL_Guard() {
-	for Row in [["FileMove(A, B)", 0], ["FileMove(A, B, false)", 0], ["FileMove(F(A, 1), B, 0)", 0], ["FileMove(A, B, true)", 1],
-			["filemove(F(A), B, 1)", 1], ["FileMove(A, B, Overwrite)", 1], ["FSMove(A, B, true)", 0]]
-		AssertEqual(Row[2], _FRPL_Replacing(Row[1]).Length, Row[1])
-	Source := _DriverSourceNoComments()
-	AssertTrue(InStr(Source, "FileMove(") > 0, "the driver was read")
-	AssertEqual("", ArrayJoin(_FRPL_Replacing(Source), " / "), "replace a file with FSAtomicMoveReplace")
+	for Row in [["(A, B)", false], ["(A, B, false)", false], ["(F(A, 1), B, 0)", false], ["(A, B, true)", true],
+			["(F(A), B, 1)", true], ["(A, B, Overwrite)", true]]
+		AssertEqual(Row[2], _FRPL_Replaces(Row[1]), Row[1])
+	Source := _DriverSourceNoComments(), Seen := 0, At := 1
+	while At := RegExMatch(Source, "i)\bFileMove(\((?:[^()]++|(?1))*\))", &Match, At) {
+		AssertFalse(_FRPL_Replaces(Match[1]), Match[0] . ": replace a file with FSAtomicMoveReplace")
+		Seen += 1, At += Match.Len
+	}
+	AssertTrue(Seen > 0, "the moves of the driver were read")
 }
 Test("File replacement: the driver never lets FileMove replace a file (file-replacement-guard)", _FRPL_Guard)
