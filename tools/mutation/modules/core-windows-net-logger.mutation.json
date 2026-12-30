@@ -1704,6 +1704,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_MIN_SEVERITY := 10   ; DEBUG until the configured level is read",
+			"original": "10",
+			"replacement": "11",
+			"reason": "Setting the level writes the number before anything reads it; until then only the four flags are asked."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "if _LOGGER_REPEAT_ENABLED",
 			"original": "_LOGGER_REPEAT_ENABLED",
 			"replacement": "(true)",
@@ -1712,24 +1719,18 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_REPEAT_ENABLED",
+			"original": "_LOGGER_REPEAT_ENABLED",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "Without repeats no streak is held, so there is nothing to close."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "_LOGGER_REPEAT_DATE := \"\"",
 			"original": "_LOGGER_REPEAT_DATE := \"\"",
 			"replacement": "",
 			"reason": "With no streak left, the next line writes the date before comparing it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
-			"source": "if (_LOGGER_REPEAT_ENABLED and _LOGGER_REPEAT_STREAKS.Count > 0)",
-			"original": "and",
-			"replacement": "or",
-			"reason": "With no streak there is nothing to close, and none is held while repeats are off."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
-			"source": "if (_LOGGER_REPEAT_ENABLED and _LOGGER_REPEAT_STREAKS.Count > 0)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "With no streak there is nothing to close."
 		},
 		{
 			"file": "{ergoptia.windows}/core/timing/engine/config.ahk",
@@ -3072,6 +3073,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 7,
+			"reason": "A thread that interrupts these lines flushes by itself and leaves no forced flush waiting; the variable still holds the state taken at the start of the function."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -3200,6 +3209,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_TEST_SINK := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every call of the sink sits in a try: calling the number 1 raises and is swallowed, as if there were none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "_LoggerRepeatForget()",
 			"original": "_LoggerRepeatForget()",
 			"replacement": "",
@@ -3237,6 +3253,13 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 3,
 			"reason": "A streak is read only once it counted a repeat, and that repeat wrote the three fields."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_REPEAT_DATE := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Enabling the repeats empties it, and nothing reads it before."
 		}
 	]
 }
