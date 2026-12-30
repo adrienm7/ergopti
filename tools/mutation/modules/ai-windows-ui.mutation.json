@@ -1595,13 +1595,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
-			"source": "if (Canonical == \"\")",
-			"original": "(Canonical == \"\")",
-			"replacement": "(false)",
-			"reason": "StrSplit(\"\", \"+\") returns an empty array (length 0, probed under Wine), the same [] as the early return. The chord grammar, which owns the separator, is included long before the AI menu in the driver."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
 			"source": "_LLM_Menu_SyncToFeatures(FeaturesTarget := 0, MenuState := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -1636,13 +1629,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The fallback is only tested with `is Map`: 0 and 1 both return the empty options."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
-			"source": "if (Canonical == \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Canonical is \"\" or a chord of modifier names, never \"mutated\"; for \"\" the last line answers StrSplit(\"\", \"+\"), an empty array (length 0, probed under Wine), the same [] as the early return. The chord grammar, which owns the separator, is included long before the AI menu in the driver."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
