@@ -6565,14 +6565,6 @@
 			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
 		},
 		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "if !gui_ref {",
-			"original": "!gui_ref",
-			"replacement": "(true)",
-			"occurrence": 1,
-			"reason": "a hide or a pause has just returned above, so _WPMWidget_RebuildSurface answers true for a surface that is there, and the same surface is read again"
-		},
-		{
 			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
 			"source": "if IsObject(KLMigration.readFh)",
 			"original": "IsObject(KLMigration.readFh)",
@@ -6635,6 +6627,94 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "until the stage is open only IsObject reads it, and no text is an object"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration_sql.ahk",
+			"source": "if !i",
+			"original": "!i",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the literal is cut and its end is 0: read from position 0, the search looks past the last character, finds nothing, and the same 0 is answered"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration_sql.ahk",
+			"source": "if !i",
+			"original": "!i",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "the literal is cut and its end is 0: read from position 0, the search looks past the last character, finds nothing, and the same 0 is answered"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration_sql.ahk",
+			"source": "if !i",
+			"original": "!i",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "the literal is cut and its end is 0: read from position 0, the search looks past the last character, finds nothing, and the rest is kept as the same last field"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration_check.ahk",
+			"source": "if (StrLen(original) = 0 || StrLen(staged) = 0)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "when only one of the two files has a statement left, the comparison that follows refuses the pair too: an empty text is no row"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/trigger_roi.ahk",
+			"source": "if (overflowed)",
+			"original": "(overflowed)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "an overflowed word was emptied and nothing is added to it: the empty word that would be handed over is shorter than any candidate"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/trigger_roi.ahk",
+			"source": "cnt := 0",
+			"original": "cnt := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "set by the call that follows"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
+			"source": "KL_Vault_Unwrap(Value, MacKeyFor, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the start value of an answer a caller may leave out: the first line empties it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
+			"source": "return Map(\"folder_id\", FolderId, \"recovery\", \"\", \"devices\", Map(), \"order\", [], \"former\", Map(), \"former_order\", [])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the recovery part counts only as a map, and neither text is one; a creation writes its own before it is saved"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
+			"source": "if Status == \"ok\" {",
+			"original": "Status == \"ok\"",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "here the file is read or absent, and an absent one gives an empty text: it parses as malformed, the way that looks at the copy next, and the final reason is made from the status"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
+			"source": "KL_Vault_Create(&Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the start value of an answer a caller may leave out: each path that returns nothing writes the reason first, and no caller reads it otherwise"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/vault.ahk",
+			"source": "KL_Vault_OpenTransfer(Text, Code, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the start value of an answer a caller may leave out: each path that returns nothing writes the reason first, and no caller reads it otherwise"
 		}
 	]
 }
