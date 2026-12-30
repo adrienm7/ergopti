@@ -49,3 +49,34 @@ helpers.describe("Local servers: an answer for a key that is no longer the store
 		end)
 	end)
 end)
+
+helpers.describe("Local servers: a server configured since the last reading", function()
+	local CUSTOM = "http://127.0.0.1:9100/v1"
+	--- Stores a server of an OpenAI-like provider, as the user's own entry.
+	local function configure(world)
+		world.entries = { World.entry({ provider = "openai_compat", base_url = CUSTOM }) }
+	end
+
+	helpers.it("is among the servers at the first question asked", function()
+		World.run(function(Servers, world)
+			local function addresses()
+				local found = {}
+				for _, server in pairs(Servers.servers()) do found[server.base_url] = true end
+				return found
+			end
+			eq(addresses()[CUSTOM], nil)
+			configure(world)
+			eq(addresses()[CUSTOM], true)
+		end)
+	end)
+
+	helpers.it("holds the verdicts of a pause at the first question asked", function()
+		World.run(function(Servers, world)
+			world.sweep(Servers, {})
+			Servers.pause()
+			eq(Servers.is_held(), false)
+			configure(world)
+			eq(Servers.is_held(), true)
+		end)
+	end)
+end)
