@@ -39,8 +39,9 @@ Nobody can observe these under Wine, and none of them was tried.
 
 - The repaired mutation tool, which also lists the statements it left out
   before, was taken from the maintainer's tool branch.
-- First measure of the last four files, over that longer list:
-  `ui/error_dialog.ahk`, `input_probe`, `field_run` and `redact`.
+- `ui/error_dialog.ahk`, `input_probe`, `field_run` and `redact` were measured
+  over that longer list and have their tests; `error_dialog` is measured again
+  with a larger budget, since the first one left mutants not judged.
 - Then a second pass over every file: the tests added since its first measure
   are not counted in its score yet, nor are the 208 mutants the repaired tool
   adds to this folder.
@@ -72,35 +73,35 @@ as open until it was measured again after its new tests.
 
 | File, below `{ergoptia.windows}/diagnostics/` | Score        | Mutants | Open |
 | --------------------------------------------- | ------------ | ------- | ---- |
-| `engine/log_export.ahk`                       | 87.11 %      | 289     | 24   |
-| `adapters/log_export_files.ahk`               | 70.59 %      | 17      | 5    |
-| `ui/log_export.ahk`                           | 82.03 %      | 217     | 29   |
-| `engine/reports/issue_report.ahk`             | 100.00 %     | 148     | 1    |
-| `engine/reports/error_policy.ahk`             | 100.00 %     | 103     | 5    |
-| `engine/reports/error_report.ahk`             | 100.00 %     | 72      | 3    |
-| `engine/reports/error_net.ahk`                | 80.35 %      | 466     | 81   |
-| `engine/reports/crash_reporter.ahk`           | 77.47 %      | 578     | 115  |
-| `engine/reports/snapshot.ahk`                 | 84.94 %      | 694     | 96   |
-| `adapters/crash_report_worker.ahk`            | 82.68 %      | 771     | 87   |
-| `ui/healthcheck/day_log.ahk`                  | 92.80 %      | 358     | 28   |
-| `ui/healthcheck/report.ahk`                   | 89.11 %      | 1691    | 135  |
-| `ui/healthcheck/actions.ahk`                  | 92.34 %      | 431     | 23   |
-| `ui/healthcheck/configuration.ahk`            | 95.14 %      | 360     | 19   |
-| `ui/healthcheck/helpers.ahk`                  | 99.45 %      | 840     | 86   |
-| `ui/healthcheck/collection.ahk`               | 86.11 %      | 798     | 73   |
-| `ui/healthcheck/probes.ahk`                   | 87.90 %      | 791     | 77   |
-| `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 176  |
-| `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
-| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 58   |
-| `engine/field_run/startup_smoke.ahk`          | 94.56 %      | 147     | 6    |
-| `engine/test_progress.ahk`                    | 100.00 %     | 106     | 0    |
-| `adapters/control.ahk`                        | 84.62 %      | 65      | 8    |
-| `adapters/console_window.ahk`                 | 100.00 %     | 22      | 0    |
-| `ui/console_window.ahk`                       | 100.00 %     | 76      | 0    |
-| `ui/report_shortcut.ahk`                      | 97.14 %      | 35      | 1    |
-| `ui/log_openers.ahk`                          | 95.24 %      | 47      | 0    |
-| `engine/reports/issue_link.ahk`               | 100.00 %     | 459     | 0    |
-| `ui/error_dialog.ahk`                         | not measured |         |      |
-| `engine/field_run/input_probe.ahk`            | not measured |         |      |
-| `engine/field_run/field_run.ahk`              | not measured |         |      |
-| `engine/reports/redact.ahk`                   | not measured |         |      |
+| `engine/reports/redact.ahk`                   | 100.00 %     | 919     | 4    |
+| `engine/field_run/field_run.ahk`              | 86.76 %      | 1566    | 171  |
+| `engine/field_run/input_probe.ahk`            | 92.06 %      | 1528    | 207  |
+| `ui/error_dialog.ahk`                         | 97.89 %      | 878     | 116  |
+| `engine/log_export.ahk`                       | not measured |         |      |
+| `adapters/log_export_files.ahk`               | not measured |         |      |
+| `ui/log_export.ahk`                           | not measured |         |      |
+| `engine/reports/issue_report.ahk`             | not measured |         |      |
+| `engine/reports/error_policy.ahk`             | not measured |         |      |
+| `engine/reports/error_report.ahk`             | not measured |         |      |
+| `engine/reports/error_net.ahk`                | not measured |         |      |
+| `engine/reports/crash_reporter.ahk`           | not measured |         |      |
+| `engine/reports/snapshot.ahk`                 | not measured |         |      |
+| `adapters/crash_report_worker.ahk`            | not measured |         |      |
+| `ui/healthcheck/day_log.ahk`                  | not measured |         |      |
+| `ui/healthcheck/report.ahk`                   | not measured |         |      |
+| `ui/healthcheck/actions.ahk`                  | not measured |         |      |
+| `ui/healthcheck/configuration.ahk`            | not measured |         |      |
+| `ui/healthcheck/helpers.ahk`                  | not measured |         |      |
+| `ui/healthcheck/collection.ahk`               | not measured |         |      |
+| `ui/healthcheck/probes.ahk`                   | not measured |         |      |
+| `ui/healthcheck/core.ahk`                     | not measured |         |      |
+| `ui/field_check/field_report.ahk`             | not measured |         |      |
+| `ui/field_check/network_check.ahk`            | not measured |         |      |
+| `engine/field_run/startup_smoke.ahk`          | not measured |         |      |
+| `engine/test_progress.ahk`                    | not measured |         |      |
+| `adapters/control.ahk`                        | not measured |         |      |
+| `adapters/console_window.ahk`                 | not measured |         |      |
+| `ui/console_window.ahk`                       | not measured |         |      |
+| `ui/report_shortcut.ahk`                      | not measured |         |      |
+| `ui/log_openers.ahk`                          | not measured |         |      |
+| `engine/reports/issue_link.ahk`               | not measured |         |      |
