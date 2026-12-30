@@ -1661,6 +1661,19 @@ keep a modifier is its own exact variant sending that modifier explicitly
 `KLE_SHORTCUT_PREFIXES`); never rely on `{Blind}` to carry a short-lived
 modifier (`macro-ctrl-shift-v`).
 
+### project-ahk-synthetic-hold-starts-with-its-thread
+
+A key held as another modifier (Caps Lock as Ctrl, left Ctrl as Alt) is
+suppressed by the hook, and its thread presses the modifier. AutoHotkey runs
+that thread when the main thread is free, never from the hook, so a key that
+passes natively before it runs finds no modifier: a firmware macro that
+presses the hold and V at once types « v ». A person leaves more time than
+that. Left Ctrl held as Ctrl, its default, has no such gap: `~*$SC01D` lets
+the physical edge through (`clipboard-history-lctrl-passthrough`). No script
+closes the gap for the others, since only the hook could press the modifier
+in time. Action: keep the native edge whenever the hold is the key itself,
+and do not look for a repair of the rest in the driver.
+
 ### project-ahk-synthetic-hold-leaves-the-users-key
 
 Windows keeps one down bit per key, so a synthetic hold's Up also lifts the
@@ -2400,5 +2413,5 @@ segment: the thread waited for its pages and computed nothing. Two causes were o
 created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
 warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB), so it
 runs at a low memory priority (`PLC_LowerMemoryPriority`): Windows takes its pages before the driver's. Not yet measured
-on a PC short of memory. Action: create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
-code.
+on a PC short of memory. Action: create no process and warm nothing up above 85 % of memory, and read an unnamed stall
+as paging before looking for slow code.
