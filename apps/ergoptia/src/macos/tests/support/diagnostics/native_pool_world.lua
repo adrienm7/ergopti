@@ -35,7 +35,31 @@ local function owned(source, implementation)
 	return assert(load("local f = ... return function(...) return (f(...)) end", "@" .. source))(implementation)
 end
 
-local schedule = Ports.timer
+--- Full collections that settle a world: a finalizer may release a value the next one frees.
+local SETTLING_COLLECTIONS = 4
+
+--- Ports a probe asks at each poll of its deadline; asking them releases nothing.
+local QUIET_PORTS = { timer = true, swallow = true, time = true, count = true, is_open = true }
+
+--- Marks that something may have become free since the last collection.
+local function stir(world) world.collections_left = SETTLING_COLLECTIONS end
+
+--- The collection a probe asks for twice at each poll, 700 times until its deadline.
+--- Once the world is settled another one frees nothing, and costs the whole heap of
+--- the suite: these files took 17 of its 40 minutes.
+local function collector(world)
+	return function(option)
+		assert(option == "collect", "foreign collection option " .. tostring(option))
+		if world.collections_left == 0 then return 0 end
+		world.collections_left = world.collections_left - 1
+		return collectgarbage("collect")
+	end
+end
+
+--- Queues what the native side or the product does later.
+local function schedule(world, delay, callback)
+	return Ports.timer(world, delay, function() stir(world); callback() end)
+end
 
 M.drain = Ports.drain
 
@@ -229,7 +253,7 @@ local function hammerspoon(world)
 		doAfter = function(delay, callback)
 			if world.fault("timer", delay) then return nil end
 			world.delays[delay] = true
-			return schedule(world, delay, callback)
+			return Ports.timer(world, delay, callback)
 		end,
 		absoluteTime = function() return world.fault("time") or (world.clock + 10) * 1e9 end,
 	}
@@ -262,15 +286,18 @@ end
 function M.start(kind, faults)
 	local world = { kind = kind, faults = faults or {}, clock = 0, sequence = 0, queue = {}, sessions = {},
 		sessions_by_view = {}, scripts = {}, snapshots = {}, delays = {}, privacy = {}, kinds_shown = {},
-		product_timers = 0, callbacks = 0, pid = 4242, completions = {} }
+		product_timers = 0, callbacks = 0, pid = 4242, completions = {},
+		collections_left = SETTLING_COLLECTIONS }
 	world.fault = function(name, ...)
 		local hook = world.faults[name]
+		if hook or not QUIET_PORTS[name] then stir(world) end
 		if hook then return hook(world, ...) end
 	end
 	world.config = { production_root = M.ROOT, expected_version = "1.2.3", nonce = "nonce-1",
 		source_revision = "rev-1", source_manifest_digest = "digest-1" }
 	local env = setmetatable({}, { __index = _G })
 	world.env, env._G = env, env
+	env.collectgarbage = collector(world)
 	env.hs = hammerspoon(world)
 	env.io = Ports.policy_io(world)
 	env.package = { path = "kept", loaded = { ["core.process.adapters.program_providers"] = "saved providers" } }
