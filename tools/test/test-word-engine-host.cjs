@@ -52,24 +52,14 @@ const BUILT =
 		: [];
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
-/** The words the computers learn are held to the numbers of the Android keyboard. */
-function checkLearnedLimits() {
+/** The computers offer a word once it is typed as often as the phones wait for by default; both read the other numbers. */
+function checkLearnedTimes() {
 	// Read here: a build that asks its host alone has no npm package.
 	const { parse } = require('smol-toml');
 	const { learned } = parse(read(CATALOG, 'common', 'constants.toml'));
-	const java = read(repoPaths.abs('ergoptia.android'), 'src', 'keyboard', 'Learned.java');
-	const names = {
-		times: 'TWICE',
-		shortest: 'SHORTEST',
-		longest: 'LONGEST',
-		most_words: 'MOST_WORDS',
-		most_pairs: 'MOST_PAIRS'
-	};
-	for (const [name, constant] of Object.entries(names)) {
-		const found = new RegExp(`\\b${constant} = (\\d+)`).exec(java);
-		assert.ok(found, `Learned.java: ${constant} is gone`);
-		assert.equal(learned[name], Number(found[1]), `constants.toml [learned] ${name}`);
-	}
+	const makeData = require(repoPaths.abs('ergoptia.android', 'tools', 'make-data.cjs'));
+	const wait = makeData.settingsPages().declared.find(({ id }) => id === 'learnTimes');
+	assert.equal(learned.times, wait?.default, 'constants.toml [learned] times');
 }
 
 /** Replays the recorded cases through the host and compares each answer with its record. */
@@ -82,7 +72,7 @@ async function main() {
 		at > 0 ? path.resolve(process.argv[at + 1]) : BUILT.find((file) => fs.existsSync(file));
 	const built = Boolean(host) && fs.existsSync(host);
 	assert.ok(built || at < 0, `word engine host: ${host} does not exist`);
-	if (!alone) checkLearnedLimits();
+	if (!alone) checkLearnedTimes();
 	const asked = await checkHostVectors(built ? host : null, alone);
 	console.log(
 		`word engine host: the requests of a driver answered as recorded by ${asked.join(', ')}.`

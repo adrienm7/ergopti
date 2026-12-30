@@ -116,7 +116,7 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog/common/constants.toml');
 /** The rules of the file of words, which own how it begins and the most times a line may count. */
-const FILE_RULES = repoPaths.abs('dictionary.package', 'src/common/engine/learned_share.lua');
+const FILE_RULES = repoPaths.abs('dictionary.package', 'src', 'common/engine/learned_share.lua');
 const FRENCH = repoPaths.abs('i18n.package', 'locales/fr.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 /** What a file of learned words changed, or why nothing did: the sentences of every system. */
