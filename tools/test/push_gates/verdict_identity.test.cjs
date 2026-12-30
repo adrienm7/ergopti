@@ -22,6 +22,17 @@ const GATES = ['format', 'js'];
 /** What a push of this range runs when `GATES` passed on the recorded one. */
 const decision = (repo, base, head) => Verdict.plan(repo.root, base, head, () => GATES).decision;
 
+test('a commit amended in its blanks only is verified again', (t) => {
+	const repo = privateRepository(t);
+	const base = repo.commit({ 'run.py': 'if ready:\n    start()\nstop()\n' });
+	const verified = repo.commit({ 'run.py': 'if ready:\n    start()\n    stop()\n' });
+	Verdict.record(repo.root, base, verified, GATES);
+	assert.equal(decision(repo, base, verified), 'reuse');
+	repo.git('reset', '--quiet', '--hard', base);
+	const amended = repo.commit({ 'run.py': 'if ready:\n    start()\n  stop()\n' });
+	assert.equal(decision(repo, base, amended), 'full');
+});
+
 /** A verified branch, then the same branch merged with a dev that moved. */
 function mergedBranch(t, resolve) {
 	const repo = privateRepository(t);

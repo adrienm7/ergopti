@@ -14,8 +14,10 @@
  *
  * FEATURES & RATIONALE:
  * 1. A verdict is keyed on the stable patch-ids of the pushed commits (git
- *    patch-id --stable), which a rebase that applies cleanly keeps, and holds
- *    the gates that passed, the verified base and the patch's files.
+ *    patch-id --verbatim), which a rebase that applies cleanly keeps, and holds
+ *    the gates that passed, the verified base and the patch's files. The identity
+ *    counts the blanks, which move a Python line into another block and which the
+ *    format gate judges, and what a merge commit holds beyond its two sides.
  * 2. It is reused only when the new base descends from the verified one. The
  *    gates re-run are those the current plan selects that the verdict lacks,
  *    plus those the upstream changes touching the patch's files select; when
@@ -124,7 +126,7 @@ function rangePatchIds(cwd, base, head, most) {
 		);
 		const patch = fs.openSync(file, 'r');
 		try {
-			return execFileSync('git', ['patch-id', '--stable'], {
+			return execFileSync('git', ['patch-id', '--verbatim'], {
 				cwd,
 				encoding: 'utf8',
 				maxBuffer: most,
