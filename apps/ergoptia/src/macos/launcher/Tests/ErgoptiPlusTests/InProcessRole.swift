@@ -42,6 +42,11 @@ func inProcessRole(_ words: String = "", hangsUp: Bool = false, react: @escaping
 		}
 		done.signal()
 	}
+	// A role ignores the signals it answers itself: every program a later test starts would inherit that.
+	let signals = [SIGTERM, SIGINT]
+	var former = Array(repeating: sigaction(), count: signals.count)
+	for (index, number) in signals.enumerated() { XCTAssertEqual(sigaction(number, nil, &former[index]), 0) }
+	defer { for (index, number) in signals.enumerated() { XCTAssertEqual(sigaction(number, &former[index], nil), 0) } }
 	let status = role()
 	XCTAssertEqual(dup2(output, STDOUT_FILENO), STDOUT_FILENO); XCTAssertEqual(dup2(input, STDIN_FILENO), STDIN_FILENO)
 	done.wait()
