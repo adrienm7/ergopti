@@ -11,12 +11,26 @@ final class KeyboardUITests: XCTestCase {
 	private static let focusTime = 5.0
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
+	/// Whether iOS has started the process of our keyboard, which then serves every test.
+	private static var isStarted = false
 	private let app = XCUIApplication()
 
 	override func setUp() async throws {
 		continueAfterFailure = false
 		KeyboardUITests.keepTheScreenKeyboard()
+		startTheKeyboard()
 		launch()
+	}
+
+	/// Starts the process of our keyboard once, outside the tests. A loaded Mac took six seconds before the first line of
+	/// ours ran, against one when idle: iOS had shown its own keyboard by then, and keeps it until the field is left.
+	/// Nothing is excused: a keyboard that cannot open still fails every test that opens it.
+	private func startTheKeyboard() {
+		if KeyboardUITests.isStarted { return }
+		KeyboardUITests.isStarted = true
+		launch()
+		app.descendants(matching: .any).matching(identifier: "try").firstMatch.tap()
+		if !key("back").waitForExistence(timeout: KeyboardUITests.patience) { picture("slow-start") }
 	}
 
 	/// Starts the app with these settings and no others, so that no test depends on the one before.
