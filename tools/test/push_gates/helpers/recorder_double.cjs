@@ -39,11 +39,14 @@ Git.gitPaths = (root, args) => {
 };
 
 const note = (row) => fs.appendFileSync(scenario.log, `${JSON.stringify(row)}\n`);
-// The bound of a check that hangs is met at once.
+// The bound of a check that hangs is met at once, and no other delay is one.
 const BOUND_MS = 20 * 60 * 1000;
 const setTimer = setTimeout;
-global.setTimeout = (action, delay) =>
-	setTimer(action, delay === BOUND_MS && hanging !== null ? 0 : delay);
+global.setTimeout = (action, delay) => {
+	if (hanging === null) return setTimer(action, delay);
+	if (delay !== BOUND_MS) throw new Error(`a check is bound to ${delay} ms`);
+	return setTimer(action, 0);
+};
 let hanging = null;
 process.kill = (pid, signal) => {
 	note({ stopped: [pid, signal] });
