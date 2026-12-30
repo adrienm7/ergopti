@@ -2308,14 +2308,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
-			"original": "~=",
-			"replacement": "==",
-			"occurrence": 1,
-			"reason": "the decoded value is always a table here: the projection only holds rows written as inline tables, and a key written twice makes the source malformed"
-		},
-		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
 			"source": "if type(origin) ~= \"table\" or type(origin.section) ~= \"string\" or type(origin.trigger) ~= \"string\" then",
 			"original": "or",
 			"replacement": "and",
@@ -2355,20 +2347,12 @@
 			"reason": "the first pass over these same rows already refused a trigger listed twice, and an output that is no text"
 		},
 		{
-			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
-			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "the reader gives back every section and row the writer just encoded: neither half of this last check is ever true"
-		},
-		{
 			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
 			"source": "if not self.kept then return end",
 			"original": "not self.kept",
 			"replacement": "false",
 			"occurrence": 2,
-			"reason": "with no word kept, the caret this goes on to set is read by nobody: every reader asks for the kept word first, and keeping one sets the caret"
+			"reason": "with no word kept, the caret this goes on to set decides nothing: the readers that do not ask for the kept word first only clear fields that are already empty"
 		},
 		{
 			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
@@ -2536,7 +2520,7 @@
 			"original": "ticket.retired",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "a retired ticket goes on to its retirement operation, which answers at once without calling the native port again"
+			"reason": "a retired ticket goes on to its retirement operation, which answers at once on macOS; Linux has no such port and the next line gives the same answer"
 		},
 		{
 			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
@@ -2728,7 +2712,7 @@
 			"original": "_start_is_line_start = false",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "a start of line is only ever noted together with a word start, and that pair returned on the line above: the flag is already false here"
+			"reason": "this mark is only captured false while the start of line is already false, and the one reset that keeps the raw text clears both: the flag is already false here"
 		},
 		{
 			"file": "{hotstrings}/src/common/matcher/init.lua",
@@ -2752,7 +2736,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "with no entry kept the size is 0 and find() answers at once; with one, the longest output is longer than one"
+			"reason": "with no entry kept the size is 0 and find() answers at once; with one, an output that can be offered starts with a letter that is no space, so the longest is one at least"
 		},
 		{
 			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
