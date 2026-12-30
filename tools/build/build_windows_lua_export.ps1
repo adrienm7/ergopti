@@ -164,9 +164,23 @@ Confirm-LuaHost 'lua_host' $Fingerprint
 # The host just built answers, in its sandbox, what a driver asks its word engine and the shared word cases as
 # recorded, then exports a layout byte for byte as the site does.
 Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
+# The site's converter, which the export is compared with, runs in a plain Lua, and Windows has none: the whole
+# interpreter of the same archive is built for this comparison alone, in a folder nothing is taken from.
+$Reference = Join-Path $BuildRoot 'reference'
+New-Item -ItemType Directory -Force -Path $Reference | Out-Null
+$Interpreter = @(Get-ChildItem -LiteralPath $LuaSource -Filter 'l*.c' | Where-Object { $_.Name -cne 'luac.c' } |
+	ForEach-Object { '/Tc' + $_.FullName })
+Push-Location -LiteralPath $Reference
+try { Invoke-LuaExportBuildCommand 'cl.exe' ($Common + @('/W0') + $Interpreter + @('/Felua.exe') + $Link) }
+finally { Pop-Location }
+$MachinePath = $env:PATH
+$env:PATH = $Reference + [IO.Path]::PathSeparator + $MachinePath
 $env:ERGOPTI_LUA_EXPORT_HOST = Join-Path $BuildRoot 'lua_host.exe'
 try { Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:layout-editor-target-exports') }
-finally { Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST }
+finally {
+	$env:PATH = $MachinePath
+	Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST
+}
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
 	foreach ($Extension in @('.exe', '.json')) {
