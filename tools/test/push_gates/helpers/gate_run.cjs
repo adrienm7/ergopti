@@ -14,7 +14,11 @@
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
 const path = require('node:path');
+const Impact = require('../../../ci/scope/change-impact.cjs');
 const { Evidence, loadPlanner } = require('./planner.cjs');
+
+// The lanes of a range are read from the whole repository: a test that needs them says so.
+const NO_LANE = { lanes: {}, tail: {}, reasons: {}, features: [] };
 
 /** The rows run-js-suite.cjs leaves for checks with these outcomes. */
 function writeJournal(folder, outcomes, { isWhole = true } = {}) {
@@ -82,6 +86,12 @@ function runPlanner(t, args, change = {}) {
 			},
 			'../lib/modules/commit-scopes.cjs': { rangeSubjects: () => [], refuseSubjects: () => [] },
 			'../lint/check-mount-edits.cjs': { rangeMismatches: () => [] },
+			'../ci/scope/change-impact.cjs': {
+				...Impact,
+				LANES: [],
+				repositoryPorts: () => ({}),
+				planImpact: () => NO_LANE
+			},
 			'./lib/gate-evidence.cjs': { ...Evidence, openEvidence: () => null },
 			'./lib/nearest-ahk-tests.cjs': { nearestAhkTests: (files) => files },
 			'./lib/change-baseline.cjs': {
