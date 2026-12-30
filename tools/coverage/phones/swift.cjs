@@ -56,8 +56,8 @@ function run(program, args, { quiet = false } = {}) {
 
 /** The tool of LLVM that comes with this Swift: another version may not read its records. */
 function tool(name) {
-	const found = spawnSync('sh', ['-c', 'command -v swift'], { encoding: 'utf8' }).stdout.trim();
-	const beside = path.join(path.dirname(fs.realpathSync(found)), name);
+	const { paths } = JSON.parse(run('swift', ['-print-target-info'], { quiet: true }));
+	const beside = path.join(paths.runtimeResourcePath, '../../bin', name);
 	if (!fs.existsSync(beside)) throw new Error(`${name} is missing beside swift`);
 	return beside;
 }
