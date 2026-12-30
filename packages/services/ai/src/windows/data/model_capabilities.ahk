@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/model_capabilities.ahk
+﻿; common/ai/data/model_capabilities.ahk
 
 ; ==============================================================================
 ; MODULE: Model Capabilities
@@ -22,8 +22,8 @@
 ;    meanwhile.
 ; 4. Bounded: at most LLM_MODEL_CAPABILITIES_MAX_MODELS models per listing.
 ;
-; The shared Lua implementation is _shared/ai/engine/local_servers/model_capabilities.lua.
-; Both replay _shared/tests/corpus/llm/model_capabilities_vectors.json.
+; The shared Lua implementation is common/ai/engine/local_servers/model_capabilities.lua.
+; Both replay common/tests/corpus/llm/model_capabilities_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

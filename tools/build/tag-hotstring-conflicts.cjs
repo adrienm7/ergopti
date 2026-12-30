@@ -65,7 +65,7 @@ const {
 } = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CATALOGUE = catalogue.COMMON_DIR;
 const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');

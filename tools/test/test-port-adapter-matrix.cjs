@@ -41,7 +41,7 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CONTRACTS = appPath('_shared/core/ports/contracts.json');
+const CONTRACTS = appPath('common/core/ports/contracts.json');
 
 const EXT = { windows: '.ahk', macos: '.lua', linux: '.lua' };
 
@@ -69,7 +69,7 @@ const DECLARED_ABSENT = {
 // matrix and the macOS coverage test): the structure plan moves adapters out
 // of adapters/ into the feature they serve, often under another name, and
 // these paths follow each move.
-const ADAPTERS = require('#paths').readData(appPath('_shared/core/ports/adapters.json')).adapters;
+const ADAPTERS = require('#paths').readData(appPath('common/core/ports/adapters.json')).adapters;
 
 const errors = [];
 

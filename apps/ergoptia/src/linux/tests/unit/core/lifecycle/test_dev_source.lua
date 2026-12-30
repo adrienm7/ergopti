@@ -47,7 +47,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("watches the driver and the shared Lua of the clone", function()
-		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/apps/ergoptia/src/_shared" })
+		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/apps/ergoptia/src/common" })
 	end)
 
 	helpers.it("(linux-dev-mode-reload) relays the developer launcher on a Reload", function()

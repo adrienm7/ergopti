@@ -40,7 +40,9 @@ const BASELINES = [
 	repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json'),
 	repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json'),
 	repoPaths.rel('tools.lint', 'baselines/css-quality-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json')
+	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/cross-language-duplicate-baseline.json')
 ];
 
 /** Extensions never scanned: binary or opaque payloads. */

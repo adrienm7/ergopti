@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Encodings
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/encodings.lua: HTML
+; The AutoHotkey reader of common/hotstrings/engine/template/encodings.lua: HTML
 ; to plain text, Base64 both ways and the escapes of a JSON string.
 ;
 ; FEATURES & RATIONALE:

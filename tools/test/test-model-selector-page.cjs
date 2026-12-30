@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Model Selector Page Regression
  * DESCRIPTION:
- * Executes the shared model selector page (_shared/ui/model_browser) in a small
+ * Executes the shared model selector page (common/ui/model_browser) in a small
  * DOM and drives it as a user would: by backend group, filter, buttons and keys.
  *
  * ROOT CAUSE ENCODED:
@@ -38,7 +38,7 @@ const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
 const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
-const SHARED_UI = appPath('_shared/ui');
+const SHARED_UI = appPath('common/ui');
 
 // =========================================
 // ======= 1/ Minimal DOM ==================
@@ -170,10 +170,10 @@ function loadPage(strings) {
 // =========================================
 
 const en = fillCatalogue(
-	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('common/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const brands = JSON.parse(
-	fs.readFileSync(appPath('_shared/ai/data/backends.json'), 'utf8')
+	fs.readFileSync(appPath('common/ai/data/backends.json'), 'utf8')
 ).backends;
 
 function backend(id, available, reason_key) {
@@ -963,7 +963,7 @@ page.context.injectModels(payload);
 
 // The page and the shared Lua rule accept and refuse the same identifiers.
 const corpus = JSON.parse(
-	fs.readFileSync(appPath('_shared/tests/corpus/llm/model_identifiers.json'), 'utf8')
+	fs.readFileSync(appPath('common/tests/corpus/llm/model_identifiers.json'), 'utf8')
 );
 const luaCases = [];
 for (const backendId of ['ollama', 'mlx']) {
@@ -982,7 +982,7 @@ for (const backendId of ['ollama', 'mlx']) {
 	}
 }
 const luaCorpus = spawnSync('lua', ['-'], {
-	cwd: appPath('_shared'),
+	cwd: appPath('common'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;' .. package.path
@@ -1001,10 +1001,10 @@ assert.equal(luaCorpus.status, 0, luaCorpus.stderr);
 
 // The shared projection emits every field a column reads, from the real catalogue.
 const fields = [...page.context.COLUMNS].filter((c) => c.field).map((c) => c.field);
-const catalogue = JSON.parse(fs.readFileSync(appPath('_shared/ai/data/models.json'), 'utf8'));
+const catalogue = JSON.parse(fs.readFileSync(appPath('common/ai/data/models.json'), 'utf8'));
 const first = catalogue[0].families[0].models[0];
 const luaProbe = spawnSync('lua', ['-'], {
-	cwd: appPath('_shared'),
+	cwd: appPath('common'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;' .. package.path

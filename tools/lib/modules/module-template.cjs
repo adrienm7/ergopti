@@ -38,6 +38,8 @@ const CODE_FILE = /\.(ahk|c|cjs|js|lua|mjs|py|sh|swift|ts|tsx|ps1)$/;
 
 /** What declares the Swift targets of a module. */
 const SWIFT_PACKAGE = 'Package.swift';
+/** The manifest of a module's Rust crate, which names its library's root file. */
+const RUST_CRATE = 'Cargo.toml';
 
 /** Per language, how a comment starts and the calls common code may not make. */
 const IMPURE = Object.freeze([
@@ -143,6 +145,7 @@ function parity({ dir, platforms }, files) {
 /**
  * Source folders that hold code no mount serves, and no index file. The entry of Swift code is
  * the module's Package.swift, which names its targets: a Swift target has no file to import.
+ * Rust code is entered the same way, through the Cargo.toml that names its library.
  * @param {{dir: string}} module The module.
  * @param {string[]} files Its own files.
  * @param {Set<string>} mounted Every file a module mount copies.
@@ -150,8 +153,12 @@ function parity({ dir, platforms }, files) {
  */
 function entry({ dir }, files, mounted) {
 	const isPackaged = files.includes(`${dir}/${SWIFT_PACKAGE}`);
+	const isCrate = files.includes(`${dir}/${RUST_CRATE}`);
 	const read = (file) =>
-		CODE_FILE.test(file) && !mounted.has(file) && !(isPackaged && file.endsWith('.swift'));
+		CODE_FILE.test(file) &&
+		!mounted.has(file) &&
+		!(isPackaged && file.endsWith('.swift')) &&
+		!(isCrate && file.endsWith('.rs'));
 	return [COMMON, ...PLATFORMS]
 		.map((side) => `${dir}/${SRC}/${side}`)
 		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && read(f)))

@@ -1,0 +1,445 @@
+{
+	"_comment": "The move of the app's shared folder _shared to common (restructure-final plan, section 5), for rename-folder.cjs. Every Linux package (tarball, .deb, .rpm, AppImage, Flatpak) installs the common tree as _shared: the installed 1.x updaters accept a tarball whose top level is exactly linux, _shared, bin and install.sh, move those three folders and probe _shared/build_stamp.txt (the Linux installer of the updater package). A package-tree file renames only the checkout path; a package-tests file also renames the sibling of a driver root. A rule that matches nothing stops the move.",
+	"anchor": "ergoptia.shared",
+	"to": "common",
+	"applied": "eec1a8a885329c863a8b2fb8e17929b9ac1ee441",
+	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
+	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
+	"_builds_comment": "Builders of committed products that record the size or sha256 of a rewritten file.",
+	"builds": ["{tools.build}/build-dictionaries.cjs"],
+	"_describes_comment": "Files about this move or about the generic renamer, whose examples name both folders on purpose: never rewritten.",
+	"describes": [
+		"{tools.maintainer}/renames/shared-to-common.json",
+		"{tools.maintainer}/renames/README.md",
+		"{tools.maintainer}/rename-folder.cjs",
+		"{tools.test}/test-rename-folder.cjs",
+		"{tools.lib}/text/name-tokens.cjs",
+		"{tools.lib}/modules/rename-fixups.cjs",
+		"{docs}/tooling/rename-folder.md",
+		"{docs}/plans/restructure-final.md",
+		"{agents}/skills/bulk-edit/SKILL.md",
+		".claude/skills/bulk-edit/SKILL.md"
+	],
+	"_installed_comment": "What stands before the name when it is the tree of an installed Linux package, in any file: decided token by token, since one line can name the checkout and the package.",
+	"installed": [
+		"(?:\\blib|/opt)/ergopti(?:\\.old)?/(?:\\{linux,)?$",
+		"\\$\\{?(?:LIB_ROOT|INSTALL_ROOT)\\}?/$"
+	],
+	"keep": [
+		{
+			"file": "**",
+			"line": "static\\\\?/[a-z_]+\\\\?/_shared\\\\?/",
+			"reason": "A path of before the app moved (the decision records) and the path of the Go modules, which name an identity and never a folder of today; another module path would build another relay binary."
+		},
+		{
+			"file": "TODO.md",
+			"line": "rename of `_shared` to|is `_shared` → `common`|keep the folder name `_shared`",
+			"reason": "The task list names both folders."
+		},
+		{
+			"file": "TODO-local.md",
+			"line": "rename of `_shared` to `common`",
+			"reason": "The list names both folders."
+		},
+		{
+			"file": "{tools.test}/fixtures/linux-pre-move-ownership/**",
+			"mode": "as-written",
+			"reason": "Scripts of published releases, byte for byte."
+		},
+		{
+			"file": "{tools.test}/lib/python-cache-checkout.cjs",
+			"line": "PACKAGE_SHARED = ",
+			"reason": "The name of the shared tree in an installed package."
+		},
+		{
+			"file": "{tools}/audit/structure/edits.cjs",
+			"mode": "as-written",
+			"reason": "The edits of the 2026-11 migration, by the paths of that tree; every reader maps them to today's place."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"line": "_shared/layouts/engine/composer/export_step\\.lua",
+			"reason": "The committed executable carries the fingerprint of this source; the comment follows the next build on Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"line": "Build-time consumer: .*_shared/",
+			"reason": "The committed executable carries the fingerprint of this source; the comment follows the next build on Windows."
+		},
+		{
+			"file": "{github.workflows}/ci-linux.yml",
+			"line": "\\\"\\$root/_shared\\\"|\\$root/_shared/\\?\\.lua|\\(_shared beside linux/|build/linux/_shared/",
+			"reason": "The jobs unpack a package and name the tree inside it."
+		},
+		{
+			"file": "{github}/actions/build-linux/action.yml",
+			"line": "resolves _shared as a SIBLING of the driver, so the archive",
+			"reason": "The tree of the archive."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/paths.lua",
+			"line": "\\{linux,_shared\\}|unpacks `linux/`|CHILD — |/usr/lib/_shared",
+			"reason": "The two package layouts, which keep _shared."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/distro/deb_install.sh",
+			"line": "dirname \\\"\\$ERGOPTI_RUNTIME_PREFIX\\\"\\)/_shared",
+			"reason": "The tree of an installed .deb."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/e2e/startup_scenarios.lua",
+			"mode": "package-tests",
+			"reason": "Copies the checkout into the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/e2e/startup_child.lua",
+			"line": "\\{linux,_shared\\}",
+			"reason": "The installed tree the scenarios stage."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_updater_live.sh",
+			"mode": "package-tests",
+			"reason": "Updates an installed package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py",
+			"mode": "package-tests",
+			"reason": "Builds and installs release archives."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/layouts/phys_smoke_deadline.lua",
+			"mode": "package-tests",
+			"reason": "Copies an installed package and builds a release archive."
+		},
+		{
+			"file": "{tools}/diagnostics/linux_update_proof*.py",
+			"mode": "package-tests",
+			"reason": "Reads the archives of a release and the tree they install."
+		},
+		{
+			"file": "{tools.test}/test-shell-identifiers-sourcing.cjs",
+			"line": "build-linux-driver\\.sh (?:copies|must require)|\\^\\\\t\\\"_shared",
+			"reason": "The file list of the package builder, by package path."
+		},
+		{
+			"file": "{tools.build}/build-linux-*.sh",
+			"mode": "package-tree",
+			"reason": "Linux package builders write the package tree."
+		},
+		{
+			"file": "{tools.build}/PKGBUILD",
+			"mode": "package-tree",
+			"reason": "Arch package layout."
+		},
+		{
+			"file": "{tools.build}/render-arch-pkgbuild.cjs",
+			"mode": "package-tree",
+			"reason": "The stamp member of the tarball."
+		},
+		{
+			"file": "{tools.build}/add-linux-legacy-update-probes.sh",
+			"mode": "package-tree",
+			"reason": "Probes the 1.x updaters read in the package."
+		},
+		{
+			"file": "{tools.build}/linux-bundle-manifest.json",
+			"mode": "package-tree",
+			"reason": "Exclusions named by their package path."
+		},
+		{
+			"file": "{tools.build}/templates/linux-portable-runtime-env.sh",
+			"mode": "package-tree",
+			"reason": "Runs inside an installed package."
+		},
+		{
+			"file": "{tools.build}/stage-linux-network-runtime.py",
+			"mode": "package-tree",
+			"reason": "Stages the package runtime."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"mode": "package-tree",
+			"reason": "The tarball shape every Linux updater accepts."
+		},
+		{
+			"file": "{ergoptia.linux}/updater/engine/installer.lua",
+			"mode": "package-tree",
+			"reason": "Mount of the updater installer."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership_schema.sh",
+			"mode": "package-tree",
+			"reason": "Ownership of the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/install/standalone_launcher.sh",
+			"mode": "package-tree",
+			"reason": "Launcher of an installed package."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compile_bytecode.lua",
+			"mode": "package-tree",
+			"reason": "Compiles the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/uninstall.sh",
+			"mode": "package-tree",
+			"reason": "Removes the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"mode": "package-tree",
+			"reason": "Bytecode manifest paths of the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/common_folder.lua",
+			"line": "package = \"|linux, _shared, bin",
+			"reason": "The package name of the shared tree, which the 1.x updaters require."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/common_folder.sh",
+			"line": "ERGOPTI_COMMON_PACKAGE=|linux, _shared, bin",
+			"reason": "The package name of the shared tree, for the shell scripts."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"line": "linux/\\*\\|_shared/\\*\\|bin/",
+			"reason": "Receipt rows name the files of an installed package, whose tree keeps _shared."
+		},
+		{
+			"file": "{updater.package}/tests/linux/unit/engine/installer/test_install_disk.lua",
+			"line": "make\\(dir \\.\\. \"/src/_shared\"\\)",
+			"reason": "The content of a release archive, in a folder named src."
+		},
+		{
+			"file": "{updater.package}/tests/linux/**",
+			"mode": "package-tests",
+			"reason": "The Linux updater tests stage the package tree every Linux updater installs."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/bytecode/test_bytecode_tree.lua",
+			"mode": "package-tree",
+			"reason": "Every sibling of its driver is the installed tree it stages."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/bytecode/**",
+			"mode": "package-tests",
+			"reason": "The bytecode tests stage the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/test_bytecode_package.lua",
+			"mode": "package-tree",
+			"reason": "Every sibling of its driver is the installed tree it stages."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/support/updater/**",
+			"mode": "package-tests",
+			"reason": "The updater tests stage a release and the tree it installs."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/settings/test_paths_shared_root_layouts.lua",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/settings/test_shared_probe_native.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/daemon/test_daemon_boot_entry.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/network/adapters/test_policy_read_admission.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/ui/webview/test_dialog_host.lua",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/core/native_shared_loader.lua",
+			"mode": "package-tests",
+			"reason": "Reads the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/literal_appdir_contract.py",
+			"line": "symlink_to\\(\"\\.\\./_shared\"",
+			"reason": "The link inside the staged AppImage."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/literal_appdir_contract.py",
+			"mode": "package-tests",
+			"reason": "Stages an AppImage."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_native_path_literal_receipts.py",
+			"line": "expected_shared = ",
+			"reason": "The staged package beside the driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_native_path_literal_receipts.py",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_managed_ollama_route_plan.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_owned_ollama_container.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_bytecode_installed_tree.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_x11_input_source_switch.py",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/installed_layout_check.lua",
+			"mode": "package-tests",
+			"reason": "Checks an installed package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua",
+			"mode": "package-tests",
+			"reason": "Runs inside an installed tree."
+		},
+		{
+			"file": "{ai.package}/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/platform/system/test_bytecode_compiler_script.lua",
+			"mode": "package-tests",
+			"reason": "Stages the installed tree."
+		},
+		{
+			"file": "{tools.test}/test-linux-arch-package.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-bundle-archive-publication.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-bundle-payload.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ci-evidence.cjs",
+			"reason": "Stages the tree a Linux build writes.",
+			"line": "build/linux/_shared"
+		},
+		{
+			"file": "{tools.test}/test-linux-flatpak-icon.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-install-layout-registry.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-install-sandbox.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-launcher-start.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-legacy-update-probes.cjs",
+			"mode": "package-tree",
+			"reason": "Plays a published updater, which knows the package tree only."
+		},
+		{
+			"file": "{tools.test}/test-linux-native-module-admission.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ownership-receipt.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ownership-refusals.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-layout.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-setup.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-version.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-portable-network-runtime.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ships-keylayout-converter.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-tracked-copy.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-tray-icon-assets.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-uninstall-sandbox.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/linux_uninstall_transaction_test.py",
+			"mode": "package-tests",
+			"reason": "Stages the installed tree it removes."
+		},
+		{
+			"file": "{tools.test}/test-package-builds-stamp-commit.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/mutation/tools/build/render-arch-pkgbuild.test.js",
+			"mode": "package-tests",
+			"reason": "The stamp member of the tarball."
+		}
+	]
+}

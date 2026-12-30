@@ -49,7 +49,7 @@ assert.ok(
 );
 const planner = require('./verify-change.cjs');
 const sources = [
-	'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
+	'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
 	'apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua',
 	'apps/ergoptia/src/linux/core/network/adapters/runtime_probe.lua',
 	'apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua',

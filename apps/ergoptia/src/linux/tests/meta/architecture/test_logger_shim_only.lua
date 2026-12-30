@@ -14,7 +14,7 @@
 --- 1. `linux/updater/engine/` DOES exist (file_watchers, i18n, locale, logger_sink,
 ---    monotonic, timings, version). The forbidden module is `lib.logger`
 ---    specifically, not the whole namespace.
---- 2. `logger.shim` is NOT the print-fallback in production. Because _shared
+--- 2. `logger.shim` is NOT the print-fallback in production. Because common
 ---    is on package.path, its `pcall(require, "core.logger.engine")` succeeds and it returns
 ---    the shared CORE, whose print fallback is never reached. The core writes only
 ---    to an injected sink — which is why `core/logger/engine/sink.lua` exists and is

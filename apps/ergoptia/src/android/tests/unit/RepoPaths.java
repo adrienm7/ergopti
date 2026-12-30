@@ -30,7 +30,7 @@ final class RepoPaths {
 	static final String LAB = "apps/lab";
 	static final String ERGOTYPE = "apps/ergotype";
 	static final String VIDEO = "apps/video";
-	static final String ERGOPTIA_SHARED = "apps/ergoptia/src/_shared";
+	static final String ERGOPTIA_SHARED = "apps/ergoptia/src/common";
 	static final String ERGOPTIA_WINDOWS = "apps/ergoptia/src/windows";
 	static final String ERGOPTIA_MACOS = "apps/ergoptia/src/macos";
 	static final String ERGOPTIA_LINUX = "apps/ergoptia/src/linux";
@@ -39,11 +39,11 @@ final class RepoPaths {
 	static final String ERGOPTIA_DOCS = "apps/ergoptia/docs";
 	static final String ERGOPTIA_EXTENSIONS = "apps/ergoptia/src/extensions";
 	static final String LAYOUTS_KALAMINE = "packages/layout/layouts/docs/history/kalamine";
-	static final String AI = "apps/ergoptia/src/_shared/ai";
-	static final String I18N = "apps/ergoptia/src/_shared/core/i18n";
-	static final String UPDATER = "apps/ergoptia/src/_shared/updater";
-	static final String ERGOPTIA_HOTSTRINGS_CATALOGUE = "apps/ergoptia/src/_shared/hotstrings/data/catalogue";
-	static final String LAB_UI = "apps/ergoptia/src/_shared/ui";
+	static final String AI = "apps/ergoptia/src/common/ai";
+	static final String I18N = "apps/ergoptia/src/common/core/i18n";
+	static final String UPDATER = "apps/ergoptia/src/common/updater";
+	static final String ERGOPTIA_HOTSTRINGS_CATALOGUE = "apps/ergoptia/src/common/hotstrings/data/catalogue";
+	static final String LAB_UI = "apps/ergoptia/src/common/ui";
 	static final String LAYOUTS_REGISTRY = "packages/layout/layouts/catalog/common";
 	static final String LAYOUTS_WEB = "packages/layout/layouts/catalog/platforms/web";
 	static final String LAYOUTS_REFERENCE = "packages/layout/layouts/_generated/reference";

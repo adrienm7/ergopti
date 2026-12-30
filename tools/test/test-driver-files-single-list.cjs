@@ -79,7 +79,6 @@ const EXEMPT = new Map([
 	['convention-lint', SPAWNS],
 	['corpus-replayed', WHOLE],
 	['legacy-folder-names', WHOLE],
-	['rename-shared-to-common', WHOLE],
 	['shipped-av-surface', WHOLE],
 	['tools-ci-ci-av-surface-limits', SPAWNS],
 	['visual-geometry', COPIES],

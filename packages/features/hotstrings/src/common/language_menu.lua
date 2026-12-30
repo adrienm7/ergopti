@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/language_menu.lua
+--- common/hotstrings/engine/language_menu.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Language Menu Rows (Shared)
 --- DESCRIPTION:
 --- The row data macOS and Linux draw for the hotstrings menu's two list rows
---- (_shared/menu/data/menu.toml hotstring_typed_languages and
+--- (common/menu/data/menu.toml hotstring_typed_languages and
 --- hotstring_disabled_entries): « Je tape aussi en » with its per-application
 --- part, then « Ne plus jamais corriger « … » » acting on the last correction
 --- and « Mots jamais corrigés », the entries to turn back on. Windows builds the

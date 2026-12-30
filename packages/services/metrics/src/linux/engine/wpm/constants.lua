@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: WPM Readout Canon Loader (Linux)
 --- DESCRIPTION:
---- Reads _shared/metrics/data/wpm_widget/constants.toml once, through the shared
+--- Reads common/metrics/data/wpm_widget/constants.toml once, through the shared
 --- model's loader, which checks every key the readouts draw with.
 ---
 --- FEATURES & RATIONALE:

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: LLM Prompt Editor
 --- DESCRIPTION:
---- Owns one context-bound session for _shared/ui/prompt_editor/. The page emits
+--- Owns one context-bound session for common/ui/prompt_editor/. The page emits
 --- ready/save/cancel and receives init({...}); persistence remains the caller's
 --- responsibility so menu profile transactions stay the single source of truth.
 --- ==============================================================================

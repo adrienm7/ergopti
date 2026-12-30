@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * A maintainer tool, never run in CI (it needs the network or a local build of
  * an analyser): compares our reproductions of the other layout analysers
- * (_shared/ui/layout_analysis/analyser_scores.js) with the real tools on many
+ * (common/ui/layout_analysis/analyser_scores.js) with the real tools on many
  * corpora and prints the gap per corpus, per layout and per analyser.
  *
  * FEATURES & RATIONALE:

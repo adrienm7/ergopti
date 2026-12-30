@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/picker_sections.lua
+--- common/shortcuts/engine/actions/picker_sections.lua
 
 --- ==============================================================================
 --- MODULE: Action Picker Sections

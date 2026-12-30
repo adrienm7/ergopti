@@ -19,7 +19,7 @@ local TAP_HOLD_KEYS = require("core.text.engine.json").decode((function()
 end)())
 
 local ENGLISH = require("core.text.engine.json").decode((function()
-	local fh = assert(io.open(helpers.driver_root() .. "../_shared/core/i18n/data/locales/en.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "../common/core/i18n/data/locales/en.json", "r"))
 	local text = fh:read("*a")
 	fh:close()
 	return text

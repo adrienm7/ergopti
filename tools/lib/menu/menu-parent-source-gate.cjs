@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Owns the assertions on the raw structural admission of the Debug,
  * Configuration, Metrics and About parents. The admission body lives once in
- * _shared/menu/engine/frames/parent_source.lua; each native driver keeps only its
+ * common/menu/engine/frames/parent_source.lua; each native driver keeps only its
  * root-level import and three delegating ports. The menu gates call this
  * module with their own physical-owner readers, so every mutation they used to
  * apply to a driver-local helper is now applied to the shared module text, and
@@ -39,7 +39,7 @@ const SHARED_PATH = path.resolve(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'menu',
 	'engine',
 	'frames',

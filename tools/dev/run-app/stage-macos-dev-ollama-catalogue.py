@@ -54,7 +54,7 @@ from repo_paths import expand, repo_root  # noqa: E402  (the generated path proj
 
 ROOT = repo_root()
 
-SHARED = "apps/ergoptia/src/_shared"
+SHARED = "apps/ergoptia/src/common"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
 CHANNELS = SHARED + "/updater/data/channels.json"

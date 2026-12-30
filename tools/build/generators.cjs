@@ -61,7 +61,7 @@ const GENERATORS = [
 		// First, so a generator reading a mounted path reads the package's bytes.
 		script: 'build/build-module-mounts.cjs',
 		precommitInputs: mountInputs('sources'),
-		outputs: moduleMounts.mountOutputs('sources')
+		outputs: [...moduleMounts.mountOutputs('sources'), moduleMounts.ROOTS_OUTPUT]
 	},
 	{
 		script: 'codegen/repository/codegen-repo-paths.cjs',

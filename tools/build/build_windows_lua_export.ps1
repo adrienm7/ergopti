@@ -11,7 +11,7 @@ Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
 $NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
-$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\_shared'
+$SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\common'
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null

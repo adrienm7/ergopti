@@ -33,7 +33,7 @@
  *    `setTimeout(fn, 80)` are delays typed where they are used, so the same
  *    delay is typed again (the gesture poll `-100` six times, the safety flush
  *    `-2000` three times) and drifts. A delay is a key of the shared timing
- *    registry (_shared/core/timing/data/constants.toml) read through Timings.
+ *    registry (common/core/timing/data/constants.toml) read through Timings.
  *    Zero is the "yield to the event loop" idiom and stays allowed, and so is
  *    an AutoHotkey `-1`: SetTimer(Fn, 0) deletes a timer, so -1 is how that
  *    language spells the same yield, and it is no duration to tune. The sites
@@ -64,7 +64,7 @@ const TIMINGS = toml.parse(
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'core',
 			'timing',
 			'data',
@@ -387,7 +387,7 @@ if (literal.walked < MIN_LITERAL_SCAN_FILES) {
 	const verdict = compareLiteralBaseline(literal.counts, frozen);
 	for (const g of verdict.grown)
 		errors.push(
-			`${g}. A timer or sleep delay is a key of _shared/core/timing/data/constants.toml, ` +
+			`${g}. A timer or sleep delay is a key of common/core/timing/data/constants.toml, ` +
 				'read through Timings; a number typed at the call is typed again elsewhere and drifts.'
 		);
 	for (const sh of verdict.shrunk)
@@ -434,7 +434,7 @@ const brightnessSources = Object.fromEntries(
 );
 const brightnessPolicy = JSON.parse(
 	fs.readFileSync(
-		path.join(DRIVER, '..', '_shared', 'shortcuts', 'data', 'actions', 'brightness.json'),
+		path.join(DRIVER, '..', 'common', 'shortcuts', 'data', 'actions', 'brightness.json'),
 		'utf8'
 	)
 );

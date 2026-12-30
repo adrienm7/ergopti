@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/terminator_scope.lua
+--- common/hotstrings/engine/matcher/terminator_scope.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Delimiter Scope Policy (Shared)

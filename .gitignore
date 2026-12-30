@@ -110,26 +110,26 @@ apps/ergoptia/src/windows/_generated/ai_off/
 apps/ergoptia/src/windows/_generated/ai_off.tmp/
 apps/ergoptia/src/windows/_generated/ai_off_menus.txt
 apps/ergoptia/src/windows/_generated/ai_off_menus.txt.tmp
-apps/ergoptia/src/_shared/ui/metrics_typing/prefetch.json
-apps/ergoptia/src/_shared/ui/metrics_apps/prefetch.json
+apps/ergoptia/src/common/ui/metrics_typing/prefetch.json
+apps/ergoptia/src/common/ui/metrics_apps/prefetch.json
 # The managed Ollama catalogue a built app seals in its bundle. The macOS
 # developer runner (tools/dev/run-app/stage-macos-dev-ollama-catalogue.py) builds one
 # here from the clone's pinned sources for the developer app (its archive stays
 # under /build/macos-dev-ollama/); it is never committed.
-apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json
+apps/ergoptia/src/common/ai/data/managed_ollama_release.json
 
 # Self-healing locale fast-parse cache. The .json beside each is the single
 # tracked source of truth; the Windows driver writes/refreshes the .tsv on demand
 # (lib/i18n.ahk _I18nWriteTsvCache) for ~23x faster boot parsing. Never tracked —
 # it is regenerated from the .json whenever missing or older than its source.
-apps/ergoptia/src/_shared/core/i18n/data/locales/*.tsv
+apps/ergoptia/src/common/core/i18n/data/locales/*.tsv
 
 # Self-healing hotstrings cache. The category .toml files beside it are the single
 # tracked source of truth; the Windows driver builds/refreshes the .tsv on demand
 # (lib/hotstrings/hotstrings_cache.ahk) so the bundled hotstrings no longer ship as
 # committed generated AHK. Never tracked — rebuilt whenever missing or older than
 # any source TOML. The old generated_*.ahk bundle is ignored too, for safety.
-apps/ergoptia/src/_shared/hotstrings/data/catalogue/generated_hotstrings.tsv
+apps/ergoptia/src/common/hotstrings/data/catalogue/generated_hotstrings.tsv
 apps/ergoptia/src/windows/lib/hotstrings/generated_*.ahk
 apps/ergoptia/src/windows/lib/hotstrings/hotstrings_generated.ahk
 
@@ -267,3 +267,6 @@ version.json
 # The site's Git history (releases, last-updated dates), written at site build
 # by tools/codegen/site/codegen-site-history.cjs: it changes with every commit.
 /apps/site/src/web/content/data/_history/
+
+# The shared Rust core builds here when cargo runs in its folder.
+/packages/core/ergopti-core/target/

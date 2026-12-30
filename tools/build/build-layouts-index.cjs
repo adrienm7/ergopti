@@ -12,7 +12,7 @@
  * 1. One layout = one <id>/<id>.keylayout. The .keylayout is the only source
  *    of a layout; nothing derived from it (xkb files, Windows tables) is
  *    stored here, so this index is the complete catalogue.
- * 2. The folder comes from _shared/layouts/data/defaults.json, the file the
+ * 2. The folder comes from common/layouts/data/defaults.json, the file the
  *    drivers build their download URLs from, so the tool and the drivers
  *    cannot disagree about where the registry lives.
  * 3. Deterministic output: entries sorted by id, fixed key order, tab-indented
@@ -112,7 +112,7 @@ const GEOMETRIES = ['iso', 'ansi'];
 const XKB_KEYS = ['keysym_overrides', 'base_level_only'];
 
 // The rules the extension scanners apply to a manifest's historical hotstring
-// bindings (_shared/hotstrings/engine/extensions.lua and
+// bindings (common/hotstrings/engine/extensions.lua and
 // windows/hotstrings/engine/catalogue/extension_packs.ahk). A published manifest that
 // breaks them would make every driver refuse its whole extension catalogue, so
 // the build refuses it first; all three replay the same shared vectors.

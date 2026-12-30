@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: The tap-dance decisions, one key at a time
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_dance/vectors.json, the presses every driver
+; Replays common/tests/corpus/tap_dance/vectors.json, the presses every driver
 ; must judge alike, on the Windows machine (tap_hold/engine/tap_dance.ahk), then
 ; the presses the corpus leaves out: a key pressed again exactly when the wait
 ; ends, a delay of zero, a shape the settings file could hold but no key can.

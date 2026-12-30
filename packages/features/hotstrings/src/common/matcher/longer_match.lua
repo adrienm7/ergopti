@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/longer_match.lua
+--- common/hotstrings/engine/matcher/longer_match.lua
 
 --- ==============================================================================
 --- MODULE: The Longer Hotstring Wins (shared)

@@ -20,39 +20,39 @@ const ctx = require('./context.cjs');
 
 /** The workflow editor page and the step catalogue its key families come from. */
 const WORKFLOWS_PAGE = ctx.repoRel('lab.ui', 'user_workflows/script.js');
-const WORKFLOW_STEPS = 'apps/ergoptia/src/_shared/shortcuts/data/workflows/steps.json';
+const WORKFLOW_STEPS = 'apps/ergoptia/src/common/shortcuts/data/workflows/steps.json';
 /** The Windows library window host, which builds its page strings by name (keep_awake_library.json). */
 const KEEP_AWAKE_LIBRARY_HOSTS = [
 	'apps/ergoptia/src/windows/shortcuts/engine/keep_awake_library_window.ahk'
 ];
-const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/src/_shared/shortcuts/data/keep_awake_library.json';
+const KEEP_AWAKE_LIBRARY_DATA = 'apps/ergoptia/src/common/shortcuts/data/keep_awake_library.json';
 
 const ROOT = `${ctx.TREES_REL}/`;
-const TEMPLATE_REGISTRY = ROOT + '_shared/hotstrings/data/template_variables.json';
-const TEMPLATE_EDITOR = ROOT + '_shared/ui/hotstring_editor/script.js';
-const TEMPLATE_PICKER = ROOT + '_shared/ui/hotstring_template_picker.js';
+const TEMPLATE_REGISTRY = ROOT + 'common/hotstrings/data/template_variables.json';
+const TEMPLATE_EDITOR = ROOT + 'common/ui/hotstring_editor/script.js';
+const TEMPLATE_PICKER = ROOT + 'common/ui/hotstring_template_picker.js';
 const LINUX_TEMPLATE_RUNNER = ROOT + 'linux/hotstrings/engine/template/runner.lua';
-const SCHEMA = ROOT + '_shared/diagnostics/data/schema.json';
-const MODEL = ROOT + '_shared/ui/healthcheck/model.js';
-const CHECKS = ROOT + '_shared/ui/healthcheck/checks.js';
-const PAGE_SCRIPT = ROOT + '_shared/ui/healthcheck/script.js';
-const LAYOUT_MANAGER = ROOT + '_shared/ui/layout_manager/script.js';
-const APPS_HELPERS = ROOT + '_shared/ui/metrics_apps/helpers.js';
-const ACTIVITY_MAPS = ROOT + '_shared/ui/activity_maps.js';
-const TYPING_AXES = ROOT + '_shared/ui/metrics_typing/time_axis.js';
-const TYPING_ANSWERS = ROOT + '_shared/ui/metrics_typing/answers/answers.js';
-const TYPING_ANSWER_PARTS = ROOT + '_shared/ui/metrics_typing/answers/answer_parts.js';
+const SCHEMA = ROOT + 'common/diagnostics/data/schema.json';
+const MODEL = ROOT + 'common/ui/healthcheck/model.js';
+const CHECKS = ROOT + 'common/ui/healthcheck/checks.js';
+const PAGE_SCRIPT = ROOT + 'common/ui/healthcheck/script.js';
+const LAYOUT_MANAGER = ROOT + 'common/ui/layout_manager/script.js';
+const APPS_HELPERS = ROOT + 'common/ui/metrics_apps/helpers.js';
+const ACTIVITY_MAPS = ROOT + 'common/ui/activity_maps.js';
+const TYPING_AXES = ROOT + 'common/ui/metrics_typing/time_axis.js';
+const TYPING_ANSWERS = ROOT + 'common/ui/metrics_typing/answers/answers.js';
+const TYPING_ANSWER_PARTS = ROOT + 'common/ui/metrics_typing/answers/answer_parts.js';
 const CATALOGUE_AHK = ROOT + 'windows/layouts/engine/keylayout/catalogue.ahk';
-const CATALOGUE_LUA = ROOT + '_shared/layouts/engine/composer/catalogue.lua';
-const TRY_PAGE = ROOT + '_shared/ui/layout_try/try_page.js';
-const TRY_TYPING = ROOT + '_shared/ui/layout_try/typing.js';
+const CATALOGUE_LUA = ROOT + 'common/layouts/engine/composer/catalogue.lua';
+const TRY_PAGE = ROOT + 'common/ui/layout_try/try_page.js';
+const TRY_TYPING = ROOT + 'common/ui/layout_try/typing.js';
 // The typing trainer as the app's Lab tree mounts it (manifest/paths.json
 // mounts): its page and the engine scripts that declare the ids it appends.
-const TRAINER = ROOT + '_shared/ui/ergotype/';
+const TRAINER = ROOT + 'common/ui/ergotype/';
 const TRAINER_PAGE = TRAINER + 'page.js';
 const TRAINER_DRILLS = TRAINER + 'drills.js';
 const TRAINER_SESSION = TRAINER + 'session.js';
-const ANALYSIS_DATA = ROOT + '_shared/ui/layout_analysis/_generated/analysis_data.js';
+const ANALYSIS_DATA = ROOT + 'common/ui/layout_analysis/_generated/analysis_data.js';
 
 // ==========================================
 // ==========================================

@@ -759,7 +759,7 @@ end
 
 --- The layout an event switches to, or nil when switching is off or set to
 --- « no change ». Pause, resume and quit all read it here, through the policy
---- the Windows and Linux drivers share (_shared/layouts/engine/layout/pause_switch_policy.lua).
+--- the Windows and Linux drivers share (common/layouts/engine/layout/pause_switch_policy.lua).
 --- @param state table|nil Menu state (layout_pause_switch_enabled, layout_on_pause, layout_on_resume).
 --- @param event string "pause", "resume" or "quit".
 --- @return string|nil kl_name

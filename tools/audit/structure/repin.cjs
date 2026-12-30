@@ -135,7 +135,8 @@ function deriveAll({
 	// so the file is at its first place or at the last one the committed move
 	// map gives (the plan run on a stepped tree no longer knows the first).
 	let finals = null;
-	const located = (f) => {
+	const located = (first) => {
+		const f = repoPaths.currentPath(first);
 		if (fs.existsSync(at(f))) return f;
 		if (!finals)
 			finals = new Map(

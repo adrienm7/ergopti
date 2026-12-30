@@ -4,8 +4,8 @@
 --- MODULE: Hotstring Engine (Linux — thin re-export)
 --- DESCRIPTION:
 --- Re-exports the canonical pure-Lua hotstring engine from the shared library
---- at _shared/hotstrings/engine/matcher/. Placing the canonical implementation in
---- _shared/ lets every Lua-based driver (Hammerspoon, Linux, future drivers)
+--- at common/hotstrings/engine/matcher/. Placing the canonical implementation in
+--- common/ lets every Lua-based driver (Hammerspoon, Linux, future drivers)
 --- share a single source of truth for the matching algorithm.
 ---
 --- All matching logic, tail-char bucketing, longest-match-first sorting, word
@@ -15,15 +15,15 @@
 --- delegates to the canonical implementation.
 --- ==============================================================================
 
--- Resolve the path to _shared/ relative to this file's location so the
+-- Resolve the path to common/ relative to this file's location so the
 -- engine can be required without the caller needing to configure LUA_PATH.
 -- __FILE__ is not available in standard Lua; we use a debug trick that works
 -- in both LuaJIT and Lua 5.4 (which both support debug.getinfo).
 local _this_file = debug.getinfo(1, "S").source:gsub("^@", "")
--- Navigate: …/linux/hotstrings/engine/ → …/linux/ → …/_shared/
+-- Navigate: …/linux/hotstrings/engine/ → …/linux/ → …/common/
 --
 -- _linux_root already IS the driver root — the pattern above strips
--- hotstrings/engine/ — so _shared is ONE level up, not two. This read "../../"
+-- hotstrings/engine/ — so common is ONE level up, not two. This read "../../"
 -- and resolved outside the tree entirely, so the shared engine was never added
 -- to package.path from here; whatever else had already put it there was
 -- carrying this module. It runs before package.path is set, which is why it
@@ -33,7 +33,21 @@ local _this_file = debug.getinfo(1, "S").source:gsub("^@", "")
 -- A backslash is a Linux filename byte, and the shared path owner is not yet
 -- reachable: split at slashes alone.
 local _linux_root = _this_file:match("^(.*/)hotstrings/engine/")
-local _shared_lua = _linux_root and (_linux_root .. "../_shared") or nil
+-- The sibling tree under its checkout name, else under its package name when
+-- only that one exists (core/fs/engine/common_folder.lua: the driver tree that
+-- holds this file is on package.path already, the shared tree not yet).
+local _shared_lua = nil
+if _linux_root then
+	local CommonFolder = require("core.fs.engine.common_folder")
+	local function holds_tree(tree)
+		local probe = io.open(tree .. "/core/lifecycle/engine/entry_guard.lua", "rb")
+		if probe then probe:close() end
+		return probe ~= nil
+	end
+	local checkout = _linux_root .. "../" .. CommonFolder.CHECKOUT
+	local packaged = _linux_root .. "../" .. CommonFolder.PACKAGE
+	_shared_lua = (holds_tree(checkout) or not holds_tree(packaged)) and checkout or packaged
+end
 
 if _shared_lua then
 	-- Prepend to package.path only when the entry is not already present.

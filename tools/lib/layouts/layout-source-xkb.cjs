@@ -5,8 +5,8 @@
  * MODULE: Ergopti Layout Source XKB Export
  * DESCRIPTION:
  * Compiles a source straight to the XKB writer's canonical form (the shared
- * target compiler, _shared/ui/layout_composer/target_compiler.js), then through
- * the shared Lua export adapter (_shared/layouts/engine/composer/source_export.lua)
+ * target compiler, common/ui/layout_composer/target_compiler.js), then through
+ * the shared Lua export adapter (common/layouts/engine/composer/source_export.lua)
  * and the shared target export (target_export.js), the same steps the layout
  * editor page runs. Assets and source travel as explicit input; the API returns
  * artifacts without writing files or installing anything.

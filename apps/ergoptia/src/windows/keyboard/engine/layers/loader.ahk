@@ -3,13 +3,13 @@
 ; ==============================================================================
 ; MODULE: Keymap Layers — AutoHotkey Loader
 ; DESCRIPTION:
-; Reads a layer file — Ergopti's _shared/layouts/data/layers.recommended.toml or the
+; Reads a layer file — Ergopti's common/layouts/data/layers.recommended.toml or the
 ; user's layers.toml in the configuration folder — at run time, validates it
-; against the physical-key registry (_shared/layouts/data/keycodes/physical_keys.json)
-; and the layer vocabulary (_shared/layouts/data/layer_actions.toml), and resolves
+; against the physical-key registry (common/layouts/data/keycodes/physical_keys.json)
+; and the layer vocabulary (common/layouts/data/layer_actions.toml), and resolves
 ; every binding for one OS. Nothing is generated or compiled: the driver reads
 ; the same data files the macOS and Linux drivers read through
-; _shared/layouts/engine/layers/layers.lua, and _shared/tests/corpus/keymap_layers/
+; common/layouts/engine/layers/layers.lua, and common/tests/corpus/keymap_layers/
 ; vectors.json holds all three loaders (and tools/lib/layouts/keymap-layers.cjs) to one
 ; answer.
 ;
@@ -59,8 +59,8 @@ global KEYMAP_LAYERS_MAX_INTEGER_DIGITS := 15
 ; ==========================
 
 /**
- * Reads the shipped registry and vocabulary under the _shared root.
- * @param {string} SharedDir - Absolute path of the _shared folder.
+ * Reads the shipped registry and vocabulary under the common root.
+ * @param {string} SharedDir - Absolute path of the common folder.
  * @param {Map} Vocabulary - The vocabulary KeymapLayers_ReadVocabulary already
  *     read from this folder, so a caller that needed it first does not parse it
  *     again (about 18 ms per parse on AutoHotkey).
@@ -69,7 +69,7 @@ global KEYMAP_LAYERS_MAX_INTEGER_DIGITS := 15
  */
 KeymapLayers_LoadContext(SharedDir, Vocabulary?) {
 	if !(SharedDir is String) || SharedDir == ""
-		throw ValueError("KeymapLayers_LoadContext needs the _shared folder path.", -1)
+		throw ValueError("KeymapLayers_LoadContext needs the common folder path.", -1)
 	if IsSet(Vocabulary) && !(Vocabulary is Map)
 		throw TypeError("KeymapLayers_LoadContext takes the vocabulary as read by KeymapLayers_ReadVocabulary.", -1)
 	Root := RTrim(SharedDir, "\/")
@@ -83,13 +83,13 @@ KeymapLayers_LoadContext(SharedDir, Vocabulary?) {
 /**
  * Reads the shipped layer vocabulary once, for a caller that needs both the
  * user file's path and the loader context.
- * @param {string} SharedDir - Absolute path of the _shared folder.
+ * @param {string} SharedDir - Absolute path of the common folder.
  * @returns {Map} The vocabulary's sections.
  * @throws When the vocabulary is missing or unreadable.
  */
 KeymapLayers_ReadVocabulary(SharedDir) {
 	if !(SharedDir is String) || SharedDir == ""
-		throw ValueError("KeymapLayers_ReadVocabulary needs the _shared folder path.", -1)
+		throw ValueError("KeymapLayers_ReadVocabulary needs the common folder path.", -1)
 	return _KL_ReadVocabulary(RTrim(SharedDir, "\/"))
 }
 
@@ -97,14 +97,14 @@ KeymapLayers_ReadVocabulary(SharedDir) {
  * Where the user's layer file lives, read from the vocabulary alone. Decoding
  * the registry is the costly half of the context (about 160 ms on AutoHotkey):
  * a caller that finds no file there has nothing to resolve against it.
- * @param {string} SharedDir - Absolute path of the _shared folder.
+ * @param {string} SharedDir - Absolute path of the common folder.
  * @param {string} ConfigDir - The configuration folder.
  * @returns {string} The path of the user's layer file.
  * @throws When the vocabulary is missing, unreadable or names no user file.
  */
 KeymapLayers_UserFilePathFromVocabulary(SharedDir, ConfigDir) {
 	if !(SharedDir is String) || SharedDir == ""
-		throw ValueError("KeymapLayers_UserFilePathFromVocabulary needs the _shared folder path.", -1)
+		throw ValueError("KeymapLayers_UserFilePathFromVocabulary needs the common folder path.", -1)
 	return KeymapLayers_UserFilePathOf(_KL_ReadVocabulary(RTrim(SharedDir, "\/")), ConfigDir)
 }
 

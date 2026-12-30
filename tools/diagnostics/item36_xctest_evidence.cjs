@@ -51,7 +51,7 @@ const METHODS = Object.freeze({
 const SOURCE_ROOTS = Object.freeze([
 	'apps/ergoptia/src/macos/launcher',
 	'apps/ergoptia/src/macos/updater/adapters/release_stage.sh',
-	'apps/ergoptia/src/_shared/updater/data/defaults.json',
+	'apps/ergoptia/src/common/updater/data/defaults.json',
 	'tools/build',
 	'tools/diagnostics'
 ]);

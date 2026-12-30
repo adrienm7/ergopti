@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/category_glyph.lua
+--- common/hotstrings/engine/category_glyph.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Category Glyph (Shared)
@@ -13,7 +13,7 @@
 ---
 --- THE PRECEDENCE, from strongest to weakest, as the tint's colour:
 ---   1. `glyph` / `glyph_name_key` in the category's own [_meta]
----   2. the per-category default of _shared/hotstrings/data/catalogue/defaults.toml
+---   2. the per-category default of common/hotstrings/data/catalogue/defaults.toml
 ---      ([glyphs] personal for the user's own hotstrings)
 ---   3. the shared default of the same file ([glyphs] global_default)
 --- The glyph and its name resolve independently: a category may declare its own
@@ -25,7 +25,7 @@
 --- layout. A refused value falls to the next rung and is returned in `rejected`
 --- so the driver logs it; it is never shown.
 --- Mirrored by windows/hotstrings/engine/catalogue/category_glyph.ahk, both
---- pinned to _shared/tests/corpus/hotstrings/category_glyph_vectors.json.
+--- pinned to common/tests/corpus/hotstrings/category_glyph_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -157,7 +157,7 @@ end
 --- @param glyph_w number Widest glyph of the stack, 0 when no row shows one.
 --- @param glyph_h number Tallest glyph of the stack.
 --- @param layout table { glyph_badge_pad_x, glyph_badge_pad_y, glyph_badge_gap },
----   the [layout] keys of _shared/core/ui/data/tooltip/constants.toml.
+---   the [layout] keys of common/core/ui/data/tooltip/constants.toml.
 --- @return table { w, h, zone }: the chip's size, and how far right the
 ---   output text starts from the row's padding.
 function M.badge_geometry(glyph_w, glyph_h, layout)

@@ -4,7 +4,7 @@
 ; MODULE: Timings Config
 ; DESCRIPTION:
 ; Fail-fast reader over the cross-driver timing registry at
-; _shared/core/timing/data/constants.toml — the single authoritative source for every
+; common/core/timing/data/constants.toml — the single authoritative source for every
 ; tunable timing in the project (debounces, timeouts, poll intervals, …) that
 ; even names the AHK + HS constant each value used to duplicate. This module
 ; exposes those values to the AutoHotkey driver so per-module literals can be
@@ -40,17 +40,17 @@ global _TimingsCache := ""
 ; ============================================================
 ; ============================================================
 
-; Load the shared timing registry (_shared/core/timing/data/constants.toml) into the
+; Load the shared timing registry (common/core/timing/data/constants.toml) into the
 ; module cache. Must run once at boot BEFORE any consumer reassigns its
 ; constants from it. A missing/empty file THROWS (fail fast — no fallback).
-; @param SharedDir Optional _shared/ root; defaults to the global ``_SharedDir``.
+; @param SharedDir Optional common/ root; defaults to the global ``_SharedDir``.
 TimingsLoadShared(SharedDir := "") {
 		global _SharedDir, _TimingsCache
 		Dir  := (SharedDir != "") ? SharedDir : (IsSet(_SharedDir) ? _SharedDir : "")
 		Path := Dir . "\core\timing\data\constants.toml"
 		c    := ParseTomlFile(Path)
 		if !c.Count {
-				throw Error("_shared/core/timing/data/constants.toml is missing or empty: " . Path)
+				throw Error("common/core/timing/data/constants.toml is missing or empty: " . Path)
 		}
 		_TimingsCache := c
 		try LoggerInfo("Timings", "Shared timings registry loaded ({1} section(s)).", c.Count)
@@ -60,7 +60,7 @@ TimingsLoadShared(SharedDir := "") {
 ; from the loaded registry. Throws when the registry is not loaded or the key is
 ; absent so a typo / truncated registry aborts loudly instead of returning "".
 ; A value that is not a TOML integer (a quoted "500", a 1.5) throws too: the
-; Lua reader (_shared/core/timing/engine/timings_core.lua) refuses a quoted
+; Lua reader (common/core/timing/engine/timings_core.lua) refuses a quoted
 ; value, and Integer() used to accept it here and truncate a float.
 ; @param Section TOML section name (e.g. "keystats").
 ; @param Key Key within that section (e.g. "think_pause_ms").
@@ -72,7 +72,7 @@ TimingsGet(Section, Key) {
 		}
 		Val := IniCacheGet(_TimingsCache, Section, Key)
 		if !(Val is Integer) {
-				throw Error(Format("_shared/core/timing/data/constants.toml — missing or non-integer key [{1}] {2}", Section, Key))
+				throw Error(Format("common/core/timing/data/constants.toml — missing or non-integer key [{1}] {2}", Section, Key))
 		}
 		return Val
 }
@@ -90,7 +90,7 @@ TimingsGetNumber(Section, Key) {
 		}
 		Val := IniCacheGet(_TimingsCache, Section, Key)
 		if !(Val is Number) {
-				throw Error(Format("_shared/core/timing/data/constants.toml — missing or non-numeric key [{1}] {2}", Section, Key))
+				throw Error(Format("common/core/timing/data/constants.toml — missing or non-numeric key [{1}] {2}", Section, Key))
 		}
 		return Val
 }

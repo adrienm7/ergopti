@@ -176,7 +176,7 @@ end
 -- field's NSControlTextDidChangeNotification re-runs the shared character rule
 -- on every edit; the observer is removed before the script returns, so no
 -- callback outlives its script. ergoptiCountCharacters is the caret-step rule
--- of _shared/keyboard/engine/wrap_symbol_input.lua, which hands it its ranges;
+-- of common/keyboard/engine/wrap_symbol_input.lua, which hands it its ranges;
 -- the test-wrap-symbol-input JS gate replays the shared corpus through it.
 M.SYMBOL_PROMPT_JS = [==[
 ObjC.import('Cocoa');

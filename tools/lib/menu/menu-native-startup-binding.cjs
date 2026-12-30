@@ -422,7 +422,7 @@ function nativeStartupRows(inputs, platform) {
 		safe = sources[keys.safe];
 	if (
 		!entry ||
-		!sourceInclude(bootstrap, '../../_shared/menu/data/startup_tray_projection.ahk') ||
+		!sourceInclude(bootstrap, '../../common/menu/data/startup_tray_projection.ahk') ||
 		!sourceInclude(sources[keys.entry], 'tray/adapters/menu.ahk') ||
 		!sourceInclude(sources[keys.entry], 'menu/engine/dispatcher.ahk') ||
 		!sourceInclude(dispatcher, 'startup_commands.ahk') ||
@@ -497,7 +497,7 @@ function startupInputs(repositoryRoot, manifest) {
 		path = require('node:path');
 	const { parse } = require('smol-toml');
 	const sp = path.join(repositoryRoot, 'apps', 'ergoptia', 'src');
-	const readShared = (name) => fs.readFileSync(path.join(sp, '_shared', name), 'utf8');
+	const readShared = (name) => fs.readFileSync(path.join(sp, 'common', name), 'utf8');
 	const codes = JSON.parse(readShared('core/i18n/data/locale_order.json')).order;
 	if (!Array.isArray(codes) || codes.length === 0 || new Set(codes).size !== codes.length)
 		throw new Error('Actual startup locale catalogue order is incomplete.');

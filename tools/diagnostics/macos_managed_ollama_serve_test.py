@@ -98,16 +98,16 @@ class ProductionServeControls(unittest.TestCase):
             "macos/ai/adapters/ollama_bootstrap_owner.py",
             "macos/ai/adapters/trusted_native_guardian.py",
             "macos/ai/adapters/ollama_daemon_authority.py",
-            "_shared/ai/adapters/python/managed_ollama_bootstrap.py",
-            "_shared/ai/adapters/python/managed_ollama_daemon_authority.py",
-            "_shared/ai/adapters/python/managed_ollama_runtime.py",
-            "_shared/ai/adapters/python/managed_ollama_pull.py",
-            "_shared/ai/adapters/python/managed_source_alias.py",
-            "_shared/core/network/adapters/python_network_proxy_policy.py",
-            "_shared/core/network/data/proxy_policy.json",
-            "_shared/ai/data/managed_ollama_bootstrap.json",
-            "_shared/core/network/adapters/python_proxy_auth_relay.py",
-            "_shared/core/network/data/proxy_auth_relay.json",
+            "common/ai/adapters/python/managed_ollama_bootstrap.py",
+            "common/ai/adapters/python/managed_ollama_daemon_authority.py",
+            "common/ai/adapters/python/managed_ollama_runtime.py",
+            "common/ai/adapters/python/managed_ollama_pull.py",
+            "common/ai/adapters/python/managed_source_alias.py",
+            "common/core/network/adapters/python_network_proxy_policy.py",
+            "common/core/network/data/proxy_policy.json",
+            "common/ai/data/managed_ollama_bootstrap.json",
+            "common/core/network/adapters/python_proxy_auth_relay.py",
+            "common/core/network/data/proxy_auth_relay.json",
             "macos/ai/engine/ollama/managed_ollama_proxy_relay.py",
         ]
         for relative in dependencies:
@@ -148,7 +148,7 @@ class ProductionServeControls(unittest.TestCase):
             {
                 "repository_source_sha256": {
                     rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
-                        (payload / "_shared/ai/data/managed_ollama_bootstrap.json").read_bytes()
+                        (payload / "common/ai/data/managed_ollama_bootstrap.json").read_bytes()
                     ).hexdigest()
                 }
             }

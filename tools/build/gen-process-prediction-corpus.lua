@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Generates the cross-driver golden corpus for the LLM semantic-diff parser
 --- (process_prediction) by running the SHARED Lua implementation
---- (_shared/ai/engine/api/parser_core.lua) — the canonical source after the parser lift — as
+--- (common/ai/engine/api/parser_core.lua) — the canonical source after the parser lift — as
 --- the oracle over a curated set of input vectors. The emitted corpus
 --- (the AI package's process_prediction_vectors.json, which `npm run gen` mounts
 --- into the shared corpus folder) is consumed by both
@@ -38,8 +38,8 @@ end
 
 local ROOT = repo_root()
 
--- Resolve the repo's _shared so the shared modules resolve regardless of cwd.
-local SHARED_LUA = ROOT .. "/apps/ergoptia/src/_shared"
+-- Resolve the repo's common so the shared modules resolve regardless of cwd.
+local SHARED_LUA = ROOT .. "/apps/ergoptia/src/common"
 package.path = SHARED_LUA .. "/?.lua;" .. SHARED_LUA .. "/?/init.lua;" .. package.path
 
 local parser = require("ai.engine.api.parser_core")

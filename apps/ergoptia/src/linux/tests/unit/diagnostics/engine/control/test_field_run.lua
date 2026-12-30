@@ -4,7 +4,7 @@
 --- MODULE: Field Run (Linux) Tests
 --- DESCRIPTION:
 --- The collector's no-click request protocol: the declaration is read from the
---- shared _shared/diagnostics/data/field_run_protocol.json and the Linux steps file it names,
+--- shared common/diagnostics/data/field_run_protocol.json and the Linux steps file it names,
 --- with no protocol key repeated; a changed shared rule stops the module; a
 --- request runs every step once and writes one result each, then the
 --- configuration guard and the done marker, every document with the keys the
@@ -34,7 +34,7 @@ local function read_json(path)
 	return Json.decode(text)
 end
 
-local function shared_root() return helpers.driver_root() .. "/../_shared" end
+local function shared_root() return helpers.driver_root() .. "/../common" end
 local function protocol() return read_json(shared_root() .. "/" .. FieldRun.PROTOCOL_PATH) end
 local function linux_steps() return read_json(helpers.driver_root() .. "/diagnostics/data/field_run_steps.json") end
 
@@ -134,7 +134,7 @@ helpers.describe("Linux field run (linux-field-run)", function()
 		local made = os.execute("mkfifo " .. quote(fifo))
 		assert(made == true or made == 0)
 		local root = helpers.driver_root()
-		local code = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/../_shared/?.lua;")
+		local code = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/../common/?.lua;")
 			.. "..package.path; assert(not pcall(require('diagnostics.engine.field_run.field_run').load, " .. string.format("%q", dir)
 			.. ", " .. string.format("%q", root) .. "))"
 		local result = os.execute("timeout 3 " .. quote(uv.exepath()) .. " -e " .. quote(code))

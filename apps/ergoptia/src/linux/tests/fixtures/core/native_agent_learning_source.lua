@@ -9,7 +9,7 @@
 local source = debug.getinfo(1, "S").source:gsub("^@", "")
 local root = assert(source:match("^(.*)/tests/fixtures/core/native_agent_learning_source%.lua$"))
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
-	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()
@@ -45,7 +45,7 @@ else error("unknown fixture kind") end
 Learning._reset_for_test({ path = original, scheduler = {
 	after = function() return { armed = true } end, cancel = function() return true end,
 } })
-local config = assert(Json.decode_lossless(read(root .. "/../_shared/ai/data/agent.json")))
+local config = assert(Json.decode_lossless(read(root .. "/../common/ai/data/agent.json")))
 if writing then
 	local learned = Learning.record(config, "Mail", "calendar", true)
 	local saved = Learning.flush()

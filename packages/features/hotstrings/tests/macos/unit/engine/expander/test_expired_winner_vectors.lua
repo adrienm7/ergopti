@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Expired Winner Corpus (hcd-1-expired-winner)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/expired_winner_vectors.json through
+--- Replays common/tests/corpus/hotstrings/expired_winner_vectors.json through
 --- the real keymap key-down tap. The matcher picks its winner first and asks
 --- only that winner's expansion delay: an expired winner fires nothing, and a
 --- shorter or lower rule whose delay still allows it no longer fires in its

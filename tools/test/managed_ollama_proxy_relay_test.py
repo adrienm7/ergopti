@@ -30,17 +30,17 @@ def load(name, path):
 
 
 POLICY = load(
-    "relay_policy_under_test", STATIC / "_shared/core/network/adapters/python_proxy_auth_relay.py"
+    "relay_policy_under_test", STATIC / "common/core/network/adapters/python_proxy_auth_relay.py"
 )
 RELAY = load(
     "managed_relay_under_test", STATIC / "macos/ai/engine/ollama/managed_ollama_proxy_relay.py"
 )
 PROXY = load(
-    "relay_proxy_policy", STATIC / "_shared/core/network/adapters/python_network_proxy_policy.py"
+    "relay_proxy_policy", STATIC / "common/core/network/adapters/python_network_proxy_policy.py"
 )
-BOOT = load("relay_bootstrap", STATIC / "_shared/ai/adapters/python/managed_ollama_bootstrap.py")
+BOOT = load("relay_bootstrap", STATIC / "common/ai/adapters/python/managed_ollama_bootstrap.py")
 VECTORS = json.loads(
-    (STATIC / "_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json").read_text(
+    (STATIC / "common/tests/corpus/network/proxy_auth_relay_probe_vectors.json").read_text(
         encoding="utf-8"
     )
 )["vectors"]
@@ -282,7 +282,7 @@ class DecisionTests(unittest.TestCase):
 class SnapshotTests(unittest.TestCase):
     def snapshot(self, environment):
         policy = BOOT.BootstrapPolicy(
-            STATIC / "_shared/ai/data/managed_ollama_bootstrap.json", PROXY.ProxyPolicy()
+            STATIC / "common/ai/data/managed_ollama_bootstrap.json", PROXY.ProxyPolicy()
         )
         payload = BOOT.encode(
             {

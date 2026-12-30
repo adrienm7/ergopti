@@ -22,7 +22,7 @@ const { tmpTree } = require('./lib/tmp-tree.cjs');
 
 const SCRIPT = path.join(REPO, rel('tools.codegen', 'layouts/keylayout_canonical.lua'));
 const SHARED = path.join(REPO, rel('ergoptia.shared'));
-const USAGE = 'usage: lua keylayout_canonical.lua <_shared dir> <file.keylayout>\n';
+const USAGE = 'usage: lua keylayout_canonical.lua <common dir> <file.keylayout>\n';
 
 const LAYOUT = `<?xml version="1.0" encoding="UTF-8"?>
 <keyboard group="126" id="-1" name="Tiny &amp; é">

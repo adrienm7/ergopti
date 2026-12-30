@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/star_slot_core.lua
+--- common/shortcuts/engine/star_slot_core.lua
 
 --- ==============================================================================
 --- MODULE: The ★ Key's Shortcut Slot Policy

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared UI Theme Guard
  * DESCRIPTION:
- * Holds the shared pages to `_shared/ui/theme.css`, the one place their
+ * Holds the shared pages to `common/ui/theme.css`, the one place their
  * recurring colours are written.
  *
  * ROOT CAUSE ENCODED:

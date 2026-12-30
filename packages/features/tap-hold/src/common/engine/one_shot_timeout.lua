@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/one_shot_timeout.lua
+--- common/tap_hold/engine/one_shot_timeout.lua
 
 --- ==============================================================================
 --- MODULE: One-Shot Modifier Timeout (shared)

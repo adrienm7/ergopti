@@ -67,7 +67,7 @@ const PHONES = Object.freeze({
 const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
-const SHARED_TREE = APP + '/_shared/';
+const SHARED_TREE = APP + '/common/';
 const { SHA_PATTERN } = Ledger;
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
@@ -536,7 +536,7 @@ function readRepoFile(file) {
  * @returns {Record<string, Set<string>>}
  */
 function laneToolClosure(closeOver = toolCloser()) {
-	const sharedMentions = mentionsIn([APP + '/_shared', rel('packages')]);
+	const sharedMentions = mentionsIn([APP + '/common', rel('packages')]);
 	const common = commonChecks();
 	const closure = {};
 	for (const lane of LANES) {
@@ -797,7 +797,7 @@ function quotedReadPort(files) {
 	const spelled = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
 	const roots = [
 		...LANES.map((lane) => APP + '/' + lane),
-		APP + '/_shared',
+		APP + '/common',
 		rel('packages'),
 		...LANES.map((lane) => rel('github.workflows', 'ci-' + lane + '.yml'))
 	];
@@ -916,7 +916,7 @@ function siteReadPort(files, siteClosure) {
 	// package's own) read nothing for a page.
 	const code = ['js', 'cjs', 'mjs', 'ts', 'svelte', 'html'];
 	const roots = [
-		...[WEB_ROOT, APP + '/_shared', rel('packages')].flatMap((root) =>
+		...[WEB_ROOT, APP + '/common', rel('packages')].flatMap((root) =>
 			code.map((extension) => ':(glob)' + root + '/**/*.' + extension)
 		),
 		...SITE_CONFIG_FILES,

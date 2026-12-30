@@ -5,7 +5,7 @@
  * MODULE: Logger Scalars Single-Source Guard
  * DESCRIPTION:
  * Ten logger scalars are declared once per driver rather than once. This gate
- * pins every copy to _shared/core/timing/data/constants.toml [logger]:
+ * pins every copy to common/core/timing/data/constants.toml [logger]:
  *
  *   retention_days         14      AHK reads it (LoggerLoadTimings) · Linux reads it ·
  *                                  HS max_age_days (×2)
@@ -43,8 +43,8 @@
  * CLOSED LOG VOCABULARY:
  * The same gate holds the logger's other shared contract, its words. Every
  * `reason`, `phase`, `[TAG]` and evidence-record field a driver writes must be
- * a member of the closed enums in _shared/core/ports/contracts.json (projected
- * from _shared/core/logger/data/vocabulary.json). An unknown value fails: a reason
+ * a member of the closed enums in common/core/ports/contracts.json (projected
+ * from common/core/logger/data/vocabulary.json). An unknown value fails: a reason
  * spelt `save_failure` on one driver and `save_failed` on another is two
  * diagnoses of one event, and a log reader filtering for one never sees the
  * other. Prose and runtime-built values cannot be enum members; their count per
@@ -73,7 +73,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 
 const registry = toml.parse(
-	fs.readFileSync(appPath('_shared/core/timing/data/constants.toml'), 'utf8')
+	fs.readFileSync(appPath('common/core/timing/data/constants.toml'), 'utf8')
 );
 
 const errors = [];
@@ -81,7 +81,7 @@ let vocabularyCount = 0;
 
 if (!registry.logger) {
 	console.error(
-		'\x1b[31m[ERROR] _shared/core/timing/data/constants.toml has no [logger] section.\x1b[0m'
+		'\x1b[31m[ERROR] common/core/timing/data/constants.toml has no [logger] section.\x1b[0m'
 	);
 	process.exit(1);
 }
@@ -277,7 +277,7 @@ check(
 	registry.logger.ring_buffer_size
 );
 check(
-	'_shared/core/logger/engine/init.lua',
+	'common/core/logger/engine/init.lua',
 	'RING_CAPACITY',
 	/\bRING_CAPACITY\s*=\s*(\d+)/g,
 	registry.logger.ring_buffer_size
@@ -305,7 +305,7 @@ mustNotDeclare(
 );
 
 check(
-	'_shared/core/logger/engine/init.lua',
+	'common/core/logger/engine/init.lua',
 	'DEDUP_WINDOW_SEC',
 	/\bDEDUP_WINDOW_SEC\s*=\s*(\d+)/g,
 	registry.logger.dedup_window_ms / 1000,
@@ -326,7 +326,7 @@ check(
 		(read('macos/core/logger/engine/logger.lua').match(/\bDEDUP_WINDOW_SEC\s*=\s*(\d+)/) || [])[1]
 	);
 	const coreSec = Number(
-		(read('_shared/core/logger/engine/init.lua').match(/\bDEDUP_WINDOW_SEC\s*=\s*(\d+)/) || [])[1]
+		(read('common/core/logger/engine/init.lua').match(/\bDEDUP_WINDOW_SEC\s*=\s*(\d+)/) || [])[1]
 	);
 	if (Number.isFinite(ms) && Number.isFinite(sec) && ms !== sec * 1000) {
 		errors.push(
@@ -345,7 +345,7 @@ check(
 // And the cross-driver corpus must record the same window, or the vectors that
 // exercise suppression would be measuring a duration no driver uses.
 {
-	const corpus = JSON.parse(read('_shared/tests/corpus/logger/behaviour_vectors.json'));
+	const corpus = JSON.parse(read('common/tests/corpus/logger/behaviour_vectors.json'));
 	const windowSec = corpus.dedup && corpus.dedup.window_seconds;
 	if (windowSec !== registry.logger.dedup_window_ms / 1000) {
 		errors.push(
@@ -368,7 +368,7 @@ check(
 	registry.logger.repeat_window_ms
 );
 check(
-	'_shared/core/logger/engine/init.lua',
+	'common/core/logger/engine/init.lua',
 	'REPEAT_WINDOW_SEC',
 	/\bREPEAT_WINDOW_SEC\s*=\s*(\d+)/g,
 	registry.logger.repeat_window_ms / 1000,
@@ -381,7 +381,7 @@ check(
 	registry.logger.repeat_streak_capacity
 );
 check(
-	'_shared/core/logger/engine/init.lua',
+	'common/core/logger/engine/init.lua',
 	'REPEAT_CAPACITY',
 	/\bREPEAT_CAPACITY\s*=\s*(\d+)/g,
 	registry.logger.repeat_streak_capacity
@@ -396,7 +396,7 @@ mustNotDeclare(
 // The corpus's expected summaries quote timestamps a window apart, and its
 // eviction case fills exactly one table: both are measured against these values.
 {
-	const corpus = JSON.parse(read('_shared/tests/corpus/logger/behaviour_vectors.json'));
+	const corpus = JSON.parse(read('common/tests/corpus/logger/behaviour_vectors.json'));
 	const section = corpus.repeat || {};
 	if (section.window_ms !== registry.logger.repeat_window_ms) {
 		errors.push(
@@ -422,7 +422,7 @@ mustNotDeclare(
 {
 	const ahkSrc = read('windows/core/logger/engine/logger.ahk');
 	const ahkMatch = /LOGGER_REPEAT_KEY_BY\s*:=\s*Map\(([\s\S]*?)\)\s*\n/.exec(ahkSrc);
-	const coreSrc = read('_shared/core/logger/engine/init.lua');
+	const coreSrc = read('common/core/logger/engine/init.lua');
 	const coreMatch = /local REPEAT_KEY_BY\s*=\s*\{([\s\S]*?)\}/.exec(coreSrc);
 	if (!ahkMatch || !coreMatch) {
 		errors.push('could not locate LOGGER_REPEAT_KEY_BY (AHK) or REPEAT_KEY_BY (shared core).');
@@ -458,7 +458,7 @@ mustNotDeclare(
 			'the shared core M.evidence must emit through emit_record with the exempt flag set (spec 4.3).'
 		);
 	}
-	const corpus = JSON.parse(read('_shared/tests/corpus/logger/behaviour_vectors.json'));
+	const corpus = JSON.parse(read('common/tests/corpus/logger/behaviour_vectors.json'));
 	const ids = new Set(((corpus.repeat || {}).cases || []).map((c) => c.id));
 	for (const id of [
 		'evidence_burst_with_one_template_is_never_collapsed',
@@ -493,15 +493,15 @@ check(
 // ── script.log_level default (logger parity audit LOG-01) ───────────────────
 
 // The manifest owns the default. macOS and Linux read it through
-// _shared/core/logger/engine/level_setting.lua; Windows keeps LOGGER_DEFAULT_LEVEL
+// common/core/logger/engine/level_setting.lua; Windows keeps LOGGER_DEFAULT_LEVEL
 // because AHK global initializers run before any generated table is readable,
 // so the literal and the parity corpus are both pinned to the declaration here.
 {
-	const manifest = toml.parse(read('_shared/settings/data/features/manifest.toml'));
+	const manifest = toml.parse(read('common/settings/data/features/manifest.toml'));
 	const declared = (manifest.features?.script || []).find((entry) => entry.id === 'log_level');
-	const corpus = JSON.parse(read('_shared/tests/corpus/logger/parity_vectors.json'));
+	const corpus = JSON.parse(read('common/tests/corpus/logger/parity_vectors.json'));
 	if (!declared) {
-		errors.push('_shared/settings/data/features/manifest.toml: script.log_level is not declared.');
+		errors.push('common/settings/data/features/manifest.toml: script.log_level is not declared.');
 	} else {
 		const ahk = (read('windows/core/logger/engine/logger.ahk').match(
 			/^global LOGGER_DEFAULT_LEVEL := "([A-Z]+)"$/m
@@ -514,7 +514,7 @@ check(
 		}
 		if (corpus.level_setting?.default !== declared.default) {
 			errors.push(
-				`_shared/tests/corpus/logger/parity_vectors.json: level_setting.default is ` +
+				`common/tests/corpus/logger/parity_vectors.json: level_setting.default is ` +
 					`${corpus.level_setting?.default}, the manifest default is ${declared.default}.`
 			);
 		}
@@ -696,20 +696,20 @@ function vocabularyViolations(hits, enums, baseline) {
 }
 
 {
-	const contracts = JSON.parse(read('_shared/core/ports/contracts.json'));
+	const contracts = JSON.parse(read('common/core/ports/contracts.json'));
 	const vocabulary = require('#paths').expandData(
-		JSON.parse(read('_shared/core/logger/data/vocabulary.json'))
+		JSON.parse(read('common/core/logger/data/vocabulary.json'))
 	);
 	const enums = contracts.enums || {};
 	for (const kind of LogVocabulary.KINDS) {
 		if (JSON.stringify(enums[kind]) !== JSON.stringify(vocabulary[kind]))
 			errors.push(
-				`contracts.json enums.${kind} differs from _shared/core/logger/data/vocabulary.json — run npm run codegen:contracts`
+				`contracts.json enums.${kind} differs from common/core/logger/data/vocabulary.json — run npm run codegen:contracts`
 			);
 	}
 	// Every declared hot-path segment is a phase the profiler records (`hotpath.<segment>`).
 	const segmentNames = [
-		...read('_shared/metrics/engine/perf/hotpath_segments.lua').matchAll(
+		...read('common/metrics/engine/perf/hotpath_segments.lua').matchAll(
 			/\{ name = "([a-z._]+)", drivers/g
 		)
 	].map((m) => m[1]);
@@ -727,7 +727,7 @@ function vocabularyViolations(hits, enums, baseline) {
 	// No baseline: code that branches on a sentence breaks silently when the sentence is reworded.
 	for (const m of matchers)
 		errors.push(
-			`${m.file}:${m.line}: code compares a reason, error or phase with the sentence ${JSON.stringify(m.value)} — compare an id of _shared/diagnostics/engine/adapter_errors.lua (add it to vocabulary.json adapter_errors)`
+			`${m.file}:${m.line}: code compares a reason, error or phase with the sentence ${JSON.stringify(m.value)} — compare an id of common/diagnostics/engine/adapter_errors.lua (add it to vocabulary.json adapter_errors)`
 		);
 	for (const m of missingFormatters)
 		errors.push(`declared evidence-record formatter ${m} was not found or writes no field`);
@@ -752,7 +752,7 @@ function vocabularyViolations(hits, enums, baseline) {
 	const { unknown, grown, stale } = vocabularyViolations(hits, enums, baseline);
 	for (const u of unknown)
 		errors.push(
-			`${u} — use a listed value, or add it deliberately to _shared/core/logger/data/vocabulary.json`
+			`${u} — use a listed value, or add it deliberately to common/core/logger/data/vocabulary.json`
 		);
 	for (const g of grown)
 		errors.push(`${g} — use a closed-enum value and put the detail in the message`);
@@ -766,7 +766,7 @@ function vocabularyViolations(hits, enums, baseline) {
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] logger scalars have drifted from the shared registry:\x1b[0m');
 	for (const e of errors) console.error('    - ' + e);
-	console.error('    Registry: apps/ergoptia/src/_shared/core/timing/data/constants.toml [logger]');
+	console.error('    Registry: apps/ergoptia/src/common/core/timing/data/constants.toml [logger]');
 	process.exit(1);
 }
 

@@ -4,20 +4,20 @@
  * ==============================================================================
  * MODULE: Hotstring Import Gate
  * DESCRIPTION:
- * The shared import library (_shared/ui/hotstring_import/) is the one parser
+ * The shared import library (common/ui/hotstring_import/) is the one parser
  * the personal hotstrings editor runs on Windows, macOS and Linux and the
  * `npm run migrate` command line runs under Node. This gate loads it as the
  * page does (hotstring-import.cjs) and replays the corpus.
  *
  * WHAT IS CHECKED:
- * 1. Corpus: every folder of _shared/tests/corpus/hotstring_import/<format>/
+ * 1. Corpus: every folder of common/tests/corpus/hotstring_import/<format>/
  *    is detected as that format (or assigned to it in chosen.json, as a user
  *    assigns a plain CSV) and parses to its expected.json (items, skipped
  *    records, warnings, look-alikes). A child of input/ named *.d is zipped
  *    first, so the archive path is covered without a binary fixture.
  * 2. Coverage: every registered format has a corpus folder and a catalogue
  *    row; every catalogue row has a reader of its kind. The remap readers
- *    replay _shared/tests/corpus/remap_import/<format>/ and the judge keeps
+ *    replay common/tests/corpus/remap_import/<format>/ and the judge keeps
  *    the app's tap-hold rules (catalogue keys, hold picker, nav layer).
  * 3. Plan: new, duplicate and conflict rows, the three resolutions, category
  *    reuse by folded name, conflicts inside one import; revert() takes the
