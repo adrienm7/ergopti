@@ -443,10 +443,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         prompt chosen for one application and the agent's list of excluded applications say nothing when they are
         not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
         `a02a2915c1`; a test holds that macOS hands each reply over once).
-  - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
-        Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
-        after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
-        stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
         `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
         file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
@@ -459,16 +455,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
-  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
-        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
-        stop the daemon. No input that raises is known.
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
   - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
         `epoch` of a direct capture. Remove them.
-  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
-        other languages until the next start, without a word; on the three systems, a words folder emptied but not
-        removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
         a protected callback and cannot fail; the game subcategories are not translated.
   - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
