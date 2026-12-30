@@ -85,7 +85,7 @@ function chance(sides, side) {
 /**
  * The mistakes of one key.
  * @param {number} tap How often its touch is wanted.
- * @param {number[]} slides How often each side is, 0 for a side without a letter; `used` tells which have one.
+ * @param {number[]} slides How often each side is, whatever it says of a side without a letter; `used` tells which have one.
  * @param {number} used The sides with a letter, as bits.
  * @returns {number} The mistakes, in the unit of the frequencies.
  */

@@ -95,7 +95,7 @@ function featuresOf(strokes) {
 			}
 		}
 	const cells = INPUTS - WHOLE;
-	for (let i = 0; i < cells; i++) out[i] = Math.sqrt(out[i]);
+	out.set(out.subarray(0, cells).map((amount) => Math.sqrt(amount)));
 	const last = strokes.at(-1);
 	out.set(
 		[

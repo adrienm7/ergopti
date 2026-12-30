@@ -55,7 +55,8 @@ function trigrams(languages, known) {
 		for (const [text, count] of kept)
 			shares.set(text, (shares.get(text) ?? 0) + (weight * count) / total);
 	}
-	return [...shares].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+	// The first sort is that of the characters; the second one keeps it between equal shares.
+	return [...shares].sort().sort((a, b) => b[1] - a[1]);
 }
 
 /** The heads of the parts of a dictionary: the words, then what follows them. */

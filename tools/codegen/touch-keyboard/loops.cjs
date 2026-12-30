@@ -32,7 +32,6 @@ const RING = 1.6;
 const RADIUS_MS = 60;
 /** A loop crosses the circle twice, and each crossing may be read as its neighbor. */
 const CROSSINGS = 2;
-const SPACE = ' ';
 /** Where the first search starts; each other one follows. */
 const SEED = 8;
 const RESTARTS = 8;
@@ -56,11 +55,10 @@ const length = ({ turn }, sides) => RADIUS_MS * RING * (2 + (Math.abs(turn) * 2 
 function bend(from, to, sides) {
 	const comesFrom = from.side + from.turn;
 	const off = Math.abs(((to.side - comesFrom) / sides) % 1);
-	const aside = Math.abs(0.5 - Math.min(off, 1 - off));
-	return RADIUS_MS * aside * 2 * Math.PI;
+	return RADIUS_MS * Math.abs(off - 0.5) * 2 * Math.PI;
 }
 
-/** How often each character, and each two of them without a space between, are written. */
+/** How often each character, and each two of them in a row, are written. */
 function pairsOf(trigrams, characters) {
 	const at = new Map(characters.map((character, i) => [character, i]));
 	const once = new Float64Array(characters.length);
@@ -69,7 +67,7 @@ function pairsOf(trigrams, characters) {
 		const [, before, last] = text;
 		if (!at.has(last)) continue;
 		once[at.get(last)] += share;
-		if (before === SPACE || !at.has(before)) continue;
+		if (!at.has(before)) continue;
 		const key = at.get(before) * characters.length + at.get(last);
 		pairs.set(key, (pairs.get(key) ?? 0) + share);
 	}
@@ -98,10 +96,11 @@ function arrange(trigrams, characters, sides = SIDES) {
 	const whole = once.reduce((sum, share) => sum + share, 0);
 	const alone = loops.map((loop) => length(loop, sides) / whole);
 	const bends = loops.map((from) => loops.map((to) => bend(from, to, sides) / whole));
-	const touching = characters.map((_, i) => pairs.filter(([a, b]) => a === i || b === i));
+	const often = loops.map((_, i) => once[i] ?? 0);
+	const touching = loops.map((_, i) => pairs.filter(([a, b]) => a === i || b === i));
 	const costOf = (at, i, aside) =>
-		(i < once.length ? once[i] * alone[at[i]] : 0) +
-		(touching[i] ?? []).reduce(
+		often[i] * alone[at[i]] +
+		touching[i].reduce(
 			(sum, [a, b, share]) =>
 				a === aside || b === aside ? sum : sum + share * bends[at[a]][at[b]],
 			0
@@ -143,7 +142,7 @@ const compare = (trigrams, characters) =>
 	[4, 5, 6, 7, 8].map((sides) => arrange(trigrams, characters, sides));
 
 /**
- * The digits and the signs, in the order given: straight out and back first, then the shorter turns.
+ * The digits and the signs, in the order given: straight out and back first, then the shorter turns, side by side.
  * @param {string[]} signs The digits first.
  * @returns {(string|null)[]} In the order of `loopsOf`.
  */
@@ -151,7 +150,7 @@ function signsOf(signs, most) {
 	const loops = loopsOf(SIDES, most);
 	const order = loops
 		.map((loop, i) => ({ ...loop, i }))
-		.sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn) || b.turn - a.turn || a.side - b.side);
+		.sort((a, b) => Math.abs(a.turn) - Math.abs(b.turn) || b.turn - a.turn);
 	const texts = loops.map(() => null);
 	signs.forEach((sign, n) => (texts[order[n].i] = sign));
 	return texts;

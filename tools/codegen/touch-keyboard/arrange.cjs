@@ -23,7 +23,7 @@
 const { seeded } = require('../../lib/seeded-random.cjs');
 const { anneal, shuffle } = require('./annealing.cjs');
 const { mistakes, REPAIR } = require('./slide-errors.cjs');
-const { DIRECTIONS, shared } = require('./thumb-model.cjs');
+const { shared } = require('./thumb-model.cjs');
 
 const SPACE = ' ';
 /** Where the first search starts; each other one follows. */
@@ -39,8 +39,6 @@ const FREQUENT = 0.035;
 const MOST = 3;
 /** What each slide too many costs, in ms for one character: more than any arrangement could save. */
 const TOO_MANY = 20;
-/** No character: a space is -1 in a three. */
-const NOBODY = -2;
 
 /**
  * A board to fill.
@@ -92,13 +90,9 @@ const speed = (milliseconds) => 60000 / 5 / milliseconds;
 
 /** The time of each three slots, once for all of them: a swap then only reads. */
 function timesOf(slots) {
-	const many = slots.length;
-	const times = new Float32Array(many ** 3);
-	for (let a = 0; a < many; a++)
-		for (let b = 0; b < many; b++)
-			for (let c = 0; c < many; c++)
-				times[(a * many + b) * many + c] = shared(slots[a], slots[b], slots[c]);
-	return times;
+	return Float32Array.from(
+		slots.flatMap((a) => slots.flatMap((b) => slots.map((c) => shared(a, b, c))))
+	);
 }
 
 /** The characters on their slots, and what they cost there. */
@@ -124,7 +118,6 @@ class Placing {
 			slots.map((_, i) => i),
 			(i) => slots[i].key
 		);
-		this.slides = new Array(DIRECTIONS.length);
 		this.pending = [];
 		this.shuffle(random);
 		this.costs = this.threes.map((three) => this.cost(three));
@@ -136,7 +129,7 @@ class Placing {
 		shuffle(at, random);
 		this.at = at;
 		this.held = new Int32Array(this.free);
-		for (let i = 0; i < this.free; i++) this.held[at[i]] = i;
+		at.forEach((slot, one) => (this.held[slot] = one));
 	}
 
 	spaceFor(slot) {
@@ -155,11 +148,11 @@ class Placing {
 
 	/** What the slides of a key cost: the mistakes they bring, and being too many. */
 	crowd(key) {
-		const { held, often, slides, slots } = this;
+		const { held, often, slots } = this;
+		const slides = [];
 		let tap = 0;
 		let used = 0;
 		let number = 0;
-		slides.fill(0);
 		for (const i of this.keyed.get(key)) {
 			if (held[i] >= this.count) continue;
 			const { direction } = slots[i];
@@ -189,7 +182,7 @@ class Placing {
 		held[at[two]] = two;
 	}
 
-	/** Counts again the threes of a character, those of another one aside, and returns what they add. */
+	/** Counts again the threes of a character, those of another one aside if any, and returns what they add. */
 	recount(character, aside) {
 		let change = 0;
 		for (const i of this.touching[character]) {
@@ -206,12 +199,12 @@ class Placing {
 	swap(one, two) {
 		const { at, slots } = this;
 		const [from, to] = [slots[at[one]].key, slots[at[two]].key];
-		const crowded = () => this.crowd(from) + (from === to ? 0 : this.crowd(to));
+		const crowded = () => (from === to ? this.crowd(from) : this.crowd(from) + this.crowd(to));
 		const before = crowded();
 		this.exchange(one, two);
 		let change = crowded() - before;
 		this.pending.length = 0;
-		change += this.recount(one, NOBODY);
+		change += this.recount(one);
 		if (two < this.count) change += this.recount(two, one);
 		return change;
 	}
