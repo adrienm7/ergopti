@@ -173,6 +173,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "WPMWidget_CategoryBgColor(CategoryName, FallbackHex, SectionHint := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a caller that names no section gets the category's own color or the fallback, the same either way: no category starts « mutated », so its base category is empty, which is refused before a second file is read or another line is logged"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "if (SectionHint != \"\") {",
 			"original": "(SectionHint != \"\")",
 			"replacement": "(true)",
