@@ -43,7 +43,7 @@ const SET_MIN = 3;
 const TEXT_WORDS = 3;
 /** A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. */
 const DEVELOPER_LINE =
-	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug)\b/;
+	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|Logger[A-Z]\w*|\w+Debug)\b/;
 
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
 const LIST = new RegExp(
