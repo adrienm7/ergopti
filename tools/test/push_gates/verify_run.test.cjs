@@ -96,7 +96,7 @@ test('the CI lanes of a range are told', (t) => {
 		lanes: { common: true, linux: true, macos: false },
 		tail: { common: true, linux: false },
 		reasons: { common: 'c', linux: 'l', macos: 'm' },
-		features: ['tap_hold', 'core']
+		features: ['tap_hold', 'keyboard']
 	};
 	const asked = [];
 	const Impact = {
@@ -112,7 +112,7 @@ test('the CI lanes of a range are told', (t) => {
 	const text = () => runPlanner(t, ['--plan', '--range=a..b'], { doubles }).said.join('\n');
 	assert.ok(
 		text().endsWith(
-			'\n  CI lanes this range affects (Common runs the checks it selects):\n     common: runs (c)\n     linux: unit tests only (l)\n     macos: skipped (m)\n     features: tap_hold, core\n'
+			'\n  CI lanes this range affects (Common runs the checks it selects):\n     common: runs (c)\n     linux: unit tests only (l)\n     macos: skipped (m)\n     features: tap_hold, keyboard\n'
 		)
 	);
 	assert.deepEqual(asked, [[['a.txt'], { ports: ['a.txt'] }]]);

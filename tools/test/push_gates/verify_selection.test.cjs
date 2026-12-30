@@ -18,8 +18,8 @@ const { APP, loadPlanner } = require('./helpers/planner.cjs');
 
 const T = {
 	linuxTap: `${APP}/linux/tests/unit/tap_hold/test_rows.lua`,
-	linuxCore: `${APP}/linux/tests/unit/core/test_network_client.lua`,
-	linuxCoreOther: `${APP}/linux/tests/unit/core/test_clock.lua`,
+	linuxCore: `${APP}/linux/tests/unit/keyboard/test_network_client.lua`,
+	linuxCoreOther: `${APP}/linux/tests/unit/keyboard/test_clock.lua`,
 	linuxMeta: `${APP}/linux/tests/meta/test_sources.lua`,
 	linuxFar: `${APP}/linux/tests/unit/other/test_far.lua`,
 	linuxNames: `${APP}/linux/tests/unit/other/test_names.lua`,
@@ -70,7 +70,7 @@ function planner(scanning = [], options = {}) {
 	const planner_ = loadPlanner({
 		files: FILES,
 		checks: CHECKS,
-		domains: ['core', 'tap_hold'],
+		domains: ['keyboard', 'tap_hold'],
 		doubles: {
 			'./lib/check-scans.cjs': {
 				checksScanning: (checks, files) => {
@@ -118,9 +118,9 @@ test('a shared source of one language runs on the drivers of that language', () 
 });
 
 test('an area of a feature keeps the tests that name it', () => {
-	const { tests } = scope(planner(), [`${APP}/linux/core/network/client.lua`]);
+	const { tests } = scope(planner(), [`${APP}/linux/keyboard/network/client.lua`]);
 	assert.deepEqual(tests.linux, [T.linuxMeta, T.linuxCore].sort());
-	const whole = scope(planner(), [`${APP}/linux/core/engine/client.lua`]).tests;
+	const whole = scope(planner(), [`${APP}/linux/keyboard/engine/client.lua`]).tests;
 	assert.deepEqual(whole.linux, [T.linuxMeta, T.linuxCore, T.linuxCoreOther].sort());
 });
 
@@ -176,8 +176,8 @@ test('a row of the menu runs the feature it names, and the menu when it names no
 	assert.deepEqual(scope(planner(), [menu], '').unscoped.linux, [menu]);
 	const { changedFeatures } = planner();
 	assert.deepEqual(
-		changedFeatures([menu], () => '+core\n+tap_hold'),
-		['core', 'tap_hold']
+		changedFeatures([menu], () => '+keyboard\n+tap_hold'),
+		['keyboard', 'tap_hold']
 	);
 	assert.deepEqual(
 		changedFeatures([menu], () => null),
@@ -189,8 +189,8 @@ test('a row of the menu runs the feature it names, and the menu when it names no
 test('the features of a change are those of its driver sources and shared data', () => {
 	const { changedFeatures } = planner();
 	const of = (...files) => changedFeatures(files, () => '');
-	assert.deepEqual(of(`${APP}/linux/tap_hold/a.lua`, `${APP}/macos/core/a.lua`), [
-		'core',
+	assert.deepEqual(of(`${APP}/linux/tap_hold/a.lua`, `${APP}/macos/keyboard/a.lua`), [
+		'keyboard',
 		'tap_hold'
 	]);
 	assert.deepEqual(of(`${APP}/common/tap_hold/a.json`), ['tap_hold']);
@@ -301,7 +301,7 @@ test('a feature runs its suites on every driver and its checks', () => {
 		sample: ['scan', 'tap'],
 		checks: ['scan', 'tap']
 	});
-	const plain = selected(planner(), [`${APP}/linux/core/a.lua`]);
+	const plain = selected(planner(), [`${APP}/linux/keyboard/a.lua`]);
 	assert.equal(plain['feature-js'], undefined, 'a feature without a check');
 	assert.ok(plain.hs);
 });
