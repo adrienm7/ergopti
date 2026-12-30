@@ -110,7 +110,8 @@ function signatures() {
 		['with two requirements', 'designated => a\\ndesignated => b\\n'],
 		['with a requirement of each form', 'designated => a\\n# designated => b\\n'],
 		['with an empty requirement', 'designated => \\n'],
-		['with a requirement and an empty one', 'designated => \\ndesignated => a\\n']
+		['with a requirement and an empty one', 'designated => \\ndesignated => a\\n'],
+		['with an empty requirement after its own', 'designated => a\\ndesignated => \\n']
 	])
 		refusal(`a running app ${name} is refused`, 26, () => ({ DISPLAYED }));
 	for (const [call, name] of [
