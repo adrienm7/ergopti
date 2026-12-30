@@ -636,13 +636,6 @@
 		},
 		{
 			"file": "{tools}/lint/check-american-english.cjs",
-			"source": "if (!mayHoldBritish(readable)) return [];",
-			"original": "!mayHoldBritish(readable)",
-			"replacement": "false",
-			"reason": "Only skips the search of a text that holds none of the listed words: the search finds none either."
-		},
-		{
-			"file": "{tools}/lint/check-american-english.cjs",
 			"source": "for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1))",
 			"original": "1",
 			"replacement": "2",
