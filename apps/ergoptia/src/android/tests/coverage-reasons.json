@@ -89,6 +89,12 @@
 				"why": "closed-list"
 			}
 		],
+		"BrailleCode.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"braille \" + id, e);",
+				"why": "shipped"
+			}
+		],
 		"Changes.java": [
 			{
 				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings \" + key, e);",
@@ -239,12 +245,7 @@
 		],
 		"Emoji.java": [
 			{
-				"at": "if (lines.length != all.size()) throw new IllegalArgumentException(",
-				"missed": 1,
-				"why": "shipped"
-			},
-			{
-				"at": "lines.length + \" lines of words for \" + all.size() + \" emojis\"",
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"emoji names\", e);",
 				"why": "shipped"
 			},
 			{
@@ -383,12 +384,6 @@
 				"at": "switch (f.key.kind) {",
 				"missed": 1,
 				"why": "closed-list"
-			}
-		],
-		"Keylayout.java": [
-			{
-				"at": "} catch (ParserConfigurationException e) { throw new IllegalStateException(e);",
-				"why": "platform"
 			}
 		],
 		"Languages.java": [
@@ -575,18 +570,23 @@
 		],
 		"Stage.java": [
 			{
-				"at": "if (window != null) window",
+				"at": "if (window != null) window.getWindow().setBackgroundDrawable(this.window);",
 				"missed": 1,
 				"why": "android-answer"
 			},
 			{
-				"at": "if (window != null && floats && android.os.Build.VERSION.SDK_INT < 30) window",
+				"at": "if (window != null && floats && Build.VERSION.SDK_INT < 30) window.getWindow().setNavigationBarColor(0);",
 				"missed": 1,
 				"why": "android-answer"
 			},
 			{
 				"at": "void run() {}",
 				"why": "asked-by-android"
+			},
+			{
+				"at": "if (window != null) window.invalidateSelf();",
+				"missed": 1,
+				"why": "android-answer"
 			}
 		],
 		"Store.java": [
@@ -620,7 +620,7 @@
 				"why": "shipped"
 			},
 			{
-				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"reading\", e); } catch (ExecutionException e) { throw new IllegalStateException(\"reading\", e);",
+				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"reading\", e);",
 				"why": "interrupted"
 			},
 			{
@@ -650,6 +650,16 @@
 			{
 				"at": "public void onAccuracyChanged(Sensor s, int accuracy) {}",
 				"why": "asked-by-android"
+			}
+		],
+		"Workflows.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(KEY, e);",
+				"why": "shipped"
 			}
 		],
 		"Worn.java": [
