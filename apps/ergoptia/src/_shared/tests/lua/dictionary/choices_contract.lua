@@ -69,13 +69,6 @@ local function when_cases(helpers)
 		helpers.assert_eq(Choices.engine_choices(settings_with({ grammar = false, words_mild = true, learn_times = 5 })),
 			{ grammar = false, words_mild = true, learn_times = 5 })
 	end)
-
-	helpers.it("judges the word before the dots and colons that waited", function()
-		for _, case in ipairs({ { "je sius.", "je sius" }, { "je sius...", "je sius" }, { "fait:", "fait" },
-			{ "je sius", "je sius" }, { "je .", "je ." }, { "example.org", "example.org" }, { "...", "..." }, { "", "" } }) do
-			helpers.assert_eq(Choices.judged(case[1]), case[2], case[1])
-		end
-	end)
 end
 
 local function offer_cases(helpers)

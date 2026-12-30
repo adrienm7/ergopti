@@ -28,13 +28,15 @@ local function fresh_layer()
 			handle:close()
 			return text
 		end,
-		after = function(_, fn)
-			ports.pending[#ports.pending + 1] = fn
-			return { id = #ports.pending }, true
-		end,
-		cancel = function() return true end,
-		now_ns = function() return 0 end,
-		elapsed_ms = function() return 0 end,
+		clock = {
+			after = function(_, fn)
+				ports.pending[#ports.pending + 1] = fn
+				return { id = #ports.pending }, true
+			end,
+			cancel = function() return true end,
+			now_ns = function() return 0 end,
+			elapsed_ms = function() return 0 end,
+		},
 		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
 		learnable = function() return false end,
 		front = {

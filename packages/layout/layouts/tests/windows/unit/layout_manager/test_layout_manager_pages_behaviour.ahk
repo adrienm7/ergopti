@@ -218,9 +218,9 @@ _LWB_ExportOutcomes() {
 	try {
 		AssertContains(LayoutEditorWindow_LuaExportHost(Vendor), "is absent")
 		Identity := Dir . "ergopti_lua_export.json"
-		for Text, Reason in Map("{broken", "the export step host identity is not JSON: ", "[1]", "names no executable digest",
+		for Text, Reason in Map("{broken", "ergopti_lua_export.json is not JSON: ", "[1]", "names no executable digest",
 				'{"exe_sha256":"abc"}', "names no executable digest",
-				'{"exe_sha256":"' . _LSB_Repeat("a", 64) . '"}', "executable is missing") {
+				'{"exe_sha256":"' . _LSB_Repeat("a", 64) . '"}', "ergopti_lua_export.exe is missing") {
 			_LCB_Write(Identity, Text)
 			AssertContains(LayoutEditorWindow_LuaExportHost(Vendor), Reason)
 		}

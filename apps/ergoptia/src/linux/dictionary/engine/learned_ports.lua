@@ -41,7 +41,7 @@ function M.key_store(store, reference_path, entry, timeout_ms)
 	--- Runs an action only when the store answers without a password prompt.
 	local function when_open(on_open, on_refused)
 		store.probe_lock_async(timeout_ms, function(state, detail)
-			if state == "locked" or state == "none" then return on_refused("the key store is " .. state) end
+			if state == "locked" or state == "none" then return on_refused(File.refusal(state)) end
 			on_open(detail)
 		end)
 	end
@@ -55,7 +55,7 @@ function M.key_store(store, reference_path, entry, timeout_ms)
 				local tokens, reasons = store.lookup_many({ reference })
 				if reasons[reference] == "absent" then return callback(nil) end
 				local key = tokens[reference] and Codec.from_hex(tokens[reference])
-				if not key then return callback(false, tostring(reasons[reference] or "no key in the answer")) end
+				if not key then return callback(false, File.refusal(reasons[reference])) end
 				callback(key)
 			end, function(refusal) callback(false, refusal) end)
 		end,

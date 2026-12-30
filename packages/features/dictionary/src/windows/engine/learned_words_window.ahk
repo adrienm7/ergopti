@@ -81,7 +81,7 @@ class LearnedWordsSession {
 			return "short"
 		if Length > Limits["longest"]
 			return "long"
-		if RegExMatch(Word, "\d")
+		if Written_HasDigit(Word)
 			return "digit"
 		return LearnedWords_Keep(Word) ? "added" : "one_word"
 	}

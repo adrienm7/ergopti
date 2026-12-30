@@ -266,13 +266,16 @@ function checkHostVectors(host) {
  */
 function shippedSteps(packedName) {
 	const listed = JSON.parse(fs.readFileSync(path.join(SHIPPED, 'word_downloads.json'), 'utf8'));
-	const offered = listed.languages.flatMap(({ code, asset, bytes, sha256 }) => [
-		code,
-		listed.release_download.replace('{tag}', 'v1.2.3').replace('{asset}', asset),
-		String(bytes),
-		sha256,
-		`words-${code}-${sha256.slice(0, 16)}.gz`
-	]);
+	// An offer is one field: its own tabs are written « \\t ».
+	const offered = listed.languages.map(({ code, asset, bytes, sha256 }) =>
+		[
+			code,
+			listed.release_download.replace('{tag}', 'v1.2.3').replace('{asset}', asset),
+			String(bytes),
+			sha256,
+			`words-${code}-${sha256.slice(0, 16)}.gz`
+		].join('\\t')
+	);
 	const steps = hostVectors().flatMap((step) => {
 		if (step.ask.startsWith('open\t'))
 			return [

@@ -31,9 +31,6 @@
 #Include %A_LineFile%\..\words_host.ahk
 #Include %A_LineFile%\..\word_files.ahk
 
-; The fields of one offer in the answer to « offers »: language, address, size, SHA-256, name.
-global WORDS_OFFER_FIELDS := 5
-
 ; The requests about typed text: the reason of a refusal is not logged for them.
 global WORDS_TYPED_REQUESTS := Map("correct", true, "offer", true, "suggest", true, "next", true, "erased", true,
 	"learn", true, "keep", true, "forget", true)
@@ -55,11 +52,10 @@ class WordsOwner {
 	 *   ChangedFn: () → told when the languages that wait for their words change }
 	 */
 	__New(Ports) {
-		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "Version", "KeyboardFn", "KeysFn", "HostFn", "FetchFn",
-			"LaterFn", "ChangedFn"]
-			if !Ports.HasOwnProp(Name)
-				throw ValueError("The words owner needs its " . Name . ".")
-		this.Ports := Ports
+		; Each is read here: AutoHotkey throws the name of one that is missing.
+		this.Ports := { SharedDir: Ports.SharedDir, DataDir: Ports.DataDir, DataFiles: Ports.DataFiles,
+			WordsDir: Ports.WordsDir, Version: Ports.Version, KeyboardFn: Ports.KeyboardFn, KeysFn: Ports.KeysFn,
+			HostFn: Ports.HostFn, FetchFn: Ports.FetchFn, LaterFn: Ports.LaterFn, ChangedFn: Ports.ChangedFn }
 		this.Host := 0
 		this.Files := 0
 		; The file loaded for each language, the language that loads, and those wanted: offered first, then typed besides.
@@ -333,10 +329,9 @@ class WordsOwner {
 	_Offered(Answer) {
 		Offers := []
 		Fields := Answer.Kind == "ok" ? Answer.Fields : []
-		loop Fields.Length // WORDS_OFFER_FIELDS {
-			At := (A_Index - 1) * WORDS_OFFER_FIELDS
-			Offers.Push({ Code: Fields[At + 1], Url: Fields[At + 2], Bytes: Integer(Fields[At + 3]),
-				Sha256: Fields[At + 4], Name: Fields[At + 5] })
+		for Field in Fields {
+			Offer := StrSplit(Field, "`t")
+			Offers.Push({ Code: Offer[1], Url: Offer[2], Bytes: Integer(Offer[3]), Sha256: Offer[4], Name: Offer[5] })
 		}
 		if !IsObject(this.Files)
 			this.Files := WordFiles(this.Ports.WordsDir, Offers, ObjBindMethod(this, "_Arrived"), this.Ports.FetchFn,
@@ -468,9 +463,12 @@ _WordsOwner_KeepMade(Asked, Made) {
 
 ; Hands an answer over; a refusal is logged with its reason, never the text it is about.
 _WordsOwner_Heard(Request, OnAnswer, Answer) {
-	if Answer.Kind == "refused"
-		LoggerError("Dictionary", "The word engine refused « {1} »: {2}.", Request,
-			WORDS_TYPED_REQUESTS.Has(Request) || !Answer.Fields.Length ? "its reason is not logged" : Answer.Fields[1])
+	if Answer.Kind == "refused" {
+		if WORDS_TYPED_REQUESTS.Has(Request) || !Answer.Fields.Length
+			LoggerError("Dictionary", "The word engine refused « {1} »; its reason is not logged.", Request)
+		else
+			LoggerError("Dictionary", "The word engine refused « {1} »: {2}.", Request, Answer.Fields[1])
+	}
 	OnAnswer.Call(Answer)
 }
 
@@ -522,7 +520,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 ; The host this build ships, started, or why there is none.
 _WordsOwner_StartHost(VendorDir, Folders, OnFailed) {
 	Program := VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.WORDS_HOST_EXE,
-		Identifiers.WindowsVendor.WORDS_HOST_IDENTITY, "word engine host")
+		Identifiers.WindowsVendor.WORDS_HOST_IDENTITY)
 	return Program is Map ? WordsHost(Program["exe"], Folders, OnFailed) : Program
 }
 
@@ -551,9 +549,8 @@ _WordsOwner_SystemKeys(Hkl) {
 	Registry := JsonParseShared(Path, FSReadStrict(Path))
 	for Code, Key in Registry["keys"] {
 		if Key["kind"] != "key" || Key["group"] != "alphanumeric" || Code == WORDS_SPACE_CODE
-				|| !RegExMatch(Key["ahk"], "i)^SC([0-9A-F]{3})$", &Scancode)
 			continue
-		Position := Integer("0x" . Scancode[1])
+		Position := GetKeySC(Key["ahk"])
 		Vk := KS_ScancodeToVk(Position, Hkl)
 		Read := KS_KeyTextNoStateChange(Vk, Position, Hkl)
 		if Read.Count > 0 && _TextCodepointLength(Read.Text) == 1 && Ord(Read.Text) > 0x20

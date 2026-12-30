@@ -16,29 +16,36 @@
  * @param {String} VendorDir - The driver's vendor folder.
  * @param {String} ExeName - The program's file name.
  * @param {String} IdentityName - Its identity's file name.
- * @param {String} What - What the program is called in a sentence.
  * @returns {Map|String} Map("exe", Path), or why the program is not offered.
  */
-VendorProgram_Verified(VendorDir, ExeName, IdentityName, What) {
+VendorProgram_Verified(VendorDir, ExeName, IdentityName) {
+	try return Map("exe", _VendorProgram_Prove(VendorDir, ExeName, IdentityName))
+	catch as Err
+		return Err.Message
+}
+
+; The path of the program; throws what its identity does not prove.
+_VendorProgram_Prove(VendorDir, ExeName, IdentityName) {
 	IdentityPath := VendorDir . "\" . IdentityName
+	ExePath := VendorDir . "\" . ExeName
 	if !FileExist(IdentityPath)
-		return "this build ships no " . What . " (" . IdentityName . " is absent)"
+		throw Error("this build ships no " . ExeName . " (" . IdentityName . " is absent)")
 	Text := FSRead(IdentityPath)
 	if !(Text is String)
-		return "the " . What . " identity cannot be read"
+		throw Error(IdentityName . " cannot be read")
 	try Identity := JsonParse(Text)
 	catch as Err
-		return "the " . What . " identity is not JSON: " . Err.Message
+		throw Error(IdentityName . " is not JSON: " . Err.Message)
 	Digest := Identity is Map ? Identity.Get("exe_sha256", "") : ""
-	if !(Digest is String) || !RegExMatch(Digest, "D)^[0-9a-f]{64}$")
-		return "the " . What . " identity names no executable digest"
-	ExePath := VendorDir . "\" . ExeName
+	; As many hexadecimal digits as any SHA-256 has.
+	if !(Digest is String) || !IsXDigit(Digest) || StrLen(Digest) != StrLen(CryptoSha256(""))
+		throw Error(IdentityName . " names no executable digest")
 	if !FileExist(ExePath)
-		return "the " . What . " executable is missing"
+		throw Error(ExeName . " is missing")
 	try Actual := CryptoSha256Bytes(FSReadBytesStrict(ExePath))
 	catch as Err
-		return "the " . What . " executable cannot be read: " . Err.Message
+		throw Error(ExeName . " cannot be read: " . Err.Message)
 	if (Actual !== Digest)
-		return "the " . What . " executable does not match its identity"
-	return Map("exe", ExePath)
+		throw Error(ExeName . " does not match its identity")
+	return ExePath
 }

@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Learned Words, What AutoHotkey Provides
 ; DESCRIPTION:
-; What learned.ahk, generated from _shared/dictionary/engine/learned.lua, takes
-; from the language. Each function answers as the one of the same name in
+; What learned.ahk and written.ahk, generated from the Lua of the same names in
+; _shared/dictionary/engine/, take from the language. Each function answers as the one of the same name in
 ; _shared/dictionary/engine/learned_host.lua: a list counts from 1, and Letters
 ; is the charset Dictionary_LoadCharset reads.
 ;
@@ -81,6 +81,10 @@ _LearnedHost_HasAny(Text, Chars) {
 			return true
 	}
 	return false
+}
+
+_LearnedHost_TrimEnd(Text, Chars) {
+	return RTrim(Text, Chars)
 }
 
 _LearnedHost_Split(Text, Separator) {

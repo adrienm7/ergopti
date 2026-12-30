@@ -52,19 +52,21 @@ local function port_starts()
 
 	helpers.it("refuses a start without each of its ports, and can still start after", function()
 		local layer, world = new_layer()
-		local needed = "dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms, start_words, learnable and front ports"
+		local needed = "dictionary layer: init needs data_dir, read_file, start_words, learnable, clock and front ports"
 		helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(nil) end), needed)
-		for _, name in ipairs({ "data_dir", "read_file", "after", "cancel", "now_ns", "elapsed_ms", "start_words", "learnable", "front" }) do
+		for _, name in ipairs({ "data_dir", "read_file", "start_words", "learnable", "clock", "front" }) do
 			local good = world.deps[name]
 			world.deps[name] = 5
 			helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(world.deps) end), needed, name)
 			world.deps[name] = good
 		end
-		for _, name in ipairs({ "read", "watch" }) do
-			local good = world.deps.front[name]
-			world.deps.front[name] = nil
-			helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(world.deps) end), needed, name)
-			world.deps.front[name] = good
+		for group, names in pairs({ front = { "read", "watch" }, clock = { "after", "cancel", "now_ns", "elapsed_ms" } }) do
+			for _, name in ipairs(names) do
+				local good = world.deps[group][name]
+				world.deps[group][name] = nil
+				helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(world.deps) end), needed, name)
+				world.deps[group][name] = good
+			end
 		end
 		helpers.assert_eq(world.lines, {}, "a refused start is not announced")
 		layer.init(world.deps)

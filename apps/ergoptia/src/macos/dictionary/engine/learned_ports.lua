@@ -40,7 +40,7 @@ function M.key_store(keychain, entry)
 				local key = ok and Codec.from_hex(hex) or nil
 				if key then return callback(key) end
 				if reason == "absent" then return callback(nil) end
-				callback(false, "the Keychain refused the key (" .. tostring(reason) .. ")")
+				callback(false, File.refusal(reason))
 			end)
 		end,
 		put = function(key, callback)

@@ -423,7 +423,7 @@ _DictionaryLayer_Left(Layer, Before, Word, Char, Teaches) {
 	if !Teaches || !DictionaryChoices_Learns(Layer.Choices)
 		return
 	if _DictionaryLayer_WordsReady(Layer)
-		return Layer.Words.Learn(Before, Char, _DictionaryLayer_Keep.Bind(DictionaryChoices_Judged(Before), Word))
+		return Layer.Words.Learn(Before, Char, _DictionaryLayer_Keep.Bind(Written_Judged(Before), Word))
 	if !InStr(DICTIONARY_WORD_JOINERS, Char, true)
 		_DictionaryLayer_Keep(Before, Word)
 }
@@ -437,7 +437,7 @@ _DictionaryLayer_TakenBack(Layer, Word, Teaches) {
 	if IsObject(Layer.Words)
 		Layer.Words.Keep(Word)
 	if Teaches
-		LearnedWords_Keep(DictionaryChoices_Judged(Word))
+		LearnedWords_Keep(Written_Judged(Word))
 }
 
 /**
@@ -483,7 +483,7 @@ _DictionaryLayer_EndedWord(Layer, Before) {
 			|| (IsObject(_PrefixVisibleFireDecisions) && _PrefixVisibleFireDecisions.Length)
 		return ""
 	if _DictionaryLayer_WordsReady(Layer)
-		Before := DictionaryChoices_Judged(Before)
+		Before := Written_Judged(Before)
 	Word := _DictionaryLayer_TrailingWord(Before, &StartKnown)
 	return StartKnown ? Word : ""
 }
@@ -620,11 +620,8 @@ _DictionaryLayer_AskCorrection(Layer, Before, Word, Char, Teaches) {
 _DictionaryLayer_Corrected(Layer, Asked, Made) {
 	PreviousCritical := Critical("On")
 	try {
-		Refusal := _DictionaryLayer_AnswerRefusal(Layer, Asked, &Ending)
-		if Refusal != "" {
-			LoggerDebug("Dictionary", "Correction ({1}) not typed: {2}.", Made.Kind, Refusal)
+		if !_DictionaryLayer_AnswerStands(Layer, Asked, Made.Kind, &Ending)
 			return
-		}
 		_PrefixFireLater(_DictionaryLayer_MadeSpec(Layer, Asked.Before, Made, Asked.Teaches), Ending)
 	} finally Critical(PreviousCritical)
 }
@@ -636,21 +633,29 @@ _DictionaryLayer_MadeSpec(Layer, Before, Made, Teaches) {
 	return _DictionaryLayer_SpecOf(Layer, Typed, Made.Text, Layer.Constants["ledger"]["correction_section"], Teaches)
 }
 
-; Why the text is no longer the one a correction was asked about, "" when it is: Ending is then what follows it.
-_DictionaryLayer_AnswerRefusal(Layer, Asked, &Ending) {
+; Whether the text is still the one a correction was asked about, and Ending what follows it; the log says why not.
+_DictionaryLayer_AnswerStands(Layer, Asked, Kind, &Ending) {
 	global _DictionaryLayer, HSE_Buffer, _PrefixInputContextGeneration
 	Ending := ""
-	if _DictionaryLayer != Layer || Layer.Choices.Correct != "auto" || A_IsSuspended || !IsCategoryGated("Hotstrings")
-		return "the layer is off"
-	if HSE_TerminalTransactionPending()
-		return "another text is being typed"
-	if !Layer.SameFieldFn.Call() || _PrefixInputContextGeneration != Asked.InputGeneration
-		return "the field changed"
+	if _DictionaryLayer != Layer || Layer.Choices.Correct != "auto" || A_IsSuspended || !IsCategoryGated("Hotstrings") {
+		LoggerDebug("Dictionary", "Correction ({1}) not typed: the layer is off.", Kind)
+		return false
+	}
+	if HSE_TerminalTransactionPending() {
+		LoggerDebug("Dictionary", "Correction ({1}) not typed: another text is being typed.", Kind)
+		return false
+	}
+	if !Layer.SameFieldFn.Call() || _PrefixInputContextGeneration != Asked.InputGeneration {
+		LoggerDebug("Dictionary", "Correction ({1}) not typed: the field changed.", Kind)
+		return false
+	}
 	Length := StrLen(Asked.Before)
 	Ending := SubStr(HSE_Buffer, Length + 1)
-	if SubStr(HSE_Buffer, 1, Length) !== Asked.Before || LTrim(Ending, DICTIONARY_TYPOGRAPHY_SPACES) !== Asked.Char
-		return "something was typed since"
-	return ""
+	if SubStr(HSE_Buffer, 1, Length) !== Asked.Before || LTrim(Ending, DICTIONARY_TYPOGRAPHY_SPACES) !== Asked.Char {
+		LoggerDebug("Dictionary", "Correction ({1}) not typed: something was typed since.", Kind)
+		return false
+	}
+	return true
 }
 
 ; The last characters of a text, a surrogate pair counted once.

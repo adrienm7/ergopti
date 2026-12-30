@@ -3,11 +3,12 @@
 --- ==============================================================================
 --- MODULE: Learned Words, What The Language Provides (Shared)
 --- DESCRIPTION:
---- The few operations on texts and lists that learned.lua needs and that Lua,
---- AutoHotkey and Java each do their own way. codegen-learned.cjs
---- reads the annotations here to check learned.lua, then calls the functions of
---- the same names in windows/dictionary/engine/learned_host.ahk and
---- LearnedHost.java. A list counts from 1, and a text is measured in characters.
+--- The few operations on texts and lists that learned.lua, learned_addresses.lua
+--- and written.lua need and that Lua, AutoHotkey and Java each do their own way.
+--- codegen-learned.cjs reads the annotations here to check them, then calls the
+--- functions of the same names in windows/dictionary/engine/learned_host.ahk and
+--- LearnedHost.java (without trim_end, which only written.lua, not written in Java,
+--- calls). A list counts from 1, and a text is measured in characters.
 ---
 --- WHY NO string.lower:
 --- the letters come from charset.txt on every system, so the three answer the
@@ -122,6 +123,16 @@ function M.has_any(text, chars)
 		if text:find(chars:sub(i, i), 1, true) then return true end
 	end
 	return false
+end
+
+--- A text without the characters it ends with that another has, all of them ASCII.
+--- @param text string
+--- @param chars string
+--- @return string
+function M.trim_end(text, chars)
+	local last = #text
+	while last > 0 and chars:find(text:sub(last, last), 1, true) do last = last - 1 end
+	return text:sub(1, last)
 end
 
 --- The parts of a text around a separator.

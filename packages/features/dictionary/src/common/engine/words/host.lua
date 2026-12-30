@@ -85,15 +85,13 @@ local function made_answer(made)
 	return answer(made.text, tostring(made.erase), made.kind, made.word)
 end
 
---- The files a release offers: for each its language, address, size, SHA-256 and name once here. None without a
---- version, for a build that no release publishes.
+--- The files a release offers, a field for each: its language, address, size, SHA-256 and name once here, parted by
+--- tabs. None without a version, for a build that no release publishes.
 local function offers_of(listed, version)
 	local out = {}
 	for _, offer in ipairs(Packed.offers(listed, version ~= "" and version or nil)) do
-		for _, value in ipairs({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
-			Packed.packed_name(offer.code, offer.sha256) }) do
-			out[#out + 1] = value
-		end
+		out[#out + 1] = table.concat({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
+			Packed.packed_name(offer.code, offer.sha256) }, "\t")
 	end
 	return out
 end

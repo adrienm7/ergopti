@@ -114,18 +114,18 @@ class WordsHost {
 		this.Task := 0
 	}
 
-	; The host can answer no more: it is closed, then its owner is told why.
-	_Fail(Why) {
+	; The host can answer no more: it is closed, then its owner is told why (an Error).
+	_Fail(Failure) {
 		if this.Closed
 			return
 		OnFailed := this.OnFailed
 		this.Close()
-		OnFailed.Call(Why)
+		OnFailed.Call(Failure.Message)
 	}
 
 	; The process ended by itself.
 	_Ended(ExitCode, *) {
-		this._Fail("its process ended with code " . ExitCode)
+		this._Fail(Error("its process ended with code " . ExitCode))
 	}
 
 	_Arm() {
@@ -139,17 +139,17 @@ class WordsHost {
 		try {
 			if this.Pipe == -1 && !this._Connect() {
 				if A_TickCount - this.Started > this.StartTimeoutMs
-					return this._Fail("its pipe did not open in time")
+					return this._Fail(Error("its pipe did not open in time"))
 				return this._Arm()
 			}
 			this._Write()
 			this._Read()
 		} catch as Err
-			return this._Fail(Err.Message)
+			return this._Fail(Err)
 		if this.Closed || !this.Awaited.Length
 			return
 		if A_TickCount - this.Awaited[1].Asked > this.AnswerTimeoutMs
-			return this._Fail("it did not answer in time")
+			return this._Fail(Error("it did not answer in time"))
 		this._Arm()
 	}
 
@@ -157,7 +157,7 @@ class WordsHost {
 	_Connect() {
 		static GENERIC_READ_WRITE := 0xC0000000, OPEN_EXISTING := 3
 		; The server may know who asks, never act in their name (SECURITY_ANONYMOUS).
-		static SECURITY_SQOS_PRESENT := 0x00100000
+		static SECURITY_SQOS_PRESENT := 0x00100000 ; system-api: a flag of CreateFileW
 		static ERROR_FILE_NOT_FOUND := 2, ERROR_PIPE_BUSY := 231, PIPE_NOWAIT := 1
 		Handle := DllCall("Kernel32\CreateFileW", "Str", this.PipePath, "UInt", GENERIC_READ_WRITE, "UInt", 0,
 			"Ptr", 0, "UInt", OPEN_EXISTING, "UInt", SECURITY_SQOS_PRESENT, "Ptr", 0, "Ptr")

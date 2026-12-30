@@ -35,6 +35,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
 local Choices = require("dictionary.engine.choices")
+local Written = require("dictionary.engine.written")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
 local HotstringResult = require("dictionary.engine.hotstring_result")
@@ -311,7 +312,7 @@ function M.correction(ctx)
 	local reason = reading_refusal(settings, ctx)
 	if reason then return nil, reason end
 	local before = ctx.buffer:sub(1, #ctx.buffer - #ctx.terminator)
-	local word, unread = M.word_before(words_ready() and Choices.judged(before) or before, ctx.at_boundary,
+	local word, unread = M.word_before(words_ready() and Written.judged(before) or before, ctx.at_boundary,
 		ctx.is_terminator, false)
 	if not word then return nil, unread end
 	local refusal = Choices.correction_refusal(settings, ctx.terminator)
@@ -332,7 +333,7 @@ end
 --- A correction taken back by Backspace: the word typed is one of the user's own from now on.
 function M.undone(dictionary)
 	if type(dictionary) ~= "table" or type(dictionary.word) ~= "string" then return end
-	if dictionary.learnable then Learned.keep(Choices.judged(dictionary.word)) end
+	if dictionary.learnable then Learned.keep(Written.judged(dictionary.word)) end
 	if words_ready() then _ports.words.keep(dictionary.word) end
 end
 

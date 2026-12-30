@@ -34,6 +34,7 @@
 --- ==============================================================================
 
 local Choices = require("dictionary.engine.choices")
+local Written = require("dictionary.engine.written")
 local Dictionary = require("dictionary.engine")
 local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
@@ -168,7 +169,7 @@ end
 --- Drops the dictionaries and the application watcher.
 local function release()
 	if _load_handle ~= nil then
-		_deps.cancel(_load_handle)
+		_deps.clock.cancel(_load_handle)
 		_load_handle = nil
 	end
 	if _words ~= nil then _words.release() end
@@ -183,7 +184,7 @@ local function load()
 	_load_handle = nil
 	if not wanted() or _engine ~= nil then return end
 	local data_dir = _deps.data_dir
-	local started = _deps.now_ns()
+	local started = _deps.clock.now_ns()
 	Logger.start(LOG, "Loading the dictionaries…")
 	local ok, err = xpcall(function()
 		local text = _deps.read_file(data_dir .. "/constants.toml")
@@ -202,7 +203,7 @@ local function load()
 	end
 	start_front_tracking()
 	Logger.success(LOG, "Dictionaries loaded in %.0f ms (%s).",
-		_deps.elapsed_ms(started), table.concat(_available, ", "))
+		_deps.clock.elapsed_ms(started), table.concat(_available, ", "))
 	follow_words()
 end
 
@@ -210,7 +211,7 @@ end
 local function schedule_load()
 	if not _ready or _deps == nil or _engine ~= nil or _load_handle ~= nil or not wanted() then return end
 	-- A zero delay: the load runs on the timer turn after the one that asked for it.
-	local handle, committed = _deps.after(0, function()
+	local handle, committed = _deps.clock.after(0, function()
 		local ok, err = xpcall(load, debug.traceback)
 		if not ok then Logger.error(LOG, "The dictionary load raised: %s", tostring(err)) end
 	end)
@@ -221,7 +222,8 @@ local function schedule_load()
 	_load_handle = handle
 end
 
-local PORTS = { "read_file", "after", "cancel", "now_ns", "elapsed_ms", "start_words", "learnable" }
+local PORTS = { "read_file", "start_words", "learnable" }
+local CLOCK_PORTS = { "after", "cancel", "now_ns", "elapsed_ms" }
 local FRONT_PORTS = { "read", "watch" }
 
 --- Whether a table holds a function under each name.
@@ -233,15 +235,17 @@ local function has_functions(holder, names)
 end
 
 --- Gives the layer its ports. Once per driver life.
---- @param deps table { data_dir, read_file(path), after(sec, fn) -> handle, committed,
----   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher },
+--- @param deps table { data_dir, read_file(path),
+---   clock = { after(sec, fn) -> handle, committed; cancel(handle); now_ns(); elapsed_ms(start_ns) },
+---   front = { read() -> ok, bundle_id, name; watch(fn) -> watcher },
 ---   start_words() -> the word engine shared with the phones, started,
 ---   learnable() -> whether the field in front may teach }
 function M.init(deps)
 	if _deps ~= nil then error("dictionary layer: init called twice", 2) end
 	if not (type(deps) == "table" and type(deps.data_dir) == "string" and has_functions(deps, PORTS)
+		and type(deps.clock) == "table" and has_functions(deps.clock, CLOCK_PORTS)
 		and type(deps.front) == "table" and has_functions(deps.front, FRONT_PORTS)) then
-		error("dictionary layer: init needs data_dir, " .. table.concat(PORTS, ", ") .. " and front ports", 2)
+		error("dictionary layer: init needs data_dir, " .. table.concat(PORTS, ", ") .. ", clock and front ports", 2)
 	end
 	Logger.start(LOG, "Initializing the dictionary layer…")
 	_deps = deps
@@ -375,7 +379,7 @@ function M.correction_for(before, start_is_word_boundary, end_chars)
 	if silent then return nil, silent end
 	local refusal = Choices.correction_refusal(settings(), end_chars)
 	local words = _words ~= nil and _words.is_ready() and _words or nil
-	local word = M.trailing_word(_engine.charset, words and Choices.judged(before) or before, start_is_word_boundary)
+	local word = M.trailing_word(_engine.charset, words and Written.judged(before) or before, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
 	local made
 	if not refusal then made, refusal = correction_of(before, word, end_chars) end
@@ -388,7 +392,7 @@ end
 --- A correction taken back by Backspace: the word typed is one of the user's own from now on.
 --- @param word string The word the correction had replaced.
 function M.undone(word)
-	if _deps.learnable() then Learned.keep(Choices.judged(word)) end
+	if _deps.learnable() then Learned.keep(Written.judged(word)) end
 	if _words ~= nil and _words.is_ready() then _words.keep(word) end
 end
 

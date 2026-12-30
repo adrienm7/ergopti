@@ -22,6 +22,7 @@ local M = {}
 local Charset = require("dictionary.engine.charset")
 local Json = require("core.text.engine.json")
 local Logger = require("core.logger.engine.shim")
+local Written = require("dictionary.engine.written")
 
 local LOG = "dictionary.learned_page"
 
@@ -70,7 +71,7 @@ function Session:add(word)
 	local limits, length = self.ports.limits, #Charset.chars(word)
 	if length < limits.shortest then return "short" end
 	if length > limits.longest then return "long" end
-	if word:find("%d") then return "digit" end
+	if Written.has_digit(word) then return "digit" end
 	return self.ports.owner.keep(word) and "added" or "one_word"
 end
 
