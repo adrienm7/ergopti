@@ -133,6 +133,7 @@
 		"test:pdf-text": "node ./tools/test/test-pdf-text.cjs",
 		"test:key-legend": "node ./tools/test/test-key-legend.cjs",
 		"test:layout-formats": "node ./tools/test/test-layout-formats.cjs",
+		"test:layout-drafts": "node ./tools/test/test_layout_drafts.cjs",
 		"test:layer-key-words": "node ./tools/test/test-layer-key-words.cjs",
 		"test:keyboard-map-model": "node ./tools/test/test-keyboard-map-model.cjs",
 		"test:keyboard-map-view": "node ./tools/test/test-keyboard-map-view.cjs",

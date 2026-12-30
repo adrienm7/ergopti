@@ -21,7 +21,7 @@ Access date of every URL below: 2026-12-21.
   rolls and finger load of each candidate on the French and English corpora;
   what the analyzers miss (the v2.1 trade of SFBs for comfort).
 - **Sources.** [ergopti.md](ergopti.md), [optimot.md](optimot.md),
-  [bepo.md](bepo.md); `packages/layout/layouts/docs/history/0_old/` (the Optim7 files).
+  [bepo.md](bepo.md); `packages/layout/layouts/docs/history/layout_drafts/` (the Optim7 files).
 
 ## 2. SFB against effort: two ways to say « hard to type »
 
