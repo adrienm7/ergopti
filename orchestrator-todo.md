@@ -149,6 +149,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Three sessions opened at 11:07:** `turborepo-trial` session_01Xt8dDv95bj7qSiH4Jq1aEM, `seen-faults-rest` session_01Xt8dDteenfxXCAJgE6BXZh, `leftovers-rest` session_01Xt8dDv6XJzazP4tYDEf2NE. american-english archived (8ae870cc25), to reopen for the last step. 30 containers with the orchestrator.
 - [ ] **For land-14, added by the orchestrator on the joined tip:** `packages-lighter` b1b9370ad7 (holds `number-row-approval`), Linux CI 52725207743.
 - [ ] **Still to ask:** the four Swift network files, once swift-network ends. **To try:** Windows start on a real PC (Wine: 65 bad starts of 100 before, 0 of 520 after); a real foldable iPhone.
+- [x] **Release secrets seen by the maintainer (30 Dec 11:11):** ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASS, UPDATE_SIGNING_KEY and PAT_ERGOPTI exist. Their content is proven by v2.0.0-dev.1. For TODO.md: remove « Add the Android signing secrets ».
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
