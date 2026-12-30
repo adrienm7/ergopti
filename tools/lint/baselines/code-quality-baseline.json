@@ -6,7 +6,7 @@
 		"complex_function": 2991,
 		"dead_export": 376,
 		"long_function": 4862,
-		"duplicate_block": 3284,
+		"duplicate_block": 3282,
 		"long_file": 5605,
 		"import_cycle": 307
 	},
@@ -8832,7 +8832,7 @@
 			"duplicate_block": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua": {
-			"duplicate_block": 2,
+			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -10314,7 +10314,7 @@
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_screen_answers.lua": {
 			"duplicate_block": 4,
-			"long_file": 5,
+			"long_file": 4,
 			"long_function": 5
 		},
 		"packages/services/ai/tests/linux/unit/engine/features/test_tone_selection.lua": {
@@ -10566,8 +10566,7 @@
 			"duplicate_block": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua": {
-			"complex_function": 1,
-			"duplicate_block": 1
+			"complex_function": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source.lua": {
 			"long_function": 2

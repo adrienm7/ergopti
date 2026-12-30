@@ -307,7 +307,7 @@ _ScreenVisionRequest(Request, Callback) {
 	Final := ScreenVisionOwner.queue . "\" . Id . ".req.json"
 	try {
 		FileAppend(_ScreenVisionJson(Request), Final . ".partial", "UTF-8-RAW")
-		FileMove(Final . ".partial", Final, true)
+		FileMove(Final . ".partial", Final)
 	} catch as Err {
 		LoggerError("ScreenVision", "A screen vision request could not be queued: {1}.", Err.Message)
 		_ScreenVisionAnswer(Callback, 0, "capture_unavailable")

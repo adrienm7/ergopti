@@ -38,7 +38,6 @@
  *    variable (`for Case in Cases`), which AHK rejects at load with a modal
  *    dialog. The loop form was written again in a test on 2026-09-30, and the
  *    gate then checked only the first two positions.
- *
  * 8. a captured catch variable followed by a statement on the SAME line
  *    (`catch as Err Failure := Err.Message`). AHK treats the trailing text as
  *    a class declaration and aborts every included test with `Invalid class`.
@@ -46,6 +45,7 @@
  * 9. an assignment to an `A_` name AutoHotkey does not have. It parses, makes an
  *    ordinary variable and sets nothing: `A_MaxThreads := 64` left the driver at
  *    ten threads for months, and a COM reference lost there froze an update.
+ * 10. a FileMove that replaces a file (lib/ahk-replacing-moves.cjs): it can lose both.
  *
  * FEATURES & RATIONALE:
  * - Cross-platform: runs in the JS validation layer (npm run test:js) so a parse
@@ -64,6 +64,7 @@
 const fs = require('fs');
 const path = require('path');
 const { inventedBuiltIns, ceilingErrors } = require('./lib/ahk-built-in-variables.cjs');
+const { replacingMoveErrors } = require('./lib/ahk-replacing-moves.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -483,6 +484,7 @@ for (const file of files)
 // The driver nests more than AutoHotkey's ten default threads (com-reference-ceiling).
 const entry = files.find((file) => path.dirname(file) === WIN_DIR);
 errors.push(...ceilingErrors(entry, ['tests/run_all.ahk', 'tests/e2e/run_e2e.ahk']));
+errors.push(...replacingMoveErrors(WIN_DIR, files));
 
 if (errors.length > 0) {
 	console.error(
@@ -496,4 +498,3 @@ if (errors.length > 0) {
 }
 
 console.log(`OK — no AHK v2.0 parse-breaking antipatterns in ${files.length} windows/ file(s).`);
-process.exit(0);

@@ -83,6 +83,8 @@ ProcessStatePutBack() {
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
 	global _PrefixModifierIsDown, _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed
+	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS
+	static Bindings := HOTKEY_REGISTRAR_BINDINGS, Specs := HOTKEY_REGISTRAR_SPECS
 	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -91,6 +93,9 @@ ProcessStatePutBack() {
 	_ConfigBootReadFailed := false
 	; A layer left on, or a modifier a tap-hold holds, makes the next shortcut theirs.
 	LayerEnabled := false, _TH_OwnedModifiers.Clear()
+	; The registrar's tests reserve chords in tables of their own, and the next test could
+	; not bind the same ones. The driver's know the hotkeys this process has made.
+	HOTKEY_REGISTRAR_BINDINGS := Bindings, HOTKEY_REGISTRAR_SPECS := Specs
 	; Submenus still waiting for their rows: a menu search builds every one of them.
 	_MenuDeferredChildren.Clear()
 	; Rows of menus that are gone: the first menu another test gives back sweeps them too,

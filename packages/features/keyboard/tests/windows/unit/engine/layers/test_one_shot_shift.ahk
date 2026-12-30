@@ -25,6 +25,8 @@ _OSS_Types() => _OSS_Expect([
 	_OSS_Case("the magic key", "got=text/M", _OSS_READ . "flush send(magic)"),
 	_OSS_Case("canceled before a letter", "got=text/a;at=wait#1>press cancel", _OSS_ARMED . "wait cancel stop send(a)"),
 	_OSS_Case("canceled before a special character", "got=text/.;at=wait#1>press cancel", _OSS_ARMED . "wait cancel stop send(.)"),
+	_OSS_Case("canceled before it is armed", "got=text/a;at=start(one-shot-shift,alone)#1>press cancel",
+		_OSS_ARMED . "cancel wait stop send(a)"),
 	_OSS_Case("nothing in time", "got=timeout;ended=Timeout", _OSS_READ),
 	_OSS_Case("half a character", "got=invalid;reason=incomplete-scalar", _OSS_READ . "logged_warning"),
 	_OSS_Case("Enter", "got=control/Enter", _OSS_READ . "send({Enter},keys,unrecorded)"),

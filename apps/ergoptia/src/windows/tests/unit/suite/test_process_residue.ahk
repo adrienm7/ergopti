@@ -127,6 +127,19 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; A chord a test reserved in tables of its own was refused to a later test.
+_TPR_HotkeyTablesArePutBack() {
+	global HOTKEY_REGISTRAR_BINDINGS, HOTKEY_REGISTRAR_SPECS
+	Bindings := HOTKEY_REGISTRAR_BINDINGS, Specs := HOTKEY_REGISTRAR_SPECS
+	try {
+		HOTKEY_REGISTRAR_BINDINGS := Map(), HOTKEY_REGISTRAR_SPECS := Map("^j", Map())
+		ProcessStatePutBack()
+		; The very tables: they know which hotkeys this process has already made
+		AssertTrue(HOTKEY_REGISTRAR_BINDINGS == Bindings && HOTKEY_REGISTRAR_SPECS == Specs)
+	} finally HOTKEY_REGISTRAR_BINDINGS := Bindings, HOTKEY_REGISTRAR_SPECS := Specs
+}
+Test("process residue: no chord of an earlier test is taken (process-residue)", _TPR_HotkeyTablesArePutBack)
+
 ; The loader of the emulated layout knows which one it loaded: tables put back by hand
 ; are not its own, and no keyboard owner starts on them.
 _TPR_EmulatedLayoutIsPutBack() {

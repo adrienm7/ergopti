@@ -47,6 +47,24 @@ Case_Config() {
 	Same(true, _KL_ContextConfigCurrent(Stamp))
 }
 
+; A list changed twice may stand where the first one was: it is another list.
+Case_ConfigAddress() {
+	MetricsFilters.disabled_apps := Map()
+	Stamp := _KL_ContextConfigStamp(), Privacy := _KL_CaptureLlmJournalPrivacy()
+	First := ObjPtr(MetricsFilters.disabled_apps), Others := []
+	MetricsFilters.disabled_apps := Map()
+	loop 2000 {
+		List := Map("bank.exe", true)
+		if ObjPtr(List) == First
+			break
+		Others.Push(List)
+	}
+	MetricsFilters.disabled_apps := List
+	Same(false, _KL_ContextConfigCurrent(Stamp))
+	Same(false, _KL_LlmJournalPrivacyStillCurrent(Privacy))
+	MetricsFilters.disabled_apps := Map()
+}
+
 Case_Privacy() {
 	KLPasswordCache.generation := 9
 	Open := _KL_ContextPrivacyStamp()
@@ -460,7 +478,7 @@ Case_CloseOvertaken() {
 	Same(false, Close(Writes(() => (KLHook.capture_stopping := false))), "the capture runs again")
 }
 
-Child_Main([Case_Config, Case_Privacy, Case_Epoch, Case_FrameOwner, Case_NewFrame, Case_ClockOwner, Case_Advance, Case_Origin, Case_StopOwner,
+Child_Main([Case_Config, Case_ConfigAddress, Case_Privacy, Case_Epoch, Case_FrameOwner, Case_NewFrame, Case_ClockOwner, Case_Advance, Case_Origin, Case_StopOwner,
 	Case_Prepare, Case_PrepareRefused, Case_PublishClock, Case_PublishRefused, Case_DrainAnswers, Case_Stage, Case_StageUnnamed,
 	Case_CloseHeld, Case_CloseOvertaken])
 ExitApp(0)

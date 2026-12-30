@@ -789,14 +789,11 @@ for _, case in ipairs({
 			if relative == case.path then return path end
 			return original_shared(relative)
 		end
-		local exited, process = false, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path, source } }, function()
-			exited = true; process:close()
-		end))
+		local writer = require("tests.support.core.fs.fifo_writer").start(path, source)
 		local ok, value = pcall(case.invoke, owner)
 		Paths.shared, package.loaded[case.module] = original_shared, original_module
 		os.remove(path); os.remove(dir)
-		while not exited do uv.run("once") end
+		writer.stop()
 		if case.empty then helpers.assert_true(ok); helpers.assert_eq(value, {}, "special catalogue supplies no slots")
 		else helpers.assert_eq(ok, false, "special catalogue must be refused") end
 	end)

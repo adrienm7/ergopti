@@ -5,12 +5,13 @@
 #Include %A_LineFile%\..\journal\buffer_snapshot.ahk
 
 _KL_ContextConfigStamp() {
-	return [ObjPtr(MetricsFilters.disabled_apps), MetricsFilters.private_browsing,
+	; The list itself: once it is freed, the address of an old list may be the new one's.
+	return [MetricsFilters.disabled_apps, MetricsFilters.private_browsing,
 		MetricsFilters.secure_field, MetricsFilters.system_auth]
 }
 
 _KL_ContextConfigCurrent(Stamp) {
-	return Stamp[1] = ObjPtr(MetricsFilters.disabled_apps)
+	return Stamp[1] == MetricsFilters.disabled_apps
 		&& Stamp[2] = MetricsFilters.private_browsing && Stamp[3] = MetricsFilters.secure_field
 		&& Stamp[4] = MetricsFilters.system_auth
 }

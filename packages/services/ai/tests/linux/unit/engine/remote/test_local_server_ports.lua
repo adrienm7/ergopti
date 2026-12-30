@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 
@@ -35,15 +36,11 @@ helpers.it("local server settings refuse a FIFO without waiting for its writer",
 	local path = dir .. "/settings.json"
 	local made = os.execute("mkfifo '" .. path .. "'")
 	assert(made == true or made == 0)
-	local exited, process = false, nil
-	process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; printf settings > "$1"', "fixture", path } }, function()
-		exited = true
-		process:close()
-	end))
+	local writer = FifoWriter.start(path)
 	local content = scanner._read_file(path)
 	os.remove(path)
 	os.remove(dir)
-	while not exited do uv.run("once") end
+	writer.stop()
 	helpers.assert_eq(content, nil, "a FIFO must not be treated as local server settings")
 end)
 

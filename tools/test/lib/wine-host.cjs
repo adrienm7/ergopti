@@ -68,7 +68,15 @@ const LONG_PROFILE = 'runneradministrator';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 60000;
 const DISPLAY_POLL_MS = 50;
-const SCREEN = '1280x1024x24';
+const SCREEN = '1280x1024';
+const DISPLAY_SCREEN = `${SCREEN}x24`;
+// The windows of a desktop live inside one X window. Otherwise Wine gives the foreground
+// to the desktop itself, for good, when the X server reports late that a window lost the
+// keyboard: 5 windows in 156, each opened as another closed, then never became active.
+const OWN_DESKTOP = [
+	['HKCU\\Software\\Wine\\Explorer', '/v', 'Desktop', '/d', 'Default'],
+	['HKCU\\Software\\Wine\\Explorer\\Desktops', '/v', 'Default', '/d', SCREEN]
+];
 
 /**
  * Reads the AutoHotkey runtime the Windows CI and releases use.
@@ -186,7 +194,7 @@ function startDisplay() {
 	try {
 		const child = spawn(
 			'Xvfb',
-			['-displayfd', '3', '-screen', '0', SCREEN, '-nolisten', 'tcp', '-noreset'],
+			['-displayfd', '3', '-screen', '0', DISPLAY_SCREEN, '-nolisten', 'tcp', '-noreset'],
 			{ stdio: ['ignore', 'ignore', 'ignore', out] }
 		);
 		const deadline = Date.now() + DISPLAY_TIMEOUT_MS;
@@ -203,6 +211,35 @@ function startDisplay() {
 		fs.closeSync(out);
 		fs.rmSync(path.dirname(report), { recursive: true, force: true });
 	}
+}
+
+// Opens the desktop's own window and ends once the X server shows it. Explorer stays.
+const SHOW_DESKTOP = `import ctypes, signal, subprocess, sys
+SUBSTRUCTURE_NOTIFY, MAP_NOTIFY = 1 << 19, 19
+signal.alarm(int(sys.argv[1]))
+x = ctypes.CDLL("libX11.so.6")
+x.XOpenDisplay.restype = ctypes.c_void_p
+display = ctypes.c_void_p(x.XOpenDisplay(None))
+root = ctypes.c_ulong(x.XDefaultRootWindow(display))
+x.XSelectInput(display, root, ctypes.c_long(SUBSTRUCTURE_NOTIFY))
+x.XSync(display, 0)
+subprocess.Popen(["wine", "explorer.exe", sys.argv[2]], start_new_session=True,
+    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+event = (ctypes.c_long * 24)()
+while ctypes.cast(event, ctypes.POINTER(ctypes.c_int))[0] != MAP_NOTIFY:
+    x.XNextEvent(display, event)`;
+
+/**
+ * Shows a desktop before any program uses it. The first program opened it otherwise,
+ * and those that started with it died on a window that was not there yet, or hung.
+ * @param {{env: NodeJS.ProcessEnv}} desktop The desktop.
+ */
+function showDesktop({ env }) {
+	const seconds = String(DISPLAY_TIMEOUT_MS / 1000);
+	must('python3', ['-c', SHOW_DESKTOP, seconds, `/desktop=Default,${SCREEN}`], {
+		env,
+		timeout: WINEBOOT_TIMEOUT_MS
+	});
 }
 
 /**
@@ -381,12 +418,16 @@ function openSession(count) {
 	const root = fs.mkdtempSync(path.join(sessions, `${process.pid}-`));
 	const servers = [];
 	const desktops = [];
-	const stop = (desktop) => {
+	const kill = (desktop) => {
 		// Exits 1 when the prefix has no server left, which is the wanted state.
 		spawnSync(wineServer(), ['--kill'], { env: desktop.env, stdio: 'ignore' });
 	};
+	const stop = (desktop) => {
+		kill(desktop);
+		showDesktop(desktop);
+	};
 	const dispose = () => {
-		for (const desktop of desktops) stop(desktop);
+		for (const desktop of desktops) kill(desktop);
 		for (const server of servers) server.kill();
 		// Some tests leave a folder nobody may list; only the copied profile is
 		// touched, never the system files hard-linked from the cached prefix.
@@ -404,7 +445,9 @@ function openSession(count) {
 			const { display, child } = startDisplay();
 			servers.push(child);
 			desktops.push({ index, env: desktopEnv(prefix, display) });
+			for (const value of OWN_DESKTOP) addRegistryValue(desktops[index], value);
 			desktops[index].temp = shortenTemp(desktops[index]);
+			showDesktop(desktops[index]);
 		}
 	} catch (error) {
 		dispose();

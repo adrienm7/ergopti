@@ -785,7 +785,11 @@ KLR_PublishCandidate(candidate, sizes, snapshots) {
 ; the recovery path for a ledger that was compacted, removed, or replaced while
 ; a dashboard was open: the old projection remains live until this candidate is
 ; completely rebuilt and atomically published.
-KLR_BuildColdCandidate(md, logPath) {
+; A ledger that was replaced while it was read (a purge cleaned it, an encryption
+; rewrote it) is read again from its start.
+; @param Restarted {Boolean} Whether this is already the second read: a drive that
+;   gives a file no lasting identity would start again without end.
+KLR_BuildColdCandidate(md, logPath, Restarted := false) {
 		global KLRLastReplayFailure, KLRReplayDiagnosticFn
 		cold_tick := A_TickCount
 		try LedgerPaths := KLR_ListLedgerPaths(md)
@@ -815,6 +819,11 @@ KLR_BuildColdCandidate(md, logPath) {
 		for sql_path in LedgerPaths {
 				loaded_offset := 0
 				if !KLR_ExecLargeFile(db, sql_path, &loaded_offset, &loaded_snapshot) {
+						if !Restarted && IsSet(loaded_snapshot) && loaded_snapshot.Get("replaced", false) {
+								LoggerInfo("KLReader", "A device ledger was replaced while it was read; it is read again.")
+								SQLite_Close(db)
+								return KLR_BuildColdCandidate(md, logPath, true)
+						}
 						KLR_PrefetchDebug(logPath, "KLR ledger load FAILED: " . sql_path)
 						try LoggerError("KLReader", "Metrics DB build failed while loading a device ledger. Dashboard retains its last-good data.")
 						try SQLite_Close(db)
@@ -916,8 +925,10 @@ KLR_ExecLargeFile(db, path, &loaded_offset, &loaded_snapshot := unset) {
 		try {
 				loop {
 						read := KLR_ReadStableLedgerChunk(fh, path, CHUNK_BYTES)
-						if !read["ok"]
+						if !read["ok"] {
+								loaded_snapshot := read
 								return false
+						}
 						Snapshot := read["snapshot"]
 						; Appends may join the next chunk, but a rewrite invalidates bytes
 						; already executed while the writer was allowed between reads.
@@ -1159,7 +1170,8 @@ KLR_LedgerWriteTimeIsSame(left, right) {
 ; @param Reader {File} Open ledger reader positioned at the next byte boundary.
 ; @param Path {String} Ledger path whose native identity must match Reader.
 ; @param Count {Integer} Maximum characters to read, or -1 for the whole tail.
-; @returns {Map} ok, copied text, and the snapshot observed under the guard.
+; @returns {Map} ok, copied text, and the snapshot observed under the guard;
+;   replaced when Path leads to another file than Reader.
 KLR_ReadStableLedgerChunk(Reader, Path, Count := -1) {
 	Guard := 0
 	try {
@@ -1170,7 +1182,7 @@ KLR_ReadStableLedgerChunk(Reader, Path, Count := -1) {
 		; buffer, so bytes fetched before the guard cannot bypass this read.
 		Snapshot := KLR_LedgerSnapshotFromHandle(Reader.Handle)
 		if !KLR_LedgerFileIsSame(Snapshot, KLR_LedgerSnapshotFromHandle(Guard.Handle))
-			return Map("ok", false)
+			return Map("ok", false, "replaced", true)
 		Text := Count = -1 ? Reader.Read() : Reader.Read(Count)
 		; File.Read may return empty/partial text on a native byte-lock refusal.
 		; The sharing guard fixes the observed EOF for the duration of this read.

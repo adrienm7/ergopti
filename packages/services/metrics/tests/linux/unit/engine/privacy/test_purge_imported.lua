@@ -178,7 +178,7 @@ helpers.describe("a purge that arrives after a scan (Linux)", function()
 			purge_elsewhere(metrics_dir)
 			local gone = function() return not exists(saved) end
 			helpers.assert_eq(tick(collector, gone, 200), false, "the minute is not over")
-			helpers.assert_true(arrives(collector, gone), "the saved read is gone")
+			helpers.assert_true(at_next_scan(function() return tick(collector, gone) end), "the saved read is gone")
 		end)
 	end)
 end)

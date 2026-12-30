@@ -17,6 +17,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\worker_claim.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\font_scale.ahk
 
 ; The exact binding is unavailable to new held-click acquisitions during its write.
@@ -1214,13 +1215,13 @@ _GestureRestartPoll(Epoch) {
 				SetTimer(_GestureRestartPoll.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))
 				return
 		}
-		Ok := _GestureRestartReadResult(_GestureRestartJob["result"])
-		Done := _GestureRestartJob["done"]
-		FSDelete(_GestureRestartJob["script"])
-		FSDelete(_GestureRestartJob["result"])
-		FSDelete(_GestureRestartJob["result"] . ".stage")
-		_GestureRestartJob["pid"] := 0
-		_GestureRestartJob["done"] := 0
+		Job := _GestureRestartJob
+		if !GestureWorkerClaim(Job, Epoch, &Done)
+				return
+		Ok := _GestureRestartReadResult(Job["result"])
+		FSDelete(Job["script"])
+		FSDelete(Job["result"])
+		FSDelete(Job["result"] . ".stage")
 		if Ok
 				LoggerSuccess("gestures", "Touchpad restart completed.")
 		else
