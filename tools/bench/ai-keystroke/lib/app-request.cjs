@@ -17,10 +17,10 @@
  * 2. The context cap follows the Lua builder (prompt_builder_core.lua): a
  *    positive llm_context_length is authoritative and keeps the last N chars.
  * 3. The messages have the shape of every driver (the shared
- *    prompt_builder_core.build_messages, _shared/tests/corpus/llm/prompt_messages_vectors.json):
+ *    prompt_builder_core.build_messages, common/tests/corpus/llm/prompt_messages_vectors.json):
  *    the template with an empty {context} is the system turn and the typed
  *    text is the user turn, last, so consecutive triggers share the prefix.
- * 4. The candidate temperatures mirror _shared/ai/engine/policy/temperature.lua
+ * 4. The candidate temperatures mirror common/ai/engine/policy/temperature.lua
  *    candidate(): the variant ladder from the user's own temperature when
  *    auto-raise is on (its two thresholds are that module's LOW_BASE and
  *    MEDIUM_BASE), the user's temperature for every candidate when off.
@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '../../../..');
 const AI_DATA = repoPaths.abs('ai', 'data');
 const PROMPT_BUILDER = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/core/text/data/domain/PromptBuilder.js'
+	'apps/ergoptia/src/common/core/text/data/domain/PromptBuilder.js'
 );
 
 /**
@@ -59,7 +59,7 @@ function loadPromptBuilder() {
 }
 const PromptBuilder = loadPromptBuilder();
 
-// Thresholds of _shared/ai/engine/policy/temperature.lua (LOW_BASE, MEDIUM_BASE)
+// Thresholds of common/ai/engine/policy/temperature.lua (LOW_BASE, MEDIUM_BASE)
 const LOW_BASE = 0.15;
 const MEDIUM_BASE = 0.35;
 
@@ -72,7 +72,7 @@ const MLX_COMPLETION_STOPS = ['\n\n', '</', '"', '- '];
 
 /**
  * Reads one shared AI data file and fails on a missing or malformed file.
- * @param {string} name File name under _shared/ai/data.
+ * @param {string} name File name under common/ai/data.
  * @returns {any} The decoded JSON.
  */
 function readShared(name) {

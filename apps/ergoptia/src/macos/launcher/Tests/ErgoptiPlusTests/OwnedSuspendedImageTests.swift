@@ -394,7 +394,7 @@ final class OwnedSuspendedImageTests: XCTestCase {
 	}
 	func testSignInEnvironmentMirrorsTheRelayContract() throws {
 		let contract = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-			.appendingPathComponent("../../../../_shared/core/network/data/proxy_auth_relay.json").standardizedFileURL
+			.appendingPathComponent("../../../../common/core/network/data/proxy_auth_relay.json").standardizedFileURL
 		let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: contract)) as? [String: Any])
 		XCTAssertEqual(Set(try XCTUnwrap(fields["sign_in_environment"] as? [String])), ManagedProxyRelayRequest.signInEnvironment)
 		XCTAssertEqual(fields["max_sign_in_value_bytes"] as? Int, ManagedProxyRelayRequest.maximumSignInValueBytes)

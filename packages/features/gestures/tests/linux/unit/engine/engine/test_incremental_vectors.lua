@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Incremental Step Vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/gestures/incremental_steps.json, which the
---- macOS and Windows suites replay too, through _shared/gestures/incremental,
+--- Replays common/tests/corpus/gestures/incremental_steps.json, which the
+--- macOS and Windows suites replay too, through common/gestures/incremental,
 --- the step rule gestures/engine/incremental_tracker.lua counts with.
 ---
 --- ROOT CAUSE ENCODED:
@@ -15,11 +15,11 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-require("tests.lua.incremental_steps_contract")(helpers, json, helpers.driver_root() .. "/../_shared")
+require("tests.lua.incremental_steps_contract")(helpers, json, helpers.driver_root() .. "/../common")
 
 helpers.describe("incremental swipes: the Linux reversal floor", function()
 	helpers.it("is the corpus floor (incremental-step-vectors)", function()
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/gestures/incremental_steps.json", "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/gestures/incremental_steps.json", "rb"))
 		local corpus = json.decode(file:read("*a"))
 		file:close()
 		local Tracker = helpers.load_module("gestures.engine.incremental_tracker")

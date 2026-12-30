@@ -1,4 +1,4 @@
---- _shared/updater/engine/release_assets.lua
+--- common/updater/engine/release_assets.lua
 
 --- ==============================================================================
 --- MODULE: Declared Release Archive Selection (Shared)

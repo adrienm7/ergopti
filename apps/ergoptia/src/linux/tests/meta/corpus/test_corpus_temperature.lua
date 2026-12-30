@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Diversity Temperature Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/temperature_vectors.json through the shared
---- algorithm (_shared/ai/engine/policy/temperature.lua), then proves the Linux engine's
+--- Replays common/tests/corpus/llm/temperature_vectors.json through the shared
+--- algorithm (common/ai/engine/policy/temperature.lua), then proves the Linux engine's
 --- entry point, Inference.variant_temperature, answers what the shared
 --- algorithm answers for the shipped inference.json policy.
 ---
@@ -17,11 +17,11 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local TOLERANCE = 1e-9
 
 --- Reads and decodes one shared file.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_json(relative)
 	local fh = assert(io.open(SHARED .. relative, "r"), "cannot open " .. relative)

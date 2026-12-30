@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; _shared/tests/corpus/hotstrings/vectors.json and validates each vector
+; common/tests/corpus/hotstrings/vectors.json and validates each vector
 ; against the AHK hotstring engine  --  ensuring matching, backspace-count
 ; arithmetic, and case-sensitivity invariants are consistent with the corpus.
 ;
@@ -36,8 +36,8 @@
 _CorpusHS_Root() {
 	; Resolve the corpus path relative to the main script's directory (tests/).
 	; A_ScriptDir is always the dir of run_all.ahk, i.e. windows/tests/.
-	; Two levels up from tests/ reaches ergopti_plus/ where _shared/ lives.
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\vectors.json"
+	; Two levels up from tests/ reaches ergopti_plus/ where common/ lives.
+	return A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\vectors.json"
 }
 
 ; THROWS when the corpus is missing or malformed. It used to return "", and

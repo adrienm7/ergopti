@@ -27,7 +27,7 @@ const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
-const BUNDLED = path.join(ROOT, 'apps/ergoptia/src/_shared/hotstrings/data/catalogue');
+const BUNDLED = path.join(ROOT, 'apps/ergoptia/src/common/hotstrings/data/catalogue');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
 const CANARY = 'TYPEDCANARY';

@@ -1,4 +1,4 @@
-# \_shared/hotstrings/data/catalogue/ — Cross-Driver Hotstring Data
+# \common/hotstrings/data/catalogue/ — Cross-Driver Hotstring Data
 
 This directory owns common and language-specific hotstring data. The shipped
 Ergopti extension owns its bound files under `packages/layout/layouts/catalog/common/ergopti/`.
@@ -8,7 +8,7 @@ generated code is committed), and the Hammerspoon driver consumes it directly.
 ## Directory layout
 
 ```
-_shared/hotstrings/data/catalogue/
+common/hotstrings/data/catalogue/
   _index.toml              Category order, and the [languages] packs
   autocorrection.toml      Brands, acronyms, media, data science, LaTeX
   magickey.toml            Brands and Git with ★, symbols, :shortcode: emoji,
@@ -50,7 +50,7 @@ after it and are declared in `_index.toml`:
 order = ["french"]
 
 [languages.french]
-locale = "fr"                # key into _shared/core/i18n/data/locale_names.json
+locale = "fr"                # key into common/core/i18n/data/locale_names.json
 categories_order = ["autocorrection", "magickey"]
 ```
 

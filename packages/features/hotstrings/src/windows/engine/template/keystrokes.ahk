@@ -10,7 +10,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. One vocabulary: the named keys come from the send-input vocabulary
-;    (_shared/shortcuts/data/actions/send_keys.json, its `ahk` column), the
+;    (common/shortcuts/data/actions/send_keys.json, its `ahk` column), the
 ;    same table the send_key action and the hotstring output tokens read.
 ; 2. A letter or punctuation key is sent as its character, so AutoHotkey
 ;    presses the key that types it on the live layout (Ctrl+A on AZERTY is the

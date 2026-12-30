@@ -1,4 +1,4 @@
---- _shared/metrics/engine/transfer/transfer_file.lua
+--- common/metrics/engine/transfer/transfer_file.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Transfer File (Shared)
@@ -6,7 +6,7 @@
 --- The format of the file « Transférer mes statistiques vers un nouvel
 --- ordinateur… » writes and « Importer… » reads. The Windows mirror is
 --- windows/metrics/engine/transfer/transfer.ahk; the three replay the vector
---- `transfer` of _shared/tests/corpus/keystats/vault_vectors.json.
+--- `transfer` of common/tests/corpus/keystats/vault_vectors.json.
 ---
 --- LAYOUT:
 ---   ergopti-transfer-v1

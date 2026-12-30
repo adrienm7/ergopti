@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/wrap_symbol_input.lua
+--- common/keyboard/engine/wrap_symbol_input.lua
 
 --- ==============================================================================
 --- MODULE: Wrap Symbol Input
@@ -11,12 +11,12 @@
 --- FEATURES & RATIONALE:
 --- 1. One rule for the dialog and the store: the macOS and Linux dialogs keep
 ---    OK disabled until it holds, the menus re-check the answer, and the shared
----    preference projection (_shared/menu/engine/wrap_preferences.lua) admits
+---    preference projection (common/menu/engine/wrap_preferences.lua) admits
 ---    a stored custom pair by it. The Windows port is WrapSymbols_IsSingleSymbol
 ---    over _TextCaretSteps.
 --- 2. The character count is the caret-step rule every driver already shares
 ---    for its hotstring Undo, pinned by
----    _shared/tests/corpus/hotstrings/caret_steps_vectors.json, which both Lua
+---    common/tests/corpus/hotstrings/caret_steps_vectors.json, which both Lua
 ---    suites replay against this module too. Control characters are refused:
 ---    a tab or a line break is no symbol.
 --- 3. Pure and dependency-light, so the Linux GTK dialog host can load it.

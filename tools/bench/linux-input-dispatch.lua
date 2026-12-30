@@ -14,7 +14,7 @@
 --             a window query (KDE Wayland), so no field context is ever joined.
 -- HOME and the XDG directories are redirected to a scratch folder, so the run
 -- never touches the user's configuration, logs or metrics store.
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 assert(io.open("ergopti_hotstrings.lua", "rb"), "run from apps/ergoptia/src/linux")
 local KEYS = tonumber(arg[1]) or 300
 local FOCUS = arg[2] or "admitted"
@@ -47,7 +47,7 @@ Paths.config = function(relative)
 	if relative == "config.toml" then return config_path end
 	return original_config(relative)
 end
-arg = { "--device", "/dev/null", "--config", "../_shared/hotstrings/data/catalogue" }
+arg = { "--device", "/dev/null", "--config", "../common/hotstrings/data/catalogue" }
 
 -- Output edges: a controlled layout and uinput writer, never a native device.
 local code_of, next_code = {}, 256

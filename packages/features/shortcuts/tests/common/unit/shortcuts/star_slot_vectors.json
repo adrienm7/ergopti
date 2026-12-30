@@ -1,6 +1,6 @@
 {
 	"version": 2,
-	"description": "Replayed by the three drivers (Lua: _shared/tests/lua/layouts/star_slot_contract.lua; AutoHotkey through _shared/shortcuts/data/star_slot.ahk). The source of the ★ key's slot is the one key that types the real ★ at its base level; the configured magic key never moves it. A change without candidates has KeyC typing ★.",
+	"description": "Replayed by the three drivers (Lua: common/tests/lua/layouts/star_slot_contract.lua; AutoHotkey through common/shortcuts/data/star_slot.ahk). The source of the ★ key's slot is the one key that types the real ★ at its base level; the configured magic key never moves it. A change without candidates has KeyC typing ★.",
 	"vectors": [
 		{
 			"id": "absent_action_follows_the_direct_star_key",

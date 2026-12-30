@@ -16,7 +16,7 @@
 ; HTTPIsActive() visibility. HTTPPost has zero live callers today (confirmed
 ; via `grep -rn "HTTPPost(" .` across the whole windows/ tree) but is a
 ; required method of the cross-platform HttpClient port contract
-; (_shared/core/ports/contracts.json), so it cannot be deleted — this guards
+; (common/core/ports/contracts.json), so it cannot be deleted — this guards
 ; the latent risk instead. No WinHttp mocking seam exists to force genuine
 ; message-pump reentrancy in the headless test harness, so this is a
 ; source-scan test, matching the existing precedent in

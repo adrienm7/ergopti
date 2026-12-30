@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/typography/rules.lua
+--- common/hotstrings/engine/dynamic/typography/rules.lua
 
 --- ==============================================================================
 --- MODULE: Typography Rules (shared)

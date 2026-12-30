@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstrings Config Resolve Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/config_resolve_vectors.json against
+--- Replays common/tests/corpus/hotstrings/config_resolve_vectors.json against
 --- this driver's resolution cascade and requires the same answers the other two
 --- give.
 ---

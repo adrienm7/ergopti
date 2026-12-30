@@ -13,10 +13,10 @@ local BRIDGE = "diagnostics.ui.error_dialog"
 local SETTING = "script.show_error_dialog"
 
 --- Reads one shared document.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table
 local function shared_document(relative)
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 	local value = require("core.text.engine.json").decode(file:read("*a"))
 	assert(file:close())
 	return value
@@ -52,7 +52,7 @@ end
 --- The configuration and the snapshot the diagnostics bridge provides.
 local function healthcheck_stub(c)
 	local schema = require("diagnostics.engine.healthcheck.snapshot").load_config(function(path)
-		return helpers.driver_root() .. "/../_shared/" .. path
+		return helpers.driver_root() .. "/../common/" .. path
 	end).schema
 	return {
 		DRIVER = "linux",

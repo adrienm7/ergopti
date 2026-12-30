@@ -2,7 +2,7 @@
 
 ## Purpose
 
-WKWebView-based searchable action chooser for assigning actions to gesture or keyboard-shortcut slots. Loads the shared `_shared/ui/action_picker/` frontend (hierarchical TOC, fold support, search). Caller-agnostic: the caller builds the item list (headings and action entries) and provides an `on_confirm` callback; the picker is a pure selection UI with no knowledge of the caller's domain.
+WKWebView-based searchable action chooser for assigning actions to gesture or keyboard-shortcut slots. Loads the shared `common/ui/action_picker/` frontend (hierarchical TOC, fold support, search). Caller-agnostic: the caller builds the item list (headings and action entries) and provides an `on_confirm` callback; the picker is a pure selection UI with no knowledge of the caller's domain.
 
 ## Key files
 
@@ -12,7 +12,7 @@ WKWebView-based searchable action chooser for assigning actions to gesture or ke
 
 ## Shared frontend
 
-`_shared/ui/action_picker/` — HTML/CSS/JS used by both drivers; host posts `initData` via `evaluateJavaScript`.
+`common/ui/action_picker/` — HTML/CSS/JS used by both drivers; host posts `initData` via `evaluateJavaScript`.
 
 ## Usage
 

@@ -4,9 +4,9 @@
 ; MODULE: Home Row Window (WebView2 host)
 ; DESCRIPTION:
 ; The window of the home row modifiers on Windows: the shared page
-; (_shared/ui/home_row) in a WebView2 window. Each message replaces the
+; (common/ui/home_row) in a WebView2 window. Each message replaces the
 ; [home_row] table of tap_hold.toml, which the driver then reads again. Port of
-; the session macOS and Linux share (_shared/tap_hold/engine/home_row_editor.lua,
+; the session macOS and Linux share (common/tap_hold/engine/home_row_editor.lua,
 ; whose header holds the rules).
 ;
 ; FEATURES & RATIONALE:

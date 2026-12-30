@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Layer-File Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/keymap_layers/vectors.json through the shared
---- Lua loader (_shared/layouts/engine/layers/layers.lua) with the shared TOML codec, the
+--- Replays common/tests/corpus/keymap_layers/vectors.json through the shared
+--- Lua loader (common/layouts/engine/layers/layers.lua) with the shared TOML codec, the
 --- decoder the macOS driver reads its configuration with. The JS gate, the
 --- Linux suite and the AHK suite replay the same vectors, so the four
 --- implementations of the layer-file schema answer every file identically.
@@ -72,7 +72,7 @@ local function sorted_copy(list)
 	return out
 end
 
---- The text a vector hands the loader. _shared/core/text/engine/json.lua decodes a JSON null
+--- The text a vector hands the loader. common/core/text/engine/json.lua decodes a JSON null
 --- inside an object to its own sentinel table, not to nil, and the JS gate lets
 --- "toml" be only a string or null: anything else here is that null, the absent
 --- file, which load() takes as nil.

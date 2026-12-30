@@ -4,7 +4,7 @@
 --- MODULE: Agent Learning Store Tests (macOS)
 --- DESCRIPTION:
 --- Pins the shared map behind the automatic mode's learned thresholds
---- (_shared/ai/engine/agent/learning_store.lua): an unseen pair keeps the
+--- (common/ai/engine/agent/learning_store.lua): an unseen pair keeps the
 --- configured threshold, accepting lowers and dismissing raises it within the
 --- bounds, each entry keeps its thresholds under the driver's field name, the
 --- recency counter orders the applications, and the least recently used one is

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Loads tap-hold configuration into a hierarchical Map. Supports an optional
 ; defaults overlay: when ``DefaultsFilePath`` is supplied, the shared
-; ``_shared/tap_hold/data/defaults.toml`` is parsed first, then the user file is
+; ``common/tap_hold/data/defaults.toml`` is parsed first, then the user file is
 ; merged on top — user values win, absent user keys inherit the default. This
 ; means editing ``defaults.toml`` takes effect on every reload even when the
 ; user file exists, satisfying the cross-driver consistency goal.
@@ -53,11 +53,11 @@
 ; Linux read too, and the same 10 s.
 global TAPHOLD_MAX_ACTIVATION_SECONDS := 10
 ; The PC key at the place of each Mac thumb key (maintainer decision TCL-004,
-; « follow the position »): _shared/tap_hold/data/shared_file.toml [thumb_positions],
+; « follow the position »): common/tap_hold/data/shared_file.toml [thumb_positions],
 ; read at this include position like the tables around it.
 global TAPHOLD_THUMB_POSITIONS := _TapHoldReadThumbPositions()
 ; The tap-dance fields and the most taps a dance counts, derived from
-; _shared/tap_hold/data/shared_file.toml [tap_dance]; read at this include
+; common/tap_hold/data/shared_file.toml [tap_dance]; read at this include
 ; position too, since the tap-dance #HotIf criteria ask for them.
 global TAPHOLD_DANCE := _TapHoldReadDanceSpec()
 ; The other spellings of a hold modifier (altgr, lctrl...), read here, at this
@@ -243,7 +243,7 @@ _TapHold_ParseFileInto(FilePath, Result, MigrateWith := "", CapturedSource := un
 	}
 	if (MigrateWith != "")
 		TapHoldMigrationReadAsCurrent(Document, MigrateWith)
-	; The user file is shared by every OS (_shared/tap_hold/data/SCHEMA.md): [karabiner]
+	; The user file is shared by every OS (common/tap_hold/data/SCHEMA.md): [karabiner]
 	; is macOS's own and is left alone; a manifest row an older macOS or Linux
 	; build kept here lives in config.toml now and is not read from this file.
 	if (MigrateWith != "") && Document.Has(ConfigLeaf.MOD_COMBOS)
@@ -659,7 +659,7 @@ _TapHoldOwnSideModifier(KeyId, Token) {
 
 ; The other spellings of a hold modifier (altgr, lctrl...), from the two alias
 ; tables of [tap_hold.hold_picker] in the shared defaults. The Linux loader
-; reads the same tables (_shared/tap_hold/engine/hold_options.lua): they were two
+; reads the same tables (common/tap_hold/engine/hold_options.lua): they were two
 ; hand-kept lists, here as case labels, that agreed only by care. Called once,
 ; for TAPHOLD_HOLD_MODIFIER_ALIASES; a table the file cannot give is logged
 ; there, once, and its spellings are refused.
@@ -752,7 +752,7 @@ _TapHoldReportUnknownHold(KeyId, Value) {
 }
 
 ; Tells the user, once per key and field, that a tap-dance field of their file
-; counts more taps than a dance can (_shared/tap_hold/engine/tap_dance_notice.lua).
+; counts more taps than a dance can (common/tap_hold/engine/tap_dance_notice.lua).
 ; @param KeyId {String} Tap-hold key id.
 ; @param Field {String} The refused field, as written.
 ; @returns {Boolean} True when the notice was sent now, false when already told.
@@ -886,7 +886,7 @@ ResolveHoldModifierKey(ModifierValue, FieldLabel) {
 ; =========================================
 
 ; What the one-shot Shift makes of the next character, read once from
-; _shared/tap_hold/data/one_shot_shift.json, which the Linux driver reads too. The
+; common/tap_hold/data/one_shot_shift.json, which the Linux driver reads too. The
 ; results were an if/else chain in ../../keyboard/engine/one_shot_shift.ahk, so Linux had none of
 ; them. A file that cannot be read is logged once and the failure kept: the
 ; one-shot only capitalises until the next start, rather than reading the file
@@ -941,7 +941,7 @@ TapHoldOneShotEndKeys(MagicKey) {
 }
 
 ; The [tap_hold] fields an older macOS or Linux build kept in tap_hold.toml and
-; config.toml holds since schema v22 (_shared/settings/data/config_schema/migrations.toml):
+; config.toml holds since schema v22 (common/settings/data/config_schema/migrations.toml):
 ; Windows always read them from config.toml [tap_holds].
 TapHoldConfigOwnedFields() {
 	static Fields := ["enabled", ConfigLeaf.LONE_MODIFIER_TAP_MAX_MS, ConfigLeaf.STICKY_TIMEOUT_MS]
@@ -985,7 +985,7 @@ _TapHoldPositionalKey(FileKeyId, Keys) {
 }
 
 ; The modifiers of the shared file that no Windows key holds (cmd, fn), lower case:
-; the names of _shared/tap_hold/data/shared_file.toml [modifiers] order that the hold
+; the names of common/tap_hold/data/shared_file.toml [modifiers] order that the hold
 ; picker does not offer. A file carrying them keeps them; this driver warns once
 ; and holds nothing.
 ; @returns {Map} Name -> true.
@@ -1045,8 +1045,8 @@ TapHoldFieldKinds() {
 	return Kinds
 }
 
-; The tap-dance spec of _shared/tap_hold/data/shared_file.toml [tap_dance], as
-; _shared/tap_hold/engine/tap_dance_fields.lua derives it: the maximum is
+; The tap-dance spec of common/tap_hold/data/shared_file.toml [tap_dance], as
+; common/tap_hold/engine/tap_dance_fields.lua derives it: the maximum is
 ; written in that file only. Throws on an unusable spec, shipped data.
 ; @returns {Map} "max", "taps" and "holds" (the field of each press from the
 ;          second, in order), "tap_prefix" and "hold_prefix", and "at_once", the
@@ -1150,7 +1150,7 @@ TapDanceIsAtOnce(KeyId) {
 ; The counts whose tap runs as soon as it is made: every later count of the dance
 ; has a tap that supersedes it. A hold that is not the key's ordinary one takes the
 ; place of the taps before it, so a dance with one has none (early_taps of
-; _shared/tap_hold/engine/tap_dance_fields.lua).
+; common/tap_hold/engine/tap_dance_fields.lua).
 ; @param Taps {Map} The action of each count that has one, the single tap's at 1.
 ; @param Holds {Map} The hold id of each count that has one, the ordinary one's at 1.
 ; @returns {Map} A set of counts.
@@ -1215,7 +1215,7 @@ _TapDanceFieldsLabel() {
 ; The per-key delays the shared defaults used to ship, in seconds, by key id
 ; (``[tap_hold.retired_delays]``). They are not defaults: they identify the delay
 ; values a rewrite of an older tap_hold.toml copied into the file, which the
-; migration (_shared/tap_hold/data/migrations.toml) must not mistake for a choice of
+; migration (common/tap_hold/data/migrations.toml) must not mistake for a choice of
 ; the user.
 ; @param DefaultsFilePath {String} The shared tap_hold/data/defaults.toml.
 ; @returns {Map} Key id -> seconds.

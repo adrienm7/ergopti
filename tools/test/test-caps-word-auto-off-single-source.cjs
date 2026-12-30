@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What ends CapsWord on its own is declared once. The delay presets are the
  * shortcuts.caps_word.idle_timeout_seconds preset_values; the delimiters are
- * the hotstring delimiter catalogue (_shared/core/text/data/domain/Terminators.spec.js),
+ * the hotstring delimiter catalogue (common/core/text/data/domain/Terminators.spec.js),
  * whose built-in keys are the only valid shortcuts.caps_word.terminators
  * values; the kinds of key and of pointer are the [shortcuts.caps_word.keys]
  * and [shortcuts.caps_word.pointer] features.
@@ -30,10 +30,10 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
-const SPEC = appPath('_shared', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
-const CORPUS = appPath('_shared', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');
-const EN = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
+const SPEC = appPath('common', 'core', 'text', 'data', 'domain', 'Terminators.spec.js');
+const CORPUS = appPath('common', 'tests', 'corpus', 'caps_word', 'auto_off_vectors.json');
+const EN = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 // Physical keys a driver may bind natively and name by their delimiter key;
 // the magic key is spelled "star" by unrelated hotstring code.
@@ -69,7 +69,7 @@ const flattened = toml.parse(
 const feature = (prefix, id) =>
 	(flattened.entries || []).find((entry) => entry.path_prefix === prefix && entry.id === id);
 const menu = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
 const en = JSON.parse(fs.readFileSync(EN, 'utf8'));

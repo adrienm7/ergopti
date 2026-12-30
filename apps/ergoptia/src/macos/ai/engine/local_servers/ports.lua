@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Server Port Scan (macOS)
 --- DESCRIPTION:
---- Reads the machine for the shared port policy (_shared/ai/engine/
+--- Reads the machine for the shared port policy (common/ai/engine/
 --- ports.lua): the catalogue's processes, the servers' settings
 --- files and their listening TCP ports.
 ---

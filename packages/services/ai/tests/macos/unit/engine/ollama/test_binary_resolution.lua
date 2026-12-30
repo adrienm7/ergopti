@@ -178,7 +178,7 @@ helpers.describe("Ollama pinned version", function()
 		with_binary({ contract = '{"version":"1.22.333"}' }, function(Binary, seen)
 			helpers.assert_eq(Binary.pinned_version(), "1.22.333")
 			helpers.assert_eq(seen.read[1],
-				helpers.driver_root():gsub("/$", "") .. "/../_shared/ai/data/managed_ollama_runtime.json")
+				helpers.driver_root():gsub("/$", "") .. "/../common/ai/data/managed_ollama_runtime.json")
 		end)
 	end)
 

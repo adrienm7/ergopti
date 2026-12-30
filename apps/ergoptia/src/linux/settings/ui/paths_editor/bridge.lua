@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Paths / Config Editor
 --- DESCRIPTION:
---- Implements the exact protocol emitted by _shared/ui/paths_editor/script.js.
+--- Implements the exact protocol emitted by common/ui/paths_editor/script.js.
 --- Bridge name: "hsPaths".
 --- ==============================================================================
 

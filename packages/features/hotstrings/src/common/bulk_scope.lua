@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/bulk_scope.lua
+--- common/hotstrings/engine/bulk_scope.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Category Bulk Selection (Shared)

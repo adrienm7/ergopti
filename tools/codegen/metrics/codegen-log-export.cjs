@@ -7,7 +7,7 @@
  * Emits the « Export the logs (zip) » archive data (days kept, archive name,
  * crash report extension and the privacy scrub rules) for the shared Lua tree
  * (macOS and Linux) and for AutoHotkey, from the canonical
- * _shared/core/logger/data/log_export.toml.
+ * common/core/logger/data/log_export.toml.
  *
  * WHY THIS EXISTS:
  * The scrub rules decide what typed text never leaves the machine. Three
@@ -27,7 +27,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
+const SOURCE = appPath('common/core/logger/data/log_export.toml');
 
 /** Prints a refusal and stops before any output is written. */
 function fail(message) {
@@ -86,8 +86,8 @@ function ahkStr(s) {
 
 function emitLua() {
 	return (
-		'--- _shared/core/logger/engine/log_export_data.lua\n' +
-		'--- AUTO-GENERATED from _shared/core/logger/data/log_export.toml.\n' +
+		'--- common/core/logger/engine/log_export_data.lua\n' +
+		'--- AUTO-GENERATED from common/core/logger/data/log_export.toml.\n' +
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:log-export` to refresh.\n' +
 		'\n' +
 		'--- ==============================================================================\n' +
@@ -113,7 +113,7 @@ function emitLua() {
 function emitAhk() {
 	return (
 		'﻿; _generated/log_export_data.ahk\n' +
-		'; AUTO-GENERATED from _shared/core/logger/data/log_export.toml.\n' +
+		'; AUTO-GENERATED from common/core/logger/data/log_export.toml.\n' +
 		'; DO NOT EDIT BY HAND — run `npm run codegen:log-export` to refresh.\n' +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +
@@ -144,7 +144,7 @@ function emitAhk() {
 }
 
 const targets = [
-	[appPath('_shared/core/logger/engine/log_export_data.lua'), emitLua()],
+	[appPath('common/core/logger/engine/log_export_data.lua'), emitLua()],
 	[appPath('windows/_generated/log_export_data.ahk'), emitAhk()]
 ];
 

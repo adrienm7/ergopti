@@ -28,7 +28,7 @@
       "historical_sha256": null,
       "input_kind": "selected-test-runtime-fixture",
       "mode": "100644",
-      "path": "apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_levels.json",
+      "path": "apps/ergoptia/src/common/tests/corpus/layouts/number_row_levels.json",
       "sha256": "cec09a9901f2b3b647af1bb46d51c3bccfed5e11c315b14115058db8b09e81b2"
     },
     {
@@ -835,21 +835,21 @@
       "git_blob": "759a7b022edf687c74116f396cc5a620a8efb3d4",
       "historical_git_blob": "759a7b022edf687c74116f396cc5a620a8efb3d4",
       "historical_roster_member": true,
-      "historical_sha256": "4bc0b843dae637c99855b7b11153f6ed1e31bb9f8e0526fc49d44f44b2d1970e",
+      "historical_sha256": "a2290edb2469f2f4144a09b0b185f6592bcb6cd513cf572bb6e26462dd0638eb",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannelFeed.swift",
-      "sha256": "4bc0b843dae637c99855b7b11153f6ed1e31bb9f8e0526fc49d44f44b2d1970e"
+      "sha256": "a2290edb2469f2f4144a09b0b185f6592bcb6cd513cf572bb6e26462dd0638eb"
     },
     {
       "git_blob": "bf5514f742eb132daafc3aefe0eae1037b72ba60",
       "historical_git_blob": "bf5514f742eb132daafc3aefe0eae1037b72ba60",
       "historical_roster_member": true,
-      "historical_sha256": "9a5c4d5158ee82ef6d778c7db544862dc9cd24be69550cfcd2a82643037dc5ec",
+      "historical_sha256": "aaad7e93c15f39bfdc0ff3df8224c6e14afe9cf7abb798d393dcc4738fb94ee3",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateChannels.generated.swift",
-      "sha256": "9a5c4d5158ee82ef6d778c7db544862dc9cd24be69550cfcd2a82643037dc5ec"
+      "sha256": "aaad7e93c15f39bfdc0ff3df8224c6e14afe9cf7abb798d393dcc4738fb94ee3"
     },
     {
       "git_blob": "57fb3e644a5e275bbc53a2066765dc286a2fa082",
@@ -1195,11 +1195,11 @@
       "git_blob": "7b09f33223047361ed1d6bbfd2c6465574e8aa2b",
       "historical_git_blob": "3bf755b30f2a8ab1a1669d387ac9289f0746a1e4",
       "historical_roster_member": true,
-      "historical_sha256": "c5fc9a251c9de50196e0ef97ee7741ecdc3e01078cbeb7f77fabd6927a2a20c3",
+      "historical_sha256": "f0016539c49886ee5630754936a2df28c227bd5ed72aaef359c0b576900a2d9e",
       "input_kind": "target-input",
       "mode": "100644",
       "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
-      "sha256": "769b8165854f4dd4d7b854385adca1f273c5d3149f5fbdece4b524fd7d9d64ca"
+      "sha256": "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2"
     },
     {
       "git_blob": "0525c56eefb2b094aca51697cb166372396f670d",

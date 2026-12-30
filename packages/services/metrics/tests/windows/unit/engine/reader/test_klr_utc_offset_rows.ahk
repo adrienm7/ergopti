@@ -6,9 +6,9 @@
 ; Decided by the maintainer on 2026-11-11: a raw row stores its instant in UTC
 ; and the local UTC offset in force when it was recorded; hours, night wakes
 ; and days are read in the local time the user lived. Covers the Windows port
-; of _shared/metrics/engine/local_time.lua, every raw-row writer, the purge
+; of common/metrics/engine/local_time.lua, every raw-row writer, the purge
 ; tombstone, the walker and the reader's replay and hourly rollups, and pins the
-; reader's migration statements to _shared/metrics/engine/utc_offset_column.lua.
+; reader's migration statements to common/metrics/engine/utc_offset_column.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -294,7 +294,7 @@ Test("KMD-1: the reader's replay and rollups read each row shape in local time (
 ; ======================================
 
 ; The reader derives its statements from schema.sql and purge_schema.sql; they
-; are the ones _shared/metrics/engine/utc_offset_column.lua writes.
+; are the ones common/metrics/engine/utc_offset_column.lua writes.
 _KLUOR_MigrationMatchesSharedLua() {
 	global _SharedDir
 	_KLRDC_EnsureSharedDir()

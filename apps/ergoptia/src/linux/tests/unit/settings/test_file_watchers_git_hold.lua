@@ -4,7 +4,7 @@
 --- MODULE: File Watchers Git Hold Tests
 --- DESCRIPTION:
 --- A Git operation marker holds the Linux reload for as long as it exists, as on
---- Windows and macOS (_shared/core/lifecycle/engine/reload/gate.lua). The
+--- Windows and macOS (common/core/lifecycle/engine/reload/gate.lua). The
 --- watcher used to count its quiet re-polls and reload anyway after 60 s with
 --- the lock still present, which loads a half-updated tree in the middle of a
 --- long rebase. These tests drive the real pump backend over a real tree whose

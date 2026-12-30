@@ -379,7 +379,7 @@ check('the pinned help is the daemon print_usage text', () => {
 			encoding: 'utf8',
 			env: {
 				...process.env,
-				ERGOPTI_APP_DIRS: path.join(root, 'apps/ergoptia/src/_shared/core/fs/engine/app_dirs.lua'),
+				ERGOPTI_APP_DIRS: path.join(root, 'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua'),
 				ERGOPTI_USAGE: body[0]
 			}
 		}

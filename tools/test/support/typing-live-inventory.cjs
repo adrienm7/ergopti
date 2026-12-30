@@ -15,7 +15,7 @@ const full = read('full.json'),
 	live = read('live.json'),
 	range = read('range.json');
 const day = Object.keys(full.metrics_manifest)[0];
-const page = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui/metrics_typing');
+const page = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui/metrics_typing');
 // The table's own scripts and the one that decides when it is drawn, in the order
 // the page loads them: a part split out of table.js is loaded here as soon as the
 // page loads it.

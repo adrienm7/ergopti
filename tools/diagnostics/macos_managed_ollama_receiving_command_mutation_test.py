@@ -104,7 +104,7 @@ class CopyAndPayloadTests(Temporary):
             self.assertEqual(Path("/a.app/Contents/Resources") / relative, target)
             self.assertTrue(relative.startswith(SOURCES + "/"))
         receiver.receiving_catalogue.assert_called_once_with(
-            payload / "_shared/ai/data/managed_ollama_release.json", payload
+            payload / "common/ai/data/managed_ollama_release.json", payload
         )
 
     def test_worker_environment_identifies_the_binary(self):

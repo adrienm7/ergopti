@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; The user's proxy override (Issue #101 point 2): automatic (the system settings,
 ; a company PAC included), direct, or one relay every download uses. The twin of
-; _shared/core/network/engine/proxy_override.lua over the canonical declaration
-; _shared/core/network/data/proxy_override.json, stored under the same key in
+; common/core/network/engine/proxy_override.lua over the canonical declaration
+; common/core/network/data/proxy_override.json, stored under the same key in
 ; config.toml, the Windows settings store.
 ;
 ; FEATURES & RATIONALE:

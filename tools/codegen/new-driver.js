@@ -10,7 +10,7 @@
  * port contract, a README, and a checklist of what still needs implementing.
  *
  * FEATURES & RATIONALE:
- * 1. Ports-driven: scans _shared/core/ports/*.spec.js so the list of adapters to
+ * 1. Ports-driven: scans common/core/ports/*.spec.js so the list of adapters to
  *    stub is always in sync with the canonical port definitions.
  * 2. Language-aware: --lang lua generates .lua stubs; --lang ahk generates
  *    .ahk stubs. Defaults to lua.
@@ -50,9 +50,9 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  */
 const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');
 
-/** Spec sources. Both moved under _shared/core/ in the same reorg. */
-const PORTS_DIR = path.join(DRIVERS_DIR, '_shared', 'core', 'ports');
-const DOMAIN_DIR = path.join(DRIVERS_DIR, '_shared', 'core', 'text', 'data', 'domain');
+/** Spec sources. Both moved under common/core/ in the same reorg. */
+const PORTS_DIR = path.join(DRIVERS_DIR, 'common', 'core', 'ports');
+const DOMAIN_DIR = path.join(DRIVERS_DIR, 'common', 'core', 'text', 'data', 'domain');
 
 /** Sub-directories every driver is expected to contain (canonical mirror layout:
  *  see the driver READMEs and docs/memory). */
@@ -137,7 +137,7 @@ function buildAdapterStub(driverName, portName, lang) {
 	const ext = FILE_EXT[lang];
 	const snakeName = toSnakeCase(portName);
 	const filePath = `apps/ergoptia/src/${driverName}/adapters/${snakeName}${ext}`;
-	const specRef = `apps/ergoptia/src/_shared/core/ports/${portName}.spec.js`;
+	const specRef = `apps/ergoptia/src/common/core/ports/${portName}.spec.js`;
 
 	if (lang === 'lua') {
 		return [
@@ -233,7 +233,7 @@ function buildDriverReadme(driverName, ports, domains, lang) {
 		``,
 		`\`\`\``,
 		`${driverName}/`,
-		`  adapters/    One file per port contract (see _shared/core/ports/)`,
+		`  adapters/    One file per port contract (see common/core/ports/)`,
 		`  modules/     Internal domain-specific modules`,
 		`  tests/       Unit and integration tests`,
 		`  lib/         Utilities shared across this driver`,
@@ -271,7 +271,7 @@ function buildAdaptersReadme(driverName, ports, lang) {
 	const rows = ports
 		.map((p) => {
 			const file = toSnakeCase(p) + ext;
-			return `| \`${file}\` | \`${p}\` | \`_shared/core/ports/${p}.spec.js\` | ❌ TODO |`;
+			return `| \`${file}\` | \`${p}\` | \`common/core/ports/${p}.spec.js\` | ❌ TODO |`;
 		})
 		.join('\n');
 
@@ -279,7 +279,7 @@ function buildAdaptersReadme(driverName, ports, lang) {
 		`# ${driverName} — Adapters`,
 		``,
 		`Each file in this directory implements one port contract from`,
-		`\`apps/ergoptia/src/_shared/core/ports/\`.`,
+		`\`apps/ergoptia/src/common/core/ports/\`.`,
 		``,
 		`| File | Port | Spec | Status |`,
 		`|------|------|------|--------|`,
@@ -391,9 +391,9 @@ function main() {
 Done. Next steps:
 ─────────────────────────────────────────────────────────────────
   [ ] Implement each adapter stub in apps/ergoptia/src/${driverName}/adapters/
-      (${ports.length} files — one per port contract in _shared/core/ports/)
+      (${ports.length} files — one per port contract in common/core/ports/)
 
-  [ ] Satisfy the domain specs listed in apps/ergoptia/src/_shared/core/text/data/domain/
+  [ ] Satisfy the domain specs listed in apps/ergoptia/src/common/core/text/data/domain/
       (${domains.length} specs: ${domains.join(', ')})
 
   [ ] Add driver entry-point under apps/ergoptia/src/${driverName}/

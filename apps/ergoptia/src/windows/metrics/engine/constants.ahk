@@ -11,7 +11,7 @@ class KeystatsConst {
     static INGEST_BATCH_LINES       := 5000     ; Max lines per ingest cycle.
     static THINK_PAUSE_MS           := 2000     ; Active vs thinking pause threshold.
     static WPM_MAX_DELAY_MS         := 5000     ; Outlier cap for WPM bucketing.
-    static WPM_CHARS_PER_WORD       := 5        ; A word, as in _shared metrics.lua.
+    static WPM_CHARS_PER_WORD       := 5        ; A word, as in common metrics.lua.
     static MIDNIGHT_CHECK_TICK_MS   := 60000    ; Day rollover check cadence.
     ; Min keyboard-idle window before the heavy SQL conversion and FileAppend
     ; to data.sql is allowed to run. A typing burst within this window defers
@@ -44,7 +44,7 @@ class KeystatsConst {
 }
 
 /**
- * Words per minute, the canon of _shared/metrics/engine/metrics.lua: every
+ * Words per minute, the canon of common/metrics/engine/metrics.lua: every
  * surface of the driver divides here, so none can count words another way.
  * @param {Number} Chars Characters typed.
  * @param {Number} DurationMs Time they took.

@@ -6,7 +6,7 @@ docs/audits/platform-parity/2026-11-20-managed-ollama/report.md: the installer
 refuses a volume without room for the archive, its unpacked runtime and the
 margin before its download, and names
 every failure with the closed words the driver classifies through
-_shared/ai/data/ollama_install_errors.json. Nothing is downloaded or installed:
+common/ai/data/ollama_install_errors.json. Nothing is downloaded or installed:
 the transfer and the volume are fakes.
 """
 
@@ -21,7 +21,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-SHARED = ROOT / "apps/ergoptia/src/_shared"
+SHARED = ROOT / "apps/ergoptia/src/common"
 RUNTIME = ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
 
 
@@ -33,7 +33,7 @@ def load_runtime():
 
 
 def classify(evidence):
-    """The shared rule, as _shared/ai/engine/ollama/install_errors.lua applies it."""
+    """The shared rule, as common/ai/engine/ollama/install_errors.lua applies it."""
     data = json.loads((SHARED / "ai/data/ollama_install_errors.json").read_text(encoding="utf-8"))
     lowered = evidence.lower()
     for needle, name in data["classes"]:

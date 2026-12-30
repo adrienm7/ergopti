@@ -253,7 +253,7 @@ function loadPreferences({ storage, seed }) {
 	};
 	const document = {
 		currentScript: {
-			src: 'https://ergopti.fr/dev/ergopti_plus/_shared/ui/a11y_prefs.js'
+			src: 'https://ergopti.fr/dev/ergopti_plus/common/ui/a11y_prefs.js'
 		},
 		documentElement: root,
 		head: { appendChild: (node) => head.push(node) },
@@ -318,7 +318,7 @@ function checkPreferences() {
 	assert.equal(loaded.head.length, 1);
 	assert.equal(
 		loaded.head[0].href,
-		'https://ergopti.fr/dev/ergopti_plus/_shared/ui/fonts/atkinson-hyperlegible/font.css'
+		'https://ergopti.fr/dev/ergopti_plus/common/ui/fonts/atkinson-hyperlegible/font.css'
 	);
 	assert.equal(loaded.attributes.has('data-a11y-motion'), false, 'A save replaces the whole map');
 	loaded.api.save({ font: 'hyperlegible', contrast: 'high' });
@@ -333,7 +333,7 @@ function checkPreferences() {
 	assert.equal(loaded.head.length, 2, 'Each picked font links its own stylesheet once');
 	assert.equal(
 		loaded.head[1].href,
-		'https://ergopti.fr/dev/ergopti_plus/_shared/ui/fonts/opendyslexic/font.css'
+		'https://ergopti.fr/dev/ergopti_plus/common/ui/fonts/opendyslexic/font.css'
 	);
 	assert.equal(loaded.attributes.get('data-a11y-font'), 'dyslexic');
 	assert.equal(loaded.attributes.get('data-a11y-measure'), 'short');
@@ -478,14 +478,14 @@ function checkReadingRatchet() {
 			{
 				route: '/b',
 				mode: 'text',
-				frame: 'ergopti_plus/_shared/ui/layout_editor/index.html',
+				frame: 'ergopti_plus/common/ui/layout_editor/index.html',
 				check: 'text-clipped',
 				elements: ['z']
 			},
 			{ route: '/a', mode: 'zoom', frame: 'page', check: 'text-overlap', elements: [] }
 		]),
 		{
-			'/b | text | ergopti_plus/_shared/ui/layout_editor/index.html | text-clipped': 1,
+			'/b | text | ergopti_plus/common/ui/layout_editor/index.html | text-clipped': 1,
 			'/b | text | page | text-clipped': 2
 		},
 		'Rows are counted per frame, rows without an element are left out'
@@ -506,7 +506,7 @@ function checkReadingRatchet() {
 	// A frame's pending elements name a Studio page, a frame check, a selector
 	// and a reason, and are left out of that frame only.
 	for (const row of reading.PENDING_FRAME_ELEMENTS) {
-		assert.match(row.frame, /^ergopti_plus\/_shared\/ui\/[a-z_]+\/index\.html$/);
+		assert.match(row.frame, /^ergopti_plus\/common\/ui\/[a-z_]+\/index\.html$/);
 		assert.ok(
 			Object.keys(reading.READING_MODES).some((mode) =>
 				reading.frameChecks(mode).includes(row.check)
@@ -533,7 +533,7 @@ function checkReadingRatchet() {
 			frame === 'page' ? reading.READING_MODES[mode]?.checks : reading.frameChecks(mode);
 		assert.ok(checks?.includes(check), 'Reading baseline names an unknown mode or check: ' + key);
 		assert.ok(
-			frame === 'page' || /^ergopti_plus\/_shared\/ui\/[a-z_]+\/index\.html$/.test(frame),
+			frame === 'page' || /^ergopti_plus\/common\/ui\/[a-z_]+\/index\.html$/.test(frame),
 			'Reading baseline names an unknown frame: ' + key
 		);
 	}

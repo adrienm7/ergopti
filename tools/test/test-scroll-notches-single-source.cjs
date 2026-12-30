@@ -22,8 +22,8 @@ const { parse } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const read = (rel) => parse(fs.readFileSync(appPath(rel), 'utf8'));
-const notches = read('_shared/core/timing/data/constants.toml').gestures?.scroll_action_notches;
-const actions = read('_shared/shortcuts/data/actions/actions.toml').sg_actions;
+const notches = read('common/core/timing/data/constants.toml').gestures?.scroll_action_notches;
+const actions = read('common/shortcuts/data/actions/actions.toml').sg_actions;
 
 const DIRECTIONS = {
 	scroll_up: 'WheelUp',

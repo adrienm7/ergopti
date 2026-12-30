@@ -410,7 +410,7 @@ async function run() {
 	});
 	await check('local requests settle before the page is left', async () => {
 		const request = {
-			url: () => 'http://127.0.0.1:1/ergopti_plus/_shared/ui/markdown.js',
+			url: () => 'http://127.0.0.1:1/ergopti_plus/common/ui/markdown.js',
 			frame: () => ({ page: () => ({ isClosed: () => false }) })
 		};
 		const inflight = new Set([request]);

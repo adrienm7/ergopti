@@ -76,8 +76,8 @@ def main():
                 (case / "driver").mkdir(parents=True)
                 assets = case / "assets" / "demo"
                 assets.mkdir(parents=True)
-                shared_ui = case / "_shared" / "ui"
-                locales = case / "_shared" / "core" / "i18n" / "data" / "locales"
+                shared_ui = case / "common" / "ui"
+                locales = case / "common" / "core" / "i18n" / "data" / "locales"
                 shared_ui.mkdir(parents=True)
                 locales.mkdir(parents=True)
                 targets = {
@@ -135,7 +135,7 @@ def main():
                     UI_ASSET_ROOT=str(case),
                     UI_ASSET_REGULAR="1" if shape in ("regular", "file-link") else "0",
                     XDG_CONFIG_HOME=str(root / "config"),
-                    LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;",
+                    LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;",
                 )
                 try:
                     result = subprocess.run(

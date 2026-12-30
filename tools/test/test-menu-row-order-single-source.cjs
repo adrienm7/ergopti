@@ -5,7 +5,7 @@
  * MODULE: Menu Row Order Single-Source Gate
  * DESCRIPTION:
  * The display-order rules of the menus live once, in
- * _shared/menu/data/row_order.json, and reach the Lua drivers through the
+ * common/menu/data/row_order.json, and reach the Lua drivers through the
  * generated menu.engine._generated.row_order_data. Windows reads the same rules through
  * windows/_generated/menu_row_order.ahk. This gate refuses a second copy of any
  * rule in a driver or in shared Lua, whether spelled as an ordered list of names
@@ -28,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const WINDOW = 4;
 const SCANNED = [
 	path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos'),

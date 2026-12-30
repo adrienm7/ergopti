@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/trigger_roi.lua
+--- common/metrics/engine/privacy/trigger_roi.lua
 
 --- ==============================================================================
 --- MODULE: Trigger ROI Accounting

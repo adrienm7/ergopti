@@ -1,13 +1,13 @@
---- _shared/shortcuts/engine/workflows/model.lua
+--- common/shortcuts/engine/workflows/model.lua
 
 --- ==============================================================================
 --- MODULE: User Workflow Model (Shared)
 --- DESCRIPTION:
 --- The macOS and Linux check of a user workflow file against
---- _shared/shortcuts/data/workflows/steps.json, the placeholder expansion of
+--- common/shortcuts/data/workflows/steps.json, the placeholder expansion of
 --- step texts and the digest a shell approval is bound to. The canonical JS
---- check (_shared/ui/workflow_model.js) and the AutoHotkey port
---- replay the same _shared/tests/corpus/workflows/ vectors.
+--- check (common/ui/workflow_model.js) and the AutoHotkey port
+--- replay the same common/tests/corpus/workflows/ vectors.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Closed key sets and one deterministic order: keys and fields are
@@ -31,7 +31,7 @@ local SendInput = require("platform.input.send_input")
 
 local M = {}
 
---- Where the catalogue lives under _shared/.
+--- Where the catalogue lives under common/.
 M.CATALOGUE_PATH = "shortcuts/data/workflows/steps.json"
 
 -- The byte bounds of the control characters, and the ones a multiline text keeps.

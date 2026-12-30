@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/token_exchange.lua
+--- common/ai/engine/api/token_exchange.lua
 
 --- ==============================================================================
 --- MODULE: API Token Exchange
@@ -20,7 +20,7 @@
 ---    (Google's authorized_user credentials file).
 --- 2. Every value is percent-encoded, so a key cannot add a form field.
 --- 3. Pure: no key or token reaches a log from here; replayed by
----    _shared/tests/corpus/llm/api_token_exchange_vectors.json.
+---    common/tests/corpus/llm/api_token_exchange_vectors.json.
 --- 4. Signed assertion (RFC 7523): an optional auth.assertion = { key_type,
 ---    body, issuer_field, private_key_field, key_id_field, scope,
 ---    lifetime_seconds } takes a stored key whose JSON type is key_type (a

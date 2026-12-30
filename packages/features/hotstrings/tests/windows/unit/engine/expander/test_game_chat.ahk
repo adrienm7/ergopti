@@ -4,7 +4,7 @@
 ; MODULE: Game Chat Tests (Windows)
 ; DESCRIPTION:
 ; Game mode and chat mode (maintainer decision of 2026-12-07). Replays the
-; shared vectors macOS and Linux replay (_shared/tests/corpus/layouts/
+; shared vectors macOS and Linux replay (common/tests/corpus/layouts/
 ; game_chat_vectors.json) against the twin of game_chat.lua: the chat keys a
 ; person types, the settings, the switches between game mode and chat mode
 ; and the gates of Ergopti, the hotstrings and the QWERTY layout.

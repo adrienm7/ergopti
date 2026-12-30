@@ -7,7 +7,7 @@
 --- hotstring categories and sections this build ships. Boot publishes it once,
 --- after the bundled sources finished loading, and the configuration cleanup
 --- then judges explicit choices against it with the rule the Lua drivers share
---- (_shared/hotstrings/engine/choice_catalogue.lua).
+--- (common/hotstrings/engine/choice_catalogue.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Explicit initialization: `publish` takes the judging lookup once and

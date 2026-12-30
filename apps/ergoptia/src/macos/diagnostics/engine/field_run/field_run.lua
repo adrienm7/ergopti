@@ -45,7 +45,7 @@
 ---    the collector never waits for a run that is gone.
 --- 7. In-app run (maintainer decision, 2026-11-24): Débogage's « Lancer le
 ---    field report » hands the session its field check steps in-process
----    (Session:submit_in_app, _shared/diagnostics/engine/field_run/in_app.lua) and
+---    (Session:submit_in_app, common/diagnostics/engine/field_run/in_app.lua) and
 ---    watches it through an observer: each step's start and result, then the
 ---    end of the run. The results land in the same files as a collector's run.
 ---    Without a clone (an installed app) the session is started on demand on
@@ -287,7 +287,7 @@ end
 --- A model already installed wins over a smaller one that is not: the
 --- maintainer's shared connection paid 20 minutes for 0.38 GB on 2026-10-30,
 --- and an installed model exercises the same pull and serve path for free.
---- @param catalogue table Decoded _shared/ai/data/models.json.
+--- @param catalogue table Decoded common/ai/data/models.json.
 --- @param backend string "ollama" or "mlx".
 --- @param installed function|nil fn(model) -> boolean, true for an installed model.
 --- @return table|nil model { name, runtime_name, download_gb }
