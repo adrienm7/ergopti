@@ -403,6 +403,7 @@ test('a run writes the ignored history file for the modules and sources', (t) =>
 			`${repoPath('{tools.lib}')}/modules/modules.cjs`,
 			`${repoPath('{tools.lib}')}/host/git-paths.cjs`,
 			`${repoPath('{tools.test}')}/lib/isolated-git-env.cjs`,
+			`${repoPath('{tools}')}/optitest/src/git_environment.cjs`,
 			'manifest/module.schema.json'
 		]
 	);

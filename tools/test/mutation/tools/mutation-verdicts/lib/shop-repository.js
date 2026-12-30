@@ -28,7 +28,7 @@ export const LUA = 'return a == 1\n';
 const COPIED = [
 	'manifest/paths.json',
 	'package.json',
-	...['lib', 'mutation', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
+	...['lib', 'mutation', 'optitest', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
 ];
 
 /** `total` is tested, `SPARE` is read by nothing and `never` is never called. */

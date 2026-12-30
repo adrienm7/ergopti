@@ -36,11 +36,10 @@ const PATH_HELPERS = ['paths.cjs', 'repo-paths.cjs']
 	.map((name) => repoPaths.rel('tools.lib', name))
 	.concat(repoPaths.MANIFEST_REL);
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
-const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
-	'tools.test',
-	'lib',
-	'isolated-git-env.cjs'
-);
+const GIT_ISOLATION = [
+	repoPaths.rel('tools.test', 'lib', 'isolated-git-env.cjs'),
+	repoPaths.rel('tools', 'optitest', 'src', 'git_environment.cjs')
+];
 const GATES = [
 	PLATFORM_GATE,
 	'tools/test/test-driver-tree-parity.cjs',
@@ -104,7 +103,10 @@ function verifyPlatformCandidate() {
 		fs.mkdirSync(path.join(fixture, 'tools', 'test', 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, KNOWN_DEBT_LIB), path.join(fixture, KNOWN_DEBT_LIB));
 		// It strips a hook's repository variables before its own git calls.
-		fs.copyFileSync(path.join(ROOT, GIT_ISOLATION_LIB), path.join(fixture, GIT_ISOLATION_LIB));
+		for (const file of GIT_ISOLATION) {
+			fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+			fs.copyFileSync(path.join(ROOT, file), path.join(fixture, file));
+		}
 		const seeds = [];
 		// A driver is a tree with a _generated folder (tools/lib/drivers/driver-roots.cjs).
 		for (const driver of ['windows', 'macos', 'linux']) {

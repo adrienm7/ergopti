@@ -27,7 +27,7 @@ const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const COPIED = [
 	'manifest/paths.json',
 	'package.json',
-	...['lib', 'mutation', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
+	...['lib', 'mutation', 'optitest', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
 ];
 const MODULE = 'shop.mutation.json';
 const SHOP = 'SPARE = 5\n\n\ndef total(price, count):\n    return price * count\n';

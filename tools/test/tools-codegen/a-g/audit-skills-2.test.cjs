@@ -72,7 +72,8 @@ test('without arguments the command audits the repository that holds it', (t) =>
 	const holder = makeTree(t, {
 		copy: [
 			`${repoPath('{tools}')}/agents/audit-skills.cjs`,
-			`${repoPath('{tools.test}')}/lib/isolated-git-env.cjs`
+			`${repoPath('{tools.test}')}/lib/isolated-git-env.cjs`,
+			`${repoPath('{tools}')}/optitest/src/git_environment.cjs`
 		],
 		files: {
 			'package.json': '{"scripts":{},"imports":{}}',

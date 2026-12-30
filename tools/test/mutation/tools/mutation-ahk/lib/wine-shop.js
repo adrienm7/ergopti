@@ -28,8 +28,8 @@ export const DRIVER = expand('{ergoptia.windows}');
 const COPIED = [
 	'manifest/paths.json',
 	'package.json',
-	...['lib', 'mutation', 'test/lib', 'test/validate-ahk-suite-manifest.cjs'].map((name) =>
-		expand(`{tools}/${name}`)
+	...['lib', 'mutation', 'optitest', 'test/lib', 'test/validate-ahk-suite-manifest.cjs'].map(
+		(name) => expand(`{tools}/${name}`)
 	),
 	expand('{tools}/dev/cloud-host-pins.json'),
 	expand('{updater}/data/windows_release_toolchain.json'),

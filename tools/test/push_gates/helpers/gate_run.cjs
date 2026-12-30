@@ -77,7 +77,9 @@ function runPlanner(t, args, change = {}) {
 		started.push({ script, given, extra, options });
 		// The planner keeps the journal of a red for its reader; this test has none.
 		const journal = options.env?.RUNNER_TEMP;
-		if (journal) t.after(() => fs.rmSync(journal, { recursive: true, force: true }));
+		// This test may itself run under a suite, whose journal the options then name.
+		if (journal && journal !== process.env.RUNNER_TEMP)
+			t.after(() => fs.rmSync(journal, { recursive: true, force: true }));
 		return { status: 0, signal: null, ...npm(script, extra, options) };
 	};
 	const planner = loadPlanner({
