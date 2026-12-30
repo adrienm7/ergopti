@@ -4,7 +4,7 @@ local M = {}
 local Engine = require("settings.engine.migration.unused_keys")
 local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
-local sequence = 0
+local ScratchPath = require("tests.lua.core.scratch_path")
 local function write(path, source)
 	local file = assert(io.open(path, "wb")); assert(file:write(source)); assert(file:close())
 end
@@ -24,8 +24,7 @@ local function only_root(scan, root)
 end
 function M.register(h, ports)
 	local function sandbox(kind, callback)
-		sequence = sequence + 1
-		local path = (os.getenv("TMPDIR") or "/tmp") .. "/ergopti_root_cleanup_" .. ports.driver .. "_" .. os.time() .. "_" .. sequence .. ".toml"
+		local path = ScratchPath.new("root_cleanup_" .. ports.driver, ".toml")
 		local source = kept .. retired[kind] .. tail
 		write(path, source)
 		local backups = {}
@@ -137,7 +136,7 @@ function M.register(h, ports)
 	end)
 	h.it('whole unread root: protected and partially consumed roots cannot obtain whole-root preview',function()
 		local source='hotstrings={trigger_char="@",future=1}\nupdater={future=true}\n_meta={schema_version=11}\n'
-		local path=(os.getenv('TMPDIR') or '/tmp')..'/ergopti_root_protected_'..ports.driver..'.toml';write(path,source)
+		local path=ScratchPath.new("root_protected_" .. ports.driver, ".toml");write(path,source)
 		local ok,detail=pcall(function()
 			local scan=ports.find(path);h.assert_eq(#only_root(scan,'hotstrings'),0);h.assert_eq(#only_root(scan,'updater'),0);h.assert_eq(#only_root(scan,'_meta'),0)
 			h.assert_eq(read(path),source)
@@ -150,7 +149,7 @@ function M.register(h, ports)
 	end)
 	h.it('whole unread root: proven quoted equals identity permits exact unrelated root cleanup',function()
 		local source='"other=x"=1\nahk={flag=true}\n'
-		local path=(os.getenv('TMPDIR') or '/tmp')..'/ergopti_root_ambiguous_'..ports.driver..'.toml';write(path,source)
+		local path=ScratchPath.new("root_ambiguous_" .. ports.driver, ".toml");write(path,source)
 		local backup
 		local ok,detail=pcall(function()
 			local rows=only_root(ports.find(path),'ahk')
@@ -164,7 +163,7 @@ function M.register(h, ports)
 	end)
 	h.it('whole unread root: a current marked descendant refuses a forged whole root before backup',function()
 		local source='hotstrings={trigger_char="@",future=1}\n'
-		local path=(os.getenv('TMPDIR') or '/tmp')..'/ergopti_root_partial_'..ports.driver..'.toml';write(path,source)
+		local path=ScratchPath.new("root_partial_" .. ports.driver, ".toml");write(path,source)
 		local backup
 		local ok,detail=pcall(function()
 			local row={section='hotstrings',key='',kind='section',value='{}',path={'hotstrings'}}
@@ -191,7 +190,7 @@ function M.register(h, ports)
 		local bom=string.char(0xEF,0xBB,0xBF)
 		local source=bom..'ahk=false\r\n[_future]\r\nflag=false\r\nzero=0'
 		local wanted=bom..'[_future]\r\nflag=false\r\nzero=0'
-		local path=(os.getenv('TMPDIR') or '/tmp')..'/ergopti_root_bom_'..ports.driver..'.toml';write(path,source)
+		local path=ScratchPath.new("root_bom_" .. ports.driver, ".toml");write(path,source)
 		local backup
 		local ok,detail=pcall(function()
 			local rows=only_root(ports.find(path),'ahk');h.assert_eq(#rows,1);if #rows~=1 then return end
@@ -242,8 +241,7 @@ function M.register(h, ports)
 	}
 	for _, vector in ipairs(equal_vectors) do
 		h.it("physical equals boundary: native cleanup and backup " .. vector.id, function()
-			sequence = sequence + 1
-			local path = (os.getenv('TMPDIR') or '/tmp') .. '/ergopti_root_equals_' .. ports.driver .. '_' .. sequence .. '.toml'
+			local path = ScratchPath.new("root_equals_" .. ports.driver, ".toml")
 			write(path, vector.source)
 			local backup
 			local okay, detail = pcall(function()
@@ -267,7 +265,7 @@ function M.register(h, ports)
 	end
 	h.it('physical equals boundary: changed source refuses before backup and a fresh preview preserves the successor', function()
 		local source = '"other=x"=0.1\nahk={flag=true}\n'
-		local path = (os.getenv('TMPDIR') or '/tmp') .. '/ergopti_root_equals_changed_' .. ports.driver .. '.toml'
+		local path = ScratchPath.new("root_equals_changed_" .. ports.driver, ".toml")
 		local successor = '"other=x"=0.10000000000000000001\nahk={flag=true}\n'
 		write(path, source)
 		local backup
@@ -288,8 +286,7 @@ function M.register(h, ports)
 	end)
 	for _, source in ipairs({ '"other=x"=1\n\'other=x\'=2\nahk={flag=true}\n', '"open=x=1\nahk={flag=true}\n' }) do
 		h.it('physical equals boundary: malformed or duplicate key still refuses actual native scan', function()
-			sequence = sequence + 1
-			local path = (os.getenv('TMPDIR') or '/tmp') .. '/ergopti_root_equals_invalid_' .. ports.driver .. '_' .. sequence .. '.toml'
+			local path = ScratchPath.new("root_equals_invalid_" .. ports.driver, ".toml")
 			write(path, source)
 			local okay, detail = pcall(function()
 				local scan = ports.find(path)
