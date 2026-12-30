@@ -1,5 +1,8 @@
-# tools/test/test-rebuild-sqlite-bridge.py
-"""Exercise the portable rebuild fixture over real Python SQLite and Lua."""
+# tests/support/keystats/rebuild_sqlite_bridge_test.py
+"""Exercise the portable rebuild fixture over real Python SQLite and Lua.
+
+Run by tests/unit/harness/test_rebuild_sqlite_bridge.lua.
+"""
 
 import importlib.util
 import os
@@ -8,8 +11,8 @@ import shutil
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[2]
-SUPPORT = ROOT / "apps/ergoptia/src/macos/tests/support/keystats"
+SUPPORT = Path(__file__).resolve().parent
+ROOT = next(p for p in SUPPORT.parents if (p / "manifest" / "paths.json").is_file())
 spec = importlib.util.spec_from_file_location(
     "rebuild_sqlite_bridge", SUPPORT / "rebuild_sqlite_bridge.py"
 )

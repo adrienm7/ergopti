@@ -789,7 +789,6 @@ Workflows, packaging manifests, build scripts, tools and repository tests that s
 - `tools/test/test-updater-copy-before-consent.cjs` — S01
 - `tools/test/test-updater-copy-is-shown.cjs` — S01
 - `tools/test/test-user-action-vectors-shared.cjs` — S01, S25
-- `tools/test/test-utf8-compat.lua` — S01
 - `tools/test/test-verify-change-full-plan.cjs` — S01, S08, S09, S21, S26, S29, S30, S37
 - `tools/test/test-verify-change-red-classification.cjs` — S21
 - `tools/test/test-version-compare-contract.cjs` — S01, S35

@@ -1316,7 +1316,6 @@ tools/test/test-quality-lua-facts.cjs	tools/test/pages/style/test-quality-lua-fa
 tools/test/test-quiet-grep-pipes.cjs	tools/test/ci/workflows/test-quiet-grep-pipes.cjs
 tools/test/test-reading-preferences-seed.cjs	tools/test/pages/screens/test-reading-preferences-seed.cjs
 tools/test/test-reason-keys-are-readable.cjs	tools/test/contracts/platforms/test-reason-keys-are-readable.cjs
-tools/test/test-rebuild-sqlite-bridge.py	tools/test/linux/runtime/service/test-rebuild-sqlite-bridge.py
 tools/test/test-recommended-defaults-rule.cjs	tools/test/contracts/settings/test-recommended-defaults-rule.cjs
 tools/test/test-recommended-settings-agree.cjs	tools/test/contracts/settings/test-recommended-settings-agree.cjs
 tools/test/test-recompress-zip.cjs	tools/test/release/packages/test-recompress-zip.cjs
@@ -1527,7 +1526,6 @@ tools/test/test-user-action-vectors-shared.cjs	tools/test/actions/desktop/test-u
 tools/test/test-user-facing-runtime-names.cjs	tools/test/contracts/platforms/test-user-facing-runtime-names.cjs
 tools/test/test-user-features-lists.cjs	tools/test/site/content/test-user-features-lists.cjs
 tools/test/test-user-features.cjs	tools/test/site/content/test-user-features.cjs
-tools/test/test-utf8-compat.lua	tools/test/lint/language/test-utf8-compat.lua
 tools/test/test-value-schema.cjs	tools/test/contracts/settings/test-value-schema.cjs
 tools/test/test-verify-change-ahk-function-definitions.cjs	tools/test/infrastructure/runner/test-verify-change-ahk-function-definitions.cjs
 tools/test/test-verify-change-ahk-launch.cjs	tools/test/infrastructure/runner/test-verify-change-ahk-launch.cjs
