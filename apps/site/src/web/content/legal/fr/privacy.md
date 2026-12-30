@@ -80,6 +80,25 @@ Si vous la choisissez comme correcteur d’Android, l’application reçoit le t
 
 La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisissez. Ce moteur peut appartenir à une autre application et utiliser Internet, selon ses propres règles.
 
+## Ce que fait le clavier {app} pour iOS
+
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet : rien de ce qui est tapé n’est envoyé, et nous ne recevons rien.
+
+Il garde ceci sur l’appareil seulement :
+
+- **Les mots** tapés souvent, et ceux qui les suivent.
+- **Les adresses e-mail** tapées en dernier.
+- **Les emojis et les signes :** le nombre d’usages de chacun.
+- **Les statistiques de frappe :** des nombres par jour, comme les touches et la vitesse, jamais le texte.
+- **Les appuis :** l’endroit où les doigts se posent sur chaque touche, sans ce qui est tapé. La zone de chaque touche suit ainsi les doigts.
+- **Les copies,** seulement avec l’accès complet d’iOS : les textes pendant un mois, les images pendant une semaine, sauf autre choix. Une copie qu’une application signale comme privée reste une heure, chiffrée, sauf autre choix.
+
+L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire et à garder les copies, et à montrer dans l’application les mots appris et les statistiques. Sans lui, le clavier écrit de la même façon.
+
+Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
+
+L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Rien ne va dans les sauvegardes d’iOS, et désinstaller l’application efface tout ce qu’elle a gardé.
+
 ## Vos droits
 
 Vous pouvez demander quelles données nous avons sur vous, et les faire corriger ou effacer. Vous pouvez aussi vous opposer à leur usage ou le faire limiter. En pratique, nous n’avons rien qui nomme un visiteur : nous ne pouvons donc souvent pas retrouver « vos » données.
