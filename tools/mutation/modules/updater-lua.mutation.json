@@ -1383,20 +1383,6 @@
 		},
 		{
 			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "if reason == \"parse_failed\" then",
-			"original": "reason == \"parse_failed\"",
-			"replacement": "true",
-			"reason": "Only a parse_failed answer reaches this branch: no_connection took the feed branch above."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "Logger.warn(LOG, \"Background check failed: %s.\", detail)",
-			"original": "Logger.warn(LOG, \"Background check failed: %s.\", detail)",
-			"replacement": "do end",
-			"reason": "Only a parse_failed answer reaches this branch: no_connection took the feed branch above."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
 			"source": "if not active then return false end",
 			"original": "false",
 			"replacement": "true",
@@ -1404,32 +1390,10 @@
 		},
 		{
 			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "if due_at == nil then",
-			"original": "due_at == nil",
-			"replacement": "false",
-			"reason": "Schedule.next_due answers nil only for an interval that is not positive, and interval 0 returned above."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "Logger.debug(LOG, \"Automatic update checks are off.\")",
-			"original": "Logger.debug(LOG, \"Automatic update checks are off.\")",
-			"replacement": "do end",
-			"reason": "Schedule.next_due answers nil only for an interval that is not positive, and interval 0 returned above."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 2,
-			"reason": "Schedule.next_due answers nil only for an interval that is not positive, and interval 0 returned above."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 5,
+			"occurrence": 4,
 			"reason": "start() has just cleared in_flight and every other caller discards the result."
 		},
 		{
@@ -2779,36 +2743,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "if not called then",
-			"original": "not called",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "drain_once guards every port call with its own pcall, so its caller's refusal branch cannot run (tried throwing timer and process probes)."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "state.drain_unknown = true -- No inferred retirement from a throw.",
-			"original": "state.drain_unknown = true",
-			"replacement": "do end",
-			"reason": "Every port call inside drain_once is already protected by its own pcall, so the guarded call does not throw. Tried throwing timer and process probes."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "state.drain_unknown = true -- No inferred retirement from a throw.",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Every port call inside drain_once is already protected by its own pcall, so the guarded call does not throw. Tried throwing timer and process probes."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "fail(failure(\"file_read\"))",
-			"original": "fail(failure(\"file_read\"))",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Same unreachable refusal branch of drain: drain_once cannot throw."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
 			"source": "if state.allocating or not state.worker_done or state.pending or state.fd_state ~= \"open\" then drain(); return end",
 			"original": "or",
 			"replacement": "and",
@@ -3123,27 +3057,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "if not is_direct_child(backup, context.parent) then",
-			"original": "not is_direct_child(backup, context.parent)",
-			"replacement": "false",
-			"reason": "backup is install_root..'.old' and validate_context made install_root a direct child of parent, so the refusal is unreachable."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "return fail(\"backup path escaped the installation parent\")",
-			"original": "fail(\"backup path escaped the installation parent\")",
-			"replacement": "nil",
-			"reason": "backup is install_root..'.old' and validate_context made install_root a direct child of parent, so the refusal is unreachable."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "return fail(\"backup path escaped the installation parent\")",
-			"original": "\"backup path escaped the installation parent\"",
-			"replacement": "\"\"",
-			"reason": "backup is install_root..'.old' and validate_context made install_root a direct child of parent, so the refusal is unreachable."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
 			"source": "retained_installs[work] = true",
 			"original": "true",
 			"replacement": "false",
@@ -3311,37 +3224,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "function operation:request_cancel() return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The return value of the owned child's request_cancel is discarded."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "cancelled = true",
-			"original": "cancelled = true",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "cancelled = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 7,
-			"reason": "The return value of the owned child's request_cancel is discarded."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
 			"source": "retained_installs[task] = true",
 			"original": "true",
 			"replacement": "false",
@@ -3470,6 +3352,37 @@
 			"original": "not task.done",
 			"replacement": "true",
 			"reason": "request_cancel returns at once when the install is done."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "if child then tick() end",
+			"original": "child",
+			"replacement": "true",
+			"reason": "Without a child the operation is settled before it is returned, and its owner cancels no settled operation."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "The return value of the owned child's request_cancel is discarded."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
@@ -3979,13 +3892,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
-			"source": "local install_readers_settled = function() return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The placeholder install_readers_settled is replaced by readers_settled before the factory is returned."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_output.lua",
 			"source": "if record.constructing or record.unknown then return false end",
 			"original": "false",
 			"replacement": "true",
@@ -4008,7 +3914,7 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
-			"source": "if not lease_settled(record) or not install_readers_settled(record) or record.constructing or record.unknown then return false end",
+			"source": "if not lease_settled(record) or not readers_settled(record) or record.constructing or record.unknown then return false end",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 3,
@@ -5186,14 +5092,6 @@
 			"original": "\"file_read\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "drain_unknown, set on the line above, stops every later delivery, so no caller ever receives this receipt."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "fail(failure(\"file_read\"))",
-			"original": "\"file_read\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
 			"reason": "The descriptor stays uncertain-close, so the reader never counts as settled and this receipt is never delivered."
 		},
 		{

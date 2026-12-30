@@ -80,10 +80,6 @@
 			"lines": 6,
 			"functions": 1
 		},
-		"{ergoptia.macos}/gestures/ui/menu/scope.lua": {
-			"lines": 1,
-			"functions": 0
-		},
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": {
 			"lines": 4,
 			"functions": 1
@@ -192,10 +188,6 @@
 			"lines": 1,
 			"functions": 0
 		},
-		"{packages}/features/actions/src/macos/engine/shortcuts/text.lua": {
-			"lines": 0,
-			"functions": 1
-		},
 		"{packages}/features/apps/src/macos/engine/picker.lua": {
 			"lines": 3,
 			"functions": 0
@@ -284,44 +276,16 @@
 			"lines": 72,
 			"functions": 20
 		},
-		"{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua": {
-			"lines": 2,
-			"functions": 0
-		},
-		"{packages}/features/gestures/src/linux/engine/click_hold.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{packages}/features/gestures/src/linux/engine/manager.lua": {
-			"lines": 4,
-			"functions": 1
-		},
-		"{packages}/features/gestures/src/macos/engine/conflicts.lua": {
-			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/features/gestures/src/macos/engine/engine.lua": {
-			"lines": 6,
-			"functions": 0
-		},
-		"{packages}/features/gestures/src/macos/engine/init.lua": {
-			"lines": 3,
-			"functions": 0
-		},
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": {
 			"lines": 1,
 			"functions": 0
 		},
 		"{packages}/features/hotstrings/src/common/catalogue/readable_source.lua": {
-			"lines": 7,
-			"functions": 0
-		},
-		"{packages}/features/hotstrings/src/common/matcher/automatic_space.lua": {
-			"lines": 2,
+			"lines": 1,
 			"functions": 0
 		},
 		"{packages}/features/hotstrings/src/common/matcher/typed_sum.lua": {
-			"lines": 3,
+			"lines": 1,
 			"functions": 0
 		},
 		"{packages}/features/hotstrings/src/linux/engine/catalogue/config.lua": {
@@ -374,14 +338,6 @@
 		},
 		"{packages}/features/hotstrings/src/macos/engine/expander/utils.lua": {
 			"lines": 1,
-			"functions": 0
-		},
-		"{packages}/features/hotstrings/src/macos/engine/matcher/magic_key_space.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{packages}/features/hotstrings/src/macos/engine/matcher/typed_sums.lua": {
-			"lines": 4,
 			"functions": 0
 		},
 		"{packages}/features/keyboard/src/common/engine/chord/init.lua": {
@@ -531,22 +487,6 @@
 		"{packages}/services/metrics/src/macos/engine/system/watchers.lua": {
 			"lines": 20,
 			"functions": 1
-		},
-		"{packages}/services/updater/src/linux/engine/archive_output.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{packages}/services/updater/src/linux/engine/archive_tar_feeder.lua": {
-			"lines": 2,
-			"functions": 0
-		},
-		"{packages}/services/updater/src/linux/engine/installer.lua": {
-			"lines": 1,
-			"functions": 1
-		},
-		"{packages}/services/updater/src/macos/engine/auto_check.lua": {
-			"lines": 3,
-			"functions": 0
 		}
 	}
 }

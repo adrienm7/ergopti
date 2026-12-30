@@ -133,13 +133,6 @@
 				"reason": "Restore_table refuses only a target or a snapshot that is no table, and replace_profile builds the debt with two tables: this test never succeeds."
 			}
 		],
-		"{ergoptia.macos}/gestures/ui/menu/scope.lua": [
-			{
-				"source": "else result = gestures[item.setter](item.value) end",
-				"kind": "unreachable",
-				"reason": "Unreachable else branch: every entry with a setter has a slot, so this assignment never runs."
-			}
-		],
 		"{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua": [
 			{
 				"source": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
@@ -284,73 +277,6 @@
 				"source": "return false",
 				"kind": "unreachable",
 				"reason": "The branch above it already returned for a canvas that was made, and the one before it for one that was not."
-			}
-		],
-		"{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua": [
-			{
-				"source": "local called, result = pcall(probe, out.path)",
-				"kind": "unreachable",
-				"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-			}
-		],
-		"{packages}/features/gestures/src/linux/engine/click_hold.lua": [
-			{
-				"source": "}, function() end)",
-				"kind": "machine",
-				"reason": "The finite runner calls this empty completion; the receipts are read by owner.pump()."
-			}
-		],
-		"{packages}/features/gestures/src/linux/engine/manager.lua": [
-			{
-				"source": "function owner.release() end",
-				"kind": "unreachable",
-				"reason": "The owner of the master switch is only asked for its debt; it keeps the interface of a scope's owner."
-			},
-			{
-				"source": "return nil",
-				"kind": "unreachable",
-				"reason": "Combination_guard is only called for the tap or the chord section."
-			},
-			{
-				"source": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",",
-				"kind": "unreachable",
-				"reason": "Walk_user_config only visits an action that is_assignable already accepted, so this line never runs (the call spans two source lines)."
-			}
-		],
-		"{packages}/features/gestures/src/macos/engine/conflicts.lua": [
-			{
-				"source": "require(\"gestures.ui.conflict_notice\").show(warning)",
-				"kind": "unreachable",
-				"reason": "All eight groups declare blocks=true and every warning key comes from that table, so « not (group and group.blocks == true) » is always false and the show call is unreachable."
-			}
-		],
-		"{packages}/features/gestures/src/macos/engine/engine.lua": [
-			{
-				"source": "Logger.debug(LOG, \"commitGesture: no direction computed — return\")",
-				"kind": "unreachable",
-				"reason": "ComputeDir is reached only with at least 8 mm of total travel (or NaN), above every swipe minimum, so it always names a direction. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
-			},
-			{
-				"source": "Logger.warn(LOG, \"commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s\",",
-				"kind": "unreachable",
-				"reason": "The projected travel of a classified 8 mm swipe is at least 4 mm, so |sd| < SWIPE_MIN (1.5 mm) cannot occur. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
-			},
-			{
-				"source": "Logger.debug(LOG, \"process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)\",",
-				"kind": "unreachable",
-				"reason": "Unreachable: an active gesture always has startPos and endPos. Tried: 2500 random touch sequences replayed against the original and the mutant (logs, dispatched actions, scroll block, tap verdicts, start/stop answers) gave identical traces."
-			}
-		],
-		"{packages}/features/gestures/src/macos/engine/init.lua": [
-			{
-				"source": "Logger.warn(LOG, \"create_watcher: touchdevice unavailable, aborting\")",
-				"kind": "unreachable",
-				"reason": "Unreachable: touchdevice is fixed at load; without it start() returns before any watcher or health timer exists, so neither caller runs. Tried no library with preset watchers."
-			},
-			{
-				"source": "return reject_attempt(\"startup superseded before final commit\")",
-				"kind": "unreachable",
-				"reason": "Unreachable: the same check passed a few lines above and only an assignment and a log call run in between."
 			}
 		],
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": [
@@ -702,44 +628,6 @@
 				"source": "if _token_inflight[cache_key] == record then",
 				"kind": "unreachable",
 				"reason": "Whoever marks a read done also takes it out of the shared table, and no read can start during the cleanup: the slot is already empty, and emptying it again changes nothing."
-			}
-		],
-		"{packages}/services/updater/src/linux/engine/archive_output.lua": [
-			{
-				"source": "local install_readers_settled = function() return true end",
-				"kind": "unreachable",
-				"reason": "The placeholder install_readers_settled is replaced by readers_settled before the factory is returned."
-			}
-		],
-		"{packages}/services/updater/src/linux/engine/archive_tar_feeder.lua": [
-			{
-				"source": "state.drain_unknown = true -- No inferred retirement from a throw.",
-				"kind": "unreachable",
-				"reason": "Drain_once guards every port call with its own pcall, so its caller's refusal branch cannot run (tried throwing timer and process probes)."
-			}
-		],
-		"{packages}/services/updater/src/linux/engine/installer.lua": [
-			{
-				"source": "return fail(\"backup path escaped the installation parent\")",
-				"kind": "unreachable",
-				"reason": "Backup is install_root..'.old' and validate_context made install_root a direct child of parent, so the refusal is unreachable."
-			},
-			{
-				"source": "function operation:request_cancel() return true end",
-				"kind": "unreachable",
-				"reason": "The return value of the owned child's request_cancel is discarded."
-			}
-		],
-		"{packages}/services/updater/src/macos/engine/auto_check.lua": [
-			{
-				"source": "Logger.warn(LOG, \"Background check failed: %s.\", detail)",
-				"kind": "unreachable",
-				"reason": "Only a parse_failed answer reaches this branch: no_connection took the feed branch above."
-			},
-			{
-				"source": "Logger.debug(LOG, \"Automatic update checks are off.\")",
-				"kind": "unreachable",
-				"reason": "Schedule.next_due answers nil only for an interval that is not positive, and interval 0 returned above."
 			}
 		]
 	}
