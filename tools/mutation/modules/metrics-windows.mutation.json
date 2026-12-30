@@ -5899,6 +5899,101 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "KL_Hook_RefreshContext(force := false, SnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only what can be called counts there, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "try KL_Watchers_OnKeystroke(0, now, GuardFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session watcher uses this writer only when it can be called, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "try KL_Watchers_OnKeystroke(0, now)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session watcher uses this writer only when it can be called, and neither number can"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "History.position := 0",
+			"original": "History.position := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "without a lost half the place is 0 already: a new history starts there, and losing the last half puts it back"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if History.position < History.gaps[-1].position",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the equal place was answered just above, so it never comes here"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.shortcut != \"\"",
+			"original": "Intent.shortcut != \"\"",
+			"replacement": "(true)",
+			"reason": "the writer of a shortcut asks the same first, and writes nothing for an empty name"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.shortcut != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the writer of a shortcut writes nothing for an empty name, and no shortcut bears the other text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if Intent.kind = \"key\" {",
+			"original": "Intent.kind = \"key\"",
+			"replacement": "(true)",
+			"reason": "a recorded character has key code 0 and has just emptied the carried delay, so none of these lines changes anything for it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Intent := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Intent := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if (Type(token) != \"String\" or token == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty text is redacted to the same empty text, and a token is one character or a marker in brackets, never the other text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "if !_KL_ContextStopCurrent(Stop, Generation)",
+			"original": "!_KL_ContextStopCurrent(Stop, Generation)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "what follows only reads fields into a local object, and the first turn of the loop asks the same before it touches anything"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "Resources.%Field% := KLHook.HasOwnProp(Field) ? KLHook.%Field% : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
 		}
 	]
 }
