@@ -246,6 +246,18 @@
 			"not_testable": "Needs a real GNOME session, whose compositor gives the clipboard to the focused window alone; the caret report is proven on a real GTK field (run_secure_focus_watch.py) and the paste's waits are unit-tested (paste-field-report)."
 		},
 		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another device (KDE Connect)",
+			"checks": [],
+			"not_testable": "Needs a paired phone and a person copying on it; the marks and the refusals are unit-tested (test_history_owner)."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Super+. opens our emoji picker, the desktop's once deleted",
+			"checks": [],
+			"not_testable": "Needs KDE Plasma and GNOME sessions and a person reading which panel opens; the default, the period typed with Shift and the deleted row are unit-tested (test_emoji_combination)."
+		},
+		{
 			"id": "clipboard_manager_hint",
 			"title": "Pasted text kept out of clipboard managers (x-kde-passwordManagerHint)",
 			"checks": [

@@ -193,6 +193,13 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Layouts and Ergopti Studio
 
+- [ ] <!-- field-point: clipboard_other_device --> **Copies made on another device (cloud clipboard, maintainer,
+      2026-12-30):** with « Sync across your devices » on for two PCs (or a phone with SwiftKey), copy a text on the
+      other one: it shows in the clipboard history with the application then in front.
+- [ ] <!-- field-point: emoji_combination --> **Win+. opens our emoji picker (maintainer, 2026-12-30):** on a fresh
+      install, with a US keyboard then a French one, the combination opens the picker, and Win+; still opens the panel
+      of Windows. The action « open the system's emoji panel », put on another shortcut, opens the panel and not our
+      picker. Delete the row in the shortcuts menu: Win+. opens the panel of Windows again, also after a restart.
 - [ ] <!-- field-point: paste_woken_readers --> **Pastes beside clipboard history (2026-12-13):** with Win+V
       history on (and, if installed, Ditto or another clipboard manager), expand a pasting hotstring 50 times in
       Notepad and in the Run dialog (Win+R, a classic Edit), run « Coller sans mise en forme » and an LLM paste a few

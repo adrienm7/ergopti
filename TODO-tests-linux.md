@@ -178,6 +178,14 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       pause after each « é ». The driver sees the paste from the caret of the field instead of waiting 120 ms; in a
       field without accessibility (a terminal, a game) the pause stays and the text is still right. A Ctrl+V right
       after gives what was copied before.
+- [ ] <!-- field-point: clipboard_other_device --> **Copies made on another device (KDE Connect, maintainer, 2026-12-30):**
+      with KDE Connect (or GSConnect) sharing the clipboard, copy a text on the phone: it shows in the clipboard history
+      with the application then in front. Copy a password from the phone's password manager: note whether it arrives with
+      a secret mark; without one it is kept like any copy.
+- [ ] <!-- field-point: emoji_combination --> **Super+. opens our emoji picker (maintainer, 2026-12-30):** on KDE Plasma
+      (whose own selector has the same combination), then on GNOME, with a US keyboard then a French one (where the
+      period needs Shift): on a fresh install the combination opens the picker. Delete the row in the shortcuts menu:
+      on KDE its own selector opens again, also after a restart.
 - [ ] <!-- field-point: clipboard_manager_hint --> Pasted text kept out of clipboard managers (2026-11-24): on KDE
       Plasma with Klipper (X11, then Wayland) and on GNOME X11 with GPaste or CopyQ, expand a hotstring that pastes
       (a long one or one with emoji) and run an LLM paste: the manager's history does not list the payload, while a

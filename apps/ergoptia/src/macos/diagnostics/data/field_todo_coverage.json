@@ -152,6 +152,18 @@
 			"condition": "Two pairs sharing Tab as second key, CapsLock and Left Shift as first keys, on distinct tap actions."
 		},
 		{
+			"id": "clipboard_other_device",
+			"title": "Copies made on another Apple device (Universal Clipboard)",
+			"checks": [],
+			"not_testable": "Needs a second Apple device signed in to the same account, and a person copying on it; the marks, the wait and the change count are unit-tested (test_history_watching)."
+		},
+		{
+			"id": "emoji_combination",
+			"title": "Ctrl+Cmd+Space opens our emoji picker, the system's once deleted",
+			"checks": [],
+			"not_testable": "Needs a person pressing the combination and reading which panel opens; the default, the loan and the deleted row are unit-tested (test_keyboard_shortcuts_binding, test_hotkey_registrar_loan)."
+		},
+		{
 			"id": "clipboard_manager_hint",
 			"title": "Pasted text kept out of clipboard managers (nspasteboard.org markers)",
 			"checks": [],
