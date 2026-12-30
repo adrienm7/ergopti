@@ -3,7 +3,8 @@
 /**
  * MODULE: Flatpak Desktop Icon Staging Regression
  * Runs the real package staging owner and replays its icon install command
- * with GNU install into a private app prefix. No SDK build is claimed here.
+ * with GNU install into a private app prefix, then the native compile commands
+ * inside the staged payload. No SDK build is claimed here.
  */
 'use strict';
 
@@ -90,6 +91,24 @@ try {
 		'the exported desktop icon must use the real canonical tray logo'
 	);
 	const commands = manifest.modules.flatMap((module) => module['build-commands'] || []);
+	// The SDK compiles from the payload alone: a script staged without a file it
+	// sources stops the real build, which no staging check sees. The commands are
+	// the manifest's own; only the SDK's profile, absent here, is left out.
+	const SDK_PROFILE = 'source /usr/lib/sdk/golang/enable.sh; ';
+	const compile = commands.filter((command) =>
+		/--output(-directory)? "\$PWD\/native/.test(command)
+	);
+	assert.equal(compile.length, 2, 'the SDK compiles the publication library and the relay');
+	fs.mkdirSync(path.join(payload, 'native-output'));
+	for (const command of compile) {
+		const built = spawnSync(bashExecutable(), ['-euc', command.replace(SDK_PROFILE, '')], {
+			cwd: payload,
+			env,
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS
+		});
+		assert.equal(built.status, 0, built.stderr || built.error?.message);
+	}
 	const install = commands.filter(
 		(command) => command.startsWith('install ') && command.includes('share/icons/')
 	);

@@ -115,6 +115,9 @@ cp -r "${SRC}/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
 cp "${SRC}/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+# The builder reads the generated folder names beside its own folder.
+mkdir -p "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
+cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
 chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 if as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "${RECEIPTS}/install.log" 2>&1; then
 	ok "install.sh exited 0 with a reachable user manager"

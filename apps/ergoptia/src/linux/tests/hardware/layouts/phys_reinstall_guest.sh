@@ -55,6 +55,9 @@ install_from() { # tree log
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
 	cp "$1/tools/build/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/"
+	# The builder reads the generated folder names beside its own folder.
+	mkdir -p "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
+	cp "$1/${P_TOOLS_LIB}/_generated/paths.env" "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"
 	chown -R "${PHYS_USER}" "${PHYS_HOME}/ergopti"
 	as_user "bash ~/ergopti/${P_ERGOPTIA_LINUX}/install.sh" > "$2" 2>&1
 }
