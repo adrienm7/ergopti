@@ -11,6 +11,7 @@
 
 'use strict';
 
+const childProcess = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 
 const LIB = '../../lib/';
@@ -24,9 +25,18 @@ if (planted && /run-js-suite\.cjs$/.test(process.argv[1] ?? '')) {
 		guarded = false,
 		lose,
 		breaks = false,
+		deaf = false,
 		clock = []
 	} = JSON.parse(planted);
 	delete process.env.PLANTED_SUITE;
+	if (deaf) {
+		const { execFile } = childProcess;
+		childProcess.execFile = (...given) => {
+			const child = execFile(...given);
+			setImmediate(() => child.stdin.emit('error', new Error('write EPIPE')));
+			return child;
+		};
+	}
 	Object.defineProperty(process, 'platform', { value: platform });
 	const inventory = {
 		features: [...new Set(checks.map(({ feature }) => feature))],

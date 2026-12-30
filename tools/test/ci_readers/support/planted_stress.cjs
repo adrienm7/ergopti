@@ -30,14 +30,15 @@ Conditions.availableConditions = () => ({
 });
 Conditions.openConditions = (names) => {
 	round += 1;
+	const own = round;
 	seen('open', names);
 	return {
 		env: { ROUND: String(round) },
 		wrap: plan.wrap ?? [],
 		with: (variables) => ({ env: { ROUND: String(round), ...variables }, wrap: plan.wrap ?? [] }),
 		close: () => {
-			seen('close', round);
-			return plan.ended?.[round - 1] ?? [];
+			seen('close', own);
+			return plan.ended?.[own - 1] ?? [];
 		}
 	};
 };

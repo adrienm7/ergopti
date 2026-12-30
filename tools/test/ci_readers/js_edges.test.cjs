@@ -45,6 +45,12 @@ test('a pool that breaks fails the run', (t) => {
 	assert.doesNotMatch(stdout, /Slowest/);
 });
 
+test('a check that closed its input before it was given is judged by its end', (t) => {
+	const checks = [{ id: 'a', feature: 'a', ...says('') }];
+	const { status, stderr } = run(t, ['--jobs=2'], { checks, deaf: true });
+	assert.deepEqual([status, stderr], [0, '']);
+});
+
 test('a check beside others is timed from its own start', (t) => {
 	const checks = [{ id: 'a', feature: 'a', ...says('') }];
 	const { journal } = run(t, ['--jobs=2'], { checks, clock: [0, 100, 7] });

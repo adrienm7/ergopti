@@ -92,3 +92,23 @@ test('totals that end a stream without a line end are read', () => {
 	});
 	assert.equal(run.status, 0, run.stdout);
 });
+
+test('an option of the command measured is not one of the report', () => {
+	const run = spawnSync(
+		process.execPath,
+		[
+			REPORTER,
+			'--',
+			process.execPath,
+			'-e',
+			"console.log('# 1 passed, 0 failed.')",
+			'--',
+			'--name',
+			'x',
+			'y'
+		],
+		{ encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: '' } }
+	);
+	assert.equal(run.status, 0, run.stderr);
+	assert.match(run.stdout, /\[report:tests\] /);
+});
