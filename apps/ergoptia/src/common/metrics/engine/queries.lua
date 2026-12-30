@@ -561,6 +561,78 @@ local QUERIES = {
 			},
 		},
 	},
+	["ledger.event_tables"] = {
+		params = {  },
+		slots = {  },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;",
+			},
+			cli_json = {
+				"SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;",
+			},
+		},
+	},
+	["ledger.forget_rows"] = {
+		params = { "table", "device_id" },
+		slots = { { "device_id", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"DELETE FROM ",
+				{ param = "table" },
+				" WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"DELETE FROM ",
+				{ param = "table" },
+				" WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
+	["ledger.forget_system_rows"] = {
+		params = { "device_id", "kept_action" },
+		slots = { { "device_id", "s", false }, { "kept_action", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"DELETE FROM events_system WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				" AND action<>",
+				{ slot = "kept_action", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"DELETE FROM events_system WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				" AND action<>",
+				{ slot = "kept_action", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
+	["ledger.renumber_purges"] = {
+		params = { "device_id" },
+		slots = { { "device_id", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"UPDATE events_system SET id=-rowid WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"UPDATE events_system SET id=-rowid WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
 	["agg.app_day"] = {
 		params = { "device_id", "date", "app", "chars", "pauses", "time_ms", "think_time_ms", "hs_chars", "llm_chars", "hs_triggers", "llm_triggers", "hs_suggested", "llm_suggested", "hs_input_chars", "llm_input_chars", "app_time_ms", "category" },
 		slots = { { "device_id", "s", false }, { "date", "s", false }, { "app", "s", false }, { "chars", "i", false }, { "pauses", "i", false }, { "time_ms", "i", false }, { "think_time_ms", "i", false }, { "hs_chars", "i", false }, { "llm_chars", "i", false }, { "hs_triggers", "i", false }, { "llm_triggers", "i", false }, { "hs_suggested", "i", false }, { "llm_suggested", "i", false }, { "hs_input_chars", "i", false }, { "llm_input_chars", "i", false }, { "app_time_ms", "i", false }, { "category", "s", true } },

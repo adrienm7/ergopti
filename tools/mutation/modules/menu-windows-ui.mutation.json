@@ -1,0 +1,732 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/menu/ui/**/*.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_TypedLanguageRows(Settings := unset, App := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_DisabledEntryRows(Settings := unset, Last := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "InForce := LanguageConflicts_LanguagesFor(Settings, \"windows\", App)",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "Write(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES_APPS, LanguageConflicts_AppsWith(Settings, \"windows\", App, \"\")))]",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "LanguageConflicts_AppsWith(Settings, \"windows\", App, LanguageConflicts_Toggled(Own, Code)))))",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "\"layout.\" . ConfigLeaf.ERGOPTI_ALT_GR, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ConfigKey.LAYOUT_EMULATE_NUMBER_ROW, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ConfigKey.LAYOUT_EMULATE_TOP_ROW, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ConfigKey.LAYOUT_EMULATE_HOME_ROW, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ConfigKey.LAYOUT_EMULATE_BOTTOM_ROW, true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ConfigKey.SHORTCUTS_WRAP_TEXT_IF_SELECTED, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "SetFeatureLetter(V2Path, Letter, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the tray rebuild either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "SetFeatureLetterDefault(V2Path, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the tray rebuild either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/hotstring_app_rows.ahk",
+			"source": "_HS_DisabledAppRows(Apps := unset, OpenFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port opens the application picker either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/hotstring_app_rows.ahk",
+			"source": "_HS_PersonalOnlyAppRows(Apps := unset, OpenFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port opens the application picker either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/hotstring_app_rows.ahk",
+			"source": "_HS_AppListWrite(Leaf, Selected, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted filter stages every row either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "initMenu(PublishAuthorizeFn := 0, GlobalsOnly := false, PrebuiltLlm := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket publishes without one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayMenuStage := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every reader of the stage asks IsObject(_TrayMenuStage); true is no stage, as false is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayMenuStage := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every reader of the stage asks IsObject(_TrayMenuStage); true is no stage, as false is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_PublishCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_PublishCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "return _LLM_Menu.Get(\"enabled\", false) && _LLM_Menu.Get(\"backend\", \"\") == \"api\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing backend reads as a value that is not \"api\" either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "if !IsSet(_LLM_Menu_Handle) || !IsObject(_LLM_Menu_Handle)",
+			"original": "!IsSet(_LLM_Menu_Handle) || !IsObject(_LLM_Menu_Handle)",
+			"replacement": "(false)",
+			"reason": "A missing or non-object handle makes the DllCall below throw inside its try, and its catch answers true as the guard does."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "TrayMenuStage_Publish(AuthorizeFn := 0, ApplyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or adapter is skipped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "TrayMenuStage_Publish(AuthorizeFn := 0, ApplyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or adapter is skipped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayMenuStage := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader of the stage asks IsObject(_TrayMenuStage); true is no stage, as false is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootLifecycleEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is compared for equality with an earlier reading, incremented, and range-checked from 0 by NumberRowPolicyReady: starting at 0 or 1 passes each alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootLatestAuthorizeFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its readers ask HasMethod or replace it at the first request; neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootLatestWorkerFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its readers ask HasMethod or replace it at the first request; neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootLatestCallerLlm := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its reader asks « is Menu », and every request replaces it first; neither 0 nor 1 is a Menu."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootRetryGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a failed automatic retry reads it, and such a retry needs a request, which sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "global _TrayRootAutomaticRetryCount := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a failed automatic retry reads it, and such a retry needs a request, which sets it to 0 first."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "TrayMenuStage_Add(Label := \"\", Target := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Only a separator is staged without a target, and its target is never read: every caller that gives a label gives a target."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootRequestAndTryAcquire(AuthorizeFn := 0, WorkerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or worker is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootRequestAndTryAcquire(AuthorizeFn := 0, WorkerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or worker is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "&RequestedGeneration := 0, ForceFullWorkerWhenQueued := false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The body assigns this output before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "CallerLlm := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The body keeps it only when it is a Menu, and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootLatestCallerLlm := (CallerLlm is Menu) ? CallerLlm : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The one reader asks « is Menu », and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootRetryGeneration := RequestedGeneration",
+			"original": "_TrayRootRetryGeneration := RequestedGeneration",
+			"replacement": "",
+			"reason": "The only reader sets it itself when it differs from the failing generation, and the count it resets then was reset by the next line of this request."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootReportTerminalFailure(TargetGeneration, Message, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so without a port the log is written either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "Message, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so without a port the log is written either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "&LifecycleEpoch, &CallerLlm := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The body assigns this output before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "UpstreamAuthorizeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted upstream ticket is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "if PublishedGeneration > 0",
+			"original": "PublishedGeneration > 0",
+			"replacement": "(true)",
+			"reason": "Only 0 fails this condition, and Max of the published generation, never negative, and 0 leaves it as it was."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "if PublishedGeneration > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "They differ for 0 only, and Max of the published generation, never negative, and 0 leaves it as it was."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootBuildOnce(PublishAuthorizeFn, WorkerFn := 0, CallerLlm := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted worker is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootBuildOnce(PublishAuthorizeFn, WorkerFn := 0, CallerLlm := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is a Menu, so nothing was lent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootDrain(IsAutomaticRetry := false, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so without a port the log is written either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootServiceRetained(LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so without a port the log is written either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_TrayRootServiceRetainedWork(RootFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted service is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "if HasMethod(RootFn, \"Call\") {",
+			"original": "HasMethod(RootFn, \"Call\")",
+			"replacement": "(true)",
+			"reason": "Calling a value that is not callable throws a MethodError inside the try, which its catch ignores as it is not fatal: the pass goes on and answers true."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "RebuildHotstringsLive(RebuildOnceFn := 0, BeforeIdleReleaseFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "RebuildHotstringsLive(RebuildOnceFn := 0, BeforeIdleReleaseFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "AfterIdleReleaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_HSLR_DrainOwner(RebuildOnceFn := 0, BeforeIdleReleaseFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "_HSLR_DrainOwner(RebuildOnceFn := 0, BeforeIdleReleaseFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "AfterIdleReleaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "TargetGeneration := 0",
+			"original": "TargetGeneration := 0",
+			"replacement": "",
+			"reason": "_HSLR_ClaimNext assigns it by reference before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "TargetGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_HSLR_ClaimNext assigns it by reference before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "RebuildTrayMenu(PublishAuthorizeFn := 0, WorkerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or worker is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "RebuildTrayMenu(PublishAuthorizeFn := 0, WorkerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted ticket or worker is absent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "CallerLlm := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is a Menu, so nothing was lent either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "The drain assigns it, or throws out of this function: the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The drain assigns it, or throws out of this function: the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "LoggerSetLevel(Level, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every reader of this port asks HasMethod, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "LoggerSetLevel(Level, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every reader of this port asks HasMethod, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
+			"source": "LoggerSetLevel(Level, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Every reader of this port asks HasMethod, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (Entry != false) {",
+			"original": "(Entry != false)",
+			"replacement": "(true)",
+			"reason": "Without an entry TryMenuLabelFromManifestEntry answers an empty label, which the block leaves as it is: the path is the title either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (Entry != false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without an entry TryMenuLabelFromManifestEntry answers an empty label, which the block leaves as it is: the path is the title either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (InStr(Label, \"{date}\")) {",
+			"original": "(InStr(Label, \"{date}\"))",
+			"replacement": "(true)",
+			"reason": "Replacing a mark the label does not hold returns the label unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ToggleFeatureV2(V2Path, Label := \"\", RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MenuFollowLiveChange asks HasMethod of this port, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ToggleFeatureV2(V2Path, Label := \"\", RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The one reader asks HasMethod of this port, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "|| !(_PersonalShortcutsRegistry.Get(\"__Order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked « is Array », and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "global _MI_LayoutDeferred := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its one reader asks « is Map », and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "if !(Row is Map) || Row.Get(\"submenu\", false) != Child",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is compared with the submenu just built, a Menu object, which neither false nor true equals: the row is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildAboutMenu(StartupCommand := 0, StartupState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The body asks IsObject of this port, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildAboutMenu(StartupCommand := 0, StartupState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The body asks IsObject of this port, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "IdentityFn := Updater_BuildIdentity, SetIntervalFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_UpdateModeRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_FrequencyPickerRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildDebuggingMenu(LogLevelCommand := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The body asks HasMethod of this port, and neither 0 nor 1 is callable."
+		}
+	]
+}

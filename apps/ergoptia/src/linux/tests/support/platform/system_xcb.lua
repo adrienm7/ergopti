@@ -13,6 +13,9 @@ local M = {}
 
 local ffi = require("ffi")
 
+-- The address every scripted error is given: releasing another one is a bug.
+local ERROR_ADDRESS = 1
+
 --- The connection and its screens.
 local function connection_functions(library, server, seen)
 	function library.xcb_connect(_, screen)
@@ -59,7 +62,7 @@ function M.new(server)
 	--- A refusal: no reply, and an error to release.
 	local function refusal(slot)
 		seen.replies = seen.replies + 1
-		slot[0] = ffi.cast("void *", 1)
+		slot[0] = ffi.cast("void *", ERROR_ADDRESS)
 		return nil
 	end
 
@@ -117,6 +120,8 @@ function M.new(server)
 		end,
 		C = setmetatable({ free = function(memory)
 			assert(memory ~= nil, "released nothing")
+			assert(type(memory) == "table" or tonumber(ffi.cast("uintptr_t", memory)) == ERROR_ADDRESS,
+				"released memory the server never gave")
 			seen.released = seen.released + 1
 		end }, { __index = ffi.C }),
 	}, { __index = ffi }), seen
