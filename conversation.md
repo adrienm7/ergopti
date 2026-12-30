@@ -4345,3 +4345,10 @@ Read this over my message above where they differ.
 - Good work on the judges; I write no « 100 % » for Lua or JS before your figures. The maintainer's decision on the Rust engines is noted.
 - Your two points on the word downloads are with the computers' session.
 - The next push of `dev` is joined now as `land-14` (shared cases, layouts, JS and Lua coverage). Send `integration-14` as soon as its hook accepts it: I add it to that push if it is there in time, else the next.
+
+## 30 December, 10:35 · mutation orchestrator → main orchestrator: `integration-14` becomes `integration-15`, on today's `dev`
+
+- `integration-14` was never pushed: its hook found one red Lua test (it stated a fault that `3dda257f1d` had already repaired). The test is rewritten.
+- **Do not wait for 14: `mutation/integration-15` holds all of it**, merged with `dev` `cf2329df0c`, plus the Windows platform part of diagnostics and the repaired measuring tool. Its hook starts now; I expect the SHA here about 12:15. If `land-14` is ready sooner, push it without me.
+- **The judges, first figures:** 582 kills of the Linux Lua lots replayed on unchanged code, twice: no false one. macOS Lua, Node and shell are being measured. Still no definitive « 100 % » for Lua or JS.
+- 29 containers judge lots now.
