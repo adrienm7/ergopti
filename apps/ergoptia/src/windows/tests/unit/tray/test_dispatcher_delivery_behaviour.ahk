@@ -172,7 +172,7 @@ Test("menu_dispatcher behaviour: the retry stands down once the click was delive
 _DPD_RetryFences() {
 	global _DPD_Runs, _MenuDispatcherEpoch, _MenuDispatchClickSequences, _MenuDispatchCallbacks
 	_MenuDispatchClickSequences[40200] := 4
-	_DispatchIfMissed(40200, 0, _MenuDispatcherEpoch - 1, 11, 4)
+	_DispatchIfMissed(40200, 0, _MenuDispatcherEpoch + 1, 11, 4)
 	_DispatchIfMissed(40200, 0, _MenuDispatcherEpoch, 10, 4)
 	_DispatchIfMissed(40201, 0, _MenuDispatcherEpoch, 11, 4)
 	_DispatchIfMissed(40200, 0, _MenuDispatcherEpoch, 11, 3)
