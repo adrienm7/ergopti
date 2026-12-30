@@ -61,7 +61,12 @@
 				[
 					"{ergoptia.shared}/ui/metrics_typing/_generated/keycode_data.js",
 					"{metrics}/_generated/web/metrics_typing/keycode_data.js"
-				],
+				]
+			]
+		},
+		{
+			"file": "tools/build/**/metrics-generators.cjs",
+			"replace": [
 				[
 					"{ergoptia.shared}/ui/metrics_typing/_generated/keystats_tokens.js",
 					"{metrics}/_generated/web/metrics_typing/keystats_tokens.js"
