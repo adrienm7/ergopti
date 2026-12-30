@@ -588,5 +588,10 @@
 		"file": "tools/diagnostics/macos/number-row/repin_reviewed_sources.py",
 		"old": "    HERE + \"prepare_number_row_native_causal_mutation",
 		"new": "    TESTS + \"prepare_number_row_native_causal_mutation"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/tests/unit/diagnostics/tools/diagnostic_child.ahk",
+		"old": "\"\\diagnostics\\\" . Name",
+		"new": "\"\\diagnostics\\windows\\\" . Name"
 	}
 ]

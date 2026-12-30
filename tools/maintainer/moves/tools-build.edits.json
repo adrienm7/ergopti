@@ -819,5 +819,10 @@
 		"file": "tools/test/mutation/tools/build/build-site-seo.test.js",
 		"old": "'../lib/site/site-seo.cjs'",
 		"new": "'../../lib/site/site-seo.cjs'"
+	},
+	{
+		"file": "apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_bundle_exclusions.ahk",
+		"old": "\"\\windows_bundle_manifest.json\"",
+		"new": "\"\\windows\\windows_bundle_manifest.json\""
 	}
 ]

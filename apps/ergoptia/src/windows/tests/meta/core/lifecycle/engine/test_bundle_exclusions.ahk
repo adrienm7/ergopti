@@ -35,7 +35,7 @@
 ; =====================================
 
 _MetaCheckBundleExclusions() {
-	ManifestPath := RepoPaths.Abs("tools.build") . "\windows_bundle_manifest.json"
+	ManifestPath := RepoPaths.Abs("tools.build") . "\windows\windows_bundle_manifest.json"
 
 	; The suite runs from a checkout, which always has the manifest: a missing
 	; one fails here instead of passing without checking anything.
