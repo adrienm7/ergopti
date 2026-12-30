@@ -221,6 +221,7 @@ public struct Palette: Sendable {
 	private static let edgeLighter = Tuning.Palette.edgeLighter
 	private static let edgeDarker = Tuning.Palette.edgeDarker
 	private static let edgeOffer = Tuning.Palette.edgeOffer
+	private static let grayOffer = Tuning.Palette.grayOffer
 	private static let shadowOffer = Tuning.Palette.shadowOffer
 	/// How much a key that swells changes from one end to the other.
 	private static let swellLight = Tuning.Palette.swellLight
@@ -424,6 +425,9 @@ public struct Palette: Sendable {
 		let fill = dress.fill.readable(on: Palette.ink(on: dress.fill), Palette.textContrast)
 		return Dress(fill: fill, ink: dress.ink.readable(on: fill, Palette.textContrast))
 	}
+
+	/// What a key would add to the letters typed, on an offer: gray beside them, and read as well as any text.
+	public func left(on dress: Dress) -> Tone { dress.ink.mixed(with: dress.fill, Palette.grayOffer).readable(on: dress.fill, Palette.textContrast) }
 
 	/// The line between that key and its offer, and the shadow under it when it is a small key.
 	public func line(on dress: Dress) -> Tone { dress.fill.mixed(with: dress.ink, Palette.edgeOffer) }

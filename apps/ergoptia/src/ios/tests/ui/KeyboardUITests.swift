@@ -260,6 +260,21 @@ final class KeyboardUITests: XCTestCase {
 		}
 	}
 
+	/// iOS lets no keyboard write in gray in the text: the bar shows what the star would add.
+	func testShowsTheEndThatAKeyWouldWrite() {
+		launch("\"learnTake\": \"star\", \"correct\": \"off\"")
+		let field = open("try")
+		let word = ["KeyT", "KeyT", "KeyC", "KeyC", "space"]
+		for _ in 0..<3 { for id in word { key(id).tap() } }
+		press("KeyT", "KeyT", "KeyC")
+		let offer = app.buttons.matching(identifier: "tip").element(boundBy: 0)
+		XCTAssertTrue(offer.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+		XCTAssertEqual(offer.label, "bbjj")
+		picture("gray-end")
+		press("star")
+		XCTAssertEqual(text(field), "Bbjj bbjj bbjj bbjj")
+	}
+
 	func testWritesWithBigKeys() {
 		launch(layout: "board-honeycomb")
 		var field = open("try")
@@ -290,6 +305,10 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-braille")
 		press("space")
 		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
+		launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
+		field = open("try")
+		press("k0", "k1", "space")
+		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
 	}
 
 	func testDrawsTheOtherWays() {

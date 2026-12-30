@@ -429,7 +429,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
+A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.
 
 For example: After typing a street name twice, its first letters are enough.
 

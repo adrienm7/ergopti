@@ -272,7 +272,7 @@ rows = [
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
-	{ id = "learnTake" },
+	{ id = "learnTake", help = "La barre montre alors cette touche, et en gris la fin du mot : iOS ne laisse aucun clavier écrire en gris dans le texte d’une application. Effacer juste après rend ce qui était tapé" },
 	{ id = "slot:learned", label = "Mots appris" },
 	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "mail" },

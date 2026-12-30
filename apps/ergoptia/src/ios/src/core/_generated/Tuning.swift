@@ -331,6 +331,7 @@ public enum Tuning {
 		public static let edgeLighter: Double = 0.12
 		public static let edgeDarker: Double = 0.18
 		public static let edgeOffer: Double = 0.35
+		public static let grayOffer: Double = 0.4
 		public static let shadowOffer: Double = 0.45
 		public static let swellLight: Double = 0.5
 		public static let swellDark: Double = 0.22

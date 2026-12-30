@@ -141,7 +141,6 @@ it only shrinks.
 - [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
       (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
-- [ ] **The completion in gray after the cursor,** accepted by a key.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
