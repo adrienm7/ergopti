@@ -804,7 +804,10 @@ each platform's unit tests read from there.
 
 One name only for what is shared: `common` (`src/common/`,
 `catalog/common/`, `tests/common/`), never `core` (maintainer correction,
-2026-12-18). Three axes: data in `catalog/` against code in `src/`; what is common
+2026-12-18). The `core` folders of the Ergoptia application are not that shared
+folder: they hold its logger, files, processes and start, and stay (section 9.13).
+Its windows, in `src/common/ui/`, are pages: their scripts may call the browser,
+and nothing else that common code may not. Three axes: data in `catalog/` against code in `src/`; what is common
 (`src/common/`, `catalog/common/`) against per-OS folders; common against
 `languages/<lang>/`. Where a catalog is published apart (section 9.2), it
 keeps its own `package.json`. Apps follow it too:
