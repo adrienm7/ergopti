@@ -3030,7 +3030,7 @@
 			"source": "static WriteSeq := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the number only sets apart the temporary files of one process: it still grows by one at each writing, and nothing reads the first value"
+			"reason": "the number is only a suffix of the temporary name: starting at 2 shifts every name by one, keeps them unique, and the cleaner of stale files accepts both"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
