@@ -1,6 +1,6 @@
-// tools/test/push_gates/host_fingerprint.test.cjs
+// tests/host_fingerprint.test.cjs
 
-/** What makes two runs one host for gate-evidence.cjs: its system, its user, its tools. */
+/** What makes two runs one host for evidence.cjs: its system, its user, its tools. */
 'use strict';
 
 const assert = require('node:assert/strict');
@@ -17,12 +17,12 @@ childProcess.execFileSync = (...args) => {
 	started.push(args);
 	return execFileSync(...args);
 };
-const { evidenceName, hostFingerprint } = require('../lib/gate-evidence.cjs');
+const { hostFingerprint } = require('../src/evidence.cjs');
+const { temporaryFolder } = require('./helpers/temporary_folder.cjs');
 
 /** Folders of a PATH, each with its own modification time. */
 function folders(t, ...names) {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'push-gates-host-'));
-	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const root = temporaryFolder(t, 'host');
 	return names.map((name, index) => {
 		const folder = path.join(root, name);
 		fs.mkdirSync(folder, { recursive: true });
@@ -91,13 +91,4 @@ test('a system without user numbers has a host too', (t) => {
 	t.after(() => (process.getuid = getuid));
 	assert.match(of(''), /^[0-9a-f]{64}$/);
 	if (getuid) assert.notEqual(of(''), mine);
-});
-
-test('the gates that run JS checks share their evidence', () => {
-	assert.deepEqual(['js', 'cross-cutting', 'feature-js', 'hs'].map(evidenceName), [
-		'js',
-		'js',
-		'js',
-		'hs'
-	]);
 });

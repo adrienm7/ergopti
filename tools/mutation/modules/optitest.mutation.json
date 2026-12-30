@@ -4,12 +4,18 @@
 		{
 			"lane": "node",
 			"mutate": [
+				"{tools}/optitest/src/base_checkout.cjs",
+				"{tools}/optitest/src/carrier.cjs",
 				"{tools}/optitest/src/coverage.cjs",
+				"{tools}/optitest/src/evidence.cjs",
+				"{tools}/optitest/src/git_environment.cjs",
 				"{tools}/optitest/src/identity.cjs",
 				"{tools}/optitest/src/job_slots.cjs",
 				"{tools}/optitest/src/read_watch.cjs",
 				"{tools}/optitest/src/record_entries.cjs",
+				"{tools}/optitest/src/selection.cjs",
 				"{tools}/optitest/src/strace_reads.cjs",
+				"{tools}/optitest/src/verdict.cjs",
 				"{tools}/optitest/src/watch.cjs"
 			],
 			"tests": ["{tools}/optitest/tests/*.test.cjs"]
@@ -29,6 +35,27 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "A call whose start was never printed has no flags, so it matches neither a program started nor a file opened, whatever stands for that start."
+		},
+		{
+			"file": "{tools}/optitest/src/evidence.cjs",
+			"source": "hostFolders(name ? environment[name] : '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Only the folders that exist count, and no folder has that name."
+		},
+		{
+			"file": "{tools}/optitest/src/evidence.cjs",
+			"source": "fs.statSync(path.join(folder, name), { throwIfNoEntry: false })?.mtimeMs ?? 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A record another run has just removed is the oldest either way, one millisecond after 1970."
+		},
+		{
+			"file": "{tools}/optitest/src/selection.cjs",
+			"source": "if (!byExtension.has(extension)) byExtension.set(extension, mayScan(text, extension));",
+			"original": "!byExtension.has(extension)",
+			"replacement": "true",
+			"reason": "The answer for a text and an extension is always the same: it is kept for speed alone."
 		}
 	]
 }

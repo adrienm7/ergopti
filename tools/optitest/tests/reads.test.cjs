@@ -177,3 +177,9 @@ test('a folder is said by its identifier where the repository gives one', () => 
 		'**/m.json'
 	]);
 });
+
+test('without identifiers an entry is its own path', () => {
+	const held = new Entry.Coverage();
+	held.add('src/*.py', 'reader');
+	assert.deepEqual([...held.ownersOf('src/a.py')], ['reader']);
+});

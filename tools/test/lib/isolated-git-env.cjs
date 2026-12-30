@@ -12,7 +12,7 @@
  * folder and core.bare=true in the shared checkout.
  *
  * FEATURES & RATIONALE:
- * 1. One list. Every variable that redirects which repository, work tree,
+ * 1. One list, that of the check runner. Every variable that redirects which repository, work tree,
  *    index or object store Git uses is dropped; the rest of the environment
  *    (PATH, identity, GIT_CONFIG_* trust entries) is kept.
  * 2. Two shapes. isolatedGitEnv() returns a copy for one spawn's `env`;
@@ -23,46 +23,14 @@
 
 'use strict';
 
-/** The variables that redirect the repository Git acts on (git help environment). */
-const REDIRECTING = Object.freeze([
-	'GIT_DIR',
-	'GIT_WORK_TREE',
-	'GIT_INDEX_FILE',
-	'GIT_OBJECT_DIRECTORY',
-	'GIT_ALTERNATE_OBJECT_DIRECTORIES',
-	'GIT_COMMON_DIR',
-	'GIT_NAMESPACE',
-	'GIT_PREFIX',
-	'GIT_CEILING_DIRECTORIES',
-	'GIT_DISCOVERY_ACROSS_FILESYSTEM',
-	'GIT_QUARANTINE_PATH'
-]);
+const {
+	REDIRECTING,
+	isolatedGitEnvironment,
+	isolateProcessGitEnvironment
+} = require('../../optitest/src/git_environment.cjs');
 
-/**
- * Returns a copy of an environment without the repository-redirecting variables.
- * @param {Object<string, string|undefined>} [environment] The base environment.
- * @returns {Object<string, string|undefined>} The isolated copy.
- */
-function isolatedGitEnv(environment = process.env) {
-	const copy = { ...environment };
-	for (const name of Object.keys(copy))
-		if (REDIRECTING.includes(name.toUpperCase())) delete copy[name];
-	return copy;
-}
-
-/**
- * Removes the repository-redirecting variables from this process, so every
- * child it starts afterwards inherits an isolated environment.
- * @returns {string[]} The names that were removed.
- */
-function isolateProcessGitEnv() {
-	const removed = [];
-	for (const name of Object.keys(process.env)) {
-		if (!REDIRECTING.includes(name.toUpperCase())) continue;
-		delete process.env[name];
-		removed.push(name);
-	}
-	return removed;
-}
-
-module.exports = { REDIRECTING, isolatedGitEnv, isolateProcessGitEnv };
+module.exports = {
+	REDIRECTING,
+	isolatedGitEnv: isolatedGitEnvironment,
+	isolateProcessGitEnv: isolateProcessGitEnvironment
+};

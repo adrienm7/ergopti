@@ -11,7 +11,6 @@ const { test } = require('node:test');
 const { checkSources, checkSourceText } = require('../lib/check-sources.cjs');
 const { onPlatform } = require('./helpers/host.cjs');
 const { plantedCheckout } = require('./helpers/planted_checkout.cjs');
-const Isolated = require('../lib/isolated-git-env.cjs');
 const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 
 const CAPABILITIES = require.resolve('../lib/host-capabilities.cjs');
@@ -119,39 +118,4 @@ test('any other refusal is an error, everywhere', (t) => {
 		assert.throws(() => probes.canCreateSymlinks(), { code });
 		link.mock.restore();
 	}
-});
-
-const REDIRECTING = [
-	'GIT_DIR',
-	'GIT_WORK_TREE',
-	'GIT_INDEX_FILE',
-	'GIT_OBJECT_DIRECTORY',
-	'GIT_ALTERNATE_OBJECT_DIRECTORIES',
-	'GIT_COMMON_DIR',
-	'GIT_NAMESPACE',
-	'GIT_PREFIX',
-	'GIT_CEILING_DIRECTORIES',
-	'GIT_DISCOVERY_ACROSS_FILESYSTEM',
-	'GIT_QUARANTINE_PATH'
-];
-
-test('what names another repository is left out of an environment, in any case', () => {
-	assert.deepEqual([...Isolated.REDIRECTING].sort(), [...REDIRECTING].sort());
-	const given = { ...Object.fromEntries(REDIRECTING.map((name) => [name, 'x'])), PATH: 'p' };
-	assert.deepEqual(Isolated.isolatedGitEnv(given), { PATH: 'p' });
-	assert.equal(Object.keys(given).length, REDIRECTING.length + 1, 'the given one is kept');
-	assert.deepEqual(Isolated.isolatedGitEnv({ git_dir: 'x', GIT_AUTHOR_NAME: 'a' }), {
-		GIT_AUTHOR_NAME: 'a'
-	});
-	assert.equal(Isolated.isolatedGitEnv().PATH, process.env.PATH);
-});
-
-test('a process isolates itself for every child it starts, and says what it removed', () => {
-	Isolated.isolateProcessGitEnv();
-	process.env.GIT_DIR = 'x';
-	process.env.GIT_PREFIX = 'y';
-	assert.deepEqual(Isolated.isolateProcessGitEnv().sort(), ['GIT_DIR', 'GIT_PREFIX']);
-	assert.equal(process.env.GIT_DIR, undefined);
-	assert.ok(process.env.PATH ?? process.env.Path);
-	assert.deepEqual(Isolated.isolateProcessGitEnv(), []);
 });

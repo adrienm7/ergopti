@@ -24,6 +24,7 @@
 'use strict';
 
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { createCarrier } = require('../../optitest/src/carrier.cjs');
 
 // A change to one of these may move any verdict without any test naming it.
 const MOVES_EVERYTHING = ['package-lock.json', '.node-version'];
@@ -32,9 +33,6 @@ const movesEverything = (file) => MOVES_EVERYTHING.includes(file) || file.starts
 // A check that asks Git about commits: another commit is another answer.
 const READS_HISTORY =
 	/\bgit\w*\([^)\n]{0,80}'(?:log|merge-base|rev-list|for-each-ref)'|\['(?:log|merge-base|rev-list|for-each-ref)',\s*'-|git (?:log|merge-base|rev-list) |VERIFY_CHANGE_SCOPE|refs\/remotes\//;
-// Older commits than this are far from the one under test: they would keep little.
-const MAX_EARLIER = 5;
-
 /** A source without its comment lines, which quote commands they do not run. */
 const codeOf = (source) => source.replace(/^\s*(?:\*|\/\/|\/\*).*$/gm, '');
 
@@ -60,47 +58,6 @@ function reachOf(files, selection, checks, { isAlwaysRun, ownerOf }) {
 		if (!selected) return selection.has(ownerOf(gate));
 		if (!Array.isArray(selected.files) || selected.unscoped?.length > 0) return true;
 		return selected.files.includes(unit);
-	};
-}
-
-/**
- * Finds, for each unit, the newest earlier commit it passed on that nothing since
- * reaches.
- * @param {object} options
- * @param {{commit: string, units: object}[]} options.earlier Records, newest first.
- * @param {string[]} options.files Changed files of the range under test.
- * @param {(commit: string) => string[]|null} options.changedSince Files that differ
- *   from a commit, or null when this checkout does not have it.
- * @param {(commit: string, files: string[]) => (gate: string, unit: string) => boolean} options.reached
- * @returns {(gate: string, units: string[]) => Map<string, string>} Unit to commit.
- */
-function createCarrier({ earlier, files, changedSince, reached }) {
-	const candidates = earlier.slice(0, MAX_EARLIER).map(({ commit, units }) => {
-		let judged = null;
-		const judge = () => {
-			if (judged) return judged;
-			const changed = changedSince(commit);
-			judged = { changed, isReached: changed === null ? () => true : reached(commit, changed) };
-			return judged;
-		};
-		return { commit, units, judge };
-	});
-	return (gate, wanted) => {
-		const found = new Map();
-		for (const { commit, units, judge } of candidates) {
-			const open = wanted.filter((unit) => !found.has(unit));
-			for (const entry of units[gate] || []) {
-				const kept = open.filter((unit) => entry.units.includes(unit));
-				if (kept.length === 0) continue;
-				const { changed, isReached } = judge();
-				// Some checks look at the changed files only: every file asked about
-				// was in that run, or has changed since and selects what reads it.
-				const seen = new Set([...entry.files, ...(changed ?? [])]);
-				if (!files.every((file) => seen.has(file))) continue;
-				for (const unit of kept) if (!isReached(gate, unit)) found.set(unit, commit);
-			}
-		}
-		return found;
 	};
 }
 

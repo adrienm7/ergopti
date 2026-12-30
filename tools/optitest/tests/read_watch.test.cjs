@@ -24,16 +24,12 @@ const {
 	watchedEnvironment,
 	watchedReads
 } = require('../src/watch.cjs');
+const { temporaryFolder } = require('./helpers/temporary_folder.cjs');
 
 const TOOL = path.join(__dirname, '..');
 const WATCH = path.join(TOOL, 'src', 'read_watch.cjs');
 
-/** A folder that goes with its test. */
-function folder(t) {
-	const own = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), temporaryPrefix('watch'))));
-	t.after(() => fs.rmSync(own, { recursive: true, force: true }));
-	return own;
-}
+const folder = (t) => temporaryFolder(t, 'watch');
 
 test('a watched process keeps its own environment and options', () => {
 	const posix = WATCH.split(path.sep).join('/');

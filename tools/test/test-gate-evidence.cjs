@@ -100,7 +100,7 @@ function cleanTreeOnly() {
 
 /** A damaged store is no evidence. */
 function damagedStore() {
-	const folder = path.join(root, '.git', 'ergopti-gate-evidence');
+	const folder = path.join(root, '.git', Evidence.STORE_NAME);
 	const [name] = fs.readdirSync(folder);
 	const file = path.join(folder, name);
 	const text = fs.readFileSync(file, 'utf8');
