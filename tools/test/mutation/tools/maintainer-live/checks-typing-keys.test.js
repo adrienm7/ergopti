@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { assertPass, assertVerdict, runCheck } from './lib/expect.cjs';
+import { makeWorld } from './lib/world.cjs';
 
 const BUSY = 'another driver runs';
 const SKIPPED = ['win-s-open-target', 'backspace-word-start', 'key-chord-typing'];
@@ -65,6 +66,16 @@ test('win-s-open-target closes Search, then Explorer on the folder it opened', a
 	assert.match(scripts.at(-1), /Shell\.Application/);
 	assert.ok(scripts.at(-1).includes(`'${world.scratch}/win s folder'`));
 	assert.match(scripts.at(-2), /SearchHost/);
+});
+
+test('win-s-open-target passes on a folder an earlier run left', async () => {
+	const world = makeWorld(winWorld({ answers: [...OK, ...OK] }));
+	try {
+		for (const run of ['first', 'second'])
+			assert.equal((await world.run('win-s-open-target')).state, 'PASS', run);
+	} finally {
+		world.dispose();
+	}
 });
 
 test('win-s-open-target reports Windows Search taking the chord', async () => {

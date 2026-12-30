@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HARNESS, aliased, siteFile, splitQuery } from './paths.mjs';
-import { kindOf, recorder, toSource } from './values.mjs';
+import { kindOf, toSource } from './values.mjs';
 
 const APP = {
 	'$app/environment': 'environment.js',
@@ -83,8 +83,17 @@ export function stubModule(stub, table) {
 	const value = (name) => (table ? `${table}[${JSON.stringify(name)}]` : toSource(stub[name]));
 	const lines = names.map((name, index) => `const value${index} = ${value(name)};`);
 	const list = names.map((name, index) => `value${index} as ${name}`).join(', ');
-	return { code: `${lines.join('\n')}\nexport { ${list} };`, svelte: false };
+	return { code: `${lines.join('')}export { ${list} };`, svelte: false };
 }
+
+/**
+ * The file a stub is written in: like no other, and never read as the file it stands for.
+ * @param {string} key The name the stub is resolved by.
+ * @param {boolean} svelte Whether it is a component.
+ * @returns {string} A file name.
+ */
+export const stubName = (key, svelte) =>
+	[encodeURIComponent(key), 'stub', svelte && 'svelte'].filter(Boolean).join('.');
 
 /**
  * The exports of a stub for this process, its recorders made functions.
@@ -97,7 +106,7 @@ export function liveStub(stub, record) {
 	return Object.fromEntries(
 		Object.entries(stub).map(([name, value]) => [
 			name,
-			kindOf(value) === kindOf(recorder('')) ? record(value) : value
+			kindOf(value) === 'recorder' ? record(value) : value
 		])
 	);
 }
