@@ -64,7 +64,7 @@ function runningAutoHotkeyScripts() {
 		.filter(Boolean)
 		.map((line) => {
 			const [pid, command] = line.split('\t');
-			const match = /([^\\"\s]+\.ahk)/i.exec(command || '');
+			const match = command?.match(/([^\\"\s]+\.ahk)/i);
 			return `${pid} ${match ? match[1] : command}`;
 		});
 }
@@ -78,22 +78,28 @@ function runningAutoHotkeyScripts() {
  */
 function driverSourcesBefore(commits) {
 	const prefix = `${repoPaths.rel('ergoptia.windows')}/`;
-	const git = (...gitArgs) =>
-		spawnSync('git', gitArgs, { cwd: repoPaths.REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
-	const ordered = git('log', '--no-walk', '--reverse', '--format=%H', ...commits.split(','))
-		.stdout.split(/\r?\n/)
-		.filter(Boolean);
+	const git = (...gitArgs) => {
+		const answer = spawnSync('git', gitArgs, {
+			cwd: repoPaths.REPO_ROOT,
+			encoding: 'utf8',
+			maxBuffer: 1 << 28
+		});
+		// A cut answer can still read as status 0, and a source left out would boot with its fix.
+		if (answer.error || answer.status !== 0)
+			throw new Error(`git ${gitArgs.join(' ')} failed: ${answer.error?.message ?? answer.stderr}`);
+		return answer.stdout;
+	};
+	const lines = (text) => text.split(/\r?\n/).filter(Boolean);
 	const sources = {};
-	for (const commit of ordered) {
-		const names = git('diff-tree', '--no-commit-id', '--name-only', '-r', commit).stdout.split(
-			/\r?\n/
-		);
-		for (const name of names) {
+	for (const commit of lines(
+		git('log', '--no-walk', '--reverse', '--format=%H', ...commits.split(','))
+	)) {
+		const changes = lines(git('diff-tree', '--no-commit-id', '--name-status', '-r', commit));
+		for (const [state, name] of changes.map((line) => line.split('\t'))) {
 			if (!name.startsWith(prefix) || name.startsWith(prefix + 'tests/')) continue;
 			const key = name.slice(prefix.length);
 			if (key in sources) continue;
-			const before = git('show', `${commit}^:${name}`);
-			sources[key] = before.status === 0 ? before.stdout : null;
+			sources[key] = state === 'A' ? null : git('show', `${commit}^:${name}`);
 		}
 	}
 	if (Object.keys(sources).length === 0) throw new Error(`${commits} changed no driver source`);

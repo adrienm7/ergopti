@@ -79,6 +79,7 @@
 				"{tools.maintainer}/update-nixpkgs-pin.cjs",
 				"{tools}/social-preview/icons.cjs",
 				"{tools}/mutation/modules/svelte-site/trace.mjs",
+				"{tools}/mutation/modules/svelte-site/tree.mjs",
 				"{tools.maintainer}/windows-live-checks-config.cjs",
 				"{tools}/mutation/modules/editor.stryker.mjs",
 				"{tools}/mutation/node-hook.cjs",
@@ -88,6 +89,7 @@
 				"{tools}/social-preview/markup.cjs",
 				"{tools}/mutation/python-mutants.cjs",
 				"{tools}/site-seo/lib/statistics.js",
+				"{tools}/site-seo/lib/text.js",
 				"{tools}/mutation/modules/svelte-site/app/navigation.js",
 				"{tools}/mutation/modules/svelte-site/app/state.svelte.js",
 				"{tools}/mutation/modules/svelte-site/infrastructure.mjs",
@@ -108,6 +110,29 @@
 				"{tools}/social-preview/misfits.js",
 				"{tools}/social-preview/published.cjs",
 				"{tools}/mutation/process-tree.cjs",
+				"{tools}/mutation/ahk-batch.cjs",
+				"{tools}/mutation/digest.cjs",
+				"{tools}/mutation/memo.cjs",
+				"{tools}/mutation/ahk-child.cjs",
+				"{tools}/mutation/ahk-compose.cjs",
+				"{tools}/mutation/ahk-confirm.cjs",
+				"{tools}/mutation/ahk-coverage.cjs",
+				"{tools}/mutation/ahk-fitness.cjs",
+				"{tools}/mutation/ahk-includes.cjs",
+				"{tools}/mutation/ahk-judge.cjs",
+				"{tools}/mutation/ahk-kill-state.cjs",
+				"{tools}/mutation/ahk-lane.cjs",
+				"{tools}/mutation/ahk-once.cjs",
+				"{tools}/mutation/ahk-process.cjs",
+				"{tools}/mutation/ahk-recorder.cjs",
+				"{tools}/mutation/ahk-red.cjs",
+				"{tools}/mutation/ahk-runner.cjs",
+				"{tools}/mutation/ahk-steps.cjs",
+				"{tools}/mutation/ahk-syntax.cjs",
+				"{tools}/mutation/ahk-tree.cjs",
+				"{tools}/mutation/ahk-weave.cjs",
+				"{tools}/mutation/blind-sources.cjs",
+				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/shell-lane.cjs",
 				"{tools}/mutation/shell-mutants.cjs"
 			],
@@ -447,6 +472,158 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "when cut is exactly 0, matchAll finds no index below 0, so the loop breaks at once and named is unchanged, and tail.slice(0) leaves the tail as it is"
+		},
+		{
+			"file": "{tools}/mutation/mutants.cjs",
+			"source": "const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the search for the closing bracket starts on pcall or xpcall itself instead of on the bracket after it, and passes over a name without counting it: it ends on the same bracket, or finds none either way"
+		},
+		{
+			"file": "{tools}/mutation/python_server.py",
+			"source": "os._exit(1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "run_unit() reads only whether the status is zero, and nothing else waits for the fork of a test"
+		},
+		{
+			"file": "{tools}/mutation/python_server.py",
+			"source": "chunk = os.read(self.input, 65536)",
+			"original": "65536",
+			"replacement": "65537",
+			"occurrence": 1,
+			"reason": "the messages are cut at their line ends out of a buffer that joins every piece, so the size of a piece changes no message"
+		},
+		{
+			"file": "{tools}/mutation/run.cjs",
+			"source": "const sum = (states) => states.reduce((total, state) => total + (counts[state] || 0), 0);",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "every sum becomes its opposite: the share divides two of them, which gives the same share (a zero one becomes -0, printed and written as 0), and only an empty sum is zero"
+		},
+		{
+			"file": "{tools}/mutation/run.cjs",
+			"source": "coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined",
+			"original": "'node-coverage'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "the name only gives the file of the cache its own digest, and no configuration, whose name is its path, has an empty one: the coverage is only measured once more"
+		},
+		{
+			"file": "{tools}/mutation/run.cjs",
+			"source": "if (options.list) return 0;",
+			"original": "0",
+			"replacement": "undefined",
+			"occurrence": 1,
+			"reason": "main() hands its answer to process.exit(), which ends with status 0 for undefined as for 0 while nothing sets process.exitCode, and nothing here does"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 3,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "fs.readFileSync(repoPaths.abs('layouts.registry', 'index.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 4,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-list.cjs",
+			"source": "`{Blind}{SC00${(index + 2).toString(16).toUpperCase()}}`",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "the numbers written are 2 to 11, whose digits are the same in base 16 and in base 17"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-session.cjs",
+			"source": "return path.join(this.root, ...AppDirs.segments('logs.windows', 'windows'));",
+			"original": "'windows'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "segments() only uses the name through folderName(), which asks whether it is linux: every other name gives the same segments"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-session.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "writeFileSync falls back to UTF-8 when the encoding it is given is empty"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "JSON.parse(fs.readFileSync(repoPaths.abs('i18n', 'data', 'locales', 'en.json'), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "const text = fs.readFileSync(repoPaths.abs('ergoptia.shared', relative), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-steps.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-use.cjs",
+			"source": "fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which a regular expression reads through its toString(), UTF-8 as well, and the text is only searched for what the archive must not hold"
+		},
+		{
+			"file": "{tools.maintainer}/windows-live-checks-use.cjs",
+			"source": "const { vectors } = JSON.parse(fs.readFileSync(VECTORS, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
 		}
 	]
 }

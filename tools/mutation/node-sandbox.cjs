@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
 const { stopTree } = require('./process-tree.cjs');
-const { openFolders, removeTree } = require('./sandbox.cjs');
+const { openFolders, removeTree, temporaryFolder } = require('./sandbox.cjs');
 
 const MODULES = 'node_modules';
 const CACHE = '.cache';
@@ -137,11 +137,10 @@ class NodeSandbox {
 	/** The environment of a check: no credential, no network, its own folders. */
 	environment(extra) {
 		const inherited = Object.entries(process.env).filter(([name]) => INHERITED.test(name));
-		const folders = { HOME: this.home, USERPROFILE: this.home };
-		for (const name of ['TMPDIR', 'TMP', 'TEMP']) folders[name] = this.temporary;
+		const own = { HOME: this.home, USERPROFILE: this.home, ...temporaryFolder(this.temporary) };
 		return {
 			...Object.fromEntries(inherited),
-			...folders,
+			...own,
 			HTTP_PROXY: NO_NETWORK,
 			HTTPS_PROXY: NO_NETWORK,
 			NO_PROXY: 'localhost,127.0.0.1',
@@ -197,10 +196,10 @@ class NodeSandbox {
 			status = read();
 		}
 		// The packages folder alone is kept, not a file whose name starts like it.
-		const packages = [`!! ${MODULES}`, `!! ${MODULES}/`];
+		const packages = `!! ${MODULES}/`;
 		const changed = status.stdout
 			.split('\n')
-			.some((row) => row !== '' && !packages.includes(row) && !/^[MARCD] {2}/.test(row));
+			.some((row) => row !== '' && row !== packages && !/^[MARCD] {2}/.test(row));
 		if (changed) git(this.root, ['checkout-index', '-f', '-a']);
 		// Git status never lists an empty folder a check made: only clean removes it.
 		git(this.root, ['clean', '-ffdxq', '-e', MODULES]);

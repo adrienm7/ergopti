@@ -6,7 +6,9 @@
 			"mutate": ["{ergoptia.shared}/core/text/engine/[a-m]*.lua"],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/core/text/**/*.lua",
-				"{ergoptia.linux}/tests/unit/settings/test_json_unicode_round_trip.lua"
+				"{ergoptia.linux}/tests/unit/settings/test_json_unicode_round_trip.lua",
+				"{ergoptia.linux}/tests/unit/core/i18n/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/structure/test_layout_emulation_choice.lua"
 			]
 		},
 		{
@@ -14,7 +16,9 @@
 			"mutate": ["{ergoptia.shared}/core/text/engine/[a-m]*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/text/**/*.lua",
-				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/test_json_codec_decode_contract.lua"
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/test_json_codec_decode_contract.lua",
+				"{ergoptia.macos}/tests/unit/core/i18n/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_emulation_quick_picker.lua"
 			]
 		}
 	],

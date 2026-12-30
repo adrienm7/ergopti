@@ -11,7 +11,11 @@
 				"{ergoptia.linux}/tests/unit/core/ui/editors/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/lifecycle/test_xkb_rmlvo.lua",
 				"{hotstrings}/tests/linux/unit/engine/expander/test_game_chat_*.lua",
-				"{ergoptia.linux}/tests/unit/settings/scope/test_keyboard_layout_scope.lua"
+				"{ergoptia.linux}/tests/unit/settings/scope/test_keyboard_layout_scope.lua",
+				"{ergoptia.linux}/tests/unit/diagnostics/{engine,ui}/field_check/**/*.lua",
+				"{ergoptia.linux}/tests/unit/diagnostics/bench/test_layout_export_steps.lua",
+				"{ergoptia.linux}/tests/unit/hotstrings/engine/matcher/**/*.lua",
+				"{ergoptia.linux}/tests/unit/menu/test_word_expander_consumption_rows.lua"
 			]
 		},
 		{
@@ -24,7 +28,13 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/**/*.lua",
 				"!{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_karabiner_*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/about/test_quit_layout.lua",
-				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua"
+				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua",
+				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/**/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/input/synthetic_input/**/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/layers/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/hotstrings/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/engine/test_manifest_menu.lua",
+				"{hotstrings}/tests/macos/unit/engine/expander/game_mode/**/*.lua"
 			]
 		}
 	],
