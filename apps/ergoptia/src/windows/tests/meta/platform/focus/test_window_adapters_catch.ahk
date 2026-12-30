@@ -4,7 +4,7 @@
 ; MODULE: WMGetList/WIGetAll Bare-Try Meta Test (Pattern 3 sibling)
 ; DESCRIPTION:
 ; Regression guard for the documented "bare try with no catch" anti-pattern
-; (docs/memory's project-ahk-invariant-incomplete-application).
+; ({docs.memory}'s project-ahk-invariant-incomplete-application).
 ; GestureGetCyclableWindows (gestures/adapters/window_cycle.ahk) was correctly
 ; hardened (commit 7b701020d) with a per-window try/catch for the routine
 ; race where a window closes between WinGetList() and the next WinGet* call

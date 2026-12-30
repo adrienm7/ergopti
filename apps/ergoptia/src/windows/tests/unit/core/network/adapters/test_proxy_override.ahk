@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The vectors of common/tests/lua/core/network_proxy_override_contract.lua replayed on
 ; the Windows twin, and the route owners of the adapter under each choice. The real
-; workers through the fake network are tools/test/test-windows-proxy-override-e2e.cjs.
+; workers through the fake network are {tools.test}/test-windows-proxy-override-e2e.cjs.
 ; ==============================================================================
 
 ; Runs a body with one published value and always leaves the driver on automatic.

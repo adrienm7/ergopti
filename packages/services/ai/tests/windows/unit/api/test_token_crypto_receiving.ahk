@@ -4,7 +4,7 @@
 ; MODULE: Secret Storage Receiving Scenarios
 ; DESCRIPTION:
 ; The native receiving scenarios of the Windows crypto flow audit
-; (docs/audits/platform-parity/2026-11-04-flows/windows-crypto), on the real
+; ({docs.audits}/platform-parity/2026-11-04-flows/windows-crypto), on the real
 ; Windows primitives of the signed-in account, never a recording port:
 ; 1. an API token round-trips through the real DPAPI, and an independent
 ;    process (Windows PowerShell's ProtectedData) reads the same envelope;

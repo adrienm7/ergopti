@@ -12,7 +12,7 @@
 ; inside a Critical section shows up at its Critical(Previous) exit line.
 ;
 ; Usage (PowerShell, while the target runs):
-;   AutoHotkey64.exe /ErrorStdOut tools\diagnostics\ahk-line-sampler.ahk <seconds> <report> [window title]
+;   AutoHotkey64.exe /ErrorStdOut {tools}\diagnostics\ahk-line-sampler.ahk <seconds> <report> [window title]
 ; The window title defaults to "run_all.ahk".
 ; ==============================================================================
 

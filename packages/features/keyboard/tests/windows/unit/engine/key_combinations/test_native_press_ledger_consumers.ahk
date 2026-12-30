@@ -9,7 +9,7 @@
 ; joined" had no order at all: the catalogue decided. These tests give
 ; KS_IsHeld and the first-key choice a modeled ledger through the real port, on
 ; both AltGr families. The real DLL and hook are in test_native_abi.ahk and
-; tools/test/test-windows-native-hook-front.cjs.
+; {tools.test}/test-windows-native-hook-front.cjs.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

@@ -4,7 +4,7 @@
 ; MODULE: Notifier Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Notifier port contract defined in
-; apps/ergoptia/src/common/core/ports/Notifier.spec.js. Wraps Windows TrayTip
+; {ergoptia.shared}/core/ports/Notifier.spec.js. Wraps Windows TrayTip
 ; behind the canonical NotifierSend function so domain modules can surface
 ; system notifications without calling TrayTip directly. It is the driver's only
 ; TrayTip call (pinned by test_notifier_single_owner.ahk): a direct call showed
@@ -72,7 +72,7 @@ _NotifierKindToFlag(Kind) {
 NotifierSend(Message, Opts, DisplayFn := 0) {
 	global _NotifierDisplaySink, NOTIFIER_MUTE_FLAG
 	; A notice whose caller names no title shows the product name of the port
-	; contract, which apps/lab/docs/studio-glossary.md keeps the same in every
+	; contract, which {lab}/docs/studio-glossary.md keeps the same in every
 	; locale. "ErgoptiPlus" is the program file's name, never a label.
 	Title := Identifiers.App.DISPLAY_NAME
 	Level := "info"

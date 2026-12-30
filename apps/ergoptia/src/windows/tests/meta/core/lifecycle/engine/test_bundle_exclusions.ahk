@@ -4,7 +4,7 @@
 ; MODULE: Bundle Exclusion Invariants Test
 ; DESCRIPTION:
 ; Verifies that machine-specific runtime files are excluded from the static
-; bundle declared by tools/build/windows_bundle_manifest.json. Embedding these
+; bundle declared by {tools.build}/windows_bundle_manifest.json. Embedding these
 ; files would bake a developer-machine absolute path into every distributed EXE,
 ; causing the forwarding stub (personal_shortcuts.ahk) or the config-dir
 ; override (paths.toml) to point at a non-existent path on any other install.
@@ -18,7 +18,7 @@
 ; 2. paths.toml is excluded the same way. The file contains a machine-specific
 ;    ConfigDirPath override and lives under %LOCALAPPDATA%\<app folder>\ at runtime — a
 ;    development copy is always the developer's local path.
-; tools/test/test-windows-bundle-manifest.cjs proves on the resolved selection
+; {tools.test}/test-windows-bundle-manifest.cjs proves on the resolved selection
 ; that neither ships; this test keeps the declaration from being dropped.
 ; ==============================================================================
 

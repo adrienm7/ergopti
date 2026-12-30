@@ -7,7 +7,7 @@
 ; launcher, and writes whether the owner admitted the receipt the launcher wrote.
 ; A launcher field the owner does not list leaves the daemon never ready with no
 ; error at all: only this path, not a source comparison, shows the owner and the
-; launcher really agree (regression c378cbe402). tools/test/
+; launcher really agree (regression c378cbe402). {tools.test}/
 ; test-windows-proxy-relay-e2e.cjs builds the plan and reads the result.
 ;
 ; FEATURES & RATIONALE:

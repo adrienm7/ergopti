@@ -4,7 +4,7 @@
 ; MODULE: Developer Source Mode (Windows)
 ; DESCRIPTION:
 ; Answers whether this process is a developer run of a repository clone
-; (tools/dev/run-app/run-windows-dev.ps1, or Ergoptia.ahk double-clicked in a
+; ({tools}/dev/run-app/run-windows-dev.ps1, or Ergoptia.ahk double-clicked in a
 ; clone), and, in that run only, reloads the driver when a saved .ahk of the
 ; clone settles, as the macOS developer app reloads on a saved .lua.
 ;
@@ -34,7 +34,7 @@
 ;    A fast-forward that moved 651 files once reloaded on the first file that
 ;    settled, and the successor booted from a half-updated tree. The policy is
 ;    the macOS and Linux one (common/core/lifecycle/engine/reload/gate.lua),
-;    pinned by tools/test/test-reload-gate-single-source.cjs. The hold never
+;    pinned by {tools.test}/test-reload-gate-single-source.cjs. The hold never
 ;    expires: it is the safe side, and a stale index.lock is reported.
 ; 6. Same configuration: boot.ahk reads the installed build's paths.toml in a
 ;    developer run, not the clone's _generated copy, so the run sees the

@@ -4,7 +4,7 @@
 ; MODULE: Live Driver Harness
 ; DESCRIPTION:
 ; Serves commands to a REAL Ergoptia.ahk booted in an isolated profile by
-; tools/maintainer/windows-live-checks.cjs. The driver reaches ready, calls the
+; {tools.maintainer}/windows-live-checks.cjs. The driver reaches ready, calls the
 ; startup smoke's inspection hook (this file's LiveServe), and instead of
 ; exiting it keeps pumping messages while it executes one command at a time
 ; from a file the orchestrator writes. A command acts on the live process: it

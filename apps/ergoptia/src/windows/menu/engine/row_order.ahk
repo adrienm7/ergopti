@@ -6,7 +6,7 @@
 ; The Windows reader of the display-order rules of the menus, the same answers as
 ; common/menu/engine/row_order.lua from the generated projection of
 ; common/menu/data/row_order.json. No Windows file spells an order of its own
-; (tools/test/test-menu-row-order-single-source.cjs).
+; ({tools.test}/test-menu-row-order-single-source.cjs).
 ;
 ; FEATURES & RATIONALE:
 ; 1. An unknown rule throws: a typo must not silently sort nothing.

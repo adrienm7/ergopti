@@ -22,7 +22,7 @@
 ; builders is held to the row its id names.
 ;
 ; The macOS half lives in macos/tests/meta/test_menu_top_level_drift_gate.lua,
-; and tools/test/test-menu-top-level-parity.cjs holds the three builder tables
+; and {tools.test}/test-menu-top-level-parity.cjs holds the three builder tables
 ; to the same projection.
 ; ==============================================================================
 

@@ -8,7 +8,7 @@
 ; ``modules/llm/api_common.lua`` — same surface (get_diversity_temperature,
 ; get_retry_policy, insert_prediction,
 ; new_dedup_stats), same algorithm, and the same numeric tunables (loaded
-; from ``apps/ergoptia/src/common/ai/data/inference.json``).
+; from ``{ai}/data/inference.json``).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Single source of truth for inference tunables: change a knob in

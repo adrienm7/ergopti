@@ -7,13 +7,13 @@
 ; loads the cross-driver frontend at common/ui/hotstring_editor/ — the SAME
 ; HTML/JS/CSS the macOS driver uses. It is the only editor: when WebView2
 ; cannot open, OpenPersonalEditor refuses with the WebView2-required message
-; (maintainer decision 2026-11-11, docs/memory/maintainer-decisions.md).
+; (maintainer decision 2026-11-11, {docs.memory}/maintainer-decisions.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Shared UX: one editor frontend for both drivers — fixing a wording or a
 ;    behaviour there updates Windows and macOS at once. The bridge mirrors the
 ;    proven onboarding WebView2 host (infra/webview_utils + vendor/WebView2), and
-;    carries the same four hard-won gotcha fixes (see docs/memory
+;    carries the same four hard-won gotcha fixes (see {docs.memory}
 ;    project-webview2-bridge-gotchas): show-before-create, virtual-host origin,
 ;    stored WebMessageReceived subscription, and fire-and-forget ExecuteScript.
 ; 2. Reuses the shared I/O: ReadPersonalToml / WritePersonalToml /
@@ -34,7 +34,7 @@
 ; Virtual host mapped to the common tree so the editor loads from a stable
 ; origin (https://<host>/…) instead of an opaque file:// origin — file:// pages
 ; are unique security origins and the chrome.webview JS->AHK channel does not
-; reliably deliver from them (see docs/memory project-webview2-bridge-gotchas).
+; reliably deliver from them (see {docs.memory} project-webview2-bridge-gotchas).
 ; One host covers the frontend (ui/hotstring_editor/), the shared i18n.js
 ; (ui/i18n.js) and the locale JSON (core/i18n/data/locales/).
 global HSED_VHOST := "ergopti.hotstrings"   ; -> _SharedDir

@@ -6,7 +6,7 @@
 ; PAR-74 moves config keys to the generated constants. A test pinning a key in
 ; driver source must then keep failing when the key changes, so the framework's
 ; source helpers read each constant as the literal it stands for. These vectors
-; are the Node twin's (tools/test/test-config-key-tokens.cjs).
+; are the Node twin's ({tools.test}/test-config-key-tokens.cjs).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

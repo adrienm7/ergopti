@@ -454,7 +454,7 @@ I18nLookup(Key) {
 ; Resolve a candidate key from the active catalogue alone, silently: the Windows
 ; form of the shared locale core's has() (common/core/i18n/engine/core.lua).
 ; Every shipped catalogue carries exactly en.json's key set and no blank value
-; (tools/test/test-locale-catalogue-complete.cjs), so a key the loaded active
+; ({tools.test}/test-locale-catalogue-complete.cjs), so a key the loaded active
 ; catalogue lacks is absent from the fallbacks too. Probing through I18nLookup
 ; made the first candidate miss of a boot load a whole fallback catalogue: the
 ; manifest label resolver tries menu.layout.ergopti_base before the folded
@@ -480,7 +480,7 @@ I18nProbe(Key) {
 ; drivers have the same rule in common/core/i18n/engine/label_value.lua.
 ; A lookup answering with the key itself has no catalogue behind it: the row
 ; keeps its value, and t() already reported the raw key. All 21 locales hold the
-; key (tools/test/test-french-punctuation.cjs).
+; key ({tools.test}/test-french-punctuation.cjs).
 ; @param Label {String} The translated label.
 ; @param Value {String|Number} The displayed value.
 ; @param Translate {Func} The lookup, when a caller injects one; t by default.

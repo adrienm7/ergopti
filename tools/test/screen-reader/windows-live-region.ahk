@@ -7,7 +7,7 @@
 ; preview (platform/system/accessibility.ahk, A11ySystem_Announce) the way
 ; the preview bubble does: a window that never takes the focus shows the
 ; preview, then becomes a polite live region named by the text. Run by
-; tools/test/screen-reader/run.cjs while NVDA listens, which asserts that
+; {tools.test}/screen-reader/run.cjs while NVDA listens, which asserts that
 ; NVDA said the text. Also refuses a run where Windows does not report the
 ; screen reader as running (SPI_GETSCREENREADER), since the driver announces
 ; nothing then.

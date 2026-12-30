@@ -7,7 +7,7 @@
 ; boot, an AI request) took longer than its budget of the [budgets] section of
 ; common/core/timing/data/constants.toml: the AutoHotkey port of
 ; common/core/logger/engine/perf_budget.lua, with the same line, so one search and
-; tools/dev/field-report/field-log-analyse.py read every OS's overruns alike.
+; {tools}/dev/field-report/field-log-analyse.py read every OS's overruns alike.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The caller reads the budget at the call site (TimingsGet("budgets", key)),

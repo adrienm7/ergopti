@@ -76,7 +76,7 @@ global _CLW_ResetDone  := false
 ; Virtual host mapped to _SharedDir so the document and its relative assets
 ; and the locale fetch resolve over https:// -- file:// is an opaque origin
 ; and the chrome.webview JS->AHK channel does not reliably deliver from it
-; (see docs/memory project-webview2-bridge-gotchas).
+; (see {docs.memory} project-webview2-bridge-gotchas).
 global CHANGELOG_VHOST := "ergopti.changelog"   ; -> _SharedDir
 ; COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_ALLOW.
 global CHANGELOG_HOST_ACCESS_ALLOW := 1
@@ -85,7 +85,7 @@ global CHANGELOG_HOST_ACCESS_ALLOW := 1
 ; github.com, which corporate proxies usually leave reachable when they block
 ; or throttle api.github.com. Mirrors release_sources in
 ; common/updater/data/defaults.json (pinned by
-; tools/test/test-changelog-network-resilience.cjs).
+; {tools.test}/test-changelog-network-resilience.cjs).
 global CHANGELOG_API_URL_TEMPLATE  := "https://" . Identifiers.Hosts.GITHUB_API . "/repos/{owner}/{repo}/releases?per_page=20"
 global CHANGELOG_FEED_URL_TEMPLATE := "https://" . Identifiers.Hosts.GITHUB . "/{owner}/{repo}/releases.atom"
 global CHANGELOG_SOURCE_TIMEOUT_MS := 15000
@@ -177,7 +177,7 @@ _CLW_BuildWindow(Channel, Request) {
 
 	; Full-window placeholder that WebView2.Fill() will cover.
 	; Geometry mirrors common/ui/apps.manifest.json (changelog 860x620, SSoT);
-	; pinned by tools/test/test-webview-geometry-single-source.cjs.
+	; pinned by {tools.test}/test-webview-geometry-single-source.cjs.
 	Placeholder := g.Add("Text", "x0 y0 w860 h620", "")
 
 	g.OnEvent("Close",  _CLW_OnClose)

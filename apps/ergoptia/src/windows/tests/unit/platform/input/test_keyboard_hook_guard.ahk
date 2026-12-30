@@ -12,7 +12,7 @@
 ; The stall watchdog is the alarm for a main thread held past LowLevelHooksTimeout
 ; (a #HotIf criterion is outside [HotPath]): a late tick reports the hold with its
 ; culprit and makes a reinstall due at the first idle moment.
-; The Node twin tools/test/test-keyboard-hook-guard-contract.cjs pins the
+; The Node twin {tools.test}/test-keyboard-hook-guard-contract.cjs pins the
 ; registry keys and the wiring where AutoHotkey does not run.
 ; ==============================================================================
 

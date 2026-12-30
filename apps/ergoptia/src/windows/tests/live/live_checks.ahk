@@ -81,7 +81,7 @@ LiveCmdClickRepeat(Args) {
 /**
  * Clicks the Reload row, waits until its successor is launched and the driver
  * is still waiting for it to close, then sends the local reload command's own
- * request (token, file and registered window message, as tools/control does)
+ * request (token, file and registered window message, as {tools}/control does)
  * into that window. Returns the result record the driver published.
  */
 LiveCmdReloadRequestDuringReload(Args) {

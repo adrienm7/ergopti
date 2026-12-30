@@ -4,7 +4,7 @@
 ; MODULE: Hotkey Registrar Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AutoHotkey implementation of the HotkeyRegistrar port contract defined in
-; apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js. Wraps the
+; {ergoptia.shared}/core/ports/HotkeyRegistrar.spec.js. Wraps the
 ; built-in Hotkey() so that "register a system-wide chord" is one call the caller
 ; can make without knowing that AutoHotkey wants "^+s" rather than a modifier list
 ; and a key, and without knowing that AutoHotkey hands back no object at all.

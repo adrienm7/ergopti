@@ -111,8 +111,8 @@ _AOPR_IsUiSource(Path) {
 	return InStr("\" . Relative, "\ui\") > 0
 }
 
-; The structure plan's platform domains (tools/audit/structure/rules.cjs
-; PLATFORM_DOMAINS, held equal by tools/test/test-ahk-os-purity-platform.cjs):
+; The structure plan's platform domains ({tools}/audit/structure/rules.cjs
+; PLATFORM_DOMAINS, held equal by {tools.test}/test-ahk-os-purity-platform.cjs):
 ; platform\<domain>\ is the home of a driver's OS bindings and has no adapters\
 ; role folder, so its files are the isolation layer as adapters\ is (decided by
 ; the coordinator on 2026-11-14, to review by the maintainer). Today's

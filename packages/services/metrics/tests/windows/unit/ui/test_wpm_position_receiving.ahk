@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Widget Position Receiving Scenario
 ; DESCRIPTION:
-; The native receiving scenario of WCF-001 (docs/audits/platform-parity/
+; The native receiving scenario of WCF-001 ({docs.audits}/platform-parity/
 ; 2026-11-04-flows/windows-config): the widget position goes to the real
 ; Registry, under a private key of this run instead of the user's
 ; HKCU\Software\Ergopti\Storage, and the next boot's loader reads it back.

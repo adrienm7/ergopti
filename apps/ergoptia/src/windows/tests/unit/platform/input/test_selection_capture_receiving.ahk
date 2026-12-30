@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Selection Capture Receiving Scenarios
 ; DESCRIPTION:
-; The native receiving scenario of WCP-001 (docs/audits/platform-parity/
+; The native receiving scenario of WCP-001 ({docs.audits}/platform-parity/
 ; 2026-11-04-flows/windows-clipboard): a selection transform starts on one real
 ; window, the real foreground changes to another one while the real clipboard
 ; snapshot is taken, and the capture must refuse before it clears the real

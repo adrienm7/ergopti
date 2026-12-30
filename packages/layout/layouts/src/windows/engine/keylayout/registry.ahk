@@ -41,8 +41,8 @@
 ; ============================
 
 ; A registry id is also a file name: a lowercase letter, then lowercase letters,
-; digits and underscores, the rule tools/build/build-layouts-index.cjs enforces
-; on the registry folder (tools/test/test-layouts-defaults-single-source.cjs
+; digits and underscores, the rule {tools.build}/build-layouts-index.cjs enforces
+; on the registry folder ({tools.test}/test-layouts-defaults-single-source.cjs
 ; pins this copy to it).
 global LAYOUT_REGISTRY_ID_PATTERN := "^[a-z][a-z0-9_]*$"
 
@@ -109,7 +109,7 @@ LayoutRegistry_Settings() {
 /**
  * The [composer] table of common/layouts/data/defaults.json: the reserved
  * id the per-layer composer's layout is installed under, the folder that keeps
- * the user's composition and its bounds (packages/layout/editor/docs/layout-composer.md).
+ * the user's composition and its bounds ({editor}/docs/layout-composer.md).
  * @returns {Map}
  */
 LayoutRegistry_Composer() {
@@ -202,7 +202,7 @@ LayoutRegistry_ComposerDir(ConfigDir) {
 /**
  * Registry folder shipped with the driver: the repository folder in a source
  * checkout, and its copy under the same path in the extracted bundle of the
- * compiled driver (tools/build/build_static_bundle.py). _StaticDir is the
+ * compiled driver ({tools.build}/build_static_bundle.py). _StaticDir is the
  * "static" folder of either tree, so the folder resolves from its parent.
  * @returns {string} Folder path with a trailing backslash.
  */

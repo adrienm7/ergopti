@@ -4,7 +4,7 @@
 ; MODULE: Expander Domain Contract Tests (AutoHotkey)
 ; DESCRIPTION:
 ; AHK translation of the contractTestVectors() scenarios defined in
-; apps/ergoptia/src/common/core/text/data/domain/Expander.spec.js. Every vector
+; {ergoptia.shared}/core/text/data/domain/Expander.spec.js. Every vector
 ; exercises the same logical assertion as the JS spec so the AHK engine
 ; and the Hammerspoon engine are held to an identical standard.
 ;

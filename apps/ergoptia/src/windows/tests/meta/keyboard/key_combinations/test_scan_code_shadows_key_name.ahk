@@ -25,7 +25,7 @@
 ; legal. #InputLevel, #HotIf and #UseHook carry across #Include, so each static
 ; label's context comes from walking the include graph of the driver's root
 ; scripts in parse order; a literal Hotkey() call counts as a hook hotkey.
-; tools/test/test-hardening-c-ahk-scan-code-precedence.cjs runs the same scan
+; {tools.test}/test-hardening-c-ahk-scan-code-precedence.cjs runs the same scan
 ; on every OS, before the Windows lane.
 ; ==============================================================================
 

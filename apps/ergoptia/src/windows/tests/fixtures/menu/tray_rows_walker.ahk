@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tray Rows Walker
 ; DESCRIPTION:
-; Appended to a startup wrapper by tools/test/test-ahk-tray-rows-read-as-text.cjs.
+; Appended to a startup wrapper by {tools.test}/test-ahk-tray-rows-read-as-text.cjs.
 ; At ready it walks the tray the real boot published, native menu by native
 ; menu, and writes every caption with its parent trail, for the Node side to
 ; judge. It reads what Windows would paint, not the rows handed to the renderer.

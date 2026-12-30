@@ -20,7 +20,7 @@
 ;    updater shares and the action catalogue (ai/catalogue.ahk) are included
 ;    by the entry or their callers before this file. The prompt editor opens
 ;    from the IA menu only, so it loads with it.
-;    tools/test/test-ahk-ai-runtime-boundary.cjs ratchets the references from
+;    {tools.test}/test-ahk-ai-runtime-boundary.cjs ratchets the references from
 ;    the rest of the driver into this graph.
 ; ==============================================================================
 

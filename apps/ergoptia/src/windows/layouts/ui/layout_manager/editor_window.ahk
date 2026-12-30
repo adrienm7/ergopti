@@ -52,7 +52,7 @@
 ; ====================================
 
 ; The only actions the page may send (the page declares the same list;
-; tools/test/test-layout-manager-page.cjs pins both).
+; {tools.test}/test-layout-manager-page.cjs pins both).
 ; The last complete Ergopti Studio projection: Map("stamp", "json"), or 0.
 global _LayEdWin_StudioCache := 0
 
@@ -793,7 +793,7 @@ _LayEdWin_StudioMaxSections() {
 /**
  * Answers « Typed with the Ergopti+ shortcuts »: which of the catalogue's
  * sections the page sent are enabled, and the user's personal hotstrings, end
- * characters and cascade bound (packages/analysis/analyzer/docs/layout-analysis.md), as the macOS
+ * characters and cascade bound ({analyzer}/docs/layout-analysis.md), as the macOS
  * and Linux hosts do (common/hotstrings/engine/studio_hotstrings.lua).
  * @param {Map} Payload - { request, sections: catalogue section ids }.
  * @param {Map} Deps - "push" and optionally "read_hotstrings" (Sections) -> Map,

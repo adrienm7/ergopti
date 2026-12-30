@@ -39,7 +39,7 @@
 ; ===============================
 ; ===============================
 
-; Point the cache at the real shared hotstrings tree (apps/ergoptia/src/common)
+; Point the cache at the real shared hotstrings tree ({ergoptia.shared})
 ; resolved relative to the tests directory, so the build reads the genuine TOMLs.
 _HsCacheTestSharedDir() {
 	SplitPath(A_ScriptDir, , &WindowsDir)   ; ...\windows

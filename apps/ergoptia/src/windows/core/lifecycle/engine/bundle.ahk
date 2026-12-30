@@ -45,7 +45,7 @@
 ; ===== 1.1) Constants & Globals ====
 ; ===================================
 
-; Stamped at build time by tools/build_static_bundle.py (see CI workflow):
+; Stamped at build time by {tools}/build_static_bundle.py (see CI workflow):
 ; the literal string "__BUNDLE_VERSION__" below is rewritten before Ahk2Exe
 ; runs so the compiled exe ships with a stable identifier. In dev mode the
 ; placeholder stays as-is and we treat it as ``dev`` to disable any skip.
@@ -63,7 +63,7 @@ global BUNDLE_VERSION := "__BUNDLE_VERSION__"
 global BUNDLE_COMMIT := "__BUNDLE_COMMIT__"
 
 ; Year, in Paris time, of that commit, stamped by the CI step « Stamp
-; BUNDLE_BUILD_YEAR » (tools/lib/product/app-metadata.cjs build-year). The Ahk2Exe
+; BUNDLE_BUILD_YEAR » ({tools.lib}/product/app-metadata.cjs build-year). The Ahk2Exe
 ; directive after it hands it to _generated/exe_version_info.ahk, where the
 ; exe's copyright notice ends at it; an unstamped build names the first year.
 global BUNDLE_BUILD_YEAR := "__BUNDLE_BUILD_YEAR__"

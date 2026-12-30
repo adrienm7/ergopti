@@ -24,7 +24,7 @@
 ; The high-contrast variant runs the same checks with the theme colours the
 ; production style mapping assigns. A dimmed row (an alternate that will not
 ; fire) is measured too: its chip is deliberately faint, so its contrast is
-; reported, not asserted (docs/audits/accessibility). Captures are saved as
+; reported, not asserted ({docs.audits}/accessibility). Captures are saved as
 ; BMP when ERGOPTI_A11Y_SHOTS names a folder (tests/support/pixel_probe.ahk).
 ;
 ; ROOT CAUSE ENCODED: the chip grey (glyph_badge_white 0.667) gave the glyph

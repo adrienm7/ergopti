@@ -13,7 +13,7 @@
 ; three more places, one of them a PowerShell string. Moving the logs meant
 ; finding every copy. LoggerLogsDir() and LoggerCrashReportsDir() are now the
 ; only resolvers; the log file-name prefixes are guarded separately by
-; tools/test/test-log-file-names-single-source.cjs.
+; {tools.test}/test-log-file-names-single-source.cjs.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

@@ -142,7 +142,7 @@ initMenu(PublishAuthorizeFn := 0, GlobalsOnly := false, PrebuiltLlm := unset) {
 
 ; One builder per top-level id; each stages its own row. WHERE the row lands is
 ; decided by _MI_StageTopLevel from the manifest, never by this table's order.
-; The drift gate and tools/test/test-menu-top-level-parity.cjs hold these keys
+; The drift gate and {tools.test}/test-menu-top-level-parity.cjs hold these keys
 ; to the ids the manifest declares for this platform, in both directions.
 _MI_TopLevelBuilders() {
 	return Map(

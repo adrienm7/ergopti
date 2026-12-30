@@ -4,7 +4,7 @@
 ; MODULE: Logger Contract Tests
 ; DESCRIPTION:
 ; Validates the AHK Logger against the cross-driver test vectors defined in
-; apps/ergoptia/src/common/core/logger/data/test_vectors.json. Every vector describes an
+; {ergoptia.shared}/core/logger/data/test_vectors.json. Every vector describes an
 ; expected formatted log line; these tests assert that the AHK Logger produces
 ; exactly that output for each variant/module/message combination.
 ;

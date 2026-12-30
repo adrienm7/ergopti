@@ -10,7 +10,7 @@
 ; sink learned to read IsPrivate during the personal-info work; this one was
 ; never touched, because it was never on the list. It was found by DERIVING the
 ; sink list from the source instead of recalling it, which is also why
-; tools/test/test-personal-info-log-sinks-are-judged.cjs now exists.
+; {tools.test}/test-personal-info-log-sinks-are-judged.cjs now exists.
 ;
 ; ROOT CAUSE ENCODED: withholding must be WHOLE. Redacting the trigger and
 ; keeping the replacement leaves the IBAN in the row one column to the right,

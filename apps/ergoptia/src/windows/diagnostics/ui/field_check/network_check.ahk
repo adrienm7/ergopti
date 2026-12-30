@@ -46,7 +46,7 @@ global NETWORK_CHECK_TAG := "NetworkCheck"
 global NETWORK_CHECK_ID := "network"
 
 ; Step identities in report order. Pinned against the Lua definition by
-; tools/test/test-network-field-check-parity.cjs.
+; {tools.test}/test-network-field-check-parity.cjs.
 global NETWORK_CHECK_STEPS := ["proxy_settings", "pac_download", "pac_script", "route_lookup", "tls", "transfer", "digest"]
 
 ; Budgets in milliseconds.

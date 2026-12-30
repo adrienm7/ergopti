@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The real http_client and its real managed worker against the local fake Agent
 ; API: sends the body remote_formats.ahk writes, reads the answer the way the
-; driver does, lists the models, and writes what came back. tools/test/
+; driver does, lists the models, and writes what came back. {tools.test}/
 ; test-perplexity-agent-e2e.cjs builds the plan and starts the fake. The logger is
 ; not included: its file sink would write the maintainer's logs.
 ; ==============================================================================

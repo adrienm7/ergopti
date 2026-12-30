@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Personal TOML Template Entries (Windows)
 ; DESCRIPTION:
-; The shared personal editor can write `template = true` (docs/design/
+; The shared personal editor can write `template = true` ({docs}/design/
 ; hotstring-templates.md). This pins both halves: the personal TOML reader,
 ; writer and editor bridge keep the flag byte for byte on a round trip, and the
 ; loader admits a valid template (compiled once) and refuses a broken one with

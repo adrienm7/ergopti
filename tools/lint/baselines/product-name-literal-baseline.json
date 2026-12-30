@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 1689,
-		"total": 7868,
-		"app": 7303,
+		"files": 1668,
+		"total": 7821,
+		"app": 7256,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -156,9 +156,6 @@
 		},
 		"apps/ergoptia/src/common/settings/data/config_schema/tap_hold.schema.json": {
 			"app": 1
-		},
-		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"app": 4
 		},
 		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
 			"app": 218
@@ -1822,20 +1819,11 @@
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/core/events/timer_scheduler.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/core/fs/adapters/file_system.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/app_state.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/boot.ahk": {
-			"app": 4
+			"app": 3
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk": {
 			"app": 2
@@ -1859,9 +1847,6 @@
 			"app": 5
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/http_client.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/core/network/adapters/info.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/program_providers.ahk": {
@@ -1876,14 +1861,11 @@
 		"apps/ergoptia/src/windows/core/text/engine/toml/loader.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/core/ui/adapters/graphics_renderer.ahk": {
+		"apps/ergoptia/src/windows/core/ui/adapters/tooltip_renderer.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/core/ui/adapters/tooltip_renderer.ahk": {
-			"app": 2
-		},
 		"apps/ergoptia/src/windows/core/ui/engine/style.ahk": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/editors.ahk": {
 			"app": 1
@@ -1939,12 +1921,6 @@
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/menu/engine/manifest.ahk": {
-			"app": 2
-		},
-		"apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/menu/ui/builder/actions.ahk": {
 			"app": 3
 		},
@@ -1967,23 +1943,11 @@
 		"apps/ergoptia/src/windows/onboarding/ui/init.ahk": {
 			"app": 2
 		},
-		"apps/ergoptia/src/windows/platform/focus/window_info.ahk": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/platform/focus/window_manager.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/input/hook_dispatcher.ahk": {
 			"app": 4
-		},
-		"apps/ergoptia/src/windows/platform/input/hotkey_registrar.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/input/keyboard_hook.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
 			"app": 1
@@ -2004,7 +1968,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
-			"app": 3
+			"app": 2
 		},
 		"apps/ergoptia/src/windows/settings/engine/io.ahk": {
 			"app": 2
@@ -2252,9 +2216,6 @@
 		"apps/ergoptia/src/windows/tests/meta/platform/system/test_notifier_single_owner.ahk": {
 			"app": 3
 		},
-		"apps/ergoptia/src/windows/tests/meta/platform/system/test_port_adapter_coverage.ahk": {
-			"app": 8
-		},
 		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_full_save_generation_guard.ahk": {
 			"app": 1
 		},
@@ -2266,9 +2227,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/meta/shortcuts/adapters/test_uia_selection_background_poll.ahk": {
 			"app": 2
-		},
-		"apps/ergoptia/src/windows/tests/meta/shortcuts/engine/test_wrap_symbols_catalogue.ahk": {
-			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/meta/suite/os_purity_ledger.txt": {
 			"app": 3
@@ -2316,7 +2274,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/test_stubs.ahk": {
-			"app": 10
+			"app": 9
 		},
 		"apps/ergoptia/src/windows/tests/unit/ai/menu/test_persistence.ahk": {
 			"app": 1
@@ -2343,7 +2301,7 @@
 			"app": 15
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/logger/test_contract.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/logger/test_daily_rotation.ahk": {
 			"app": 8
@@ -2377,9 +2335,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/timing/test_reload_timing.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/ui/tooltip/test_tint_contract.ahk": {
-			"app": 3
 		},
 		"apps/ergoptia/src/windows/tests/unit/core/ui/windows/test_error_dialog.ahk": {
 			"app": 3
@@ -2467,9 +2422,6 @@
 			"app": 40
 		},
 		"apps/ergoptia/src/windows/tests/unit/tray/test_menu_font.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tray/state_tip.ahk": {
@@ -2664,9 +2616,6 @@
 		"packages/features/actions/src/macos/engine/system_actions.lua": {
 			"app": 2
 		},
-		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
-			"app": 1
-		},
 		"packages/features/actions/src/windows/engine/actions.ahk": {
 			"lab": 1
 		},
@@ -2774,18 +2723,12 @@
 			"app": 10
 		},
 		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_cache.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_ergopti_extension_hotstrings.ahk": {
 			"app": 3
 		},
 		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_packs.ahk": {
-			"app": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk": {
-			"app": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_registry.ahk": {
 			"app": 1
 		},
 		"packages/features/hotstrings/tests/windows/unit/engine/expander/test_ergopti_keylayout_tables.ahk": {
@@ -2864,7 +2807,7 @@
 			"app": 1
 		},
 		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
-			"app": 2
+			"app": 1
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/config/test_config.lua": {
 			"app": 1
@@ -3261,16 +3204,16 @@
 			"app": 2
 		},
 		"packages/services/ai/src/windows/engine/api/common.ahk": {
-			"app": 8
+			"app": 7
 		},
 		"packages/services/ai/src/windows/engine/bridge.ahk": {
 			"app": 1
 		},
 		"packages/services/ai/src/windows/engine/defaults.ahk": {
-			"app": 3
+			"app": 2
 		},
 		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
-			"app": 3
+			"app": 2
 		},
 		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"app": 1
@@ -3435,14 +3378,8 @@
 			"app": 1,
 			"lab": 3
 		},
-		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
-			"app": 1
-		},
 		"packages/services/metrics/src/windows/engine/reader/ngrams.ahk": {
 			"lab": 15
-		},
-		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
-			"app": 1
 		},
 		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
 			"lab": 2

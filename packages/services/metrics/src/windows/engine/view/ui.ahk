@@ -68,7 +68,7 @@ class KLUI {
 
 KLUI_ResolveAssetUrl(which, metrics_dir) {
 		global _SharedDir
-		; The shared UI assets live under apps/ergoptia/src/common/. _SharedDir
+		; The shared UI assets live under {ergoptia.shared}/. _SharedDir
 		; (compiled), so the same offset works in both modes.
 		; Only the asset folder has a metrics_ prefix; the worker key stays canonical.
 		base := _SharedDir . "\ui\metrics_" . which . "\index.html"

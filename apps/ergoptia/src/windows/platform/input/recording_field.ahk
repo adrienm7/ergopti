@@ -7,7 +7,7 @@
 ; emulation and the hotstrings stay on in them. The one exception is a field
 ; that records a trigger, a key or a shortcut (the hotstring editor's trigger
 ; field): while it has the focus it receives the raw keys (maintainer decision
-; of 2026-11-25, docs/memory/maintainer-decisions.md).
+; of 2026-11-25, {docs.memory}/maintainer-decisions.md).
 ;
 ; FEATURES & RATIONALE:
 ; 1. One claim per field: each recording field holds and releases its own

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; A separate, hook-free AutoHotkey process that types into whatever window has
 ; the keyboard focus, for the live checks that need real keystrokes from
-; outside the driver under test (tools/maintainer/windows-live-checks.cjs).
+; outside the driver under test ({tools.maintainer}/windows-live-checks.cjs).
 ; Input sent by another process reaches the driver's hotkeys and InputHooks the
 ; way a person's does, which input the driver sends to itself does not.
 ;

@@ -10,7 +10,7 @@
 ; every binding for one OS. Nothing is generated or compiled: the driver reads
 ; the same data files the macOS and Linux drivers read through
 ; common/layouts/engine/layers/layers.lua, and common/tests/corpus/keymap_layers/
-; vectors.json holds all three loaders (and tools/lib/layouts/keymap-layers.cjs) to one
+; vectors.json holds all three loaders (and {tools.lib}/layouts/keymap-layers.cjs) to one
 ; answer.
 ;
 ; FEATURES & RATIONALE:

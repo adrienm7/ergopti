@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 549,
-		"total": 1538,
-		"slash": 1380,
-		"rooted": 34,
+		"files": 402,
+		"total": 1343,
+		"slash": 1194,
+		"rooted": 25,
 		"hop": 94,
 		"piecewise": 28,
 		"backslash": 2
@@ -96,9 +96,6 @@
 		},
 		"apps/ergoptia/src/common/settings/data/config_schema/migrations.toml": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
-			"slash": 4
 		},
 		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
 			"slash": 318
@@ -455,131 +452,11 @@
 		"apps/ergoptia/src/macos/tests/support/keystats/rollover_marker_campaign.py": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/Ergoptia.ahk": {
-			"slash": 4
-		},
-		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/events/timer_scheduler.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/fs/adapters/file_system.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/lifecycle/engine/boot.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/logger/engine/perf_budget.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/network/adapters/http_client.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/network/adapters/info.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/text/engine/toml/helpers.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/text/engine/toml/loader.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/timing/engine/reload_timing.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/ui/adapters/graphics_renderer.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/ui/adapters/tooltip_renderer.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/style.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/core/ui/ui/tooltip/helpers.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/data/field_todo_coverage.json": {
 			"slash": 4
-		},
-		"apps/ergoptia/src/windows/diagnostics/engine/field_run/field_run.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/diagnostics/engine/log_export.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/menu/engine/manifest.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/menu/engine/manifest_descriptions.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/menu/engine/row_order.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/menu/ui/builder/menu_init.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/focus/window_info.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/focus/window_manager.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/platform/input/hotkey_registrar.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/input/keyboard_hook.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/platform/input/keyboard_hook_guard.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/input/recording_field.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
 			"slash": 2
@@ -629,141 +506,8 @@
 		"apps/ergoptia/src/windows/platform/script_native/script_assemblies/ergopti_winhttp_transport.cs": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/platform/system/vision/screen_vision.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/tests/fixtures/menu/tray_rows_walker.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/live_checks.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/live_harness.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/managed_relay_owner.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/perplexity_agent_owner.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/proxy_override_owner.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/live/typist.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/ai/servers/test_ollama_webview_msgsub_retained.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_bundle_exclusions.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/tests/meta/core/logger/test_logs_dir_single_resolver.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/diagnostics/adapters/test_deferred_crash_report_catch.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/gestures/test_alt_tab_monitor_catch.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/gestures/test_get_cyclable_windows_catch.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/hotstrings/engine/engine/test_expansion_burst_atomic.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/keyboard/key_combinations/test_scan_code_shadows_key_name.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/keyboard/tap_hold/test_fire_action_suspend_guard.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/menu/test_top_level_drift_gate.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/metrics/ui/test_wpm_mousewatch_suspend_guard.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/platform/focus/test_window_adapters_catch.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/platform/system/test_notifier_single_owner.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/platform/system/test_port_adapter_coverage.ahk": {
-			"rooted": 8,
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/shortcuts/engine/test_wrap_symbols_catalogue.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/suite/test_ahk_os_purity_ratchet.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/tests/meta/suite/test_driver_source_constants.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/support/receiving_profile.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/tests/test_framework.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/test_stubs.ahk": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_runtime_launch.ps1": {
 			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_dev_source.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_runtime_contract_version.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/logger/test_contract.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/network/adapters/test_proxy_override.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/timing/test_reload_timing.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/ui/tooltip/test_first_display_budget.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/ui/tooltip/test_preview_bubble_pixels.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/core/ui/tooltip/test_tint_contract.ahk": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/windows/tests/unit/platform/input/test_keyboard_hook_guard.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/platform/input/test_selection_capture_receiving.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_common_autocorrection_migration.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tests/unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
-			"slash": 3
 		},
 		"apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1": {
 			"slash": 1
@@ -888,12 +632,6 @@
 		"packages/analysis/optimizer/src/common/optimizer_core.js": {
 			"slash": 2
 		},
-		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
-			"slash": 2
-		},
-		"packages/features/actions/src/windows/engine/actions.ahk": {
-			"slash": 1
-		},
 		"packages/features/apps/catalog/common/app_cloner/families.json": {
 			"slash": 1
 		},
@@ -919,12 +657,6 @@
 			"slash": 1
 		},
 		"packages/features/apps/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh": {
-			"slash": 1
-		},
-		"packages/features/apps/src/windows/adapters/bundled_apps_native.ahk": {
-			"slash": 1
-		},
-		"packages/features/apps/src/windows/encryptor_core.ahk": {
 			"slash": 1
 		},
 		"packages/features/apps/tests/common/unit/encryptor/vectors.json": {
@@ -954,15 +686,6 @@
 		"packages/features/gestures/src/windows/adapters/precision_touchpad_registry.toml": {
 			"slash": 1
 		},
-		"packages/features/gestures/src/windows/adapters/raw_touchpad.ahk": {
-			"slash": 1
-		},
-		"packages/features/gestures/src/windows/engine/config.ahk": {
-			"slash": 1
-		},
-		"packages/features/gestures/tests/windows/unit/engine/test_system_actions_receiving.ahk": {
-			"slash": 1
-		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
 			"slash": 1
 		},
@@ -970,33 +693,6 @@
 			"slash": 1
 		},
 		"packages/features/hotstrings/catalog/common/personal_info/defaults.json": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/catalogue/language_conflicts.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/matcher/engine_main.ahk": {
-			"slash": 2
-		},
-		"packages/features/hotstrings/src/windows/engine/matcher/inputhook.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/template/api.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/template/executor.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/template/expansion.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/template/renderer.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
 		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
@@ -1008,52 +704,10 @@
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
 		},
-		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_cache.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_registry.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/expander/test_kbd_register.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/personal/test_toml_template_entry.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/template/test_expansion_flow.ahk": {
-			"slash": 1
-		},
-		"packages/features/hotstrings/tests/windows/unit/engine/template/test_vectors.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/src/windows/engine/layers/loader.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/src/windows/engine/layers/nav_layer_save.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/src/windows/engine/tap_keys.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
-			"slash": 1
-		},
 		"packages/features/keyboard/tests/common/unit/caps_word/auto_off_vectors.json": {
 			"slash": 1
 		},
 		"packages/features/keyboard/tests/common/unit/keymap_layers/vectors.json": {
-			"slash": 1
-		},
-		"packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk": {
-			"slash": 1
-		},
-		"packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_script_chords_follow_their_slot.ahk": {
 			"slash": 1
 		},
 		"packages/features/shortcuts/tests/common/unit/keep_awake/auto_click_match_vectors.json": {
@@ -1070,9 +724,6 @@
 		},
 		"packages/features/tap-hold/catalog/common/one_shot_shift.json": {
 			"slash": 1
-		},
-		"packages/features/tap-hold/src/windows/engine/writer.ahk": {
-			"slash": 2
 		},
 		"packages/features/tap-hold/tests/common/unit/tap_hold_migrations/cases.toml": {
 			"slash": 1
@@ -1191,33 +842,6 @@
 		"packages/layout/layouts/src/common/data/windows_system_layout.json": {
 			"slash": 5
 		},
-		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
-			"slash": 4
-		},
-		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/src/windows/engine/system_layout_install.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk": {
-			"rooted": 1
-		},
-		"packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_host.ahk": {
-			"slash": 1
-		},
-		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_source.ahk": {
-			"slash": 1
-		},
 		"packages/services/ai/catalog/common/backends.json": {
 			"slash": 1
 		},
@@ -1254,28 +878,7 @@
 		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
 			"slash": 3
 		},
-		"packages/services/ai/src/windows/engine/api/common.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/defaults.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
-			"slash": 1
-		},
 		"packages/services/ai/src/windows/engine/ollama/ollama_managed_files.ps1": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/graph.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/src/windows/graph_off.ahk": {
 			"slash": 1
 		},
 		"packages/services/ai/tests/common/unit/api_model_listing_vectors.json": {
@@ -1294,18 +897,6 @@
 			"slash": 1
 		},
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
-			"slash": 1
-		},
-		"packages/services/ai/tests/windows/unit/api/test_token_crypto_receiving.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/tests/windows/unit/menu/test_model_hardware.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/tests/windows/unit/prediction/test_concurrent_candidates.ahk": {
-			"slash": 1
-		},
-		"packages/services/ai/tests/windows/unit/prediction/test_parser.ahk": {
 			"slash": 1
 		},
 		"packages/services/i18n/catalog/common/locale_order.json": {
@@ -1374,9 +965,6 @@
 		"packages/services/i18n/locales/zh.json": {
 			"slash": 2
 		},
-		"packages/services/i18n/src/windows/locale.ahk": {
-			"slash": 2
-		},
 		"packages/services/metrics/catalog/common/db/queries.sql": {
 			"slash": 2
 		},
@@ -1389,22 +977,7 @@
 		"packages/services/metrics/src/web/metrics_chart_values.js": {
 			"slash": 1
 		},
-		"packages/services/metrics/src/windows/engine/privacy/text_cipher.ahk": {
-			"slash": 1
-		},
-		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
-			"slash": 1
-		},
-		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
-			"slash": 1
-		},
 		"packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json": {
-			"slash": 1
-		},
-		"packages/services/metrics/tests/windows/unit/engine/ergonomics/test_near_miss_row_privacy.ahk": {
-			"slash": 1
-		},
-		"packages/services/metrics/tests/windows/unit/ui/test_wpm_position_receiving.ahk": {
 			"slash": 1
 		},
 		"packages/services/updater/catalog/common/asset_signing.json": {
@@ -1422,12 +995,6 @@
 		"packages/services/updater/catalog/common/linux_appimage_recipient_libraries.json": {
 			"slash": 2
 		},
-		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
-			"slash": 1
-		},
-		"packages/services/updater/src/windows/engine/core.ahk": {
-			"slash": 1
-		},
 		"packages/services/updater/tests/common/unit/asset_signature_vectors.json": {
 			"slash": 1
 		},
@@ -1435,12 +1002,6 @@
 			"slash": 1
 		},
 		"packages/services/updater/tests/common/unit/release_body_vectors.json": {
-			"slash": 1
-		},
-		"packages/services/updater/tests/windows/unit/engine/test_staging_transport.ahk": {
-			"slash": 1
-		},
-		"packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk": {
 			"slash": 1
 		},
 		"pyproject.toml": {
@@ -1513,9 +1074,6 @@
 			"piecewise": 7,
 			"slash": 1
 		},
-		"tools/diagnostics/ahk-line-sampler.ahk": {
-			"slash": 1
-		},
 		"tools/diagnostics/hs_karabiner_config_native.lua": {
 			"hop": 1
 		},
@@ -1572,8 +1130,7 @@
 			"hop": 1
 		},
 		"tools/test/screen-reader/windows-live-region.ahk": {
-			"hop": 1,
-			"slash": 1
+			"hop": 1
 		},
 		"tools/test/support/typing-reset-fixture.cjs": {
 			"hop": 1

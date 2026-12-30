@@ -756,7 +756,7 @@ BootProfile_Stamp("WebView and metrics UI state initialised")
 ; Bundled extension shortcut menus — each defines BuildExtMenu_<id>().
 ; ``*i`` keeps the driver runnable if an extension is removed without
 ; updating this list. NOTE: one ``..`` only — this file lives in
-; apps/ergoptia/src/windows/, so ``..\extensions`` is the real tree. The
+; {ergoptia.windows}/, so ``..\extensions`` is the real tree. The
 ; previous ``..\..\extensions`` resolved to static/extensions/, which has not
 ; existed since the static/ reorg, and ``*i`` suppressed the include error, so
 ; BuildExtMenu_ergopti_demo() was never defined and the extensions submenu never
@@ -914,7 +914,7 @@ BootProfile_Stamp("Tray reset + onboarding")
 ; ApplyBootConfigToml and the boot full save all see the migrated file. A file
 ; this build cannot version (a newer schema, a failed migration) stays
 ; untouched and every write to it is refused for the session
-; (settings/engine/migration/migrate.ahk, docs/adr/009-config-versioning.md).
+; (settings/engine/migration/migrate.ahk, {docs}/adr/009-config-versioning.md).
 ConfigMigrateBoot(ConfigurationFile)
 ; From here to readiness the boot only reads config.toml: one registry comparison
 ; serves those reads, and the close below compares again.
@@ -1735,7 +1735,7 @@ TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
 TimerArmOneShotMs(SessionEnd_Watch.Bind(HomeRowOnSessionEnd), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
-; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
+; boot step ({ergoptia.docs}/design/dictionary-autocorrect.md).
 TimerArmOneShotMs(DictionaryLayer_BootStart, 1)
 ; Typography while typing reads its rules only when its switch is on.
 TimerArmOneShotMs(TypographyLayer_BootStart, 1)
@@ -1787,7 +1787,7 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
-; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
+; A developer run ({tools}/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {
 	if (DevSource_Root() != "") {
