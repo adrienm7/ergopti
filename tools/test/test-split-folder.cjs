@@ -158,6 +158,19 @@ assert.equal(
 	rewriteFile('Path(__file__).parent.parent.parent', 'kit/box/deep/p.py', 'kit/box/p.py', context),
 	'Path(__file__).parent.parent'
 );
+// So does a chain of os.path.dirname, which never goes below the file's own folder.
+const climbs = (count) =>
+	`insert(0, ${'os.path.dirname('.repeat(count)}os.path.abspath(__file__)${')'.repeat(count)})`;
+for (const [before, up] of [
+	[4, 3],
+	[2, 1],
+	[1, 1]
+])
+	assert.equal(
+		rewriteFile(climbs(before), 'kit/box/deep/p.py', 'kit/box/p.py', context),
+		climbs(up)
+	);
+assert.equal(rewriteFile(climbs(2), 'kit/box/deep/er/p.py', 'kit/p.py', context), climbs(1));
 // Another module's file, or a program held in a string, is not counted from here.
 for (const same of [
 	`Path(owner.__file__)${above(2)}`,

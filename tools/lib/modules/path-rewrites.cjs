@@ -238,11 +238,16 @@ function climbFromPython(text, depth) {
 		new RegExp(`${resolved}\\.parents\\[)(\\d+)(?=\\])`, 'g'),
 		(match, head, level) => (level === '0' ? match : head + (Number(level) + depth))
 	);
-	if (depth > 0)
-		out = out.replace(
-			/(?:os\.path\.dirname\(){2,}os\.path\.abspath\(__file__\)\)+/g,
-			(match) => 'os.path.dirname('.repeat(depth) + match + ')'.repeat(depth)
-		);
+	const climb = 'os.path.dirname(';
+	out = out.replace(
+		/((?:os\.path\.dirname\(){2,})os\.path\.abspath\(__file__\)\)+/g,
+		(match, climbs) => {
+			if (depth > 0) return climb.repeat(depth) + match + ')'.repeat(depth);
+			// The file's own folder is as low as a chain can go.
+			const less = Math.min(-depth, climbs.length / climb.length - 1);
+			return match.slice(less * climb.length, match.length - less);
+		}
+	);
 	out = out.replace(
 		new RegExp(`${resolved})((?:\\.parent){2,})(?!s)`, 'g'),
 		(match, head, chain) =>
