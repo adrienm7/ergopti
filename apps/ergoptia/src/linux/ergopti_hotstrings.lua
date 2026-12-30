@@ -4207,10 +4207,11 @@ local function main()
 		onDesync = function()
 			_undoable = nil
 			_last_offered = nil
+			-- Lost input means the text around the caret is a guess. First: a window that
+			-- cannot close must not leave the engine on a line nobody knows any more.
+			engine:reset(false, nil, nil, "gone")
 			if tooltip_preview then tooltip_preview.hide() end
 			if prediction_engine then prediction_engine.cancel() end
-			-- Lost input means the text around the caret is a guess.
-			engine:reset(false, nil, nil, "gone")
 		end,
 		-- How long each key was held. The release is seen only inside the hook,
 		-- which is why the measurement lives there and the accounting here.
@@ -4247,12 +4248,17 @@ local function main()
 			if keyboard_hook.start(hook_start_options) ~= true or not keyboard_hook.isRunning() then
 				return false, "start refused"
 			end
-			if publish_reacquired_capture() ~= true then
+			local published, accepted = pcall(publish_reacquired_capture)
+			if not published or accepted ~= true then
 				keyboard_hook.emergency_stop("capture publication refused after a restart")
-				return false, "capture publication refused"
+				return false, "capture publication refused" .. (published and "" or ": " .. tostring(accepted))
 			end
-			-- Keys typed while the hook was down reached the desktop unseen.
-			hook_start_options.onDesync()
+			-- Keys typed while the hook was down reached the desktop unseen. The hook runs:
+			-- an owner that cannot forget them must not count as a failed restart.
+			local forgotten, forget_error = pcall(hook_start_options.onDesync)
+			if not forgotten then
+				Logger.error(LOG, "What was typed before the hook restarted could not be forgotten: %s.", tostring(forget_error))
+			end
 			return true
 		end,
 	})

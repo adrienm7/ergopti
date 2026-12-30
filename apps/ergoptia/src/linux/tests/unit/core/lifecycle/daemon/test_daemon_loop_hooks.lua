@@ -91,6 +91,29 @@ helpers.describe("the restart of a stopped hook", function()
 		end
 	end)
 
+	helpers.it("ends the new capture when its publication raises, so that the next attempt starts clean", function()
+		supervised(nil, {}, function(world)
+			local stopped = {}
+			port("platform.input.keyboard_hook").emergency_stop = function(reason) stopped[#stopped + 1] = reason end
+			world.capture_published = nil
+			setmetatable(world, { __index = function(_, name)
+				if name == "capture_published" then error("XKB went away", 0) end
+			end })
+			helpers.assert_eq({ world.restart() }, { false, "capture publication refused: XKB went away" })
+			helpers.assert_eq(stopped, { "capture publication refused after a restart" })
+		end)
+	end)
+
+	helpers.it("keeps a hook that runs although what was typed could not be forgotten", function()
+		supervised({ "preview" }, { mappings = { World.mapping("ab", "word", { is_word = true }) } }, function(world)
+			world.type("x ")
+			package.loaded["core.ui.ui.tooltip.preview"].hide = function() error("no display", 0) end
+			helpers.assert_eq({ world.restart() }, { true })
+			world.type("ab")
+			helpers.assert_eq(#world.injected, 0, "the line is unknown all the same")
+		end)
+	end)
+
 	helpers.it("forwards through the reopened channel and forgets what was typed", function()
 		supervised({ "preview", "prediction" }, {}, function(world)
 			port("hotstrings.engine.injector").output_broker = function() return { id = "reopened" } end
