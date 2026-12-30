@@ -6,13 +6,14 @@
  * DESCRIPTION:
  * common/ui/layout_analysis/pdf_text.js reads a PDF's text in the page so the
  * Comparer can analyse a layout on it. This gate holds it to the real PDFs
- * the repository already ships: two browser prints and a Google Docs export.
+ * the repository already ships, two browser prints, and to a page written the
+ * way Google Docs exports one.
  *
  * WHAT IS CHECKED:
  * 1. Chrome's Skia (Layout_Optim7.pdf), Firefox's cairo with the page in a
- *    Form XObject (Keyboard Layout Analyzers.pdf) and Google Docs (one glyph
- *    run per word): words whole, separated by single spaces, lines kept,
- *    accents read, ligatures read as letters.
+ *    Form XObject (Keyboard Layout Analyzers.pdf) and Google Docs (one text
+ *    object per word, each glyph shown alone and no space written): words whole,
+ *    separated by single spaces, lines kept, accents and ligatures read as letters.
  * 2. Refusals: a file that is not a PDF (file_unreadable), a locked PDF
  *    (pdf_encrypted) and one without text (pdf_no_text); a simple font
  *    without a character map reads its bytes.
@@ -47,8 +48,53 @@ const refusal = (bytes) =>
 		(error) => error.code
 	);
 
+/**
+ * A page as Google Docs' renderer writes one: a font with a character map and
+ * widths, a text object per word placed by its matrix, each glyph shown alone
+ * after a move of the last one's width, and no space anywhere.
+ * @param {string[]} lines - Their characters are all given the same width.
+ * @returns {Buffer}
+ */
+function googleDocsPage(lines) {
+	const SIZE = 14.666667;
+	const WIDTH = 500;
+	const LINE = 20;
+	const step = (SIZE * WIDTH) / 1000;
+	const characters = [...new Set(lines.join('').replaceAll(' ', ''))];
+	const hex = (number) => number.toString(16).toUpperCase().padStart(4, '0');
+	const code = (character) => hex(characters.indexOf(character) + 0x24);
+	const words = lines.flatMap((line, row) =>
+		[...line.matchAll(/\S+/g)].map(({ 0: word, index }) =>
+			[
+				`BT\n/F4 ${SIZE} Tf\n1 0 0 -1 ${index * step} ${row * LINE} Tm`,
+				...[...word].map(
+					(character, at) => `${at ? `${step} 0` : '0 -15.6764326'} Td <${code(character)}> Tj`
+				),
+				'ET'
+			].join('\n')
+		)
+	);
+	const map = [
+		'1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange',
+		`${characters.length} beginbfchar`,
+		...characters.map((character) => `<${code(character)}> <${hex(character.codePointAt(0))}>`),
+		'endbfchar'
+	].join('\n');
+	const stream = (text) => `<< /Length ${text.length} >>\nstream\n${text}\nendstream`;
+	const objects = [
+		'<< /Type /Pages /Kids [2 0 R] /Count 1 >>',
+		'<< /Type /Page /Parent 1 0 R /Resources << /Font << /F4 4 0 R >> >> /Contents 3 0 R >>',
+		stream(`1 0 0 -1 0 842 cm\nq\n.75 0 0 .75 63.36 43.2 cm\n${words.join('\n')}\nQ`),
+		'<< /Type /Font /Subtype /Type0 /Encoding /Identity-H /DescendantFonts [5 0 R] /ToUnicode 6 0 R >>',
+		`<< /Type /Font /Subtype /CIDFontType2 /CIDToGIDMap /Identity /DW ${WIDTH} >>`,
+		stream(map)
+	];
+	const body = objects.map((object, at) => `${at + 1} 0 obj\n${object}\nendobj`).join('\n');
+	return Buffer.from(`%PDF-1.4\n${body}\n%%EOF`, 'latin1');
+}
+
 (async () => {
-	// 1/ Browser prints and a Google Docs export.
+	// 1/ Browser prints and a page as Google Docs exports it.
 	const skia = await read(fs.readFileSync(path.join(DOCUMENTS, 'archives', 'Layout_Optim7.pdf')));
 	for (const line of [
 		'Layout Optim7',
@@ -72,20 +118,13 @@ const refusal = (bytes) =>
 		cairo.includes('AdNW Andreas Wettstein 2009 AdNW Command line'),
 		'cairo: the text inside its Form XObject'
 	);
-	const docs = await read(
-		fs.readFileSync(path.join(DOCUMENTS, 'documentation', 'Keyboard layouts doc (2nd edition).pdf'))
-	);
-	assert.ok(
-		docs.startsWith(
-			'To share this document you can use this shorter link: https://bit.ly/layout-doc-v2'
+	assert.equal(
+		await read(
+			googleDocsPage(['Each word is placed alone,', 'o\ufb04ine or in a \ufb01le déjà read.'])
 		),
-		`Google Docs: words whole and spaced, got « ${docs.slice(0, 80)} »`
+		'Each word is placed alone,\noffline or in a file déjà read.',
+		'Google Docs: words whole and spaced, lines kept, ligatures as letters'
 	);
-	assert.ok(
-		docs.includes('To access this document offline, click on File'),
-		'Google Docs: ligatures as letters'
-	);
-	assert.ok(!/[ﬀ-ﬆ]/.test(docs), 'no ligature character left');
 
 	// 2/ Refusals, and a simple font without a character map.
 	assert.equal(await refusal(Buffer.from('hello')), 'file_unreadable');
@@ -114,7 +153,7 @@ const refusal = (bytes) =>
 		'a simple font reads its bytes as Windows-1252'
 	);
 
-	console.log('[OK] PDF text: Skia, cairo and Google Docs exports read, three refusals');
+	console.log('[OK] PDF text: Skia and cairo prints and a Google Docs page read, three refusals');
 })().catch((error) => {
 	console.error(error);
 	process.exit(1);

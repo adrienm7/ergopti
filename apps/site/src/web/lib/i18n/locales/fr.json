@@ -486,13 +486,14 @@
 			"title": "À lire ou à imprimer.",
 			"lead": "Deux guides écrits par d’autres, puis nos notes du temps où la disposition se dessinait.",
 			"facts": "PDF, {size}, en {language}",
+			"elsewhere": "Sur la page de son auteur, en {language}",
 			"languages": {
 				"en": "anglais",
 				"fr": "français"
 			},
 			"items": {
 				"layouts_guide": {
-					"title": "Keyboard layouts doc, deuxième édition",
+					"title": "Keyboard layouts doc, troisième édition",
 					"text": "Le guide de la communauté, par Ec0vid : comment juger une disposition, ce que dit chaque mesure, et des dizaines de dispositions côte à côte."
 				},
 				"best_layout": {
