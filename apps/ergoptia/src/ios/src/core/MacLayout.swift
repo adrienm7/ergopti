@@ -132,7 +132,7 @@ struct MacLayout {
 
 		func number(_ attribute: String) throws -> Int {
 			// Too large, or the letters of a number that is not in base sixteen: no number.
-			guard let text = self[attribute], let (end, parts) = forms.number.start(text[...]), end == text.endIndex,
+			guard let text = self[attribute], let (end, parts) = forms.number.start(Substring(text)), end == text.endIndex,
 				let number = Int(String(parts[1]! + parts[3]!), radix: parts[2] == nil ? 10 : 16)
 			else { throw wrong("nombre attendu pour \(attribute) de \(name)") }
 			return number
@@ -188,7 +188,7 @@ struct MacLayout {
 
 		init(_ file: String) {
 			// The comments go; one that is never closed stays.
-			var (bare, rest) = ("", file[...])
+			var (bare, rest) = ("", Substring(file))
 			while let open = rest.range(of: "<!--"), let close = rest[open.upperBound...].range(of: "-->") {
 				bare += rest[..<open.lowerBound]
 				rest = rest[close.upperBound...]

@@ -501,6 +501,56 @@
 			"rows": {
 				"KeyA": ["a", null, null, null]
 			}
+		},
+		{
+			"name": "the letters of a number that is not said to be in base sixteen",
+			"parts": {
+				"first": "<key code='2F' output='a'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "an action that leads to a state without a name",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'><when state='none' next=''/></action></actions>"
+			},
+			"rows": {
+				"KeyA": null
+			}
+		},
+		{
+			"name": "what an action does when no state is said",
+			"parts": {
+				"first": "<key code='0' action='x'/>",
+				"after": "<actions><action id='x'><when output='1'/></action></actions>"
+			},
+			"rows": {
+				"KeyA": ["1", null, null, null]
+			}
+		},
+		{
+			"name": "a layout that names no keys",
+			"parts": {
+				"layout": "<layout first='0' last='0' modifiers='m'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a layout that names no modifiers",
+			"parts": {
+				"layout": "<layout first='0' last='0' mapSet='s'/>"
+			},
+			"refused": true
+		},
+		{
+			"name": "a file without a comment, then one of nothing else",
+			"parts": {
+				"after": "<!-- a --><!---->"
+			},
+			"rows": {
+				"KeyA": ["a", null, null, null]
+			}
 		}
 	]
 }
