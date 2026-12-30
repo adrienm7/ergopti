@@ -7,6 +7,14 @@ tests moved to the packages while the globs kept naming the driver folders. The 
 in the text of the tests: a source only a helper loads is not seen, and a common name can be
 another module. The sources, one by one: [blind-configurations.tsv](blind-configurations.tsv).
 
+Since then every run says it first: `tools/mutation/run.cjs` prints the sources only tests
+left out name (`tools/mutation/blind-sources.cjs`), and goes on. A finished lot keeps its
+score: a source without its tests gives false survivors, never false kills. The globs of
+`ai-common-servers`, `ai-common-policy`, `core-text-a`, `core-text-b`, `hotstrings-common`,
+`shared-dictionary`, `layouts` and `shortcuts-lua` are widened here, those of
+`hotstrings-linux*` on `mutation/last-hotstrings-lua-fin`. One name stays in the warning of
+`layouts`: `engine.utils`, which in the tests of the metrics is another module.
+
 24 configurations, 326 sources. The figures are the sources without any selected test, then
 the test files selected and the test files that name a source of the configuration.
 
