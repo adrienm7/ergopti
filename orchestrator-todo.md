@@ -70,6 +70,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **iOS file for the tester:** first one sent 02:06 (run 52648808973, 477a90cf85); the second waits for ios-sideload's commit with the build number, on b82dad85f9. Dispatch `ios-keyboard.yml` what=ipa then.
 - [ ] **`restructure-land`** Windows CI 52651372313 on e77d7b2f78; the push of 60f64f3203 is in its hook.
 - [ ] **To ask in the morning, computers:** import a list of learned words (advised: not now); « Leave my text alone » ends at a restart (advised, done so).
+- [ ] **`batch-5` Windows build red on size** (run 52650504399): Ergoptia.exe 26,945,024 for a budget of 26,676,000 (dev: 26,205,184); cause: emoji names in 21 languages (~800 KB zlib). Session emoji (session_01Xt8dDubpA4cQZSH2YPoYAH, branch `computers-emoji`) reopened at 02:20 to shrink by 600 KB. Budget not raised.
+- [ ] **To ask in the morning, Swift reference:** approve the four Swift network files as reviewed (read by session small-repairs: no fault, one comment wrong in two places), AFTER the rename to `common` (advised: yes). Auto mode rightly refused that a session approves for the maintainer.
+- [ ] **Coverage of the Windows driver** measured on dev: 98.06 % of lines (3,046 left of 156,609), 117 functions never entered; session coverage-windows makes the figure exact, then writes tests.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
