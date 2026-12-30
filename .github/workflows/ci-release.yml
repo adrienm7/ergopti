@@ -18,6 +18,10 @@ on:
         description: Native OS lanes the run selected (all outside a manual dispatch)
         required: true
         type: string
+      scope:
+        description: The scope a manual run chose (complete outside a manual dispatch)
+        required: true
+        type: string
       lane_results:
         description: The caller's needs context (Common and the three OS lanes) as JSON
         required: true
@@ -100,6 +104,7 @@ jobs:
         id: plan
         env:
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
+          CI_SCOPE: ${{ inputs.scope }}
           CI_JOB_RESULTS: ${{ inputs.lane_results }}
         run: node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json
 

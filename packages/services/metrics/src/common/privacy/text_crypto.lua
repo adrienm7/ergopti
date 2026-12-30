@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/text_crypto.lua
+--- common/metrics/engine/privacy/text_crypto.lua
 
 --- ==============================================================================
 --- MODULE: Typed-Text At-Rest Encryption Codec (shared)

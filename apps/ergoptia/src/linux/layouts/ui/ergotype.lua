@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Typing Trainer
 --- DESCRIPTION:
---- Implements the host side of _shared/ui/ergotype/page.js on Linux.
+--- Implements the host side of common/ui/ergotype/page.js on Linux.
 --- Bridge name: "ergotype_bridge". The page asks for the layout in use and for
 --- the built-in corpora, which it reads through the same layout registry
 --- operations as the Studio window (studio_corpus runs a corpus's
@@ -15,7 +15,7 @@
 ---    answer of a registry operation is dropped once that exact page is gone, so
 ---    a closed or reopened window never receives a stale corpus.
 --- 2. studio_corpus and studio_corpus_text go through the shared Studio rules
----    (_shared/layouts/engine/manager_bridge.lua handle_studio and
+---    (common/layouts/engine/manager_bridge.lua handle_studio and
 ---    handle_corpus_text), so both windows check the request number and answer
 ---    in one shape.
 --- 3. Any other action is refused with a log line: the page has no other
@@ -28,7 +28,7 @@ local ManagerBridge = require("layouts.engine.manager_bridge")
 
 local LOG = "bridge.ergotype"
 
--- The page's directory under _shared/ui, which is its app name.
+-- The page's directory under common/ui, which is its app name.
 local APP_NAME = require("core.ui.engine.window_titles").APP.ERGOTYPE
 
 local M = { bridge_name = APP_NAME .. "_bridge" }

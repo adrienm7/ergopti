@@ -38,7 +38,7 @@ abstract class Downloads {
 	private static final int[] WAITS = { 1, 5, 30 };
 	private static final long MINUTE = 60000L;
 	/** In milliseconds: a slow phone has drawn its keyboard by then, and a file that is missing is asked for without waiting. */
-	static final long LISTENS_AFTER = 2000L;
+	static final long LISTENS_AFTER = Shared.Tuning.DOWNLOADS_LISTENS_AFTER;
 	static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 	private static final Handler MAIN = new Handler(Looper.getMainLooper());
 

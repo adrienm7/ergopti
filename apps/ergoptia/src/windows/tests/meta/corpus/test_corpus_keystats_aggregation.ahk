@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Validates the AHK keystats walker (KLW_WalkTypingEntry / KLW_WalkAppSwitch /
 ; KLW_WalkWindowSwitch / KLW_WalkSystemEvent) against the cross-driver contract
-; defined in _shared/tests/corpus/keystats/aggregation_vectors.json.
+; defined in common/tests/corpus/keystats/aggregation_vectors.json.
 ;
 ; Each vector is a batch of JSONL-style events replayed through the walker, then
 ; the resulting KLW.batch state is compared against the expected output.
@@ -28,7 +28,7 @@
 ; ===================================================
 
 _KlgAggCorpus_LoadCorpus() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\aggregation_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\keystats\aggregation_vectors.json"
 	if !FileExist(CorpusPath) {
 		return ""
 	}
@@ -426,10 +426,10 @@ _KlgAggCorpus_RunVector(Vec) {
 		AssertEqual(Vec["expected"]["chars_class_punct"], Cc["punct"], "the comma is punctuation")
 	}
 	else if (Id = "synthetic_output_keeps_the_finger_streak") {
-		; The corpus names macOS virtual keycodes; this driver keys its finger map
-		; on VK codes (KLW_VK_FINGER, a deliberate third map), so the vector is
-		; replayed with its three typed keys under their VK codes: F, G and V.
-		VkOf := Map(3, 0x46, 5, 0x47, 9, 0x56)
+		; The corpus names macOS virtual keycodes; this driver reads the finger of
+		; the scan code, so the vector is replayed with its three typed keys under
+		; their scan codes: F, G and V.
+		ScanCodeOf := Map(3, 0x21, 5, 0x22, 9, 0x2F)
 		KLW_ResetBatch()
 		KLW.ctx := Map()
 		for Entry in Vec["events"] {
@@ -437,7 +437,7 @@ _KlgAggCorpus_RunVector(Vec) {
 			for Ev in Entry["events"] {
 				Meta := Map()
 				for MetaKey, MetaValue in Ev["meta"]
-					Meta[MetaKey] := (MetaKey = "kc") ? VkOf[MetaValue] : MetaValue
+					Meta[MetaKey = "kc" ? "sk" : MetaKey] := (MetaKey = "kc") ? ScanCodeOf[MetaValue] : MetaValue
 				Events.Push(Map("char", Ev["char"], "delay", Ev["delay"], "meta", Meta))
 			}
 			_KlgAggCorpus_ReplayEvent(Map("type", Entry["type"], "app", Entry["app"],
@@ -591,12 +591,12 @@ Test("keystats walker: fallback buckets sample one instant (walker-timestamp-fal
 ; ===================================================
 ; ===================================================
 
-; Replays _shared/tests/corpus/keystats/correction_sequence_vectors.json, which
+; Replays common/tests/corpus/keystats/correction_sequence_vectors.json, which
 ; the macOS and Linux walkers replay too: every Backspace ends a bigram and a
 ; trigram and starts the sequences that follow it, so the three drivers keep
 ; one definition of the n-grams around a correction.
 _KlgAggCorpus_LoadCorrectionCorpus() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\correction_sequence_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\keystats\correction_sequence_vectors.json"
 	AssertTrue(FileExist(CorpusPath) != "", "the correction sequence corpus must exist at " . CorpusPath)
 	return JsonParse(FileRead(CorpusPath, "UTF-8"))
 }

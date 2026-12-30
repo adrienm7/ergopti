@@ -30,14 +30,7 @@ final class Shortcuts {
 		CTRL + AND + ALT,
 		CTRL + AND + ALT + AND + SHIFT,
 	};
-	private static final String[] HELD_NAMES = {
-		"Ctrl",
-		"Alt",
-		"Ctrl + Maj",
-		"Alt + Maj",
-		"Ctrl + Alt",
-		"Ctrl + Alt + Maj",
-	};
+	private static final String[] HELD_NAMES = Shared.Texts.SHORTCUTS_HELD;
 	/** Two modifiers together, without another key. */
 	static final String[] PAIRS = {
 		CTRL + AND + SHIFT,
@@ -46,46 +39,10 @@ final class Shortcuts {
 		SHIFT + AND + SHIFT,
 		CTRL + AND + CTRL,
 	};
-	private static final String[] PAIR_NAMES = {
-		"Ctrl et Majuscule ensemble",
-		"Ctrl et Alt ensemble",
-		"Alt et Majuscule ensemble",
-		"Les deux Majuscules ensemble",
-		"Les deux Ctrl ensemble",
-	};
+	private static final String[] PAIR_NAMES = Shared.Texts.SHORTCUTS_PAIRS;
 	/** The keys that write nothing and may follow Ctrl or Alt; the letters, the digits and the signs come before. */
-	private static final String[] OTHERS = {
-		"space",
-		"enter",
-		"backspace",
-		"delete",
-		"tab",
-		"escape",
-		"ArrowLeft",
-		"ArrowRight",
-		"ArrowUp",
-		"ArrowDown",
-		"Home",
-		"End",
-		"PageUp",
-		"PageDown",
-	};
-	private static final String[] OTHER_NAMES = {
-		"Espace",
-		"Entrée",
-		"Retour arrière",
-		"Suppr",
-		"Tab",
-		"Échap",
-		"←",
-		"→",
-		"↑",
-		"↓",
-		"Début",
-		"Fin",
-		"Page préc.",
-		"Page suiv.",
-	};
+	private static final String[] OTHERS = Shared.Tuning.SHORTCUTS_KEYS;
+	private static final String[] OTHER_NAMES = Shared.Texts.SHORTCUTS_KEYS;
 
 	private Shortcuts() {}
 
@@ -202,7 +159,7 @@ final class Shortcuts {
 						ActionPick.manage(
 							ui,
 							name,
-							new String[] { "Changer l’action", "Retirer ce raccourci" },
+							new String[] { "Changer l’action", Shared.Texts.SHORTCUTS_REMOVE },
 							new Act[] {
 								new Act() {
 									void run() {
@@ -222,7 +179,7 @@ final class Shortcuts {
 			);
 		}
 		ui.button(
-			"Ajouter un raccourci",
+			Shared.Texts.SHORTCUTS_ADD,
 			false,
 			new Act() {
 				void run() {

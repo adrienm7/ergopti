@@ -755,6 +755,7 @@ function validateRaw(files) {
 				run_id: '1',
 				event_name: 'push',
 				release: false,
+				complete: false,
 				scenarios: ['clean']
 			})[0]
 		),
@@ -798,6 +799,7 @@ function validateRaw(files) {
 		run_id: '1',
 		event_name: 'workflow_dispatch',
 		release: false,
+		complete: true,
 		scenarios: ['clean']
 	};
 	assert.deepEqual(

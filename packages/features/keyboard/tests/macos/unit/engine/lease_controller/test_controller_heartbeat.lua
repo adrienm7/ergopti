@@ -112,7 +112,7 @@ helpers.describe("lease controller ping writes", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",
@@ -135,7 +135,7 @@ helpers.describe("lease controller ping writes", function()
 				local reason = "could not send PING 1 (origin: " .. case[1] .. ")"
 				rig:expect("a ping refused from " .. case[1], {
 					"write 1 PING 1\\n", "cancel 5s", "lease.phase -> phase fencing A", "error | A | " .. reason,
-					"exposure a Karabiner lease fence that switched Ergopti's rules off", "counted " .. reason,
+					"exposure a Karabiner lease fence that switched the app's rules off", "counted " .. reason,
 					"memory of it", "warn | A | " .. reason,
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
 					case[1] == "wake" and "refresh_liveness = false" or nil,
@@ -191,7 +191,7 @@ helpers.describe("lease controller heartbeat recovery", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | repeated heartbeat transport failure",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted repeated heartbeat transport failure",
 				"memory of it",
 				"warn | A | repeated heartbeat transport failure",
@@ -236,7 +236,7 @@ helpers.describe("lease controller heartbeat failures in a row", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | could not send PING 2 (origin: retry)",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted could not send PING 2 (origin: retry)",
 				"memory of it",
 				"warn | A | could not send PING 2 (origin: retry)",
@@ -271,7 +271,7 @@ helpers.describe("lease controller heartbeat timers refused", function()
 				if case[3] then expected[#expected + 1] = "cancel 1s" end
 				for _, line in ipairs({
 					"cancel 5s", "lease.phase -> phase fencing A", "error | A | " .. reason,
-					"exposure a Karabiner lease fence that switched Ergopti's rules off", "counted " .. reason,
+					"exposure a Karabiner lease fence that switched the app's rules off", "counted " .. reason,
 					"memory of it", "warn | A | " .. reason,
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
 				}) do expected[#expected + 1] = line end
@@ -295,7 +295,7 @@ helpers.describe("lease controller heartbeat timers refused", function()
 				if case[3] then expected[#expected + 1] = "cancel 5s" end
 				for _, line in ipairs({
 					"lease.phase -> phase fencing A", "error | A | " .. reason,
-					"exposure a Karabiner lease fence that switched Ergopti's rules off", "counted " .. reason,
+					"exposure a Karabiner lease fence that switched the app's rules off", "counted " .. reason,
 					"memory of it", "warn | A | " .. reason,
 					"spawn 2 /helper --karabiner-lease-revoke /cli ergopti_mode_A ergopti_revoked_A", "close 1",
 				}) do expected[#expected + 1] = line end

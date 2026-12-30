@@ -1,9 +1,10 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.server.js
 
-import { actionList } from '#lib/server/actions.server.js';
 import { figures } from '../../../../content/data/catalog/app_figures.json';
+import { app as SHOWN } from '../../../../content/data/catalog/shown_features.json';
 import { content, hotstring, requiredValue } from '#lib/server/data.server.js';
 import { softwareApplication } from '#site-seo/lib/jsonld.js';
+import { shownFeatures } from '#lib/server/features.server.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { appDownloads, mainDownload } from '#lib/server/downloads.server.js';
@@ -36,7 +37,7 @@ export function load({ params }) {
 		}),
 		expansions: list('app.expansion.shown').map(hotstring),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
-		actions: actionList(params.lang).count,
+		features: shownFeatures(SHOWN, 'windows', params.lang),
 		threshold: requiredValue(`tap_hold.${app}.default_activation_ms`),
 		counts: {
 			hotstrings: counts.hotstrings,

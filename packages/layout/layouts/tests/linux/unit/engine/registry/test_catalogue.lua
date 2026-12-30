@@ -4,7 +4,7 @@
 --- MODULE: Layout Catalogue Decisions (shared, replayed on Linux)
 --- DESCRIPTION:
 --- The Linux layout manager takes its catalogue decisions from the module the
---- macOS driver shares (_shared/layouts/engine/composer/catalogue.lua). CI runs this suite
+--- macOS driver shares (common/layouts/engine/composer/catalogue.lua). CI runs this suite
 --- under LuaJIT, so replaying the shared vectors here proves the module loads
 --- and decides the same way on the interpreter the daemon runs
 --- (layout-catalogue).
@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Catalogue = require("layouts.engine.composer.catalogue")
 
-local VECTORS_PATH = helpers.driver_root() .. "/../_shared/tests/corpus/layouts/catalogue_vectors.json"
+local VECTORS_PATH = helpers.driver_root() .. "/../common/tests/corpus/layouts/catalogue_vectors.json"
 
 --- Reads a whole file.
 --- @param path string
@@ -131,6 +131,8 @@ helpers.describe("layout catalogue: a 304 the refresh did not ask for (catalogue
 end)
 
 require("tests.lua.layouts.installed_record_contract")(helpers, Catalogue, Json)
+
+require("tests.lua.layouts.installed_outdated_contract")(helpers, Catalogue, Json)
 
 require("tests.lua.layouts.installed_update_contract")(helpers, Catalogue, Json)
 

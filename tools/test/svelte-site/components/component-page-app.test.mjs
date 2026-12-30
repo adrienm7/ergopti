@@ -22,7 +22,7 @@ import {
 	texts
 } from '../support/component-page.mjs';
 
-/** The stubs of the pages; Ideas stays real, for what the page adds to its items. */
+/** The stubs of the pages; Ideas and FeatureIdeas stay real, for what the page adds to its items. */
 const STUBS = [
 	'AppPages',
 	'Board',
@@ -51,7 +51,14 @@ const APP = {
 	expansions: [{ keys: ['b', 'c'], output: 'because' }],
 	entries: 12,
 	threshold: 190,
-	actions: 33,
+	features: ['french-corrections', 'touchpad-gestures', 'wrap-selection'].map((id) => ({
+		id,
+		name: `Name of ${id}`,
+		summary: `What ${id} does.`,
+		details: 'More.',
+		example: 'Such as this.',
+		on: false
+	})),
 	counts: { hotstrings: 2000 },
 	figures: [{ id: 'languages', value: 1234, unit: 'ms', conditions: 'on a PC' }]
 };
@@ -141,9 +148,7 @@ function appLinks(out, t, { ROUTES }) {
 		[ROUTES.expansion, t('app.expansion.link', { count: 12 })],
 		[ROUTES.keys, t('app.taphold.link')],
 		[ROUTES.expansion, t('app.features.autocorrect.link')],
-		[ROUTES.ai, t('app.features.ai.link')],
-		[ROUTES.actions, t('app.features.gestures.link')],
-		[ROUTES.statistics, t('app.features.metrics.link')]
+		[ROUTES.actions, t('app.features.gestures.link')]
 	])
 		assert.ok(
 			links.some((link) => link[0] === href && link[1] === text),
@@ -152,7 +157,7 @@ function appLinks(out, t, { ROUTES }) {
 	const ideas = elements(out, 'li').filter((li) => classes(li).includes('card'));
 	assert.deepEqual(
 		ideas.map((card) => elements(card.inner, 'a').length),
-		[1, 1, 1, 1, 0, 0]
+		[1, 1, 0]
 	);
 	const lists = elements(out, 'ul').filter((ul) => classes(ul).includes('features'));
 	assert.deepEqual(lists.map(classes), [
@@ -160,12 +165,15 @@ function appLinks(out, t, { ROUTES }) {
 		['features', 'pairs']
 	]);
 	const headings = texts(lists[0].inner, 'h3');
-	const features = ['autocorrect', 'ai', 'gestures', 'metrics', 'wrap', 'tools'];
 	assert.deepEqual(
 		headings,
-		features.map((id) => t(`app.features.${id}.title`))
+		APP.features.map(({ name }) => name)
 	);
-	assert.ok(texts(lists[0].inner, 'p').includes(t('app.features.autocorrect.text', { count: 33 })));
+	assert.deepEqual(
+		texts(lists[0].inner, 'p'),
+		APP.features.map(({ summary }) => summary),
+		'a card holds one sentence, not all that is said of the feature'
+	);
 	assert.deepEqual(
 		texts(lists[1].inner, 'h3'),
 		['code', 'writing', 'languages', 'comfort'].map((id) => t(`app.readers.items.${id}.title`))

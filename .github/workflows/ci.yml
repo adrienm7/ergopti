@@ -43,6 +43,19 @@ on:
           - windows+macos
           - windows+linux
           - macos+linux
+      scope:
+        description: What a branch runs - changed keeps to what its files reach (dev and main are always complete)
+        type: choice
+        required: true
+        default: changed
+        options:
+          - changed
+          - complete
+      base:
+        description: Branch the changed files are counted from; its own changes are not proven
+        type: string
+        required: true
+        default: dev
 
 permissions:
   contents: read
@@ -512,10 +525,12 @@ jobs:
       # a lane's later stages, a Common lot, the site chain) from the newest dev
       # run that proved that part green (job-ledger.cjs), so a job green on the
       # same inputs is not run again; a part a newer run left red runs whole
-      # until it is green, and the plan names it. Shared infrastructure and
-      # unclassified paths run everything. main, manual and publishing runs are
-      # complete: they keep everything and add what no dev push waits for
-      # (complete-only.cjs lists it, and the run summary names it). Inside a running lane, a change made only of
+      # until it is green, and the plan names it. A manual run of a branch counts
+      # every part's changes from where the branch left its base, unless its scope
+      # is complete. Shared infrastructure and unclassified paths run everything.
+      # main, dev started by hand and publishing runs are complete: they keep
+      # everything and add what no dev push waits for (complete-only.cjs lists it,
+      # and the run summary names it). Inside a running lane, a change made only of
       # feature sources and tests runs the Unit rows of those features' tests
       # alone (unit-scope.cjs), and the later stages run only when a change can
       # reach a package. A waiting push that a newer one replaces ran no job, so
@@ -530,6 +545,8 @@ jobs:
           CI_REF: ${{ github.ref }}
           CI_RELEASE: ${{ steps.meta.outputs.release }}
           CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          CI_SCOPE: ${{ inputs.scope }}
+          CI_BASE_BRANCH: ${{ inputs.base }}
           CI_LANE_WINDOWS: ${{ steps.lanes.outputs.lane_windows }}
           CI_LANE_MACOS: ${{ steps.lanes.outputs.lane_macos }}
           CI_LANE_LINUX: ${{ steps.lanes.outputs.lane_linux }}
@@ -538,6 +555,7 @@ jobs:
       - name: Persist the exact validated publication plan
         env:
           CI_OS_SELECTION: ${{ inputs.os_lanes || 'all' }}
+          CI_SCOPE: ${{ inputs.scope || 'complete' }}
           CI_PLAN_RELEASE: ${{ steps.meta.outputs.release }}
           CI_PLAN_VERSION: ${{ steps.meta.outputs.version }}
           CI_PLAN_TAG: ${{ steps.meta.outputs.tag }}
@@ -603,6 +621,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_macos }}
       tail: ${{ needs.validate.outputs.tail_macos == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
       SPARKLE_ED_PRIVATE_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.SPARKLE_ED_PRIVATE_KEY || '' }}
@@ -819,6 +838,7 @@ jobs:
       actions: read
     with:
       os_lanes: ${{ inputs.os_lanes || 'all' }}
+      scope: ${{ inputs.scope || 'complete' }}
       lane_results: ${{ toJSON(needs) }}
     secrets:
       PAT_ERGOPTI: ${{ github.event_name == 'push' && secrets.PAT_ERGOPTI || '' }}

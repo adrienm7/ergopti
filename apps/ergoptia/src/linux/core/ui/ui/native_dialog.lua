@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Native Dialog Command (Linux)
 --- DESCRIPTION:
---- The one answer to « which program shows a native dialog? »: Ergopti's own
+--- The one answer to « which program shows a native dialog? »: the app's own
 --- GTK 3 host (core/ui/ui/dialog_host.lua), run by the interpreter running the daemon.
 --- The host's command line is the zenity subset the call sites always wrote,
 --- so a site prefixes its arguments with M.command() and keeps reading the

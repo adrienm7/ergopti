@@ -96,7 +96,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		top = row();
 		addView(top, new LayoutParams(-1, (int) (TOUCH * dp)));
 		top.addView(letters(host));
-		field = new Field(search, "Rechercher une copie", Icons.SEARCH);
+		field = new Field(search, Shared.Texts.CLIPS_SEARCH, Icons.SEARCH);
 		Ui.tap(
 			field,
 			new OnClickListener() {
@@ -313,7 +313,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		);
 		if (pinned().size() > 1) m.add(
 			Icons.SORT,
-			"Ordonner les épinglés",
+			Shared.Texts.CLIPS_ORDER,
 			false,
 			new Runnable() {
 				public void run() {
@@ -345,7 +345,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		final View[] o = new View[1];
 		TextView done = button(
 			"Terminé",
-			"Garder cet ordre",
+			Shared.Texts.CLIPS_ORDER_DONE,
 			new OnClickListener() {
 				public void onClick(View v) {
 					body.removeView(o[0]);
@@ -417,7 +417,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		final List<ClipParts.Part> l = ClipParts.of(given(k));
 		if (!l.isEmpty()) m.add(
 			Icons.CUT,
-			"Coller une partie",
+			Shared.Texts.CLIPS_PASTE_PART,
 			false,
 			new Runnable() {
 				public void run() {
@@ -435,7 +435,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		parts(m, k, near);
 		m.add(
 			Icons.PIN,
-			k.pinned ? "Ne plus épingler" : "Épingler",
+			k.pinned ? Shared.Texts.CLIPS_UNPIN : "Épingler",
 			false,
 			new Runnable() {
 				public void run() {
@@ -496,7 +496,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		);
 		m.add(
 			Icons.TYPE,
-			k.name.isEmpty() ? "Nommer" : "Changer le nom",
+			k.name.isEmpty() ? "Nommer" : Shared.Texts.CLIPS_RENAME,
 			false,
 			new Runnable() {
 				public void run() {
@@ -790,7 +790,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	/** Gives a copy the name that finds it from the suggestions. */
 	private void name(final Clips.Clip k) {
 		ask(
-			"Nom, qui propose ce texte pendant la frappe",
+			Shared.Texts.CLIPS_NAMED,
 			k.name,
 			false,
 			new Answer() {

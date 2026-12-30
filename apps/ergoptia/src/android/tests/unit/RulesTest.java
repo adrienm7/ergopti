@@ -29,6 +29,89 @@ public class RulesTest extends Bench {
 		Assert.assertEquals(ClipKind.TEXT, ClipKind.of(link + repeated('a', 2001 - link.length())));
 	}
 
+	/** What typing the last character of `text` writes with these triggers, « - » for the character itself. */
+	private static String written(Hotstrings h, String text) {
+		Hotstrings.Edit e = h.match(text.substring(0, text.length() - 1), text.substring(text.length() - 1));
+		return e == null ? "-" : e.trigger.length() + " " + e.insert;
+	}
+
+	/** A sign typed with the French Shift level, a no-break space before another sign, is the capital of the trigger's. */
+	@Test
+	public void shiftedSigns() {
+		int at = Hotstrings.AUTO;
+		Hotstrings h = new Hotstrings();
+		Assert.assertEquals("no trigger holds a sign", "-", written(h, "\u202f;D"));
+		h.add(",d", "ds", at, 0);
+		h.add("ab'c.", "xy", at, 0);
+		Assert.assertEquals("2 ds", written(h, ",d"));
+		Assert.assertEquals("2 DS", written(h, ",D"));
+		for (String comma : new String[] { "\u202f;", "\u202f:", "\u00a0;", "\u00a0:" }) {
+			Assert.assertEquals("3 DS", written(h, comma + "D"));
+			Assert.assertEquals("3 Ds", written(h, comma + "d"));
+		}
+		Assert.assertEquals("a plain space begins an emoticon", "-", written(h, "a :D"));
+		Assert.assertEquals("a question is no comma", "-", written(h, "\u202f?D"));
+		Assert.assertEquals("5 XY", written(h, "AB'C."));
+		Assert.assertEquals("7 XY", written(h, "AB\u202f?C\u00a0:"));
+		Assert.assertEquals("Shift released for the last sign", "6 XY", written(h, "AB\u202f?C."));
+		Assert.assertEquals("Shift released for the first sign", "6 XY", written(h, "AB'C\u00a0:"));
+		h.add("'z''''", "no", at, 0);
+		String shifted = "\u202f?";
+		Assert.assertEquals("too many signs", "-", written(h, shifted + "Z" + shifted + shifted + shifted + shifted));
+		Assert.assertEquals("6 NO", written(h, "'Z''''"));
+		Assert.assertEquals("small letters have plain signs", "-", written(h, "ab\u202f?c\u00a0:"));
+		Assert.assertEquals("more signs than any trigger", "3 DS", written(h, "\u202f;\u202f;\u202f;\u202f;D"));
+	}
+
+	/** A shifted « : » is a comma or a period; the longest trigger wins, then the priority, then the first one written. */
+	@Test
+	public void shiftedSignsInTurn() {
+		int at = Hotstrings.AUTO;
+		String colon = "\u202f:";
+		Hotstrings h = new Hotstrings();
+		h.add(",k", "comma", at, 0);
+		h.add(".k", "period", at, 0);
+		h.add(".l", "period", at, 0);
+		h.add(",l", "comma", at, 0);
+		h.add(",m", "comma", at, 0);
+		h.add(".m", "period", at, 1);
+		h.add(",u", "comma", at, 9);
+		h.add("b.u", "period", at, 0);
+		h.add("b,v", "comma", at, 0);
+		h.add(".v", "period", at, 9);
+		Assert.assertEquals("3 COMMA", written(h, colon + "K"));
+		Assert.assertEquals("3 PERIOD", written(h, colon + "L"));
+		Assert.assertEquals("3 PERIOD", written(h, colon + "M"));
+		Assert.assertEquals("4 PERIOD", written(h, "B" + colon + "U"));
+		Assert.assertEquals("4 COMMA", written(h, "B" + colon + "V"));
+		// A trigger written with the no-break space itself, against the shifted form of another one.
+		h.add(",w", "shifted", at, 0);
+		h.add(colon + "W", "plain", at | Hotstrings.STRICT, 1);
+		h.add(",x", "shifted", at, 1);
+		h.add(colon + "X", "plain", at | Hotstrings.STRICT, 0);
+		h.add(",y", "shifted", at, 0);
+		h.add(colon + "Y", "plain", at | Hotstrings.STRICT, 0);
+		h.add(",z", "shifted", at, 9);
+		h.add("a" + colon + "z", "plain", at, 0);
+		h.add(":g", "plain", at, 9);
+		h.add(",g", "shifted", at, 0);
+		Assert.assertEquals("3 plain", written(h, colon + "W"));
+		Assert.assertEquals("3 SHIFTED", written(h, colon + "X"));
+		Assert.assertEquals("3 SHIFTED", written(h, colon + "Y"));
+		Assert.assertEquals("4 PLAIN", written(h, "A" + colon + "Z"));
+		Assert.assertEquals("3 SHIFTED", written(h, colon + "G"));
+		// In the middle of a word, and beside the triggers that fold their case or keep it.
+		h.add(",q", "word", at | Hotstrings.WORD, 0);
+		h.add(",r", "fold", at | Hotstrings.FOLD, 0);
+		h.add(",s", "strict", at | Hotstrings.STRICT, 0);
+		Assert.assertEquals("3 WORD", written(h, colon + "Q"));
+		Assert.assertEquals("-", written(h, "a" + colon + "Q"));
+		Assert.assertEquals("3 WORD", written(h, " " + colon + "Q"));
+		Assert.assertEquals("-", written(h, colon + "R"));
+		Assert.assertEquals("-", written(h, colon + "S"));
+		Assert.assertEquals("-", written(h, colon + "T"));
+	}
+
 	/** Midnight belongs to the day it starts. */
 	@Test
 	public void midnights() {

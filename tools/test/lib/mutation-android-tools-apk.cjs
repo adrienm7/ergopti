@@ -128,6 +128,10 @@ function apkSandbox() {
 		`${SHARED_ID}/layouts/data/keycodes/physical_keys.json`,
 		JSON.stringify({ keys: { KeyQ: { evdev: 16 } } })
 	);
+	plant(
+		'tools.lib/app-logo.cjs',
+		"module.exports = { LOGO: require('path').join(__dirname, '../site_img/logo/logo_simple_square.svg') };\n"
+	);
 	plant(LOGO, LOGO_PARTS.join('\n'));
 	for (const name of [...TOOLS, ...PACKERS]) plant(`bin/${name}`, fakeTool(name), 0o755);
 

@@ -498,7 +498,7 @@ public final class Reglages
 	private void more(final int i, int left) {
 		ui.begin(body);
 		ui.button(
-			"Plus de réglages (" + left + ")",
+			Shared.Texts.SETTINGS_MORE.replace("{count}", String.valueOf(left)),
 			false,
 			new Act() {
 				void run() {
@@ -768,13 +768,13 @@ public final class Reglages
 		entry(ROW, "Déplacer, ajouter, créer des boutons");
 		Mode set = Mode.now(prefs, wide);
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
-		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
+		entry(BAR, prefs.getBoolean("bar", Shared.Defaults.BAR) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
 		entry(THEME, Palette.named(Palette.theme(prefs)));
 		entry(
 			STYLE,
 			KeyboardView.LOOK_NAMES[
-				Math.max(0, Arrays.asList(KeyboardView.LOOKS).indexOf(prefs.getString("look", KeyboardView.LOOKS[0])))
+				Math.max(0, Arrays.asList(KeyboardView.LOOKS).indexOf(prefs.getString("look", Shared.Defaults.LOOK)))
 			]
 		);
 		int families = 0;
@@ -803,7 +803,7 @@ public final class Reglages
 				? "Une disposition, des aides à part"
 				: apart + (apart > 1 ? " applications à part" : " application à part")
 		);
-		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
+		entry(SUGGESTIONS, prefs.getInt("tips", Shared.Defaults.TIPS) == 0 ? "Désactivées" : "Mots et hotstrings");
 		entry(WORDS, "Voir, chercher, ajouter, corriger");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
@@ -829,7 +829,7 @@ public final class Reglages
 		LinearLayout last = ui.column();
 		last.setPadding(ui.px(16), 0, ui.px(16), 0);
 		if (mine) ui.link(
-			"Changer de clavier",
+			Shared.Texts.KEYBOARD_NEXT,
 			"",
 			"",
 			new Act() {
@@ -1208,7 +1208,7 @@ public final class Reglages
 			null
 		);
 		ui.choice(
-			"Effacer un mot",
+			Shared.Texts.KEYBOARD_DELETE_ONE_WORD,
 			"",
 			"wordSign",
 			KeyboardView.WORD_SIGNS,
@@ -2246,7 +2246,7 @@ public final class Reglages
 			"",
 			"apart" + e,
 			mode.apart(from),
-			from.getInt("space", KeyboardView.SPACE),
+			from.getInt("space", Shared.Defaults.SPACE),
 			150,
 			1
 		);
@@ -2442,7 +2442,7 @@ public final class Reglages
 			.edit()
 			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
 			.putLong("backAt", System.currentTimeMillis());
-		if (prefs.getInt("solid", 100) == 100) e.putInt("solid", 60);
+		if (prefs.getInt("solid", Shared.Defaults.SOLID) == 100) e.putInt("solid", 60);
 		e.apply();
 	}
 

@@ -28,7 +28,7 @@ helpers.describe("API Add: retained native admission", function()
 		local entry = { id = "old", provider = "openai", model = "old-model", token = "inert-old-secret" }
 		local remote, _, notices = install_doubles({ entries = { entry }, active_id = entry.id, spec = {} })
 		if provider_id then
-			local file = assert(io.open(helpers.driver_root() .. "../_shared/ai/data/api_providers.json", "rb"))
+			local file = assert(io.open(helpers.driver_root() .. "../common/ai/data/api_providers.json", "rb"))
 			local raw = file:read("*a"); assert(file:close())
 			local catalogue = assert(require("core.fs.adapters.json_codec").decode(raw))
 			remote.PROVIDER_ORDER = { provider_id }
@@ -286,7 +286,7 @@ end)
 
 --- Loads the hand-authored API Add contract from physical shared data.
 local function api_add_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/api_add_controls.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/api_add_controls.json", "rb"))
 	local raw = file:read("*a"); assert(file:close())
 	return assert(require("core.fs.adapters.json_codec").decode(raw))
 end
@@ -299,7 +299,7 @@ local function install_api_add_doubles(args, native)
 	package.loaded["core.i18n.engine.i18n"] = native
 	local renderer = assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+		manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 		json_decode = require("core.fs.adapters.json_codec").decode,
 		i18n = native,
 		logger = helpers.make_logger_stub(),

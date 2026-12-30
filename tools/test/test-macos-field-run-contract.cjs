@@ -45,7 +45,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
 const SPEC_PATH = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
 const CHECKS_PATH = 'apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
 const SHELL_CHECKS = 'tools/dev/field-report/machine/macos-field-shell-checks.sh';
 const PRIVACY_PANES = 'apps/ergoptia/src/macos/onboarding/privacy_panes.json';
 const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
@@ -55,6 +55,8 @@ const XCODE_LICENSE = 'tools/dev/run-app/macos-accept-xcode-license.sh';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
+// The TOML reader the scrubber, the folder reader and the collisions share.
+const TOML_READER = repoPaths.rel('tools', 'dev/field-report/field_toml.py');
 // The per-TODO-point summary and the coverage table it reads.
 const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
 const TODO_COVERAGE = 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json';
@@ -67,7 +69,7 @@ const TODO_SUMMARY_SOURCES = [
 const LOCALE_EN = repoPaths.rel('i18n', 'data/locales/en.json');
 const FIELD_CHECK_DIRS = [
 	'apps/ergoptia/src/macos/diagnostics/engine/field_check',
-	'apps/ergoptia/src/_shared/diagnostics/engine/field_check'
+	'apps/ergoptia/src/common/diagnostics/engine/field_check'
 ];
 // The app's own crash reports are summarized without paths or user data.
 const IPS_SUMMARY = 'tools/dev/field-report/field-ips-summary.py';
@@ -83,10 +85,10 @@ const ANALYSER_SOURCES = JSON.parse(
 	}).stdout
 ).sources;
 const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
 // The folders and log names come from their shared declarations.
 const FIELD_PATHS = 'tools/dev/field-report/field-report-paths.py';
-const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
+const APP_DIRS = 'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml';
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The macOS field report collector is a macOS shell tool; not run on Windows.');
@@ -147,6 +149,7 @@ function fixture(name, { onDev = false } = {}) {
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
+		TOML_READER,
 		TODO_SUMMARY,
 		TODO_COVERAGE,
 		...TODO_SUMMARY_SOURCES,

@@ -325,7 +325,7 @@ local function with_slot_frame(locale, mutation, body)
 			get_picker_parameter_fields = function(items, binding)
 				state.editor_items, state.editor_binding = items, binding
 				return { send_vocabulary = {}, parameter_strings = {}, prompt_choices = {},
-					vision_choices = {}, language_choices = {}, default_count = 1,
+					vision_choices = {}, default_count = 1,
 					edit_current_label = "Controlled native editor label" }
 			end,
 		}

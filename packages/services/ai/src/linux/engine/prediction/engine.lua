@@ -267,7 +267,7 @@ local _inflight_backend = nil
 -- passed. When each backend was last sent a request is the plan's state.
 local _rate_timer = nil
 local _clock_ms = Monotonic.now_ms
--- The debounce and rate-floor decisions (_shared/ai/engine/request_plan): this
+-- The debounce and rate-floor decisions (common/ai/engine/request_plan): this
 -- engine feeds it events and the clock, and owns the timers and the requests.
 -- (one table, not locals: this chunk is at Lua's limit of 200 local variables).
 local _debounce = {
@@ -4089,7 +4089,7 @@ function M.enable(on_changed)
 					require("ai.engine.ollama.install_state").note_repair(result)
 					if type(result) ~= "table" or result.ok ~= false or result.error == "runtime_cancelled" then return end
 					-- An install failure names its class (disk, network, checksum...): the
-					-- shared classes of _shared/ai/data/ollama_install_errors.json (OLL-05).
+					-- shared classes of common/ai/data/ollama_install_errors.json (OLL-05).
 					-- A transfer whose curl receipt proves the network missing is no
 					-- fault (maintainer report 2026-12-18): INFO and a calm notice.
 					local notice = require("ai.engine.ollama.install_error_messages").repair_notice(result, Logger, LOG)

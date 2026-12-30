@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/automatic_space.lua
+--- common/hotstrings/engine/matcher/automatic_space.lua
 
 --- ==============================================================================
 --- MODULE: Magic Key Space Rule (shared)
@@ -6,7 +6,7 @@
 --- Decides whether a space follows a hotstring the magic key expanded, and what
 --- the next typed character does to that space (hotstrings.magic_key_space_enabled).
 --- The macOS expander and the Linux daemon call it; the AutoHotkey port replays
---- the same vectors (_shared/tests/corpus/hotstrings/automatic_space_vectors.json), as
+--- the same vectors (common/tests/corpus/hotstrings/automatic_space_vectors.json), as
 --- the phone keyboard does.
 ---
 --- FEATURES & RATIONALE:
@@ -51,7 +51,7 @@ local SETS = { "blanks", "word_goes_on", "sticks", "no_break", "spaced_signs" }
 -- ===========================
 
 --- Validates the decoded magic_key_space.json and indexes its characters.
---- @param data table Decoded _shared/hotstrings/data/magic_key_space.json.
+--- @param data table Decoded common/hotstrings/data/magic_key_space.json.
 --- @param is_code_app function (identity) -> boolean: a terminal or a code editor.
 --- @return table rules
 function M.new(data, is_code_app)
@@ -77,7 +77,7 @@ function M.new(data, is_code_app)
 end
 
 --- Reads the shipped characters and applications.
---- @param read_json function (path below _shared/) -> decoded document.
+--- @param read_json function (path below common/) -> decoded document.
 --- @param platform string "macos" or "linux".
 --- @return table rules
 function M.open(read_json, platform)

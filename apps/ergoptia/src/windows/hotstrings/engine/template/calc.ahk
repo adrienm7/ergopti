@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Calculator
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/calc.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/calc.lua: the
 ; `calc` template variable, a safe arithmetic evaluator parsed into a tree and
 ; walked, never handed to a host evaluator. Numbers, `+ - * / % ^`, unary signs,
 ; parentheses and the functions round, floor, ceil, abs, min, max and sqrt.

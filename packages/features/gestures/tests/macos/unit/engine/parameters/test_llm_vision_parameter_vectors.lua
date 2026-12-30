@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The llm_screen_region and llm_screen_full actions take an llm_vision
 --- parameter: "<backend>" or "<backend>|<model>". This replays the parse
---- vectors of _shared/tests/corpus/llm/vision_vectors.json through the real
+--- vectors of common/tests/corpus/llm/vision_vectors.json through the real
 --- gesture validator, and checks the native prompt and the picker's choices
 --- list the local server first, then the API providers that take an image
 --- (not Backboard, not a decisions provider) in catalogue order.

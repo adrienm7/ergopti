@@ -316,9 +316,9 @@ end
 --- menu-manifest sections look unreferenced and Windows look short of thirteen
 --- gesture actions it implements.
 ---
---- The keys ARE the directory names under `_shared/ui/`, and that is not a
+--- The keys ARE the directory names under `common/ui/`, and that is not a
 --- stylistic preference: `webkit_host.resolve_app_dir()` builds
---- `_shared/ui/<key>/index.html` and the window shows an error page when it is
+--- `common/ui/<key>/index.html` and the window shows an error page when it is
 --- not there. Until 2026-08-05 this table said otherwise, and its own comment
 --- called it a feature — "four app names do not equal their directory". Three of
 --- those four (`dl`, `token`, `hotstrings_config`) were names with a working
@@ -329,6 +329,7 @@ local BRIDGE_MODULES = {
 	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "updater.ui.changelog.bridge",
 	download_window       = "updater.ui.download_window.bridge",
+	emoji_picker          = "keyboard.ui.emoji_picker",
 	emulation_picker      = "layouts.ui.emulation_picker",
 	ergotype              = "layouts.ui.ergotype",
 	keyboard_map          = "keyboard.ui.keyboard_map",
@@ -339,7 +340,7 @@ local BRIDGE_MODULES = {
 	hotstring_palette     = "hotstrings.ui.hotstring_palette",
 	-- Keyed by the DIRECTORY name. It read "hotstrings_config" until 2026-08-05,
 	-- which gave that name a working bridge and no page: resolve_app_dir() looks
-	-- for _shared/ui/<name>/index.html and there is no _shared/ui/hotstrings_config,
+	-- for common/ui/<name>/index.html and there is no common/ui/hotstrings_config,
 	-- so every caller using it got a window rendering "Error: app not found" while
 	-- the bridge behind it was healthy. A half-registered name is worse than none.
 	hotstrings_config_window = "hotstrings.ui.hotstrings_config_window.bridge",
@@ -804,7 +805,7 @@ function M._gtk_window_active(app_name)
 end
 
 --- Toggles one page window for the shared `open_*` window actions
---- (_shared/shortcuts/data/actions/actions.toml, group "UI"): closed opens and
+--- (common/shortcuts/data/actions/actions.toml, group "UI"): closed opens and
 --- focuses it, open but hidden or behind another window brings it to the
 --- front, open and frontmost closes it. The window pool is the only state read.
 --- @param app_name string The app name.
@@ -1119,7 +1120,7 @@ local _placements = {}
 --- @param place function|nil ({ w, h }) -> { x, y }|nil
 function M.set_placement(app_name, place) _placements[app_name] = place end
 
---- Reads per-app geometry from _shared/ui/apps.manifest.json.
+--- Reads per-app geometry from common/ui/apps.manifest.json.
 --- @param app_name string The app directory name.
 --- @return table { width, height, min_width, min_height, maximized }
 local function _read_app_geometry(app_name)
@@ -1461,11 +1462,11 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 			webview.on_web_process_terminated = function()
 				-- Process death does not acknowledge view/signal/window cleanup.
 				native_part_ended(attempt, app_name, window_epoch)
-				-- Ergopti's own restart or shutdown ends the web processes with
+				-- The app's own restart or shutdown ends the web processes with
 				-- the daemon (systemd stops the unit's whole cgroup, often before
 				-- this process handles its own TERM): that is no renderer crash.
 				if own_stop_in_progress() then
-					Logger.info(LOG, "WebKit process for '%s' ended with Ergopti's own stop.", app_name)
+					Logger.info(LOG, "WebKit process for '%s' ended with the app's own stop.", app_name)
 				else
 					Logger.error(LOG, "WebKit process for '%s' terminated.", app_name)
 				end
@@ -1565,7 +1566,7 @@ end
 --- Presents a native window, the driver's one "present window" step for a
 --- window that opens or is requested again: maps it, then raises and focuses
 --- it with present() unless it must leave the keyboard where the user types.
---- It never sets keep-above or a floating type hint: an Ergopti window is
+--- It never sets keep-above or a floating type hint: an app window is
 --- focused, never kept above the windows the user opens afterwards.
 ---
 --- On Wayland a window already mapped is unmapped and mapped again first.

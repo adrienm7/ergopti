@@ -42,8 +42,9 @@ branch as `outcome_branch`. The prompt states, in this order:
 - the scope, the files it owns, and what it must not touch;
 - new JS checks take the next ordinals after the branch's maximum (skill
   `verify-change`, "Adding a JS check");
-- before each push `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD`
-  fixed to green, never `--no-verify` or `VERIFY_CHANGE_MAINTAINER_SKIP`;
+- `git fetch origin` before each push, and every red of its hook fixed: the hook
+  measures the branch from the batch it was built on, once that is fetched. Never
+  `--no-verify` or `VERIFY_CHANGE_MAINTAINER_SKIP`;
 - push only its own branch, often; no pull request; never `dev` or `main`;
 - ask nothing interactively; report the branch and the head SHA to the parent
   with `send_message` to `@parent`, leading with the result or the blocker.
@@ -68,14 +69,14 @@ restart that discards a child's context.
    rerun with that SHA as the resume point.
 4. Resolve conflicts by owner, never by hand-merging an output:
 
-   | Conflict in                                                                                                         | Resolution                                                                                                                          |
-   | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-   | `tools/test/features/*/suite.json` ordinals                                                                         | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
-   | `packages/services/i18n/locales/*.json`                                                                             | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
-   | a `_generated/` file                                                                                                | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
-   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
-   | `.claude/skills/**`                                                                                                 | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
-   | `tools/data/check-scans.json`                                                                                       | `npm run merge:check-scans`, then `git add` it (below)                                                                              |
+   | Conflict in                                                                                                        | Resolution                                                                                                                          |
+   | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+   | `tools/test/features/*/suite.json` ordinals                                                                        | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
+   | `packages/services/i18n/locales/*.json`                                                                            | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
+   | a `_generated/` file                                                                                               | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
+   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/common/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
+   | `.claude/skills/**`                                                                                                | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
+   | `tools/data/check-scans.json`                                                                                      | `npm run merge:check-scans`, then `git add` it (below)                                                                              |
 
    Over a range that moved folders, replay with `git -c merge.directoryRenames=true
 -c merge.renameLimit=0 …`: Git then also moves the files a branch added in a
@@ -112,7 +113,7 @@ restart that discards a child's context.
 2. `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD` to green.
 3. Push the integration branch, then preflight the whole matrix:
    push it to `tmp/preflight-dev` and run
-   `gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`
+   `gh workflow run ci.yml --ref tmp/preflight-dev -f scope=complete`
    (`project-fix-branches-fast-forward-only`).
 4. Fast-forward `dev` only when the maintainer asks in the current
    conversation (skill `commit-and-push`). Report what landed, what each

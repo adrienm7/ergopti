@@ -135,7 +135,7 @@ end
 --- @param deps table
 --- @return string text
 function M.launcher_text(executable, words, deps)
-	local lines = { "#!/bin/sh", "# Ergopti bundled app launcher, rewritten each time the tray opens the app." }
+	local lines = { "#!/bin/sh", "# Bundled app launcher, rewritten each time the tray opens the app." }
 	for _, pair in ipairs(M.app_environment(deps)) do
 		lines[#lines + 1] = "export " .. pair[1] .. "=" .. quote(pair[2])
 	end
@@ -146,7 +146,7 @@ function M.launcher_text(executable, words, deps)
 end
 
 --- The shared-mime-info package declaring the encrypted file type on its
---- extension (_shared/apps/data/encryptor/format.json).
+--- extension (common/apps/data/encryptor/format.json).
 --- @param format table The decoded format.
 --- @return string xml
 function M.mime_package(format)

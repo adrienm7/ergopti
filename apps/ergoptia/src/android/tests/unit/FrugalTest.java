@@ -207,11 +207,10 @@ public class FrugalTest extends Bench {
 	}
 
 	/** Types a word that has an emoji, which reads them all. */
-	private void pictured() throws Exception {
+	private void sunny() throws Exception {
 		k.f.e.clear();
 		for (String x : "soleil".split("")) k.value(x);
-		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(20);
-		ShadowLooper.idleMainLooper();
+		pictured();
 	}
 
 	/** The emojis are read at the first word, and that very word gets its own without another key. */
@@ -224,11 +223,11 @@ public class FrugalTest extends Bench {
 		k.value("o");
 		idle();
 		Assert.assertNull("two letters name no emoji", f(k, "emojis"));
-		pictured();
+		sunny();
 		Assert.assertTrue(bar(), bar().contains("☀"));
 		Store.prefs(k).edit().putBoolean(Clavier.EMOJI_TIPS, false).commit();
 		start(1170);
-		pictured();
+		sunny();
 		Assert.assertNull("nor are they read for who wants none", f(k, "emojis"));
 	}
 
@@ -245,7 +244,7 @@ public class FrugalTest extends Bench {
 		lay();
 		fr.draw(new Canvas(Bitmap.createBitmap(fr.getWidth(), fr.getHeight(), Bitmap.Config.ARGB_8888)));
 		Assert.assertNull("nobody typed a word yet", f(k, "emojis"));
-		pictured();
+		sunny();
 		Object fond = f(k, "fond"),
 			drawing = f(k, "drawing");
 		k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL);
@@ -269,7 +268,7 @@ public class FrugalTest extends Bench {
 		k.shown = true;
 		k.onStartInputView(k.i, false);
 		idle();
-		pictured();
+		sunny();
 		Assert.assertNotNull(of(fond, "still"));
 		Assert.assertNotNull(of(drawing, "trees"));
 		Assert.assertNotNull(f(k, "emojis"));
@@ -287,7 +286,7 @@ public class FrugalTest extends Bench {
 
 		plain();
 		idle();
-		pictured();
+		sunny();
 		k.onFinishInputView(true);
 		k.shown = false;
 		k.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE);

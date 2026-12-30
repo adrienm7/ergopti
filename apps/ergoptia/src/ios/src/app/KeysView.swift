@@ -38,7 +38,7 @@ struct KeysView: View {
 					}
 				}
 				if !keys.isEmpty {
-					Button("Remettre toutes les touches d’origine", role: .destructive) { model.settings.forgetKeys(of: layout) }
+					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetKeys(of: layout) }
 				}
 			}
 		}
@@ -65,7 +65,7 @@ private struct BigKeysGuide: View {
 
 /// What one key writes, alone and with what is held.
 private struct KeyView: View {
-	private static let levels = ["Seule", "Avec Majuscule", "Avec AltGr", "Avec AltGr et Majuscule"]
+	private static let levels = ["Seule", "Avec Majuscule", "Avec AltGr", Texts.Keys.altgrShift]
 
 	let layout, code, name: String
 	/// What it writes now, level by level.
@@ -90,7 +90,7 @@ private struct KeyView: View {
 				} header: {
 					Text(KeyView.levels[level]).aroundRows()
 				} footer: {
-					if isDead(level) { Text("Laissée vide, la touche morte reste.").aroundRows() }
+					if isDead(level) { Text(Texts.Keys.dead).aroundRows() }
 				}
 			}
 			Button("Enregistrer") {
@@ -100,7 +100,7 @@ private struct KeyView: View {
 			}
 			.accessibilityIdentifier("key-save")
 			if model.settings.ownKeys(layout)[code] != nil {
-				Button("Remettre la touche d’origine", role: .destructive) {
+				Button(Texts.Keys.resetOne, role: .destructive) {
 					model.settings.change(code, of: layout, to: nil)
 					dismiss()
 				}

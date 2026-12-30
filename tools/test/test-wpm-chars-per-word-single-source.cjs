@@ -4,10 +4,11 @@
  * ==============================================================================
  * MODULE: WPM Chars-Per-Word Single Source
  * DESCRIPTION:
- * The words-per-minute divisor is defined once, in
- * `_shared/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
- * may divide by a literal instead, and the JavaScript metrics views may not add
- * a copy beyond the five they already have.
+ * The words-per-minute divisor is defined once, as `[keystats] wpm_chars_per_word`
+ * of constants.toml. `common/metrics/engine/metrics.lua` reads it for the Lua
+ * drivers, which may not divide by a literal instead, AutoHotkey asks the value
+ * generated from it once (`KL_Wpm`), and the JavaScript metrics views may not add a copy beyond the five
+ * they already have.
  *
  * ROOT CAUSE ENCODED:
  * The shared module existed, carried the constant AND the exact batch formula,
@@ -41,7 +42,7 @@ const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
+const CANON = appPath('common', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and
 // named on 2026-11-22: each file's copies in source order. The ledger only
@@ -49,15 +50,16 @@ const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
 const JS_COPY_REASON =
 	'the WebView cannot require the Lua module and no generated JS constant exists yet';
 const JS_COPY_LEDGER = {
-	'_shared/ui/metrics_typing/charts.js #1': `daily WPM chart point: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #1': `daily WPM of the time series: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #2': `manifest WPM from CPM: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #3': `output WPM from CPM: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/table.js #1': `per-row WPM of the table: ${JS_COPY_REASON}`
+	'common/ui/metrics_typing/charts.js #1': `daily WPM chart point: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #1': `daily WPM of the time series: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #2': `manifest WPM from CPM: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #3': `output WPM from CPM: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/table.js #1': `per-row WPM of the table: ${JS_COPY_REASON}`
 };
 
 // A WPM computation dividing by a bare number rather than by the constant.
 // Anchored on the surrounding formula so an unrelated "/ 5" is not swept in.
+// The AutoHotkey formula reads the same.
 const LUA_LITERAL = /\/\s*5\s*\)?\s*\/\s*\(?[\w.#\[\]]*\s*\/\s*60000/;
 const JS_LITERAL = /\/\s*5\s*(?:\/|\)|;|$)/;
 
@@ -71,13 +73,18 @@ if (!fs.existsSync(CANON)) {
 }
 
 const canonSrc = fs.readFileSync(CANON, 'utf8');
-const decl = canonSrc.match(/^M\.DEFAULT_CHARS_PER_WORD\s*=\s*(\d+)/m);
-if (!decl) {
+const TIMINGS = appPath('common', 'core', 'timing', 'data', 'constants.toml');
+if (!/^wpm_chars_per_word = \d+$/m.test(fs.readFileSync(TIMINGS, 'utf8')))
 	errors.push(
-		'_shared/metrics/engine/metrics.lua no longer declares M.DEFAULT_CHARS_PER_WORD — the single ' +
-			'source is gone and every driver is now free to pick its own divisor'
+		'constants.toml no longer declares [keystats] wpm_chars_per_word: the single source is gone ' +
+			'and every driver is now free to pick its own divisor'
 	);
-}
+if (
+	!/^M\.DEFAULT_CHARS_PER_WORD = Timings\.count\("keystats", "wpm_chars_per_word"\)$/m.test(
+		canonSrc
+	)
+)
+	errors.push('common/metrics/engine/metrics.lua no longer reads the divisor from constants.toml');
 
 /** Every non-test source of one kind under a driver or the shared tree. */
 function sources(rel, ext) {
@@ -97,8 +104,27 @@ function sources(rel, ext) {
 	return out;
 }
 
+// ── AutoHotkey: one formula, which asks the generated value, and no literal divisor ─────
+const AHK_FORMULA = /^KL_Wpm\(Chars, DurationMs, CharsPerWord := WpmCharsPerWord\(\)\)/m;
+const ahkSources = sources('windows', '.ahk');
+const formulas = ahkSources.filter((abs) => AHK_FORMULA.test(fs.readFileSync(abs, 'utf8')));
+if (formulas.length !== 1)
+	errors.push(
+		`windows: ${formulas.length} files define KL_Wpm over the generated WpmCharsPerWord(); one must`
+	);
+for (const abs of ahkSources)
+	fs.readFileSync(abs, 'utf8')
+		.split(/\r?\n/)
+		.forEach((line, i) => {
+			if (/^\s*;/.test(line) || !LUA_LITERAL.test(line)) return;
+			errors.push(
+				`${path.relative(ROOT, abs).split(path.sep).join('/')}:${i + 1}: computes WPM with a ` +
+					'literal divisor. Call KL_Wpm.'
+			);
+		});
+
 // ── Lua: no literal divisor anywhere, on any driver ─────────────────────────
-const LUA_ROOTS = ['macos', 'linux', '_shared'];
+const LUA_ROOTS = ['macos', 'linux', 'common'];
 let luaScanned = 0;
 const luaScannedFiles = new Set();
 for (const rel of LUA_ROOTS) {
@@ -151,7 +177,7 @@ const jsSites = [];
 // requirement found 4 of the 5 and would have let the fifth be joined by more.
 const NAMING_CONTEXT = 2;
 
-for (const abs of sources('_shared/ui/metrics_typing', '.js')) {
+for (const abs of sources('common/ui/metrics_typing', '.js')) {
 	const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
 	let ordinal = 0;
 	lines.forEach((line, i) => {

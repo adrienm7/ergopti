@@ -8,8 +8,8 @@
 ; its scheme, an IP address, localhost, a mail address, ms-settings:, shell:),
 ; a file or folder path, a registry key, a bare file name, or plain text to
 ; search the web for. The macOS and Linux drivers apply the same rule through
-; _shared/shortcuts/engine; both ports replay one corpus,
-; _shared/tests/corpus/shortcuts/open_target_vectors.json.
+; common/shortcuts/engine; both ports replay one corpus,
+; common/tests/corpus/shortcuts/open_target_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: the caller passes the environment lookup, so the unit suite replays

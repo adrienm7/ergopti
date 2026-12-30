@@ -9,7 +9,7 @@
 ;
 ; Production bootstrap consumes exact app-owned file/runtime components with
 ; independent installation, start and model consent. Only that owned runtime
-; is ever used: a listener Ergopti does not own is refused, never adopted, stopped
+; is ever used: a listener the app does not own is refused, never adopted, stopped
 ; or modified. Deferred callbacks retain their captured epoch.
 ; ==============================================================================
 
@@ -205,10 +205,10 @@ _LLM_Deps_DoCheck_Result(running, t_start, captured_epoch, default_model, on_rea
 	LoggerInfo("LLM", "DoCheck — Ollama reachability check took " TickElapsed(t_start) " ms, result=" (running ? "running" : "not running") ".")
 	Owned := HasMethod(OwnedFn, "Call") ? OwnedFn.Call() : LLM_OllamaManagedOriginRequired()
 	if running && !Owned {
-		; Ergopti's daemon dies with its driver, so an answer with no live owner
+		; The app's daemon dies with its driver, so an answer with no live owner
 		; is a foreign server: refused, and an explicit start then names the
 		; occupied port instead of chatting to someone else's Ollama.
-		LoggerWarn("LLM", "A server Ergopti does not own answers on its Ollama port; it is not used.")
+		LoggerWarn("LLM", "A server the app does not own answers on its Ollama port; it is not used.")
 		if IsSet(show_ui) && !show_ui {
 			_LLM_Deps_Checking := false
 			return

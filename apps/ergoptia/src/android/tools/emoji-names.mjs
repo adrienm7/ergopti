@@ -22,12 +22,21 @@
  * ==============================================================================
  */
 
+import fs from 'node:fs';
+import repoPaths from '#paths';
+
+const tuning = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+);
+
 /** The slots of an emoji: as many names as languages, then the keywords. */
-const SLOTS = 8;
+const { slots: SLOTS, bits: GROUP } = tuning.emojiNames;
 const KEYWORDS = SLOTS - 1;
-const PLACES_MOST = 0xffff;
-const LETTERS_MOST = 0xff;
-const GROUP = 7;
+const PLACES_MOST = 2 ** 16 - 1;
+const LETTERS_MOST = 2 ** 8 - 1;
 
 /** A number in as few bytes as it takes, seven bits each, the lowest first. */
 function small(number) {

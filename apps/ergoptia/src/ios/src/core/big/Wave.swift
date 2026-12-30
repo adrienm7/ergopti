@@ -4,16 +4,13 @@ import Foundation
 
 /// A sound made here, as a file of the WAVE format: the players of iOS read nothing barer.
 public enum Wave {
-	private static let bytesPerSample = 2
-	/// The size of what describes the sound, and of what comes before the samples but for the first two fields.
-	private static let format: UInt32 = 16
-	private static let head: UInt32 = 36
+	private static let bytesPerSample = MemoryLayout<Int16>.size
 
 	/// How many samples a second takes: enough for a short note, which then weighs a few kilobytes.
 	private static let rate = 16_000
 	/// How loud it is, and how long it takes to rise and to fall: cut short, it would click.
-	private static let volume = 0.35
-	private static let edge = 0.005
+	private static let volume = Tuning.Wave.volume
+	private static let edge = Tuning.Wave.edge
 
 	/// A few notes heard together.
 	/// - Parameter notes: Their frequencies.
@@ -30,24 +27,15 @@ public enum Wave {
 
 	/// One channel of samples of 16 bits.
 	static func file(_ samples: [Int16]) -> Data {
-		var file = Data()
-		func add(_ text: String) { file.append(contentsOf: text.utf8) }
-		func add<Number: FixedWidthInteger>(_ number: Number) { withUnsafeBytes(of: number.littleEndian) { file.append(contentsOf: $0) } }
-		let size = UInt32(samples.count * bytesPerSample)
-		add("RIFF")
-		add(head + size)
-		add("WAVEfmt ")
-		add(format)
+		func bytes(_ number: some FixedWidthInteger) -> Data { withUnsafeBytes(of: number.littleEndian) { Data($0) } }
+		/// A part of the file: its name, its size, then what it holds.
+		func part(_ name: String, _ content: Data) -> Data { Data(name.utf8) + bytes(UInt32(content.count)) + content }
+		var format = Data()
 		// Plain samples, on one channel.
-		add(UInt16(1))
-		add(UInt16(1))
-		add(UInt32(rate))
-		add(UInt32(rate * bytesPerSample))
-		add(UInt16(bytesPerSample))
-		add(UInt16(bytesPerSample * UInt8.bitWidth))
-		add("data")
-		add(size)
-		for sample in samples { add(sample) }
-		return file
+		format += bytes(UInt16(1)) + bytes(UInt16(1))
+		format += bytes(UInt32(rate)) + bytes(UInt32(rate * bytesPerSample))
+		format += bytes(UInt16(bytesPerSample)) + bytes(UInt16(bytesPerSample * UInt8.bitWidth))
+		let sound = samples.reduce(into: Data()) { $0 += bytes($1) }
+		return part("RIFF", Data("WAVE".utf8) + part("fmt ", format) + part("data", sound))
 	}
 }

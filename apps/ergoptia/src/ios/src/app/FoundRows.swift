@@ -11,7 +11,7 @@ enum Place: String {
 		switch self {
 		case .layouts: return "Disposition utilisée"
 		case .hotstrings: return "Hotstrings"
-		case .backup: return "Profils et sauvegarde"
+		case .backup: return Texts.Backup.title
 		}
 	}
 }
@@ -44,7 +44,7 @@ struct FoundRows: View {
 
 	private static func count(_ found: Int) -> String {
 		switch found {
-		case 0: return "Aucun réglage trouvé"
+		case 0: return Texts.Finder.none
 		case 1: return "1 réglage"
 		default: return "\(found == SettingsFinder.most ? "Les " : "")\(found) réglages"
 		}
@@ -70,8 +70,8 @@ extension AppModel {
 		}
 		let others = families.map { line(.hotstrings, "family-\($0.id)", $0.name, $0.hint) } + [
 			line(.hotstrings, "hotstrings", "Mes hotstrings"), line(.layouts, Settings.layoutName, Place.layouts.title),
-			line(.backup, "backup", Place.backup.title, "Les réglages dans un fichier"),
-			line(.backup, "reset", "Tout remettre d’origine")
+			line(.backup, "backup", Place.backup.title, Texts.Backup.fileHint),
+			line(.backup, "reset", Texts.Backup.reset)
 		] + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }
 		return SettingsFinder(catalog, others: others)
 	}

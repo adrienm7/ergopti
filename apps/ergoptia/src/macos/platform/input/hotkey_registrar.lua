@@ -4,7 +4,7 @@
 --- MODULE: Hotkey Registrar Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the HotkeyRegistrar port contract defined in
---- apps/ergoptia/src/_shared/core/ports/HotkeyRegistrar.spec.js. Wraps
+--- apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js. Wraps
 --- hs.hotkey.bind so that "register a system-wide chord" is one call the caller
 --- can make without knowing that Hammerspoon wants a modifier ARRAY and a
 --- separate key, or that its handle is an object carrying :enable/:disable/:delete.
@@ -228,7 +228,7 @@ local function bind_native(chord, callback, native_key, conditional, admit_capsl
 	end
 	-- Keep a Lua-side delivery fence in front of the native callback. Native
 	-- :disable()/:delete() can raise during teardown; without this independent
-	-- fence, a retained Hammerspoon hotkey could still execute an Ergopti action
+	-- fence, a retained Hammerspoon hotkey could still execute an app action
 	-- after the owning feature had reported itself disabled.
 	local entry = {
 		hotkey = nil,

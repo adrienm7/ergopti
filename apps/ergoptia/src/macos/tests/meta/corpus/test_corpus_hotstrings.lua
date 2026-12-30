@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver corpus from
---- _shared/tests/corpus/hotstrings/vectors.json and validates each vector
+--- common/tests/corpus/hotstrings/vectors.json and validates each vector
 --- against the Hammerspoon registry module.
 ---
 --- COVERAGE:
@@ -37,7 +37,7 @@ local text_utils = require("core.text.engine.utils_core")
 -- ========================================
 
 -- Resolve the corpus path relative to the driver root
--- The corpus lives two levels above the HS driver: apps/ergoptia/src/_shared/
+-- The corpus lives two levels above the HS driver: apps/ergoptia/src/common/
 local corpus_path = helpers.shared("tests/corpus/hotstrings/vectors.json")
 
 local function read_corpus()
@@ -56,6 +56,14 @@ local function read_corpus()
 end
 
 local corpus, corpus_err = read_corpus()
+
+--- The trigger as it was typed: a shifted sign is two characters, so its capital
+--- form can be longer than the trigger, and the vector names it.
+--- @param v table The corpus vector.
+--- @return string
+local function typed_trigger(v)
+	return v.typed_trigger or v.trigger
+end
 
 
 
@@ -87,6 +95,21 @@ helpers.describe("hotstring corpus — integrity", function()
 		end
 	end)
 
+	helpers.it("a typed form of another length is one the engine makes from the trigger", function()
+		local checked = 0
+		for _, v in ipairs(corpus.vectors) do
+			if v.typed_trigger then
+				local made = {}
+				for _, forms in ipairs({ text_utils.trig_upper(v.trigger), text_utils.trig_title(v.trigger) }) do
+					for _, form in ipairs(forms) do made[form] = true end
+				end
+				helpers.assert_true(made[v.typed_trigger], "vector '" .. v.id .. "' types a form no trigger has")
+				checked = checked + 1
+			end
+		end
+		helpers.assert_true(checked > 0, "the corpus names no typed form")
+	end)
+
 	helpers.it("backspace_count in matched vectors equals trigger_length [+ 1 if consumed]", function()
 		if not corpus then return end
 		for _, v in ipairs(corpus.vectors) do
@@ -97,7 +120,7 @@ helpers.describe("hotstring corpus — integrity", function()
 					-- here first and was then overwritten by utf8.len two lines down — its own
 					-- comment said "the simple pattern above is imprecise", so it had been dead
 					-- since the day it was written.
-					local ok_len, tlen = pcall(utf8.len, v.trigger)
+					local ok_len, tlen = pcall(utf8.len, typed_trigger(v))
 					helpers.assert_true(ok_len and tlen ~= nil,
 						"corpus trigger must be valid UTF-8: " .. tostring(v.trigger))
 					local trigger_codepoints = tlen
@@ -197,16 +220,16 @@ seq_counter             = 0,
 				-- working rather than a malformed vector. Asserting the sensitive
 				-- form for both held only while no vector exercised the fold — the
 				-- same assumption sat in all three drivers' harnesses.
-				local tlen = #v.trigger
+				local tlen = #typed_trigger(v)
 				local tail = buf:sub(-tlen)
 				-- Only is_case_sensitive_STRICT makes the comparison exact.
 				-- is_case_sensitive alone selects literal registration and still folds,
 				-- so "Adn" ending a buffer for trigger "adn" is a valid matched vector.
 				local ends_with
 				if v.is_case_sensitive_strict == true then
-					ends_with = (tail == v.trigger)
+					ends_with = (tail == typed_trigger(v))
 				else
-					ends_with = (text_utils.trig_fold(tail) == text_utils.trig_fold(v.trigger))
+					ends_with = (text_utils.trig_fold(tail) == text_utils.trig_fold(typed_trigger(v)))
 				end
 				helpers.assert_true(ends_with,
 					"vector '" .. v.id .. "': buffer does not end with trigger")

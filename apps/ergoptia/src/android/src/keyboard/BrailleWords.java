@@ -14,8 +14,7 @@ final class BrailleWords {
 	static final String ANY = "any";
 	private static final String VOWELS = "aeiouyàâäéèêëîïôöùûüœæ";
 	/** Fewer cells than this are a sign of their own, which takes no ending and joins no other word. */
-	private static final int JOINED = 2;
-	private static final int NONE = -1;
+	private static final int JOINED = Shared.Tuning.BRAILLE_JOINED;
 
 	private final BrailleCode code;
 	private final Way.Known known;
@@ -116,7 +115,7 @@ final class BrailleWords {
 		if (first.equals(code.letter)) {
 			if (rest.get(0).equals(code.letter)) return opened(rest);
 			String text = spelled(rest);
-			return text == null ? grouped(rest, NONE, "") : text;
+			return text == null ? grouped(rest, "") : text;
 		}
 		if (first.equals(code.emphasis)) return part(rest);
 		if (!first.equals(code.capital)) return inside(cells);
@@ -212,7 +211,7 @@ final class BrailleWords {
 		if (sign == null && !cell.equals(code.capital)) return null;
 		List<String> start = cells.subList(0, at),
 			end = from(cells, sign == null ? at : at + 2);
-		String before = start.size() < JOINED ? grouped(start, NONE, "") : part(start);
+		String before = start.size() < JOINED ? grouped(start, "") : part(start);
 		return before == null || end.isEmpty() ? null : after(before + (sign == null ? "" : sign), part(end));
 	}
 
@@ -238,8 +237,8 @@ final class BrailleWords {
 				String word = code.words.get(dots(before.subList(0, size)));
 				if (word != null && own.substring(0, cut).equals(spelled(from(before, size)))) return word + own;
 			}
-			start = grouped(before, NONE, "");
-			if (rest == null) rest = grouped(after, NONE, "");
+			start = grouped(before, "");
+			if (rest == null) rest = grouped(after, "");
 		}
 		return start == null ? null : after(start + "'", rest);
 	}
@@ -249,7 +248,7 @@ final class BrailleWords {
 		String word = code.words.get(dots(cells));
 		if (word != null) return word;
 		String ended = ended(cells),
-			grouped = grouped(cells, NONE, ""),
+			grouped = grouped(cells, ""),
 			best = ended == null ? grouped : ended;
 		if (!ready) return best;
 		best = joined(cells, likelier(best, grouped));
@@ -297,6 +296,11 @@ final class BrailleWords {
 		return kind.equals("consonant") ? !vowel : kind.indexOf(after.charAt(0)) >= 0;
 	}
 
+	/** The same with every sign read as it stands. */
+	private String grouped(List<String> cells, String tail) {
+		return grouped(cells, -1, tail);
+	}
+
 	/** The word by the first meaning each cell may have there, before `tail`; `other` is a cell read as its letter. */
 	private String grouped(List<String> cells, int other, String tail) {
 		String[] texts = new String[cells.size() + 1];
@@ -324,8 +328,8 @@ final class BrailleWords {
 				after = from(cells, at);
 			String start = sign(before),
 				end = sign(after);
-			if (end != null) best = likelier(best, grouped(before, NONE, end));
-			if (start != null) best = likelier(best, after(start, grouped(after, NONE, "")));
+			if (end != null) best = likelier(best, grouped(before, end));
+			if (start != null) best = likelier(best, after(start, grouped(after, "")));
 		}
 		return best;
 	}

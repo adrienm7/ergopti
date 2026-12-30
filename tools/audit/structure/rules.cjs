@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The target tree of docs/design/structure-plan.md, written as data so the
  * move map is computed rather than typed. The top level of every driver and
- * of _shared is one folder per feature a user can name (hotstrings, layouts,
+ * of common is one folder per feature a user can name (hotstrings, layouts,
  * ai, metrics, …), plus core/ for the foundations every feature uses and
  * platform/ for OS bindings no single feature owns. Inside a feature the
  * same sub-folders, layered: engine/ (the feature's logic), adapters/ (its OS
@@ -207,7 +207,7 @@ const SYNONYMS = new Set([
 ]);
 
 // Ordered [root, pattern] pairs matched against a file stem (or a folder name)
-// of today's infra/, modules/ and _shared/ trees. The first match wins.
+// of today's infra/, modules/ and common/ trees. The first match wins.
 const LOGIC_FEATURES = [
 	[
 		'diagnostics',
@@ -371,7 +371,7 @@ const UI_FEATURES = [
 		'apps',
 		/^(app_chooser|bundled_apps|app_cloner_python_offer|desktop_application_resolution(_worker)?)$/
 	],
-	['keyboard', /^(virtual_hid_update|legacy_rules_cleanup)$/],
+	['keyboard', /^(virtual_hid_update|legacy_rules_cleanup|emoji_picker)$/],
 	['core/network', /^proxy_override$/],
 	[
 		'core/ui',
@@ -379,7 +379,7 @@ const UI_FEATURES = [
 	]
 ];
 
-// _shared/modules/<x> and _shared/data/<x>: data files, by name.
+// common/modules/<x> and common/data/<x>: data files, by name.
 const DATA_FEATURES = [
 	['core/timing', /^timings$/],
 	['core/logger', /^logger$/],
@@ -845,15 +845,15 @@ function applySplits(rel) {
 
 /**
  * True when a path already has the target shape: a feature folder, a
- * core/<domain> or platform/<domain> folder, or (in _shared) the folders that
- * keep their place. Today's homonyms are told apart: _shared/tap_hold/data/ held
- * flat data files, _shared/core/ held config_schema/ and domain/, and the
+ * core/<domain> or platform/<domain> folder, or (in common) the folders that
+ * keep their place. Today's homonyms are told apart: common/tap_hold/data/ held
+ * flat data files, common/core/ held config_schema/ and domain/, and the
  * drivers' platform/ held remap/, network/, tray/ and flat files.
  */
 function isTargetShaped(tree, parts) {
 	let p = parts;
 	if (p[0] === 'tests') {
-		if (tree === '_shared')
+		if (tree === 'common')
 			return ['lua', 'corpus', 'fixtures', 'conformance'].includes(p[1]) && p[1] !== 'lua'
 				? true
 				: p[1] === 'lua' && p.length > 3;
@@ -864,12 +864,12 @@ function isTargetShaped(tree, parts) {
 	const [first, second] = p;
 	if (p.length < 2) return false;
 	if (first === 'core') {
-		if (tree === '_shared' && (second === 'ports' || second === 'features.json')) return true;
+		if (tree === 'common' && (second === 'ports' || second === 'features.json')) return true;
 		return CORE_DOMAINS.includes(second) && p.length > 2;
 	}
 	if (first === 'platform') return PLATFORM_DOMAINS.includes(second) && p.length > 2;
 	if (!FEATURES.includes(first)) return false;
-	if (tree === '_shared' && first === 'tap_hold' && p.length === 2) return false;
+	if (tree === 'common' && first === 'tap_hold' && p.length === 2) return false;
 	return true;
 }
 
@@ -883,7 +883,7 @@ function mapPath(treeRel) {
 	// Already in the target tree: the rules are idempotent, so a step
 	// recomputed after its predecessors have landed moves nothing twice.
 	if (isTargetShaped(tree, restParts)) return treeRel;
-	if (tree === '_shared') return `_shared/${mapShared(rest)}`;
+	if (tree === 'common') return `common/${mapShared(rest)}`;
 	if (!DRIVERS.includes(tree)) return treeRel;
 
 	// Linux-only folders folded into their roots (see OS_SPECIFIC).
@@ -907,7 +907,7 @@ function mapPath(treeRel) {
 	return `${tree}/${mapCode(rest, tree)}`;
 }
 
-/** _shared: the same feature roots; Lua under engine/, pages under ui/, data under data/. */
+/** common: the same feature roots; Lua under engine/, pages under ui/, data under data/. */
 function mapShared(rest) {
 	const parts = rest.split('/');
 	const [root, segment] = parts;
@@ -935,7 +935,7 @@ function mapShared(rest) {
 		const kept = isFile ? [segment] : hit.absorb ? tail : [segment, ...tail];
 		return place(hit.root, 'engine', kept);
 	}
-	// _shared/ui/ is the webview document root: hosts build _shared/ui/<page>
+	// common/ui/ is the webview document root: hosts build common/ui/<page>
 	// at runtime, pages import ../dom_utils.js, and the WebViews are allowed
 	// to read that one tree. It keeps its place (decided by the coordinator on
 	// 2026-11-11, to review by the maintainer); its page names already name

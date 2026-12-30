@@ -382,6 +382,10 @@
 		{
 			"id": "gb",
 			"name": "Royaume-Uni"
+		},
+		{
+			"id": "ca",
+			"name": "Canada"
 		}
 	],
 	"wordsFrench": [

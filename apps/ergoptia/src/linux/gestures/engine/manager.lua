@@ -24,7 +24,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Slot key-space and action catalogue shared with the other drivers,
----    generated from `_shared/shortcuts/data/actions/actions.toml` into
+---    generated from `common/shortcuts/data/actions/actions.toml` into
 ---    `_generated/action_catalogue.lua` so none of them can drift.
 --- 2. NO default bindings on this driver. The desktop acts on the same gesture —
 ---    every compositor claims 3- and 4-finger swipes, and two-finger motion is
@@ -94,7 +94,7 @@ if type(DEFAULT_ENABLED) ~= "boolean" then
 end
 
 -- Actions the shared catalogue describes as a single xdotool combo, generated
--- from _shared/shortcuts/data/actions/actions.toml. Loaded once at require time.
+-- from common/shortcuts/data/actions/actions.toml. Loaded once at require time.
 --
 -- Fails loudly rather than falling back to an empty table: an empty table means
 -- 26 gestures silently do nothing, which is indistinguishable from a user
@@ -109,7 +109,7 @@ end
 local _writer_ok, TomlWriter = pcall(require, "core.text.engine.toml_codec.writer")
 if not _writer_ok then TomlWriter = nil end
 
--- The Linux action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
+-- The Linux action catalogue, generated from common/shortcuts/data/actions/actions.toml
 -- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: the slot key-space, the picker order with heading levels and locale
 -- keys, and per-action metadata (label key, parameter kind, requirements).
@@ -215,7 +215,7 @@ local _click_holds = require("gestures.engine.click_hold").new(function() return
 -- =========================================
 
 -- The gesture slot key-space (tap/swipe slot names) is the SINGLE SOURCE shared
--- with the macOS driver, declared once in _shared/shortcuts/data/actions/actions.toml
+-- with the macOS driver, declared once in common/shortcuts/data/actions/actions.toml
 -- under [slots] and carried into this driver's generated catalogue. Only the
 -- default action VALUES below stay Linux-specific.
 
@@ -642,7 +642,7 @@ local BUILTIN_HANDLERS = {
 	["ocr_screenshot"] = function() return require("shortcuts.engine.actions.ocr_capture").run() end,
 	["run_program"] = function(binding) return M.run_program(binding) end,
 	-- The user's own command line and file or folder: each value is decoded by
-	-- _shared/user_action_parameter and never logged.
+	-- common/user_action_parameter and never logged.
 	["run_command"] = function(binding)
 		local fields = UserActionParameter.parse("command", M.get_action_parameter(binding, "run_command"))
 		if not fields then
@@ -863,7 +863,7 @@ local function _execute_action(action_name, go_next, binding)
 	--
 	-- 26 elseif branches used to sit here, each spelling out a combo that the
 	-- macOS and Windows registries also spelled out in their own vocabularies.
-	-- They now come from _shared/shortcuts/data/actions/actions.toml via
+	-- They now come from common/shortcuts/data/actions/actions.toml via
 	-- _generated/gesture_emit_actions.lua. The combos are X11 keysym syntax and
 	-- are Linux's own: Linux and Windows agree far more often than either agrees
 	-- with macOS (alt+F4 and ctrl+Right on both, against cmd+w and alt+right).
@@ -1510,7 +1510,7 @@ function M.get_action_parameter_spec(action_name)
 	return M.ACTION_PARAMETER_SPECS[action_name]
 end
 
--- The parameter kinds the shortcuts manager parses (_shared/platform/input).
+-- The parameter kinds the shortcuts manager parses (common/platform/input).
 local SEND_INPUT_KINDS = { text = true, key = true, shortcut = true }
 
 --- Replaces the {1} of a localized template on plain indices: the detail may
@@ -1889,13 +1889,12 @@ end
 --- takes a parameter is marked with its kind and the value `binding` holds for
 --- it, so the page's "edit the current action" button can reopen any of them.
 --- The page edits a text, a key, a shortcut, a prompt, a vision backend or a
---- target language itself, with the prompts, refusals, vocabulary and choices
---- returned here; any other kind is confirmed without a value and prompted for
---- natively.
+--- program itself, with the prompts, refusals, vocabulary and choices returned
+--- here; any other kind is confirmed without a value and prompted for natively.
 --- @param items table get_picker_items() output, marked in place.
 --- @param binding string|nil The binding the pick is for; nil marks no value.
 --- @return table { send_vocabulary, parameter_strings, prompt_choices,
----   vision_choices, language_choices, default_count, edit_current_label },
+---   vision_choices, default_count, edit_current_label },
 ---   the options the picker bridge's open() reads.
 function M.get_picker_parameter_fields(items, binding)
 	local prompts, errors = {}, {}
@@ -1912,7 +1911,7 @@ function M.get_picker_parameter_fields(items, binding)
 			end
 			item.parameter = kind
 			item.parameterValue = binding and M.get_action_parameter(binding, item.id) or ""
-			if SEND_INPUT_KINDS[kind] or kind == "llm_prompt" or kind == "llm_vision" or kind == "llm_language" or kind == "program" then
+			if SEND_INPUT_KINDS[kind] or kind == "llm_prompt" or kind == "llm_vision" or kind == "program" then
 				prompts[kind] = M.get_action_parameter_prompt(item.id)
 				errors[kind] = M.get_action_parameter_error(item.id)
 			end
@@ -1923,7 +1922,6 @@ function M.get_picker_parameter_fields(items, binding)
 		send_vocabulary = send_vocabulary(),
 		prompt_choices = ProfileSettings.choices(),
 		vision_choices = require("ai.engine.prediction.vision_request").backend_choices(),
-		language_choices = require("ai.engine.prediction.translation").choices(),
 		default_count = ProfileSettings.get(ConfigKeys.LEAF.NUM_PREDICTIONS),
 		edit_current_label = i18n.get("dialog.action_picker.edit_current"),
 		parameter_strings = {
@@ -1939,7 +1937,6 @@ function M.get_picker_parameter_fields(items, binding)
 			-- Raw: the page fills {1} with the chosen backend's default model.
 			visionModelDefault = i18n.get("dialog.action_picker.vision_model_default"),
 			visionModelRequired = i18n.get("dialog.action_picker.vision_model_required"),
-			languageLabel = i18n.get("dialog.action_picker.language_label"),
 			programExecutableLabel = i18n.get("dialog.action_picker.program_executable"),
 			programArgumentsLabel = i18n.get("dialog.action_picker.program_arguments"),
 			programAddLabel = i18n.get("dialog.action_picker.program_add_argument"),

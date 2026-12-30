@@ -95,7 +95,7 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack et VoiceOver ont leur propre clavier braille. Sur iOS, seul le code français est là, lettre par lettre.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
 
 Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
@@ -272,7 +272,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des abréviations personnelles](#personal-hotstrings) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Abréviations sur le téléphone](#phone-hotstrings) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Mots proposés](#word-suggestions) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des emojis avec leur recherche](#emojis) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Des emojis avec leur recherche](#emojis) | Oui | Oui | Oui | Oui | Oui |
 | [Ce qui a été copié](#clipboard-history) | Non | Non | Non | Oui | Oui |
 | [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
@@ -342,7 +342,7 @@ Réglages : Nombre de suggestions · Remplir la barre · Espace après une sugge
 
 ### Des emojis avec leur recherche
 
-Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.
+Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
 
 Par exemple : « chat » propose aussi 🐱.
 
@@ -650,15 +650,15 @@ Par exemple : etait devient « était », et coeur devient « cœur ».
 
 ### Correction pendant la frappe
 
-Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.
+Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.
 
-Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider.
+Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.
 
 Active au départ.
 
 - Android, iOS : En sept langues.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · Corriger en français · J’écris en anglais · Corriger en anglais · J’écris en allemand · Corriger en allemand · J’écris en espagnol · Corriger en espagnol · J’écris en italien · Corriger en italien · J’écris en portugais · Corriger en portugais · J’écris en néerlandais · Corriger en néerlandais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais · J’écris en allemand · Corriger en allemand · J’écris en espagnol · Corriger en espagnol · J’écris en italien · Corriger en italien · J’écris en portugais · Corriger en portugais · J’écris en néerlandais · Corriger en néerlandais
 
 <a id="brand-capitals"></a>
 
@@ -1105,7 +1105,7 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 ### Les moments privés laissés de côté
 
-Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
+Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi. Toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
 
@@ -1196,7 +1196,7 @@ Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les 
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu · Marges des touches du milieu, écran couché
+Réglages : Marges des touches du milieu · Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu, écran couché
 
 <a id="real-keyboard"></a>
 
@@ -1224,7 +1224,7 @@ Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonn
 
 ### Une main, ou une petite fenêtre
 
-Le clavier se range d’un côté, ou flotte dans une fenêtre. La fenêtre se place où l’on veut, et sa largeur se règle.
+Le clavier se range d’un côté, ou flotte dans une fenêtre. La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Sur iOS, la fenêtre flottante est celle de l’iPad.
@@ -1335,13 +1335,13 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème · Thème de nuit · Style des touches de commande · Autre couleur d’accent · Fond · Haut du fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 
 ### Le style des emojis
 
-Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
+Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.
@@ -1370,7 +1370,7 @@ Réglages : Touche étoile · Quand elle luit · Lenteur de la lueur · Force de
 
 ### La barre du haut
 
-Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
+Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.
 
 Active au départ.
 
@@ -1542,7 +1542,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

@@ -505,8 +505,8 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 				}
 			}
 			fs.symlinkSync(
-				path.join(ROOT, 'apps/ergoptia/src/_shared'),
-				path.join(checkout, 'apps/ergoptia/src/_shared')
+				path.join(ROOT, 'apps/ergoptia/src/common'),
+				path.join(checkout, 'apps/ergoptia/src/common')
 			);
 			const tools = path.join(checkout, 'tools');
 			fs.mkdirSync(path.join(tools, 'test'), { recursive: true });
@@ -809,10 +809,10 @@ io.write("CENSUS_HIDDEN_ACCEPTED\n")
 				'-e',
 				withoutLfsSource,
 				'-',
-				path.join(ROOT, 'apps/ergoptia/src/_shared/tests/lua/core/hotpath_segments_contract.lua'),
+				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/core/hotpath_segments_contract.lua'),
 				censusRoot,
-				path.join(ROOT, 'apps/ergoptia/src/_shared/core/timing/data/constants.toml'),
-				path.join(ROOT, 'apps/ergoptia/src/_shared')
+				path.join(ROOT, 'apps/ergoptia/src/common/core/timing/data/constants.toml'),
+				path.join(ROOT, 'apps/ergoptia/src/common')
 			],
 			{ input: censusSource, env: withoutMac, cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
@@ -864,7 +864,7 @@ io.write("NATIVE_TEMP_ALLOCATION_RETIRED\n")
 					withoutLfsSource,
 					'-',
 					path.join(ROOT, 'apps/ergoptia/src/macos'),
-					path.join(ROOT, 'apps/ergoptia/src/_shared'),
+					path.join(ROOT, 'apps/ergoptia/src/common'),
 					expected
 				],
 				{

@@ -111,8 +111,8 @@ Not proven here: any figure on an iPhone, and the size of a J2ObjC build.
 ## 5. Settings described once
 
 The computers already have this description: a feature, its type and its default live in
-[`manifest.toml`](../../src/_shared/settings/data/features/manifest.toml), and its row in
-[`menu.toml`](../../src/_shared/menu/data/menu.toml), which `npm run build:menu` compiles into the JSON the three
+[`manifest.toml`](../../src/common/settings/data/features/manifest.toml), and its row in
+[`menu.toml`](../../src/common/menu/data/menu.toml), which `npm run build:menu` compiles into the JSON the three
 drivers draw. The phones should read the same grammar rather than a second one. What it lacks for them:
 
 | Addition                                                       | Why                                                     | Example                                           |

@@ -4,13 +4,13 @@
  * ==============================================================================
  * MODULE: Shared Transfer Progress Test
  * DESCRIPTION:
- * Runs the shared transfer meter (_shared/ui/transfer_progress.js) and the
+ * Runs the shared transfer meter (common/ui/transfer_progress.js) and the
  * download window's updateTransfer() against a recording DOM.
  *
  * ROOT CAUSE ENCODED:
  * The download window only drew what each host had already worded: Linux sent
  * update(p, null, null, null, null), so its app update and model pull showed a
- * bare percentage, and the installs (Karabiner-Elements, Ergopti's Python, the
+ * bare percentage, and the installs (Karabiner-Elements, the app's Python, the
  * Linux Ollama runtime) had no live counter at all. Every host now sends raw
  * byte counts and this one page module words them.
  *
@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const EN = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.resolve(UI, '../core/i18n/data/locales/en.json'), 'utf8'))
 );

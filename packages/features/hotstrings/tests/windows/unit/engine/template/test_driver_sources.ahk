@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -44,6 +46,12 @@ _TDS_AssertAnswer(Expected, Name, Argument, Message) {
 	AssertEqual(1, Box.Calls, Message . ", answered once")
 }
 
+; The window in front, which a refused activation is explained by.
+_TDS_InFront() {
+	Hwnd := WinExist("A")
+	return Hwnd ? WinGetProcessName(Hwnd) . " " . WinGetClass(Hwnd) . " « " . WinGetTitle(Hwnd) . " »" : "no window"
+}
+
 ; Runs Body(Window) while a window of this test is in front.
 _TDS_WithWindow(Title, Body) {
 	Window := Gui("+AlwaysOnTop", Title)
@@ -51,7 +59,7 @@ _TDS_WithWindow(Title, Body) {
 	Window.Show("w220 h60")
 	try {
 		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front of " . _TDS_InFront())
 		Edit.Focus()
 		Body.Call(Window)
 	} finally Window.Destroy()
@@ -174,7 +182,7 @@ _TDS_Selection() {
 		A_Clipboard := Saved
 	}
 	Body() {
-		_TDS_WithWindow("A text to copy", Ask)
+		_TDS_WithWindow("A text to copy", (Window) => TestTimersHeld(Ask.Bind(Window)))
 	}
 	Ask(Window) {
 		Box := _TDS_Ask("selection")
@@ -219,7 +227,7 @@ _TDS_WithBrowser(Body) {
 	UIA := {}
 	_HsTplBrowserProcesses()[Program] := true
 	Posted := []
-	UIASWState.handle := {}, UIASWState.worker_hwnd := 4242, UIASWState.pending := 0
+	UIASWState.handle := { terminateAsync: (*) => true }, UIASWState.worker_hwnd := 4242, UIASWState.pending := 0
 	UIASWState.post_fn := (Hwnd, Generation, Code) => (Posted.Push([Hwnd, Generation, Code]), true)
 	try _TDS_WithWindow("A web page", (Window) => Body.Call(Window, Posted))
 	finally {
@@ -230,12 +238,14 @@ _TDS_WithBrowser(Body) {
 		_HsTplBrowserProcesses().Delete(Program)
 		UIA := HadUia ? SavedUia : unset
 	}
+	; A worker the driver could not stop would forbid every later start in this process.
+	AssertEqual(0, UIASWState.cleanup_debt.Length, "the browser's worker is stopped for good")
 }
 
 _TDS_BrowserAddress() {
 	_TDS_WithWindow("Not a browser", (Window) =>
 		_TDS_AssertAnswer("reason:no_browser_url", "url", "", "another program has no address"))
-	_TDS_WithBrowser(Body)
+	_TDS_WithBrowser((Window, Posted) => TestTimersHeld(Body.Bind(Window, Posted)))
 	Body(Window, Posted) {
 		global UIA, UIASW_URL_REQUEST_CODE
 		for Answer in [["ok", Map("Text", "https://example.org/a"), "value:https://example.org/a"],
@@ -271,8 +281,11 @@ _TDS_BrowserWorkerBusy() {
 		UIASWState.pending := Busy
 		Late := _TDS_Ask("url", , _TDS_Request(15))
 		AssertEqual("reason:cancelled", Late.Answer, "no time is left for another turn")
-		Patient := _TDS_Ask("url", , _TDS_Request(16))
+		Wanted := _TDS_Request(16)
+		Patient := _TDS_Ask("url", , Wanted)
 		AssertEqual("", Patient.Answer, "with time left, the busy worker is asked again")
+		; What is left is also the worker's own real time to answer: no slow host spends it.
+		Wanted.Remaining := (*) => TEST_NATIVE_SETTLE_TIMEOUT_MS
 		Given := _TDS_Request(1000)
 		Gone := _TDS_Ask("url", , Given)
 		Given.Finished := true

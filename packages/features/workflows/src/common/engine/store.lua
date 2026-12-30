@@ -1,10 +1,10 @@
---- _shared/shortcuts/engine/workflows/store.lua
+--- common/shortcuts/engine/workflows/store.lua
 
 --- ==============================================================================
 --- MODULE: User Workflow Store (Shared)
 --- DESCRIPTION:
 --- Reads and writes the user's workflows (workflows.json) and the shell
---- approvals (workflow_approvals.json) in the Ergopti config folder, for the
+--- approvals (workflow_approvals.json) in the app's config folder, for the
 --- macOS and Linux drivers. Every file read is checked by the shared model;
 --- every write is checked before it reaches the disk.
 ---

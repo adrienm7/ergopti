@@ -144,7 +144,7 @@ local function load_llm_init_with_deferred_probes(ollama_status, ollama_body, ml
 	end
 
 	-- Load the real modules.llm.init — load_shared_defaults() runs now, reading
-	-- _shared/ai/data/defaults.json via lib.paths stub (requires lib.paths to be set
+	-- common/ai/data/defaults.json via lib.paths stub (requires lib.paths to be set
 	-- before this line)
 	local LLM = require("ai.engine")
 
@@ -153,7 +153,7 @@ local function load_llm_init_with_deferred_probes(ollama_status, ollama_body, ml
 	local function fire_probes()
 		for _, req in ipairs(pending_gets) do
 			if type(req.callback) == "function" then
-				-- Discriminate by URL: Ergopti's Ollama listens on port 11435; anything
+				-- Discriminate by URL: the app's Ollama listens on port 11435; anything
 				-- else is treated as the MLX probe
 				if req.url:find("11435") then
 					req.callback(ollama_status, ollama_body, {})

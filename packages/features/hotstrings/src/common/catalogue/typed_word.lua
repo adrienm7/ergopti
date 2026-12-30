@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/typed_word.lua
+--- common/hotstrings/engine/catalogue/typed_word.lua
 
 --- ==============================================================================
 --- MODULE: Last Word Typed (shared by macOS and Linux)
@@ -8,7 +8,7 @@
 --- the hotstring matcher already keeps; when the driver empties that buffer, only
 --- its last word is set aside here. The Windows driver mirrors this in
 --- hotstrings/engine/expander/typed_word.ahk; one corpus holds the three
---- (_shared/tests/corpus/hotstrings/typed_word_vectors.json).
+--- (common/tests/corpus/hotstrings/typed_word_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. No key reaches this module: a driver calls it when its buffer empties, or

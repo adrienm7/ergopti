@@ -3,7 +3,7 @@
 // ==============================================================================
 // MODULE: Screen Vision Matcher Tests
 // DESCRIPTION:
-// Replays _shared/tests/corpus/keep_awake/auto_click_match_vectors.json, which
+// Replays common/tests/corpus/keep_awake/auto_click_match_vectors.json, which
 // the macOS and Linux Lua suites replay through the shared matcher and the
 // Windows suite through its AutoHotkey twin, through the launcher's Swift
 // port. A port that rounded, scaled or ranked candidates differently would
@@ -23,7 +23,7 @@ final class ScreenVisionMatcherTests: XCTestCase {
 	private func corpus() throws -> [String: Any] {
 		var url = URL(fileURLWithPath: #filePath)
 		for _ in 0..<4 { url.deleteLastPathComponent() }
-		url.appendPathComponent("../_shared/tests/corpus/keep_awake/auto_click_match_vectors.json")
+		url.appendPathComponent("../common/tests/corpus/keep_awake/auto_click_match_vectors.json")
 		let data = try Data(contentsOf: url.standardizedFileURL)
 		return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
 	}
@@ -140,6 +140,7 @@ final class ScreenVisionMatcherTests: XCTestCase {
 			let t = try template(corpus, vector["template"] as! String)
 			let overrides = (vector["options"] as? [String: Any]) ?? [:]
 			let result = ScreenVisionMatcher.find(image, t, try options(corpus, threshold: nil, overrides: overrides))
+			XCTAssertEqual(result.uniform, vector["reason"] as? String == "template_uniform", "\(id) uniform")
 			guard let expect = vector["expect"] as? [String: Any] else {
 				XCTAssertNil(result.hit, "\(id) must not match")
 				continue

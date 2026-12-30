@@ -14,6 +14,8 @@
  * 2. Both are seen from outside, since the probe answers only from inside ours: by the
  *    window Android gives to the keyboard in use, and by the colors of the screen, for
  *    Android 15 sometimes holds a window on the screen that it shows to nobody.
+ * 3. A deed done on a screen that did not turn is not counted: Android forgets a turn asked from the
+ *    Home screen, and the second keyboard once left it eight times upright, where nothing goes wrong.
  *
  * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
  * ==============================================================================
@@ -25,8 +27,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Systems = require('./type-on-systems.cjs');
-const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
 const { MODES, SETTLE_MS, TURNS } = Systems;
+const [UPRIGHT, SIDE] = TURNS;
 
 const COMPARED = path.join(OUT, 'compared');
 /** How many times each keyboard does each thing. */
@@ -39,7 +42,7 @@ const ANEW = 'stays with a page made anew';
 /** The least a keyboard may be: what it does badly too is the part of Android. */
 const BARE = `${APP}.probe/probe.Plain`;
 /** One point of a picture without a format. */
-const BYTES = 4;
+const BYTES = Uint32Array.BYTES_PER_ELEMENT;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
 const FOOT = { from: 0.7, to: 0.88, step: 7 };
 /** A point of the field that no keyboard covers and no bar of Android either, as a share of the height. */
@@ -89,6 +92,20 @@ function size() {
 	return { width: raw.readUInt32LE(0), height: raw.readUInt32LE(4) };
 }
 
+/** Whether the screen is this way up. */
+function isTurned({ turned }) {
+	const { width, height } = size();
+	return turned([width, height]);
+}
+
+/** Turns the phone with a page on it, for Android forgets a turn asked from the Home screen. */
+function turnPage(api, turn) {
+	openPage('Field');
+	turnTo(api, turn);
+	until(`The screen ${turn.name}`, () => isTurned(turn));
+	sleep(SETTLE_MS);
+}
+
 /**
  * Opens a page and presses its field, which fills it: both keyboards are asked for the same way,
  * and as a person does, whether Android had already brought them back or not.
@@ -130,18 +147,28 @@ const LEAVES = 'leaves the Home screen free, on its side';
 const AGAIN = 'opens again, on its side';
 const TURNS_TOO = 'stays with a page that turns';
 
+/** Whether the page keeps its keyboard once turned on its side, or null when the screen did not turn. */
+function keptOnItsSide(api) {
+	const before = isTurned(UPRIGHT);
+	turnTo(api, SIDE);
+	sleep(SETTLED_MS);
+	return before && isTurned(SIDE) ? seen() : null;
+}
+
 /**
- * What each keyboard does. One visit answers for each of its deeds: whether the keyboard was where it
+ * What each keyboard does. `first` puts the phone the way the visits need it; one visit answers for each of its deeds: whether the keyboard was where it
  * had to be, or null when the deed could not be tried.
  */
 const VISITS = [
 	{
 		deeds: [AGAIN, LEAVES],
-		visit(api) {
-			turnTo(api, TURNS[1]);
+		first: (api) => turnPage(api, SIDE),
+		visit() {
 			shell('input', 'keyevent', 'KEYCODE_HOME');
 			sleep(SETTLE_MS);
-			if (!open('Field')) return [false, null];
+			const opened = open('Field');
+			if (!isTurned(SIDE)) return [null, null];
+			if (!opened) return [false, null];
 			shell('input', 'keyevent', 'KEYCODE_HOME');
 			sleep(SETTLED_MS);
 			return [true, !there()];
@@ -149,41 +176,41 @@ const VISITS = [
 	},
 	{
 		deeds: [TURNS_TOO],
+		first: (api) => turnPage(api, UPRIGHT),
 		visit(api) {
-			turnTo(api, TURNS[0]);
+			turnTo(api, UPRIGHT);
 			if (!open('Field')) return [null];
-			turnTo(api, TURNS[1]);
-			sleep(SETTLED_MS);
-			return [seen()];
+			return [keptOnItsSide(api)];
 		}
 	},
 	{
 		deeds: [ANEW],
+		first: (api) => turnPage(api, UPRIGHT),
 		visit(api) {
-			turnTo(api, TURNS[0]);
+			turnTo(api, UPRIGHT);
 			if (!open('Remade')) return [null];
 			note('before the turn');
-			turnTo(api, TURNS[1]);
-			sleep(SETTLED_MS);
+			const kept = keptOnItsSide(api);
 			note('after the turn');
-			return [seen()];
+			return [kept];
 		}
 	}
 ];
 
 /**
  * Counts how often a keyboard does each thing well, among the times it could be tried.
- * @param {{deeds: string[], visit: (api: number) => (boolean|null)[]}[]} visits What it does.
+ * @param {{deeds: string[], first?: (api: number) => void, visit: (api: number) => (boolean|null)[]}[]} visits What it does.
  * @param {number} api The version of Android.
  * @param {() => boolean} late Whether the time given to the tool is over: the rest is then left out.
  * @returns {{counts: Object<string, {good: number, tried: number}>, whole: boolean}}
  */
 function count(visits, api, late) {
 	const counts = {};
-	for (const { deeds, visit } of visits) {
+	for (const { deeds, first, visit } of visits) {
 		for (const deed of deeds) counts[deed] = { good: 0, tried: 0 };
 		for (let i = 0; i < TIMES; i++) {
 			if (late()) return { counts, whole: false };
+			if (i === 0) first?.(api);
 			visit(api).forEach((good, at) => {
 				if (good === null) return;
 				counts[deeds[at]].tried++;
@@ -198,7 +225,7 @@ function count(visits, api, late) {
 function putBack(api) {
 	// Android forgets a turn asked from the Home screen, and the next test found the phone on its side
 	openPage('Field');
-	turnTo(api, TURNS[0]);
+	turnTo(api, UPRIGHT);
 	sleep(SETTLE_MS);
 	shell('input', 'keyevent', 'KEYCODE_HOME');
 }
@@ -215,6 +242,13 @@ function worse(ours, other) {
 		return (missed(ours[deed]) - missed(other[deed])) * TIMES > 1;
 	});
 }
+
+/**
+ * What a keyboard never had the occasion to do: two keyboards that both tried nothing are not alike.
+ * @param {Object<string, {tried: number}>} counts The counts of the keyboard.
+ * @returns {string[]} The deeds never tried.
+ */
+const untried = (counts) => Object.keys(counts).filter((deed) => counts[deed].tried === 0);
 
 function main() {
 	fs.mkdirSync(COMPARED, { recursive: true });
@@ -254,6 +288,10 @@ function main() {
 		);
 	if (Object.values(table[other]).every(({ good }) => good === 0))
 		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);
+	for (const keyboard of [other, SERVICE]) {
+		const never = untried(table[keyboard]);
+		if (never.length > 0) throw new Error(`${keyboard} never tried: ${never.join(', ')}`);
+	}
 	const faults = worse(table[SERVICE], table[other]);
 	for (const deed of faults) console.log(`RED  less often than ${other}: ${deed}`);
 	if (faults.length > 0) process.exitCode = 1;
@@ -261,4 +299,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ GIVEN_MS, TIMES, VISITS, count, drawn, keyed, worse });
+module.exports = Object.freeze({ GIVEN_MS, TIMES, VISITS, count, drawn, keyed, untried, worse });

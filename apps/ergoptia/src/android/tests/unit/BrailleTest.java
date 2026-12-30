@@ -27,23 +27,6 @@ public class BrailleTest extends BigBench {
 		throw new AssertionError(dot);
 	}
 
-	private void event(int action, List<float[]> where) {
-		int n = where.size();
-		MotionEvent.PointerProperties[] who = new MotionEvent.PointerProperties[n];
-		MotionEvent.PointerCoords[] at = new MotionEvent.PointerCoords[n];
-		for (int i = 0; i < n; i++) {
-			who[i] = new MotionEvent.PointerProperties();
-			who[i].id = (int) where.get(i)[2];
-			at[i] = new MotionEvent.PointerCoords();
-			at[i].x = where.get(i)[0];
-			at[i].y = where.get(i)[1];
-		}
-		long t = android.os.SystemClock.uptimeMillis();
-		MotionEvent e = MotionEvent.obtain(t, t, action, n, who, at, 0, 0, 1, 1, 0, 0, 0, 0);
-		v.dispatchTouchEvent(e);
-		e.recycle();
-	}
-
 	/** Presses these dots together, the last finger down being the first one up. */
 	private void cell(String dots) throws Exception {
 		List<float[]> down = new ArrayList<float[]>();
@@ -51,14 +34,14 @@ public class BrailleTest extends BigBench {
 			float[] p = dot(d);
 			int i = down.size();
 			down.add(new float[] { p[0], p[1], i });
-			event(i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_POINTER_DOWN | (i << 8), down);
+			fingers(i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_POINTER_DOWN | (i << 8), down);
 		}
 		while (down.size() > 1) {
 			int i = down.size() - 1;
-			event(MotionEvent.ACTION_POINTER_UP | (i << 8), down);
+			fingers(MotionEvent.ACTION_POINTER_UP | (i << 8), down);
 			down.remove(i);
 		}
-		event(MotionEvent.ACTION_UP, down);
+		fingers(MotionEvent.ACTION_UP, down);
 	}
 
 	private void cells(String... all) throws Exception {

@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Incremental Swipe Rules (Windows ports)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/gestures/incremental_steps.json, which the
-; macOS and Linux suites replay through _shared/gestures/engine/incremental.lua,
+; Replays common/tests/corpus/gestures/incremental_steps.json, which the
+; macOS and Linux suites replay through common/gestures/engine/incremental.lua,
 ; through gestures/engine/incremental.ahk, constants included; replays the
-; boundary vectors of _shared/tests/corpus/gestures/direction_vectors.json
+; boundary vectors of common/tests/corpus/gestures/direction_vectors.json
 ; through gestures/engine/direction.ahk; and pins the Windows sensitivity
 ; choices to the shared menu corpus.
 ;
@@ -28,7 +28,7 @@
 ; ============================================
 ; ============================================
 
-; @returns {Map} One decoded corpus under _shared/tests/corpus.
+; @returns {Map} One decoded corpus under common/tests/corpus.
 _GIR_Corpus(Relative) {
 	global _SharedDir
 	AssertTrue(IsSet(_SharedDir), "the harness must expose _SharedDir")

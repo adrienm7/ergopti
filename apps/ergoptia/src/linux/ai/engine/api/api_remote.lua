@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Sends predictions to a hosted API (Cerebras, OpenAI, Anthropic, Gemini,
 --- Mistral, OpenRouter, Groq, Backboard, any OpenAI-compatible server)
---- described by the shared catalogue _shared/ai/data/api_providers.json,
+--- described by the shared catalogue common/ai/data/api_providers.json,
 --- the same file macOS and Windows read, and asks the agent's System 1 question
 --- to Jev (TypeSafe's decisions protocol, directly or through Backboard).
 ---
@@ -24,7 +24,7 @@
 ---    an image, or only the agent's System 1. Backboard chats through an
 ---    assistant created once per key and remembered for the session; a
 ---    decisions provider (Jev) is not a chat model and only answers decide().
----    Their request shapes are the shared _shared/ai/engine/api/remote_formats.lua.
+---    Their request shapes are the shared common/ai/engine/api/remote_formats.lua.
 --- ==============================================================================
 
 local M = {}

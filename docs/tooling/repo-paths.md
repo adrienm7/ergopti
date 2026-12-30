@@ -15,7 +15,7 @@ baselines that only shrink.
 | Node tools, gates, build | `const { rel, abs, expand } = require('#paths')`; `require('#products').name('app', 'file_stem')`. `#paths` is a package.json subpath import.           |
 | Site (SvelteKit) | `vite.config.js` reads `kit.files.src` from the manifest; `kit.files.assets` is `.site-static/`, which `tools/build/build-site-static.cjs` (predev, prebuild) assembles from the manifest's `public` map, so URLs survive a folder move. |
 | Python                   | `tools/lib/_generated/repo_paths.py` (`IDS`, `PRODUCTS`, `repo_root()`, `rel()`); `tools/lib/paths.py` derives from it.                                 |
-| Lua                      | `_shared/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
+| Lua                      | `common/core/text/engine/repo_paths.lua` (`ids`, `products`).                                                                                          |
 | AutoHotkey               | `windows/_generated/repo_paths.ahk` (`RepoPaths.Ids`, `RepoPaths.Products`, `RepoPaths.RepoRoot()`, `RepoPaths.Abs()`).                                 |
 | Shell                    | `tools/lib/repo_root.sh` (`repo_root` marker walk) then `. tools/lib/_generated/paths.env` (`P_<ID>`, `PRODUCT_<PRODUCT>_<FIELD>`).                     |
 | PowerShell               | `Import-Module tools/lib/RepoPaths.psm1` (`Get-RepoRoot`, `Get-RepoPath`).                                                                              |
@@ -59,13 +59,17 @@ regenerates, runs the product-name ratchet and prints the manual checklist of
 
 ## Rename drill
 
-`tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder, moves
-every movable root whose baseline count is zero to a throwaway name with the
-mover, then builds the site and runs a fast subset. It runs in the Common
-integration lot `integration-generators-and-parity`. Its reach grows as the
-baseline shrinks. A root the public map serves moves inside the folder that
-serves it, so the generators that derive its URLs still resolve it. A module
-root (a folder with `module.json`) is never movable: its folder is its name.
+`tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder and
+moves every movable root to a throwaway name with the mover: first those no file
+spells any more, with the manifest alone, then the others (the application) with
+their literals rewritten. It then builds the site and runs a fast subset.
+`--list` prints the roots it moves and, for each other one, why it stays: a module
+root (a folder with `module.json`) keeps its folder, which is its name. It runs in
+the Common integration lot `integration-generators-and-parity`. A root the public
+map serves moves inside the folder that serves it, so the generators that derive its
+URLs still resolve it. `npm run test:rename-drill:linux` runs it with the product
+rename on a Linux host; the pre-push hook does when the change touches what the
+workflow below runs for.
 
 `.github/workflows/rename-drill.yml` runs it in every complete run of CI and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and
@@ -98,7 +102,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `lab`                            | `apps/lab`                                                               | root                                                       |
 | `ergotype`                       | `apps/ergotype`                                                          | root                                                       |
 | `video`                          | `apps/video`                                                             | root                                                       |
-| `ergoptia.shared`                | `apps/ergoptia/src/_shared`                                              | `{ergoptia}/src/_shared`                                   |
+| `ergoptia.shared`                | `apps/ergoptia/src/common`                                               | `{ergoptia}/src/common`                                    |
 | `ergoptia.windows`               | `apps/ergoptia/src/windows`                                              | `{ergoptia}/src/windows`                                   |
 | `ergoptia.macos`                 | `apps/ergoptia/src/macos`                                                | `{ergoptia}/src/macos`                                     |
 | `ergoptia.linux`                 | `apps/ergoptia/src/linux`                                                | `{ergoptia}/src/linux`                                     |
@@ -107,11 +111,11 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.docs`                  | `apps/ergoptia/docs`                                                     | `{ergoptia}/docs`                                          |
 | `ergoptia.extensions`            | `apps/ergoptia/src/extensions`                                           | `{ergoptia}/src/extensions`                                |
 | `layouts.kalamine`               | `packages/layout/layouts/docs/history/kalamine`                          | `{layouts}/docs/history/kalamine`                          |
-| `ai`                             | `apps/ergoptia/src/_shared/ai`                                           | `{ergoptia.shared}/ai`                                     |
-| `i18n`                           | `apps/ergoptia/src/_shared/core/i18n`                                    | `{ergoptia.shared}/core/i18n`                              |
-| `updater`                        | `apps/ergoptia/src/_shared/updater`                                      | `{ergoptia.shared}/updater`                                |
-| `ergoptia.hotstrings_catalogue`  | `apps/ergoptia/src/_shared/hotstrings/data/catalogue`                    | `{ergoptia.shared}/hotstrings/data/catalogue`              |
-| `lab.ui`                         | `apps/ergoptia/src/_shared/ui`                                           | `{ergoptia.shared}/ui`                                     |
+| `ai`                             | `apps/ergoptia/src/common/ai`                                            | `{ergoptia.shared}/ai`                                     |
+| `i18n`                           | `apps/ergoptia/src/common/core/i18n`                                     | `{ergoptia.shared}/core/i18n`                              |
+| `updater`                        | `apps/ergoptia/src/common/updater`                                       | `{ergoptia.shared}/updater`                                |
+| `ergoptia.hotstrings_catalogue`  | `apps/ergoptia/src/common/hotstrings/data/catalogue`                     | `{ergoptia.shared}/hotstrings/data/catalogue`              |
+| `lab.ui`                         | `apps/ergoptia/src/common/ui`                                            | `{ergoptia.shared}/ui`                                     |
 | `layouts.registry`               | `packages/layout/layouts/catalog/common`                                 | `{layouts}/catalog/common`                                 |
 | `layouts.web`                    | `packages/layout/layouts/catalog/platforms/web`                          | `{layouts}/catalog/platforms/web`                          |
 | `layouts.reference`              | `packages/layout/layouts/_generated/reference`                           | `{layouts}/_generated/reference`                           |

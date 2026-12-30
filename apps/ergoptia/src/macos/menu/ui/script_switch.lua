@@ -4,7 +4,7 @@
 --- MODULE: Script Switch (macOS menu)
 --- DESCRIPTION:
 --- Flips one on/off setting of the Configuration menu whose owner module is a
---- script choice (_shared/settings/engine/scope/script_choice.lua), and logs
+--- script choice (common/settings/engine/scope/script_choice.lua), and logs
 --- what became of it.
 --- ==============================================================================
 

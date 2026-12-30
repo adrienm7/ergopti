@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Token Exchange Requests, Jobs and Answers (Linux)
 --- DESCRIPTION:
---- Pins _shared/ai/engine/api/token_exchange.lua after parse(): the exact form
+--- Pins common/ai/engine/api/token_exchange.lua after parse(): the exact form
 --- of a stored key, the signed assertion and its claims, the steps of a job,
 --- drive() over a scripted scheduler, the answer read and the refresh decision.
 ---
@@ -56,7 +56,7 @@ end
 --- The PEM of the corpus's 2048-bit throwaway key.
 --- @return string
 local function test_pem()
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/crypto/rs256_vectors.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/crypto/rs256_vectors.json", "r"))
 	local spec = Json.decode(fh:read("*a")).keys.rsa2048_pkcs8
 	fh:close()
 	return "-----BEGIN PRIVATE KEY-----\n" .. spec.body:gsub(("."):rep(64), "%0\n") .. "\n-----END PRIVATE KEY-----\n"

@@ -32,20 +32,22 @@ public struct SettingsFinder: Sendable {
 
 	/// How well a word answers, from the beginning of a name to the inside of its help.
 	private enum Mark {
-		static let begins = 8
-		static let inName = 6
-		static let insideName = 4
-		static let inRest = 2
-		static let insideRest = 1
+		static let begins = Tuning.Finder.begins
+		static let inName = Tuning.Finder.inName
+		static let insideName = Tuning.Finder.insideName
+		static let inRest = Tuning.Finder.inRest
+		static let insideRest = Tuning.Finder.insideRest
 	}
 
 	/// The least letters of a word that may hold one mistake.
-	private static let forgiven = 5
+	private static let forgiven = Tuning.Finder.forgiven
 	/// The most letters of a word whose last « s » or « x » is its own.
-	private static let singular = 3
-	public static let most = 40
+	private static let singular = Tuning.Finder.singular
+	public static let most = Tuning.Finder.most
 
 	private let lines: [Line]
+	/// The rows that change the settings of the hidden pages, by the ids of these.
+	private let setters: [String: String]
 
 	/// - Parameter others: The lines that no page of the catalog holds.
 	public init(_ catalog: SettingsCatalog, others: [Line] = []) {
@@ -56,12 +58,14 @@ public struct SettingsFinder: Sendable {
 					words: ($0.names ?? []) + ($0.alsoNames ?? []), condition: $0.when)
 			}
 		} + others
+		setters = Dictionary(uniqueKeysWithValues: catalog.pages.flatMap(\.rows).compactMap { row in row.setBy.map { (row.id, $0) } })
 	}
 
 	/// The setting that hides a line for now, or nil for one in sight.
 	public func behind(_ line: Line, _ settings: Settings) -> Line? {
 		guard let condition = line.condition, !settings.holds(condition) else { return nil }
-		return lines.first { $0.id == condition.id }.map { behind($0, settings) ?? $0 }
+		let cause = setters[condition.id] ?? condition.id
+		return lines.first { $0.id == cause }.map { behind($0, settings) ?? $0 }
 	}
 
 	/// Words without accents nor signs, one space between two.

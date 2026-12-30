@@ -84,13 +84,13 @@ local HOLD_THRESHOLD_MS = Timings.ms("keystats", "hold_threshold_ms")
 --- accuracy instead of crashing the aggregator. It names every AggHelper.CONTENT_KCS.
 local FALLBACK_KC_TO_FINGER = {
 	[0]="r_pinky",[1]="r_ring",[2]="r_mid",[3]="r_idx",[4]="l_idx",[5]="r_idx",
-	[6]="r_ring",[7]="r_mid",[8]="r_idx",[9]="r_idx",[11]="r_idx",
+	[6]="r_ring",[7]="r_mid",[8]="r_idx",[9]="r_idx",[10]="r_pinky",[11]="r_idx",
 	[12]="r_pinky",[13]="r_ring",[14]="r_mid",[15]="r_idx",[16]="l_idx",[17]="r_idx",
 	[18]="r_pinky",[19]="r_ring",[20]="r_mid",[21]="r_idx",[22]="l_idx",[23]="r_idx",
-	[25]="l_ring",[26]="l_idx",[28]="l_mid",[29]="l_pinky",
-	[31]="l_ring",[32]="l_idx",[34]="l_mid",[35]="l_pinky",
-	[37]="l_ring",[38]="l_idx",[40]="l_mid",[41]="l_pinky",
-	[43]="l_mid",[44]="l_pinky",[45]="l_idx",[46]="l_idx",[47]="l_ring",
+	[24]="l_pinky",[25]="l_ring",[26]="l_idx",[27]="l_pinky",[28]="l_mid",[29]="l_pinky",[30]="l_pinky",
+	[31]="l_ring",[32]="l_idx",[33]="l_pinky",[34]="l_mid",[35]="l_pinky",
+	[37]="l_ring",[38]="l_idx",[39]="l_pinky",[40]="l_mid",[41]="l_pinky",[42]="l_pinky",
+	[43]="l_mid",[44]="l_pinky",[45]="l_idx",[46]="l_idx",[47]="l_ring",[50]="r_pinky",
 }
 
 --- Reads the shared azerty.json keycode catalogue (the same file the JS
@@ -135,7 +135,7 @@ M.HOLD_THRESHOLD_MS     = HOLD_THRESHOLD_MS
 M.TITLE_CAP_PER_APP_DAY = AggHelper.TITLE_CAP_PER_APP_DAY
 M.KC_TO_FINGER          = KC_TO_FINGER
 
---- The shared walker (_shared/metrics/engine/walker/walker.lua), keyed on the macOS
+--- The shared walker (common/metrics/engine/walker/walker.lua), keyed on the macOS
 --- virtual keycode a typed keystroke carries in meta.kc.
 M.walker = Walker.new({
 	timings = {

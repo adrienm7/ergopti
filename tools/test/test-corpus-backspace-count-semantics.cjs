@@ -47,7 +47,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = path.join(ROOT, 'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json');
+const CORPUS = path.join(ROOT, 'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json');
 
 const errors = [];
 const corpus = JSON.parse(fs.readFileSync(CORPUS, 'utf8'));
@@ -79,7 +79,8 @@ if (matched.length < 10) {
 
 let physical_differs = 0;
 for (const v of matched) {
-	const tlen = cp(v.trigger).length;
+	const typed = v.typed_trigger ?? v.trigger;
+	const tlen = cp(typed).length;
 	const bonus = v.terminator_consumed === true ? 1 : 0;
 	const logical = tlen + bonus;
 
@@ -93,7 +94,7 @@ for (const v of matched) {
 
 	// The macOS physical count for the terminator path: trigger length minus the
 	// prefix it keeps on screen.
-	const physical_macos = tlen - common_prefix(v.trigger, v.expected.replacement || '') + bonus;
+	const physical_macos = tlen - common_prefix(typed, v.expected.replacement || '') + bonus;
 	if (physical_macos !== logical) physical_differs++;
 }
 

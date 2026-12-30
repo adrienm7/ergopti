@@ -1,4 +1,4 @@
---- _shared/ai/engine/selector_caption.lua
+--- common/ai/engine/selector_caption.lua
 
 --- ==============================================================================
 --- MODULE: Model Selector Caption
@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. One composition on both Lua drivers: each driver resolves the emoji from
----    _shared/ai/data/backends.json through its own brand table, and an
+---    common/ai/data/backends.json through its own brand table, and an
 ---    unknown backend raises there; the caption is spelled here once.
 --- 2. Fail fast: a missing model text raises instead of drawing a bare emoji.
 --- ==============================================================================

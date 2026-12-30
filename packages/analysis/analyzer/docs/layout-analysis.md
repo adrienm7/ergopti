@@ -11,18 +11,18 @@ definition and of the default weights, is
 
 ## Files
 
-| File                                                                         | Role                                                                                                                        |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages/analysis/analyzer/src/common/analysis_engine.js`                   | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
-| `packages/analysis/analyzer/_generated/analysis_data.js`                     | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
-| `packages/analysis/analyzer/catalog/common/analysis_model.json`              | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
-| `packages/analysis/analyzer/catalog/common/score_weights.json`               | The default weights of the global score (one source).                                                                       |
-| `packages/analysis/analyzer/catalog/common/layout_library.json`              | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
-| `packages/analysis/analyzer/catalog/common/sources.json`                     | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
-| `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/metric_vectors.json` | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
-| `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`   | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
-| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`      | The option the Comparer, the editor's panel and the Optimizer share (same section).                                         |
-| `packages/analysis/analyzer/_generated/hotstring_catalogue.js`               | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
+| File                                                                        | Role                                                                                                                        |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `packages/analysis/analyzer/src/common/analysis_engine.js`                  | The engine: classic script, global `LAYOUT_ANALYSIS`, no DOM, no fetch.                                                     |
+| `packages/analysis/analyzer/_generated/analysis_data.js`                    | Generated global `LAYOUT_ANALYSIS_DATA`; load it first. `npm run codegen:layout-analysis-data:js`.                          |
+| `packages/analysis/analyzer/catalog/common/analysis_model.json`             | Fingers, home keys, lateral and outer keys, keyboards, keyboard formats, ideal finger load, form factors, shortcut letters… |
+| `packages/analysis/analyzer/catalog/common/score_weights.json`              | The default weights of the global score (one source).                                                                       |
+| `packages/analysis/analyzer/catalog/common/layout_library.json`             | The imported layouts (alphabetic blocks, or whole layouts), their source, and the files left out with the reason.           |
+| `packages/analysis/analyzer/catalog/common/sources.json`                    | The references behind every metric and sourced value, shown by the « i » popovers.                                          |
+| `apps/ergoptia/src/common/tests/corpus/layout_analysis/metric_vectors.json` | Hand-computed reference vectors; `npm run test:layout-analysis-engine`.                                                     |
+| `packages/analysis/analyzer/src/common/shortcut_typing/shortcut_typing.js`  | A text typed with the user's Ergopti+ shortcuts ([Typed with the Ergopti+ shortcuts](#typed-with-the-ergopti-shortcuts)).   |
+| `packages/analysis/analyzer/src/web/shortcut_typing/shortcut_option.js`     | The option the Comparer, the editor's panel and the Optimizer share (same section).                                         |
+| `packages/analysis/analyzer/_generated/hotstring_catalogue.js`              | Generated hotstring sections it types with; `npm run codegen:hotstring-catalogue:js`.                                       |
 
 Key geometry comes from `packages/layout/layouts/src/common/data/keycodes/physical_keys.json`; the
 registry layouts and the reference QWERTY and AZERTY join the library through
@@ -82,7 +82,7 @@ state's whole table (Ergo-L's 1DK typed twice enters the diaeresis); a rule
 entering a state without rules is dropped. A version with the letters and
 digits of a later one is listed in `not_imported`.
 
-A page loads, from the `_shared/ui/<page>/` folder:
+A page loads, from the `common/ui/<page>/` folder:
 
 ```html
 <script src="../layout_analysis/_generated/analysis_data.js"></script>
@@ -477,7 +477,7 @@ The app passes the sums of the keystats tables over the chosen dates and apps
 as plain counts (`ngram_chars`, `ngram_bigrams`, `ngram_trigrams`, column `c`
 summed per `token`): `{chars: {token: n}, bigrams: {...}, trigrams: {...}}`.
 No text leaves the machine and none is needed. Worker T owns that bridge.
-Since schema 2 of `_shared/metrics/data/studio_ngrams.json` the payload holds
+Since schema 2 of `common/metrics/data/studio_ngrams.json` the payload holds
 two texts: the top-level tables are the keys typed (each count minus its
 hotstring, AI and other synthetic sources), and `final` the same tables with
 every source counted, the text the user wanted (« Text modes », below).
@@ -1086,7 +1086,7 @@ the text typed, else the table's `fallback`; each output is a text of one to
 `context_keys.types_max` characters, maintainer 2026-11-26).
 The context is the output text, never the keys pressed, and
 `contextOutput(action, magic, before)` is its one definition, replayed by
-`_shared/tests/corpus/layouts/magic_vectors.json`. `layoutFromRows` keeps the
+`common/tests/corpus/layouts/magic_vectors.json`. `layoutFromRows` keeps the
 records beside the rows (every reader of the rows reads characters only) and
 refuses an unknown table, a rule without context or with a longer
 one, a context twice, an output of no character or of more than `types_max`,
@@ -1378,8 +1378,8 @@ all is refused with a stable code (`format_unknown`, `format_invalid`,
 | `fromKla(json)`                              | Keyboard Layout Analyzer JSON (KLA, KLAnext and forks) | `standard` (ANSI), `european` (ISO), `ergodox` and KLAnext's `matrix` boards, key indexes from their QWERTY key sets; a key sits at its `id` (KLAnext's order); no dead keys exist in the format.                                                                                    |
 | `fromKalamineToml(doc)`                      | Kalamine TOML (parsed)                                 | ISO, ANSI and ERGO drawings; `full`, or `base` (with the 1dk column) and `altgr`; `[spacebar]`; a blank level takes the case Kalamine gives it.                                                                                                                                      |
 | `fromKalamineJson(json)`                     | Kalamine / x-keyboard JSON                             | `keymap` and `deadkeys`.                                                                                                                                                                                                                                                             |
-| `fromXkb(text, variant?)`                    | XKB symbols                                            | four levels; `dead_*` keysyms; `include` lines and levels beyond four are reported.                                                                                                                                                                                                  |
-| `fromKlc(text, scancodes)`                   | Windows KLC                                            | SHIFTSTATE columns 0, 1, 6, 7; `DEADKEY` tables; ligatures reported.                                                                                                                                                                                                                 |
+| `fromXkb(text, variant?)`                    | XKB symbols                                            | base, Shift, AltGr and Shift+AltGr, in the order the key type gives them (Ergopti's own seven-level type included); `dead_*` keysyms composed as X11 does; `include` lines are reported.                                                                                             |
+| `fromKlc(text, scancodes)`                   | Windows KLC                                            | SHIFTSTATE columns 0, 1, 6, 7; `DEADKEY` tables; a `%%` cell types its `LIGATURE` row; a row without its cell is reported.                                                                                                                                                           |
 | `fromKeylayout(text, id, convention, tools)` | macOS .keylayout                                       | through the layout composer's reader; its refusals become `format_invalid`.                                                                                                                                                                                                          |
 | `fromDof(json)`                              | Oxeylyzer DOF (libdof)                                 | `ansi`, `iso`, `ortho`, `colstag` boards and a custom board of the ANSI or ISO shape, from the anchor; `main`, `shift` (or libdof's generated one), `altgr`, `shift_altgr`; other layers, magic keys and combos reported.                                                            |
 | `fromGenkey(text)`                           | genkey layout                                          | name, three key rows (first character of each word, lower case), three finger rows; a file without an extension or a `.txt`.                                                                                                                                                         |
@@ -1493,7 +1493,14 @@ ErgoDox), on bépo's, Ergopti's and KbdEdit's own .keylayout files and, for
 DOF, genkey and cmini, on each of those layouts. A KLC `DEADKEY` result ending
 in `@` chains to another dead key. An XKB key's levels are its first keysym
 list, after a `type[Group1] = …` assignment or as `symbols[Group1] = [ … ]`;
-a keysym named letter then accent (`scircumflex`) composes. The
+a keysym named letter then accent (`scircumflex`) composes.
+`tools/test/analyzer-formats/layout_formats.read_xkb.test.cjs` holds the XKB
+reader to the .keylayout each shared conversion vector and each published
+Ergopti XKB file was written from, and its standard dead keys to libX11's
+Compose table (`tools/test/fixtures/layout-formats/libx11/`). An XKB file writes
+a stand-in keysym for a cell of several characters and for a dead key of its
+own; its Compose file, which the reader is not given, says what they type, so
+those are reported. The
 « Comparer » page adds an imported layout to the comparison and shows that
 report.
 
@@ -1948,7 +1955,7 @@ resolved priority (`priority.lua` cascade), its enabled end characters (the
 magic key's slot written ★, the stream's marker) and its cascade bound. A
 template, an action or a private entry types no fixed text and is left out.
 The Lua drivers share the read (`packages/features/hotstrings/src/common/studio_hotstrings.lua`,
-its contract `_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua`);
+its contract `common/tests/lua/hotstrings/studio_hotstrings_contract.lua`);
 an unreadable personal file refuses the whole read (`hotstrings_unreadable`).
 
 **Registration and expansion**, as the shared Lua engine
@@ -2119,7 +2126,7 @@ downloads a text on demand:
 - A failed download, a wrong size or a malformed request refuses with
   `corpus_text_unavailable` and its reason, logged; nothing falls back to
   another text. The shared contract is
-  `_shared/tests/lua/layouts/studio_corpus_text_contract.lua`.
+  `common/tests/lua/layouts/studio_corpus_text_contract.lua`.
 
 A word list (`word_frequencies`, « word count » lines, read by
 `parseWordList`, the rule the codegen counts with) types each word alone,
@@ -2136,7 +2143,7 @@ page a host inlines has no URL to load one from); the last one is kept for the
 same text and hotstrings.
 
 Gates: `npm run test:shortcut-typing` replays
-`_shared/tests/corpus/layout_analysis/shortcut_typing_vectors.json` (accents,
+`common/tests/corpus/layout_analysis/shortcut_typing_vectors.json` (accents,
 ’ and ', capitals, punctuation and end characters, word boundaries, a
 disabled section, a personal hotstring, a folded case, a key token), checks
 that only the enabled sections and the personal hotstrings are used, a seeded

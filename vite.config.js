@@ -17,7 +17,8 @@ const config = {
 		enhancedImages(), // must come before the SvelteKit plugin
 		sveltekit({
 			adapter: adapter({
-				precompress: true
+				// The local site gate reads no compressed copy; what is published has them.
+				precompress: process.env.ERGOPTI_SITE_PRECOMPRESS !== 'off'
 			}),
 			paths: {
 				base

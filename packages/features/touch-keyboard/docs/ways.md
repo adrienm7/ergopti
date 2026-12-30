@@ -123,5 +123,5 @@ stenography are not there: one chord is one letter.
   board is for who writes braille without it. VoiceOver has one too; it is asked to leave the fingers to the keys that
   need them (`allowsDirectInteraction`), which was not tried on a real iPhone. The other keys are elements it reads, each
   side of a key included, and a group gives its letters as actions.
-- In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read. Contracted
-  braille and the English code are on Android alone.
+- In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read.
+- On iOS, contracted braille and the English code are not there.

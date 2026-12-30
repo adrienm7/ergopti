@@ -1,4 +1,4 @@
---- _shared/metrics/engine/metrics.lua
+--- common/metrics/engine/metrics.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Metrics — Shared Pure Functions
@@ -25,10 +25,11 @@
 
 local M = {}
 
+local Timings = require("core.timing.engine.timings")
 
 -- Default constant: 5 characters = 1 word (industry standard for WPM).
 -- Exported so Linux/Hammerspoon drivers can single-source it (DD-10).
-M.DEFAULT_CHARS_PER_WORD = 5
+M.DEFAULT_CHARS_PER_WORD = Timings.count("keystats", "wpm_chars_per_word")
 
 -- Maximum entries in a rolling WPM timestamp ring buffer. Caps memory at a fixed
 -- bound regardless of typing speed. Exported so every keystats surface (the

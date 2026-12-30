@@ -2,7 +2,7 @@
 
 ; ==============================================================================
 ; CORPUS CONSUMER: TOML Scalar Coercion — AHK
-; Reads _shared/tests/corpus/toml/coercion_vectors.json and replays each
+; Reads common/tests/corpus/toml/coercion_vectors.json and replays each
 ; vector through TomlCoerceValueExt(), asserting the output matches the
 ; expected AHK value. Pins the 3 AHK coercion sites against the shared corpus.
 ; ==============================================================================
@@ -17,7 +17,7 @@
 ; ===================================================
 
 _TomlCoercionCorpus_LoadCorpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\toml\coercion_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\toml\coercion_vectors.json"
 	if !FileExist(Path) {
 		return ""
 	}
@@ -105,7 +105,7 @@ _TomlCoercionCorpus_Unescape(s) {
 _TomlCoercionCorpus_TestStructure() {
 	Data := _TomlCoercionCorpus_LoadCorpus()
 	if (Data = "") {
-		AssertTrue(false, "Corpus file not found at _shared/tests/corpus/toml/coercion_vectors.json")
+		AssertTrue(false, "Corpus file not found at common/tests/corpus/toml/coercion_vectors.json")
 		return
 	}
 	AssertTrue(Data.Has("vectors"), "corpus must have 'vectors' key")

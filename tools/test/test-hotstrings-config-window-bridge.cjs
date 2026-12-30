@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Guards the conversion of the hotstrings configuration window to a shared
  * WebView2 / WKWebView frontend. The single frontend at
- * _shared/ui/hotstrings_config_window/ must drive BOTH drivers, so three
+ * common/ui/hotstrings_config_window/ must drive BOTH drivers, so three
  * contracts have to hold or the Windows window silently breaks:
  *
  * 1. Host-agnostic post — script.js must probe window.chrome.webview (Windows
@@ -122,7 +122,7 @@ check(
 check(
 	'index.html loads ../i18n.js (shared loader, correct depth)',
 	/src=["']\.\.\/i18n\.js["']/.test(index) && !/\.\.\/\.\.\/i18n\.js/.test(index),
-	'After the move to _shared/ui/<name>/, i18n.js sits at ../i18n.js, not ../../.'
+	'After the move to common/ui/<name>/, i18n.js sits at ../i18n.js, not ../../.'
 );
 
 // 3. Action parity — every action the page posts is handled by the Windows host.

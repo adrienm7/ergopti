@@ -66,8 +66,6 @@ const SWIFT_NAME = /^_\$s/;
  * the number zero (misc/strip.c of cctools, « hack_5614542 »). It is an N_OPT, and says nothing of ours.
  */
 const STRIPPED = { name: 'radr://5614542', type: 0x3c };
-/** How many of the symbols left a fault names. */
-const NAMED = 5;
 const EXECUTABLE = 0o111;
 
 /** The rights written in a signature, or null. */
@@ -191,8 +189,7 @@ export async function faultsOf(file, out, most = MOST) {
 		expect(read.processor === MACHO.arm64, `${folder}${program}: not for arm64`);
 		expect(read.platform === MACHO.iOS, `${folder}${program}: not for a real device`);
 		const { length } = read.symbols;
-		const some = read.symbols.slice(0, NAMED).join(', ');
-		expect(length === 0, `${folder}${program}: ${length} symbols left: ${some}`);
+		expect(length === 0, `${folder}${program}: ${length} symbols left: ${read.symbols[0]}`);
 		// The high half holds the rights of the file, as Unix writes them.
 		const rights = code.externalFileAttributes >>> 16;
 		expect((rights & EXECUTABLE) !== 0, `${folder}${program}: not executable`);

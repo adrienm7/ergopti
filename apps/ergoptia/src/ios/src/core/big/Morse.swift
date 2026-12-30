@@ -24,11 +24,11 @@ final class Morse: Way {
 	static let dot = "."
 	static let dash = "-"
 	/// The longest sign has six signals: more are no letter, whatever follows.
-	private static let most = 6
+	private static let most = Tuning.Morse.most
 	/// How many of the letters that begin so are shown.
-	private static let next = 3
+	private static let next = Tuning.Morse.next
 	/// The sound of a dot, in milliseconds, a dash being three of them.
-	private static let beep = 60
+	private static let beep = Tuning.Morse.beep
 	/// What stands between a code and what it writes.
 	private static let gap = "   "
 

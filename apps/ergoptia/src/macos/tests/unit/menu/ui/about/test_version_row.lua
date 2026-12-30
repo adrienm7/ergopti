@@ -24,8 +24,8 @@ local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/Users/dev/ergopti"
 local SOURCE_DIR = REPO .. "/apps/ergoptia/src/macos/updater/engine"
-local SHARED = REPO .. "/apps/ergoptia/src/_shared"
-local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared"
+local SHARED = REPO .. "/apps/ergoptia/src/common"
+local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/common"
 local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/updater/engine"
 
 -- The modules a case replaces or reloads; restored after each case.

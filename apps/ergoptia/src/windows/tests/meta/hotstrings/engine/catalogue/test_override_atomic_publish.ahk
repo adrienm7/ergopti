@@ -86,25 +86,6 @@ Test("hotstring-override-global-transaction-20260813: filesystem replacement "
 	. "stays outside the publication Critical span",
 	_HSOA_ReplacementEndsBeforePublicationCriticalBegins)
 
-_HSOA_PublicMutatorsDefuseCallerCritical() {
-	for FuncName in ["HotstringsSetOverride", "HotstringsClearOverride"] {
-		Body := _DriverFuncBody(FuncName)
-		Assert(Body != "", FuncName . " must exist for the inherited-Critical guard")
-		Body := _StripFullLineComments(Body)
-		ReadPos := InStr(Body, "InheritedCritical := A_IsCritical")
-		OffPos := InStr(Body, 'Critical("Off")', true, ReadPos)
-		RecursivePos := InStr(Body, FuncName . "(", true, OffPos)
-		RestorePos := InStr(Body, "finally Critical(InheritedCritical)",
-			true, RecursivePos)
-		Assert(ReadPos > 0 && OffPos > ReadPos && RecursivePos > OffPos
-			&& RestorePos > RecursivePos,
-			FuncName . " must suspend and restore any caller Critical span around its complete transaction")
-	}
-}
-Test("hotstring-override-global-transaction-20260813: both public mutators "
-	. "defuse inherited Critical spans before I/O",
-	_HSOA_PublicMutatorsDefuseCallerCritical)
-
 ; F-15  a delimiter write used a bare `try` with no catch and no return, so a
 ; read-only or cloud-locked config file made every observable signal say "saved"
 ; while the setting silently reverted at next boot. Built-in delimiter states

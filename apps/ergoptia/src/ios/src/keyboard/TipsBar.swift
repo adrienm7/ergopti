@@ -7,16 +7,16 @@ import UIKit
 final class TipsBar: UIView {
 	/// The least Apple asks for a target.
 	private static let target = CGFloat(BarChoices.button)
-	static let inset: CGFloat = 6
-	private static let textSize: CGFloat = 16
+	static let inset = CGFloat(Tuning.Bar.inset)
+	private static let textSize = CGFloat(Tuning.Bar.textSize)
 	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
-	private static let hideWidth: CGFloat = 54
+	private static let hideWidth = CGFloat(Tuning.Bar.hideWidth)
 	/// The width at the left of the bar, over the button that hides, whose edge belongs to the keys.
 	var lentWidth: CGFloat { choices.hasHide ? TipsBar.hideWidth + TipsBar.inset : 0 }
 	/// The arrow that brings the buttons back over the offers, narrow since the offers need the room.
-	private static let arrowWidth: CGFloat = 34
+	private static let arrowWidth = CGFloat(Tuning.Bar.arrowWidth)
 	/// The widest the name of the layout may be beside the offers, as a share of the bar.
-	private static let nameShare: CGFloat = 0.32
+	private static let nameShare = CGFloat(Tuning.Bar.nameShare)
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
 	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .layouts, .space, .back]
 
@@ -66,7 +66,7 @@ final class TipsBar: UIView {
 	private var showsButtons = false
 	/// The words per minute, at the end of the bar as on Android, in a place of its own: the offers never move when it changes.
 	private let speed = UILabel()
-	private static let speedWidth: CGFloat = 40
+	private static let speedWidth = CGFloat(Tuning.Bar.speedWidth)
 	/// The speed of the moment; nil while the user does not want it.
 	var wordsPerMinute: Int? {
 		didSet {

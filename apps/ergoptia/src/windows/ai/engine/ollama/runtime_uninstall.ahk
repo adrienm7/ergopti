@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Managed Ollama Uninstall
 ; DESCRIPTION:
-; Uninstalls the Ollama Ergopti installed (OLL-11 of the 2026-11-20 managed
-; Ollama campaign). The sequence ports _shared/ai/engine/ollama/
+; Uninstalls the Ollama the app installed (OLL-11 of the 2026-11-20 managed
+; Ollama campaign). The sequence ports common/ai/engine/ollama/
 ; runtime_uninstall.lua, which macOS and Linux run, and replays the same
-; vectors (_shared/tests/corpus/llm/ollama_uninstall_vectors.json): nothing is
+; vectors (common/tests/corpus/llm/ollama_uninstall_vectors.json): nothing is
 ; removed while a download or an installation runs; the models go first,
 ; through the running daemon, only when the user chose so; then the daemon
 ; stops; then the managed root goes, its models folder kept unless removed.
@@ -130,10 +130,10 @@ class _LLM_OllamaUninstallSequence {
 ; ================================
 
 /**
- * Whether Ergopti's own Ollama runtime is published on this computer: a
+ * Whether the app's own Ollama runtime is published on this computer: a
  * directory lookup under the managed root (a version folder holding
  * ollama.exe), never a process launch. The bootstrap still verifies it. The
- * model page and the « Ollama d'Ergopti » rows read it.
+ * model page and the « Ollama » rows read it.
  * @returns {Boolean}
  */
 LLM_OllamaManagedRuntimePresent() {
@@ -160,7 +160,7 @@ _LLM_OllamaUninstallBusy() {
  */
 _LLM_OllamaUninstallDeleteModels(Done) {
 	if !LLM_Deps_IsReady() {
-		LoggerError("LLM.managed", "The models cannot be deleted: Ergopti's Ollama is not running.")
+		LoggerError("LLM.managed", "The models cannot be deleted: the app's Ollama is not running.")
 		return Done.Call(false)
 	}
 	return LLM_OllamaListModels_Async(Listed, 0, true)
@@ -178,7 +178,7 @@ _LLM_OllamaUninstallDeleteModels(Done) {
 
 	Next(Tags, Index) {
 		if Index > Tags.Length {
-			LoggerInfo("LLM.managed", "Deleted {1} model(s) of Ergopti's Ollama.", Tags.Length)
+			LoggerInfo("LLM.managed", "Deleted {1} model(s) of the app's Ollama.", Tags.Length)
 			return Done.Call(true)
 		}
 		return LLM_OllamaDeleteModel_Async(Tags[Index], Deleted.Bind(Tags, Index))
@@ -197,7 +197,7 @@ _LLM_OllamaUninstallDeleteModels(Done) {
 _LLM_OllamaUninstallStop(Done) {
 	Stopped := LLM_Deps_Cancel()
 	if !(Stopped is Integer) || Stopped != true
-		LoggerError("LLM.managed", "Ergopti's Ollama did not stop; nothing is removed.")
+		LoggerError("LLM.managed", "The app's Ollama did not stop; nothing is removed.")
 	return Done.Call(Stopped is Integer && Stopped == true)
 }
 
@@ -207,7 +207,7 @@ _LLM_OllamaUninstallIsLink(Attributes) => InStr(Attributes, "L") > 0
 /**
  * Removes the managed root, its models folder kept unless the user removes
  * them. A link anywhere below it is refused before anything is removed: a
- * recursive delete would follow it out of the folder Ergopti owns.
+ * recursive delete would follow it out of the folder the app owns.
  * @param {Boolean} RemoveModels Whether the models folder goes too.
  * @param {Func} Done Receives true once the files are gone.
  * @param {String} Root Managed root; the app folder's one by default.
@@ -216,11 +216,11 @@ _LLM_OllamaUninstallRemoveFiles(RemoveModels, Done, Root := "") {
 	if Root == ""
 		Root := AppFoldersManagedOllamaRoot()
 	if !DirExist(Root) {
-		LoggerInfo("LLM.managed", "Ergopti's Ollama folder is already absent.")
+		LoggerInfo("LLM.managed", "The app's Ollama folder is already absent.")
 		return Done.Call(true)
 	}
 	if _LLM_OllamaUninstallIsLink(FileGetAttrib(Root)) {
-		LoggerError("LLM.managed", "Ergopti's Ollama folder is a link; nothing is removed.")
+		LoggerError("LLM.managed", "The app's Ollama folder is a link; nothing is removed.")
 		return Done.Call(false)
 	}
 	Entries := []
@@ -228,7 +228,7 @@ _LLM_OllamaUninstallRemoveFiles(RemoveModels, Done, Root := "") {
 		; The attributes read with the name: asked for again, those of a log or a partial
 		; download gone meanwhile are an error, and nothing would be removed.
 		if _LLM_OllamaUninstallIsLink(A_LoopFileAttrib) {
-			LoggerError("LLM.managed", "A link sits in Ergopti's Ollama folder ({1}); nothing is removed.",
+			LoggerError("LLM.managed", "A link sits in the app's Ollama folder ({1}); nothing is removed.",
 				A_LoopFileFullPath)
 			return Done.Call(false)
 		}
@@ -248,10 +248,10 @@ _LLM_OllamaUninstallRemoveFiles(RemoveModels, Done, Root := "") {
 		if RemoveModels
 			DirDelete(Root, false)
 	} catch as Err {
-		LoggerError("LLM.managed", "Ergopti's Ollama files could not be removed: {1}.", Err.Message)
+		LoggerError("LLM.managed", "The app's Ollama files could not be removed: {1}.", Err.Message)
 		return Done.Call(false)
 	}
-	LoggerInfo("LLM.managed", "Ergopti's Ollama files are removed (models {1}).", RemoveModels ? "removed" : "kept")
+	LoggerInfo("LLM.managed", "The app's Ollama files are removed (models {1}).", RemoveModels ? "removed" : "kept")
 	return Done.Call(true)
 }
 
@@ -272,7 +272,7 @@ _LLM_OllamaUninstallPorts() {
 ; ==============================
 
 /**
- * The « Uninstall Ergopti's Ollama… » row: asks first, then whether the
+ * The « Uninstall the app's Ollama… » row: asks first, then whether the
  * downloaded models go too, then runs the sequence and tells its outcome.
  * @param {Func} ConfirmFn Native question, Ui_MsgBox's signature.
  * @param {Map|Integer} Ports Ports of the sequence; the real ones when 0.
@@ -291,16 +291,16 @@ LLM_Menu_OllamaUninstall(ConfirmFn := Ui_MsgBox, Ports := 0, NotifyFn := 0) {
 		Ports := _LLM_OllamaUninstallPorts()
 	if !HasMethod(NotifyFn, "Call")
 		NotifyFn := _LLM_OllamaUninstallNotify
-	LoggerStart("LLM.managed", "Uninstalling Ergopti's Ollama (models {1})…", Choice == "Yes" ? "removed" : "kept")
+	LoggerStart("LLM.managed", "Uninstalling the app's Ollama (models {1})…", Choice == "Yes" ? "removed" : "kept")
 	LLM_OllamaUninstallRun(Choice == "Yes", Ports, Told)
 	return true
 
 	Told(Result) {
 		if Result["ok"] {
-			LoggerSuccess("LLM.managed", "Ergopti's Ollama is uninstalled.")
+			LoggerSuccess("LLM.managed", "The app's Ollama is uninstalled.")
 			return NotifyFn.Call(t(Result["message"]), t("ollama.uninstall.done_title"), "success")
 		}
-		LoggerError("LLM.managed", "The uninstall of Ergopti's Ollama stopped at its '{1}' step.", Result["step"])
+		LoggerError("LLM.managed", "The uninstall of the app's Ollama stopped at its '{1}' step.", Result["step"])
 		return NotifyFn.Call(t(Result["message"]), t("ollama.uninstall.failed_title"), "error")
 	}
 }

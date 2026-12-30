@@ -4,7 +4,7 @@
 --- MODULE: Bug Report Shortcut (macOS)
 --- DESCRIPTION:
 --- Cmd+Shift+R while the application itself is in front opens « Signaler un bug »
---- (_shared/diagnostics/engine/report_shortcut.lua).
+--- (common/diagnostics/engine/report_shortcut.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The hotkey exists only while our application is in front. macOS delivers a

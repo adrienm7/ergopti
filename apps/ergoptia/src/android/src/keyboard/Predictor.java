@@ -66,13 +66,13 @@ final class Predictor {
 		/** Whether a language is corrected, by its code; on. */
 		FIXES = "wordsFix_";
 	/** « a way » says nothing of « away »: from this many letters, the two are worth offering as one. */
-	private static final int WHOLE_LEAST = 7;
+	private static final int WHOLE_LEAST = Shared.Tuning.PREDICTOR_WHOLE_LEAST;
 	/** The last two words of a text, with nothing but one space between them. */
 	private static final Pattern PAIR = Pattern.compile("(?:^|\\s)(\\p{L}+) (\\p{L}+)$");
 
-	private static final int LONGEST = 40;
+	private static final int LONGEST = Shared.Tuning.PREDICTOR_LONGEST;
 	/** Languages read together: each takes a core, and megabytes until it is prepared. */
-	private static final int READ_TOGETHER = 2;
+	private static final int READ_TOGETHER = Shared.Tuning.PREDICTOR_READ_TOGETHER;
 
 	private final Context c;
 	private volatile WordEngine engine;
@@ -624,7 +624,7 @@ final class Predictor {
 			return size() > EARLIER;
 		}
 	};
-	private static final int EARLIER = 4;
+	private static final int EARLIER = Shared.Tuning.PREDICTOR_EARLIER;
 
 	/** « œ » stands before u or i in French words: « cœru » can only be « cœur ». Null when nothing is out of order. */
 	private String ligature(String word) {

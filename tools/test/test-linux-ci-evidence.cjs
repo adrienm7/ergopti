@@ -272,14 +272,14 @@ package.preload['core.process.adapters.shell_runner'] = function() return { vali
 -- Both public reader entries share the same strict modeled boundary.
 local function admit_client_source(path)
  local normalized = path:gsub('\\\\', '/')
- assert(normalized:find('/_shared/core/timing/data/constants%.toml$')
-  or normalized:find('/_shared/core/i18n/data/locales/en%.json$')
-  or normalized:find('/_shared/core/network/data/route_origins%.json$')
-  or normalized:find('/_shared/core/network/data/proxy_policy%.json$')
-  or normalized:find('/_shared/core/network/data/proxy_override%.json$')
-  or normalized:find('/_shared/core/network/data/http/transport_policy%.json$')
-  or normalized:find('/_shared/core/network/data/http/header_policy%.json$')
-  or normalized:find('/_shared/core/network/data/http/redirect_policy%.json$'),
+ assert(normalized:find('/common/core/timing/data/constants%.toml$')
+  or normalized:find('/common/core/i18n/data/locales/en%.json$')
+  or normalized:find('/common/core/network/data/route_origins%.json$')
+  or normalized:find('/common/core/network/data/proxy_policy%.json$')
+  or normalized:find('/common/core/network/data/proxy_override%.json$')
+  or normalized:find('/common/core/network/data/http/transport_policy%.json$')
+  or normalized:find('/common/core/network/data/http/header_policy%.json$')
+  or normalized:find('/common/core/network/data/http/redirect_policy%.json$'),
   'the simulated backend admits only declared checked-in client sources: ' .. tostring(path))
  return io.open(path, 'r')
 end

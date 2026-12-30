@@ -29,7 +29,7 @@ OnError(_FeatureStateSmokeFatal)
 global _ConfigDir := A_Temp . "\ergopti_feature_state_boot\"
 global _AhkSubDir := ""
 global _DriverDir := A_ScriptDir . "\..\.."
-global _SharedDir := A_ScriptDir . "\..\..\..\_shared"
+global _SharedDir := A_ScriptDir . "\..\..\..\common"
 global HSE_RepeatEnabled := true
 
 ; This is the production boot dependency order: canonical config helpers,
@@ -47,6 +47,7 @@ global HSE_RepeatEnabled := true
 #Include ..\..\platform\input\key_state.ahk
 #Include ..\..\core\text\engine\toml\helpers.ahk
 #Include ..\..\menu\engine\manifest_reader.ahk
+#Include ..\..\menu\engine\manifest.ahk
 ; The getter consumes the actual configuration-owner binding policy.
 #Include ..\..\core\text\engine\toml\config_loader.ahk
 #Include ..\..\settings\engine\preferences\feature_state.ahk
@@ -227,8 +228,10 @@ _FeatureStateSmokeNeutral() {
 	CategoryEnabled.Delete("Hotstrings")
 	_FeatureStateSmokeAssert(false, IsCategoryGated("Hotstrings"), "missing master stays neutral")
 	_FeatureStateSmokeAssert(false, IsCategoryGated("Personal"), "missing inherited master stays neutral")
+	_FeatureStateSmokeAssert(false, IsCategoryGated("DynamicHotstrings"), "dynamic hotstrings: missing inherited master stays neutral")
 	CategoryEnabled["Hotstrings"] := true
 	_FeatureStateSmokeAssert(true, IsCategoryGated("Personal"), "explicit inherited master remains enabled")
+	_FeatureStateSmokeAssert(true, IsCategoryGated("DynamicHotstrings"), "dynamic hotstrings: explicit inherited master remains enabled")
 	; The script-management chords are the declared exception: an empty
 	; configuration starts them with their preset (maintainer decision of
 	; 2026-09-30, manifest active_by_default).

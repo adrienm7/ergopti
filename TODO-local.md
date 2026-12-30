@@ -135,7 +135,7 @@ By hand, with the maintainer, in short groups. Only emulators and tests have see
 - [ ] **A key struck while the driver starts can leave it without hotkeys.** Seen under Wine only, about one reload in 400.
       Measure on this PC: 1,000 reloads with a key sent every 15 ms, in a session where nobody types. The details are
       in
-      `TODO.md`, decision 111.
+      `TODO.md`, « Small repairs on the computers ».
 - [ ] **Reload time** with `script.prepared_reload` on and off, 30 reloads each: median and worst. It decides whether
       the setting can be on by default. Time the stages of a start too, with the maintainer's own files
       (`bench-ahk-startup --profile`).

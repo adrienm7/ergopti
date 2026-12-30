@@ -107,7 +107,7 @@ helpers.describe("rules that could not be written", function()
 		end
 	end)
 
-	helpers.it("write Ergopti's own file, and no shared one, for the owned runtime", function()
+	helpers.it("write the app's own file, and no shared one, for the owned runtime", function()
 		with_remap(nil, function(remap, calls, ports)
 			local built, written = {}, nil
 			remap._owned.paths = { RUNTIME_OWNED = "shared" }

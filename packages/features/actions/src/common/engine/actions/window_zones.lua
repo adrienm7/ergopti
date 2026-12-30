@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/window_zones.lua
+--- common/shortcuts/engine/actions/window_zones.lua
 
 --- ==============================================================================
 --- MODULE: Window Zones
@@ -6,7 +6,7 @@
 --- Where the window actions put a window on its screen: the top and bottom
 --- halves, the four quarters and the centre. Pure geometry shared by macOS and
 --- Linux; Windows ports it (windows/gestures/engine/window_placement.ahk), and
---- _shared/tests/corpus/window_zones/vectors.json pins the three together.
+--- common/tests/corpus/window_zones/vectors.json pins the three together.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Edges, not sizes, are rounded: two neighbouring zones share their edge

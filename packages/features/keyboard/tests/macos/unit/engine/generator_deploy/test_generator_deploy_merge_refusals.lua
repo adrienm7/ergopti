@@ -145,7 +145,7 @@ helpers.describe("Merge refusals: a generated condition", function()
 	helpers.it("refuses a runtime variable without its generation, saying where it is", function()
 		World.run(function(fixture)
 			refuses_rules(fixture, "generated rule 2 manipulator 1: rules.to.1.set_variable retains bare "
-				.. "Ergopti runtime variable 'capsword'", {
+				.. "app runtime variable 'capsword'", {
 				managed_rule(TOKEN, "normal", "whole"),
 				edited(function(manipulator)
 					manipulator.to = { { set_variable = { name = "capsword", value = 1 } } }

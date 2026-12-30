@@ -5,11 +5,11 @@ import SwiftUI
 
 /// One page of settings, drawn from its description: a new row of data/settings.toml needs no code here.
 struct SettingsPageView: View {
-	private static let longestInMenu = 24
+	private static let longestInMenu = Tuning.Pages.longestInMenu
 	/// How long a line found stays colored, in seconds.
-	private static let pointed = 2.5
+	private static let pointed = Tuning.Pages.pointed
 	/// How much of the accent colors it: the text stays readable over it.
-	private static let pointedForce = 0.15
+	private static let pointedForce = Tuning.Pages.pointedForce
 
 	let page: SettingsCatalog.Page
 	/// The line to bring in sight, for who comes from the search.
@@ -59,7 +59,7 @@ struct SettingsPageView: View {
 				.id(row.id)
 			}
 			if !left.isEmpty {
-				Section { Button("Plus de réglages (\(left.count))") { isWhole = true }.accessibilityIdentifier("more") }
+				Section { Button(Texts.Settings.more.with("count", left.count)) { isWhole = true }.accessibilityIdentifier("more") }
 			}
 		}
 		.pageFrame()

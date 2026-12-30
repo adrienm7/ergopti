@@ -130,7 +130,7 @@ local function converted_files()
 end
 
 local function interpreter()
-	helpers.it("probes Ergopti's own Python, then runs the installer on it", function()
+	helpers.it("probes the app's own Python, then runs the installer on it", function()
 		local _, stage = install()
 		helpers.assert_eq({ stage.python_asked, #stage.probes, #stage.runs }, { 1, 1, 1 })
 		helpers.assert_eq({ stage.probes[1].program, stage.runs[1].program }, { Stage.PYTHON, Stage.PYTHON })

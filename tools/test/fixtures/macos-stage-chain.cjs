@@ -10,6 +10,7 @@ const context = {
 	run_id: '1234',
 	event_name: 'push',
 	release: false,
+	complete: false,
 	scenarios: ['clean', 'karabiner_config', 'upgraded']
 };
 /** The host a cell runs on. */

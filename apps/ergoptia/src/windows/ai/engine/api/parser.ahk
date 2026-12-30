@@ -216,7 +216,7 @@ _LLM_Parser_CharLev(a, b) {
 ; ===============================================
 ; ===============================================
 ; Faithful AHK port of the shared Lua parser's token-level diff
-; (_shared/ai/engine/api/parser_core.lua: get_chars / tokenize / token_sub_cost /
+; (common/ai/engine/api/parser_core.lua: get_chars / tokenize / token_sub_cost /
 ; token_diff_ops). These drive the intra-word physical injection so the AHK
 ; driver deletes only the changed characters instead of retyping whole words.
 ; UTF-8 chars are iterated one codepoint at a time (BMP — French accents — only).

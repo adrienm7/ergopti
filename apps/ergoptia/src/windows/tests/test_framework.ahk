@@ -132,7 +132,16 @@ if !IsSet(_AHK_INTERACTIVE)
 
 ; Throw a TestFailure when ``Condition`` is falsy. The accompanying message
 ; describes the property being checked, for use in the CI failure log.
+; Waits before a check when the run asks for it (ERGOPTI_TEST_PACE_MS), as a busy host
+; does: a timer due between two steps of a test then comes due there each time.
+_TestPace() {
+	static Ms := Integer(EnvGet("ERGOPTI_TEST_PACE_MS") || 0)
+	if Ms
+		Sleep(Ms)
+}
+
 Assert(Condition, Message := "assertion failed") {
+	_TestPace()
 	if !Condition {
 		throw Error(Message)
 	}
@@ -166,6 +175,7 @@ _TestAppendProgress(line) {
 ; true is still 1, and object comparison is identity either way — the ONLY
 ; behaviour that changes is string case, which is the behaviour we want back.
 AssertEqual(Expected, Actual, Message := "values differ") {
+	_TestPace()
 	if (Expected !== Actual) {
 		throw Error(Message . " - expected: <" . _DescribeValue(Expected)
 			. ">, actual: <" . _DescribeValue(Actual) . ">")
@@ -177,6 +187,7 @@ AssertTrue(Value, Message := "expected true") {
 }
 
 AssertFalse(Value, Message := "expected false") {
+	_TestPace()
 	if Value {
 		throw Error(Message . " - actual: <" . _DescribeValue(Value) . ">")
 	}
@@ -186,6 +197,7 @@ AssertFalse(Value, Message := "expected false") {
 ; to a case-INSENSITIVE search, so AssertContains(output, "BTW") was satisfied by
 ; an output containing "btw".
 AssertContains(Haystack, Needle, Message := "substring not found") {
+	_TestPace()
 	if !InStr(Haystack, Needle, true) {
 		throw Error(Message . " — needle <" . Needle . "> not in <" . Haystack . ">")
 	}
@@ -718,6 +730,39 @@ _DriverExtractDefinedBody(&Src, Definition) {
 ; it runs in another process. Read, it would double whatever a scan counts.
 _DriverIsPrivateRunner(FileName) => SubStr(FileName, 1, 1) == "."
 
+; The name of a private runner. A tool that runs this suite in several Windows at
+; once says who owns it: a process id then means nothing to the others
+; (private-runners.cjs of the test tools).
+; @param Purpose {String} What the copy is for, in lower case.
+; @param Id {String} "process id_tick_random" of the test that makes it.
+_TestPrivateRunnerName(Purpose, Id) {
+	Owner := EnvGet("ERGOPTI_TEST_RUN_OWNER")
+	return ".ergopti_" . Purpose . "_child_" . (Owner == "" ? "" : Owner . "_") . Id . ".ahk"
+}
+
+; Deletes the private runners whose test never came back to do it: its process was
+; stopped, or the machine was. One whose process lives is another run's, and one
+; with an owner is that tool's.
+; @param Folder {String} The folder of run_all.ahk.
+; @param IsAlive {Func} Whether a process id is taken.
+; @returns {Array} The names deleted.
+_TestPrivateRunnersSweep(Folder := A_ScriptDir, IsAlive := ProcessExist) {
+	Deleted := []
+	Loop Files, Folder . "\.ergopti_*_child_*.ahk", "F" {
+		if RegExMatch(A_LoopFileName, "^\.ergopti_[a-z_]+_child_(\d+)_\d+_\d+\.ahk$", &Runner) && !IsAlive(Integer(Runner[1]))
+			Deleted.Push(A_LoopFileName)
+	}
+	for Name in Deleted {
+		; A run started at the same moment may delete it first.
+		try FileDelete(Folder . "\" . Name)
+		catch OSError {
+			if FileExist(Folder . "\" . Name)
+				throw
+		}
+	}
+	return Deleted
+}
+
 ; Reads every .ahk under a windows/-relative directory (recursive), concatenated
 ; into one string. Use for source-introspection tests that scan a specific
 ; module's files (e.g. "core/ui/ui/tooltip") regardless of how that module is internally
@@ -875,8 +920,6 @@ global TEST_MODULE_GROUPS := [
 	["llm-server-panel", "^unit/ai/servers/test_local_server_panel"],
 	; Every other local and managed LLM server test: sharing, publication, Ollama.
 	["llm-servers", "^unit/ai/servers/"],
-	; LLM terminal navigation owner.
-	["llm-terminal", "^unit/ai/nav_event_owner/"],
 	; The rest of the LLM module: prediction, menus, API clients.
 	["llm", "^unit/ai/"],
 	; Configuration version transitions.
@@ -1341,6 +1384,10 @@ RunTests(PlanModuleOf := 0) {
 		}
 		; TAP spells a case that did not run as an ok line with a SKIP directive;
 		; the marker keeps it out of every pass count.
+		; A result is one line. The others of a failure, where a child says why it refused,
+		; were lost, and a report of results among them was read as this run's own: the red
+		; test passed and two that had passed were blamed.
+		Detail := RegExReplace(Detail, "\s*[\r\n]\s*", " | ")
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
 		; Preserve the actual owner's supported selection, including isolated runners.
@@ -1376,35 +1423,57 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 	return Command
 }
 
+; How many scenarios hold every timer back now (TestTimersHold).
+global TEST_TIMERS_HELD := 0
+
+; Runs a wait for a timer, which timers held back would never end.
+; @param Wait {Func}
+TestTimersAwait(Wait) {
+	global TEST_TIMERS_HELD
+	Thread("NoTimers", false)
+	try Wait.Call()
+	finally Thread("NoTimers", TEST_TIMERS_HELD > 0)
+}
+
 ; Lets every one-shot timer that is due run, even under a scenario's Critical. A
 ; timer armed now fires after those armed before it, so its own run says that
 ; theirs are done; a pause of some milliseconds only hoped so.
 TestTimerTurn() {
 	State := {Runs: 0}
 	Mark := (*) => State.Runs += 1
+	Served() {
+		while State.Runs < Awaited
+			Sleep(1)
+	}
 	Previous := Critical("Off")
 	try {
 		; Twice: the first turn may arm a timer of its own.
 		loop 2 {
 			Awaited := A_Index
 			SetTimer(Mark, -1)
-			while State.Runs < Awaited
-				Sleep(1)
+			TestTimersAwait(Served)
 		}
 	} finally Critical(Previous)
 }
+
+; What each round of TestCostRatio keeps, so that the next one meets another heap.
+global TEST_COST_HEAP_STEP_BYTES := 1000
 
 ; How many times dearer Work is than Reference, on this machine and at this
 ; moment. The two run in turn and only the fastest run of each counts: another
 ; process can slow a run down, never speed it up, so the answer depends neither on
 ; the load nor on the speed of the host. A test compares two costs with this
 ; instead of holding one against a number of milliseconds.
+; Each round also leaves the heap another shape. When the free end of the heap is just
+; too short for what Work allocates, the system takes a page back and gives it again at
+; every call: Work then cost five times more in every round of that process.
 ; @param Work, Reference {Func} Called without arguments.
 ; @param Rounds {Integer} Runs of each.
 ; @returns {Float}
 TestCostRatio(Work, Reference, Rounds := 30) {
-	FastestWork := FastestReference := ""
+	FastestWork := FastestReference := "", Kept := []
 	loop Rounds {
+		Kept.Push(Buffer(TEST_COST_HEAP_STEP_BYTES))
 		for IsWork, Subject in [Reference, Work] {
 			Started := _TestClockMs()
 			Subject.Call()

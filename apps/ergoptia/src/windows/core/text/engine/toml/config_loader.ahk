@@ -4,7 +4,7 @@
 ; MODULE: TOML Config Loader
 ; DESCRIPTION:
 ; Reads the user ``config.toml`` produced by the first-boot generator from
-; ``_shared/settings/data/features/manifest.toml``. Distinct from the legacy ``loader.ahk``
+; ``common/settings/data/features/manifest.toml``. Distinct from the legacy ``loader.ahk``
 ; which only handles flat ``[script]``/``[features]`` overrides — this loader
 ; supports arbitrarily nested sections (``[hotstrings.autocorrection.accents]``)
 ; and simple array values (``val_modifiers = ["alt"]``).
@@ -41,7 +41,7 @@
 
 #Include %A_LineFile%\..\..\..\..\..\_generated\config_keys.ahk
 #Include ../../../../_generated/action_catalogue.ahk
-#Include ../../../../../_shared/settings/engine/publication/binding_identity.ahk
+#Include ../../../../../common/settings/engine/publication/binding_identity.ahk
 
 
 
@@ -128,18 +128,20 @@ TomlSectionIsDynamicPersonalNamespace(SectionPath) {
 ; in one of these sections remains a configuration error instead of inheriting
 ; a broad section-level exemption.
 TomlConfigForeignOwnershipRegistry() {
-	Registry := TomlConfigStaticForeignOwnershipRegistry()
-	; Language packs add category gates through the same catalog FeatureState
-	; seeds at boot. These are owned settings, never unused configuration keys.
-	for _, Pack in HotstringsLanguageCategories() {
-		for _, Category in Pack["categories"]
-			Registry[ConfigLeaf.CATEGORY_ENABLED][Category["v2"]] := "FeatureState"
-	}
-	return Registry
+	static Registry
+	; Asked about every key of the file: what the menu manifest lists is added once.
+	if IsSet(Registry)
+		return Registry
+	Known := TomlConfigStaticForeignOwnershipRegistry()
+	; FeatureState seeds these category gates at boot and the driver saves them.
+	; They are owned settings, never unused configuration keys.
+	for Gate in HotstringsUndeclaredCategoryGates()
+		Known[ConfigLeaf.CATEGORY_ENABLED][Gate] := "FeatureState"
+	return Registry := Known
 }
 
 ; The keys of a key combination, as a regex alternation: the Windows column of
-; [tap_hold.catalog] in _shared/tap_hold/data/defaults.toml. Spelled here because
+; [tap_hold.catalog] in common/tap_hold/data/defaults.toml. Spelled here because
 ; this loader runs before that catalogue is read, and in a function because a
 ; key can be asked about before this file's include position has run;
 ; tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk holds the two together.

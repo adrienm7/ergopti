@@ -608,7 +608,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		var isWritten = false
 		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
 		changed()
-		if !isWritten { bar.say("Aucun mot reconnu") }
+		if !isWritten { bar.say(Texts.Keyboard.nothingRead) }
 	}
 
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
@@ -626,7 +626,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func press(_ kind: KeyKind) {
 		let key = Key(kind: kind)
 		if let action = model.press(key, time: ProcessInfo.processInfo.systemUptime) { run(action) }
-		if kind == .quiet, model.isQuiet { saying = "Texte laissé tel quel" }
+		if kind == .quiet, model.isQuiet { saying = Texts.Keyboard.leftAlone }
 		changed()
 	}
 

@@ -336,8 +336,8 @@ helpers.describe("menu dialogs: the action picker", function()
 			helpers.assert_true(rawequal(world.fields[1], options.items))
 			helpers.assert_eq(world.fields[2], "tap")
 			local fields = { options.send_vocabulary, options.parameter_strings, options.prompt_choices,
-				options.vision_choices, options.language_choices, options.default_count, options.edit_current_label }
-			helpers.assert_eq(table.concat(fields, ","), "sv,ps,pc,vc,lc,4,edit")
+				options.vision_choices, options.default_count, options.edit_current_label }
+			helpers.assert_eq(table.concat(fields, ","), "sv,ps,pc,vc,4,edit")
 			helpers.assert_eq(world.opened[1].confirm("act", {}, "value"), "committed")
 			helpers.assert_eq(world.asked_config, "config.toml")
 			helpers.assert_eq(table.concat(confirmed, ","), "act,value")

@@ -27,11 +27,11 @@ assert(type(native_path) == "string" and native_path ~= "", root_error or "the u
 if package.config:sub(1, 1) == "\\" then native_path = native_path:gsub("\\", "/") end
 local driver_root = assert(native_path:match("^(.*)/tests/run%.lua$"), "the unit runner is outside its driver root")
 
--- The _shared/ Lua libraries live one level above the HS driver root
--- (i.e. in apps/ergoptia/src/_shared/). The shims in infra/ need this
+-- The common/ Lua libraries live one level above the HS driver root
+-- (i.e. in apps/ergoptia/src/common/). The shims in infra/ need this
 -- entry to resolve lib.toml.codec, lib.toml.reader, and lib.toml.writer modules.
 local drivers_root  = driver_root:match("^(.*)/[^/]+$") or driver_root
-local shared_lua    = drivers_root .. "/_shared"
+local shared_lua    = drivers_root .. "/common"
 
 -- Search the driver root first (so `require("infra.x")` resolves), then the
 -- shared Lua libraries, then tests/ and stubs/. Order matters: hs.lua stub
@@ -51,11 +51,11 @@ package.path = table.concat({
 
 -- Never let a suite touch the developer's own config.toml, logs or caches: a
 -- real HOME is replaced by a scratch directory for this process (see
--- _shared/tests/lua/core/runner_home.lua). Done before any module resolves a path.
+-- common/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
 -- Production spawns run with poisoned fakes first on PATH: a command that
 -- names a program without its absolute path fails the run
--- (_shared/tests/lua/core/runner_poisoned_path.lua).
+-- (common/tests/lua/core/runner_poisoned_path.lua).
 require("tests.lua.core.runner_poisoned_path").install(drivers_root)
 
 local helpers = require("tests.helpers")
@@ -195,6 +195,8 @@ end
 if shuffle_seed then
 	discovered_modules = RunnerFiles.shuffle(discovered_modules, shuffle_seed)
 	print("--shuffle=" .. shuffle_seed)
+	-- The keys of a table too: Lua draws their order anew in each process (key_order.lua).
+	require("tests.lua.runner.key_order").install(shuffle_seed)
 end
 local modules_to_load, narrowed, case_filter = OnlySelector.select_modules(
 	discovered_modules,

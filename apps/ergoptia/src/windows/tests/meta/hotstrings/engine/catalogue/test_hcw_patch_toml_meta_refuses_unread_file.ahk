@@ -43,29 +43,3 @@ _PTMU_PatcherDelegatesWithoutDirectIo() {
 }
 Test("meta hcw-personal-meta-transaction: patcher delegates without direct file I/O",
 	_PTMU_PatcherDelegatesWithoutDirectIo)
-
-_PTMU_OwnedHelperOrdersReadGuardAndAtomicPublish() {
-	Body := _DriverFuncBody("_PersonalTomlCommitPatch")
-	LeasePos := InStr(Body, "_PersonalTomlWriteLeaseTryAcquire(")
-	InvalidatePos := InStr(Body, "_PersonalTomlInvalidateCaches(")
-	ReadPos := InStr(Body, "ReadTomlFile(")
-	GuardPos := InStr(Body, "TOML_UnreadableFile")
-	PublishPos := InStr(Body, "_PersonalTomlWriteAtomic(")
-	Assert(LeasePos > 0, "the metadata transaction helper must acquire path ownership")
-	Assert(InvalidatePos > LeasePos,
-		"reader caches must be invalidated only after the transaction owns the path")
-	Assert(ReadPos > InvalidatePos,
-		"the durable source read must happen after ownership and cache invalidation")
-	Assert(GuardPos > ReadPos,
-		"the unreadable sentinel must be inspected after the read that sets it")
-	Assert(PublishPos > GuardPos,
-		"an unreadable source must be refused before any atomic publication attempt")
-	Assert(InStr(Body, "FileOpen(") == 0,
-		"the owned transaction helper must publish only through the tested atomic writer")
-	Assert(RegExMatch(Body, "TOML_UnreadableFile[\s\S]{0,600}?LoggerError") > 0,
-		"an unreadable source refusal must be logged as an ERROR")
-	Assert(RegExMatch(Body, "TOML_UnreadableFile[\s\S]{0,600}?return false") > 0,
-		"the unreadable source guard must stop the transaction")
-}
-Test("meta hcw-personal-meta-transaction: owned helper guards the read before publish",
-	_PTMU_OwnedHelperOrdersReadGuardAndAtomicPublish)

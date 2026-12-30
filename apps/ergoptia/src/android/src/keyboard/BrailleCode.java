@@ -43,8 +43,8 @@ final class BrailleCode {
 		final String after, text;
 
 		Ending(JSONObject o) throws JSONException {
-			cells = o.getString("dots").split(" ");
-			after = o.getString("after");
+			cells = o.getString("dots").split(" "); // local-state: a field of the shared braille table
+			after = o.getString("after"); // local-state: a field of the shared braille table
 			text = o.getString("text");
 		}
 	}
@@ -86,9 +86,9 @@ final class BrailleCode {
 		letters = byDots(base.getJSONArray("letters"));
 		digits = byDots(base.getJSONArray("digits"));
 		pairs = byDots(base.getJSONArray("pairs"));
-		capital = base.getString("capital");
-		number = base.getString("number");
-		letter = base.getString("letter");
+		capital = base.getString("capital"); // local-state: a field of the shared braille table
+		number = base.getString("number"); // local-state: a field of the shared braille table
+		letter = base.getString("letter"); // local-state: a field of the shared braille table
 		contracted = more != null;
 		opens = byDots((contracted ? more : base).getJSONArray("opens"));
 		JSONObject o = contracted ? more : new JSONObject();
@@ -113,9 +113,9 @@ final class BrailleCode {
 			add(
 				new Group(
 					g.getString("text"),
-					g.getString("dots").split(" "),
-					g.getString("left"),
-					g.getString("right").split(" ")
+					g.getString("dots").split(" "), // local-state: a field of the shared braille table
+					g.getString("left"), // local-state: a field of the shared braille table
+					g.getString("right").split(" ") // local-state: a field of the shared braille table
 				)
 			);
 		}
@@ -148,7 +148,7 @@ final class BrailleCode {
 		Map<String, String> m = new LinkedHashMap<String, String>();
 		for (int i = 0; a != null && i < a.length(); i++) {
 			JSONObject o = a.getJSONObject(i);
-			m.put(o.getString("dots"), o.getString("text"));
+			m.put(o.getString("dots"), o.getString("text")); // local-state: a field of the shared braille table
 		}
 		return m;
 	}

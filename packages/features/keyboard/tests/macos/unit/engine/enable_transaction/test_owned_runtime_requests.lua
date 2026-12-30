@@ -1,10 +1,10 @@
 --- tests/unit/keyboard/engine/enable_transaction/test_owned_runtime_requests.lua
 
 --- ==============================================================================
---- MODULE: Requests About Ergopti's Own Karabiner Runtime
+--- MODULE: Requests About the app's Own Karabiner Runtime
 --- DESCRIPTION:
 --- The install, the service repair and the driver update each run only for the
---- block they resolve, on a boot that runs Ergopti's own runtime. Any other
+--- block they resolve, on a boot that runs the app's own runtime. Any other
 --- state refuses them by name, starts nothing and answers no callback.
 --- ==============================================================================
 
@@ -15,7 +15,7 @@ local PORTS = "diagnostics.adapters.runtime_owner_ports"
 local PORT_MODULES = { PORTS, "keyboard.adapters.runtime.activation" }
 
 --- Loads a bridge with doubles of the runtime's native ports.
---- @param owned boolean Whether this boot selected Ergopti's own runtime.
+--- @param owned boolean Whether this boot selected the app's own runtime.
 --- @param body function Receives the world, the started native requests and the
 ---   mutable runtime { status, marker, reconciled }.
 local function with_runtime(owned, body)
@@ -57,7 +57,7 @@ local REQUESTS = {
 		reasons = { "virtual_hid_incompatible" } },
 }
 
-helpers.describe("a request about Ergopti's own Karabiner runtime", function()
+helpers.describe("a request about the app's own Karabiner runtime", function()
 	helpers.it("runs its native step for exactly the blocks it resolves", function()
 		with_runtime(true, function(world, started, runtime)
 			for _, request in ipairs(REQUESTS) do
@@ -115,7 +115,7 @@ helpers.describe("a request about Ergopti's own Karabiner runtime", function()
 	end)
 end)
 
-helpers.describe("what the menu reads about Ergopti's own Karabiner runtime", function()
+helpers.describe("what the menu reads about the app's own Karabiner runtime", function()
 	helpers.it("the pinned driver, the install journal and the closed Karabiner", function()
 		with_runtime(true, function(world, _, runtime)
 			helpers.assert_eq(world.remap.owned_runtime_selected(), true)
@@ -149,7 +149,7 @@ helpers.describe("what the menu reads about Ergopti's own Karabiner runtime", fu
 	end)
 end)
 
-helpers.describe("Ergopti's own runtime follows what the user changed", function()
+helpers.describe("The app's own runtime follows what the user changed", function()
 	helpers.it("is admitted again in place after its install", function()
 		with_runtime(true, function(world, _, runtime)
 			helpers.assert_eq(world.remap.readmit_owned_runtime(), true)

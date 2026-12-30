@@ -3,12 +3,12 @@
 --- ==============================================================================
 --- MODULE: Onboarding Wizard
 --- DESCRIPTION:
---- Hosts the shared first-run wizard (_shared/ui/onboarding) on macOS: one
+--- Hosts the shared first-run wizard (common/ui/onboarding) on macOS: one
 --- opt-in page per configuration scope after the language and folder steps.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Consistent UI: Uses the same webview + usercontent bridge pattern as all
----    other Ergopti panels — one coherent design language throughout the app.
+---    other app panels — one coherent design language throughout the app.
 --- 2. Live Locale Switch: Selecting a language in step 1 triggers a "previewLocale"
 ---    message; Lua loads the strings and injects them back via applyStrings() so
 ---    subsequent steps render in the chosen language without a reload.
@@ -104,7 +104,7 @@ local _focus_owner = nil
 local _selected_locale = nil
 
 -- Absolute path to the assets folder. The onboarding frontend (index.html,
--- script.js, style.css) lives in the cross-driver _shared/ui/ tree so the
+-- script.js, style.css) lives in the cross-driver common/ui/ tree so the
 -- Windows driver can consume the same files via its WebView2 host; resolve it
 -- through Paths.shared (mirrors changelog / download_window / model_browser).
 local ASSETS_DIR = (Paths.shared("ui/onboarding") or "") .. "/"
@@ -204,7 +204,7 @@ end
 --- Reads one shipped data file of the shared tree, through the read-only
 --- accessor every module uses for shipped data (configuration goes through
 --- read_with_status).
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return string|nil content
 --- @return string|nil detail Why the file could not be read.
 local function read_shared(relative)
@@ -1237,7 +1237,7 @@ function M.run(config_path)
 	end
 
 	-- The manifest geometry bounded by the screen, like every configuration
-	-- window; the page scrolls inside it (_shared/ui/apps.manifest.json).
+	-- window; the page scrolls inside it (common/ui/apps.manifest.json).
 	local screen = hs.screen.mainScreen()
 	local geo    = ui_builder.get_app_geometry("onboarding")
 	if not screen or type(screen.frame) ~= "function" or not geo then

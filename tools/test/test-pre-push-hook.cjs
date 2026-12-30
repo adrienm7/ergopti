@@ -103,6 +103,7 @@ function prepare() {
 			'  case "$5" in',
 			'  plan) echo "${FAKE_VERDICT:-full}"; exit 0 ;;',
 			'  record) exit 0 ;;',
+			'  base) [ "${FAKE_BASE:-}" = none ] && exit 1; echo "${FAKE_BASE:-$8}"; exit 0 ;;',
 			'  overlap) printf "%s\\n" "${FAKE_OVERLAP:-}"; exit 0 ;;',
 			'  esac',
 			'  exit 98',
@@ -244,6 +245,29 @@ function movedRemote(base, head, input) {
 	assert.equal(run(remote, ['log', '-1', '--format=%s', 'dev']), 'head');
 }
 
+/**
+ * A working branch is measured from the pushed commit the planner names; dev and
+ * main are always measured from what they hold.
+ * @param {string} head Pushed commit.
+ * @param {string} branch Ref lines of a push to a working branch.
+ * @param {string} nearby The pushed commit the planner names.
+ * @param {string} asked The planner call expected.
+ */
+function pushedNearby(head, branch, nearby, asked) {
+	assert.equal(runHook('pass', branch, { FAKE_BASE: nearby }).status, 0);
+	assert.equal(npmCalls()[1], `run --silent verdict -- plan ${nearby} ${head}`);
+	assert.match(npmCalls()[2], new RegExp(` --range=${nearby}\\.\\.${head} `));
+	assert.equal(runHook('fail', branch, { FAKE_BASE: nearby }).status, 1, 'its gates still count');
+	assert.equal(runHook('fail', branch, { FAKE_BASE: head }).status, 0, 'pushed already');
+	assert.deepEqual(npmCalls(), [asked]);
+	assert.equal(runHook('pass', branch, { FAKE_BASE: 'none' }).status, 1, 'no base, no push');
+	for (const trunk of ['dev', 'main']) {
+		const input = `refs/heads/topic ${head} refs/heads/${trunk} ${'0'.repeat(40)}\n`;
+		assert.equal(runHook('pass', input, { FAKE_BASE: nearby }).status, 0);
+		assert.ok(!npmCalls().join('\n').includes(nearby), `${trunk} is measured from what it holds`);
+	}
+}
+
 async function main() {
 	const { base, head } = prepare();
 	const input = `refs/heads/dev ${head} refs/heads/dev ${base}\n`;
@@ -287,10 +311,13 @@ async function main() {
 		...['-p', base, '-m', 'before the rebase']
 	]);
 	const branch = `refs/heads/topic ${head} refs/heads/topic ${oldTip}\n`;
+	const asked = `run --silent verdict -- base origin ${head} ${base}`;
 	assert.equal(runHook('pass', branch).status, 0);
-	assert.equal(npmCalls()[0], `run --silent verdict -- plan ${base} ${head}`);
-	assert.match(npmCalls()[1], new RegExp(` --range=${base}\\.\\.${head} `));
+	assert.equal(npmCalls()[0], asked);
+	assert.equal(npmCalls()[1], `run --silent verdict -- plan ${base} ${head}`);
+	assert.match(npmCalls()[2], new RegExp(` --range=${base}\\.\\.${head} `));
 	assert.equal(runHook('fail', branch).status, 1, 'and they are still verified');
+	pushedNearby(head, branch, oldTip, asked);
 
 	const interrupted = runHook('interrupted', input);
 	assert.equal(

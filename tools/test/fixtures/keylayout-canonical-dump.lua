@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Prints the canonical form of one .keylayout as compact JSON, read by
 --- test-keylayout-canonical-parity.cjs: `lua keylayout-canonical-dump.lua
---- <_shared dir> <file.keylayout>`. Numbers are integers, empty tables are arrays,
+--- <common dir> <file.keylayout>`. Numbers are integers, empty tables are arrays,
 --- and object keys are sorted so the output is stable.
 --- ==============================================================================
 

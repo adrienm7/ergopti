@@ -73,17 +73,17 @@ class Preparation(World):
             [path for _, path in self.loads],
             [
                 self.root / "mac/tests/support/core/native_http_wire_fixture.py",
-                http / "_shared/core/network/adapters/python_network_proxy_policy.py",
+                http / "common/core/network/adapters/python_network_proxy_policy.py",
                 http / "macos/ai/engine/ollama/managed_ollama_runtime.py",
                 api / "macos/core/network/adapters/native_ollama_api.py",
-                api / "_shared/ai/adapters/python/managed_ollama_pull.py",
+                api / "common/ai/adapters/python/managed_ollama_pull.py",
                 http / "macos/ai/adapters/source_alias_owner.py",
                 http / "macos/ai/adapters/suspended_image_owner.py",
                 http / "macos/ai/adapters/ollama_bootstrap_owner.py",
             ],
         )
         self.assertEqual(
-            value.bootstrap_policy[0], http / "_shared/ai/data/managed_ollama_bootstrap.json"
+            value.bootstrap_policy[0], http / "common/ai/data/managed_ollama_bootstrap.json"
         )
 
     def test_the_qualified_worker_is_built_from_hash_bound_copies(self):

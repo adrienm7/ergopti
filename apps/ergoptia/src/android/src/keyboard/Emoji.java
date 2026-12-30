@@ -21,9 +21,9 @@ final class Emoji {
 		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
 	private static final int FIRST_TONE = 0x1f3fb;
 	/** The least letters of a word that names an emoji. */
-	static final int SHORTEST = 3;
+	static final int SHORTEST = Shared.Tuning.EMOJI_SEARCH_SHORTEST;
 	/** The least letters of a keyword that names an emoji. */
-	private static final int KEYWORD = 4;
+	private static final int KEYWORD = Shared.Tuning.EMOJI_SEARCH_KEYWORD;
 
 	/** What the font of the phone can draw; a test gives its own. */
 	interface Font {

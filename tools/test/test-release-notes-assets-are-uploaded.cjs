@@ -43,7 +43,7 @@
  *    channel appcast and the Linux bundle checksum.
  * 5. Section markers: the body's invisible <!-- ergopti:section=NAME -->
  *    markers must match the names the in-app splitter
- *    (_shared/ui/changelog/release_body.js) exports, in order, each closed.
+ *    (common/ui/changelog/release_body.js) exports, in order, each closed.
  * ==============================================================================
  */
 
@@ -470,7 +470,7 @@ const windowsLayoutAsset = JSON.parse(
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'layouts',
 			'data',
 			'windows_system_layout.json'

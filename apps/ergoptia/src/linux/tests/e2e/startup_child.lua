@@ -27,7 +27,18 @@
 local DEVICE, ACTION, DRIVER, SEED = arg[1], arg[2], arg[3], arg[4]
 assert(DEVICE and ACTION and DRIVER, "usage: startup_child.lua <device> <action> <driver folder>")
 arg = { "--device", DEVICE, "--tray" }
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+
+-- This child runs from the checkout and from an installed copy, whose shared
+-- trees may have two names.
+local CommonFolder = assert(loadfile("core/fs/engine/common_folder.lua"))()
+local TREE_PROBE = "/core/lifecycle/engine/entry_guard.lua"
+local SHARED
+for _, name in ipairs({ CommonFolder.CHECKOUT, CommonFolder.PACKAGE }) do
+	local probe = not SHARED and io.open("../" .. name .. TREE_PROBE, "rb")
+	if probe then probe:close(); SHARED = "../" .. name end
+end
+assert(SHARED, "no shared tree beside the driver")
+package.path = "./?.lua;./?/init.lua;" .. SHARED .. "/?.lua;" .. SHARED .. "/?/init.lua;" .. package.path
 
 require("tests.win_compat").install()
 
@@ -87,6 +98,12 @@ local function inside(path)
 	if path:sub(1, 1) ~= "/" then return true end
 	return path:sub(1, #install_prefix) == install_prefix
 end
+-- A package has no tree under the checkout's name: the driver looks for it there
+-- by this one file before it takes its own, and by no other.
+local ABSENT_TREE = CommonFolder.CHECKOUT ~= SHARED:sub(4) and "/../" .. CommonFolder.CHECKOUT .. TREE_PROBE or nil
+local function looks_for_tree(path)
+	return ABSENT_TREE ~= nil and path:sub(-#ABSENT_TREE) == ABSENT_TREE
+end
 local function production_caller()
 	for level = 3, 7 do
 		local info = debug.getinfo(level, "Sl")
@@ -107,7 +124,7 @@ io.open = function(path, mode)
 			else
 				local fh = real_open(path, "r")
 				if fh then fh:close()
-				elseif not path:find("build_stamp%.txt$") then
+				elseif not path:find("build_stamp%.txt$") and not looks_for_tree(path) then
 					record("DRIVER_READ_MISSING", caller .. " reads " .. path)
 				end
 			end
@@ -127,7 +144,7 @@ local real_execute, real_popen = os.execute, io.popen
 os.execute = function(command, ...) watch_command(command); return real_execute(command, ...) end
 io.popen = function(command, ...) watch_command(command); return real_popen(command, ...) end
 -- A feature switched off is announced at the error level on purpose
--- (_shared/menu/engine/feature_notice.lua); the delimiter steps name the one they cause.
+-- (common/menu/engine/feature_notice.lua); the delimiter steps name the one they cause.
 local expected_off_notice = nil
 package.preload["platform.system.notifier"] = function()
 	-- The notification service is an operating-system edge like the keyboard: a
@@ -202,7 +219,7 @@ if SEED and SEED ~= "" then
 	source:close()
 	-- Stamped at the oldest version, so the boot climbs the chain as a release file does.
 	if not content:find("schema_version%s*=") then
-		local registry = assert(real_open(DRIVER .. "/../_shared/settings/data/config_schema/migrations.toml", "rb"))
+		local registry = assert(real_open(DRIVER .. "/" .. SHARED .. "/settings/data/config_schema/migrations.toml", "rb"))
 		local text = registry:read("*a")
 		registry:close()
 		content = "[_meta]\nschema_version = " .. assert(text:match("\noldest_version = (%d+)")) .. "\n\n" .. content

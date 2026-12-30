@@ -370,7 +370,7 @@ end)
 local KC_A, KC_SPACE, KC_TAB, KC_HOME, KC_INTL, KC_INSERT, KC_F1, KC_B, KC_END = 0, 49, 48, 115, 10, 114, 122, 11, 119
 
 --- A module emulating the source fixture's compiled layout with the emulation
---- fixture's macOS table on top (_shared/tests/corpus/layouts/source/).
+--- fixture's macOS table on top (common/tests/corpus/layouts/source/).
 local function source_fixture(table_)
 	local corpus = "tests/corpus/layouts/source/"
 	local emulation = table_ or Json.decode(read_all(helpers.shared(corpus .. "emulation.json"))).macos

@@ -41,7 +41,7 @@ local driver_root = assert(entry_path:match("^(.*)/tests/e2e/run_e2e%.lua$"),
 
 -- This standalone replay needs only standard Lua, including on its CI host.
 -- Load the existing pure-Lua quoting owner before canonicalizing the directory.
-local bootstrap_lua = driver_root .. "/../_shared"
+local bootstrap_lua = driver_root .. "/../common"
 package.path = bootstrap_lua .. "/?.lua;" .. bootstrap_lua .. "/?/init.lua;" .. package.path
 local shell_quote = require("core.text.engine.utils_core").shell_quote
 local pipe = assert(io.popen("CDPATH= cd -P -- " .. shell_quote(driver_root) .. " && pwd -P", "r"))
@@ -59,8 +59,8 @@ assert(driver_root:sub(1, 1) == "/", "the E2E root must be an absolute POSIX dir
 
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
 -- Single shared-tree root for this bootstrap harness; everything below derives
--- from it so a future rename of the _shared/ tree only touches this one literal.
-local shared_root  = drivers_root .. "/_shared"
+-- from it so a future rename of the common/ tree only touches this one literal.
+local shared_root  = drivers_root .. "/common"
 local shared_lua   = shared_root .. ""
 local corpus_path  = shared_root .. "/tests/corpus/hotstrings/vectors.json"
 
@@ -123,14 +123,14 @@ end
 
 
 --- Reads and JSON-decodes the shared corpus file.
---- Requires the _shared json module (tiny pure-Lua JSON parser).
+--- Requires the common json module (tiny pure-Lua JSON parser).
 --- @return table Array of vector tables.
 local function load_corpus()
 	local raw = require("tests.support.source_file").read(corpus_path)
 	-- Use the tiny JSON decoder available in the shared Lua library.
 	local ok, json = pcall(require, "core.text.engine.json")
 	if not ok then
-		error("Cannot load shared json module — check _shared/core/text/engine/json.lua exists.")
+		error("Cannot load shared json module — check common/core/text/engine/json.lua exists.")
 	end
 	local decoded = json.decode(raw)
 	assert(type(decoded) == "table", "Corpus must decode to an object: " .. corpus_path)
@@ -172,6 +172,8 @@ end
 ---   { trigger, replacement, <flags> } as sequence_vectors.json declares them.
 --- @return table Virtual keyboard context.
 local function make_vkb(trigger, replacement, opts, others)
+	-- The French Shift level types a sign as two characters.
+	local typed_trigger = opts and opts.typed_trigger or trigger
 	opts = opts or {}
 
 	-- Fresh stub environment for each scenario to prevent cross-test leakage.
@@ -468,7 +470,7 @@ local function make_vkb(trigger, replacement, opts, others)
 		-- Strip only the input context, never search for the expected replacement.
 		-- This keeps the assertion capable of seeing a wrong or partial emission.
 		local typed_buffer = mode == "auto" and (buffer_text .. terminator) or buffer_text
-		local context_bytes = #typed_buffer - #trigger
+		local context_bytes = #typed_buffer - #typed_trigger
 		local context = context_bytes >= 0 and typed_buffer:sub(1, context_bytes) or ""
 		if context_bytes < 0 or screen:sub(1, #context) ~= context then
 			_result.replacement = screen
@@ -479,7 +481,7 @@ local function make_vkb(trigger, replacement, opts, others)
 		-- The corpus defines logical replacement width, not the optimised number of
 		-- Backspace events. Read the production terminator policy for the only extra
 		-- codepoint a terminator-path expansion can consume.
-		local cp_count = text_utils.utf8_len(trigger)
+		local cp_count = text_utils.utf8_len(typed_trigger)
 		if mode == "terminator" and Registry.terminator_is_consumed(terminator) then
 			cp_count = cp_count + text_utils.utf8_len(terminator)
 		end

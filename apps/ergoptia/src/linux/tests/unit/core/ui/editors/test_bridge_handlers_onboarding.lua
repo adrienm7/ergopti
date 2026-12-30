@@ -36,7 +36,7 @@ helpers.describe("ui.bridge_handlers", function()
 			local made = os.execute("mkdir " .. quote(dir) .. " && mkfifo " .. quote(dir .. "/config.toml"))
 			assert(made == true or made == 0)
 			local source = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/?/init.lua;"
-				.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;")
+				.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;")
 				.. "..package.path; local b=require('onboarding.ui.bridge'); local r=b.on_message("
 				.. "{action='loadExistingConfig',request=1,config_dir=" .. string.format("%q", dir) .. "},"
 				.. "{config_paths={default_config_dir=function()return '/' end}}); assert(r.loaded==false)"
@@ -665,7 +665,7 @@ helpers.describe("ui.bridge_handlers", function()
 			return text
 		end
 
-		helpers.it("(nav-layer-fresh-install-default) the key holding the layer brings Ergopti's layer into a new folder", function()
+		helpers.it("(nav-layer-fresh-install-default) the key holding the layer brings the app's layer into a new folder", function()
 			local state, _, captured = onboarding_state()
 			local target = scratch_dir()
 			local result = import_left_alt(state, target)
@@ -1063,7 +1063,7 @@ helpers.describe("ui.bridge_handlers", function()
 		end)
 
 		helpers.it("covers every action the shared page posts", function()
-			local path = helpers.driver_root() .. "/../_shared/ui/onboarding/script.js"
+			local path = helpers.driver_root() .. "/../common/ui/onboarding/script.js"
 			local fh = assert(io.open(path, "r"))
 			local source = fh:read("*a")
 			fh:close()

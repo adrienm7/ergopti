@@ -173,7 +173,7 @@ const ANDROID = {
 	status: 'alpha',
 	kicker: 'Download',
 	hasLayout: false,
-	features: { ids: ['layouts', 'private'], values: { count: 800 } }
+	features: [{ id: 'one', name: 'One', summary: 'What it does.' }]
 };
 
 /** Its release, its file and steps, what comes after and the problems it meets. */
@@ -200,12 +200,12 @@ async function systemPage(id) {
 		{ ids: PROBLEMS[id], commands: { blocked: 'x' }, values }
 	]);
 	const after = { path: `download.systems.${id}.after`, ids: ['first', 'update', 'remove'] };
-	const features = data.features && {
-		path: 'download.systems.android.features.items',
-		...data.features,
-		pairs: true
-	};
-	assert.deepEqual(given(out, 'Ideas'), features ? [features, after] : [after]);
+	assert.deepEqual(given(out, 'Ideas'), [after]);
+	const lists = elements(out, 'ul').filter((ul) => classes(ul).includes('features'));
+	assert.deepEqual(
+		lists.map((ul) => [texts(ul.inner, 'h3'), texts(ul.inner, 'p')]),
+		data.features ? [[['One'], ['What it does.']]] : []
+	);
 	const stages = elements(out, 'p').filter((p) => classes(p).includes('status'));
 	assert.deepEqual(
 		stages.map((note) => note.text),

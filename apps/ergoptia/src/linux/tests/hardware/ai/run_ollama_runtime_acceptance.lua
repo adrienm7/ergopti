@@ -14,8 +14,8 @@ local repository, port = assert(arg[1]), assert(tonumber(arg[2]))
 -- packet paths are evidence/fixture locations, never an implementation override.
 package.path = repository .. "/apps/ergoptia/src/linux/?.lua;"
 	.. repository .. "/apps/ergoptia/src/linux/?/init.lua;"
-	.. repository .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. repository .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+	.. repository .. "/apps/ergoptia/src/common/?.lua;"
+	.. repository .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 local action = "download"
 assert(action == "download" or action == "start", "explicit expected runtime choice")
 local uv = require("luv")
@@ -199,14 +199,16 @@ local original_complete, original_show, original_post = Window.complete, Window.
 local original_owned_post = Http.post_stream_owned
 assert(type(original_owned_post) == "function", "production owned streaming POST capability is required")
 local pull_operation
-local model_session, session_starts = nil, 0
+-- The binary install shows its own session in the same window before the pull.
+local model_session, session_starts = nil, { ollama_install = 0, ollama_model = 0 }
 Window.show = function(options)
 	local session = original_show(options)
-	model_session, session_starts = session, session_starts + 1
+	session_starts[options.kind] = session_starts[options.kind] + 1
+	if options.kind == "ollama_model" then model_session = session end
 	return session
 end
 Window.complete = function(session, succeeded, message, failure_receipt)
-	if session == model_session then pull_terminal, pull_result = true, succeeded == true end
+	if model_session ~= nil and session == model_session then pull_terminal, pull_result = true, succeeded == true end
 	return original_complete(session, succeeded, message, failure_receipt)
 end
 Http.postStream = function(url, headers, body, options, chunk, done)
@@ -295,8 +297,9 @@ local ok, diagnostic = xpcall(function()
 		return not expired and Engine.is_enabled() and Engine.get_base_url() == configured_origin
 			and native_services[1].operation:is_running() == true
 	end }) == true, "existing offer handles independent explicit model consent")
-	assert(model_consents == 1 and pull_dispatches == 1 and session_starts == 1
-		and model_session ~= nil and window_calls.show == 1, "one explicit model consent, exact progress session and real pull dispatch")
+	assert(model_consents == 1 and pull_dispatches == 1 and session_starts.ollama_install == 1
+		and session_starts.ollama_model == 1 and model_session ~= nil and window_calls.show == 2,
+		"one explicit model consent, exact progress session after the install's and real pull dispatch")
 	assert(pull_timeout == 86400000, "existing production 24-hour pull deadline preserved")
 	wait_until(function() return pull_terminal end)
 	assert(pull_result == true and Download.is_active() == false, "actual NDJSON pull successfully completed")

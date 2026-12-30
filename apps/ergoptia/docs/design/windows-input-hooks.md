@@ -12,7 +12,7 @@ reassertion" below.
 ## The two checks
 
 Both rows are in the shared Debug menu (`menu.debug_menu` in
-`_shared/settings/data/features/manifest.toml`), declared for `ahk` only with the
+`common/settings/data/features/manifest.toml`), declared for `ahk` only with the
 reason `platform_reason.input_probe_is_autohotkey_specific` (no other driver has
 SendInput or an AutoHotkey hook). Code: `windows/diagnostics/engine/field_run/input_probe.ahk`; pure
 cores and menu declaration are pinned by
@@ -221,10 +221,8 @@ AutoHotkey is left to implement; `tools/test/test-windows-sendinput-consumers.cj
 pins this list, so a new site needs a decision here first. Every site sends
 through `TextSender_SendBatch` (`platform/input/text_sender.ahk`): Send in the
 Input mode for that call only, since the driver's default mode is Event for the
-gestures' `Click`. Only the terminal key packets of the AI navigation call the
-Win32 SendInput directly (`_LLM_TerminalOutputPacketNative`), for the count of
-packets inserted that Send does not return; the compiled script names the API
-there alone (`tools/ci/security/windows-exe-av-sites.json`).
+gestures' `Click`. The compiled script names SendInput nowhere
+(`tools/ci/security/windows-exe-av-surface.json` forbids it).
 
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -336,8 +334,8 @@ The four pending patches of the retired `docs/handovers/2026-10-12-dev-consolida
 longer apply because their effect is already in the tree: the half-range clock
 test (`>= 0x80000000u`), the owned Win32 payload serializer
 (`OutputWin32UnitValid`, `ErgoptiNav_SerializeTerminalOutputAttempt`), the
-effective-bit modifier planner and the zero-unit modifier consumer
-(`terminal_output_custody.ahk`, "Match the immutable native planner receipt").
+effective-bit modifier planner. The zero-unit modifier consumer left with the unused
+terminal output of the script on 2026-12-29.
 Do not re-apply them.
 
 ## Left (needs more hardware or a design decision)

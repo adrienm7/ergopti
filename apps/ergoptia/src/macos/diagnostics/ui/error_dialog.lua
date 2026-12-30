@@ -3,12 +3,12 @@
 --- ==============================================================================
 --- MODULE: Error Window (macOS)
 --- DESCRIPTION:
---- Opens the shared error window (_shared/ui/error_dialog/) when a logged ERROR
---- passes the shared policy (_shared/diagnostics/data/error_policy.json):
+--- Opens the shared error window (common/ui/error_dialog/) when a logged ERROR
+--- passes the shared policy (common/diagnostics/data/error_policy.json):
 --- what went wrong, where it is logged, and the buttons to report it on
 --- GitHub, copy the report, open the errors file or close the window.
 --- The host-independent half (policy load, Debug switch, report, first
---- message) is _shared/core/ui/engine/error_dialog_core.lua, shared with the other host.
+--- message) is common/core/ui/engine/error_dialog_core.lua, shared with the other host.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The logger hands every emitted ERROR here after its native ACK, from the
@@ -19,7 +19,7 @@
 ---    session, at most max_dialogs per window_sec, errors logged while a
 ---    window is open are counted in it, nothing while the Debug menu's "Show a
 ---    window for every error" is unticked.
---- 3. The window is presented like every Ergopti window (ui_builder.force_focus):
+--- 3. The window is presented like every app window (ui_builder.force_focus):
 ---    raised and focused when it opens, never given a level (maintainer rule,
 ---    2026-09-29). AppKit keeps a window of the inactive Hammerspoon app behind
 ---    the user's key window, so show() alone left the error invisible. It

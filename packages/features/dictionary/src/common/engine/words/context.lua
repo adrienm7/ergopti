@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/context.lua
+--- common/dictionary/engine/words/context.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, What Stands Before The Cursor (Shared)
@@ -93,6 +93,7 @@ end
 local SENTENCE_ENDS = unit_set(".!?…:;\n")
 local BREAKS = unit_set(",()«»\"“”–—")
 local DOT = 0x2E
+local ELLIPSIS = 0x2026
 
 
 
@@ -109,10 +110,12 @@ local DOT = 0x2E
 --- @param second string The previous word, in lower case, START or BREAK.
 --- @param typed string The letters of the word being typed, as typed; empty after a space.
 --- @param earlier table|nil The words of the text before, in lower case, the last one last.
+--- @param cut integer|nil How many of these stand before the current stretch of words.
+--- @param opening string|nil The mark that opened that stretch.
 --- @return table
-function M.new(third, first, second, typed, earlier)
-	return setmetatable({ third = third, first = first, second = second, typed = typed, earlier = earlier or {} },
-		Context)
+function M.new(third, first, second, typed, earlier, cut, opening)
+	return setmetatable({ third = third, first = first, second = second, typed = typed, earlier = earlier or {},
+		cut = cut or 0, opening = opening or second }, Context)
 end
 
 --- The older word counts only beside a real previous word.
@@ -121,9 +124,10 @@ local function known(older, previous)
 	return older
 end
 
-local function at(oldest, older, previous, typed, earlier)
-	local first = known(older, previous)
-	return M.new(first == "" and "" or known(oldest, first), first, previous, typed, earlier)
+local function at(read, typed)
+	local first = known(read.older, read.previous)
+	return M.new(first == "" and "" or known(read.oldest, first), first, read.previous, typed, read.earlier, read.cut,
+		read.opening)
 end
 
 local function lower_unit(unit)
@@ -177,6 +181,11 @@ local function read_word(units, i, read, elisions, letters)
 	return stop, word
 end
 
+--- Opens a stretch of words after a mark.
+local function open_after(read, mark)
+	read.opening, read.cut = mark, #read.earlier
+end
+
 --- Reads a sign: the end of a sentence, or what cuts it.
 local function read_sign(units, i, read, shortened)
 	local c = units[i + 1]
@@ -184,9 +193,13 @@ local function read_sign(units, i, read, shortened)
 		read.older = ""
 		read.previous = M.START
 		if c == DOT and is_shortened(units, i, shortened) then read.previous = M.BREAK end
+		-- « comme… nous a dit »: what follows an ellipsis may go on with the sentence.
+		local is_ellipsis = c == ELLIPSIS or (i > 0 and units[i] == DOT)
+		open_after(read, is_ellipsis and M.BREAK or read.previous)
 	elseif M.is_digit(c) or BREAKS[c] then
 		read.older = ""
 		read.previous = M.BREAK
+		open_after(read, M.BREAK)
 	end
 end
 
@@ -199,24 +212,24 @@ end
 function M.of(before, elisions, shortened, letters)
 	local units = Text.units(before)
 	local length = #units
-	local read = { earlier = {}, oldest = "", older = "", previous = M.START }
+	local read = { earlier = {}, oldest = "", older = "", previous = M.START, opening = M.START, cut = 0 }
 	local i = 0
 	while i < length do
 		if is_letter(units[i + 1]) then
 			local stop, word = read_word(units, i, read, elisions, letters)
 			i = stop
-			if stop == length then return at(read.oldest, read.older, read.previous, word, read.earlier) end
+			if stop == length then return at(read, word) end
 			if word ~= "" then
 				local lower = letters:to_lower(word)
 				read.oldest, read.older, read.previous = read.older, read.previous, lower or M.BREAK
-				if lower then read.earlier[#read.earlier + 1] = lower end
+				if lower then read.earlier[#read.earlier + 1] = lower else open_after(read, M.BREAK) end
 			end
 		else
 			read_sign(units, i, read, shortened)
 			i = i + 1
 		end
 	end
-	return at(read.oldest, read.older, read.previous, "", read.earlier)
+	return at(read, "")
 end
 
 
@@ -230,7 +243,21 @@ end
 
 --- The same place in the text with other letters typed.
 function Context:typing(letters)
-	return M.new(self.third, self.first, self.second, letters, self.earlier)
+	return M.new(self.third, self.first, self.second, letters, self.earlier, self.cut, self.opening)
+end
+
+--- A word before the typed one, 0 for the previous one: START or BREAK where the stretch of words begins, « » beyond it.
+--- @param place integer
+--- @return string
+function Context:back(place)
+	local count = #self.earlier
+	if count == 0 then
+		if place == 0 then return self.second elseif place == 1 then return self.first end
+		return place == 2 and self.third or ""
+	end
+	local index = count - place
+	if index > self.cut then return self.earlier[index] end
+	return index == self.cut and self.opening or ""
 end
 
 --- The context of the previous word, for another one in its place; what stood further away is forgotten.

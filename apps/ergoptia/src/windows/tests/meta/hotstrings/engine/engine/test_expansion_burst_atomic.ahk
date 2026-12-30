@@ -25,11 +25,10 @@
 ;   * Critical wraps the match -> fire -> buffer-sync region, so AHK cannot start
 ;     the next physical key's remap thread until the burst has drained.
 ;
-; Neither property is expressible as a runtime assertion — nothing observable
-; distinguishes "one atomic send" from "three sends that happened not to be
-; interrupted this time" — so both are pinned at source level here. A refactor
-; that splits the burst, or drops the Critical, fails this test instead of
-; silently reintroducing a corruption class that took a full audit to diagnose.
+; That the burst is whole, carries its end character and leaves under Critical is
+; checked by firing hotstrings (matching/test_dispatch_outputs.ahk and
+; matching/test_engine_uninterruptible.ahk). What stays pinned at source level is
+; what a run cannot show: the single native send, its level and its provenance.
 ;
 ; See docs/memory, project-typing-order-and-atomicity.
 ; ==============================================================================
@@ -77,50 +76,11 @@ _EBA_AssertBurstIsAssembledWhole() {
 Test("hotstrings: the expansion burst is one atomic SendInput (typing-order-atomicity)", _EBA_AssertBurstIsAssembledWhole)
 
 
-_EBA_AssertEndCharRidesTheSameBurst() {
-	Src := _DriverSourceNoComments()
-	Assert(Src != "", "driver source must be readable for the burst-atomicity meta-test")
-
-	; The end-char must be resolved into a variable that the burst concatenates,
-	; never emitted by a send of its own. A second send for the terminator is
-	; exactly the macOS defect: Enter reached the host before the replacement and
-	; submitted the pre-expansion line.
-	Assert(InStr(Src, 'EndCharPart := Plan["tail"]') > 0,
-		"the end-char must be resolved by the injection plan into EndCharPart for the burst to concatenate")
-
-	Assert(!InStr(Src, "TextSender_SendBatch(EndChar"),
-		"the end-char must NEVER be sent on its own. Enter and Tab act on arrival — a separate "
-		. "send races the replacement, and the host submits the line as it was before the "
-		. "expansion (the macOS terminator-before-expansion defect)")
-	Assert(!InStr(Src, "SendEvent(EndChar"),
-		"same for SendEvent: one burst, or the terminator overtakes the text it terminates")
-}
-Test("hotstrings: the end-char is never sent separately from the burst (terminator-before-expansion)", _EBA_AssertEndCharRidesTheSameBurst)
-
-
-
-
 ; =============================================================
 ; =============================================================
 ; ======= 2/ No physical key can land inside the burst ========
 ; =============================================================
 ; =============================================================
-
-_EBA_AssertDispatchRegionIsCritical() {
-	Src := _DriverSourceNoComments()
-	Assert(Src != "", "driver source must be readable for the burst-atomicity meta-test")
-
-	; Critical is taken around the send itself, and restored in a finally so a
-	; throwing send cannot leave the interpreter uninterruptible.
-	Assert(InStr(Src, "_AtCrit := Critical(") > 0,
-		"the atomic send must run under Critical, so AHK cannot start the next physical key's "
-		. "remap thread while the burst is still draining")
-	Assert(InStr(Src, "Critical(_AtCrit)") > 0,
-		"and the previous Critical state must be restored — a latched Critical starves the "
-		. "keyboard hook for the rest of the session")
-}
-Test("hotstrings: the atomic send runs under a restored Critical (typing-order-atomicity)", _EBA_AssertDispatchRegionIsCritical)
-
 
 _EBA_AssertProvenanceFilterNotATimeWindow() {
 	; The synthetic-input filter must classify by PROVENANCE, not by elapsed time.

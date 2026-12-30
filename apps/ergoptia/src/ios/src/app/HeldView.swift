@@ -34,15 +34,15 @@ struct HeldView: View {
 						.accessibilityIdentifier("held-\(code)")
 					}
 				} header: {
-					Text("Ce qu’un appui long propose sur la disposition \(layout.name)").aroundRows()
+					Text(Texts.Held.intro.with("layout", layout.name)).aroundRows()
 				}
 				if !own.isEmpty {
-					Button("Remettre toutes les touches d’origine", role: .destructive) { model.settings.forgetHeld(of: id) }
+					Button(Texts.Keys.reset, role: .destructive) { model.settings.forgetHeld(of: id) }
 				}
 			}
 		}
 		.pageFrame()
-		.navigationTitle("Touche par touche")
+		.navigationTitle(Texts.Held.title)
 		.navigationBarTitleDisplayMode(.inline)
 	}
 }
@@ -60,7 +60,7 @@ private struct HeldKeyView: View {
 		List {
 			Section {
 				TextField("Par exemple é è ê", text: $signs).autocorrectionDisabled().textInputAutocapitalization(.never)
-					.accessibilityLabel("Signes de l’appui long").accessibilityIdentifier("held-signs")
+					.accessibilityLabel(Texts.Held.signs).accessibilityIdentifier("held-signs")
 			} footer: {
 				Text("""
 					Jusqu’à \(Held.most) signes ou petits textes, séparés par une espace. Le premier est choisi si le doigt ne bouge pas.
@@ -79,7 +79,7 @@ private struct HeldKeyView: View {
 			}
 		}
 		.pageFrame()
-		.navigationTitle("Appui long sur « \(name) »")
+		.navigationTitle(Texts.Held.of.with("key", name))
 		.navigationBarTitleDisplayMode(.inline)
 		.onAppear { signs = model.settings.held(layout)[code] ?? usual }
 	}

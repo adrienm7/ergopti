@@ -161,7 +161,7 @@ Test("Keystats walker: the last fifty delays are kept for a trigger (walker-rece
 ; ==============================
 
 _WTC_ManualBackspace() {
-	_WKB_Type([["a", 100, Map("kc", 0x46)], ["b", 110, Map("kc", 0x46)], ["[BS]", 1500], ["[BS]", 2001]])
+	_WKB_Type([["a", 100, Map("sk", 0x21)], ["b", 110, Map("sk", 0x21)], ["[BS]", 1500], ["[BS]", 2001]])
 	AssertEqual("4 1710 2001 1", _WKB_Pick("app_day", "chars", "time_ms", "think_time_ms", "pauses"), "a Backspace is a key press too")
 	AssertEqual("2 2 2 0 {10000:2 2000:1 20000:2 3000:2 30000:2 5000:2 60000:2}",
 		_WKB_Pick("hourly", "c", "e", "em", "es", "e_buckets"))
@@ -296,11 +296,11 @@ Test("Keystats walker: an expansion counts one trigger (walker-triggers)", _WKB_
 ; ============================
 ; ============================
 
-; Types one key code per number; 0 is a key of no known finger, -1 a Backspace.
+; Types one scan code per number; 0 is a key of no known finger, -1 a Backspace.
 _WTC_Fingers(Codes*) {
 	Events := []
 	for Index, Code in Codes
-		Events.Push([Code = -1 ? "[BS]" : Chr(96 + Index), 200, Code > 0 ? Map("kc", Code) : Map()])
+		Events.Push([Code = -1 ? "[BS]" : Chr(96 + Index), 200, Code > 0 ? Map("sk", Code) : Map()])
 	_WKB_Type(Events)
 	Text := _WKB_Pick("ergo", "same_finger_streak_max", "same_hand_streak_max")
 	KLW_ResetBatch()
@@ -309,19 +309,29 @@ _WTC_Fingers(Codes*) {
 }
 
 _WTC_Streaks() {
-	A := 0x41, D := 0x44, F := 0x46, G := 0x47, R := 0x52, J := 0x4A, K := 0x4B
+	A := 0x1E, D := 0x20, F := 0x21, G := 0x22, R := 0x13, J := 0x24, K := 0x25, LShift := 0x2A
 	AssertEqual("3 3", _WTC_Fingers(F, G, R), "three keys of one finger")
 	AssertEqual("1 3", _WTC_Fingers(A, D, F), "three fingers of one hand")
 	AssertEqual("1 1", _WTC_Fingers(F, J, D, K), "alternating hands")
 	AssertEqual("2 3", _WTC_Fingers(F, G, D, J, K), "a shorter run keeps the record")
 	AssertEqual("1 1", _WTC_Fingers(F, 0, F), "an unknown key ends both runs")
-	AssertEqual("1 1", _WTC_Fingers(F, 0x10, F), "so does a modifier")
+	AssertEqual("1 1", _WTC_Fingers(F, LShift, F), "so does a modifier")
 	AssertEqual("1 1", _WTC_Fingers(F, -1, F), "and a Backspace")
 	AssertEqual("0 0", _WTC_Fingers(0))
-	_WKB_Type([["f", 200, Map("kc", F)], ["g", 200, Map("kc", G)]])
-	_WKB_Type([["r", 200, Map("kc", 0x52)]])
+	; The bottom row is typed one finger over, and a digit or a sign has a finger.
+	C := 0x2E, X := 0x2D, Digit5 := 0x06, Minus := 0x0C, P := 0x19
+	AssertEqual("4 4", _WTC_Fingers(C, F, R, Digit5), "the third bottom key is the index's")
+	AssertEqual("2 2", _WTC_Fingers(X, D), "the second one is the middle finger's")
+	AssertEqual("2 2", _WTC_Fingers(P, Minus), "a sign key continues the little finger's run")
+	; A layout that moves the letters keeps the fingers: only the key counts.
+	_WKB_Type([["a", 200, Map("kc", 0x41, "sk", 0x10)], ["q", 200, Map("kc", 0x51, "sk", 0x1E)]])
+	AssertEqual("2 2", _WKB_Pick("ergo", "same_finger_streak_max", "same_hand_streak_max"), "AZERTY letters, same keys")
+	KLW_ResetBatch()
+	KLW.ctx := Map()
+	_WKB_Type([["f", 200, Map("kc", 0x46, "sk", F)], ["g", 200, Map("kc", 0x47, "sk", G)]])
+	_WKB_Type([["r", 200, Map("sk", R)]])
 	AssertEqual("3 3", _WKB_Pick("ergo", "same_finger_streak_max", "same_hand_streak_max"), "a run crosses two entries")
-	_WKB_Type([["x", 200, Map("kc", "KeyX")]])
+	_WKB_Type([["x", 200, Map("sk", "KeyX")]])
 	Context := KLW_GetAppCtx(_WKB_APP)
 	AssertEqual(" 0 0", Context["last_finger"] . " " . Context["same_finger_run"] . " " . Context["same_hand_run"])
 }

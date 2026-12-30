@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/studio_ngrams.lua
+--- common/metrics/engine/view/studio_ngrams.lua
 
 --- ==============================================================================
 --- MODULE: Ergopti Studio N-gram Projection
@@ -24,7 +24,7 @@
 ---    stable code the page translates; a partial projection is never offered
 ---    as the user's data.
 --- 4. One contract: the schema, the families and the refusal codes live in
----    _shared/metrics/data/studio_ngrams.json, read by every host; this module
+---    common/metrics/data/studio_ngrams.json, read by every host; this module
 ---    takes it as the Lua table generated from it (studio_ngrams_contract), so
 ---    it opens no file itself.
 --- 5. Computed once per store version: the tables are kept with the store's
@@ -43,7 +43,7 @@
 
 local M = {}
 
---- The shared contract (_shared/metrics/data/studio_ngrams.json), as the Lua
+--- The shared contract (common/metrics/data/studio_ngrams.json), as the Lua
 --- table its generator writes beside this module, checked once.
 local function load_contract()
 	local contract = require("metrics.engine.view.studio_ngrams_contract")

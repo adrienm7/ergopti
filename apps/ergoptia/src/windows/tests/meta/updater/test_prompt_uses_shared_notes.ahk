@@ -7,7 +7,7 @@
 ; renderer, _Updater_MakeMarkdownHtml: an HTML string built in AHK, parsed by
 ; innerHTML, that turned any https link or image into live markup and showed
 ; the CI changelog fold as literal <details> text after the download tables.
-; The prompt now loads the shared release-notes page (_shared/ui/release_notes/),
+; The prompt now loads the shared release-notes page (common/ui/release_notes/),
 ; which renders through the same splitter and DOM-only renderer as the Versions
 ; window. These guards keep the retired renderer from coming back and pin the
 ; prompt to the shared page. The WebView2 wiring cannot run headless, so the
@@ -46,7 +46,7 @@ _UPSN_PromptLoadsTheSharedPage() {
 		&& InStr(Navigate, "WebMessageReceived(") > 0,
 		"the navigator must map the shared tree, seed the body and bind the link bridge")
 	Assert(InStr(PageUrl, "/ui/release_notes/index.html") > 0,
-		"the pane must navigate to _shared/ui/release_notes/index.html")
+		"the pane must navigate to common/ui/release_notes/index.html")
 	global _SharedDir
 	Assert(FileExist(_SharedDir . "\ui\release_notes\index.html") != "",
 		"the shared release-notes page must exist")

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout File Formats Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/layout_formats.js reads the layout files people
+ * common/ui/layout_analysis/layout_formats.js reads the layout files people
  * have (KLA JSON, Kalamine TOML and JSON, XKB symbols, KLC, .keylayout, DOF,
  * cmini, genkey, plain rows) and writes Ergopti sources, KLA JSON, Kalamine
  * TOML, DOF, genkey and cmini.
@@ -112,6 +112,17 @@ const FORMAT_LIMITS = {
 	// XKB puts the 1dk layer on Level5, which the four-level reader reports.
 	xkb: 'one_dead_key_layer'
 };
+// What X11 composes for the standard dead keys: Kalamine's own tables hold fewer.
+const X11_COMPOSED = new Set(
+	Object.values(
+		JSON.parse(
+			fs.readFileSync(
+				path.join(__dirname, 'fixtures', 'layout-formats', 'libx11', 'accents.json'),
+				'utf8'
+			)
+		).accents
+	).flatMap((table) => Object.values(table))
+);
 // Floor: the shared layout must type at least this many characters.
 const MIN_CHARACTERS = 150;
 
@@ -189,8 +200,10 @@ for (const [format, result] of Object.entries(read)) {
 	if (FORMAT_LIMITS[format] === 'one_dead_key_layer') {
 		// Every character XKB types the TOML types the same way; the rest are 1dk.
 		// A character the TOML reaches through the 1dk at the same cost is not a difference.
-		const wrong = Object.keys(got).filter(
-			(char) => reference[char] !== got[char] && reference[char].split(',').length === 1
+		const wrong = Object.keys(got).filter((char) =>
+			reference[char] === undefined
+				? !X11_COMPOSED.has(char)
+				: reference[char] !== got[char] && reference[char].split(',').length === 1
 		);
 		check(wrong.length === 0, `xkb types ${wrong.join(' ')} differently`);
 		check(

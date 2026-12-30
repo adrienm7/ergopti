@@ -35,11 +35,11 @@ final class Stage extends FrameLayout {
 	}
 
 	/** The side of a button and the height of the bar under a floating keyboard, wide enough for a finger, in dp. */
-	private static final int BUTTON = 48,
+	private static final int BUTTON = Shared.Tuning.STAGE_BUTTON,
 		ROUND = 14,
 		RAISED = 8;
 	/** How far one step of a screen reader moves a floating keyboard, of Stand.END, and widens it, in dp. */
-	private static final int STEP = 100,
+	private static final int STEP = Shared.Tuning.STAGE_STEP,
 		WIDER = 20;
 
 	private final Host host;
@@ -294,7 +294,7 @@ final class Stage extends FrameLayout {
 	}
 
 	/** How far past an edge the keyboard follows the finger, in dp, and how long it takes to come back. */
-	private static final int SOFT = 14,
+	private static final int SOFT = Shared.Tuning.STAGE_SOFT,
 		BACK_MS = 120;
 
 	/** The way back from past an edge. */
@@ -454,7 +454,7 @@ final class Stage extends FrameLayout {
 	// ----- Where everything goes -----
 
 	/** What a page needs on a screen on its side to keep one line of text under its title, in dp. */
-	private static final int PAGE = 120;
+	private static final int PAGE = Shared.Tuning.STAGE_PAGE;
 	/** The height of the clear band above the keyboard. */
 	private int clear;
 

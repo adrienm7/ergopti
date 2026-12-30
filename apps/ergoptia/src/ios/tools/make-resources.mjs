@@ -55,10 +55,7 @@ const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_
 /** The speed of the moment, which the computers replay too. */
 const SPEED_CASES = repoPaths.abs(
 	'metrics',
-	'tests',
-	'common',
-	'unit',
-	'live_wpm_produced_text_vectors.json'
+	'tests/common/unit/live_wpm_produced_text_vectors.json'
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
@@ -298,7 +295,7 @@ function each(row) {
 
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], also, first, ...rest } = own;
+	const { default_of: source, without = [], also, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
 		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
@@ -306,6 +303,7 @@ function completed(own, shared) {
 			'id',
 			'help',
 			'needs',
+			'without',
 			'byKeys',
 			...(own.id.startsWith('slot:') ? ['label'] : [])
 		];
@@ -325,6 +323,8 @@ function completed(own, shared) {
 		max,
 		step,
 		unit,
+		first,
+		byCode: _byCode,
 		...row
 	} = {
 		...(isShared ? shared.get(own.id) : {}),
@@ -392,10 +392,17 @@ function checkedPages() {
 	const rows = pages.flatMap((page) => page.rows);
 	const ids = new Set(rows.map((row) => row.id));
 	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
+	const seen = new Set(
+		pages.filter((page) => !page.isHidden).flatMap((page) => page.rows.map((row) => row.id))
+	);
 	checkSkipped(shared, ids, skipped);
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
 		if (row.when && row.when.id !== LAYOUT && !ids.has(row.when.id)) delete row.when;
+		// The search names what hides a row, and leads there: it must stand on a page.
+		const cause = rows.find((one) => one.id === row.when?.id);
+		if (cause && !seen.has(cause.setBy ?? cause.id))
+			throw new Error(`settings.toml: ${row.id} depends on ${cause.id}, which no page shows`);
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {

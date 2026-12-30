@@ -11,13 +11,13 @@
 --- libxkbcommon reads first (user_layout_installer.py), without sudo.
 ---
 --- FEATURES & RATIONALE:
---- 1. The catalogue decisions are shared with macOS (_shared/layouts/engine/
+--- 1. The catalogue decisions are shared with macOS (common/layouts/engine/
 ---    catalogue.lua): conditional refresh with the cached ETag, cache and
 ---    shipped-index fallbacks with the exact error, the installed record, and
 ---    the offline installation of a layout shipped with the package.
 --- 2. The conversion is Lua: the .keylayout is read by the parser shared with
----    macOS (_shared/layouts/engine/composer/keylayout.lua) and written as XKB and XCompose
----    by _shared/layouts/engine/composer/xkb_converter.lua, byte for byte what the Python
+---    macOS (common/layouts/engine/composer/keylayout.lua) and written as XKB and XCompose
+---    by common/layouts/engine/composer/xkb_converter.lua, byte for byte what the Python
 ---    converter writes (tools/test/test-keylayout-canonical-parity.cjs). Python
 ---    3.8 or newer is still required by the user XKB installer that follows,
 ---    which edits the user tree and the desktop configuration; a missing or
@@ -121,7 +121,7 @@ local CHILD_TIMEOUT_MS = 60000
 local PLATFORM = "linux"
 
 -- Stable failure codes the layout manager translates: M.FAILURE_<NAME> is
--- registry.failures.<name> of _shared/layouts/data/defaults.json, read on first
+-- registry.failures.<name> of common/layouts/data/defaults.json, read on first
 -- use (section 3). Among them: helpers_missing, the conversion data or the user
 -- XKB installer missing from this installation (an install.sh run from a
 -- checkout before install/xkb_helpers.sh), where reinstalling is the fix;
@@ -255,7 +255,7 @@ setmetatable(M, { __index = function(_, key)
 	local failures = type(layouts) == "table" and type(layouts.registry) == "table" and layouts.registry.failures or nil
 	local code = type(failures) == "table" and failures[name:lower()] or nil
 	if type(code) ~= "string" or not code:match("^[a-z_]+$") then
-		error("_shared/layouts/data/defaults.json declares no registry.failures." .. name:lower()
+		error("common/layouts/data/defaults.json declares no registry.failures." .. name:lower()
 			.. (layouts_err and (": " .. layouts_err) or ""), 2)
 	end
 	return code
@@ -350,7 +350,7 @@ local function file_sha256(dir, timeout_ms)
 	end
 end
 
---- Asks before the one download of Ergopti's own Python, through the menu's
+--- Asks before the one download of the app's own Python, through the menu's
 --- yes/no question (the owned dialog, under the modal keyboard release).
 --- @param bytes number The archive's size.
 --- @return boolean accepted
@@ -370,7 +370,7 @@ local PYTHON_FAILURE_KEYS = {
 	python_publish_failed = "layouts.managed_python_error_publish",
 }
 
---- Opens the install window of Ergopti's Python (the shared download page's
+--- Opens the install window of the app's Python (the shared download page's
 --- python_install kind): the bytes received, each step, then the outcome
 --- with its cause. A refused window leaves the install running unseen.
 --- @return table|nil port { transfer, step, finished } of ../managed_python.lua.
@@ -391,7 +391,7 @@ local function python_install_window()
 	}
 end
 
---- Ergopti's own Python: the installed interpreter, or one downloaded on
+--- The app's own Python: the installed interpreter, or one downloaded on
 --- consent (layouts/engine/managed_python.lua, pinned in the runtime manifest).
 --- @param confirm function|nil The consent; the owned dialog by default.
 --- @return function python(callback) -> callback(ok, interpreter_or_code, detail)
@@ -648,7 +648,7 @@ function M._managed_python_for_probe(confirm)
 	return managed_python(confirm)
 end
 
---- Installs Ergopti's Python ahead of a layout install, for the field report
+--- Installs the app's Python ahead of a layout install, for the field report
 --- collector (tools/dev/field-report/machine/linux-field-run.sh): the maintainer who runs it gave the
 --- consent, which the collector states in one line from confirm(bytes) before
 --- the download. An installed interpreter answers without calling confirm.
@@ -726,7 +726,7 @@ local function version_probe_args()
 	}
 end
 
---- Runs a Python helper on Ergopti's own interpreter (deps.python: installed,
+--- Runs a Python helper on the app's own interpreter (deps.python: installed,
 --- or downloaded on consent, layouts/engine/managed_python.lua) after checking
 --- that it runs: the host's python3 is never used.
 --- on_done(ok, result_or_code, detail) is called exactly once.
@@ -912,7 +912,7 @@ function M.refresh(on_done, deps)
 end
 
 --- What the layout manager offers beside install and select
---- (_shared/layouts/engine/manager_bridge.lua): « Install for all users » for
+--- (common/layouts/engine/manager_bridge.lua): « Install for all users » for
 --- the Ergopti layouts the system XKB installer knows, unless this
 --- installation cannot run it (SystemInstall.capability). « Use » (select)
 --- already adds a layout to the desktop's input sources (the installer's

@@ -65,7 +65,7 @@
 				"android": "done",
 				"ios": "done"
 			},
-			"picture": "nine",
+			"picture": "big",
 			"text": {
 				"en": {
 					"name": "Keyboards of big keys",
@@ -152,7 +152,7 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack and VoiceOver have braille keyboards of their own. On iOS only the French code is there, letter by letter.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
@@ -167,7 +167,7 @@
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack et VoiceOver ont leur propre clavier braille. Sur iOS, seul le code français est là, lettre par lettre.",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
@@ -237,7 +237,7 @@
 				"android": "done",
 				"ios": "done"
 			},
-			"picture": "scan",
+			"picture": "button",
 			"text": {
 				"en": {
 					"name": "Writing with one button",
@@ -703,13 +703,13 @@
 					"correctSend",
 					"trustSlow",
 					"languageCue",
-					"wordsWhole"
+					"wordsWhole",
+					"wordsFix_fr",
+					"wordsFix_en"
 				],
 				"ios": [
 					"word_fr",
-					"wordsFix_fr",
 					"word_en",
-					"wordsFix_en",
 					"word_de",
 					"wordsFix_de",
 					"word_es",
@@ -750,15 +750,15 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
-					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
+					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.",
 					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
 				},
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
-					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.",
 					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
 				}
 			}
@@ -1282,34 +1282,29 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"covers": {
 				"phone": ["emojiTips", "emojiStays"]
 			},
 			"systems": {
-				"windows": {
-					"see": "system-actions"
-				},
-				"macos": {
-					"see": "system-actions"
-				},
-				"linux": {
-					"see": "system-actions"
-				}
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Emojis with their search",
 					"summary": "Every emoji is there, found by a word and ranked by use.",
-					"details": "The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.",
+					"details": "The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.",
 					"example": "“chat” also offers 🐱.",
 					"keywords": ["emoji", "smiley", "search"]
 				},
 				"fr": {
 					"name": "Des emojis avec leur recherche",
 					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
-					"details": "La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.",
+					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
 					"example": "« chat » propose aussi 🐱.",
 					"keywords": ["emoji", "smiley", "recherche"]
 				}
@@ -1762,8 +1757,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["slot:between", "slot:betweenFlat"],
-				"ios": ["split", "split_gap", "split_row", "center", "apartOpen", "apart_flatOpen"]
+				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
+				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1827,13 +1822,13 @@
 				"en": {
 					"name": "One hand, or a small window",
 					"summary": "The keyboard moves to one side, or floats in a window.",
-					"details": "The window goes where you put it, and its width can be set.",
+					"details": "The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.",
 					"keywords": ["one-handed", "floating", "window"]
 				},
 				"fr": {
 					"name": "Une main, ou une petite fenêtre",
 					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
-					"details": "La fenêtre se place où l’on veut, et sa largeur se règle.",
+					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
 					"keywords": ["une main", "flottant", "fenêtre"]
 				}
 			}
@@ -1979,9 +1974,9 @@
 					"space_open",
 					"lines_open",
 					"barHeight_open",
-					"slot:resetUnfolded"
-				],
-				"ios": ["apart_openOpen"]
+					"slot:resetUnfolded",
+					"apart_openOpen"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -2038,21 +2033,11 @@
 					"appColor",
 					"slot:readyThemes",
 					"slot:nightTheme",
-					"slot:shareTheme"
-				],
-				"ios": [
-					"theme",
+					"slot:shareTheme",
 					"themeNight",
-					"style",
-					"cHot",
-					"cBack",
-					"cTop",
-					"cKey",
-					"cFn",
-					"cText",
-					"cEnter",
-					"back"
-				]
+					"cTop"
+				],
+				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
 			},
 			"systems": {
 				"windows": {
@@ -2109,13 +2094,13 @@
 			"text": {
 				"en": {
 					"name": "The style of the emojis",
-					"summary": "The keyboard draws the emojis as the phone does, in another free style, or with a font of your own.",
+					"summary": "The keyboard draws the emojis as the phone does, in one of {n:emoji_styles} other free styles, or with a font of your own.",
 					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
 					"keywords": ["emoji", "style", "font", "noto"]
 				},
 				"fr": {
 					"name": "Le style des emojis",
-					"summary": "Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle.",
+					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des {n:emoji_styles} autres styles libres, ou avec une police personnelle.",
 					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": ["emoji", "style", "police", "noto"]
 				}
@@ -2245,13 +2230,13 @@
 				"en": {
 					"name": "The top bar",
 					"summary": "Its buttons can be chosen, moved or hidden.",
-					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.",
+					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
 					"keywords": ["toolbar", "buttons", "bar"]
 				},
 				"fr": {
 					"name": "La barre du haut",
 					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
-					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.",
+					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
 					"keywords": ["barre", "boutons", "outils"]
 				}
 			}
@@ -3008,7 +2993,7 @@
 				}
 			},
 			"covers": {
-				"ios": ["allSettings"]
+				"phone": ["allSettings"]
 			}
 		}
 	]

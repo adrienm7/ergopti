@@ -23,10 +23,10 @@ local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 local tests_dir = assert(self_path:match("^(.*)[/\\]run%.lua$"), "the unit runner needs its tests directory")
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
--- The _shared/ Lua libraries live one level above the linux driver root
--- (i.e. in apps/ergoptia/src/_shared/).
+-- The common/ Lua libraries live one level above the linux driver root
+-- (i.e. in apps/ergoptia/src/common/).
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
-local shared_lua   = drivers_root .. "/_shared"
+local shared_lua   = drivers_root .. "/common"
 
 -- Build the package search path: driver root first, then shared libs, then tests/.
 package.path = table.concat({
@@ -58,7 +58,7 @@ end
 
 -- Never let a suite touch the developer's own config.toml, logs or caches: a
 -- real HOME is replaced by a scratch directory for this process (see
--- _shared/tests/lua/core/runner_home.lua). Done before any module resolves a path.
+-- common/tests/lua/core/runner_home.lua). Done before any module resolves a path.
 require("tests.lua.core.runner_home").isolate()
 -- LuaJIT draws the same numbers in every process, so two suites running side by
 -- side would build the same « random » scratch names and share those files.
@@ -70,7 +70,7 @@ do
 end
 -- Production spawns run with poisoned fakes first on PATH: a command that
 -- names a program without its absolute path fails the run
--- (_shared/tests/lua/core/runner_poisoned_path.lua).
+-- (common/tests/lua/core/runner_poisoned_path.lua).
 require("tests.lua.core.runner_poisoned_path").install(drivers_root)
 -- Real SQLite children get time to finish on a busy host, here and in every Lua
 -- process a test starts (tests/support/core/native_patience.lua). Before the
@@ -274,6 +274,8 @@ if shuffle_seed then
 		os.exit(2)
 	end
 	print("--shuffle=" .. shuffle_seed)
+	-- The keys of a table too: Lua draws their order anew in each process (key_order.lua).
+	require("tests.lua.runner.key_order").install(shuffle_seed)
 	modules_to_run = shuffled
 end
 

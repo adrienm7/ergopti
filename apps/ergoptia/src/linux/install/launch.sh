@@ -18,10 +18,14 @@ unset ERGOPTI_LITERAL_DIRECT ERGOPTI_LITERAL_DAEMON
 case "$DRIVER_ROOT${ERGOPTI_RUNTIME_PREFIX:-}" in
 	*[\;\?]*)
 		export ERGOPTI_LITERAL_DRIVER_ROOT="$DRIVER_ROOT"
-		if [ -f "$DRIVER_ROOT/../_shared/core/i18n/data/locales/en.json" ]; then
-			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../_shared"
+		# shellcheck source=../core/fs/engine/common_folder.sh
+		. "$DRIVER_ROOT/core/fs/engine/common_folder.sh"
+		if [ -f "$DRIVER_ROOT/../$ERGOPTI_COMMON_CHECKOUT/core/i18n/data/locales/en.json" ]; then
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../$ERGOPTI_COMMON_CHECKOUT"
+		elif [ -f "$DRIVER_ROOT/../$ERGOPTI_COMMON_PACKAGE/core/i18n/data/locales/en.json" ]; then
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/../$ERGOPTI_COMMON_PACKAGE"
 		else
-			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/_shared"
+			export ERGOPTI_LITERAL_SHARED_ROOT="$DRIVER_ROOT/$ERGOPTI_COMMON_PACKAGE"
 		fi ;;
 	*) unset ERGOPTI_LITERAL_DRIVER_ROOT ERGOPTI_LITERAL_SHARED_ROOT ERGOPTI_LITERAL_NATIVE_MODULES ;;
 esac
@@ -192,6 +196,24 @@ ergopti_holder_clone() {
 	printf '%s\n' "$clone"
 }
 
+# Whether a holder of the instance lock belongs to another copy: the original
+# for a clone, or another clone.
+#
+# The short programs a daemon runs hold its lock too, and two readings of one
+# that is ending can be cut at the same place and agree. Another copy is still
+# there a moment later, such a program is not.
+# @param $1 The process's environment file (/proc/<pid>/environ).
+# @return 0 when it is another copy, 1 when it is this one or has left.
+ergopti_holder_is_another_copy() {
+	local clone attempt
+	for attempt in 1 2 3; do
+		if [ "$attempt" -gt 1 ]; then /bin/sleep 0.1; fi
+		clone="$(ergopti_holder_clone "$1")" || return 1
+		if [ "$clone" = "$APP_CLONE" ]; then return 1; fi
+	done
+	return 0
+}
+
 # Asks the processes holding the instance lock (descriptor 9 here) for their
 # controlled exit and waits for the lock, within the daemon's own quit deadline
 # plus a margin (_generated/launch_timings.sh).
@@ -204,7 +226,7 @@ ergopti_holder_clone() {
 # @return 0 once this launch holds the lock, 1 when it did not get it, 3 when a
 #   clone, or the original of this clone, holds it.
 ergopti_restart_lock_holders() {
-	local lock_path="$1" fd pid clone holders=()
+	local lock_path="$1" fd pid holders=()
 	for fd in /proc/[0-9]*/fd/*; do
 		# A test of the shell itself: a program started per open file took ten
 		# seconds on a session that holds ten thousand of them.
@@ -217,8 +239,7 @@ ergopti_restart_lock_holders() {
 	for pid in "${holders[@]}"; do
 		# A holder that left meanwhile, such as a program the daemon ran, is
 		# nobody's application, not the original.
-		clone="$(ergopti_holder_clone "/proc/$pid/environ")" || continue
-		if [ "$clone" != "$APP_CLONE" ]; then return 3; fi
+		if ergopti_holder_is_another_copy "/proc/$pid/environ"; then return 3; fi
 	done
 	ergopti_msg launch.restarting >&2
 	kill -TERM "${holders[@]}" 2>/dev/null || true

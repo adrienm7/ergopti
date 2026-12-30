@@ -38,10 +38,17 @@ public final class WordEngine {
 	public static final class Correction {
 		public final String text;
 		public final Kind kind;
+		/** Whether a rule leaves no other word: « il faut que tu fasses ». */
+		final boolean isSure;
 
 		Correction(String text, Kind kind) {
+			this(text, kind, false);
+		}
+
+		Correction(String text, Kind kind, boolean isSure) {
 			this.text = text;
 			this.kind = kind;
+			this.isSure = isSure;
 		}
 	}
 
@@ -158,8 +165,9 @@ public final class WordEngine {
 			names.addAll(Arrays.asList(rules.texts("languages." + vocabulary.language + ".abbreviations")));
 		}
 		names.addAll(Arrays.asList(rules.list("correction.abbreviations")));
-		homophones = new Homophones(rules, languages);
-		conjugations = new Conjugations(rules, languages, letters);
+		Subjects subjects = new Subjects(rules, languages, letters);
+		homophones = new Homophones(rules, languages, subjects);
+		conjugations = new Conjugations(rules, languages, letters, subjects, homophones);
 		for (Vocabulary vocabulary : languages) {
 			Map<String, String> whole = new HashMap<String, String>();
 			for (String pair : rules.texts("languages." + vocabulary.language + ".shorthands")) {
@@ -1041,7 +1049,8 @@ public final class WordEngine {
 	}
 
 	/**
-	 * What a word already written could have been, best first: its other accents, then the words a mistake away.
+	 * What a word already written could have been, best first: its other accents, then its other forms (« voiture » and
+	 * « voitures », « mange » and « mangent »), then the words a mistake away.
 	 * Unlike a correction, it answers for a right word too: the user asked.
 	 */
 	public List<String> alternatives(Context context, int count) {
@@ -1053,16 +1062,21 @@ public final class WordEngine {
 		String plain = letters.fold(typed);
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		Listing accents = new Listing();
+		Listing forms = new Listing();
 		Listing mistakes = new Listing();
 		for (Vocabulary vocabulary : languages) {
 			Place place = new Place(vocabulary, context, learnedAfter);
 			compareSameLetters(place, plain, accents);
 			compareAccents(place, typed, plain, accents);
+			if (vocabulary.placeOf(typed) >= 0) {
+				compareAll(place, typed, homophones.others(vocabulary, typed), false, forms);
+				compareAll(place, typed, conjugations.others(vocabulary, typed), false, forms);
+			}
 			if (typed.length() < minWordLength) continue;
 			compareEdits(place, typed, shape != Letters.Shape.LOWER, null, mistakes);
 			if (!isRight(typed, shape)) compareSplits(place, context, typed, true, mistakes);
 		}
-		for (Listing listing : new Listing[] { accents, mistakes }) {
+		for (Listing listing : new Listing[] { accents, forms, mistakes }) {
 			for (Map.Entry<String, Suggestion> entry : listing.offers.ranked()) {
 				Suggestion offer = entry.getValue();
 				String text = letters.write(offer.text, shape);
@@ -1118,9 +1132,26 @@ public final class WordEngine {
 			List<Stray> strays) {
 		Correction alone = judgedAlone(context, next, beyond, strength, touches, strays);
 		Correction agreeing = agreeing(context, next, beyond, strength);
+		// « on es voit » is « les », that stands before the verb.
+		if (alone != null && isBetween(alone.text)) return alone;
+		if (agreeing == null || alone == null || agreeing.isSure
+			|| (alone.kind == Kind.ACCENT && !isMixed(context.typed, alone.text))) return agreeing == null ? alone : agreeing;
 		// « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-		if (agreeing == null || (alone != null && !agreeing.text.equals(letters.toLower(alone.text)))) return alone;
-		return agreeing;
+		return agreeing.text.equals(letters.toLower(alone.text)) ? agreeing : alone;
+	}
+
+	/** Whether a word may stand between a subject and its verb. */
+	private boolean isBetween(String word) {
+		for (Vocabulary vocabulary : languages) if (conjugations.isBetween(vocabulary, letters.toLower(word))) return true;
+		return false;
+	}
+
+	/** Whether the language names two words as mixed up: « a » and « à » tell nothing of a person. */
+	private boolean isMixed(String typed, String other) {
+		for (Vocabulary vocabulary : languages) {
+			if (homophones.mixed(vocabulary, letters.toLower(typed)).contains(letters.toLower(other))) return true;
+		}
+		return false;
 	}
 
 	private Correction judgedAlone(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
@@ -1431,16 +1462,16 @@ public final class WordEngine {
 		int most = NEVER;
 		for (Vocabulary vocabulary : languages) {
 			int own = vocabulary.placeOf(typed);
-			String form = own < 0 ? null : conjugations.agreeing(vocabulary, context, typed, next);
-			if (form == null) continue;
+			Conjugations.Agreement agreement = own < 0 ? null : conjugations.agreeing(vocabulary, context, typed, next);
+			if (agreement == null) continue;
 			Place place = new Place(vocabulary, context, user.after(context.second), next);
 			if (beyond != null) place.reaching(beyond);
 			if (isListed(typed)) place = place.forAnyone();
-			int word = vocabulary.placeOf(form);
+			int word = vocabulary.placeOf(agreement.form);
 			int gained = place.score(word) - place.score(own);
-			if (gained < margin(vocabulary, "conjugated", strength) || gained <= most) continue;
+			if (gained < margin(vocabulary, agreement.reason, strength) || gained <= most) continue;
 			most = gained;
-			best = new Correction(vocabulary.shown(word), Kind.GRAMMAR);
+			best = new Correction(vocabulary.shown(word), Kind.GRAMMAR, agreement.isSure);
 		}
 		return best;
 	}
@@ -1480,6 +1511,7 @@ public final class WordEngine {
 	/** A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ». */
 	private Correction outOfPlace(List<Place> places, Context context, String typed, String next, boolean isLate,
 			float[] touches, Rules.Strength strength) {
+		if (isRightThere(places, context, typed, next)) return null;
 		int own = NEVER;
 		int ownForm = NEVER;
 		Contest contest = new Contest();
@@ -1497,8 +1529,15 @@ public final class WordEngine {
 			own = ownForm = strangerScore(typed);
 		}
 		int least = Math.max(own, contest.score == NEVER ? NEVER : contest.score - homophoneAhead);
-		for (String group : new String[] { MIXED, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }) {
-			if (!grammar && (group.equals(Homophones.BOUND) || group.equals(Homophones.AGREED))) continue;
+		// « elle a continue » lacks an accent: it is not « continu ».
+		Contest accented = new Contest();
+		for (Place place : places) compareAccents(place, typed, letters.fold(typed), accented);
+		boolean isAccented = accented.word != null;
+		boolean isKept = isKept(places, context, typed, next);
+		for (String group : new String[] { MIXED, ELIDED, Homophones.TOLD, Homophones.BOUND, Homophones.AGREED, Homophones.GROUPED, HOMOPHONE, CHOSEN }) {
+			// What a subject and its verb leave alone need not be likelier than the word typed: « elle est parti ».
+			boolean isTold = group.equals(Homophones.TOLD);
+			if (!grammar && Homophones.RULES.contains(group)) continue;
 			Contest alike = new Contest();
 			for (Place place : places) {
 				Contest found = new Contest();
@@ -1506,10 +1545,10 @@ public final class WordEngine {
 				if (group.equals(ELIDED)) compareElided(place, context, typed, found);
 				boolean areForms = !group.equals(MIXED) && !group.equals(ELIDED);
 				compareAll(place, typed, alike(vocabulary, group, context, typed), areForms, found);
-				if (found.kind == null || found.score - (areForms ? ownForm : own) < margin(vocabulary, group, strength) + late(vocabulary, isLate, strength)) continue;
+				if (found.kind == null || found.score - (areForms ? ownForm : own) < margin(vocabulary, group, strength) + late(vocabulary, isLate, strength) + (areForms && isKept ? margin(vocabulary, "kept", strength) : 0)) continue;
 				alike.add(found.word, found.shown, found.kind, areForms ? place.score(vocabulary.placeOf(found.word)) : found.score);
 			}
-			if (alike.kind != null && alike.score >= least) return new Correction(alike.shown, alike.kind);
+			if (alike.kind != null && (isTold ? !isAccented : alike.score >= least)) return new Correction(alike.shown, alike.kind);
 		}
 		// « tu es à » is a sentence cut short more often than « tu es là ».
 		if (typed.length() == 1 && Context.START.equals(next)) return null;
@@ -1517,6 +1556,23 @@ public final class WordEngine {
 			+ (isLate ? leastMargin(places, contest.word, "beyond", strength) : 0)) return null;
 		if (contest.second != NEVER && contest.score - contest.second < rules.number("correction.margin", strength)) return null;
 		return new Correction(contest.shown, contest.kind);
+	}
+
+	/** Whether the rules alone tell that a word is right, however seldom it is written: « il faut que je voie ». */
+	private boolean isRightThere(List<Place> places, Context context, String typed, String next) {
+		if (!grammar) return false;
+		for (Place place : places) {
+			if (conjugations.isSettled(place.vocabulary, context, typed, next)
+				|| homophones.agreesWithObject(place.vocabulary, context, typed)) return true;
+		}
+		return false;
+	}
+
+	/** Whether the rules find a word right where it stands: « que je voie » asks for more proof than « voie » alone. */
+	private boolean isKept(List<Place> places, Context context, String typed, String next) {
+		if (!grammar) return false;
+		for (Place place : places) if (conjugations.agrees(place.vocabulary, context, typed, next)) return true;
+		return false;
 	}
 
 	/** The best score of a word as a form of another one, in any language; NEVER for two words. */

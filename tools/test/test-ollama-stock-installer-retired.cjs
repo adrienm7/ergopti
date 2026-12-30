@@ -5,7 +5,7 @@
  * MODULE: Stock Ollama Installer Retired - Behavioral Guard
  * DESCRIPTION:
  * The owned-runtimes rows "Ollama" (PIN) and "Ollama installers (legacy)"
- * (DELETE): the macOS driver runs only Ergopti's own pinned runtime. The stock
+ * (DELETE): the macOS driver runs only the app's own pinned runtime. The stock
  * official release was still downloadable through ensure-ollama-deps.sh when a
  * check carried install_for_selection()'s grant, ollama_binary.lua still listed
  * Ollama.app, Homebrew, PATH and the former on-demand copy, and the shared

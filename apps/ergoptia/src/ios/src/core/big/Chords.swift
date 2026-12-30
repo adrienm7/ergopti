@@ -19,10 +19,7 @@ final class Chords: Way {
 		}
 	}
 
-	private static let names = [
-		"auriculaire gauche", "annulaire gauche", "majeur gauche", "index gauche", "index droit", "majeur droit", "annulaire droit",
-		"auriculaire droit"
-	]
+	private static let names = Texts.Chords.fingers
 
 	private let table: Table
 	private weak var host: WayHost?

@@ -6,8 +6,8 @@
 ; An entry kept out because an English word fires it (« Je tape aussi en
 ; anglais », language_conflicts.ahk) fires again where the words already typed
 ; rule English out: « même » in a French sentence. The Windows twin of
-; _shared/hotstrings/engine/matcher/sentence_language.lua, which states the rule;
-; both replay _shared/tests/corpus/hotstrings/language_conflicts_vectors.json.
+; common/hotstrings/engine/matcher/sentence_language.lua, which states the rule;
+; both replay common/tests/corpus/hotstrings/language_conflicts_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Asked only of a Spec that matched and that a typed language keeps out: an

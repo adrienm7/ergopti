@@ -71,6 +71,7 @@ const GRAPH = {
 		app('app1'),
 		app('app2'),
 		pkg('ana', 'analysis'),
+		pkg('core1', 'core'),
 		pkg('feat', 'features'),
 		catalog('cat', 'features'),
 		pkg('lay', 'layout'),
@@ -87,10 +88,11 @@ test('one column per group, apps first, boxes stacked in graph order', () => {
 		app1: [30, 96],
 		app2: [30, 144],
 		ana: [280, 96],
-		feat: [530, 96],
-		cat: [530, 144],
-		lay: [780, 96],
-		serv: [1030, 96]
+		core1: [530, 96],
+		feat: [780, 96],
+		cat: [780, 144],
+		lay: [1030, 96],
+		serv: [1280, 96]
 	});
 	for (const b of Object.values(at)) {
 		assert.deepEqual([b.width, b.height], [180, 34]);
@@ -103,9 +105,10 @@ test('one column per group, apps first, boxes stacked in graph order', () => {
 	assert.deepEqual(headings, [
 		[30, 'apps'],
 		[280, 'analysis'],
-		[530, 'features'],
-		[780, 'layout'],
-		[1030, 'services']
+		[530, 'core'],
+		[780, 'features'],
+		[1030, 'layout'],
+		[1280, 'services']
 	]);
 });
 
@@ -115,19 +118,19 @@ test('apps, packages and catalogs are filled apart on a white canvas', () => {
 	assert.equal(at.app1.fill, '#ddf4ff');
 	assert.equal(at.feat.fill, '#dafbe1');
 	assert.equal(at.cat.fill, '#fff8c5');
-	assert.ok(svg.includes('<rect width="1240" height="252" fill="#ffffff"/>'));
+	assert.ok(svg.includes('<rect width="1490" height="252" fill="#ffffff"/>'));
 });
 
-test('the canvas fits the five columns and the tallest one', () => {
+test('the canvas fits the six columns and the tallest one', () => {
 	const size = (graph) =>
 		diagram
 			.render(graph)
 			.match(/width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)"/)
 			.slice(1);
-	assert.deepEqual(size(GRAPH), ['1240', '252', '1240', '252']);
-	assert.deepEqual(size({ nodes: [], edges: [] }), ['1240', '204', '1240', '204']);
+	assert.deepEqual(size(GRAPH), ['1490', '252', '1490', '252']);
+	assert.deepEqual(size({ nodes: [], edges: [] }), ['1490', '204', '1490', '204']);
 	const tall = { nodes: ['a', 'b', 'c'].map((n) => pkg(n, 'layout')), edges: [] };
-	assert.deepEqual(size(tall), ['1240', '300', '1240', '300']);
+	assert.deepEqual(size(tall), ['1490', '300', '1490', '300']);
 });
 
 test('arrows leave and reach the facing sides of their boxes', () => {
@@ -136,11 +139,11 @@ test('arrows leave and reach the facing sides of their boxes', () => {
 	);
 	assert.deepEqual(by, {
 		// Rightwards: from the right side to the left side.
-		'app1 -&gt; feat': 'M210,113 C370,113 370,113 530,113',
+		'app1 -&gt; feat': 'M210,113 C495,113 495,113 780,113',
 		// Leftwards: from the left side to the right side.
-		'serv -&gt; ana': 'M1030,113 C745,113 745,113 460,113',
+		'serv -&gt; ana': 'M1280,113 C870,113 870,113 460,113',
 		// Same column: both on the right side, bowed out.
-		'feat -&gt; cat': 'M710,113 C750,113 750,161 710,161',
+		'feat -&gt; cat': 'M960,113 C1000,113 1000,161 960,161',
 		'app2 -&gt; app1': 'M210,161 C250,161 250,113 210,113'
 	});
 });
@@ -148,7 +151,7 @@ test('arrows leave and reach the facing sides of their boxes', () => {
 test('each arrow names the import that makes it, and the counts are stated', () => {
 	const svg = diagram.render(GRAPH);
 	assert.equal(arrows(svg)[0].title, 'app1 -&gt; feat (app1.js: @x/feat)');
-	assert.ok(svg.includes('>7 modules, 4 edges; an arrow points from a module'));
+	assert.ok(svg.includes('>8 modules, 4 edges; an arrow points from a module'));
 	// Boxes come first so an arrow crossing a column stays visible.
 	assert.ok(svg.lastIndexOf('<g>') < svg.indexOf('marker-end'));
 });

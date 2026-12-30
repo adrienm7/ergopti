@@ -4,7 +4,7 @@
 ; MODULE: Crypto Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Crypto port contract defined in
-; apps/ergoptia/src/_shared/core/ports/Crypto.spec.js. Provides a single canonical
+; apps/ergoptia/src/common/core/ports/Crypto.spec.js. Provides a single canonical
 ; SHA-256 function backed by Windows CNG (bcrypt.dll) so domain modules can
 ; produce privacy hashes without coupling to AHK-specific plumbing.
 ;
@@ -230,8 +230,9 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 						throw Error("BCryptSetProperty(CBC) failed")
 
 				objLen := 0, discarded := 0
-				DllCall("bcrypt\BCryptGetProperty", "Ptr", hAlg, "Str", "ObjectLength",
-						"UInt*", &objLen, "UInt", 4, "UInt*", &discarded, "UInt", 0)
+				if (DllCall("bcrypt\BCryptGetProperty", "Ptr", hAlg, "Str", CRYPTO_BCRYPT_PROP_OBJECT_LENGTH,
+						"UInt*", &objLen, "UInt", 4, "UInt*", &discarded, "UInt", 0, "UInt") != 0)
+						throw Error("BCryptGetProperty(ObjectLength) failed")
 				keyObj := Buffer(objLen)
 
 				if (DllCall("bcrypt\BCryptGenerateSymmetricKey", "Ptr", hAlg, "Ptr*", &hKey,
@@ -605,7 +606,7 @@ CryptoWipe(Bytes) {
 
 
 ; Port dispatch map (ADAPTER_CRYPTO) — the single-source-of-truth contract
-; surface, verified against _shared/core/ports/contracts.json by
+; surface, verified against common/core/ports/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_CRYPTO := Map(
 		"sha256", CryptoSha256

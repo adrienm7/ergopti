@@ -1,4 +1,4 @@
-# _shared/tap_hold/data/defaults.toml
+# common/tap_hold/data/defaults.toml
 # Canonical default values for the tap-hold configuration.
 #
 # READ AT RUNTIME, ON EVERY BOOT, BY ALL THREE DRIVERS. This header used to say
@@ -60,7 +60,7 @@
 #                        pass for the user's own choice, which is why none is.
 #   - ``tap_action``   : action emitted on tap (string or null = native key).
 #   - ``hold_layer``   : layer activated on hold, one of [tap_hold.hold_picker].layers.
-#                        Its key bindings live in _shared/layouts/data/layers.recommended.toml
+#                        Its key bindings live in common/layouts/data/layers.recommended.toml
 #                        and the user's layers.toml, not in this file.
 #   - ``hold_modifier``: modifier emitted on hold (mutex with hold_layer).
 #   - ``tap_action_{n}`` / ``hold_after_taps_{n}``: a tap dance, the fields of
@@ -83,7 +83,7 @@
 # entry per layer.
 #
 # It lived in windows/tap_hold/engine/writer.ahk until 2026-08-08, as a
-# hardcoded array whose comment said it "mirrors _shared/menu/data/
+# hardcoded array whose comment said it "mirrors common/menu/data/
 # menu_manifest.json hold_options" — a key that has never existed in that file.
 # So the canonical list was a copy pointing at nothing, and the two Lua drivers
 # offered no hold picker at all.
@@ -91,7 +91,7 @@
 # The aliases are the other spellings a hand-written tap_hold.toml may give a
 # modifier, matched without regard to case like the ids, and the id each one
 # means. Both the Windows loader (ResolveHoldModifierKey) and the Linux one
-# (_shared/tap_hold/engine/hold_options.lua) read them here, so one file holds the
+# (common/tap_hold/engine/hold_options.lua) read them here, so one file holds the
 # same keys on either. The left_ ones name the left key: Windows holds that
 # side even on right_ctrl and right_shift, where a plain "ctrl" or "shift"
 # holds the key's own side, on Windows and on Linux alike.
@@ -134,7 +134,7 @@ keys = ["escape", "tab", "enter", "space", "backspace", "delete"]
 # any more: they are kept so the migration of tap_hold.toml can tell a delay a
 # user never chose (a rewrite of the file copied the shipped value into it, as it
 # did for every key) from one the user set. On Windows and Linux step v0_to_v1 of
-# _shared/tap_hold/data/migrations.toml removes these exact values once, from a file
+# common/tap_hold/data/migrations.toml removes these exact values once, from a file
 # that is not stamped and does not carry `[tap_hold] explicit_delays = true`, and
 # stamps the file; every delay left in a stamped file is the user's own. macOS
 # never stored a shipped delay and does not read this table.
@@ -243,7 +243,7 @@ hold_modifier = "alt"
 
 # Every key a tap-hold can be set on, in the order each tray lists them, with
 # the hand each belongs to. One entry is one physical key; its `id` is a key of
-# _shared/layouts/data/keycodes/key_names.json, which names it in every row on every
+# common/layouts/data/keycodes/key_names.json, which names it in every row on every
 # driver (« Ctrl gauche », « Maj droite »), never this file. A driver that has it names it by the id its own engine uses — `ahk` for
 # Windows (the keys tap_hold/engine/*.ahk arm), `hs` for macOS
 # (keyboard/data/tap_hold_keys.json), `linux` for Linux (KEY_CODES of
@@ -323,13 +323,13 @@ keys = [
 # declaration beside the per-key ones that used to be above). A macOS key takes
 # its threshold from the same place Windows and Linux do, the global delay: the
 # timing registry's tap_hold.default_activation_ms
-# (_shared/core/timing/data/constants.toml). No key ships a delay of its own. The
+# (common/core/timing/data/constants.toml). No key ships a delay of its own. The
 # menu's global row changes it (basic.to_if_alone_timeout_milliseconds); a key's
 # own delay row overrides it for that key only, and survives a change of the
 # global.
 # The one-shot modifier auto-cancel delay is NOT declared here: macOS reads the
 # same registry value as the other two drivers,
-# _shared/core/timing/data/constants.toml [tap_hold] one_shot_shift_timeout_ms.
+# common/core/timing/data/constants.toml [tap_hold] one_shot_shift_timeout_ms.
 # Max delay between the two keys of a shortcut for the combo slot to fire.
 simultaneous_threshold_ms = 100
 # When true, A+B and B+A trigger the same chord (combo slot only).

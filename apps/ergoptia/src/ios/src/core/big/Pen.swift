@@ -48,11 +48,11 @@ final class Pen: Way {
 	/// The two sets, as the board names them: letters, or digits once the key of the signs is on.
 	private static let letters: Character = "~"
 	private static let digits: Character = "#"
-	/// What the letters likely there weigh beside the drawing, and the share of a letter no word has there: measured.
-	private static let weight = 0.9
+	/// What the letters likely there weigh beside the drawing, and the share of a letter no word has there: MeasurePen.java.
+	private static let weight = Tuning.Pen.weight
 	private static let unlikely = 1e-3
 	/// What the bar shows of a letter not ended yet.
-	private static let shown = 3
+	private static let shown = Tuning.Pen.shown
 
 	private let net: PenNet
 	private let silence: Int
@@ -77,7 +77,7 @@ final class Pen: Way {
 
 	static func drawn(_ signal: String) -> String { signal.first == digits ? "1 2 3" : "a b c" }
 
-	static func spoken(_ signal: String) -> String { "Zone où dessiner " + (signal.first == digits ? "un chiffre" : "une lettre") }
+	static func spoken(_ signal: String) -> String { Texts.Pen.zone.with("what", signal.first == digits ? Texts.Signs.digit : Texts.Signs.letter) }
 
 	/// A finger that lands: the letter goes on, or begins.
 	func takes(_ signal: String) { begin(signal) }
@@ -155,12 +155,12 @@ final class Pen: Way {
 
 /// What the network reads of a drawing, as in pen-net.cjs: the lines on a grid, then what tells the whole.
 enum PenDrawing {
-	private static let grid = 6
-	private static let turns = 8
-	private static let cuts: Float = 24
+	private static let grid = Tuning.Pen.grid
+	private static let turns = Tuning.Pen.turns
+	private static let cuts = Float(Tuning.Pen.cuts)
 	private static let cells = grid * grid * turns
-	private static let manyStrokes = 4
-	private static let long: Float = 6
+	private static let manyStrokes = Tuning.Pen.manyStrokes
+	private static let long = Float(Tuning.Pen.long)
 	private static let inside = Float(grid - 1) - 1e-6
 
 	/// Nil when only a point was touched.

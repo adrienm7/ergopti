@@ -33,7 +33,7 @@
 ; kill the process tree, which lets a canceled owner reap private staging output
 ; even when the kill request fails. None is part of the shared surface.
 ; ShellRunner is an OS-infrastructure helper, not a formal port contract — it has
-; no counterpart in _shared/core/ports/ — it wraps Windows-only process spawning.
+; no counterpart in common/core/ports/ — it wraps Windows-only process spawning.
 ; ==============================================================================
 
 #Include ../../../metrics/engine/perf/phase_stats.ahk
@@ -388,7 +388,7 @@ ShellRunner_CheckWinPsAtStart(VersionFn := 0, NoticeFn := 0) {
 /**
  * The one spelling of every PowerShell stage's argv: Leading, then the
  * execution policy, then Args. RemoteSigned, for this process only, runs the
- * local unsigned scripts Ergopti ships or writes, which the default Windows
+ * local unsigned scripts the app ships or writes, which the default Windows
  * client policy (Restricted) refuses, and still refuses an unsigned script
  * downloaded from the internet. A Group Policy setting overrides it either
  * way. No stage asks for a hidden window style: each launcher hides the

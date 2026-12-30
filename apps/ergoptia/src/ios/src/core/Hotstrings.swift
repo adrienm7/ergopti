@@ -45,18 +45,28 @@ public final class Hotstrings {
 
 	public static let magic = "★"
 	/// Above every shipped one: what the user wrote wins.
-	public static let ownPriority = 1000
+	public static let ownPriority = Tuning.Hotstrings.ownPriority
 	private static let ends = Set(" \t\n\r★,;.!?:".unicodeScalars.map(String.init))
+	/// What the French Shift level types for a sign, with either no-break space (utils_core.lua UPPER_TRIGGERS).
+	private static let shifted: [Unicode.Scalar: [String]] = [
+		"'": ["\u{202F}?", "\u{00A0}?"],
+		",": ["\u{202F}:", "\u{202F};", "\u{00A0}:", "\u{00A0};"],
+		".": ["\u{202F}:", "\u{00A0}:"],
+	]
+	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
+	private static let mostShiftedSigns = Tuning.Hotstrings.maxShiftedSigns
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
 	/// What the files put between two lines, and between two fields. They are read as bytes: the keyboard reads thousands of
 	/// lines each time it opens, and characters cost several times more.
 	private static let (newLine, tab) = (UInt8(ascii: "\n"), UInt8(ascii: "\t"))
 	/// The fewest letters that call for suggestions.
-	private static let shortest = 2
+	private static let shortest = Tuning.Hotstrings.shortest
 
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]
 	private var entries: [Entry] = []
+	/// The capital forms whose signs are shifted: matched, never suggested.
+	private var forms: [Entry] = []
 	private var longest = 0
 
 	public init() {}
@@ -103,13 +113,49 @@ public final class Hotstrings {
 			trigger: trigger, output: output, flags: flags, priority: priority, lower: Casing.lower(trigger),
 			rank: entries.count
 		)
-		let key = Hotstrings.key(entry.lower)
-		var same = (flags.contains(.immediate) ? immediate[key] : ending[key]) ?? []
-		// The highest priority first, then the oldest.
-		same.insert(entry.rank, at: same.firstIndex { entries[$0].priority < priority } ?? same.count)
-		if flags.contains(.immediate) { immediate[key] = same } else { ending[key] = same }
+		place(entry, at: entry.rank)
 		entries.append(entry)
-		longest = max(longest, trigger.utf16.count)
+		if flags.isDisjoint(with: [.fixedOutput, .sameCase]) { addShifted(entry) }
+	}
+
+	/// The capital forms of a trigger with a sign shifted; `output` answers for the signs all typed as they are.
+	private func addShifted(_ entry: Entry) {
+		let scalars = Array(entry.lower.unicodeScalars)
+		let signs = scalars.filter { Hotstrings.shifted[$0] != nil }.count
+		guard let first = scalars.first, signs > 0 else { return }
+		let rest = String(entry.lower.unicodeScalars.dropFirst())
+		// The Title form of a same text is placed first, so it wins.
+		for sign in Hotstrings.shifted[first] ?? [] { addForm(of: entry, sign + rest, Casing.title(entry.output)) }
+		guard signs <= Hotstrings.mostShiftedSigns else { return }
+		var uppers = [""]
+		for scalar in scalars {
+			let typed = (Hotstrings.shifted[scalar] ?? []) + [Casing.upper(String(scalar))]
+			uppers = uppers.flatMap { beginning in typed.map { beginning + $0 } }
+		}
+		// The last form has every sign as it is.
+		for upper in uppers.dropLast() { addForm(of: entry, upper, Casing.upper(entry.output)) }
+	}
+
+	private func addForm(of entry: Entry, _ trigger: String, _ output: String) {
+		let form = Entry(
+			trigger: trigger, output: output, flags: entry.flags.union(.sameCase), priority: entry.priority,
+			lower: Casing.lower(trigger), rank: entry.rank
+		)
+		place(form, at: ~forms.count)
+		forms.append(form)
+	}
+
+	/// The entry a table names: a form has the complement of its place.
+	private func entry(at place: Int) -> Entry { place < 0 ? forms[~place] : entries[place] }
+
+	private func place(_ added: Entry, at place: Int) {
+		let key = Hotstrings.key(added.lower)
+		let isImmediate = added.flags.contains(.immediate)
+		var same = (isImmediate ? immediate[key] : ending[key]) ?? []
+		// The highest priority first, then the oldest.
+		same.insert(place, at: same.firstIndex { entry(at: $0).priority < added.priority } ?? same.count)
+		if isImmediate { immediate[key] = same } else { ending[key] = same }
+		longest = max(longest, added.trigger.utf16.count)
 	}
 
 	/// Both small sigmas are the same letter.
@@ -139,7 +185,7 @@ public final class Hotstrings {
 			let typed = String(scalars[at...])
 			guard let candidates = table[Hotstrings.key(Casing.lower(typed))] else { continue }
 			let before = at > scalars.startIndex ? scalars[scalars.index(before: at)] : nil
-			for entry in candidates.map({ entries[$0] }) {
+			for entry in candidates.map({ entry(at: $0) }) {
 				if entry.flags.contains(.wordStart), let before, Hotstrings.isInWord(before) { continue }
 				if let output = Hotstrings.output(entry, whole: typed) {
 					return Hit(entry: entry, output: output, typed: typed)

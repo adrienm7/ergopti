@@ -13,7 +13,7 @@ public enum SharedGroup {
 	private static let prefix = "group."
 
 	private struct NoGroups: Error, CustomStringConvertible {
-		let description = "the profile of the signature cannot be read"
+		let description = "unreadable profile"
 	}
 
 	/// The groups to try, in an order the app and the keyboard find alike.

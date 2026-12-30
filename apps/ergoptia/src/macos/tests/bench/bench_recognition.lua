@@ -20,7 +20,7 @@
 
 local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = self_path:match("^(.*)/tests/bench/bench_recognition%.lua$") or "."
-local shared = driver_root .. "/../_shared"
+local shared = driver_root .. "/../common"
 package.path = table.concat({ driver_root .. "/?.lua", driver_root .. "/?/init.lua", shared .. "/?.lua",
 	shared .. "/?/init.lua", driver_root .. "/tests/stubs/?.lua", package.path }, ";")
 

@@ -71,6 +71,27 @@ public class CountryTest extends Bench {
 		Assert.assertNull(region(c, "de"));
 	}
 
+	/** Canada writes « colour » and « centre » as Britain does, « realize » as the United States. */
+	@Test
+	public void canadaMixesTheTwoSpellings() throws Exception {
+		RuntimeEnvironment.setQualifiers("+en-rCA");
+		android.content.Context c = RuntimeEnvironment.getApplication();
+		ergopti.dictionary.Letters l = Store.letters(c);
+		Region canada = region(c, "en");
+		String[][] written = {
+			{ "Color", "Colour" },
+			{ "favorite", "favourite" },
+			{ "center", "centre" },
+			{ "traveled", "travelled" },
+			{ "paychecks", "paycheques" },
+			{ "realize", "realize" },
+			{ "analyzed", "analyzed" },
+			{ "aluminum", "aluminum" },
+			{ "mom", "mom" },
+		};
+		for (String[] w : written) Assert.assertEquals(w[1], canada.write(w[0], l));
+	}
+
 	private static Region region(android.content.Context c, String language) throws Exception {
 		return Region.of(c, language, new ergopti.dictionary.Rules(Store.asset(c, "words/context.toml")));
 	}

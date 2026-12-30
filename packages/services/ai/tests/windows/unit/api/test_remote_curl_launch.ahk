@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -218,9 +220,9 @@ _LRC_ResolutionDeadline() {
 	_Silent(Fx) {
 		Fx.Selection := 0
 		Entry := _LRC_Reserve(Fx, 201, 20)
-		AssertEqual(true, _LRC_Dispatch(Fx, Entry), "waiting")
-		AssertEqual(false, Entry["proxy_resolution_done"], "for its route")
-		AssertEqual(0, Fx.Calls.Length, "nobody is told yet")
+		TestTimersHeld(() => (AssertEqual(true, _LRC_Dispatch(Fx, Entry), "waiting"),
+			AssertEqual(false, Entry["proxy_resolution_done"], "for its route"),
+			AssertEqual(0, Fx.Calls.Length, "nobody is told yet")))
 		Started := A_TickCount
 		while Fx.Calls.Length == 0 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(1)
@@ -337,8 +339,8 @@ _LRC_WithdrawnWhileStarting() {
 	_Body(Mode, Fx) {
 		Entry := _LRC_Reserve(Fx)
 		Fx.Hooks["run"] := _LRC_Withdraw.Bind(Entry, Mode)
-		AssertEqual(true, _LRC_Dispatch(Fx, Entry, Fx.Selection), Mode . ": handled")
-		AssertEqual(0, Fx.Terminated, Mode . ": the child is not ended on the caller's thread")
+		TestTimersHeld(() => (AssertEqual(true, _LRC_Dispatch(Fx, Entry, Fx.Selection), Mode . ": handled"),
+			AssertEqual(0, Fx.Terminated, Mode . ": the child is not ended on the caller's thread")))
 		TestTimerTurn()
 		AssertEqual(1, Fx.Terminated, Mode . ": it is ended just after")
 		AssertEqual(1, Fx.Closed, Mode . ": and released")
@@ -403,9 +405,8 @@ _LRC_ContinueSends() {
 		Fired := { Count: 0 }
 		Deadline := (*) => Fired.Count += 1
 		Entry["proxy_deadline"] := Deadline
-		SetTimer(Deadline, -1)
-		Fx.Tick += 1499
-		AssertEqual(true, _LRC_Continue(Fx, Entry, Map("ok", true, "proxy", "")), "sent")
+		TestTimersHeld(() => (SetTimer(Deadline, -1), Fx.Tick += 1499,
+			AssertEqual(true, _LRC_Continue(Fx, Entry, Map("ok", true, "proxy", "")), "sent")))
 		TestTimerTurn()
 		SetTimer(Deadline, 0)
 		AssertEqual(0, Fired.Count, "its resolution deadline is withdrawn")

@@ -4,7 +4,7 @@
 --- MODULE: Ollama Executable Resolver
 --- DESCRIPTION:
 --- Resolves the one Ollama executable used by every API, menu, and bootstrap
---- path: Ergopti's own pinned runtime (owned-runtimes row "Ollama", decision
+--- path: the app's own pinned runtime (owned-runtimes row "Ollama", decision
 --- PIN). A user's own Ollama (the app, Homebrew, PATH) is not looked for: it
 --- is never selected, started, stopped or modified.
 ---
@@ -70,6 +70,15 @@ function M.native_managed_install_dir()
 	return home and home .. "/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/ollama-native-http" or nil
 end
 
+--- Reports whether the runtime's executable file is in its install folder, by
+--- file attributes alone: no process and no judgment of its version. A menu
+--- built while the AI is off needs no more (issue 122).
+--- @return boolean present
+function M.has_installed_file()
+	local directory = M.native_managed_install_dir()
+	return directory ~= nil and is_executable_file(directory .. "/ollama")
+end
+
 --- Receives only a provisional installed-receipt hint for the native runtime.
 --- The real server owner repeats byte, catalogue, signature and image admission.
 --- @return string|nil executable Candidate with matched current metadata.
@@ -86,7 +95,7 @@ function M.native_candidate()
 	return is_executable_file(hint.candidate) and hint.candidate or nil, hint.budgets
 end
 
---- Resolves the one Ollama Ergopti uses: its own pinned runtime. A user's own
+--- Resolves the one Ollama the app uses: its own pinned runtime. A user's own
 --- Ollama is never looked for, selected, started, stopped or modified, even
 --- when it is installed and running (maintainer decision, issue #104).
 --- @return string|nil executable_path
@@ -96,17 +105,17 @@ function M.resolve()
 	local native, _, state = M.native_candidate()
 	if native then return native, nil, M.SOURCE_NATIVE_MANAGED end
 	if state == "pending" then return nil, "managed runtime metadata is pending", nil end
-	return nil, "Ergopti's own Ollama runtime is not installed", nil
+	return nil, "The app's own Ollama runtime is not installed", nil
 end
 
---- Returns the Ollama version Ergopti pins for its own runtime, from the one
+--- Returns the Ollama version the app pins for its own runtime, from the one
 --- source the native installer verifies (managed_ollama_runtime.json).
 --- @return string version
 function M.pinned_version()
 	local source = debug.getinfo(1, "S").source:sub(2)
 	local driver = assert(source:match("^(.*)/ai/engine/ollama/binary%.lua$"), "driver root unavailable")
 	local text, status = require("core.fs.adapters.file_system").read_with_status(
-		driver .. "/../_shared/ai/data/managed_ollama_runtime.json")
+		driver .. "/../common/ai/data/managed_ollama_runtime.json")
 	assert(status == "ok" and type(text) == "string", "managed Ollama runtime contract is unreadable")
 	local decoded = require("core.text.engine.json").decode(text)
 	assert(type(decoded) == "table" and type(decoded.version) == "string"

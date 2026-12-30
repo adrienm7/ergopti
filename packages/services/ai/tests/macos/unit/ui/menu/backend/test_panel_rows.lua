@@ -390,3 +390,17 @@ helpers.describe("backend panel reselection of the current backend", function()
 		end
 	end)
 end)
+
+helpers.describe("backend panel rows while the AI is off", function()
+	-- Issue 122: each start with the AI off built this menu, and its Ollama row
+	-- started a Python process that read the runtime's metadata.
+	helpers.it("issue-122: asks for files only while the AI is off", function()
+		for _, case in ipairs({ { enabled = false, files_only = true }, { enabled = true, files_only = false } }) do
+			World.run({ backend = "api", context = function(ctx) ctx.state.llm_enabled = case.enabled end }, function(world)
+				world.build()
+				helpers.assert_eq(world.presence_questions, {
+					{ backend = "mlx", files_only = case.files_only }, { backend = "ollama", files_only = case.files_only } })
+			end)
+		end
+	end)
+end)

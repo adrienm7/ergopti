@@ -43,7 +43,7 @@ const CONTRACT = 'tools/test/test-linux-runtime-native-registration.cjs';
 const CONDITION_ROW =
 	/\[\s*LINUX_BOX,\s*'e2e-linux',\s*'Qualify native runtime prerequisites',\s*NOT_CANCELLED,?\s*\]/;
 const SOURCES = [
-	'apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua',
+	'apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua',
 	repoPaths.rel('ai', 'engine/policy/process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/finite_process_port.lua'),
 	repoPaths.rel('ai', 'engine/policy/process_limits.lua'),
@@ -81,7 +81,7 @@ const LIVE_STEP = 'AI predictions against a real Ollama';
 const OLLAMA_DEFAULTS = repoPaths.rel('ai', 'data/defaults.json');
 
 /**
- * The live step serves, polls and pulls on Ergopti's own Ollama port, read
+ * The live step serves, polls and pulls on the app's own Ollama port, read
  * from its one source: since the Linux client asks only that port, a daemon
  * on the stock one answered nothing and the model list held 0 models.
  * @param {string} run The step's run text.
@@ -425,7 +425,7 @@ function main() {
 		['luajit', 'lua5.4'].map((abi) => [
 			path.join(ROOT, 'apps/ergoptia/src/linux'),
 			'--shared-lua',
-			path.join(ROOT, 'apps/ergoptia/src/_shared'),
+			path.join(ROOT, 'apps/ergoptia/src/common'),
 			'--lua',
 			abi
 		])
@@ -467,7 +467,7 @@ function main() {
 	for (const call of physical) {
 		assert.equal(call.options.cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
 		assert.equal(call.options.env.LUA_CPATH, 'existing-cpath');
-		assert(call.options.env.LUA_PATH.includes('../_shared/?.lua'));
+		assert(call.options.env.LUA_PATH.includes('../common/?.lua'));
 		assert.equal(call.options.timeout, 120000);
 	}
 	for (const index of [0, 4, 6, 10, 12, 5, 11]) {
@@ -584,7 +584,7 @@ function main() {
 			repoPaths.rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
-			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			'tools/test/test-ci-pipeline-wiring.cjs'

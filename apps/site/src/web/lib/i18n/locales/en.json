@@ -200,17 +200,14 @@
 			},
 			"app": {
 				"kind": "The app",
-				"text": "Installs the layout, then adds text expansion, tap-hold keys, autocorrection and local AI.",
 				"link": "Discover {@app}"
 			},
 			"lab": {
 				"kind": "The workshop",
-				"text": "Edit a layout key by key, measure it on real text and export it to each system.",
 				"link": "Open the {@lab}"
 			},
 			"trainer": {
 				"kind": "The trainer",
-				"text": "Learn any layout, installed or not, with drills drawn from real text.",
 				"link": "Practice with {@trainer}"
 			},
 			"kicker": "The project"
@@ -298,32 +295,16 @@
 			"title": "The rest of the toolbox.",
 			"lead": "Each one is a switch in the menu. Leave off what you do not need.",
 			"autocorrect": {
-				"title": "Autocorrection",
-				"text": "Missing accents, ligatures and capitals are fixed as you type. You decide the exceptions.",
 				"link": "See the corrections"
 			},
 			"ai": {
-				"title": "Local AI",
-				"text": "A model on your own machine finishes your sentence. One key accepts it.",
 				"link": "How the local AI works"
 			},
 			"gestures": {
-				"title": "Shortcuts and gestures",
-				"text": "{count} actions to put on a key or a trackpad gesture. Each one says which systems have it.",
 				"link": "All the actions"
 			},
 			"metrics": {
-				"title": "Typing metrics",
-				"text": "Speed, accuracy and tired fingers, on a private dashboard. Off until you turn it on.",
 				"link": "Open the dashboards"
-			},
-			"wrap": {
-				"title": "Wrap a selection",
-				"text": "Select some text and type a parenthesis or a quote: the text goes between the two."
-			},
-			"tools": {
-				"title": "Two small tools",
-				"text": "One makes a second copy of an app, with its own profile. The other encrypts a file with a password."
 			}
 		},
 		"taphold": {
@@ -1169,6 +1150,10 @@
 				"kicker": "Features",
 				"title": "What the app is made of."
 			},
+			"core": {
+				"kicker": "Core",
+				"title": "The engines every system shares."
+			},
 			"services": {
 				"kicker": "Services",
 				"title": "Around the app."
@@ -1392,34 +1377,6 @@
 					"kicker": "What it does",
 					"title": "Your keyboard, on a touch screen.",
 					"items": {
-						"layouts": {
-							"title": "Your layout",
-							"text": "More than {count} layouts to choose from, {@layout} included."
-						},
-						"hotstrings": {
-							"title": "Your abbreviations",
-							"text": "A few letters become a word or a sentence, as on a computer."
-						},
-						"split": {
-							"title": "Split in two",
-							"text": "On a wide screen, such as a foldable phone or a tablet, each hand gets its half of the keyboard."
-						},
-						"shapes": {
-							"title": "Eight shapes",
-							"text": "Eight ways to arrange the keys, to suit your hands."
-						},
-						"themes": {
-							"title": "Themes",
-							"text": "Several looks to choose from."
-						},
-						"copied": {
-							"title": "Copied texts",
-							"text": "What you copied stays at hand, ready to be pasted again."
-						},
-						"dictation": {
-							"title": "Dictation",
-							"text": "Speak instead of typing, with the speech engine of your phone."
-						},
 						"private": {
 							"title": "Private by default",
 							"text": "What you type stays on your phone. {internet} It has no AI."
@@ -2238,25 +2195,25 @@
 				"alt": "The keyboard while a finger draws “merci”: a line goes from the letter m to the letter i, over each letter of the word.",
 				"caption": "“merci” drawn with one finger"
 			},
-			"nine": {
-				"alt": "The keyboard with nine large keys, three or four letters on each. Its bar shows “bonjour”.",
-				"caption": "Nine large keys: the words tell which letter each touch meant."
+			"big": {
+				"alt": "A keyboard of sixteen big keys: a large letter in the middle and, on some, small ones around it. Its bar offers words after “bon”.",
+				"caption": "Big keys for one thumb"
 			},
 			"morse": {
-				"alt": "The Morse keyboard: a key for the dot and a key for the dash. Its bar shows three dots and the letter s.",
-				"caption": "Three dots: the bar reads “s”."
+				"alt": "A keyboard of two big keys, the dot and the dash. Its bar shows “· –”, then the letter a and the next ones.",
+				"caption": "A dot, a dash: the bar shows the letter."
 			},
 			"braille": {
-				"alt": "The braille keyboard: six large keys numbered from 1 to 6. The keys 1 and 2 are pressed.",
+				"alt": "Six big numbered dots, three for each hand. Dots 1 and 2 are pressed.",
 				"caption": "Dots 1 and 2 together: “b”, or the word “bien” in contracted French."
 			},
 			"pen": {
-				"alt": "A large area with the letter e drawn in it. The bar shows the letter read.",
-				"caption": "A letter drawn with a finger"
+				"alt": "A large area in place of the letters, where a finger has just drawn an “m”. The bar offers m, n and a.",
+				"caption": "An “m” drawn with a finger"
 			},
-			"scan": {
-				"alt": "The keyboard for one button. Its first row of keys is lit.",
-				"caption": "Each row lights up in turn: one button chooses it."
+			"button": {
+				"alt": "A keyboard with a whole row lit.",
+				"caption": "The row lights up: one press chooses it."
 			}
 		},
 		"layouts": {
@@ -2270,166 +2227,22 @@
 			"kicker": "Hotstrings",
 			"title": "A few letters, the whole word.",
 			"lead": "The ★ key ends an abbreviation, and the bar shows what it will write before you press it.",
-			"items": {
-				"ready": {
-					"title": "Ready lists",
-					"text": "French accents, abbreviations, brand names and symbols are on from the start. Other lists wait in the settings."
-				},
-				"own": {
-					"title": "Your own",
-					"text": "Add an abbreviation and its text. It opens after Space, or at once if it ends with ★."
-				},
-				"undo": {
-					"title": "One key to undo",
-					"text": "Backspace, right after, gives back what you typed."
-				},
-				"qu": {
-					"title": "“qu” from one key",
-					"text": "A q alone writes “qu” before a vowel, on every layout: “qe” becomes “que”. It is on from the start, and you can turn it off."
-				},
-				"space": {
-					"title": "The space after ★",
-					"text": "“bjr★” writes “bonjour” and the space after it. A comma or a period typed right after takes its place. You can turn this off."
-				},
-				"sum": {
-					"title": "The result of a sum",
-					"text": "Type “12,5 × 4 =” and the bar offers “50”."
-				},
-				"case": {
-					"title": "Capitals changed at once",
-					"text": "Hold Shift with the cursor in a word: it goes from small letters to one capital, then to all capitals. On selected text, a tap is enough."
-				}
-			},
 			"link": "All about hotstrings"
 		},
 		"hands": {
 			"kicker": "Two hands",
 			"title": "On a wide screen, a half for each hand.",
-			"lead": "On an unfolded phone or a tablet, the keyboard splits so that your thumbs reach every letter.",
-			"items": {
-				"center": {
-					"title": "Keys in the middle",
-					"text": "The free space holds arrows, undo and delete. You choose what goes there."
-				},
-				"joined": {
-					"title": "In one piece",
-					"text": "One button of the bar joins the two halves, and splits them again."
-				},
-				"apart": {
-					"title": "Separate settings",
-					"text": "The narrow screen and the wide one each keep their own shape, size and keys."
-				},
-				"one": {
-					"title": "One hand, or a small window",
-					"text": "The keyboard can move to one side, or float over your app. The handle under it moves it, and its corner changes its size."
-				}
-			}
+			"lead": "On an unfolded phone or a tablet, the keyboard splits so that your thumbs reach every letter."
 		},
 		"words": {
 			"kicker": "Corrections",
 			"title": "Your slips, put right.",
-			"lead": "Space ends the word and corrects it, in seven languages. The bar shows the correction before it is made.",
-			"items": {
-				"accents": {
-					"title": "Missing accents",
-					"text": "“Ma regle” becomes “Ma règle”: the words before help to decide."
-				},
-				"glued": {
-					"title": "Words glued or cut",
-					"text": "“jesuis” becomes “je suis”, and “bon jour” becomes “bonjour”."
-				},
-				"next": {
-					"title": "The words before",
-					"text": "The next word can tell what the one before was: “il faut ls prendre” becomes “il faut les prendre”."
-				},
-				"end": {
-					"title": "The end of the sentence",
-					"text": "A period, a comma or another sign helps too: “j’ai manger.” becomes “j’ai mangé.”"
-				},
-				"slips": {
-					"title": "Two slips in a word",
-					"text": "“Derierre” becomes “derrière”: a letter is missing, and the accent too."
-				},
-				"sound": {
-					"title": "Words that sound alike",
-					"text": "In French, the words around tell them apart: “elles on dit” becomes “elles ont dit”."
-				},
-				"back": {
-					"title": "You decide",
-					"text": "Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off."
-				},
-				"underline": {
-					"title": "In your other apps too",
-					"text": "The app is also a spell checker for Android. Once you choose it in the settings of Android, it underlines mistakes, even with another keyboard."
-				},
-				"names": {
-					"title": "Names it knows",
-					"text": "The names of your contacts and of your apps can be offered as you type, and are then never corrected. Both are off until you turn them on."
-				}
-			}
+			"lead": "Space ends the word and corrects it, in seven languages. The bar shows the correction before it is made."
 		},
 		"adjust": {
 			"kicker": "Settings",
 			"title": "Everything can be adjusted.",
-			"lead": "A round button on every settings page shows your keyboard, so you see what each change does.",
-			"items": {
-				"shapes": {
-					"title": "Eight shapes",
-					"text": "From the keyboard of a computer to columns, such as the Corne or the Moonlander."
-				},
-				"keys": {
-					"title": "The bottom row",
-					"text": "Move its keys, change their width, add some, or write a text of your own on one."
-				},
-				"touch": {
-					"title": "Touch",
-					"text": "The time of a long press, the size of the keys and the help for touches that miss."
-				},
-				"drawn": {
-					"title": "A word drawn with one finger",
-					"text": "One finger slides from letter to letter without lifting, and the word is written, spaces included. The bar offers what else it could be, and Backspace right after takes it back whole. This is off until you turn it on. The line your finger draws is only used to find the word: it is never kept nor sent."
-				},
-				"gestures": {
-					"title": "Gestures",
-					"text": "One finger that slides from a letter, or two or three fingers together, can copy, paste, undo, or do what you choose."
-				},
-				"emojis": {
-					"title": "The style of the emojis",
-					"text": "In the keyboard: that of the phone, eight more to download, or a font of your own. Six emojis show each style before you choose it."
-				},
-				"colors": {
-					"title": "Colors",
-					"text": "Ready themes, your own colors, or a picture behind the keys."
-				},
-				"bluetooth": {
-					"title": "A real keyboard too",
-					"text": "A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one."
-				},
-				"computer": {
-					"title": "The keys of a computer",
-					"text": "A row can hold Esc, Tab, Ctrl, Alt and the arrows, for a terminal. It is off until you turn it on."
-				},
-				"aims": {
-					"title": "Your fingers",
-					"text": "After 200 touches, the areas of the keys move to where your fingers land. The drawing stays still."
-				},
-				"bar": {
-					"title": "The top bar",
-					"text": "The button that hides the keyboard stays in its corner, even while words are offered. On recent versions of Android, the keyboard then takes less height. One setting puts this button back under the keys."
-				},
-				"thumbs": {
-					"title": "Letters near the thumbs",
-					"text": "Suggestions and digits can go below the letters, which move up toward your thumbs. This is off until you turn it on."
-				},
-				"flat": {
-					"title": "A phone on its side",
-					"text": "It can have sizes of its own, which leave those of the upright screen as they are. This is off until you turn it on."
-				},
-				"battery": {
-					"title": "A low battery",
-					"text": "The keyboard can then do less: no glow, no moving background, no guessed word. Corrections and abbreviations stay. This is off until you turn it on."
-				}
-			}
+			"lead": "A round button on every settings page shows your keyboard, so you see what each change does."
 		},
 		"privacy": {
 			"kicker": "Privacy",
@@ -2888,6 +2701,7 @@
 			"example": "For example:",
 			"on": "On at the start",
 			"off": "Off until it is turned on",
+			"starts_off": "This is off until it is turned on.",
 			"since": "Since version {version}",
 			"more": "Read more: {page}",
 			"settings": {

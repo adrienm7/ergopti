@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: wrap_selection Action and its wrap_pair Parameter (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/action_parameters/wrap_pair_vectors.json, which
+; Replays common/tests/corpus/action_parameters/wrap_pair_vectors.json, which
 ; the macOS and Linux suites replay too, through GestureValidateActionParameter
 ; and GestureWrapPairFor over the real built-in catalogue, and checks that the
 ; action wraps the selection with the pair stored for its binding.
@@ -119,7 +119,7 @@ _WRCF_ChildSource() {
 	AssertTrue(Body != "")
 	Body := StrReplace(Body, "SetTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)",
 		"_WRF_ObserveRestoreTimer(RestoreCallback, -SEND_INSTANT_PASTE_DELAY_MS)", true, &Timers)
-	AssertEqual(1, Timers, "The real timer registration must delegate unchanged and retain its exact callback for owned teardown")
+	AssertEqual(2, Timers, "The real timer, armed before the paste and restarted after it, must delegate unchanged and retain its exact callback for owned teardown")
 	Masked := _DriverMaskNonCode(&Body)
 	Position := 1, Overlaid := "", Count := 0
 	while RegExMatch(Masked, "\bTextSender_SendBatch(?=[ `t]*\()", &Site, Position) {

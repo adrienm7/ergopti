@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/keylayout_rows.lua
+--- common/layouts/engine/composer/keylayout_rows.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout Number-Row Options (Shared)
@@ -211,7 +211,7 @@ local function descriptor(layout, entry)
 end
 
 --- The macOS key codes of the moved keys for one keycode convention.
---- @param table_data table Decoded _shared/layouts/data/mac_keycodes.json.
+--- @param table_data table Decoded common/layouts/data/mac_keycodes.json.
 --- @param convention string "iso" or "ansi".
 --- @return table|nil codes { digits = { 10 codes }, edges = { 3 codes } }
 --- @return string|nil err

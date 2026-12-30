@@ -61,15 +61,30 @@ final class SettingsFinderTests: XCTestCase {
 		XCTAssertNil(finder.behind(line, settings))
 	}
 
-	/// The search asks of each line it shows what hides it: none may name a setting that is nowhere, which stops the app.
-	func testEveryLineFoundCanBeShown() throws {
+	/// The search says of each line it shows what hides it: a setting that is nowhere stopped the app, or left it unsaid.
+	func testEveryLineFoundSaysWhatHidesIt() throws {
 		let catalog = try catalog()
-		let (settings, finder) = (try Settings(catalog), SettingsFinder(catalog))
+		let settings = try Settings(catalog)
+		let layouts = SettingsFinder.Line(id: Settings.layoutName, page: "layouts", title: "Disposition", name: "Disposition utilisée")
+		let finder = SettingsFinder(catalog, others: [layouts])
 		for page in catalog.pages where page.isHidden != true {
 			for row in page.rows {
-				for line in finder.find(row.label) { _ = finder.behind(line, settings) }
+				for line in finder.find(row.label) where line.id == row.id {
+					XCTAssertEqual(finder.behind(line, settings) == nil, settings.shows(row), row.id)
+				}
 			}
 		}
+	}
+
+	func testWhatStandsOnAPictureLeadsToThePicture() throws {
+		let catalog = try catalog()
+		var settings = try Settings(catalog)
+		let finder = SettingsFinder(catalog)
+		let line = try XCTUnwrap(finder.find("Assombrir le fond").first)
+		XCTAssertEqual(line.id, "veil")
+		XCTAssertEqual(finder.behind(line, settings)?.name, "Image derrière les touches")
+		settings["back"] = .text("image")
+		XCTAssertNil(finder.behind(line, settings))
 	}
 
 	func testLinesOfOtherPagesAreFoundToo() throws {

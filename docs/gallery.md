@@ -53,7 +53,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Your own abbreviations**](../apps/ergoptia/docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
 | [**Abbreviations on the phone**](../apps/ergoptia/docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
 | [**Suggested words**](../apps/ergoptia/docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
-| [**Emojis with their search**](../apps/ergoptia/docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
+| [**Emojis with their search**](../apps/ergoptia/docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**What was copied before**](../apps/ergoptia/docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
 | [**Typos corrected offline**](../apps/ergoptia/docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
 | [**French accents and hyphens**](../apps/ergoptia/docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
@@ -75,7 +75,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 
 <!-- features:end -->
 
-The three drivers share a single source of truth (`apps/ergoptia/src/_shared/`)
+The three drivers share a single source of truth (`apps/ergoptia/src/common/`)
 for hotstrings, the LLM catalogue, locales, menus and webview UIs — so Windows,
 macOS and Linux behave the same by construction.
 

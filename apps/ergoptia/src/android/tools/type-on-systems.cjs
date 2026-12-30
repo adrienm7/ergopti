@@ -219,7 +219,8 @@ function chooseAgain() {
 	// Android forgets the choice of a keyboard while it is still starting the one before
 	sleep(SETTLE_MS);
 	openField();
-	until('The keyboard chosen again', () => {
+	const chosen = 'The keyboard chosen again';
+	until(chosen, () => {
 		const state = shown();
 		if (!state) shell('ime', 'set', SERVICE);
 		return state;
@@ -227,7 +228,7 @@ function chooseAgain() {
 	sleep(SETTLE_MS);
 	// Android 14 once brought the keyboard and took it back at once: the request to show it had crossed the change
 	if (look()) return false;
-	until('The keyboard chosen again, once settled', shown);
+	until(`${chosen}, once settled`, shown);
 	sleep(SETTLE_MS);
 	return true;
 }

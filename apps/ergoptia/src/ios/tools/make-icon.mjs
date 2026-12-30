@@ -12,17 +12,18 @@
  */
 
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import sharp from 'sharp';
 import repoPaths from '#paths';
 
-const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
+const { LOGO } = createRequire(import.meta.url)(repoPaths.abs('tools.lib', 'app-logo.cjs'));
 /** The name project.yml gives Xcode, and the one the app then says it has. */
 export const ICON = 'AppIcon';
 /** The one size Xcode asks for, in pixels. */
-export const ICON_SIZE = 1024;
+export const ICON_SIZE = 1024; // system-api: Xcode's asset catalog
 /** Pixels per inch at which a unit of an SVG is a pixel. */
-const SVG_DENSITY = 72;
+const SVG_DENSITY = 72; // system-api: the density librsvg draws at
 
 /**
  * Writes the catalog that holds the icon.

@@ -95,7 +95,7 @@ M.REFUSAL_LEGACY_CONFLICTS = "legacy_conflicts"
 -- Which manifest features reach Karabiner, from what this generator reads: each
 -- state field M.build_karabiner_json reads, mapped to the features it feeds.
 -- This mapping is the single source of the macOS `karabiner` requirement
--- (_shared/settings/data/features/requirements.toml); test-feature-requirements.cjs
+-- (common/settings/data/features/requirements.toml); test-feature-requirements.cjs
 -- fails when the generator reads a field missing here, when a field here is no
 -- longer read, and when a feature's declared `requires.macos` disagrees.
 -- Selectors: `a.b` one feature, `a.b.*` a section's features, `a.b.**` all
@@ -1226,7 +1226,7 @@ end
 -- The thumb key whose Backspace tap deletes what Windows' BackSpaceLogic
 -- (lalt.ahk 4.10) and the Linux engine's lalt_backspace_chords delete under
 -- the keys held: left Command, the twin of their LAlt (maintainer decision
--- THD-4 of 2026-11-21, _shared/tests/corpus/tap_hold/thumb_backspace_vectors.json).
+-- THD-4 of 2026-11-21, common/tests/corpus/tap_hold/thumb_backspace_vectors.json).
 local THUMB_BACKSPACE_KEY = { id = "left_command", tap = "backspace" }
 
 -- The right-hand key that is their RCtrl, and the tap that makes it the
@@ -4164,7 +4164,7 @@ function M.merge_and_deploy_config(
 end
 
 --- Publishes the complete generated configuration to the file the owned
---- runtime reads (ADR 011). Ergopti is that file's only writer, so there is
+--- runtime reads (ADR 011). The app is that file's only writer, so there is
 --- nothing to merge: no personal rule, no legacy signature and no stock UI
 --- preference exists there, and the generated document is the whole file. The
 --- same validation as the shared merge applies, and bytes already on disk are

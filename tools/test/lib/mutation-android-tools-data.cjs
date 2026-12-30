@@ -34,16 +34,29 @@ const STEPS_DATA = {
 	schema_version: 1,
 	limits: { workflows_max: 2, steps_max: 3, name_bytes: 4 }
 };
+// The times of the statistics and of the workflows are those of the computers.
 const TIMING = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
-/** The wait of a workflow, and the times of the statistics, which are those of the computers. */
 const TIMING_DATA = `[workflows]
 wait_max_ms = 5
+
 [keystats]
 think_pause_ms = 5
 wpm_window_ms = 6
 wpm_min_duration_ms = 7
 wpm_idle_reset_ms = 8
+wpm_chars_per_word = 9
+
+[hotstrings]
+shifted_signs_per_trigger = 10
 `;
+
+/** The two numbers a real tool packs the names of the emojis with: another width would read them wrong. */
+const TUNING = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+);
 
 const SHARED = {
 	shapes: { key_width: 2 },
@@ -56,6 +69,8 @@ const SHARED = {
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
+	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
+	texts: { stats: { empty: 'Rien' } },
 	mail: { most: 1 },
 	chords: { least: 2 },
 	loops: { letters: ['a'] },
@@ -139,6 +154,15 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	plant('tools.lib/language-file-catalog.cjs', LANGUAGE_CATALOG);
 	plant('tools.lib/language-file-contents.cjs', 'module.exports = { contents: () => [] };\n');
 	plant('tools.build/build-language-files.cjs', LANGUAGE_BUILDER);
+	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
+	plant(
+		'tools.lib/published-words.cjs',
+		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(
+			"require('./repo-paths.cjs')",
+			// The sandbox keeps the dictionary package where the features are.
+			`{ abs: (anchor, ...parts) => require('../fake-paths.cjs').abs(...(anchor === 'dictionary.package' ? [${JSON.stringify(repoPaths.rel('dictionary.package'))}] : [anchor]), ...parts) }`
+		)
+	);
 }
 
 module.exports = { plantSharedData, TOUCH };

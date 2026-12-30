@@ -54,7 +54,7 @@ const output = render(data, identifiers);
 assert.equal(identifiers.hosts.github, 'github.com');
 assert.ok(
 	output[SHELL_OUTPUT].includes(
-		'\n. "$(dirname "${BASH_SOURCE[0]}")/../../../_shared/core/text/data/identifiers.sh" || return 78\n'
+		'\n. "$(dirname "${BASH_SOURCE[0]}")/../../../common/core/text/data/identifiers.sh" || return 78\n'
 	),
 	'the projection sources the shared host before it names a download'
 );
@@ -82,7 +82,7 @@ assert.ok(
 assert.deepEqual(JSON.parse(output[METADATA_OUTPUT]), data.downloads);
 assert.equal(
 	LUA_LOCATOR_OUTPUT,
-	'apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_python_locator.lua'
+	'apps/ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua'
 );
 assert.match(
 	output[LUA_LOCATOR_OUTPUT],
@@ -194,7 +194,7 @@ for (const prefix of nativePrefixes) {
 		for (const relative of [
 			SOURCE,
 			IDENTIFIERS,
-			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh',
+			'apps/ergoptia/src/common/core/text/data/identifiers.sh',
 			'apps/ergoptia/src/macos/ai/engine/uv-release.sh'
 		]) {
 			const target = path.join(temporary, relative);
@@ -293,7 +293,7 @@ for (const prefix of nativePrefixes) {
 		// Without the shared identifiers the selection stops instead of naming a hostless URL.
 		const shellIdentifiers = path.join(
 			temporary,
-			'apps/ergoptia/src/_shared/core/text/data/identifiers.sh'
+			'apps/ergoptia/src/common/core/text/data/identifiers.sh'
 		);
 		const identifierBytes = fs.readFileSync(shellIdentifiers);
 		fs.unlinkSync(shellIdentifiers);

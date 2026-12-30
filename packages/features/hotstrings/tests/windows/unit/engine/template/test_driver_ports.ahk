@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -97,25 +99,31 @@ _TDP_BurstIsHiddenThenShown() {
 	_TDP_WithSends(Body)
 	Body(Sent) {
 		global _PrefixWatcherSuppressed, _LSC_LEN
-		Owners := Keystats.synth_owners.Length
-		_LSCResetFrom(["a", "b"])
-		AssertTrue(_HsTplSendKeys(true, "{Backspace 2}Hello") == true, "the burst went out")
-		AssertEqual(1, Sent.Length, "in one piece")
-		AssertEqual("{Backspace 2}Hello", Sent[1])
-		AssertEqual(0, _LSC_LEN, "the letters typed before it are forgotten")
-		AssertEqual(1, _PrefixWatcherSuppressed, "the suggestions do not read it")
-		AssertEqual(Owners + 1, Keystats.synth_owners.Length, "the statistics know the driver typed it")
-		Owner := Keystats.synth_owners[Keystats.synth_owners.Length]
-		AssertEqual("hotstring", Owner["source"])
-		AssertTrue(Owner["private"], "and never write a value it read")
-		AssertTrue(_HsTplSendKeys(false, "x"))
-		Plain := Keystats.synth_owners[Keystats.synth_owners.Length]
-		AssertFalse(Plain["private"], "a plain text is no secret")
+		Owner := 0, Plain := 0
+		; What hides the burst is given back by timers: these checks come before them.
+		TestTimersHeld(SendBoth)
 		Sleep(HSE_SUPPRESS_RELEASE_DELAY_MS + 60)
 		AssertEqual(0, _PrefixWatcherSuppressed, "the suggestions read again once the keys are out")
 		; Its own two are looked for: one of an earlier test may expire meanwhile.
 		for Left in Keystats.synth_owners
 			AssertTrue(Left != Owner && Left != Plain, "and so do the statistics")
+
+		SendBoth() {
+			Owners := Keystats.synth_owners.Length
+			_LSCResetFrom(["a", "b"])
+			AssertTrue(_HsTplSendKeys(true, "{Backspace 2}Hello") == true, "the burst went out")
+			AssertEqual(1, Sent.Length, "in one piece")
+			AssertEqual("{Backspace 2}Hello", Sent[1])
+			AssertEqual(0, _LSC_LEN, "the letters typed before it are forgotten")
+			AssertEqual(1, _PrefixWatcherSuppressed, "the suggestions do not read it")
+			AssertEqual(Owners + 1, Keystats.synth_owners.Length, "the statistics know the driver typed it")
+			Owner := Keystats.synth_owners[Keystats.synth_owners.Length]
+			AssertEqual("hotstring", Owner["source"])
+			AssertTrue(Owner["private"], "and never write a value it read")
+			AssertTrue(_HsTplSendKeys(false, "x"))
+			Plain := Keystats.synth_owners[Keystats.synth_owners.Length]
+			AssertFalse(Plain["private"], "a plain text is no secret")
+		}
 	}
 }
 Test("template ports: a burst is hidden from the suggestions and the statistics (template-driver-ports)",
@@ -185,9 +193,9 @@ _TDP_SinkReachesTheDesktop() {
 			global _HsTplGeneration
 			Capture := _HsTplCapture()
 			Sink := HsTplDefaultPorts()["sink"].Call(true, Capture, _HsTplGeneration)
-			AssertTrue(Sink["burst"].Call("typed") == true)
-			AssertEqual("typed", Sent[1], "a burst is typed")
-			AssertTrue(Keystats.synth_owners[Keystats.synth_owners.Length]["private"], "as private as the run")
+			TestTimersHeld(() => (AssertTrue(Sink["burst"].Call("typed") == true),
+				AssertEqual("typed", Sent[1], "a burst is typed"),
+				AssertTrue(Keystats.synth_owners[Keystats.synth_owners.Length]["private"], "as private as the run")))
 			Sink["notify"].Call("a note")
 			AssertEqual("a note", Notices[1][1], "a notice is shown")
 			AssertTrue(Sink["open"].Call("https://example.org") == true)
@@ -199,8 +207,8 @@ _TDP_SinkReachesTheDesktop() {
 			finally _HsTplGeneration -= 1
 			AssertEqual(HsTplChordKeys("ctrl+a"), Sink["chord"].Call("ctrl+a"), "a chord is pressed as keys")
 			Rang := 0
-			Sink["after"].Call(0, () => Rang += 1)
-			AssertEqual(0, Rang, "a wait leaves the thread first")
+			TestTimersHeld(() => (Sink["after"].Call(0, () => Rang += 1),
+				AssertEqual(0, Rang, "a wait leaves the thread first")))
 			TestTimerTurn()
 			AssertEqual(1, Rang, "then goes on, once")
 			Beeped := Sink["beep"].Call()
@@ -256,8 +264,7 @@ _TDP_Clocks() {
 	loop 200
 		Drawn[Ports["random"].Call(2, 4)] := true
 	AssertEqual(3, Drawn.Count, "every number of a range, both ends included")
-	Cancel := Ports["arm"].Call(() => Drawn["fired"] := true, 0)
-	Cancel.Call()
+	TestTimersHeld(() => Ports["arm"].Call(() => Drawn["fired"] := true, 0).Call())
 	TestTimerTurn()
 	AssertFalse(Drawn.Has("fired"), "a canceled wait never fires")
 }
@@ -269,9 +276,9 @@ _TDP_HeldKeyAndNotice() {
 		_TDP_WithSends(Body)
 		Body(Sent) {
 			Ports := HsTplDefaultPorts()
-			Ports["retype"].Call("`n")
-			AssertEqual(HsTplLiteralKeys("`n"), Sent[1], "the key held back by a refusal is typed")
-			AssertFalse(Keystats.synth_owners[Keystats.synth_owners.Length]["private"], "it is no secret")
+			TestTimersHeld(() => (Ports["retype"].Call("`n"),
+				AssertEqual(HsTplLiteralKeys("`n"), Sent[1], "the key held back by a refusal is typed"),
+				AssertFalse(Keystats.synth_owners[Keystats.synth_owners.Length]["private"], "it is no secret")))
 			Ports["notice"].Call("why")
 			AssertEqual("why", Notices[1][1], "the reason is shown")
 			AssertTrue((Notices[1][2] & 3) == 2, "as a warning")

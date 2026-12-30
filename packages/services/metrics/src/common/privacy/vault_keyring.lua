@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_keyring.lua
+--- common/metrics/engine/privacy/vault_keyring.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Keyring (Shared)

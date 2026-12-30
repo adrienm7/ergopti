@@ -36,7 +36,7 @@ local KEY, LEAF = ConfigKeys.KEY, ConfigKeys.LEAF
 local LOG = "ai.engine.settings.settings"
 
 -- What each setting accepts: its declaration in the shared value schema
--- (_shared/settings/data/value_schema), the one source the menu, a hand-edited
+-- (common/settings/data/value_schema), the one source the menu, a hand-edited
 -- config and the other drivers are judged against.
 --
 -- Temperature above 1.3 stops being creativity and becomes noise; the shared

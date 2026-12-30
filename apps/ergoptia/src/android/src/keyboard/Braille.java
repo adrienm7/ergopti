@@ -213,7 +213,7 @@ final class Braille extends Way {
 		} else if (!cells.isEmpty()) {
 			// The word stands in the text, unless these cells have none.
 			if (words.read(cells) == null) for (String c : cells) l.add(points(c));
-		} else if (!half.isEmpty()) l.add("Signe : " + points(half) + "…");
+		} else if (!half.isEmpty()) l.add(Shared.Texts.BRAILLE_PENDING.replace("{dots}", points(half)));
 		else if (number) l.add("Chiffres");
 		else if (capital) l.add(capitals ? "Capitales" : "Majuscule");
 		return l;

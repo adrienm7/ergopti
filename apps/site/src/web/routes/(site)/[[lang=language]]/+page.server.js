@@ -1,6 +1,7 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/+page.server.js
 
 import { figures } from '../../../content/data/catalog/app_figures.json';
+import { home as SHOWN } from '../../../content/data/catalog/shown_features.json';
 import {
 	betterOn,
 	board,
@@ -11,6 +12,7 @@ import {
 	ranking
 } from '#lib/server/data.server.js';
 import { mainDownload } from '#lib/server/downloads.server.js';
+import { shownFeatures } from '#lib/server/features.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { card } from '#lib/server/learn.server.js';
@@ -47,6 +49,14 @@ export function load({ params }) {
 		version: layoutVersion,
 		main: mainDownload(params.lang),
 		homeRow: homeRow(),
+		tools: Object.fromEntries(
+			Object.entries(SHOWN).map(([tool, ids]) => [
+				tool,
+				shownFeatures(ids, 'windows', params.lang)
+					.map(({ summary }) => summary)
+					.join(' ')
+			])
+		),
 		expansion: hotstring(list('app.expansion.shown')[0]),
 		french: ranking(FRENCH, RANKED, params.lang),
 		sfb: betterOn(FRENCH, 'sfb', RANKED),

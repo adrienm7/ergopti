@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/whole_budget.ahk
+
 
 
 
@@ -161,6 +163,7 @@ _OllamaWarmupPendingRetryCase(Mode) {
 	Requests := []
 	ConstructorReentered := false
 	RetryCallback := (*) => 0
+	Unspent := 0
 	try {
 		_LLM_Ollama_WarmupHttp := 0
 		_LLM_Ollama_WarmupRetryFn := RetryCallback
@@ -177,6 +180,7 @@ _OllamaWarmupPendingRetryCase(Mode) {
 		if Mode == "deadline" {
 			LLM_OLLAMA_WARMUP_TIMEOUT := 60
 			_LLM_OLLAMA_WARMUP_POLL_MS := 10
+			Unspent := TestWholeBudget()
 			LoggerInfo.DefineProp("Call", {Call: ObserveLog})
 		}
 		CurlAsyncRequest.DefineProp("Call", {Call: Construct})
@@ -243,6 +247,7 @@ _OllamaWarmupPendingRetryCase(Mode) {
 				AssertEqual(0, OriginalRequest.AbortCalls)
 				Sleep(10)
 			}
+			Unspent.Release()
 			while TimeoutCallbacks == 0 && A_TickCount - OriginalStart < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertEqual(1, TimeoutCallbacks, "the original real poll must reach its unchanged absolute timeout")
@@ -289,6 +294,8 @@ _OllamaWarmupPendingRetryCase(Mode) {
 		AssertEqual(LLM_OLLAMA_WARMUP_TIMEOUT, OriginalRequest.DeadlineTimeout)
 	} finally {
 		PollsDrained := false
+		if IsObject(Unspent)
+			Unspent.Release()
 		try {
 			if IsSet(_LLM_Ollama_WarmupRetryFn) && IsObject(_LLM_Ollama_WarmupRetryFn)
 				SetTimer(_LLM_Ollama_WarmupRetryFn, 0)

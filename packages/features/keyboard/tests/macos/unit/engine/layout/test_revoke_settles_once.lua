@@ -6,7 +6,7 @@
 --- When both halves of a revocation (onboarding stop and lease stop) answer
 --- inside the call itself, the join already settles the public callback. The
 --- trailing join after the lease request must not settle it a second time: the
---- 2026-10-27 field session logged « Duplicate Ergopti Karabiner revocation
+--- 2026-10-27 field session logged « Duplicate app Karabiner revocation
 --- completion ignored » on every reload for this ordinary synchronous path.
 --- ==============================================================================
 

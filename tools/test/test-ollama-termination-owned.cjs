@@ -12,7 +12,7 @@
  * ROOT CAUSE ENCODED:
  * The macOS launch path ran `pkill -f '[o]llama serve'` before every start
  * (item 120, formerly 46/47/48). That killed any `ollama serve` on the Mac,
- * including one the user started outside Ergopti. a8d2b45196 replaced it with
+ * including one the user started outside the app. a8d2b45196 replaced it with
  * the owned foreground daemon but added no guard, so the broad kill could come
  * back in any driver without a failing test.
  *
@@ -22,7 +22,7 @@
  * 2. Forms caught: pkill, killall and pgrep with an Ollama pattern (including
  *    the `[o]llama` self-match trick), taskkill /IM, Stop-Process -Name,
  *    ProcessClose on a name, and an lsof listener sweep on the default Ollama
- *    port read from _shared/ai/data/defaults.json.
+ *    port read from common/ai/data/defaults.json.
  * 3. Mutation control: the detector flags the historical macOS line and each
  *    other form, and accepts a PID kill, the MLX sweep and a comment.
  * ==============================================================================
@@ -36,11 +36,11 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PRODUCT = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const SCOPES = ['macos', 'linux', 'windows', '_shared'];
+const SCOPES = ['macos', 'linux', 'windows', 'common'];
 const EXTENSIONS = new Set(['.lua', '.sh', '.py', '.ahk', '.ps1', '.swift']);
 const SKIPPED_DIRECTORIES = new Set(['tests', 'node_modules', '.git']);
 const OLLAMA_PORT = JSON.parse(
-	fs.readFileSync(path.join(PRODUCT, '_shared', 'ai', 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(path.join(PRODUCT, 'common', 'ai', 'data', 'defaults.json'), 'utf8')
 ).llm_ollama_port;
 // `[o]llama` keeps pgrep/pkill from matching their own command line.
 const NAME = String.raw`\[?o\]?llama`;

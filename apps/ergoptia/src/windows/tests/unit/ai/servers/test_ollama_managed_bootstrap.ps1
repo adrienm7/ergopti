@@ -11,7 +11,7 @@ $fixture = [IO.Path]::GetFullPath([IO.Path]::Combine($PSScriptRoot, '..\..\..\fi
 $receipt = ([IO.File]::ReadAllText([IO.Path]::Combine($fixture, 'receipts.json')) | ConvertFrom-Json).portable
 $ticket = [Guid]::NewGuid().ToString('N')
 $runtime = [Guid]::NewGuid().ToString('N')
-# The evidence folder stands for the Ergopti root, a direct LocalApplicationData
+# The evidence folder stands for the app's root, a direct LocalApplicationData
 # child; Open-OllamaManagedRoot admits only the managed folder one level below it.
 $evidencePath = [IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'), 'ergopti-bootstrap-test-' + $ticket)
 $rootPath = [IO.Path]::Combine($evidencePath, 'ollama')

@@ -7,7 +7,7 @@
  * The keycode -> finger/hand/home map used by the typing-heatmap dashboard used
  * to be a hand-copied literal `KEYCODE_DATA` array in state.js, with no
  * mechanism catching drift against the canonical
- * `_shared/layouts/data/keycodes/azerty.json`.
+ * `common/layouts/data/keycodes/azerty.json`.
  *
  * This test pins the fix:
  *   1. The generated `_generated/keycode_data.js` carries the exact
@@ -16,6 +16,9 @@
  *      rely on the generated global.
  *   3. index.html loads the generated script before state.js, so the global
  *      exists by the time state.js's top-level code runs.
+ *   4. The three drivers give one finger to the same keys: Windows by scan
+ *      code (generated), macOS by the keycodes of CONTENT_KCS, Linux by the
+ *      character its evdev key writes.
  * ==============================================================================
  */
 
@@ -23,11 +26,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { characterKeyFingers } = require('../lib/layouts/character-key-fingers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const AZERTY_JSON = path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/data/keycodes/azerty.json');
+const AZERTY_JSON = path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/keycodes/azerty.json');
 const GENERATED_JS = repoPaths.abs('lab.ui', 'metrics_typing/_generated/keycode_data.js');
 const STATE_JS = repoPaths.abs('lab.ui', 'metrics_typing/state.js');
 const INDEX_HTML = repoPaths.abs('lab.ui', 'metrics_typing/index.html');
@@ -117,6 +122,49 @@ test(
 		genIdx !== -1 && stateIdx !== -1 && genIdx < stateIdx,
 		`generated script index=${genIdx}, state.js index=${stateIdx}`
 	);
+}
+
+// --- The three drivers count the same keys, with the same fingers ---
+{
+	const keycodes = path.dirname(AZERTY_JSON);
+	const readTable = (name) => JSON.parse(fs.readFileSync(path.join(keycodes, name), 'utf8'));
+	const keys = characterKeyFingers(azerty, readTable('physical_keys.json'));
+	test('the registry names every character key of an ISO board', keys.length === 48);
+
+	const codegen = spawnSync(
+		process.execPath,
+		[repoPaths.abs('tools.codegen', 'metrics/codegen-finger-map.cjs'), '--check'],
+		{ encoding: 'utf8' }
+	);
+	test('the Windows finger map matches azerty.json', codegen.status === 0, codegen.stderr);
+
+	const helpers = fs.readFileSync(
+		repoPaths.abs('metrics', 'src', 'common', 'aggregator', 'helpers.lua'),
+		'utf8'
+	);
+	const counted = /M\.CONTENT_KCS = \{([^}]*)\}/.exec(helpers)?.[1].match(/\d+/g) ?? [];
+	const sorted = (list) => [...list].sort((left, right) => left - right).join(' ');
+	test(
+		'macOS counts the same keys as Windows',
+		sorted(counted.map(Number)) === sorted(keys.map((key) => key.kc)),
+		`macOS counts ${sorted(counted.map(Number))}`
+	);
+
+	// Linux resolves a character to its evdev key, then that key's QWERTY name
+	// to the finger table: a renamed key would lose its finger without a word.
+	const { unshifted } = readTable('evdev.json').layouts.qwerty;
+	const byName = new Map(azerty.keys.map((entry) => [entry.qwerty, entry.finger]));
+	for (const { code, record, finger } of keys) {
+		const name = unshifted[record.evdev];
+		// The hook reads no character from three keys: Backquote, Backslash and
+		// IntlBackslash.
+		if (name === undefined) continue;
+		test(
+			`Linux gives ${code} the same finger`,
+			byName.get(name) === finger,
+			`${name}: ${byName.get(name)}, expected ${finger}`
+		);
+	}
 }
 
 report();

@@ -10,10 +10,10 @@ import java.nio.charset.StandardCharsets;
 final class EmojiNames {
 
 	/** The places of an emoji: one for each language of its names, then its keywords. */
-	private static final int SLOTS = 8;
+	private static final int SLOTS = Shared.Tuning.EMOJI_NAMES_SLOTS;
 	/** The keywords, among the slots of an emoji that found() gives as bits. */
 	static final int KEYWORDS = 1 << (SLOTS - 1);
-	private static final int MORE = 1 << 7,
+	private static final int MORE = 1 << Shared.Tuning.EMOJI_NAMES_BITS,
 		LOW = 0xff;
 
 	private final int emojis, words;
@@ -68,7 +68,7 @@ final class EmojiNames {
 	/** A number in seven bits to a byte, the lowest first. */
 	private static int small(ByteBuffer in) {
 		int r = 0;
-		for (int shift = 0; ; shift += 7) {
+		for (int shift = 0; ; shift += Shared.Tuning.EMOJI_NAMES_BITS) {
 			int b = in.get();
 			r |= (b & (MORE - 1)) << shift;
 			if ((b & MORE) == 0) return r;

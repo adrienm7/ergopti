@@ -372,12 +372,12 @@ function validateWorkflow(workflow) {
 	assert.equal(caller.uses, './.github/workflows/ci-release.yml');
 	assert.deepEqual(caller.needs, ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(caller.if, 'always() && !cancelled()');
-	assert.deepEqual(caller.with, { os_lanes: selection, lane_results: '${{ toJSON(needs) }}' });
+	assert.equal(caller.with.os_lanes, selection);
+	assert.equal(caller.with.lane_results, '${{ toJSON(needs) }}');
 	assert.deepEqual(Object.keys(releaseJobs), [...RELEASE_NEEDS, 'release']);
-	assert.deepEqual(Object.keys(workflow.release.on.workflow_call.inputs), [
-		'os_lanes',
-		'lane_results'
-	]);
+	const received = Object.keys(workflow.release.on.workflow_call.inputs);
+	assert.deepEqual(received, ['os_lanes', 'scope', 'lane_results']);
+	assert.deepEqual(Object.keys(caller.with), received);
 	const preflight = releaseJobs['publication-plan'];
 	assert.equal(preflight.needs, undefined);
 	assert.equal(preflight.if, undefined);
@@ -391,6 +391,7 @@ function validateWorkflow(workflow) {
 	assert.equal(receiveStep.id, 'plan');
 	assert.equal(receiveStep.env.CI_JOB_RESULTS, '${{ inputs.lane_results }}');
 	assert.equal(receiveStep.env.CI_OS_SELECTION, '${{ inputs.os_lanes }}');
+	assert.equal(receiveStep.env.CI_SCOPE, '${{ inputs.scope }}');
 	assert.equal(
 		receiveStep.run,
 		'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json'

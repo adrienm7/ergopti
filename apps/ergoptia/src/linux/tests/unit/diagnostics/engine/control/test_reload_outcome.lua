@@ -17,7 +17,7 @@ local Policy = require("diagnostics.engine.control_driver_control")
 local DriverControl = require("core.lifecycle.engine.driver_control")
 local Outcome = require("core.lifecycle.engine.reload.outcome")
 
-local shared = helpers.driver_root() .. "/../_shared"
+local shared = helpers.driver_root() .. "/../common"
 
 local function read(path)
 	local file = assert(io.open(path, "rb"))

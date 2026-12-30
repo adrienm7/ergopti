@@ -436,12 +436,12 @@ async function luaVerdicts() {
 {
 	const current = {
 		zz_app: 'zz_new/app',
-		'zz_app.shared': 'zz_new/app/_shared',
+		'zz_app.shared': 'zz_new/app/common',
 		zz_tools: 'zz_tools'
 	};
 	const base = {
 		zz_app: 'zz_old/app_plus',
-		'zz_app.shared': 'zz_old/app_plus/_shared',
+		'zz_app.shared': 'zz_old/app_plus/common',
 		zz_tools: 'zz_tools'
 	};
 	assert.equal(
@@ -451,11 +451,11 @@ async function luaVerdicts() {
 	assert.equal(basePath('zz_new/app', current, base), 'zz_old/app_plus');
 	assert.equal(
 		basePath(
-			'zz_new/app/_shared/tests/x.lua',
+			'zz_new/app/common/tests/x.lua',
 			{ ...current, 'zz_app.shared': 'zz_new/app/common' },
 			base
 		),
-		'zz_old/app_plus/_shared/tests/x.lua',
+		'zz_old/app_plus/common/tests/x.lua',
 		'a file outside a renamed anchor follows its root'
 	);
 	assert.equal(basePath('zz_tools/test/x.cjs', current, base), 'zz_tools/test/x.cjs');
@@ -481,7 +481,7 @@ async function luaVerdicts() {
 		assert.deepEqual(
 			baseLuaPaths((file) => basePath(file, ids, inBase), driver),
 			{
-				selector: 'zz_old/_shared/tests/lua/core/runner_files.lua',
+				selector: 'zz_old/common/tests/lua/core/runner_files.lua',
 				driverRoot: `zz_old/${driver}`
 			}
 		);

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/media/store.lua
+--- common/metrics/engine/media/store.lua
 
 --- Shared SQL planning and projection for the closed semantic media namespace.
 --- Native ports own transactions and truthful write/read acknowledgement. This

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Auto-Click Template Matcher (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher the
+; Port of common/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher the
 ; macOS and Linux drivers share for the anti-sleep auto-clicker (Ctrl+M,
 ; sg_actions.activity_simulation): a library button image is searched for in a
 ; grayscale capture of the foreground window.
@@ -24,7 +24,7 @@
 ; 4. An image is an object { Width, Height, Pixels }, Pixels a row-major Array
 ;    of gray integers 0 to 255, index 1 at the top-left corner.
 ;
-; Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json,
+; Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json,
 ; which tests/unit/shortcuts/engine/test_auto_click_matcher.ahk replays.
 ; ==============================================================================
 
@@ -374,7 +374,7 @@ _AutoClickPhaseVariants(Image, Levels, MinW, MinH) {
 
 ; Finds the best match of one template in an image, across scales.
 ; @param Options {Map} threshold, scales, display_scales, coarse_min_px, coarse_margin and
-;   coarse_candidates, as in _shared/shortcuts/data/auto_click_defaults.json, and
+;   coarse_candidates, as in common/shortcuts/data/auto_click_defaults.json, and
 ;   optionally capture_scale and display_scale: a template captured at one known
 ;   display scale is tried at the exact ratio only, else at each fixed scale.
 ; @param Reason {VarRef} Set to "template_uniform" when the template cannot match.
@@ -393,6 +393,9 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 	Reason := ""
 	Cache := { Variants: Map(), Sum: "", Sq: "" }
 	Best := "", Uniform := false
+	; A scale the coarse pass cannot see only condemns the template when no
+	; other scale could be searched.
+	Blind := false, Searched := false
 	Known := Options.Has("display_scales") ? Options["display_scales"] : ""
 	Attempts := []
 	if Options.Has("capture_scale") && Options.Has("display_scale") && IsObject(Known) {
@@ -420,20 +423,26 @@ AutoClickFind(Image, Template, Options, &Reason := "") {
 			Uniform := true
 			continue
 		}
-		Match := AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache)
+		Match := AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache, &Unseen)
+		if Unseen
+			Blind := true
+		else
+			Searched := true
 		if IsObject(Match) && (!IsObject(Best) || Match.Score > Best.Score) {
 			Match.Scale := Factor
 			Best := Match
 		}
 	}
-	if !IsObject(Best) && Uniform
+	if !IsObject(Best) && (Uniform || (Blind && !Searched))
 		Reason := "template_uniform"
 	return Best
 }
 
 ; Coarse-to-fine search of one prepared template at its own size.
+; @param Unseen {VarRef} Set to true when the coarse pass sees a uniform template.
 ; @returns {Object|String} The match or "".
-AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache) {
+AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache, &Unseen := false) {
+	Unseen := false
 	Tpl := Prepared.Image
 	Tw := Tpl.Width, Th := Tpl.Height
 	Levels := 0, Factor := 1, Small := Tpl
@@ -447,8 +456,10 @@ AutoClickFindAtScale(Image, Prepared, Threshold, Options, Cache) {
 		Candidates.Push({ X0: 0, Y0: 0, X1: MaxX, Y1: MaxY })
 	} else {
 		CoarsePrepared := _AutoClickPrepare(Small)
-		if !IsObject(CoarsePrepared)
+		if !IsObject(CoarsePrepared) {
+			Unseen := true
 			return ""
+		}
 		Key := Levels . ":" . Small.Width . ":" . Small.Height
 		if !Cache.Variants.Has(Key)
 			Cache.Variants[Key] := _AutoClickPhaseVariants(Image, Levels, Small.Width, Small.Height)

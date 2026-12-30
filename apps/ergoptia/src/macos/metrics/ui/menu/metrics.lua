@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Manifest-Driven: Structure (order, separators, sections) is read from
----    ``_shared/menu/data/menu_manifest.json`` via ``infra/manifest_menu``.
+---    ``common/menu/data/menu_manifest.json`` via ``infra/manifest_menu``.
 ---    Native getters and commands supply state and effects; only the app
 ---    exclusion count needs a computed provider label.
 --- 2. Orchestration: Bridges the isolated UI components (menubar, widget) and
@@ -685,7 +685,7 @@ function M.build(ctx)
 		return ctx.apply_preference_scope("metrics", "recommended")
 	end
 	-- This driver's ports; the command ids they answer are wired once, in
-	-- _shared/metrics/engine/view/menu_commands.lua.
+	-- common/metrics/engine/view/menu_commands.lua.
 	local wpm_widget_port = {
 		toggle = cmd_wpm_widget,
 		toggle_colors = cmd_widget_colors,

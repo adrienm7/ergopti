@@ -3,8 +3,8 @@
 <script>
 	import AppPages from '#lib/components/site/AppPages.svelte';
 	import Community from '#lib/components/site/Community.svelte';
+	import FeatureIdeas from '#lib/components/site/FeatureIdeas.svelte';
 	import FileSteps from '#lib/components/site/FileSteps.svelte';
-	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
 	import Pledge from '#lib/components/site/Pledge.svelte';
@@ -16,13 +16,6 @@
 	const { t, list, link } = pageTranslator();
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
-	const HOTSTRINGS = ['ready', 'qu', 'own', 'space', 'undo', 'sum', 'case'];
-	const HANDS = ['center', 'joined', 'apart', 'one'];
-	const WORDS = ['accents', 'glued', 'next', 'end', 'slips', 'sound', 'names', 'underline', 'back'];
-	const ADJUST = [
-		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
-		...['touch', 'aims', 'drawn', 'gestures', 'emojis', 'colors', 'flat', 'battery', 'bluetooth']
-	];
 	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'images', 'touches', 'names', 'stats'];
 	const LISTS = ['file', 'site', 'off'];
 	const GIFS = ['words', 'memes', 'site'];
@@ -70,7 +63,7 @@
 	title={t('phone.hotstrings.title')}
 	lead={t('phone.hotstrings.lead')}
 >
-	<Ideas path="phone.hotstrings.items" ids={HOTSTRINGS} pairs />
+	<FeatureIdeas features={data.features.hotstrings} full />
 	<PhonePictures pictures={show('sum')} />
 	<p class="next-page">
 		<a class="more" {...link(ROUTES.expansion)}>{t('phone.hotstrings.link')}</a>
@@ -85,7 +78,7 @@
 	lead={t('phone.hands.lead')}
 >
 	<PhonePictures pictures={show('hands')} wide />
-	<Ideas path="phone.hands.items" ids={HANDS} pairs />
+	<FeatureIdeas features={data.features.hands} full />
 	<PhonePictures pictures={show('side', 'floating')} />
 </Section>
 
@@ -96,7 +89,7 @@
 	lead={t('phone.words.lead')}
 >
 	<PhonePictures pictures={show('accents', 'glued')} />
-	<Ideas path="phone.words.items" ids={WORDS} pairs />
+	<FeatureIdeas features={data.features.words} full />
 </Section>
 
 <Section
@@ -107,7 +100,7 @@
 	lead={t('phone.adjust.lead')}
 >
 	<PhonePictures pictures={show('themes', 'list')} />
-	<Ideas path="phone.adjust.items" ids={ADJUST} pairs />
+	<FeatureIdeas features={data.features.adjust} full />
 	<PhonePictures pictures={show('thumbs', 'drawn', 'computer', 'physical')} />
 </Section>
 

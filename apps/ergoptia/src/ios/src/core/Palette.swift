@@ -89,9 +89,9 @@ public struct Tone: Equatable, Decodable, Sendable {
 		return (sixth * 60 + 360).truncatingRemainder(dividingBy: 360)
 	}
 
-	private static let steps = 25
+	private static let steps = Tuning.Palette.steps
 	/// Under this saturation a color is a gray, which must not take a hue.
-	private static let gray = 0.1
+	private static let gray = Tuning.Palette.gray
 
 	/// A darker shade stays vivid, where black alone would turn orange into brown.
 	private func shaded(toward end: Tone, _ share: Double) -> Tone {
@@ -183,15 +183,15 @@ public struct Palette: Sendable {
 	}
 
 	/// Contrast of WCAG AAA for text, and what a small sign or a shape needs.
-	public static let textContrast = 7.0
-	public static let signContrast = 4.5
+	public static let textContrast = Double(Tuning.Palette.textContrast)
+	public static let signContrast = Tuning.Palette.signContrast
 	/// What a line needs to be seen by itself.
-	public static let edgeContrast = 3.0
-	private static let deepContrast = 5.5
+	public static let edgeContrast = Double(Tuning.Palette.edgeContrast)
+	private static let deepContrast = Tuning.Palette.deepContrast
 	/// The background and the keys of the user's own colors until they are chosen, and how far the other keys go to the first.
 	static let ownBack = Tone(hex: "0d3338")!
 	static let ownKey = Tone(hex: "1f4d53")!
-	private static let ownSpecial = 0.45
+	private static let ownSpecial = Tuning.Palette.ownSpecial
 	static let usualAccent = Tone(hex: "6cb6ff")!
 	static let neutral = Tone(hex: "14171a")!
 	/// The themes of one hue: that of the keys, then that of the accent, in degrees.
@@ -200,33 +200,33 @@ public struct Palette: Sendable {
 		.green: (150, 150)
 	]
 	/// How dark the keys that write nothing are, on a dark background and on a light one.
-	private static let belowDark = 0.55
-	private static let belowLight = 0.16
+	private static let belowDark = Tuning.Palette.belowDark
+	private static let belowLight = Tuning.Palette.belowLight
 	/// How far the keys that write nothing go towards the letters, at their lightest.
-	private static let lightest = 0.35
+	private static let lightest = Tuning.Palette.lightest
 	static let gold = Tone(hex: "ffd166")!
 	/// The saturation and the brightness of each shade of Enter.
 	private static let enterShades: [Enter: (saturation: Double, value: Double)] = [
 		.deep: (0.82, 0.5), .soft: (0.5, 0.72), .lighter: (0.5, 0.48), .pale: (0.12, 0.93), .neon: (0.8, 0.88)
 	]
 	/// On a light theme Enter is darker, to stand out as much.
-	private static let enterByDay = 0.66
+	private static let enterByDay = Tuning.Palette.enterByDay
 	/// The shadow under a key in relief.
-	private static let shadowDark = 0.55
-	private static let shadowLight = 0.28
+	private static let shadowDark = Tuning.Palette.shadowDark
+	private static let shadowLight = Tuning.Palette.shadowLight
 	/// The two ends of the glow of the star, and how much of it the star itself takes.
 	private static let glowFrom = Tone(hex: "3f9bff")!
 	private static let glowTo = Tone(hex: "ff3c50")!
-	private static let glowInk = 0.55
-	private static let edgeLighter = 0.12
-	private static let edgeDarker = 0.18
-	private static let edgeOffer = 0.35
-	private static let shadowOffer = 0.45
+	private static let glowInk = Tuning.Palette.glowInk
+	private static let edgeLighter = Tuning.Palette.edgeLighter
+	private static let edgeDarker = Tuning.Palette.edgeDarker
+	private static let edgeOffer = Tuning.Palette.edgeOffer
+	private static let shadowOffer = Tuning.Palette.shadowOffer
 	/// How much a key that swells changes from one end to the other.
-	private static let swellLight = 0.5
-	private static let swellDark = 0.22
+	private static let swellLight = Tuning.Palette.swellLight
+	private static let swellDark = Tuning.Palette.swellDark
 	/// From this luminance a background counts as light.
-	private static let lightFrom = 0.18
+	private static let lightFrom = Tuning.Palette.lightFrom
 
 	/// The background: `back` below the keys and `top` above them, the same unless the theme goes from one to the other.
 	public let top: Tone
@@ -362,7 +362,7 @@ public struct Palette: Sendable {
 	public var dimOnBack: Tone { onGround(dim, Palette.edgeContrast) }
 
 	/// How full the color of a language is.
-	private static let languageFull = 0.55
+	private static let languageFull = Tuning.Palette.languageFull
 
 	/// The color of a language on the keys.
 	public func color(of language: Language) -> Tone {

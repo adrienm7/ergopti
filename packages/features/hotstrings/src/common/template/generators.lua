@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/generators.lua
+--- common/hotstrings/engine/template/generators.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Random Texts

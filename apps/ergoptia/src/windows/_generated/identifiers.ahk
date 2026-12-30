@@ -1,5 +1,5 @@
 ﻿; _generated/identifiers.ahk
-; AUTO-GENERATED from _shared/core/text/data/identifiers.json.
+; AUTO-GENERATED from common/core/text/data/identifiers.json.
 ; DO NOT EDIT BY HAND — run `npm run codegen:identifiers` to refresh.
 #Requires AutoHotkey v2.0
 
@@ -58,6 +58,9 @@ class Identifiers {
 	class HotstringTemplate {
 		static COUNTERS_FILE := "template_counters.json"
 		static BORROWER := "hotstring_template"
+	}
+	class EmojiPicker {
+		static STATE_FILE := "emoji_picker.json"
 	}
 	class HotstringImport {
 		static REQUEST_KEY := "onboarding_import_request"

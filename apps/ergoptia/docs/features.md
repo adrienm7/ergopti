@@ -95,7 +95,7 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack and VoiceOver have braille keyboards of their own. On iOS only the French code is there, letter by letter.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 
@@ -272,7 +272,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Your own abbreviations](#personal-hotstrings) | Yes | Yes | Yes | In another form | In another form |
 | [Abbreviations on the phone](#phone-hotstrings) | In another form | In another form | In another form | Yes | Yes |
 | [Suggested words](#word-suggestions) | In another form | In another form | In another form | Yes | Yes |
-| [Emojis with their search](#emojis) | In another form | In another form | In another form | Yes | Yes |
+| [Emojis with their search](#emojis) | Yes | Yes | Yes | Yes | Yes |
 | [What was copied before](#clipboard-history) | No | No | No | Yes | Yes |
 | [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
@@ -342,7 +342,7 @@ Settings: Number of suggestions · Fill the bar · Space after a suggestion · K
 
 ### Emojis with their search
 
-Every emoji is there, found by a word and ranked by use. The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.
+Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.
 
 For example: “chat” also offers 🐱.
 
@@ -650,15 +650,15 @@ For example: etait becomes “était”, and coeur becomes “cœur”.
 
 ### Correction as you type
 
-Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.
+Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.
 
-For example: “Ma regle” becomes “Ma règle”: the words before help to decide.
+For example: “Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.
 
 On at the start.
 
 - Android, iOS: In seven languages.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · Correct in French · I write in English · Correct in English · I write in German · Correct in German · I write in Spanish · Correct in Spanish · I write in Italian · Correct in Italian · I write in Portuguese · Correct in Portuguese · I write in Dutch · Correct in Dutch
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English · I write in German · Correct in German · I write in Spanish · Correct in Spanish · I write in Italian · Correct in Italian · I write in Portuguese · Correct in Portuguese · I write in Dutch · Correct in Dutch
 
 <a id="brand-capitals"></a>
 
@@ -1105,7 +1105,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Private moments left out
 
-Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
+Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too. Any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
 
@@ -1196,7 +1196,7 @@ On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach e
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys · Margins of the middle keys, screen on its side
+Settings: Margins of the middle keys · Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys, screen on its side
 
 <a id="real-keyboard"></a>
 
@@ -1224,7 +1224,7 @@ Settings: Shape · Row of digits · Beside the 0 · Last column on the right · 
 
 ### One hand, or a small window
 
-The keyboard moves to one side, or floats in a window. The window goes where you put it, and its width can be set.
+The keyboard moves to one side, or floats in a window. The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: On iOS, the floating window is that of the iPad.
@@ -1335,13 +1335,13 @@ Ready themes, light or dark, change every color at once. Each color can also be 
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Night theme · Style of the command keys · Another accent color · Background · Top of the background · Keys · Special keys · Letters · Enter · Background picture
+Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Night theme · Top of the background · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
 
 <a id="emoji-style"></a>
 
 ### The style of the emojis
 
-The keyboard draws the emojis as the phone does, in another free style, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
+The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.
@@ -1370,7 +1370,7 @@ Settings: Star key · When it glows · Slowness of the glow · Strength of the g
 
 ### The top bar
 
-Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.
+Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.
 
 On at the start.
 
@@ -1542,7 +1542,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Emojis with their search](#emojis), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

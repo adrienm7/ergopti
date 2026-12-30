@@ -18,7 +18,7 @@ they share.
 | [**Your own abbreviations**](docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
 | [**Abbreviations on the phone**](docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
 | [**Suggested words**](docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
-| [**Emojis with their search**](docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
+| [**Emojis with their search**](docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**What was copied before**](docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
 | [**Typos corrected offline**](docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
 | [**French accents and hyphens**](docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
@@ -50,15 +50,15 @@ paths manifest lists it in `legacy`, which the structure gate reads.
 
 | Folder            | What it holds                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                                                         |
+| `src/common/`     | Code, data, locales and WebView windows every driver reads                                                         |
 | `src/windows/`    | The Windows driver<!-- stage:windows --><!-- /stage -->; see its [README](src/windows/README.md)                   |
 | `src/macos/`      | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
 | `src/linux/`      | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
-| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                                                        |
+| `src/extensions/` | Extension packs the drivers enumerate beside `src/common/`                                                         |
 | `docs/`           | Architecture, ADRs, security notes and the test strategy of the app                                                |
 | `old/`            | Former releases the site's version history and the layout comparisons still read                                   |
 
-Some folders of `_shared/` are module mounts: generated copies of package
+Some folders of `common/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.
 
 ## Paths

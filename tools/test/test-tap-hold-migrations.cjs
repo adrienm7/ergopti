@@ -5,8 +5,8 @@
  * MODULE: Tap-Hold Migration Registry Gate
  * DESCRIPTION:
  * Pins the versioned tap_hold.toml contract: the shipped registry
- * (_shared/tap_hold/data/migrations.toml) is a gap-free chain over a closed op set,
- * its corpus (_shared/tests/corpus/tap_hold_migrations) is listed and well
+ * (common/tap_hold/data/migrations.toml) is a gap-free chain over a closed op set,
+ * its corpus (common/tests/corpus/tap_hold_migrations) is listed and well
  * formed, and an independent reference interpreter replays every case so an
  * expected.toml cannot describe behaviour no driver has. It also keeps this
  * registry apart from the config.toml one that Windows validates at every boot.
@@ -20,7 +20,7 @@
  *    this one adds: windows/settings/engine/migration/migrate.ahk refuses an op it does not
  *    know, so sharing the registry would break every Windows boot.
  * 3. Replay. The reference interpreter below is a second implementation of the
- *    op semantics (after _shared/tap_hold/engine/migrate.lua). It decides each
+ *    op semantics (after common/tap_hold/engine/migrate.lua). It decides each
  *    case's outcome, compares the migrated document with expected.toml and
  *    replays the steps on their own output, which must change nothing.
  * 4. Marker retired. No Linux or Windows driver file writes or reads the

@@ -86,7 +86,7 @@ final class MacLayout {
 	/** The state where no dead key waits. */
 	static final String NEUTRAL = "none";
 	/** A layout may borrow a map that borrows another; two that borrow from each other end here. */
-	private static final int DEEPEST = 8;
+	private static final int DEEPEST = Shared.Tuning.MAC_LAYOUT_DEEPEST;
 
 	String name = "";
 	String mapSet;
@@ -125,16 +125,11 @@ final class MacLayout {
 
 	/** The blanks of a file; what Java and Android each call one differs beyond these. */
 	private static final String BLANK = "[ \\t\\n\\u000b\\f\\r]";
-	private static final Pattern NAME = Pattern.compile("</?([A-Za-z][A-Za-z0-9]*)"),
+	private static final Pattern NAME = Pattern.compile(Shared.Tuning.MAC_LAYOUT_NAME),
 		ATTRIBUTE = Pattern.compile(BLANK + "+([A-Za-z_:][A-Za-z0-9_:.-]*)" + BLANK + "*=" + BLANK + "*([\"'])"),
 		END = Pattern.compile(BLANK + "*(/?)>"),
-		KNOWN = Pattern.compile(
-			"</?(?:keyboard|layouts?|modifierMap|keyMapSelect|modifier|keyMapSet|keyMap|key|actions?|when|terminators)" +
-				"(?:[/>]|" +
-				BLANK +
-				")"
-		),
-		ENTITY = Pattern.compile("&(?:#x([0-9A-Fa-f]+)|#([0-9]+)|([a-z]+));"),
+		KNOWN = Pattern.compile(Shared.Tuning.MAC_LAYOUT_KNOWN),
+		ENTITY = Pattern.compile(Shared.Tuning.MAC_LAYOUT_ENTITY),
 		NUMBER = Pattern.compile(BLANK + "*([+-]?)(0[xX])?([0-9A-Fa-f]+)" + BLANK + "*");
 
 	private static final class Tag {
@@ -288,7 +283,7 @@ final class MacLayout {
 			if (t == null) {
 				// Its keys would be lost without a word.
 				if (KNOWN.matcher(s).region(at, s.length()).lookingAt()) throw wrong(
-					"élément mal écrit : " + s.substring(at, Math.min(s.length(), at + SHOWN))
+					Shared.Texts.LAYOUTS_WRONG_ELEMENT.replace("{text}", s.substring(at, Math.min(s.length(), at + SHOWN)))
 				);
 				at++;
 				continue;
@@ -357,5 +352,5 @@ final class MacLayout {
 	}
 
 	/** How much of a wrong element is shown. */
-	private static final int SHOWN = 40;
+	private static final int SHOWN = Shared.Tuning.MAC_LAYOUT_SHOWN;
 }

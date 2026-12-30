@@ -66,7 +66,7 @@ helpers.describe("api_remote: the shared provider catalogue", function()
 
 	helpers.it("keeps only the valid providers of the shared validation corpus, once each", function()
 		local remote = load_remote()
-		local fh = assert(io.open("../_shared/tests/corpus/api_provider_catalog_validation.json", "r"))
+		local fh = assert(io.open("../common/tests/corpus/api_provider_catalog_validation.json", "r"))
 		local catalogue = remote.parse_catalogue(fh:read("*a"))
 		fh:close()
 		unload()

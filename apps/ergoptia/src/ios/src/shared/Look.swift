@@ -161,14 +161,14 @@ enum KeySign {
 		case .character, .text: return ""
 		case .space: return "Espace"
 		case .back: return "Effacer"
-		case .word: return "Effacer un mot"
+		case .word: return Texts.Keyboard.deleteOneWord
 		case .shift: return "Majuscule"
 		case .alt: return "AltGr"
-		case .page: return "Chiffres et signes"
+		case .page: return Texts.Keyboard.signsPage
 		case .emoji: return "Emojis"
 		case .star: return "Touche magique"
 		case .enter: return "Entrée"
-		case .globe: return "Changer de clavier"
+		case .globe: return Texts.Keyboard.next
 		case .left: return "Curseur à gauche"
 		case .right: return "Curseur à droite"
 		case .hide: return "Fermer le clavier"

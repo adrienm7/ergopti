@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -176,8 +178,10 @@ Test("readiness probe: a request that cannot be built or prepared reads as unrea
 _LRRP_ManagedSends(Env) {
 	Settings := (*) => Map()
 	Env.Http.Ready := false
-	Owner := LLM_RemoteIsReady_Async(Map("Provider", "alpha", "Token", "k"), Env.OnResult, _LRRP_Owner(),
-		_LRRP_Port(Env, Map("managed_settings", Settings)))
+	Owner := 0
+	; The next look comes by a timer: the first one is counted before it.
+	Waits := TestTimersHeld(() => (Owner := LLM_RemoteIsReady_Async(Map("Provider", "alpha", "Token", "k"), Env.OnResult,
+		_LRRP_Owner(), _LRRP_Port(Env, Map("managed_settings", Settings))), Env.Http.Waits.Length))
 	Http := Env.Http
 	AssertEqual(0, Env.Resolved.Length, "the managed worker resolves its own proxy")
 	AssertEqual(1, Env.Creates)
@@ -194,7 +198,7 @@ _LRRP_ManagedSends(Env) {
 	AssertEqual("https://alpha.invalid/v1/models", Open[2])
 	AssertEqual(true, Open[3])
 	AssertEqual("Bearer k", Http.Headers["Authorization"])
-	AssertEqual(1, Http.Waits.Length, "its answer is awaited at once")
+	AssertEqual(1, Waits, "its answer is awaited at once")
 	_LRRP_Supersede()
 	AssertEqual(1, Http.Aborts, "a newer probe stops the one in flight")
 	AssertFalse(Routing[2].Call(), "and tells its worker so")

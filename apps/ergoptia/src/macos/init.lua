@@ -26,7 +26,7 @@ do
 	end
 end
 
--- Inject the _shared root into package.path so that infra/ shims for
+-- Inject the common root into package.path so that infra/ shims for
 -- lib.toml.codec, lib.toml.reader, and lib.toml.writer can resolve their shared modules.
 -- This must run before any require() that pulls in those libs.
 local logger_shared_root
@@ -38,9 +38,9 @@ do
 	-- root is on package.path, so native_path cannot be required yet; macOS has
 	-- no backslash separator, so splitting at slashes alone is the native rule.
 	local _hs_root = _abs:match("^(.*)/[^/]+$") or _abs
-	-- _shared/ lives one level up from the HS driver root (in ergopti_plus/)
+	-- common/ lives one level up from the HS driver root (in ergopti_plus/)
 	local _ergopti_plus = _hs_root:match("^(.*)/[^/]+$") or _hs_root
-	logger_shared_root = _ergopti_plus .. "/_shared"
+	logger_shared_root = _ergopti_plus .. "/common"
 	local _shared       = logger_shared_root .. ""
 	if not package.path:find(_shared, 1, true) then
 		package.path = _shared .. "/?.lua;" .. _shared .. "/?/init.lua;" .. package.path
@@ -165,14 +165,14 @@ do
 			Logger.error("init", "Refused instance could not cancel its timers: %s.", tostring(timers_err))
 		end
 		if InstanceAdmission.may_exit_process(decision) then
-			Logger.warn("init", "Refusing a second Ergopti runtime started without the launcher (%s); "
+			Logger.warn("init", "Refusing a second app runtime started without the launcher (%s); "
 				.. "exiting before any module starts.", identity)
 			require("core.logger.adapters.boot_journal").append("WARNING",
-				"Stray Ergopti runtime refused before boot: " .. identity .. ".")
+				"Stray app runtime refused before boot: " .. identity .. ".")
 			os.exit(0)
 			return
 		end
-		Logger.warn("init", "Ergopti driver not started in this Hammerspoon (%s, launcher authority %s); "
+		Logger.warn("init", "The app's driver not started in this Hammerspoon (%s, launcher authority %s); "
 			.. "it keeps running without the driver.", identity, tostring(admission_mode))
 		if InstanceAdmission.shows_dialog(decision) then
 			local shown_ok, shown_err = pcall(function()
@@ -316,7 +316,7 @@ local BootFatal          = require("diagnostics.adapters.boot_fatal")
 
 -- Tell a reload apart from a real quit. The coordinator marks the sentinel only
 -- after the old exact Karabiner token is fenced and immediately before the real
--- reload. Shared Karabiner processes remain live; the old Ergopti lease does not.
+-- reload. Shared Karabiner processes remain live; the old app lease does not.
 -- Taken before the clear: a reload this boot follows is measured at its end.
 local _reload_started_epoch_ms = reload_guard.take_started()
 reload_guard.clear()
@@ -594,7 +594,7 @@ Boot.stage("TOML hotstring cache wired")
 -- load ~10x faster. Wired here — before any keymap.load_toml — so the first boot
 -- after a file change re-parses and refreshes the snapshot, every later boot reads
 -- it, and the same-boot delay-reading pass also hits the snapshot. Kept in an
--- adapter so _shared/ stays filesystem-free (the reader sees only a load/store hook).
+-- adapter so common/ stays filesystem-free (the reader sees only a load/store hook).
 --
 -- The snapshots live in the user's Caches folder. They lived under hs.configdir,
 -- which is the signed application bundle once installed: every boot created
@@ -1207,13 +1207,13 @@ local function shutdown_all_resources()
 	end
 	local accepted = request_exact_lease_revoke(lease_reason, function(fenced, detail)
 		if fenced then
-			Logger.info(LOG, "Shutdown exact Ergopti lease fence completed: %s", tostring(detail))
+			Logger.info(LOG, "Shutdown exact app lease fence completed: %s", tostring(detail))
 		else
-			Logger.error(LOG, "Shutdown exact Ergopti lease fence failed: %s", tostring(detail))
+			Logger.error(LOG, "Shutdown exact app lease fence failed: %s", tostring(detail))
 		end
 	end)
 	if not accepted then
-		Logger.error(LOG, "Shutdown could not request the exact Ergopti lease fence; native EOF remains armed.")
+		Logger.error(LOG, "Shutdown could not request the exact app lease fence; native EOF remains armed.")
 	end
 	Logger.info(LOG, "Native shutdown handoff complete; local consumers stay live until process exit.")
 end
@@ -1437,7 +1437,7 @@ Boot.stage("Config schema migration")
 -- migrated file, and a file the wizard creates carries this build's version. A
 -- file this build cannot version (a newer schema, a failed migration) stays
 -- untouched and every write to it is refused for the session
--- (_shared/settings/engine/migration/migrate.lua, docs/adr/009-config-versioning.md).
+-- (common/settings/engine/migration/migrate.lua, docs/adr/009-config-versioning.md).
 do
 	local ConfigMigrate = require("settings.engine.migration.migrate")
 	require("core.text.engine.toml_codec.writer").set_sparse_defaults(
@@ -1457,7 +1457,7 @@ do
 	-- The tap-hold rows of the manifest live in config.toml since its v22 step,
 	-- which moves them out of tap_hold.toml. An old config_karabiner.toml is
 	-- carried over into tap_hold.toml first, so a 1.0.9 configuration moves in
-	-- this one boot (_shared/tap_hold/data/migrations.toml [legacy_imports.hs]).
+	-- this one boot (common/tap_hold/data/migrations.toml [legacy_imports.hs]).
 	local tap_hold_path = config_paths.get("TapHoldConfigPath")
 	-- keyboard/engine/runtime/config.lua reads the rows from the config.toml beside it.
 	local TapHoldFile = require("tap_hold.engine.file")
@@ -1840,7 +1840,7 @@ end
 -- seconds instead of a 45-90 s cold reload. Killing it unconditionally (the old
 -- behaviour) is exactly what made every boot/reload pay a cold start.
 --
--- The MLX port is the single source of truth from api_mlx (_shared/ai/data/mlx_server.json).
+-- The MLX port is the single source of truth from api_mlx (common/ai/data/mlx_server.json).
 -- Decision is spare-all-or-nuke-all: under SO_REUSEPORT the listening PID is
 -- unreliable to single out (bash wrapper vs Python child — see api_mlx.lua), so we
 -- never pick individual PIDs.
@@ -1942,7 +1942,7 @@ Boot.mark("LLM backend bootstrap")
 Boot.stage("TOML discovery + ordering")
 
 local configured_hotstrings_dir = config_paths.get("HotstringsDirPath")
-local bundled_hotstrings_dir    = base_dir .. "../_shared/hotstrings/data/catalogue/"
+local bundled_hotstrings_dir    = base_dir .. "../common/hotstrings/data/catalogue/"
 local hotstrings_dir            = configured_hotstrings_dir
 
 local HOTSTRINGS_EXCLUDED_STEMS = {
@@ -2408,18 +2408,11 @@ require("hotstrings.engine.catalogue.extension_live").init({
 if bundled_complete then
 	local PersonalHotstrings = require("hotstrings.engine.catalogue.personal_hotstrings")
 	local Extensions = require("hotstrings.engine.extensions")
-	local published = require("hotstrings.engine.matcher.choice_catalogue").publish(function(id)
-		if PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
-			or id == "dynamichotstrings" then
-			return { unjudged = true }
-		end
-		local sections = keymap.get_sections(id)
-		if sections == nil then return nil end
-		if not build_sections[id] then return { sections = nil } end
-		local names = {}
-		for _, section in ipairs(sections) do names[section.name] = true end
-		return { sections = names }
-	end)
+	local ChoiceCatalogue = require("hotstrings.engine.matcher.choice_catalogue")
+	local published = ChoiceCatalogue.publish(ChoiceCatalogue.loaded(keymap.get_sections, build_sections, function(id)
+		return PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
+			or id == "dynamichotstrings"
+	end))
 	if published ~= true then error("the hotstring choice catalogue did not publish at boot") end
 else
 	Logger.warn(LOG, "A bundled hotstring source did not load; explicit category choices stay unjudged this session.")
@@ -2590,7 +2583,7 @@ Boot.stage("UI: menu.start (menubar + state sync + engines + LLM handler)")
 
 -- Once per boot, over the final remap facade: every feature the manifest marks
 -- `requires = ["remap_runtime"]` greys while this probe answers false
--- (_shared/menu/engine/capabilities.lua). A facade that failed to load is nil,
+-- (common/menu/engine/capabilities.lua). A facade that failed to load is nil,
 -- which the probe answers as a missing engine.
 require("tap_hold.ui.tap_holds_status").register_capability(karabiner)
 

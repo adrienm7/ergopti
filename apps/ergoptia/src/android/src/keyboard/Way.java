@@ -92,11 +92,7 @@ abstract class Way {
 		String s = v.substring(1);
 		if (Pen.draws(v)) return Pen.said(s);
 		if (Loops.draws(v)) return Loops.said(v);
-		return s.equals(PRESSED)
-			? "Point, ou trait si l’appui dure"
-			: Character.isDigit(s.charAt(0))
-				? "Point " + s
-				: Morse.said(s);
+		return s.equals(PRESSED) ? Shared.Texts.MORSE_KEY : Character.isDigit(s.charAt(0)) ? "Point " + s : Morse.said(s);
 	}
 
 	/** One more signal. */

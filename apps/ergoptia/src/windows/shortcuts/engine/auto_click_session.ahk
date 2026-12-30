@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Auto-Click Session (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/keep_awake/auto_click_session.lua: one run of the
+; Port of common/shortcuts/engine/keep_awake/auto_click_session.lua: one run of the
 ; anti-sleep auto-clicker. Every tick asks the policy whether the foreground
 ; window may be looked at, scans it through the screen vision service, and
 ; clicks at most one target the policy admits.
@@ -16,7 +16,7 @@
 ; 3. Image targets first, then text targets; the clicked target waits its
 ;    cooldown. A refusal is logged once when it starts.
 ;
-; Pinned by _shared/tests/corpus/keep_awake/auto_click_session_vectors.json,
+; Pinned by common/tests/corpus/keep_awake/auto_click_session_vectors.json,
 ; which tests/unit/shortcuts/engine/test_auto_click_session.ahk replays.
 ; ==============================================================================
 

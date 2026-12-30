@@ -325,9 +325,8 @@ _UVF_Waits(State, Browser) {
 	Feeds := []
 	Context := _UVF_Begin(Feeds)
 	Scripts := Page.Scripts.Length
-	AssertEqual("", _UVF_Poll(Request, Context, Limit - 1), "an answer that is late is waited for")
-	AssertEqual(false, Request.Aborted)
-	AssertEqual(0, Feeds.Length)
+	TestTimersHeld(() => (AssertEqual("", _UVF_Poll(Request, Context, Limit - 1), "an answer that is late is waited for"),
+		AssertEqual(false, Request.Aborted), AssertEqual(0, Feeds.Length)))
 	_UVW_Until(() => Feeds.Length > 0, "the feed is asked")
 	AssertTrue(Request.Aborted, "but not for ever")
 	AssertEqual("poll budget exceeded", Feeds[1].ApiFailure)

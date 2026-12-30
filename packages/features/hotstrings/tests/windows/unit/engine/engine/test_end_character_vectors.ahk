@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: End-Character Corpus (hcd-2-bare-colon)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/end_character_vectors.json through the
+; Replays common/tests/corpus/hotstrings/end_character_vectors.json through the
 ; real matcher (HSE_FeedChar). Since the maintainer decision HCD-2 (2026-11-21)
 ; a bare ":" or ";" ends a trigger on the three OS; the no-break space the
 ; Ergopti layout types before them is still looked past and replaced. The

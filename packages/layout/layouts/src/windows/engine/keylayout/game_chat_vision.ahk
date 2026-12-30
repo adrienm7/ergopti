@@ -6,9 +6,9 @@
 ; The chat detection of game mode and chat mode (maintainer idea of 2026-12-07): seeing a
 ; game's open chat box corrects a chat state the keys lost, the chat closed by
 ; the game itself or opened with the mouse. The chat key stays the instant
-; trigger; a look only corrects. The Windows twin of _shared/layouts/engine/
+; trigger; a look only corrects. The Windows twin of common/layouts/engine/
 ; emulation/game_chat_vision.lua: both replay
-; _shared/tests/corpus/layouts/game_chat_vision_vectors.json.
+; common/tests/corpus/layouts/game_chat_vision_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One reference per game (layout.game_chat_vision): a PNG of its open chat

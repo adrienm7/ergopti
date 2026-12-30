@@ -13,6 +13,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- A package names the shared tree by its package name (core/fs/engine/common_folder.lua).
+local CommonFolder = require("core.fs.engine.common_folder")
 local NoticeRecorder = require("tests.support.notice_recorder")
 local shell_quote = require("core.text.engine.utils_core").shell_quote
 
@@ -82,7 +84,7 @@ helpers.describe("daemon boot guard", function()
 
 	helpers.it("(linux-boot-guard) a system package's nested shared tree boots the entry point", function()
 		-- The .deb, .rpm, Arch and Nix packages stage the driver flat and nest
-		-- _shared inside it; the guard once loaded only the sibling and every
+		-- common inside it; the guard once loaded only the sibling and every
 		-- package's --help died before main (Nix native admission, installed-help).
 		local pipe = assert(io.popen("mktemp -d", "r"))
 		local base = assert(pipe:read("*l"))
@@ -91,11 +93,12 @@ helpers.describe("daemon boot guard", function()
 		local package_root = base .. "/lib/ergopti"
 		local link = string.format("mkdir -p %s && for entry in %s/* ; do ln -s \"$entry\" %s/ ; done && ln -s %s %s",
 			shell_quote(package_root), shell_quote(driver), shell_quote(package_root),
-			shell_quote(driver .. "/../_shared"), shell_quote(package_root .. "/_shared"))
+			shell_quote(driver .. "/../common"), shell_quote(package_root .. "/" .. CommonFolder.PACKAGE))
 		local linked = os.execute(link)
 		helpers.assert_true(linked == 0 or linked == true, "package layout")
-		local exported = package_root .. "/?.lua;" .. package_root .. "/?/init.lua;" .. package_root .. "/_shared/?.lua;"
-			.. package_root .. "/_shared/?/init.lua;;"
+		local tree = package_root .. "/" .. CommonFolder.PACKAGE
+		local exported = package_root .. "/?.lua;" .. package_root .. "/?/init.lua;" .. tree .. "/?.lua;"
+			.. tree .. "/?/init.lua;;"
 		local command = string.format("env -u ERGOPTI_LITERAL_DRIVER_ROOT -u ERGOPTI_LITERAL_SHARED_ROOT"
 			.. " -u ERGOPTI_LITERAL_DIRECT -u ERGOPTI_LITERAL_DAEMON -u LUA_INIT HOME=%s LUA_PATH=%s %s %s --help 2>&1;"
 			.. " echo \"exit=$?\"", shell_quote(base), shell_quote(exported), lua_bin(),

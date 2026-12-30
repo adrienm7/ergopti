@@ -20,7 +20,7 @@ local Signature = helpers.load_module("updater.engine.asset_signature")
 local Json = require("core.text.engine.json")
 
 local function read_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/updater/asset_signature_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/updater/asset_signature_vectors.json"
 	local handle = assert(io.open(path, "rb"), "the shared signature vectors must be readable")
 	local raw = handle:read("*a")
 	handle:close()

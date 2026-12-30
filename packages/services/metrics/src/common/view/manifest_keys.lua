@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/manifest_keys.lua
+--- common/metrics/engine/view/manifest_keys.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Manifest Application Keys

@@ -32,7 +32,12 @@ const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
 const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
-const { GATE_COMMANDS, FEATURE_DRIVER_GATES, selectGates } = require('./verify-change.cjs');
+const {
+	GATE_COMMANDS,
+	FEATURE_DRIVER_GATES,
+	changeCheckIds,
+	selectGates
+} = require('./verify-change.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
 const failures = [];
@@ -101,13 +106,13 @@ for (const domain of domains) {
 		const folder = path.join(ROOT, `${APP}/${root}/${domain}`);
 		if (!fs.existsSync(folder)) continue;
 		// A shared folder is consumed by the drivers, so their tests cover it.
-		const own = root === '_shared' ? [...driverTestsOf.values()].flat() : driverTestsOf.get(root);
-		const shared = driverTestsOf.get('_shared');
+		const own = root === 'common' ? [...driverTestsOf.values()].flat() : driverTestsOf.get(root);
+		const shared = driverTestsOf.get('common');
 		check(
 			own.length + shared.length + jsChecks.length > 0,
 			`${root}/${domain} maps to no tests: name a test of this feature after it`
 		);
-		if (root !== '_shared')
+		if (root !== 'common')
 			check(
 				own.length > 0,
 				`${root}/${domain} has no ${root} test naming the feature; its OS would run none of it`
@@ -125,8 +130,8 @@ const tapHoldSources = [
 	'windows/tap_hold/engine/tap_hold.ahk',
 	'macos/tap_hold/engine/tap_hold.lua',
 	'linux/tap_hold/engine/tap_hold.lua',
-	'_shared/tap_hold/data/defaults.toml',
-	'_shared/tests/corpus/tap_hold/vectors.json'
+	'common/tap_hold/data/defaults.toml',
+	'common/tests/corpus/tap_hold/vectors.json'
 ].map((file) => `${APP}/${file}`);
 const tapHoldJs = Features.featureJsChecks(inventory, 'tap_hold')
 	.filter((entry) => entry.always !== true)
@@ -143,7 +148,7 @@ for (const file of tapHoldSources) {
 			`${file}: a tap-hold change must run every tap-hold JS check`
 		);
 }
-const menuRow = `${APP}/_shared/menu/data/menu.toml`;
+const menuRow = `${APP}/common/menu/data/menu.toml`;
 const menuGates = selectGates([menuRow], {
 	changedText: () => '+[[rows]]\n+id = "tap_hold_key_delay"'
 });
@@ -233,7 +238,7 @@ assert.ok(
 	'a driver source runs the tests that scan its folders'
 );
 
-const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.toml`]);
+const layerScope = selectGates([`${APP}/common/layouts/data/layers.recommended.toml`]);
 check(
 	layerScope
 		.get('linux')
@@ -291,6 +296,35 @@ for (const file of [
 ])
 	check(selectGates([file]).has('cross-cutting'), `${file}: cross-cutting checks must run`);
 check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
+// A script added to the root manifest runs what reads the scripts; any other change of it
+// runs what loads the paths module, which is found through it. A comment of that module
+// named the manifest, and each new test ran 499 checks (2026-12-29).
+{
+	const lines = (text) => changeCheckIds(['package.json'], () => text);
+	const [first, last] = Object.entries(pkg.scripts).filter(
+		(_, i, all) => !i || i === all.length - 1
+	);
+	const line = (sign, [name, command]) =>
+		`${sign}\t\t${JSON.stringify(name)}: ${JSON.stringify(command)},`;
+	const added = lines(line('+', first));
+	const aliases = inventory.checks.find(({ args }) =>
+		args[0]?.endsWith('/test-npm-aliases-match-the-suite.cjs')
+	);
+	check(added.has(aliases.id), 'a new script runs the check of the aliases');
+	const moved = lines('+\t\t"left-pad": "^1.0.0",');
+	check(added.size * 2 < moved.size, 'a new script runs far fewer checks than a dependency');
+	check([...added].every((id) => moved.has(id)));
+	const comma = `${line('-', last).slice(0, -1)}\n${line('+', last)}\n${line('+', first)}`;
+	assert.equal(lines(comma).size, added.size, 'the line before gains a comma');
+	for (const text of [
+		line('-', first),
+		`${line('-', [first[0], 'other'])}\n${line('+', first)}`,
+		`${line('+', first)}\n+\t"imports": {`,
+		line('+', [first[0], 'not what the manifest says']),
+		''
+	])
+		assert.equal(lines(text).size, moved.size, `runs everything: ${text}`);
+}
 // A change the js rule matches drops the cross-cutting gate as covered by js,
 // so the scoped js gate must carry every always-run check itself (until
 // 2026-12-21 it carried none, and a tools/ change ran no ratchet).
@@ -343,7 +377,7 @@ const REPLAYS = [
 	],
 	// 3fa4d8a6df: a menu row drawn on macOS only changed the Windows row count.
 	[
-		['_shared/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
+		['common/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
 		['ahk-suite', 'hs', 'linux', 'js']
 	],
 	// 0478b5622c: a Linux config read fix broke a Linux tap-hold test run in order.

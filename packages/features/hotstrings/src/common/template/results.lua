@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/results.lua
+--- common/hotstrings/engine/template/results.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Entries With Several Results

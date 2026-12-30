@@ -57,7 +57,7 @@ the module manifests, lists every module and says where each task is done.
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | [`apps/`](apps)                              | The applications: the [website](apps/site/README.md) and the [promotional video](apps/video/README.md)          |
 | [`packages/`](packages)                      | Reusable packages in four groups (`layout`, `analysis`, `features`, `services`), published as `@ergopti/<name>` |
-| [`apps/ergoptia/`](apps/ergoptia)            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`_shared`)                         |
+| [`apps/ergoptia/`](apps/ergoptia)            | The Ergoptia drivers (`windows`, `macos`, `linux`) and their shared sources (`common`)                          |
 | [`tools/`](tools), [`docs/`](docs/README.md) | Builds, generators, gates and tests; the engineering documentation                                              |
 
 ## Contributing

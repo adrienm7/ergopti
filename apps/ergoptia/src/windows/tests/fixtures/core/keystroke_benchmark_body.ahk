@@ -13,14 +13,26 @@
 ; ==============================================================================
 
 ; Enough French and English words, punctuation and digits to meet the matcher,
-; the preview and the dictionary as ordinary typing does. It holds no magic key, so
-; the figures are those of plain typing, not of an expansion's output.
+; the preview and the dictionary as ordinary typing does. The packs a configuration
+; switches on may correct some of its words (« the » in a French sentence): those
+; keys send an expansion, and have their own lines.
 _KeystrokeBenchmarkText() {
 	return "Le développement logiciel demande de la patience et un regard attentif sur les détails. "
 		. "Quand une équipe travaille sur le même projet pendant plusieurs mois, les habitudes de chacun "
 		. "finissent par former une culture commune, avec ses règles et ses raccourcis. "
 		. "The keyboard should never get in the way: every letter must appear at once, without a pause. "
 		. "42 essais plus tard, la réponse reste la même : il faut observer (vraiment) puis corriger. "
+}
+
+; Whether the key just handled sent an expansion: the engine's text then does not
+; end with what it held before and the key.
+; @param Before {String} HSE_Buffer before the key.
+; @param Char {String}
+_KeystrokeBenchmarkFired(Before, Char) {
+	; Longer than any correction's reach, and never as long as the whole buffer,
+	; whose start is cut as it fills.
+	static TAIL_UNITS := 32
+	return !(SubStr(HSE_Buffer, -TAIL_UNITS) == SubStr(Before . Char, -TAIL_UNITS))
 }
 
 ; The value below which Share of the sorted Values sit.
@@ -133,6 +145,9 @@ _KeystrokeBenchmark(*) {
 	Field.Focus()
 	Dispatcher := HookDispatcher._ih
 	Steps := ["prefix_keydown", "dispatcher_keydown", "prefix_char", "dispatcher_char", "dispatcher_keyup", "whole_key"]
+	; An expansion waits for the system to take what it types; its key is no plain one.
+	; The first of a session is apart: what it alone pays would hide among the others.
+	Expansions := Map("expansion_key_first", [], "expansion_key", [])
 	Taken := Map()
 	for Step in Steps
 		Taken[Step] := []
@@ -146,13 +161,20 @@ _KeystrokeBenchmark(*) {
 			; VK_PACKET is how a character without a key arrives.
 			Vk := Scan == -1 ? 0xE7 : Scan & 0xFF
 			Sc := GetKeySC(Format("vk{:X}", Vk))
+			Before := HSE_Buffer
 			Marks := [PerfClockTicks()]
 			_OnPrefixKeyDownGuarded(_PrefixInputHook, Vk, Sc), Marks.Push(PerfClockTicks())
 			HookDispatcher._OnKeyDown(Dispatcher, Vk, Sc), Marks.Push(PerfClockTicks())
 			_OnPrefixCharGuarded(_PrefixInputHook, Char), Marks.Push(PerfClockTicks())
 			HookDispatcher._OnChar(Dispatcher, Char), Marks.Push(PerfClockTicks())
 			HookDispatcher._OnKeyUp(Dispatcher, Vk, Sc), Marks.Push(PerfClockTicks())
-			if Warm {
+			if _KeystrokeBenchmarkFired(Before, Char) {
+				First := Expansions["expansion_key_first"]
+				if !First.Length
+					First.Push(Marks[6] - Marks[1])
+				else if Warm
+					Expansions["expansion_key"].Push(Marks[6] - Marks[1])
+			} else if Warm {
 				loop 5
 					Taken[Steps[A_Index]].Push(Marks[A_Index + 1] - Marks[A_Index])
 				Taken["whole_key"].Push(Marks[6] - Marks[1])
@@ -171,6 +193,9 @@ _KeystrokeBenchmark(*) {
 		MetricsShortcuts.enabled ? "true" : "false") . "`n"
 	for Step in Steps
 		Report .= _KeystrokeBenchmarkLine(Step, Taken[Step])
+	for Name, Durations in Expansions
+		if Durations.Length
+			Report .= _KeystrokeBenchmarkLine(Name, Durations)
 	Target.Destroy()
 	Report .= _KeystrokeBenchmarkNative()
 	Report .= _KeystrokeBenchmarkDetection()

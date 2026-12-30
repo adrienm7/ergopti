@@ -87,7 +87,7 @@ log "============================================================"
 safe_name="$(printf '%s' "$CLONE_NAME" | tr ':/' '-' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 [[ -z "$safe_name" ]] && safe_name="Clone"
 
-# App Cloner runs on Ergopti's managed Python with its pinned PyObjC, never
+# App Cloner runs on the app's managed Python with its pinned PyObjC, never
 # /usr/bin/python3 (which needs Apple's developer tools): the AppCloner
 # launcher hands its versionless link in ERGOPTI_CLONER_PYTHON. Its folder
 # leads PATH, so every python3 below is that interpreter, and the launchers
@@ -162,7 +162,7 @@ esac
 # Browsers get their own profile, as the catalogue's chromium and firefox
 # families do on Windows and Linux (BAP-002): matched by their macOS
 # executable names, lower-cased, which test-app-cloner-families.cjs holds to
-# _shared/apps/data/app_cloner/families.json. Google Chrome ships a « Google Chrome
+# common/apps/data/app_cloner/families.json. Google Chrome ships a « Google Chrome
 # Framework », which the Chromium framework test above does not see.
 case "${SRC_EXE_NAME:l}" in
 	"google chrome"|"chromium"|"microsoft edge"|"brave browser"|"vivaldi"|"opera")
