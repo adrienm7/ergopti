@@ -140,6 +140,12 @@ local function answer_cases(helpers, entries, index)
 		helpers.assert_eq(found.typed .. found.tail, "rendez-vous. ")
 	end)
 
+	helpers.it("closing marks with no text before them are no missed hotstring", function()
+		for _, marks in ipairs({ '" ', ") ", '!" ' }) do
+			helpers.assert_eq(Opportunity.find(index, marks, #marks, true), nil, marks)
+		end
+	end)
+
 	helpers.it("of two triggers equal in length and priority, the first registered is taught", function()
 		local function entry(trigger, seq)
 			return { trigger = trigger, output = "bonjour", mode = "fold", priority = 0, seq = seq }

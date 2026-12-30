@@ -400,6 +400,24 @@ local function failure_cases()
 		end
 	end)
 
+	helpers.it("shows the user's typing and logs that it could not be saved beside the store", function()
+		local state, record = daemon()
+		state.studio_snapshot.ports = function()
+			return { read = function() return nil, "absent" end, write = function() return false end }
+		end
+		local Logger = require("core.logger.engine.shim")
+		local real, errors = Logger.error, {}
+		Logger.error = function(_, message) errors[#errors + 1] = message end
+		local ok, problem = pcall(function()
+			handler(EDITOR).on_message({ action = "keystats_ngrams" }, state, { app_name = EDITOR, epoch = 1 })
+		end)
+		Logger.error = real
+		helpers.assert_true(ok, tostring(problem))
+		helpers.assert_eq(pushes(record, EDITOR, "keystatsNgrams"), 1)
+		helpers.assert_eq(#errors, 1)
+		helpers.assert_contains(errors[1], "could not be saved beside the keystats store")
+	end)
+
 	helpers.it("reports what it cannot push, and what it cannot queue", function()
 		local Json, state, record = require("core.text.engine.json"), daemon()
 		for label, encode in pairs({ raises = function() error("not JSON") end, empty = function() return nil end }) do

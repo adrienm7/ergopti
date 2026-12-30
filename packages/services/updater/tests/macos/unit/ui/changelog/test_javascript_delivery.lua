@@ -54,6 +54,27 @@ helpers.describe("changelog JavaScript delivery", function()
 		end)
 	end)
 
+	helpers.it("asks a page again after the view refused the question, and says why (changelog-js-delivery)", function()
+		with_changelog(function(changelog, state, post)
+			local logs = observe_logs()
+			helpers.assert_true(changelog.open())
+			post({ action = "fetch", channel = "main" })
+			state.callbacks[1](200, state.main_body, {})
+			local function safety() state.timers[#state.timers].callback() end
+			local evaluate = state.view.evaluateJavaScript
+			state.view.evaluateJavaScript = function() return nil end
+			safety()
+			state.view.evaluateJavaScript = function() error("PRIVATE_SCRIPT") end
+			safety()
+			helpers.assert_eq(logs.errors, { "Changelog page question: submission refused.",
+				"Changelog page question: submission raised." })
+			state.view.evaluateJavaScript = evaluate
+			safety()
+			state.javascript_callbacks[1]("function")
+			helpers.assert_eq(state.evaluations[2]:find("injectReleases(", 1, true), 1, "the releases still reach the page")
+		end)
+	end)
+
 	for _, ready in ipairs({ false, true }) do
 		helpers.it("observes failed error-state publication, ready=" .. tostring(ready) .. " (changelog-js-delivery)", function()
 			with_changelog(function(changelog, state, post)
