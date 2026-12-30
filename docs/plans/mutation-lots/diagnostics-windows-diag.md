@@ -23,6 +23,9 @@ The final run drops `--file`, `--quick` and `--mutant-budget` and adds
 - A NUL character hid the text after it from the redaction, and an exported or
   attached log lost its lines after one. Windows only: AutoHotkey's `InStr`,
   `StrReplace` and `StrSplit` stop at a NUL, the Lua drivers read on.
+- A pause that stopped the send comparison's window was told as a lost focus;
+  the hook check beside it already said "paused". Windows only: the other
+  drivers have no such probe.
 
 ## To try on a real machine
 
@@ -73,10 +76,7 @@ as open until it was measured again after its new tests.
 
 | File, below `{ergoptia.windows}/diagnostics/` | Score        | Mutants | Open |
 | --------------------------------------------- | ------------ | ------- | ---- |
-| `engine/reports/redact.ahk`                   | 100.00 %     | 919     | 4    |
-| `engine/field_run/field_run.ahk`              | 86.76 %      | 1566    | 171  |
-| `engine/field_run/input_probe.ahk`            | 92.06 %      | 1528    | 207  |
-| `ui/error_dialog.ahk`                         | 97.89 %      | 878     | 116  |
+| `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/log_export.ahk`                       | not measured |         |      |
 | `adapters/log_export_files.ahk`               | not measured |         |      |
 | `ui/log_export.ahk`                           | not measured |         |      |
@@ -105,3 +105,6 @@ as open until it was measured again after its new tests.
 | `ui/report_shortcut.ahk`                      | not measured |         |      |
 | `ui/log_openers.ahk`                          | not measured |         |      |
 | `engine/reports/issue_link.ahk`               | not measured |         |      |
+| `engine/reports/redact.ahk`                   | not measured |         |      |
+| `engine/field_run/field_run.ahk`              | not measured |         |      |
+| `engine/field_run/input_probe.ahk`            | not measured |         |      |
