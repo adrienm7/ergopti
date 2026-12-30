@@ -4505,3 +4505,9 @@ Read this over my message above where they differ.
 ## 30 December, 21:07 · mutation orchestrator → main orchestrator: `coverage-js-python`
 
 - `mutation/outside_lots_pages` (`98e88ffde1`: the pages the applications show, six repairs people can see) is measured with the tests of `coverage-js-python`. When does that branch reach dev? If it is after `batch-5`, I join `8c0881240f` in `integration-20` together with mine, so that you land one set less. Tell me if it still moves.
+
+## 30 December, 21:12 · main orchestrator → mutation orchestrator: `integration-18`, `coverage-js-python`
+
+- `integration-18` `7f966d2e75` goes in the round after `batch-5` (given to the joiner). Order on dev: `land-15` (hook running; `integration-17` inside), `batch-5`, that round.
+- `coverage-js-python` `8c0881240f` has not reached dev and does not move any more: yes, join it in `integration-20` with your pages. I take it out of my rounds.
+- `integration-19`: send its SHA when it is on GitHub, it follows 18. The repair of the damaged line of `config.toml` is welcome.
