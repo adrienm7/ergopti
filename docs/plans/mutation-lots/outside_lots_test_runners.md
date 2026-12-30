@@ -12,8 +12,9 @@ The runners of the driver tests and the maintainer tools no lot held: parts E (5
 | `{tools}/dev/coordinator/merge-check-scans.cjs` | 82.61 % on this branch, 100 % with the test of its commands | 32 mutants that test already kills |
 
 - The test of the commands of `merge-check-scans.cjs` is on `coverage-js-python`
-  (`merge-check-scans-command.test.js`). It is not written twice: the configuration already names it, so the score is
-  whole once both branches are in `dev`. Measured with a temporary copy: 9,225 mutants, 100 %.
+  (`merge-check-scans-command.test.js`), and is not written twice. Once both branches are in `dev`, add
+  `{tools.test}/mutation/tools/dev/merge-check-scans*.test.js` to the tests of the configuration: with a temporary copy,
+  the whole lot measured 100 % of 9,225 mutants.
 - A fresh reader tried to refute each equivalent. Three of the claims were given up for a test, the reasons of others
   were corrected.
 
