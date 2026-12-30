@@ -462,10 +462,7 @@ public class Clavier
 
 	/** Removes the strip that was made before we could say so; whether there was one. */
 	private boolean strip() {
-		View s =
-			Build.VERSION.SDK_INT < 30
-				? null
-				: getWindow().getWindow().getDecorView().findViewById(android.R.id.navigationBarBackground);
+		View s = getWindow().getWindow().getDecorView().findViewById(android.R.id.navigationBarBackground);
 		if (s == null || s.getVisibility() == View.GONE) return false;
 		s.setVisibility(View.GONE);
 		return true;
@@ -1326,11 +1323,11 @@ public class Clavier
 		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
-	/** Types one character through the hotstrings. True when it has been written. */
-	private boolean type(String ch) {
+	/** Types one character through the hotstrings. */
+	private void type(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
-		if (reopened(ch) || tied(ch)) return true;
+		if (reopened(ch) || tied(ch)) return;
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
@@ -1340,7 +1337,7 @@ public class Clavier
 				// The one that is there: it is now a space like another.
 				spaced = null;
 				last = null;
-				return true;
+				return;
 			}
 			if (Apart.takes(ch, spaced, words.apartIn(spaced))) {
 				put(1, "");
@@ -1353,34 +1350,33 @@ public class Clavier
 			// « hello » and « :) »: the colon was the eyes, and its space comes back.
 			if (face) {
 				put(1, " " + sign + ch);
-				return true;
+				return;
 			}
 		}
-		if (typing != null || (numbers && !ch.equals("\n"))) {
+		if (typing != null || numbers) {
 			put(0, ch);
-			return true;
+			return;
 		}
 		if (chosen) {
 			// What is typed replaces the selection: the text before it is not being written, and stays.
 			last = null;
 			put(0, ch);
-			return true;
+			return;
 		}
 		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
 			String w = current();
-			if (mailAlone && ch.equals(" ")) return true; // An address has none.
+			if (mailAlone && ch.equals(" ")) return; // An address has none.
 			if (ch.equals("@") && !w.isEmpty()) {
 				put(w.length(), Mails.small(w) + ch);
 				last = null;
-				return true;
+				return;
 			}
 			if (mailField || w.indexOf('@') > 0) {
 				last = null;
 				token = w;
-				if (ch.equals(" ") || ch.equals("\n")) remember();
-				if (ch.equals("\n")) return false;
+				if (ch.equals(" ") || ch.equals(LINE)) remember();
 				put(0, ch);
-				return true;
+				return;
 			}
 		}
 		if (!secret) {
@@ -1391,10 +1387,10 @@ public class Clavier
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
-			if (e == null && accept(b, ch)) return true;
+			if (e == null && accept(b, ch)) return;
 			if (e == null) teach(b, ch);
 			boolean guessed = guessing() && guess.live();
-			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return true;
+			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return;
 			if (e == null) count(b, ch);
 			else written = e.insert.trim();
 			if (e != null) {
@@ -1402,7 +1398,7 @@ public class Clavier
 				else put(e.remove, e.insert);
 				last = e;
 				lastAt = SystemClock.uptimeMillis();
-				return true;
+				return;
 			}
 			last = null;
 			int n = b.length();
@@ -1422,19 +1418,17 @@ public class Clavier
 				last.insert = ". ";
 				last.restore = "  ";
 				lastAt = SystemClock.uptimeMillis();
-				return true;
+				return;
 			}
 			if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
 				int c = b.codePointBefore(b.length());
 				if (Character.isLetterOrDigit(c)) {
 					put(0, new String(Character.toChars(c)));
-					return true;
+					return;
 				}
 			}
 		}
-		if (ch.equals("\n")) return false;
 		put(0, ch);
-		return true;
 	}
 
 	@Override
@@ -2784,11 +2778,6 @@ public class Clavier
 		return how.equals(CORRECTS[0]) && !words.fixes(before()) ? CORRECTS[1] : how;
 	}
 
-	/** What the end of the word will write instead of `w`, or null. */
-	private String correction(String before, String w, String next) {
-		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before, next);
-	}
-
 	/** A word of the end of the text: what stands there, what the keys typed, and what it becomes. */
 	private static final class Part {
 
@@ -2887,7 +2876,7 @@ public class Clavier
 			m.again = 1;
 			return again(m, before, next);
 		}
-		String good = correction(before, w, next),
+		String good = w.isEmpty() ? null : mended(before, next),
 			spelled = w.isEmpty() ? null : spelling(before, " ", hot().match(before, " ")),
 			typed = stood;
 		if (spelled != null) {
@@ -3486,7 +3475,7 @@ public class Clavier
 
 	@Override
 	public void voice() {
-		if (secret && !dictee.on()) {
+		if (secret) {
 			said("La dictée est coupée dans les mots de passe");
 			return;
 		}
