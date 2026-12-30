@@ -13,7 +13,7 @@ local Timings = require("core.timing.engine.timings")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local DEVICE = Store.DEVICE
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 
 local function replaced(owner, name, value, body)
 	local original = owner[name]

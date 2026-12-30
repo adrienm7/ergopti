@@ -1,12 +1,12 @@
---- _shared/keyboard/engine/emoji_picker_session.lua
+--- common/keyboard/engine/emoji_picker_session.lua
 
 --- ==============================================================================
 --- MODULE: Emoji Picker Session (Shared)
 --- DESCRIPTION:
---- The page contract of the emoji picker (_shared/ui/emoji_picker) for the
+--- The page contract of the emoji picker (common/ui/emoji_picker) for the
 --- macOS and Linux hosts; the Windows host (keyboard/ui/emoji_picker.ahk)
 --- answers the same messages, and both replay
---- _shared/tests/corpus/emoji_picker/session_vectors.json. The host supplies the
+--- common/tests/corpus/emoji_picker/session_vectors.json. The host supplies the
 --- ports that read and write its state file, name the emojis and type one.
 ---
 --- FEATURES & RATIONALE:
@@ -25,7 +25,7 @@ local Timings = require("core.timing.engine.timings")
 
 local M = {}
 
--- The page's identity, read by every host: its folder under _shared/ui/ and
+-- The page's identity, read by every host: its folder under common/ui/ and
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "emoji_picker"
 M.BRIDGE_NAME = "emoji_picker_bridge"

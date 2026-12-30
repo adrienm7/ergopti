@@ -9,7 +9,7 @@
 --- platform's AltGr), or while the key is unassigned, it types as usual.
 ---
 --- FEATURES & RATIONALE:
---- 1. Key identity is shared data (_shared/shortcuts/data/actions/tap_keys.json). The
+--- 1. Key identity is shared data (common/shortcuts/data/actions/tap_keys.json). The
 ---    key left of 1 has two macOS keycodes: kVK_ANSI_Grave (50) on an ANSI
 ---    keyboard, kVK_ISO_Section (10) on an ISO one, also behind the ANSI virtual
 ---    keyboard Ergopti deploys, which passes the pair through. The layout's

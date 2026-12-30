@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Replays on the Linux runtime the shared contracts of the refusals and edge
 --- answers of the workflow engine
---- (_shared/tests/lua/workflows/).
+--- (common/tests/lua/workflows/).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

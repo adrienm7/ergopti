@@ -121,7 +121,7 @@
 	/**
 	 * The generic Windows layout installer, fetched when a Windows package is
 	 * built: the site serves it as its own file beside the editor
-	 * (LayoutKbdSetupStub.path under _shared), never inside a script, and the
+	 * (LayoutKbdSetupStub.path under common), never inside a script, and the
 	 * package checks it against the recorded size and SHA-256.
 	 * @returns {Promise<Uint8Array>}
 	 */

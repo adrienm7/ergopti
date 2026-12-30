@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Portable Regex
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/regex.lua: the
+; The AutoHotkey reader of common/hotstrings/engine/template/regex.lua: the
 ; regular expression subset of the `regex` template filter. Literal characters,
 ; `.`, classes (`[a-z]`, `[^0-9]`), `\d \w \s` and their negations, anchors
 ; `^ $`, groups, alternation and the quantifiers `* + ? {n} {n,} {n,m}`; lazy or

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Private Label Behaviour Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/private_label_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/private_label_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

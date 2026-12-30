@@ -597,7 +597,7 @@ end
 -- left to keep in sync.
 
 --- Whether the AI typing context ends at a word boundary: the shared rule of
---- every driver (_shared/ai/engine/request_plan/debounce.lua), so an automatic
+--- every driver (common/ai/engine/request_plan/debounce.lua), so an automatic
 --- prediction never fires inside a word.
 --- @param text string|nil The AI typing context (_state.llm_buffer).
 --- @return boolean
@@ -1167,7 +1167,7 @@ local function update_preview_body(buf)
 				rows[#rows + 1] = {
 					-- Masked when the value is a declared secret, in full otherwise.
 					-- Which fields are secrets, and how much of one stays visible, is
-					-- _shared/hotstrings/data/personal_info/fields.toml — read at runtime, so
+					-- common/hotstrings/data/personal_info/fields.toml — read at runtime, so
 					-- this driver holds no opinion of its own about it.
 					text          = masked_for_preview(m),
 					personal_source_id = m.mapping and m.mapping.personal_source and m.mapping.personal_source.id or nil,

@@ -61,7 +61,7 @@ local LOG        = "hotstrings_config"
 
 -- Ultimate fallbacks when neither a user override nor a TOML default is set.
 -- LOADED AT REQUIRE-TIME from the shared cross-driver canon
--- (_shared/hotstrings/data/catalogue/defaults.toml) by load_shared_defaults() below — the
+-- (common/hotstrings/data/catalogue/defaults.toml) by load_shared_defaults() below — the
 -- SINGLE source shared verbatim with the AutoHotkey driver. They start nil so
 -- a missing file/key fails fast (rule 5.3) instead of masking driver drift
 -- behind a hardcoded literal (rules 5.2 / 5.4). ``GLOBAL_DEFAULT_COLOR`` remains
@@ -844,7 +844,7 @@ function M.resolve(category, section)
 	local meta = get_toml_meta(category)
 	local meta_sec = requested_section and meta.sections[requested_section] or nil
 
-	-- The cascade itself lives in _shared/hotstrings/engine/delay_resolver.lua.
+	-- The cascade itself lives in common/hotstrings/engine/delay_resolver.lua.
 	-- It was written once here and once in AutoHotkey, and the two had already
 	-- drifted on what an explicit `false` means — which matters, because a
 	-- category that ships `show_tooltip = false` is the common case and a rung
@@ -1563,7 +1563,7 @@ end
 -- ==========================================================
 -- ==========================================================
 
---- Reads _shared/hotstrings/data/catalogue/defaults.toml at require-time and populates the
+--- Reads common/hotstrings/data/catalogue/defaults.toml at require-time and populates the
 --- three hard-fallback constants from the single cross-driver source. A missing
 --- file, section, or key raises an error (fail fast — no driver-side literal).
 --- The path is resolved relative to THIS file (cwd-independent), mirroring
@@ -1577,11 +1577,11 @@ local function load_shared_defaults()
 
 	local parsed, committed = TomlReader.parse(toml_path)
 	if committed ~= true then
-		error("[hotstrings_config] _shared/hotstrings/data/catalogue/defaults.toml read did not commit: " .. toml_path)
+		error("[hotstrings_config] common/hotstrings/data/catalogue/defaults.toml read did not commit: " .. toml_path)
 	end
 	local sections = (type(parsed) == "table") and parsed.sections or nil
 	if type(sections) ~= "table" then
-		error("[hotstrings_config] _shared/hotstrings/data/catalogue/defaults.toml not readable: " .. toml_path)
+		error("[hotstrings_config] common/hotstrings/data/catalogue/defaults.toml not readable: " .. toml_path)
 	end
 
 	local delay_text = require("menu.engine.manifest_reader").default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY)

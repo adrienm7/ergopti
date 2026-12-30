@@ -46,7 +46,7 @@ const SCAN_DIRS = [
 	appPath('macos', 'ai', 'engine'),
 	appPath('macos', 'ai', 'ui', 'menu'),
 	appPath('linux', 'ai', 'engine'),
-	appPath('_shared', 'ai', 'engine')
+	appPath('common', 'ai', 'engine')
 ];
 
 const EXTS = new Set(['.ahk', '.lua']);

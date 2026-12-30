@@ -62,7 +62,7 @@ local function stage_install(driver, root)
 	local registry_parent = installed .. "/" .. registry:match("^(.*)/[^/]+$")
 	run("mkdir -p " .. q(registry_parent) .. " " .. q(lib .. "/_shared"))
 	run("cp -r " .. q(driver .. "/.") .. " " .. q(installed .. "/"))
-	run("cp -r " .. q(driver .. "/../_shared/.") .. " " .. q(lib .. "/_shared/"))
+	run("cp -r " .. q(driver .. "/../common/.") .. " " .. q(lib .. "/_shared/"))
 	run("cp -r " .. q(driver .. "/" .. require("core.text.engine.repo_root").from_tree(registry)) .. " " .. q(registry_parent .. "/"))
 	local stamp = assert(io.open(lib .. "/_shared/build_stamp.txt", "w"))
 	stamp:write("commit=0000000000000000000000000000000000e2e000\n")
@@ -70,7 +70,7 @@ local function stage_install(driver, root)
 	return installed
 end
 
-local CORPUS = "/../_shared/tests/corpus/config_migrations"
+local CORPUS = "/../common/tests/corpus/config_migrations"
 
 -- The errors one refused word-delimiter write logs, as module and message
 -- start: the writer's, the owner's, then the menu's rollback. Only the
@@ -275,7 +275,7 @@ function M.run(check, options)
 			-- before db71c39bf.
 			local bindings = tonumber(facts.nav_layer_bindings) or 0
 			local keys = tonumber(facts.nav_layer_keys) or 0
-			local preset_keys = recommended_layer_keys(options.driver .. "/../_shared", "linux")
+			local preset_keys = recommended_layer_keys(options.driver .. "/../common", "linux")
 			if bindings >= preset_keys and preset_keys > 0 and keys > 0 then
 				check.pass(string.format("hardening-e-presets: the recommended navigation layer binds %d key(s) "
 					.. "of %d in the preset and %d tap-hold key(s) enter it", bindings, preset_keys, keys))

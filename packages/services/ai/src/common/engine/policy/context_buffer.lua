@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/context_buffer.lua
+--- common/ai/engine/policy/context_buffer.lua
 
 --- ==============================================================================
 --- MODULE: AI Context Buffer — Shared Lua Implementation
@@ -8,7 +8,7 @@
 --- their own lifetimes. macOS keeps the same text in its `llm_buffer`; Linux
 --- feeds this object from the hotstring engine's edits. Both drivers decide
 --- what a navigation or Escape does to it through the same rule, pinned by
---- _shared/tests/corpus/llm/context_buffer_vectors.json.
+--- common/tests/corpus/llm/context_buffer_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The hotstring buffer forgets a word on many events (a pause, an arrow,

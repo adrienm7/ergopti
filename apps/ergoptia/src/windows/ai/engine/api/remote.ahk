@@ -36,7 +36,7 @@
 ; =======================================
 ; =======================================
 
-; Loaded from _shared/ai/data/api_providers.json at boot (see _LLMRemote_LoadCatalog).
+; Loaded from common/ai/data/api_providers.json at boot (see _LLMRemote_LoadCatalog).
 ; Each provider ID maps to Label / BaseUrl / DefaultModel / Format — same
 ; schema as the HS twin. Adding a provider = one entry in api_providers.json
 ; plus (optionally) a new Format branch in _LLMRemoteBuildPayload /
@@ -699,7 +699,7 @@ _LLMRemote_CurlAvailable() {
 
 /**
  * Validates and normalizes one remote provider base URL, as the shared
- * _shared/ai/engine/api/base_url.lua does on macOS and Linux: userinfo, a query
+ * common/ai/engine/api/base_url.lua does on macOS and Linux: userinfo, a query
  * or fragment, whitespace, a control character or a backslash could smuggle a
  * credential or change every endpoint appended to it, and a bracketed IPv6
  * host keeps its port apart. The reason never quotes the URL.
@@ -2302,7 +2302,7 @@ _LLMRemoteCapabilitiesDone(ProviderId, Listing, Answer) {
 
 ; Turns the model's reasoning off in a request body: its family's control
 ; (thinking_off.json) through the provider's thinking_dialect
-; (_shared/ai/data/thinking_off.ahk). A field the body already sets wins.
+; (common/ai/data/thinking_off.ahk). A field the body already sets wins.
 ; @param {Map} Resolved _LLMRemoteResolveEntry's record.
 ; @param {String} Body The JSON body.
 ; @param {VarRef} Added Receives the paths added, for _LLMRemoteThinkingRefusal.
@@ -2723,7 +2723,7 @@ _LLMRemote_NormalizeModelExtras(Raw) {
 }
 
 /**
- * Loads provider descriptors + model prices from _shared/ai/data/api_providers.json.
+ * Loads provider descriptors + model prices from common/ai/data/api_providers.json.
  * Fail-fast when the file is missing or malformed — same contract as the HS twin.
  */
 ; Validates the shared Test-API probe section. Soft-degrade like the HS twin:
@@ -2975,8 +2975,8 @@ catch as _ApiProvidersLoadError {
 ; =========================================
 ; =========================================
 
-; Bounds of the provider listings, pinned with _shared/ai/engine/api/model_listing.lua
-; by _shared/tests/corpus/llm/api_model_listing_vectors.json (max_models,
+; Bounds of the provider listings, pinned with common/ai/engine/api/model_listing.lua
+; by common/tests/corpus/llm/api_model_listing_vectors.json (max_models,
 ; max_id_length, max_entries): a chosen id is written to the configuration and
 ; sent, and a page open lists at most max_entries entries, one at a time.
 global LLM_API_LISTING_MAX_MODELS := 200

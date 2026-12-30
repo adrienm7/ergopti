@@ -18,7 +18,7 @@
  * 2. Nothing is lost silently: an imported .keylayout stays verbatim until
  *    the user converts it, and the conversion lists what it drops; exports
  *    show the format owner's per-target report, refusals included.
- * 3. Every visible string is a locale key (21 locales, _shared/core/i18n/data/locales).
+ * 3. Every visible string is a locale key (21 locales, common/core/i18n/data/locales).
  * 4. Live analysis: a page that loads the layout analysis scripts
  *    (layout_analysis/analysis_panel.js and its dependencies) gets the
  *    analysis panel beside the board, updated after every render.
@@ -186,7 +186,7 @@ var LayoutEditorPage = (function () {
 	}
 
 	/**
-	 * Reads a typed number through the shared value check (_shared/ui/
+	 * Reads a typed number through the shared value check (common/ui/
 	 * value_check.js, generated from the one schema the three drivers read).
 	 * A refusal shows the localized text naming the accepted range in the
 	 * message line and yields undefined, so nothing is applied.

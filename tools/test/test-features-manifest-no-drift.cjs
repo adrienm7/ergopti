@@ -29,8 +29,8 @@
  * First the hand-written list became a scan of the three `_generated/` trees.
  * Better, but still a guess — and wrong for the generators that write OUTSIDE
  * those directories. Measured: build-domain.cjs writes twelve files, two of them
- * (`_shared/layouts/engine/layers/terminators_catalogue.lua`,
- * `_shared/menu/data/menu_manifest.json`) nowhere near a `_generated/`
+ * (`common/layouts/engine/layers/terminators_catalogue.lua`,
+ * `common/menu/data/menu_manifest.json`) nowhere near a `_generated/`
  * folder, and gen-architecture-diagram.cjs writes `docs/architecture.md`. Under
  * a directory-scoped gate those three would be overwritten in the working tree
  * and never restored — the identical bug, one layer up.
@@ -64,8 +64,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // The directory scan this replaced was already an improvement on a hand-written
 // two-file list, but it was still a guess — and a wrong one for the generators
 // that write outside _generated/: build-domain.cjs alone writes
-// _shared/layouts/engine/layers/terminators_catalogue.lua and
-// _shared/menu/data/menu_manifest.json, and gen-architecture-diagram.cjs
+// common/layouts/engine/layers/terminators_catalogue.lua and
+// common/menu/data/menu_manifest.json, and gen-architecture-diagram.cjs
 // writes docs/architecture.md. Under a directory-scoped gate those three would
 // be overwritten in the working tree and never restored — the same bug this
 // guard was fixed for once already, one layer up.
@@ -81,12 +81,12 @@ const EXPECTED_TARGETS = [
 	'apps/ergoptia/src/macos/_generated/config_template.toml',
 	'apps/ergoptia/src/windows/_generated/config_template.toml',
 	'apps/ergoptia/src/linux/_generated/config_template.toml',
-	'apps/ergoptia/src/_shared/_generated/config_template.toml',
+	'apps/ergoptia/src/common/_generated/config_template.toml',
 	'apps/ergoptia/src/macos/_generated/locale_table.lua',
 	'apps/ergoptia/src/linux/_generated/locale_table.lua',
 	'apps/ergoptia/src/windows/_generated/locale_table.ahk',
 	'apps/ergoptia/src/windows/_generated/config_migration_ops.ahk',
-	'apps/ergoptia/src/_shared/menu/data/startup_tray_projection.ahk'
+	'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
 ];
 
 // ── Snapshot ────────────────────────────────────────────────────────────────

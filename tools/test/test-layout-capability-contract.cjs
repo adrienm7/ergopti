@@ -39,7 +39,7 @@ const toml = require('smol-toml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TREE = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const SHARED = path.join(TREE, '_shared');
+const SHARED = path.join(TREE, 'common');
 const OSES = ['windows', 'macos', 'linux'];
 const MENU_PLATFORM = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
@@ -160,7 +160,7 @@ const PATHS = [
 		'remove',
 		'windows',
 		'studio',
-		'_shared/ui/layout_manager/script.js',
+		'common/ui/layout_manager/script.js',
 		'rows.push(nativeRow(layout));'
 	],
 	['switch', 'windows', 'menu', 'windows/layouts/ui/menu/layout.ahk', '_LAY_SelectActiveLayout('],
@@ -457,7 +457,7 @@ const PATHS = [
 		'tune',
 		'linux',
 		'engine',
-		'_shared/layouts/engine/composer/keylayout_emulation.lua',
+		'common/layouts/engine/composer/keylayout_emulation.lua',
 		'return config.accented[base.text], true'
 	],
 	[
@@ -493,21 +493,21 @@ const PATHS = [
 		'tune',
 		'macos',
 		'engine',
-		'_shared/layouts/engine/emulation/settings.lua',
+		'common/layouts/engine/emulation/settings.lua',
 		'settings.base == true or settings.alt_gr == true'
 	],
 	[
 		'tune',
 		'linux',
 		'engine',
-		'_shared/layouts/engine/emulation/settings.lua',
+		'common/layouts/engine/emulation/settings.lua',
 		'settings.base == true or settings.alt_gr == true'
 	],
 	[
 		'tune',
 		'macos',
 		'engine',
-		'_shared/layouts/engine/composer/keylayout_emulation.lua',
+		'common/layouts/engine/composer/keylayout_emulation.lua',
 		'function M.orders_number_row('
 	]
 ];
@@ -604,12 +604,12 @@ function main() {
 				failures.push(`${capability}/${os}: no path is declared`);
 
 	// Studio: the page sends each message, the shared bridge and the Windows host accept it.
-	const bridge = code('_shared/layouts/engine/manager_bridge.lua');
+	const bridge = code('common/layouts/engine/manager_bridge.lua');
 	const windowsHost =
 		code('windows/layouts/ui/layout_manager/init.ahk') +
 		code('windows/layouts/ui/layout_manager/editor_window.ahk');
 	const page =
-		code('_shared/ui/layout_editor_window/script.js') + code('_shared/ui/layout_manager/script.js');
+		code('common/ui/layout_editor_window/script.js') + code('common/ui/layout_manager/script.js');
 	for (const message of STUDIO_MESSAGES) {
 		if (!new RegExp(`\\b${message} = true,`).test(bridge))
 			failures.push(`studio: manager_bridge.lua M.ACTIONS refuses ${message}`);
@@ -618,7 +618,7 @@ function main() {
 		if (!page.includes(`'${message}'`) && !page.includes(`"${message}"`))
 			failures.push(`studio: no page sends ${message}`);
 	}
-	const optimizer = code('_shared/ui/layout_optimizer/optimizer_page.js');
+	const optimizer = code('common/ui/layout_optimizer/optimizer_page.js');
 	if (!optimizer.includes("const GET_ACTIONS = ['download', 'install', 'emulate'];"))
 		failures.push("studio: the Optimiser's Download, Install and Emulate actions are gone");
 

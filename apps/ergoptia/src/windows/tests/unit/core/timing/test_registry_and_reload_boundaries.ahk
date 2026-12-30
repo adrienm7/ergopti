@@ -46,7 +46,7 @@ _TmRg_Load(Probe) {
 		DirCreate(Root . "core\timing\data")
 		Shared := RTrim(Root, "\")
 		FileAppend("# nothing yet`n", Path, "UTF-8-RAW")
-		AssertEqual("_shared/core/timing/data/constants.toml is missing or empty: " . Path, _TmRg_Refusal(() => TimingsLoadShared(Shared)))
+		AssertEqual("common/core/timing/data/constants.toml is missing or empty: " . Path, _TmRg_Refusal(() => TimingsLoadShared(Shared)))
 		AssertEqual("", _TimingsCache, "a refused registry is not published")
 		; A folder of its own: a parsed file may be served again from its path.
 		Shared := Root . "filled"
@@ -62,8 +62,8 @@ _TmRg_Load(Probe) {
 		AssertEqual("Float", Type(TimingsGetSec("c", "d")))
 		AssertEqual(-2.5, TimingsGetNumber("a", "f"))
 		AssertEqual(1500, TimingsGetNumber("a", "b"))
-		AssertEqual("_shared/core/timing/data/constants.toml — missing or non-integer key [a] f", _TmRg_Refusal(() => TimingsGet("a", "f")))
-		AssertEqual("_shared/core/timing/data/constants.toml — missing or non-numeric key [c] b", _TmRg_Refusal(() => TimingsGetNumber("c", "b")))
+		AssertEqual("common/core/timing/data/constants.toml — missing or non-integer key [a] f", _TmRg_Refusal(() => TimingsGet("a", "f")))
+		AssertEqual("common/core/timing/data/constants.toml — missing or non-numeric key [c] b", _TmRg_Refusal(() => TimingsGetNumber("c", "b")))
 		_TimingsCache := "", _SharedDir := Shared
 		TimingsLoadShared()
 		AssertEqual(1500, TimingsGet("a", "b"), "the driver's shared folder is the default")

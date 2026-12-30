@@ -7,7 +7,7 @@
 --- engine's word buffer as macOS keeps `llm_buffer` apart from `buffer`. The
 --- hotstring engine reports each edit it applies (typed text, Backspace, an
 --- expansion, a reset, a navigation) to this observer, which mirrors the edits
---- into the shared rolling window (_shared/ai/engine/policy/context_buffer.lua).
+--- into the shared rolling window (common/ai/engine/policy/context_buffer.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Independent lifetime: the hotstring buffer forgets a word on a pause,

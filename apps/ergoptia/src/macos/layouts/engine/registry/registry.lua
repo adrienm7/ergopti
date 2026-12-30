@@ -10,7 +10,7 @@
 --- ~/Library/Keyboard Layouts and adds it to the enabled input sources.
 ---
 --- FEATURES & RATIONALE:
---- 1. The catalogue decisions are shared with Linux (_shared/layouts/engine/
+--- 1. The catalogue decisions are shared with Linux (common/layouts/engine/
 ---    catalogue.lua): conditional refresh with the cached ETag, cache and
 ---    shipped-index fallbacks with the exact error, the installed record, and
 ---    the offline installation of a layout shipped with the app.
@@ -406,7 +406,7 @@ local function active_source_owner(source, names, aliases)
 end
 
 --- What the layout manager offers beside install and select
---- (_shared/layouts/engine/manager_bridge.lua): every installed layout can be
+--- (common/layouts/engine/manager_bridge.lua): every installed layout can be
 --- added back to the enabled input sources; nothing installs for every user,
 --- since no elevated copy to /Library/Keyboard Layouts exists (install.lua
 --- install_system), so that button is grayed with its reason.
@@ -984,7 +984,7 @@ local function add_source_failure()
 	local failures = type(defaults) == "table" and type(defaults.registry) == "table" and defaults.registry.failures
 	local code = type(failures) == "table" and failures.add_source or nil
 	if type(code) ~= "string" then
-		error("_shared/layouts/data/defaults.json declares no registry.failures.add_source: " .. tostring(err))
+		error("common/layouts/data/defaults.json declares no registry.failures.add_source: " .. tostring(err))
 	end
 	return code
 end

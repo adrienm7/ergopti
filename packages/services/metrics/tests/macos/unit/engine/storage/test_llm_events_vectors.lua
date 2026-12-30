@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The dashboard's AI tab reads events_llm the same way on every device, so the
 --- row an event becomes is shared data
---- (_shared/tests/corpus/keystats/llm_events_vectors.json). Windows and Linux
+--- (common/tests/corpus/keystats/llm_events_vectors.json). Windows and Linux
 --- replay it through their writers; this replays it through the real macOS
 --- build_inserts and compares every column the vector names, NULL included (the
 --- dashboard tells a missing token count from a zero).

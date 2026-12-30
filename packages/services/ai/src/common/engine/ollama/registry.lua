@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/registry.lua
+--- common/ai/engine/ollama/registry.lua
 
 --- ==============================================================================
 --- MODULE: Ollama Model Registry

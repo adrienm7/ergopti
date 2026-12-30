@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/physical_slots.lua
+--- common/shortcuts/engine/physical_slots.lua
 
 --- ==============================================================================
 --- MODULE: User Physical Shortcut Slots

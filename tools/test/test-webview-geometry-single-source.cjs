@@ -5,7 +5,7 @@
  * MODULE: Webview Geometry Single-Source Guard
  * DESCRIPTION:
  * Every webview window's geometry (width/height) is defined exactly ONCE, in
- * _shared/ui/apps.manifest.json. All three drivers must open each window at that
+ * common/ui/apps.manifest.json. All three drivers must open each window at that
  * canonical size (SSoT), so the same editor is never a different size on macOS
  * vs Windows.
  *
@@ -57,7 +57,7 @@ const { delegatesToSessionHost, luaCode } = require('./lib/session-window-geomet
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia/src';
-const MANIFEST = path.join(ROOT, SP, '_shared/ui/apps.manifest.json');
+const MANIFEST = path.join(ROOT, SP, 'common/ui/apps.manifest.json');
 
 function readManifest() {
 	const json = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
@@ -466,7 +466,7 @@ const WINDOWS_EXCLUSIONS = {
 // The engine that delivers the physical slots a user already saved stays.
 const canonicalMenu = require('../lib/menu/menu-source.cjs').readMenuTables(parseToml);
 const generatedMenu = JSON.parse(
-	fs.readFileSync(path.join(ROOT, SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(path.join(ROOT, SP, 'common/menu/data/menu_manifest.json'), 'utf8')
 );
 for (const [name, menu] of [
 	['canonical', canonicalMenu],
@@ -484,11 +484,11 @@ assert.equal(
 	'the physical shortcut editor has no window entry in apps.manifest.json'
 );
 assert.equal(
-	fs.existsSync(path.join(ROOT, SP, '_shared/ui/physical_shortcuts')),
+	fs.existsSync(path.join(ROOT, SP, 'common/ui/physical_shortcuts')),
 	false,
 	'the physical shortcut editor page is removed'
 );
-const localeDirectory = path.join(ROOT, SP, '_shared/core/i18n/data/locales');
+const localeDirectory = path.join(ROOT, SP, 'common/core/i18n/data/locales');
 const localeFiles = fs.readdirSync(localeDirectory).filter((name) => name.endsWith('.json'));
 assert.equal(localeFiles.length, LOCALE_COUNT, 'the removal must cover every shipped locale');
 for (const name of localeFiles) {
@@ -609,7 +609,7 @@ if (
 	errors.push(`macos/${MACOS_SESSION_HOST}: must size its window from the caller's app id`);
 /** Reads a shared Lua module by its require name. */
 const readShared = (name) =>
-	fs.readFileSync(path.join(ROOT, SP, '_shared', `${name.split('.').join('/')}.lua`), 'utf8');
+	fs.readFileSync(path.join(ROOT, SP, 'common', `${name.split('.').join('/')}.lua`), 'utf8');
 for (const [id, rel] of Object.entries(MACOS_MODULES)) {
 	if (!apps[id]) {
 		errors.push(`manifest is missing app id "${id}" (referenced by macOS ${rel})`);
@@ -660,7 +660,7 @@ const linuxAbs = path.join(ROOT, SP, 'linux', LINUX_MANAGER);
 const linuxSrc = fs.readFileSync(linuxAbs, 'utf8');
 if (!/apps\.manifest\.json/.test(linuxSrc)) {
 	errors.push(
-		`linux/${LINUX_MANAGER}: must resolve window geometry from _shared/ui/apps.manifest.json`
+		`linux/${LINUX_MANAGER}: must resolve window geometry from common/ui/apps.manifest.json`
 	);
 }
 if (!/manifest\.apps\[\s*app_name\s*\]/.test(linuxSrc)) {

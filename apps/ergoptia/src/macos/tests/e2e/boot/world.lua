@@ -1402,7 +1402,7 @@ function M.install(hs, options)
 	-- This headless world models an empty SQLite database, including the native
 	-- backup/revision protocol used by first-run aggregate recovery.
 	require("tests.e2e.boot.empty_sqlite").install(hs,
-		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared")
+		options.app_root .. "/Ergoptia.app/Contents/Resources/apps/ergoptia/src/common")
 	hs.configdir = env.ERGOPTI_CONFIG_DIR
 	local real_exit = os.exit
 	os.exit = function(code)

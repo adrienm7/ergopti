@@ -1,5 +1,5 @@
 ﻿; _generated/page_background.ahk
-; AUTO-GENERATED from _shared/core/ui/data/web_theme_scale.toml.
+; AUTO-GENERATED from common/core/ui/data/web_theme_scale.toml.
 ; DO NOT EDIT BY HAND: run `npm run gen` to refresh.
 #Requires AutoHotkey v2.0
 

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Results (AutoHotkey port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/template_results_vectors.json: which
+; Replays common/tests/corpus/hotstrings/template_results_vectors.json: which
 ; entries with several results load, what a draw takes after the last one, and
 ; what the list shows of a result before it is chosen, as the Lua engine and the
 ; JavaScript port do.

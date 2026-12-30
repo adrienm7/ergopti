@@ -14,8 +14,8 @@ node tools/mutation/run.cjs tools/mutation/modules/settings.mutation.json \
 
 The globs used, one run each: `apps/ergoptia/src/linux/{onboarding,apps,dictionary}/**`
 and its `macos` twin (one folder per run), `packages/**`,
-`apps/ergoptia/src/_shared/{apps,dictionary,onboarding}/**`,
-`apps/ergoptia/src/_shared/settings/**`, `apps/ergoptia/src/linux/settings/**`,
+`apps/ergoptia/src/common/{apps,dictionary,onboarding}/**`,
+`apps/ergoptia/src/common/settings/**`, `apps/ergoptia/src/linux/settings/**`,
 `apps/ergoptia/src/macos/settings/**`.
 
 ## State
@@ -108,7 +108,7 @@ and its `macos` twin (one folder per run), `packages/**`,
 - New Linux tests are listed in `tests/manifests/*.lua`; the macOS runner finds
   its tests itself. New test files need `npm run record:check-scans`, `npm run gen`,
   and must respect the folder bound.
-- `_shared/settings` is by far the slowest part; give it a machine of its own.
+- `common/settings` is by far the slowest part; give it a machine of its own.
 - A Windows AHK run can leave `.ergopti_native_retirement_child_*.ahk` in
   `apps/ergoptia/src/windows/tests`; `check-scans` then fails. Delete them.
 - The verdict cache is not pushed.

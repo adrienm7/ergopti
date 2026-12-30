@@ -1,6 +1,6 @@
 --- tests/hardware/run_x11_input_source_switch.lua
 --- Real Xvfb regression: a successful switch must activate the selected group.
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 local helpers = require("tests.helpers")
 package.loaded["core.logger.engine.shim"] = helpers.make_logger_stub()
 local uv, ffi = require("luv"), require("ffi")

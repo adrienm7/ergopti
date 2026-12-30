@@ -84,8 +84,8 @@ helpers.describe("Navigation layer reads", function()
 			package.loaded[CONFIG] = { get_config_dir = function() return "/config" end }
 			local own = layer.load()
 			package.loaded[PATHS], package.loaded[CONFIG] = saved[1], saved[2]
-			helpers.assert_contains(messages[1], "nav_layer: the _shared tree is unreachable")
-			helpers.assert_contains(messages[2], "nav_layer: the _shared tree is unreachable")
+			helpers.assert_contains(messages[1], "nav_layer: the common tree is unreachable")
+			helpers.assert_contains(messages[2], "nav_layer: the common tree is unreachable")
 			helpers.assert_contains(messages[3], "nav_layer: the configuration folder is unknown")
 			helpers.assert_eq(own.bindings, {}, "its own folders serve a load without options")
 		end)

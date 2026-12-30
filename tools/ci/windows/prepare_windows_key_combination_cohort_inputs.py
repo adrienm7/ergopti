@@ -19,11 +19,11 @@ import sys
 import tempfile
 import types
 
-LEGACY_SHA = "55e5aff04af27212c20872ce9d6d28af9278204f3fc2d291956027732452adae"
+LEGACY_SHA = "d1bcf5e58393f17740dcc4a397bf95a0e20f69cceb06ce8c71b8ad476187ec20"
 BUNDLE_BUILDER = "tools/build/build_static_bundle.py"
 BUNDLE_MANIFEST = "tools/build/windows_bundle_manifest.json"
 WIN = "apps/ergoptia/src/windows/"
-SHARED = "apps/ergoptia/src/_shared/"
+SHARED = "apps/ergoptia/src/common/"
 # The actual -Publish owner overwrites precisely these paths before the cohorts.
 PRODUCED = {
     WIN + "vendor/ergopti_network_pac.exe",

@@ -11,10 +11,10 @@ const { chromium } = require('playwright');
 // said why. The page must draw an added text target, and must show an error
 // for a document whose lists are not arrays instead of failing silently.
 
-const SHARED = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
+const SHARED = path.resolve(__dirname, '../../../apps/ergoptia/src/common');
 
 /**
- * Serves _shared/ read-only on a loopback port.
+ * Serves common/ read-only on a loopback port.
  * @returns {Promise<http.Server>}
  */
 async function serve() {

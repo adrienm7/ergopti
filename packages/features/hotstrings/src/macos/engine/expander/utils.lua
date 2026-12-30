@@ -4,7 +4,7 @@
 --- MODULE: Keymap Utilities (Hammerspoon adapter)
 --- DESCRIPTION:
 --- Hammerspoon-specific keymap helpers layered on top of the shared pure-Lua
---- core from _shared/layouts/engine/utils.lua. Adds OS-level text emission
+--- core from common/layouts/engine/utils.lua. Adds OS-level text emission
 --- (simulated keystrokes and clipboard paste) and ignored-window detection,
 --- which depend on hs.eventtap, hs.pasteboard, hs.timer, and hs.window.
 ---

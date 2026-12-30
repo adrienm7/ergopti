@@ -43,7 +43,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const OUT = appPath('windows', '_generated', 'gesture_emit_actions.ahk');
 
 // Portable modifier token -> the name TextPressKey expects on Windows.
@@ -92,7 +92,7 @@ const q = (s) => '"' + String(s).replace(/`/g, '``').replace(/"/g, '`"') + '"';
 
 const lines = [];
 lines.push('﻿; _generated/gesture_emit_actions.ahk');
-lines.push('; AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.');
+lines.push('; AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.');
 lines.push('; DO NOT EDIT BY HAND — run `npm run codegen:gesture-emit-actions` to refresh.');
 lines.push('#Requires AutoHotkey v2.0');
 lines.push('');

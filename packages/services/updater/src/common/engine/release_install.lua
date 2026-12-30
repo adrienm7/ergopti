@@ -1,4 +1,4 @@
---- _shared/updater/engine/release_install.lua
+--- common/updater/engine/release_install.lua
 
 --- ==============================================================================
 --- MODULE: Release Install From the Versions Window (Shared)

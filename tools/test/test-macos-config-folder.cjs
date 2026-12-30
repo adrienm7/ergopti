@@ -11,7 +11,7 @@
  * and Linux do not move.
  *
  * FEATURES & RATIONALE:
- * 1. One Source: every assertion reads _shared/core/fs/data/paths/app_dirs.toml
+ * 1. One Source: every assertion reads common/core/fs/data/paths/app_dirs.toml
  *    and the generated Lua it feeds, so a hand edit of either fails here.
  * 2. Unchanged Elsewhere: the Windows and Linux folders are compared with their
  *    literal historical values, so a macOS edit cannot move them.
@@ -170,7 +170,7 @@ function codegenRefuses(mutated, needle) {
 				`const ROOT = ${JSON.stringify(scratch)};`
 			)
 			.replace(
-				"const SOURCE = appPath('_shared/core/fs/data/paths/app_dirs.toml');",
+				"const SOURCE = appPath('common/core/fs/data/paths/app_dirs.toml');",
 				`const SOURCE = ${JSON.stringify(source)};`
 			);
 		assert(script.includes(JSON.stringify(source)), 'the codegen copy reads the planted TOML');

@@ -6,7 +6,7 @@
 --- Carries out one action of the AI agent once the user accepted it: a
 --- calendar event or a reminder, a mail draft, or one of the user's own tools.
 --- One function per action type; the payloads (the iCalendar file, the mailto:
---- link) come from the shared _shared/ai/engine/agent/agent.lua, so the three drivers
+--- link) come from the shared common/ai/engine/agent/agent.lua, so the three drivers
 --- hand the system the same bytes.
 ---
 --- FEATURES & RATIONALE:

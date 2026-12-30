@@ -589,7 +589,7 @@ global KEY_COMBINATION_CANCEL_BY_FIRST_KEY := "the first key of the combination 
 
 ; What is used under a pair's hold makes the press a hold, never the pair's tap:
 ; another key or the pointer, and the first key let go before the second, as the
-; shared policy has it (_shared/tap_hold/engine/key_combinations.lua, « activity »).
+; shared policy has it (common/tap_hold/engine/key_combinations.lua, « activity »).
 ; No event tells that release, which the first key's own hotkey may hide, so the
 ; wait of the hold looks for it for as long as a tap is still possible. Two keys let
 ; go within one look stay a tap.
@@ -1109,8 +1109,8 @@ _KeyCombinationPairRow(First, Second) {
 
 ; A pair's summary: the label of each assigned slot in the order tap, hold,
 ; chord, joined by " / ", or the picker's « disabled » when none is set.
-; Linux and macOS draw the same (_shared/tap_hold/engine/combination_labels.lua
-; summary); all replay _shared/tests/corpus/tap_hold/key_combination_pair_rows.json.
+; Linux and macOS draw the same (common/tap_hold/engine/combination_labels.lua
+; summary); all replay common/tests/corpus/tap_hold/key_combination_pair_rows.json.
 ; @param TapLabel {String} The tap's label, "" when empty.
 ; @param HoldLabel {String} The hold's label, "" when empty.
 ; @param ChordLabel {String} The chord's label, "" when empty.
@@ -1307,9 +1307,9 @@ KeyCombinationFireAltGrSuffix(Passthrough, Ports := 0) {
 ; =============================================
 ; =============================================
 
-; The pure third-slot policy that _shared/tap_hold/engine/key_combinations.lua owns
+; The pure third-slot policy that common/tap_hold/engine/key_combinations.lua owns
 ; on macOS and Linux: which pair a press of two keys within the simultaneous
-; delay selects. _shared/tests/corpus/tap_hold/key_combination_chords.json holds
+; delay selects. common/tests/corpus/tap_hold/key_combination_chords.json holds
 ; the cases. The engine that buffers a first key for it is section 6.
 
 ; Refuses chord settings that are not a positive finite delay and an exact
@@ -2116,7 +2116,7 @@ KeyCombinationChordToggleSymmetric(Path := "", RebuildFn := 0) {
 ; chord, symmetry or not, as the shared plan_chord_copy does: only the earlier
 ; order's chord runs under symmetry, and the later one's shows again once
 ; symmetry is turned off (decision KCD-1 of 2026-11-21). The shared vectors of
-; _shared/tests/corpus/tap_hold/key_combination_chord_copy.json pin both
+; common/tests/corpus/tap_hold/key_combination_chord_copy.json pin both
 ; planners. A pair that cannot hold a chord on the layout in force is skipped,
 ; and so is a tap action no chord can run (KEY_COMBINATION_CHORD_REFUSED_ACTIONS),
 ; which is logged with its pair.

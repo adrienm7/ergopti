@@ -191,12 +191,12 @@ async function sitePublicRoots() {
 
 // 8. The app's own files: what a page fetches, and no driver source or test.
 {
-	const locales = '/_shared/core/i18n/data/locales';
+	const locales = '/common/core/i18n/data/locales';
 	const { url } = repoPaths.manifest.public.find((entry) => entry.url?.endsWith(locales));
 	const folder = url.slice(0, -locales.length + 1);
 	const app = urls.filter((address) => address.startsWith(folder));
 	const stray = app.filter((address) =>
-		/^(?!_shared\/|old\/)|^_shared\/.*(\.ahk$|\/tests\/)/.test(address.slice(folder.length))
+		/^(?!common\/|old\/)|^common\/.*(\.ahk$|\/tests\/)/.test(address.slice(folder.length))
 	);
 	assert.ok(app.length > 100, `the application's files are under ${folder}`);
 	assert.deepEqual(stray, [], 'the site serves application files no page reads');
@@ -213,7 +213,7 @@ async function sitePublicRoots() {
 		'ai/data/models.json',
 		...['en', 'fr'].map((locale) => `core/i18n/data/locales/${locale}.json`)
 	])
-		assert.ok(app.includes(`${folder}_shared/${file}`), `${file} is fetched, not served`);
+		assert.ok(app.includes(`${folder}common/${file}`), `${file} is fetched, not served`);
 }
 
 sitePublicRoots().then(

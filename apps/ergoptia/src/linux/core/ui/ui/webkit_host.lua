@@ -135,7 +135,7 @@ end
 
 --- Resolves the shared UI assets root directory relative to the driver root.
 --- @param driver_root string Absolute path to the linux driver root.
---- @return string Absolute path to _shared/ui/, or empty string if not found.
+--- @return string Absolute path to common/ui/, or empty string if not found.
 function M.resolve_ui_root(driver_root)
 	driver_root = driver_root or "."
 	local candidates = shared_candidates(driver_root, "ui")
@@ -150,7 +150,7 @@ end
 
 --- Resolves the locale data directory for i18n.
 --- @param driver_root string Absolute path to the linux driver root.
---- @return string Absolute path to _shared/core/i18n/data/locales/, or empty string.
+--- @return string Absolute path to common/core/i18n/data/locales/, or empty string.
 function M.resolve_locales_dir(driver_root)
 	driver_root = driver_root or "."
 	local candidates = shared_candidates(driver_root, "core/i18n/data/locales")
@@ -276,7 +276,7 @@ end
 ---
 --- Inline script/style remain temporarily necessary because the host builds one
 --- self-contained document. Remote execution and connections are denied. The
---- policy itself is shared with macOS (_shared/core/ui/engine/webview/document_csp.lua);
+--- policy itself is shared with macOS (common/core/ui/engine/webview/document_csp.lua);
 --- the separate CSP hardening finding owns migration away from unsafe-inline.
 --- @param html string
 --- @param app_name string|nil Shared UI application name.
@@ -308,7 +308,7 @@ function M.inject_no_remote_csp(html, app_name)
 			return "<html><body><h1>Build error: CSP nonce unavailable</h1></body></html>"
 		end
 	end
-	-- Required here: tooling loads this module before _shared is on the path.
+	-- Required here: tooling loads this module before common is on the path.
 	local DocumentCsp = require("core.ui.engine.webview.document_csp")
 	local secured, csp_err = DocumentCsp.apply(html, nonce)
 	if not secured then
@@ -340,7 +340,7 @@ function M.build_i18n_boot_script(locales_dir, active_locale, strings)
 	local seed = ""
 	if strings ~= nil then
 		-- Required here, like the CSP module: tooling loads this module before
-		-- _shared is on the path, and never seeds strings
+		-- common is on the path, and never seeds strings
 		local statement, seed_err = require("core.ui.engine.webview.i18n_seed").statement(strings)
 		if statement then
 			seed = statement
@@ -384,14 +384,14 @@ end
 --- Builds a complete, self-contained HTML string for a webview app.
 --- This is the main entry point: resolves paths, inlines assets, injects i18n.
 --- @param driver_root string Absolute path to the linux driver root.
---- @param app_name string App directory name under _shared/ui/.
+--- @param app_name string App directory name under common/ui/.
 --- @param active_locale string|nil Locale code (default: "fr").
 --- @param strings table|nil Catalogue seeded into the page (see build_i18n_boot_script).
 --- @return string Complete HTML string ready for webkit_web_view_load_html().
 function M.build_app_html(driver_root, app_name, active_locale, strings)
 	local ui_root    = M.resolve_ui_root(driver_root)
 	if ui_root == "" then
-		return "<html><body><h1>Error: _shared/ui/ not found</h1></body></html>"
+		return "<html><body><h1>Error: common/ui/ not found</h1></body></html>"
 	end
 
 	local app_dir = M.resolve_app_dir(ui_root, app_name)

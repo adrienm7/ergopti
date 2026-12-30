@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/user_scope.lua
+--- common/hotstrings/engine/dynamic/user_scope.lua
 
 --- ==============================================================================
 --- MODULE: Programmable Hotstring Configuration Inverse

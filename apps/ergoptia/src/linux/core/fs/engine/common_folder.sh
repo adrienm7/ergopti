@@ -12,6 +12,6 @@
 # ==============================================================================
 
 # The folder's name in the repository checkout.
-ERGOPTI_COMMON_CHECKOUT='_shared'
+ERGOPTI_COMMON_CHECKOUT='common'
 # The folder's name in every Linux package, beside or inside the driver.
 ERGOPTI_COMMON_PACKAGE='_shared'

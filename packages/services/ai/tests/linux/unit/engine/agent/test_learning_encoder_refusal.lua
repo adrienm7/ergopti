@@ -36,7 +36,7 @@ helpers.describe("Agent learning encoder refusal", function()
 			Learning._reset_for_test({ path = path, scheduler = {
 				after = function() return { armed = true } end, cancel = function() return true end,
 			} })
-			local config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json"))))
+			local config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../common/ai/data/agent.json"))))
 			Learning.record(config, "Mail", "calendar", true)
 			Json.encode = function() return nil end
 			helpers.assert_eq(Learning.flush(), false)

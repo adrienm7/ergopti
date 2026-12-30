@@ -31,7 +31,7 @@ DEPENDENCIES = (
     "apps/ergoptia/src/macos/core/ui/ui/webview_close_owner.lua",
     "apps/ergoptia/src/macos/core/events/timer_scheduler.lua",
     "apps/ergoptia/src/macos/core/timing/engine/deferred_work.lua",
-    "apps/ergoptia/src/_shared/layouts/engine/manager_bridge.lua",
+    "apps/ergoptia/src/common/layouts/engine/manager_bridge.lua",
     "apps/ergoptia/src/macos/layouts/engine/registry/registry.lua",
     rel("lab.ui", "layout_manager/strings.json"),
     rel("lab.ui", "layout_manager/index.html"),

@@ -1959,8 +1959,8 @@ literal file name, root-anchored concatenation (`_SharedDir . "\x"`, runtime
 parts as patterns), listed directory, page src/href closure and data-file path
 ships. It cannot see a path assembled from data it does not model, such as a
 helper joining folder names read from JSON. Action: before a new Windows read
-of a file under an excluded group (`_shared/core`, `_shared/modules/**/*.js`,
-`_shared/tray/data`, documentation, test vectors), move it out of the exclusion;
+of a file under an excluded group (`common/core`, `common/modules/**/*.js`,
+`common/tray/data`, documentation, test vectors), move it out of the exclusion;
 build such paths from a literal the gate can see.
 
 ### project-ahk-unreadable-config-persists-defaults

@@ -84,7 +84,7 @@ helpers.describe("daemon boot guard", function()
 
 	helpers.it("(linux-boot-guard) a system package's nested shared tree boots the entry point", function()
 		-- The .deb, .rpm, Arch and Nix packages stage the driver flat and nest
-		-- _shared inside it; the guard once loaded only the sibling and every
+		-- common inside it; the guard once loaded only the sibling and every
 		-- package's --help died before main (Nix native admission, installed-help).
 		local pipe = assert(io.popen("mktemp -d", "r"))
 		local base = assert(pipe:read("*l"))
@@ -93,7 +93,7 @@ helpers.describe("daemon boot guard", function()
 		local package_root = base .. "/lib/ergopti"
 		local link = string.format("mkdir -p %s && for entry in %s/* ; do ln -s \"$entry\" %s/ ; done && ln -s %s %s",
 			shell_quote(package_root), shell_quote(driver), shell_quote(package_root),
-			shell_quote(driver .. "/../_shared"), shell_quote(package_root .. "/" .. CommonFolder.PACKAGE))
+			shell_quote(driver .. "/../common"), shell_quote(package_root .. "/" .. CommonFolder.PACKAGE))
 		local linked = os.execute(link)
 		helpers.assert_true(linked == 0 or linked == true, "package layout")
 		local tree = package_root .. "/" .. CommonFolder.PACKAGE

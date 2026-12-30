@@ -7,7 +7,7 @@
 // usable by the tray menu. The menu is built by the embedded Hammerspoon, a
 // separate process, which can only name a font AppKit already knows: it has no
 // call that loads a font file. The launcher therefore registers the sfnt faces
-// that _shared/ui/fonts/menu_faces.json lists for the login session before it
+// that common/ui/fonts/menu_faces.json lists for the login session before it
 // starts the runtime, and unregisters them when it quits.
 //
 // FEATURES & RATIONALE:
@@ -64,13 +64,13 @@ enum MenuFontRegistration {
 	/// not, the Core Text error code.
 	typealias FontRegistrar = (URL) -> (succeeded: Bool, errorCode: Int?)
 
-	/// The fonts folder beside the driver tree: `<configDir>/../_shared/ui/fonts`.
+	/// The fonts folder beside the driver tree: `<configDir>/../common/ui/fonts`.
 	/// - Parameter configDir: The driver folder the runtime reads its Lua from.
 	/// - Returns: The folder holding menu_faces.json.
 	static func fontsDirectory(configDir: String) -> URL {
 		return URL(fileURLWithPath: configDir, isDirectory: true)
 			.deletingLastPathComponent()
-			.appendingPathComponent("_shared/ui/fonts", isDirectory: true)
+			.appendingPathComponent("common/ui/fonts", isDirectory: true)
 	}
 
 	/// The face files menu_faces.json names, in its key order.

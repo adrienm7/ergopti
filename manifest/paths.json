@@ -20,7 +20,7 @@
 		"video": "apps/video"
 	},
 	"anchors": {
-		"ergoptia.shared": "{ergoptia}/src/_shared",
+		"ergoptia.shared": "{ergoptia}/src/common",
 		"ergoptia.windows": "{ergoptia}/src/windows",
 		"ergoptia.macos": "{ergoptia}/src/macos",
 		"ergoptia.linux": "{ergoptia}/src/linux",
@@ -1557,7 +1557,7 @@
 		"ergopti": ["static/ergopti"],
 		"site_static": ["static"],
 		"layouts.kalamine": ["apps/ergoptia/old/kalamine"],
-		"ergoptia.shared": ["apps/ergoptia/_shared"],
+		"ergoptia.shared": ["apps/ergoptia/_shared", "apps/ergoptia/src/_shared"],
 		"ergoptia.windows": ["apps/ergoptia/windows"],
 		"ergoptia.macos": ["apps/ergoptia/macos"],
 		"ergoptia.linux": ["apps/ergoptia/linux"],

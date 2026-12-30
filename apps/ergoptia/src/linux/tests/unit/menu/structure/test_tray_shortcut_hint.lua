@@ -15,7 +15,7 @@
 
 local helpers = require("tests.helpers")
 require("tests.lua.keyboard.script_chord_hint_contract").register(helpers,
-	require("core.text.engine.json"), helpers.driver_root() .. "/../_shared")
+	require("core.text.engine.json"), helpers.driver_root() .. "/../common")
 
 local CHORDS = "shortcuts.engine.script_chords"
 

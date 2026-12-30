@@ -169,7 +169,7 @@ class WorkerIdentityTests(unittest.TestCase):
         clone = self.folder / "clone"
         root = clone / DRIVER
         root.mkdir(parents=True)
-        (root.parent / "_shared").symlink_to(shared())
+        (root.parent / "common").symlink_to(shared())
         self.place(root)
         self.app_launcher = self.launcher("Dev.app")
         os.environ["ERGOPTI_DEV_SOURCE_ROOT"] = str(clone)
@@ -198,7 +198,7 @@ class WorkerIdentityTests(unittest.TestCase):
         del os.environ["ERGOPTI_DEV_SOURCE_ROOT"]
         self.unavailable("no clone named")
         os.environ["ERGOPTI_DEV_SOURCE_ROOT"] = str(clone)
-        (root.parent / "_shared").unlink()
+        (root.parent / "common").unlink()
         self.unavailable("no identifiers")
 
     def test_a_developer_launcher_lives_in_a_bundle(self):

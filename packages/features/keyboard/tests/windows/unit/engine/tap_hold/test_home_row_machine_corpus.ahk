@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: The home row machine over the shared corpus
 ; DESCRIPTION:
-; Each case of _shared/tests/corpus/home_row/vectors.json, played into
+; Each case of common/tests/corpus/home_row/vectors.json, played into
 ; HomeRowMachine with a host that records: what leaves at every step, in order, why,
 ; and what is armed or due after it.
 ; ==============================================================================
@@ -99,7 +99,7 @@ _THHR_CorpusOptions(Machine, Host, Options, Untouched, Where) {
 }
 
 _THHR_CorpusReplay() {
-	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\home_row\vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\home_row\vectors.json", "UTF-8"))
 	AssertTrue(Corpus["cases"].Length > 0, "the corpus holds cases")
 	for Row in Corpus["cases"] {
 		Host := _THHR_CorpusHost()

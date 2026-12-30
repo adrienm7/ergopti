@@ -62,7 +62,7 @@ prompt accepts the labels a person reads (`Enter, T, /`). The game list stays
 `hotstrings.disabled_apps` is the per-application hotstring switch of
 TODO.md; game mode uses the same gate without listing the game. Its sibling
 `hotstrings.personal_only_apps` keeps the user's own hotstrings and silences the
-packs (`_shared/hotstrings/engine/catalogue/app_scope.lua`).
+packs (`common/hotstrings/engine/catalogue/app_scope.lua`).
 
 Game mode also answers the open « letters over the installed Ergopti layout »
 item for games: a listed game gets QWERTY in game mode whatever the system
@@ -73,7 +73,7 @@ layout, so no per-game « letters » switch is built; the row stays grayed with
 
 `packages/layout/layouts/src/common/engine/emulation/game_chat.lua` (macOS, Linux) and its twin
 `packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk` replay
-`_shared/tests/corpus/layouts/game_chat_vectors.json`: prompt parsing and
+`common/tests/corpus/layouts/game_chat_vectors.json`: prompt parsing and
 formatting, settings resolution, a game's keys, the state machine and the gates.
 
 The machine takes `focus(app, game, keys)`, `key(code, down, mods)` and
@@ -140,5 +140,5 @@ lost: the chat opened with the mouse, or closed by the game itself.
 
 Policy: `packages/layout/layouts/src/common/engine/emulation/game_chat_vision.lua` and its twin
 `packages/layout/layouts/src/windows/engine/keylayout/game_chat_vision.ahk`, pinned by
-`_shared/tests/corpus/layouts/game_chat_vision_vectors.json`; the screen's
+`common/tests/corpus/layouts/game_chat_vision_vectors.json`; the screen's
 verdict enters the state machine as `GameChat.vision(visible)`.

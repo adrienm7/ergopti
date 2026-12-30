@@ -8,15 +8,15 @@
 ; lightness, so a colour-blind reader cannot tell the categories apart by tint;
 ; the maintainer chose a glyph per category over a text label on 2026-11-19.
 ;
-; The rule is _shared/hotstrings/engine/category_glyph.lua, ported here: the
+; The rule is common/hotstrings/engine/category_glyph.lua, ported here: the
 ; category's [_meta] `glyph` / `glyph_name_key`, else its per-category default
 ; (defaults.toml [glyphs] personal), else the shared default. A declared value
 ; that is not one visible symbol (or not a dotted i18n key) is refused, returned
 ; in Rejected for the caller to log, and never shown. Both ports answer
-; _shared/tests/corpus/hotstrings/category_glyph_vectors.json.
+; common/tests/corpus/hotstrings/category_glyph_vectors.json.
 ; ==============================================================================
 
-; The shared defaults, loaded at boot from _shared/hotstrings/data/catalogue/defaults.toml
+; The shared defaults, loaded at boot from common/hotstrings/data/catalogue/defaults.toml
 ; [glyphs] by HotstringsConfigLoadSharedDefaults(). Empty until then, so a resolve
 ; before the load shows no glyph rather than an invented one.
 ; The most code points a glyph may hold, [glyphs] max_codepoints, read by the

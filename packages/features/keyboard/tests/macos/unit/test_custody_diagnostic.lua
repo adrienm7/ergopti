@@ -73,7 +73,7 @@ helpers.describe("owned runtime custody diagnostic", function()
 		local source = assert(helpers.read_driver_source("runtime_custody_max_logged_nodes"))
 		helpers.assert_true(source:find("M.MAX_LINES = Timings.count(", 1, true) ~= nil
 			and source:find("M.TIMEOUT_S = Timings.sec(", 1, true) ~= nil,
-			"the bounds are read from _shared, never typed in the driver")
+			"the bounds are read from common, never typed in the driver")
 	end)
 
 	helpers.it("lists every folder from / down to the runtime folder", function()

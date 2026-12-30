@@ -116,7 +116,7 @@ check('macOS builds the declaration into the managed server it starts', () => {
 	assert.ok(contract.source_fingerprint_paths.includes(DECLARATION));
 	assert.ok(
 		contract.source_fingerprint_paths.includes(
-			'apps/ergoptia/src/_shared/core/network/native/go/native_http/serve_environment.go'
+			'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment.go'
 		)
 	);
 	assert.ok(
@@ -125,14 +125,14 @@ check('macOS builds the declaration into the managed server it starts', () => {
 		)
 	);
 	const go = read(
-		'apps/ergoptia/src/_shared/core/network/native/go/native_http/serve_environment.go'
+		'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment.go'
 	);
 	assert.match(go, /^\/\/go:embed managed_ollama_environment\.json$/m);
 	assert.deepEqual(
 		fs.readFileSync(
 			path.join(
 				ROOT,
-				'apps/ergoptia/src/_shared/core/network/native/go/native_http/managed_ollama_environment.json'
+				'apps/ergoptia/src/common/core/network/native/go/native_http/managed_ollama_environment.json'
 			)
 		),
 		fs.readFileSync(path.join(ROOT, DECLARATION))

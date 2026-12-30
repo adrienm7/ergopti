@@ -1,4 +1,4 @@
---- _shared/ai/engine/request_plan/agent.lua
+--- common/ai/engine/request_plan/agent.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Agent Admission
@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One ladder per question, the same on both drivers: the order of the
 ---    refusals decides which notice the user sees, so it is data under test
----    (_shared/tests/corpus/llm/request_plan_agent_vectors.json), not two copies.
+---    (common/tests/corpus/llm/request_plan_agent_vectors.json), not two copies.
 --- 2. A fact the driver cannot know yet is left out (nil) and its step is not
 ---    asked: Linux resolves System 2 after the switches, macOS in the same call.
 --- 3. Pure: no clock, no settings read, no notice shown. The driver maps a step

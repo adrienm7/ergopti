@@ -37,7 +37,7 @@ _SAIL_Case(Mode) {
   Script := Root . "\subject.ahk"
   AssertEqual(1, FSWriteCreateDurable(Script, Chr(0xFEFF) . _SAIL_Source()))
   _TestPrint("# system-action-inflight-lifecycle source=" . CryptoSha256Bytes(FSReadBytesStrict(Script)))
-  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start(), "The exact private timer child must really start")
   Started := A_TickCount
   while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
@@ -106,7 +106,7 @@ _SIB_Case(Mode) {
   Script := Root . "\subject.ahk"
   AssertEqual(1, FSWriteCreateDurable(Script, Chr(0xFEFF) . _SIB_Source()))
   _TestPrint("# system-action-sibling-lifecycle source=" . CryptoSha256Bytes(FSReadBytesStrict(Script)))
-  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start(), "The exact private timer child must really start")
   Started := A_TickCount
   while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
@@ -175,7 +175,7 @@ _SCL_Case(Mode) {
   Script := Root . "\subject.ahk"
   AssertEqual(1, FSWriteCreateDurable(Script, Chr(0xFEFF) . _SCL_Source()))
   _TestPrint("# system-action-confirmed-lifecycle source=" . CryptoSha256Bytes(FSReadBytesStrict(Script)))
-  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+  Handle := ShellRunner_SpawnTreeOwned(A_AhkPath, ["/ErrorStdOut=UTF-8", Script, Mode, Root, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start(), "The exact private timer child must really start")
   Started := A_TickCount
   while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {

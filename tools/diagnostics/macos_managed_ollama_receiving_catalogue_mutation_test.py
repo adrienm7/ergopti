@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated
 from repo_paths import rel  # noqa: E402  (generated projection)
 
 STAGER = f"{rel('tools.build')}/stage-macos-managed-ollama-catalogue.py"
-CONTRACT = "_shared/ai/data/managed_ollama_runtime.json"
+CONTRACT = "common/ai/data/managed_ollama_runtime.json"
 
 
 class Catalogue(Temporary):

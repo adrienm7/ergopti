@@ -120,7 +120,7 @@ helpers.describe("template chords (hotstring-templates)", function()
 
 	helpers.it("names every key of the registry (hotstring-templates)", function()
 		local registry = require("core.text.engine.json").decode(assert(io.open(
-			helpers.driver_root() .. "/../_shared/hotstrings/data/template_variables.json", "rb")):read("*a"))
+			helpers.driver_root() .. "/../common/hotstrings/data/template_variables.json", "rb")):read("*a"))
 		local count = 0
 		for _, name in ipairs(registry.keys) do
 			count = count + 1

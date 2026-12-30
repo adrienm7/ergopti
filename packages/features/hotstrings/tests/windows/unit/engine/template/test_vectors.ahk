@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Corpus (AutoHotkey port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/template_vectors.json through the
+; Replays common/tests/corpus/hotstrings/template_vectors.json through the
 ; AutoHotkey port of the template engine (hotstrings/engine/template/), as the
-; Lua engine (_shared/tests/lua/hotstrings/template_vectors_contract.lua) and the
+; Lua engine (common/tests/lua/hotstrings/template_vectors_contract.lua) and the
 ; JavaScript port (tools/test/test-hotstring-template-vectors.cjs) do, so the
 ; three cannot drift. Every parse vector must give the same verdict, reason,
 ; code point position and offending name; every render vector the same

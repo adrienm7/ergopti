@@ -105,7 +105,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 
 const EXT = { ahk: '.ahk', hs: '.lua', linux: '.lua' };
@@ -130,7 +130,7 @@ function driverSource(driver) {
 	return {
 		nativeSources,
 		text: out
-			.concat(delegatedMenuSources(nativeSources, appPath('_shared')).map((source) => source.src))
+			.concat(delegatedMenuSources(nativeSources, appPath('common')).map((source) => source.src))
 			.join('\n')
 	};
 }
@@ -833,7 +833,7 @@ function reachedInertTemplateRows(nativeSources, extension, definitions, platfor
 }
 
 const english = fillCatalogue(
-	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('common/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 {
@@ -1067,7 +1067,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 	const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
-		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(appPath('common/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 	const behavior = [['layout_native_record_choice', 'layout_native_select']];
@@ -1308,16 +1308,16 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../_shared/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../_shared/menu/data/startup_tray_projection.ahk'
+				'#Include ../../common/menu/data/startup_tray_projection.ahk',
+				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../_shared/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../_shared/menu/data/startup_tray_projection.ahk"'
+				'#Include ../../common/menu/data/startup_tray_projection.ahk',
+				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
 			)
 		],
 		[
@@ -1790,5 +1790,5 @@ if (unanswered > 0) {
 	process.exit(1);
 }
 console.log(
-	`[32m[OK] ${rows.length} menus declared in _shared; every id shown on a driver is answered by it.[0m`
+	`[32m[OK] ${rows.length} menus declared in common; every id shown on a driver is answered by it.[0m`
 );

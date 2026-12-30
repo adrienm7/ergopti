@@ -21,7 +21,7 @@
  *    cached model does not count against the free-disk check.
  * 3. A pair that cannot run is skipped with its reason (OS, missing runtime,
  *    RAM, disk, start failure); the others still run.
- * 4. Sizes come from the model catalogue (_shared/ai/data/models.json) when
+ * 4. Sizes come from the model catalogue (common/ai/data/models.json) when
  *    it lists the model, else from the pair's labelled estimate.
  * ==============================================================================
  */
@@ -39,7 +39,7 @@ const { loadAppConfig, ROOT } = require('./lib/app-request.cjs');
 // The external hosts have one declaration, shared with every driver.
 const HOSTS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 ).hosts;

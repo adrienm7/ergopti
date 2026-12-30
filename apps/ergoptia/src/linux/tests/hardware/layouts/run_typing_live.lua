@@ -23,14 +23,14 @@
 --- writer and feeds the modifiers to the capture state, as the grab does.
 ---
 --- Expected text comes from the hand-read oracle
---- (_shared/tests/corpus/layouts/keylayout_vectors.json), never from the
+--- (common/tests/corpus/layouts/keylayout_vectors.json), never from the
 --- engine under test, except where a check says so.
 ---
 --- Run through run_layout_typing_live.sh, which owns the X server, the D-Bus
 --- and accessibility buses and the window manager. Exit 0 = every check held.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 local ffi = require("ffi")
 local uv = require("luv")
@@ -406,7 +406,7 @@ end
 -- =======================================
 -- =======================================
 
-local VECTORS = require("core.text.engine.json").decode(read("../_shared/tests/corpus/layouts/keylayout_vectors.json")).vectors
+local VECTORS = require("core.text.engine.json").decode(read("../common/tests/corpus/layouts/keylayout_vectors.json")).vectors
 local EMULATED = { ergopti = "ergopti", ergopti_plus = "ergopti_plus", ergol = "ergol" }
 
 local function layout_config(id)
@@ -490,8 +490,8 @@ local function french_dead_key(editor)
 	local Shared = require("layouts.engine.composer.keylayout_emulation")
 	local registry = require("layouts.engine.registry.registry")
 	local shipped = registry.shipped_layout("ergopti_plus")
-	local keycodes = require("core.text.engine.json").decode(read("../_shared/layouts/data/mac_keycodes.json"))
-	local physical = require("core.text.engine.json").decode_lossless(read("../_shared/layouts/data/keycodes/physical_keys.json"))
+	local keycodes = require("core.text.engine.json").decode(read("../common/layouts/data/mac_keycodes.json"))
+	local physical = require("core.text.engine.json").decode_lossless(read("../common/layouts/data/keycodes/physical_keys.json"))
 	local model = Shared.load(shipped.text, keycodes, shipped.entry.keycode_convention, {})
 	local session = Shared.new_session(model, Shared.row_map(physical, require("core.text.engine.json").is_null))
 	local all_rows = {}

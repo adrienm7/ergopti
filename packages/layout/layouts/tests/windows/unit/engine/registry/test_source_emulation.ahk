@@ -5,9 +5,9 @@
 ; DESCRIPTION:
 ; The AutoHotkey engine (layouts/engine/keylayout/source_emulation.ahk) replays
 ; the shared typing vectors the web and Lua engines replay
-; (_shared/tests/corpus/layouts/source/emulation_vectors.json, and for a
+; (common/tests/corpus/layouts/source/emulation_vectors.json, and for a
 ; layout's own repeat and magic keys context_vectors.json and
-; _shared/tests/corpus/layouts/magic_vectors.json), refuses the
+; common/tests/corpus/layouts/magic_vectors.json), refuses the
 ; malformed tables they refuse, and keylayout_emulation.ahk performs it for the
 ; composed layout: the composer-folder fallback of the boot, the hotkeys it
 ; registers before the layout's own, and what each action sends.

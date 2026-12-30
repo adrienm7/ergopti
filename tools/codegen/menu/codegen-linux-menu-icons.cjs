@@ -5,7 +5,7 @@
  * MODULE: Linux Tray Menu Row Icon Generator
  * DESCRIPTION:
  * Writes the images the Linux tray draws on the left of a menu row, under
- * apps/ergoptia/src/_shared/menu/data/row_icons/:
+ * apps/ergoptia/src/common/menu/data/row_icons/:
  *   flags/<code>.png  byte copies of the site image flags/<code>.png, the flag the
  *                     Windows language rows draw (from its .bmp sidecar) and
  *                     the website shows;
@@ -13,8 +13,8 @@
  *                     macOS bundle ships, the drawing the Windows .ico comes
  *                     from (codegen-windows-app-icons.cjs, which owns the ids).
  *
- * WHY COPIES IN _shared:
- * Every Linux package format ships the _shared tree and none ships the site images
+ * WHY COPIES IN common:
+ * Every Linux package format ships the common tree and none ships the site images
  * (the tray logo is copied there for the same reason, see
  * tools/test/test-linux-tray-icon-assets.cjs). The copies are generated, so they
  * cannot drift from their one source.
@@ -47,7 +47,7 @@ const OUTPUT_DIR = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'menu',
 	'data',
 	'row_icons'

@@ -1,7 +1,7 @@
 // apps/video/src/common/components/Tooltips.tsx
 //
 // The driver's caret tooltips, drawn from its own spec
-// (_shared/core/ui/data/tooltip/constants.toml): panel colour and tint, radius,
+// (common/core/ui/data/tooltip/constants.toml): panel color and tint, radius,
 // padding, border, and the LLM line colours.
 
 import React from 'react';

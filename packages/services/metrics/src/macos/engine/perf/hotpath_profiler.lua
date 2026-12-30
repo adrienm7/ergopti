@@ -47,7 +47,7 @@ local _phase_names = {}
 
 -- Segments whose processing exceeds this many milliseconds are logged at
 -- WARNING. The budget and the declared segments live in the shared inventory
--- (_shared/metrics/engine/perf/hotpath_segments.lua), so macOS and Linux share one policy.
+-- (common/metrics/engine/perf/hotpath_segments.lua), so macOS and Linux share one policy.
 local DEFAULT_SLOW_MS = Timings.ms("logger", "hotpath_slow_ms")
 local _slow_ms = DEFAULT_SLOW_MS
 -- A declared segment with its own measured threshold keeps it whatever the

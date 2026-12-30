@@ -154,7 +154,7 @@ helpers.describe("the folders a page comes from (Linux)", function()
 
 	helpers.it("are found beside the driver, or one level above", function()
 		local cases = {
-			{ "app/linux", "app/_shared", "/../_shared" }, { "app/src/linux", "app/_shared", "/../../_shared" },
+			{ "app/linux", "app/common", "/../common" }, { "app/src/linux", "app/common", "/../../common" },
 		}
 		for _, case in ipairs(cases) do
 			with_files({ [case[1] .. "/main.lua"] = "x", [case[2] .. "/ui/host_bridge.js"] = "x", [case[2] .. "/ui/page/index.html"] = "x",
@@ -176,7 +176,7 @@ helpers.describe("the folders a page comes from (Linux)", function()
 	end)
 
 	helpers.it("are not guessed when their files are missing", function()
-		with_files({ ["linux/main.lua"] = "x", ["_shared/ui/other.js"] = "x", ["_shared/core/i18n/data/locales/en.json"] = "{}" },
+		with_files({ ["linux/main.lua"] = "x", ["common/ui/other.js"] = "x", ["common/core/i18n/data/locales/en.json"] = "{}" },
 			function(root)
 				with_host(function(host)
 					helpers.assert_eq(host.resolve_ui_root(root .. "/linux"), "")
@@ -209,7 +209,7 @@ helpers.describe("the folders a page comes from (Linux)", function()
 					{ function() error("unreadable") end, "", 0 },
 					{ function() return { close = function() closed = closed + 1; error("lost") end } end, "", tries },
 					{ function() return { close = function() closed = closed + 1; return "maybe" end } end, "", tries },
-					{ function() return { close = function() closed = closed + 1; return true end } end, "./../_shared/ui", 1 },
+					{ function() return { close = function() closed = closed + 1; return true end } end, "./../common/ui", 1 },
 				}
 				for index, stream in ipairs(streams) do
 					answer, closed = stream[1], 0
@@ -320,7 +320,7 @@ helpers.describe("the whole document of a page (Linux)", function()
 			helpers.assert_true(html:find('window.__ergopti_reading={"spacing":"wide"};', 1, true) ~= nil)
 			helpers.assert_nil(html:find("data:font/woff2", 1, true))
 			helpers.assert_eq(#errors, 1)
-			helpers.assert_true(asked[1]:match("/_shared/ui/fonts/opendyslexic/font%.css$") ~= nil, tostring(asked[1]))
+			helpers.assert_true(asked[1]:match("/common/ui/fonts/opendyslexic/font%.css$") ~= nil, tostring(asked[1]))
 			-- Readable again: the chosen font comes inline
 			Reader.read_source = read
 			html = host.build_app_html(helpers.driver_root(), "ergotype", "en")
@@ -335,7 +335,7 @@ helpers.describe("the whole document of a page (Linux)", function()
 	helpers.it("is an explanation when the page or the shared folder is absent", function()
 		with_host(function(host)
 			helpers.assert_eq(host.build_app_html("/nonexistent", "ergotype", "fr"),
-				"<html><body><h1>Error: _shared/ui/ not found</h1></body></html>")
+				"<html><body><h1>Error: common/ui/ not found</h1></body></html>")
 			helpers.assert_eq(host.build_app_html(helpers.driver_root(), "gone", "fr"),
 				"<html><body><h1>Error: app 'gone' not found</h1></body></html>")
 		end)

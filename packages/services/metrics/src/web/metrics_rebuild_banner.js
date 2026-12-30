@@ -1,4 +1,4 @@
-// _shared/ui/metrics_rebuild_banner.js
+// common/ui/metrics_rebuild_banner.js
 
 // ==============================================================================
 // MODULE: Metrics rebuild banner

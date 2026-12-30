@@ -13,8 +13,8 @@ local root, temporary = assert(arg[3]), assert(arg[2])
 assert(os.getenv("HOME") == temporary and os.getenv("TMPDIR") == temporary, "owned runtime directories required")
 local driver = root .. "/apps/ergoptia/src/macos"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?/init.lua"
+	.. root .. "/apps/ergoptia/src/common/?.lua;"
+	.. root .. "/apps/ergoptia/src/common/?/init.lua"
 package.cpath = ""
 local Json, Helpers = require("core.text.engine.json"), require("tests.helpers")
 

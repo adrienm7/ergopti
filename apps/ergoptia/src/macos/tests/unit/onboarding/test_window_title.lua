@@ -114,7 +114,7 @@ helpers.describe("onboarding window title", function()
 
 	helpers.it("(onboarding-window-title) every locale's window title is brand-less", function()
 		local Json = require("tests.stubs.hs").json
-		local dir = "../_shared/core/i18n/data/locales/"
+		local dir = "../common/core/i18n/data/locales/"
 		local codes = { "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja",
 			"ko", "nl", "no", "pl", "pt", "ru", "sv", "tr", "uk", "zh" }
 		for _, code in ipairs(codes) do
