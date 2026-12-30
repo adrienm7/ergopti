@@ -277,4 +277,4 @@ async function openShellLane(options) {
 	return lane;
 }
 
-module.exports = { openShellLane };
+module.exports = { guarded, openShellLane, requireGuard };

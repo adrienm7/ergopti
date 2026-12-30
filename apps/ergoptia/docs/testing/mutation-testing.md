@@ -158,3 +158,21 @@ npm run test:mutation-drivers -- <name>.mutation.json --check-ceiling=20
   report): its verdict is not the whole suite's.
 - The checks run without credentials and behind a closed proxy, in a copy of the
   repository without a remote.
+
+## The C sources
+
+The lane `c` of the same command covers the shipped C: the native library and the
+workers of Windows, the update archive of Linux, the launcher of macOS.
+
+- The mutants come from clang's own tree of the file, read with the flags of its
+  own system, so they need `clang`, `gcc`, `gcov` and, for a Windows source, the
+  mingw cross compiler (`gcc-mingw-w64-x86-64-posix`) and Wine.
+- `tools/test/lib/c_programs.cjs` names the test programs and how the release
+  compiles each source. A new C test is one entry there, one case per row of its
+  `tests[]` table; `npm run test:c` runs those no other gate runs.
+- A Linux program carries the address and undefined behavior sanitizers and runs
+  in the namespaces of the shell lane. A Windows one is a real Windows binary under
+  Wine; what only a real Windows shows stays on the hardware checks.
+- The macOS sources compile against doubles of Apple's headers
+  (`tools/test/support/darwin_portable`): the test answers for the kernel, so it
+  judges the decisions, never the real layouts.

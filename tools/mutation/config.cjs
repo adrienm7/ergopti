@@ -27,7 +27,7 @@ const path = require('node:path');
 const { REPO_ROOT, expand } = require('../lib/repo-paths.cjs');
 
 const CONFIG_SUFFIX = '.mutation.json';
-const LANES = ['linux', 'macos', 'windows', 'node', 'go', 'python', 'shell'];
+const LANES = ['linux', 'macos', 'windows', 'node', 'go', 'python', 'shell', 'c'];
 const MIN_REASON = 20;
 // What makes a pattern more than one path.
 const WILDCARD = /[*?[\]{}()!+@\\]/;
@@ -71,7 +71,7 @@ function readConfig(file) {
 		onlyKeys(target, ['lane', 'mutate', 'tests'], at);
 		if (!LANES.includes(target.lane)) throw new Error(`${at}: unknown lane "${target.lane}"`);
 		// The other lanes own one test folder; Python tests stand all over the repository.
-		if (['python', 'shell'].includes(target.lane) && !target.tests)
+		if (['python', 'shell', 'c'].includes(target.lane) && !target.tests)
 			throw new Error(`${at}: "tests" is required`);
 		return {
 			lane: target.lane,
