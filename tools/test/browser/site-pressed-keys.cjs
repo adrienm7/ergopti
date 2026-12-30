@@ -18,8 +18,10 @@ const assert = require('node:assert/strict');
 
 /** WCAG 2.5.5: what a finger can hit, in CSS pixels. */
 const TARGET = 44;
-/** A page of each kind that draws a layout whose keys are pressed. */
-const PAGES = ['/', '/compare/ergopti-vs-bepo', '/learn/layouts/ergo-l'];
+/** A page of each kind whose drawing is large enough, on a computer, for its keys to be pressed. */
+const PAGES = ['/', '/compare/ergopti-vs-bepo'];
+/** An article draws its keyboard small on every screen: buttons as large as a finger do the same. */
+const ARTICLE = '/learn/layouts/ergo-l';
 const BOARD = 'figure.board[data-source]';
 
 /** What the first keyboard of the page shows. */
@@ -119,19 +121,8 @@ async function expectStripes(page) {
 	assert.ok(stripe.stroke.startsWith('rgb') && stripe.strokeOpacity < 0.5, JSON.stringify(stripe));
 }
 
-/** The keys of each page that draws a keyboard, on a computer. */
-async function exercisePressedKeys(page, origin, basePath) {
-	for (const route of PAGES) {
-		await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-		await expectStripes(page);
-		await expectClicks(page);
-		await expectKeyboard(page);
-	}
-}
-
-/** On a phone, buttons as large as a finger do what the small keys do. */
-async function exercisePressedButtons(page, origin, basePath) {
-	await page.goto(origin + basePath + PAGES[0], { waitUntil: 'networkidle' });
+/** Buttons as large as a finger do what the small keys do. */
+async function expectButtons(page) {
 	const buttons = page.locator(`${BOARD} .board-keys button`);
 	const sizes = await buttons.evaluateAll((all) =>
 		all.map((button) => button.getBoundingClientRect()).map(({ width, height }) => [width, height])
@@ -144,6 +135,25 @@ async function exercisePressedButtons(page, origin, basePath) {
 	assert.deepEqual([shift.held, shift.shiftButton], [['shift', 'shift'], 'true']);
 	const back = await after(page, () => buttons.first().click());
 	assert.deepEqual([back.letters, back.shiftButton], [plain.letters, 'false']);
+}
+
+/** The keys of each page that draws a keyboard, on a computer. */
+async function exercisePressedKeys(page, origin, basePath) {
+	for (const route of PAGES) {
+		await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+		await expectStripes(page);
+		await expectClicks(page);
+		await expectKeyboard(page);
+	}
+	await page.goto(origin + basePath + ARTICLE, { waitUntil: 'networkidle' });
+	await expectStripes(page);
+	await expectButtons(page);
+}
+
+/** On a phone, the buttons are there on every page. */
+async function exercisePressedButtons(page, origin, basePath) {
+	await page.goto(origin + basePath + PAGES[0], { waitUntil: 'networkidle' });
+	await expectButtons(page);
 }
 
 module.exports = { exercisePressedKeys, exercisePressedButtons };

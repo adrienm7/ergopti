@@ -78,7 +78,8 @@ async function downloads(page, address, reply) {
 	await page.unrouteAll();
 	await page.route(API, (route) => route.fulfill(reply));
 	await page.goto(`${address}/download`, { waitUntil: 'networkidle' });
-	return page.locator('[data-files]').evaluateAll((buttons) =>
+	// A second choice of file is out of sight until a release holds it.
+	return page.locator('[data-files]:not([data-pending])').evaluateAll((buttons) =>
 		buttons.map((button) => ({
 			href: button.href,
 			height: button.offsetHeight,
