@@ -1833,6 +1833,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reading-sources.cjs"],
 			"repro": "npm run test:site-reading-sources"
+		},
+		{
+			"id": "layout-drafts",
+			"ordinal": 1472,
+			"name": "the drafts that led to Ergopti say, as .keylayout files and drafts.json, every key and layer their sources said",
+			"cmd": "node",
+			"args": ["tools/test/test_layout_drafts.cjs"],
+			"repro": "npm run test:layout-drafts"
 		}
 	]
 }

@@ -71,6 +71,7 @@ const AUDITED_ROUTES = Object.freeze([
 	`/${APP_ROUTE}/features`,
 	`/${APP_ROUTE}/features/windows`,
 	`/${APP_ROUTE}/features/android`,
+	'/ergopti/history',
 	'/lab/optimiser',
 	'/404',
 	'/download/windows',
