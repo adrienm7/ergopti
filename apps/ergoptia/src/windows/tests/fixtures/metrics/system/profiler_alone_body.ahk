@@ -12,7 +12,7 @@
 
 #Include ../child_harness.ahk
 
-global Ticks := 1000, Speed := 1000
+global Ticks := 1000, Speed := 1000, Protections := 0
 
 ; The counter is called by its address; every other question about the process is refused.
 DllCall(Target, Parts*) {
@@ -21,6 +21,11 @@ DllCall(Target, Parts*) {
 		return 1
 	}
 	return Target ~= "^Get(ModuleHandle|ProcAddress)$" ? 9 : 0
+}
+; Counts the times a thread asked not to be interrupted, and gave that back.
+Critical(Mode) {
+	global Protections += 1
+	return 0
 }
 SetTimer(Callback, Period, Priority := 0) => Called("timer", Callback, Period, Priority)
 TimingsGet(Section, Key) => Child.answers.Get(Key, 60000)
@@ -139,6 +144,15 @@ Case_Figures() {
 	Same("3.0 3.0 0.5 0.5", Series["long"].MinMs . " " . Series["long"].MaxMs . " " . Series["short"].MinMs . " " . Series["short"].MaxMs)
 }
 
+; A thread the system protects for its first moments loses that by asking for more:
+; the usual segment asks for nothing, even exactly at its limit.
+Case_Unprotected() {
+	global _HOTPATH_SLOW_MS := 0.5, Protections
+	Took("a", 0.25), Before := Protections
+	Took("a", 0.25), Took("a", 0.5)
+	Same("0 3", Protections - Before . " " . _HotPathStatisticsOwner().Stats.Series["a"].Count)
+}
+
 Case_OneMillisecond() {
 	Whole := HotPath_Now()
 	Took("part", 1), Pass(5)
@@ -244,6 +258,6 @@ Case_Timer() {
 	Same("timer HotPath_FlushStatistics 0 0", Calls(), "no timer is left behind")
 }
 
-Child_RunCases(Reset, Case_Early, Case_Ties, Case_Elapsed, Case_Speeds, Case_First, Case_OwnLimits, Case_SmallestLimit, Case_Figures,
+Child_RunCases(Reset, Case_Early, Case_Ties, Case_Elapsed, Case_Speeds, Case_First, Case_OwnLimits, Case_SmallestLimit, Case_Figures, Case_Unprotected,
 	Case_OneMillisecond, Case_NeverOpened, Case_EqualSegments, Case_Refused, Case_Units, Case_ShortAtLimit, Case_Abandoned,
 	Case_TwoSlowParts, Case_StartsOver, Case_Full, Case_Quiet, Case_Process, Case_Timer)
