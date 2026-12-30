@@ -308,6 +308,8 @@ module.exports = {
 	checkHostVectors,
 	checkInflate,
 	checkPackedVectors,
+	LUA_ENGINES,
+	luaCommand,
 	regressionLines,
 	replayLua
 };

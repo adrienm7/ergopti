@@ -97,6 +97,14 @@ How to read it:
   6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
   macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
   and 1.5 MB more.
+- `npm run bench:word-two-mistakes` times a word of five letters or more with two mistakes, a
+  thousand drawn in each language, the same at every run, five times each in new interpreters.
+  On 2026-12-30, on 4 cores of an Intel Xeon at 2.1 GHz under Linux, Lua 5.4.6 paced as the macOS
+  driver paces it took 0.86 ms in the middle and 2.27 ms 99 times out of 100 (1.42 ms in English,
+  1.90 in German, 2.04 to 2.09 in Portuguese, Italian and French, 2.52 in Spanish, 2.68 in Dutch).
+  LuaJIT 2.1, as the Linux driver runs it, took 1.05 and 3.48 ms: its compiler slows this code,
+  and with it turned off (`luajit -joff`) the same words took about 0.6 and 1.9 ms. A real Mac is
+  to be measured.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

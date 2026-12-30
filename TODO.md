@@ -168,8 +168,8 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 - [ ] **Train the next-word model of French, Spanish, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`,
       about 80 minutes a language on 4 free cores), as German and English are, and commit `next_word.bin` and
       `next_word.json` beside each `context.txt`, with its line in `NOTICE.txt`. Its reader waits for the shared core.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
-      about 4 ms on the same benchmark.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** 2.27 ms on a Linux server (1.42 in English to 2.68
+      in Dutch, `npm run bench:word-two-mistakes`); measure a real Mac. LuaJIT is at 3.48 ms, 1.9 ms with `-joff`.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.
