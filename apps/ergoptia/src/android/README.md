@@ -27,6 +27,9 @@ has none.
 - `Finder`: the search of the settings; the pages tell it their lines while they are drawn (`Ui.lines`), so a new one is
   found without a list to keep. `SearchBox` is its field in the menu. A row marked `more` in the shared pages waits under
   « Plus de réglages » until the user changes it.
+- `SystemBackup`: what the backups of Android take and give back, in the order that fits under the 25 MB of the cloud:
+  settings and numbers, layouts, learned words, copies, then pictures. What was typed goes to the cloud only when the phone
+  encrypts the backup; private copies and the keys of the sites never go. `res/xml/transfer.xml` names every file allowed.
 - `BackupPage`: the profiles (`Profiles`), the file of the settings and the way back. `Worn` is a context with other
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.
 - `Held`: what a long press gives, the user's own signs by key; `HeldPage` is its page, and `HeldUses` may order them by use. `Tools`: the
@@ -54,9 +57,9 @@ has none.
 - `Keylayout` reads a macOS layout as the computers do, through the rows and the states of `MacLayout`.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
-  per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.
+  per key, stays on the device and in its backups, and learns nothing in a password. `AimsPicture` shows it in the settings.
 - `Stats`: the typing statistics, on until turned off: five numbers per day in the file `typing`, as the computers count
-  them, never the text, on the device only and in no backup; nothing in a password or private field. `StatsPage` shows and
+  them, never the text, on the device and in its backups only; nothing in a password or private field. `StatsPage` shows and
   erases them.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
@@ -189,7 +192,8 @@ it fails when the keyboard no longer does what a caption of the site says.
 `.github/workflows/android-emulator.yml` types on emulated phones, from the oldest Android the app accepts to the newest.
 `tests/device` is a probe that runs inside the keyboard's process: `tools/type-on-systems.cjs` asks it for the insets,
 the views and the places of the keys, with gestures and with three buttons, upright and on the side, and fails when a key
-lies under the bar of Android. `tools/type-with-keyboard.cjs` types with a hardware keyboard, by the kernel of the
+lies under the bar of Android. `tools/restore-backup.cjs` has Android back the keyboard up, installs it anew and reads
+what came back. `tools/type-with-keyboard.cjs` types with a hardware keyboard, by the kernel of the
 phone, so with the scan codes and the times a Bluetooth one gives. Since Android 15, a keyboard nobody set up gets the
 layout of the language of the keyboard in use, so an AZERTY one with ours: Ctrl and the place of Q then selects all.
 `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and

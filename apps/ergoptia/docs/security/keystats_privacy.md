@@ -205,8 +205,8 @@ computers and the same replayed vectors. None of the layers above exists there:
 - **Never in a private field.** Android: every password type, a locked screen, and a field that asks for no
   personalized learning. iOS: a secure field, where the system replaces the keyboard anyway; iOS tells of no other
   private field. The searches inside our own pages are not counted either.
-- **On the device only.** Android: a private preferences file, outside the settings, the exported backups and the
-  copies of the system. iOS: the folder of the keyboard, and the container shared with the app once full access is
+- **On the device only.** Android: a private preferences file, outside the exported settings; the backups of
+  the system take it, unless their switch is off. iOS: the folder of the keyboard, and the container shared with the app once full access is
   given. Nothing sends them.
 - **Erased from their page.** On Android at once, also for the open keyboard. On iOS at once in the app, and in the
   keyboard the next time it opens or closes.

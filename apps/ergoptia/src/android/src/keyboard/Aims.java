@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Where this user touches each key, and the areas moved there; the drawing never moves. Only two numbers and a count are
- * kept per key, never what was typed, in a file of their own that no backup and no copy of the settings takes.
+ * kept per key, never what was typed, in a file of their own that no exported copy of the settings takes.
  */
 final class Aims {
 

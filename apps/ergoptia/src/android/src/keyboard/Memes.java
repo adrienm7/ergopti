@@ -65,7 +65,7 @@ final class Memes {
 		return new File(c.getFilesDir(), "memes");
 	}
 
-	private static File list(Context c) {
+	static File list(Context c) {
 		return new File(folder(c), "words.json");
 	}
 

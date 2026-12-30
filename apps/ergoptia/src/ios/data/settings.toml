@@ -331,7 +331,7 @@ rows = [
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },
-	{ id = "systemBackup" },
+	{ id = "systemBackup", type = "switch", default = true, label = "Inclure dans les sauvegardes d’iOS", help = "Réglages, mots appris, adresses, statistiques, appuis et copies reviennent alors sur un nouvel appareil, jamais les copies privées. Dans iCloud, Apple garde aussi les clés de la sauvegarde, sauf avec la protection avancée des données" },
 ]
 
 # What the shared pages have and these do not, each with its reason. The build

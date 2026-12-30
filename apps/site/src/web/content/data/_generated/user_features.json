@@ -4305,7 +4305,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the phone and in its backups, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4316,7 +4316,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur le téléphone et dans ses sauvegardes, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -6101,7 +6101,7 @@
 				"en": {
 					"name": "Your own pictures as memes",
 					"summary": "Pictures of the phone are found by the words given to them, on the same page as the GIFs.",
-					"details": "A long press makes a sticker of one. They stay on the phone, except for the application where they are inserted.",
+					"details": "A long press makes a sticker of one. They stay on the phone and in its backups, except for the application where they are inserted.",
 					"keywords": [
 						"meme",
 						"sticker",
@@ -6111,7 +6111,7 @@
 				"fr": {
 					"name": "Des images personnelles comme mèmes",
 					"summary": "Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF.",
-					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone, sauf pour l’application où elles sont insérées.",
+					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone et dans ses sauvegardes, sauf pour l’application où elles sont insérées.",
 					"keywords": [
 						"mème",
 						"autocollant",
@@ -15298,6 +15298,107 @@
 			}
 		},
 		{
+			"id": "phone-system-backup",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"macos": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"linux": {
+					"state": "absent",
+					"reason": {
+						"en": "Only in the phone keyboard for now.",
+						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+					},
+					"see": null,
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "systemBackup",
+					"name": {
+						"en": "Include in the backups of iOS",
+						"fr": "Inclure dans les sauvegardes d’iOS"
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "The keyboard comes back on a new phone",
+					"summary": "The backups of the phone take the settings, the learned words and the copies.",
+					"details": "The addresses, the statistics, the touch areas and the pictures follow too, as far as the limit of Android allows. Private copies, passwords and the keys of the sites never go. Without a screen lock, Android does not encrypt the online backup: only the settings and the numbers go then. One switch takes the keyboard out of the backups.",
+					"keywords": [
+						"backup",
+						"iCloud",
+						"restore",
+						"new phone"
+					]
+				},
+				"fr": {
+					"name": "Le clavier revient sur un nouveau téléphone",
+					"summary": "Les sauvegardes du téléphone prennent les réglages, les mots appris et les copies.",
+					"details": "Les adresses, les statistiques, les zones apprises et les images suivent aussi, dans la limite d’Android. Les copies privées, les mots de passe et les clés des sites n’y vont jamais. Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : seuls les réglages et les nombres y vont alors. Un seul réglage retire le clavier des sauvegardes.",
+					"keywords": [
+						"sauvegarde",
+						"iCloud",
+						"restauration",
+						"nouveau téléphone"
+					]
+				}
+			}
+		},
+		{
 			"id": "pause-everything",
 			"module": "apps/ergoptia",
 			"category": "comfort",
@@ -15883,99 +15984,6 @@
 						"sauvegarde",
 						"export",
 						"import"
-					]
-				}
-			}
-		},
-		{
-			"id": "phone-system-backup",
-			"module": "packages/features/touch-keyboard",
-			"category": "comfort",
-			"importance": 3,
-			"since": {
-				"android": "0.50.0"
-			},
-			"page": null,
-			"picture": null,
-			"clip": null,
-			"states": {
-				"windows": {
-					"state": "other",
-					"reason": null,
-					"see": "own-windows",
-					"note": null
-				},
-				"macos": {
-					"state": "other",
-					"reason": null,
-					"see": "own-windows",
-					"note": null
-				},
-				"linux": {
-					"state": "other",
-					"reason": null,
-					"see": "own-windows",
-					"note": null
-				},
-				"android": {
-					"state": "absent",
-					"reason": null,
-					"see": null,
-					"note": null
-				},
-				"ios": {
-					"state": "done",
-					"reason": null,
-					"see": null,
-					"note": null
-				}
-			},
-			"on": {
-				"windows": null,
-				"macos": null,
-				"linux": null,
-				"android": null,
-				"ios": null
-			},
-			"settings": [
-				{
-					"id": "systemBackup",
-					"name": {
-						"en": "Include in the backups of iOS",
-						"fr": "Inclure dans les sauvegardes d’iOS"
-					},
-					"systems": [
-						"android",
-						"ios"
-					]
-				}
-			],
-			"repeated": {
-				"windows": 0,
-				"macos": 0,
-				"linux": 0
-			},
-			"text": {
-				"en": {
-					"name": "A new phone that already knows its user",
-					"summary": "The backups of the system bring back the settings and what was learned.",
-					"details": "The learned words, the addresses, the statistics, the touches and the copied texts come back with the settings. Copies marked as private are in no backup. An option keeps everything out of the backups.",
-					"keywords": [
-						"backup",
-						"iCloud",
-						"new phone",
-						"restore"
-					]
-				},
-				"fr": {
-					"name": "Un nouveau téléphone qui connaît déjà ses habitudes",
-					"summary": "Les sauvegardes du système rendent les réglages et ce qui a été appris.",
-					"details": "Les mots appris, les adresses, les statistiques, les appuis et les textes copiés reviennent avec les réglages. Les copies privées ne sont dans aucune sauvegarde. Une option laisse tout hors des sauvegardes.",
-					"keywords": [
-						"sauvegarde",
-						"iCloud",
-						"nouveau téléphone",
-						"restauration"
 					]
 				}
 			}
@@ -16613,8 +16621,8 @@
 						"phone-home-row",
 						"phone-physical-shortcuts",
 						"phone-two-role-keys",
-						"spoken-keys",
 						"phone-system-backup",
+						"spoken-keys",
 						"phone-settings-search"
 					]
 				},
