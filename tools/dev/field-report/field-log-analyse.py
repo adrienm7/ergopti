@@ -54,6 +54,8 @@ EXAMPLE_CHARS = 300
 WORST_SHOWN = 5
 LIFECYCLE_SHOWN = 10
 TOP_FIXES = 10
+# Without a record, silence about errors says nothing about the run.
+NO_RECORD = "No log record was read: the errors, warnings and measures of this run are unknown."
 
 RECORD = re.compile(
     r"^(?P<day>\d{4}-\d{2}-\d{2}) (?P<clock>\d{2}:\d{2}:\d{2})(?::(?P<ms>\d{3}))? "
@@ -71,6 +73,8 @@ SUPPRESSED = re.compile(r"^\u2191 (?P<count>\d+) identical (?:line|lines) suppre
 
 ERROR_LEVELS = ("ERROR", "CRITICAL", "FATAL")
 WARNING_LEVELS = ("WARNING", "WARN")
+# The levels a lifecycle category accepts when it needs a warning at least.
+WARNING_AND_ABOVE = WARNING_LEVELS + ERROR_LEVELS
 
 # Severity weights of the "what to fix first" score (weight x occurrences).
 WEIGHT_CRASH = 10
@@ -100,7 +104,6 @@ _FORMAT_DIRECTIVE = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[sdifxXgGqc]|\{\d+(?::[^}
 _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"|\u2018[^\u2019]*\u2019|\u00ab[^\u00bb]*\u00bb")
 _HEX = re.compile(r"\b[0-9a-fA-F]{8,}\b")
 _NUMBER = re.compile(r"(?<![A-Za-z_])[-+]?\d+(?:[.,:]\d+)*")
-_PLACEHOLDERS = re.compile(r"(?:<\*>[\s,.:/x-]*){2,}")
 
 
 def template_of(body):
@@ -278,8 +281,8 @@ RELOAD_KEYS_SERVED = re.compile(r"^Keys served again \d+ ms after the reload's l
 OVER_BUDGET = re.compile(r"^Over budget: [\w.:-]+ took \d+ ms \(budget \d+ ms\)\.$")
 LEASE_TOTALS = re.compile(r"(?P<count>\d+) Karabiner lease failure\(s\)")
 
-# Lifecycle: (category, regex on the body, minimum level or None). One record
-# can fall in several categories.
+# Lifecycle: (category, regex on the body, accepted levels or None for any).
+# One record can fall in several categories.
 LIFECYCLE = (
     # A banner opens each session; Linux writes none, so its boot line counts.
     ("start", re.compile(r"^Boot timing started\.$"), None),
@@ -295,7 +298,7 @@ LIFECYCLE = (
         re.compile(
             r"(?i)\bcrash(?:ed|es)?\b|uncaught|traceback|\bpanic\b|segmentation fault|fatal error"
         ),
-        "ERROR",
+        ERROR_LEVELS,
     ),
     ("reload", RELOAD_REQUEST, None),
     (
@@ -310,21 +313,21 @@ LIFECYCLE = (
         re.compile(
             r"(?i)permission.*\b(?:denied|refused|not granted|missing|revoked)\b|not trusted|\b(?:denied|refused)\b.*permission"
         ),
-        "WARNING",
+        WARNING_AND_ABOVE,
     ),
     (
         "karabiner_lease_failure",
         re.compile(
             r"(?i)\blease\b.*\b(?:fail\w*|refused|lost|expired|unread|waited [\d.]+ s|deadline|poisoned|timed out|could not|cannot|stale)\b"
         ),
-        "WARNING",
+        WARNING_AND_ABOVE,
     ),
     (
         "network_failure",
         re.compile(
             r"(?i)\bPAC\b|proxy|network|connection (?:failed|refused|reset)|could not resolve|hostname|timed out|\bTLS\b|certificate"
         ),
-        "WARNING",
+        WARNING_AND_ABOVE,
     ),
     ("update_check", re.compile(r"(?i)update check|checking for updates|release list"), None),
     (
@@ -335,20 +338,6 @@ LIFECYCLE = (
         None,
     ),
 )
-LEVEL_RANK = {
-    "TRACE": 0,
-    "DEBUG": 1,
-    "INFO": 2,
-    "START": 2,
-    "DONE": 2,
-    "SUCCESS": 2,
-    "CONSOLE": 2,
-    "WARN": 3,
-    "WARNING": 3,
-    "ERROR": 4,
-    "CRITICAL": 5,
-    "FATAL": 5,
-}
 
 
 # ===========================================
@@ -485,8 +474,6 @@ def budget_for(metric, budgets, segments):
             return {"value": value, "source": source, "inclusive": inclusive}
         return None
     for prefix, (value, source, inclusive) in budgets.items():
-        if prefix == "hotpath:":
-            continue
         if metric == prefix or (prefix.endswith(":") and metric.startswith(prefix)):
             return {"value": value, "source": source, "inclusive": inclusive}
     return None
@@ -536,7 +523,7 @@ def backend_of(module):
     Returns:
         The backend name.
     """
-    tail = module.rsplit(".", 1)[-1]
+    tail = module.rpartition(".")[2]
     return tail[4:] if tail.startswith("api_") else tail
 
 
@@ -552,23 +539,17 @@ def measures(record):
     """
     body = record["body"]
     found = []
-    seen = set()
+    # The patterns of one metric are alternative spellings: no body matches two.
     for index, (metric, pattern, group) in enumerate(PATTERNS):
-        if metric in seen:
-            continue
         match = pattern.search(body)
         if not match:
             continue
-        seen.add(metric)
         name = match.groupdict().get("name")
         if match.groupdict().get("kind"):
             metric = "llm.{}:{}".format(match.group("kind"), name)
         elif metric.endswith(":"):
-            if metric.startswith("llm."):
-                suffix = name or backend_of(record["module"])
-            else:
-                suffix = name
-            metric = metric + suffix
+            # Only the LLM spellings have no name: the module tag names the backend.
+            metric = metric + (name or backend_of(record["module"]))
         stated = match.groupdict().get("budget")
         found.append(
             {
@@ -658,10 +639,9 @@ def lifecycle_of(record):
     Returns:
         The category names, in LIFECYCLE order.
     """
-    rank = LEVEL_RANK.get(record["level"], 2)
     found = []
-    for category, pattern, minimum in LIFECYCLE:
-        if minimum is not None and rank < LEVEL_RANK[minimum]:
+    for category, pattern, levels in LIFECYCLE:
+        if levels is not None and record["level"] not in levels:
             continue
         if category == "karabiner_lease_failure":
             totals = LEASE_TOTALS.search(record["body"])
@@ -939,7 +919,7 @@ class Analysis:
             )
         for metric, entry in self.distributions.items():
             budget = budget_for(metric, budgets, segments)
-            over = entry["slow"] if entry["slow"] is not None else None
+            over = entry["slow"]
             if budget is not None and over is None:
                 over = 1 if entry["max"] > budget["value"] else 0
             rows.append(
@@ -963,8 +943,10 @@ class Analysis:
                     "verdict": "no_budget" if budget is None else ("over" if over else "within"),
                 }
             )
-        order = {"over": 0, "within": 1, "no_budget": 2}
-        rows.sort(key=lambda row: (order[row["verdict"]], family_of(row["metric"]), -row["max"]))
+        order = ("over", "within", "no_budget")
+        rows.sort(
+            key=lambda row: (order.index(row["verdict"]), family_of(row["metric"]), -row["max"])
+        )
         return rows
 
 
@@ -1136,7 +1118,7 @@ def previous_analysis(out):
     Returns:
         The parsed analysis.json, or None.
     """
-    tag = out.name.split("-", 1)[0] + "-"
+    tag = out.name.partition("-")[0] + "-"
     candidates = (
         sorted(
             folder
@@ -1593,6 +1575,8 @@ def render(document):
         )
     )
     out += ["", "## What to fix first", ""]
+    if not document["records"]:
+        out += [NO_RECORD, ""]
     if document["top_fixes"]:
         out += ["| # | Score | Kind | What | Count | Detail |", "|---|---|---|---|---|---|"]
         for index, item in enumerate(document["top_fixes"], 1):
@@ -1606,7 +1590,7 @@ def render(document):
                     cell(item["detail"]),
                 )
             )
-    else:
+    elif document["records"]:
         out.append("Nothing to fix: no crash, no error, no warning, no measure over its budget.")
     out += [
         "",
@@ -1742,7 +1726,7 @@ def render(document):
     lifecycle = document["lifecycle"]
     if lifecycle:
         out += ["| Event | Count | First | Last |", "|---|---|---|---|"]
-        for category, _pattern, _minimum in LIFECYCLE:
+        for category, _pattern, _levels in LIFECYCLE:
             entry = lifecycle.get(category)
             if entry:
                 out.append(
@@ -1751,7 +1735,7 @@ def render(document):
                     )
                 )
         out += ["", "<details><summary>First lines of each event</summary>", ""]
-        for category, _pattern, _minimum in LIFECYCLE:
+        for category, _pattern, _levels in LIFECYCLE:
             entry = lifecycle.get(category)
             if entry:
                 out += (
@@ -1783,6 +1767,8 @@ def summary_line(counts):
 def console(document):
     """Prints the short summary the collector shows."""
     prefix = "[field-report] "
+    if not document["records"]:
+        print(prefix + "!! " + NO_RECORD)
     # The machine findings first and loud: they spoil every verdict below.
     for item in document["top_fixes"]:
         if item["kind"] in ("multiple_drivers", "foreign_remapper", "permission", "idle_cpu"):
@@ -1836,7 +1822,7 @@ def main():
             json.dumps(
                 {
                     "patterns": len(PATTERNS),
-                    "lifecycle": [category for category, _pattern, _minimum in LIFECYCLE],
+                    "lifecycle": [category for category, _pattern, _levels in LIFECYCLE],
                     "budgets": {
                         prefix: value for prefix, (value, _source, _inclusive) in budgets.items()
                     },

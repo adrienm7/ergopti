@@ -2,6 +2,34 @@
 
 Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
 
+## Progress (29 December, branch `mutation/tools-maintainer-mutation-fin`)
+
+- **Confirmed with `--check-equivalents`:** the 22 files of the list below. `python_mutants.py`
+  and `python_coverage.py` 100 % of 418; the 20 Node files 99.90 % of 2,911, their last three
+  survivors handled since (one test, one simplification, one entry a second reader refuted and
+  a test replaced). Left out as over the ceiling of 30 s: `test-ci-pipeline-wiring.cjs`,
+  `test-ci-part-plan.cjs`, `test-check-scans.cjs`.
+- **Confirmed at 100 % with `--check-equivalents`:** `python_server.py` (332), `mutants.cjs`
+  (858), `run.cjs` (448).
+- **Measured, survivors to answer:** the live checks with `update-nixpkgs-pin.cjs` and
+  `check-competitor-links.cjs`, 99.37 % of 4,750 (28 survivors, 2 not reached).
+- **Under way:** `go-lane.cjs` (73 of 244 judged, stopped for the repair below), `ahk-*.cjs` with
+  `broad-equivalents.cjs`, `modules/**`.
+- **Repaired on request:** statements the lister left out, see
+  [statement-hole.md](statement-hole.md).
+- **Repaired in the tool, each with a test seen red:** the AutoHotkey coverage reddened tests by
+  itself; the initializer of an AutoHotkey `static` was credited to the first test alone; a cut
+  list of Python mutants read as whole; a configuration of thousands of plain paths took 40 s to
+  read; `--file` hid the stale equivalents of the file it names; a mutant of `python_server.py`
+  (`self.running = 0` to `1`) sent SIGKILL to every process of the user (`kill(-1)`): it ended
+  two measures, and would have ended a desktop session.
+- **Repaired in the maintainer tools:** `windows-live-checks.cjs` `driverSourcesBefore` stops when
+  `git log`, `git diff-tree` or `git show` fails.
+- **Lua lane:** its order already is the one `nearest-killers.cjs` gives; nothing to change.
+- **Known limit:** an AutoHotkey `static` whose owner is outside the configured sources is not
+  credited to every test.
+- **To try on a real machine:** the Windows live checks, which no container can run.
+
 ## Progress (27 December, evening, container of `mutation/tools-maintainer-mutation-end`)
 
 Rebased on dev `2b372e41df`. Measured one at a time with `--workers=2 --check-ceiling=30`

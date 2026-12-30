@@ -265,3 +265,20 @@ test('the first redirect status is followed too', async () => {
 	await world.run();
 	assert.deepEqual(world.out, REPORT);
 });
+
+test('a KLAnext move that names no character only empties its own key', async () => {
+	const world = klanext(
+		['--analyser=klanext'],
+		[1, 2].map(() => respond(200, 'text'))
+	);
+	const definitions = {
+		qwerty: [
+			['KeyA', 0, 'q'],
+			['KeyB', 1]
+		]
+	};
+	world.files.set(world.referencePath, JSON.stringify({ ...reference, definitions }));
+	await world.run();
+	assert.deepEqual(world.err, []);
+	assert.match(world.out[0], /^KLAnext: 3 points/);
+});

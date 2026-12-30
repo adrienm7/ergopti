@@ -762,6 +762,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/files/test_shared_defaults.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_broken_extension_beside.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_broken_extension_start.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/packs/test_extension_owners.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_file_guards.ahk"] := true
@@ -772,6 +773,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_readings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_choices.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/scope/test_scope_edges.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_files.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_live.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/sections/test_names_near_meta.ahk"] := true
@@ -779,6 +781,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/sections/test_registration_calls.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_base_delay.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_changed_overrides.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/settings/test_clear_override_write.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_older_delays.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_override_lookups.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_reloaded_overrides.ahk"] := true
@@ -807,6 +810,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_grand_total_publication.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_handler.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_conflicts.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_language_conflicts_manifest.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_live_rebuild_serialization.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_override_global_transaction.ahk"] := true
@@ -824,6 +828,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/dynamic/test_user_code_run.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_source.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_worker.ahk"] := true
+		Names["unit/hotstrings/engine/dynamic/typography/test_corrected_text.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_layer_steps.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_settled_signs.ahk"] := true
@@ -907,6 +912,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/expander/test_longer_match_edits.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_longer_match_keys.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_magic_key_space.ahk"] := true
+		Names["unit/hotstrings/engine/expander/test_magic_key_space_edges.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_opportunity_rules.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_pause_switch_policy.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_probe_worker_half_emoji.ahk"] := true
@@ -939,16 +945,20 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_typed_events.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_bare_file_names.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_broken_lines.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_comments_of_rows.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_file_as_read.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_identity_file.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_information_save_edges.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_information_window.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_interruptions.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_live_after_save.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_long_texts.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_quoted_lookalikes.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_reading_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_receipts.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_refusal_of_native_write.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_refused_saves.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_rows_left_alone.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_save_queue.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_save_queue_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_saved_text.ahk"] := true
@@ -1099,7 +1109,9 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_config_window_values.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_damaged_file.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_drafts.ahk"] := true
+		Names["unit/hotstrings/ui/test_editor_drafts_kept.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_interruptions.ahk"] := true
+		Names["unit/hotstrings/ui/test_editor_last_moments.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_messages.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_openings.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_shortcut_desktop.ahk"] := true
@@ -1111,6 +1123,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_menu_families.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_folder_names.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_personal.ahk"] := true
+		Names["unit/hotstrings/ui/test_menu_refused_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_state.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_window.ahk"] := true
@@ -1217,13 +1230,26 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/layers/test_state_interrupted.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_sticky_modifier_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_buffered_data_snapshot_leaves.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_buffered_data_snapshot_ports.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_duration_transaction.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_global_transaction.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_hand_sections.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_events.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_lost_release.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_modifiers.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_taking.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_machine_corpus.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_machine_play.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_settings_inline.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_settings_read.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row_window.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_open.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_session.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_table.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_altgr.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_capslock.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_history.ahk"] := true
@@ -1233,22 +1259,54 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_key_rctrl.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_rshift.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_loader.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_answers.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_merge.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_refusals.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_tables.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_lone_tap.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_commands.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_prompts.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_reset.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_rows.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_migration.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_migration_boot.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_migration_registry.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_one_shot_second_tap.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_owned_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_prior_key.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_roll.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_holds.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_keys_hotkeys.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_press.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_shared_list.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_waiting_keys.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_shared_file.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_copy_check.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_altgr.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_config.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_events.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_first_press.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_late_press.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_machine.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_sends.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_catalog.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_commands.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_commit.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_delay.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_import.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_layer.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_model.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_picker.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -1303,12 +1361,14 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/registry/test_layout_editor_long_and_broken_entries.ahk"] := true
 		Names["unit/layouts/engine/registry/test_layout_editor_reads_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_layout_editor_window_behaviour.ahk"] := true
+		Names["unit/layouts/engine/registry/test_layout_small_reports_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_manager_early_show.ahk"] := true
 		Names["unit/layouts/engine/registry/test_manager_host.ahk"] := true
 		Names["unit/layouts/engine/registry/test_manager_system_install.ahk"] := true
 		Names["unit/layouts/engine/registry/test_poll_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_poll_pause_owner.ahk"] := true
 		Names["unit/layouts/engine/registry/test_refresh_completion.ahk"] := true
+		Names["unit/layouts/engine/registry/test_registry_publish_record_behaviour.ahk"] := true
 		Names["unit/layouts/engine/registry/test_rows_policy.ahk"] := true
 		Names["unit/layouts/engine/registry/test_source_emulation.ahk"] := true
 		Names["unit/layouts/engine/registry/test_source_emulation_behaviour.ahk"] := true
@@ -1320,6 +1380,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/test_accented_shortcuts_criterion.ahk"] := true
 		Names["unit/layouts/engine/test_accented_shortcuts_emit_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_digit_row_bindings.ahk"] := true
+		Names["unit/layouts/engine/test_game_and_shortcut_ports.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_keys_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_game_chat_vision_behaviour.ahk"] := true
@@ -1328,6 +1389,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/test_layout_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_layout_edges_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_shortcut_layout.ahk"] := true
+		Names["unit/layouts/engine/test_shortcut_layout_boot_behaviour.ahk"] := true
 		Names["unit/layouts/engine/test_system_layout_install.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_actions_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_behaviour.ahk"] := true
@@ -1339,7 +1401,10 @@ IsModuleTest(Name) {
 		Names["unit/layouts/layout_manager/test_composer_reports_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_source_checks_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_composer_source_reports_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_composer_unnamed_table_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_exact_names_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_export_input_and_packs_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_kbd_register_arguments_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_kbd_register_entry_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_kbd_register_outcome_behaviour.ahk"] := true
@@ -1347,8 +1412,10 @@ IsModuleTest(Name) {
 		Names["unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_letter_case_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_behaviour.ahk"] := true
+		Names["unit/layouts/layout_manager/test_source_store_listing_behaviour.ahk"] := true
 		Names["unit/layouts/layout_manager/test_source_store_operations_behaviour.ahk"] := true
 		Names["unit/layouts/test_active_layout_rows.ahk"] := true
+		Names["unit/layouts/test_keyboard_layout_default_calls_behaviour.ahk"] := true
 		Names["unit/layouts/test_keyboard_layout_load_behaviour.ahk"] := true
 		Names["unit/layouts/test_keyboard_layout_switch.ahk"] := true
 		Names["unit/layouts/test_keyboard_layout_switch_reports_behaviour.ahk"] := true
@@ -1356,6 +1423,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/test_layout_install_elevated_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_install_native_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_install_ports_behaviour.ahk"] := true
+		Names["unit/layouts/test_layout_install_refusals_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_install_views_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_closing_behaviour.ahk"] := true
 		Names["unit/layouts/test_layout_manager_opening_behaviour.ahk"] := true
@@ -2750,6 +2818,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_shared_defaults.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_broken_extension_beside.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_broken_extension_start.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_owners.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_switches.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_file_guards.ahk
@@ -2760,6 +2829,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_readings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_choices.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_decisions.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_files.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_live.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/sections/test_names_near_meta.ahk
@@ -2767,6 +2837,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/sections/test_registration_calls.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_base_delay.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_changed_overrides.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_clear_override_write.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_older_delays.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_override_lookups.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_reloaded_overrides.ahk
@@ -2795,6 +2866,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_grand_total_publication.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_handler.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts_manifest.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_live_rebuild_serialization.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_override_global_transaction.ahk
@@ -2812,6 +2884,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_run.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_source.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_worker.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_corrected_text.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_layer_steps.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_same_as_lua.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_settled_signs.ahk
@@ -2895,6 +2968,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_edits.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_keys.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_magic_key_space.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_magic_key_space_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_opportunity_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_pause_switch_policy.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_half_emoji.ahk
@@ -2927,16 +3001,20 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_typed_events.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_bare_file_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_broken_lines.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_comments_of_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_file_as_read.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_identity_file.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_information_save_edges.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_information_window.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_interruptions.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_live_after_save.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_long_texts.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_quoted_lookalikes.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_reading_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_receipts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refusal_of_native_write.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refused_saves.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_rows_left_alone.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_save_queue.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_save_queue_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_saved_text.ahk
@@ -3087,7 +3165,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_values.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_damaged_file.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_drafts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_drafts_kept.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_interruptions.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_last_moments.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_messages.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_openings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_shortcut_desktop.ahk
@@ -3099,6 +3179,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_families.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_folder_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_personal.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_refused_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_window.ahk
@@ -3205,13 +3286,26 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_state_interrupted.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_sticky_modifier_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_buffered_data_snapshot_leaves.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_buffered_data_snapshot_ports.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_duration_transaction.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_global_transaction.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hand_sections.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hold_picker_options.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_events.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_lost_release.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_modifiers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_taking.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_machine_corpus.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_machine_play.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_settings_inline.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_settings_read.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_open.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_session.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_table.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_altgr.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_capslock.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_history.ahk
@@ -3221,22 +3315,54 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_rctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_rshift.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_answers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_merge.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_refusals.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_tables.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_lone_tap.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_commands.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_prompts.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_reset.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_rows.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration_boot.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration_registry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_one_shot_second_tap.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_one_shot_timeout.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_owned_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_prior_key.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_holds.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_keys_hotkeys.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_shared_list.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_waiting_keys.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_shared_file.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_copy_check.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_altgr.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_config.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_events.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_first_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_late_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_machine.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_sends.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_user_held.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_catalog.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_commands.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_commit.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_delay.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_import.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_layer.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_model.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_picker.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk
@@ -3291,12 +3417,14 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_long_and_broken_entries.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_reads_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_editor_window_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_layout_small_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_early_show.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_host.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_system_install.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_poll_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_poll_pause_owner.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_refresh_completion.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_registry_publish_record_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_rows_policy.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_source_emulation.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/registry/test_source_emulation_behaviour.ahk
@@ -3308,6 +3436,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_criterion.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_accented_shortcuts_emit_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_digit_row_bindings.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_and_shortcut_ports.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_keys_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_game_chat_vision_behaviour.ahk
@@ -3316,6 +3445,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_layout_edges_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_shortcut_layout.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_shortcut_layout_boot_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/test_system_layout_install.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_actions_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_behaviour.ahk
@@ -3327,7 +3457,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_reports_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_checks_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_source_reports_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_composer_unnamed_table_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_exact_names_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_export_input_and_packs_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_arguments_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_core_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_entry_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_kbd_register_outcome_behaviour.ahk
@@ -3335,8 +3468,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_layout_manager_pages_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_letter_case_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_listing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/layout_manager/test_source_store_operations_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_active_layout_rows.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_default_calls_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_load_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_keyboard_layout_switch_reports_behaviour.ahk
@@ -3344,6 +3479,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_elevated_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_native_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_ports_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_refusals_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_install_views_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_closing_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/test_layout_manager_opening_behaviour.ahk

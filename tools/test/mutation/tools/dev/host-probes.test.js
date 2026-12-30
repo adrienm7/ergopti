@@ -87,7 +87,7 @@ test('by default both shapes are probed at every length of the configured reposi
 });
 
 test('a redirect is followed once and its return_to checked', async () => {
-	const run = await measure(['--repo=a.b-c/d_e', '--lengths=10,200'], (url) => {
+	const run = await measure(['--repo=a.b-c/d_e', '--lengths=1,200'], (url) => {
 		if (url.includes('/login')) return { status: url.includes('return_to') ? 414 : 200 };
 		return {
 			status: 302,
