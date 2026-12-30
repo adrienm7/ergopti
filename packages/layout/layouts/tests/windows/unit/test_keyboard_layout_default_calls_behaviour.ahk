@@ -23,8 +23,9 @@ _KLDC_OpenByDefault() {
 	global KLS_SETTINGS_URI
 	Saved := KLS_SETTINGS_URI
 	try {
-		; A target that opens nothing on screen stands for the settings page.
-		KLS_SETTINGS_URI := '"' . A_ComSpec . '" /c exit 0'
+		; A target that opens nothing on screen stands for the settings page. A command
+		; interpreter shows its console, which took the foreground from the next test.
+		KLS_SETTINGS_URI := '"' . A_WinDir . '\System32\rundll32.exe"'
 		AssertEqual(true, KLS_OpenSettings(), "the target is run when no port is given")
 	} finally KLS_SETTINGS_URI := Saved
 }
