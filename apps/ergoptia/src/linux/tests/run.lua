@@ -39,8 +39,8 @@ package.path = table.concat({
 	package.path,
 }, ";")
 -- A module that a package mounts comes from the package, not from its copy
--- (common/tests/lua/core/runner_module_roots.lua).
-require("tests.lua.core.runner_module_roots").install(drivers_root, "linux")
+-- (common/tests/lua/module_roots/runner.lua).
+require("tests.lua.module_roots.runner").install(drivers_root, "linux")
 
 -- Windows test mode: on a Windows checkout the POSIX layer the Linux driver
 -- targets is absent (no HOME, no /tmp, rename cannot replace, no

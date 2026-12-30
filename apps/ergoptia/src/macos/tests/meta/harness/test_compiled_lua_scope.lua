@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Scope = require("tests.support.compiled_lua_scope")
-local RunnerRoots = require("tests.lua.core.runner_module_roots")
+local RunnerRoots = require("tests.lua.module_roots.runner")
 local NAME = "compiled_scope_fixture"
 
 local function with_source(callback)

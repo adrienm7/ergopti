@@ -1,9 +1,9 @@
---- common/tests/lua/core/runner_module_roots_contract.lua
+--- common/tests/lua/module_roots/contract.lua
 
 --- ==============================================================================
 --- MODULE: Runner Module Roots Contract
 --- DESCRIPTION:
---- Pins tests.lua.core.runner_module_roots on the running suite: a mounted module
+--- Pins tests.lua.module_roots.runner on the running suite: a mounted module
 --- comes from its package under the name of its place in the app, a file in front
 --- of package.path wins, and a replaced io.open changes nothing.
 --- ==============================================================================
@@ -12,7 +12,7 @@ local M = {}
 
 local Native = require("luv")
 local Paths = require("core.text.engine.repo_paths")
-local RunnerRoots = require("tests.lua.core.runner_module_roots")
+local RunnerRoots = require("tests.lua.module_roots.runner")
 
 -- Mounted in the shared tree by the actions package, without a dependency.
 local MODULE = "shortcuts.engine.brightness_actions_data"
