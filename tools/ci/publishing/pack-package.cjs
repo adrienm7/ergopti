@@ -30,7 +30,9 @@
  * 6. "gitHead" names the commit a tarball was packed from, so any published
  *    version is compared with its sources; the command line refuses a checkout
  *    with changes, whose tarball no commit would reproduce.
- * 7. A package is prepared when its package.json has a publishConfig. It stays
+ * 7. Data leaves without its indentation, which only who edits it reads: everyone
+ *    who installs a package would download it. No key moves and no number changes.
+ * 8. A package is prepared when its package.json has a publishConfig. It stays
  *    "private" until the maintainer releases it; packing never changes that.
  *
  * USAGE:
@@ -272,6 +274,29 @@ function ownedFile(dir, owned, { root, places }) {
 }
 
 /**
+ * Takes the spaces between the values of a JSON text away, and leaves each value as it is written.
+ * @param {string} text Valid JSON.
+ * @returns {string} The same values, in the same order.
+ */
+function compactJson(text) {
+	JSON.parse(text);
+	return text.replace(/("(?:\\.|[^"\\])*")|\s+/g, (_, string) => string ?? '');
+}
+
+/**
+ * Compacts the data of a stage; package.json is written on its own, and a tsconfig only serves the build.
+ * @param {string} stage The staged package.
+ */
+function compactData(stage) {
+	for (const entry of fs.readdirSync(stage, { recursive: true, withFileTypes: true })) {
+		const file = path.join(entry.parentPath, entry.name);
+		const isBuild = file === path.join(stage, 'package.json') || entry.name.startsWith('tsconfig');
+		if (!entry.isFile() || !entry.name.endsWith('.json') || isBuild) continue;
+		fs.writeFileSync(file, compactJson(fs.readFileSync(file, 'utf8')));
+	}
+}
+
+/**
  * Rewrites the staged package.json into the one npm receives.
  * @param {object} pkg The repository's package.json.
  * @returns {object} The published one.
@@ -324,6 +349,7 @@ async function packPackage(
 			: scriptEntries(stage, pkg);
 		if (!entries.length) throw new Error(`${pkg.name}: "exports" names no entry`);
 		await compile(stage, entries);
+		compactData(stage);
 		const published = { ...publishedManifest(pkg), gitHead: await git('rev-parse', 'HEAD') };
 		fs.writeFileSync(
 			path.join(stage, 'package.json'),

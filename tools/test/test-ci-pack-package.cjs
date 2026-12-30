@@ -73,7 +73,8 @@ async function aScriptPackageCarriesWhatItsUsersLoad() {
 		}),
 		'code/index.js': '/** @returns {number} */\nexport const one = () => 1;\n',
 		'code/style.css': 'a {}\n',
-		'own.json': '1',
+		// Nothing but the spaces between the values may go: neither those of a text, nor an order, nor a « 1.0 ».
+		'own.json': '{\n\t"b": [1.0, "a  \\" : b"],\n\t"2": { "é": " " },\n\t"1": null\n}\n',
 		'README.md': 'read\n',
 		'README.fr.md': 'lis\n',
 		...Object.fromEntries(
@@ -98,6 +99,7 @@ async function aScriptPackageCarriesWhatItsUsersLoad() {
 		'package.json',
 		'types/code/index.d.ts'
 	]);
+	assert.equal(result.inside('extra/own.json'), '{"b":[1.0,"a  \\" : b"],"2":{"é":" "},"1":null}');
 	assert.equal(result.inside('LICENSE'), 'the licence\n');
 	assert.equal(result.inside('extra/deep/shared.json'), '2');
 	const text = result.inside('package.json');
