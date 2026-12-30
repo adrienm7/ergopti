@@ -24,10 +24,11 @@ final class LauncherRoleProcess {
 	///   - name: The program's name when it is not its own path.
 	///   - withoutInput: Starts it with no standard input at all.
 	///   - socket: Gives it a socket at descriptor 3, the one the test then talks through.
+	///   - withoutControl: Leaves descriptor 3 closed, whatever this process holds there.
 	///   - errors: The file its error output goes to.
 	///   - place: Another copy of the launcher to start, for a role that looks at its own bundle.
 	///   - changes: Variables added to the test's own environment.
-	init(_ arguments: [String], named name: String? = nil, withoutInput: Bool = false, socket: Bool = false, errors: String? = nil, at place: String? = nil,
+	init(_ arguments: [String], named name: String? = nil, withoutInput: Bool = false, socket: Bool = false, withoutControl: Bool = false, errors: String? = nil, at place: String? = nil,
 		 changes: [String: String] = [:]) throws {
 		let program = try place ?? OwnedProgramForwardingTests.launcherExecutable().path
 		var feed: [Int32] = [-1, -1], read: [Int32] = [-1, -1], pair: [Int32] = [-1, -1]
@@ -50,6 +51,11 @@ final class LauncherRoleProcess {
 			: posix_spawn_file_actions_adddup2(&actions, theirs[0], STDIN_FILENO), 0)
 		XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[1], STDOUT_FILENO), 0)
 		if socket { XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[2], 3), 0) }
+		if withoutControl {
+			// Opened first: closing a number that is not open is an error on a Mac.
+			XCTAssertEqual(posix_spawn_file_actions_adddup2(&actions, theirs[0], 3), 0)
+			XCTAssertEqual(posix_spawn_file_actions_addclose(&actions, 3), 0)
+		}
 		if let errors { XCTAssertEqual(posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, errors, O_WRONLY | O_CREAT | O_TRUNC, 0o600), 0) }
 		var argv = ([name ?? program] + arguments).map { strdup($0) } + [nil]
 		var envp = ProcessInfo.processInfo.environment.merging(changes) { $1 }.map { strdup($0.key + "=" + $0.value) } + [nil]
