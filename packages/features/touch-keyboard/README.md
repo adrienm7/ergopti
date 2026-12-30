@@ -46,8 +46,9 @@ No driver of a computer mounts this package, so nothing here makes those applica
 
 ## Public API
 
-The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is
-downloaded or changed on the phone.
+The files of `catalog/common/`. The build of each application copies them or turns them into constants. The names of the
+emojis reach the phones in the signed files of the languages ([how](docs/language-files.md)); no other is downloaded, and
+none is changed there.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and

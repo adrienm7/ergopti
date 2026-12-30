@@ -18,10 +18,11 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: 815035a07c02 -->
+<!-- translates: cfb0e96b2827 -->
 
-Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
-n’est téléchargé ni modifié sur le téléphone.
+Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes. Les noms des
+emojis arrivent sur les téléphones dans les fichiers signés des langues ([comment](docs/language-files.md)) ; aucun autre
+n’est téléchargé, et aucun n’y est modifié.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et
@@ -30,7 +31,7 @@ seules les applications les lisent.
 
 ## Données
 
-<!-- translates: b1c539492870 -->
+<!-- translates: 82fc70e31927 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
