@@ -1182,6 +1182,10 @@
 				"kicker": "Features",
 				"title": "What the app is made of."
 			},
+			"core": {
+				"kicker": "Core",
+				"title": "The engines every system shares."
+			},
 			"services": {
 				"kicker": "Services",
 				"title": "Around the app."

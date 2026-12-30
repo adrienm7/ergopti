@@ -49,7 +49,8 @@ local driver_root = assert(arg[0]:match("^(/.*)/tests/hardware/desktop/run_encry
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;" .. driver_root .. "/../common/?.lua;"
 	.. driver_root .. "/../common/?/init.lua;" .. package.path
 for _, tool in ipairs({ "xdotool", "openssl" }) do
-	if os.execute("command -v " .. tool .. " >/dev/null 2>&1") ~= 0 then abort(tool .. " is missing.") end
+	local found = os.execute("command -v " .. tool .. " >/dev/null 2>&1")
+	if not (found == true or found == 0) then abort(tool .. " is missing.") end
 end
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
