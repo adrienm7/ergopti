@@ -69,10 +69,10 @@ _PAW_LabelsTakeThePagesInk() {
 _PAW_LabelsTakeThePagesInkBody(Window) {
 	Label := Window.Add("Text", , "label")
 	WebView_DressWindow(Window, true)
-	AssertEqual(0xF6F2EF, _PAW_LabelInk(Window, Label), "light ink on the dark canvas")
-	AssertEqual("1C1E21", StrUpper(Window.BackColor))
+	AssertEqual(0xF6F1F0, _PAW_LabelInk(Window, Label), "light ink on the dark canvas")
+	AssertEqual("1D1E21", StrUpper(Window.BackColor))
 	WebView_DressWindow(Window, false)
-	AssertEqual(0x25201B, _PAW_LabelInk(Window, Label), "dark ink on the light canvas")
+	AssertEqual(0x251F1D, _PAW_LabelInk(Window, Label), "dark ink on the light canvas")
 	AssertEqual("FFFFFF", StrUpper(Window.BackColor))
 }
 Test("page appearance: a native label takes the page's ink (page-appearance-watch)", _PAW_LabelsTakeThePagesInk)
@@ -84,7 +84,7 @@ _PAW_RefreshPublishesTheLightCanvasBody(Window) {
 	AssertEqual(0, WebView_RefreshAppearance(false), "no window was dressed")
 	AssertEqual("0xFFffffff", EnvGet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR"), "an opaque white canvas")
 	WebView_RefreshAppearance(true)
-	AssertEqual("0xFF1c1e21", EnvGet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR"), "an opaque dark canvas")
+	AssertEqual("0xFF1d1e21", EnvGet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR"), "an opaque dark canvas")
 }
 Test("page appearance: the next browser waits on the page's canvas (page-appearance-watch)",
 	_PAW_RefreshPublishesTheLightCanvas)
@@ -124,7 +124,7 @@ _PAW_WatchThenStopBody(Window) {
 	EnvSet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "")
 	WebView_WatchAppearance()
 	try {
-		AssertEqual(WebView_AppsAreDark() ? "0xFF1c1e21" : "0xFFffffff", EnvGet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR"),
+		AssertEqual(WebView_AppsAreDark() ? "0xFF1d1e21" : "0xFFffffff", EnvGet("WEBVIEW2_DEFAULT_BACKGROUND_COLOR"),
 			"the canvas is ready before any browser is created")
 		AssertTrue(_PAW_FollowsAfter(Window, Broadcast), "a watched broadcast redresses the window")
 	} finally WebView_StopWatchingAppearance()

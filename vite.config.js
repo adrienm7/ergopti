@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { enhancedImages } from '@sveltejs/enhanced-img';
 import adapter from '@sveltejs/adapter-static';
 import repoPaths from '#paths';
 
@@ -14,11 +13,10 @@ const UNPUBLISHED = legal.reviewed ? [] : ['/(site)/[[lang=language]]/legal/[pag
 
 const config = {
 	plugins: [
-		enhancedImages(), // must come before the SvelteKit plugin
 		sveltekit({
-			adapter: adapter({
-				precompress: true
-			}),
+			// No precompressed copy: GitHub Pages compresses what it serves itself and
+			// never reads a .br or .gz file.
+			adapter: adapter(),
 			paths: {
 				base
 			},

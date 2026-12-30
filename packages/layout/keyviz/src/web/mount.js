@@ -35,7 +35,6 @@ import { buildViewModel, format } from '../common/view_model.js';
 import { renderSvgParts, renderTable, textEms } from '../common/render.js';
 import { renderActionLegend, wordEms } from '../common/action_legend.js';
 import { deadKeyText } from '../common/text.js';
-import { LOOKS, checkLook } from '../common/legends.js';
 import { getGeometry } from '../common/geometries/index.js';
 import { withFigures } from '../common/geometry.js';
 import {
@@ -110,34 +109,25 @@ function fillSelect(select, choices, value) {
 const WORDS_WEIGHT = 600;
 
 /**
- * Measures a text in the legends' font: in em, its ink's centre above the em
- * box's middle and its height, for the renderer's stacked marks, and its width. The
- * legends' font is the root's --keyviz-font, read at each measure.
+ * Measures the width of a text in the legends' font, in em. The legends' font is
+ * the root's --keyviz-font, read at each measure.
  * @param {Element} root - The keyviz root.
- * @returns {(text: string, weight: number) => {centre: number, height: number, width: number}}
+ * @returns {(text: string) => number}
  */
-function inkMeter(root) {
+function widthMeter(root) {
 	const context = document.createElement('canvas').getContext('2d');
 	const cache = new Map();
-	const measure = (text, weight) => {
+	const measure = (text) => {
 		const family = getComputedStyle(root).getPropertyValue('--keyviz-font').trim();
-		const font = `${weight} 100px ${family}`;
+		const font = `${WORDS_WEIGHT} 100px ${family}`;
 		const key = `${font}|${text}`;
 		if (!cache.has(key)) {
 			context.font = font;
-			context.textBaseline = 'middle';
-			const metrics = context.measureText(text);
-			const ascent = metrics.actualBoundingBoxAscent;
-			const descent = metrics.actualBoundingBoxDescent;
-			cache.set(key, {
-				centre: (ascent - descent) / 200,
-				height: (ascent + descent) / 100,
-				width: metrics.width / 100
-			});
+			cache.set(key, context.measureText(text).width / 100);
 		}
 		return cache.get(key);
 	};
-	// A measure taken before the web font loaded read the fallback font's ink.
+	// A measure taken before the web font loaded read the fallback font's width.
 	measure.forget = () => cache.clear();
 	return measure;
 }
@@ -170,8 +160,6 @@ function inkMeter(root) {
  * @param {Function} [config.onGeometry] - With it the page owns the geometry: called
  *   with the id the geometry selector picks.
  * @param {boolean} [config.exports] - Whether the SVG and PNG download buttons show.
- * @param {string} [config.look] - How the keys look, one of LOOKS (`contrast` by default);
- *   the root carries it as data-look for keyviz.css.
  * @param {boolean} [config.magnifier] - Whether hovering a key magnifies it (true by default).
  * @param {boolean} [config.legend] - Whether the legend shows (true by default).
  * @param {'fingers'|object|null} [config.colorLegend] - The colours the legend explains.
@@ -255,17 +243,16 @@ export function mountKeyviz(container, config) {
 	const keyElement = (keyId) =>
 		board.querySelector(`[data-key-id="${CSS.escape(keyId)}"] > .keyviz-button`);
 	const controlled = () => typeof state.onLayerState === 'function';
-	const ink = inkMeter(root);
+	const inkWidth = widthMeter(root);
 	// The words of the keys fit in the reader's own font: DejaVu Sans, which many
 	// Linux desktops show, is a fifth wider than the estimate, and ran over the
 	// key's edge. The estimate stays the least, so a narrow font changes nothing.
-	const measured = (estimate) => (text) => Math.max(estimate(text), ink(text, WORDS_WEIGHT).width);
+	const measured = (estimate) => (text) => Math.max(estimate(text), inkWidth(text));
 	const wordsWidth = measured(wordEms);
 	const captionWidth = measured(textEms);
 	const actionLegend = (action, box, unit, signWidth) =>
 		renderActionLegend(action, box, unit, signWidth, wordsWidth);
 	const width = ({ kind, text }) => (kind === 'caption' ? captionWidth(text) : null);
-	const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 	const overlays = () => state.overlays ?? {};
 	// A board of one layer, whose keys nothing answers: no key may say it can be pressed.
 	const still = () => state.layerKeys === false && !state.onKey && !state.onMove;
@@ -273,7 +260,6 @@ export function mountKeyviz(container, config) {
 	/** The options the board is drawn with. */
 	function drawOptions() {
 		const { layer, deadKey } = state.layerState;
-		const look = currentLook();
 		// A page that listens to its keys may want a press on the smallest ones too.
 		const own = state.onKey || state.onMove;
 		const keys = own ? state.options.keys : withFigures(state.geometry, state.options.keys);
@@ -282,8 +268,8 @@ export function mountKeyviz(container, config) {
 		if (still()) options.labels = { ...options.labels, instructions: '' };
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
-			return { ...options, look, layerState: state.layerState };
-		return { ...options, look, ...layerStateOptions(state.layerState, overlays()) };
+			return { ...options, layerState: state.layerState };
+		return { ...options, ...layerStateOptions(state.layerState, overlays()) };
 	}
 
 	function renderToolbar() {
@@ -330,13 +316,11 @@ export function mountKeyviz(container, config) {
 		if (!view.keys.some((key) => key.id === focusId))
 			focusId =
 				view.keys.find((key) => !key.figure && !key.classes.includes('keyviz-blank'))?.id ?? null;
-		const look = currentLook();
-		root.dataset.look = look;
 		// A page may let the reader move keys only while it edits (update({onMove})).
 		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
 		else delete root.dataset.movable;
 		const keyRole = still() ? 'img' : 'button';
-		drawKeys(renderSvgParts(view, { focusId, id, look, ink, width, actionLegend, keyRole }));
+		drawKeys(renderSvgParts(view, { focusId, id, width, actionLegend, keyRole }));
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
@@ -724,7 +708,7 @@ export function mountKeyviz(container, config) {
 	// Unicode subsets loads each subset when a glyph first needs it: the stacked
 	// marks are measured again whenever a font finishes loading.
 	const remeasure = () => {
-		ink.forget();
+		inkWidth.forget();
 		render(board.contains(document.activeElement));
 	};
 	const press = pressGuard(board);

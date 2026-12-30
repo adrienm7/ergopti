@@ -21,7 +21,10 @@
  * 7. the site's own folder URLs (#lib/publicRoot.js, which the site keyboard
  *    reads the layout registry, the archived layouts and the shared data
  *    through) are the URLs the public tree serves, also for a folder outside
- *    the static root, which a static-root prefix used to refuse.
+ *    the static root, which a static-root prefix used to refuse;
+ * 8. of the app, only what a page fetches is served (its windows, the locales,
+ *    the model catalogue and the Lua the editor's exports run): the whole
+ *    source tree of the drivers, tests included, once weighed 280 MB.
  * ==============================================================================
  */
 
@@ -184,6 +187,33 @@ async function sitePublicRoots() {
 	const hidden = structuredClone(manifest);
 	hidden.public = hidden.public.filter((entry) => entry.from !== 'layouts.registry');
 	assert.throws(() => publicRoot(hidden, 'layouts.registry'), /is not public/);
+}
+
+// 8. The app's own files: what a page fetches, and no driver source or test.
+{
+	const locales = '/_shared/core/i18n/data/locales';
+	const { url } = repoPaths.manifest.public.find((entry) => entry.url?.endsWith(locales));
+	const folder = url.slice(0, -locales.length + 1);
+	const app = urls.filter((address) => address.startsWith(folder));
+	const stray = app.filter((address) =>
+		/^(?!_shared\/|old\/)|^_shared\/.*(\.ahk$|\/tests\/)/.test(address.slice(folder.length))
+	);
+	assert.ok(app.length > 100, `the application's files are under ${folder}`);
+	assert.deepEqual(stray, [], 'the site serves application files no page reads');
+	const page = require('node:vm').createContext({});
+	for (const script of ['lua_runner.js', '_generated/kbd_setup_stub.js'])
+		require('node:vm').runInContext(
+			require('node:fs').readFileSync(repoPaths.abs('lab.ui', 'layout_editor', script), 'utf8'),
+			page
+		);
+	const { LayoutLuaRunner: runner, LayoutKbdSetupStub: stub } = page;
+	for (const file of [
+		...runner.MODULES.map(runner.modulePath),
+		stub.path,
+		'ai/data/models.json',
+		...['en', 'fr'].map((locale) => `core/i18n/data/locales/${locale}.json`)
+	])
+		assert.ok(app.includes(`${folder}_shared/${file}`), `${file} is fetched, not served`);
 }
 
 sitePublicRoots().then(

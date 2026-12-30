@@ -829,14 +829,11 @@
 			"description": "{@layout}, bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY et AZERTY mesurés par le même analyseur, sur les mêmes textes français et anglais.",
 			"heading": "Les dispositions, sur le même texte.",
 			"lead": "Chaque nombre est calculé depuis les fichiers des dispositions, par notre analyseur.",
-			"caption": "{corpus}, {language}",
 			"score": "Note (QWERTY = 100)",
 			"layout": "Disposition",
-			"best": "meilleure",
 			"method": "Texte : {title}, licence {licence}.",
 			"how": "Comment nous notons une disposition",
 			"facts": "Ce que chacune fait mieux.",
-			"first": "Première version en {year}",
 			"corpora": {
 				"fr_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)",
 				"en_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)"
@@ -962,7 +959,6 @@
 		"better": "Ce qu’elle fait mieux",
 		"differ": "Nos différences",
 		"source": "Sources",
-		"website": "Site",
 		"features": {
 			"key_remapping": "Remappe les touches",
 			"layers": "Couches",
@@ -1198,7 +1194,6 @@
 		"package": {
 			"title": "{name} : référence",
 			"install": "Pas encore publié sur npm",
-			"where": "Où changer quoi",
 			"from_code": "Cette référence est tirée des commentaires du code, qui sont en anglais.",
 			"from_commits": "Ce journal est tiré des commits, qui sont en anglais.",
 			"reference": "Référence",

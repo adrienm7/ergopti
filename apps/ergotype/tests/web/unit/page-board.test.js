@@ -41,11 +41,8 @@ test("the board is mounted once with the layout's keys, then updated", async () 
 		deadKey: null,
 		keys: { Space: { caption: 'Ergopti' } }
 	});
-	const { look, magnifier, legend, table, colorLegend } = config;
-	assert.deepEqual(
-		[look, magnifier, legend, table, colorLegend],
-		['classic', false, false, false, 'fingers']
-	);
+	const { magnifier, legend, table, colorLegend } = config;
+	assert.deepEqual([magnifier, legend, table, colorLegend], [false, false, false, 'fingers']);
 
 	page.paint();
 	const before = page.board.updates.length;
@@ -53,7 +50,7 @@ test("the board is mounted once with the layout's keys, then updated", async () 
 	assert.equal(page.board.mounts.length, 1);
 	assert.equal(page.board.updates.length, before + 1);
 	const change = page.board.updates.at(-1);
-	assert.deepEqual(Object.keys(change).sort(), ['geometry', 'look', 'model', 'options']);
+	assert.deepEqual(Object.keys(change).sort(), ['geometry', 'model', 'options']);
 	assert.equal(change.geometry, getGeometry('ansi'));
 	assert.equal(change.options.name, 'Zeta');
 	assert.deepEqual(
@@ -64,22 +61,6 @@ test("the board is mounted once with the layout's keys, then updated", async () 
 	assert.equal(page.text('tr-board-title'), say('.board_title', { name: 'Zeta' }));
 	page.pick('tr-layout', 'azerty');
 	assert.equal(page.board.updates.at(-1).geometry, getGeometry('iso'));
-});
-
-test('the accessibility menu gives the board its contrast look, and takes it back', async () => {
-	const page = await openPage();
-	page.rootAttribute('data-a11y-contrast', 'high');
-	assert.deepEqual(plain(page.board.updates.at(-1)), { look: 'contrast' });
-	page.pick('tr-layout', 'azerty');
-	assert.equal(page.board.updates.at(-1).look, 'contrast');
-	page.rootAttribute('data-a11y-contrast', 'normal');
-	assert.deepEqual(plain(page.board.updates.at(-1)), { look: 'classic' });
-	// Before the board is there, the change is read when it is mounted.
-	const early = await openPage({ search: '?layout=thin' });
-	early.rootAttribute('data-a11y-contrast', 'high');
-	assert.equal(early.board.mounts.length, 0);
-	await early.layoutsArrive();
-	assert.equal(early.board.mounts[0].config.look, 'contrast');
 });
 
 test('a layout with an unknown board or fingering is refused by name', async () => {

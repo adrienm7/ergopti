@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { exerciseSearch } = require('./site-search.cjs');
 const products = require('../../lib/product/products.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
@@ -272,52 +273,7 @@ async function exerciseNewPages(page, origin, basePath) {
 	const light = await ground();
 	await page.locator('.themes label', { hasText: t('site.footer.theme_dark') }).click();
 	assert.notEqual(await ground(), light, 'The dark choice repaints the page');
-	await exerciseSearchDialog(page);
-	// The search page answers from the same index and keeps the query in the address.
-	await visit(page, origin, basePath, '/search');
-	await page.locator('#query').fill('kanata');
-	await page.locator('search ol a').first().waitFor({ state: 'visible' });
-	assert.match(await page.locator('search [role=status]').textContent(), /\d/);
-	assert.equal(new URL(page.url()).searchParams.get('q'), 'kanata');
-	const found = await page
-		.locator('search ol a')
-		.first()
-		.evaluate((link) => link.href);
-	assert.ok(found.startsWith(origin + basePath + '/'), 'A result stays in this site: ' + found);
-	const answer = await page.request.get(found);
-	assert.ok(answer.ok(), 'The first result opens: ' + found);
-}
-
-/**
- * The search opens over the page from its keys and its button, answers there, is walked with the
- * arrows and gives the page back as it was.
- */
-async function exerciseSearchDialog(page) {
-	const button = page.locator('.search-button');
-	const dialog = page.locator('.search-dialog');
-	const field = dialog.locator('#query');
-	const address = page.url();
-	await button.focus();
-	await page.keyboard.press('Control+k');
-	await dialog.waitFor({ state: 'visible' });
-	await page.waitForFunction(() => document.activeElement.matches('.search-dialog #query'));
-	await page.keyboard.type('kanata');
-	const results = dialog.locator('ol a');
-	await results.first().waitFor({ state: 'visible' });
-	assert.match(await dialog.locator('[role=status]').textContent(), /\d/);
-	await page.keyboard.press('ArrowDown');
-	const focused = (locator) => locator.evaluate((node) => node === document.activeElement);
-	assert.ok(await focused(results.first()), 'The down arrow goes to the first result');
-	await page.keyboard.press('ArrowUp');
-	assert.ok(await focused(field), 'The up arrow comes back to the field');
-	await page.keyboard.press('Escape');
-	await dialog.waitFor({ state: 'hidden' });
-	await page.waitForFunction(() => document.activeElement.matches('.search-button'));
-	assert.equal(page.url(), address, 'The search over a page keeps its address');
-	await button.click();
-	await dialog.waitFor({ state: 'visible' });
-	await dialog.locator('.search-close').click();
-	await dialog.waitFor({ state: 'hidden' });
+	await exerciseSearch(page, origin, basePath, visit);
 }
 
 /** The playground loads its live part on demand, types through the drawn layout and lets the focus go. */

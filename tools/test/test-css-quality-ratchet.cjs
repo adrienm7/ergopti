@@ -100,7 +100,7 @@ if (require.main === module)
 			`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename))} --shrink and commit this file with it.`,
 		riseHint:
 			"read colours from the surface token file, use rem/em/%, drop !important and ID selectors, keep selectors at or under (0,2,1) and put the website's rules inside an @layer (never an app window's)",
-		exemptGlobs: ['**/vendor/**', '**/_generated/**', '**/fonts/**', '**/icomoon/**', '.claude/**'],
+		exemptGlobs: ['**/vendor/**', '**/_generated/**', '**/fonts/**', '.claude/**'],
 		exemptFiles: [BASELINE_REL, ...allOutputs()],
 		count,
 		selfTest

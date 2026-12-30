@@ -5,9 +5,10 @@
  * MODULE: Linux Tray Icon Assets Guard
  * DESCRIPTION:
  * The Linux tray and the macOS menu bar show _shared/tray/data/ergopti_tray*.png.
- * The running logos are byte copies of the site's logos (the manifest's
- * site_img folder): logo_simple.png, the logo the Windows tray draws too, and
- * the macOS second variant's logo_white.png. The paused ones carry a pause
+ * The running logo is a byte copy of the site's logo_simple.png (the manifest's
+ * site_img folder), the logo the Windows tray draws too. The macOS second
+ * variant, ergopti_tray_white.png, is the only copy of the white logo: no page
+ * shows it, so the site keeps none. The paused ones carry a pause
  * badge drawn by {tools}/codegen/menu/codegen-tray-paused-icons.cjs, guarded by
  * test-tray-paused-icon-shape.cjs. They are kept in _shared because every
  * Linux package format and the macOS app ship that tree and none ships the
@@ -35,15 +36,14 @@ const ROOT = repoPaths.REPO_ROOT;
 const TRAY_DATA = `${SHARED_REL}/tray/data`;
 const PAIRS = [
 	[`${TRAY_DATA}/ergopti_tray.png`, repoPaths.rel('site_img', 'logo', 'logo_simple.png')],
-	// The macOS menu bar's second variant ([ui] menubar_icon v2).
-	[`${TRAY_DATA}/ergopti_tray_white.png`, repoPaths.rel('site_img', 'logo', 'logo_white.png')]
+	// The macOS menu bar's second variant ([ui] menubar_icon v2): an original.
+	[`${TRAY_DATA}/ergopti_tray_white.png`, null]
 ];
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const failures = [];
 for (const [copy, original] of PAIRS) {
 	const copyPath = path.join(ROOT, copy);
-	const originalPath = path.join(ROOT, original);
 	if (!fs.existsSync(copyPath)) {
 		failures.push(`${copy} is missing — the Linux tray falls back to a generic glyph`);
 		continue;
@@ -52,7 +52,7 @@ for (const [copy, original] of PAIRS) {
 	if (!bytes.subarray(0, 8).equals(PNG_MAGIC)) {
 		failures.push(`${copy} is not a PNG`);
 	}
-	if (!bytes.equals(fs.readFileSync(originalPath))) {
+	if (original && !bytes.equals(fs.readFileSync(path.join(ROOT, original)))) {
 		failures.push(`${copy} differs from ${original} — re-copy the logo`);
 	}
 }
@@ -108,4 +108,6 @@ if (failures.length > 0) {
 	for (const failure of failures) console.error(`    - ${failure}`);
 	process.exit(1);
 }
-console.log(`\x1b[32m[OK] ${PAIRS.length} Linux tray icon(s) match the logo they mirror.\x1b[0m`);
+console.log(
+	`\x1b[32m[OK] ${PAIRS.length} tray icon(s) are there, each copy equal to its logo.\x1b[0m`
+);

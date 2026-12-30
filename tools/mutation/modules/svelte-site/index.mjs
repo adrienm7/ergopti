@@ -61,7 +61,7 @@
  * see browser.mjs for the page options and the view. Each openSite() has its
  * own instance of every module of the site: open a new one for a fresh state.
  *
- * Bounds: `<enhanced:img>` is a plain `<img>`; an imported image or `?url` is
+ * Bounds: an imported image or `?url` is
  * `/@site/<path>`; the addresses of `$app/paths` are absolute. In `html`, the
  * comments and the scope classes of Svelte are left out (`raw` keeps them).
  * ==============================================================================

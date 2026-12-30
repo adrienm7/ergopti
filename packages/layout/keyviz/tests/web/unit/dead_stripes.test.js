@@ -21,11 +21,10 @@ const AAA = 7;
 /** Under this a band and its key read as one flat color; over the other it is a drawing of its own. */
 const SEEN = 1.08;
 const SOFT = 1.75;
-const FINGERS = ['pinky', 'ring', 'middle', 'index', 'thumb'];
-const TYPES = ['text', 'text-secondary', 'text-option', 'dead'];
-const CLASSIC_FINGERS = ['left', 'right'].flatMap((hand) =>
-	['index', 'middle', 'ring', 'pinky'].map((finger) => `hand-${hand}.keyviz-finger-${finger}`)
+const FINGERS = ['left', 'right'].flatMap((hand) =>
+	['pinky', 'ring', 'middle', 'index'].map((finger) => `${hand}-${finger}`)
 );
+const TYPES = ['text', 'text-secondary', 'text-option', 'dead'];
 
 /** The values a custom property takes: the light one, then the dark one. */
 function themed(name) {
@@ -36,11 +35,9 @@ function themed(name) {
 	return written.slice(1);
 }
 
-/** The first value of a property written once, after a place in the file. */
-function valueOf(name, after = '') {
-	const from = CSS.indexOf(after);
-	assert.ok(from >= 0, `keyviz.css has ${after}`);
-	const written = new RegExp(`--keyviz-${name}:\\s*([^;]+);`).exec(CSS.slice(from));
+/** The first value of a property written once. */
+function valueOf(name) {
+	const written = new RegExp(`--keyviz-${name}:\\s*([^;]+);`).exec(CSS);
 	assert.ok(written, `keyviz.css has ${name}`);
 	return written[1];
 }
@@ -57,13 +54,6 @@ function luminance(color) {
 function contrast(one, other) {
 	const [low, high] = [luminance(one), luminance(other)].sort((a, b) => a - b);
 	return (high + 0.05) / (low + 0.05);
-}
-function hsl(hue, saturation, lightness) {
-	const range = saturation * Math.min(lightness, 1 - lightness);
-	return [0, 8, 4].map((step) => {
-		const at = (step + hue / 30) % 12;
-		return 255 * (lightness - range * Math.max(-1, Math.min(at - 3, 9 - at, 1)));
-	});
 }
 
 // The stripe names another color in each theme: both are read where they are written.
@@ -95,29 +85,4 @@ test('the stripes of every finger are its color a little darker, the type at 7:1
 				`${theme} ${face}`
 			);
 	}
-});
-
-test('the stripes of the classic look are its keys a little darker, white type at 7:1', () => {
-	const look = ".keyviz-root[data-look='classic']";
-	const backdrop = valueOf('classic-backdrop').match(/\d+/g).map(Number);
-	const opacity = parseFloat(valueOf('classic-opacity')) / 100;
-	const strength = Number(valueOf('classic-stripe-strength'));
-	const white = [['white', rgb(valueOf('classic-text'))]];
-	for (const after of [look, ...CLASSIC_FINGERS.map((finger) => `${look} .keyviz-${finger}`)]) {
-		const [hue, saturation, lightness] = ['hue', 'face-saturation', 'face-lightness'].map((name) =>
-			parseFloat(valueOf(`classic-${name}`, after))
-		);
-		const face = over(hsl(hue, saturation / 100, lightness / 100), opacity, backdrop);
-		for (const stripe of STRIPES) expectBand(face, [stripe, strength], white, after);
-	}
-	// A pointed key turns pale, its type dark.
-	const [red, green, blue, share] = valueOf('classic-hover')
-		.match(/[\d.]+/g)
-		.map(Number);
-	expectBand(
-		over([red, green, blue], share, backdrop),
-		[STRIPES[0], Number(valueOf('classic-stripe-hover-strength'))],
-		[['hover text', rgb(valueOf('classic-hover-text'))]],
-		'a pointed key'
-	);
 });

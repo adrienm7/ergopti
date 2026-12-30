@@ -40,12 +40,7 @@ const config = {
 		command: ['node', RUNNER, process.env.SITE_MUTATION_TESTS].filter(Boolean).join(' ')
 	},
 
-	mutate: [
-		site('**/*.js'),
-		site('**/*.svelte'),
-		// The demo page of the icon font's generator, which the site never loads.
-		`!${site('lib/icons/icomoon/demo-files/**')}`
-	],
+	mutate: [site('**/*.js'), site('**/*.svelte')],
 
 	reporters: ['html', 'json', 'clear-text', 'progress'],
 	htmlReporter: { fileName: 'reports/mutation/svelte-site.html' },

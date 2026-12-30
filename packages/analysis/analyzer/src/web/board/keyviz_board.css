@@ -2,8 +2,9 @@
 
 /* =========================================================================== */
 /* The marks the Lab's keyviz boards share (keyviz_board.js): a key on the     */
-/* Studio's one heat scale, wherever a page draws one (the Comparer's heat     */
-/* maps, the editor's analysed board). Light and dark through theme.css.       */
+/* heat scale of the hue the page gives its board (a .subject-* class), a     */
+/* deeper shade for a larger value, wherever a page draws one (the Comparer's */
+/* heat maps, the editor's analyzed board). Light and dark: subject_hues.css. */
 /* =========================================================================== */
 
 /* A key on the heat scale: the scale's colour between two of its stops
@@ -16,12 +17,12 @@
 	--keyviz-key-top: transparent;
 	--keyviz-key-hover: transparent;
 	--keyviz-key-border: var(--theme-chart-ramp-edge);
-	--keyviz-text: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
-	--keyviz-text-secondary: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
-	--keyviz-text-option: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
-	--keyviz-dead: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
+	--keyviz-text: var(--scale-text);
+	--keyviz-text-secondary: var(--scale-text);
+	--keyviz-text-option: var(--scale-text);
+	--keyviz-dead: var(--scale-text);
 	/* A dead key's stripes turn towards the scale's start, the end furthest from the
 	   ink: the other way they would take it below 7:1. */
-	--keyviz-stripe: var(--la-heat-1, var(--theme-chart-heat-1));
+	--keyviz-stripe: var(--subject-heat-0);
 	--keyviz-stripe-strength: 0.3;
 }

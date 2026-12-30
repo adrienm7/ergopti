@@ -10,8 +10,9 @@
  * 1. Both themes keep AAA contrast for every text, control and key colour while
  *    the hue goes round the circle, so one number re-themes the site safely.
  * 2. The generated stylesheet is the one the tokens give.
- * 3. The new pages' styles hold no px, no !important, no typed colour and no ID
- *    selector, and every rule sits in a cascade layer.
+ * 3. Every style of the site holds no px, no !important, no typed color (hexadecimal,
+ *    function or name: the design tokens are the only ones) and no ID selector, and
+ *    every rule sits in a cascade layer.
  * 4. The pages of the (site) group ship no client script, but the search page's one.
  * 5. No text types a system's release status: it comes from the generated data.
  * 6. The code sample shown on the home page runs and draws a keyboard.
@@ -37,11 +38,11 @@ const SITE = repoPaths.abs('site');
 const DESIGN = path.join(SITE, 'lib', 'design');
 /** The route group of the new pages. */
 const SITE_PAGES = path.join(SITE, 'routes', '(site)');
-const STYLED = [
-	DESIGN,
-	path.join(SITE, 'lib', 'components', 'site'),
-	path.join(SITE, 'routes', '(site)')
-];
+/** Every folder of the site that can hold a style. */
+const STYLED = ['lib', 'routes', 'content', 'static'].map((folder) => path.join(SITE, folder));
+/** A color written in a style instead of read from a design token; `black` only shapes a mask. */
+const TYPED_COLOUR =
+	/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?<![\w-])(?:white|(?<!gradient\([^;]*)black|gr[ae]y|silver|navy|blue|cyan|teal|green|lime|olive|yellow|gold|orange|brown|red|maroon|pink|magenta|fuchsia|purple|violet|indigo)(?![\w-])(?=[^{}]*[;}])/i;
 const HUE_STEP = 5;
 const TEXT_AAA = 7;
 const CONTROL_MIN = 3;
@@ -82,6 +83,7 @@ function styleProblems(css) {
 	refuse(/\b\d*\.?\d+px\b/, 'a px length');
 	refuse(/!important/, '!important');
 	refuse(/#[0-9a-f]{3,8}\b(?=\s*[;,)])/i, 'a typed colour');
+	refuse(TYPED_COLOUR, 'a typed color');
 	refuse(/(?:^|[\s,}])#[a-z][\w-]*[^;{}]*\{/i, 'an ID selector');
 	// What is left at the top level once every layer block is cut out.
 	let depth = 0;
@@ -253,6 +255,40 @@ async function checkLanguages() {
 	}
 }
 
+/** Every style of the pages keeps to the tokens, and each kind of departure is refused. */
+function checkStyles() {
+	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
+	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
+	for (const file of styled)
+		assert.deepEqual(styleProblems(styleOf(file)), [], path.relative(SITE, file));
+	for (const broken of [
+		'@layer page { a { margin: 4px } }',
+		'@layer page { a { margin: 0 !important } }',
+		'@layer page { a { color: #fff; } }',
+		'@layer page { a { color: rgb(2 28 78); } }',
+		'@layer page { a { background: linear-gradient(hsl(207 100% 20%), var(--bg)) } }',
+		'@layer page { a { color: white } }',
+		'@layer page { #top { margin: 0 } }',
+		'a { margin: 0 }'
+	])
+		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+	return styled.length;
+}
+
+/** The code the page for developers shows draws a keyboard. */
+async function checkSample() {
+	const keyviz = await import('@ergopti/keyviz');
+	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
+	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
+	const layout = fs.readFileSync(
+		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
+		'utf8'
+	);
+	const imported = names.split(',').map((name) => name.trim());
+	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
+	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+}
+
 async function main() {
 	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
 	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
@@ -282,18 +318,7 @@ async function main() {
 		'the colour stylesheet is stale: run npm run gen'
 	);
 
-	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
-	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
-	for (const file of styled)
-		assert.deepEqual(styleProblems(styleOf(file)), [], path.relative(SITE, file));
-	for (const broken of [
-		'@layer page { a { margin: 4px } }',
-		'@layer page { a { margin: 0 !important } }',
-		'@layer page { a { color: #fff; } }',
-		'@layer page { #top { margin: 0 } }',
-		'a { margin: 0 }'
-	])
-		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+	const styled = checkStyles();
 
 	const group = SITE_PAGES;
 	assert.match(
@@ -320,18 +345,9 @@ async function main() {
 			`${path.relative(SITE, file)} types a release status`
 		);
 
-	const keyviz = await import('@ergopti/keyviz');
-	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
-	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
-	const layout = fs.readFileSync(
-		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
-		'utf8'
-	);
-	const imported = names.split(',').map((name) => name.trim());
-	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
-	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+	await checkSample();
 
-	console.log(`test-site-design: OK (${styled.length} styled files, ${360 / HUE_STEP} hues)`);
+	console.log(`test-site-design: OK (${styled} styled files, ${360 / HUE_STEP} hues)`);
 }
 
 main().catch((error) => {

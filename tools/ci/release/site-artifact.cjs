@@ -21,8 +21,8 @@ function keys(value, expected) {
 	assert.deepEqual(Object.keys(value).sort(), expected.slice().sort(), 'closed site artifact keys');
 }
 
-// Capacity limits exceed the 7,365-file / 216 MiB tracked static census and its
-// precompression copies; the first actual Svelte output still needs measurement.
+// Capacity limits far above the published site: 4,272 files and 307 MB measured
+// on 2026-12-30.
 const LIMITS = Object.freeze({
 	receiptBytes: 16 * 1024 * 1024,
 	members: 65536,

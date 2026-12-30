@@ -6,5 +6,5 @@
 declare module '@ergopti/keyviz' {
 	export function getGeometry(id: string): { keys: Array<{ id: string; code?: string }> };
 	export function buildViewModel(model: object, geometry: object, options?: object): object;
-	export function renderSvg(view: object, options?: { id?: string; look?: string }): string;
+	export function renderSvg(view: object, options?: { id?: string }): string;
 }

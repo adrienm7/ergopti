@@ -31,9 +31,8 @@ const output = repoPaths.abs('video', '_generated', 'driver-data.json');
 // alone, or the checkout's own tests that refuse aliased sources fail after it.
 const mirrored = repoPaths.abs(
 	'site_img',
-	fs
-		.readdirSync(repoPaths.abs('site_img'))
-		.find((name) => fs.statSync(repoPaths.abs('site_img', name)).isFile())
+	'logo',
+	fs.readdirSync(repoPaths.abs('site_img', 'logo'))[0]
 );
 const linksBefore = fs.statSync(mirrored).nlink;
 const run = spawnSync(process.execPath, [script, '--data-only'], {
