@@ -44,6 +44,21 @@ helpers.describe("dictionary layer (Linux) and the words typed often", function(
 		helpers.assert_eq(state.shown[1].to_type, "zorblax")
 	end)
 
+	helpers.it("types and offers no word the user never wants", function()
+		local layer, state, owner = loaded(function(s)
+			s.words.endings.zor = "zorro"
+			s.words.corrections["le zorr"] = { text = "l’Zorro", erase = 7, kind = "edit", word = "zorr" }
+		end)
+		owner.bring("!zorro")
+		helpers.assert_eq(Dictionary.results(finish(layer, "le zorr ")), { n = 2, nil, "no_correction" })
+		layer.on_key(Dictionary.typing("zor"))
+		helpers.assert_nil(state.shown)
+		owner.allow("zorro")
+		helpers.assert_eq(finish(layer, "le zorr ") ~= nil, true)
+		layer.on_key(Dictionary.typing("zor"))
+		helpers.assert_eq(#state.shown, 1)
+	end)
+
 	helpers.it("learns for the completions alone too, and nothing once both switches are off", function()
 		local layer, state, owner = loaded(function(s) s.settings.correct = "off" end)
 		helpers.assert_eq(Dictionary.results(finish(layer, "my zorblax ")), { n = 2, nil, "off" })

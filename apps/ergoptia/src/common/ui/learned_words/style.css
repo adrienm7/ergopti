@@ -61,7 +61,7 @@ input {
 
 header,
 main,
-main > section {
+main section {
 	display: grid;
 	gap: var(--lw-space);
 	grid-template-columns: minmax(0, 1fr);

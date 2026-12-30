@@ -71,7 +71,7 @@ held to the phones' shared cases (`npm run test:word-context`,
 passes the same cases replaces the Lua, Java and Swift ones later.
 
 - **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in
-  `words_host.exe` (`platform/script_native/words_host.c`, Lua 5.4.6), started by
+  `lua_host.exe` (`platform/script_native/lua_host.c`, Lua 5.4.6), started by
   `words_host.ahk` and asked on a named pipe with one line per request. A host
   that stops is started again later, at the pace of the downloads.
 - **What each driver keeps.** Its layer (`dictionary_layer.lua`, `layer.ahk`)

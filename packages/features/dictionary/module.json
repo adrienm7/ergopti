@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "dictionary",
 	"kind": "package",
-	"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones.",
+	"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones.",
 	"entry": "src/common/engine/init.lua",
 	"test": "npm run test:dictionaries",
 	"platforms": {

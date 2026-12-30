@@ -42,11 +42,6 @@ const NATIVE = path.join(
 const PIN_PATH = path.join(NATIVE, 'ergopti_lua_export.pin.json');
 const HOST_SOURCE = path.join(NATIVE, 'lua_host.c');
 const TEST_SOURCE = path.join(NATIVE, 'lua_host_test.c');
-/** The sources of the two executables committed until the one host replaces them. */
-const COMMITTED_SOURCES = {
-	export: path.join(NATIVE, 'ergopti_lua_export.c'),
-	words: path.join(NATIVE, 'words_host.c')
-};
 const C_FLAGS = ['-std=c99', '-O2'];
 const STRICT_FLAGS = ['-Wall', '-Wextra', '-Werror'];
 
@@ -83,10 +78,9 @@ const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex'
  * The host's source fingerprint: SHA-256 of '<archive sha256>\n<host source sha256>\n'
  * (the rule of ergopti_lua_export.pin.json, which the PowerShell build applies too).
  * @param {object} pin The pin.
- * @param {string} [source] The host source, when it is not lua_host.c.
  */
-function sourceFingerprint(pin, source = HOST_SOURCE) {
-	return sha256(`${pin.sha256}\n${sha256(fs.readFileSync(source))}\n`);
+function sourceFingerprint(pin) {
+	return sha256(`${pin.sha256}\n${sha256(fs.readFileSync(HOST_SOURCE))}\n`);
 }
 
 /** True when lua.h carries every line of the committed notice, in order. */
@@ -179,4 +173,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { COMMITTED_SOURCES, PIN_PATH, noticeMatches, sourceFingerprint };
+module.exports = { PIN_PATH, noticeMatches, sourceFingerprint };

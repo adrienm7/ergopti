@@ -4,7 +4,7 @@
 ; MODULE: Word Engine Host Client over a Real Pipe
 ; DESCRIPTION:
 ; dictionary/engine/words_host.ahk against a named pipe this test serves in the
-; host's place, opened as words_host.c opens it: the requests as they are
+; host's place, opened as lua_host.c opens it: the requests as they are
 ; written, the answers cut anywhere, their order, and what ends the host
 ; (another program on the pipe, a pipe that never opens, an answer that never
 ; comes, a server that leaves). The program itself is checked by
@@ -59,7 +59,7 @@ _WHT_With(Body, ServerPid := 0, Serve := true) {
 	}
 	PreviousCritical := Critical("On")
 	Server := 0
-	Host := WordsHost("C:\vendor\words_host.exe", ["shared", "data", "words"], (Why) => State.Failures.Push(Why), Spawn)
+	Host := WordsHost("C:\vendor\lua_host.exe", ["shared", "data", "words"], (Why) => State.Failures.Push(Why), Spawn)
 	try {
 		if Serve
 			Server := _WHT_Server(Host.PipePath)
@@ -74,10 +74,10 @@ _WHT_With(Body, ServerPid := 0, Serve := true) {
 
 TestWordsHost_AsksAndHears() {
 	Check(Host, Server, State) {
-		AssertEqual("C:\vendor\words_host.exe", State.Executable)
-		AssertEqual("--pipe," . StrReplace(Host.PipePath, "\\.\pipe\") . ","
+		AssertEqual("C:\vendor\lua_host.exe", State.Executable)
+		AssertEqual("words,--pipe," . StrReplace(Host.PipePath, "\\.\pipe\") . ","
 			. DllCall("Kernel32\GetCurrentProcessId", "UInt") . ",shared,data,words", _DT_Text(State.Args),
-			"the host is told the pipe, its only client and its folders")
+			"the host is told its use, the pipe, its only client and its folders")
 		AssertTrue(RegExMatch(Host.PipePath, "D)^\\\\\.\\pipe\\words-[0-9a-f]{32}$"), "the pipe has a name drawn at random")
 		Heard := []
 		Hear(Answer) => Heard.Push(Answer.Kind . ":" . _DT_Text(Answer.Fields))

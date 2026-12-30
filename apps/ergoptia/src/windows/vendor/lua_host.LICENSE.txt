@@ -1,4 +1,4 @@
-ergopti_lua_export.exe embeds Lua 5.4.6 (https://www.lua.org), under this licence:
+lua_host.exe embeds Lua 5.4.6 (https://www.lua.org), under this licence:
 
 Copyright (C) 1994-2023 Lua.org, PUC-Rio.
 

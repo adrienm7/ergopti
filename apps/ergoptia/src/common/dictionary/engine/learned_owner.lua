@@ -26,6 +26,7 @@ local Charset = require("dictionary.engine.charset")
 local File = require("dictionary.engine.learned_file")
 local Learned = require("dictionary.engine.learned")
 local Logger = require("core.logger.engine.shim")
+local Share = require("dictionary.engine.learned_share")
 
 local LOG = "dictionary.learned"
 
@@ -64,7 +65,7 @@ function M.init(ports)
 	for _, name in ipairs({ "day", "after", "cancel" }) do
 		if type(ports[name]) ~= "function" then error("the learned words need the port " .. name, 2) end
 	end
-	for _, name in ipairs({ "times", "shortest", "longest", "most_words", "most_pairs", "most_addresses" }) do
+	for _, name in ipairs({ "times", "shortest", "longest", "most_words", "most_pairs", "most_addresses", "usual_times" }) do
 		if type(ports.limits[name]) ~= "number" then error("the learned words need the limit " .. name, 2) end
 	end
 	Logger.start(LOG, "Learned words loading…")
@@ -190,6 +191,8 @@ end
 function M.keep(word)
 	if not _memory then return false end
 	Learned.keep(_memory, _limits, _letters, word, _ports.day())
+	-- The user's own choice of the word: it may be proposed again.
+	Share.allow(_memory, _letters, word)
 	if not Learned.owns(_memory, _limits, _letters, word) then return false end
 	save_later()
 	if _listener then _listener(word, true) end
@@ -221,6 +224,64 @@ function M.forget_all()
 	return true
 end
 
+--- Whether a text may be proposed: no word of it is one the user never wants.
+--- @param text string
+--- @return boolean
+function M.proposes(text)
+	return _memory == nil or Share.proposes(_memory, _letters, text)
+end
+
+--- The words never to propose, in small letters.
+--- @return table List of words.
+function M.never()
+	local words = {}
+	for index, entry in ipairs(_memory and Share.never(_memory) or {}) do words[index] = entry.word end
+	return words
+end
+
+--- Never proposes a word again, one never typed too.
+--- @param word string
+--- @return boolean False for what cannot be a word.
+function M.ban(word)
+	if not _memory or not Share.ban(_memory, _limits, _letters, word) then return false end
+	_unsaved = true
+	M.save()
+	return true
+end
+
+--- Lets a word be proposed again.
+--- @param word string
+function M.allow(word)
+	if not _memory then return end
+	Share.allow(_memory, _letters, word)
+	_unsaved = true
+	M.save()
+end
+
+--- The file that carries the words to another keyboard.
+--- @return string
+function M.text()
+	return _memory and Share.text(_memory, _letters) or ""
+end
+
+--- Merges the file of another keyboard into the words, and writes them.
+--- @param text string The file, UTF-8.
+--- @return string refusal Why nothing of it was read, "" when it was.
+--- @return table brought learned_share.lua's Brought, with the lines refused.
+function M.bring(text)
+	local file = Share.read(_limits, _letters, text, _limits.usual_times)
+	local brought = Share.merge(_memory, _limits, _letters, file, _ports.day())
+	Logger.info(LOG, "Words brought by a file: %d added, %d raised, %d never proposed, %d known, %d refused, %d without room%s.",
+		brought.added, brought.raised, brought.never, brought.known, file.refused, brought.full,
+		file.refusal == "" and "" or " (" .. file.refusal .. ")")
+	if brought.added + brought.raised + brought.never > 0 then
+		_unsaved = true
+		M.save()
+	end
+	return file.refusal, { added = brought.added, raised = brought.raised, never = brought.never, known = brought.known,
+		full = brought.full, refused = file.refused }
+end
+
 --- Whether a word is the user's own: it is never corrected.
 --- @param word string
 --- @return boolean
@@ -231,9 +292,9 @@ end
 --- The first word a list gives that may be shown.
 --- @param list function (most) -> words, best first.
 local function first_shown(list)
-	if next(_hidden) == nil then return list(1)[1] end
-	for _, word in ipairs(list(_limits.most_words)) do
-		if not _hidden[table.concat(Charset.lower_chars(_letters, Charset.chars(word)))] then return word end
+	local first_will_do = next(_hidden) == nil and next(_memory.never) == nil
+	for _, word in ipairs(list(first_will_do and 1 or _limits.most_words)) do
+		if not _hidden[table.concat(Charset.lower_chars(_letters, Charset.chars(word)))] and M.proposes(word) then return word end
 	end
 	return nil
 end
@@ -258,7 +319,7 @@ end
 --- @return table List of { word, times }.
 function M.list()
 	local list = {}
-	for index, entry in ipairs(_memory and Learned.known(_memory, _limits) or {}) do
+	for index, entry in ipairs(_memory and Share.known(_memory, _limits, _letters) or {}) do
 		list[index] = { word = entry.word, times = entry.times }
 	end
 	return list

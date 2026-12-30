@@ -721,7 +721,7 @@ The phones' word engine (Java WordEngine, its Swift port) runs on the computers
 as one Lua port, `packages/features/dictionary/src/common/engine/words/`, held
 to the same shared cases (`npm run test:word-context`, `test:word-engine-host`)
 on Lua 5.4 (macOS), LuaJIT (Linux) and the Windows words host
-(`words_host.c`, built by CI from the pinned Lua; `vendor/words_host.exe`).
+(`lua_host.c`, built by CI from the pinned Lua; `vendor/lua_host.exe`).
 A rule changes in Java first (the corrector session owns it), then here; a
 replay answer that differs fails. The computers download the same packed word
 files a release publishes for the phone (`word_downloads.json`, size and

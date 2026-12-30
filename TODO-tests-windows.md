@@ -360,7 +360,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
       before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
       languages, correction and completion on: type fast for a few minutes, no correction comes late, and
-      `words_host.exe` stays around 35 to 45 MB in the Task Manager. (9) A new configuration, on a published
+      `lua_host.exe` stays around 35 to 45 MB in the Task Manager. (9) A new configuration, on a published
       version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
       languages of Windows and of its keyboards, which « Languages of this computer » names; gVim is left alone. With the network
       off at first, nothing is said and the words come once it is back.
@@ -632,7 +632,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       « Keep-awake started. ». Leave it 3 min, stop it: « Keep-awake stopped. », and after the next metrics rebuild
       the typing dashboard counts about 3 min of keep-awake time today (it read 0 before). 2. Start it again, pause
       the driver after 1 min, resume after 1 min: the minute before the pause is counted once and keep-awake comes
-      back. 3. In the layout editor window, with `vendor/ergopti_lua_export.exe` present, rename
+      back. 3. In the layout editor window, with `vendor/lua_host.exe` present, rename
       `packages/layout/layouts/src/common/engine/composer/export_step.lua` in a copy of the install and download the XKB files: the
       editor says « This target cannot be generated from the current layout. », not a generic error code. 4. Start
       keep-awake, quit the driver from the tray after 2 min and start it again: the log holds « Keep-awake

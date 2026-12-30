@@ -4045,7 +4045,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/dictionary",
-			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones.",
+			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words. Works offline, in seven languages, on the computers and the phones.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -53860,7 +53860,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1485,
+			"js_checks": 1484,
 			"windows_ahk_files": 3935,
 			"macos_lua_files": 5716,
 			"linux_lua_files": 3453,

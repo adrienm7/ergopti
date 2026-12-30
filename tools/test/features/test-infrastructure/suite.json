@@ -2268,7 +2268,7 @@
 		},
 		{
 			"id": "ci-apt-steps",
-			"ordinal": 1354,
+			"ordinal": 1355,
 			"name": "no CI step installs Ubuntu packages under the time limit of a test",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-apt-steps.cjs"],
@@ -2284,7 +2284,7 @@
 		},
 		{
 			"id": "check-outputs",
-			"ordinal": 1358,
+			"ordinal": 1357,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
@@ -2292,7 +2292,7 @@
 		},
 		{
 			"id": "wine-batches",
-			"ordinal": 1359,
+			"ordinal": 1358,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-batches.cjs"],
@@ -2300,7 +2300,7 @@
 		},
 		{
 			"id": "merge-check-scans",
-			"ordinal": 1360,
+			"ordinal": 1359,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
 			"args": ["tools/test/test-merge-check-scans.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1361,
+			"ordinal": 1360,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
@@ -2316,7 +2316,7 @@
 		},
 		{
 			"id": "ci-voiceover-setup",
-			"ordinal": 1363,
+			"ordinal": 1362,
 			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
@@ -2332,7 +2332,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1467,
+			"ordinal": 1466,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1476,
+			"ordinal": 1475,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2358,7 +2358,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1479,
+			"ordinal": 1478,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2369,7 +2369,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1482,
+			"ordinal": 1481,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2380,7 +2380,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1483,
+			"ordinal": 1482,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],

@@ -34,6 +34,14 @@ helpers.describe("dictionary layer (macOS) and the words typed often", function(
 		helpers.assert_eq(layer.completion_for("pourq", true).output, "pourquimoi")
 	end)
 
+	helpers.it("types no word the user never wants", function()
+		local layer, owner = loaded()
+		owner.bring("!très")
+		helpers.assert_eq(Fixture.results(layer.correction_for("il est tres", true, " ")), { n = 2, nil, "no_correction" })
+		owner.allow("très")
+		helpers.assert_eq(layer.correction_for("il est tres", true, " ").output, "très")
+	end)
+
 	helpers.it("learns for the completions alone too, and nothing once both switches are off", function()
 		local layer, owner = loaded({ correct = "off", completion = true })
 		helpers.assert_eq(Fixture.results(layer.correction_for("my zorblax", true, " ")), { n = 2, nil, "off" })

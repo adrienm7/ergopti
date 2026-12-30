@@ -78,6 +78,22 @@ local CASES = {
 		Computer.twice("zorbium")
 		helpers.assert_eq(Owner.ending("zorb"), "zorbium", "the next one is offered")
 	end },
+	{ "keeps what a file brings, and never offers a word the user never wants", function()
+		local computer = Computer.start()
+		Computer.twice("zorblax")
+		helpers.assert_eq(Owner.bring("# learned words, version 1\nzorbium\t9\n!machin\n"), "")
+		helpers.assert_eq({ Owner.ending("zorb"), Owner.never(), computer.writes }, { "zorbium", { "machin" }, 1 })
+		helpers.assert_eq(Owner.bring(""), "empty")
+		helpers.assert_eq(computer.writes, 1, "a refused file writes nothing")
+		Owner.bring("!wibbly")
+		Computer.twice("wibbly")
+		helpers.assert_eq({ Owner.ending("wibb"), Owner.owns("wibbly") }, { nil, true }, "typed, never offered, never corrected")
+		helpers.assert_eq({ Owner.proposes("le machin"), Owner.proposes("le gadget") }, { false, true })
+		Owner.keep("wibbly")
+		helpers.assert_eq(Owner.ending("wibb"), "wibbly", "the user added it")
+		Owner.allow("machin")
+		helpers.assert_eq({ Owner.never(), Owner.ban("two words"), Owner.ban("Truc"), Owner.never() }, { {}, false, true, { "truc" } })
+	end },
 }
 
 helpers.describe("learned words while typing", function()

@@ -405,7 +405,12 @@ DictionaryLayer_EndKeySpec(Char) {
 	Made := Layer.Words.CorrectNow(HSE_Buffer, Layer.Choices.WordsBold, Char,
 		TimingsGet("adapters", "word_host_send_wait_ms"),
 		_DictionaryLayer_Left.Bind(Layer, HSE_Buffer, Word, Char, Teaches))
-	return IsObject(Made) ? _DictionaryLayer_MadeSpec(Layer, HSE_Buffer, Made, Teaches) : ""
+	if !IsObject(Made)
+		return ""
+	if LearnedWords_Proposes(Made.Text)
+		return _DictionaryLayer_MadeSpec(Layer, HSE_Buffer, Made, Teaches)
+	_DictionaryLayer_Left(Layer, HSE_Buffer, Word, Char, Teaches)
+	return ""
 }
 
 /**
@@ -459,19 +464,24 @@ _DictionaryLayer_SpecOf(Layer, Typed, Output, Section, Teaches) {
 ; Asks the word engine to correct the word an end character just finished; one that needs no correction is learned.
 _DictionaryLayer_AskCorrection(Layer, Before, Word, Char, Teaches) {
 	global _PrefixInputContextGeneration
-	Asked := { Before: Before, Char: Char, Teaches: Teaches, InputGeneration: _PrefixInputContextGeneration }
-	Layer.Words.Correct(Before, Layer.Choices.WordsBold, Char, _DictionaryLayer_Corrected.Bind(Layer, Asked),
-		_DictionaryLayer_Left.Bind(Layer, Before, Word, Char, Teaches))
+	Asked := { Before: Before, Char: Char, Teaches: Teaches, InputGeneration: _PrefixInputContextGeneration,
+		LeaveFn: _DictionaryLayer_Left.Bind(Layer, Before, Word, Char, Teaches) }
+	Layer.Words.Correct(Before, Layer.Choices.WordsBold, Char, _DictionaryLayer_Corrected.Bind(Layer, Asked), Asked.LeaveFn)
 }
 
 /**
  * Types the correction the word engine answered, unless the text changed since it was asked. Keys typed since were
  * read before this turn: a timer runs once the messages of the keyboard hook are served.
  * @param {Object} Layer The layer that asked.
- * @param {Object} Asked { Before, Char, Teaches, InputGeneration }.
+ * @param {Object} Asked { Before, Char, Teaches, InputGeneration, LeaveFn: the word is left as typed }.
  * @param {Object} Made { Text, Erase, Kind }.
  */
 _DictionaryLayer_Corrected(Layer, Asked, Made) {
+	if !LearnedWords_Proposes(Made.Text) {
+		LoggerDebug("Dictionary", "Correction ({1}) not typed: the user never wants its word.", Made.Kind)
+		Asked.LeaveFn.Call()
+		return
+	}
 	PreviousCritical := Critical("On")
 	try {
 		if !_DictionaryLayer_AnswerStands(Layer, Asked, Made.Kind, &Ending)
@@ -602,7 +612,7 @@ _DictionaryLayer_AskWord(Layer, Asked, OnAnswer) {
 _DictionaryLayer_Offered(Layer, Asked, OnAnswer, Made) {
 	if Layer.Suggested != Asked
 		return
-	if IsObject(Made) {
+	if IsObject(Made) && LearnedWords_Proposes(Made.Text) {
 		Ledger := Layer.Constants["ledger"]
 		Asked.Best := { Word: _DictionaryLayer_LastCharacters(Asked.Buffer, Made.Erase), Output: Made.Text, Suffix: "",
 			Category: Ledger["category"], Section: Ledger["correction_section"], Corrects: true }
@@ -617,7 +627,7 @@ _DictionaryLayer_Offered(Layer, Asked, OnAnswer, Made) {
 ; An answer about a text typed further is dropped: the newer text has its own request.
 _DictionaryLayer_Suggested(Layer, Asked, OnAnswer, Best) {
 	Ledger := Layer.Constants["ledger"]
-	Asked.Best := Best == "" || Best == Asked.Word ? "" : { Word: Asked.Word, Output: Best,
+	Asked.Best := Best == "" || Best == Asked.Word || !LearnedWords_Proposes(Best) ? "" : { Word: Asked.Word, Output: Best,
 		Suffix: Asked.Word == "" || InStr(Best, Asked.Word, true) == 1 ? SubStr(Best, StrLen(Asked.Word) + 1) : "",
 		Category: Ledger["category"], Section: Ledger["completion_section"], Corrects: false }
 	if Layer.Suggested == Asked

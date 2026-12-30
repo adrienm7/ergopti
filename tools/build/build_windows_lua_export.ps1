@@ -162,14 +162,27 @@ function Confirm-LuaHost {
 
 Confirm-LuaHost 'lua_host' $Fingerprint
 # The host just built answers, in its sandbox, what a driver asks its word engine and the shared word cases as
-# recorded, then exports a layout byte for byte as the site does. It is asked alone, by scripts that need no npm
-# package: the job that builds the application installs none.
-$BuiltHost = Join-Path $BuildRoot 'lua_host.exe'
-$Tests = Join-Path (Split-Path $PSScriptRoot -Parent) 'test'
-Invoke-LuaExportBuildCommand 'node' @((Join-Path $Tests 'test-word-engine-host.cjs'), '--host', $BuiltHost, '--host-alone')
-$env:ERGOPTI_LUA_EXPORT_HOST = $BuiltHost
-try { Invoke-LuaExportBuildCommand 'node' @((Join-Path $Tests 'test-layout-editor-target-exports.cjs')) }
-finally { Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST }
+# recorded, then exports a layout byte for byte as the site does. It is asked alone: the job that builds the
+# application installs no npm package.
+Invoke-LuaExportBuildCommand 'node' @((Join-Path (Split-Path $PSScriptRoot -Parent) 'test/test-word-engine-host.cjs'),
+	'--host', (Join-Path $BuildRoot 'lua_host.exe'), '--host-alone')
+# The site's converter, which the export is compared with, runs in a plain Lua, and Windows has none: the whole
+# interpreter of the same archive is built for this comparison alone, in a folder nothing is taken from.
+$Reference = Join-Path $BuildRoot 'reference'
+New-Item -ItemType Directory -Force -Path $Reference | Out-Null
+$Interpreter = @(Get-ChildItem -LiteralPath $LuaSource -Filter 'l*.c' | Where-Object { $_.Name -cne 'luac.c' } |
+	ForEach-Object { '/Tc' + $_.FullName })
+Push-Location -LiteralPath $Reference
+try { Invoke-LuaExportBuildCommand 'cl.exe' ($Common + @('/W0') + $Interpreter + @('/Felua.exe') + $Link) }
+finally { Pop-Location }
+$MachinePath = $env:PATH
+$env:PATH = $Reference + [IO.Path]::PathSeparator + $MachinePath
+$env:ERGOPTI_LUA_EXPORT_HOST = Join-Path $BuildRoot 'lua_host.exe'
+try { Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:layout-editor-target-exports') }
+finally {
+	$env:PATH = $MachinePath
+	Remove-Item Env:ERGOPTI_LUA_EXPORT_HOST
+}
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
 	foreach ($Extension in @('.exe', '.json')) {

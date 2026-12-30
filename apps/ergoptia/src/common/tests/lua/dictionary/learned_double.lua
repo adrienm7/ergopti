@@ -19,7 +19,7 @@ function M.fresh(charset_path)
 			handle:close()
 			return text
 		end),
-		limits = { times = 2, shortest = 3, longest = 40, most_words = 100, most_pairs = 100, most_addresses = 0 },
+		limits = { times = 2, shortest = 3, longest = 40, most_words = 100, most_pairs = 100, most_addresses = 0, usual_times = 5 },
 		file = {
 			load = function(_, on_done) on_done("absent") end,
 			save = function(_, _, on_done) on_done(true) end,
