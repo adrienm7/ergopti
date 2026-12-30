@@ -4441,6 +4441,13 @@
 			"reason": "a refused sample carries the former state, which would be written over itself"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/network.ahk",
+			"source": "static NCSI_HOST := \"dns.msftncsi.com\"",
+			"original": "\"dns.msftncsi.com\"",
+			"replacement": "\"\"",
+			"reason": "no code of the Windows driver, nor any AutoHotkey test, reads it: the driver asks Windows for the state of the connection. Only checks outside this lane read its text: the Lua contract of the two other systems (network_transitions_contract.lua) and the inventory of shared literals (test-shared-literal-inventory.cjs)"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
 			"source": "|| !(Entry.Get(\"type\", 0) is String) || !(Entry[\"type\"] == this.Kind)",
 			"original": "0",
