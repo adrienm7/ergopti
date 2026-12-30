@@ -278,7 +278,7 @@ function runCli(ratchet) {
 	if (falls.length) {
 		console.error(
 			`${ratchet.name}: ${falls.length} count(s) fell; commit the lower baseline: ` +
-				`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(require.main.filename))} --shrink`
+				`node ${path.relative(repoPaths.REPO_ROOT, require.main.filename)} --shrink`
 		);
 		for (const line of falls.slice(0, 50)) console.error(`  ${line}`);
 		process.exitCode = 1;

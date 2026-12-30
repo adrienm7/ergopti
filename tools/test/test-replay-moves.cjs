@@ -138,10 +138,14 @@ try {
 	write('roster.py', pins(read('live/head.hpp')));
 	const heads = ['keep.py', 'live/head.hpp', 'copy/head.hpp', 'roster.py'];
 	const steps = [{ python: 'keep.py', call: 'keep' }];
+	const named = (text) => `"sha256": "${sha256(text)}",\n"bytes": ${Buffer.byteLength(text)},\n`;
+	write('sources.json', named(read('live/head.hpp')));
+	heads.push('sources.json');
 	const rows = snapshot(root, heads, [{ of: 'head.hpp', under: 'live', steps }]);
 	write('live/head.hpp', '// folder/new/head.hpp\nprobe é\n');
 	resealPins(root, rows, (rel) => rel);
 	assert.equal(read('roster.py'), pins(read('live/head.hpp')));
+	assert.equal(read('sources.json'), named(read('live/head.hpp')), 'a count under a key');
 	assert.throws(() => snapshot(root, heads, [{ of: 'head.hpp', steps }]), /2 files are named/);
 
 	// A value computed over several files is renewed where its holder went.
@@ -183,5 +187,11 @@ for (const group of groups.filter(({ kind }) => kind === 'split')) {
 			`${group.edits}: ${edit.file || edit.files}`
 		);
 }
+
+const tool = fs.readFileSync(repoPaths.abs('tools', 'maintainer/replay-moves.cjs'), 'utf8');
+const { scripts } = JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, 'package.json')));
+const ratchets = tool.match(/'test:[\w-]+'/g).map((name) => name.slice(1, -1));
+assert.ok(ratchets.length >= 4);
+for (const name of ratchets) assert.match(scripts[name] ?? '', /^node /, `${name} runs a ratchet`);
 
 console.log('replay-moves: bare names, pins, replacements and the list of moves hold.');

@@ -196,7 +196,7 @@ function applyEdits(root, edits, tracked = []) {
 }
 
 /**
- * Renews the byte count a roster keeps right after the hash of a file.
+ * Renews the byte count a roster keeps right after the hash of a file, in a list or under a key.
  * @param {string} text The holder.
  * @param {string} pin The hash as the holder spells it.
  * @param {[string, string]} [sizes] The count before and now; none for a projection.
@@ -205,7 +205,7 @@ function applyEdits(root, edits, tracked = []) {
 function resized(text, pin, sizes) {
 	if (!sizes || sizes[0] === sizes[1]) return text;
 	return text.replace(
-		new RegExp(`(${pin}["'],\\s*)${sizes[0]}(?!\\d)`, 'g'),
+		new RegExp(`(${pin}["'],\\s*(?:"\\w+":\\s*)?)${sizes[0]}(?!\\d)`, 'g'),
 		(_, before) => before + sizes[1]
 	);
 }

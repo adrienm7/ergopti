@@ -40,6 +40,13 @@ const ROOT = repoPaths.REPO_ROOT;
 const MOVES = path.join(__dirname, 'moves');
 const HELPERS = path.join(MOVES, 'helpers.json');
 const PROJECTIONS = path.join(MOVES, 'projections.json');
+/** The npm scripts of the ratchets a move lowers: paths, names, styles and code. */
+const RATCHETS = Object.freeze([
+	'test:repo-path-literals',
+	'test:product-name-literals',
+	'test:css-quality-ratchet',
+	'test:code-quality-ratchet'
+]);
 
 /**
  * Parses the command line.
@@ -170,9 +177,10 @@ function replay(group, opts) {
 	carryDerivedPins(ROOT, derived, derivedPins(), target);
 	console.log(`After the derived pins: ${resealPins(ROOT, before, target)}`);
 	if (opts.gen) {
-		node(generatorsOf());
+		node(programOf('gen'));
 		console.log(`After the generators: ${resealPins(ROOT, before, target)}`);
 	}
+	lowerRatchets();
 	stageAll();
 	if (opts.commit) run('git', ['commit', '-q', '-m', group.message]);
 }
@@ -189,12 +197,23 @@ function derivedPins() {
 	return JSON.parse(run(process.execPath, ['-e', script, repin], true));
 }
 
-/** The command that runs every generator, wherever a split put it. */
-function generatorsOf() {
-	const [, script] = /node (\S+)/.exec(
-		JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.gen
-	);
+/**
+ * The program an npm script runs, wherever a split put it.
+ * @param {string} name The script.
+ * @returns {string} Its absolute path.
+ */
+function programOf(name) {
+	const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+	const [, script] = /node (\S+)/.exec(scripts[name]);
 	return path.join(ROOT, script);
+}
+
+/** Commits with the move the counts it lowered, and stops on one it raised. */
+function lowerRatchets() {
+	stageAll();
+	for (const name of RATCHETS) node(programOf(name), '--shrink');
+	stageAll();
+	node(repoPaths.abs('tools.lint', 'format.cjs'), '--staged');
 }
 
 /**
