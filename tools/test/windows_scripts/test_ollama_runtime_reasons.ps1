@@ -55,6 +55,8 @@ Test-Case 'the start is refused by the rule it breaks' {
 	Assert-Equal (Get-Refusal 'The route lookup budget is invalid.') 'not started, not signed'
 	New-Watched; Write-WindowsFile 'C:\app\origins.json' '{"clients":{"ollama":["https://a/"]}}'
 	Assert-Equal (Get-Refusal "The property 'route_lookup_budget_seconds' cannot be found on this object. Verify that the property exists.") 'not started, not signed'
+	New-Watched; $World.Port = { Write-Error 'The table of the ports is not whole.' }
+	Assert-Equal (Get-Refusal 'The table of the ports is not whole.') 'not started, not signed' 'an error that Windows only writes'
 	New-Watched; $World.Child.Lives = 1; $World.Port = { }
 	Assert-Equal (Get-Refusal 'The foreground runtime ended without an owned readiness receipt.') 'started, not signed'
 }

@@ -89,6 +89,12 @@ Test-Case 'the download is refused by the rule it breaks' {
 	Assert-Equal @((Invoke-Pull @{ ManagedRoot = "$Local\$AppName\other" }), [Drive]::Exists([Drive]::At("$Local\$AppName\other"))) @(1, $false) 'a folder that is gone is not made again'
 }
 
+Test-Case 'an error that Windows only writes stops the download too' {
+	New-Server
+	$World.Port = { Write-Error 'The table of the ports is not whole.'; & $Listen 7 }
+	Assert-NotPulled 'The table of the ports is not whole.'
+}
+
 Test-Case 'the parts of the launcher are read from its own folder, and only looked at' {
 	New-Server
 	[System.IO.File]::AppendAllText([Drive]::At('C:\app\ollama-runtime-launch.ps1'), "`nfunction Initialize-OllamaRuntimeObservation([string]`$Directory) { `$World.Directory = `$Directory }`n")
