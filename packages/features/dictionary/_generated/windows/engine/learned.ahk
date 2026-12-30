@@ -300,12 +300,6 @@ _Learned_DropWord(Memory, Word) {
  */
 _Learned_DropPair(Memory, Before, Word) {
 	After := Memory.Pairs.Get(Before, 0)
-	if !IsObject(After) {
-		return
-	}
-	if !IsObject(After.Get(Word, 0)) {
-		return
-	}
 	After.Delete(Word)
 	Memory.PairCount := Memory.PairCount - 1
 	if _LearnedHost_Values(After).Length == 0 {

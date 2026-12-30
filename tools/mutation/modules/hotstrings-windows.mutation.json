@@ -6607,20 +6607,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
-			"source": "loop OccupiedKeys.Count + 1 {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "N taken keys cannot cover the N+1 distinct candidates Preferred, Preferred_1 … Preferred_N, so the loop returns within N+1 rounds and the extra round never runs."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
-			"source": "throw Error(\"The finite fresh terminator key proof was violated.\")",
-			"original": "\"The finite fresh terminator key proof was violated.\"",
-			"replacement": "\"\"",
-			"reason": "The throw cannot be reached: N taken keys cannot cover the N+1 distinct candidates the loop tries."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
 			"source": "Section := PhysicalRecordRow.Section == \"\" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section, true)",
 			"original": "true",
 			"replacement": "false",
@@ -6653,13 +6639,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Padded always has a length that is a multiple of 4, so it is never « mutated »; an empty input takes the path above."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
-			"source": "if !(Bytes is Buffer)",
-			"original": "!(Bytes is Buffer)",
-			"replacement": "(false)",
-			"reason": "CryptoBase64Decode returns a Buffer on every path, so the guard is never true."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
@@ -7504,34 +7483,6 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "The three forms differ only for a dash with at most one character between it and « = », which makes no sum."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
-			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
-			"original": "(Value != Value || Abs(Value) > 1.7976931348623157e308)",
-			"replacement": "(false)",
-			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
-			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
-			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",
-			"source": "if (Value != Value || Abs(Value) > 1.7976931348623157e308)",
-			"original": "1.7976931348623157e308",
-			"replacement": "1.7976931348623157e+308",
-			"reason": "Every number and every step is held under 1e38, so the value is never infinite nor NaN here."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/expander/typed_sum.ahk",

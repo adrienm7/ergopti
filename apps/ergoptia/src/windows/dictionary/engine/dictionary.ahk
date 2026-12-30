@@ -831,8 +831,6 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 	First := "", FirstScore := "", FirstLanguage := "", SecondScore := ""
 	for Candidate, Cost in _Dictionary_Edits(Engine, Word.Lower, Alphabet, Active.Candidates) {
 		Z := _Dictionary_Frequency(Engine, Candidate, Active.Candidates, &Language)
-		if Z == "" || Z < C["min_candidate_zipf10"]
-			continue
 		Score := Z - Cost
 		if FirstScore == "" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {
 			if FirstScore != ""

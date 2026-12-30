@@ -294,12 +294,6 @@ public final class LearnedCore {
 
 	private static void dropPair(Memory memory, String before, String word) {
 		Map<String, Entry> after = memory.pairs.get(before);
-		if (after == null) {
-			return;
-		}
-		if (after.get(word) == null) {
-			return;
-		}
 		after.remove(word);
 		memory.pairCount = memory.pairCount - 1;
 		if (LearnedHost.values(after).size() == 0) {

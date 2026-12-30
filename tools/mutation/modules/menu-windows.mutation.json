@@ -592,13 +592,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "try LoggerWarn(\"TrayMenu\", \"TrayMenuSetTooltip failed: {1}.\", Err.Message)",
-			"original": "LoggerWarn(\"TrayMenu\", \"TrayMenuSetTooltip failed: {1}.\", Err.Message)",
-			"replacement": "",
-			"reason": "Assigning A_IconTip never throws: AutoHotkey turns any value into the tip's text (an object into an empty tip), so this catch branch cannot run."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
