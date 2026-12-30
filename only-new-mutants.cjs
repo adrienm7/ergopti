@@ -4,6 +4,7 @@
 //   node -r <absolute path>/only-new-mutants.cjs tools/mutation/run.cjs <configuration> <usual options>
 // It reads docs/plans/mutation-lots/statement-hole.new-mutants.tsv and names what it no longer finds.
 // Not with --check-equivalents: the listed equivalents out of the list would read « not re-run ».
+// The « STALE equivalent » lines it leads to mean nothing: the entries' mutants are not in the list.
 // The score printed is the one of these mutants alone, never the score of the lot.
 const fs = require('node:fs');
 const path = require('node:path');

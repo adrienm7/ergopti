@@ -71,7 +71,8 @@ mutants are left to judge, with the broad equivalents its configuration still ho
   `origin/mutation/tools-maintainer-mutation-fin`. The list is `docs/plans/mutation-lots/statement-hole.new-mutants.tsv`.
 - `git show origin/coordination:only-new-mutants.cjs > <outside the checkout>/only-new-mutants.cjs`, then
   `node -r <that path> tools/mutation/run.cjs <configuration> --report=<json>`: it judges those mutants alone. A row « not in the
-  configuration » moved to the configuration of another lot: leave it. For Lua, add a second `-r` with `nearest-killers.cjs`.
+  configuration » moved to the configuration of another lot: leave it. « STALE equivalent » lines mean nothing under this filter:
+  never remove an entry on their word, only on a run without it. For Lua, add a second `-r` with `nearest-killers.cjs`.
 - Then the broad equivalents of your configurations: take the entry out, run its file, kill what survives, write back one
   mutant per entry, with its `occurrence` and its own reason. `broad-equivalents.cjs` must list nothing of yours.
 - What you report is « new mutants: killed, equivalent, invalid » and « broad entries: judged », not a new score of the whole
