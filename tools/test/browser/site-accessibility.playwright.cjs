@@ -50,7 +50,12 @@ const reading = require('./site-reading.cjs');
 const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
-const { assertFrameLanguage, frameLanguage, withSiteContext } = require('../lib/site-visit.cjs');
+const {
+	assertFrameLanguage,
+	frameLanguage,
+	settleRequests,
+	withSiteContext
+} = require('../lib/site-visit.cjs');
 const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
@@ -331,11 +336,11 @@ function pageIn(site, locale, route) {
 
 /** Opens a page and waits until it, its frames and their requests are still. */
 async function openRoute(page, address, inflight) {
-	const response = await page.goto(address, { waitUntil: 'networkidle' });
+	const response = await page.goto(address, { waitUntil: 'load' });
 	assert.ok(response?.ok(), 'Page refused: ' + address);
 	await page.locator('main').first().waitFor({ state: 'visible' });
 	await smoke.settleFrames(page);
-	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+	await settleRequests(page, inflight);
 }
 
 /** The navigation regions of a page of this language; null for a page of the other one. */
@@ -505,10 +510,10 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 	const root = (target) =>
 		target.evaluate(() => document.documentElement.getAttribute('data-a11y-contrast'));
 	try {
-		await page.goto(origin + basePath + '/lab', { waitUntil: 'networkidle' });
+		await page.goto(origin + basePath + '/lab', { waitUntil: 'load' });
 		await page.locator('main').first().waitFor({ state: 'visible' });
 		await smoke.settleFrames(page);
-		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+		await settleRequests(page, inflight);
 		await page.keyboard.press('Tab');
 		assert.equal(
 			await page.evaluate(() => document.activeElement.classList.contains('skip')),
@@ -526,7 +531,8 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 		await editor.waitForFunction(
 			() => document.documentElement.getAttribute('data-a11y-contrast') === 'high'
 		);
-		await page.reload({ waitUntil: 'networkidle' });
+		await page.reload({ waitUntil: 'load' });
+		await settleRequests(page, inflight);
 		assert.equal(await root(page), 'high', 'The setting is remembered');
 		await page.click('.settings-button');
 		await page.locator('.settings [type=reset]').click();
@@ -711,8 +717,8 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	const page = await context.newPage();
 	try {
 		await page.setViewportSize(PHONE_VIEWPORT);
-		await page.goto(origin + basePath + '/fr/lab/comparer', { waitUntil: 'networkidle' });
-		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+		await page.goto(origin + basePath + '/fr/lab/comparer', { waitUntil: 'load' });
+		await settleRequests(page, inflight);
 		const comparer = await studioFrame(page, '/layout_analysis/');
 		assert.equal(await scrollsSideways(page), false, 'The Comparer page fits a phone');
 		assert.equal(await scrollsSideways(comparer), false, 'The Comparer fits a phone');
@@ -783,8 +789,8 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await undoBoth();
 
 		await page.setViewportSize({ ...VIEWPORT });
-		await page.goto(origin + basePath + '/fr/lab', { waitUntil: 'networkidle' });
-		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+		await page.goto(origin + basePath + '/fr/lab', { waitUntil: 'load' });
+		await settleRequests(page, inflight);
 		const editor = await studioFrame(page, '/layout_editor/');
 		await editor.locator('#le-board [data-code="KeyA"]').waitFor();
 		const names = await editor.evaluate(() =>

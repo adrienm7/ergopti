@@ -234,9 +234,10 @@ async function settleNetwork(inflight, { quietMs = 300, timeoutMs = 15000 } = {}
 /** Assert actual hydrated event handling through the shared layout on the declared smoke routes. */
 async function exercisePage(page, origin, basePath, errors, settle = settleFrames) {
 	for (const route of SITE_ROUTES) {
-		const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
+		const response = await page.goto(origin + basePath + route, { waitUntil: 'load' });
 		assert.ok(response?.ok(), 'Authored artifact route refused: ' + route);
 		await page.locator('main').first().waitFor({ state: 'visible' });
+		await settle(page);
 		if (route === EMULATION_ROUTE) await exerciseEmulationReadiness(page);
 		await exerciseDownloads(page, origin, basePath, route);
 		if (route === NAVIGATION_FROM) await exerciseNavigation(page, origin, basePath);
