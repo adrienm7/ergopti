@@ -1,0 +1,16 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "powershell",
+			"mutate": [
+				"{ergoptia.windows}/vendor/ergopti_{brightness_worker,crash_fallback_worker,crash_worker,diagnostics,screen_vision_worker}.ps1",
+				"{video}/src/windows/*.ps1"
+			],
+			"tests": [
+				"{tools.test}/windows_scripts/test_{brightness,crash,diagnostics,record_screen,screen,send_input}*.ps1",
+				"{tools.test}/test-crash-worker-partial-write.cjs"
+			]
+		}
+	]
+}
