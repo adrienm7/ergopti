@@ -71,7 +71,7 @@ _VCL_StoredTexts() {
 		AssertEqual(Row[3], _VCL_Text(ValueCheckValue(Row[1], Row[2])), Row[1]["type"] . " row " . A_Index)
 	for Text, Count in Map("", 0, "a", 1, "é", 1, "a😀b", 3, "😀", 1)
 		AssertEqual(Count, _ValueCheckCharCount(Text), "characters, not UTF-16 units: " . Text)
-	AssertEqual("ValueError: value_check: unknown declared type colour", _VCL_Thrown(() => ValueCheckValue(Map("type", "colour"), 1)))
+	AssertEqual("ValueError: value_check: unknown declared type shape", _VCL_Thrown(() => ValueCheckValue(Map("type", "shape"), 1)))
 	for Entry in [0, Map()]
 		AssertEqual("ValueError: value_check: a check needs a declared type", _VCL_Thrown(ValueCheckValue.Bind(Entry, 1)))
 }

@@ -686,7 +686,7 @@ _LVS_CancelledRegionSendsNothing() {
 		_LVS_Complete(Fx.Captures[1], false, "selection timeout")
 		AssertEqual(0, Fx.Vision.Length, "a canceled selection sends nothing")
 		AssertTrue(_LPP_PendingNotice() != t("llm.vision.capture_failed"), "and shows no notice")
-		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "cancelled"), "it is logged")
+		AssertEqual(1, _LPP_LinesWith(Lines, "INFO", "canceled"), "it is logged")
 	}
 }
 Test("LLM vision: a canceled region does nothing", _LVS_CancelledRegionSendsNothing)

@@ -120,7 +120,7 @@ _LAVA_CalendarEnd() {
 Test("LLM agent validation: an event ends after its start, an hour later by default", _LAVA_CalendarEnd)
 
 _LAVA_SchemaIsData() {
-	Config := JsonParse('{"actions":{"ping":{"note":{"type":"text","max":3}},"odd":{"x":{"type":"colour"}}}}')
+	Config := JsonParse('{"actions":{"ping":{"note":{"type":"text","max":3}},"odd":{"x":{"type":"shape"}}}}')
 	Reason := "left over"
 	Bare := LLM_Agent_ValidateAction(Config, Map("type", "ping"), [], &Reason)
 	AssertEqual("", _LVS_DeepEqual(Map("type", "ping"), Bare), "a field no rule requires may be absent")
@@ -129,7 +129,7 @@ _LAVA_SchemaIsData() {
 	try LLM_Agent_ValidateAction(Config, Map("type", "odd", "x", "red"), [], &Reason)
 	catch ValueError as Refused
 		Refusal := Refused.Message
-	AssertEqual("LLM_Agent: unknown field rule colour.", Refusal, "a rule the validator lacks fails loudly")
+	AssertEqual("LLM_Agent: unknown field rule shape.", Refusal, "a rule the validator lacks fails loudly")
 }
 Test("LLM agent validation: optional fields may be absent, an unknown rule fails loudly", _LAVA_SchemaIsData)
 

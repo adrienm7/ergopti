@@ -215,7 +215,7 @@ _NIT_InkIsCentred() {
 		}
 	}
 }
-Test("notify icon: every number is centred on its ink within half a pixel (wpm-glyph)", _NIT_InkIsCentred)
+Test("notify icon: every number is centered on its ink within half a pixel (wpm-glyph)", _NIT_InkIsCentred)
 
 ; The digit layout mirrors Model.icon_digit_layout, which Linux paints with: the
 ; same vectors as tests/unit/ui/metrics/test_wpm_readouts.lua.

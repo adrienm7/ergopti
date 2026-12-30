@@ -292,7 +292,7 @@
 			},
 			"test_winhttp_transport.ahk": {
 				"managed HTTP: redirected GET bodies cannot cross origins (managed-redirect-body-owner)": "powershell",
-				"winhttp transport: real WinHTTP honours the managed request contract against owned loopback services": "powershell"
+				"winhttp transport: real WinHTTP honors the managed request contract against owned loopback services": "powershell"
 			}
 		},
 		"unit/core/process/shell_runner": {
@@ -755,7 +755,7 @@
 			},
 			"test_notify_icon.ahk": {
 				"notify icon: a painted number yields an icon at the small-icon size (wpm-tray-readout)": "drawing",
-				"notify icon: every number is centred on its ink within half a pixel (wpm-glyph)": "drawing",
+				"notify icon: every number is centered on its ink within half a pixel (wpm-glyph)": "drawing",
 				"notify icon: the digit 1 is a plain vertical bar at every scale (wpm-glyph)": "drawing",
 				"notify icon: the readout number fills the icon at every scale (wpm-readout-size)": "drawing",
 				"notify icon: the worker adds, updates, hides, re-adds and deletes against the real shell (wpm-tray-readout)": "drawing"

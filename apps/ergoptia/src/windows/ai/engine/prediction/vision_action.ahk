@@ -310,7 +310,7 @@ _LLM_Vision_OnCaptured(Flow, Ok, Reason := "") {
 		}
 		if !Ok {
 			if LLM_VISION_CAPTURE_CANCELLED.Has(Reason) {
-				LoggerInfo("LLM", "Screen reading #{1} cancelled: {2}.", Flow["generation"], Reason)
+				LoggerInfo("LLM", "Screen reading #{1} canceled: {2}.", Flow["generation"], Reason)
 				return
 			}
 			LoggerWarn("LLM", "Screen reading #{1}: the capture failed: {2}.", Flow["generation"], Reason)

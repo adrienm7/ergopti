@@ -33,7 +33,7 @@ _NDT_FileFilterFailureFacts(Index, SelectedAction, CancelledAction, Selected, Ex
 	if !(Index is Integer) || Index < 1 || Index > 5
 		throw Error("The owned policy index is invalid")
 	Facts := "policy_index=" . Index
-	for Mode, Action in Map("selected", SelectedAction, "cancelled", CancelledAction) {
+	for Mode, Action in Map("selected", SelectedAction, "canceled", CancelledAction) {
 		Pattern := "^" . (Mode == "selected" ? "open" : "cancel")
 			. "\|foreground=([01])\|focus=(none|owned|foreign)\|kind=(none|edit|combo|button|other)\|filter=([12])\z"
 		if !(Action is String) || StrLen(Action) > 128 || !RegExMatch(Action, Pattern, &Fields)
@@ -46,7 +46,7 @@ _NDT_FileFilterFailureFacts(Index, SelectedAction, CancelledAction, Selected, Ex
 	}
 	Outcome := Selected == "" ? "empty" : Selected == Expected ? "owned" : "other"
 	return Facts . " selected_outcome=" . Outcome
-		. " cancelled_outcome=" . (Cancelled == "Array|0" ? "empty_array" : "other")
+		. " canceled_outcome=" . (Cancelled == "Array|0" ? "empty_array" : "other")
 }
 
 /** Exercises the real closed formatter without a native desktop or process. */
@@ -57,8 +57,8 @@ _NDT_FilterFailureFactsProjection() {
 		Text := _NDT_FileFilterFailureFacts(4, Open, Cancel, Result, "C:\owned\selected.txt", "Array|0")
 		AssertContains(Text, "selected_outcome=" . (Result == "" ? "empty" : Result == "C:\owned\selected.txt" ? "owned" : "other"))
 		AssertContains(Text, "selected_foreground_owned=1 selected_focus=owned selected_focus_kind=edit selected_filter_index=1")
-		AssertContains(Text, "cancelled_foreground_owned=0 cancelled_focus=foreign cancelled_focus_kind=none cancelled_filter_index=1")
-		AssertContains(Text, "cancelled_outcome=empty_array")
+		AssertContains(Text, "canceled_foreground_owned=0 canceled_focus=foreign canceled_focus_kind=none canceled_filter_index=1")
+		AssertContains(Text, "canceled_outcome=empty_array")
 		AssertFalse(InStr(Text, "PRIVATE") || InStr(Text, "C:\"), "paths and unexpected results are classified, never exported")
 	}
 }

@@ -66,7 +66,7 @@ _QCA_TheTrayRowBody(Lines) {
 	TestMsgBoxResponder((*) => "Cancel")
 	AssertEqual(0, QuitConfirmation_FromTray("Quit", 3, "menu"), "a cancelled question quits nothing")
 	AssertEqual(Before, _MSC_UnexpectedLifecycleCalls.Length)
-	AssertEqual(1, _QCA_Count(Lines, "Quit cancelled by the user; the application keeps running."))
+	AssertEqual(1, _QCA_Count(Lines, "Quit canceled by the user; the application keeps running."))
 	AssertEqual(0, _QuitConfirmationAsking, "the next click may ask again")
 	TestMsgBoxResponder((*) => "OK")
 	Reached := false

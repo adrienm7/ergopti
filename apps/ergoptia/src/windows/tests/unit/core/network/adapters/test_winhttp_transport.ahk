@@ -68,7 +68,7 @@ _WinHttpTransport_Controls() {
 			AssertTrue(Handle.terminate(), "the WinHTTP control fixture Job must physically retire")
 	}
 }
-Test("winhttp transport: real WinHTTP honours the managed request contract against owned loopback services", _WinHttpTransport_Controls)
+Test("winhttp transport: real WinHTTP honors the managed request contract against owned loopback services", _WinHttpTransport_Controls)
 
 
 _WinHttpManagedRedirect_Controls() {

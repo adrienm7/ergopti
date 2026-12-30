@@ -68,7 +68,7 @@ function M.run(ports)
 		Logger.error(LOG, "The question before quitting could not open; the quit goes on: %s.",
 			called and "no dialog" or tostring(answer))
 	elseif answer ~= true then
-		Logger.info(LOG, "Quit cancelled by the user; the application keeps running.")
+		Logger.info(LOG, "Quit canceled by the user; the application keeps running.")
 		return nil
 	end
 	return ports.quit()

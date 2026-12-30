@@ -130,7 +130,7 @@ helpers.describe("quit confirmation question (engine-quit-confirmation)", functi
 				helpers.assert_eq(seen.quits, 0)
 				helpers.assert_nil(seen.result)
 				helpers.assert_eq(state.logs,
-					{ { "info", TAG, "Quit cancelled by the user; the application keeps running." } })
+					{ { "info", TAG, "Quit canceled by the user; the application keeps running." } })
 				helpers.assert_eq(run(Confirmation, true).quits, 1, "the next click asks again")
 			end)
 		end

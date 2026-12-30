@@ -98,7 +98,7 @@ QuitConfirmation_Run(QuitFn, AskFn) {
 	try Confirmed := AskFn.Call()
 	finally _QuitConfirmationAsking := false
 	if !Confirmed {
-		LoggerInfo("QuitConfirmation", "Quit cancelled by the user; the application keeps running.")
+		LoggerInfo("QuitConfirmation", "Quit canceled by the user; the application keeps running.")
 		return false
 	}
 	return QuitFn.Call()

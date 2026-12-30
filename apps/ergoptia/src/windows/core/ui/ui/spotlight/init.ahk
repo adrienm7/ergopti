@@ -120,7 +120,7 @@ SpotlightMouseAt(X, Y, DurationMs) {
 			"DurationMs", DurationMs)
 		if !_SpotlightPublishStart(_Spotlight_State, Claim["generation"],
 				Receipt, Data)
-			throw Error("Spotlight start ownership was cancelled before publication")
+			throw Error("Spotlight start ownership was canceled before publication")
 		_SpotlightAnnounce(Receipt)
 		return true
 	} catch as Err {

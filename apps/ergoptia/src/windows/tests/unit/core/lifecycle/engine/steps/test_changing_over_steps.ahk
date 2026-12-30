@@ -437,12 +437,12 @@ ___CGS_Quit() {
 		"quit setting off without menu1 raising", "raised Error no menu1 |",
 		"quit setting on, given", "1 | save(C:\config.toml,1,script.confirm_quit=1,the Quit confirmation setting,0,0) I<Quit confirmation enabled.> mine",
 		"quit", "bye0 | " . P.Question . " quit",
-		"quit without box1", "00 | I<Quit cancelled by the user; the application keeps running.>",
+		"quit without box1", "00 | I<Quit canceled by the user; the application keeps running.>",
 		"quit without quit1", "00 |",
 		"quit without box1 raising", "raised Error no box1 |",
 		"quit without quit1 raising", "raised Error no quit1 |",
 		"quit unasked", "bye | quit",
-		"quit, no", "0 | " . P.Declared . " " . P.Question . " I<Quit cancelled by the user; the application keeps running.>",
+		"quit, no", "0 | " . P.Declared . " " . P.Question . " I<Quit canceled by the user; the application keeps running.>",
 		"quit twice", "bye | " . P.Declared . " " . P.Question . " " . P.Declared . " again 0 quit",
 		"quit after a question that failed", "bye | " . P.Declared . " " . P.Question . " " . P.Declared . " " . P.Question . " quit"]
 }

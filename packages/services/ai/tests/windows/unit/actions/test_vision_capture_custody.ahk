@@ -153,10 +153,10 @@ Test("screen reading: a screenshot read is deleted", _LVCP_Read)
 ; A stage may be on disk when the selection is canceled or fails.
 _LVCP_CaptureNotSaved() {
 	for Row in [
-		["selection timeout", "", "INFO", " cancelled: selection timeout."],
-		["superseded", "", "INFO", " cancelled: superseded."],
-		["suspended", "", "INFO", " cancelled: suspended."],
-		["driver suspended", "", "INFO", " cancelled: driver suspended."],
+		["selection timeout", "", "INFO", " canceled: selection timeout."],
+		["superseded", "", "INFO", " canceled: superseded."],
+		["suspended", "", "INFO", " canceled: suspended."],
+		["driver suspended", "", "INFO", " canceled: driver suspended."],
 		["worker exited", t("llm.vision.capture_failed"), "WARNING", ": the capture failed: worker exited."],
 		["", t("llm.vision.capture_failed"), "WARNING", ": the capture failed: ."],
 	]
