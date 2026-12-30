@@ -147,6 +147,64 @@ try {
 	assert.equal(fs.readFileSync(artifact, 'utf8'), 'new bundle');
 	assert.deepEqual(fs.readdirSync(build).sort(), ['existing.flatpak', 'flatpak']);
 
+	// The sources come first, asked again only after a network failure; then the build is offline.
+	const RESET =
+		'Failed to download sources: module owned-openssl: Send failure: Connection reset by peer';
+	const CHECKSUM =
+		'Failed to download sources: module owned-zstd: Wrong sha256 checksum for zstd.tar.gz, expected 8c, was 11';
+	for (const [label, failures, message, status, downloads] of [
+		['no failure', 0, RESET, 0, 1],
+		['one dropped connection', 1, RESET, 0, 2],
+		['a lasting network failure', 99, RESET, 1, 4],
+		['a wrong checksum', 1, CHECKSUM, 1, 1],
+		['a checksum refused after a dropped connection', 1, `${RESET}\n${CHECKSUM}`, 1, 1],
+		['a failure nobody named', 1, 'Failed to download sources: no space left', 1, 1]
+	]) {
+		const calls = path.join(scratch, 'calls');
+		fs.writeFileSync(calls, '');
+		const run = spawnSync(
+			bashExecutable(),
+			[
+				'-c',
+				`set -euo pipefail
+sleep() { :; }
+flatpak() { printf 'bundle' > "$3"; }
+flatpak-builder() {
+	printf '%s\n' "$*" >> "$CALLS"
+	[[ "$*" == *--download-only* ]] || return 0
+	[ "$(grep -c -- --download-only "$CALLS")" -gt "$FAILURES" ] && return 0
+	printf '%s\n' "$MESSAGE" >&2
+	return 1
+}
+${script.slice(start, end)}`
+			],
+			{
+				encoding: 'utf8',
+				timeout: HANG_BOUND_MS,
+				env: {
+					...process.env,
+					CALLS: calls,
+					FAILURES: String(failures),
+					MESSAGE: message,
+					BUILD_DIR: build,
+					REPO_DIR: path.join(build, 'repo'),
+					BUILDER_DIR: path.join(build, 'builder'),
+					FLATPAK_STATE_DIR: path.join(build, 'state'),
+					MANIFEST_FILE: path.join(build, 'manifest'),
+					FLATPAK_FILE: artifact,
+					APP_ID: 'fr.ergopti.Ergoptia',
+					BRANCH: 'stable'
+				}
+			}
+		);
+		assert.equal(run.status, status, `${label}: ${run.stderr}`);
+		const asked = fs.readFileSync(calls, 'utf8').trim().split('\n');
+		const built = asked.filter((line) => !line.includes('--download-only'));
+		assert.equal(asked.length - built.length, downloads, `${label}: downloads`);
+		assert.equal(built.length, status === 0 ? 1 : 0, `${label}: builds`);
+		for (const line of built) assert.match(line, /--disable-download\b/, label);
+	}
+
 	console.log('Flatpak build checks its producer before staging.');
 } finally {
 	fs.rmSync(scratch, { recursive: true, force: true });

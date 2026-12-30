@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Bundle Source Compactor
  * DESCRIPTION:
- * Removes the comments of the scripts, styles and TOML data the Windows executable
- * embeds. They weighed 0.8 MB of the download once compressed, and no driver code
- * nor page reads them. The macOS and Linux packages do the same with their Lua
- * (the Lua payload compactor).
+ * Removes the comments of the scripts, styles and TOML data the packages of the
+ * three computers ship. They weighed 0.5 to 0.8 MB of each download once compressed,
+ * and no driver code nor page reads them. The Lua payload compactor does the same
+ * with the Lua of the macOS and Linux packages.
  *
  * FEATURES & RATIONALE:
  * 1. Every line keeps its number: a comment leaves its line breaks behind, so an
@@ -19,9 +19,13 @@
  * 3. A comment that states a copyright or a licence stays, with the lines around it:
  *    the notices ship with what they cover.
  * 4. Fail fast: a file that does not parse stops the build.
+ * 5. One rule says which files, for the three: the « compact » entry of the Windows
+ *    bundle manifest, over the paths of the repository.
  *
  * USAGE: node compact-bundle-sources.cjs < paths.json > contents.json
  *   A JSON list of absolute paths in, an object path -> compacted text out.
+ *        node compact-bundle-sources.cjs --tree <staged folder> <its folder in the repository>
+ *   Compacts in place the files of a staged copy that the rule names.
  * ==============================================================================
  */
 
@@ -30,6 +34,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
+const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
+const { refuseTrackedTree } = require('./compact-lua-payload.cjs');
 
 const NOTICE = /copyright|licen[cs]e|spdx|©/i;
 
@@ -124,10 +130,54 @@ function compactSource(file, source) {
 	}
 }
 
-if (require.main === module) {
+/** @returns {(target: string) => boolean} Whether a repository path ships without its comments. */
+function shippedRule() {
+	const { globs, except, why } = require('./windows_bundle_manifest.json').compact;
+	const groups = compileExclusionGroups([
+		{ group: 'compact', reason: why, patterns: globs, except }
+	]);
+	return (target) => exclusionFor(groups, target) !== null;
+}
+
+/**
+ * Compacts in place the files of a staged tree that the rule names.
+ * @param {string} root The staged folder.
+ * @param {string} source The repository path the folder is a copy of.
+ * @returns {{files: number, before: number, after: number}} What it did.
+ */
+function compactTree(root, source) {
+	const named = shippedRule();
+	const total = { files: 0, before: 0, after: 0 };
+	for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+		const file = path.join(entry.parentPath, entry.name);
+		const relative = path.relative(root, file).split(path.sep).join('/');
+		if (!entry.isFile() || !named(`${source}/${relative}`)) continue;
+		const text = fs.readFileSync(file, 'utf8');
+		const compacted = compactSource(file, text);
+		const { atime, mtime } = fs.statSync(file);
+		fs.writeFileSync(file, compacted);
+		fs.utimesSync(file, atime, mtime);
+		total.files += 1;
+		total.before += Buffer.byteLength(text);
+		total.after += Buffer.byteLength(compacted);
+	}
+	if (total.files === 0) throw new Error(`the compact rule names no file of ${root}`);
+	return total;
+}
+
+if (require.main === module && process.argv[2] === '--tree') {
+	const [root, source, ...rest] = process.argv.slice(3);
+	if (!root || !source || rest.length > 0) {
+		console.error('Usage: compact-bundle-sources.cjs --tree <staged folder> <repository folder>');
+		process.exit(2);
+	}
+	refuseTrackedTree(root);
+	const { files, before, after } = compactTree(root, source);
+	console.log(`[compact-bundle-sources] ${files} files, ${before} -> ${after} bytes`);
+} else if (require.main === module) {
 	const files = JSON.parse(fs.readFileSync(0, 'utf8'));
 	const compacted = files.map((file) => [file, compactSource(file, fs.readFileSync(file, 'utf8'))]);
 	process.stdout.write(JSON.stringify(Object.fromEntries(compacted)));
 }
 
-module.exports = Object.freeze({ compactSource });
+module.exports = Object.freeze({ compactSource, compactTree });

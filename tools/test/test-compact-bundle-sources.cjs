@@ -214,6 +214,55 @@ try {
 	fs.rmSync(fixture, { recursive: true, force: true });
 }
 
+// ============================================
+// ============================================
+// ======= 4/ The macOS and Linux trees =======
+// ============================================
+// ============================================
+
+const COMPACTOR = repoPaths.abs('tools.build', 'compact-bundle-sources.cjs');
+const SHARED = repoPaths.rel('ergoptia.shared');
+const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-compact-tree-'));
+try {
+	const note = '# note\na = 1\n';
+	const files = {
+		'ui/a.js': ['// note\na();\n', ' \na();\n'],
+		'ui/vendor/b.js': ['// note\nb();\n', null],
+		'settings/data/c.toml': [note, ' \na = 1\n'],
+		// The user reads this one as an example of their own files.
+		'hotstrings/data/d.toml': [note, null]
+	};
+	for (const [name, [text]] of Object.entries(files)) {
+		fs.mkdirSync(path.dirname(path.join(staged, name)), { recursive: true });
+		fs.writeFileSync(path.join(staged, name), text);
+	}
+	const run = (...args) =>
+		spawnSync(process.execPath, [COMPACTOR, '--tree', ...args], { encoding: 'utf8' });
+	assert.equal(run(staged, SHARED).status, 0);
+	for (const [name, [text, expected]] of Object.entries(files))
+		assert.equal(fs.readFileSync(path.join(staged, name), 'utf8'), expected ?? text, name);
+	assert.match(
+		run(path.join(staged, 'hotstrings'), `${SHARED}/hotstrings`).stderr,
+		/names no file/
+	);
+	assert.match(run(repoPaths.abs('ergoptia.shared'), SHARED).stderr, /Refusing to compact tracked/);
+	assert.equal(run(staged).status, 2);
+} finally {
+	fs.rmSync(staged, { recursive: true, force: true });
+}
+// Each package that ships the shared tree asks for it, before anything seals or packs it.
+for (const [file, next] of [
+	[repoPaths.abs('tools.build', 'build_macos_app.sh'), 'write_build_stamp.sh" write'],
+	[
+		path.join(repoPaths.REPO_ROOT, '.github', 'actions', 'build-linux', 'action.yml'),
+		'appimage-oldest-lts.sh build'
+	]
+]) {
+	const text = fs.readFileSync(file, 'utf8');
+	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? --tree /m);
+	assert.ok(asked > 0 && asked < text.indexOf(next), `${file} ships its pages with their comments`);
+}
+
 console.log(
 	`[OK] ${compacted.length} bundled sources without comments keep their code, their lines and their notices (${before} -> ${after} bytes).`
 );

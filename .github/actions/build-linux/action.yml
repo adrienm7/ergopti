@@ -76,6 +76,16 @@ runs:
         ERGOPTI_BUILD_COMMIT: ${{ inputs.source_sha }}
       run: bash tools/build/build-linux-driver.sh
 
+    # The bundle builds from a bare clone; only the published packages take the
+    # comments out of their pages and data, which needs real parsers.
+    - name: Take the comments out of the pages
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts --no-audit --no-fund
+        . tools/lib/_generated/paths.env
+        node tools/build/compact-bundle-sources.cjs --tree build/linux/_shared "$P_ERGOPTIA_SHARED"
+
     - name: Build the native files and the AppImage on the oldest supported LTS
       # In an ubuntu:22.04 container, the release the AppImage catalogue tests
       # on: built here, the bundled luajit needed GLIBC_2.38 and the image

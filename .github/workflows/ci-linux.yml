@@ -3976,6 +3976,16 @@ jobs:
               --command=luajit fr.ergopti.Ergoptia \
               "$check_dir/installed_layout_check.lua" /app/lib/ergopti/_shared
 
+      - name: The sandboxed programs load and sign in to a proxy (flatpak)
+        if: env.INSTALL_KIND == 'flatpak'
+        # The recipe checks its curl before the cleanup drops what the app never runs.
+        shell: bash
+        run: |
+          set -euo pipefail
+          check_dir="$(pwd)/apps/ergoptia/src/linux/tests/hardware/core"
+          flatpak run --user --filesystem="$check_dir:ro" --command=bash fr.ergopti.Ergoptia \
+              "$check_dir/packaged_libraries_check.sh" /app
+
       - name: Record mandatory Flatpak smoke evidence (flatpak)
         if: env.INSTALL_KIND == 'flatpak'
         shell: bash
