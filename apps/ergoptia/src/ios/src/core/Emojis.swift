@@ -146,7 +146,8 @@ public struct Emojis: Sendable {
 		let asked = Array(word.utf8)
 		var found: [Int: Match] = [:]
 		words.withUnsafeBytes { bytes in
-			guard let base = bytes.baseAddress, !asked.isEmpty else { return }
+			// Both hold something: a list has its line of words, and a word its letters.
+			let base = bytes.baseAddress!
 			var from = 0
 			while from < bytes.count, let hit = memmem(base + from, bytes.count - from, asked, asked.count) {
 				let at = base.distance(to: UnsafeRawPointer(hit))

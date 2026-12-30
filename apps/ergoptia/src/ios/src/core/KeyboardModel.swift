@@ -911,6 +911,6 @@ public final class KeyboardModel {
 			return KeyboardModel.rare + (likely[Casing.lower(value)] ?? 0)
 		}
 		func score(_ key: Key) -> Float { log(chance(key)) - fromCenter(key) / (2 * spread * spread) }
-		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) } ?? near
+		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) }
 	}
 }
