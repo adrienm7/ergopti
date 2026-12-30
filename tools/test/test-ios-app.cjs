@@ -140,6 +140,24 @@ function checkPackageJob() {
 	assert.deepEqual(refused, { name: 'ios-ipa-REFUSED', if: 'failure()' });
 }
 
+/** Each run of the workflow gives the app a number of its own, which the check then asks for. */
+function checkBuildNumber() {
+	const names = pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', 'app-names.mjs')).href;
+	const code = `import { APP_BUILD } from ${JSON.stringify(names)}; process.stdout.write(APP_BUILD);`;
+	const build = (run) =>
+		execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+			cwd: repoPaths.REPO_ROOT,
+			encoding: 'utf8',
+			env: { ...process.env, GITHUB_RUN_NUMBER: run }
+		});
+	const alone = build('');
+	assert.match(alone, /^[1-9]\d*$/);
+	assert.equal(build('54'), `${alone}.54`);
+	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
+	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
+}
+
 const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
 const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
@@ -216,6 +234,10 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[app(code({ symbols: [{ ...STRIPPED, name: 'gcc2_compiled.' }] })), /left: gcc2_compiled\.$/],
 		[app(code({ symbols: [{ ...STRIPPED, type: 0x64 }] })), /1 symbols left: radr:/],
 		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
+		[
+			{ [`${IPA_KEYBOARD}/Info.plist`]: info(KEYBOARD_ID, 'Keyboard', { CFBundleVersion: 'old' }) },
+			/CFBundleVersion is old, not /
+		],
 		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
@@ -279,6 +301,7 @@ checkScope();
 checkPlan();
 checkJob();
 checkPackageJob();
+checkBuildNumber();
 checkSettings();
 checkHost();
 checkLayouts()

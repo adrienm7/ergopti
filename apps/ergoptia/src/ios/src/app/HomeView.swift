@@ -86,6 +86,8 @@ struct HomeView: View {
 		Section {
 			NavigationLink { BackupView() } label: { Label(Place.backup.title, systemImage: "square.and.arrow.up.on.square") }
 				.accessibilityIdentifier("page-backup")
+		} footer: {
+			Text("Version \(Bundle.version)").aroundRows().textSelection(.enabled).accessibilityIdentifier("version")
 		}
 	}
 }

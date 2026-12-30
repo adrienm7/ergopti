@@ -8,6 +8,12 @@ import os
 extension Bundle {
 	/// The name of the app and of its keyboard, as the phone shows it.
 	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
+
+	/// The version and, in parentheses, which build of it this is.
+	static let version: String = {
+		let said = ["CFBundleShortVersionString", "CFBundleVersion"].map { main.object(forInfoDictionaryKey: $0) as! String }
+		return "\(said[0]) (\(said[1]))"
+	}()
 }
 
 /// The files of the app and of the keyboard. The app writes the settings, the

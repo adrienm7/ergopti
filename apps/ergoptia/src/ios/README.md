@@ -37,5 +37,6 @@ iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
 device and packs it in `out/ipa`, for anyone to sign with their own account; no
 account is ours. By hand, `ios-keyboard.yml` does it with `what: ipa`. On any
 system, `node tools/build/ios.cjs check-ipa <file>` says what is wrong in such a file.
+Its build number ends with that of the run which made it: elsewhere, give it as `GITHUB_RUN_NUMBER`.
 
 The texts are French only for now, like those of the Android keyboard.

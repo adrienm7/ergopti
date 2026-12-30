@@ -24,4 +24,5 @@ export const APP_GROUP = `group.${APP_ID}`;
 export const APP_NAME = products.products.app.current.display;
 export const APP_ASSET = products.products.app.current.asset_stem;
 export const APP_VERSION = release.name;
-export const APP_BUILD = String(release.code);
+/** The code of the release, then the number of the run that built it: who tries an app can say which one. */
+export const APP_BUILD = [release.code, process.env.GITHUB_RUN_NUMBER].filter(Boolean).join('.');

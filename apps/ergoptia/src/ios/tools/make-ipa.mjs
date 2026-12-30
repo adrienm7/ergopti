@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import repoPaths from '#paths';
-import { APP_ASSET } from './app-names.mjs';
+import { APP_ASSET, APP_BUILD, APP_VERSION } from './app-names.mjs';
 import { CARRIED, faultsOf } from './check-ipa.mjs';
 
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
@@ -82,4 +82,6 @@ if (faults.length > 0) {
 const bytes = fs.readFileSync(file);
 const digest = createHash('sha256').update(bytes).digest('hex');
 fs.writeFileSync(`${file}.sha256`, `${digest}  ${path.basename(file)}\n`);
-console.log(`${path.basename(file)}: ${bytes.length} bytes, SHA-256 ${digest}`);
+console.log(
+	`${path.basename(file)}: ${APP_VERSION} (${APP_BUILD}), ${bytes.length} bytes, SHA-256 ${digest}`
+);

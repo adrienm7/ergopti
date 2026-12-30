@@ -94,6 +94,9 @@ compter à part : mieux vaut n’avoir rien d’autre pendant l’essai.
 - **Le clavier n’est pas dans la liste :** ouvrir l’application une fois, puis redémarrer l’appareil.
 - **Pour tout le reste :** noter la version d’iOS, le modèle, l’outil utilisé et ce qui était fait juste avant.
 
+Dans tous les cas, donner aussi la version de l’application, écrite en bas de sa première page : « Version 0.1.0 (1.54) »,
+par exemple. Le nombre entre parenthèses change à chaque fichier.
+
 ## Tout retirer
 
 1. Réglages > Général > Clavier > Claviers > Modifier, et retirer Ergoptia.
