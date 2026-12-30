@@ -81,6 +81,8 @@ return {
 		dock_bundle_id = "com.apple.dock",
 		system_settings_bundle_id = "com.apple.systempreferences",
 		quarantine_attribute = "com.apple.quarantine",
+		pasteboard_text = "public.utf8-plain-text",
+		pasteboard_remote_copy = "com.apple.is-remote-clipboard",
 		leftover_copy_env = "ERGOPTI_LAUNCHER_LEFTOVER_COPY",
 		update_consent_token_env = "ERGOPTI_UPDATE_CONSENT_TOKEN",
 	},

@@ -21,14 +21,15 @@ local M = {}
 
 local Clipboard = require("clipboard.adapters.clipboard")
 local Logger = require("core.logger.engine.logger")
+local MacosHost = require("core.text.engine.identifiers").macos_host
 
 local LOG = "clipboard.history"
 
 local PICTURE_MIME = "image/png"
 local PNG, TIFF, FILE = "public.png", "public.tiff", "public.file-url"
-local TEXT = "public.utf8-plain-text"
+local TEXT = MacosHost.pasteboard_text
 -- What macOS adds to a copy made on another device of the user.
-local REMOTE = "com.apple.is-remote-clipboard"
+local REMOTE = MacosHost.pasteboard_remote_copy
 -- hs.image gives an encoded picture as a data URL.
 local PNG_URL = "^data:image/png;base64,(.+)$"
 
