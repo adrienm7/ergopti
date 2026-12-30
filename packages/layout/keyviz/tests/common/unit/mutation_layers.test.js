@@ -171,6 +171,11 @@ test('a state draws one layer, the slots, or an overlay', () => {
 	assert.equal(shifted.single, 'shift');
 	assert.equal(shifted.slots, undefined);
 	assert.equal(layerStateOptions(state('base')).single, 'base');
+	assert.equal(
+		layerStateOptions(parseLayerStateId('')).single,
+		'',
+		'no name is not the base layer'
+	);
 	const picked = layerStateOptions(state('comma'), { comma: nav });
 	assert.equal(picked.overlay, nav);
 	assert.equal(picked.single, undefined);

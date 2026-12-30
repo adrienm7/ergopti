@@ -491,13 +491,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "Receipt := Buffer(184, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "Receipt := Buffer(40, 0)",
 			"original": "0",
 			"replacement": "1",
@@ -614,20 +607,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "only something callable is one: 0 and 1 are neither"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "Snapshot := Buffer(28, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "Snapshot := Buffer(28, 0)",
-			"original": "28",
-			"replacement": "29",
-			"reason": "the library is told the size it fills, and every byte that is read was written first: one byte more or another filling shows nowhere"
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
@@ -1048,13 +1027,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "|| !(Row.Get(\"criterion\", 0) is String) || Row[\"criterion\"] == \"\"",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the default only stands for an absent value, which the type check beside it refuses either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
@@ -3361,20 +3333,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
-			"source": "_LLMRemoteClassifyResponse(Format, Body, Model := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an unnamed model has no price, whichever text stands for it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
-			"source": "_LLMRemoteClassifyTerminal(Format, Terminal, Model := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an unnamed model has no price, whichever text stands for it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
 			"source": "_LLMRemoteCompleteBody(Resolved, Body, &Added := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -3456,13 +3414,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "only a Map counts as a port, and no number is one"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
-			"source": "entry.Has(\"model_id_at_dispatch\") ? entry[\"model_id_at_dispatch\"] : \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an unnamed model has no price, whichever text stands for it"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
@@ -4062,13 +4013,6 @@
 		{
 			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
 			"source": "LLM_TokenExchange_Parse(Raw, &Refusal := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the parameter receives its value before anything reads it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
-			"source": "LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the parameter receives its value before anything reads it"

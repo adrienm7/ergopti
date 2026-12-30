@@ -24,6 +24,13 @@ test('the tracked AI module holds the shipped tables', () => {
 	assert.equal(fs.readFileSync(OUTPUT, 'utf8'), render(read));
 });
 
+test('one is the smallest number either takes', () => {
+	const ones = Object.fromEntries(Object.keys(read('parser_limits')).map((name) => [name, 1]));
+	const text = render((name) => (name === 'parser_limits' ? ones : read(name)));
+	for (const name of Object.keys(ones)) assert.match(text, new RegExp(`\\b${name} = 1\\b`));
+	assert.match(Emulation.render({ emulation: { recent_count: 1 } }), /\{ recent_count = 1 \}/);
+});
+
 for (const name of Object.keys(read('parser_limits')))
 	test(`a value of ${name} that is no positive whole number is refused`, () => {
 		for (const value of NOT_POSITIVE_WHOLE) {

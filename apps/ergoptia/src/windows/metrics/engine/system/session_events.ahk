@@ -96,7 +96,10 @@ class KLSessionClosePublication {
 		if !(Duration is Integer) || Duration < 0
 			throw ValueError("A frozen session close requires an owned nonnegative duration.")
 		Owner := KLWatch.session_close
+		; A freed owner's address goes to the next one: the owner must also hold this
+		; very authority, whose own address cannot be given again while it lives.
 		if !(Owner is Map) || ObjPtr(Owner) != Authority.OwnerIdentity
+				|| !Owner.HasOwnProp("CloseAuthority") || Owner.CloseAuthority != Authority
 			throw Error("A frozen session close requires its current detached owner.")
 		LifecycleGeneration := Keystats.lifecycle_generation
 		Timestamp := KL_NowTimestamp()

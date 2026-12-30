@@ -3826,13 +3826,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "while InStr(\" \" . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the line feed the next line looks for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "while InlinePosition <= StrLen(RecordText) && InStr(\" \" . Chr(9), SubStr(RecordText, InlinePosition, 1))",
 			"original": "<=",
 			"replacement": "<",

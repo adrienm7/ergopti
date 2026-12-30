@@ -241,13 +241,6 @@
 			"reason": "Neither is an object, and the request already carries callbacks, so it is never treated as plain."
 		},
 		{
-			"file": "{i18n.package}/src/windows/i18n.ahk",
-			"source": "HasFlag := false",
-			"original": "HasFlag := false",
-			"replacement": "",
-			"reason": "Both branches of the try assign HasFlag."
-		},
-		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
 			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
 			"original": "\"M\"",
@@ -582,20 +575,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "every caller passes PublishOnFinalizeFailure explicitly, so the default is never used"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.request_owner == _ConfigFullSaveRequest",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",

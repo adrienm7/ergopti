@@ -452,7 +452,7 @@ Test("Updater AHK-31: stale owner cannot retire replacement (updater-owner-befor
 
 
 _UpdaterTest_InterruptDownloadStartBeforeReservation(State, Line) {
-	global _UpdaterDownloadInProgress
+	global _UpdaterDownloadInProgress, _UpdaterChannelEpoch
 	global UPDATER_CANCEL_REASON_SUSPEND
 	State.Lines.Push(Line)
 	if (State.Triggered or InStr(Line, "[START]") == 0
@@ -463,7 +463,8 @@ _UpdaterTest_InterruptDownloadStartBeforeReservation(State, Line) {
 	Pending := _Updater_SwapAsyncRequestsForBoundary(
 		UPDATER_CANCEL_REASON_SUSPEND, Map())
 	State.RetiredAsyncCount := Pending.Count
-	State.CancelledTransaction := _Updater_CancelSelfUpdateForSuspend()
+	State.CancelledTransaction := _Updater_CancelSelfUpdateTransaction("canceled by the test")
+	_UpdaterChannelEpoch += 1
 }
 
 _UpdaterTest_DownloadStartPrecedesCancellableOwner() {
@@ -517,7 +518,7 @@ _UpdaterTest_DownloadStartPrecedesCancellableOwner() {
 		AssertEqual(0, State.RetiredAsyncCount,
 			"the isolated interleave must retire no unrelated async request")
 		AssertFalse(State.CancelledTransaction,
-			"Pause inside START must find no half-published transaction to terminate")
+			"a cancellation inside START must find no half-published transaction to terminate")
 		Assert(Outcome.ShouldDrop and !Outcome.Reserved,
 			"the resumed reservation must reject the request invalidated inside START")
 		AssertFalse(_UpdaterDownloadInProgress,

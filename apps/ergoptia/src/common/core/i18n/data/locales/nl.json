@@ -32,7 +32,6 @@
 	"app_category.weather": "Weer",
 	"app_picker.add_another_app": "+ Een andere toepassing toevoegen…",
 	"app_picker.exclude_current": "{app} uitsluiten (huidig)",
-	"app_picker.no_app_excluded": "Geen applicatie om uit te sluiten",
 	"app_picker.search_placeholder": "Zoek een applicatie…",
 	"apps.cloner.btn_back": "Terug",
 	"apps.cloner.btn_browse": "Bladeren…",

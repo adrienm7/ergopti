@@ -32,7 +32,6 @@
 	"app_category.weather": "Погода",
 	"app_picker.add_another_app": "+ Добавить другое приложение…",
 	"app_picker.exclude_current": "Исключить {app} (текущее)",
-	"app_picker.no_app_excluded": "Нет приложений для исключения",
 	"app_picker.search_placeholder": "Поиск приложения…",
 	"apps.cloner.btn_back": "Назад",
 	"apps.cloner.btn_browse": "Обзор…",

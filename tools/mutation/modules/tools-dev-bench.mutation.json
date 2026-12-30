@@ -608,14 +608,6 @@
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
 		},
 		{
-			"file": "{tools}/dev/field-report/field-report-tidy.py",
-			"source": "(folder / MAIN / \"README.md\").write_text(\"\\n\".join(lines), encoding=\"utf-8\", newline=\"\\n\")",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
-		},
-		{
 			"file": "{tools}/dev/scrub-release-notes.py",
 			"source": "body = release.get(\"body\") or \"\"",
 			"original": "\"\"",
@@ -661,13 +653,6 @@
 		{
 			"file": "{tools}/dev/field-report/field-report-facts.py",
 			"source": "with (folder / name).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
-		},
-		{
-			"file": "{tools}/dev/field-report/field-report-facts.py",
-			"source": "(folder / TIMELINE_TXT).write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."

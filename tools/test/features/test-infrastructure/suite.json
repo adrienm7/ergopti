@@ -2323,8 +2323,24 @@
 			"repro": "npm run test:ci-voiceover-setup"
 		},
 		{
+			"id": "lib-locale-set",
+			"ordinal": 1367,
+			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"repro": "npm run test:lib-locale-set"
+		},
+		{
+			"id": "american-english-command",
+			"ordinal": 1370,
+			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
+			"cmd": "node",
+			"args": ["tools/test/test-american-english-command.cjs"],
+			"repro": "npm run test:american-english-command"
+		},
+		{
 			"id": "ci-branch-run",
-			"ordinal": 1464,
+			"ordinal": 1466,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2332,7 +2348,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1466,
+			"ordinal": 1468,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2340,7 +2356,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1471,
+			"ordinal": 1473,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2348,7 +2364,7 @@
 		},
 		{
 			"id": "ahk-written-hotkeys",
-			"ordinal": 1474,
+			"ordinal": 1476,
 			"name": "the Windows driver creates all its hotkeys from the script, none before it can answer a key",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-written-hotkeys.cjs"],
@@ -2356,7 +2372,7 @@
 		},
 		{
 			"id": "start-under-keys",
-			"ordinal": 1476,
+			"ordinal": 1480,
 			"name": "a driver started under the keys lives, answers and leaves no key down (real driver, under Wine)",
 			"cmd": "node",
 			"args": ["tools/test/test-start-under-keys.cjs"],
@@ -2364,7 +2380,7 @@
 		},
 		{
 			"id": "ahk-key-struck-in-a-tap",
-			"ordinal": 1478,
+			"ordinal": 1482,
 			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
@@ -2372,7 +2388,7 @@
 		},
 		{
 			"id": "lib-own-side",
-			"ordinal": 1483,
+			"ordinal": 1488,
 			"name": "our own answers in the comparisons are computed from what each product does",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-own-side.cjs"],
@@ -2380,7 +2396,7 @@
 		},
 		{
 			"id": "js-phone-coverage",
-			"ordinal": 1484,
+			"ordinal": 1490,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-coverage.cjs"],
@@ -2388,7 +2404,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1485,
+			"ordinal": 1491,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2398,7 +2414,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1486,
+			"ordinal": 1492,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2409,7 +2425,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1487,
+			"ordinal": 1493,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2420,7 +2436,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1488,
+			"ordinal": 1494,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
@@ -2430,7 +2446,7 @@
 		},
 		{
 			"id": "ci-readers",
-			"ordinal": 1489,
+			"ordinal": 1496,
 			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
 			"cmd": "node",
 			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
@@ -2438,7 +2454,7 @@
 		},
 		{
 			"id": "unit-durations-update",
-			"ordinal": 1490,
+			"ordinal": 1497,
 			"name": "one command brings the recorded test durations up to date from a CI run, and keeps those the run left out",
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
@@ -2446,7 +2462,7 @@
 		},
 		{
 			"id": "push-gates",
-			"ordinal": 1491,
+			"ordinal": 1498,
 			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
 			"cmd": "node",
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],

@@ -134,6 +134,7 @@ helpers.describe("healthcheck core: collectors and timings", function()
 			helpers.assert_eq(#report.collectors, 8)
 			helpers.assert_eq(report.collectors[1], { name = "paths", ms = 2 })
 			helpers.assert_eq(report.collectors[2], { name = "hardware", ms = 3 })
+			helpers.assert_eq(report.collectors[3], { name = "system", ms = 0 })
 			helpers.assert_eq(report.collectors[7], { name = "issues", ms = 0 })
 			helpers.assert_eq(report.collectors[8], { name = "developer", ms = 0 })
 			report.collectors[1].ms = 99
