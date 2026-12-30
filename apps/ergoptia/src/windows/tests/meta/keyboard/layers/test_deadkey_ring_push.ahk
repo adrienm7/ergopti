@@ -31,7 +31,9 @@
 ; so gating on the flag would suppress the push for the one character that IS
 ; visible.
 ;
-; SCOPE: source introspection of the keymap emit paths.
+; That each emit path obeys the gate is run by the tests of the layouts. What is
+; read here is what no single run shows: that no caller records a second time, and
+; that every capture hook of the driver is in the gate's set.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -40,11 +42,11 @@
 
 
 
-; ======================================================
-; ======================================================
-; ======= 1/ Every emit path gates its ring push =======
-; ======================================================
-; ======================================================
+; ====================================================
+; ====================================================
+; ======= 1/ One visible character, one record =======
+; ====================================================
+; ====================================================
 
 ; True when a ring record is reachable on the SAME straight-line path as a
 ; preceding SendNewResult. Branch-aware on purpose: a record that sits on the
@@ -125,16 +127,6 @@ _DKR_EverySuppressingHookIsGated() {
 		Assert(InStr(Listed, Name) > 0,
 			"'" . Name . "' is an armed capture hook and appears in NEITHER _EMIT_SUPPRESSING_HOOKS nor _EMIT_NONSUPPRESSING_HOOKS. Decide which it is: a hook armed without VisibleText consumes the character an emit just produced, so the ring records something that never reached the screen and every consumer reading it as 'what is on screen' goes off by one. A hook armed with V observes instead and belongs in the exemption list with that reason")
 }
-
-
-
-
-
-; =====================================================
-; =====================================================
-; ======= 2/ The invariants the gate depends on =======
-; =====================================================
-; =====================================================
 
 Test("meta keymap: no caller double-pushes the ring after SendNewResult",
 	_DKR_NoCallerDoublePushesAfterSendNewResult)

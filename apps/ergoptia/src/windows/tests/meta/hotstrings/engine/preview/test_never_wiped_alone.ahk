@@ -28,9 +28,9 @@
 ; rather than derived from the engine. Every one of these is the same mistake —
 ; deciding what the preview should hold without asking what the engine holds.
 ;
-; SCOPE: behavioural for the recovery helper and the Backspace path, driven
-; through the live key callback; source-level for the timer, raw-callback and
-; lock sites.
+; SCOPE: behavioral, for the recovery helper and the Backspace path, driven
+; through the live key callback. The timer, the raw callback and the lock are
+; run by their own tests (tooltip timer, dispatch outputs, layout behavior).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -82,21 +82,6 @@ _PNW_RecoversAfterDeletingATerminator() {
 ; ==================================================================
 ; ==================================================================
 
-; The auto-hide timer means "this has been on screen a while", not "the word was
-; abandoned". Nothing was typed and nothing moved the caret, so the engine still
-; holds the word and the preview must too.
-_PNW_ExpiryTimerDoesNotWipeThePreview() {
-	TimerBody := _DriverFuncBody("_TooltipTimerFn")
-	HideBody := _DriverFuncBody("_TooltipTimerHideOrRetry")
-	Assert(InStr(TimerBody, "_TooltipTimerHideOrRetry(") > 0,
-		"_TooltipTimerFn must delegate teardown to the generation-owned hide/retry helper")
-	Assert(InStr(TimerBody, "_ResetPrefixBuffer") == 0
-		and InStr(HideBody, "_ResetPrefixBuffer") == 0,
-		"the tooltip auto-hide timer must not reset the preview buffer. It fires precisely when NOTHING happened — no keystroke, no caret move — so the engine still holds the word, and wiping the preview alone makes the two describe different text after any mid-word pause")
-	Assert(InStr(HideBody, "TooltipHide(") > 0,
-		"the timer's delegated owner-aware helper must still hide the tooltip — that is its actual job")
-}
-
 ; And the recovery must actually be wired into the backspace path, not merely
 ; available.
 _PNW_BackspaceRecoveryIsWired() {
@@ -125,7 +110,5 @@ Test("meta preview-never-wiped-alone: the preview is recoverable from the engine
 	_PNW_RecoversTheCurrentWord)
 Test("meta preview-never-wiped-alone: it recovers after deleting a terminator",
 	_PNW_RecoversAfterDeletingATerminator)
-Test("meta preview-never-wiped-alone: the expiry timer does not wipe the preview",
-	_PNW_ExpiryTimerDoesNotWipeThePreview)
 Test("meta preview-never-wiped-alone: the backspace recovery is wired",
 	_PNW_BackspaceRecoveryIsWired)
