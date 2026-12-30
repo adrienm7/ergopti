@@ -84,7 +84,9 @@ helpers.describe("keystats writes the machine's state", function()
 
 	World.it("reads the sampler's day totals only from the database it was bound to", function(w)
 		helpers.assert_eq(w.system.database, w.db_path)
-		helpers.assert_true(w.system.device:find("^linux-") == 1, w.system.device)
+		w.type(APP, "a")
+		w.kl.flush()
+		helpers.assert_eq(w.system.device, w.device, "the device its rows are written for")
 		helpers.assert_eq({ w.system.loader(DAY) }, { "row", DAY })
 		w.db_path = "/somewhere/else"
 		local row, accepted = w.system.loader(DAY)
