@@ -161,19 +161,19 @@ text all that the drawing marks.
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 		}
 
-		.board :global(.changed .keyviz-cap) {
+		.board :global(.changed :where(.keyviz-cap)) {
 			stroke: var(--accent);
 			stroke-width: 0.25rem;
 		}
 
-		.board :global(.changed-layer .keyviz-cap) {
+		.board :global(.changed-layer :where(.keyviz-cap)) {
 			stroke: var(--accent);
 			stroke-dasharray: 0.375rem 0.25rem;
 			stroke-width: 0.1875rem;
 		}
 
 		/* An empty key is a plain outline here: a dashed one means that a layer changed. */
-		.board :global(.keyviz-blank:not(.changed-layer) .keyviz-cap) {
+		.board :global(.keyviz-blank:where(:not(.changed-layer)) :where(.keyviz-cap)) {
 			stroke-dasharray: none;
 		}
 

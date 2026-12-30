@@ -113,7 +113,7 @@ d’extension. Les applications installées lisent ce dossier sur raw.githubuser
 
 ## Données
 
-<!-- translates: a9d30c7cdeba -->
+<!-- translates: c1b98d9e0cba -->
 
 - `catalog/common/<id>/` : un dossier par disposition du registre, décrit dans `catalog/common/README.md`.
   `<id>/sources/*.toml` est la disposition dans le format source d’Ergopti

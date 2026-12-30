@@ -1,6 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 <!DOCTYPE keyboard SYSTEM "file://localhost/System/Library/DTDs/KeyboardLayout.dtd">
-<!-- Written by tools/maintainer/convert_layout_drafts.cjs; drafts.json holds the rest. -->
+<!-- Written by convert_layout_drafts.cjs; drafts.json holds the rest. -->
 <keyboard group="126" id="-2741852" maxout="1" name="optimot_ergodox_v1">
 	<layouts>
 		<layout first="0" last="0" mapSet="layout" modifiers="modifiers"/>
