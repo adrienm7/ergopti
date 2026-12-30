@@ -422,3 +422,21 @@ fs.lstatSync = (name, ...rest) => {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
 });
+
+linux('a last folder that cannot be made is a failure, though three lines are written', () => {
+	const preload = () => `const fs = require('node:fs');
+const { mkdirSync } = fs;
+fs.mkdirSync = (name, ...rest) => {
+	if (String(name).endsWith('line\\ncheckout')) throw new Error('ENOSPC');
+	return mkdirSync(name, ...rest);
+};`;
+	const act = (world) => {
+		const controls = controlsOf(world);
+		assert.deepEqual(
+			controls.map(({ admitted }) => admitted),
+			[true, true, undefined]
+		);
+		assert.deepEqual(controls[2], { refused: 'Error: ENOSPC' });
+	};
+	assert.deepEqual(command([], 'pass', { preload, act }), [1, '', STOPPED]);
+});

@@ -172,6 +172,7 @@ test('a part of the runtime that does not say it passed is a failure', () => {
 		[owned, add('1 SKIP')],
 		[owned, add('one skipped')],
 		[owned, () => ({ stderr: 'SKIPPED one' })],
+		[owned, ({ stdout }) => ({ stdout: `${stdout}SKIP`, stderr: '' })],
 		[owned, drop(REAPED)],
 		[owned, add(REAPED)],
 		[owned, ({ stdout }) => ({ stdout: stdout.replace('adopted', 'other') })],

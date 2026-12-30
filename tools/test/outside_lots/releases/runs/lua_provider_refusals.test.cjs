@@ -16,7 +16,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { linked, program } = require('../../support/native_run_world.cjs');
+const { linked, program, repo } = require('../../support/native_run_world.cjs');
 const {
 	BOUND,
 	COMMIT,
@@ -296,4 +296,36 @@ linux('a clone that ended badly leaves nothing to the next one', async () => {
 		}
 	});
 	assert.deepEqual([seen, said.length], [[false, false, false], 2]);
+});
+
+/** Puts a folder where a file is read. */
+const folderAt = (file) => {
+	fs.rmSync(file);
+	fs.mkdirSync(file);
+};
+
+linux('a folder in place of a file is refused as anything that is no file', async () => {
+	const recipe = ({ args }) => folderAt(path.join(args[1], 'meson.build'));
+	await refuses({ changes: { 'ls-files': (phase) => void recipe(phase) } }, 'ls-files');
+	const log = (_phase, { directory }) =>
+		folderAt(path.join(directory, 'build/meson-logs/testlog.json'));
+	await refuses({ changes: { test: (...given) => void log(...given) } }, 'feature');
+	const options = {};
+	const before = ({ work }) => {
+		options.sourceRoot = path.join(work, 'sources');
+		const witness = repo('{tools.test}/fixtures/lua54-provider-entry.c');
+		fs.mkdirSync(path.join(options.sourceRoot, witness), { recursive: true });
+	};
+	await refuses({ options, before });
+});
+
+test('a test of another project is none of the tests asked for', () => {
+	const rows = (between) =>
+		provider.TEST_NAMES.map((name) => ({
+			name: `cffi-lua${between}${name}`,
+			result: 'OK',
+			returncode: 0
+		}));
+	assert.equal(provider.vendorReceipt(rows(':'), true).passed, 23);
+	assert.throws(() => provider.vendorReceipt(rows(' '), true), /vendor test name/);
 });

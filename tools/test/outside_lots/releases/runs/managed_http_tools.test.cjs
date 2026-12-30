@@ -185,6 +185,22 @@ linux('a tool that is not the admitted file is not named', () => {
 	});
 });
 
+linux('a file is no folder of tools, nor one of libraries, even asked for nothing', () => {
+	withTools((world) => {
+		fs.rmSync(world.root, { recursive: true });
+		fs.writeFileSync(world.root, '', { mode: 0o700 });
+		assert.throws(world.admit, REFUSED);
+	});
+	withTools((world) => {
+		const libraries = world.at('legacy-libraries');
+		fs.rmSync(libraries, { recursive: true });
+		fs.writeFileSync(libraries, '');
+		world.pins.legacy.libraries = [];
+		world.write();
+		assert.throws(world.admit, REFUSED);
+	});
+});
+
 linux('a file or a folder that changes while it is read is refused', () => {
 	const { lstatSync } = fs;
 	const changed = (place, change, time) =>
@@ -325,6 +341,7 @@ test('the counts are the ones of this commit and of this client', () => {
 		[good, undefined, native],
 		[counts(native, `${HEAD}a`), `${HEAD}a`, native],
 		[good, `x${HEAD}`, native],
+		[good, Object.create(null), native],
 		[good, HEAD, 'x'],
 		[good, HEAD, [native]]
 	])

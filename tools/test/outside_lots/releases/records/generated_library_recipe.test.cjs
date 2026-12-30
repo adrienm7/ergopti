@@ -128,6 +128,12 @@ test('the library is copied, built and checked in that order', () => {
 	refuses(last(generate), 'the library after the check');
 	refuses(last(relay), 'the relay after the check');
 	refuses(last(copy), 'the copy after the library');
+	// The copy may be the very first line that is no comment.
+	const first = `${copy}\n${driver.replace(`${copy}\n`, '')}`;
+	assert.deepEqual(
+		[...classifyGeneratedNativeArtifacts({ ...sources, [DRIVER]: first })],
+		[OUTPUT, RELAY_OUTPUT]
+	);
 	assert.ok(driver.includes(check));
 });
 

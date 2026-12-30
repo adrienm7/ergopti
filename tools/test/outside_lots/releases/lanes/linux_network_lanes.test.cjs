@@ -316,3 +316,27 @@ linux('the count of the network runtime is read from its one line', () =>
 			assert.deepEqual(command(...words), [1, '', `${refusal.message}\n`]);
 	})
 );
+
+test('what the portable lane says reaches the two outputs of the runner', () => {
+	const kept = [];
+	const outputs = [process.stdout, process.stderr];
+	const own = outputs.map((output) => output.write);
+	const run = (stdout, stderr) => {
+		kept.length = 0;
+		outputs.forEach((output, index) => {
+			output.write = (text) => kept.push([index, text]);
+		});
+		try {
+			lane('run-linux-portable-network-native.cjs', () => ({ status: 0, stdout, stderr }));
+		} finally {
+			outputs.forEach((output, index) => (output.write = own[index]));
+		}
+		return [...kept];
+	};
+	assert.deepEqual(run('told', 'why'), [
+		[0, 'told'],
+		[1, 'why']
+	]);
+	assert.deepEqual(run('', ''), []);
+	assert.deepEqual(run(undefined, undefined), []);
+});
