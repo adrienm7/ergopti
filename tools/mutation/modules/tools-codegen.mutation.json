@@ -11,6 +11,7 @@
 				"{tools}/migrate/*.cjs",
 				"{tools}/layout-source.cjs",
 				"{tools}/kbd-dll.cjs",
+				"!{tools.codegen}/touch-keyboard/**",
 				"!**/_generated/**"
 			]
 		}
