@@ -113,22 +113,22 @@ test('the hour used the most, the first of two alike', () => {
 
 test('the productive share, once an application is marked', () => {
 	const { ask, told, context, spaced } = screen();
-	const split = { positive_ms: HOUR, neutral_ms: HOUR, negative_ms: 2 * HOUR };
+	const split = { positive_ms: 3 * HOUR, neutral_ms: HOUR / 2, negative_ms: HOUR / 2 };
 	const apps = { Mail: time(HOUR), Web: time(HOUR) };
 	context.getAppCategory = (name) => ({ type: 'Work', score: name === 'Mail' ? 1 : 0 });
 	assert.deepEqual(told('focus', { prod_split: split }, apps), {
-		title: `${A}focus|25 %`,
-		figure: '1 h 00',
+		title: `${A}focus|75 %`,
+		figure: '3 h 00',
 		unit: `${A}focus_unit`,
 		points: [
-			[`${U}productive`, HOUR],
-			[`${U}neutral`, HOUR],
-			[`${U}distracting`, 2 * HOUR]
+			[`${U}productive`, 3 * HOUR],
+			[`${U}neutral`, HOUR / 2],
+			[`${U}distracting`, HOUR / 2]
 		],
 		chart: { label: `${U}chart_prod_vs_dist`, head: [`${U}col_category`, `${U}col_duration`] }
 	});
 	const { format, share } = ask('focus', { prod_split: split }, apps).writes;
-	assert.deepEqual([spaced(format(HOUR)), spaced(share(0.25))], ['1 h 00', '25 %']);
+	assert.deepEqual([spaced(format(HOUR)), spaced(share(0.75))], ['1 h 00', '75 %']);
 	const one = (part) => told('focus', { prod_split: { ...split, ...part } }, apps).points.length;
 	assert.equal(
 		one({ positive_ms: 0, neutral_ms: 0, negative_ms: 1 }),

@@ -101,9 +101,16 @@ test('Caps Lock shifts a letter on both of its levels, and nothing else', () => 
 
 test('an undeclared dead key is refused as soon as it is reached', () => {
 	const undeclared = (state) => new RegExp(`tiny names the undeclared dead key ${state}`);
-	assert.throws(() => typed(['KeyC', { shift: true }]), undeclared('lost'));
-	assert.throws(() => typed(ACUTE, ['KeyC']), undeclared('gone'));
-	assert.throws(() => typed(GRAVE, ['KeyC', { shift: true }]), undeclared('lost'));
+	/** The last of some presses, the dead keys before it already typed. */
+	const last = (...presses) => {
+		const typist = Typing.create(LAYOUT);
+		const final = presses.pop();
+		for (const [code, held] of presses) typist.press(code, held);
+		return () => typist.press(...final);
+	};
+	assert.throws(last(['KeyC', { shift: true }]), undeclared('lost'));
+	assert.throws(last(ACUTE, ['KeyC']), undeclared('gone'));
+	assert.throws(last(GRAVE, ['KeyC', { shift: true }]), undeclared('lost'));
 });
 
 test('a key shows what it types on a level, a dead key its own character', () => {
