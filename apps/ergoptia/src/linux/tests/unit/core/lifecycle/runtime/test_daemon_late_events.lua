@@ -1,4 +1,4 @@
---- tests/unit/core/lifecycle/daemon/test_daemon_late_events.lua
+--- tests/unit/core/lifecycle/runtime/test_daemon_late_events.lua
 
 --- ==============================================================================
 --- MODULE: What Reaches The Running Daemon Late Or Fails There

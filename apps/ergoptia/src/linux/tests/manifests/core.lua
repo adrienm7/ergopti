@@ -98,7 +98,7 @@ return {
 	"tests.unit.core.lifecycle.daemon.test_daemon_tray",
 	"tests.unit.core.lifecycle.daemon.test_daemon_typing",
 	"tests.unit.core.lifecycle.daemon.test_daemon_undo",
-	"tests.unit.core.lifecycle.daemon.test_daemon_late_events",
+	"tests.unit.core.lifecycle.runtime.test_daemon_late_events",
 	"tests.unit.core.lifecycle.daemon.test_daemon_magic_key_space",
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_native",
 	"tests.unit.core.lifecycle.driver_control.test_driver_control_session",
