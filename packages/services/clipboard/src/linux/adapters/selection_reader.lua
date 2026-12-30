@@ -32,7 +32,7 @@ local ARGUMENTS = {
 		picture = { "--no-newline", "--type", M.PICTURE },
 	},
 	["xclip"] = {
-		types = { "-selection", "clipboard", "-t", "TARGETS", "-o" },
+		types = { "-selection", "clipboard", "-t", "TARGETS", "-o" }, -- system-api: xclip's arguments
 		text = { "-selection", "clipboard", "-o" },
 		picture = { "-selection", "clipboard", "-t", M.PICTURE, "-o" },
 	},

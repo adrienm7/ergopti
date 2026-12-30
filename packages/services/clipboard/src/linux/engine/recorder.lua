@@ -25,6 +25,7 @@ local M = {}
 local Logger = require("core.logger.engine.shim")
 local OwnUse = require("clipboard.adapters.own_use")
 local Reader = require("clipboard.adapters.selection_reader")
+local Settings = require("clipboard.engine.settings")
 local Timings = require("core.timing.engine.timings")
 local Utf8 = require("core.lifecycle.engine.compat.utf8")
 
@@ -33,8 +34,6 @@ local LOG = "clipboard.recorder"
 -- An application may announce one copy as several changes, and the driver's own
 -- use ends within this time.
 local SETTLE_SEC = Timings.sec("adapters", "clipboard_history_settle_ms")
--- The most bytes one character takes in UTF-8.
-local LONGEST_CHARACTER = 4
 -- The heaviest picture read when the user set no limit.
 local HEAVIEST_PICTURE_BYTES = Timings.count("limits", "clipboard_picture_bytes")
 
@@ -89,7 +88,7 @@ function Recorder:read(done)
 		if picture then
 			reader.picture(settings.pictureSize > 0 and settings.pictureSize or HEAVIEST_PICTURE_BYTES, content)
 		else
-			reader.text(settings.longest * LONGEST_CHARACTER, content)
+			reader.text(Settings.text_bytes(settings.longest), content)
 		end
 	end)
 end
@@ -160,12 +159,12 @@ function Recorder:judge()
 	self.reading = true
 	-- It may have left the front since, or come to it: either is enough.
 	local place, now = self.place, self.ports.place()
-	if place.secure or now.secure then return self:refuse("a password manager is in front") end
+	if place.secure or now.secure then return self:refuse("password_manager") end
 	local generation = OwnUse.generation()
 	self.ports.locked(function(locked)
 		if self.stopped then return end
 		place.locked = locked
-		if not self.ports.service.history:takes(place) then return self:refuse("nothing is kept from there") end
+		if not self.ports.service.history:takes(place) then return self:refuse("place_refused") end
 		self:read(function(content, picture)
 			if generation ~= OwnUse.generation() then
 				-- The driver used the clipboard meanwhile: what was read may be its own.

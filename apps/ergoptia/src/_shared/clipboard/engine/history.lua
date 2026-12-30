@@ -24,10 +24,6 @@ local TextUtils = require("core.text.engine.utils_core")
 
 local MS_IN_A_MINUTE = 60000
 local DAY_MS = 86400000
--- What a setting says instead of a number.
-local NOTHING, LIKE_OTHERS, NEVER, NO_LIMIT = -1, -1, 0, 0
--- No code with the spaces around it is longer.
-local CODE_LONGEST = 64
 
 -- The white space of Unicode past ASCII, in UTF-8.
 local SPACES = { ["\194\133"] = true, ["\194\160"] = true, ["\225\154\128"] = true, ["\226\128\168"] = true,
@@ -95,6 +91,7 @@ end
 function M.new(opts)
 	if type(opts) ~= "table" or type(opts.rules) ~= "table" then error("The clipboard history needs its rules.", 2) end
 	local self = setmetatable({ clips = {}, settings = M.usual_settings(opts.rules), codes = {}, last_id = 0,
+		meaning = opts.rules.meaning, code_longest = opts.rules.codeLongest,
 		on_change = opts.on_change or function() end }, History)
 	self.codes[1] = Pattern.compile(opts.rules.kinds.code.pattern)
 	for _, part in ipairs(opts.rules.parts) do
@@ -129,7 +126,7 @@ end
 function History:is_code(clip)
 	if clip.code == nil then
 		clip.code = false
-		if clip.picture == nil and TextUtils.utf8_len(clip.text) < CODE_LONGEST then
+		if clip.picture == nil and TextUtils.utf8_len(clip.text) < self.code_longest then
 			local text = M.trim(clip.text)
 			for _, whole in ipairs(self.codes) do
 				if whole(text) then clip.code = true end
@@ -143,14 +140,14 @@ end
 --- @param clip table
 --- @return number at In milliseconds.
 function History:end_of(clip)
-	local settings = self.settings
-	local function after(minutes) return minutes == NEVER and -math.huge or clip.at + minutes * MS_IN_A_MINUTE end
-	if settings.days == NOTHING then return -math.huge end
+	local settings, meaning = self.settings, self.meaning
+	local function after(minutes) return minutes == meaning.never and -math.huge or clip.at + minutes * MS_IN_A_MINUTE end
+	if settings.days == meaning.nothing then return -math.huge end
 	if clip.pinned then return math.huge end
-	if clip.sensitive and settings.sensitiveMinutes ~= LIKE_OTHERS then return after(settings.sensitiveMinutes) end
+	if clip.sensitive and settings.sensitiveMinutes ~= meaning.likeOthers then return after(settings.sensitiveMinutes) end
 	local ends = settings.days > 0 and clip.at + settings.days * DAY_MS or math.huge
 	if clip.picture and settings.pictureDays > 0 then ends = math.min(ends, clip.at + settings.pictureDays * DAY_MS) end
-	if settings.codeMinutes ~= LIKE_OTHERS and self:is_code(clip) then ends = math.min(ends, after(settings.codeMinutes)) end
+	if settings.codeMinutes ~= meaning.likeOthers and self:is_code(clip) then ends = math.min(ends, after(settings.codeMinutes)) end
 	return ends
 end
 
@@ -185,17 +182,17 @@ end
 --- Forgets the oldest copies once there are too many or they weigh too much.
 --- @return table removed
 function History:bound()
-	local settings = self.settings
+	local settings, unlimited = self.settings, self.meaning.unlimited
 	local count, letters, pictures, bytes = 0, 0, 0, 0
 	return self:take(function(clip)
 		if clip.pinned then return false end
 		count, letters = count + 1, letters + TextUtils.utf8_len(clip.text)
 		if clip.picture then
 			pictures, bytes = pictures + 1, bytes + clip.picture.bytes
-			if settings.pictureCount ~= NO_LIMIT and pictures > settings.pictureCount then return true end
-			if settings.pictureTotal ~= NO_LIMIT and bytes > settings.pictureTotal then return true end
+			if settings.pictureCount ~= unlimited and pictures > settings.pictureCount then return true end
+			if settings.pictureTotal ~= unlimited and bytes > settings.pictureTotal then return true end
 		end
-		return (settings.most ~= NO_LIMIT and count > settings.most) or letters > settings.heaviest
+		return (settings.most ~= unlimited and count > settings.most) or letters > settings.heaviest
 	end)
 end
 
@@ -229,10 +226,10 @@ end
 --- @return boolean sensitive
 function History:takes(place)
 	local settings = self.settings
-	if place.locked or settings.days == NOTHING then return false, false end
+	if place.locked or settings.days == self.meaning.nothing then return false, false end
 	if place.private and not settings.private then return false, false end
 	local sensitive = (place.sensitive or place.password or place.private) == true
-	return not sensitive or settings.sensitiveMinutes ~= NEVER, sensitive
+	return not sensitive or settings.sensitiveMinutes ~= self.meaning.never, sensitive
 end
 
 --- Puts a new copy first, in the place of the same one when there was one.
@@ -282,7 +279,7 @@ function History:copy_picture(picture, place, at)
 	local settings = self.settings
 	local taken, sensitive = self:takes(place)
 	if not taken or not settings.pictures then return nil end
-	if settings.pictureSize ~= NO_LIMIT and picture.bytes > settings.pictureSize then return nil end
+	if settings.pictureSize ~= self.meaning.unlimited and picture.bytes > settings.pictureSize then return nil end
 	local clip = self:begin(place, at, sensitive)
 	clip.picture = { mime = picture.mime, bytes = picture.bytes, digest = picture.digest }
 	return self:put(clip, function(before)

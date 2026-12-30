@@ -44,7 +44,7 @@ local LOG = "clipboard.history"
 local PLATFORM = "linux"
 local LOCK_TIMEOUT_MS = Timings.ms("adapters", "clipboard_history_lock_timeout_ms")
 -- The user's session on the seat, then what logind says of its lock.
-local LOCK_COMMAND = '@{loginctl} show-session "$(@{loginctl} show-user USER -p Display --value)" -p LockedHint --value'
+local LOCK_COMMAND = '@{loginctl} show-session "$(@{loginctl} show-user USER -p Display --value)" -p LockedHint --value' -- system-api: logind's command line
 
 -- What runs: { service, files, rules, foreground, recorder?, refusal?, away, clean, applied,
 -- app_named, app_missed, on_notice, noticed }.

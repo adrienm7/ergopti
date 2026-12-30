@@ -21,7 +21,7 @@
 local M = {}
 
 -- The functions of hs.pasteboard that change the clipboard.
-local WRITERS = { "clearContents", "setContents", "writeAllData", "writeArchiverDataForUTI", "writeDataForUTI",
+local WRITERS = { "clearContents", "setContents", "writeAllData", "writeArchiverDataForUTI", "writeDataForUTI", -- system-api: hs.pasteboard
 	"writeObjects", "writePListForUTI" }
 
 -- Writer name -> { native, watched } while installed.

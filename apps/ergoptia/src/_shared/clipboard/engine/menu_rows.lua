@@ -18,6 +18,7 @@ local M = {}
 local COMMAND = require("settings.engine.keys").COMMAND
 local ConfigKeys = require("settings.engine.keys")
 local Manifest = require("menu.engine.manifest_reader")
+local Ports = require("clipboard.engine.ports")
 local Tables = require("core.text.engine.table_util")
 
 local SWITCHES = { ConfigKeys.KEY.CLIPBOARD_HISTORY_ENABLED, ConfigKeys.KEY.CLIPBOARD_PRIVATE_WINDOWS,
@@ -37,8 +38,6 @@ M.WIRING = {
 	{ id = COMMAND.CLIPBOARD_PICTURES_MEGABYTES, setting = ConfigKeys.KEY.CLIPBOARD_PICTURES_MEGABYTES },
 }
 
-local PORTS = { "get", "commit", "translate" }
-
 --- Completes a menu context with the rows of the clipboard history.
 --- @param ctx table The driver's menu context, left as it is.
 --- @param ports table { get(key) -> value, commit(key, value) -> saved,
@@ -46,9 +45,7 @@ local PORTS = { "get", "commit", "translate" }
 ---   user turned, commands = what the driver does itself, by command }
 --- @return table ctx What the manifest's renderer reads.
 function M.build(ctx, ports)
-	for _, name in ipairs(PORTS) do
-		if type(ports[name]) ~= "function" then error("The clipboard history menu needs « " .. name .. " ».", 2) end
-	end
+	Ports.check("menu", ports)
 	local built = Tables.shallow_copy(ctx)
 	built.commands, built.state_getters, built.feature_rows = Tables.shallow_copy(ctx.commands or {}), Tables.shallow_copy(ctx.state_getters or {}), {}
 	for id, run in pairs(ports.commands) do built.commands[id] = run end

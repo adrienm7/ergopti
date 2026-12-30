@@ -21,16 +21,10 @@
 
 global CLIPBOARD_HISTORY_DAY_MS := 24 * 60 * 60 * 1000
 global CLIPBOARD_HISTORY_MINUTE_MS := CLIPBOARD_HISTORY_DAY_MS // (24 * 60)
-global CLIPBOARD_HISTORY_MEGABYTE := 1048576
-; What a setting says instead of a number.
-global CLIPBOARD_HISTORY_NOTHING := -1
-global CLIPBOARD_HISTORY_LIKE_OTHERS := -1
-global CLIPBOARD_HISTORY_NEVER := 0
-global CLIPBOARD_HISTORY_UNBOUNDED := 0
-; No code with the spaces around it is longer.
-global CLIPBOARD_HISTORY_CODE_LONGEST := 64
 ; The end of a copy that stays; its opposite is one already past.
-global CLIPBOARD_HISTORY_FOREVER := 0x7FFFFFFFFFFFFFFF
+global CLIPBOARD_HISTORY_FOREVER := 0x7FFFFFFFFFFFFFFF ; system-api: the largest integer of AutoHotkey
+; What AutoHotkey, whose texts are UTF-16, holds in two units.
+global CLIPBOARD_HISTORY_PAIRS := "[\x{10000}-\x{10FFFF}]"
 
 
 
@@ -67,9 +61,10 @@ ClipboardHistory_Trim(Text) => Trim(Text, _ClipboardHistory_Spaces())
  * @returns {Integer}
  */
 ClipboardHistory_Length(Text) {
-	if !RegExMatch(Text, "[\x{10000}-\x{10FFFF}]")
+	global CLIPBOARD_HISTORY_PAIRS
+	if !RegExMatch(Text, CLIPBOARD_HISTORY_PAIRS)
 		return StrLen(Text)
-	RegExReplace(Text, "[\x{10000}-\x{10FFFF}]", , &Pairs)
+	RegExReplace(Text, CLIPBOARD_HISTORY_PAIRS, , &Pairs)
 	return StrLen(Text) - Pairs
 }
 
@@ -80,9 +75,10 @@ ClipboardHistory_Length(Text) {
  * @returns {String}
  */
 ClipboardHistory_Head(Text, Count) {
+	global CLIPBOARD_HISTORY_PAIRS
 	if StrLen(Text) <= Count
 		return Text
-	if !RegExMatch(SubStr(Text, 1, Count * 2), "[\x{10000}-\x{10FFFF}]")
+	if !RegExMatch(SubStr(Text, 1, Count * 2), CLIPBOARD_HISTORY_PAIRS)
 		return SubStr(Text, 1, Count)
 	Units := 0
 	loop Count {
@@ -102,7 +98,7 @@ ClipboardHistory_Head(Text, Count) {
 ClipboardHistory_WholePattern(Pattern) {
 	if !(Pattern is String) || Pattern == ""
 		throw ValueError("A clipboard pattern needs a text.")
-	Needle := "\A(?:" . RegExReplace(Pattern, "\\u([0-9A-Fa-f]{4})", "\x{$1}") . ")\z"
+	Needle := "\A(?:" . RegExReplace(Pattern, "\\u([0-9A-Fa-f]{4})", "\x{$1}") . ")\z" ; system-api: PCRE's spelling
 	; A pattern PCRE refuses throws here, not at the first copy.
 	RegExMatch("", Needle)
 	return (Text) => RegExMatch(Text, Needle) > 0
@@ -148,7 +144,7 @@ ClipboardHistory_UsualSettings(Rules) {
  * @returns {Map} { enabled: Boolean, settings: Map, clean: Boolean }.
  */
 ClipboardHistory_ReadSettings(ReadFn) {
-	global CLIPBOARD_HISTORY_MEGABYTE
+	Megabyte := TimingsGet("adapters", "clipboard_history_megabyte")
 	Settings := Map()
 	for Row in [["days", ConfigKey.CLIPBOARD_DAYS, 1], ["most", ConfigKey.CLIPBOARD_MOST, 1],
 			["longest", ConfigKey.CLIPBOARD_LONGEST, 1], ["heaviest", ConfigKey.CLIPBOARD_HEAVIEST, 1],
@@ -158,8 +154,8 @@ ClipboardHistory_ReadSettings(ReadFn) {
 			["pictures", ConfigKey.CLIPBOARD_PICTURES_ENABLED, 1],
 			["pictureCount", ConfigKey.CLIPBOARD_PICTURES_MOST, 1],
 			["pictureDays", ConfigKey.CLIPBOARD_PICTURES_DAYS, 1],
-			["pictureSize", ConfigKey.CLIPBOARD_PICTURE_MEGABYTES, CLIPBOARD_HISTORY_MEGABYTE],
-			["pictureTotal", ConfigKey.CLIPBOARD_PICTURES_MEGABYTES, CLIPBOARD_HISTORY_MEGABYTE]] {
+			["pictureSize", ConfigKey.CLIPBOARD_PICTURE_MEGABYTES, Megabyte],
+			["pictureTotal", ConfigKey.CLIPBOARD_PICTURES_MEGABYTES, Megabyte]] {
 		Value := ReadFn.Call(Row[2])
 		if !(Value is Number)
 			throw TypeError("The clipboard setting " . Row[2] . " is not a number.")
@@ -170,7 +166,12 @@ ClipboardHistory_ReadSettings(ReadFn) {
 }
 
 ; A whole number with its thousands apart, as the menu's choices write it.
-_ClipboardHistory_Grouped(Value) => RegExReplace(String(Value), "\d(?=(?:\d{3})+$)", "$0" . Chr(0x202F))
+_ClipboardHistory_Grouped(Value) {
+	Text := String(Value), Grouped := SubStr(Text, -3), Text := SubStr(Text, 1, -3)
+	while Text != ""
+		Grouped := SubStr(Text, -3) . Chr(0x202F) . Grouped, Text := SubStr(Text, 1, -3)
+	return Grouped
+}
 
 /**
  * The line of the menu that says what the history holds.
@@ -180,10 +181,10 @@ _ClipboardHistory_Grouped(Value) => RegExReplace(String(Value), "\d(?=(?:\d{3})+
  * @returns {String}
  */
 ClipboardHistory_UsageText(Usage, Text) {
-	global CLIPBOARD_HISTORY_MEGABYTE
+	Megabyte := TimingsGet("adapters", "clipboard_history_megabyte")
 	Text := StrReplace(Text, "{1}", _ClipboardHistory_Grouped(Usage["count"]))
 	Text := StrReplace(Text, "{2}", _ClipboardHistory_Grouped(Usage["letters"]))
-	return StrReplace(Text, "{3}", _ClipboardHistory_Grouped(Ceil(Usage["bytes"] / CLIPBOARD_HISTORY_MEGABYTE)))
+	return StrReplace(Text, "{3}", _ClipboardHistory_Grouped(Ceil(Usage["bytes"] / Megabyte)))
 }
 
 
@@ -212,6 +213,7 @@ class ClipboardHistory {
 			throw TypeError("The clipboard history needs its rules.")
 		this.Clips := []
 		this.LastId := 0
+		this.Meaning := Rules["meaning"], this.CodeLongest := Rules["codeLongest"]
 		this.Settings := ClipboardHistory_UsualSettings(Rules)
 		this.ChangeFn := HasMethod(ChangeFn, "Call") ? ChangeFn : (*) => 0
 		this.Codes := [ClipboardHistory_WholePattern(Rules["kinds"]["code"]["pattern"])]
@@ -242,11 +244,10 @@ class ClipboardHistory {
 	 * @returns {Boolean}
 	 */
 	IsCode(Clip) {
-		global CLIPBOARD_HISTORY_CODE_LONGEST
 		if Clip.HasOwnProp("code")
 			return Clip.code
 		Clip.code := false
-		if !Clip.picture && Clip.length < CLIPBOARD_HISTORY_CODE_LONGEST {
+		if !Clip.picture && Clip.length < this.CodeLongest {
 			Text := ClipboardHistory_Trim(Clip.text)
 			for Whole in this.Codes {
 				if Whole.Call(Text)
@@ -262,27 +263,26 @@ class ClipboardHistory {
 	 * @returns {Integer} In milliseconds, CLIPBOARD_HISTORY_FOREVER for one that stays.
 	 */
 	EndOf(Clip) {
-		global CLIPBOARD_HISTORY_NOTHING, CLIPBOARD_HISTORY_LIKE_OTHERS, CLIPBOARD_HISTORY_UNBOUNDED
 		global CLIPBOARD_HISTORY_FOREVER, CLIPBOARD_HISTORY_DAY_MS
 		Settings := this.Settings
-		if Settings["days"] == CLIPBOARD_HISTORY_NOTHING
+		if Settings["days"] == this.Meaning["nothing"]
 			return -CLIPBOARD_HISTORY_FOREVER
 		if Clip.pinned
 			return CLIPBOARD_HISTORY_FOREVER
-		if Clip.sensitive && Settings["sensitiveMinutes"] != CLIPBOARD_HISTORY_LIKE_OTHERS
+		if Clip.sensitive && Settings["sensitiveMinutes"] != this.Meaning["likeOthers"]
 			return this._After(Clip, Settings["sensitiveMinutes"])
-		Ends := Settings["days"] == CLIPBOARD_HISTORY_UNBOUNDED ? CLIPBOARD_HISTORY_FOREVER
+		Ends := Settings["days"] == this.Meaning["unlimited"] ? CLIPBOARD_HISTORY_FOREVER
 			: Clip.at + Settings["days"] * CLIPBOARD_HISTORY_DAY_MS
 		if Clip.picture && Settings["pictureDays"] > 0
 			Ends := Min(Ends, Clip.at + Settings["pictureDays"] * CLIPBOARD_HISTORY_DAY_MS)
-		if Settings["codeMinutes"] != CLIPBOARD_HISTORY_LIKE_OTHERS && this.IsCode(Clip)
+		if Settings["codeMinutes"] != this.Meaning["likeOthers"] && this.IsCode(Clip)
 			Ends := Min(Ends, this._After(Clip, Settings["codeMinutes"]))
 		return Ends
 	}
 
 	_After(Clip, Minutes) {
-		global CLIPBOARD_HISTORY_NEVER, CLIPBOARD_HISTORY_FOREVER, CLIPBOARD_HISTORY_MINUTE_MS
-		return Minutes == CLIPBOARD_HISTORY_NEVER ? -CLIPBOARD_HISTORY_FOREVER
+		global CLIPBOARD_HISTORY_FOREVER, CLIPBOARD_HISTORY_MINUTE_MS
+		return Minutes == this.Meaning["never"] ? -CLIPBOARD_HISTORY_FOREVER
 			: Clip.at + Minutes * CLIPBOARD_HISTORY_MINUTE_MS
 	}
 
@@ -326,8 +326,7 @@ class ClipboardHistory {
 	 * @returns {Array} The removed ones.
 	 */
 	Bound() {
-		global CLIPBOARD_HISTORY_UNBOUNDED
-		Settings := this.Settings, NoLimit := CLIPBOARD_HISTORY_UNBOUNDED
+		Settings := this.Settings, NoLimit := this.Meaning["unlimited"]
 		Count := 0, Letters := 0, Pictures := 0, Bytes := 0
 		TooMany(Clip) {
 			if Clip.pinned
@@ -366,14 +365,13 @@ class ClipboardHistory {
 	 * @returns {Boolean}
 	 */
 	Takes(Place, &Sensitive := false) {
-		global CLIPBOARD_HISTORY_NOTHING, CLIPBOARD_HISTORY_NEVER
 		Sensitive := false
-		if Place.Get("locked", false) || this.Settings["days"] == CLIPBOARD_HISTORY_NOTHING
+		if Place.Get("locked", false) || this.Settings["days"] == this.Meaning["nothing"]
 			return false
 		if Place.Get("private", false) && !this.Settings["private"]
 			return false
 		Sensitive := (Place.Get("sensitive", false) || Place.Get("password", false) || Place.Get("private", false)) ? true : false
-		return !Sensitive || this.Settings["sensitiveMinutes"] != CLIPBOARD_HISTORY_NEVER
+		return !Sensitive || this.Settings["sensitiveMinutes"] != this.Meaning["never"]
 	}
 
 	; A new copy, with where it was made. Its id is larger than any the disk
@@ -436,11 +434,10 @@ class ClipboardHistory {
 	 * @returns {Object|Integer} The copy, 0 when it is not kept.
 	 */
 	CopyPicture(Picture, Place, At) {
-		global CLIPBOARD_HISTORY_UNBOUNDED
 		Settings := this.Settings
 		if !this.Takes(Place, &Sensitive) || !Settings["pictures"]
 			return 0
-		if Settings["pictureSize"] != CLIPBOARD_HISTORY_UNBOUNDED && Picture.bytes > Settings["pictureSize"]
+		if Settings["pictureSize"] != this.Meaning["unlimited"] && Picture.bytes > Settings["pictureSize"]
 			return 0
 		return this._Put(this._Begin(Place, At, Sensitive, "",
 			{ mime: Picture.mime, bytes: Picture.bytes, digest: Picture.digest }))

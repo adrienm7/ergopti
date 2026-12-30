@@ -23,13 +23,11 @@ global CLIPBOARD_WIC_IID_FACTORY := "{ec5ec8a9-c395-4314-9c77-54d7a935ff70}"
 global CLIPBOARD_WIC_PNG := "{1b7cfaf4-713f-473c-bbcd-6137425faeaf}"
 global CLIPBOARD_WIC_BGR24 := "{6fddc324-4e03-4bfe-b185-3d77768dc90c}"
 ; WICBitmapTransformFlipVertical, WICBitmapEncoderNoCache.
-global CLIPBOARD_WIC_FLIP_VERTICAL := 0x10
-global CLIPBOARD_WIC_NO_CACHE := 2
-; The pixels encoded in one turn.
-global CLIPBOARD_CODEC_BAND_PIXELS := 500000
+global CLIPBOARD_WIC_FLIP_VERTICAL := 0x10 ; system-api: WIC
+global CLIPBOARD_WIC_NO_CACHE := 2 ; system-api: WIC
 ; The sizes of BITMAPFILEHEADER and BITMAPINFOHEADER.
-global CLIPBOARD_BMP_FILE_HEADER := 14
-global CLIPBOARD_BMP_INFO_HEADER := 40
+global CLIPBOARD_BMP_FILE_HEADER := 14 ; system-api: GDI
+global CLIPBOARD_BMP_INFO_HEADER := 40 ; system-api: GDI
 
 
 
@@ -149,9 +147,9 @@ class ClipboardPngEncoder {
 	 * @returns {Buffer|Integer} The PNG once it is whole, 0 before.
 	 */
 	Next() {
-		global CLIPBOARD_CODEC_BAND_PIXELS
+		Pixels := TimingsGet("adapters", "clipboard_history_band_pixels")
 		Stride := (this.Width * 3 + 3) & ~3
-		Lines := Min(Max(1, CLIPBOARD_CODEC_BAND_PIXELS // this.Width), this.Height - this.Line)
+		Lines := Min(Max(1, Pixels // this.Width), this.Height - this.Line)
 		; IWICBitmapSource::CopyPixels, IWICBitmapFrameEncode::WritePixels.
 		Band := Buffer(Stride * Lines), Rect := Buffer(16)
 		NumPut("Int", 0, "Int", this.Line, "Int", this.Width, "Int", Lines, Rect)

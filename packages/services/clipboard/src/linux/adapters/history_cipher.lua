@@ -71,8 +71,8 @@ end
 --- @return table cipher { seal(text) -> line, open(line) -> text|nil,
 ---   sealing(id, bytes) and opening(id, sealed) -> see below }
 function M.new(key)
-	local key_hex = Codec.to_hex(Codec.hmac_sha256(key, "ergopti clipboard history encryption", sha256))
-	local proof_key = Codec.hmac_sha256(key, "ergopti clipboard history proof", sha256)
+	local key_hex = Codec.to_hex(Codec.hmac_sha256(key, VaultData.clipboard.encryption_context, sha256))
+	local proof_key = Codec.hmac_sha256(key, VaultData.clipboard.proof_context, sha256)
 	local function proof(bytes) return Codec.hmac_sha256(proof_key, bytes, sha256) end
 	local cipher = {}
 

@@ -52,8 +52,8 @@ local _watch = nil
 --- @param ports table
 --- @return string|nil reason Why not.
 local function x11_refusal(ports)
-	if (ports.getenv("DISPLAY") or "") == "" then return "no X11 display" end
-	if not ports.has_command(M.TOOL.X11) then return "xclip is not installed" end
+	if (ports.getenv("DISPLAY") or "") == "" then return "display_missing" end
+	if not ports.has_command(M.TOOL.X11) then return "xclip_missing" end
 	return nil
 end
 
@@ -95,8 +95,8 @@ local function start_x11(watch)
 			end
 			pending = pending:sub(rest)
 		end,
-	}, function() give_up(watch, "the X11 watch ended") end)
-	if type(operation) ~= "table" or operation.started ~= true then return give_up(watch, "the X11 watch could not start") end
+	}, function() give_up(watch, "x11_watch_ended") end)
+	if type(operation) ~= "table" or operation.started ~= true then return give_up(watch, "x11_watch_refused") end
 	watch.operation = operation
 end
 
@@ -118,7 +118,7 @@ local function start_wayland(watch)
 		end,
 		on_end = function()
 			if watch.stopped then return end
-			if watch.began then return give_up(watch, "the Wayland watch ended") end
+			if watch.began then return give_up(watch, "wayland_watch_ended") end
 			-- The same reason as in the header: GNOME, or a compositor like it.
 			start_x11(watch)
 		end,

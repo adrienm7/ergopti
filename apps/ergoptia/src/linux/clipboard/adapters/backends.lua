@@ -47,22 +47,22 @@ local function wayland_backend(shell)
 		write = SystemCommands.path("wl-copy"),
 		-- A file manager publishes a copied selection under this target
 		-- (RFC 2483); the plain read gets its text form, if any.
-		read_uri_list = M.quiet("wl-paste", "--no-newline --type text/uri-list"),
+		read_uri_list = M.quiet("wl-paste", "--no-newline --type text/uri-list"), -- system-api: wl-paste's arguments
 		-- Every MIME type the owner offers, one per line: a borrower
 		-- checks it before replacing formats it could not put back.
 		list_types = M.quiet("wl-paste", "--list-types"),
 		-- wl-paste exits 1 on an empty clipboard and on a failed read
 		-- alike; only its message tells them apart.
 		owned = function()
-			local empty = shell.exec_checked("{ " .. timed("wl-paste", "--list-types 2>&1 >/dev/null; } | ")
-				.. SystemCommands.path("grep") .. " -qx 'Nothing is copied'")
+			local empty = shell.exec_checked("{ " .. timed("wl-paste", "--list-types 2>&1 >/dev/null; } | ") -- system-api: wl-paste's arguments
+				.. SystemCommands.path("grep") .. " -qx 'Nothing is copied'") -- system-api: wl-paste's answer
 			if empty then return false end
 			return nil
 		end,
 		-- Gives an empty clipboard back empty, not as an owned "" entry.
 		clear = function() return shell.exec_checked(timed("wl-copy", "--clear")) == true end,
 		-- One advertised type's exact bytes, for a multi-format snapshot.
-		read_target = function(target) return M.quiet("wl-paste", "--no-newline --type " .. shell.quote(target)) end,
+		read_target = function(target) return M.quiet("wl-paste", "--no-newline --type " .. shell.quote(target)) end, -- system-api: wl-paste's arguments
 		write_picture = function(mime, path)
 			return timed("wl-copy", "--type " .. shell.quote(mime)) .. " < " .. shell.quote(path) .. " >/dev/null 2>&1"
 		end,
@@ -75,18 +75,18 @@ local function xclip_backend(shell)
 	local Selection = require("clipboard.adapters.x11_selection_stamp")
 	return {
 		name  = "xclip",
-		read  = M.quiet("xclip", "-selection clipboard -o"),
-		write = SystemCommands.path("xclip") .. " -selection clipboard -in",
-		read_uri_list = M.quiet("xclip", "-selection clipboard -t text/uri-list -o"),
+		read  = M.quiet("xclip", "-selection clipboard -o"), -- system-api: xclip's arguments
+		write = SystemCommands.path("xclip") .. " -selection clipboard -in", -- system-api: xclip's arguments
+		read_uri_list = M.quiet("xclip", "-selection clipboard -t text/uri-list -o"), -- system-api: xclip's arguments
 		-- The ICCCM TARGETS answer: every target the owner can convert to.
-		list_types = M.quiet("xclip", "-selection clipboard -t TARGETS -o"),
+		list_types = M.quiet("xclip", "-selection clipboard -t TARGETS -o"), -- system-api: xclip's arguments
 		-- xclip exits 1 on an ownerless clipboard and on a failed read alike.
 		owned = function() return (Selection.owned()) end,
 		-- Gives an unowned clipboard back unowned, not as an owned "" entry.
 		clear = function() return Selection.disown() == true end,
-		read_target = function(target) return M.quiet("xclip", "-selection clipboard -t " .. shell.quote(target) .. " -o") end,
+		read_target = function(target) return M.quiet("xclip", "-selection clipboard -t " .. shell.quote(target) .. " -o") end, -- system-api: xclip's arguments
 		write_picture = function(mime, path)
-			return timed("xclip", "-selection clipboard -t " .. shell.quote(mime) .. " -in") .. " < " .. shell.quote(path) .. " >/dev/null 2>&1"
+			return timed("xclip", "-selection clipboard -t " .. shell.quote(mime) .. " -in") .. " < " .. shell.quote(path) .. " >/dev/null 2>&1" -- system-api: xclip's arguments
 		end,
 	}
 end
