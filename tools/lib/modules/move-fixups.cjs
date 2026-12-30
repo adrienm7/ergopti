@@ -160,6 +160,68 @@ function isCurrent(root, dir) {
 	return stamped(root, dir) === fs.readFileSync(path.join(root, dir, 'README.fr.md'), 'utf8');
 }
 
+/** A shorter line is common enough to mean something else where it is quoted. */
+const SHORTEST_QUOTE = 24;
+
+/**
+ * The lines a spelling pass changed, read from its diff without context: it keeps
+ * the line count, so the lines of a hunk answer one to one.
+ * @param {string} diff As `git diff -U0` prints it.
+ * @returns {Map<string, string>} The former text of each line to its new one, trimmed.
+ */
+function respelledLines(diff) {
+	const pairs = new Map();
+	for (const hunk of diff.split(/^@@ .*$/m).slice(1)) {
+		// The header of the next file ends a hunk, and reads like changed lines.
+		const [lines] = hunk.split(/^diff --git /m);
+		const side = (sign) =>
+			lines
+				.split('\n')
+				.filter((line) => line.startsWith(sign))
+				.map((line) => line.slice(1).trim());
+		const [gone, added] = [side('-'), side('+')];
+		if (gone.length !== added.length) continue;
+		gone.forEach((line, at) => {
+			if (line.length >= SHORTEST_QUOTE && line !== added[at]) pairs.set(line, added[at]);
+		});
+	}
+	return pairs;
+}
+
+/** The ways a program writes a line: bare, or in a string of either quote. */
+const WRITINGS = Object.freeze([
+	(line) => line,
+	(line) => JSON.stringify(line).slice(1, -1),
+	(line) => JSON.stringify(line).slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")
+]);
+
+/**
+ * The lines to look for and what replaces each, in every way a check quotes them.
+ * @param {Map<string, string>} pairs As respelledLines gives them.
+ * @returns {Map<string, string>}
+ */
+function quotedLines(pairs) {
+	return new Map(
+		[...pairs].flatMap(([from, to]) => WRITINGS.map((write) => [write(from), write(to)]))
+	);
+}
+
+/**
+ * Follows a respelled line in the checks that quote it word for word.
+ * @param {string} root The checkout.
+ * @param {string[]} files The files that quote one at least.
+ * @param {Map<string, string>} quoted As quotedLines gives them.
+ */
+function followQuotes(root, files, quoted) {
+	for (const file of files) {
+		const text = readAt(root, file);
+		let next = text;
+		for (const [from, to] of quoted)
+			if (next.includes(from)) next = next.replaceAll(from, () => to);
+		if (next !== text) fs.writeFileSync(path.join(root, file), next);
+	}
+}
+
 /**
  * Applies an edit that follows every file of a kind.
  * @param {string} root The checkout.
@@ -338,4 +400,13 @@ function restampTranslations(root, before, target) {
 	}
 }
 
-module.exports = { applyEdits, carryDerivedPins, resealPins, restampTranslations, snapshot };
+module.exports = {
+	applyEdits,
+	carryDerivedPins,
+	followQuotes,
+	quotedLines,
+	resealPins,
+	respelledLines,
+	restampTranslations,
+	snapshot
+};

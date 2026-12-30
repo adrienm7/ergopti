@@ -37,7 +37,8 @@ Everything is data in `tools/maintainer/moves/`:
    `move-to-package.cjs` for a group of kind `package`).
 2. Follows the bare names whose folder the same file says elsewhere: a Python
    import of a sibling, `HERE / "a.py"`, `"$SCRIPT_DIR/a.sh"`, `load('a.cjs')`.
-3. Renews the path banners, the spelling and the format, then applies the listed
+3. Renews the path banners, the spelling and the format. A check that quotes a
+   respelled line word for word follows it. Then applies the listed
    replacements. The run stops and names every one that no longer fits.
 4. Renews the hash pins of every file it changed, chains included, with the byte
    count a roster keeps after a hash, and the prints of the French READMEs. A pin

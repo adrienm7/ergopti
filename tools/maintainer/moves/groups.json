@@ -46,6 +46,7 @@
 			"id": "hotstrings-views",
 			"kind": "package",
 			"folder": "packages/hotstrings-views",
+			"edits": "hotstrings-views.edits.json",
 			"message": "refactor(hotstrings): move the windows and menu rows of each system into the package"
 		},
 		{

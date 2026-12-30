@@ -24,7 +24,10 @@ const { followNames } = require('../lib/modules/anchored-names.cjs');
 const {
 	applyEdits,
 	carryDerivedPins,
+	followQuotes,
+	quotedLines,
 	resealPins,
+	respelledLines,
 	snapshot
 } = require('../lib/modules/move-fixups.cjs');
 const { parseMap } = require('../lib/modules/path-moves.cjs');
@@ -173,6 +176,27 @@ try {
 	applyEdits(root, [{ file: 'none.txt', old: 'a', new: 'b', mayBeGone: true }]);
 	const misfits = ['none.txt', 'text.txt'].map((file) => ({ file, old: 'one', new: '' }));
 	assert.throws(() => applyEdits(root, misfits), /not there\.\n.*found 0/, 'every misfit is named');
+
+	// A check that quotes a respelled line follows it, however it writes the line.
+	const former = `-- the "plaine" row's own caption`;
+	const pairs = respelledLines(
+		`diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -3 +3 @@ f()\n-\t${former}\n+\t${former.replace('plaine', 'plain')}\n` +
+			'diff --git a/y b/y\n--- a/y\n+++ b/y\n@@ -1 +1 @@\n-plaine\n+plain\n@@ -9,2 +9 @@\n-one line that is long enough\n-two\n+one\n'
+	);
+	assert.deepEqual(
+		[...pairs],
+		[[former, former.replace('plaine', 'plain')]],
+		'whole long lines only'
+	);
+	const json = JSON.stringify(`a\n${former}\nb`);
+	const single = `'a\\n${former.replace("'", "\\'")}\\nb'`;
+	fs.writeFileSync(path.join(root, 'quotes.cjs'), `${json}\n${single}\n// a plaine row\n`);
+	followQuotes(root, ['quotes.cjs'], quotedLines(pairs));
+	assert.equal(
+		read('quotes.cjs'),
+		`${json}\n${single}\n`.replaceAll('plaine', 'plain') + '// a plaine row\n',
+		'every writing of the line follows, and nothing else'
+	);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }
@@ -186,6 +210,8 @@ assert.equal(new Set(groups.map(({ id }) => id)).size, groups.length, 'one name 
 for (const group of groups.filter(({ kind }) => kind === 'split')) {
 	const rows = parseMap(fs.readFileSync(path.join(moves, group.map), 'utf8'));
 	assert.ok(rows.length > 0, `${group.map} places something`);
+}
+for (const group of groups.filter(({ edits }) => edits)) {
 	for (const edit of JSON.parse(fs.readFileSync(path.join(moves, group.edits), 'utf8')))
 		assert.ok(
 			edit.files ? edit.pattern : edit.old && edit.old !== edit.new,

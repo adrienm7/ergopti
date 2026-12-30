@@ -23,6 +23,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -31,7 +32,10 @@ const { parseMap, planSplit } = require('../lib/modules/path-moves.cjs');
 const {
 	applyEdits,
 	carryDerivedPins,
+	followQuotes,
+	quotedLines,
 	resealPins,
+	respelledLines,
 	restampTranslations,
 	snapshot
 } = require('../lib/modules/move-fixups.cjs');
@@ -177,8 +181,7 @@ function replay(group, opts, names) {
 	stageAll();
 	node(repoPaths.abs('tools.lint', 'lint-conventions.js'), '--fix-banners');
 	stageAll();
-	node(repoPaths.abs('tools.lint', 'check-american-english.cjs'), '--staged', '--write');
-	stageAll();
+	respell();
 	const format = [repoPaths.abs('tools.lint', 'format.cjs'), '--staged'];
 	node(...format);
 	// The listed edits were read on formatted text, so they fit only that.
@@ -197,6 +200,36 @@ function replay(group, opts, names) {
 	lowerRatchets();
 	stageAll();
 	if (opts.commit) run('git', ['commit', '-q', '-m', group.message]);
+}
+
+/**
+ * Gives the moved lines the American spelling their gate asks of a new file, and
+ * the same spelling to the checks that quote one of those lines.
+ */
+function respell() {
+	const former = git('write-tree').trim();
+	node(repoPaths.abs('tools.lint', 'check-american-english.cjs'), '--staged', '--write');
+	stageAll();
+	const quoted = quotedLines(
+		respelledLines(git('diff', '--cached', '-U0', '--no-renames', former))
+	);
+	if (quoted.size === 0) return;
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-moves-'));
+	try {
+		const lines = path.join(folder, 'lines');
+		fs.writeFileSync(lines, [...quoted.keys()].join('\n'));
+		const found = spawnSync('git', ['grep', '-lzFf', lines, '--', repoPaths.rel('tools')], {
+			cwd: ROOT,
+			encoding: 'utf8',
+			maxBuffer: 1 << 28
+		});
+		// git grep ends with 1 when no file quotes a line.
+		if (found.status > 1) throw new Error(`git grep failed. ${found.stderr}`);
+		followQuotes(ROOT, found.stdout.split('\0').filter(Boolean), quoted);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+	stageAll();
 }
 
 /**
