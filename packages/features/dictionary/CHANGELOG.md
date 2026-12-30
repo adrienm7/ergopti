@@ -10,6 +10,10 @@
 - In French, the subjunctive (« il faut que tu fais »), « nous » and « vous » (« vous manger »), a noun that is the
   subject (« la voiture vont ») and the ending of a participle (« elle est parti ») are put right, a whole group in one
   go on the phones: « les voiture son rouge. » is « les voitures sont rouges. ».
+- In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich
+  hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem
+  neuen »). In English the verb stays bare after « doesn’t » or « can ».
+- Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
