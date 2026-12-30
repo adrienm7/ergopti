@@ -64,17 +64,20 @@ _EB_Restore(Saved) {
 		EnvSet(Name, Value)
 }
 
-; Two boots of one checkout would share the wrapper's folder and the forwarding stub,
-; and a Windows suite can run two test files at once: CreateDirectory admits one.
-_EB_Lock() {
-	Path := _EB_Driver() . "\_generated\entry_boot.lock"
+; Two boots of one checkout would share the wrapper and the forwarding stub, and a
+; Windows suite can run two test files at once: only one process may hold this file.
+; ROOT CAUSE ENCODED: the lock was a folder, which a killed test process left behind,
+; so the next boot waited minutes for nobody. Windows closes a dead owner's file.
+_EB_Lock(Folder) {
+	Path := Folder . "\entry_boot.held"
+	DirCreate(Folder)
 	Loop 2400 {
-		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0)
-			return () => DirDelete(Path)
-		; A boot that was killed leaves its folder behind.
-		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
-			DirDelete(Path)
-		Sleep(100) ; host-bound: waits for the folder another test process holds during its boot
+		; GENERIC_WRITE, shared with nobody, OPEN_ALWAYS, FILE_FLAG_DELETE_ON_CLOSE.
+		Handle := DllCall("CreateFileW", "Str", Path, "UInt", 0x40000000, "UInt", 0, "Ptr", 0,
+			"UInt", 4, "UInt", 0x04000000, "Ptr", 0, "Ptr")
+		if Handle != -1
+			return () => DllCall("CloseHandle", "Ptr", Handle)
+		Sleep(100) ; host-bound: waits for the file another test process holds during its boot
 	}
 	throw Error("another boot of this checkout never ended: " . Path)
 }
@@ -85,7 +88,7 @@ _EB_Run(Root, Scenario, Options) {
 	Driver := _EB_Driver()
 	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
-	Unlock := _EB_Lock()
+	Unlock := _EB_Lock(Driver . "\_generated")
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
@@ -265,3 +268,24 @@ _EB_Healthy() {
 	_EB_Tail(Boot)
 }
 Test("entry boot: a configured driver reaches ready with what its files say (entry-boot)", _EB_Healthy)
+
+_EB_KilledOwner() {
+	Folder := A_Temp . "\ergopti_entry_lock_" . ProcessExist() . "_" . A_TickCount
+	Source := FileRead(A_LineFile, "UTF-8"), Script := Folder . "\owner.ahk"
+	_EB_Write(Script, "#Requires AutoHotkey v2.0+`n#NoTrayIcon`nUnlock := _EB_Lock(A_ScriptDir)`n"
+		. "FileAppend(1, A_ScriptDir . '\taken')`nPersistent()`n" . _DriverExtractFunctionBody(&Source, "_EB_Lock"))
+	Run('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '"', A_Temp, "Hide", &Pid)
+	try {
+		Started := A_TickCount
+		while !FileExist(Folder . "\taken") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(20) ; host-bound: the owner is another process
+		Assert(FileExist(Folder . "\taken"), "the owner takes the lock")
+		Assert(FileExist(Folder . "\entry_boot.held"), "the lock is held while its owner lives")
+	} finally
+		ProcessClose(Pid), ProcessWaitClose(Pid, 10)
+	Started := A_TickCount
+	_EB_Lock(Folder).Call()
+	Assert(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "a dead owner holds nothing")
+	DirDelete(Folder, true)
+}
+Test("entry boot: a killed test process does not keep the next boot waiting (entry-boot)", _EB_KilledOwner)
