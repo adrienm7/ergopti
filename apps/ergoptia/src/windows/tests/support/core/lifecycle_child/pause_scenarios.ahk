@@ -59,6 +59,21 @@ LCW_Resumed() {
 	return Out . "`n" . Result . " pending=" . _PrefixIndexRebuildPending . "`n" . LCW_Trace()
 }
 
+; A whole pause and its resume, with keep-awake running or not when the pause comes.
+LCW_KeepAwake() {
+	global ActivitySimulation
+	Out := ""
+	for Running in [true, false] {
+		LCW_Reset()
+		ActivitySimulation := Running
+		Ergopti_OnSuspendEnter()
+		ActivitySimulation := false, Paused := LCW_Times("StartActivitySimulation")
+		Ergopti_OnSuspendResume()
+		Out .= (A_Index == 1 ? "" : "`n") . (Running ? "running" : "off") . ": started " . Paused . " then " . LCW_Times("StartActivitySimulation")
+	}
+	return Out
+}
+
 LCW_ResumeDebts() {
 	global _PrefixIndexRebuildPending, _LLM_Bridge_Active, _MagicKeyEditorInputHook
 	Out := ""
