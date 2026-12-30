@@ -814,20 +814,6 @@
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');",
-			"original": "'change-impact-site-'",
-			"replacement": "''",
-			"reason": "The pattern file's name is read by nobody: only the path handed to git matters."
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": "const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');",
-			"original": "'.txt'",
-			"replacement": "''",
-			"reason": "The pattern file's name is read by nobody: only the path handed to git matters."
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
 			"source": "fs.writeFileSync(patternFile, patterns.join('\\n') + '\\n', 'utf8');",
 			"original": "'\\n'",
 			"replacement": "''",
@@ -1203,13 +1189,6 @@
 		},
 		{
 			"file": "{tools}/ci/drills/rename-drill.cjs",
-			"source": "(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`",
-			"original": "===",
-			"replacement": "!==",
-			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
-		},
-		{
-			"file": "{tools}/ci/drills/rename-drill.cjs",
 			"source": "`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`",
 			"original": "opts.product",
 			"replacement": "false",
@@ -1257,27 +1236,6 @@
 			"replacement": "''",
 			"occurrence": 1,
 			"reason": "Every name then takes the branch that splits, and a name without the separator is its own first part."
-		},
-		{
-			"file": "{tools}/ci/verdicts/run-timing.cjs",
-			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
-			"original": "16",
-			"replacement": "17",
-			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
-		},
-		{
-			"file": "{tools}/ci/verdicts/run-timing.cjs",
-			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
-			"original": "*",
-			"replacement": "/",
-			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
-		},
-		{
-			"file": "{tools}/ci/verdicts/run-timing.cjs",
-			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
-			"original": "1024",
-			"replacement": "1025",
-			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
 		},
 		{
 			"file": "{tools}/ci/verdicts/run-timing.cjs",
@@ -1364,13 +1322,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A RUNNING line captures both groups or neither."
-		},
-		{
-			"file": "{tools}/ci/windows/windows-test-replay.cjs",
-			"source": "entry.duration_ms = Number(process.hrtime.bigint() - clock) / 1e6;",
-			"original": "1e6",
-			"replacement": "1000001",
-			"reason": "One part in a million of a measured duration cannot be observed."
 		},
 		{
 			"file": "{tools}/ci/windows/windows-test-replay.cjs",

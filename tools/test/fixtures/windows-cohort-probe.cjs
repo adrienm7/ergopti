@@ -15,8 +15,10 @@
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
+const { registerHooks } = require('node:module');
 const os = require('node:os');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const NAME = 'run-windows-key-combination-cohorts.cjs';
@@ -65,26 +67,33 @@ function writeIn(directory, relative, bytes) {
 }
 
 /** Copies the script and the reader of its receipts into a planted checkout. */
-function plantScript(directory, inputs, change = (text) => text) {
-	for (const relative of [SCRIPT, MANIFEST]) {
-		const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, relative), 'utf8');
-		writeIn(directory, relative, relative === SCRIPT ? change(text) : text);
-	}
+function plantScript(directory, inputs) {
+	for (const relative of [SCRIPT, MANIFEST])
+		writeIn(directory, relative, fs.readFileSync(path.join(repoPaths.REPO_ROOT, relative)));
 	writeIn(directory, INPUTS, JSON.stringify(inputs));
 	return path.join(directory, SCRIPT);
 }
 
-/** The receivers of the script, loaded from a copy that gives them instead of starting. */
+/** The receivers of the script: once loaded, it gives them where it would start. */
 function loadReceivers() {
 	const directory = scratch('windows91-receivers-');
-	try {
-		const script = plantScript(directory, { source_sha256: {} }, (text) => {
+	const script = plantScript(directory, { source_sha256: {} });
+	const give = `module.exports = { ${RECEIVERS.join(', ')} };\n`;
+	// The text on disk stays the script's own, so that whoever serves another is obeyed.
+	const hook = registerHooks({
+		load(url, context, next) {
+			const loaded = next(url, context);
+			if (url !== pathToFileURL(script).href) return loaded;
+			const text = String(loaded.source);
 			assert.equal(text.split(LAUNCH).length, 2, 'the script starts itself once');
-			return text.replace(LAUNCH, `module.exports = { ${RECEIVERS.join(', ')} };\n`);
-		});
+			return { ...loaded, source: text.replace(LAUNCH, give) };
+		}
+	});
+	try {
 		const { validateAhkSuiteManifest } = require(path.join(directory, MANIFEST));
 		return { R: require(script), validateAhkSuiteManifest };
 	} finally {
+		hook.deregister();
 		fs.rmSync(directory, { recursive: true, force: true });
 	}
 }
