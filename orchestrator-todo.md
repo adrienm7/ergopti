@@ -90,6 +90,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **FIRST QUESTION OF THE MORNING, it blocks `batch-5`:** the hook refuses round 2 (4c19980138): the restructuring brings three new gates (`test:adapter-only-folders` 123 new entries, `test:cross-language-duplicates` 83, `test:phone-setting-ids` 14) first counted on a tree without the phone work. A: allow once a new count of the first two on the joined tree, in its own commit with the list, and a TODO item to move them (advised). B: move all to the shared modules first (hours). batch-5 works on B meanwhile, sends what remains at 07:30.
 - [x] iOS file 0.1.0 (1.58) on ios-sideload 5017e2e21b sent to the maintainer at 03:32 (repairs the settings search).
 - [ ] **restructure-land**, Linux run 52654864911: two more reds repaired in ~/work/rl2 (stamp under the package name `_shared`; manual Ollama run counted the install window), to push after 7392606912.
+- [ ] **dev push of 4a59b75907 (restructuring + repairs) in its hook since 03:41**, together with `restructure-land`. When it is on GitHub: tell windows-repairs, layouts-parity, feature-packages, no-repo-paths, coverage-lua, coverage-windows, batch-5, the mutation orchestrator.
+- [ ] **coverage-windows** first push 3baedfaf30 (from dev 1eb866e5d9; 98.06 % before, new figure expected about 05:15; the emulation.ahk deletions read by me). **coverage-lua**: 99.27 %, push coming.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
