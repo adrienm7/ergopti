@@ -71,7 +71,7 @@ Test("toml broken line: it is one opaque record", _TBL_OpaqueRecord)
 ; and its comment stays. A quote in that comment opens no text either.
 _TBL_RewritesBareValue() {
 	for Row in [["a[", ""], ["a]", ""], ["a{ [", ""], ["a[", "  # c ["], ["a[", " # " . Chr(39) . Chr(39) . Chr(39)],
-			["a[", ' # """'], ["a", " # ]"], ["it" . Chr(39) . "s [", " # c"]] {
+			["a[", " # " . Chr(34) . Chr(34) . Chr(34)], ["a", " # ]"], ["it" . Chr(39) . "s [", " # c"]] {
 		for Eol in ["`n", "`r`n"] {
 			Head := "[s]" . Eol, After := Eol . "[seen]" . Eol . "after = 1" . Eol
 			Source := Head . "b = " . Row[1] . Row[2] . After

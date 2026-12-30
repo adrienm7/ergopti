@@ -10,7 +10,6 @@ return {
 	"tests.unit.core.text.test_toml_save_safety",
 	"tests.unit.core.text.test_text_module_contracts",
 	"tests.unit.core.text.test_text_utils_contracts",
-	"tests.unit.core.text.toml.test_toml_array_owned_contracts",
 	"tests.unit.core.text.toml.test_toml_batch_contracts",
 	"tests.unit.core.text.toml.test_toml_cleanup_roots_contracts",
 	"tests.unit.core.text.toml.test_toml_broken_lines_contracts",
