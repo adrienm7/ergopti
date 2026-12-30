@@ -407,8 +407,9 @@
 	 * @returns {{setCorpus: function(object): void, setStart: function(string): void}}
 	 *   The mounted page.
 	 * @throws {Error} On a missing root or a second mount.
+	 * @yields {void} Between two steps: nothing is half drawn there.
 	 */
-	function mount(root, options) {
+	function* mountSteps(root, options) {
 		if (!root || typeof root.append !== 'function')
 			throw new Error('layout_optimizer: mount needs an element');
 		if (mounted) throw new Error('layout_optimizer: the page is already mounted');
@@ -2901,7 +2902,16 @@
 		$('lo-change-weight').value = String(CHANGE.presets[CHANGE.defaultPreset]);
 		$('lo-change-max').max = String(CHANGE_LIMIT_MAX);
 		$('lo-change-max').value = String(CHANGE.defaultLimit);
+		// Strings that land between two steps are written once the page is whole.
+		const strings = window.ERGOPTI_PAGE_TURN.held(() => {
+			refreshStrings();
+			drawPinBoards();
+			if ($('lo-status').dataset.handed) sayHanded();
+		});
+		document.addEventListener('i18n:applied', strings.hear);
+		yield;
 		refreshStrings();
+		yield;
 		$('lo-seconds').value = String(DEFAULT_SECONDS);
 		$('lo-iterations').value = String(DEFAULT_ITERATIONS);
 		$('lo-restarts').value = String(defaultRestarts());
@@ -2916,6 +2926,7 @@
 		save();
 		historyControls = window.ERGOPTI_EDIT_HISTORY.controls(history, t, 'lo');
 		root.querySelector('.lo-header').append(historyControls.node);
+		yield;
 		wireFrame();
 		measureStart();
 		window.ERGOPTI_EDIT_HISTORY.bindKeys(document, historyControls.run, () => {
@@ -2925,11 +2936,7 @@
 		});
 		history.start();
 		historyStarted = true;
-		document.addEventListener('i18n:applied', () => {
-			refreshStrings();
-			drawPinBoards();
-			if ($('lo-status').dataset.handed) sayHanded();
-		});
+		strings.release();
 		if (opts.reportHeight && window.parent !== window) {
 			const post = () =>
 				window.parent.postMessage(
@@ -2978,12 +2985,14 @@
 	const SCRIPT_BASE = document.currentScript ? document.currentScript.src : '';
 	const BASE = SCRIPT_BASE || location.href;
 
+	/** Mounts in one go, for a host that uses the page at once: see mountSteps. */
+	const mount = (root, options) => window.ERGOPTI_PAGE_TURN.atOnce(mountSteps(root, options));
 	window.LAYOUT_OPTIMIZER_PAGE = { mount, numberLocale, formatNumber, libraryCard };
 
 	/** The site's page: mount into its <main>. */
-	function autostart() {
+	async function autostart() {
 		const root = document.getElementById(STANDALONE_ROOT_ID);
-		if (root) mount(root, { reportHeight: true });
+		if (root) await window.ERGOPTI_PAGE_TURN.inTurns(mountSteps(root, { reportHeight: true }));
 	}
 
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', autostart);

@@ -18,6 +18,8 @@ const { TEXT, change, openPage, said } = require('./support/optimizer_page.js');
 const { storedKeys } = require('./support/stored_keys.js');
 
 const ORIGIN = 'http://studio.test';
+// More turns of the page than its opening takes.
+const OPENING_TURNS = 50;
 // The names of what the page and the Studio store, read from a page that writes them.
 let keys;
 test.before(async () => {
@@ -98,13 +100,24 @@ const heights = (page) =>
 		return message.height;
 	});
 
-test('the page of the site starts in its own element and tells its frame how high it is', () => {
+/** Waits for the page of the site, which opens in several tasks. */
+async function opened(page) {
+	for (let turn = 0; turn < OPENING_TURNS && page.observers.length < 2; turn++)
+		await new Promise((resolve) => setTimeout(resolve));
+	assert.equal(page.observers.length, 2, 'the page is whole');
+}
+
+test('the page of the site starts in its own element and tells its frame how high it is', async () => {
 	const page = openPage({ mount: false, framed: true });
 	const main = page.document.createElement('main');
 	main.id = 'layout-optimizer';
 	page.document.body.append(main);
 	page.document.documentElement.scrollHeight = 700;
 	page.document.dispatchEvent({ type: 'DOMContentLoaded' });
+	assert.equal(main.querySelector('#lo-start').value, '', 'the page opens in several tasks');
+	// Its strings land between two of them: they are written once it is whole.
+	page.document.dispatchEvent({ type: 'i18n:applied' });
+	await opened(page);
 	assert.equal(main.querySelector('#lo-start').value, 'azerty');
 	// A browser calls an observer once at first, when the page is laid out.
 	const observer = page.observers.find(({ node }) => node === page.document.body);

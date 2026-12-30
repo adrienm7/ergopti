@@ -54,7 +54,7 @@ function harness(library) {
 		return originals.analyse(layout, tables, options);
 	};
 	window.ERGOPTI_PAGE_TURN = {
-		SLICE_MS: originals.turn.SLICE_MS,
+		...originals.turn,
 		nextTask: () => (page_.onTurn ? page_.onTurn() : originals.turn.nextTask())
 	};
 }
