@@ -42,9 +42,8 @@ function watchedEnvironment(folder, roots, environment = process.env) {
 function watchedReads(folder) {
 	const files = new Set();
 	for (const name of fs.readdirSync(folder).filter((entry) => entry.endsWith('.json')))
-		for (const file of JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')))
-			files.add(file);
+		for (const file of JSON.parse(fs.readFileSync(path.join(folder, name)))) files.add(file);
 	return [...files];
 }
 
-module.exports = { FOLDER_VARIABLE, watchedEnvironment, watchedReads };
+module.exports = { FOLDER_VARIABLE, ROOTS_VARIABLE, watchedEnvironment, watchedReads };

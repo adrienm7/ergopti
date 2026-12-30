@@ -213,31 +213,36 @@ function describeVerdict(verdict) {
 /**
  * Reads the check ids of the timing journals run-js-suite.cjs writes under
  * RUNNER_TEMP. A check that started and has no result was interrupted and
- * counts as red.
+ * counts as red. One that never started has no row at all: only a run that wrote
+ * its last row (`complete`) says something about every check it was given.
  * @param {string} directory The RUNNER_TEMP given to the runner.
- * @returns {{red: string[], passed: string[]}} Check ids by outcome.
+ * @returns {{red: string[], passed: string[], complete: boolean}} Check ids by
+ *   outcome, and whether every runner reached its end.
  */
 function checksFromJournals(directory) {
-	const outcomes = new Map();
+	const [seen, passed, failed] = [new Set(), new Set(), new Set()];
+	const ended = [];
 	for (const entry of fs.existsSync(directory)
 		? fs.readdirSync(directory, { recursive: true, withFileTypes: true })
 		: []) {
 		if (!entry.isFile() || entry.name !== 'timings.ndjson') continue;
+		ended.push(false);
 		for (const line of fs
 			.readFileSync(path.join(entry.parentPath, entry.name), 'utf8')
 			.split('\n')) {
 			if (!line.trim()) continue;
 			const row = JSON.parse(line);
-			// A red outlives any other row of its check.
-			if (row.type === 'start' && !outcomes.has(row.check_id)) outcomes.set(row.check_id, 'open');
-			if (row.type === 'result' && outcomes.get(row.check_id) !== 'red')
-				outcomes.set(row.check_id, row.status === 'PASS' ? 'passed' : 'red');
+			if (row.type === 'complete') ended[ended.length - 1] = true;
+			if (row.check_id) seen.add(row.check_id);
+			if (row.type === 'result') (row.status === 'PASS' ? passed : failed).add(row.check_id);
 		}
 	}
-	const ids = [...outcomes.keys()];
+	// A red outlives any other row of its check.
+	const isGreen = (id) => passed.has(id) && !failed.has(id);
 	return {
-		red: ids.filter((id) => outcomes.get(id) !== 'passed'),
-		passed: ids.filter((id) => outcomes.get(id) === 'passed')
+		red: [...seen].filter((id) => !isGreen(id)),
+		passed: [...seen].filter(isGreen),
+		complete: ended.length > 0 && !ended.includes(false)
 	};
 }
 

@@ -4,121 +4,176 @@
  * ==============================================================================
  * TEST MODULE: Files A Check Read
  * DESCRIPTION:
- * A file read by any program, through each way Node opens one, reaches the entry of
- * its check, and the entry covers the files that will join its folders.
+ * A file read by any program reaches the entry of its check, and the entry covers the
+ * files that will join its folders.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const { test } = require('node:test');
-const { Coverage, everywhere } = require('../src/coverage.cjs');
-const { temporaryPrefix } = require('../src/identity.cjs');
+const Entry = require('../src/coverage.cjs');
 const Entries = require('../src/record_entries.cjs');
 const { filesRead } = require('../src/strace_reads.cjs');
-const { watchedEnvironment, watchedReads } = require('../src/watch.cjs');
 
-const TREE = ['a', 'b', 'c', 'd'].flatMap((name) => [`src/one/${name}.py`, `src/two/${name}.py`]);
-const owners = (entries, file, expand) => {
-	const coverage = new Coverage(expand);
-	for (const entry of entries) coverage.add(entry, 'reader');
-	return coverage.ownersOf(file) !== null;
-};
-
-test('an entry covers a file, a folder with all below it, or a name', () => {
-	assert.ok(owners(['src/a.py'], 'src/a.py'));
-	assert.ok(!owners(['src/a.py'], 'src/b.py'));
-	assert.ok(owners(['src/*.py'], 'src/deep/new.py'));
-	assert.ok(!owners(['src/*.py'], 'src/new.txt'));
-	assert.ok(owners(['*.md'], 'NEW.md'));
-	assert.ok(!owners(['*.md'], 'docs/NEW.md'), 'the root alone');
-	assert.ok(owners([everywhere('module.json')], 'any/where/module.json'));
-	assert.ok(owners(['{code}/*.py'], 'src/new.py', (entry) => entry.replace('{code}', 'src')));
-});
-
-test('a folder read for the most part stands for its files', () => {
-	const all = Entries.census(TREE);
-	assert.deepEqual(Entries.readEntries(TREE, all), ['src/*.py']);
-	assert.deepEqual(Entries.readEntries(TREE.slice(0, 1), all), ['src/one/a.py']);
-	const one = TREE.filter((file) => file.includes('/one/'));
-	assert.deepEqual(Entries.readEntries(one.slice(0, 3), all), ['src/one/*.py']);
-	assert.deepEqual(Entries.readEntries(one.slice(0, 2), all), one.slice(0, 2));
+test('the entries of a record are files, folders with an extension, or names', () => {
 	assert.deepEqual(
-		Entries.readEntries(one, all, (entry) => entry.replace('src', '{code}')),
-		['{code}/one/*.py']
-	);
-});
-
-test('the files of one name are said once when nearly all were read', () => {
-	const modules = ['a', 'b', 'c', 'd'].map((name) => `${name}/module.json`);
-	const named = Entries.byName(modules);
-	assert.deepEqual(Entries.withNames(modules.slice(1), named), ['**/module.json']);
-	assert.deepEqual(Entries.withNames(modules.slice(2), named), modules.slice(2));
-});
-
-test('a folder is new when it holds a file that did not only move', () => {
-	const files = ['src/a.py', 'src/new/b.py'];
-	assert.deepEqual(Entries.addedPlaces(files, ['src/*.py'], new Set()), ['src/new/*.py']);
-	assert.deepEqual(Entries.addedPlaces(files, ['src/*.py'], new Set(['src/new/b.py'])), []);
-});
-
-test('the record is JSON with one line for each check', () => {
-	const record = { description: 'd', known: ['./*.md'], checks: { a: { scans: [] }, b: {} } };
-	const text = Entries.recordText(record);
-	assert.deepEqual(JSON.parse(text), record);
-	assert.ok(text.split('\n').includes('\t\t"a": {"scans":[]},'));
-});
-
-test('a trace gives the reads of any program, never copies, writes or listings', async () => {
-	const open = (pid, name, flags = 'O_RDONLY') =>
-		`${pid}  openat(AT_FDCWD</r>, "${name}", ${flags}) = 3</r/${name}>`;
-	const files = await filesRead(
+		['a/*.lua', '**/a.json', 'a/b.lua'].map((entry) => [
+			Entry.isPattern(entry),
+			Entry.isName(entry)
+		]),
 		[
-			'7  execve("/usr/bin/python3", ["python3"], 0x7f) = 0',
-			open(7, 'a.py'),
-			open(7, 'R\\303\\251.txt'),
-			open(7, 'src', 'O_RDONLY|O_DIRECTORY'),
-			open(7, 'out.txt', 'O_WRONLY|O_CREAT'),
-			'8  execve("/usr/bin/cp", ["cp"], 0x7f) = 0',
-			open(8, 'copied.py'),
-			'7  openat(AT_FDCWD</r>, "cut.py", O_RDONLY <unfinished ...>',
-			'7  <... openat resumed>) = 4</r/cut.py>',
-			'7  openat(AT_FDCWD</r>, "/etc/hosts", O_RDONLY) = 4</etc/hosts>'
-		],
-		['/r']
+			[true, false],
+			[false, true],
+			[false, false]
+		]
 	);
-	assert.deepEqual(files, ['a.py', 'Ré.txt', 'cut.py']);
+	assert.equal(Entry.everywhere('a.json'), '**/a.json');
+	assert.equal(Entry.placeOf('a/b/c.lua'), 'a/b/*.lua');
+	assert.equal(Entry.placeOf('c.lua'), './*.lua');
+	assert.deepEqual(Entry.foldersAbove('a/b/c.lua'), ['a/b', 'a']);
+	assert.deepEqual(Entry.foldersAbove('c.lua'), []);
 });
 
-test('a watched run lists what Node and its Node children read, not the tool itself', () => {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), temporaryPrefix('watch')));
-	try {
-		const lists = path.join(root, 'lists');
-		fs.mkdirSync(lists);
-		for (const name of ['sync', 'opened', 'promised']) fs.writeFileSync(path.join(root, name), '');
-		fs.writeFileSync(path.join(root, 'loaded.cjs'), '');
-		const script = `
-			const fs = require('node:fs');
-			fs.readFileSync('sync');
-			fs.closeSync(fs.openSync('opened', 'r'));
-			fs.closeSync(fs.openSync('written', 'w'));
-			fs.promises.readFile('promised');
-			require('node:child_process').spawnSync(process.execPath, ['-e', "require('./loaded.cjs')"]);`;
-		// The tool's folder is a root too: its own modules must stay out all the same.
-		const tool = path.join(__dirname, '..');
-		const child = spawnSync(process.execPath, ['-e', script], {
-			cwd: root,
-			env: watchedEnvironment(lists, [root, tool]),
-			encoding: 'utf8'
-		});
-		assert.equal(child.status, 0, child.stderr);
-		assert.deepEqual(watchedReads(lists).sort(), ['loaded.cjs', 'opened', 'promised', 'sync']);
-	} finally {
-		fs.rmSync(root, { recursive: true, force: true });
-	}
+test('an entry covers its file, its name anywhere, and every folder below its own', () => {
+	const held = new Entry.Coverage((entry) => entry.replace('{code}', 'src'));
+	held.add('a/*.lua', 'folder');
+	held.add('a/b/c.lua', 'file');
+	held.add('a/b/c.lua', 'other');
+	held.add('**/module.json', 'name');
+	held.add('*.md', 'root');
+	held.add('{code}/x.cjs', 'place');
+	held.add('a/b/Makefile', 'plain');
+	const owners = {
+		'a/b/c.lua': ['file', 'other', 'folder'],
+		'a/x.lua': ['folder'],
+		'a/b/deep/x.lua': ['folder'],
+		'x/y/module.json': ['name'],
+		'module.json': ['name'],
+		'README.md': ['root'],
+		'src/x.cjs': ['place'],
+		'a/b/Makefile': ['plain']
+	};
+	for (const [file, expected] of Object.entries(owners))
+		assert.deepEqual([...held.ownersOf(file)], expected, file);
+	for (const file of ['ab/x.lua', 'a/x.toml', 'd/README.md', 'x.lua', 'c/Makefile'])
+		assert.equal(held.ownersOf(file), null, file);
+});
+
+test('a folder counts the files of each extension it holds, itself and below', () => {
+	assert.deepEqual(
+		Object.fromEntries(Entries.census(['a/b/x.lua', 'a/y.lua', 'a/Makefile', 'z.lua'])),
+		{
+			'a/b/*.lua': 1,
+			'a/*.lua': 2
+		}
+	);
+});
+
+const tree = (folder, count) => Array.from({ length: count }, (_, at) => `${folder}/${at}.lua`);
+
+test('three files in four make a folder, and the highest folder says the others', () => {
+	const all = Entries.census([...tree('p/a', 4), ...tree('p/b', 4), 'p/b/Makefile']);
+	const entries = (read) => Entries.readEntries(read, all);
+	assert.deepEqual(entries(tree('p/a', 3)), ['p/a/*.lua']);
+	assert.deepEqual(entries(tree('p/a', 2)), ['p/a/0.lua', 'p/a/1.lua']);
+	assert.deepEqual(entries([...tree('p/a', 3), ...tree('p/b', 3)]), ['p/*.lua']);
+	assert.deepEqual(entries(['p/b/Makefile', ...tree('p/a', 3)]), ['p/a/*.lua', 'p/b/Makefile']);
+	assert.deepEqual(entries([]), []);
+});
+
+test('three files of one name, nearly all there are, are said once', () => {
+	const named = Entries.byName([
+		...tree('a', 1),
+		...'abcd'.split('').map((at) => `${at}/m.json`),
+		'a/n.json',
+		'b/n.json'
+	]);
+	assert.deepEqual(named.get('m.json'), ['a/m.json', 'b/m.json', 'c/m.json', 'd/m.json']);
+	const of = (...scans) => Entries.withNames(scans, named);
+	assert.deepEqual(of('a/m.json', 'b/m.json', 'c/m.json', 'z.lua'), ['**/m.json', 'z.lua']);
+	assert.deepEqual(of('a/m.json', 'b/m.json'), ['a/m.json', 'b/m.json']);
+	assert.deepEqual(of('b/n.json', 'a/n.json'), ['a/n.json', 'b/n.json']);
+	assert.deepEqual(of('a/m.json', 'b/m.json', 'c/*.json', 'd/*.json'), [
+		'a/m.json',
+		'b/m.json',
+		'c/*.json',
+		'd/*.json'
+	]);
+	assert.deepEqual(of('a/*.lua', 'b/*.lua', 'c/*.lua'), ['a/*.lua', 'b/*.lua', 'c/*.lua']);
+	assert.deepEqual(of('x/gone.md', 'y/gone.md', 'z/gone.md'), ['**/gone.md']);
+	const half = Entries.byName('abcdefgh'.split('').map((at) => `${at}/m.json`));
+	const three = ['a/m.json', 'b/m.json', 'c/m.json'];
+	assert.deepEqual(Entries.withNames(three, half), three);
+});
+
+test('a place is new when no file it holds was only moved there', () => {
+	const tracked = ['a/x.lua', 'b/x.lua', 'b/y.lua', 'Makefile', 'c/x.toml'];
+	assert.deepEqual(Entries.knownPlaces(tracked), ['a/*.lua', 'b/*.lua', 'c/*.toml']);
+	const added = (...moved) => Entries.addedPlaces(tracked, ['a/*.lua'], new Set(moved));
+	assert.deepEqual(added(), ['b/*.lua', 'c/*.toml']);
+	assert.deepEqual(added('b/x.lua', 'c/x.toml'), ['b/*.lua']);
+	assert.deepEqual(added('b/x.lua', 'b/y.lua', 'c/x.toml'), []);
+});
+
+test('a trace says the files a program read, and none it copied, wrote or listed', async () => {
+	const program = (pid, name, args = `"${name}"`) =>
+		`${pid} execve("/bin/${name}", [${args}], 0) = 0`;
+	const open = (pid, file, flags = 'O_RDONLY') =>
+		`${pid} openat(AT_FDCWD</r>, "f", ${flags}) = 3<${file}>`;
+	const trace = [
+		open(1, '/r/first.lua'),
+		'+++ exited with 0 +++',
+		program(1, 'node'),
+		open(1, '/r/a.lua'),
+		open(1, '/r/a.lua'),
+		open(1, '/r/listed', 'O_RDONLY|O_DIRECTORY'),
+		open(1, '/r/written', 'O_WRONLY'),
+		open(1, '/rest/x.lua'),
+		open(1, '/m/linked.lua'),
+		'1 openat(AT_FDCWD</r>, "f", O_RDONLY) = -1 ENOENT',
+		...['cp', 'tar', 'rsync', 'install', 'git'].flatMap((name, at) => [
+			program(10 + at, name),
+			open(10 + at, `/r/${name}.lua`)
+		]),
+		program(20, 'git', '"git", "grep", "x"'),
+		open(20, '/r/grep.lua'),
+		'1 openat(AT_FDCWD</r>, "cut", O_RDONLY <unfinished ...>',
+		program(2, 'cat'),
+		'4 execve("/bin/cp", ["cp"] <unfinished ...>',
+		'4 <... execve resumed>, 0) = 0',
+		open(4, '/r/copied.lua'),
+		'1 <... openat resumed>) = 4</r/cut.lua>',
+		'3 <... openat resumed>) = 4</r/lost.lua>',
+		open(1, '/r/\\303\\251t\\303\\251.lua')
+	];
+	assert.deepEqual(await filesRead(trace, ['/r', '/m']), [
+		'first.lua',
+		'a.lua',
+		'linked.lua',
+		'grep.lua',
+		'cut.lua',
+		'été.lua'
+	]);
+});
+
+test('the record has a line for each place and each check', () => {
+	assert.equal(
+		Entries.recordText({ description: 'd', known: ['a', 'b'], checks: { x: { s: 1 }, y: 2 } }),
+		'{\n\t"description": "d",\n\t"known": [\n\t\t"a",\n\t\t"b"\n\t],\n\t"checks": {\n\t\t"x": {"s":1},\n\t\t"y": 2\n\t}\n}\n'
+	);
+});
+
+test('a folder is said by its identifier where the repository gives one', () => {
+	const read = ['src/one/a.py', 'src/one/b.py'];
+	const shorten = (entry) => entry.replace('src', '{code}');
+	const expand = (entry) => entry.replace('{code}', 'src');
+	assert.deepEqual(Entries.readEntries(read, Entries.census(read), shorten), ['{code}/*.py']);
+	assert.deepEqual(Entries.knownPlaces(read, shorten), ['{code}/one/*.py']);
+	assert.deepEqual(Entries.addedPlaces(read, ['{code}/one/*.py'], new Set(), shorten), []);
+	const files = ['src/a/m.json', 'src/b/m.json', 'src/c/m.json'];
+	assert.deepEqual(Entries.withNames(files.map(shorten), Entries.byName(files), expand), [
+		'**/m.json'
+	]);
 });

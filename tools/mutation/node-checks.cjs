@@ -69,9 +69,10 @@ function nodeChecks(root, files) {
 			for (const each of started) add({ args: each, exclusive: Boolean(exclusive), seconds });
 		}
 	const known = new Set([...checks.values()].map(({ script }) => script));
-	const folder = rel('tools.test');
+	const folders = [rel('tools.test'), rel('tools', 'optitest')];
 	// A lot keeps its tests in a subfolder, behind one registered check that starts them all.
-	const mayTest = (file) => file.startsWith(`${folder}/`) && !file.includes('/fixtures/');
+	const mayTest = (file) =>
+		folders.some((folder) => file.startsWith(`${folder}/`)) && !file.includes('/fixtures/');
 	for (const file of files)
 		if (mayTest(file) && TEST_NAME.test(path.posix.basename(file)))
 			if (!known.has(file)) add({ args: [file], seconds: 0 });

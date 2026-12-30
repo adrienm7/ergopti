@@ -57,7 +57,7 @@ function trackedFiles(kinds = []) {
 	const listed = execFileSync('git', ['ls-files', '-z', ...kinds], {
 		cwd: REPO_ROOT,
 		encoding: 'utf8',
-		maxBuffer: 1 << 28
+		maxBuffer: Number.POSITIVE_INFINITY
 	});
 	return new Set(listed.split('\0').filter(Boolean));
 }

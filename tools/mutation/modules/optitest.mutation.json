@@ -1,0 +1,34 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools}/optitest/src/coverage.cjs",
+				"{tools}/optitest/src/identity.cjs",
+				"{tools}/optitest/src/job_slots.cjs",
+				"{tools}/optitest/src/read_watch.cjs",
+				"{tools}/optitest/src/record_entries.cjs",
+				"{tools}/optitest/src/strace_reads.cjs",
+				"{tools}/optitest/src/watch.cjs"
+			],
+			"tests": ["{tools}/optitest/tests/*.test.cjs"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools}/optitest/src/job_slots.cjs",
+			"source": "server.on('listening', () => fs.writeFileSync(ready, ''));",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The process that waits for this file asks only whether it exists; nothing reads what it holds."
+		},
+		{
+			"file": "{tools}/optitest/src/strace_reads.cjs",
+			"source": "const call = text.replace(/^<\\.\\.\\. \\w+ resumed>/, () => unfinished.get(pid) ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A call whose start was never printed has no flags, so it matches neither a program started nor a file opened, whatever stands for that start."
+		}
+	]
+}

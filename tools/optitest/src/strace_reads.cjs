@@ -37,7 +37,7 @@ const unescaped = (text) =>
  * @returns {Promise<string[]>} Repository-relative paths.
  */
 async function filesRead(trace, roots) {
-	const programs = new Map();
+	const copying = new Map();
 	const unfinished = new Map();
 	const files = new Set();
 	for await (const line of trace) {
@@ -45,7 +45,7 @@ async function filesRead(trace, roots) {
 		if (!text) continue;
 		// A call another process interrupts is printed in two lines.
 		const cut = text.indexOf(' <unfinished ...>');
-		if (cut >= 0) {
+		if (cut !== -1) {
 			unfinished.set(pid, text.slice(0, cut));
 			continue;
 		}
@@ -53,11 +53,14 @@ async function filesRead(trace, roots) {
 		const started = /^execve\("([^"]+)", \[(.*?)\]/.exec(call);
 		if (started) {
 			const program = path.basename(started[1]);
-			programs.set(pid, program === 'git' && started[2].includes('"grep"') ? 'git grep' : program);
+			copying.set(
+				pid,
+				COPIES.has(program) && !(program === 'git' && started[2].includes('"grep"'))
+			);
 			continue;
 		}
 		const opened = /O_RDONLY.*= \d+<([^>]+)>$/.exec(call);
-		if (!opened || call.includes('O_DIRECTORY') || COPIES.has(programs.get(pid))) continue;
+		if (!opened || call.includes('O_DIRECTORY') || copying.get(pid)) continue;
 		const root = roots.find((folder) => opened[1].startsWith(`${folder}/`));
 		if (root) files.add(unescaped(opened[1].slice(root.length + 1)));
 	}
