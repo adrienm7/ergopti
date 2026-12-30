@@ -58,8 +58,12 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 // The plan's committed move map: old path, new path and step, by line.
 const MOVE_MAP = 'docs/design/structure-plan/move-map.tsv';
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PIN = /\b[0-9a-f]{64}\b/g;
+// One entry of `git diff --name-status -z`, and the header `git cat-file` gives a file.
+const STATUS_LINE = /([A-Z])\0([^\0]+)\0/g;
+const BLOB_HEADER = /^(?:[0-9a-f]{40}|[0-9a-f]{64}) blob (\d+)$/;
+const LINE_FEED = 0x0a;
 const MAX_ROUNDS = 10;
 
 function sha256(bytes) {
@@ -70,7 +74,7 @@ function git(root, args, input) {
 	return execFileSync('git', args, {
 		cwd: root,
 		input,
-		maxBuffer: 1024 * 1024 * 1024
+		maxBuffer: Infinity
 	});
 }
 
@@ -82,10 +86,8 @@ function git(root, args, input) {
  */
 function changedPairs(root, base, moves = new Map()) {
 	const out = git(root, ['diff', '--no-renames', '--name-status', '-z', base]).toString('utf8');
-	const fields = out.split('\0').filter((f) => f !== '');
 	const pairs = [];
-	for (let i = 0; i + 1 < fields.length; i += 2) {
-		const [status, file] = [fields[i], fields[i + 1]];
+	for (const [, status, file] of out.matchAll(STATUS_LINE)) {
 		if (status === 'M' || status === 'T') pairs.push([file, file]);
 		else if (status === 'D') pairs.push([file, moves.get(file) || null]);
 	}
@@ -94,21 +96,16 @@ function changedPairs(root, base, moves = new Map()) {
 
 /** The hash of each `base:path`, read in one git cat-file batch. */
 function baseHashes(root, base, paths) {
-	if (paths.length === 0) return new Map();
-	const out = git(
-		root,
-		['cat-file', '--batch'],
-		paths.map((p) => `${base}:${p}`).join('\n') + '\n'
-	);
+	const out = git(root, ['cat-file', '--batch'], paths.map((p) => `${base}:${p}`).join('\n'));
 	const hashes = new Map();
 	let at = 0;
 	for (const p of paths) {
-		const header = out.toString('utf8', at, out.indexOf(0x0a, at));
-		at += Buffer.byteLength(header) + 1;
-		const size = Number(header.split(' ')[2]);
-		if (!Number.isSafeInteger(size)) throw new Error(`repin: ${base}:${p} cannot be read`);
-		hashes.set(p, sha256(out.subarray(at, at + size)));
-		at += size + 1;
+		const start = out.indexOf(LINE_FEED, at) + 1;
+		const header = BLOB_HEADER.exec(out.toString('utf8', at, start - 1));
+		if (!header) throw new Error(`repin: ${base}:${p} cannot be read`);
+		const end = start + Number(header[1]);
+		hashes.set(p, sha256(out.subarray(start, end)));
+		at = end + 1;
 	}
 	return hashes;
 }

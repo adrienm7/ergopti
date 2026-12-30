@@ -38,10 +38,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 const Repin = require('./repin.cjs');
 const { pathBatches } = require('./apply-step.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const APPLY = path.join('tools', 'audit', 'structure', 'apply-step.cjs');
 const REPIN = path.join('tools', 'audit', 'structure', 'repin.cjs');
 const MAX_SETTLE_ROUNDS = 3;
