@@ -210,9 +210,11 @@ Case_PrivateReads() {
 }
 
 Case_Range() {
+	KLWConst.THINK_PAUSE_MS := 0
 	Before := "vault C:\m\ local, load 1, build C:\m\", Json := '{"7 from to 2":1,"today_date":"' . FormatTime(, "yyyy-MM-dd") . '"'
 	Same("0 ", Work("typing", "range", "from", "to", "[2]"))
 	Same(Before . ", write stage~ " . Json . "}, save", Calls())
+	Same("1 2 3", KLWConst.MAX_KEYSTROKE_DELAY_MS . " " . KLWConst.THINK_PAUSE_MS . " " . KLWConst.BURST_GAP_MS, "the timings do not move with what follows them")
 	Child.answers["refused"] := [1, 2]
 	Same("4 " . Line("incomplete read (part/2)"), Work("typing", "range", "from", "to", "[2]"))
 	Same(Before . ", write stage~ " . Json . ',"incomplete":true}, drop', Calls())
