@@ -23,39 +23,22 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const WINDOW = 4;
 const SCANNED = [
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos'),
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux'),
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows'),
+	repoAbs('ergoptia.macos'),
+	repoAbs('ergoptia.linux'),
+	repoAbs('ergoptia.windows'),
 	path.join(SHARED, '.'),
 	path.join(SHARED, '.')
 ];
-const WINDOWS_TABLE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'_generated',
-	'menu_row_order.ahk'
-);
-const WINDOWS_READER = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'menu',
-	'engine',
-	'row_order.ahk'
-);
+const WINDOWS_TABLE = repoAbs('ergoptia.windows', '_generated', 'menu_row_order.ahk');
+const WINDOWS_READER = repoAbs('ergoptia.windows', 'menu', 'engine', 'row_order.ahk');
 
 const data = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'menu', 'data', 'row_order.json'), 'utf8')

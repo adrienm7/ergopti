@@ -2,6 +2,7 @@
 /** Pins host archive acquisition; distro containers retain their own managers. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +11,6 @@ const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
 // one of them fails (ci-linux.yml 45 -> 46: the container proofs of 2026-11-10).
 const scopes = new Map([
@@ -26,7 +26,7 @@ const scopes = new Map([
 	['ci-common.yml', 2],
 	['linux-layout.yml', 2]
 ]);
-const command = 'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py"';
+const command = repoPath('sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py"');
 
 /** Rejects host updates outside the owner, missing acquisitions or forgiven failures. */
 function problems(text, rel, floor) {
@@ -54,10 +54,13 @@ function problems(text, rel, floor) {
 	return errors;
 }
 
-const browserCommand = 'node tools/ci/runner/install-playwright.cjs chromium webkit';
+const browserCommand = repoPath('node {tools.ci}/runner/install-playwright.cjs chromium webkit');
 const coreOwner = pipeline.locate('shared-validation');
-assert.equal(coreOwner.file, '.github/workflows/ci-common.yml');
-assert.equal(pipeline.field(pipeline.job('core'), 'uses'), './.github/workflows/ci-common.yml');
+assert.equal(coreOwner.file, repoPath('{github.workflows}/ci-common.yml'));
+assert.equal(
+	pipeline.field(pipeline.job('core'), 'uses'),
+	repoPath('./{github.workflows}/ci-common.yml')
+);
 const coreWorkflow = pipeline.file(coreOwner.file);
 
 // The root still owns host source admission even after its acquisition moved.
@@ -155,7 +158,7 @@ for (const [acquisition, browserExit] of [
 		'sudo',
 		[
 			'python3',
-			path.join(root, 'tools/ci/runner/ubuntu_apt.py'),
+			repoAbs('tools.ci', 'runner/ubuntu_apt.py'),
 			'-y',
 			'--no-install-recommends',
 			...selected
@@ -263,7 +266,7 @@ for (const terminal of [
 }
 
 for (const [file, floor] of scopes) {
-	const rel = '.github/workflows/' + file;
+	const rel = repoPath('{github.workflows}/') + file;
 	// A pipeline file is read with its composite actions inlined, so the
 	// acquisitions of the shared build actions count where they run.
 	const text = pipeline.files().some((entry) => entry.rel === rel)
@@ -347,10 +350,10 @@ for (const [file, floor] of scopes) {
 
 // The archive cache directory has one owner, ubuntu_apt.py's DEB_CACHE: every
 // workflow path naming it must be that directory or one of its two halves.
-const cacheOwner = readSpelled(path.join(root, 'tools/ci/runner/ubuntu_apt.py'));
+const cacheOwner = readSpelled(repoAbs('tools.ci', 'runner/ubuntu_apt.py'));
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
-const linuxWorkflow = readSpelled(path.join(root, '.github/workflows/ci-linux.yml'));
+const linuxWorkflow = readSpelled(repoAbs('github.workflows', 'ci-linux.yml'));
 const cacheMentions = linuxWorkflow.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
 assert.ok(
 	cacheMentions.length >= 5,
@@ -386,7 +389,7 @@ function browserRunnerProblems(text, rel) {
 			.steps(job.body)
 			.some((step) =>
 				(pipeline.runOf(step.body) || []).some((line) =>
-					line.includes('tools/ci/runner/install-playwright.cjs')
+					line.includes(repoPath('{tools.ci}/runner/install-playwright.cjs'))
 				)
 			);
 		if (!installs) continue;
@@ -412,7 +415,7 @@ assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length
 
 const result = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/ci/runner/ubuntu_apt_test.py'],
+	[repoPath('{tools.ci}/runner/ubuntu_apt_test.py')],
 	{ cwd: root, encoding: 'utf8' }
 );
 assert.ifError(result.error);

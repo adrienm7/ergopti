@@ -20,14 +20,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = fs.realpathSync(path.resolve(__dirname, '../..'));
-const DIRECTORY = 'tools/diagnostics/apple_shortcuts_installed_target';
+const DIRECTORY = repoPaths.expand('{tools}/diagnostics/apple_shortcuts_installed_target');
 /** The reader the dependencies import, relative to the root. */
 const PATHS_READER = repoPaths.rel('tools.lib', '_generated/repo_paths.py');
 const FILES = {
-	'collect_installed_target.py': '9e44dcfae877bb8987b7d96513a3daeaaeae3d1e7380014efd0c0065952447c2',
+	'collect_installed_target.py': '84ff40cb91a791718a9883c60dba0154985079300ae00d19bec66599ac65c1dc',
 	'installed_target_reader.py': 'd55059b1591d1d370c4dd4c11a7a6be806ebc2e123c2f03c44377d9c7d4751a5',
 	'test_collector_source_binding.py':
-		'9290c8666a3cfe120ec25026764785a32892d5324058c463c45c919039cc012b',
+		'a8a882f3a8cb187b8cc5e3d99e9f1509e74df98031fb984824e71612564de0f4',
 	'resolve_installed_target.swift':
 		'8a6c93b202dbfd38d8c404b5f55ae60f63ecacc82b7c240f6d9fcaffcef4fc92',
 	'test_installed_target_reader.py':
@@ -36,10 +36,10 @@ const FILES = {
 	'portable_cases.json': 'f6f4f3a6bc475d353fa351dfdf288c4e2f267f5b6cb28f5227ef6efcdc19182b'
 };
 const DEPENDENCIES = {
-	'tools/diagnostics/macos_owned_process.py':
+	[repoPaths.expand('{tools}/diagnostics/macos_owned_process.py')]:
 		'9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98',
-	'tools/diagnostics/apple_shortcuts_probe/run_probe.py':
-		'b79ad910c43e23003908bb0cc2151fff7532f6df8154ab849b8aa80ef3f1342e'
+	[repoPaths.expand('{tools}/diagnostics/apple_shortcuts_probe/run_probe.py')]:
+		'a9eabfc85f3e9dbd629aa0993c8c6958c3019e7aa7339c3392bbc820b62157df'
 };
 // These names/order come from the original independently frozen corpus (19+15)
 // and the two folder controls added since.

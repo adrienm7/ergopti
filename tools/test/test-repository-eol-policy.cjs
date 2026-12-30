@@ -14,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const attributes = fs
 	.readFileSync(path.join(ROOT, '.gitattributes'), 'utf8')
 	.replace(/\r\n?/g, '\n');
@@ -44,10 +44,10 @@ assert.equal(
 const activePolicyFiles = [
 	'AGENTS.md',
 	'.husky/pre-commit',
-	'.agents/skills/ahk-driver/SKILL.md',
+	repoPaths.expand('{agents}/skills/ahk-driver/SKILL.md'),
 	repoPaths.rel('ergoptia.docs', 'memory/windows-ahk.md'),
-	'docs/ERGOPTI_PLUS.md',
-	'apps/ergoptia/src/windows/tests/test_framework.ahk'
+	repoPaths.expand('{docs}/ERGOPTI_PLUS.md'),
+	repoPaths.expand('{ergoptia.windows}/tests/test_framework.ahk')
 ];
 for (const relativePath of activePolicyFiles) {
 	const policy = fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
@@ -61,8 +61,8 @@ for (const relativePath of activePolicyFiles) {
 const samples = [
 	'README.md',
 	'package.json',
-	'tools/test/verify-change.cjs',
-	'apps/ergoptia/src/windows/Ergoptia.ahk'
+	repoPaths.expand('{tools.test}/verify-change.cjs'),
+	repoPaths.expand('{ergoptia.windows}/Ergoptia.ahk')
 ];
 const result = spawnSync('git', ['check-attr', 'eol', '--', ...samples], {
 	cwd: ROOT,

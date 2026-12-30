@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -28,8 +29,7 @@ const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 const errors = [];
 let checks = 0;

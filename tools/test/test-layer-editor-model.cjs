@@ -7,7 +7,7 @@
  * common/ui/layer_editor/layer_model.js reads the user's layers.toml, applies
  * the editor's edits and writes the file back. The drivers read what it writes
  * with their own loaders, so this gate holds the model to the reference loader
- * (tools/lib/layouts/keymap-layers.cjs) and to the editing contract.
+ * ({tools.lib}/layouts/keymap-layers.cjs) and to the editing contract.
  *
  * WHAT IS CHECKED:
  * 1. Reader: over the shared keymap_layers corpus, the page refuses exactly the
@@ -42,7 +42,7 @@ const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const { loadContext, loadLayers, formatResolution } = require('../lib/layouts/keymap-layers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MODEL_PATH = shared('ui', 'layer_editor', 'layer_model.js');
 const DATA_PATH = shared('ui', 'layer_editor', '_generated', 'layer_data.js');
 const CORPUS_PATH = shared('tests', 'corpus', 'keymap_layers', 'vectors.json');

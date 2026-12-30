@@ -38,17 +38,12 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ALIASES_FILE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
+const ALIASES_FILE = repoAbs(
+	'ergoptia.shared',
 	'metrics',
 	'data',
 	'metrics_general_category_aliases.json'
@@ -119,17 +114,7 @@ check(translateCategory(invented) === invented, 'an unknown category must keep i
 //     a user who switched language would need.
 const corpus = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'tests',
-			'corpus',
-			'metrics',
-			'app_categories_vectors.json'
-		),
+		repoAbs('ergoptia.shared', 'tests', 'corpus', 'metrics', 'app_categories_vectors.json'),
 		'utf8'
 	)
 );
@@ -166,14 +151,14 @@ for (const [code, label] of Object.entries(live)) {
 		aliasDoc.by_locale[code] === label,
 		`metrics_general_category_aliases.json is stale for "${code}": file says ` +
 			`${JSON.stringify(aliasDoc.by_locale[code])}, locale says ${JSON.stringify(label)}. ` +
-			'Run `node tools/build/gen-metrics-category-aliases.cjs`.'
+			repoPath('Run `node {tools.build}/gen-metrics-category-aliases.cjs`.')
 	);
 }
 const generated = require('../build/gen-metrics-category-aliases.cjs');
 check(
 	fs.readFileSync(generated.SCRIPT_OUT, 'utf8') === generated.renderScript(aliasDoc),
 	'_generated/metrics_general_category_aliases.js is stale against the alias file. ' +
-		'Run `node tools/build/gen-metrics-category-aliases.cjs`.'
+		repoPath('Run `node {tools.build}/gen-metrics-category-aliases.cjs`.')
 );
 check(
 	Object.keys(aliasDoc.by_locale).length === Object.keys(live).length,

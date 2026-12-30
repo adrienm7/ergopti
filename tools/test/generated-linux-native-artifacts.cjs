@@ -15,15 +15,16 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const { spelled } = require('./lib/spelled-paths.cjs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
-const DRIVER = 'tools/build/build-linux-driver.sh';
-const BUILDER = 'tools/build/build-linux-native-output.sh';
-const NATIVE_SOURCE = 'apps/ergoptia/src/linux/updater/native/';
+const DRIVER = repoPath('{tools.build}/build-linux-driver.sh');
+const BUILDER = repoPath('{tools.build}/build-linux-native-output.sh');
+const NATIVE_SOURCE = repoPath('{ergoptia.linux}/updater/native/');
 const OUTPUT = 'linux/bin/libergopti_archive_publication.so';
 const INPUTS = [
 	DRIVER,
@@ -32,8 +33,8 @@ const INPUTS = [
 	NATIVE_SOURCE + 'archive_publication.h'
 ];
 const DEFAULT_OUTPUT = 'OUTPUT_DIR="${REPO_ROOT}/build/linux/linux/bin"';
-const RELAY_BUILDER = 'tools/build/build-proxy-relay.sh';
-const RELAY_SOURCE = 'apps/ergoptia/src/common/core/network/native/go/native_http/';
+const RELAY_BUILDER = repoPath('{tools.build}/build-proxy-relay.sh');
+const RELAY_SOURCE = repoPath('{ergoptia.shared}/core/network/native/go/native_http/');
 const RELAY_OUTPUT = 'linux/bin/ergopti-proxy-relay';
 const RELAY_GENERATE =
 	'bash "${SCRIPT_DIR}/build-proxy-relay.sh" --output "${BUILD_DIR}/linux/bin/ergopti-proxy-relay"';

@@ -10,7 +10,7 @@
  * its Svelte sources (test-site-image-alternatives.cjs); the Studio builds
  * most of its icons and charts in script, so its walk reads the DOM instead:
  * collectImages runs in the page, imageProblems is pure and
- * tools/test/test-page-images.cjs proves it refuses each failure.
+ * {tools.test}/test-page-images.cjs proves it refuses each failure.
  * studio-keyboard.playwright.cjs feeds it every Studio page and tab.
  * ==============================================================================
  */

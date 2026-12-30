@@ -27,14 +27,14 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const COMMON_FOLDER = repoPaths.abs('ergoptia.linux', 'core', 'fs', 'engine', 'common_folder.sh');
 
 const ROOT = path.resolve(__dirname, '../..');
-const sourcePath = path.join(ROOT, 'apps/ergoptia/src/linux/install/setup_permissions.sh');
+const sourcePath = repoPaths.abs('ergoptia.linux', 'install/setup_permissions.sh');
 assert.ok(fs.existsSync(sourcePath), 'native packages need an automatic permission setup owner');
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-package-setup-'));
 const shellQuote = (value) => "'" + value.replaceAll("'", "'\\''") + "'";
 try {
 	// Debian calls postinst for rollback and triggers as well as configuration.
 	{
-		const builder = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-deb.sh'), 'utf8');
+		const builder = fs.readFileSync(repoPaths.abs('tools.build', 'build-linux-deb.sh'), 'utf8');
 		const match =
 			/cat > "\$DEB_ROOT\/DEBIAN\/postinst" << 'POSTINST_EOF'\n([\s\S]*?)\nPOSTINST_EOF/.exec(
 				builder
@@ -89,13 +89,10 @@ try {
 	// A checkout name is data, even when it contains JavaScript quotes.
 	{
 		const checkout = path.join(sandbox, "checkout's directory\n");
-		const driver = path.join(checkout, 'apps/ergoptia/src/linux');
+		const driver = path.join(checkout, repoPaths.expand('{ergoptia.linux}'));
 		fs.mkdirSync(driver, { recursive: true });
 		fs.writeFileSync(path.join(checkout, 'package.json'), '{"version":"7.8.9"}');
-		const installer = fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'),
-			'utf8'
-		);
+		const installer = fs.readFileSync(repoPaths.abs('ergoptia.linux', 'install.sh'), 'utf8');
 		const assignment = installer.match(/ERGOPTI_VERSION="\$\([\s\S]*?\n\)"/);
 		assert.ok(assignment, 'actual installer version assignment');
 		const result = spawnSync(
@@ -119,9 +116,9 @@ try {
 		const installDirectory = path.join(bundle, 'linux/install');
 		provideShellMessages(installDirectory);
 		fs.mkdirSync(path.join(bundle, '_shared/core/text/data'), { recursive: true });
-		fs.copyFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'), script);
+		fs.copyFileSync(repoPaths.abs('ergoptia.linux', 'install.sh'), script);
 		fs.copyFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.sh'),
+			repoPaths.abs('ergoptia.shared', 'core/text/data/identifiers.sh'),
 			path.join(bundle, '_shared/core/text/data/identifiers.sh')
 		);
 		const commonFolder = path.join(bundle, 'linux', 'core', 'fs', 'engine', 'common_folder.sh');
@@ -146,7 +143,7 @@ try {
 		const cwd = path.join(sandbox, 'missing-prefix-option');
 		fs.mkdirSync(cwd);
 		for (const name of ['install.sh', 'uninstall.sh']) {
-			const installer = path.join(ROOT, 'apps/ergoptia/src/linux', name);
+			const installer = repoPaths.abs('ergoptia.linux', name);
 			for (const flag of [
 				'',
 				'--no-service',
@@ -189,7 +186,7 @@ try {
 				const mode = name === 'install.sh' ? '--no-deps' : '--check';
 				const result = spawnSync(
 					bashExecutable(),
-					[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux', name)), '--prefix', prefix, mode],
+					[bashPath(repoPaths.abs('ergoptia.linux', name)), '--prefix', prefix, mode],
 					{
 						cwd,
 						encoding: 'utf8',
@@ -210,7 +207,7 @@ try {
 	// Explicit invalid owner tokens must not be treated as “no owner”, which
 	// would bypass waiting for the daemon; GUI arguments are all required.
 	{
-		const script = path.join(ROOT, 'apps/ergoptia/src/linux/uninstall.sh');
+		const script = repoPaths.abs('ergoptia.linux', 'uninstall.sh');
 		const cases = [
 			['--wait-owner'],
 			['--wait-owner', ''],
@@ -240,12 +237,7 @@ try {
 		}
 		const setup = spawnSync(
 			bashExecutable(),
-			[
-				bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')),
-				'--setup-perms',
-				'--prefix',
-				''
-			],
+			[bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')), '--setup-perms', '--prefix', ''],
 			{
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
@@ -257,8 +249,8 @@ try {
 	// Receipt publication must never report success by moving into a directory,
 	// nor replace an administrator's linked receipt.
 	{
-		const owner = path.join(ROOT, 'apps/ergoptia/src/linux/install/ownership.sh');
-		const installer = path.join(ROOT, 'apps/ergoptia/src/linux/install.sh');
+		const owner = repoPaths.abs('ergoptia.linux', 'install/ownership.sh');
+		const installer = repoPaths.abs('ergoptia.linux', 'install.sh');
 		const fixture = path.join(sandbox, 'receipt-type');
 		const driver = path.join(fixture, 'driver');
 		const shared = path.join(fixture, 'shared');
@@ -360,7 +352,7 @@ try {
 	}
 	// A package extraction must not replace or traverse an existing user link.
 	{
-		const installer = path.join(ROOT, 'apps/ergoptia/src/linux/install.sh');
+		const installer = repoPaths.abs('ergoptia.linux', 'install.sh');
 		const cases = [
 			'linux/updater/engine',
 			'linux/tap_hold/engine',
@@ -489,9 +481,9 @@ try {
 		const check = spawnBashScript(
 			`${helper[0]}\nDRIVERS_ROOT="$1"\n_install_payload_links_clear "$2" "$3" linux`,
 			[
-				bashPath(path.join(ROOT, 'apps/ergoptia/src')),
+				bashPath(repoPaths.abs('ergoptia', 'src')),
 				bashPath(unrelated),
-				bashPath(path.join(ROOT, 'apps/ergoptia/src/linux'))
+				bashPath(repoPaths.abs('ergoptia.linux'))
 			],
 			{
 				encoding: 'utf8',
@@ -528,7 +520,7 @@ try {
 		try {
 			const privateCheck = spawnBashScript(
 				`${helper[0]}\n_install_payload_links_clear "$1" "$2"`,
-				[bashPath(unrelated), bashPath(path.join(ROOT, 'apps/ergoptia/src/linux'))],
+				[bashPath(unrelated), bashPath(repoPaths.abs('ergoptia.linux'))],
 				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 			assert.equal(privateCheck.status, 0, privateCheck.stderr);
@@ -660,7 +652,7 @@ try {
 		const result = spawnSync(
 			'/bin/bash',
 			[
-				bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')),
+				bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')),
 				'--prefix',
 				bashPath(path.join(sandbox, 'root-prefix')),
 				'--no-service'
@@ -682,7 +674,7 @@ try {
 		const unprivileged = spawnSync(
 			'/bin/bash',
 			[
-				bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')),
+				bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')),
 				'--prefix',
 				bashPath(path.join(sandbox, 'user-prefix')),
 				'--no-service'
@@ -720,7 +712,7 @@ try {
 		);
 		const setup = spawnSync(
 			bashExecutable(),
-			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), '--setup-perms'],
+			[bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
@@ -739,14 +731,14 @@ try {
 		for (const args of [['--help'], ['--setup-perms']]) {
 			const minimal = spawnSync(
 				bashExecutable(),
-				[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), ...args],
+				[bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')), ...args],
 				{ encoding: 'utf8', timeout: HANG_BOUND_MS, env: noHome }
 			);
 			assert.equal(minimal.status, 0, `${args}: ${minimal.stderr}`);
 		}
 		const noPrefix = spawnSync(
 			bashExecutable(),
-			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'))],
+			[bashPath(repoPaths.abs('ergoptia.linux', 'install.sh'))],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS, env: noHome }
 		);
 		assert.equal(noPrefix.status, 64, 'a normal install without HOME needs an explicit prefix');
@@ -757,7 +749,7 @@ try {
 		);
 		const elevated = spawnSync(
 			'/bin/bash',
-			[bashPath(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh')), '--setup-perms'],
+			[bashPath(repoPaths.abs('ergoptia.linux', 'install.sh')), '--setup-perms'],
 			{
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
@@ -1033,7 +1025,7 @@ show-session) case "$2" in
 		'uinput/ergopti-uinput.conf'
 	])
 		fs.copyFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/linux/install', name),
+			repoPaths.abs('ergoptia.linux', 'install', name),
 			path.join(path.dirname(launcher), name)
 		);
 	const commonFolder = path.join(
@@ -1049,7 +1041,7 @@ show-session) case "$2" in
 	fs.writeFileSync(
 		launcher,
 		fs
-			.readFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install/launch.sh'), 'utf8')
+			.readFileSync(repoPaths.abs('ergoptia.linux', 'install/launch.sh'), 'utf8')
 			.replace('set -euo pipefail', 'set -euo pipefail\nexport PATH="$TEST_PATH"')
 	);
 	const logCall = 'printf "%s %s\\n" "${0##*/}" "$*" >> "$CALL_LOG"';
@@ -1305,9 +1297,12 @@ else echo "users input uinput"; fi`
 	// Replay each native packager's actual autostart transformation and send
 	// the resulting desktop Exec arguments through the shipped launcher.
 	for (const kind of ['deb', 'rpm']) {
-		const builder = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${kind}.sh`), 'utf8');
+		const builder = fs.readFileSync(
+			path.join(ROOT, `${repoPaths.expand('{tools.build}')}/build-linux-${kind}.sh`),
+			'utf8'
+		);
 		// The entry comes from the shared producer with the packager's own
-		// arguments (tools/lib/product/app-metadata.cjs desktop-entry).
+		// arguments ({tools.lib}/product/app-metadata.cjs desktop-entry).
 		const producer = builder.match(
 			/node "\$APP_METADATA" desktop-entry --exec "([^"]+)" --icon (\S+)( --autostart)?/
 		);
@@ -1316,7 +1311,7 @@ else echo "users input uinput"; fi`
 		const produced = spawnSync(
 			process.execPath,
 			[
-				path.join(ROOT, 'tools/lib/product/app-metadata.cjs'),
+				repoPaths.abs('tools.lib', 'product/app-metadata.cjs'),
 				'desktop-entry',
 				'--exec',
 				producer[1],
@@ -1361,7 +1356,7 @@ else echo "users input uinput"; fi`
 	fs.writeFileSync(
 		stopScript,
 		fs
-			.readFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install/stop_sessions.sh'), 'utf8')
+			.readFileSync(repoPaths.abs('ergoptia.linux', 'install/stop_sessions.sh'), 'utf8')
 			.replaceAll('/run/user/', `${shellQuote(bashPath(runtimeRoot))}/`)
 			.replaceAll('[ -S ', '[ -f ')
 			.replace('set -euo pipefail', 'set -euo pipefail\nexport PATH="$TEST_STUBS:/usr/bin:/bin"')
@@ -1415,9 +1410,9 @@ fi`
 	// The Fedora job is a nonlogin container: HOME is supplied, while USER and
 	// LOGNAME need the real account query before privacy admission in --help.
 	const pipeline = require('./ci-pipeline.cjs');
-	const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8');
+	const workflow = fs.readFileSync(repoPaths.abs('github.workflows', 'ci-linux.yml'), 'utf8');
 	const installJob = pipeline
-		.jobsOfText(workflow, '.github/workflows/ci-linux.yml')
+		.jobsOfText(workflow, repoPaths.expand('{github.workflows}/ci-linux.yml'))
 		.filter((job) => job.id === 'install-linux');
 	assert.equal(installJob.length, 1);
 	const rpmStep = pipeline.step(installJob[0].body, 'Launch the installed binary (rpm)');
@@ -1493,7 +1488,7 @@ fi`
 	const bareStub = (name, body) =>
 		fs.writeFileSync(path.join(bare, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
 	bareStub('id', 'case "$1" in -u) echo 0 ;; -nG) echo users ;; *) exit 1 ;; esac');
-	const linuxRoot = path.join(ROOT, 'apps/ergoptia/src/linux');
+	const linuxRoot = repoPaths.abs('ergoptia.linux');
 	const bareEnv = {
 		HOME: bashPath(sandbox),
 		PATH: bashPath(bare),

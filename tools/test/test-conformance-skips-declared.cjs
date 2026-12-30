@@ -36,13 +36,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const LEDGER = appPath('common', 'tests', 'conformance', 'manifest.json');
 
 const SUITES = [

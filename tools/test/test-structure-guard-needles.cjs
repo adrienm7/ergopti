@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Step Guard Needles
  * DESCRIPTION:
- * tools/test/test-macos-bundle-payload.cjs pairs each reader with the exact
+ * {tools.test}/test-macos-bundle-payload.cjs pairs each reader with the exact
  * source text it must still contain. S08 to S12 recounted three readers'
  * climbs (a Path(__file__) parents index, a Lua `_base .. "../"` ladder, a
  * Python parent join) and left the quoted needles on the old text, so the

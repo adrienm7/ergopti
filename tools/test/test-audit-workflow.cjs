@@ -13,12 +13,12 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'tools', 'audit', 'workflow.cjs');
+const SCRIPT = repoAbs('tools', 'audit', 'workflow.cjs');
 const temporaryParent = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-audit-workflow-'));
 const repository = path.join(temporaryParent, 'ergopti');
 const auditWorktree = path.join(temporaryParent, 'ergopti-fix-ahk');
@@ -64,7 +64,7 @@ try {
 	git(repository, 'commit', '-m', 'chore: initialize fixture');
 	const auditedSha = git(repository, 'rev-parse', 'HEAD').stdout.trim();
 
-	const dateDirectory = 'docs/audits/ahk/2026_08_22';
+	const dateDirectory = repoPath('{docs.audits}/ahk/2026_08_22');
 	write(repository, `${dateDirectory}/report.md`, '# AHK audit\n');
 	write(
 		repository,
@@ -134,13 +134,17 @@ try {
 	assert.equal(state.state, 'ready');
 	assert.equal(state.dirty, false);
 
-	write(auditWorktree, 'apps/ergoptia/src/windows/modules/example.ahk', '; fixed\n');
-	write(auditWorktree, 'apps/ergoptia/src/windows/tests/unit/test_example.ahk', '; regression\n');
+	write(auditWorktree, repoPath('{ergoptia.windows}/modules/example.ahk'), '; fixed\n');
+	write(
+		auditWorktree,
+		repoPath('{ergoptia.windows}/tests/unit/test_example.ahk'),
+		'; regression\n'
+	);
 	git(
 		auditWorktree,
 		'add',
-		'apps/ergoptia/src/windows/modules/example.ahk',
-		'apps/ergoptia/src/windows/tests/unit/test_example.ahk'
+		repoPath('{ergoptia.windows}/modules/example.ahk'),
+		repoPath('{ergoptia.windows}/tests/unit/test_example.ahk')
 	);
 	git(auditWorktree, 'commit', '-m', 'fix(ahk): guard fixture failure\n\nAudit-Finding: AHK-001');
 
@@ -178,9 +182,14 @@ try {
 	);
 	assert.deepEqual(mixedAhkStatus.open, status.open);
 
-	write(auditWorktree, 'tools/audit/unrelated.cjs', '// unrelated tooling\n');
-	write(auditWorktree, 'tools/test/test-unrelated.cjs', '// unrelated test\n');
-	git(auditWorktree, 'add', 'tools/audit/unrelated.cjs', 'tools/test/test-unrelated.cjs');
+	write(auditWorktree, repoPath('{tools}/audit/unrelated.cjs'), '// unrelated tooling\n');
+	write(auditWorktree, repoPath('{tools.test}/test-unrelated.cjs'), '// unrelated test\n');
+	git(
+		auditWorktree,
+		'add',
+		repoPath('{tools}/audit/unrelated.cjs'),
+		repoPath('{tools.test}/test-unrelated.cjs')
+	);
 	git(
 		auditWorktree,
 		'commit',
@@ -202,19 +211,23 @@ try {
 		'an unrelated tools change and generic JS test must not satisfy an AHK finding'
 	);
 
-	write(auditWorktree, 'apps/ergoptia/src/windows/tests/run_all.ahk', '; adaptive runner\n');
+	write(auditWorktree, repoPath('{ergoptia.windows}/tests/run_all.ahk'), '; adaptive runner\n');
 	write(
 		auditWorktree,
-		'tools/test/validate-ahk-suite-manifest.cjs',
+		repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
 		'// exact manifest validator\n'
 	);
-	write(auditWorktree, 'tools/test/test-ahk-suite-manifest.cjs', '// slow-tail regression\n');
+	write(
+		auditWorktree,
+		repoPath('{tools.test}/test-ahk-suite-manifest.cjs'),
+		'// slow-tail regression\n'
+	);
 	git(
 		auditWorktree,
 		'add',
-		'apps/ergoptia/src/windows/tests/run_all.ahk',
-		'tools/test/validate-ahk-suite-manifest.cjs',
-		'tools/test/test-ahk-suite-manifest.cjs'
+		repoPath('{ergoptia.windows}/tests/run_all.ahk'),
+		repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
+		repoPath('{tools.test}/test-ahk-suite-manifest.cjs')
 	);
 	git(auditWorktree, 'commit', '-m', 'test(ahk): verify complete suite\n\nAudit-Finding: AHK-003');
 	const infrastructureVerified = json(
@@ -230,7 +243,7 @@ try {
 	);
 	assert.equal(infrastructureVerified.id, 'AHK-003');
 	assert.ok(
-		infrastructureVerified.production.includes('apps/ergoptia/src/windows/tests/run_all.ahk')
+		infrastructureVerified.production.includes(repoPath('{ergoptia.windows}/tests/run_all.ahk'))
 	);
 	assert.equal(infrastructureVerified.tests.length, 2);
 
@@ -271,7 +284,7 @@ try {
 	git(swiftRepository, 'add', 'README.md');
 	git(swiftRepository, 'commit', '-m', 'chore: initialize Swift fixture');
 	const swiftAuditedSha = git(swiftRepository, 'rev-parse', 'HEAD').stdout.trim();
-	const swiftDateDirectory = 'docs/audits/hammerspoon/2026_08_23';
+	const swiftDateDirectory = repoPath('{docs.audits}/hammerspoon/2026_08_23');
 	write(swiftRepository, `${swiftDateDirectory}/report.md`, '# Hammerspoon audit\n');
 	write(
 		swiftRepository,
@@ -312,15 +325,15 @@ try {
 	);
 	write(
 		swiftAuditWorktree,
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Worker.swift',
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/Worker.swift'),
 		'// fixed\n'
 	);
 	write(
 		swiftAuditWorktree,
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift',
+		repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift'),
 		'// regression\n'
 	);
-	git(swiftAuditWorktree, 'add', 'apps/ergoptia/src/macos/launcher');
+	git(swiftAuditWorktree, 'add', repoPath('{ergoptia.macos}/launcher'));
 	git(
 		swiftAuditWorktree,
 		'commit',
@@ -340,10 +353,10 @@ try {
 		)
 	);
 	assert.deepEqual(swiftVerified.production, [
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/Worker.swift'
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/Worker.swift')
 	]);
 	assert.deepEqual(swiftVerified.tests, [
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift'
+		repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/WorkerTests.swift')
 	]);
 
 	git(

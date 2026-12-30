@@ -5,10 +5,10 @@
  * MODULE: HS-274 Diagnostics Test Runner
  * DESCRIPTION:
  * Runs the portable tests of the HS-274 producer and native-fixture tooling in
- * tools/diagnostics: every hs274_*_test.py suite and the two C++ tests that
+ * {tools}/diagnostics: every hs274_*_test.py suite and the two C++ tests that
  * need no vendor headers. The owned runtime build (ADR 011, TODO item 31) pins
  * the producer patch set and headers these tests cover, so they guard inputs
- * of tools/build/remap_runtime_source.py, not a finished investigation.
+ * of {tools.build}/remap_runtime_source.py, not a finished investigation.
  *
  * ROOT CAUSE ENCODED:
  * Deleting the hs274-*.yml dispatch workflows left these tests run by no
@@ -29,18 +29,20 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DIAGNOSTICS = path.join(ROOT, 'tools', 'diagnostics');
+const DIAGNOSTICS = repoAbs('tools', 'diagnostics');
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const CXX = process.env.CXX || 'c++';
 const EXCLUDED = Object.freeze({
 	// Runs inside test-macos-remap-launchagent.cjs, in the shared lane already.
-	'hs274_helper_environment_test.py': 'run by tools/test/test-macos-remap-launchagent.cjs',
+	'hs274_helper_environment_test.py': repoPath(
+		'run by {tools.test}/test-macos-remap-launchagent.cjs'
+	),
 	// Exercises sudo and process groups of the native harness on a hosted Mac only.
 	'hs274_shutdown_test.py': 'native macOS process-scope script for hs274-remap.py'
 });
@@ -121,7 +123,7 @@ const suites = entries.filter((name) => /^hs274_.+_test\.py$/.test(name) && !EXC
 if (suites.length === 0)
 	failures.push({
 		kind: 'inventory',
-		label: 'no hs274_*_test.py suite found in tools/diagnostics'
+		label: repoPath('no hs274_*_test.py suite found in {tools}/diagnostics')
 	});
 for (const suite of suites) {
 	run(`${PYTHON} -m unittest ${suite}`, PYTHON, [
@@ -129,7 +131,7 @@ for (const suite of suites) {
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		repoPath('{tools}/diagnostics'),
 		'-p',
 		suite
 	]);

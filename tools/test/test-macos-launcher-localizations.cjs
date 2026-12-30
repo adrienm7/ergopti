@@ -11,7 +11,7 @@
  *
  * ROOT CAUSE ENCODED:
  * 1. generate_info_plist declares CFBundleDevelopmentRegion (en) and a
- *    CFBundleLocalizations array filled by tools/build/launcher_localizations.py;
+ *    CFBundleLocalizations array filled by {tools.build}/launcher_localizations.py;
  * 2. that helper lists every locale of common/core/i18n/data/locale_order.json, in
  *    order, in macOS identifiers (no -> nb, zh -> zh-Hans), with no duplicate,
  *    so a language added to the driver is declared without a second edit;
@@ -21,16 +21,16 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');
-const HELPER = path.join(ROOT, 'tools', 'build', 'launcher_localizations.py');
-const SHARED_DATA = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const BUILD_SCRIPT = repoAbs('tools.build', 'build_macos_app.sh');
+const HELPER = repoAbs('tools.build', 'launcher_localizations.py');
+const SHARED_DATA = repoAbs('ergoptia.shared');
 const APPLE_IDENTIFIERS = { no: 'nb', zh: 'zh-Hans' };
 
 const failures = [];
@@ -58,7 +58,7 @@ expect(
 	/LAUNCHER_LOCALIZATIONS="\$\(python3 "\$REPO_ROOT\/tools\/build\/launcher_localizations\.py"\)"/.test(
 		script
 	),
-	'the build must read the localizations from tools/build/launcher_localizations.py'
+	repoPath('the build must read the localizations from {tools.build}/launcher_localizations.py')
 );
 expect(
 	script.indexOf('LAUNCHER_LOCALIZATIONS=') !== -1 &&
@@ -74,7 +74,8 @@ const python = PYTHON_CANDIDATES.find(
 	(command) =>
 		spawnSync(command, ['--version'], { encoding: 'utf8', timeout: HANG_BOUND_MS }).status === 0
 );
-if (!python) throw new Error('Python is required to run tools/build/launcher_localizations.py');
+if (!python)
+	throw new Error(repoPath('Python is required to run {tools.build}/launcher_localizations.py'));
 const run = spawnSync(python, [HELPER], { encoding: 'utf8' });
 expect(run.status === 0, `launcher_localizations.py failed: ${(run.stderr || '').trim()}`);
 const declared = [...(run.stdout || '').matchAll(/<string>([^<]+)<\/string>/g)].map((m) => m[1]);

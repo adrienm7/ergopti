@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: npm Alias ⇄ Suite Entry Parity
  * DESCRIPTION:
- * The JS validation suite invokes every gate by PATH (`tools/test/test-*.cjs`),
+ * The JS validation suite invokes every gate by PATH (`{tools.test}/test-*.cjs`),
  * and package.json separately declares a named alias for some of them so one
  * check can be run by hand. Nothing kept the two lists in step, and the two
  * directions turned out to matter very differently.
@@ -44,15 +44,15 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PKG = path.join(ROOT, 'package.json');
 
 // Aliases that name something the suite is not expected to run: the aggregate
 // runners and the developer helper. An entry here is a decision; anything else
 // unlisted is a gate going dark.
 const NOT_SUITE_ENTRIES = new Set([
-	'tools/test/run-js-suite.cjs', // the suite itself
-	'tools/test/verify-change.cjs', // derives which gates a change needs
+	repoPaths.expand('{tools.test}/run-js-suite.cjs'), // the suite itself
+	repoPaths.expand('{tools.test}/verify-change.cjs'), // derives which gates a change needs
 	// The pre-push hook's verdict store (npm run verdict), a tool rather than a
 	// check; the suite runs its own test, test-push-verdict.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'push-verdict.cjs'),
@@ -71,56 +71,56 @@ const NOT_SUITE_ENTRIES = new Set([
 	// move of every root. The Common jobs and the drill's workflow run the same checks.
 	path.posix.join(repoPaths.rel('tools.test'), 'run-site-gate.cjs'),
 	path.posix.join(repoPaths.rel('tools.test'), 'run-rename-drill.cjs'),
-	'tools/test/test-properties.cjs', // property + mutation pass, run under --full
+	repoPaths.expand('{tools.test}/test-properties.cjs'), // property + mutation pass, run under --full
 	// Python suites: verify-change's xkb-python gate and linux-layout.yml run
 	// them; the JS suite stays free of a Python dependency.
-	'tools/test/run-xkb-python-tests.cjs',
+	repoPaths.expand('{tools.test}/run-xkb-python-tests.cjs'),
 	// The resumable parallel AHK suite runner needs AutoHotkey on Windows; the PC
 	// agent and the Windows CI lane run it, its own tool test is in the suite.
-	'tools/test/ahk-parallel.cjs',
+	repoPaths.expand('{tools.test}/ahk-parallel.cjs'),
 	// Native X11/XKB qualification requires its own display and headers;
 	// verify-change and the Linux CI lane own that separate native gate.
-	'tools/test/run-linux-xkb-source.cjs',
+	repoPaths.expand('{tools.test}/run-linux-xkb-source.cjs'),
 	// Actual libuv/curl loopback receipts run under verify-change and Linux CI,
 	// independently of the Node-only static registration contract.
-	'tools/test/run-linux-http-stream-receipts.cjs',
+	repoPaths.expand('{tools.test}/run-linux-http-stream-receipts.cjs'),
 	// Actual GIO/runtime admission has its own planner gate and mandatory Linux lane.
-	'tools/test/run-linux-network-runtime.cjs',
+	repoPaths.expand('{tools.test}/run-linux-network-runtime.cjs'),
 	// Genuine Nix store/build/runtime has its own mandatory hosted native gate.
-	'tools/test/run-linux-nix-native.cjs',
+	repoPaths.expand('{tools.test}/run-linux-nix-native.cjs'),
 	// Native output/public fixtures retain their own mandatory Linux ownership gate.
-	'tools/test/run-linux-managed-http-native.cjs',
+	repoPaths.expand('{tools.test}/run-linux-managed-http-native.cjs'),
 	// Actual archive and source controls have mandatory separate Linux planner/CI gates.
 	// Genuine temporary updater fixtures run both ABIs under the existing native owner.
-	'tools/test/run-linux-updater-temp-native.cjs',
-	'tools/test/run-linux-updater-archive-native.cjs',
-	'tools/test/run-linux-archive-source-controls.cjs',
+	repoPaths.expand('{tools.test}/run-linux-updater-temp-native.cjs'),
+	repoPaths.expand('{tools.test}/run-linux-updater-archive-native.cjs'),
+	repoPaths.expand('{tools.test}/run-linux-archive-source-controls.cjs'),
 	// Actual owned X11/RandR focus and cleanup run under the native gate.
-	'tools/test/run-linux-window-switch-receipts.cjs',
+	repoPaths.expand('{tools.test}/run-linux-window-switch-receipts.cjs'),
 	// Real process/file probes run under verify-change and mandatory Linux CI.
-	'tools/test/run-linux-runtime-native.cjs',
+	repoPaths.expand('{tools.test}/run-linux-runtime-native.cjs'),
 	// The Go twin needs an installed Go toolchain; the Linux network-ai CI shard
 	// and verify-change run it, and the suite runs its vacuity gate
 	// (test-go-route-plan-gate.cjs) instead.
-	'tools/test/run-go-route-plan.cjs',
+	repoPaths.expand('{tools.test}/run-go-route-plan.cjs'),
 	// The Go relay needs Go with cgo; the Linux network-ai CI shard and
 	// verify-change run it, and the suite runs test-go-proxy-relay-gate.cjs.
-	'tools/test/run-go-proxy-relay.cjs',
+	repoPaths.expand('{tools.test}/run-go-proxy-relay.cjs'),
 	// Actual staged package/kernel admission is mandatory in its planner and CI lane.
-	'tools/test/run-linux-portable-network-native.cjs',
+	repoPaths.expand('{tools.test}/run-linux-portable-network-native.cjs'),
 	// Retained descriptor hashing has its own mandatory actual Linux qualification.
-	'tools/test/run-linux-fd-sha256-native.cjs',
+	repoPaths.expand('{tools.test}/run-linux-fd-sha256-native.cjs'),
 	// Complete pure Python canvas controls have their own planner and Mac CI gate.
-	'tools/test/run-macos-tooltip-canvas-tests.cjs',
+	repoPaths.expand('{tools.test}/run-macos-tooltip-canvas-tests.cjs'),
 	// Real-browser render runs separately from the Node-only suite;
 	// test-changelog-release-install.cjs runs the same page scripts against
 	// a recording DOM inside the suite.
-	'tools/test/browser/changelog-release-install.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/changelog-release-install.playwright.cjs'),
 	// Real rendering checks literal newlines in the hotstring editor.
-	'tools/test/browser/hotstring-editor-whitespace.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/hotstring-editor-whitespace.playwright.cjs'),
 	// Real Chromium and WebKit decline the hotstring editor's confirmations in
 	// every way; the shared UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/hotstring-editor-confirm-cancel.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/hotstring-editor-confirm-cancel.playwright.cjs'),
 	// Real Chromium and WebKit use the import dialog with the keyboard; the same
 	// browser lane runs it as its own step.
 	repoPaths.rel('tools.test', 'browser', 'hotstring-import-dialog.playwright.cjs'),
@@ -153,50 +153,50 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Core / js.
 	repoPaths.rel('tools.test', 'browser', 'hotstring-editor-history.playwright.cjs'),
 	// Real rendering checks model drafts during download progress updates.
-	'tools/test/browser/model-browser-draft.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/model-browser-draft.playwright.cjs'),
 	// Real Chromium drives the unified layout editor page separately in Core / js;
 	// test-ci-pipeline-wiring.cjs rejects a missing or redirected browser step.
-	'tools/test/browser/layout-editor.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/layout-editor.playwright.cjs'),
 	// Real Chromium drives the Optimiser tab (workers, an inlined host, storage)
 	// in its own step of Core / js; test-ci-pipeline-wiring.cjs pins that step.
-	'tools/test/browser/layout-optimizer.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/layout-optimizer.playwright.cjs'),
 	// Real Chromium walks the Studio pages with Tab and Shift+Tab in its own step
 	// of Core / js; test-ci-pipeline-wiring.cjs pins that step.
-	'tools/test/browser/studio-keyboard.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/studio-keyboard.playwright.cjs'),
 	// Real Chromium drives the Studio's undo and redo (buttons, keys, names) in
 	// its own step of Core / js; test-ci-pipeline-wiring.cjs pins that step.
-	'tools/test/browser/studio-history.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/studio-history.playwright.cjs'),
 	// Real Chromium types in the Studio's « Essayer » tab (keys, dead keys, AltGr,
 	// layout=) in its own step of Core / js; test-ci-pipeline-wiring.cjs pins it.
-	'tools/test/browser/studio-try.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/studio-try.playwright.cjs'),
 	// Real Chromium types in the typing trainer (emulated keys, strict errors,
 	// results) in its own step of Core / js; test-ci-pipeline-wiring.cjs pins it.
 	path.posix.join(repoPaths.rel('ergotype'), 'tests', 'web', 'e2e', 'ergotype.playwright.cjs'),
 	// Real Chromium scans and walks the app's own WebView windows with a fake host
 	// in its own step of Core / js; test-ci-pipeline-wiring.cjs pins that step.
-	'tools/test/browser/app-windows-accessibility.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/app-windows-accessibility.playwright.cjs'),
 	// Real Chromium renders the app windows in each reading font and spacing in
 	// its own step of Core / js; test-ci-pipeline-wiring.cjs pins that step.
-	'tools/test/browser/app-windows-reading.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/app-windows-reading.playwright.cjs'),
 	// Real Chromium narrows, zooms and spaces every app window and fixture state
 	// (WCAG 1.4.4, 1.4.10, 1.4.12) in its own step of Core / js.
-	'tools/test/browser/app-windows-zoom.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/app-windows-zoom.playwright.cjs'),
 	// Real Chromium measures where things stand in every app window (a step of
 	// the shared UI browser lane) and site page (a job per language).
 	repoPaths.rel('tools.test', 'browser', 'visual-geometry.playwright.cjs'),
 	// Real screen readers (NVDA, VoiceOver, Orca) read the site, the Studio and
 	// the app windows in their own workflow, accessibility.yml; its tree reader
 	// runs there first, and the phrase judge is in the suite.
-	'tools/test/screen-reader/run.cjs',
+	repoPaths.expand('{tools.test}/screen-reader/run.cjs'),
 	// Real Chromium checks delayed host initialization of the prompt editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/prompt-editor-initialization.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/prompt-editor-initialization.playwright.cjs'),
 	// Real Chromium drives the anti-sleep library page's « Ajouter » and its
 	// failure lines; the shared UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/keep-awake-library-add.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/keep-awake-library-add.playwright.cjs'),
 	// Real Chromium checks multiline values in the personal information editor;
 	// the shared UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/personal-info-editor.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/personal-info-editor.playwright.cjs'),
 	// Real Chromium records and composes shortcuts in the sequence editor; the
 	// shared UI browser lane of Core / js runs it as its own step.
 	path.posix.join(
@@ -215,19 +215,19 @@ const NOT_SUITE_ENTRIES = new Set([
 	repoPaths.rel('tools.test', 'browser', 'emoji-picker.playwright.cjs'),
 	// Real Chromium drives the field report window's progress, end of run and
 	// actions; the shared UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/field-report-window.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/field-report-window.playwright.cjs'),
 	// Real Chromium drives the user workflows editor's reorder, save check, run
 	// highlight, import stamp and delete; the shared UI browser lane of Core / js
 	// runs it as its own step.
-	'tools/test/browser/user-workflows-window.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/user-workflows-window.playwright.cjs'),
 	// Real Chromium reads the typing metrics cards' painted colours; the shared
 	// UI browser lane of Core / js runs it as its own step.
-	'tools/test/browser/metrics-card-colours.playwright.cjs',
+	repoPaths.expand('{tools.test}/browser/metrics-card-colours.playwright.cjs'),
 	repoPaths.rel('tools.test', 'browser', 'metrics-live-appearance.playwright.cjs'),
 	repoPaths.rel('tools.test', 'browser', 'social-preview.playwright.cjs'),
 	// A manual launcher that serves the fake corporate network until stdin
 	// closes; test-fake-network.cjs runs the library it starts inside the suite.
-	'tools/test/fake-network.cjs'
+	repoPaths.expand('{tools.test}/fake-network.cjs')
 ]);
 
 // Gates the suite runs with no npm alias. Zero since 2026-08-03, when the last
@@ -254,7 +254,7 @@ if (suitePaths.size < 50) {
 	);
 }
 
-// Every npm script whose command is a single node invocation of a tools/test file.
+// Every npm script whose command is a single node invocation of a {tools.test} file.
 const aliasPaths = new Map();
 for (const [name, cmd] of Object.entries(scripts)) {
 	const m = String(cmd).match(/^node \.\/(tools\/test\/[^\s]+\.cjs)$/);
@@ -303,8 +303,10 @@ if (aliasless.length > BASELINE_ALIASLESS) {
 			're-run all ' +
 			suitePaths.size +
 			' — a two-second check becomes a two-minute one, every ' +
-			'time. The name is mechanical, not a decision: tools/test/test-foo.cjs → "test:foo": ' +
-			'"node ./tools/test/test-foo.cjs".\n' +
+			repoPaths.expand(
+				'time. The name is mechanical, not a decision: {tools.test}/test-foo.cjs → "test:foo": '
+			) +
+			repoPaths.expand('"node ./{tools.test}/test-foo.cjs".\n') +
 			aliasless
 				.map((p) => `      · ${p} → "test:${path.basename(p, '.cjs').replace(/^test-/, '')}"`)
 				.join('\n')

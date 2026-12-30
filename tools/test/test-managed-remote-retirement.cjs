@@ -3,6 +3,7 @@
 /** Exercise the actual managed fixture accept/retirement bodies on owned TCP. */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,10 +14,7 @@ const { spawnSync } = require('node:child_process');
 // Execute the actual C#-assembled PAC expressions without networking or certificates.
 const vm = require('node:vm');
 const fixtureSource = fs.readFileSync(
-	path.join(
-		__dirname,
-		'../../apps/ergoptia/src/windows/tests/fixtures/core/managed_remote_transport.ps1'
-	),
+	repoAbs('ergoptia.windows', 'tests/fixtures/core/managed_remote_transport.ps1'),
 	'utf8'
 );
 function fixturePacExpression(name) {
@@ -154,7 +152,7 @@ const closureResult = spawnSync(
 		'-File',
 		path.join(__dirname, 'test_updater_staging_closure.ps1'),
 		'-WorkerSourcePath',
-		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1')
+		repoAbs('ergoptia.windows', 'vendor/ergopti_updater_staging.ps1')
 	],
 	{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536 }
 );
@@ -261,7 +259,7 @@ const ownedOutputResult = spawnSync(
 		'-File',
 		path.join(__dirname, 'test_updater_owned_output.ps1'),
 		'-Module',
-		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_download.ps1')
+		repoAbs('ergoptia.windows', 'vendor/ergopti_updater_download.ps1')
 	],
 	{ encoding: 'utf8', windowsHide: true, maxBuffer: 65536, timeout: HANG_BOUND_MS }
 );
@@ -281,7 +279,7 @@ assert.deepEqual(ownedOutputResult.stdout.trim().split(/\r?\n/), [
 
 // BEGIN Ollama acquisition inert controls
 // The registered models invoke actual source bodies with closed native/route ports.
-const ollamaModuleRoot = path.join(__dirname, '../../apps/ergoptia/src/windows/ai/engine');
+const ollamaModuleRoot = repoAbs('ergoptia.windows', 'ai/engine');
 const ollamaSourceFixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ollama-source-model-'));
 try {
 	for (const name of [
@@ -383,14 +381,11 @@ const stagingResult = spawnSync(
 		'-File',
 		path.join(__dirname, 'test_updater_staging_observation.ps1'),
 		'-WorkerSourcePath',
-		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1'),
+		repoAbs('ergoptia.windows', 'vendor/ergopti_updater_staging.ps1'),
 		'-FixturePath',
 		managedTransportTest,
 		'-HelperPath',
-		path.join(
-			__dirname,
-			'../../apps/ergoptia/src/windows/tests/fixtures/updater/updater_staging_diagnostic.ps1'
-		),
+		repoAbs('ergoptia.windows', 'tests/fixtures/updater/updater_staging_diagnostic.ps1'),
 		'-OwnedDirectory',
 		stagingOwned
 	],
@@ -426,7 +421,7 @@ const digestResult = spawnSync(
 		'-File',
 		path.join(__dirname, 'test_updater_staging_digest.ps1'),
 		'-WorkerSourcePath',
-		path.join(__dirname, '../../apps/ergoptia/src/windows/vendor/ergopti_updater_staging.ps1'),
+		repoAbs('ergoptia.windows', 'vendor/ergopti_updater_staging.ps1'),
 		'-OwnedFilePath',
 		path.join(digestOwned, 'pure-fact.json')
 	],
@@ -470,10 +465,7 @@ const tlsPhaseResult = spawnSync(
 		'-File',
 		path.join(__dirname, 'test_managed_remote_tls_initialization.ps1'),
 		'-FixturePath',
-		path.join(
-			__dirname,
-			'../../apps/ergoptia/src/windows/tests/fixtures/core/managed_remote_transport.ps1'
-		)
+		repoAbs('ergoptia.windows', 'tests/fixtures/core/managed_remote_transport.ps1')
 	],
 	{ encoding: 'utf8', windowsHide: true }
 );

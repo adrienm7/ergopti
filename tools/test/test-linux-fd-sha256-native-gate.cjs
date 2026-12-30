@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const path = require('node:path');
@@ -139,7 +140,7 @@ check('Linux invokes only actual LuaJIT under the original sole guardian', () =>
 	assert.equal(result, 0);
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].program, 'python3');
-	const driver = path.join(root, 'apps/ergoptia/src/linux');
+	const driver = path.join(root, repoPath('{ergoptia.linux}'));
 	assert.deepEqual(calls[0].args, [
 		path.join(driver, 'tests/hardware/core/run_native_subreaper.py'),
 		'luajit',
@@ -222,28 +223,30 @@ console.log('PASS portable native FD digest gate admission: 29 controls; 0 skipp
 const fs = require('node:fs');
 const Pipeline = require('./ci-pipeline.cjs');
 const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const gate = 'linux-fd-sha256-native';
 const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts;
 assert.equal(GATE_COMMANDS[gate].npm, 'test:linux:fd-sha256-native');
-assert.equal(scripts[GATE_COMMANDS[gate].npm], 'node ./tools/test/run-linux-fd-sha256-native.cjs');
+assert.equal(
+	scripts[GATE_COMMANDS[gate].npm],
+	repoPath('node ./{tools.test}/run-linux-fd-sha256-native.cjs')
+);
 assert.equal(
 	scripts['test:linux-fd-sha256-native-gate'],
-	'node ./tools/test/test-linux-fd-sha256-native-gate.cjs'
+	repoPath('node ./{tools.test}/test-linux-fd-sha256-native-gate.cjs')
 );
 for (const source of [
-	'tools/test/run-linux-fd-sha256-native.cjs',
-	'tools/test/test-linux-fd-sha256-native-gate.cjs',
-	'apps/ergoptia/src/linux/tests/hardware/run_fd_sha256_native.lua',
-	'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
-	'apps/ergoptia/src/linux/updater/engine/archive_output.lua',
-	'apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua',
-	'apps/ergoptia/src/linux/core/network/engine/managed_http_deadline.lua',
-	'apps/ergoptia/src/linux/core/timing/engine/native_timer.lua',
-	'apps/ergoptia/src/linux/core/logger/engine/monotonic.lua',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_subreaper.py',
-	'.github/workflows/ci-linux.yml',
-	'.github/linux-ci-coverage.json'
+	repoPath('{tools.test}/run-linux-fd-sha256-native.cjs'),
+	repoPath('{tools.test}/test-linux-fd-sha256-native-gate.cjs'),
+	repoPath('{ergoptia.linux}/tests/hardware/run_fd_sha256_native.lua'),
+	repoPath('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+	repoPath('{ergoptia.linux}/updater/engine/archive_output.lua'),
+	repoPath('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+	repoPath('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+	repoPath('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+	repoPath('{ergoptia.linux}/core/logger/engine/monotonic.lua'),
+	repoPath('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
+	repoPath('{github.workflows}/ci-linux.yml'),
+	repoPath('{github}/linux-ci-coverage.json')
 ])
 	assert.ok(selectGates([source]).has(gate), `Native digest gate missing for ${source}`);
 const pipeline = Pipeline.open(ROOT);
@@ -264,7 +267,9 @@ const record = Pipeline.runOf(
 );
 assert.ok(
 	record.includes(
-		'fd_sha256_assertions=$(node tools/test/run-linux-fd-sha256-native.cjs --evidence "$RUNNER_TEMP/linux-fd-sha256-native.log")'
+		repoPath(
+			'fd_sha256_assertions=$(node {tools.test}/run-linux-fd-sha256-native.cjs --evidence "$RUNNER_TEMP/linux-fd-sha256-native.log")'
+		)
 	)
 );
 assert.ok(
@@ -272,13 +277,11 @@ assert.ok(
 		'    --subject "retained-fd-sha256=$fd_sha256_assertions" ' + String.fromCharCode(92)
 	)
 );
-const coverage = JSON.parse(
-	fs.readFileSync(path.join(ROOT, '.github/linux-ci-coverage.json'), 'utf8')
-);
+const coverage = JSON.parse(fs.readFileSync(repoAbs('github', 'linux-ci-coverage.json'), 'utf8'));
 assert.equal(coverage.jobs['e2e-linux'].subjects['retained-fd-sha256'], 12);
 assert.equal(coverage.jobs['e2e-linux'].subjects['http-stream-receipts'], 55);
 assert.match(
-	fs.readFileSync(path.join(ROOT, 'tools/test/test-ci-pipeline-wiring.cjs'), 'utf8'),
+	fs.readFileSync(repoAbs('tools.test', 'test-ci-pipeline-wiring.cjs'), 'utf8'),
 	/\[LINUX_BOX, 'e2e-linux', 'Qualify native retained FD SHA-256', NOT_CANCELLED\]/
 );
 console.log('PASS mandatory native FD digest npm, planner and CI registrations.');

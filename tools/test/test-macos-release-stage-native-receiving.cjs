@@ -5,6 +5,7 @@
  * routing/package behavior is executed by these portable controls.
  */
 'use strict';
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -13,8 +14,7 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { EventEmitter } = require('node:events');
 const Module = require('node:module');
-const root = path.resolve(__dirname, '../..');
-const wrapper = path.join(root, 'tools/diagnostics/macos_release_stage_native_receiving.cjs');
+const wrapper = repoAbs('tools', 'diagnostics/macos_release_stage_native_receiving.cjs');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const scenarioNames = [
 	'envelope-only',
@@ -43,7 +43,7 @@ const scenarioNames = [
 	'late-after-close',
 	'outer-interruption'
 ];
-const expectedHash = '61c3c73657e951f124477d6ba8f35b48ae2829595349c4383ead78815f3b996c';
+const expectedHash = '6ec019979bb773e60ff23ba8e9dcbdfc62fce124c5b9a53c74b37fb5544d8fde';
 
 /** Install explicit stand-ins only in a fresh controlled child process. */
 function controlledChild() {
@@ -163,7 +163,7 @@ function controlledChild() {
 			}
 		}
 		if (name === 'corpus') {
-			const script = path.join(root, 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh');
+			const script = repoAbs('ergoptia.macos', 'updater/adapters/release_stage.sh');
 			// Synthetic envelope rows exercise only receiving. The independent literal
 			// corpus is copied byte-exact and never executed or regenerated here.
 			const observations = Array.from({ length: 50 }, (_, index) => ({
@@ -241,10 +241,7 @@ function controlledChild() {
 		assert.equal(name, ['corpus', 'TERM', 'INT'][record.acquisitions.length]);
 		if (name === 'corpus') {
 			assert.equal(path.basename(args[8]), 'macos_release_stage_route_test.py');
-			assert.equal(
-				args[9],
-				path.join(root, 'apps/ergoptia/src/macos/updater/adapters/release_stage.sh')
-			);
+			assert.equal(args[9], repoAbs('ergoptia.macos', 'updater/adapters/release_stage.sh'));
 			assert.equal(args[10], path.join(directory, 'corpus.json'));
 		} else {
 			assert.equal(path.basename(args[8]), 'cancellation_worker.py');
@@ -293,9 +290,7 @@ function controlledChild() {
 /** Run bounded fresh children; returned green means portable contracts only. */
 function main() {
 	assert.equal(sha(fs.readFileSync(wrapper)), expectedHash, 'immutable native wrapper preimage');
-	const held = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_release_stage_route_test.py')
-	);
+	const held = fs.readFileSync(repoAbs('tools', 'diagnostics/macos_release_stage_route_test.py'));
 	assert.equal(sha(held), '5b512c2674a702e726e49db9c03886ab1e8836b4af36af8a1511aa1d8b49269e');
 	const directory = fs.mkdtempSync(
 		path.join(process.env.TMPDIR || require('node:os').tmpdir(), 'darwin50-controlled-refusals-')
@@ -394,7 +389,7 @@ function main() {
 	}
 	assert.equal(sha(fs.readFileSync(wrapper)), expectedHash);
 	assert.equal(
-		sha(fs.readFileSync(path.join(root, 'tools/diagnostics/macos_release_stage_route_test.py'))),
+		sha(fs.readFileSync(repoAbs('tools', 'diagnostics/macos_release_stage_route_test.py'))),
 		sha(held)
 	);
 	fs.writeFileSync(

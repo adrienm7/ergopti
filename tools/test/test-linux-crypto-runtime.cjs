@@ -2,6 +2,7 @@
 
 /** Independent descriptor/projection/one-of APT controls; not native crypto proof. */
 'use strict';
+const { REPO_ROOT: root, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,7 +10,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
-const root = path.resolve(__dirname, '../..');
 // The installer's functions print through its message reader.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
@@ -26,7 +26,7 @@ function shellFunction(text, name) {
 	return observed[0];
 }
 const rendered = generator.render(data, read);
-const installer = rendered['apps/ergoptia/src/linux/install.sh'];
+const installer = rendered[repoPath('{ergoptia.linux}/install.sh')];
 check('canonical OpenSSL3 identity and ordered one-of transition are literal', () => {
 	assert.equal(data.archive_digest_runtime.soname, 'libcrypto.so.3');
 	assert.deepEqual(data.archive_digest_runtime.deb_dependency_alternatives, [
@@ -46,7 +46,7 @@ check('original identities/providers retained and Nix OpenSSL appears once', () 
 });
 // The .deb and the .rpm carry the AppImage's private runtime prefix, whose
 // libcrypto, openssl and sqlite3 answer instead of a host package
-// (tools/build/stage-linux-private-runtime.sh).
+// ({tools.build}/stage-linux-private-runtime.sh).
 check('Debian takes libcrypto from its private runtime and preserves old requirements', () => {
 	const required = generator.requirements(data, 'deb');
 	for (const host of ['libssl3t64 | libssl3', 'libssl3t64', 'libssl3'])
@@ -141,7 +141,7 @@ check('known absent APT repair policy generates refusal while preserving native 
 	const absent = structuredClone(data);
 	absent.archive_digest_runtime.package_alternatives.apt = null;
 	assert.match(
-		generator.render(absent, read)['apps/ergoptia/src/linux/install.sh'],
+		generator.render(absent, read)[repoPath('{ergoptia.linux}/install.sh')],
 		/apt:libcrypto\.so\.3\) return 1 ;;/
 	);
 });

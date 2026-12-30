@@ -1,7 +1,7 @@
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const callbacks = {};
 const timers = [];
@@ -32,13 +32,7 @@ const context = vm.createContext({
 	setTimeout: (fn) => timers.push(fn),
 	window: { addEventListener: (_, fn) => (callbacks.load = fn) }
 });
-vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/token_prompt/script.js'),
-		'utf8'
-	),
-	context
-);
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'token_prompt/script.js'), 'utf8'), context);
 callbacks.load();
 assert.equal(document.activeElement, input, 'initial focus remains available');
 input.value = 'hf_first';
@@ -54,10 +48,7 @@ assert.equal(
 );
 
 // pck-01: the token is a secret, typed in a masked field with no autofill
-const html = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/src/common/ui/token_prompt/index.html'),
-	'utf8'
-);
+const html = fs.readFileSync(repoAbs('lab.ui', 'token_prompt/index.html'), 'utf8');
 const field = html.match(/<input[^>]*id="token-input"[^>]*>/s);
 assert.ok(field, 'the token field exists');
 assert.match(field[0], /type="password"/, 'pck-01: the token field masks what is typed');

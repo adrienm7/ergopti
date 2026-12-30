@@ -3,7 +3,7 @@
 /**
  * The Linux tray root is read through one resolver.
  *
- * tools/lib/menu/linux-menu-parts.cjs binds each
+ * {tools.lib}/menu/linux-menu-parts.cjs binds each
  * `local _build_x = require("<part module>").build` of
  * linux/menu/ui/builder/builder.lua to that module's builder and recomposes the
  * root the menu gates analyse. This gate proves the two halves of that
@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,7 +27,7 @@ const { splitQuit, quitWiringCases, verifyQuitSplit } = require('./lib/linux-men
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const SP = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const shape = (source) =>
 	JSON.stringify(scriptTokens(source, '.lua').map((t) => [t.kind, t.value]));
 

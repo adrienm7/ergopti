@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const childProcess = require('child_process');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
@@ -32,28 +33,18 @@ const path = require('path');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const DRIVER = appPath('linux');
 const SHARED = appPath('common');
 const INSTALLER = path.join(DRIVER, 'install.sh');
 const HELPER = path.join(DRIVER, 'install', 'layout_registry.sh');
 const OWNERSHIP = path.join(DRIVER, 'install', 'ownership.sh');
 const DEFAULTS = path.join(SHARED, 'layouts', 'data', 'defaults.json');
-const DRIVER_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh');
+const DRIVER_BUILDER = repoAbs('tools.build', 'build-linux-driver.sh');
 
 // The files the Ergopti extension supplies in place of the shared folder.
 const MOVED = ['sfbsreduction.toml', 'rolls.toml', 'repeatcorrections.toml', 'suffixes_a.toml'];
-const EXTENSION_HOTSTRINGS = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti',
-	'hotstrings'
-);
+const EXTENSION_HOTSTRINGS = repoAbs('layouts.registry', 'ergopti', 'hotstrings');
 const LUA_CANDIDATES = ['luajit', 'lua5.4', 'lua'];
 const MARK = '@@';
 

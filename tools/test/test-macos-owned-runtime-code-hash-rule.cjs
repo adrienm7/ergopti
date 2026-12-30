@@ -23,12 +23,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SOURCES = 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus';
+const SOURCES = repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus');
 const OWNER = 'OwnedRuntimePublisherIdentity.swift';
 let checks = 0;
 
@@ -74,10 +74,7 @@ check("the helper's report path admits its image through the same rule", () => {
 });
 
 check('the admission rule is compiled into every installer helper roster', () => {
-	const build = fs.readFileSync(
-		path.join(ROOT, 'tools/build/owned_runtime_product_build.py'),
-		'utf8'
-	);
+	const build = fs.readFileSync(repoAbs('tools.build', 'owned_runtime_product_build.py'), 'utf8');
 	for (const roster of ['HELPER_SOURCES', 'VALIDATOR_SOURCES']) {
 		const start = build.indexOf(`${roster} = (`);
 		assert.ok(start >= 0, `${roster} must exist`);

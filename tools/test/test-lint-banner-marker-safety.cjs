@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Lint Banner-Marker Safety Regression Test
  * DESCRIPTION:
- * Regression test for a corruption bug in tools/lint/lint-conventions.js: the
+ * Regression test for a corruption bug in {tools.lint}/lint-conventions.js: the
  * banner checker/fixer computed each banner's "expected length" from a HARDCODED
  * prefix assumption (isAhk ? '; ' : '--- ') instead of the marker actually
  * captured on the title line. Lua section banners legitimately use either "--"
@@ -26,6 +26,8 @@
 
 'use strict';
 
+const Paths = require('../lib/repo-paths.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -33,18 +35,17 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const Paths = require('../lib/repo-paths.cjs');
+const REPO_ROOT = Paths.REPO_ROOT;
 const { TREES, checkNoCoAuthor } = require('../lint/lint-conventions.js');
-const LINT_SCRIPT = path.join(REPO_ROOT, 'tools/lint/lint-conventions.js');
+const LINT_SCRIPT = Paths.abs('tools.lint', 'lint-conventions.js');
 // The fixer must only see an owned miniature tree; a gate must never rewrite
 // unrelated source files in the checkout it is validating.
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const FIXTURE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-banner-owner-'));
-const FIXTURE_DIR = path.join(FIXTURE_ROOT, 'apps/ergoptia/src/macos/infrastructure');
+const FIXTURE_DIR = path.join(FIXTURE_ROOT, Paths.expand('{ergoptia.macos}/infrastructure'));
 const FIXTURE_PATH = path.join(FIXTURE_DIR, '_zzz_lint_banner_marker_safety_fixture.lua');
-const FIXTURE_LINT = path.join(FIXTURE_ROOT, 'tools/lint/lint-conventions.js');
+const FIXTURE_LINT = path.join(FIXTURE_ROOT, Paths.expand('{tools.lint}/lint-conventions.js'));
 
 /**
  * Prepares the unchanged CLI against small, explicit language scan roots.
@@ -52,14 +53,14 @@ const FIXTURE_LINT = path.join(FIXTURE_ROOT, 'tools/lint/lint-conventions.js');
  */
 function prepareLintFixture() {
 	for (const relative of [
-		'tools/lint/lint-conventions.js',
-		'tools/lint/hex-colours.cjs',
+		Paths.expand('{tools.lint}/lint-conventions.js'),
+		Paths.expand('{tools.lint}/hex-colours.cjs'),
 		// The module mounts the lint leaves out.
 		path.relative(REPO_ROOT, require.resolve('../build/build-module-mounts.cjs')),
 		path.relative(REPO_ROOT, require.resolve('../build/build-module-roots.cjs')),
 		// The hex-colour rule reads the keyviz bundle's path from its generator.
 		path.relative(REPO_ROOT, require.resolve('../codegen/layouts/codegen-keyviz-bundle.cjs')),
-		'tools/lib/paths.cjs',
+		Paths.expand('{tools.lib}/paths.cjs'),
 		Paths.rel('tools.lib', 'drivers/driver-files.cjs'),
 		Paths.rel('tools.lib', 'drivers/driver-tests.cjs'),
 		Paths.rel('tools.lib', 'host/git-paths.cjs'),
@@ -74,11 +75,14 @@ function prepareLintFixture() {
 	// The lint reads its scan roots from the paths manifest through '#paths'.
 	fs.writeFileSync(
 		path.join(FIXTURE_ROOT, 'package.json'),
-		JSON.stringify({ type: 'module', imports: { '#paths': './tools/lib/repo-paths.cjs' } }) + '\n'
+		JSON.stringify({
+			type: 'module',
+			imports: { '#paths': Paths.expand('./{tools.lib}/repo-paths.cjs') }
+		}) + '\n'
 	);
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
-	const baselines = path.join(FIXTURE_ROOT, 'tools/lint/baselines');
+	const baselines = path.join(FIXTURE_ROOT, Paths.expand('{tools.lint}/baselines'));
 	fs.mkdirSync(baselines, { recursive: true });
 	fs.writeFileSync(path.join(baselines, 'hex-literal-baseline.json'), '{}\n');
 	// Every tree the lint reads for Lua and AutoHotkey holds one file, taken from
@@ -162,7 +166,7 @@ function report() {
 function runLint(extraArgs) {
 	assert.equal(
 		path.relative(FIXTURE_ROOT, FIXTURE_LINT).replace(/\\/g, '/'),
-		'tools/lint/lint-conventions.js',
+		Paths.expand('{tools.lint}/lint-conventions.js'),
 		'the fixer executable belongs to the isolated tree'
 	);
 	return spawnSync(process.execPath, [FIXTURE_LINT, '--warn-only', ...extraArgs], {
@@ -268,7 +272,7 @@ try {
 	// this miniature tree is empty, so a tracked file spelling one must be named.
 	const hexFixture = path.join(
 		FIXTURE_ROOT,
-		'apps/ergoptia/src/macos/menu/ui/_zzz_hex_outside_theme_fixture.lua'
+		Paths.expand('{ergoptia.macos}/menu/ui/_zzz_hex_outside_theme_fixture.lua')
 	);
 	fs.mkdirSync(path.dirname(hexFixture), { recursive: true });
 	fs.writeFileSync(hexFixture, '-- menu/ui/_zzz_hex_outside_theme_fixture.lua\nreturn "#123456"\n');

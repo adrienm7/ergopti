@@ -1,4 +1,5 @@
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -7,7 +8,6 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 // Several archives are packed here: their size is judged on the release packages.
 process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
-const root = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-bundle-publication-'));
 try {
 	const scripts = path.join(scratch, 'scripts');
@@ -15,7 +15,7 @@ try {
 	fs.mkdirSync(scripts);
 	fs.mkdirSync(build);
 	fs.copyFileSync(
-		path.join(root, 'tools/build/build-linux-bundle-archive.sh'),
+		repoAbs('tools.build', 'build-linux-bundle-archive.sh'),
 		path.join(scripts, 'bundle.sh')
 	);
 	fs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\nexit 0\n');

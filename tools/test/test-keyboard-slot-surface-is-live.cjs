@@ -35,14 +35,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MAC = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const MAC = repoAbs('ergoptia.macos');
 const MODULE_REL = 'shortcuts/engine/keyboard_shortcuts.lua';
 const FACADE_REL = 'shortcuts/engine/init.lua';
-const MANIFEST = path.join(ROOT, 'apps/ergoptia/src/common/menu/data/menu_manifest.json');
+const MANIFEST = repoAbs('ergoptia.shared', 'menu/data/menu_manifest.json');
 const MENU_ENTRY_ID = 'keyboard_slots';
 
 const errors = [];
@@ -179,15 +179,12 @@ if (!Array.isArray(shortcutsMenu) || shortcutsMenu.length === 0) {
 if (moduleSrc) {
 	const catalogue = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/modifier_chords.json'),
+			repoAbs('ergoptia.shared', 'shortcuts/data/actions/modifier_chords.json'),
 			'utf8'
 		)
 	);
 	const roleTable = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/shortcuts/data/actions/slot_roles.json'),
-			'utf8'
-		)
+		fs.readFileSync(repoAbs('ergoptia.shared', 'shortcuts/data/actions/slot_roles.json'), 'utf8')
 	);
 	const canonicalGroups = roleTable.families?.macos;
 	const canonicalModifiers = catalogue.platforms?.macos?.modifiers;

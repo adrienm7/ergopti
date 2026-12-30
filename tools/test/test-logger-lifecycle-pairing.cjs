@@ -7,7 +7,7 @@
  * Holds every driver to the pairing rule only Windows used to check
  * (windows/tests/meta/core/logger/test_pairing.ahk): per production file, a
  * START needs a SUCCESS and TRACE operations may not outnumber DONE terminals.
- * The census lives in tools/lib/drivers/logger-lifecycle-pairing.cjs and runs over the
+ * The census lives in {tools.lib}/drivers/logger-lifecycle-pairing.cjs and runs over the
  * Windows AHK sources, the macOS and Linux Lua sources and the shared Lua
  * engines.
  *
@@ -29,7 +29,7 @@ const path = require('node:path');
 const Pairing = require('../lib/drivers/logger-lifecycle-pairing.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 /** Counts of one snippet, as "start/success/trace/done". */
 function counts(text, extension) {

@@ -7,11 +7,12 @@
 // ==============================================================================
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { testPath } = require('../lib/drivers/driver-tests.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src/windows');
+const root = repoAbs('ergoptia.windows');
 const checker = fs.readFileSync(path.join(root, 'ai/engine/ollama/deps_checker.ahk'), 'utf8');
 assert.match(
 	checker,

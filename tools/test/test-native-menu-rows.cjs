@@ -467,7 +467,7 @@ const DRIVERS = ['windows', 'macos', 'linux'];
 // minimum against the immutable pre-migration oracle, not the migration debt.
 const FLOORS = { windows: 20, macos: 20, linux: 20 };
 const LEGACY_PATH = path.join(__dirname, 'fixtures', 'native-menu-census-legacy.json');
-const LEGACY_SHA256 = 'e5473f93182129a57acc35ac549f78abf57916bdb20062b321b363936cfd0caa';
+const LEGACY_SHA256 = '850d00cc8728b26381d1ac6246ea17f3e1794aabe929bc29d6f3ec7370925c5a';
 const legacyBytes = fs.readFileSync(LEGACY_PATH);
 assert.equal(
 	crypto.createHash('sha256').update(legacyBytes).digest('hex'),
@@ -525,7 +525,7 @@ const CURRENT_SOURCE_RENAMES = Object.freeze([
 // move took, once the move has landed (its target exists, its source not).
 const STRUCTURE_MOVES = new Map(
 	fs
-		.readFileSync(path.join(ROOT, 'docs', 'design', 'structure-plan', 'move-map.tsv'), 'utf8')
+		.readFileSync(repoPaths.abs('docs', 'design', 'structure-plan', 'move-map.tsv'), 'utf8')
 		.split('\n')
 		.slice(1)
 		.filter(Boolean)
@@ -635,8 +635,9 @@ if (errors.length > 0) {
 if (UPDATE) {
 	const out = {
 		_comment:
-			'Native menu rows still built in driver code (tools/test/test-native-menu-rows.cjs). ' +
-			'Lower with --update-baseline as rows move to the shared manifest; never raise.'
+			repoPaths.expand(
+				'Native menu rows still built in driver code ({tools.test}/test-native-menu-rows.cjs). '
+			) + 'Lower with --update-baseline as rows move to the shared manifest; never raise.'
 	};
 	for (const driver of DRIVERS)
 		out[driver] = { count: current[driver].length, sites: current[driver] };

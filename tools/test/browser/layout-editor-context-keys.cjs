@@ -5,7 +5,7 @@
  * MODULE: Repeat and Magic Keys Browser Cases
  * DESCRIPTION:
  * A layout's own repeat and magic keys in the editor's key panel
- * (packages/layout/format/docs/magic-and-repeat-keys.md, editor-context-keys): the kind
+ * ({format}/docs/magic-and-repeat-keys.md, editor-context-keys): the kind
  * choice places a repeat key (last character or skip-repeat) and a magic key
  * on a key, the magic key's table of rules is edited with the keyboard alone,
  * a Kawalyzer « Clever Keys » file fills it and lists the rules it leaves out
@@ -36,7 +36,7 @@ const FIXTURE = path.resolve(
 const LOCALES = JSON.parse(
 	fs.readFileSync(shared('core', 'i18n', 'data', 'locale_order.json'), 'utf8')
 ).order;
-// WCAG 2.5.5: 44 by 44 CSS pixels (tools/test/lib/target-size.cjs).
+// WCAG 2.5.5: 44 by 44 CSS pixels ({tools.test}/lib/target-size.cjs).
 const { MINIMUM_PX } = require('../lib/target-size.cjs');
 
 /** The legend a key of the board shows. */

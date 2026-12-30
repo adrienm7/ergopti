@@ -85,7 +85,7 @@ assert.equal(
 	false
 );
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 // Frozen baselines — declared rows with no handler named, on 2026-08-01.

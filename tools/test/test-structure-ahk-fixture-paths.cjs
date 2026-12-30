@@ -18,14 +18,13 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
-
-const REPO = path.resolve(__dirname, '..', '..');
 
 function run() {
 	// The write gains its folder, once per fixture that creates the old one.
@@ -44,7 +43,7 @@ function run() {
 	assert.equal(Apply.repairCoupled(before, before), before);
 
 	// The climb from a moving file's own folder names the same folder.
-	const FILE = 'apps/ergoptia/src/windows/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk';
+	const FILE = repoPath('{ergoptia.windows}/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk');
 	const map = new Map([
 		[
 			'windows/tests/unit/zz_infra/zz_probe/test_zz_probe.ahk',
@@ -62,7 +61,7 @@ function run() {
 	// (TestsRoot . "/../infra/x.ahk") follows the driver file it names.
 	const HANDOFF = 'windows/infra/reload_terminal_handoff.ahk';
 	if (fs.existsSync(path.join(REPO, TREES_REL, HANDOFF))) {
-		const suiteFile = 'apps/ergoptia/src/windows/tests/unit/zz_probe/test_zz_suite_climb.ahk';
+		const suiteFile = repoPath('{ergoptia.windows}/tests/unit/zz_probe/test_zz_suite_climb.ahk');
 		const handoffMap = new Map([
 			[HANDOFF, 'windows/core/zz_lifecycle/engine/reload/terminal_handoff.ahk']
 		]);
@@ -78,7 +77,7 @@ function run() {
 	// A test helper launched on its own (#SingleInstance) climbs from its own
 	// folder, not from windows/tests: the magic editor's native helper kept
 	// ..\..\adapters\hotkey_registrar.ahk after S15 moved the registrar. // move-folder: history
-	const NATIVE = 'apps/ergoptia/src/windows/tests/support/zz_probe_native.ahk';
+	const NATIVE = repoPath('{ergoptia.windows}/tests/support/zz_probe_native.ahk');
 	const nativeMap = new Map([
 		// A file that stays put in the real plan: the probe holds in every tree state.
 		['windows/_generated/app_dirs.ahk', 'windows/platform/input/app_dirs.ahk']

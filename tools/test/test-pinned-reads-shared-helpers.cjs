@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Pinned-Read Fixer Ignores Shared Data Helpers
  * DESCRIPTION:
- * The pre-commit hook runs tools/lint/fix-pinned-source-reads.cjs on every
+ * The pre-commit hook runs {tools.lint}/fix-pinned-source-reads.cjs on every
  * staged macOS test and blocks the commit on a refusal. A helper reading a
  * shared JSON corpus (read_json("tests/corpus/x.json") over SHARED .. path)
  * was refused as "not a driver source file", although it reads no driver

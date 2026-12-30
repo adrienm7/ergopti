@@ -61,12 +61,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { inventedBuiltIns, threadCeiling } = require('./lib/ahk-built-in-variables.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WIN_DIR = repoAbs('ergoptia.windows');
 
 // Recursively collect .ahk files, skipping vendored third-party libraries whose
 // (possibly v2.1) syntax we neither own nor police.

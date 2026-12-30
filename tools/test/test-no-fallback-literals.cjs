@@ -18,10 +18,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '../../apps/ergoptia/src');
+const ROOT = repoAbs('ergoptia', 'src');
 
 const PASS = '✓';
 const FAIL = '✗';

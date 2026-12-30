@@ -4,10 +4,10 @@
 /** Owns only the input-source native selector, refusal controls and portable isolation tests. */
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pythonExecutable } = require('../../lib/host/python.cjs');
-const ROOT = path.resolve(__dirname, '../../..');
 
 module.exports = function createInputSourceQualification(guardedStep) {
 	// This independent selector qualifies the native command and launcher cohorts, retaining the
@@ -90,7 +90,10 @@ module.exports = function createInputSourceQualification(guardedStep) {
 		console.log('PASS: native input-source closed-cohort controls=3; native execution UNRUN.');
 		for (const [from, to] of [
 			['for phase in forward reverse; do', 'for phase in forward; do'],
-			['tools/diagnostics/input_source_xctest_isolation.py', 'tools/diagnostics/foreign.py'],
+			[
+				repoPath('{tools}/diagnostics/input_source_xctest_isolation.py'),
+				repoPath('{tools}/diagnostics/foreign.py')
+			],
 			[
 				'--phase "$phase"; then\n              overall_status=1',
 				'--phase "$phase"; then\n              overall_status=0'

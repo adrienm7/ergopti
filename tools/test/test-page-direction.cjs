@@ -23,13 +23,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
-const I18N_DATA = path.resolve(__dirname, '../../apps/ergoptia/src/common/core/i18n/data');
+const UI = repoAbs('lab.ui');
+const I18N_DATA = repoAbs('i18n', 'data');
 const SCRIPT = path.join(UI, 'page_locale.js');
 
 // Hebrew, Arabic, Syriac, Thaana, NKo and their presentation forms.

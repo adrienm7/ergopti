@@ -37,7 +37,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const SOURCE = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 const SCHEMA = appPath('common', 'settings', 'data', 'features', 'manifest.schema.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');

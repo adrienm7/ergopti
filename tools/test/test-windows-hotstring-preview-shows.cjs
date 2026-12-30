@@ -37,7 +37,7 @@ const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const WIN = appPath('windows');
 
 const errors = [];

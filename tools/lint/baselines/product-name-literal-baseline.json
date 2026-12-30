@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2141,
-		"total": 9728,
-		"app": 9163,
+		"files": 1795,
+		"total": 8111,
+		"app": 7546,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -4498,11 +4498,8 @@
 		"tools/maintainer/windows-live-checks.cjs": {
 			"app": 1
 		},
-		"tools/test/ahk-parallel.cjs": {
-			"app": 1
-		},
 		"tools/test/browser/app-windows-accessibility.playwright.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/browser/app-windows-fixtures.cjs": {
 			"app": 1
@@ -4516,18 +4513,6 @@
 		"tools/test/browser/app-windows-zoom.playwright.cjs": {
 			"app": 1
 		},
-		"tools/test/browser/changelog-release-install.playwright.cjs": {
-			"app": 1
-		},
-		"tools/test/browser/field-report-window.playwright.cjs": {
-			"app": 1
-		},
-		"tools/test/browser/hotstring-editor-whitespace.playwright.cjs": {
-			"app": 2
-		},
-		"tools/test/browser/keep-awake-library-add.playwright.cjs": {
-			"app": 1
-		},
 		"tools/test/browser/keyboard-operability.playwright.cjs": {
 			"app": 1
 		},
@@ -4537,15 +4522,6 @@
 		},
 		"tools/test/browser/layout-optimizer.playwright.cjs": {
 			"lab": 1
-		},
-		"tools/test/browser/model-browser-draft.playwright.cjs": {
-			"app": 1
-		},
-		"tools/test/browser/personal-info-editor.playwright.cjs": {
-			"app": 3
-		},
-		"tools/test/browser/prompt-editor-initialization.playwright.cjs": {
-			"app": 1
 		},
 		"tools/test/browser/site-accessibility.playwright.cjs": {
 			"app": 3,
@@ -4573,9 +4549,6 @@
 		"tools/test/browser/studio-try.playwright.cjs": {
 			"lab": 1
 		},
-		"tools/test/browser/user-workflows-window.playwright.cjs": {
-			"app": 1
-		},
 		"tools/test/ci-full-default.cjs": {
 			"app": 1
 		},
@@ -4583,7 +4556,7 @@
 			"app": 1
 		},
 		"tools/test/desktop-ci-evidence.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/features/distribution-and-updates/suite.json": {
 			"app": 4
@@ -4598,20 +4571,8 @@
 		"tools/test/fixtures/badge-root-predecessor/macos_menu_ui_init.lua.txt": {
 			"app": 1
 		},
-		"tools/test/fixtures/diagnostic-checks-controls.cjs": {
-			"app": 1
-		},
-		"tools/test/fixtures/diagnostic-summary-controls.cjs": {
-			"app": 1
-		},
 		"tools/test/fixtures/field-log-analyse/vectors.json": {
-			"app": 79
-		},
-		"tools/test/fixtures/healthcheck-sharing-controls.cjs": {
-			"app": 1
-		},
-		"tools/test/fixtures/linux-install-source.cjs": {
-			"app": 1
+			"app": 6
 		},
 		"tools/test/fixtures/macos-stage-contract.json": {
 			"app": 6
@@ -4629,10 +4590,10 @@
 			"app": 11
 		},
 		"tools/test/fixtures/native-logger-numeric-qualification.cjs": {
-			"app": 10
+			"app": 6
 		},
 		"tools/test/fixtures/native-logger-regression-qualification.cjs": {
-			"app": 21
+			"app": 13
 		},
 		"tools/test/fixtures/native-menu-census-legacy.json": {
 			"app": 1
@@ -4649,23 +4610,14 @@
 		"tools/test/fixtures/site-artifact-smoke-controls.cjs": {
 			"app": 1
 		},
-		"tools/test/fixtures/test_compiled_user_hotstrings_package.ps1": {
-			"app": 2
-		},
 		"tools/test/fixtures/test_source_boot_ownership.ps1": {
 			"app": 2
 		},
-		"tools/test/fixtures/windows_dev_interpreter_controls.ps1": {
-			"app": 2
-		},
 		"tools/test/generated-linux-native-artifacts.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/lib/app-cloner-identity-probe.py": {
 			"reverse_dns": 2
-		},
-		"tools/test/lib/app-dirs.cjs": {
-			"app": 1
 		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"app": 2
@@ -4673,90 +4625,23 @@
 		"tools/test/lib/i18n-key-sites.cjs": {
 			"app": 1
 		},
-		"tools/test/lib/script-assembly.cjs": {
-			"app": 3
-		},
-		"tools/test/lib/shell-messages-fixture.cjs": {
-			"app": 1
-		},
-		"tools/test/lib/spawned-tools.cjs": {
-			"app": 4
-		},
 		"tools/test/lib/studio-markup.cjs": {
-			"app": 1,
 			"lab": 1
-		},
-		"tools/test/lib/windows-owned-runtime.cjs": {
-			"app": 2
-		},
-		"tools/test/linux-managed-http-evidence.cjs": {
-			"app": 1
 		},
 		"tools/test/linux-metrics-aggregation-native.lua": {
 			"app": 3
 		},
-		"tools/test/linux_uninstall_transaction_test.py": {
-			"app": 2
-		},
 		"tools/test/macos_bootstrap_tls_numeric_binding_test.py": {
-			"app": 2
-		},
-		"tools/test/macos_dev_ollama_catalogue_test.py": {
-			"app": 3
-		},
-		"tools/test/macos_managed_bootstrap_http_test.py": {
-			"app": 8
-		},
-		"tools/test/macos_managed_ollama_catalogue_refusal_test.py": {
-			"app": 3
-		},
-		"tools/test/macos_managed_ollama_cleanup_test.py": {
-			"app": 2
-		},
-		"tools/test/macos_managed_ollama_explicit_stream_test.py": {
 			"app": 1
 		},
-		"tools/test/macos_managed_ollama_install_errors_test.py": {
-			"app": 2
+		"tools/test/macos_managed_bootstrap_http_test.py": {
+			"app": 1
 		},
 		"tools/test/macos_managed_ollama_publication_test.py": {
 			"app": 3
 		},
-		"tools/test/macos_managed_ollama_pull_caller_test.py": {
-			"app": 1
-		},
-		"tools/test/macos_managed_ollama_source_test.py": {
-			"app": 1
-		},
-		"tools/test/macos_mlx_bootstrap_workspace_test.py": {
-			"app": 1
-		},
-		"tools/test/macos_native_http_client_root_controls.py": {
-			"app": 1
-		},
-		"tools/test/macos_native_http_clock_contract_controls.py": {
-			"app": 1
-		},
-		"tools/test/macos_native_http_clock_passive_receiving_controls.py": {
-			"app": 1
-		},
-		"tools/test/macos_native_http_failure_stage_test.py": {
-			"app": 2
-		},
-		"tools/test/macos_native_http_fixture_builder_controls.py": {
-			"app": 1
-		},
 		"tools/test/macos_native_http_receiving_facts_test.py": {
-			"app": 7
-		},
-		"tools/test/macos_native_ollama_alias_api_test.py": {
-			"app": 3
-		},
-		"tools/test/macos_native_ollama_api_test.py": {
-			"app": 1
-		},
-		"tools/test/macos_network_check_workspace_test.py": {
-			"app": 1
+			"app": 4
 		},
 		"tools/test/managed_native_python_test.lua": {
 			"app": 4
@@ -4794,14 +4679,8 @@
 		"tools/test/metrics-histogram-native.lua": {
 			"app": 4
 		},
-		"tools/test/native_pac_source_fixture_test.py": {
-			"app": 1
-		},
 		"tools/test/native_python_probe_test.lua": {
 			"app": 5
-		},
-		"tools/test/owned_suspended_image_portable_test.py": {
-			"app": 1
 		},
 		"tools/test/pinned-source-reads-ledger.json": {
 			"app": 36
@@ -4810,79 +4689,22 @@
 			"app": 2
 		},
 		"tools/test/prepare-linux-managed-http-snapshot.py": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/run-ahk-under-wine.sh": {
-			"app": 2
-		},
-		"tools/test/run-compiled-save-upgrade.ps1": {
-			"app": 2
-		},
-		"tools/test/run-compiled-user-hotstrings.ps1": {
-			"app": 2
-		},
-		"tools/test/run-go-proxy-relay.cjs": {
 			"app": 1
 		},
-		"tools/test/run-go-route-plan.cjs": {
+		"tools/test/run-compiled-save-upgrade.ps1": {
 			"app": 1
 		},
 		"tools/test/run-js-suite.cjs": {
 			"app": 1
 		},
-		"tools/test/run-linux-archive-source-controls.cjs": {
-			"app": 4
-		},
-		"tools/test/run-linux-fd-sha256-native.cjs": {
-			"app": 29
-		},
-		"tools/test/run-linux-http-stream-receipts.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-managed-http-native.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-network-runtime.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-runtime-native.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-updater-archive-native.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-window-switch-receipts.cjs": {
-			"app": 1
-		},
-		"tools/test/run-linux-xkb-source.cjs": {
-			"app": 1
-		},
 		"tools/test/run-macos-swift-launcher.cjs": {
-			"app": 3,
+			"app": 2,
 			"reverse_dns": 1
 		},
 		"tools/test/run-macos-tooltip-canvas-tests.cjs": {
-			"app": 1
-		},
-		"tools/test/run-nav-event-owner-portable.cjs": {
-			"app": 1
-		},
-		"tools/test/run-windows-hook-trace-core.cjs": {
-			"app": 1
-		},
-		"tools/test/run-windows-native-desktop.ps1": {
-			"app": 1
-		},
-		"tools/test/run-windows-receiving-scenarios.ps1": {
-			"app": 2
-		},
-		"tools/test/run-windows-replay-route-core.cjs": {
-			"app": 1
-		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"app": 1
-		},
-		"tools/test/scan-log-leaks.cjs": {
 			"app": 1
 		},
 		"tools/test/screen-reader/baseline.json": {
@@ -4903,39 +4725,11 @@
 		"tools/test/site-semantic-html-allowlist.json": {
 			"app": 5
 		},
-		"tools/test/support/ahk-menu-lifecycle-runtime.cjs": {
-			"app": 1
-		},
-		"tools/test/support/ahk-registration-ownership.cjs": {
-			"app": 2
-		},
-		"tools/test/support/ahk-timing-runtime.cjs": {
-			"app": 1
-		},
-		"tools/test/support/host-capabilities.cjs": {
-			"app": 1
-		},
-		"tools/test/support/metrics-apps-page.cjs": {
-			"app": 1
-		},
-		"tools/test/support/theme-tokens.cjs": {
-			"app": 1
-		},
-		"tools/test/support/typing-live-inventory.cjs": {
-			"app": 1
-		},
 		"tools/test/support/typing-publication-fixture.cjs": {
 			"app": 1
 		},
 		"tools/test/support/typing-reset-fixture.cjs": {
-			"app": 1,
 			"lab": 1
-		},
-		"tools/test/support/typing-snapshot-reopen-runtime.cjs": {
-			"app": 1
-		},
-		"tools/test/support/windows-control-cli-result.cjs": {
-			"app": 2
 		},
 		"tools/test/support/windows-launch-runtime.cjs": {
 			"app": 4
@@ -4946,112 +4740,47 @@
 		"tools/test/test-action-catalogue-shared-projection.cjs": {
 			"app": 1
 		},
-		"tools/test/test-action-chord-notation.cjs": {
-			"app": 1
-		},
-		"tools/test/test-action-emit-is-per-os.cjs": {
-			"app": 1
-		},
-		"tools/test/test-action-picker-bridge.cjs": {
-			"app": 9
-		},
 		"tools/test/test-adapter-reachability.cjs": {
 			"app": 1
 		},
 		"tools/test/test-ahk-ai-runtime-boundary.cjs": {
-			"app": 2
-		},
-		"tools/test/test-ahk-e2e-manifest.cjs": {
-			"app": 2
-		},
-		"tools/test/test-ahk-encoding.cjs": {
-			"app": 2
-		},
-		"tools/test/test-ahk-format-placeholders.cjs": {
 			"app": 1
 		},
 		"tools/test/test-ahk-fresh-clone-startup.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-ahk-full-startup-smoke.cjs": {
-			"app": 11
+			"app": 9
 		},
 		"tools/test/test-ahk-local-same-as-global.cjs": {
 			"app": 2
 		},
-		"tools/test/test-ahk-loop-capture.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-native-settle-bound.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-not-executed.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-os-purity-platform.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-parallel.cjs": {
-			"app": 1
-		},
 		"tools/test/test-ahk-parse-coverage.cjs": {
-			"app": 7
-		},
-		"tools/test/test-ahk-runner-arguments.cjs": {
-			"app": 2
-		},
-		"tools/test/test-ahk-runner-scan-streaming.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-runners-are-invoked.cjs": {
-			"app": 1
-		},
-		"tools/test/test-ahk-smoke-input-quarantine.cjs": {
-			"app": 1
+			"app": 6
 		},
 		"tools/test/test-ahk-startup-contract.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-ahk-startup-smoke-readiness.cjs": {
-			"app": 4
-		},
-		"tools/test/test-ahk-suite-manifest.cjs": {
-			"app": 5
-		},
-		"tools/test/test-ahk-test-coverage.cjs": {
 			"app": 2
 		},
 		"tools/test/test-ahk-tray-rows-read-as-text.cjs": {
-			"app": 3
-		},
-		"tools/test/test-ahk-v2-syntax-antipatterns.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/test/test-ahk-warning-gate.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/test-app-cloner-dock-url.cjs": {
-			"app": 1,
 			"reverse_dns": 1
 		},
 		"tools/test/test-app-cloner-families.cjs": {
 			"app": 1
 		},
 		"tools/test/test-app-cloner-generated-literals.cjs": {
-			"app": 3,
 			"reverse_dns": 2
 		},
 		"tools/test/test-app-cloner-log-isolation.cjs": {
 			"app": 3
-		},
-		"tools/test/test-app-cloner-managed-python.cjs": {
-			"app": 1
-		},
-		"tools/test/test-app-cloner-run-isolation.cjs": {
-			"app": 1
-		},
-		"tools/test/test-app-cloner-shortcut-maximize.cjs": {
-			"app": 1
 		},
 		"tools/test/test-app-colour-contrast.cjs": {
 			"lab": 1
@@ -5061,25 +4790,22 @@
 			"reverse_dns": 3
 		},
 		"tools/test/test-app-windows-accessibility-ratchet.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-app-windows-semantic-markup.cjs": {
-			"app": 2
-		},
-		"tools/test/test-architecture-diagram.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-audit-translations-scope.cjs": {
 			"app": 1
 		},
 		"tools/test/test-audit-workflow.cjs": {
-			"app": 16
+			"app": 4
 		},
 		"tools/test/test-auto-click-resize-vectors.cjs": {
 			"app": 2
 		},
 		"tools/test/test-automation-query-ci-publisher.cjs": {
-			"app": 6,
+			"app": 5,
 			"reverse_dns": 1
 		},
 		"tools/test/test-bash-resolution.cjs": {
@@ -5094,110 +4820,50 @@
 		"tools/test/test-capsword-fixed-exits-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-cascade-arrow-bounds.cjs": {
-			"app": 1
-		},
-		"tools/test/test-changelog-channel-sync.cjs": {
-			"app": 1
-		},
-		"tools/test/test-changelog-managed-failure.cjs": {
-			"app": 1
-		},
-		"tools/test/test-changelog-release-install.cjs": {
-			"app": 1
-		},
-		"tools/test/test-changelog-security.cjs": {
-			"app": 1
-		},
-		"tools/test/test-chord-native-mapping-single-source.cjs": {
-			"app": 6
-		},
 		"tools/test/test-chord-refused-actions-single-source.cjs": {
 			"app": 1
-		},
-		"tools/test/test-ci-full-default.cjs": {
-			"app": 2
 		},
 		"tools/test/test-ci-pipeline-wiring.cjs": {
 			"app": 20
 		},
 		"tools/test/test-ci-release-reruns.cjs": {
-			"app": 43
-		},
-		"tools/test/test-click-lock-fix.cjs": {
-			"app": 2
+			"app": 18
 		},
 		"tools/test/test-cognitive-checks.cjs": {
 			"app": 5
 		},
 		"tools/test/test-compiled-save-upgrade.cjs": {
-			"app": 6
-		},
-		"tools/test/test-config-cleanup-page.cjs": {
-			"app": 1
-		},
-		"tools/test/test-config-key-literals.cjs": {
-			"app": 1
-		},
-		"tools/test/test-config-key-tokens.cjs": {
-			"app": 2
-		},
-		"tools/test/test-config-schema.cjs": {
-			"app": 3
-		},
-		"tools/test/test-conformance-skips-declared.cjs": {
-			"app": 1
-		},
-		"tools/test/test-contract-vector-ledger.cjs": {
-			"app": 11
-		},
-		"tools/test/test-convention-p-platform-only.cjs": {
 			"app": 5
 		},
-		"tools/test/test-corpus-backspace-count-semantics.cjs": {
+		"tools/test/test-config-schema.cjs": {
+			"app": 1
+		},
+		"tools/test/test-conformance-skips-declared.cjs": {
 			"app": 1
 		},
 		"tools/test/test-corpus-fields-are-read.cjs": {
 			"app": 1
 		},
-		"tools/test/test-crash-worker-partial-write.cjs": {
-			"app": 1
-		},
 		"tools/test/test-desktop-ci-evidence.cjs": {
-			"app": 25
+			"app": 24
 		},
 		"tools/test/test-dev-tool-paths.cjs": {
-			"app": 10
+			"app": 3
 		},
 		"tools/test/test-diagnostic-snapshot-parity.cjs": {
 			"app": 1
 		},
 		"tools/test/test-diagnostic-ui-integrity.cjs": {
-			"app": 6
-		},
-		"tools/test/test-diagnostics-redaction-vectors.cjs": {
-			"app": 3
+			"app": 4
 		},
 		"tools/test/test-doc-paths.cjs": {
-			"app": 5
-		},
-		"tools/test/test-download-sites.cjs": {
-			"app": 9
-		},
-		"tools/test/test-download-window-session.cjs": {
-			"app": 3
-		},
-		"tools/test/test-drift-guard-coverage-oracle.cjs": {
-			"app": 2
-		},
-		"tools/test/test-drift-guard-covers-every-output.cjs": {
 			"app": 4
 		},
 		"tools/test/test-driver-config-surface-is-declared.cjs": {
 			"app": 1
 		},
 		"tools/test/test-driver-scoped-features-stay-scoped.cjs": {
-			"app": 5
+			"app": 1
 		},
 		"tools/test/test-driver-tree-parity-ledger.cjs": {
 			"app": 2
@@ -5208,237 +4874,102 @@
 		"tools/test/test-duplicate-constant-names.cjs": {
 			"app": 2
 		},
-		"tools/test/test-dynamic-hotstrings-menu-labels.cjs": {
-			"app": 1
-		},
 		"tools/test/test-e2e-gate-symmetry.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-editors-ime-keyboard.cjs": {
 			"app": 1
 		},
 		"tools/test/test-emulation-picker-page.cjs": {
-			"app": 5
-		},
-		"tools/test/test-encryptor-convert.cjs": {
-			"app": 1
-		},
-		"tools/test/test-encryptor-launch.cjs": {
-			"app": 1
+			"app": 4
 		},
 		"tools/test/test-encryptor-shared-vectors.cjs": {
 			"app": 1
 		},
 		"tools/test/test-ergopti-shortcut-letters.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-error-dialog-page.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-error-messages-say-how-to-recover.cjs": {
 			"app": 4
 		},
 		"tools/test/test-extensions-path-resolves.cjs": {
-			"app": 18
+			"app": 5
 		},
 		"tools/test/test-fast-timer-inventory.cjs": {
-			"app": 4
-		},
-		"tools/test/test-feature-namespace-ratchet.cjs": {
-			"app": 1
-		},
-		"tools/test/test-feature-read-sites.js": {
-			"app": 1
-		},
-		"tools/test/test-feature-state-boot-smoke.cjs": {
-			"app": 1
-		},
-		"tools/test/test-features-manifest-no-drift.cjs": {
-			"app": 13
-		},
-		"tools/test/test-field-guided.cjs": {
 			"app": 2
 		},
 		"tools/test/test-field-log-analyse.cjs": {
-			"app": 16,
+			"app": 6,
 			"reverse_dns": 1
-		},
-		"tools/test/test-field-log-scrub.cjs": {
-			"app": 3
 		},
 		"tools/test/test-field-report-row.cjs": {
 			"app": 2
 		},
 		"tools/test/test-field-run-protocol.cjs": {
-			"app": 9
-		},
-		"tools/test/test-field-todo-summary.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-file-system-port-wired.cjs": {
-			"app": 4
-		},
-		"tools/test/test-file-watchers-constants-single-source.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-glossary-matches-code.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-gui-title-audit.cjs": {
-			"app": 64,
+			"app": 38,
 			"lab": 12
-		},
-		"tools/test/test-hammerspoon-integrity.cjs": {
-			"app": 14
 		},
 		"tools/test/test-hardening-b-no-user-data-under-driver-dir.cjs": {
 			"app": 2
 		},
 		"tools/test/test-hardening-c-ahk-scan-code-precedence.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-hardening-d-native-timeout-contract.cjs": {
-			"app": 2
-		},
-		"tools/test/test-hardening-f-ahk-meta-counts.cjs": {
 			"app": 1
 		},
 		"tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-healthcheck-model.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-healthcheck-page.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-heat-scale.cjs": {
 			"lab": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
-			"app": 13
-		},
-		"tools/test/test-host-context-menu.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/test/test-hotpath-segments-declared.cjs": {
-			"app": 4
-		},
-		"tools/test/test-hotstring-bare-colon-catalogue.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-catalogue-collisions.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-catalogue-regressions.cjs": {
-			"app": 1
+			"app": 3
 		},
 		"tools/test/test-hotstring-category-submenu-order.cjs": {
 			"app": 1
 		},
-		"tools/test/test-hotstring-editor-collapsed-sections.cjs": {
-			"app": 2
-		},
-		"tools/test/test-hotstring-editor-preference-update.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-editor-template-tokens.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-editor-token-literals.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-editor-trailing-enter.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-editor-trigger-capture.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-editor-trigger-sort.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-language-packs.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstring-telemetry-is-deferred.cjs": {
-			"app": 2
-		},
 		"tools/test/test-hotstring-template-windows-gate.cjs": {
-			"app": 2
-		},
-		"tools/test/test-hotstrings-config-number-input.cjs": {
-			"app": 2
-		},
-		"tools/test/test-hotstrings-config-window-bridge.cjs": {
 			"app": 1
-		},
-		"tools/test/test-hotstrings-config-window-fold.cjs": {
-			"app": 1
-		},
-		"tools/test/test-hotstrings-config-zero-delay.cjs": {
-			"app": 2
-		},
-		"tools/test/test-hs274-baseline-contract.cjs": {
-			"app": 2
 		},
 		"tools/test/test-i18n-fallback-path.cjs": {
 			"app": 2
 		},
-		"tools/test/test-input-source-enabled-list-edit.cjs": {
-			"app": 1
-		},
-		"tools/test/test-input-source-python-supervisor.cjs": {
-			"app": 2
-		},
-		"tools/test/test-is-word-flag-is-honoured-identically.cjs": {
-			"app": 1
-		},
-		"tools/test/test-issue-link-vectors.cjs": {
-			"app": 1
-		},
-		"tools/test/test-issue-templates.cjs": {
-			"app": 2
-		},
 		"tools/test/test-item36-native-qualification.cjs": {
-			"app": 17
-		},
-		"tools/test/test-karabiner-binary-paths-single-source.cjs": {
-			"app": 1
+			"app": 14
 		},
 		"tools/test/test-keyboard-hook-guard-contract.cjs": {
-			"app": 1
-		},
-		"tools/test/test-keyboard-slot-surface-is-live.cjs": {
-			"app": 4
-		},
-		"tools/test/test-keycode-data-js-parity.cjs": {
-			"app": 1
-		},
-		"tools/test/test-keylayout-canonical-parity.cjs": {
 			"app": 1
 		},
 		"tools/test/test-keylayout-row-options.cjs": {
 			"app": 2
 		},
-		"tools/test/test-keylayout-single-parser.cjs": {
-			"app": 8
-		},
-		"tools/test/test-keystats-query-catalogue.cjs": {
-			"app": 1
-		},
-		"tools/test/test-keystats-roi-case.cjs": {
-			"app": 2
-		},
-		"tools/test/test-keystats-write-catalogue.cjs": {
-			"app": 1
-		},
 		"tools/test/test-launcher-single-instance.cjs": {
-			"app": 12
+			"app": 4
 		},
 		"tools/test/test-launcher-sleep-registry.cjs": {
-			"app": 2
-		},
-		"tools/test/test-layer-actions-vocabulary.cjs": {
 			"app": 1
 		},
 		"tools/test/test-layout-analysis-engine.cjs": {
@@ -5461,26 +4992,16 @@
 		"tools/test/test-layout-editor-model.cjs": {
 			"app": 2
 		},
-		"tools/test/test-layout-editor-target-exports.cjs": {
-			"app": 1
-		},
-		"tools/test/test-layout-extension-payload.cjs": {
-			"app": 1
-		},
 		"tools/test/test-layout-manager-page.cjs": {
-			"app": 1,
 			"lab": 4
 		},
 		"tools/test/test-layout-optimizer-page.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-layout-source-compiler.cjs": {
 			"app": 4
 		},
 		"tools/test/test-layout-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-layout-sources.cjs": {
 			"app": 1
 		},
 		"tools/test/test-layout-supersession-declared.cjs": {
@@ -5490,240 +5011,108 @@
 			"app": 1
 		},
 		"tools/test/test-layouts-registry.cjs": {
-			"app": 11
+			"app": 6
 		},
 		"tools/test/test-lease-silence-xctest-evidence.cjs": {
-			"app": 9
+			"app": 8
 		},
 		"tools/test/test-legacy-folder-names.cjs": {
-			"app": 39
-		},
-		"tools/test/test-lint-banner-marker-safety.cjs": {
-			"app": 2
+			"app": 24
 		},
 		"tools/test/test-linux-appimage-portability.cjs": {
-			"app": 15
+			"app": 10
 		},
 		"tools/test/test-linux-appimage-self-update.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-linux-arch-package.cjs": {
 			"app": 9
 		},
-		"tools/test/test-linux-archive-native-lifecycle.py": {
-			"app": 1
-		},
-		"tools/test/test-linux-canonical-pack-upgrade.cjs": {
-			"app": 1
-		},
 		"tools/test/test-linux-ci-evidence.cjs": {
-			"app": 12
-		},
-		"tools/test/test-linux-compositor-focus-install.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-crypto-runtime.cjs": {
-			"app": 2
+			"app": 3
 		},
 		"tools/test/test-linux-deb-package-owner.cjs": {
 			"app": 1
-		},
-		"tools/test/test-linux-dev-script.cjs": {
-			"app": 2
-		},
-		"tools/test/test-linux-document-lease.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-elf-needed-closure.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-fd-sha256-native-gate.cjs": {
-			"app": 9
-		},
-		"tools/test/test-linux-feature-parity.cjs": {
-			"app": 10
 		},
 		"tools/test/test-linux-field-report-contract.cjs": {
 			"app": 1
 		},
 		"tools/test/test-linux-flatpak-icon.cjs": {
-			"app": 3,
+			"app": 1,
 			"reverse_dns": 1
-		},
-		"tools/test/test-linux-flatpak-module-cache.cjs": {
-			"app": 1
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
 			"app": 2,
 			"reverse_dns": 2
 		},
-		"tools/test/test-linux-http-stream-registration.cjs": {
-			"app": 30
-		},
 		"tools/test/test-linux-install-layout-registry.cjs": {
 			"app": 2
 		},
-		"tools/test/test-linux-install-sandbox.cjs": {
-			"app": 2
-		},
 		"tools/test/test-linux-launcher-deps.cjs": {
-			"app": 6
-		},
-		"tools/test/test-linux-layout-bom-gate.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-legacy-update-probes.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-literal-shared-root.cjs": {
 			"app": 2
-		},
-		"tools/test/test-linux-menu-keys-exist.cjs": {
-			"app": 1
 		},
 		"tools/test/test-linux-menu-parts.cjs": {
 			"app": 1
 		},
-		"tools/test/test-linux-metrics-aggregation-native.py": {
-			"app": 1
-		},
-		"tools/test/test-linux-metrics-sqlite-bridge.cjs": {
-			"app": 3
-		},
-		"tools/test/test-linux-native-dialog-titles.py": {
-			"app": 5
-		},
-		"tools/test/test-linux-network-runtime-registration.cjs": {
-			"app": 5
-		},
 		"tools/test/test-linux-network-runtime.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-linux-nix-native.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-linux-package-layout.cjs": {
-			"app": 16
+			"app": 9
 		},
 		"tools/test/test-linux-package-options.cjs": {
 			"app": 1
 		},
 		"tools/test/test-linux-package-setup.cjs": {
-			"app": 29
+			"app": 5
 		},
 		"tools/test/test-linux-pages-post-ready.cjs": {
 			"app": 1
 		},
-		"tools/test/test-linux-portable-commands.cjs": {
-			"app": 2
-		},
-		"tools/test/test-linux-portable-network-registration.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-portable-network-runtime.cjs": {
-			"app": 2
-		},
 		"tools/test/test-linux-release-aliases.cjs": {
-			"app": 7
+			"app": 6
 		},
 		"tools/test/test-linux-rpm-publish.cjs": {
 			"app": 5
 		},
-		"tools/test/test-linux-runner-private-output.cjs": {
-			"app": 2
-		},
-		"tools/test/test-linux-runtime-acceptance-diagnostics.py": {
-			"app": 3
-		},
 		"tools/test/test-linux-runtime-native-registration.cjs": {
 			"app": 1
 		},
-		"tools/test/test-linux-shared-path-resolver.cjs": {
-			"app": 1
-		},
-		"tools/test/test-linux-shell-messages.cjs": {
-			"app": 1
-		},
 		"tools/test/test-linux-ships-keylayout-converter.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-linux-source-toolchain.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-linux-start-at-login.cjs": {
-			"app": 9
-		},
-		"tools/test/test-linux-tracked-copy.cjs": {
-			"app": 3
+			"app": 4
 		},
 		"tools/test/test-linux-tray-icon-assets.cjs": {
 			"app": 2
 		},
-		"tools/test/test-linux-typing-consumer-closure.cjs": {
-			"app": 2
-		},
-		"tools/test/test-linux-updater-archive-registration.cjs": {
-			"app": 14
-		},
 		"tools/test/test-linux-updater-temp-registration.cjs": {
-			"app": 19
-		},
-		"tools/test/test-linux-version-single-source.cjs": {
 			"app": 1
-		},
-		"tools/test/test-linux-webview-security.cjs": {
-			"app": 3
-		},
-		"tools/test/test-linux-window-switch-registration.cjs": {
-			"app": 23
-		},
-		"tools/test/test-linux-xi2-cookie-ci-contract.cjs": {
-			"app": 8
 		},
 		"tools/test/test-llm-backend-brands-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-llm-legacy-basic-prompt-single-source.cjs": {
-			"app": 3
-		},
-		"tools/test/test-llm-model-extras-single-source.cjs": {
-			"app": 68
-		},
-		"tools/test/test-llm-model-single-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-llm-privacy-defaults-cross-driver.cjs": {
-			"app": 5
-		},
-		"tools/test/test-llm-prompt-keys-single-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-llm-test-request-single-source.cjs": {
-			"app": 5
-		},
 		"tools/test/test-locale-names-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-locale-order-single-source.cjs": {
-			"app": 4
-		},
-		"tools/test/test-locale-resolution-single-source.cjs": {
-			"app": 6
-		},
 		"tools/test/test-log-file-names-single-source.cjs": {
-			"app": 7
-		},
-		"tools/test/test-log-vocabulary-scan.cjs": {
-			"app": 1
+			"app": 3
 		},
 		"tools/test/test-logger-scalars-single-source.cjs": {
-			"app": 6
+			"app": 5
 		},
 		"tools/test/test-lua-features-manifest-projection.cjs": {
 			"app": 1
 		},
 		"tools/test/test-lua-fixtures-stay-out-of-the-repo.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-lua-gsub-single-return.cjs": {
 			"app": 1
@@ -5738,10 +5127,10 @@
 			"app": 6
 		},
 		"tools/test/test-macos-bundle-layout.cjs": {
-			"app": 36
+			"app": 25
 		},
 		"tools/test/test-macos-bundle-payload.cjs": {
-			"app": 126
+			"app": 121
 		},
 		"tools/test/test-macos-config-folder.cjs": {
 			"app": 1
@@ -5750,60 +5139,39 @@
 			"app": 10
 		},
 		"tools/test/test-macos-dev-native-receiver.cjs": {
-			"app": 8
+			"app": 5
 		},
 		"tools/test/test-macos-dev-source-build.cjs": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test-macos-field-run-contract.cjs": {
 			"app": 17,
 			"reverse_dns": 1
 		},
 		"tools/test/test-macos-guardian-signature-flags.cjs": {
-			"app": 2
-		},
-		"tools/test/test-macos-hammerspoon-cache.cjs": {
-			"app": 1
-		},
-		"tools/test/test-macos-launcher-localizations.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-launcher-universal.cjs": {
-			"app": 7,
+			"app": 6,
 			"reverse_dns": 1
 		},
-		"tools/test/test-macos-managed-bootstrap-http.cjs": {
-			"app": 2
-		},
-		"tools/test/test-macos-native-http-receiving.cjs": {
-			"app": 2
-		},
 		"tools/test/test-macos-native-pac-qualification.cjs": {
-			"app": 13
+			"app": 12
 		},
 		"tools/test/test-macos-native-selectors.cjs": {
 			"app": 17
 		},
 		"tools/test/test-macos-opaque-network-admission.cjs": {
-			"app": 33
+			"app": 8
 		},
 		"tools/test/test-macos-owned-runtime-code-hash-rule.cjs": {
-			"app": 2
-		},
-		"tools/test/test-macos-permission-dialog-keys.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-proxy-relay-shell.cjs": {
-			"app": 5
-		},
-		"tools/test/test-macos-python-system-compat.cjs": {
-			"app": 2
-		},
-		"tools/test/test-macos-release-stage-native-receiving.cjs": {
 			"app": 2
 		},
 		"tools/test/test-macos-remap-launchagent.cjs": {
-			"app": 21,
+			"app": 15,
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-sparkle-disarmed-bundles.cjs": {
@@ -5811,10 +5179,10 @@
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-sparkle-feed.cjs": {
-			"app": 59
+			"app": 34
 		},
 		"tools/test/test-macos-stable-signing-identity.cjs": {
-			"app": 21,
+			"app": 19,
 			"reverse_dns": 2
 		},
 		"tools/test/test-macos-stage-roles.cjs": {
@@ -5824,74 +5192,23 @@
 			"app": 22,
 			"reverse_dns": 1
 		},
-		"tools/test/test-macos-swiftpm-cache-scope.cjs": {
-			"app": 2
-		},
 		"tools/test/test-macos-tooltip-canvas-admission.cjs": {
 			"app": 1
 		},
 		"tools/test/test-macos-tsm-refusal.cjs": {
-			"app": 16
-		},
-		"tools/test/test-magic-key-rules.cjs": {
-			"app": 1
-		},
-		"tools/test/test-magic-key-single-source.cjs": {
-			"app": 1
+			"app": 14
 		},
 		"tools/test/test-managed-bootstrap-policy.cjs": {
-			"app": 9
-		},
-		"tools/test/test-managed-network-failure-ui.cjs": {
-			"app": 1
+			"app": 4
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
-			"app": 13
-		},
-		"tools/test/test-managed-ollama-protocol.cjs": {
-			"app": 9
+			"app": 1
 		},
 		"tools/test/test-managed-proxy-route-contract.cjs": {
 			"app": 2
 		},
-		"tools/test/test-managed-pyobjc.cjs": {
-			"app": 3
-		},
-		"tools/test/test-managed-python-release.cjs": {
-			"app": 5
-		},
-		"tools/test/test-managed-remote-retirement.cjs": {
-			"app": 8
-		},
-		"tools/test/test-manifest-equivalence.cjs": {
-			"app": 3
-		},
-		"tools/test/test-manifest-menu-labels-resolve.cjs": {
-			"app": 2
-		},
-		"tools/test/test-manifest-parity.cjs": {
-			"app": 3
-		},
-		"tools/test/test-max-tokens-single-source.cjs": {
-			"app": 5
-		},
 		"tools/test/test-menu-category-coverage.cjs": {
 			"app": 2
-		},
-		"tools/test/test-menu-category-off-rule.cjs": {
-			"app": 1
-		},
-		"tools/test/test-menu-first-group.cjs": {
-			"app": 3
-		},
-		"tools/test/test-menu-font-faces.cjs": {
-			"app": 1
-		},
-		"tools/test/test-menu-labels-resolve.cjs": {
-			"app": 1
-		},
-		"tools/test/test-menu-labels-single-source.cjs": {
-			"app": 3
 		},
 		"tools/test/test-menu-manifest-keys-have-readers.cjs": {
 			"app": 1
@@ -5900,22 +5217,15 @@
 			"app": 30
 		},
 		"tools/test/test-menu-no-duplicate-actions.cjs": {
-			"app": 1,
 			"lab": 5
 		},
 		"tools/test/test-menu-parity.cjs": {
 			"app": 7
 		},
 		"tools/test/test-menu-provider-kind-matches-type.cjs": {
-			"app": 2
-		},
-		"tools/test/test-menu-reset-terminology.cjs": {
 			"app": 1
 		},
-		"tools/test/test-menu-row-order-single-source.cjs": {
-			"app": 6
-		},
-		"tools/test/test-menu-settings-help-review.cjs": {
+		"tools/test/test-menu-reset-terminology.cjs": {
 			"app": 1
 		},
 		"tools/test/test-menu-shown-rows-have-own-label.cjs": {
@@ -5924,82 +5234,30 @@
 		"tools/test/test-menu-top-level-parity.cjs": {
 			"lab": 1
 		},
-		"tools/test/test-metrics-app-fallback-icon-unicode.cjs": {
-			"app": 2
-		},
-		"tools/test/test-metrics-app-unicode-search.cjs": {
-			"app": 1
-		},
-		"tools/test/test-metrics-apps-linux-poll.cjs": {
-			"app": 1
-		},
-		"tools/test/test-metrics-apps-publication-order.cjs": {
-			"app": 5
-		},
-		"tools/test/test-metrics-category-ids.cjs": {
-			"app": 2
-		},
 		"tools/test/test-metrics-collection-controls.cjs": {
 			"app": 1
 		},
-		"tools/test/test-metrics-histogram-native.py": {
-			"app": 2
-		},
-		"tools/test/test-metrics-manifest-contract.cjs": {
-			"app": 2
-		},
-		"tools/test/test-metrics-number-locale.cjs": {
-			"app": 1
-		},
-		"tools/test/test-metrics-open-rows-wording.cjs": {
-			"app": 2
-		},
-		"tools/test/test-metrics-privacy-single-source.cjs": {
-			"app": 6
-		},
-		"tools/test/test-metrics-speed-source-filters.cjs": {
-			"app": 1
-		},
-		"tools/test/test-mlx-deps-lock-fingerprint.cjs": {
-			"app": 2
-		},
-		"tools/test/test-mlx-download-trust-activation.cjs": {
-			"app": 2
-		},
-		"tools/test/test-model-browser-session.cjs": {
-			"app": 2
-		},
-		"tools/test/test-model-identity-single-source.cjs": {
-			"app": 4
-		},
 		"tools/test/test-name-parity.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-native-http-clock-evidence.cjs": {
-			"app": 39
+			"app": 5
 		},
 		"tools/test/test-native-menu-census-admission.cjs": {
-			"app": 5,
 			"lab": 1
-		},
-		"tools/test/test-native-menu-flags.cjs": {
-			"app": 1
 		},
 		"tools/test/test-native-menu-rows.cjs": {
 			"app": 3,
 			"lab": 1
 		},
 		"tools/test/test-native-pac-source-contract.cjs": {
-			"app": 17
+			"app": 9
 		},
 		"tools/test/test-nav-layer-keys.cjs": {
 			"lab": 1
 		},
 		"tools/test/test-network-field-check-parity.cjs": {
 			"app": 2
-		},
-		"tools/test/test-network-pac-helpers.cjs": {
-			"app": 1
 		},
 		"tools/test/test-new-driver-scaffold.cjs": {
 			"app": 1
@@ -6010,29 +5268,11 @@
 		"tools/test/test-no-hardcoded-ui-strings.cjs": {
 			"app": 5
 		},
-		"tools/test/test-no-pinned-source-reads-linux.cjs": {
-			"app": 1
-		},
-		"tools/test/test-no-pinned-source-reads-lua.cjs": {
-			"app": 1
-		},
 		"tools/test/test-no-pinned-source-reads.cjs": {
 			"app": 3
 		},
-		"tools/test/test-no-plan-refs-in-source.cjs": {
-			"app": 10
-		},
-		"tools/test/test-ollama-port-single-source.cjs": {
-			"app": 6
-		},
-		"tools/test/test-ollama-release-pin-parity.cjs": {
-			"app": 4
-		},
 		"tools/test/test-ollama-server-command.cjs": {
-			"app": 6
-		},
-		"tools/test/test-ollama-stock-installer-retired.cjs": {
-			"app": 1
+			"app": 3
 		},
 		"tools/test/test-ollama-termination-owned.cjs": {
 			"app": 1
@@ -6043,37 +5283,13 @@
 		"tools/test/test-open-target-vectors-shared.cjs": {
 			"app": 2
 		},
-		"tools/test/test-opensuse-ci-origin.cjs": {
-			"app": 9
-		},
-		"tools/test/test-opensuse-first-install-tooling.cjs": {
-			"app": 1
-		},
 		"tools/test/test-owned-program-xctest-notice.cjs": {
 			"app": 6
 		},
-		"tools/test/test-owned-runtimes-inventory.cjs": {
-			"app": 1
-		},
 		"tools/test/test-package-builds-stamp-commit.cjs": {
-			"app": 4
-		},
-		"tools/test/test-packaging-paths-exist.cjs": {
-			"app": 3
-		},
-		"tools/test/test-page-direction.cjs": {
 			"app": 2
 		},
 		"tools/test/test-perplexity-agent-e2e.cjs": {
-			"app": 1
-		},
-		"tools/test/test-personal-editor-initialization.cjs": {
-			"app": 2
-		},
-		"tools/test/test-personal-editor-multiline.cjs": {
-			"app": 1
-		},
-		"tools/test/test-personal-info-editor-multiline.cjs": {
 			"app": 1
 		},
 		"tools/test/test-personal-info-log-sinks-are-judged.cjs": {
@@ -6082,21 +5298,6 @@
 		"tools/test/test-personal-info-tags-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-platform-restrictions-explained.cjs": {
-			"app": 1
-		},
-		"tools/test/test-port-compliance.cjs": {
-			"app": 20
-		},
-		"tools/test/test-port-vector-traceability-ledger.cjs": {
-			"app": 6
-		},
-		"tools/test/test-port-vector-traceability.cjs": {
-			"app": 8
-		},
-		"tools/test/test-preview-masking-cross-driver.cjs": {
-			"app": 8
-		},
 		"tools/test/test-priority-parity.cjs": {
 			"app": 1
 		},
@@ -6104,59 +5305,32 @@
 			"app": 11,
 			"reverse_dns": 1
 		},
-		"tools/test/test-prompt-editor-bridge.cjs": {
-			"app": 2
-		},
-		"tools/test/test-prompt-editor-literal-token.cjs": {
-			"app": 1
-		},
-		"tools/test/test-prompt-editor-raw-whitespace.cjs": {
-			"app": 1
-		},
-		"tools/test/test-proxy-policy-single-source.cjs": {
-			"app": 3
-		},
-		"tools/test/test-pty-process-group-escalation.cjs": {
-			"app": 1
-		},
 		"tools/test/test-publication-plan.cjs": {
 			"app": 1
 		},
 		"tools/test/test-reading-preferences-seed.cjs": {
 			"app": 2
 		},
-		"tools/test/test-rebuild-sqlite-bridge.py": {
-			"app": 1
-		},
 		"tools/test/test-release-body-sections.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-release-install-contract.cjs": {
 			"app": 1
 		},
 		"tools/test/test-release-notes-assets-are-uploaded.cjs": {
-			"app": 5
+			"app": 3
 		},
 		"tools/test/test-release-packaging-workflow.cjs": {
 			"app": 62
 		},
-		"tools/test/test-reload-gate-single-source.cjs": {
-			"app": 6
-		},
-		"tools/test/test-remap-runtime-manifest.cjs": {
-			"app": 4
-		},
 		"tools/test/test-repo-path-literals.cjs": {
-			"app": 6
+			"app": 3
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
-			"app": 28
-		},
-		"tools/test/test-report-button-contrast.cjs": {
-			"app": 1
+			"app": 6
 		},
 		"tools/test/test-repository-eol-policy.cjs": {
-			"app": 4
+			"app": 2
 		},
 		"tools/test/test-restore-recommended-no-confirm.cjs": {
 			"app": 1
@@ -6168,57 +5342,33 @@
 			"app": 1
 		},
 		"tools/test/test-section-decoration-parity.cjs": {
-			"app": 11
+			"app": 1
 		},
 		"tools/test/test-shared-contract-gate-coverage.cjs": {
-			"app": 2
-		},
-		"tools/test/test-shared-js-is-loadable.cjs": {
 			"app": 1
 		},
 		"tools/test/test-shared-js-is-reachable.cjs": {
-			"app": 6
-		},
-		"tools/test/test-shared-lua-gate-coverage.cjs": {
-			"app": 3
-		},
-		"tools/test/test-shared-pages-never-show-raw-keys.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-shared-root-resolvers.cjs": {
 			"app": 1
 		},
 		"tools/test/test-shared-sources-are-lf.cjs": {
-			"app": 3
-		},
-		"tools/test/test-shared-test-format.cjs": {
-			"app": 3
-		},
-		"tools/test/test-shared-toml-codec-purity.cjs": {
-			"app": 1
+			"app": 2
 		},
 		"tools/test/test-shared-ui-js-syntax.cjs": {
 			"app": 1
 		},
-		"tools/test/test-shared-ui-no-platform-branches.cjs": {
-			"app": 1
-		},
-		"tools/test/test-shared-ui-translators-defined.cjs": {
-			"app": 1
-		},
 		"tools/test/test-shell-identifiers-sourcing.cjs": {
-			"app": 8
+			"app": 3
 		},
 		"tools/test/test-shortcut-inventory-matches-sources.cjs": {
 			"app": 1
 		},
 		"tools/test/test-shortcut-typing.cjs": {
-			"app": 2
-		},
-		"tools/test/test-shortcuts-wrap-group.cjs": {
 			"app": 1
 		},
-		"tools/test/test-showcase-action-platforms.cjs": {
+		"tools/test/test-shortcuts-wrap-group.cjs": {
 			"app": 1
 		},
 		"tools/test/test-site-accessibility-ratchet.cjs": {
@@ -6232,12 +5382,6 @@
 			"app": 3,
 			"lab": 1
 		},
-		"tools/test/test-slot-roles-single-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-source-encoding.cjs": {
-			"app": 1
-		},
 		"tools/test/test-source-run-single-owner.cjs": {
 			"app": 2,
 			"reverse_dns": 1
@@ -6245,77 +5389,20 @@
 		"tools/test/test-sqlite-event-id-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-structure-ahk-basename.cjs": {
-			"app": 3
-		},
-		"tools/test/test-structure-ahk-dir-scans.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-ahk-fixture-paths.cjs": {
-			"app": 3
-		},
-		"tools/test/test-structure-ahk-scriptdir.cjs": {
-			"app": 3
-		},
-		"tools/test/test-structure-folder-gain-lists.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-gain-scope.cjs": {
-			"app": 1
-		},
 		"tools/test/test-structure-guard-needles.cjs": {
 			"app": 1
 		},
-		"tools/test/test-structure-lua-name-forms.cjs": {
-			"app": 2
-		},
-		"tools/test/test-structure-lua-prefix-sweeps.cjs": {
-			"app": 2
-		},
-		"tools/test/test-structure-optional-includes.cjs": {
-			"app": 2
-		},
 		"tools/test/test-structure-path-forms.cjs": {
-			"app": 51
-		},
-		"tools/test/test-structure-published-records.cjs": {
-			"app": 3
-		},
-		"tools/test/test-structure-python-anchor.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-python-sibling-imports.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-repin.cjs": {
-			"app": 2
-		},
-		"tools/test/test-structure-run-phase2.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-scope-ancestor.cjs": {
-			"app": 2
-		},
-		"tools/test/test-structure-scope-overlap.cjs": {
-			"app": 1
-		},
-		"tools/test/test-structure-shared-driver-paths.cjs": {
-			"app": 3
-		},
-		"tools/test/test-structure-shared-root-switch.cjs": {
-			"app": 9
-		},
-		"tools/test/test-structure-shell-paths.cjs": {
-			"app": 3
+			"app": 30
 		},
 		"tools/test/test-structure-tool-lua-roots.cjs": {
-			"app": 6
+			"app": 1
 		},
 		"tools/test/test-structure-widened-join.cjs": {
 			"app": 1
 		},
 		"tools/test/test-structure-windows-tool-paths.cjs": {
-			"app": 3
+			"app": 2
 		},
 		"tools/test/test-stubs-intercept-something.cjs": {
 			"app": 1
@@ -6333,45 +5420,24 @@
 			"lab": 1
 		},
 		"tools/test/test-swift-xctest-evidence.cjs": {
-			"app": 23
-		},
-		"tools/test/test-tap-hold-namespace-correspondence.cjs": {
-			"app": 1
+			"app": 19
 		},
 		"tools/test/test-tap-hold-one-shot-results-single-source.cjs": {
 			"app": 1
 		},
 		"tools/test/test-tap-hold-threshold-parity.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-tap-keys-single-source.cjs": {
 			"app": 2
 		},
-		"tools/test/test-temperature-single-source.cjs": {
-			"app": 4
-		},
 		"tools/test/test-timings-registry-liveness.cjs": {
-			"app": 2
-		},
-		"tools/test/test-token-prompt-focus.cjs": {
-			"app": 2
-		},
-		"tools/test/test-toml-coercion-parity.cjs": {
-			"app": 4
+			"app": 1
 		},
 		"tools/test/test-tooltip-corpus-parity.cjs": {
 			"app": 1
 		},
-		"tools/test/test-tooltip-lifecycle-phases.cjs": {
-			"app": 2
-		},
 		"tools/test/test-tooltip-timing-single-source.cjs": {
-			"app": 1
-		},
-		"tools/test/test-touchpad-registry-single-source.cjs": {
-			"app": 2
-		},
-		"tools/test/test-transfer-progress.cjs": {
 			"app": 1
 		},
 		"tools/test/test-typing-metrics-mailbox-ownership.cjs": {
@@ -6381,26 +5447,17 @@
 		"tools/test/test-typing-metrics-publication-ordering.cjs": {
 			"app": 1
 		},
-		"tools/test/test-typing-metrics-range-supersession.cjs": {
-			"app": 1
-		},
-		"tools/test/test-typing-metrics-reset-transaction.cjs": {
-			"app": 1
-		},
 		"tools/test/test-ui-focus-fix.cjs": {
-			"app": 13
-		},
-		"tools/test/test-untracked-driver-artifacts-do-not-affect-gates.cjs": {
-			"app": 7
+			"app": 5
 		},
 		"tools/test/test-update-asset-signature.cjs": {
-			"app": 10
+			"app": 7
 		},
 		"tools/test/test-update-channels-contract.cjs": {
-			"app": 6
+			"app": 4
 		},
 		"tools/test/test-update-check-dialog.cjs": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test-updater-copy-before-consent.cjs": {
 			"app": 1
@@ -6411,20 +5468,10 @@
 		"tools/test/test-utf8-compat.lua": {
 			"app": 1
 		},
-		"tools/test/test-verify-change-ahk-registration.cjs": {
-			"app": 1
-		},
-		"tools/test/test-verify-change-git-paths.cjs": {
-			"app": 2
-		},
-		"tools/test/test-verify-change-red-classification.cjs": {
-			"app": 1
-		},
 		"tools/test/test-walker-constants-single-source.cjs": {
 			"app": 1
 		},
 		"tools/test/test-webview-geometry-single-source.cjs": {
-			"app": 2,
 			"lab": 2
 		},
 		"tools/test/test-webview-host-pause-census.cjs": {
@@ -6432,138 +5479,45 @@
 			"lab": 1
 		},
 		"tools/test/test-webview-host-strings-survive-failed-fetch.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-webview-teardown-order.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-api-add-production.cjs": {
 			"app": 1
 		},
 		"tools/test/test-windows-bundle-manifest.cjs": {
-			"app": 4
-		},
-		"tools/test/test-windows-bundle-stamp-encoding.cjs": {
 			"app": 2
 		},
-		"tools/test/test-windows-child-handle-inheritance.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-config-timer-custody-bound.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-control-cli.cjs": {
-			"app": 1
-		},
 		"tools/test/test-windows-dev-script.cjs": {
-			"app": 7
+			"app": 4
 		},
 		"tools/test/test-windows-diagnostic-progress-reader.cjs": {
 			"app": 1
 		},
 		"tools/test/test-windows-exe-av-surface.cjs": {
-			"app": 17
+			"app": 9
 		},
 		"tools/test/test-windows-exe-version-info.cjs": {
 			"app": 7
 		},
-		"tools/test/test-windows-field-report-contract.cjs": {
-			"app": 5
-		},
-		"tools/test/test-windows-hook-trace-source.cjs": {
-			"app": 4
-		},
-		"tools/test/test-windows-key-combination-cohorts.cjs": {
-			"app": 10
-		},
-		"tools/test/test-windows-keyboard-layout-codegen.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-keyboard-layout.ps1": {
-			"app": 3
-		},
-		"tools/test/test-windows-llm-accept-injection.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-llm-nav-cycle.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-managed-bootstrap.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-metrics-range-bridge.cjs": {
-			"app": 4
-		},
 		"tools/test/test-windows-native-desktop.cjs": {
-			"app": 3
-		},
-		"tools/test/test-windows-native-hook-front.cjs": {
 			"app": 1
-		},
-		"tools/test/test-windows-proxy-override-e2e.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-proxy-relay-bundle.cjs": {
-			"app": 3
-		},
-		"tools/test/test-windows-proxy-relay-e2e.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-range-consumption.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-range-transport.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-replay-consumers.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-report-sharing-selection.cjs": {
-			"app": 2
 		},
 		"tools/test/test-windows-rewrite-prompt-wiring.cjs": {
 			"app": 3
 		},
-		"tools/test/test-windows-route-plan.cjs": {
-			"app": 7
-		},
-		"tools/test/test-windows-screen-vision-replay-contract.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-sendinput-consumers.cjs": {
-			"app": 1
-		},
-		"tools/test/test-workflow-model-vectors.cjs": {
-			"app": 1
-		},
 		"tools/test/test-wpm-chars-per-word-single-source.cjs": {
 			"app": 1
 		},
-		"tools/test/test-wpm-color-normalisation-single-source.cjs": {
-			"app": 7
-		},
 		"tools/test/test_automation_query_ci_publisher.py": {
-			"app": 3
+			"app": 1
 		},
 		"tools/test/test_input_source_xctest_isolation.py": {
-			"app": 4
+			"app": 3
 		},
 		"tools/test/test_keyboard_geometry_xctest_receipt.py": {
 			"app": 4
 		},
-		"tools/test/test_screen_vision_matcher_replay.ps1": {
-			"app": 2
-		},
-		"tools/test/test_windows_key_combination_source_roster.py": {
-			"app": 2
-		},
 		"tools/test/timer-literal-baseline.json": {
-			"app": 1
-		},
-		"tools/test/validate-ahk-e2e-manifest.cjs": {
 			"app": 1
 		},
 		"tools/test/verify-change.cjs": {

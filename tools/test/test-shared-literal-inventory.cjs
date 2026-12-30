@@ -7,9 +7,9 @@
  * Holds the hand-typed values the drivers declare instead of reading them
  * from common (durations, sizes and limits, colors, file and enum names,
  * bare timer delays) and the Lua logic macOS and Linux both carry, to the
- * named ledger shared-literal-inventory-ledger.json (docs/design/
+ * named ledger shared-literal-inventory-ledger.json ({docs}/design/
  * structure-plan.md, Rule A). The measurement is
- * tools/audit/shared-literal-inventory.cjs.
+ * {tools}/audit/shared-literal-inventory.cjs.
  *
  * Names, not counts: each admitted copy is its constant (or timer call, or
  * Lua table) name within its driver and kind, so a file move or an edit
@@ -22,6 +22,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -32,7 +33,7 @@ const LEDGER_FILE = path.join(__dirname, 'shared-literal-inventory-ledger.json')
 
 // Sections held empty for good: no ledger update or structure step may fill
 // them. A Lua function the macOS and Linux drivers both carry lives once in
-// common (maintainer decision of 2026-12-07, docs/memory/maintainer-decisions.md).
+// common (maintainer decision of 2026-12-07, {docs.memory}/maintainer-decisions.md).
 const EMPTY_FOREVER = ['macos+linux.lua_function'];
 
 const SECTION_REASONS = {
@@ -141,7 +142,7 @@ function main() {
 		assert.deepEqual(ledger[section]?.entries, [], `${section} must stay in the ledger, empty`);
 		for (const entry of found[section] || []) {
 			console.error(
-				`\x1b[31m[ERROR] ${section}: ${entry.id} (${entry.where}): a Lua function both Lua drivers carry belongs in common (node tools/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
+				`\x1b[31m[ERROR] ${section}: ${entry.id} (${entry.where}): a Lua function both Lua drivers carry belongs in common (node ${repoPath('{tools}')}/audit/shared-literal-inventory.cjs --write lists it).\x1b[0m`
 			);
 			process.exitCode = 1;
 		}
@@ -194,11 +195,15 @@ function main() {
 		for (const line of [...added, ...fixed]) console.error('    - ' + line);
 		if (added.length > 0)
 			console.error(
-				'    Read the value from its shared home (docs/design/structure-plan.md, Rule A) instead of typing it.'
+				repoPath(
+					'    Read the value from its shared home ({docs}/design/structure-plan.md, Rule A) instead of typing it.'
+				)
 			);
 		if (fixed.length > 0)
 			console.error(
-				'    Drop the entries of copies that are gone: node tools/test/test-shared-literal-inventory.cjs --update-baseline'
+				repoPath(
+					'    Drop the entries of copies that are gone: node {tools.test}/test-shared-literal-inventory.cjs --update-baseline'
+				)
 			);
 		process.exit(1);
 	}

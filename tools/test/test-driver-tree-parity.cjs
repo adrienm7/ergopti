@@ -43,11 +43,10 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
-const { rel: repoRel } = require('#paths');
+const { REPO_ROOT: ROOT, rel: repoRel, expand: repoPath } = require('#paths');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['macos', 'windows', 'linux'];
 
 const TRACKED_PREFIX = `${TREES_REL}/`;
@@ -395,7 +394,9 @@ const canonicalNowhere = CANONICAL.filter((f) => !DRIVERS.some((d) => hasFeature
 //     the structure is genuinely per-driver in its commit.
 const LEDGER_PATH = path.join(__dirname, 'driver-tree-parity-baseline.json');
 const LEDGER_ABOUT =
-	'Ledger of tools/test/test-driver-tree-parity.cjs (invariant I1): every depth-2 directory of ' +
+	repoPath(
+		'Ledger of {tools.test}/test-driver-tree-parity.cjs (invariant I1): every depth-2 directory of '
+	) +
 	'the three drivers (tree:), of their tests/ trees (tests:) and every canonical feature ' +
 	'(canonical:), with the drivers that hold it. Record convergence with --record-convergence; ' +
 	'divergence is recorded by the structure phase 2 runner or by hand with its reason in the commit.';

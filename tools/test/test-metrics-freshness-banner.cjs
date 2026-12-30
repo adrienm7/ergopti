@@ -35,7 +35,7 @@ const fs = require('fs');
 const vm = require('vm');
 const p = require('path');
 
-const ROOT = p.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const UI = p.join(ROOT, repoPaths.rel('lab.ui'));
 const REL = repoPaths.rel('lab.ui', 'metrics_freshness.js');
 const LOCALES = p.join(ROOT, repoPaths.rel('i18n', 'data/locales'));

@@ -20,7 +20,7 @@
  * ROOT CAUSE ENCODED:
  * The audit read "a replayed edge reaches every hotkey and is never physical"
  * from AutoHotkey's documentation. The measurement turns it into a pinned fact.
- * Run: node tools/test/test-windows-replay-consumers.cjs
+ * Run: node <this file>
  * ==============================================================================
  */
 'use strict';
@@ -32,8 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
 const NATIVE = path.join(WINDOWS, 'platform', 'native');
 const PROBE = path.join(WINDOWS, 'tests', 'hardware', 'replay_marker_consumers.ahk');
 const DOC = repoPaths.abs('ergoptia.docs', 'design', 'windows-input-hooks.md');

@@ -17,6 +17,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,7 +27,6 @@ const Edits = require('../audit/structure/edits.cjs');
 const Rules = require('../audit/structure/rules.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
 const DRIVERS = ['linux', 'macos', 'windows'];
 
 function run() {
@@ -40,7 +40,7 @@ function run() {
 			map.has(marker.moves) || landed,
 			`${marker.file}: ${marker.moves} is no planned move`
 		);
-		const source = path.join(REPO, 'tools/audit/structure/markers', marker.file);
+		const source = repoAbs('tools', 'audit/structure/markers', marker.file);
 		assert.ok(fs.existsSync(source), `${marker.file}: no authored source`);
 		assert.match(fs.readFileSync(source, 'utf8'), /^# \S+ \((Linux|macOS|Windows)\)\n/);
 	}

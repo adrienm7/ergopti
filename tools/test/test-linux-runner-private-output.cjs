@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -19,10 +20,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 assert.equal(process.platform, 'linux', 'This regression executes the actual Linux runner.');
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
-const REPORTER = path.join(ROOT, 'tools/test/report.cjs');
-const ENTRY = path.join(ROOT, 'apps/ergoptia/src/linux/tests/run.lua');
+const DRIVER = repoAbs('ergoptia.linux');
+const REPORTER = repoAbs('tools.test', 'report.cjs');
+const ENTRY = repoAbs('ergoptia.linux', 'tests/run.lua');
 const CONTINUATION = 'linux-unit-module-continuation';
 const PRIVATE_FAILURE = 'controlled earlier unit failure';
 const workspace = fs.mkdtempSync(

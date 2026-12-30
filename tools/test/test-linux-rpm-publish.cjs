@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,7 +18,6 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { requiredComponents, stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-rpm-publish-'));
 const expected = { name: 'ergoptia', version: '1.0.3', arch: 'x86_64' };
 // The test owns its build directory: packaging tests that run at the same time never share one folder.
@@ -53,7 +53,7 @@ function findPackages(directory, childEnv = env) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'RPM package staging requires Linux');
-	success(bash(path.join(ROOT, 'tools/build/build-linux-driver.sh')));
+	success(bash(repoAbs('tools.build', 'build-linux-driver.sh')));
 	const bin = path.join(scratch, 'bin');
 	fs.mkdirSync(bin);
 	// These programs model only RPM's native build/query boundary. The actual
@@ -92,7 +92,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 		PATH: bin + path.delimiter + env.PATH,
 		ERGOPTI_RPM_TEST_DIAGNOSTIC: '1'
 	};
-	const producer = path.join(ROOT, 'tools/build/build-linux-rpm.sh');
+	const producer = repoAbs('tools.build', 'build-linux-rpm.sh');
 	// The genuine runtime is staged and admitted on the oldest supported LTS by
 	// the AppImage stager; the packager only carries that prefix.
 	const producerLog = path.join(scratch, 'native-producers.log');
@@ -171,7 +171,7 @@ if (path.basename(process.argv[1]) === 'rpm') {
 	const staged = success(bash(producer, ['--skip-rpm'], modelEnv));
 	assert.deepEqual(
 		fs.readFileSync(path.join(BUILD, 'rpm/publish-linux-rpm.cjs')),
-		fs.readFileSync(path.join(ROOT, 'tools/build/publish-linux-rpm.cjs')),
+		fs.readFileSync(repoAbs('tools.build', 'publish-linux-rpm.cjs')),
 		'prepared manual builds must carry the canonical publisher bytes'
 	);
 	const command = staged.stdout.match(/^  (rpmbuild .+)$/m)?.[1];

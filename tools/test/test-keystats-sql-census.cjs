@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystats SQL Census Test
  * DESCRIPTION:
- * Pins the extractor behind tools/audit/keystats-sql-census.cjs: a statement
+ * Pins the extractor behind {tools}/audit/keystats-sql-census.cjs: a statement
  * split across concatenated lines is one statement, a spliced filter becomes
  * `?`, the code after a chain is never swallowed into it, and the in-process
  * and CLI spellings of one projection share a shape. Without these the census

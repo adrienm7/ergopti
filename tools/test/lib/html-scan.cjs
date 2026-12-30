@@ -11,7 +11,7 @@
  * 1. HTML rules, not lookalikes: tag names match in any case, an end tag may
  *    carry whitespace before its ">", and a comment closes at "-->", "--!>",
  *    or abruptly at "<!-->" and "<!--->", as the HTML tokenizer reads them.
- * 2. One comment scanner: comments are removed by tools/lib/text/html-strip.cjs,
+ * 2. One comment scanner: comments are removed by {tools.lib}/text/html-strip.cjs,
  *    the left-to-right scan the tools share, so removing one cannot splice
  *    its neighbours into a new "<!--", and an unclosed one is refused.
  * ==============================================================================

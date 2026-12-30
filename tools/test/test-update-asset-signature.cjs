@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -22,10 +23,9 @@ const os = require('node:os');
 const path = require('node:path');
 const Tool = require('./../build/update-asset-signature.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
 const vectors = JSON.parse(
 	fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/common/tests/corpus/updater/asset_signature_vectors.json'),
+		repoAbs('ergoptia.shared', 'tests/corpus/updater/asset_signature_vectors.json'),
 		'utf8'
 	)
 );
@@ -72,7 +72,7 @@ check('every tampered record is refused with the valid signature', () => {
 check('the feed-only install fixtures verify against their throwaway key', () => {
 	const feed = JSON.parse(
 		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/common/tests/corpus/updater/feed_install_vectors.json'),
+			repoAbs('ergoptia.shared', 'tests/corpus/updater/feed_install_vectors.json'),
 			'utf8'
 		)
 	);
@@ -298,7 +298,7 @@ check(
 		const read = (name) =>
 			pipeline.file(require('../lib/repo-paths.cjs').rel('github.workflows', name));
 		for (const [name, target, uploaded] of [
-			['ci-windows.yml', 'apps/ergoptia/src/windows/Ergoptia.exe', 'Ergoptia.exe.sig'],
+			['ci-windows.yml', repoPath('{ergoptia.windows}/Ergoptia.exe'), 'Ergoptia.exe.sig'],
 			[
 				'ci-linux.yml',
 				'"build/linux/$LINUX_BUNDLE_ASSET"',
@@ -307,7 +307,9 @@ check(
 		]) {
 			const workflow = read(name);
 			assert.ok(
-				workflow.includes('node tools/build/update-asset-signature.cjs release-sign ' + target),
+				workflow.includes(
+					repoPath('node {tools.build}/update-asset-signature.cjs release-sign ') + target
+				),
 				name + ' does not sign ' + target + ' through release-sign'
 			);
 			assert.ok(
@@ -343,7 +345,10 @@ check(
 			assert.ok(start >= 0, 'ci.yml has no ' + job + ' job');
 			const end = caller.indexOf('\n\n', start + 1);
 			const block = caller.slice(start, end);
-			assert.ok(block.includes('uses: ./.github/workflows/' + file), job + ' calls ' + file);
+			assert.ok(
+				block.includes(repoPath('uses: ./{github.workflows}/') + file),
+				job + ' calls ' + file
+			);
 			assert.ok(
 				block.includes(
 					"UPDATE_SIGNING_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.UPDATE_SIGNING_KEY || '' }}"
@@ -354,7 +359,9 @@ check(
 		const release = read('ci-release.yml');
 		assert.ok(release.includes('Ergoptia.exe.sig') && release.includes('$LINUX_BUNDLE_ASSET.sig'));
 		assert.ok(
-			release.includes('node tools/build/update-asset-signature.cjs expects-signatures'),
+			release.includes(
+				repoPath('node {tools.build}/update-asset-signature.cjs expects-signatures')
+			),
 			'ci-release.yml does not ask the signing policy whether signatures are expected'
 		);
 	}

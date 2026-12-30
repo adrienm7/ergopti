@@ -31,12 +31,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CODEGEN = path.join(ROOT, 'tools', 'codegen');
-const BUILD = path.join(ROOT, 'tools', 'build');
+const CODEGEN = repoAbs('tools.codegen');
+const BUILD = repoAbs('tools.build');
 
 // Ways a generator reaches for "now". A generator may legitimately READ a date
 // out of its inputs; what it may not do is ask the clock.
@@ -58,7 +58,7 @@ const MIN_GENERATORS = 100;
 
 const errors = [];
 
-/** Every .cjs/.js generator under tools/codegen and tools/build. */
+/** Every .cjs/.js generator under {tools.codegen} and {tools.build}. */
 function generators() {
 	const out = [];
 	for (const dir of [CODEGEN, BUILD]) {

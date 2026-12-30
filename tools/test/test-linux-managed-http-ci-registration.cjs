@@ -9,6 +9,7 @@
  * ==============================================================================
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -31,7 +32,6 @@ const crypto = require('node:crypto');
 const Pipeline = require('./ci-full-default.cjs');
 const Evidence = require('./linux-managed-http-evidence.cjs');
 const Planner = require('./verify-change.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const read = (name) => readSpelled(path.join(ROOT, name));
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SETUP = 'Prepare authenticated managed HTTP validation tools';
@@ -40,28 +40,30 @@ const SETUP_INSTALL = 'Install prerequisites for ' + SETUP;
 const NATIVE = 'Qualify native managed HTTP public and retained output';
 const NOT_CANCELLED = '${{ !cancelled() }}';
 const sources = [
-	'tools/test/run-linux-managed-http-native.cjs',
-	'tools/test/linux-managed-http-evidence.cjs',
-	'tools/test/test-linux-managed-http-ci-registration.cjs',
-	'tools/test/fixtures/validation-curl/setup_validation_curl.py',
-	'tools/test/fixtures/validation-curl/prepare_validation_keyring.py',
-	'tools/test/test_validation_keyring_preparation.py',
-	'tools/test/fixtures/validation-curl/PINS.json'
+	repoPath('{tools.test}/run-linux-managed-http-native.cjs'),
+	repoPath('{tools.test}/linux-managed-http-evidence.cjs'),
+	repoPath('{tools.test}/test-linux-managed-http-ci-registration.cjs'),
+	repoPath('{tools.test}/fixtures/validation-curl/setup_validation_curl.py'),
+	repoPath('{tools.test}/fixtures/validation-curl/prepare_validation_keyring.py'),
+	repoPath('{tools.test}/test_validation_keyring_preparation.py'),
+	repoPath('{tools.test}/fixtures/validation-curl/PINS.json')
 ];
 let passed = 0;
 function validateRegistration(aliases, inventory, planner, coverage) {
 	assert.equal(
 		aliases['test:linux:managed-http-native'],
-		'node ./tools/test/run-linux-managed-http-native.cjs'
+		repoPath('node ./{tools.test}/run-linux-managed-http-native.cjs')
 	);
 	assert.equal(
 		aliases['test:linux-managed-http-ci-registration'],
-		'node ./tools/test/test-linux-managed-http-ci-registration.cjs'
+		repoPath('node ./{tools.test}/test-linux-managed-http-ci-registration.cjs')
 	);
-	assert.ok(ownsCheck(inventory, 'tools/test/test-linux-managed-http-ci-registration.cjs'));
+	assert.ok(
+		ownsCheck(inventory, repoPath('{tools.test}/test-linux-managed-http-ci-registration.cjs'))
+	);
 	assert.ok(
 		!inventory.checks.some((check) =>
-			check.args.includes('tools/test/run-linux-managed-http-native.cjs')
+			check.args.includes(repoPath('{tools.test}/run-linux-managed-http-native.cjs'))
 		)
 	);
 	assert.equal(
@@ -77,7 +79,7 @@ function validateRegistration(aliases, inventory, planner, coverage) {
 }
 const aliases = JSON.parse(read('package.json')).scripts;
 const inventory = loadInventory(ROOT);
-const coverage = JSON.parse(read('.github/linux-ci-coverage.json'));
+const coverage = JSON.parse(read(repoPath('{github}/linux-ci-coverage.json')));
 validateRegistration(aliases, inventory, Planner, coverage);
 passed++;
 for (const mutation of [
@@ -94,7 +96,7 @@ for (const mutation of [
 			{
 				...inventory,
 				checks: inventory.checks.map((check) =>
-					check.args[0] === 'tools/test/test-linux-managed-http-ci-registration.cjs'
+					check.args[0] === repoPath('{tools.test}/test-linux-managed-http-ci-registration.cjs')
 						? { ...check, args: ['missing'] }
 						: check
 				)
@@ -109,7 +111,7 @@ for (const mutation of [
 				...inventory,
 				checks: [
 					...inventory.checks,
-					{ cmd: 'node', args: ['tools/test/run-linux-managed-http-native.cjs'] }
+					{ cmd: 'node', args: [repoPath('{tools.test}/run-linux-managed-http-native.cjs')] }
 				]
 			},
 			Planner,
@@ -156,9 +158,9 @@ function job(text, id, rel) {
 	return found[0].body;
 }
 // Release runs in ci-release.yml, called by ci.yml's publication job.
-const releaseWorkflow = Pipeline.file('.github/workflows/ci-release.yml');
+const releaseWorkflow = Pipeline.file(repoPath('{github.workflows}/ci-release.yml'));
 function validateWorkflow(text, entry, release = releaseWorkflow) {
-	const body = job(text, 'e2e-linux', '.github/workflows/ci-linux.yml');
+	const body = job(text, 'e2e-linux', repoPath('{github.workflows}/ci-linux.yml'));
 	for (const name of [SETUP, NATIVE]) {
 		const step = Pipeline.step(body, name);
 		assert.equal(Pipeline.stepField(step, 'if'), LinuxE2E.condition(name, NOT_CANCELLED));
@@ -192,12 +194,16 @@ function validateWorkflow(text, entry, release = releaseWorkflow) {
 	assert.ok(setup.includes('mkdir -m 700 "$validation_parent"'));
 	assert.ok(
 		setup.includes(
-			'if ! python3 -B tools/test/test_validation_keyring_preparation.py > "$validation_parent/keyring.models.stdout.private" 2> "$validation_parent/keyring.models.stderr.private"; then'
+			repoPath(
+				'if ! python3 -B {tools.test}/test_validation_keyring_preparation.py > "$validation_parent/keyring.models.stdout.private" 2> "$validation_parent/keyring.models.stderr.private"; then'
+			)
 		)
 	);
 	assert.ok(
 		setup.includes(
-			'if ! python3 -B tools/test/fixtures/validation-curl/prepare_validation_keyring.py --repo "$GITHUB_WORKSPACE" --destination "$validation_parent/keyring" > "$validation_parent/keyring.stdout.private" 2> "$validation_parent/keyring.stderr.private"; then'
+			repoPath(
+				'if ! python3 -B {tools.test}/fixtures/validation-curl/prepare_validation_keyring.py --repo "$GITHUB_WORKSPACE" --destination "$validation_parent/keyring" > "$validation_parent/keyring.stdout.private" 2> "$validation_parent/keyring.stderr.private"; then'
+			)
 		)
 	);
 	assert.ok(
@@ -211,12 +217,16 @@ function validateWorkflow(text, entry, release = releaseWorkflow) {
 	);
 	assert.ok(
 		setup.includes(
-			'if python3 -B tools/test/fixtures/validation-curl/setup_validation_curl.py --repo "$GITHUB_WORKSPACE" --destination "$validation_parent/tools" --openssl-prefix /usr --keyring "$validation_parent/keyring/trusted.gpg" --jobs 2 > "$validation_parent/setup.stdout.private" 2> "$validation_parent/setup.stderr.private"; then'
+			repoPath(
+				'if python3 -B {tools.test}/fixtures/validation-curl/setup_validation_curl.py --repo "$GITHUB_WORKSPACE" --destination "$validation_parent/tools" --openssl-prefix /usr --keyring "$validation_parent/keyring/trusted.gpg" --jobs 2 > "$validation_parent/setup.stdout.private" 2> "$validation_parent/setup.stderr.private"; then'
+			)
 		)
 	);
 	assert.ok(
 		setup.includes(
-			'node tools/test/linux-managed-http-evidence.cjs --tools-env "$validation_parent/tools/TOOLS-ADMISSION.json" "$validation_parent/tools" tools/test/fixtures/validation-curl/PINS.json >> "$GITHUB_ENV"'
+			repoPath(
+				'node {tools.test}/linux-managed-http-evidence.cjs --tools-env "$validation_parent/tools/TOOLS-ADMISSION.json" "$validation_parent/tools" {tools.test}/fixtures/validation-curl/PINS.json >> "$GITHUB_ENV"'
+			)
 		)
 	);
 	assert.ok(/else\n[^\n]+\n\s*exit 1\n\s*fi/.test(setup));
@@ -241,23 +251,23 @@ function validateWorkflow(text, entry, release = releaseWorkflow) {
 			record.includes(
 				'managed_http_' +
 					kind +
-					'_assertions=$(node tools/test/linux-managed-http-evidence.cjs --count ' +
+					repoPath('_assertions=$(node {tools.test}/linux-managed-http-evidence.cjs --count ') +
 					kind +
 					' "$RUNNER_TEMP/linux-managed-http-native.log" "$GITHUB_SHA")'
 			)
 		);
 		assert.ok(record.includes('--subject "' + subject + '=$managed_http_' + kind + '_assertions"'));
 	}
-	const linux = job(entry, 'linux', '.github/workflows/ci.yml');
+	const linux = job(entry, 'linux', repoPath('{github.workflows}/ci.yml'));
 	assert.equal(Pipeline.field(linux, 'if'), "needs.validate.outputs.lane_linux == 'true'");
-	assert.equal(Pipeline.field(linux, 'uses'), './.github/workflows/ci-linux.yml');
+	assert.equal(Pipeline.field(linux, 'uses'), repoPath('./{github.workflows}/ci-linux.yml'));
 	assert.equal(
-		Pipeline.field(job(release, 'release', '.github/workflows/ci-release.yml'), 'if'),
+		Pipeline.field(job(release, 'release', repoPath('{github.workflows}/ci-release.yml')), 'if'),
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	);
 }
-const workflow = Pipeline.file('.github/workflows/ci-linux.yml');
-const entry = Pipeline.file('.github/workflows/ci.yml');
+const workflow = Pipeline.file(repoPath('{github.workflows}/ci-linux.yml'));
+const entry = Pipeline.file(repoPath('{github.workflows}/ci.yml'));
 validateWorkflow(workflow, entry);
 passed++;
 function uniqueReplace(text, needle, replacement) {
@@ -461,7 +471,9 @@ for (const mutation of [
 	);
 	passed++;
 }
-const setupSource = read('tools/test/fixtures/validation-curl/setup_validation_curl.py');
+const setupSource = read(
+	repoPath('{tools.test}/fixtures/validation-curl/setup_validation_curl.py')
+);
 // Execute the full-file inverse: original source integrity remains independently pinned.
 let preservedSetupSource = setupSource;
 for (const { inserted, original } of [
@@ -578,16 +590,16 @@ for (const { inserted, original } of [
 }
 assert.equal(
 	sha256(preservedSetupSource),
-	'73528753dc1c7f1c8a176a3c391f763b772ec999ed6d3adeb9a14f97e42883fe'
+	'6b56b8fbc33aa12802a1f85347583befcd61895b245cf0ec8ceafeb3c54e17bc'
 );
 assert.equal(
 	sha256(setupSource),
-	'ebdbdccffab7a17cea7823736f156bb29129e1445aab7bae2d6f33711931f212'
+	'9e1f1e8fa4deb491ee15a3a758bad91c07bd085f7f7c627900614ce22c376e87'
 );
-const pins = JSON.parse(read('tools/test/fixtures/validation-curl/PINS.json'));
+const pins = JSON.parse(read(repoPath('{tools.test}/fixtures/validation-curl/PINS.json')));
 assert.equal(
 	pins.command_owner_sha256,
-	sha256(fs.readFileSync(path.join(ROOT, 'tools/build/stage-linux-network-runtime.py')))
+	sha256(fs.readFileSync(repoAbs('tools.build', 'stage-linux-network-runtime.py')))
 );
 assert.equal(
 	pins.modern.sha256,
@@ -664,7 +676,7 @@ assert.equal(
 );
 passed++;
 assert.ok(
-	read('.github/workflows/ci-linux.yml').includes(
+	read(repoPath('{github.workflows}/ci-linux.yml')).includes(
 		'--setup-diagnostic "$validation_parent/setup.stdout.private"'
 	)
 );
@@ -678,12 +690,14 @@ passed++;
 // Independent workflow opponents are constructed before expected rejection.
 for (const [needle, replacement] of [
 	[
-		'python3 -B tools/test/test_validation_keyring_preparation.py >',
-		'python3 -B tools/test/removed_keyring_controls.py >'
+		repoPath('python3 -B {tools.test}/test_validation_keyring_preparation.py >'),
+		repoPath('python3 -B {tools.test}/removed_keyring_controls.py >')
 	],
 	[
-		'python3 -B tools/test/fixtures/validation-curl/prepare_validation_keyring.py --repo',
-		'python3 -B tools/test/fixtures/validation-curl/removed_keyring.py --repo'
+		repoPath(
+			'python3 -B {tools.test}/fixtures/validation-curl/prepare_validation_keyring.py --repo'
+		),
+		repoPath('python3 -B {tools.test}/fixtures/validation-curl/removed_keyring.py --repo')
 	],
 	['--destination "$validation_parent/keyring" >', '--destination "/foreign/keyring" >'],
 	[

@@ -2,9 +2,9 @@
 // Exercises native input sanitization in the real shared personal-info page.
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const http = require('node:http');
 const { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright');
@@ -35,10 +35,7 @@ async function main() {
 			window.messages = [];
 			window.makeHostBridge = () => (message) => window.messages.push(message);
 		});
-		const script = path.resolve(
-			__dirname,
-			'../../../apps/ergoptia/src/common/ui/personal_info_editor/script.js'
-		);
+		const script = repoAbs('lab.ui', 'personal_info_editor/script.js');
 		await page.addScriptTag({ content: fs.readFileSync(script, 'utf8') });
 		const values = { street_address: 'première\r\nseconde\r第三\nfin', city: 'Puteaux' };
 		await page.evaluate(
@@ -99,15 +96,12 @@ async function main() {
 				}
 			};
 		});
-		const hostBridge = path.resolve(
-			__dirname,
-			'../../../apps/ergoptia/src/common/ui/host_bridge.js'
-		);
+		const hostBridge = repoAbs('lab.ui', 'host_bridge.js');
 		await customPage.addScriptTag({ content: fs.readFileSync(hostBridge, 'utf8') });
 		await customPage.addScriptTag({ content: fs.readFileSync(script, 'utf8') });
 		let injection;
 		if (process.env.PERSONAL_INFO_LUAJIT) {
-			const driver = path.resolve(__dirname, '../../../apps/ergoptia/src/linux');
+			const driver = repoAbs('ergoptia.linux');
 			const worker = String.raw`
 package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 package.loaded['core.logger.engine.shim']={info=function()end,error=function()end,debug=function()end,warn=function()end}

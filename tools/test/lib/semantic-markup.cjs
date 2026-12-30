@@ -14,11 +14,11 @@
  * define) is as generic as a div for assistive technology, so the same
  * judgement holds it wherever the scope's reader sees it (the site's does).
  *
- * Reader-agnostic: a scope's reader (tools/test/lib/svelte-markup.cjs for the
+ * Reader-agnostic: a scope's reader ({tools.test}/lib/svelte-markup.cjs for the
  * site's Svelte files, an HTML reader for the static pages) turns each
  * element into a descriptor, and this module judges the descriptors and the
- * list. tools/test/test-site-semantic-html.cjs is the site scope;
- * tools/test/test-app-windows-semantic-markup.cjs is the app windows' scope,
+ * list. {tools.test}/test-site-semantic-html.cjs is the site scope;
+ * {tools.test}/test-app-windows-semantic-markup.cjs is the app windows' scope,
  * read from their HTML and scripts by the source scanner below.
  * ==============================================================================
  */
@@ -255,7 +255,7 @@ function ignoreProblems(file, ignores, allowlist) {
 // ==========================================
 
 // The app windows' reader: their HTML and the scripts that build their DOM
-// (tools/test/test-app-windows-semantic-markup.cjs). Occurrences come from
+// ({tools.test}/test-app-windows-semantic-markup.cjs). Occurrences come from
 // the source text, so every branch of a script is read; each comes with its
 // context (the opening tag, or the line of a createElement or el call), which
 // a list entry names a part of.

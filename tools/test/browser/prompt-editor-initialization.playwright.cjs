@@ -1,5 +1,6 @@
 // Exercises the real page against delayed host initialization in Chromium.
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -7,7 +8,7 @@ const http = require('node:http');
 const { chromium } = require('playwright');
 
 async function main() {
-	const root = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
+	const root = repoAbs('lab.ui');
 	const server = http.createServer((request, response) => {
 		const file = path.resolve(root, '.' + new URL(request.url, 'http://localhost').pathname);
 		if (!file.startsWith(root + path.sep)) {

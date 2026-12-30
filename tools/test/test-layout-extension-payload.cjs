@@ -9,7 +9,7 @@
  * pack lacks, so a package without the Ergopti suffixes or magic-key
  * replacement file would boot with those sections gone (TODO 37). The Linux
  * required list also never named distancesreduction.toml. Both builds now run
- * tools/build/check_layout_extension_payload.py, which derives the bound files
+ * {tools.build}/check_layout_extension_payload.py, which derives the bound files
  * from the source manifests. This test runs that checker on the real registry
  * and on packaged copies that lose, alter, alias or empty a bound file, and
  * proves both build scripts call it on the registry they package. The Windows
@@ -29,13 +29,12 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { rel } = require('#paths');
+const { REPO_ROOT: ROOT, rel, expand: repoPath, abs: repoAbs } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CHECKER = path.join(ROOT, 'tools', 'build', 'check_layout_extension_payload.py');
-const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const CHECKER = repoAbs('tools.build', 'check_layout_extension_payload.py');
+const REGISTRY = repoAbs('layouts.registry');
 const PYTHON = pythonExecutable();
 
 let failures = 0;
@@ -154,7 +153,7 @@ check('a source registry that binds no hotstring file is refused', () => {
 });
 
 check('the macOS build verifies the registry it packages, right after copying it', () => {
-	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'));
+	const script = readSpelled(repoAbs('tools.build', 'build_macos_app.sh'));
 	const fn = /^verify_layout_extension_payload\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no verify_layout_extension_payload()');
 	assert.match(fn[0], /check_layout_extension_payload\.py"/);
@@ -168,7 +167,7 @@ check('the macOS build verifies the registry it packages, right after copying it
 });
 
 check('the Linux build verifies its packaged registry before the missing-file verdict', () => {
-	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'));
+	const script = readSpelled(repoAbs('tools.build', 'build-linux-driver.sh'));
 	const call = script.indexOf('if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py"');
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
@@ -179,7 +178,7 @@ check('the Linux build verifies its packaged registry before the missing-file ve
 });
 
 // The Windows static bundle is a ZIP: the registry is a folder inside it.
-const ARCHIVE_FOLDER = 'packages/layout/layouts/catalog/common';
+const ARCHIVE_FOLDER = repoPath('{layouts.registry}');
 
 /**
  * Run the checker on a ZIP holding a copy of the real registry under
@@ -263,10 +262,10 @@ check(
 		// The package job builds through the build-windows composite action, so
 		// read the pipeline's view, which inlines its steps into the job.
 		const workflow = pipeline.file(rel('github.workflows', 'ci-windows.yml'));
-		const build = workflow.indexOf('run: python tools/build/build_static_bundle.py\n');
+		const build = workflow.indexOf(repoPath('run: python {tools.build}/build_static_bundle.py\n'));
 		const verify = workflow.indexOf(
-			'run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common ' +
-				'"apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"'
+			repoPath('run: python {tools.build}/check_layout_extension_payload.py {layouts.registry} ') +
+				repoPath('"{ergoptia.windows}/build/static_bundle.zip::{layouts.registry}"')
 		);
 		assert.ok(build > 0, 'ci-windows.yml builds no static bundle');
 		assert.ok(verify > build, 'the payload check must run on the built bundle archive');

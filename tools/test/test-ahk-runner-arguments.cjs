@@ -7,6 +7,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,11 +15,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const root = path.resolve(__dirname, '../..');
-const entry = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk'),
-	'utf8'
-);
+const entry = fs.readFileSync(repoAbs('ergoptia.windows', 'tests/run_all.ahk'), 'utf8');
 const boundary = /^#Include test_framework\.ahk\s*$/m.exec(entry);
 assert.ok(boundary, 'the argument probe must stop before framework initialization');
 const admission = entry.slice(0, boundary.index);
@@ -29,10 +26,7 @@ assert.doesNotMatch(
 );
 assert.match(admission, /A_Args/, 'the probe must execute the real native argument parser');
 
-const e2eEntry = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk'),
-	'utf8'
-);
+const e2eEntry = fs.readFileSync(repoAbs('ergoptia.windows', 'tests/e2e/run_e2e.ahk'), 'utf8');
 const e2eBoundary = /^#Include \.\.\/test_framework\.ahk\s*$/m.exec(e2eEntry);
 assert.ok(e2eBoundary, 'the E2E probe must stop before framework initialization');
 const e2eAdmission = e2eEntry.slice(0, e2eBoundary.index);

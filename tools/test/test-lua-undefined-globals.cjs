@@ -31,13 +31,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const BASE = repoAbs('ergoptia', 'src');
 const TREES = ['macos', 'linux', 'common'];
 // Test folders stub host globals on purpose; only shipped Lua is read.
 const TEST_FOLDER = /(^|\/)tests?(\/|$)/;

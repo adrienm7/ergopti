@@ -17,6 +17,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,12 +25,11 @@ const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
 const ADAPTERS = [
-	'apps/ergoptia/src/macos/adapters/file_system.lua',
-	'apps/ergoptia/src/linux/adapters/file_system.lua'
+	repoPath('{ergoptia.macos}/adapters/file_system.lua'),
+	repoPath('{ergoptia.linux}/adapters/file_system.lua')
 ];
-const PROBE = 'apps/ergoptia/src/common/zz_probe_migrate.lua';
+const PROBE = repoPath('{ergoptia.shared}/zz_probe_migrate.lua');
 
 function run() {
 	// Once S04 has landed, the adapters are gone and so is the case.

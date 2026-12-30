@@ -7,7 +7,7 @@
  * Every file the release notes advertise as a release asset must be a file some
  * build job actually uploads. The download tables and the upload lists live in
  * different workflows of the CI pipeline — the notes in the release job of
- * `.github/workflows/ci-release.yml`, the uploads in each OS box — and nothing
+ * `{github.workflows}/ci-release.yml`, the uploads in each OS box — and nothing
  * compared them.
  *
  * ROOT CAUSE ENCODED:
@@ -20,11 +20,11 @@
  * heredoc, the uploads are a YAML list, and neither is derived from the other.
  *
  * It is worse than a dead link in the notes. The website's download buttons
- * name the same files (`apps/site/src/web/lib/server/downloads.server.js`), so
+ * name the same files (`{site.lib}/server/downloads.server.js`), so
  * a missing asset breaks the button of a system too.
  *
  * FEATURES & RATIONALE:
- * 1. Both sides are derived from the pipeline (tools/test/ci-pipeline.cjs) after
+ * 1. Both sides are derived from the pipeline ({tools.test}/ci-pipeline.cjs) after
  *    expanding the Linux bundle name from the shared updater contract. A
  *    hardcoded list of expected assets would rot exactly the way the thing it
  *    guards rotted — it would be one more copy nobody updates. The links come
@@ -50,12 +50,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const vm = require('vm');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 // A link to an asset of THIS release. Anchoring on the literal `${TAG}` is what
 // scopes the scan to our own release: the workflows also download third-party
@@ -102,7 +99,7 @@ function indentOf(line) {
 // ====================================
 
 const updaterDefaults = JSON.parse(
-	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('updater', 'data', 'defaults.json'), 'utf8')
 );
 const linuxBundleAsset = updaterDefaults.release_assets?.linux_bundle;
 if (!/^[A-Za-z0-9._+-]+\.tar\.gz$/.test(linuxBundleAsset || '')) {
@@ -303,7 +300,7 @@ for (const [name, where] of linked) {
 			`        ${inventory}\n` +
 			`      Either attach the file or drop the row. Left as is, every published release carries a ` +
 			`dead link, and the site is worse off still: the download buttons of ` +
-			`apps/site/src/web/lib/server/downloads.server.js name the same file.`
+			`${repoPaths.expand('{site.lib}')}/server/downloads.server.js name the same file.`
 	);
 }
 
@@ -411,7 +408,7 @@ if (/Skip to downloads|DOWNLOADS_ANCHOR/.test(pipeline.text())) {
 const splitterSandbox = { window: {} };
 vm.createContext(splitterSandbox);
 vm.runInContext(
-	fs.readFileSync(path.join(ROOT, repoPaths.rel('lab.ui'), 'changelog', 'release_body.js'), 'utf8'),
+	fs.readFileSync(repoPaths.abs('lab.ui', 'changelog', 'release_body.js'), 'utf8'),
 	splitterSandbox,
 	{ filename: 'release_body.js' }
 );
@@ -462,16 +459,7 @@ if (layoutSection < 0 || applicationSection <= layoutSection) {
 // require and upload exactly that name, built by the package job.
 const windowsLayoutAsset = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'layouts',
-			'data',
-			'windows_system_layout.json'
-		),
+		repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'windows_system_layout.json'),
 		'utf8'
 	)
 ).release_asset;
@@ -497,7 +485,7 @@ if (!/^[A-Za-z0-9._-]+\.zip$/.test(windowsLayoutAsset || '')) {
 		!pipeline
 			.text()
 			.includes(
-				`build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/${windowsLayoutAsset}`
+				`build_windows_keyboard_layout.ps1 -PackagePath ${repoPaths.expand('{ergoptia.windows}')}/build/${windowsLayoutAsset}`
 			)
 	)
 		errors.push(
@@ -518,7 +506,9 @@ for (const name of freshMacosFiles) {
 }
 if (
 	!preflight.includes('if [ "$create_release" = true ] && has macos; then') ||
-	!preflight.includes('node tools/build/macos-release-publication.cjs validate release-assets')
+	!preflight.includes(
+		repoPaths.expand('node {tools.build}/macos-release-publication.cjs validate release-assets')
+	)
 )
 	errors.push(
 		'fresh macOS publication must validate its whole canonical signing receipt before publication'

@@ -35,13 +35,13 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
 const rootArg = process.argv.indexOf('--root');
-const ROOT =
-	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
-const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : require('#paths').REPO_ROOT;
+const MACOS = path.join(ROOT, repoPath('{ergoptia.macos}'));
 const SWIFT_DIR = path.join(MACOS, 'launcher', 'Sources', 'ErgoptiPlus');
 
 // The pipe, a main thread busy with its first builds and a timer that fires a

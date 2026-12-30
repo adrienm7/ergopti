@@ -16,14 +16,13 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const Edits = require('../audit/structure/edits.cjs');
-
-const REPO = path.resolve(__dirname, '..', '..');
 
 function run() {
 	// Every record names something real, and each region still matches.
@@ -40,13 +39,13 @@ function run() {
 		else assert.ok(Plan.neverRewritten(record.file), record.file);
 	}
 	assert.ok(
-		Plan.neverRewritten('apps/ergoptia/src/linux/tests/hardware/desktop/receipts/zz_probe.txt')
+		Plan.neverRewritten(repoPath('{ergoptia.linux}/tests/hardware/desktop/receipts/zz_probe.txt'))
 	);
 
 	// A region holds the released payload while a live read in the same file
 	// follows the move.
-	const FILE = 'tools/test/test-compiled-save-upgrade.cjs';
-	const asset = 'apps/ergoptia/src/common/zz_probe/data/migrations.toml';
+	const FILE = repoPath('{tools.test}/test-compiled-save-upgrade.cjs');
+	const asset = repoPath('{ergoptia.shared}/zz_probe/data/migrations.toml');
 	const text = [
 		'const RELEASE = {',
 		'\t\textracted_assets: [',
@@ -59,7 +58,7 @@ function run() {
 		`const LIVE = path.join(ROOT, '${asset}');`,
 		''
 	].join('\n');
-	const moved = 'apps/ergoptia/src/common/zz_probe/settings/migrations.toml';
+	const moved = repoPath('{ergoptia.shared}/zz_probe/settings/migrations.toml');
 	const rows = [
 		{
 			file: FILE,

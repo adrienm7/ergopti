@@ -33,13 +33,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { isDriverMarkerPath } = require('../lib/drivers/driver-roots.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER_PREFIX = `${TREES_REL}/`;
 const REQUIRED_DRIVERS = ['linux', 'macos', 'windows'];
 
@@ -268,7 +268,9 @@ if (unknown.length > 0) {
 }
 if (failed) {
 	console.error(
-		'  Run `node tools/test/test-source-trees-are-scanned.cjs --measure` for the full list.'
+		repoPath(
+			'  Run `node {tools.test}/test-source-trees-are-scanned.cjs --measure` for the full list.'
+		)
 	);
 	process.exit(1);
 }

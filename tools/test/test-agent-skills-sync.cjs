@@ -8,14 +8,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'tools', 'agents', 'sync-skills.cjs');
+const SCRIPT = repoAbs('tools', 'agents', 'sync-skills.cjs');
 const { compareTrees } = require(SCRIPT);
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-agent-skills-'));
 
@@ -33,7 +33,7 @@ function run(command) {
 
 try {
 	const repositoryMirror = compareTrees(
-		path.join(ROOT, '.agents', 'skills'),
+		repoAbs('agents', 'skills'),
 		path.join(ROOT, '.claude', 'skills')
 	);
 	assert.equal(
@@ -57,12 +57,12 @@ try {
 	let result = run('bootstrap-from-claude');
 	assert.equal(result.status, 0, result.stderr);
 	assert.equal(
-		fs.readFileSync(path.join(temporaryRoot, '.agents/skills/example/SKILL.md'), 'utf8'),
+		fs.readFileSync(path.join(temporaryRoot, repoPath('{agents}/skills/example/SKILL.md')), 'utf8'),
 		'legacy\n'
 	);
 
-	write('.agents/skills/example/SKILL.md', 'canonical\n');
-	write('.agents/skills/example/references/detail.md', 'detail\n');
+	write(repoPath('{agents}/skills/example/SKILL.md'), 'canonical\n');
+	write(repoPath('{agents}/skills/example/references/detail.md'), 'detail\n');
 	write('.claude/skills/stale/SKILL.md', 'stale\n');
 	result = run('check');
 	assert.notEqual(result.status, 0, 'check must detect a changed and stale mirror');

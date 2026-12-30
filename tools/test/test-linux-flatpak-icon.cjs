@@ -35,8 +35,8 @@ function bash(file, args = []) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'native GNU install replay requires Linux');
-	bash(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
-	bash(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(repoPaths.abs('tools.build', 'build-linux-driver.sh'));
+	bash(repoPaths.abs('tools.build', 'build-linux-flatpak.sh'), ['--skip-flatpak']);
 	const staging = path.join(BUILD, 'flatpak');
 	const payload = path.join(staging, 'payload');
 	const manifest = parse(fs.readFileSync(path.join(staging, 'fr.ergopti.Ergoptia.yml'), 'utf8'));
@@ -44,10 +44,7 @@ try {
 	// The manifest and AppStream file take the host and repository from their single
 	// sources (identifiers.sh, the updater defaults); both must expand to real URLs.
 	const github = JSON.parse(
-		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-			'utf8'
-		)
+		fs.readFileSync(repoPaths.abs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 	).hosts.github;
 	const updater = JSON.parse(
 		fs.readFileSync(repoPaths.abs('updater', 'data/defaults.json'), 'utf8')
@@ -56,7 +53,7 @@ try {
 	// PIN), never from a moving branch.
 	const pinned = JSON.parse(
 		fs.readFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json'),
+			repoPaths.abs('ergoptia.shared', 'core/network/data/linux_native_runtime.json'),
 			'utf8'
 		)
 	).network_runtime.portable.flatpak_sources.luajit;
@@ -66,7 +63,7 @@ try {
 	assert.equal(luajit.sources[0].commit, pinned.commit);
 	assert.equal(luajit.sources[0].branch, undefined, 'a branch would move under the pin');
 	const metainfo = fs.readFileSync(path.join(payload, `share/metainfo/${id}.metainfo.xml`), 'utf8');
-	// The website is the homepage (tools/lib/product/app-metadata.cjs, from CNAME); the
+	// The website is the homepage ({tools.lib}/product/app-metadata.cjs, from CNAME); the
 	// repository the runtime updater follows is the source browser.
 	assert.equal(
 		metainfo.match(/<url type="homepage">([^<]+)<\/url>/)?.[1],
@@ -138,7 +135,7 @@ try {
 	try {
 		const absentAsset = spawnSync(
 			bashExecutable(),
-			[path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), '--skip-flatpak'],
+			[repoPaths.abs('tools.build', 'build-linux-flatpak.sh'), '--skip-flatpak'],
 			{
 				cwd: ROOT,
 				env,
@@ -166,7 +163,7 @@ try {
 	for (const key of ['dev', 'ino', 'mode', 'uid', 'gid', 'nlink', 'size', 'mtimeNs']) {
 		assert.equal(restoredMetadata[key], originalMetadata[key], `original icon ${key} must survive`);
 	}
-	bash(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), ['--skip-flatpak']);
+	bash(repoPaths.abs('tools.build', 'build-linux-flatpak.sh'), ['--skip-flatpak']);
 	console.log(
 		'PASS flatpak-real-canonical-icon staging=1 native-install=1 missing-source-refusals=2'
 	);

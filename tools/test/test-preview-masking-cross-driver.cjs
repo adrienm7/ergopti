@@ -30,12 +30,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const CORPUS_REL = 'hotstrings/data/personal_info/preview_vectors.toml';
 const CORPUS = path.join(SHARED, CORPUS_REL.split('/').join(path.sep));
 
@@ -46,9 +46,9 @@ const CORPUS = path.join(SHARED, CORPUS_REL.split('/').join(path.sep));
 const CORPUS_MARKER = 'preview_vectors.toml';
 
 const DRIVERS = [
-	{ label: 'linux', testsRel: 'apps/ergoptia/src/linux/tests', exts: ['.lua'] },
-	{ label: 'macos', testsRel: 'apps/ergoptia/src/macos/tests', exts: ['.lua'] },
-	{ label: 'windows', testsRel: 'apps/ergoptia/src/windows/tests', exts: ['.ahk'] }
+	{ label: 'linux', testsRel: repoPath('{ergoptia.linux}/tests'), exts: ['.lua'] },
+	{ label: 'macos', testsRel: repoPath('{ergoptia.macos}/tests'), exts: ['.lua'] },
+	{ label: 'windows', testsRel: repoPath('{ergoptia.windows}/tests'), exts: ['.ahk'] }
 ];
 
 // Drivers that do NOT yet render the bubble from the corpus. It must never grow,
@@ -132,12 +132,12 @@ for (const driver of DRIVERS) {
 // codepoint rather than pasted so the check cannot pass on a look-alike.
 const SEPARATOR = ' ' + String.fromCodePoint(0x21e5) + ' ';
 const SEPARATOR_PRODUCERS = [
-	{ label: 'linux', rel: 'apps/ergoptia/src/linux/hotstrings/engine/dynamic/manager.lua' },
-	{ label: 'linux-bubble', rel: 'apps/ergoptia/src/linux/core/ui/ui/tooltip/preview.lua' },
-	{ label: 'macos', rel: 'apps/ergoptia/src/macos/hotstrings/engine/dynamic/personal_info.lua' },
+	{ label: 'linux', rel: repoPath('{ergoptia.linux}/hotstrings/engine/dynamic/manager.lua') },
+	{ label: 'linux-bubble', rel: repoPath('{ergoptia.linux}/core/ui/ui/tooltip/preview.lua') },
+	{ label: 'macos', rel: repoPath('{ergoptia.macos}/hotstrings/engine/dynamic/personal_info.lua') },
 	{
 		label: 'windows',
-		rel: 'apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_info_preview.ahk'
+		rel: repoPath('{ergoptia.windows}/hotstrings/engine/catalogue/personal_info_preview.ahk')
 	}
 ];
 

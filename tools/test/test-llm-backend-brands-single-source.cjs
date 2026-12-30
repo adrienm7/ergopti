@@ -20,13 +20,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const brands = JSON.parse(
 	fs.readFileSync(appPath('common', 'ai', 'data', 'backends.json'), 'utf8')
 );

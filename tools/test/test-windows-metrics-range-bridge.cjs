@@ -19,16 +19,16 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
 const data = read(repoPaths.rel('lab.ui', 'metrics_typing/data.js'));
 const html = read(repoPaths.rel('lab.ui', 'metrics_typing/index.html'));
 const state = read(repoPaths.rel('lab.ui', 'metrics_typing/state.js'));
-const host = read('apps/ergoptia/src/windows/metrics/engine/view/webview.ahk');
-const worker = read('apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk');
-const macos = read('apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua');
-const linux = read('apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua');
+const host = read(repoPaths.expand('{ergoptia.windows}/metrics/engine/view/webview.ahk'));
+const worker = read(repoPaths.expand('{ergoptia.windows}/metrics/engine/journal/prefetch.ahk'));
+const macos = read(repoPaths.expand('{ergoptia.macos}/metrics/ui/metrics_typing/init.lua'));
+const linux = read(repoPaths.expand('{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua'));
 
 assert.match(
 	data,
@@ -472,7 +472,9 @@ for (const pageName of ['metrics_typing', 'metrics_apps']) {
 }
 
 // Exercise the exact snapshot caller with process/file observation ports only.
-const reopenSource = read('tools/test/support/typing-snapshot-reopen-runtime.cjs');
+const reopenSource = read(
+	repoPaths.expand('{tools.test}/support/typing-snapshot-reopen-runtime.cjs')
+);
 const nativeStart = reopenSource.indexOf('function nativeSnapshots() {');
 const nativeEnd = reopenSource.indexOf('\nmodule.exports =', nativeStart);
 assert.ok(nativeStart >= 0 && nativeEnd > nativeStart);
@@ -487,7 +489,7 @@ function snapshotReceiptCustody(existing, mutation) {
 		assert,
 		path,
 		HANG_BOUND_MS,
-		__dirname: path.join(root, 'tools/test/support'),
+		__dirname: repoPaths.abs('tools.test', 'support'),
 		process: { env: { OWNED: 'retained' } },
 		os: { tmpdir: () => '/owned-temp' },
 		fs: {

@@ -1,6 +1,8 @@
 // tools/test/test-macos-native-pac-qualification.cjs
 'use strict';
 
+const { expand: repoPath } = require('#paths');
+
 /** Constructed transcript and actual CLI controls; native Darwin remains unexecuted. */
 module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PAC_STEP_GUARD }) {
 	const assert = require('node:assert/strict');
@@ -24,10 +26,7 @@ module.exports = function run({ workflow, admitNativePacSelector, PAC_FILTER, PA
 	const definitions = classes.map((suite, index) => {
 		const file = path.join(
 			repository,
-			'apps',
-			'ergoptia',
-			'src',
-			'macos',
+			repoPath('{ergoptia.macos}'),
 			'launcher',
 			'Tests',
 			'ErgoptiPlusTests',

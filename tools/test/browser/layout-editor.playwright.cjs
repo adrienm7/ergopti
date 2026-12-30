@@ -20,7 +20,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../../lib/product/products.cjs');
-const { rel: repoRel } = require('#paths');
+const { REPO_ROOT: ROOT, rel: repoRel } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -28,7 +28,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 const { shared } = require('../../lib/paths.cjs');
 const products = require('../../lib/product/products.cjs');
-// The UX study's cases (packages/analysis/analyzer/docs/layout-analysers/ux-study.md).
+// The UX study's cases ({analyzer}/docs/layout-analysers/ux-study.md).
 const studioUx = require('./layout-editor-studio-ux.cjs');
 // The Comparer's Pareto and Trace tabs and their links.
 const studioViews = require('./studio-views.cjs');
@@ -61,7 +61,6 @@ const appStart = require('./layout-editor-app-start.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const KEYLAYOUT = path.join(ROOT, repoRel('layouts.registry'), 'ergopti', 'ergopti.keylayout');
 const NAV = shared('layouts', 'data', 'layers.recommended.toml');
 const SOURCE_FIXTURE = shared('tests', 'corpus', 'layouts', 'source', 'source.toml');

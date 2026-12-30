@@ -10,7 +10,7 @@
  * descriptive one.
  *
  * WHAT IS CHECKED, in the markup of every Svelte file under src/ and in
- * apps/site/src/web/app.html:
+ * {site.app_html}:
  * 1. Each <video> holds a <track kind="captions" srclang="…" default> whose
  *    src is a static file (asset('…') or a literal path) that exists under
  *    static/ and starts with the WEBVTT signature.
@@ -35,15 +35,15 @@ const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SRC = path.join(ROOT, repoPaths.rel('site'));
+const SRC = repoPaths.abs('site');
 // The site serves its static assets folder at its root.
-const STATIC_ROOTS = [path.join(ROOT, repoPaths.rel('site.assets'))];
+const STATIC_ROOTS = [repoPaths.abs('site.assets')];
 // Hosts whose <iframe> is a video player.
 const VIDEO_HOSTS = /(youtube(-nocookie)?\.com|youtu\.be|vimeo\.com|dailymotion\.com|peertube)/i;
 
 /** Every Svelte file under src/, and the page shell. */
 function sourceFiles() {
-	const files = [path.join(ROOT, repoPaths.rel('site.app_html'))];
+	const files = [repoPaths.abs('site.app_html')];
 	const walk = (directory) => {
 		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
 			const full = path.join(directory, entry.name);

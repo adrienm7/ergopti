@@ -1,6 +1,7 @@
 // tools/test/test-automation-query-ci-publisher.cjs
 // Portable provenance controls; SDK compilation/signing/service evidence is CI-only.
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,8 +9,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
-const ROOT = path.resolve(__dirname, '../..');
-const build = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
+const build = readSpelled(repoAbs('tools.build', 'build_macos_app.sh'));
 const sign = build.match(/^codesign_native_runtime\(\) \{[\s\S]*?^\}/m)[0];
 const copied = sign.indexOf('automation_query_ci_publisher.py" copied');
 const nested = sign.indexOf('sign_code --identifier "$BUNDLE_ID.automation-query"');
@@ -38,7 +38,7 @@ assert(
 	'nested helper comes from same compiler product'
 );
 const native = readSpelled(
-	path.join(ROOT, 'apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua')
+	repoAbs('ergoptia.macos', 'shortcuts/adapters/apple_shortcuts_native.lua')
 );
 assert(native.includes('"ErgoptiAutomationQuery"'), 'runtime resolves fixed bundle sibling');
 assert(
@@ -50,7 +50,7 @@ assert(
 	'runtime rechecks nested helper before data publication'
 );
 const observer = readSpelled(
-	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py')
+	repoAbs('tools', 'diagnostics/program_actions/run_signed_query_probe.py')
 );
 assert(
 	observer.includes('app / "Contents/MacOS/ErgoptiAutomationQuery"'),
@@ -155,8 +155,8 @@ console.log(
 
 // SDK diagnostic metadata executes only the existing admitted signed observer.
 for (const relative of [
-	'tools/diagnostics/program_actions/permission_observation.py',
-	'tools/diagnostics/program_actions/test_permission_observation.py'
+	repoPath('{tools}/diagnostics/program_actions/permission_observation.py'),
+	repoPath('{tools}/diagnostics/program_actions/test_permission_observation.py')
 ]) {
 	assert(observer.includes('"' + relative + '"'), 'source receipt must enroll ' + relative);
 }
@@ -164,7 +164,7 @@ const diagnostic = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
 	['-B', '-m', 'unittest', 'test_permission_observation.PermissionObservationControls', '-v'],
 	{
-		cwd: path.join(ROOT, 'tools/diagnostics/program_actions'),
+		cwd: repoAbs('tools', 'diagnostics/program_actions'),
 		encoding: 'utf8',
 		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }
@@ -214,7 +214,7 @@ const admission = spawnSync(
 		'-v'
 	],
 	{
-		cwd: path.join(ROOT, 'tools/diagnostics/program_actions'),
+		cwd: repoAbs('tools', 'diagnostics/program_actions'),
 		encoding: 'utf8',
 		timeout: HANG_BOUND_MS,
 		env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' }

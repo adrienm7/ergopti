@@ -7,6 +7,7 @@
 
 'use strict';
 
+const { abs: repoAbs, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
@@ -22,7 +23,7 @@ const {
 	validateAhkE2eDiscovery,
 	validateAhkE2ePlanExecution
 } = require('./validate-ahk-e2e-manifest.cjs');
-const corpus = require('../../apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json');
+const corpus = require(repoAbs('ergoptia.shared', 'tests/corpus/hotstrings/vectors.json'));
 
 /** Produces internally consistent observations even for incomplete corpus coverage. */
 function transcript(entries) {
@@ -95,17 +96,20 @@ const isolatedRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-e2e-legacy-'
 try {
 	const repository = path.resolve(__dirname, '../..');
 	for (const relative of [
-		'tools/test/validate-ahk-e2e-manifest.cjs',
-		'tools/test/validate-ahk-suite-manifest.cjs',
-		'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json'
+		repoPath('{tools.test}/validate-ahk-e2e-manifest.cjs'),
+		repoPath('{tools.test}/validate-ahk-suite-manifest.cjs'),
+		repoPath('{ergoptia.shared}/tests/corpus/hotstrings/vectors.json')
 	]) {
 		const destination = path.join(isolatedRoot, relative);
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(path.join(repository, relative), destination);
 	}
 	plantPaths(isolatedRoot);
-	assert.equal(fs.existsSync(path.join(isolatedRoot, 'tools/ci')), false);
-	const isolatedValidator = path.join(isolatedRoot, 'tools/test/validate-ahk-e2e-manifest.cjs');
+	assert.equal(fs.existsSync(path.join(isolatedRoot, repoPath('{tools.ci}'))), false);
+	const isolatedValidator = path.join(
+		isolatedRoot,
+		repoPath('{tools.test}/validate-ahk-e2e-manifest.cjs')
+	);
 	const isolated = createRequire(isolatedValidator)(isolatedValidator);
 	assert.equal(isolated.validateAhkE2eManifest(transcript(complete)).complete, true);
 	assert.equal(
@@ -180,7 +184,7 @@ function checkAdmission(body) {
 const body = pipeline.job('e2e-ahk');
 checkAdmission(body);
 for (const [from, to] of [
-	['node tools/test/validate-ahk-e2e-manifest.cjs --input', 'echo skipped'],
+	[repoPath('node {tools.test}/validate-ahk-e2e-manifest.cjs --input'), 'echo skipped'],
 	['- name: Validate complete native E2E corpus execution', '- name: Missing admission'],
 	[
 		'- name: Validate complete native E2E corpus execution',
@@ -314,7 +318,7 @@ try {
 	fs.rmSync(cliRoot, { recursive: true, force: true });
 }
 const replaySource = fs.readFileSync(
-	path.join(__dirname, '../../.github/workflows/windows-test-replay.yml'),
+	repoAbs('github.workflows', 'windows-test-replay.yml'),
 	'utf8'
 );
 const replayStep = pipeline.step(replaySource, 'Run the complete native Windows E2E corpus');

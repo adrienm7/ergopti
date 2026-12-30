@@ -5,7 +5,7 @@
  * MODULE: Studio Layout Management Browser Cases
  * DESCRIPTION:
  * The cases of the Studio's import and layout management
- * (packages/analysis/analyzer/docs/layout-analysers/ux-study.md, items 5, 9,
+ * ({analyzer}/docs/layout-analysers/ux-study.md, items 5, 9,
  * 13, 14, 15 and 16), driven in
  * Chromium by layout-editor.playwright.cjs on its loopback server. Each case
  * carries the slug of its item so a failure names it.
@@ -14,6 +14,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -23,8 +24,7 @@ const { shared } = require('../../lib/paths.cjs');
 const { openSheet, openTable } = require('./comparer-frame.cjs');
 const { openOnErgopti } = require('./layout-editor-studio-ux.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const THIRD_PARTY = path.join(ROOT, 'tools', 'test', 'fixtures', 'layout-formats', 'third-party');
+const THIRD_PARTY = repoAbs('tools.test', 'fixtures', 'layout-formats', 'third-party');
 const EN = fillCatalogue(
 	JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 );

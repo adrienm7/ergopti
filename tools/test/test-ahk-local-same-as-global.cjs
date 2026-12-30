@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const {
@@ -40,8 +41,7 @@ const {
 } = require('./lib/ahk-local-same-as-global.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const BASE = repoAbs('ergoptia', 'src');
 const WINDOWS = path.join(BASE, 'windows');
 const TESTS = path.join(WINDOWS, 'tests');
 // The resident entry declares "#Warn LocalSameAsGlobal, Off"; no child includes it.

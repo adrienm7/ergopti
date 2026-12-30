@@ -1,4 +1,4 @@
-// tools/test/lib/keyboard-operability.cjs
+// {tools.test}/lib/keyboard-operability.cjs
 
 /**
  * ==============================================================================

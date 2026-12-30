@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -36,8 +37,7 @@ const path = require('path');
 const assert = require('assert');
 const { parse } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const HS = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const MANIFEST = path.join(SHARED, 'settings', 'data', 'features', 'manifest.toml');
 const LOCALE_NAMES = path.join(SHARED, 'core', 'i18n', 'data', 'locale_names.json');
@@ -61,7 +61,7 @@ const neutralFiles = new Map(
 );
 // A layout-specific neutral category retains its title and language siblings
 // when its whole-file binding moves its source into a registry extension.
-const registry = path.join(ROOT, 'packages/layout/layouts/catalog/common');
+const registry = repoAbs('layouts.registry');
 for (const folder of fs
 	.readdirSync(registry, { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())) {

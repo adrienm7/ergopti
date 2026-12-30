@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
@@ -37,8 +38,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const toml = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TREE = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const TREE = repoAbs('ergoptia', 'src');
 const SHARED = path.join(TREE, 'common');
 const OSES = ['windows', 'macos', 'linux'];
 const MENU_PLATFORM = { windows: 'ahk', macos: 'hs', linux: 'linux' };

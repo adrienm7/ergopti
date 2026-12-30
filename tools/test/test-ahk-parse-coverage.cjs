@@ -12,7 +12,7 @@
  *
  * WHY IT MUST NOT RUN THE SCRIPT:
  * Every "parse-only" trick that goes through AutoHotkey.exe RUNS the driver when
- * the parse succeeds. `/validate` is silently ignored (measured, docs/memory
+ * the parse succeeds. `/validate` is silently ignored (measured, {docs.memory}
  * `feedback_ahk_ui_syntax_validation`), and an `ExitApp` probe still fires the
  * driver's OnExit handlers. With `#SingleInstance Force` in the entry point,
  * that is not a theoretical concern: it can take down the maintainer's running
@@ -31,16 +31,16 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const DRIVER = repoAbs('ergoptia.windows');
 const ENTRY = path.join(DRIVER, 'Ergoptia.ahk');
 const BUNDLE = path.join(DRIVER, 'build', 'static_bundle.zip');
-const BUNDLE_BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
+const BUNDLE_BUILDER = repoAbs('tools.build', 'build_static_bundle.py');
 
 // Ahk2Exe is a GUI-subsystem app: `/silent` stops it opening a dialog that would
 // block forever on a headless runner and then report a meaningless exit code.

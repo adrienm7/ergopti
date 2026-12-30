@@ -54,18 +54,18 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 const { PINS, SOURCE_PINS } = require('./test-keystats-timings-single-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const REGISTRY_REL = 'common/core/timing/data/constants.toml';
 
 // Gates that compare a driver copy with `registry.<section>.<key>`.
-const PIN_GATES = ['tools/test/test-logger-scalars-single-source.cjs'];
+const PIN_GATES = [repoPath('{tools.test}/test-logger-scalars-single-source.cjs')];
 
 const SOURCE_EXTENSIONS = /\.(?:lua|ahk|js|cjs|mjs|swift|py|sh)$/;
 const SKIPPED_DIRECTORIES = new Set([
@@ -367,7 +367,7 @@ function main() {
 	const errors = [];
 	if (sources.length < MIN_SOURCE_FILES)
 		errors.push(
-			`walked only ${sources.length} production source file(s) under apps/ergoptia — ` +
+			`walked only ${sources.length} production source file(s) under ${repoPath('{ergoptia}')} — ` +
 				'the walk is broken, and an empty reader set proves nothing'
 		);
 	const pinGateTexts = PIN_GATES.map((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8'));
@@ -403,7 +403,7 @@ function main() {
 	for (const c of verdict.stale)
 		errors.push(
 			`${c} is in limit-literal-baseline.json but no longer retypes a [limits] value. Run ` +
-				'node tools/test/test-timings-registry-liveness.cjs --update-limit-baseline.'
+				repoPath('node {tools.test}/test-timings-registry-liveness.cjs --update-limit-baseline.')
 		);
 
 	if (errors.length > 0) {

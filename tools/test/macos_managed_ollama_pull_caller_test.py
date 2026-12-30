@@ -12,8 +12,11 @@ import time
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_pull.py"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+SOURCE = ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_pull.py")
 specification = importlib.util.spec_from_file_location("managed_pull_caller_receiving", SOURCE)
 CALLER = importlib.util.module_from_spec(specification)
 sys.modules[specification.name] = CALLER

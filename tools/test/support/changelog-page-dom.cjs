@@ -25,8 +25,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const vm = require('vm');
 const { installHostCapabilities } = require('./host-capabilities.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SHARED_UI = path.join(ROOT, repoPaths.rel('lab.ui'));
+const SHARED_UI = repoPaths.abs('lab.ui');
 
 // Scripts the recording sandbox replaces with stubs: they talk to the native
 // host or fetch locale files, neither of which the page tests exercise.

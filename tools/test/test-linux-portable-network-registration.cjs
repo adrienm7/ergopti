@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const fs = require('node:fs');
@@ -20,7 +21,6 @@ const Pipeline = require('./ci-pipeline.cjs');
 const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 const { run } = require('./run-linux-portable-network-native.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const COMPLETE =
 	'PASS actual staged AppDir network runtime: 7 native groups; real AppImage/Flatpak delivery unqualified.\n' +
 	'Actual PPID census controls: 2 passed; 0 skipped; native-7 credit unchanged.\n';
@@ -80,21 +80,21 @@ for (const platform of ['darwin', 'win32']) {
 }
 const gate = 'linux-portable-network-native';
 for (const source of [
-	'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-	'tools/build/build-linux-appimage.sh',
-	'tools/build/build-linux-flatpak.sh',
-	'tools/build/stage-linux-network-runtime.py',
-	'tools/build/templates/linux-portable-runtime-env.sh',
-	'tools/codegen/network/codegen-linux-native-runtime.cjs',
-	'tools/test/test-linux-portable-network-runtime.cjs',
-	'tools/test/run-linux-portable-network-native.cjs',
-	'.github/workflows/ci-linux.yml'
+	repoPath('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+	repoPath('{tools.build}/build-linux-appimage.sh'),
+	repoPath('{tools.build}/build-linux-flatpak.sh'),
+	repoPath('{tools.build}/stage-linux-network-runtime.py'),
+	repoPath('{tools.build}/templates/linux-portable-runtime-env.sh'),
+	repoPath('{tools.codegen}/network/codegen-linux-native-runtime.cjs'),
+	repoPath('{tools.test}/test-linux-portable-network-runtime.cjs'),
+	repoPath('{tools.test}/run-linux-portable-network-native.cjs'),
+	repoPath('{github.workflows}/ci-linux.yml')
 ])
 	assert.ok(selectGates([source]).has(gate), `Missing mandatory gate for ${source}`);
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 assert.equal(
 	pkg.scripts[GATE_COMMANDS[gate].npm],
-	'node ./tools/test/run-linux-portable-network-native.cjs'
+	repoPath('node ./{tools.test}/run-linux-portable-network-native.cjs')
 );
 const pipeline = Pipeline.open(ROOT);
 const step = Pipeline.step(

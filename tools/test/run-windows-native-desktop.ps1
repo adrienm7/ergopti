@@ -1,6 +1,7 @@
 # tools/test/run-windows-native-desktop.ps1
 # Qualify the interpreted desktop cohorts with their canonical native receipts.
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 
 function Assert-DesktopNativeManifest {
     param(
@@ -48,7 +49,7 @@ if (-not $root) { throw 'GITHUB_WORKSPACE must identify the reviewed checkout.' 
 $ahk = Get-ChildItem 'C:\AutoHotkey' -Filter 'AutoHotkey64.exe' |
     Select-Object -First 1 -ExpandProperty FullName
 if (-not $ahk) { throw 'AutoHotkey64.exe not found.' }
-$runner = Join-Path $root 'apps\ergoptia\src\windows\tests\run_native_desktop.ahk'
+$runner = Join-Path $root (Get-RepoRel -Id 'ergoptia.windows' -Child 'tests/run_native_desktop.ahk')
 if (-not (Test-Path -LiteralPath $runner -PathType Leaf)) { throw 'Canonical test runner not found.' }
 $evidence = Join-Path $env:RUNNER_TEMP 'windows-ahk-native-desktop'
 # A reused evidence path cannot supply this invocation's receipts.
@@ -114,7 +115,7 @@ try {
             if (-not (Test-Path -LiteralPath $tap -PathType Leaf)) { throw 'Canonical native desktop TAP receipt is unavailable.' }
             $transcript = Get-Content -LiteralPath $tap -Raw -Encoding utf8
             Write-Host $transcript
-            & node (Join-Path $root 'tools\test\validate-ahk-suite-manifest.cjs') --input $tap --json $manifestPath
+            & node (Join-Path $root (Get-RepoRel -Id 'tools.test' -Child 'validate-ahk-suite-manifest.cjs')) --input $tap --json $manifestPath
             if ($LASTEXITCODE -ne 0) { throw 'Canonical native desktop execution manifest is incomplete.' }
             $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding utf8 | ConvertFrom-Json
             Assert-DesktopNativeManifest -Manifest $manifest -ExpectedNames $cohort.names `

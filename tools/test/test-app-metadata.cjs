@@ -8,7 +8,7 @@
  * version, size and date only, where Apple's own apps show their copyright;
  * the Linux packages named no website, issue tracker or developer and the
  * Debian package an invented maintainer address. Every package now writes its
- * copyright, license, website and description from tools/lib/product/app-metadata.cjs.
+ * copyright, license, website and description from {tools.lib}/product/app-metadata.cjs.
  *
  * ROOT CAUSE ENCODED:
  * 1. the notice is derived from LICENSE (holder, first year, MIT) and ends at
@@ -32,7 +32,7 @@ const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const read = (relative) => readSpelled(path.join(ROOT, relative));
 const meta = metadata.readMetadata();
 let checks = 0;
@@ -89,21 +89,31 @@ check(() => {
 check(() => {
 	const run = spawnSync(
 		'node',
-		['tools/lib/product/app-metadata.cjs', 'field', 'copyright', '--year', '2030'],
+		[
+			repoPaths.expand('{tools.lib}/product/app-metadata.cjs'),
+			'field',
+			'copyright',
+			'--year',
+			'2030'
+		],
 		{ cwd: ROOT, encoding: 'utf8' }
 	);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(run.stdout, `${metadata.copyrightNotice(2030, meta)}\n`);
-	const bad = spawnSync('node', ['tools/lib/product/app-metadata.cjs', 'field', 'nope'], {
-		cwd: ROOT,
-		encoding: 'utf8'
-	});
+	const bad = spawnSync(
+		'node',
+		[repoPaths.expand('{tools.lib}/product/app-metadata.cjs'), 'field', 'nope'],
+		{
+			cwd: ROOT,
+			encoding: 'utf8'
+		}
+	);
 	assert.notEqual(bad.status, 0, 'an unknown field must fail, not print an empty value');
 });
 
 // 5. macOS: Finder and Quick Look read the launcher's copyright and category
 check(() => {
-	const script = read('tools/build/build_macos_app.sh');
+	const script = read(repoPaths.expand('{tools.build}/build_macos_app.sh'));
 	const start = script.indexOf('generate_info_plist() {');
 	const generator = script.slice(start, script.indexOf('\n}\n', start));
 	assert.ok(start > 0, 'build_macos_app.sh has no generate_info_plist');
@@ -196,11 +206,11 @@ check(() => {
 	assert.match(copyright, /^License: MIT\n Copyright \(c\)/m);
 	// Each packager writes the shared values and types none of them.
 	for (const rel of [
-		'tools/build/build-linux-deb.sh',
-		'tools/build/build-linux-rpm.sh',
-		'tools/build/build-linux-appimage.sh',
-		'tools/build/build-linux-flatpak.sh',
-		'tools/build/PKGBUILD'
+		repoPaths.expand('{tools.build}/build-linux-deb.sh'),
+		repoPaths.expand('{tools.build}/build-linux-rpm.sh'),
+		repoPaths.expand('{tools.build}/build-linux-appimage.sh'),
+		repoPaths.expand('{tools.build}/build-linux-flatpak.sh'),
+		repoPaths.expand('{tools.build}/PKGBUILD')
 	]) {
 		const source = read(rel);
 		assert.doesNotMatch(source, /example\.com|Ergopti Contributors/, `${rel} invents a maintainer`);
@@ -210,7 +220,7 @@ check(() => {
 			`${rel} types a field`
 		);
 	}
-	const deb = read('tools/build/build-linux-deb.sh');
+	const deb = read(repoPaths.expand('{tools.build}/build-linux-deb.sh'));
 	for (const line of [
 		'Maintainer: $(node "$APP_METADATA" field maintainer)',
 		'Homepage: $(node "$APP_METADATA" field homepage)',
@@ -220,12 +230,16 @@ check(() => {
 		assert.ok(deb.includes(line), `the Debian control must write ${line}`);
 	assert.ok(deb.includes('debian-copyright > "$DEB_ROOT/usr/share/doc/$PACKAGE_NAME/copyright"'));
 	assert.ok(deb.includes('metainfo --id fr.ergopti.Ergoptia --desktop-id ergoptia.desktop'));
-	const rpm = read('tools/build/build-linux-rpm.sh');
+	const rpm = read(repoPaths.expand('{tools.build}/build-linux-rpm.sh'));
 	for (const tag of ['Summary', 'License', 'URL', 'Vendor', 'Packager'])
 		assert.match(rpm, new RegExp(`^${tag}: +\\$\\(node "\\$APP_METADATA" field [a-z]+\\)$`, 'm'));
-	assert.ok(read('tools/build/build-linux-flatpak.sh').includes('metainfo --id "$APP_ID"'));
+	assert.ok(
+		read(repoPaths.expand('{tools.build}/build-linux-flatpak.sh')).includes(
+			'metainfo --id "$APP_ID"'
+		)
+	);
 	const { render } = require('../build/render-arch-pkgbuild.cjs');
-	const pkgbuild = render(read('tools/build/PKGBUILD'), {
+	const pkgbuild = render(read(repoPaths.expand('{tools.build}/PKGBUILD')), {
 		version: '1.2.3',
 		sha256: 'a'.repeat(64)
 	});

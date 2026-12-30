@@ -14,11 +14,14 @@ import time
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
 parser = argparse.ArgumentParser(add_help=False)
-parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+parser.add_argument("--repository", type=Path, default=repo_root())
 parser.add_argument("--source", type=Path)
 options, arguments = parser.parse_known_args()
-SOURCE = options.repository / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
+SOURCE = options.repository / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_runtime.py")
 specification = importlib.util.spec_from_file_location("receiving_ollama_explicit", SOURCE)
 RUNTIME = importlib.util.module_from_spec(specification)
 sys.modules[specification.name] = RUNTIME

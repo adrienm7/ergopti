@@ -30,7 +30,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const DRIVERS = ['windows', 'macos', 'linux'];
 const RETIRED = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 // The tray model list retired with the model selector page (2026-10-27), the
@@ -45,9 +45,9 @@ const RETIRED_SOURCES = new Set([
 	'windows/shortcuts/engine/ctrl.ahk',
 	'windows/ui/layer_editor/init.ahk'
 ]);
-const TOOL = 'tools/test/test-native-menu-rows.cjs';
-const CORPUS = 'tools/test/fixtures/native-menu-census-legacy.json';
-const BASELINE = 'tools/test/native-menu-rows-baseline.json';
+const TOOL = repoPaths.expand('{tools.test}/test-native-menu-rows.cjs');
+const CORPUS = repoPaths.expand('{tools.test}/fixtures/native-menu-census-legacy.json');
+const BASELINE = repoPaths.expand('{tools.test}/native-menu-rows-baseline.json');
 const tool = fs.readFileSync(path.join(ROOT, TOOL), 'utf8');
 const corpusBytes = fs.readFileSync(path.join(ROOT, CORPUS));
 const legacy = JSON.parse(corpusBytes);
@@ -73,19 +73,21 @@ for (const driver of DRIVERS)
 		currentTree.drivers[driver].sourceFiles.map(currentName);
 const registry = loadInventory(ROOT).checks;
 for (const name of ['test-native-menu-rows.cjs', 'test-native-menu-census-admission.cjs']) {
-	const entries = registry.filter((check) => check.args.includes('tools/test/' + name));
+	const entries = registry.filter((check) =>
+		check.args.includes(repoPaths.expand('{tools.test}/') + name)
+	);
 	assert.equal(entries.length, 1, `${name}: exactly one normal JS-suite registration`);
 	assert.equal(entries[0].cmd, 'node', 'the exact command owner remains mandatory');
 	assert.deepEqual(
 		entries[0].args,
-		['tools/test/' + name],
+		[repoPaths.expand('{tools.test}/') + name],
 		'the exact argument vector remains mandatory'
 	);
 	assert.equal(entries[0].platforms, undefined, 'the mandatory model cannot become conditional');
 }
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-native-census-admission-'));
-const sourceRoot = path.join(fixture, 'apps', 'ergoptia', 'src');
+const sourceRoot = path.join(fixture, repoPaths.expand('{ergoptia}'), 'src');
 const childPath = path.join(fixture, TOOL);
 const baselinePath = path.join(fixture, BASELINE);
 let checks = 0;
@@ -111,26 +113,26 @@ function reset() {
 	write(BASELINE, JSON.stringify(legacy.baseline, null, '\t') + '\n');
 	// Current retirement needs real declaration and lexer inputs on every reset.
 	// The menu declarations live in the tray-menu source, read through its owner.
-	write('apps/ergoptia/src/common/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
+	write(repoPaths.expand('{ergoptia.shared}/menu/data/menu.toml'), '[menu]\nowner = "retained"\n');
 	for (const owner of [
-		'tools/lib/menu/menu-source.cjs',
-		'tools/lib/paths.cjs',
+		repoPaths.expand('{tools.lib}/menu/menu-source.cjs'),
+		repoPaths.expand('{tools.lib}/paths.cjs'),
 		// The tool escapes literals through the shared helper (text-escape).
 		repoPaths.rel('tools.lib', 'text/text-escape.cjs'),
 		...MANIFEST_DEPENDENCIES,
-		'docs/design/structure-plan/move-map.tsv'
+		repoPaths.expand('{docs}/design/structure-plan/move-map.tsv')
 	])
 		write(owner, fs.readFileSync(path.join(ROOT, owner)));
 	write(
-		'apps/ergoptia/src/common/menu/data/menu_manifest.json',
+		repoPaths.expand('{ergoptia.shared}/menu/data/menu_manifest.json'),
 		JSON.stringify({
 			top_level: [{ id: 'llm' }],
 			llm_menu: [{ id: 'llm_toggle' }]
 		})
 	);
 	write(
-		'tools/lib/drivers/script-source.cjs',
-		fs.readFileSync(path.join(ROOT, 'tools/lib/drivers/script-source.cjs'))
+		repoPaths.expand('{tools.lib}/drivers/script-source.cjs'),
+		fs.readFileSync(repoPaths.abs('tools.lib', 'drivers/script-source.cjs'))
 	);
 }
 
@@ -327,9 +329,9 @@ try {
 	// may be absent, with independently authored current declaration controls.
 	const retired = 'macos/ui/menu/menu_llm/live_mode_panel.lua';
 	// The menu declarations live in the tray-menu source.
-	const menuSource = 'apps/ergoptia/src/common/menu/data/menu.toml';
-	const generated = 'apps/ergoptia/src/common/menu/data/menu_manifest.json';
-	const lexer = 'tools/lib/drivers/script-source.cjs';
+	const menuSource = repoPaths.expand('{ergoptia.shared}/menu/data/menu.toml');
+	const generated = repoPaths.expand('{ergoptia.shared}/menu/data/menu_manifest.json');
+	const lexer = repoPaths.expand('{tools.lib}/drivers/script-source.cjs');
 	const retiredFixture = () => {
 		reset();
 		write(menuSource, '[menu]\nowner = "retained"\n');

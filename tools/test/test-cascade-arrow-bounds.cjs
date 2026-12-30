@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const TOML = require('smol-toml');
@@ -89,7 +90,7 @@ assert.ok(
 	'the Windows upper bound'
 );
 const ahkReader = read(
-	path.join(REPO_ROOT, 'apps/ergoptia/src/windows/settings/engine/preferences/feature_state.ahk')
+	path.join(REPO_ROOT, repoPath('{ergoptia.windows}/settings/engine/preferences/feature_state.ahk'))
 );
 assert.ok(
 	ahkReader.includes(`(Raw is Integer) and Raw >= ${low} and Raw <= ${high}`),

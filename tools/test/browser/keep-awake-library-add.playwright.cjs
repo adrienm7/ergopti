@@ -1,5 +1,6 @@
 // Drives the anti-sleep library page's « Ajouter » in Chromium with a fake host.
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
@@ -11,7 +12,7 @@ const { chromium } = require('playwright');
 // said why. The page must draw an added text target, and must show an error
 // for a document whose lists are not arrays instead of failing silently.
 
-const SHARED = path.resolve(__dirname, '../../../apps/ergoptia/src/common');
+const SHARED = repoAbs('ergoptia.shared');
 
 /**
  * Serves common/ read-only on a loopback port.

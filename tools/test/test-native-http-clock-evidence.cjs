@@ -24,36 +24,62 @@ const evidence = require('../ci/verdicts/native_http_clock_evidence.cjs');
 const { commandFact } = require('./fixtures/planted-clock-evidence.cjs');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SWIFT = [
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift',
-	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift',
-	'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_main.swift'
+	repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift'),
+	repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift'),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
+	),
+	repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_fixture_main.swift')
 ];
 const HEADERS = [
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h',
-	'apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h'
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/CPOSIXCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedProgramCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/LoopbackListenerCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedImageAliasCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedSuspendedImageCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedListenerEventCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedRuntimeSignatureCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedInstalledConfiguration.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedChildReapingCompatibility.h'
+	),
+	repoPaths.expand(
+		'{ergoptia.macos}/launcher/Sources/CPOSIXCompatibility/include/OwnedVHDReportSocketIdentity.h'
+	)
 ];
 const RUNTIME = [
-	'apps/ergoptia/src/macos/core/network/adapters/native_http.py',
-	'apps/ergoptia/src/macos/core/network/adapters/managed_http.py',
-	'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
-	'apps/ergoptia/src/common/core/network/data/proxy_policy.json'
+	repoPaths.expand('{ergoptia.macos}/core/network/adapters/native_http.py'),
+	repoPaths.expand('{ergoptia.macos}/core/network/adapters/managed_http.py'),
+	repoPaths.expand('{ergoptia.shared}/core/network/adapters/python_network_proxy_policy.py'),
+	repoPaths.expand('{ergoptia.shared}/core/network/data/proxy_policy.json')
 ];
 const OWNERS = [
-	'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py',
-	'apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py',
-	'tools/diagnostics/macos_owned_process.py'
+	repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_fixture_builder.py'),
+	repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_wire_fixture.py'),
+	repoPaths.expand('{tools}/diagnostics/macos_owned_process.py')
 ];
-const RECEIVER = 'apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py';
+const RECEIVER = repoPaths.expand(
+	'{ergoptia.macos}/tests/support/core/native_http_wire_client_receiving.py'
+);
 const INPUTS = [...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEIVER];
 const DIAGNOSTIC_FILE_LIMIT = 4096;
 const DIAGNOSTIC_TOTAL_LIMIT = 16384;
@@ -236,11 +262,11 @@ function git(root, args, input, stdio = 'pipe') {
 function sourceFixture(change = () => {}) {
 	const root = fs.mkdtempSync(path.join(temporary, 'source-'));
 	const roots = [
-		'apps/ergoptia/src/macos/launcher',
-		'apps/ergoptia/src/macos/updater/adapters/release_stage.sh',
+		repoPaths.expand('{ergoptia.macos}/launcher'),
+		repoPaths.expand('{ergoptia.macos}/updater/adapters/release_stage.sh'),
 		repoPaths.rel('updater', 'data/defaults.json'),
-		'tools/build',
-		'tools/diagnostics'
+		repoPaths.expand('{tools.build}'),
+		repoPaths.expand('{tools}/diagnostics')
 	];
 	const original = execFileSync('git', ['ls-files', '-z', '--', ...roots], {
 		maxBuffer: 64 * 1024 * 1024,
@@ -254,7 +280,7 @@ function sourceFixture(change = () => {}) {
 		...original,
 		...INPUTS,
 		...evidence.LOADERS,
-		'apps/ergoptia/src/macos/tests/support/core/native_pac_source_fixture.py'
+		repoPaths.expand('{ergoptia.macos}/tests/support/core/native_pac_source_fixture.py')
 	]);
 	for (const relative of files) {
 		const destination = path.join(root, relative);
@@ -337,8 +363,10 @@ function assertSelectors(text) {
 	assert.equal(blocks.length, 1, 'Fixed POSIX owning selector must exist exactly once.');
 	const statements = blocks[0].consequent.body;
 	for (const template of [
-		"cases.push(['tools/test/macos_native_http_receiving_facts_test.py',102]);",
-		"cases.push(['tools/test/macos_native_http_clock_passive_receiving_controls.py',21]);"
+		repoPaths.expand("cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py',102]);"),
+		repoPaths.expand(
+			"cases.push(['{tools.test}/macos_native_http_clock_passive_receiving_controls.py',21]);"
+		)
 	]) {
 		const expectedStatement = selectorShape(
 			acorn.parse(template, { ecmaVersion: 'latest' }).body[0]
@@ -433,7 +461,7 @@ function runWorkflowStep(body, commandStatus = 0, captureStatus = 0) {
 	fs.writeFileSync(
 		node,
 		`#!/bin/sh
-if [ "$1" = tools/ci/verdicts/native_http_clock_evidence.cjs ]; then exit 0; fi
+if [ "$1" = ${repoPaths.expand('{tools.ci}')}/verdicts/native_http_clock_evidence.cjs ]; then exit 0; fi
 exec ${shellQuote(process.execPath)} "$@"
 `,
 		{ mode: 0o700 }
@@ -687,7 +715,7 @@ try {
 			run_attempt: 2,
 			head_sha: v.source.candidate,
 			event: 'workflow_dispatch',
-			path: '.github/workflows/ci.yml',
+			path: repoPaths.expand('{github.workflows}/ci.yml'),
 			head_branch: 'codex/ci-validation',
 			repository: { full_name: 'adrienm7/ergopti' },
 			status: 'completed'
@@ -1083,7 +1111,10 @@ try {
 	control('missing tracked builder cannot enroll new role', () => {
 		const fixture = sourceFixture((root) =>
 			fs.unlinkSync(
-				path.join(root, 'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py')
+				path.join(
+					root,
+					repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_fixture_builder.py')
+				)
 			)
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
@@ -1106,26 +1137,29 @@ try {
 		const fixture = sourceFixture(),
 			owner = path.join(
 				fixture.root,
-				'apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py'
+				repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_wire_fixture.py')
 			);
 		fs.linkSync(owner, path.join(temporary, 'owner-alias.py'));
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
 	});
 	control('untracked support Python shadow loader refuses', () => {
 		const fixture = sourceFixture();
-		const cache = path.join(fixture.root, 'apps/ergoptia/src/macos/tests/support/core/__pycache__');
+		const cache = path.join(
+			fixture.root,
+			repoPaths.expand('{ergoptia.macos}/tests/support/core/__pycache__')
+		);
 		fs.mkdirSync(cache);
 		const name = 'native_http_fixture_builder.cpython-313.pyc';
 		fs.writeFileSync(path.join(cache, name), 'independent bytecode bytes');
 		const received = evidence.sourceReceipt(fixture.root, fixture.epoch);
 		assert.equal(
 			received.identified_unused_default_cache[
-				'apps/ergoptia/src/macos/tests/support/core/__pycache__/' + name
+				repoPaths.expand('{ergoptia.macos}/tests/support/core/__pycache__/') + name
 			],
 			hash(Buffer.from('independent bytecode bytes'))
 		);
 		fs.writeFileSync(
-			path.join(fixture.root, 'apps/ergoptia/src/macos/tests/support/core/httpx2.py'),
+			path.join(fixture.root, repoPaths.expand('{ergoptia.macos}/tests/support/core/httpx2.py')),
 			'# independent unbound loader'
 		);
 		assert.throws(() => evidence.sourceReceipt(fixture.root, fixture.epoch));
@@ -1135,7 +1169,9 @@ try {
 			fs.appendFileSync(
 				path.join(
 					root,
-					'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift'
+					repoPaths.expand(
+						'{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift'
+					)
 				),
 				'\nfunc testUnapprovedClockEnrollment() {}\n'
 			)
@@ -1158,27 +1194,46 @@ try {
 		assert.equal(evidence.main(['unregistered-role'], fixture.root), 1);
 	});
 	control('actual owning selectors refuse omission wrong count and no-op child', () => {
-		const original = readSpelled(
-			path.join(repository, 'tools/test/test-managed-ollama-protocol.cjs')
-		);
+		const original = readSpelled(repoPaths.abs('tools.test', 'test-managed-ollama-protocol.cjs'));
 		assertSelectors(original);
 		for (const [from, to] of [
 			[
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 102]);",
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 82]);"
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 102]);"
+				),
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 82]);"
+				)
 			],
 			[
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 102]);",
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 89]);"
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 102]);"
+				),
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 89]);"
+				)
 			],
 			[
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 102]);",
-				"cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 91]);"
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 102]);"
+				),
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_receiving_facts_test.py', 91]);"
+				)
 			],
-			["cases.push(['tools/test/macos_native_http_clock_passive_receiving_controls.py', 21]);", ''],
 			[
-				"cases.push(['tools/test/macos_native_http_clock_passive_receiving_controls.py', 21]);",
-				"cases.push(['tools/test/macos_native_http_clock_passive_receiving_controls.py', 20]);"
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_clock_passive_receiving_controls.py', 21]);"
+				),
+				''
+			],
+			[
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_clock_passive_receiving_controls.py', 21]);"
+				),
+				repoPaths.expand(
+					"cases.push(['{tools.test}/macos_native_http_clock_passive_receiving_controls.py', 20]);"
+				)
 			],
 			["'test-native-http-clock-evidence.cjs'", "'unregistered-clock.cjs'"],
 			['assert.equal(clockResult.status, 0,', 'assert.equal(0, 0,']
@@ -1190,7 +1245,7 @@ try {
 	control('the frozen step keeps missing evidence, command and capture statuses', () => {
 		const workflow = require('yaml').parse(
 			fs.readFileSync(
-				path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'),
+				repoPaths.abs('tools.test', 'fixtures/native_http_clock_workflow.yml'),
 				'utf8'
 			)
 		);
@@ -1304,16 +1359,23 @@ try {
 		assert.equal(full.result.status, 0);
 		assert.equal(full.output, 'clock_expected=true\n');
 		assert.equal(full.calls.length, 3);
-		assert.equal(full.calls[0], 'tools/diagnostics/macos_owned_process_native_test.py');
+		assert.equal(
+			full.calls[0],
+			repoPaths.expand('{tools}/diagnostics/macos_owned_process_native_test.py')
+		);
 		assert.equal(
 			full.calls[1],
-			'apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only'
+			repoPaths.expand(
+				'{ergoptia.macos}/tests/support/core/native_http_receiving_test.py --client-only'
+			)
 		);
 		assert.equal(
 			full.calls[2],
 			'-I -B -X pycache_prefix=' +
 				path.join(full.root, 'native-http-clock-arm64-123-2/private-cache') +
-				' apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
+				repoPaths.expand(
+					' {ergoptia.macos}/tests/support/core/native_http_wire_client_receiving.py'
+				)
 		);
 		const failed = runWorkflowStep(step.run, 7, 0);
 		assert.equal(failed.result.status, 1);
@@ -1334,7 +1396,7 @@ try {
 		assert.deepEqual(before.identified_unused_default_cache, {});
 		const source = path.join(
 			fixture.root,
-			'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py'
+			repoPaths.expand('{ergoptia.macos}/tests/support/core/native_http_fixture_builder.py')
 		);
 		execFileSync(
 			require('../lib/host/python.cjs').pythonExecutable(),

@@ -21,11 +21,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
+const LINUX = repoAbs('ergoptia.linux');
 
 function read(rel) {
 	return fs.readFileSync(path.join(LINUX, rel), 'utf8');
@@ -45,7 +45,7 @@ const errors = [];
 // ── Single owner: version.lua resolves the release build stamp ────────────
 // A literal here is what shipped "3.0.0" to every install while the releases
 // were 0.0.0-dev.N: no build rewrote it. The version now comes from the
-// `version=` entry tools/build/write_build_stamp.sh writes in release builds.
+// `version=` entry {tools.build}/write_build_stamp.sh writes in release builds.
 const versionSrc = stripLua(read('updater/engine/version.lua'));
 if (/M\.VERSION\s*=\s*"/.test(versionSrc)) {
 	errors.push(

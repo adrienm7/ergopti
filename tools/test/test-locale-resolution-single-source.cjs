@@ -28,12 +28,13 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('fs');
 const p = require('path');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = p.resolve(__dirname, '..', '..');
-const SP = p.join(ROOT, 'apps/ergoptia/src');
+const ROOT = require('#paths').REPO_ROOT;
+const SP = p.join(ROOT, repoPath('{ergoptia}/src'));
 
 const errors = [];
 
@@ -56,7 +57,7 @@ if (!fileExistsSP('common/core/i18n/engine/core.lua')) {
 
 // ── 2. macOS must consume it ───────────────────────────────────────────────
 const macLocale = fileExistsSP('macos/core/i18n/engine/locale.lua')
-	? read('apps/ergoptia/src/macos/core/i18n/engine/locale.lua')
+	? read(repoPath('{ergoptia.macos}/core/i18n/engine/locale.lua'))
 	: '';
 if (!macLocale.includes('require("core.i18n.engine.core")')) {
 	errors.push(
@@ -66,7 +67,7 @@ if (!macLocale.includes('require("core.i18n.engine.core")')) {
 
 // ── 3. Linux must consume it ───────────────────────────────────────────────
 const lnxLocale = fileExistsSP('linux/core/i18n/engine/locale.lua')
-	? read('apps/ergoptia/src/linux/core/i18n/engine/locale.lua')
+	? read(repoPath('{ergoptia.linux}/core/i18n/engine/locale.lua'))
 	: '';
 if (!lnxLocale.includes('require("core.i18n.engine.core")')) {
 	errors.push(
@@ -76,8 +77,8 @@ if (!lnxLocale.includes('require("core.i18n.engine.core")')) {
 
 // ── 4. Neither driver may re-implement the cascade inline ───────────────────
 for (const [relPath, name] of [
-	['apps/ergoptia/src/macos/core/i18n/engine/locale.lua', 'macos'],
-	['apps/ergoptia/src/linux/core/i18n/engine/locale.lua', 'linux']
+	[repoPath('{ergoptia.macos}/core/i18n/engine/locale.lua'), 'macos'],
+	[repoPath('{ergoptia.linux}/core/i18n/engine/locale.lua'), 'linux']
 ]) {
 	const src = fileExists(relPath) ? fs.readFileSync(p.join(ROOT, relPath), 'utf8') : '';
 	// These functions should live in locale.core, not re-declared here
@@ -115,7 +116,7 @@ if (!fileExistsSP('windows/tests/meta/corpus/test_corpus_locale_resolution.ahk')
 	);
 } else {
 	const runAll = fileExistsSP('windows/tests/run_all.ahk')
-		? read('apps/ergoptia/src/windows/tests/run_all.ahk')
+		? read(repoPath('{ergoptia.windows}/tests/run_all.ahk'))
 		: '';
 	if (!runAll.includes('test_corpus_locale_resolution.ahk')) {
 		errors.push('windows/tests/run_all.ahk: must #Include test_corpus_locale_resolution.ahk');

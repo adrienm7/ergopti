@@ -15,10 +15,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LINUX = path.resolve(__dirname, '..', '..', '..', 'apps', 'ergoptia', 'src', 'linux');
+const LINUX = repoAbs('ergoptia.linux');
 
 /**
  * Copies the message reader and every catalogue into a sandbox driver tree.

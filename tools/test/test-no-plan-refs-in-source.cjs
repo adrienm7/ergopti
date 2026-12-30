@@ -31,25 +31,25 @@ const path = require('path');
 const { TREES_REL } = require('../lib/paths.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 // Files where a bare "Phase N" is a legitimate algorithm-step label (CAT-B),
 // not a refactor-plan reference. Verified by reading each site.
-const { rel } = require('../lib/repo-paths.cjs');
+const { rel, expand: repoPath } = require('../lib/repo-paths.cjs');
 
 const PHASE_ALLOWLIST = new Set([
-	'apps/ergoptia/src/linux/hotstrings/engine/injector.lua',
-	'apps/ergoptia/src/macos/keyboard/adapters/karabiner/ke_lifecycle.lua',
-	'apps/ergoptia/src/macos/ai/engine/api/mlx_discovery.lua',
-	'packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua',
-	'apps/ergoptia/src/windows/metrics/engine/view/webview.ahk',
-	'apps/ergoptia/src/windows/ai/engine/ollama/deps_checker.ahk',
-	'apps/ergoptia/src/windows/keyboard/engine/keys/backspace.ahk',
-	'apps/ergoptia/src/windows/keyboard/engine/keys/delete.ahk',
-	'apps/ergoptia/src/windows/keyboard/engine/keys/enter.ahk',
-	'apps/ergoptia/src/windows/keyboard/engine/keys/escape.ahk',
-	'apps/ergoptia/src/windows/keyboard/engine/keys/space.ahk',
-	'tools/compact_data_sql.py',
+	repoPath('{ergoptia.linux}/hotstrings/engine/injector.lua'),
+	repoPath('{ergoptia.macos}/keyboard/adapters/karabiner/ke_lifecycle.lua'),
+	repoPath('{ergoptia.macos}/ai/engine/api/mlx_discovery.lua'),
+	repoPath('{metrics}/tests/macos/unit/engine/lifecycle/test_privacy.lua'),
+	repoPath('{ergoptia.windows}/metrics/engine/view/webview.ahk'),
+	repoPath('{ergoptia.windows}/ai/engine/ollama/deps_checker.ahk'),
+	repoPath('{ergoptia.windows}/keyboard/engine/keys/backspace.ahk'),
+	repoPath('{ergoptia.windows}/keyboard/engine/keys/delete.ahk'),
+	repoPath('{ergoptia.windows}/keyboard/engine/keys/enter.ahk'),
+	repoPath('{ergoptia.windows}/keyboard/engine/keys/escape.ahk'),
+	repoPath('{ergoptia.windows}/keyboard/engine/keys/space.ahk'),
+	repoPath('{tools}/compact_data_sql.py'),
 	// Quotes the progress lines the tool above prints.
 	`${rel('tools')}/compact_data_sql_mutation_test.py`
 ]);
@@ -78,7 +78,7 @@ const FORBIDDEN = [
 // A bare "Phase <n>" — allowed only in the CAT-B files above.
 const BARE_PHASE = /\bPhase \d/;
 
-const SELF = 'tools/test/test-no-plan-refs-in-source.cjs';
+const SELF = repoPath('{tools.test}/test-no-plan-refs-in-source.cjs');
 
 const files = trackedUnder([TREES_REL, 'tools'])
 	.filter((f) => /\.(lua|ahk|py|cjs|js)$/.test(f))

@@ -28,8 +28,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { scriptElements, startTags } = require('./lib/html-scan.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const UI = path.join(REPO_ROOT, repoPaths.rel('lab.ui'));
+const REPO_ROOT = repoPaths.REPO_ROOT;
+const UI = repoPaths.abs('lab.ui');
 // The Studio's pages: the four the site frames, the app's Studio window and
 // the layout manager window it opens.
 const PAGES = Object.freeze([
@@ -76,7 +76,7 @@ for (const attribute of [
 
 /** The files the compiled Windows app embeds, from its bundle builder. */
 function windowsBundleFiles() {
-	const builder = path.join(REPO_ROOT, 'tools', 'build', 'build_static_bundle.py');
+	const builder = repoPaths.abs('tools.build', 'build_static_bundle.py');
 	for (const [command, prefix] of [
 		['python3', []],
 		['py', ['-3']],

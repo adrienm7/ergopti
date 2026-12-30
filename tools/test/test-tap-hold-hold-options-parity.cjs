@@ -27,12 +27,11 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');
 const SHARED_LUA = appPath('common', 'tap_hold', 'engine', 'hold_options.lua');
 const AHK_WRITER = appPath('windows', 'tap_hold', 'engine', 'writer.ahk');

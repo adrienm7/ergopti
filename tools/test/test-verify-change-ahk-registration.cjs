@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -18,7 +19,7 @@ const path = require('node:path');
 const { checkTestsAreRegistered } = require('./verify-change.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-registration-'));
-const prefix = 'apps/ergoptia/src/windows/tests/';
+const prefix = repoPath('{ergoptia.windows}/tests/');
 const tests = path.join(root, prefix);
 try {
 	fs.mkdirSync(path.join(tests, 'unit', 'nested', 'deeper'), { recursive: true });

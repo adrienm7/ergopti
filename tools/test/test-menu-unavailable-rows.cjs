@@ -32,6 +32,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
@@ -42,7 +43,6 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const RENDERERS = [
@@ -758,7 +758,7 @@ console.log(
 
 	// Exercise the compiler's actual wrappers with the real imported pure owner,
 	// without executing build() or writing generated metadata.
-	const compiler = fs.readFileSync(path.join(ROOT, 'tools/build/build-menu-manifest.js'), 'utf8');
+	const compiler = fs.readFileSync(repoAbs('tools.build', 'build-menu-manifest.js'), 'utf8');
 	function compilerWrapper(source, name) {
 		const declarations = require('acorn')
 			.parse(source, { ecmaVersion: 'latest', sourceType: 'module' })

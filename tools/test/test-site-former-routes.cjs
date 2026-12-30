@@ -31,7 +31,7 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
+const REPO_ROOT = repoPaths.REPO_ROOT;
 const ROUTES = path.join(repoPaths.abs('site'), 'routes');
 const SCRIPT_OPEN = '<scr' + 'ipt>';
 const SCRIPT_CLOSE = '</scr' + 'ipt>';
@@ -284,7 +284,7 @@ async function main() {
 		if (legacyDirs.some((dir) => path.dirname(native) === dir)) continue;
 		let source = read(path.join(REPO_ROOT, file));
 		// The redirect map is the one place that names the former addresses.
-		if (file === 'apps/site/src/web/lib/js/siteNavigation.js')
+		if (file === repoPaths.expand('{site.lib}/js/siteNavigation.js'))
 			source = source.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '');
 		source.split('\n').forEach((line, index) => {
 			if (OLD_LINK.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);

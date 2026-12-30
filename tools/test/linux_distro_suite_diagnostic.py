@@ -2,7 +2,7 @@
 # tools/test/linux_distro_suite_diagnostic.py
 """Read one distribution row's raw suite log and hand its evidence to the record step.
 
-tools/test/run-linux-distro-unit.sh runs one suite of module groups in a
+{tools.test}/run-linux-distro-unit.sh runs one suite of module groups in a
 container of the archive lot's image: "unit" is every group of
 tests/support/module_groups.lua but the integration group, "integration" that
 group alone. Each group's log prints whole under one header, in declared order.

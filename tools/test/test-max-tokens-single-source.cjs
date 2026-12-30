@@ -28,35 +28,23 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-
 // The single source of truth for the default output-token budget.
-const SSOT_FILE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'core',
-	'text',
-	'data',
-	'domain',
-	'PromptBuilder.js'
-);
+const SSOT_FILE = repoAbs('ergoptia.shared', 'core', 'text', 'data', 'domain', 'PromptBuilder.js');
 
 // Backend adapters that must defer to the shared constant for their default.
 const ADAPTERS = [
-	'apps/ergoptia/src/windows/ai/engine/api/remote.ahk',
+	repoPath('{ergoptia.windows}/ai/engine/api/remote.ahk'),
 	// api_ollama.ahk is a redirect shim; the payload builder (where max_tokens
 	// resolves) lives in the api_ollama/ sub-directory after the god-file split.
-	'apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_payload.ahk',
-	'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
+	repoPath('{ergoptia.windows}/ai/engine/api_ollama/ollama_payload.ahk'),
+	repoPath('{ergoptia.macos}/ai/engine/api/remote.lua'),
 	// The MLX request builder (where max_tokens resolves) moved out of api_mlx.lua
 	// into the api_mlx_inference sibling during the P6 god-file split.
-	'apps/ergoptia/src/macos/ai/engine/api/mlx_inference.lua'
+	repoPath('{ergoptia.macos}/ai/engine/api/mlx_inference.lua')
 ];
 
 // Each builder file must positively reference the shared constant so the default

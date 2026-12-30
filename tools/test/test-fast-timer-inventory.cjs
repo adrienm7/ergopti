@@ -38,7 +38,7 @@
  *    an AutoHotkey `-1`: SetTimer(Fn, 0) deletes a timer, so -1 is how that
  *    language spells the same yield, and it is no duration to tune. The sites
  *    that exist today are frozen per file in timer-literal-baseline.json, which
- *    can only shrink: node tools/test/test-fast-timer-inventory.cjs
+ *    can only shrink: node <this file>
  *    --update-timer-baseline rewrites it, and refuses while anything has grown.
  *    The Windows (AHK) sites are baseline entries until the Windows side moves
  *    them to registry keys; Swift sleeps are not scanned.
@@ -47,31 +47,18 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const DRIVER = repoAbs('ergoptia.windows');
 
 // A period read from the shared timing registry is still a period: a poller
 // moved from a typed literal to TimingsGet("<section>", "<key>") stays in the
 // inventory under the registry value, so moving it cannot hide it.
 const TIMINGS = toml.parse(
-	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'core',
-			'timing',
-			'data',
-			'constants.toml'
-		),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core', 'timing', 'data', 'constants.toml'), 'utf8')
 );
 const REGISTRY_PERIOD = /^TimingsGet\(\s*"(\w+)"\s*,\s*"(\w+)"\s*\)$/;
 
@@ -224,7 +211,7 @@ for (const abs of walk(DRIVER)) {
 // No numeric literal in a timer or sleep call, with a shrinking baseline.
 // ------------------------------------------------------------------
 
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const TIMER_LITERAL_BASELINE = path.join(__dirname, 'timer-literal-baseline.json');
 const TIMER_LITERAL_COMMENT =
 	'Timer and sleep calls per file that carry a non-zero numeric delay ({tools.test}/test-fast-timer-inventory.cjs). Shrink it with --update-timer-baseline as delays move to the timing registry; never add to it.';
@@ -392,7 +379,7 @@ if (literal.walked < MIN_LITERAL_SCAN_FILES) {
 		);
 	for (const sh of verdict.shrunk)
 		errors.push(
-			`${sh}. Run node tools/test/test-fast-timer-inventory.cjs --update-timer-baseline to ` +
+			`${sh}. Run node ${repoPath('{tools.test}')}/test-fast-timer-inventory.cjs --update-timer-baseline to ` +
 				'record the improvement.'
 		);
 	for (const f of literalSelfTest()) errors.push(`literal-delay self-test: ${f}`);

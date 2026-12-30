@@ -33,6 +33,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -47,19 +48,9 @@ const {
 	RECOMMENDED_PATH
 } = require('../lib/layouts/keymap-layers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
-const COMBO_EMITTER = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'linux',
-	'gestures',
-	'engine',
-	'combo_emitter.lua'
-);
+const COMBO_EMITTER = repoAbs('ergoptia.linux', 'gestures', 'engine', 'combo_emitter.lua');
 
 // Floors: a vocabulary or a catalogue that stopped being read would otherwise
 // pass with nothing compared.

@@ -3,22 +3,19 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { render } = require('../codegen/network/codegen-managed-bootstrap.cjs');
-const root = path.resolve(__dirname, '../..');
-const shared = path.join(root, 'apps/ergoptia/src/common');
+const shared = repoAbs('ergoptia.shared');
 const bootstrap = fs.readFileSync(path.join(shared, 'ai/data/managed_ollama_bootstrap.json'));
 const proxy = fs.readFileSync(path.join(shared, 'core/network/data/proxy_policy.json'));
 const serveEnvironment = fs.readFileSync(
 	path.join(shared, 'ai/data/managed_ollama_environment.json')
 );
 const generated = fs.readFileSync(
-	path.join(
-		root,
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'
-	),
+	repoAbs('ergoptia.macos', 'launcher/Sources/ErgoptiPlus/ManagedBootstrapPolicy.generated.swift'),
 	'utf8'
 );
 assert.equal(render(bootstrap, proxy), generated);
@@ -88,7 +85,7 @@ assert.notEqual(
 controls++;
 // Scan actual Swift target inputs, rather than only comparing the generated
 // file to its own generator: that drift check missed a duplicate type owner.
-const launcherSources = path.join(root, 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus');
+const launcherSources = repoAbs('ergoptia.macos', 'launcher/Sources/ErgoptiPlus');
 function swiftSources(directory, prefix = '') {
 	const sources = new Map();
 	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -300,7 +297,7 @@ for (const [area, field, value] of [
 }
 
 // Go default setup discovers a real module and every compile-time embed input.
-const goRoot = path.join(root, 'apps/ergoptia/src/common/core/network/native/go/native_http');
+const goRoot = repoAbs('ergoptia.shared', 'core/network/native/go/native_http');
 const goSource = ['network_bootstrap.go', 'serve_environment.go']
 	.map((name) => fs.readFileSync(path.join(goRoot, name), 'utf8'))
 	.join('\n');
@@ -371,7 +368,7 @@ controls += 5;
 // inherited SSL_CERT_FILE/SSL_CERT_DIR before they read their environment. The
 // XCTest ManagedNetworkBootstrapTests proves the drop; this pins the dispatch.
 const launcherMain = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift'),
+	repoAbs('ergoptia.macos', 'launcher/Sources/ErgoptiPlus/main.swift'),
 	'utf8'
 );
 for (const role of ['ManagedBootstrapDownload', 'ManagedHTTPWorker']) {

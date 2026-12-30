@@ -442,21 +442,21 @@ const pacFixture = (callback) => {
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'windows91-pac-receiving-'));
 	try {
 		const sourceNames = [
-			'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-			'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
+			repoPaths.expand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+			repoPaths.expand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
 			repoPaths.rel('updater', 'data/defaults.json'),
-			'apps/ergoptia/src/common/core/network/data/pac_helpers.js',
-			'apps/ergoptia/src/common/core/network/native/pac_runtime.c',
-			'apps/ergoptia/src/common/core/network/native/pac_runtime.h',
-			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.c',
-			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.h',
-			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c',
-			'tools/build/build_windows_nav_owner.ps1',
-			'tools/build/build_windows_network_pac.ps1',
-			'tools/build/prepare_network_pac_sources.py'
+			repoPaths.expand('{ergoptia.shared}/core/network/data/pac_helpers.js'),
+			repoPaths.expand('{ergoptia.shared}/core/network/native/pac_runtime.c'),
+			repoPaths.expand('{ergoptia.shared}/core/network/native/pac_runtime.h'),
+			repoPaths.expand('{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c'),
+			repoPaths.expand('{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.h'),
+			repoPaths.expand('{ergoptia.windows}/platform/script_native/ergopti_network_pac.c'),
+			repoPaths.expand('{tools.build}/build_windows_nav_owner.ps1'),
+			repoPaths.expand('{tools.build}/build_windows_network_pac.ps1'),
+			repoPaths.expand('{tools.build}/prepare_network_pac_sources.py')
 		];
-		const vendor = 'apps/ergoptia/src/windows/vendor/ergopti_network_pac';
-		const build = 'apps/ergoptia/src/windows/build/native/network_pac/';
+		const vendor = repoPaths.expand('{ergoptia.windows}/vendor/ergopti_network_pac');
+		const build = repoPaths.expand('{ergoptia.windows}/build/native/network_pac/');
 		const archive = '2'.repeat(64);
 		const write = (relative, bytes) => {
 			const destination = path.join(directory, relative);

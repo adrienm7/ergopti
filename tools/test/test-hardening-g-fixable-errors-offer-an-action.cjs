@@ -48,14 +48,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const revArg = process.argv.indexOf('--rev');
 const REV = revArg > 0 ? process.argv[revArg + 1] : null;
-const SP = 'apps/ergoptia/src';
+const SP = repoPath('{ergoptia}/src');
 
 // A message key that names a state the app can fix. Titles are left out: a
 // title is shared by the offer and by the report of what the offer did; so is

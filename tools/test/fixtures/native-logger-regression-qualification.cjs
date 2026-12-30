@@ -1,6 +1,8 @@
 // tools/test/fixtures/native-logger-regression-qualification.cjs
 'use strict';
 
+const { expand: repoPath } = require('#paths');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -68,7 +70,7 @@ module.exports = function run({
 	for (const [suite, names] of Object.entries(expected)) {
 		const file = path.join(
 			repository,
-			`apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${suite}.swift`
+			`${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${suite}.swift`
 		);
 		const actual = [...fs.readFileSync(file, 'utf8').matchAll(/\bfunc (test\w+)\(/g)]
 			.map((match) => match[1])
@@ -208,16 +210,16 @@ module.exports = function run({
 	// Definitions and helpers are physically copied from this source-bound stage;
 	// no __dirname/__file__ patch, sourceReceipt mock or Swift/native invocation.
 	const fixtureInputs = [
-		'.github/workflows/ci-macos.yml',
-		'tools/lib/closed-json.cjs',
-		'tools/diagnostics/native_logger_regression_xctest_evidence.cjs',
-		'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
-		'tools/diagnostics/swift_xctest_evidence.cjs',
-		'tools/diagnostics/managed_http_pac_xctest_evidence.cjs',
-		'tools/diagnostics/native_pac_source_evidence.cjs',
-		'tools/diagnostics/item36_xctest_evidence.cjs',
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
+		repoPath('{github.workflows}/ci-macos.yml'),
+		repoPath('{tools.lib}/closed-json.cjs'),
+		repoPath('{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/swift_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/managed_http_pac_xctest_evidence.cjs'),
+		repoPath('{tools}/diagnostics/native_pac_source_evidence.cjs'),
+		repoPath('{tools}/diagnostics/item36_xctest_evidence.cjs'),
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift'),
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift'),
 		...[
 			'ReleaseArchiveStagingTests',
 			'SparkleArchiveUpdateAcceptanceTests',
@@ -225,7 +227,7 @@ module.exports = function run({
 			'OwnedSuspendedImageTests',
 			'LoggerDatagramWorkerTests',
 			'OwnedLogDirectoryTests'
-		].map((name) => `apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
+		].map((name) => `${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/${name}.swift`)
 	];
 	// Both actual Git and Node judge children share the same private Git view.
 	// Drop inherited repository/index/config authority before any acquisition.
@@ -245,13 +247,13 @@ module.exports = function run({
 			'native_daemon_log_xctest_evidence.cjs',
 			nativeSevenTranscript,
 			'native-daemon-log-seven',
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift'
+			repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift')
 		],
 		[
 			'native_logger_regression_xctest_evidence.cjs',
 			valid,
 			'native-logger-original-forty-two',
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift'
+			repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift')
 		]
 	]) {
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-logger-Git-source-'));
@@ -303,7 +305,7 @@ module.exports = function run({
 			fs.mkdirSync(evidence, { mode: 0o700 });
 			const captured = path.join(evidence, 'transcript.log');
 			fs.writeFileSync(captured, transcript, { flag: 'wx', mode: 0o600 });
-			const script = path.join(fixture, 'tools/diagnostics', judge);
+			const script = path.join(fixture, repoPath('{tools}/diagnostics'), judge);
 			let serial = 0;
 			const fresh = (label) => path.join(evidence, `${label}-${++serial}.json`);
 			const cli = (args) => {
@@ -446,12 +448,12 @@ module.exports = function run({
 			sourceCheck(() => {
 				const hidden = path.join(
 					fixture,
-					'apps/ergoptia/src/macos/launcher/Sources/ignored-source.swift'
+					repoPath('{ergoptia.macos}/launcher/Sources/ignored-source.swift')
 				);
 				fs.writeFileSync(hidden, '// unchanged ownership refusal\n', { flag: 'wx', mode: 0o600 });
 				fs.appendFileSync(
 					path.join(fixture, '.git/info/exclude'),
-					'/apps/ergoptia/src/macos/launcher/Sources/ignored-source.swift\n'
+					repoPath('/{ergoptia.macos}/launcher/Sources/ignored-source.swift\n')
 				);
 				assert.equal(begin(fresh('implicit-source')).status, 1);
 				fs.unlinkSync(hidden);

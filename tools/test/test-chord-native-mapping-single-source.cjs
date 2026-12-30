@@ -40,25 +40,15 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CATALOGUE = path.join(
-	ROOT,
-	'apps/ergoptia/src/common/shortcuts/data/actions/modifier_chords.json'
-);
-const AHK_ADAPTER = path.join(
-	ROOT,
-	'apps/ergoptia/src/windows/platform/input/hotkey_registrar.ahk'
-);
-const AHK_SLOTS = path.join(ROOT, 'apps/ergoptia/src/windows/_generated/slot_roles.ahk');
-const SLOT_ROLES = path.join(
-	ROOT,
-	'apps/ergoptia/src/common/shortcuts/data/actions/slot_roles.json'
-);
-const LUA_CHORD = path.join(ROOT, 'apps/ergoptia/src/common/keyboard/engine/chord/init.lua');
-const HS_SLOTS = path.join(ROOT, 'apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua');
+const CATALOGUE = repoAbs('ergoptia.shared', 'shortcuts/data/actions/modifier_chords.json');
+const AHK_ADAPTER = repoAbs('ergoptia.windows', 'platform/input/hotkey_registrar.ahk');
+const AHK_SLOTS = repoAbs('ergoptia.windows', '_generated/slot_roles.ahk');
+const SLOT_ROLES = repoAbs('ergoptia.shared', 'shortcuts/data/actions/slot_roles.json');
+const LUA_CHORD = repoAbs('ergoptia.shared', 'keyboard/engine/chord/init.lua');
+const HS_SLOTS = repoAbs('ergoptia.macos', 'shortcuts/engine/keyboard_shortcuts.lua');
 
 // The catalogue's Windows vocabulary calls the Windows key "win"; the shared
 // notation calls the same physical modifier "cmd". This is the one rename, and

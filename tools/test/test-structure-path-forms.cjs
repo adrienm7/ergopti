@@ -121,35 +121,38 @@ function run() {
 		// A folder whose files only move into its own subfolders keeps its name,
 		// escapes and all: S02 rewrote such a regex into invalid JavaScript.
 		const inward = 'const m = f.match(/^apps\\/ergoptia\\/src\\/common\\/zz_inward\\/(.+)$/);';
-		assert.equal(rewrite('tools/x.cjs', inward), inward);
+		assert.equal(rewrite(repoPaths.expand('{tools}/x.cjs'), inward), inward);
 		// A driver folder that scatters with the driver root as its nearest
 		// home: a list element names each real home, never the whole driver;
 		// elsewhere the folder, which keeps files, keeps its name (S02 widened
 		// the lint scopes of windows/adapters to windows).
 		assert.equal(
-			rewrite('tools/lint/x.cjs', "const TREES = [\n\t'linux/zz_scatter',\n\t'macos/ui'\n];"),
+			rewrite(
+				repoPaths.expand('{tools.lint}/x.cjs'),
+				"const TREES = [\n\t'linux/zz_scatter',\n\t'macos/ui'\n];"
+			),
 			"const TREES = [\n\t'linux/zz_scatter',\n\t'linux/zz_core/y',\n\t'macos/ui'\n];"
 		);
 		// A property line is no list element: its key would be duplicated.
 		const property = "const o = {\n\ta: 1,\n\troots: 'linux/zz_scatter',\n\tb: 2\n};";
 		assert.ok(
-			!rewrite('tools/lint/x.cjs', property).includes('zz_core'),
+			!rewrite(repoPaths.expand('{tools.lint}/x.cjs'), property).includes('zz_core'),
 			'a property names no list'
 		);
 		const kept = "fail('route OS access through linux/zz_scatter/ instead');";
-		assert.equal(rewrite('tools/lint/x.cjs', kept), kept);
+		assert.equal(rewrite(repoPaths.expand('{tools.lint}/x.cjs'), kept), kept);
 		// Regular expressions of a path: behind the variable holding the checkout,
 		// and the Windows spelling that names the shared root first.
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				'assert.match(s, /\\$REPO_ROOT\\/apps\\/ergoptia\\/src\\/common\\/zz_probe_mod\\/hotstrings\\/a\\.json/);'
 			),
 			'assert.match(s, /\\$REPO_ROOT\\/apps\\/ergoptia\\/src\\/common\\/zz_probe_hs\\/data\\/a\\.json/);'
 		);
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				'assert.match(s, /common\\\\zz_probe_mod\\\\hotstrings\\\\a\\.json/);'
 			),
 			'assert.match(s, /common\\\\zz_probe_hs\\\\data\\\\a\\.json/);'
@@ -178,7 +181,7 @@ function run() {
 		// A regex of the Go module line is the module path, escapes and all.
 		const goRegex =
 			'assert.match(m, /^module github\\.com\\/adrienm7\\/ergopti\\/apps\\/ergoptia\\/src\\/common\\/zz_probe_mod\\/hotstrings$/m);';
-		assert.equal(rewrite('tools/x.cjs', goRegex), goRegex);
+		assert.equal(rewrite(repoPaths.expand('{tools}/x.cjs'), goRegex), goRegex);
 		// Driver sections key paths of their driver, never the shared folder
 		// of the same name; a moved driver file follows on its own line.
 		const Edits = require('../audit/structure/edits.cjs');
@@ -198,14 +201,17 @@ function run() {
 		// A shell exclusion of a bare common path, unquoted.
 		assert.equal(
 			rewrite(
-				'tools/build/x.sh',
+				repoPaths.expand('{tools.build}/x.sh'),
 				'copy_tree "$S/" "$B/" --exclude zz_probe_mod/hotstrings/a.json\n'
 			),
 			'copy_tree "$S/" "$B/" --exclude zz_probe_hs/data/a.json\n'
 		);
 		// A Lua pattern anchored on a path tail, embedded in a tool or in Lua.
 		assert.equal(
-			rewrite('tools/x.cjs', 'const lua = `if p:match("/zz_probe_mod/hotstrings/a%.json$") then`;'),
+			rewrite(
+				repoPaths.expand('{tools}/x.cjs'),
+				'const lua = `if p:match("/zz_probe_mod/hotstrings/a%.json$") then`;'
+			),
 			'const lua = `if p:match("/zz_probe_hs/data/a%.json$") then`;'
 		);
 		assert.equal(
@@ -216,17 +222,20 @@ function run() {
 		// slash concatenated onto a name: the locale catalogue read per code.
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				"const { resolve } = require('path');\n" +
-					"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/src/common');\n" +
+					repoPaths.expand("const SHARED = resolve(__dirname, '..', '{ergoptia.shared}');\n") +
 					"read(resolve(SHARED, 'zz_probe_data/locales/' + code + '.json'));"
 			),
 			"const { resolve } = require('path');\n" +
-				"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/src/common');\n" +
+				repoPaths.expand("const SHARED = resolve(__dirname, '..', '{ergoptia.shared}');\n") +
 				"read(resolve(SHARED, 'core/zz_probe_i18n/data/locales/' + code + '.json'));"
 		);
 		assert.equal(
-			rewrite('tools/x.cjs', "const L = path.join(SP, 'common', 'zz_probe_data', 'locales');"),
+			rewrite(
+				repoPaths.expand('{tools}/x.cjs'),
+				"const L = path.join(SP, 'common', 'zz_probe_data', 'locales');"
+			),
 			"const L = path.join(SP, 'common', 'core', 'zz_probe_i18n', 'data', 'locales');"
 		);
 		// filepath.Join("..", …) in a Go test is relative to its package folder;
@@ -250,13 +259,16 @@ function run() {
 			'a Paths.shared argument names the shared folder, not the driver one'
 		);
 		assert.equal(
-			rewrite('tools/x.cjs', "const T = shared('zz_probe_mod/hotstrings/a.toml');"),
+			rewrite(
+				repoPaths.expand('{tools}/x.cjs'),
+				"const T = shared('zz_probe_mod/hotstrings/a.toml');"
+			),
 			"const T = shared('zz_probe_hs/data/a.toml');",
 			'a tool reads common through shared() too'
 		);
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				'assert.match(text, /apps\\/ergoptia\\/src\\/common\\/zz_probe_mod\\/hotstrings\\/a\\.toml/);'
 			),
 			'assert.match(text, /apps\\/ergoptia\\/src\\/common\\/zz_probe_hs\\/data\\/a\\.toml/);',
@@ -264,7 +276,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/build/x.cjs',
+				repoPaths.expand('{tools.build}/x.cjs'),
 				"const S = require('../../apps/ergoptia/src/common/zz_probe_mod/hotstrings/a.toml');"
 			),
 			"const S = require('../../apps/ergoptia/src/common/zz_probe_hs/data/a.toml');",
@@ -274,7 +286,7 @@ function run() {
 		// onto it is respelled from there.
 		assert.equal(
 			rewrite(
-				'tools/build/m.json',
+				repoPaths.expand('{tools.build}/m.json'),
 				'{"target": "ergopti_plus/common/zz_probe_data/locales/generated.json"}'
 			),
 			'{"target": "ergopti_plus/common/core/zz_probe_i18n/data/locales/generated.json"}',
@@ -287,7 +299,7 @@ function run() {
 				'local d = SHARED_DIR .. "/zz_probe_hs/data/"'
 			],
 			[
-				'tools/z.py',
+				repoPaths.expand('{tools}/z.py'),
 				'D = SHARED / "zz_probe_mod/hotstrings/a.toml"',
 				'D = SHARED / "zz_probe_hs/data/a.toml"'
 			],
@@ -304,13 +316,16 @@ function run() {
 		])
 			assert.equal(rewrite(file, before), after, `joined onto a name for common: ${before}`);
 		assert.equal(
-			rewrite('tools/lib/z.cjs', "const A_REL = 'zz_probe_mod/hotstrings/a.toml';\nshared(A_REL);"),
+			rewrite(
+				repoPaths.expand('{tools.lib}/z.cjs'),
+				"const A_REL = 'zz_probe_mod/hotstrings/a.toml';\nshared(A_REL);"
+			),
 			"const A_REL = 'zz_probe_hs/data/a.toml';\nshared(A_REL);",
 			'a common-relative constant beside shared()'
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/x.cjs',
+				repoPaths.expand('{tools.test}/x.cjs'),
 				"write(path.join(TMP, 'apps', 'ergoptia', 'src', 'common', 'zz_probe_data', 'locales', 'planted.json'));"
 			),
 			"write(path.join(TMP, 'apps', 'ergoptia', 'src', 'common', 'core', 'zz_probe_i18n', 'data', 'locales', 'planted.json'));",
@@ -326,7 +341,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				'src.includes(\'FileRead(_SharedDir . "\\\\zz_probe_mod\\\\hotstrings\\\\a.toml")\')'
 			),
 			'src.includes(\'FileRead(_SharedDir . "\\\\zz_probe_hs\\\\data\\\\a.toml")\')',
@@ -338,7 +353,10 @@ function run() {
 			'a one-folder prefix handed to shared()'
 		);
 		assert.equal(
-			rewrite('tools/test/z.cjs', "const fake = '/tmp/x/shared/zz_probe_mod/hotstrings/a.toml';"),
+			rewrite(
+				repoPaths.expand('{tools.test}/z.cjs'),
+				"const fake = '/tmp/x/shared/zz_probe_mod/hotstrings/a.toml';"
+			),
 			"const fake = '/tmp/x/shared/zz_probe_hs/data/a.toml';",
 			'a fake file system root named for common'
 		);
@@ -352,7 +370,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const t = fs.readFileSync(shared('zz_probe_data', vector.file), 'utf8');"
 			),
 			"const t = fs.readFileSync(shared('core', 'zz_probe_i18n', 'data', vector.file), 'utf8');",
@@ -380,7 +398,10 @@ function run() {
 			'the argument a stand-in of the shared resolver is compared with'
 		);
 		assert.equal(
-			rewrite('tools/test/z.cjs', "assert.ok(src.includes('zz_probe_mod/hotstrings/a.toml'));"),
+			rewrite(
+				repoPaths.expand('{tools.test}/z.cjs'),
+				"assert.ok(src.includes('zz_probe_mod/hotstrings/a.toml'));"
+			),
 			"assert.ok(src.includes('zz_probe_hs/data/a.toml'));",
 			'a source check names a file by the tail of its path'
 		);
@@ -435,19 +456,22 @@ function run() {
 			[
 				"const ROOT = path.resolve(__dirname, '..', '..');",
 				'function main(root = ROOT) {',
-				`\tconst d = path.join(root, 'apps/ergoptia/src/common${folder}');`,
+				`\tconst d = path.join(root, '${repoPaths.expand('{ergoptia.shared}')}${folder}');`,
 				`\treturn path.join(d, ${pieces.map((x) => `'${x}'`).join(', ')});`,
 				'}'
 			].join('\n');
 		assert.equal(
-			rewrite('tools/codegen/x.cjs', fromParam('/zz_probe_mod', 'hotstrings', 'a.toml')),
+			rewrite(
+				repoPaths.expand('{tools.codegen}/x.cjs'),
+				fromParam('/zz_probe_mod', 'hotstrings', 'a.toml')
+			),
 			fromParam('', 'zz_probe_hs', 'data', 'a.toml'),
 			'joins onto a base derived from a defaulted parameter follow its folder'
 		);
 		// A Python path joined with the / operator, read from the tree it passes.
 		assert.equal(
 			rewrite(
-				'tools/test/z.py',
+				repoPaths.expand('{tools.test}/z.py'),
 				'S = ROOT / "static" / "ergopti_plus" / "common" / "zz_probe_mod" / "hotstrings" / "a.toml"'
 			),
 			'S = ROOT / "static" / "ergopti_plus" / "common" / "zz_probe_hs" / "data" / "a.toml"'
@@ -458,7 +482,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/build/z.cjs',
+				repoPaths.expand('{tools.build}/z.cjs'),
 				"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src', 'common', 'zz_probe_mod', 'hotstrings', 'a.toml');"
 			),
 			"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src', 'common', 'zz_probe_hs', 'data', 'a.toml');",
@@ -466,7 +490,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/build/z.py',
+				repoPaths.expand('{tools.build}/z.py'),
 				'S = (\n    ROOT\n    / "static"\n    / "ergopti_plus"\n    / "common"\n    / "zz_probe_mod"\n    / "hotstrings"\n    / "a.toml"\n)'
 			),
 			'S = (\n    ROOT\n    / "static" / "ergopti_plus" / "common" / "zz_probe_hs" / "data" / "a.toml"\n)',
@@ -476,14 +500,14 @@ function run() {
 		// and a bare relative path a driver hands to its shared resolver.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				'assert.match(ahk, /\\\\zz_probe_mod\\\\hotstrings\\\\a\\.toml"/);'
 			),
 			'assert.match(ahk, /\\\\zz_probe_hs\\\\data\\\\a\\.toml"/);'
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				'assert.match(lua, /shared\\("zz_probe_mod\\/hotstrings\\/a\\.toml"\\)/);'
 			),
 			'assert.match(lua, /shared\\("zz_probe_hs\\/data\\/a\\.toml"\\)/);'
@@ -491,7 +515,7 @@ function run() {
 		// A join is respelled where it is, not wherever its pieces recur.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const d = path.join(SHARED, 'zz_probe_lua');\nconst ext = lua ? 'zz_probe_lua' : 'ahk';"
 			),
 			"const d = path.join(SHARED, 'zz_probe_text');\nconst ext = lua ? 'zz_probe_lua' : 'ahk';"
@@ -499,7 +523,7 @@ function run() {
 		// An inline list joined onto a shared-named base.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"for (const rel of ['zz_probe_mod/hotstrings/a.toml']) {\n\tfs.writeFileSync(resolve(sharedDir, rel), t);\n}"
 			),
 			"for (const rel of ['zz_probe_hs/data/a.toml']) {\n\tfs.writeFileSync(resolve(sharedDir, rel), t);\n}"
@@ -507,14 +531,14 @@ function run() {
 		// A template's leading folder, and the folder of a shared() constant.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const root = path.resolve(__dirname, '../../apps/ergoptia/src/common/zz_probe_mod');\nread(path.join(root, `hotstrings/${name}.toml`));"
 			),
 			"const root = path.resolve(__dirname, '../../apps/ergoptia/src/common');\nread(path.join(root, `zz_probe_hs/data/${name}.toml`));"
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const F = shared('zz_unmoved', 'x');\nconst L = path.join(path.dirname(F), '..', 'zz_probe_mod', 'hotstrings', 'a.toml');"
 			),
 			"const F = shared('zz_unmoved', 'x');\nconst L = path.join(path.dirname(F), '..', 'zz_probe_hs', 'data', 'a.toml');"
@@ -522,7 +546,7 @@ function run() {
 		// A derived base that would itself move has no respelling: a refusal.
 		assert.ok(
 			Plan.scanFile(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const F = shared('zz_probe_mod', 'x');\nconst L = path.join(path.dirname(F), 'hotstrings', 'a.toml');",
 				Plan.referenceContext(MAP)
 			).some((r) => Plan.REFUSED_KINDS.has(r.kind))
@@ -530,19 +554,22 @@ function run() {
 		// A tool's bare path of a file only common holds.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				"const SPEC_ONLY = { 'zz_probe_mod/hotstrings/a.toml': 'read by humans' };"
 			),
 			"const SPEC_ONLY = { 'zz_probe_hs/data/a.toml': 'read by humans' };"
 		);
 		assert.equal(
-			rewrite('tools/z.py', 'p = shared("zz_probe_mod", "hotstrings", "a.toml")'),
+			rewrite(
+				repoPaths.expand('{tools}/z.py'),
+				'p = shared("zz_probe_mod", "hotstrings", "a.toml")'
+			),
 			'p = shared("zz_probe_hs", "data", "a.toml")',
 			"a Python call of the tools' shared() resolver"
 		);
 		assert.equal(
 			rewrite(
-				'tools/build/z.json',
+				repoPaths.expand('{tools.build}/z.json'),
 				'{ "patterns": ["ergopti_plus/common/zz_probe_lua/codec/x_*.lua"] }'
 			),
 			'{ "patterns": ["ergopti_plus/common/zz_probe_text/codec/x_*.lua"] }',
@@ -551,7 +578,7 @@ function run() {
 		// A driver-named base keeps its own folder of a shared folder's name.
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				'const a = `${SHARED_REL}/zz_probe_mod/hotstrings`;\nconst b = `${DRIVER_REL}/zz_probe_mod/hotstrings/b.lua`;'
 			),
 			'const a = `${SHARED_REL}/zz_probe_hs/data`;\nconst b = `${DRIVER_REL}/zz_probe_mod/hotstrings/b.lua`;'
@@ -567,7 +594,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/test/z.cjs',
+				repoPaths.expand('{tools.test}/z.cjs'),
 				'const SKIP = /common\\/zz_probe_mod\\/hotstrings\\/a\\.(toml|json)$/;'
 			),
 			'const SKIP = /common\\/zz_probe_hs\\/data\\/a\\.(toml|json)$/;',
@@ -596,7 +623,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/codegen/x.cjs',
+				repoPaths.expand('{tools.codegen}/x.cjs'),
 				"const SOURCES = ['zz_probe_mod/hotstrings/a.toml'];\nconst h = SOURCES.map((s) => `// Source: ${sharedRel(s)}`);"
 			),
 			"const SOURCES = ['zz_probe_hs/data/a.toml'];\nconst h = SOURCES.map((s) => `// Source: ${sharedRel(s)}`);",
@@ -604,14 +631,17 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/codegen/x.cjs',
+				repoPaths.expand('{tools.codegen}/x.cjs'),
 				"const TABLES = [['a', 'zz_probe_mod/hotstrings/a.toml']];\nfor (const [name, file] of TABLES) read(shared(file));"
 			),
 			"const TABLES = [['a', 'zz_probe_hs/data/a.toml']];\nfor (const [name, file] of TABLES) read(shared(file));",
 			'the same through a for…of loop'
 		);
 		assert.equal(
-			rewrite('tools/x.cjs', "const T = read('zz_probe_mod/hotstrings/a.toml', SHARED);"),
+			rewrite(
+				repoPaths.expand('{tools}/x.cjs'),
+				"const T = read('zz_probe_mod/hotstrings/a.toml', SHARED);"
+			),
 			"const T = read('zz_probe_hs/data/a.toml', SHARED);",
 			'a reader that takes the shared base after the path'
 		);
@@ -639,7 +669,7 @@ function run() {
 			].join('\n');
 		assert.equal(
 			rewrite(
-				'tools/test/x.cjs',
+				repoPaths.expand('{tools.test}/x.cjs'),
 				constants(
 					"'apps', 'ergoptia', 'src', 'common', 'zz_probe_mod'",
 					"const T = fs.readFileSync(path.join(MOD, 'hotstrings', 'a.toml'));"
@@ -653,7 +683,7 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				"const T = path.join(SHARED, 'zz_probe_mod', 'hotstrings', 'a.toml');"
 			),
 			"const T = path.join(SHARED, 'zz_probe_hs', 'data', 'a.toml');",
@@ -661,14 +691,17 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/x.cjs',
+				repoPaths.expand('{tools}/x.cjs'),
 				"base = 'file:///A.app/Contents/Resources/common/zz_probe_mod/hotstrings/';"
 			),
 			"base = 'file:///A.app/Contents/Resources/common/zz_probe_hs/data/';",
 			'a bundle path embeds the tree'
 		);
 		assert.equal(
-			rewrite('tools/x.cjs', 'const T = `${SP}/common/zz_probe_mod/hotstrings/a.toml`;'),
+			rewrite(
+				repoPaths.expand('{tools}/x.cjs'),
+				'const T = `${SP}/common/zz_probe_mod/hotstrings/a.toml`;'
+			),
 			'const T = `${SP}/common/zz_probe_hs/data/a.toml`;',
 			'a tree path joined onto the drivers root'
 		);
@@ -687,10 +720,10 @@ function run() {
 		);
 		assert.equal(
 			rewrite(
-				'tools/t.lua',
-				'loadfile(repo .. "/apps/ergoptia/src/common/zz_probe_lua/codec/x.lua")'
+				repoPaths.expand('{tools}/t.lua'),
+				repoPaths.expand('loadfile(repo .. "/{ergoptia.shared}/zz_probe_lua/codec/x.lua")')
 			),
-			'loadfile(repo .. "/apps/ergoptia/src/common/zz_probe_text/codec/x.lua")'
+			repoPaths.expand('loadfile(repo .. "/{ergoptia.shared}/zz_probe_text/codec/x.lua")')
 		);
 		assert.equal(
 			rewrite(`${P}common/tests/corpus/redaction.json`, '{"in": "<config>/zz_probe_hot"}'),
@@ -757,23 +790,27 @@ function run() {
 		kind,
 		old,
 		new: next,
-		file: 'tools/x.cjs',
+		file: repoPaths.expand('{tools}/x.cjs'),
 		resolution: { form: 'repo', lead: '', newRepo: next }
 	});
 	assert.equal(
 		Apply.rewriteText(
-			"a = 'apps/ergoptia/src/common/data/x.json'; b = 'apps/ergoptia/src/common/core'",
+			repoPaths.expand("a = '{ergoptia.shared}/data/x.json'; b = '{ergoptia.shared}/core'"),
 			[
 				repoRow(
-					'apps/ergoptia/src/common/data/x.json',
-					'apps/ergoptia/src/common/core/network/data/x.json'
+					repoPaths.expand('{ergoptia.shared}/data/x.json'),
+					repoPaths.expand('{ergoptia.shared}/core/network/data/x.json')
 				),
-				repoRow('apps/ergoptia/src/common/core', 'apps/ergoptia/src/common', 'dir-successor')
+				repoRow(
+					repoPaths.expand('{ergoptia.shared}/core'),
+					repoPaths.expand('{ergoptia.shared}'),
+					'dir-successor'
+				)
 			],
 			new Map(),
-			'tools/x.cjs'
+			repoPaths.expand('{tools}/x.cjs')
 		),
-		"a = 'apps/ergoptia/src/common/core/network/data/x.json'; b = 'apps/ergoptia/src/common'"
+		repoPaths.expand("a = '{ergoptia.shared}/core/network/data/x.json'; b = '{ergoptia.shared}'")
 	);
 	// driver_root() .. "/../common/x" in a common file climbs from a driver root.
 	assert.equal(
@@ -828,7 +865,7 @@ function run() {
 	// A join that climbs out of the repository has no folder to follow; the
 	// search for one stopped at '.' forever and hung the first S01 apply.
 	Plan.scanFile(
-		'tools/test/z.cjs',
+		repoPaths.expand('{tools.test}/z.cjs'),
 		"const ROOT = path.resolve(__dirname, '..', '..');\nconst X = path.join(ROOT, '..', 'zz_nowhere', 'y.txt');\n",
 		Plan.referenceContext(MAP)
 	);
@@ -837,7 +874,11 @@ function run() {
 	// minutes on a 400 KB table, retrying the token at every position).
 	const context = Plan.referenceContext(MAP);
 	const scan = (repeats) => () =>
-		Plan.scanFile('tools/z.cjs', `const t = '${'a-b_c%d'.repeat(repeats)}';`, context);
+		Plan.scanFile(
+			repoPaths.expand('{tools}/z.cjs'),
+			`const t = '${'a-b_c%d'.repeat(repeats)}';`,
+			context
+		);
 	// Eight times the characters: 8 when linear, 64 when each position rescans.
 	const growth = costRatio(scan(30000), scan(3750), 5);
 	assert.ok(growth < 30, `the scan stays linear, 8 times the characters cost ${growth}`);
@@ -845,7 +886,7 @@ function run() {
 	// empties its folder rewrites it instead of refusing.
 	const full = Plan.moveMap().map;
 	const fullCtx = Plan.referenceContext(full);
-	const repo = path.resolve(__dirname, '..', '..');
+	const repo = repoPaths.REPO_ROOT;
 	for (const e of Edits.FOLDER_EDITS) {
 		// Once applied (the proof branch), the folder is gone and so is the
 		// text, or the file itself moved with it.
@@ -862,7 +903,7 @@ function run() {
 	}
 	// The resolver walk test prefixes the llm wrapper's argument and expects
 	// the prefixed request: both edits of its folder land, or the walk fails.
-	const resolverTest = 'tools/test/test-shared-root-resolvers.cjs';
+	const resolverTest = repoPaths.expand('{tools.test}/test-shared-root-resolvers.cjs');
 	if (fs.existsSync(path.join(repo, resolverTest))) {
 		const before = readSpelled(path.join(repo, resolverTest));
 		const after = Apply.rewriteText(
@@ -890,14 +931,14 @@ function run() {
 		return Apply.rewriteText(before, Plan.scanFile(file, before, fullCtx), new Map(), file);
 	};
 	if (fs.existsSync(path.join(repo, P, 'common/core/config_schema'))) {
-		const selector = rewritten('tools/test/verify-change.cjs');
-		const trees = rewritten('tools/test/test-shared-lua-gate-coverage.cjs')
+		const selector = rewritten(repoPaths.expand('{tools.test}/verify-change.cjs'));
+		const trees = rewritten(repoPaths.expand('{tools.test}/test-shared-lua-gate-coverage.cjs'))
 			.match(/for \(const tree of \[([^\]]*)\]\)/)[1]
 			.match(/'[^']*'/g)
 			.map((t) => t.slice(1, -1));
 		for (const tree of trees)
 			assert.ok(
-				selector.includes(`f.startsWith('apps/ergoptia/src/common/${tree}/')`),
+				selector.includes(`f.startsWith('${repoPaths.expand('{ergoptia.shared}')}/${tree}/')`),
 				`verify-change holds common/${tree} binding on every driver`
 			);
 	}
@@ -916,7 +957,7 @@ function run() {
 	// the path stayed; read against the shared Lua root, it lost its climb.
 	const climbed = 'common/lua/keystats/aggregator_helpers.lua';
 	if (fs.existsSync(path.join(repo, P, climbed)) && full.get(climbed) !== climbed) {
-		const ahk = 'apps/ergoptia/src/windows/tests/unit/z.ahk';
+		const ahk = repoPaths.expand('{ergoptia.windows}/tests/unit/z.ahk');
 		const line =
 			'\tPath := A_ScriptDir . "\\..\\..\\common\\lua\\keystats\\aggregator_helpers.lua"\n';
 		const out = Apply.rewriteText(line, Plan.scanFile(ahk, line, fullCtx), moved, ahk);
@@ -941,9 +982,13 @@ function run() {
 	assert.equal(
 		Apply.rewriteText(
 			gainText,
-			Plan.scanFile('tools/test/z.cjs', gainText, Plan.referenceContext(gainMap)),
+			Plan.scanFile(
+				repoPaths.expand('{tools.test}/z.cjs'),
+				gainText,
+				Plan.referenceContext(gainMap)
+			),
 			new Map(),
-			'tools/test/z.cjs'
+			repoPaths.expand('{tools.test}/z.cjs')
 		),
 		"const T = ['adapters', 'infra', 'platform', 'core'];\n" +
 			'const G = /^unit\\/(adapters|infra|core)\\//;\n' +
@@ -955,7 +1000,7 @@ function run() {
 	// file. Left as it was, the control CLI read a spec S01 had moved.
 	const control = 'common/modules/control/driver_control.json';
 	if (fs.existsSync(path.join(repo, P, control)) && full.get(control) !== control) {
-		const ps1 = 'tools/control/z.ps1';
+		const ps1 = repoPaths.expand('{tools}/control/z.ps1');
 		const script =
 			"$shared = Join-Path $PSScriptRoot '..\\..\\apps\\ergoptia\\src\\common'\n" +
 			"$spec = Join-Path $shared 'modules\\control\\driver_control.json'\n";
@@ -971,7 +1016,7 @@ function run() {
 	// as it was, the boot-order check found no policy include after S01.
 	const policy = 'common/modules/features/layout_rows_policy.ahk';
 	if (fs.existsSync(path.join(repo, P, policy)) && full.get(policy) !== policy) {
-		const ahk = 'apps/ergoptia/src/windows/tests/meta/z.ahk';
+		const ahk = repoPaths.expand('{ergoptia.windows}/tests/meta/z.ahk');
 		const line =
 			'P := RegExMatch(E, "im)^#Include\\s+\\.\\./common/modules/features/layout_rows_policy\\.ahk\\s*$")\n';
 		const out = Apply.rewriteText(line, Plan.scanFile(ahk, line, fullCtx), moved, ahk);
@@ -984,7 +1029,7 @@ function run() {
 	// field report collector read identifiers S01 had moved.
 	const ids = 'common/data/identifiers.json';
 	if (fs.existsSync(path.join(repo, P, ids)) && full.get(ids) !== ids) {
-		const ps1 = 'tools/dev/z.ps1';
+		const ps1 = repoPaths.expand('{tools}/dev/z.ps1');
 		const script =
 			"$SharedRoot = [IO.Path]::Combine($RepoRoot, 'apps', 'ergoptia', 'src', 'common')\n" +
 			"$I = [IO.Path]::Combine($SharedRoot, 'data', 'identifiers.json')\n";
@@ -1000,14 +1045,15 @@ function run() {
 			'a PowerShell Combine path follows its file'
 		);
 	}
-	// MAC + 'tests/support/x.swift' with const MAC = 'apps/ergoptia/src/macos/':
+	// MAC + 'tests/support/x.swift' with const MAC = '{ergoptia.macos}/':
 	// a path concatenated onto a constant the file defines follows its file.
 	// Left as it was, the native HTTP clock evidence listed a moved fixture.
 	const concat = 'macos/tests/support/native_http_fixture_main.swift';
 	if (fs.existsSync(path.join(repo, P, concat)) && full.get(concat) !== concat) {
-		const js = 'tools/ci/z.cjs';
-		const src =
-			"const MAC = 'apps/ergoptia/src/macos/';\nconst F = MAC + 'tests/support/native_http_fixture_main.swift';\n";
+		const js = repoPaths.expand('{tools.ci}/z.cjs');
+		const src = repoPaths.expand(
+			"const MAC = '{ergoptia.macos}/';\nconst F = MAC + 'tests/support/native_http_fixture_main.swift';\n"
+		);
 		const out = Apply.rewriteText(src, Plan.scanFile(js, src, fullCtx), moved, js);
 		assert.ok(
 			out.includes(`MAC + '${full.get(concat).slice('macos/'.length)}'`),
@@ -1019,9 +1065,9 @@ function run() {
 	// refusal (S01 refused the Linux native artifacts list).
 	const relay = 'common/go/native_http/cmd/ergopti-proxy-relay/main.go';
 	if (fs.existsSync(path.join(repo, P, relay)) && full.get(relay) !== relay) {
-		const js = 'tools/test/z.cjs';
+		const js = repoPaths.expand('{tools.test}/z.cjs');
 		const src =
-			"const RELAY_SOURCE = 'apps/ergoptia/src/common/go/native_http/';\n" +
+			repoPaths.expand("const RELAY_SOURCE = '{ergoptia.shared}/go/native_http/';\n") +
 			"const F = RELAY_SOURCE + 'cmd/ergopti-proxy-relay/main.go';\n";
 		const rows = Plan.scanFile(js, src, fullCtx);
 		assert.ok(!rows.some((r) => r.kind === 'dir-split'), 'a moving constant is no refusal');
@@ -1030,8 +1076,10 @@ function run() {
 	}
 	// Third-party code keeps its own paths; our scripts in a vendor folder move.
 	assert.ok(Plan.neverRewritten(repoPaths.rel('lab.ui', 'vendor/fengari-web.js')));
-	assert.ok(Plan.neverRewritten('apps/ergoptia/src/windows/vendor/WebView2.ahk'));
-	assert.ok(!Plan.neverRewritten('apps/ergoptia/src/windows/vendor/ergopti_uninstall.ps1'));
+	assert.ok(Plan.neverRewritten(repoPaths.expand('{ergoptia.windows}/vendor/WebView2.ahk')));
+	assert.ok(
+		!Plan.neverRewritten(repoPaths.expand('{ergoptia.windows}/vendor/ergopti_uninstall.ps1'))
+	);
 	console.log('[OK] every path form the structure plan rewrites follows the moved file.');
 }
 

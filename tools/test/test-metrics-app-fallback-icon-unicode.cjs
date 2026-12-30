@@ -2,9 +2,9 @@
 
 /** Renders the actual app selector with native-icon fallback names. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const list = { innerHTML: '' };
 const search = { value: '' };
@@ -26,13 +26,7 @@ const context = vm.createContext({
 		),
 	_t: (key) => key
 });
-vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/metrics_typing/modal.js'),
-		'utf8'
-	),
-	context
-);
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'metrics_typing/modal.js'), 'utf8'), context);
 context.render_app_list();
 assert.ok(
 	list.innerHTML.includes('>😀</span>'),
@@ -56,13 +50,7 @@ const legacy = vm.createContext({
 	escape_html: context.escape_html,
 	_t: (key) => key
 });
-vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/metrics_typing/modal.js'),
-		'utf8'
-	),
-	legacy
-);
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'metrics_typing/modal.js'), 'utf8'), legacy);
 legacy.render_app_list();
 assert.ok(
 	fallbackList.innerHTML.includes('>😀</span>'),

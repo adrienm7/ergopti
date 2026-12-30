@@ -13,22 +13,10 @@
 
 'use strict';
 
-const path = require('node:path');
+const { abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MODULE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'core',
-	'network',
-	'native',
-	'go',
-	'route_plan'
-);
+const MODULE = repoAbs('ergoptia.shared', 'core', 'network', 'native', 'go', 'route_plan');
 
 // Every test the twin must answer; a renamed or skipped one fails the gate.
 const REQUIRED_TESTS = [

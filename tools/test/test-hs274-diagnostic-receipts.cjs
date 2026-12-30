@@ -3,6 +3,7 @@
 /** Replays the real aggregate runner over owned executable child fixtures. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
@@ -29,8 +30,8 @@ function executable(file, source) {
 function run(mode, options = {}) {
 	const directory = fs.mkdtempSync(path.join(temporary, 'fixture-'));
 	fixtures.push(directory);
-	const diagnostics = path.join(directory, 'tools/diagnostics');
-	const tests = path.join(directory, 'tools/test');
+	const diagnostics = path.join(directory, repoPath('{tools}/diagnostics'));
+	const tests = path.join(directory, repoPath('{tools.test}'));
 	fs.mkdirSync(diagnostics, { recursive: true });
 	fs.mkdirSync(tests, { recursive: true });
 	fs.copyFileSync(path.join(__dirname, runner), path.join(tests, runner));

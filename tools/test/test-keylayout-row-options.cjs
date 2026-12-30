@@ -27,6 +27,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -34,20 +35,10 @@ const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { shared } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const CONVERT = path.join(__dirname, 'fixtures', 'keylayout-xkb-convert.lua');
 const APPLY = path.join(__dirname, 'fixtures', 'keylayout-rows-apply.lua');
-const DATA = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'generator',
-	'src',
-	'linux',
-	'xkb_generation',
-	'data'
-);
-const REGISTRY = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const DATA = repoAbs('ergopti.linux.xkb_generation', 'data');
+const REGISTRY = repoAbs('layouts.registry');
 const TABLE_PATH = shared('layouts', 'data', 'mac_keycodes.json');
 const CASES = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'layouts', 'row_options_vectors.json'), 'utf8')

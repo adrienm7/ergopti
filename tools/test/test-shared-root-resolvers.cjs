@@ -41,6 +41,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const assert = require('node:assert/strict');
@@ -49,8 +50,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const SHARED = appPath('common');
 
 // Floors. A guard that inspects nothing passes for free, so each phase declares

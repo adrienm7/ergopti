@@ -10,13 +10,13 @@
  * 43611195865 missed. The check reads the bound from the AHK source.
  */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 
-const SOURCE = path.join(
-	__dirname,
-	'../../apps/ergoptia/src/windows/tests/unit/settings/engine/transition/test_temporal_custody.ahk'
+const SOURCE = repoAbs(
+	'ergoptia.windows',
+	'tests/unit/settings/engine/transition/test_temporal_custody.ahk'
 );
 // « acquired-read timer observed on attempt N », runs 43595483595 to 43611736406 (2026-11-14).
 const OBSERVED_ATTEMPTS = Object.freeze([

@@ -16,8 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const UI_ROOT = path.join(ROOT, repoPaths.rel('lab.ui'));
+const ROOT = repoPaths.REPO_ROOT;
+const UI_ROOT = repoPaths.abs('lab.ui');
 const VENDOR_ROOT = path.join(UI_ROOT, 'vendor');
 const MANIFEST = JSON.parse(
 	fs.readFileSync(path.join(VENDOR_ROOT, 'vendor-manifest.json'), 'utf8')
@@ -61,23 +61,12 @@ for (const file of htmlFiles) {
 }
 
 const host = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'core', 'ui', 'ui', 'webkit_host.lua'),
+	repoPaths.abs('ergoptia.linux', 'core', 'ui', 'ui', 'webkit_host.lua'),
 	'utf8'
 );
 // The document policy is shared with macOS; Linux must publish it, not its own.
 const documentCsp = fs.readFileSync(
-	path.join(
-		ROOT,
-		'apps',
-		'ergoptia',
-		'src',
-		'common',
-		'core',
-		'ui',
-		'engine',
-		'webview',
-		'document_csp.lua'
-	),
+	repoPaths.abs('ergoptia.shared', 'core', 'ui', 'engine', 'webview', 'document_csp.lua'),
 	'utf8'
 );
 for (const required of [
@@ -101,7 +90,7 @@ if (/https:\/\/api\.github\.com/.test(host) || /connect-src[^;]*https?:/.test(do
 }
 
 const manager = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux', 'core', 'ui', 'ui', 'webview_manager.lua'),
+	repoPaths.abs('ergoptia.linux', 'core', 'ui', 'ui', 'webview_manager.lua'),
 	'utf8'
 );
 // A native retirement must unregister its exact bridge. Count complete method

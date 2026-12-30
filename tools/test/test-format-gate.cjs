@@ -6,13 +6,13 @@
  * DESCRIPTION:
  * Pins how the repository keeps one format per language: Prettier for
  * JavaScript, Svelte, CSS, HTML, JSON, Markdown and YAML, Ruff for Python,
- * both through tools/lint/format.cjs.
+ * both through {tools.lint}/format.cjs.
  *
  * FEATURES & RATIONALE:
  * 1. Enforced twice: the pre-commit hook formats the staged files, and CI
  *    checks the whole tree with the Ruff release format.cjs pins, so a commit
  *    made without the hook still cannot land unformatted.
- * 2. Generated output stays out: every output tools/build/generators.cjs
+ * 2. Generated output stays out: every output {tools.build}/generators.cjs
  *    declares with a Prettier extension is ignored, or reformatting it would
  *    break the generator drift gate.
  * 3. Stable output: formatting the staged files of a scratch repository twice
@@ -21,6 +21,8 @@
  */
 
 'use strict';
+
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -34,11 +36,10 @@ const { spawnSync } = require('child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 
-const Format = require(path.join(ROOT, 'tools', 'lint', 'format.cjs'));
-const { allOutputs } = require(path.join(ROOT, 'tools', 'build', 'generators.cjs'));
+const Format = require(repoAbs('tools.lint', 'format.cjs'));
+const { allOutputs } = require(repoAbs('tools.build', 'generators.cjs'));
 
 let failures = 0;
 function check(name, fn) {
@@ -55,9 +56,9 @@ console.log('Formatting gate');
 
 check('the pre-commit hook formats the staged files before the convention lint', () => {
 	const hook = read('.husky/pre-commit');
-	const format = hook.indexOf('node tools/lint/format.cjs --staged');
+	const format = hook.indexOf(repoPath('node {tools.lint}/format.cjs --staged'));
 	assert.ok(format >= 0, 'the hook does not run format.cjs --staged');
-	assert.ok(format < hook.indexOf('node tools/lint/lint-conventions.js'));
+	assert.ok(format < hook.indexOf(repoPath('node {tools.lint}/lint-conventions.js')));
 });
 
 check('the module loads where Prettier cannot be resolved', () => {
@@ -65,9 +66,9 @@ check('the module loads where Prettier cannot be resolved', () => {
 	// from fixture copies of tools/ that have no node_modules.
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-format-load-'));
 	try {
-		const copy = path.join(fixture, 'tools', 'lint', 'format.cjs');
+		const copy = path.join(fixture, repoPath('{tools.lint}'), 'format.cjs');
 		fs.mkdirSync(path.dirname(copy), { recursive: true });
-		fs.copyFileSync(path.join(ROOT, 'tools', 'lint', 'format.cjs'), copy);
+		fs.copyFileSync(repoAbs('tools.lint', 'format.cjs'), copy);
 		plantPaths(fixture);
 		const env = { ...process.env };
 		delete env.NODE_PATH;
@@ -89,24 +90,29 @@ function checkCiFormatting(body) {
 	assert.strictEqual(pipeline.stepField(step, 'if'), null);
 	assert.strictEqual(pipeline.stepField(step, 'continue-on-error'), null);
 	assert.deepStrictEqual(pipeline.runOf(step), [
-		'python3 -m pip install --disable-pip-version-check "ruff==$(node tools/lint/format.cjs --ruff-version)"',
-		'node tools/lint/format.cjs --check'
+		repoPath(
+			'python3 -m pip install --disable-pip-version-check "ruff==$(node {tools.lint}/format.cjs --ruff-version)"'
+		),
+		repoPath('node {tools.lint}/format.cjs --check')
 	]);
 }
 
 check('CI installs the pinned Ruff and checks the whole tree', () => {
 	const owner = pipeline.locate('prepare-common');
-	assert.strictEqual(owner.file, '.github/workflows/ci.yml');
+	assert.strictEqual(owner.file, repoPath('{github.workflows}/ci.yml'));
 	for (const id of ['core', 'windows', 'macos', 'linux'])
 		assert.deepStrictEqual(pipeline.needsOf(pipeline.job(id)), laneNeeds(id));
 	assert.strictEqual(
 		pipeline.field(pipeline.job('core'), 'uses'),
-		'./.github/workflows/ci-common.yml'
+		repoPath('./{github.workflows}/ci-common.yml')
 	);
 	checkCiFormatting(owner.body);
 	for (const [from, to] of [
-		['node tools/lint/format.cjs --check', 'node tools/lint/format.cjs --write'],
-		['ruff==$(node tools/lint/format.cjs --ruff-version)', 'ruff==0.0.0'],
+		[
+			repoPath('node {tools.lint}/format.cjs --check'),
+			repoPath('node {tools.lint}/format.cjs --write')
+		],
+		[repoPath('ruff==$(node {tools.lint}/format.cjs --ruff-version)'), 'ruff==0.0.0'],
 		['name: Check formatting', 'name: Omitted formatting'],
 		['name: Check formatting', 'name: Check formatting\n        if: false'],
 		['name: Check formatting', 'name: Check formatting\n        continue-on-error: true']
@@ -120,8 +126,8 @@ check('CI installs the pinned Ruff and checks the whole tree', () => {
 
 check('npm scripts go through format.cjs', () => {
 	const scripts = JSON.parse(read('package.json')).scripts;
-	assert.strictEqual(scripts.format, 'node ./tools/lint/format.cjs --write');
-	assert.strictEqual(scripts['format:check'], 'node ./tools/lint/format.cjs --check');
+	assert.strictEqual(scripts.format, repoPath('node ./{tools.lint}/format.cjs --write'));
+	assert.strictEqual(scripts['format:check'], repoPath('node ./{tools.lint}/format.cjs --check'));
 });
 
 check('Ruff is configured at the Prettier width', () => {
@@ -197,16 +203,16 @@ check('--staged formats staged files once, re-stages them, and refuses partial s
 			fs.copyFileSync(path.join(ROOT, file), path.join(repo, file));
 		}
 		fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(repo, 'node_modules'), 'junction');
-		fs.mkdirSync(path.join(repo, 'tools', 'lint'), { recursive: true });
+		fs.mkdirSync(path.join(repo, repoPath('{tools.lint}')), { recursive: true });
 		plantPaths(repo);
 		fs.copyFileSync(
-			path.join(ROOT, 'tools', 'lint', 'format.cjs'),
-			path.join(repo, 'tools', 'lint', 'format.cjs')
+			repoAbs('tools.lint', 'format.cjs'),
+			path.join(repo, repoPath('{tools.lint}'), 'format.cjs')
 		);
 		fs.writeFileSync(path.join(repo, 'a.js'), 'const  x = {a:1}\n');
 		git('add', 'a.js');
 		const run = () =>
-			spawnSync(process.execPath, ['tools/lint/format.cjs', '--staged'], {
+			spawnSync(process.execPath, [repoPath('{tools.lint}/format.cjs'), '--staged'], {
 				cwd: repo,
 				encoding: 'utf8'
 			});
@@ -247,13 +253,13 @@ check('the parallel whole-tree check covers what Prettier covers for "."', () =>
 			fs.copyFileSync(path.join(ROOT, file), path.join(repo, file));
 		fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(repo, 'node_modules'), 'junction');
 		plantPaths(repo);
-		write('tools/lint/format.cjs', read('tools/lint/format.cjs'));
+		write(repoPath('{tools.lint}/format.cjs'), read(repoPath('{tools.lint}/format.cjs')));
 		write('.gitignore', 'node_modules\n');
 		const clean = 'const x = { a: 1 };\n';
 		// Enough paths for several groups, with one unformatted file at three depths.
 		for (let index = 0; index < 24; index++) write(`pkg${index}/inner/f.js`, clean);
 		write('pkg3/inner/deep/bad.js', 'const  x = {a:1}\n');
-		write('.github/bad.yml', 'a:   1\n');
+		write(repoPath('{github}/bad.yml'), 'a:   1\n');
 		write('top.json', '{"a":1}\n');
 		write('notes.txt', 'not   a Prettier file\n');
 		write('pkg5/_generated/skipped.js', 'const  ignored = {a:1}\n');
@@ -265,14 +271,14 @@ check('the parallel whole-tree check covers what Prettier covers for "."', () =>
 				process.execPath,
 				[
 					'-e',
-					`require('./tools/lint/format.cjs').prettierTree('${mode}').then((status) => process.exit(status))`
+					`require('./${repoPath('{tools.lint}')}/format.cjs').prettierTree('${mode}').then((status) => process.exit(status))`
 				],
 				{ cwd: repo, encoding: 'utf8' }
 			);
 		const checked = tree('--check');
 		assert.strictEqual(checked.status, 1, 'an unformatted file in any group fails the check');
 		const report = checked.stdout + checked.stderr;
-		for (const bad of ['pkg3/inner/deep/bad.js', '.github/bad.yml', 'top.json'])
+		for (const bad of ['pkg3/inner/deep/bad.js', repoPath('{github}/bad.yml'), 'top.json'])
 			assert.ok(report.includes(bad), `${bad} is reported: ${report}`);
 		for (const quiet of ['notes.txt', 'skipped.js', 'f.js'])
 			assert.ok(!report.includes(quiet), `${quiet} is not reported`);

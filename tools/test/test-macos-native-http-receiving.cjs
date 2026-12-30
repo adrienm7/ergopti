@@ -3,9 +3,9 @@
 /** Run the actual owned-pipe receiver and shared routing controls. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
@@ -31,12 +31,11 @@ for (const rejected of [
 	assert.equal(hasPlannedCases(rejected, 2), false);
 }
 
-const root = path.resolve(__dirname, '../..');
 const selection = process.platform === 'win32' ? '--policy-only' : '--protocol-only';
 const expectedCases = process.platform === 'win32' ? 2 : 10;
 const result = spawnSync(
 	pythonExecutable(),
-	['apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py', selection],
+	[repoPath('{ergoptia.macos}/tests/support/core/native_http_receiving_test.py'), selection],
 	{ cwd: root, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(result.error, undefined, 'the receiving interpreter must start');
@@ -49,10 +48,10 @@ assert.doesNotMatch(result.stderr, /skipped=/);
 process.stdout.write(result.stdout);
 process.stdout.write(result.stderr);
 
-const portableOwners = [['tools/test/macos_managed_http_test_deps_test.py', 3]];
+const portableOwners = [[repoPath('{tools.test}/macos_managed_http_test_deps_test.py'), 3]];
 if (process.platform !== 'win32') {
 	portableOwners.push([
-		'apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture_test.py',
+		repoPath('{ergoptia.macos}/tests/support/core/native_http_wire_fixture_test.py'),
 		5
 	]);
 }

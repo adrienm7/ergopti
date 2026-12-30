@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Editor UX Browser Cases
  * DESCRIPTION:
- * The cases of the Studio editor's UX study (packages/analysis/analyzer/docs/layout-analysers/
+ * The cases of the Studio editor's UX study ({analyzer}/docs/layout-analysers/
  * ux-study.md, section 6), driven in Chromium by layout-editor.playwright.cjs
  * on its loopback server. Each case carries the slug of its item so a failure
  * names it. The site's standalone editor opens on a copy of Ergopti from a
@@ -14,6 +14,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -22,17 +23,7 @@ const path = require('node:path');
 const { shared } = require('../../lib/paths.cjs');
 const { openTable, openView } = require('./comparer-frame.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const KEYLAYOUT = path.join(
-	ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
-	'ergopti',
-	'ergopti.keylayout'
-);
+const KEYLAYOUT = repoAbs('layouts.registry', 'ergopti', 'ergopti.keylayout');
 const EN = fillCatalogue(
 	JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 );
@@ -265,7 +256,7 @@ async function exerciseImportFormats(browser, origin) {
 		opened.concat(['.zip']),
 		'Import… accepts what Open… accepts, and backups'
 	);
-	const dir = path.join(ROOT, 'tools', 'test', 'fixtures', 'layout-formats', 'third-party');
+	const dir = repoAbs('tools.test', 'fixtures', 'layout-formats', 'third-party');
 	const tabs = () => page.locator('.le-layout-tab').count();
 	const before = await tabs();
 	await page.setInputFiles('#le-tabs-import-file', [path.join(dir, 'ergol.json')]);

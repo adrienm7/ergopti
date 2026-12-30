@@ -50,13 +50,14 @@
  * test-visible-text-is-localized.cjs records that a scan for accented literals
  * hit 154 places in 37 files, nearly all of them data. A display call is where
  * a literal is a bug, so the gate looks there and nowhere else. The tokenizer
- * and argument splitter are the ones tools/lint/audit-gui-titles.cjs uses for
+ * and argument splitter are the ones {tools.lint}/audit-gui-titles.cjs uses for
  * the window titles, so both audits read a call the same way.
  * ==============================================================================
  */
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
 const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
@@ -66,8 +67,7 @@ const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 const { parse } = require('acorn');
 const { argumentsAt, tokens } = require('../lint/audit-gui-titles.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const BASELINE_PATH = path.join(__dirname, 'no-hardcoded-ui-strings-baseline.json');
 const SKIPPED_DIRECTORIES = new Set(['tests', 'vendor', '_generated', 'node_modules', '.git']);
 
@@ -1075,7 +1075,9 @@ function main() {
 	assert.deepEqual(
 		stale.map((entry) => `${describe(entry)} (${entry.present} < ${entry.count})`),
 		[],
-		'baseline entries that went away: remove them (node tools/test/test-no-hardcoded-ui-strings.cjs --prune-baseline)'
+		repoPath(
+			'baseline entries that went away: remove them (node {tools.test}/test-no-hardcoded-ui-strings.cjs --prune-baseline)'
+		)
 	);
 	const total = baseline.reduce((sum, entry) => sum + entry.count, 0);
 	console.log(

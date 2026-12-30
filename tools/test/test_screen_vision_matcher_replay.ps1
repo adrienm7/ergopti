@@ -3,20 +3,21 @@
 # The Lua and AutoHotkey ports replay the same file in their own suites; this
 # one pins the port the Windows worker actually loads, the compiled
 # vendor/ergopti_screen_vision.dll. It runs in Windows PowerShell 5.1, the
-# worker's own host, after tools/build/build_windows_screen_vision.ps1.
+# worker's own host, after {tools.build}/build_windows_screen_vision.ps1.
 param(
 	[string]$AssemblyPath = '',
 	[string]$CorpusPath = ''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1')
 
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 if ($AssemblyPath -eq '') {
-	$AssemblyPath = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor\ergopti_screen_vision.dll'
+	$AssemblyPath = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.windows' -Child 'vendor/ergopti_screen_vision.dll')
 }
 if ($CorpusPath -eq '') {
-	$CorpusPath = Join-Path $RepoRoot 'apps\ergoptia\src\common\tests\corpus\keep_awake\auto_click_match_vectors.json'
+	$CorpusPath = Join-Path $RepoRoot (Get-RepoRel -Id 'ergoptia.shared' -Child 'tests/corpus/keep_awake/auto_click_match_vectors.json')
 }
 foreach ($Path in @($AssemblyPath, $CorpusPath)) {
 	if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "The replay input is missing: $Path." }

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Runs HTML_CodeSniffer's WCAG2AAA standard in a page or frame the
  * accessibility gates already opened for axe-core, beside it. The maintainer
- * added it to the AAA audit on 2026-11-24 (docs/memory/maintainer-decisions.md,
+ * added it to the AAA audit on 2026-11-24 ({docs.memory}/maintainer-decisions.md,
  * « Agent decisions reviewed on 2026-11-24 »). Its bundle is read from the
  * pinned npm package on disk, never from the network. Only its errors are
  * gated, per code, in a ratchet of their own: its warnings and notices ask a

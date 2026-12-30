@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Pins the committed export step host of the Windows layout editor window
  * (windows/vendor/ergopti_lua_export.exe and its identity JSON, built by
- * tools/build/build_windows_lua_export.ps1) to the sources it claims, or
+ * {tools.build}/build_windows_lua_export.ps1) to the sources it claims, or
  * neither of its files is shipped (lib/lua-host-identity.cjs).
  * ==============================================================================
  */

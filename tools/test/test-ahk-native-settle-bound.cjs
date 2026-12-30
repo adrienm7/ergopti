@@ -11,14 +11,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
+const TESTS = repoAbs('ergoptia.windows', 'tests');
 const BOUND = 'TEST_NATIVE_SETTLE_TIMEOUT_MS';
 
 function read(relative) {

@@ -5,7 +5,7 @@
  * MODULE: Corpus Text Sources Test
  * DESCRIPTION:
  * Pins the Project Gutenberg and Wikisource texts of the corpus original folders and
- * their importer, tools/build/import-corpus-texts.cjs: every register entry
+ * their importer, {tools.build}/import-corpus-texts.cjs: every register entry
  * sourced from a Project Gutenberg ebook page has a pinned source (or is one
  * of the recorded exceptions), each source traces to its register entry and a
  * shipped corpus, the text on disk keeps no Project Gutenberg header, footer or

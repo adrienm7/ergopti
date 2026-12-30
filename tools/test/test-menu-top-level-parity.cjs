@@ -61,13 +61,12 @@
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
-const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const LINUX_BUILDER = appPath('linux', 'menu', 'ui', 'builder', 'builder.lua');
 
@@ -442,7 +441,7 @@ for (const [driver, spec] of Object.entries(DRIVER_ROOTS)) {
 // The « Anti-veille » submenu (keep_awake) of the anti-sleep presets is no
 // top-level row: it followed Metrics from 2026-11-25 and moved into
 // Configuration on 2026-11-26 (maintainer decisions,
-// docs/memory/maintainer-decisions.md).
+// {docs.memory}/maintainer-decisions.md).
 // The drivers that ship the bundled apps (App Cloner, Encryptor).
 const APPS_DRIVERS = ['ahk', 'hs', 'linux'];
 

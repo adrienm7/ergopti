@@ -14,9 +14,9 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 
 
 def load(name, path):
@@ -26,7 +26,9 @@ def load(name, path):
     return value
 
 
-ORIGINAL = load("old_alias_wire_controls", ROOT / "tools/test/macos_native_ollama_api_test.py")
+ORIGINAL = load(
+    "old_alias_wire_controls", ROOT / rel("tools.test", "macos_native_ollama_api_test.py")
+)
 
 
 class AliasWireReceiving(unittest.TestCase):
@@ -35,8 +37,8 @@ class AliasWireReceiving(unittest.TestCase):
         self.addCleanup(self.owner.cleanup)
         self.directory = Path(self.owner.name)
         for relative in (
-            "apps/ergoptia/src/macos/core/network/adapters/native_http.py",
-            "apps/ergoptia/src/macos/core/network/adapters/native_ollama_api.py",
+            rel("ergoptia.macos", "core/network/adapters/native_http.py"),
+            rel("ergoptia.macos", "core/network/adapters/native_ollama_api.py"),
             rel("ai", "adapters/python/managed_source_alias.py"),
         ):
             target = self.directory / relative
@@ -44,7 +46,7 @@ class AliasWireReceiving(unittest.TestCase):
             shutil.copyfile(ROOT / relative, target)
         self.api = load(
             "actual_alias_wire_port",
-            self.directory / "apps/ergoptia/src/macos/core/network/adapters/native_ollama_api.py",
+            self.directory / rel("ergoptia.macos", "core/network/adapters/native_ollama_api.py"),
         )
         self.peer = self.directory / "peer"
         self.peer.write_text("#!" + sys.executable + "\n" + ORIGINAL.PEER, encoding="utf-8")

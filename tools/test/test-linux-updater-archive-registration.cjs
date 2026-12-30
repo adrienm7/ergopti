@@ -2,6 +2,7 @@
 
 /** Independent mandatory archive/source-control registration and receipt refusals. */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -24,12 +25,11 @@ const Pipeline = require('./ci-pipeline.cjs');
 const Planner = require('./verify-change.cjs');
 const Evidence = require('./linux-updater-archive-evidence.cjs');
 const Controls = require('./run-linux-archive-source-controls.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const read = (name) => readSpelled(path.join(ROOT, name));
 const aliases = JSON.parse(read('package.json')).scripts;
 const inventory = loadInventory(ROOT);
-const coverage = JSON.parse(read('.github/linux-ci-coverage.json'));
-const workflow = read('.github/workflows/ci-linux.yml');
+const coverage = JSON.parse(read(repoPath('{github}/linux-ci-coverage.json')));
+const workflow = read(repoPath('{github.workflows}/ci-linux.yml'));
 const ARCHIVE = 'Qualify native updater archive pipeline';
 const SOURCE = 'Qualify archive crypto and bin parent source controls';
 const SUBJECTS = {
@@ -43,28 +43,28 @@ const commands = {
 };
 const sources = {
 	'linux-updater-archive-native': [
-		'tools/test/run-linux-updater-archive-native.cjs',
-		'tools/test/prepare-linux-updater-archive-snapshot.py',
-		'tools/test/run-linux-managed-http-phase.py',
-		'apps/ergoptia/src/linux/tests/hardware/updater/run_archive_pipeline.lua',
-		'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_archive_pipeline.py',
-		'apps/ergoptia/src/linux/updater/engine/manager.lua',
-		'apps/ergoptia/src/linux/updater/engine/installer.lua',
-		'apps/ergoptia/src/linux/updater/engine/archive_transfer.lua',
-		'apps/ergoptia/src/linux/updater/engine/archive_output.lua',
-		'apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua',
-		'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
-		'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-		'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-		'tools/build/build-linux-native-output.sh',
-		'tools/build/build-linux-driver.sh'
+		repoPath('{tools.test}/run-linux-updater-archive-native.cjs'),
+		repoPath('{tools.test}/prepare-linux-updater-archive-snapshot.py'),
+		repoPath('{tools.test}/run-linux-managed-http-phase.py'),
+		repoPath('{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua'),
+		repoPath('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py'),
+		repoPath('{ergoptia.linux}/updater/engine/manager.lua'),
+		repoPath('{ergoptia.linux}/updater/engine/installer.lua'),
+		repoPath('{ergoptia.linux}/updater/engine/archive_transfer.lua'),
+		repoPath('{ergoptia.linux}/updater/engine/archive_output.lua'),
+		repoPath('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+		repoPath('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+		repoPath('{ergoptia.linux}/updater/native/archive_publication.c'),
+		repoPath('{ergoptia.linux}/updater/native/archive_publication.h'),
+		repoPath('{tools.build}/build-linux-native-output.sh'),
+		repoPath('{tools.build}/build-linux-driver.sh')
 	],
 	'linux-archive-source-controls': [
-		'tools/test/fixtures/linux-explicit-crypto-staging.py',
-		'tools/test/fixtures/linux-native-bin-parents.py',
-		'tools/build/stage-linux-network-runtime.py',
-		'apps/ergoptia/src/linux/install.sh',
-		'tools/test/run-linux-archive-source-controls.cjs'
+		repoPath('{tools.test}/fixtures/linux-explicit-crypto-staging.py'),
+		repoPath('{tools.test}/fixtures/linux-native-bin-parents.py'),
+		repoPath('{tools.build}/stage-linux-network-runtime.py'),
+		repoPath('{ergoptia.linux}/install.sh'),
+		repoPath('{tools.test}/run-linux-archive-source-controls.cjs')
 	]
 };
 let passed = 0;
@@ -79,24 +79,24 @@ function validateRegistration(scripts, suite, planner, catalogue) {
 		['test:linux-updater-archive-registration', 'test-linux-updater-archive-registration.cjs'],
 		['test:linux:archive-source-controls', 'run-linux-archive-source-controls.cjs']
 	])
-		assert.equal(scripts[alias], 'node ./tools/test/' + file);
+		assert.equal(scripts[alias], repoPath('node ./{tools.test}/') + file);
 	for (const file of [
 		'test-linux-updater-archive-receipt.cjs',
 		'test-linux-updater-archive-registration.cjs'
 	])
-		assert.ok(ownsCheck(suite, 'tools/test/' + file));
+		assert.ok(ownsCheck(suite, repoPath('{tools.test}/') + file));
 	for (const file of [
 		'run-linux-updater-archive-native.cjs',
 		'run-linux-archive-source-controls.cjs'
 	])
-		assert.ok(!suite.checks.some((check) => check.args.includes('tools/test/' + file)));
+		assert.ok(!suite.checks.some((check) => check.args.includes(repoPath('{tools.test}/') + file)));
 	for (const [gate, alias] of Object.entries(commands)) {
 		assert.equal(planner.GATE_COMMANDS[gate]?.npm, alias);
 		assert.equal(planner.GATE_COMMANDS[gate]?.platform, 'linux');
 		for (const source of [
 			...sources[gate],
-			'.github/workflows/ci-linux.yml',
-			'.github/linux-ci-coverage.json'
+			repoPath('{github.workflows}/ci-linux.yml'),
+			repoPath('{github}/linux-ci-coverage.json')
 		])
 			assert.ok(planner.selectGates([source]).has(gate), source);
 	}
@@ -108,7 +108,7 @@ function validateRegistration(scripts, suite, planner, catalogue) {
 	assert.equal(catalogue.jobs['e2e-linux'].subjects['managed-http-public'], 30);
 }
 function validateWorkflow(text) {
-	const jobs = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').filter(
+	const jobs = Pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-linux.yml')).filter(
 		(job) => job.id === 'e2e-linux'
 	);
 	assert.equal(jobs.length, 1);
@@ -154,9 +154,15 @@ function validateWorkflow(text) {
 		assert.ok(setup.split(/\s+/).includes(dependency), dependency);
 	const record = Pipeline.runOf(Pipeline.step(body, 'Record mandatory E2E evidence')).join('\n');
 	for (const line of [
-		'updater_archive_assertions=$(node tools/test/linux-updater-archive-evidence.cjs archive "$RUNNER_TEMP/linux-updater-archive-native.log")',
-		'archive_crypto_assertions=$(node tools/test/linux-updater-archive-evidence.cjs crypto "$RUNNER_TEMP/linux-archive-source-controls.log")',
-		'archive_bin_parent_assertions=$(node tools/test/linux-updater-archive-evidence.cjs parents "$RUNNER_TEMP/linux-archive-source-controls.log")',
+		repoPath(
+			'updater_archive_assertions=$(node {tools.test}/linux-updater-archive-evidence.cjs archive "$RUNNER_TEMP/linux-updater-archive-native.log")'
+		),
+		repoPath(
+			'archive_crypto_assertions=$(node {tools.test}/linux-updater-archive-evidence.cjs crypto "$RUNNER_TEMP/linux-archive-source-controls.log")'
+		),
+		repoPath(
+			'archive_bin_parent_assertions=$(node {tools.test}/linux-updater-archive-evidence.cjs parents "$RUNNER_TEMP/linux-archive-source-controls.log")'
+		),
 		'--subject "updater-archive-pipeline=$updater_archive_assertions"',
 		'--subject "archive-source-crypto=$archive_crypto_assertions"',
 		'--subject "archive-source-bin-parent=$archive_bin_parent_assertions"'
@@ -187,7 +193,9 @@ for (const file of [
 				{
 					...inventory,
 					checks: inventory.checks.map((check) =>
-						check.args[0] === 'tools/test/' + file ? { ...check, args: ['missing'] } : check
+						check.args[0] === repoPath('{tools.test}/') + file
+							? { ...check, args: ['missing'] }
+							: check
 					)
 				},
 				Planner,
@@ -238,7 +246,7 @@ for (const subject of Object.keys(SUBJECTS))
 	);
 function mutate(needle, replacement) {
 	if (needle === 'export ERGOPTI_MANAGED_NATIVE_EXPECTED_HEAD="$GITHUB_SHA"') {
-		const jobs = Pipeline.jobsOfText(workflow, '.github/workflows/ci-linux.yml').filter(
+		const jobs = Pipeline.jobsOfText(workflow, repoPath('{github.workflows}/ci-linux.yml')).filter(
 			(job) => job.id === 'e2e-linux'
 		);
 		assert.equal(jobs.length, 1, 'The archive mutation needs its actual E2E job');
@@ -376,13 +384,13 @@ function validateFollowup(catalogue, planner, text) {
 	assert.equal(catalogue.jobs['e2e-linux'].subjects['archive-private-snapshot'], 5);
 	assert.equal(catalogue.jobs['e2e-linux'].subjects['connect-terminal-protocol-model'], 9);
 	for (const source of [
-		'tools/test/test-linux-updater-archive-snapshot.py',
-		'tools/test/prepare-linux-updater-archive-snapshot.py',
-		'tools/test/fixtures/linux-connect-terminal-protocol.py',
-		'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
+		repoPath('{tools.test}/test-linux-updater-archive-snapshot.py'),
+		repoPath('{tools.test}/prepare-linux-updater-archive-snapshot.py'),
+		repoPath('{tools.test}/fixtures/linux-connect-terminal-protocol.py'),
+		repoPath('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py')
 	])
 		assert.ok(planner.selectGates([source]).has('linux-archive-source-controls'), source);
-	const jobs = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').filter(
+	const jobs = Pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-linux.yml')).filter(
 		(job) => job.id === 'e2e-linux'
 	);
 	assert.equal(jobs.length, 1);
@@ -390,8 +398,12 @@ function validateFollowup(catalogue, planner, text) {
 		'\n'
 	);
 	for (const line of [
-		'archive_snapshot_assertions=$(node tools/test/linux-updater-archive-evidence.cjs snapshot "$RUNNER_TEMP/linux-archive-source-controls.log")',
-		'connect_protocol_assertions=$(node tools/test/linux-updater-archive-evidence.cjs connect "$RUNNER_TEMP/linux-archive-source-controls.log")',
+		repoPath(
+			'archive_snapshot_assertions=$(node {tools.test}/linux-updater-archive-evidence.cjs snapshot "$RUNNER_TEMP/linux-archive-source-controls.log")'
+		),
+		repoPath(
+			'connect_protocol_assertions=$(node {tools.test}/linux-updater-archive-evidence.cjs connect "$RUNNER_TEMP/linux-archive-source-controls.log")'
+		),
 		'--subject "archive-private-snapshot=$archive_snapshot_assertions"',
 		'--subject "connect-terminal-protocol-model=$connect_protocol_assertions"'
 	])
@@ -489,9 +501,11 @@ function rollbackControl(name, body) {
 	rollbackControls++;
 }
 const rollbackPython = read(
-	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_archive_pipeline.py'
+	repoPath('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py')
 );
-const rollbackLua = read('apps/ergoptia/src/linux/tests/hardware/updater/run_archive_pipeline.lua');
+const rollbackLua = read(
+	repoPath('{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua')
+);
 rollbackControl('exact three unique modes', () =>
 	assert.match(rollbackPython, /MODES = \("happy", "wrong_digest", "smoke_rollback"\)/)
 );

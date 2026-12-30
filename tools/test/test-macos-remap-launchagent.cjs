@@ -32,6 +32,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
@@ -45,14 +46,10 @@ const {
 } = require('./run-macos-swift-launcher.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'launcher');
+const LAUNCHER_ROOT = repoAbs('ergoptia.macos', 'launcher');
 const SOURCE_ROOT = path.join(LAUNCHER_ROOT, 'Sources', 'ErgoptiPlus');
 const TEST_ROOT = path.join(LAUNCHER_ROOT, 'Tests', 'ErgoptiPlusTests');
-const BUILD_SCRIPT = fs.readFileSync(
-	path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'),
-	'utf8'
-);
+const BUILD_SCRIPT = fs.readFileSync(repoAbs('tools.build', 'build_macos_app.sh'), 'utf8');
 const RAW_PACKAGE = fs.readFileSync(path.join(LAUNCHER_ROOT, 'Package.swift'), 'utf8');
 
 /** Reads every matching source file under one fixed tree. */
@@ -179,10 +176,7 @@ check(
 );
 // The label has one source, common/core/text/data/identifiers.json, generated into Swift.
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 );
 const GUARDIAN_LABEL =
 	IDENTIFIERS.service_labels && IDENTIFIERS.service_labels.macos_remap_guardian;
@@ -193,7 +187,9 @@ check(
 );
 check(
 	SWIFT.includes('let kRemapGuardianPlistName = kRemapGuardianLabel + ".plist"') &&
-		fs.existsSync(path.join(ROOT, `apps/ergoptia/src/macos/launcher/${GUARDIAN_LABEL}.plist`)),
+		fs.existsSync(
+			path.join(ROOT, `${repoPath('{ergoptia.macos}')}/launcher/${GUARDIAN_LABEL}.plist`)
+		),
 	'the Swift service registration must name the exact packaged plist'
 );
 const guardianCopy = BUILD_SCRIPT.indexOf('cp "$remap_guardian_plist"');
@@ -229,13 +225,13 @@ check(
 );
 check(
 	selectGates([
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift'
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift')
 	]).has('js'),
 	'a launcher-only change must select the JS structural guardian gate'
 );
 check(
 	selectGates([
-		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift'
+		repoPath('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift')
 	]).has('swift-launcher'),
 	'a launcher-only change must select native Swift compilation/XCTest'
 );
@@ -428,17 +424,7 @@ check(
 	'the GUI launcher must tell the driver that guardian registration is left to it'
 );
 const LEASE_CONTROLLER = fs.readFileSync(
-	path.join(
-		ROOT,
-		'apps',
-		'ergoptia',
-		'src',
-		'macos',
-		'keyboard',
-		'adapters',
-		'karabiner',
-		'lease_controller.lua'
-	),
+	repoAbs('ergoptia.macos', 'keyboard', 'adapters', 'karabiner', 'lease_controller.lua'),
 	'utf8'
 );
 check(
@@ -741,7 +727,7 @@ check(
 
 const artifactVerification = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/hs274_helper_environment_test.py'],
+	[repoPath('{tools}/diagnostics/hs274_helper_environment_test.py')],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
@@ -751,7 +737,7 @@ check(
 
 const registrationJudge = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/macos_helper_registration_test.py'],
+	[repoPath('{tools}/diagnostics/macos_helper_registration_test.py')],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(

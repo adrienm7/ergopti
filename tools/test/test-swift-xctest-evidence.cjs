@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { REPO_ROOT: repository, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -26,12 +27,11 @@ const pipeline = require('./ci-full-default.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
-const repository = path.resolve(__dirname, '../..');
-const file = path.join(
-	repository,
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
+const file = repoAbs(
+	'ergoptia.macos',
+	'launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
 );
-const owner = path.join(repository, 'tools/diagnostics/swift_xctest_evidence.cjs');
+const owner = repoAbs('tools', 'diagnostics/swift_xctest_evidence.cjs');
 const passed = [
 	"Test Suite 'All tests' started at 2026-10-02 01:00:00.000.",
 	"Test Case '-[ErgoptiPlusTests.CatalogUpdateUserDriverTests testNativeCaption]' started.",
@@ -131,16 +131,16 @@ assert.ok(
 	errors.failures.some(
 		(failure) =>
 			failure.file ===
-				'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift' &&
+				repoPath('{ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift') &&
 			failure.line === 99 &&
 			failure.message.includes('Échec % native')
 	)
 );
 // A bounded census diagnostic must survive the actual XCTest evidence owner.
 // Plain helper prints are deliberately absent from its failure annotations.
-const censusFile = path.join(
-	repository,
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+const censusFile = repoAbs(
+	'ergoptia.macos',
+	'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 );
 const censusFacts =
 	'Native Sparkle census refusal: code=path-unavailable helper_pid=9123 path_errno=3 bsd_bytes=136 bsd_errno=0 bsd_state=zombie';
@@ -162,8 +162,9 @@ const censusFailure = annotatedCensus.failures.find((failure) =>
 assert.notEqual(censusFailure, undefined, 'the native snapshot is visible without raw CI logs');
 assert.equal(
 	annotation(censusFailure),
-	'::error title=Swift XCTest failure,file=apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=274::SparkleArchiveUpdateAcceptanceTests : failed - ' +
-		censusFacts
+	repoPath(
+		'::error title=Swift XCTest failure,file={ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=274::SparkleArchiveUpdateAcceptanceTests : failed - '
+	) + censusFacts
 );
 assert.equal(
 	annotatedCensus.exit_status,
@@ -378,11 +379,15 @@ function fixtureCheckpointHarness(commands, directory) {
 	assert.equal(publishers.length, 1, 'the actual workflow owns one literal checkpoint publisher');
 	fs.writeFileSync(path.join(directory, 'workflow-publisher.py'), publishers[0][1] + '\n');
 	return (
-		'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "tools/diagnostics/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n' +
+		repoPath(
+			'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "{tools}/diagnostics/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n'
+		) +
 		// Only the stdin checkpoint publisher has a Windows port; the refusal receipt runs as is.
 		'python3() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "-" ]; then "$SWIFT_FIXTURE_PYTHON" "$SWIFT_FIXTURE_PYTHON_PORT" "$@"; else "$SWIFT_FIXTURE_PYTHON" "$@"; fi; }\n' +
 		// launchctl exists only on macOS; the fixture host answers with an empty agent phase.
-		'bash() { if [ "$1" = "tools/diagnostics/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
+		repoPath(
+			'bash() { if [ "$1" = "{tools}/diagnostics/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
+		)
 	);
 }
 

@@ -25,17 +25,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
-const buildScript = fs.readFileSync(
-	path.join(root, 'tools', 'build', 'build_macos_app.sh'),
-	'utf8'
-);
+const buildScript = fs.readFileSync(repoAbs('tools.build', 'build_macos_app.sh'), 'utf8');
 const errors = [];
 
 /**

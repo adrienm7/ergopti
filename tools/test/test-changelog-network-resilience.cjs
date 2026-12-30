@@ -23,7 +23,7 @@ const vm = require('vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const SHARED_UI = appPath('common', 'ui');
 const CHANGELOG = path.join(SHARED_UI, 'changelog');
 const DEFAULTS = JSON.parse(

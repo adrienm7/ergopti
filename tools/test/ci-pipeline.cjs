@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: CI Pipeline Loader
  * DESCRIPTION:
- * Loads `.github/workflows/ci.yml` and every reusable workflow it calls, in call
+ * Loads `{github.workflows}/ci.yml` and every reusable workflow it calls, in call
  * order, and slices jobs and steps out of them for the workflow contract tests.
  *
  * ROOT CAUSE ENCODED:
@@ -20,7 +20,7 @@
  * GitHub still honoured it. Every layout the slicers cannot read now throws.
  *
  * FEATURES & RATIONALE:
- * 1. files() follows every `uses: ./.github/workflows/<file>.yml`, recursively,
+ * 1. files() follows every `uses: ./{github.workflows}/<file>.yml`, recursively,
  *    so a test reads what CI runs rather than a fixed list of paths. A called
  *    file that is missing or empty throws. Those called beside the lanes are left out.
  * 2. job(id) returns the unique job body across the whole pipeline and throws
@@ -33,7 +33,7 @@
  *    are split on LF only, so every returned body is an exact substring of its
  *    file.
  * 5. open(root) binds the same lookups to another checkout, which is how
- *    tools/test/test-ci-pipeline.cjs proves each refusal on fixtures.
+ *    {tools.test}/test-ci-pipeline.cjs proves each refusal on fixtures.
  * 6. runOf() returns a step's script line by line, and scriptBlock() with
  *    blockExits() tell whether a brace-delimited block of it ends in a given
  *    exit, so a test can require that a failure branch still fails.
@@ -52,6 +52,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { asRun } = require('../ci/runner/paths-env.cjs');
@@ -60,8 +61,7 @@ const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const { inlineActions } = require('./lib/ci-local-actions.cjs');
 const { fail, indentOf, isComment, trimTrailing } = require('./lib/ci-yaml-lines.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ENTRY_REL = '.github/workflows/ci.yml';
+const ENTRY_REL = repoPath('{github.workflows}/ci.yml');
 
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
@@ -466,7 +466,7 @@ function open(root) {
 
 	/**
 	 * Returns the text of one pipeline file.
-	 * @param {string} rel Repository-relative path, such as `.github/workflows/ci-linux.yml`.
+	 * @param {string} rel Repository-relative path, such as `{github.workflows}/ci-linux.yml`.
 	 * @returns {string}
 	 */
 	const file = (rel) => {

@@ -25,8 +25,7 @@ const fs = require('fs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
 const DESIGN = repoPaths.abs('ergoptia.docs', 'design', 'windows-input-hooks.md');
 const EXCLUDED = new Set(['tests', 'build']);
 const SITE = /(^|[^_A-Za-z"\\])(SendInput|TextSender_SendBatch)\(/;

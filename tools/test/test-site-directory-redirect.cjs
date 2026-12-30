@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -27,11 +28,11 @@ const {
 
 const site = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-site-redirect-'));
 try {
-	for (const dir of ['docs', 'docs/deep', 'a b', 'page', 'v1.0', 'empty'])
+	for (const dir of ['docs', repoPath('{docs}/deep'), 'a b', 'page', 'v1.0', 'empty'])
 		fs.mkdirSync(path.join(site, dir), { recursive: true });
 	for (const file of [
-		'docs/index.html',
-		'docs/deep/index.html',
+		repoPath('{docs}/index.html'),
+		repoPath('{docs}/deep/index.html'),
 		'a b/index.html',
 		'page/index.html'
 	])

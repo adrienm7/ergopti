@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
@@ -18,8 +19,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_DIR = path.join(REPO_ROOT, 'tools', 'build');
+const BUILD_DIR = repoAbs('tools.build');
 
 const builders = fs.readdirSync(BUILD_DIR).filter((name) => name.endsWith('.ps1'));
 assert.ok(builders.length >= 3, 'the builder census must find the native builders');

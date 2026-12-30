@@ -2,12 +2,13 @@
 
 /** Drives the real model browser while a different download reports progress. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, webkit } = require('playwright');
 const { stripHtmlBlocks } = require('../../lib/text/html-strip.cjs');
-const ui = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui/model_browser');
+const ui = repoAbs('lab.ui', 'model_browser');
 (async () => {
 	for (const name of (process.env.ERGOPTI_MODEL_BROWSER_BROWSERS || 'chromium,webkit').split(',')) {
 		assert.ok(name === 'chromium' || name === 'webkit', 'unknown browser');

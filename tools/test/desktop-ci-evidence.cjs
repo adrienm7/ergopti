@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { abs: repoAbs, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -34,10 +35,7 @@ function currentSchemaVersion() {
 	const { parse: parseToml } = require('smol-toml');
 	return parseToml(
 		fs.readFileSync(
-			path.join(
-				__dirname,
-				'../../apps/ergoptia/src/common/settings/data/config_schema/migrations.toml'
-			),
+			repoAbs('ergoptia.shared', 'settings/data/config_schema/migrations.toml'),
 			'utf8'
 		)
 	).registry.current_version;
@@ -267,7 +265,10 @@ function verifyColdBootstrap(report, sha) {
 		);
 	assert.deepEqual(
 		Object.keys(report.diagnostics).sort(),
-		['tools/diagnostics/macos_cold_bootstrap.lua', 'tools/diagnostics/macos_cold_bootstrap.py'],
+		[
+			repoPath('{tools}/diagnostics/macos_cold_bootstrap.lua'),
+			repoPath('{tools}/diagnostics/macos_cold_bootstrap.py')
+		],
 		'Cold diagnostic source census differs'
 	);
 	for (const [relative, digest] of Object.entries(report.diagnostics))
@@ -472,7 +473,7 @@ const GUARDIAN_INVOCATIONS = {
 };
 
 /**
- * Checks one receipt of tools/diagnostics/macos_helper_registration.py: the
+ * Checks one receipt of {tools}/diagnostics/macos_helper_registration.py: the
  * installed helper registered the remap guardian headless, read it back,
  * refused a foreign identity for both verbs, retired it, and left no job.
  * The collector refuses each wrong step itself; this re-reads the receipt so a
@@ -763,7 +764,7 @@ if (require.main === module) {
 						execFileSync(
 							'python3',
 							[
-								'tools/diagnostics/macos_launch_gate.py',
+								repoPath('{tools}/diagnostics/macos_launch_gate.py'),
 								'--print-matrix',
 								release ? 'release' : 'ci'
 							],

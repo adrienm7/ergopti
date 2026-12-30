@@ -31,6 +31,8 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -43,7 +45,6 @@ const { isDriverMarkerPath } = require('../lib/drivers/driver-roots.cjs');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER_PREFIX = `${TREES_REL}/`;
 
 // An OS or a vendor product. Anything here in a PATH says "this differs by OS"
@@ -82,7 +83,7 @@ const PATH_LEDGER = {};
  * @returns {string[]} Repo-relative paths with forward slashes.
  */
 function trackedDriverFiles(root = ROOT, env) {
-	return execFileSync('git', ['ls-files', '--cached', '-z', '--', 'apps/ergoptia/src'], {
+	return execFileSync('git', ['ls-files', '--cached', '-z', '--', repoPath('{ergoptia}/src')], {
 		maxBuffer: 64 * 1024 * 1024,
 		cwd: root,
 		encoding: 'utf8',
@@ -152,13 +153,13 @@ function assertTrackedPlatformInventory() {
 		const drivers = ['linux', 'macos', 'windows'];
 		const folder = 'shared space é';
 		const tracked = drivers.map(
-			(driver) => `apps/ergoptia/src/${driver}/platform/${folder}/README.md`
+			(driver) => `${repoPath('{ergoptia}')}/src/${driver}/platform/${folder}/README.md`
 		);
 		put('.gitignore', '**/__pycache__/\n');
 		for (const filename of tracked) put(filename);
 		git('add', '--', '.gitignore', ...tracked);
-		const ignored = 'apps/ergoptia/src/macos/platform/__pycache__/generated.pyc';
-		const untracked = 'apps/ergoptia/src/macos/platform/local-build/generated.txt';
+		const ignored = repoPath('{ergoptia.macos}/platform/__pycache__/generated.pyc');
+		const untracked = repoPath('{ergoptia.macos}/platform/local-build/generated.txt');
 		put(ignored);
 		put(untracked);
 		assert.equal(git('check-ignore', '--', ignored).trim(), ignored);
@@ -174,7 +175,7 @@ function assertTrackedPlatformInventory() {
 			[],
 			'local caches must not fail parity'
 		);
-		const asymmetric = 'apps/ergoptia/src/linux/platform/linux-only/README.md';
+		const asymmetric = repoPath('{ergoptia.linux}/platform/linux-only/README.md');
 		put(asymmetric);
 		git('add', '--', asymmetric);
 		files = trackedDriverFiles(root, env);
@@ -263,7 +264,9 @@ if (missing.length > 0) {
 }
 if (failed) {
 	console.error(
-		'  Run `node tools/test/test-convention-p-platform-only.cjs --measure` to list them.'
+		repoPath(
+			'  Run `node {tools.test}/test-convention-p-platform-only.cjs --measure` to list them.'
+		)
 	);
 	process.exit(1);
 }

@@ -14,10 +14,14 @@ import types
 import subprocess
 import unittest
 from unittest import mock
+import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 SPEC = importlib.util.spec_from_file_location(
-    "publisher", ROOT / "tools/build/automation_query_ci_publisher.py"
+    "publisher", ROOT / rel("tools.build", "automation_query_ci_publisher.py")
 )
 P = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(P)
@@ -40,14 +44,14 @@ class PublisherTests(unittest.TestCase):
         ]
         self.inputs = [P.LAUNCHER + path for path in native]
         self.inputs += [
-            "tools/diagnostics/program_actions/run_signed_query_probe.py",
-            "tools/diagnostics/program_actions/permission_observation.py",
-            "tools/diagnostics/program_actions/test_permission_observation.py",
-            "tools/diagnostics/macos_owned_process.py",
-            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
-            "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
-            "tools/build/automation_query_ci_publisher.py",
-            "tools/build/build_macos_app.sh",
+            rel("tools", "diagnostics/program_actions/run_signed_query_probe.py"),
+            rel("tools", "diagnostics/program_actions/permission_observation.py"),
+            rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
+            rel("tools", "diagnostics/macos_owned_process.py"),
+            rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts.lua"),
+            rel("ergoptia.macos", "shortcuts/adapters/apple_shortcuts_native.lua"),
+            rel("tools.build", "automation_query_ci_publisher.py"),
+            rel("tools.build", "build_macos_app.sh"),
         ]
         self.tracked = {}
         for relative in self.inputs:
@@ -191,9 +195,9 @@ class PublisherTests(unittest.TestCase):
             P.compile_product(self.root, self.directory, self.compiler_run)
 
     def test_counterfeit_observer_refused_before_import(self):
-        (self.root / "tools/diagnostics/program_actions/run_signed_query_probe.py").write_bytes(
-            b'raise Exception("must never execute")'
-        )
+        (
+            self.root / rel("tools", "diagnostics/program_actions/run_signed_query_probe.py")
+        ).write_bytes(b'raise Exception("must never execute")')
         with self.assertRaisesRegex(P.Refused, "observer_source_mismatch"):
             P.compile_product(self.root, self.directory, self.compiler_run)
 
@@ -423,8 +427,8 @@ class PermissionPublisherEnrollmentTests(unittest.TestCase):
             (self.app / "Contents/Resources/automation-query-build.json").read_bytes()
         )
         for relative in (
-            "tools/diagnostics/program_actions/permission_observation.py",
-            "tools/diagnostics/program_actions/test_permission_observation.py",
+            rel("tools", "diagnostics/program_actions/permission_observation.py"),
+            rel("tools", "diagnostics/program_actions/test_permission_observation.py"),
         ):
             self.assertEqual(
                 receipt["source_hashes"][relative],
@@ -444,14 +448,14 @@ class PermissionPublisherEnrollmentTests(unittest.TestCase):
         )
 
     def test_decoder_counterfeit_refused_before_compiler(self):
-        relative = "tools/diagnostics/program_actions/permission_observation.py"
+        relative = rel("tools", "diagnostics/program_actions/permission_observation.py")
         (self.root / relative).write_bytes(b'raise RuntimeError("must not execute")')
         with self.assertRaisesRegex(P.Refused, "tracked_input_mismatch"):
             P.compile_product(self.root, self.directory, self.compiler_run)
         self.assertEqual(self.commands, [])
 
     def test_decoder_omission_refused_before_compiler(self):
-        relative = "tools/diagnostics/program_actions/permission_observation.py"
+        relative = rel("tools", "diagnostics/program_actions/permission_observation.py")
         del self.tracked[relative]
         with self.assertRaises(KeyError):
             P.compile_product(self.root, self.directory, self.compiler_run)

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Keyboard Layout Builder MSVC Runner
  * DESCRIPTION:
- * Runs Invoke-InMsvc, the step of tools/build/build_windows_keyboard_layout.ps1
+ * Runs Invoke-InMsvc, the step of {tools.build}/build_windows_keyboard_layout.ps1
  * that calls vcvarsall.bat and the MSVC tools, under Windows PowerShell 5.1
  * with a fake vcvarsall.bat, so no compiler is needed.
  *

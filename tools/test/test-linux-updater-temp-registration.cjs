@@ -2,6 +2,7 @@
 
 /** Independent mandatory source registration checks; never grants native runtime credit. */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -22,37 +23,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Pipeline = require('./ci-pipeline.cjs');
 const Planner = require('./verify-change.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const read = (name) => readSpelled(path.join(ROOT, name));
 const scripts = JSON.parse(read('package.json')).scripts;
 const suite = loadInventory(ROOT);
-const exceptions = read('tools/test/test-npm-aliases-match-the-suite.cjs');
-const catalogue = JSON.parse(read('.github/linux-ci-coverage.json'));
-const workflow = read('.github/workflows/ci-linux.yml');
+const exceptions = read(repoPath('{tools.test}/test-npm-aliases-match-the-suite.cjs'));
+const catalogue = JSON.parse(read(repoPath('{github}/linux-ci-coverage.json')));
+const workflow = read(repoPath('{github.workflows}/ci-linux.yml'));
 const expected = {
 	ownership: 'Preserve native updater temporary-file ownership',
 	allocation: 'Acknowledge native updater temporary-allocation refusals'
 };
 const inputs = [
-	'tools/test/run-linux-updater-temp-native.cjs',
-	'tools/test/prepare-linux-updater-archive-snapshot.py',
-	'tools/test/run-linux-managed-http-native.cjs',
-	'tools/test/run-linux-managed-http-phase.py',
-	'tools/build/stage-linux-network-runtime.py',
-	'tools/build/build-linux-native-output.sh',
-	'tools/lib/host/git-bash.cjs',
-	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_ownership_receipts.py',
-	'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_temp_allocation_receipts.py',
-	'apps/ergoptia/src/linux/updater/engine/manager.lua',
-	'apps/ergoptia/src/linux/updater/engine/archive_transfer.lua',
-	'apps/ergoptia/src/linux/updater/engine/archive_output.lua',
-	'apps/ergoptia/src/linux/updater/engine/archive_tar_feeder.lua',
-	'apps/ergoptia/src/linux/core/network/engine/fd_sha256.lua',
-	'apps/ergoptia/src/linux/shortcuts/engine/script_actions.lua',
-	'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-	'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-	'.github/workflows/ci-linux.yml',
-	'.github/linux-ci-coverage.json'
+	repoPath('{tools.test}/run-linux-updater-temp-native.cjs'),
+	repoPath('{tools.test}/prepare-linux-updater-archive-snapshot.py'),
+	repoPath('{tools.test}/run-linux-managed-http-native.cjs'),
+	repoPath('{tools.test}/run-linux-managed-http-phase.py'),
+	repoPath('{tools.build}/stage-linux-network-runtime.py'),
+	repoPath('{tools.build}/build-linux-native-output.sh'),
+	repoPath('{tools.lib}/host/git-bash.cjs'),
+	repoPath('{ergoptia.linux}/tests/hardware/updater/run_updater_temp_ownership_receipts.py'),
+	repoPath('{ergoptia.linux}/tests/hardware/updater/run_updater_temp_allocation_receipts.py'),
+	repoPath('{ergoptia.linux}/updater/engine/manager.lua'),
+	repoPath('{ergoptia.linux}/updater/engine/archive_transfer.lua'),
+	repoPath('{ergoptia.linux}/updater/engine/archive_output.lua'),
+	repoPath('{ergoptia.linux}/updater/engine/archive_tar_feeder.lua'),
+	repoPath('{ergoptia.linux}/core/network/engine/fd_sha256.lua'),
+	repoPath('{ergoptia.linux}/shortcuts/engine/script_actions.lua'),
+	repoPath('{ergoptia.linux}/updater/native/archive_publication.c'),
+	repoPath('{ergoptia.linux}/updater/native/archive_publication.h'),
+	repoPath('{github.workflows}/ci-linux.yml'),
+	repoPath('{github}/linux-ci-coverage.json')
 ];
 function registration(aliases, inventory, exempt, planner, floors) {
 	for (const [alias, file] of [
@@ -60,18 +60,21 @@ function registration(aliases, inventory, exempt, planner, floors) {
 		['test:linux-updater-temp-receipt', 'test-linux-updater-temp-native.cjs'],
 		['test:linux-updater-temp-registration', 'test-linux-updater-temp-registration.cjs']
 	])
-		assert.equal(aliases[alias], 'node ./tools/test/' + file);
+		assert.equal(aliases[alias], repoPath('node ./{tools.test}/') + file);
 	for (const file of [
 		'test-linux-updater-temp-native.cjs',
 		'test-linux-updater-temp-registration.cjs'
 	])
-		assert.ok(ownsCheck(inventory, 'tools/test/' + file));
+		assert.ok(ownsCheck(inventory, repoPath('{tools.test}/') + file));
 	assert.ok(
 		!inventory.checks.some((check) =>
-			check.args.includes('tools/test/run-linux-updater-temp-native.cjs')
+			check.args.includes(repoPath('{tools.test}/run-linux-updater-temp-native.cjs'))
 		)
 	);
-	assert.equal(exempt.split("'tools/test/run-linux-updater-temp-native.cjs',").length - 1, 1);
+	assert.equal(
+		exempt.split(repoPath("'{tools.test}/run-linux-updater-temp-native.cjs',")).length - 1,
+		1
+	);
 	assert.equal(
 		planner.GATE_COMMANDS['linux-updater-temp-native']?.npm,
 		'test:linux:updater-temp-native'
@@ -91,7 +94,7 @@ function registration(aliases, inventory, exempt, planner, floors) {
 		assert.equal(floors.jobs['e2e-linux'].subjects[subject], floor);
 }
 function mandatory(text) {
-	const jobs = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').filter(
+	const jobs = Pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-linux.yml')).filter(
 		(job) => job.id === 'e2e-linux'
 	);
 	assert.equal(jobs.length, 1);
@@ -125,7 +128,7 @@ function mandatory(text) {
 		const evidence =
 			'updater_temp_' +
 			family +
-			'_assertions=$(node tools/test/run-linux-updater-temp-native.cjs --evidence ' +
+			repoPath('_assertions=$(node {tools.test}/run-linux-updater-temp-native.cjs --evidence ') +
 			family +
 			' "$RUNNER_TEMP/linux-updater-temp-' +
 			family +
@@ -166,7 +169,9 @@ for (const file of [
 				{
 					...suite,
 					checks: suite.checks.map((check) =>
-						check.args[0] === 'tools/test/' + file ? { ...check, args: ['missing'] } : check
+						check.args[0] === repoPath('{tools.test}/') + file
+							? { ...check, args: ['missing'] }
+							: check
 					)
 				},
 				exceptions,
@@ -183,7 +188,7 @@ control('unowned native suite execution refused', () =>
 				...suite,
 				checks: [
 					...suite.checks,
-					{ cmd: 'node', args: ['tools/test/run-linux-updater-temp-native.cjs'] }
+					{ cmd: 'node', args: [repoPath('{tools.test}/run-linux-updater-temp-native.cjs')] }
 				]
 			},
 			exceptions,
@@ -197,7 +202,10 @@ control('missing native exemption refused', () =>
 		registration(
 			scripts,
 			suite,
-			exceptions.replace("'tools/test/run-linux-updater-temp-native.cjs',", "'missing',"),
+			exceptions.replace(
+				repoPath("'{tools.test}/run-linux-updater-temp-native.cjs',"),
+				"'missing',"
+			),
 			Planner,
 			catalogue
 		)
@@ -307,13 +315,14 @@ console.log(
 );
 
 // Additional independent mandatory direct-C subject; original 43 controls stay intact.
-const launcher = read('tools/test/run-linux-updater-temp-native.cjs');
-const namespaceFixture =
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_cleanup_retry.py';
+const launcher = read(repoPath('{tools.test}/run-linux-updater-temp-native.cjs'));
+const namespaceFixture = repoPath(
+	'{ergoptia.linux}/tests/hardware/core/run_native_artifact_cleanup_retry.py'
+);
 function namespaceRegistration(floors, planner, text, producer) {
 	assert.equal(floors.jobs['e2e-linux'].subjects['updater-native-namespace-cleanup'], 5);
 	assert.ok(planner.selectGates([namespaceFixture]).has('linux-updater-temp-native'));
-	const job = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').find(
+	const job = Pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-linux.yml')).find(
 		(value) => value.id === 'e2e-linux'
 	);
 	assert.ok(job);
@@ -322,7 +331,9 @@ function namespaceRegistration(floors, planner, text, producer) {
 	);
 	assert.equal(
 		record.split(
-			'updater_native_namespace_assertions=$(node tools/test/run-linux-updater-temp-native.cjs --evidence namespace "$RUNNER_TEMP/linux-updater-temp-ownership.log" "$GITHUB_SHA")'
+			repoPath(
+				'updater_native_namespace_assertions=$(node {tools.test}/run-linux-updater-temp-native.cjs --evidence namespace "$RUNNER_TEMP/linux-updater-temp-ownership.log" "$GITHUB_SHA")'
+			)
 		).length - 1,
 		1
 	);
@@ -432,10 +443,10 @@ console.log(
 
 // Required native writer/hash closure and component lookup ports retain their gate.
 const closureInputs = [
-	'apps/ergoptia/src/linux/core/network/engine/managed_http_deadline.lua',
-	'apps/ergoptia/src/linux/core/timing/engine/native_timer.lua',
-	'apps/ergoptia/src/linux/core/logger/engine/monotonic.lua',
-	'apps/ergoptia/src/linux/core/fs/engine/paths.lua'
+	repoPath('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+	repoPath('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+	repoPath('{ergoptia.linux}/core/logger/engine/monotonic.lua'),
+	repoPath('{ergoptia.linux}/core/fs/engine/paths.lua')
 ];
 function closureRegistration(planner) {
 	for (const input of closureInputs)
@@ -462,8 +473,8 @@ console.log(
 
 // Genuine Lua54 tool provision; source/model checks grant no native product credit.
 const Provider = require('./prepare-linux-lua54-native-provider.cjs');
-const providerSource = read('tools/test/prepare-linux-lua54-native-provider.cjs');
-const providerEntrySource = read('tools/test/fixtures/lua54-provider-entry.c');
+const providerSource = read(repoPath('{tools.test}/prepare-linux-lua54-native-provider.cjs'));
+const providerEntrySource = read(repoPath('{tools.test}/fixtures/lua54-provider-entry.c'));
 const vendorNames = [
 	'simple example',
 	'abi example',
@@ -523,11 +534,11 @@ function providerRegistration(source, producer, planner, text, entry) {
 	);
 	assert.match(entry, /cffi\s*!=\s*NULL\s*&&\s*ffi\s*!=\s*NULL\s*&&\s*cffi\s*==\s*ffi/);
 	for (const file of [
-		'tools/test/prepare-linux-lua54-native-provider.cjs',
-		'tools/test/fixtures/lua54-provider-entry.c'
+		repoPath('{tools.test}/prepare-linux-lua54-native-provider.cjs'),
+		repoPath('{tools.test}/fixtures/lua54-provider-entry.c')
 	])
 		assert.ok(planner.selectGates([file]).has('linux-updater-temp-native'));
-	const job = Pipeline.jobsOfText(text, '.github/workflows/ci-linux.yml').find(
+	const job = Pipeline.jobsOfText(text, repoPath('{github.workflows}/ci-linux.yml')).find(
 		(value) => value.id === 'e2e-linux'
 	);
 	assert.ok(job);
@@ -677,8 +688,8 @@ for (const pkg of ['meson', 'ninja-build', 'liblua5.4-dev', 'libffi-dev', 'pkg-c
 	});
 }
 for (const file of [
-	'tools/test/prepare-linux-lua54-native-provider.cjs',
-	'tools/test/fixtures/lua54-provider-entry.c'
+	repoPath('{tools.test}/prepare-linux-lua54-native-provider.cjs'),
+	repoPath('{tools.test}/fixtures/lua54-provider-entry.c')
 ]) {
 	providerControl('provider gate source selected ' + file, () =>
 		assert.ok(Planner.selectGates([file]).has('linux-updater-temp-native'))
@@ -806,8 +817,9 @@ console.log(
 
 // Extra genuine C4 is a private prerequisite, never extra public CI native credit.
 const Capture = require('./run-linux-updater-temp-native.cjs');
-const captureFixture =
-	'apps/ergoptia/src/linux/tests/hardware/core/run_native_artifact_capture_completion.c';
+const captureFixture = repoPath(
+	'{ergoptia.linux}/tests/hardware/core/run_native_artifact_capture_completion.c'
+);
 const captureLines = [
 	'PASS invalid literal component refuses before any native owner acquisition',
 	'PASS missing component retains then closes exact acquired descriptors',
@@ -972,8 +984,8 @@ cryptoControl('native digest skip or diagnostic refused', () => {
 	assert.equal(Capture.cryptoReceipt({ ...cryptoResult(), stderr: 'diagnostic' }), false);
 });
 const cryptoInputs = [
-	'apps/ergoptia/src/linux/tests/hardware/run_openssl_byte_input_native.lua',
-	'apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua'
+	repoPath('{ergoptia.linux}/tests/hardware/run_openssl_byte_input_native.lua'),
+	repoPath('{ergoptia.linux}/core/network/engine/openssl_digest.lua')
 ];
 function cryptoRegistration(producer, planner) {
 	for (const input of cryptoInputs)

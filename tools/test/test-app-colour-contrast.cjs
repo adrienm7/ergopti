@@ -35,7 +35,7 @@
  *    after the push. A page showing a list gives it both its
  *    colours.
  * The dataviz palette validator's run (colour-blind separation included) is
- * recorded in docs/audits/accessibility/README.md.
+ * recorded in {docs.audits}/accessibility/README.md.
  * ==============================================================================
  */
 

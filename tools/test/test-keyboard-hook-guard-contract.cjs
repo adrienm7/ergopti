@@ -19,7 +19,7 @@
  * guard therefore reinstalls only when the physical input is idle (a held key
  * repeats, which resets the clock), the driver holds no key synthetically and
  * no input transaction is in flight. It does not poll the key state: that adds
- * a call to the compiled script's antivirus surface (tools/ci/security/windows-exe-av-surface.json).
+ * a call to the compiled script's antivirus surface ({tools.ci}/security/windows-exe-av-surface.json).
  *
  * FEATURES & RATIONALE:
  * 1. Each assertion reads the production source, comments stripped, so prose
@@ -35,7 +35,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const WIN = appPath('windows');
 
 const errors = [];

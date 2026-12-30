@@ -18,12 +18,12 @@ import unittest.mock
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
 
 ROOT = repo_root()
 
 SPEC = importlib.util.spec_from_file_location(
-    "managed_go_producer", ROOT / "tools/build/build-macos-managed-ollama.py"
+    "managed_go_producer", ROOT / rel("tools.build", "build-macos-managed-ollama.py")
 )
 PRODUCER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRODUCER)
@@ -118,7 +118,7 @@ ADDED_IDENTITIES = (
     + RANGE_ALIGNMENT_IDENTITIES
 )
 TOP_LEVEL_TEST = re.compile(r"^func (Test\w+)\(t \*testing\.T\)", re.MULTILINE)
-FROZEN = ROOT / "tools/test/fixtures/managed-ollama-go/linux-44.jsonl"
+FROZEN = ROOT / rel("tools.test", "fixtures/managed-ollama-go/linux-44.jsonl")
 PACKAGE = "ergopti/nativehttp"
 
 
@@ -526,7 +526,8 @@ class NativeGoPublisherPolicyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         spec = importlib.util.spec_from_file_location(
-            "managed_go_publisher", ROOT / "tools/build/stage-macos-managed-ollama-catalogue.py"
+            "managed_go_publisher",
+            ROOT / rel("tools.build", "stage-macos-managed-ollama-catalogue.py"),
         )
         cls.publisher = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.publisher)
@@ -642,7 +643,7 @@ def signal_control_caller(root, mode):
     """Keep a refused controlled child owned until the observer permits rescue."""
     from types import SimpleNamespace
 
-    owner = root / "tools/diagnostics/macos_owned_process.py"
+    owner = root / rel("tools", "diagnostics/macos_owned_process.py")
     options = SimpleNamespace(repository=root, output=root, go=sys.executable)
     contract = {
         "native_http_go_test_policy": {
@@ -664,7 +665,7 @@ def signal_control_caller(root, mode):
                 root,
                 dict(os.environ),
                 contract,
-                {"tools/diagnostics/macos_owned_process.py": PRODUCER.sha256(owner)},
+                {rel("tools", "diagnostics/macos_owned_process.py"): PRODUCER.sha256(owner)},
                 "arm64",
             )
         except BaseException as error:
@@ -900,7 +901,7 @@ class NativeGoSignalOwnershipTests(unittest.TestCase):
     def run_control(self, signum, mode="normal", repeated=False):
         with tempfile.TemporaryDirectory(prefix="managed-go-signal-") as temporary:
             root = Path(temporary)
-            owner = root / "tools/diagnostics/macos_owned_process.py"
+            owner = root / rel("tools", "diagnostics/macos_owned_process.py")
             owner.parent.mkdir(parents=True)
             owner.write_text(SIGNAL_OWNER_PORT, encoding="utf-8")
             env = dict(

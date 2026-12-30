@@ -11,20 +11,17 @@
  */
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Codegen = require('../codegen/metrics/codegen-keystats-roi-case.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const profile = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/metrics/data/keystats_roi_lowercase.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'metrics/data/keystats_roi_lowercase.json'), 'utf8')
 );
 const unicode = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/core/text/engine/unicode_case/data.lua')
+	repoAbs('ergoptia.shared', 'core/text/engine/unicode_case/data.lua')
 );
 const projected = Codegen.project(profile, unicode);
 

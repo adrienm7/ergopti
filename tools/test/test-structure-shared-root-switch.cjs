@@ -14,7 +14,7 @@
  * require. The step that empties common/lua now carries the switch: every
  * spelling of the old root is rewritten in the same commit, and the plan
  * refuses a map that leaves a file under common/lua.
- * The collector tools/dev/field-report/machine/linux-field-run.sh still added "$shared/lua/?.lua"
+ * The collector {tools}/dev/field-report/machine/linux-field-run.sh still added "$shared/lua/?.lua"
  * after S01 landed, so its Lua probes died on their first shared require: a
  * bare shell variable is a spelling too, and once common/lua is gone no
  * tracked source may spell it.
@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -54,7 +55,7 @@ function run() {
 			'"LUA_PATH": f"{DRIVER}/?.lua;{SHARED}/lua/?.lua;{SHARED}/lua/?/init.lua;;",',
 			'"LUA_PATH": f"{DRIVER}/?.lua;{SHARED}/?.lua;{SHARED}/?/init.lua;;",'
 		],
-		// A bare shell variable (tools/dev/field-report/machine/linux-field-run.sh, linux/install.sh).
+		// A bare shell variable ({tools}/dev/field-report/machine/linux-field-run.sh, linux/install.sh).
 		[
 			'LUA_PATH="$driver/?.lua;$shared/lua/?.lua;$shared/lua/?/init.lua;;" luajit -e',
 			'LUA_PATH="$driver/?.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e'
@@ -119,46 +120,46 @@ function run() {
 		assert.ok(target && !target.startsWith('common/lua/'), `${old} leaves common/lua`);
 
 	// The applier rewrites a file's paths first and switches the root last.
-	const text = 'p = "apps/ergoptia/src/common/lua/json.lua"; q = root .. "/common/lua/?.lua"';
+	const text = repoPath('p = "{ergoptia.shared}/lua/json.lua"; q = root .. "/common/lua/?.lua"');
 	const out = Apply.rewriteText(
 		text,
 		[
 			{ kind: 'shared-root', old: 'common/lua', new: 'common' },
 			{
 				kind: 'path',
-				old: 'apps/ergoptia/src/common/lua/json.lua',
-				new: 'apps/ergoptia/src/common/core/text/engine/json.lua',
-				file: 'apps/ergoptia/src/linux/x.lua',
+				old: repoPath('{ergoptia.shared}/lua/json.lua'),
+				new: repoPath('{ergoptia.shared}/core/text/engine/json.lua'),
+				file: repoPath('{ergoptia.linux}/x.lua'),
 				resolution: {
 					form: 'repo',
 					lead: '',
-					newRepo: 'apps/ergoptia/src/common/core/text/engine/json.lua'
+					newRepo: repoPath('{ergoptia.shared}/core/text/engine/json.lua')
 				}
 			}
 		],
 		new Map(),
-		'apps/ergoptia/src/linux/x.lua'
+		repoPath('{ergoptia.linux}/x.lua')
 	);
 	assert.equal(
 		out,
-		'p = "apps/ergoptia/src/common/core/text/engine/json.lua"; q = root .. "/common/?.lua"'
+		repoPath('p = "{ergoptia.shared}/core/text/engine/json.lua"; q = root .. "/common/?.lua"')
 	);
 	// shared('lua', name) is a join onto the old root, not a split folder: the
 	// switch drops the piece, and the step is not refused for it.
-	const root = 'apps/ergoptia/src/common/lua';
+	const root = repoPath('{ergoptia.shared}/lua');
 	const had = Plan.EXISTING.has(root);
 	Plan.EXISTING.add(root);
 	try {
 		const ctx = Plan.referenceContext(empties);
 		const line = "const src = read(shared('lua', page.Lua.modulePath(name)));\n";
-		const rows = Plan.scanFile('tools/test/z.cjs', line, ctx);
+		const rows = Plan.scanFile(repoPath('{tools.test}/z.cjs'), line, ctx);
 		assert.deepEqual(
 			rows.map((r) => r.kind),
 			['shared-root'],
 			'a join onto the old root leaves the respelling to the switch'
 		);
 		assert.equal(
-			Apply.rewriteText(line, rows, new Map(), 'tools/test/z.cjs'),
+			Apply.rewriteText(line, rows, new Map(), repoPath('{tools.test}/z.cjs')),
 			'const src = read(shared(page.Lua.modulePath(name)));\n'
 		);
 	} finally {
@@ -182,7 +183,7 @@ function leftoverRootSpellings() {
 		.toString()
 		.split('\0')
 		.filter(Boolean);
-	if (tracked.some((f) => f.startsWith('apps/ergoptia/src/common/lua/'))) return;
+	if (tracked.some((f) => f.startsWith(repoPath('{ergoptia.shared}/lua/')))) return;
 	const leftovers = [];
 	for (const file of tracked) {
 		if (/^(docs|tools\/audit\/structure)\//.test(file)) continue;

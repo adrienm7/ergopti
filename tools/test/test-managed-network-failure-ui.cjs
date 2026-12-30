@@ -11,13 +11,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createClassList } = require('./support/class-list.cjs');
 
-const pageRoot = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const pageRoot = repoAbs('lab.ui');
 const source = fs.readFileSync(path.join(pageRoot, 'download_window/network_failure.js'), 'utf8');
 const pageScript = fs.readFileSync(path.join(pageRoot, 'download_window/script.js'), 'utf8');
 const hostBridge = fs.readFileSync(path.join(pageRoot, 'host_bridge.js'), 'utf8');

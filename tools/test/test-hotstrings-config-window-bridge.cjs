@@ -40,7 +40,9 @@ const FRONT_DIR = repoPaths.rel('lab.ui', 'hotstrings_config_window');
 const SCRIPT = `${FRONT_DIR}/script.js`;
 const INDEX = `${FRONT_DIR}/index.html`;
 const HOST_BRIDGE = repoPaths.rel('lab.ui', 'host_bridge.js');
-const WIN_HOST = 'apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/webview.ahk';
+const WIN_HOST = repoPaths.expand(
+	'{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk'
+);
 
 let total_pass = 0;
 let total_fail = 0;

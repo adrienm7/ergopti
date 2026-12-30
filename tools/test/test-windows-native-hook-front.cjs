@@ -23,18 +23,18 @@
  * AutoHotkey removes and reinstalls its keyboard hook around every SendInput and
  * Windows calls the newest hook first, so after the driver typed anything its
  * hotkeys decided before the owner (project-ahk-sendinput-puts-its-hook-first).
- * Run: node tools/test/test-windows-native-hook-front.cjs
+ * Run: node <this file>
  * ==============================================================================
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 const PROBE = path.join(WINDOWS, 'tests', 'hardware', 'hook_front_reassert.ahk');
 const DLL = path.join(WINDOWS, 'vendor', 'ergopti_nav_owner.dll');
 const AHK = process.env.ERGOPTI_AHK_EXE || 'C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe';

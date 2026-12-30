@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Issue Form YAML Reader (test support)
  * DESCRIPTION:
- * Parses the YAML subset the GitHub issue forms of .github/ISSUE_TEMPLATE/ are
+ * Parses the YAML subset the GitHub issue forms of {github}/ISSUE_TEMPLATE/ are
  * written in, so tests can read their field ids without a YAML dependency:
  * block mappings and sequences by indentation, `|` literal blocks, flow
  * sequences of scalars, quoted and plain scalars, booleans and comments.

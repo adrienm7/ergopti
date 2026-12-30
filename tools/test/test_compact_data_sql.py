@@ -15,7 +15,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 TOOL = ROOT / "tools" / "compact_data_sql.py"
 
 SPEC = importlib.util.spec_from_file_location("compact_data_sql_owner", TOOL)

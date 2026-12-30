@@ -10,7 +10,7 @@
  * navigation, region, complementary, search or form landmark named, two of
  * one kind never under the same name. collectOutline runs in the page and
  * reads what assistive technology is given (hidden and unrendered parts left
- * out); outlineProblems is pure, so tools/test/test-heading-landmarks.cjs
+ * out); outlineProblems is pure, so {tools.test}/test-heading-landmarks.cjs
  * proves without a browser that each failure is caught. The Studio walk
  * (studio-keyboard.playwright.cjs) and the app windows' scan
  * (app-windows-accessibility.playwright.cjs) feed it their pages.

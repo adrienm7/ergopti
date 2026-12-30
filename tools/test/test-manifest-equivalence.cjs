@@ -26,29 +26,18 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const { shared } = require('../lib/paths.cjs');
 const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
-
-const AHK_MANIFEST = path.join(
-	REPO_ROOT,
-	'apps/ergoptia/src/windows/_generated/features_manifest.ahk'
-);
-const HS_MANIFEST = path.join(
-	REPO_ROOT,
-	'apps/ergoptia/src/macos/_generated/features_manifest.lua'
-);
+const AHK_MANIFEST = repoAbs('ergoptia.windows', '_generated/features_manifest.ahk');
+const HS_MANIFEST = repoAbs('ergoptia.macos', '_generated/features_manifest.lua');
 // Read only for the divergence check below. This gate compared two drivers
 // because for most of its life there were two generated manifests; a third
 // arrived and the comparison did not widen, so a default that differs ONLY on
 // Linux read as a stale per-platform entry.
-const LINUX_MANIFEST = path.join(
-	REPO_ROOT,
-	'apps/ergoptia/src/linux/_generated/features_manifest.lua'
-);
+const LINUX_MANIFEST = repoAbs('ergoptia.linux', '_generated/features_manifest.lua');
 const FIXTURE_CONFIG = shared('tests/fixtures/test_config.toml');
 
 // =====================================================================

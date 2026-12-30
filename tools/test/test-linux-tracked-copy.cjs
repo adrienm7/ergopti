@@ -10,15 +10,15 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tracked-copy-'));
-const subject = readSpelled(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
+const subject = readSpelled(repoAbs('tools.build', 'build-linux-driver.sh'));
 const start = subject.indexOf('copy_tree() {');
 const end = subject.indexOf('\nLINUX_SRC=', start);
 assert.ok(start >= 0 && end > start, 'the real copy entry point must exist');
@@ -34,7 +34,7 @@ try {
 		// builder must still recognize and preserve the real checkout path.
 		{
 			const checkout = path.join(scratch, 'checkout-with-trailing-newline\n');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			const sentinel = path.join(checkout, 'keep');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
@@ -54,7 +54,7 @@ try {
 				env: { ...process.env, ERGOPTI_LINUX_BUILD_DIR: output }
 			});
 			assert.notEqual(permitted.status, 0, 'the fake checkout has no source copier');
-			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/apps/ergoptia/src/linux`));
+			assert.ok(permitted.stdout.includes(`Source  : ${checkout}/${repoPath('{ergoptia.linux}')}`));
 			assert.ok(fs.existsSync(output), 'the ordinary output below build remains allowed');
 			for (const filename of [
 				'build-linux-deb.sh',
@@ -66,13 +66,13 @@ try {
 				'build-proxy-relay.sh',
 				'write_build_stamp.sh'
 			]) {
-				const lines = readSpelled(path.join(ROOT, 'tools/build', filename)).split('\n');
+				const lines = readSpelled(repoAbs('tools.build', filename)).split('\n');
 				const position = lines.findIndex((line) => line.startsWith('SCRIPT_DIR='));
 				assert.ok(position >= 0, `${filename} has a script root`);
 				const rootLine = lines[position + 1];
 				const variable = rootLine.includes('PROJECT_ROOT') ? 'PROJECT_ROOT' : 'REPO_ROOT';
 				assert.ok(rootLine.includes(variable), `${filename} has a checkout root`);
-				const probe = path.join(checkout, 'tools/build', `probe-${filename}`);
+				const probe = path.join(checkout, repoPath('{tools.build}'), `probe-${filename}`);
 				fs.writeFileSync(probe, `${lines[position]}\n${rootLine}\nprintf '%s\\0' "$${variable}"\n`);
 				const resolved = spawnSync('/bin/bash', [probe], {
 					encoding: 'utf8',
@@ -87,7 +87,7 @@ try {
 		for (const kind of ['checkout', 'ancestor', 'source', 'alias']) {
 			const parent = path.join(scratch, `builder-guard-${kind}`);
 			const checkout = path.join(parent, 'checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			plantPaths(checkout);
@@ -115,7 +115,7 @@ try {
 			const parent = path.join(scratch, `sibling-guard-${nested}`);
 			const checkout = path.join(parent, 'builder-checkout');
 			const sibling = path.join(parent, 'other-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			plantPaths(checkout);
@@ -138,7 +138,7 @@ try {
 			const parent = path.join(scratch, `unavailable-git-${markerKind}`);
 			const checkout = path.join(parent, 'builder-checkout');
 			const sibling = path.join(parent, 'other-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			const target = path.join(sibling, 'source');
 			const bin = path.join(parent, 'bin');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
@@ -162,7 +162,7 @@ try {
 		for (const kind of ['own-source', 'shared-build', 'other-checkout', 'other-alias']) {
 			const parent = path.join(scratch, `missing-output-${kind}`);
 			const checkout = path.join(parent, 'builder-checkout');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
 			plantPaths(checkout);
@@ -191,7 +191,7 @@ try {
 		// output. This fixture has no sources, so the later copy must still fail.
 		{
 			const checkout = path.join(scratch, 'allowed-new-output');
-			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
+			const builder = path.join(checkout, repoPath('{tools.build}/build-linux-driver.sh'));
 			const target = path.join(checkout, 'build/linux');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
@@ -227,7 +227,7 @@ try {
 	const began = performance.now();
 	const result = spawnSync(
 		bashExecutable(),
-		['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build'))],
+		['-x', '-s', '--', bashPath(scratch), bashPath(repoAbs('tools.build'))],
 		{
 			input: script,
 			encoding: 'utf8',
@@ -258,7 +258,7 @@ try {
 		`tracked copy: ${names.length} files, ${elapsed.toFixed(1)} ms, ${perFileProcesses} per-file shell processes`
 	);
 	assert.equal(perFileProcesses, 0, 'tracked-copy-perf: copying must not spawn a process per file');
-	const helper = path.join(ROOT, 'tools/build/copy-tracked-tree.cjs');
+	const helper = repoAbs('tools.build', 'copy-tracked-tree.cjs');
 	const escaped = spawnSync(
 		process.execPath,
 		[helper, scratch, path.dirname(scratch), path.join(scratch, 'escaped')],
@@ -433,8 +433,8 @@ try {
 		assert.equal(realLua.status, 0, 'a Lua smoke runtime is required');
 		const helpRoot = path.join(scratch, 'help;source?');
 		fs.mkdirSync(helpRoot);
-		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/linux'), path.join(helpRoot, 'linux'));
-		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/common'), path.join(helpRoot, '_shared'));
+		fs.symlinkSync(repoAbs('ergoptia.linux'), path.join(helpRoot, 'linux'));
+		fs.symlinkSync(repoAbs('ergoptia.shared'), path.join(helpRoot, '_shared'));
 		const helpStart = subject.indexOf('\t# Test 1: --help must exit 0');
 		const helpEnd = subject.indexOf('\n\t# On real Linux', helpStart);
 		assert.ok(helpStart >= 0 && helpEnd > helpStart);

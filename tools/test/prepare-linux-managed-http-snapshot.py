@@ -17,6 +17,10 @@ import shutil
 import stat
 import subprocess
 import time
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
 
 MAX_FILES = 20000
 MAX_SOURCE_BYTES = 512 * 1024 * 1024
@@ -41,7 +45,7 @@ def write_json(path, value):
 
 
 def inventory(root, deadline):
-    source = root / "apps/ergoptia/src"
+    source = root / rel("ergoptia", "src")
     for directory in (root, source.parent, source):
         if not stat.S_ISDIR(directory.lstat().st_mode):
             raise RuntimeError("Literal source root required")
@@ -99,7 +103,7 @@ def capture(root, out, expected_head):
     if head != expected_head:
         raise RuntimeError("Expected source HEAD differs")
     status = git(root, "status", "--porcelain=v1", "-z")
-    index = git(root, "ls-files", "--stage", "-z", "apps/ergoptia/src")
+    index = git(root, "ls-files", "--stage", "-z", rel("ergoptia", "src"))
     entries = inventory(root, deadline)
     out.mkdir(mode=0o700)
     dependency = out / "dependencies"
@@ -122,7 +126,7 @@ def capture(root, out, expected_head):
         or inventory(dependency, deadline) != entries
         or git(root, "rev-parse", "HEAD").decode("ascii").strip() != head
         or git(root, "status", "--porcelain=v1", "-z") != status
-        or git(root, "ls-files", "--stage", "-z", "apps/ergoptia/src") != index
+        or git(root, "ls-files", "--stage", "-z", rel("ergoptia", "src")) != index
     ):
         raise RuntimeError("Source cohort changed during snapshot")
     receipt = {
@@ -148,7 +152,7 @@ def capture(root, out, expected_head):
             ]
         },
     )
-    native = dependency / "apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua"
+    native = dependency / rel("ergoptia.linux", "core/network/adapters/curl_http_client.lua")
     admission = {
         "expected_manifest": digest(manifest.read_bytes()),
         "expected_inventory_sha256": digest(inventory_path.read_bytes()),

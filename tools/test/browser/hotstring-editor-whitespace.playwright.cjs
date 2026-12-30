@@ -2,9 +2,9 @@
 
 /** Checks visual line layout of an existing or pasted multiline expansion. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const { chromium, webkit } = require('playwright');
 const { exerciseSearch } = require('./hotstring-editor-search.cjs');
 const { companions } = require('../lib/hotstring-editor-companions.cjs');
@@ -21,10 +21,7 @@ const { companions } = require('../lib/hotstring-editor-companions.cjs');
 		});
 		try {
 			const page = await browser.newPage();
-			const css = fs.readFileSync(
-				path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui/hotstring_editor/style.css'),
-				'utf8'
-			);
+			const css = fs.readFileSync(repoAbs('lab.ui', 'hotstring_editor/style.css'), 'utf8');
 			await page.setContent(
 				'<style>' +
 					css +
@@ -33,10 +30,7 @@ const { companions } = require('../lib/hotstring-editor-companions.cjs');
 			await page.evaluate(() => {
 				window.makeHostBridge = () => () => {};
 			});
-			const source = fs.readFileSync(
-				path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'),
-				'utf8'
-			);
+			const source = fs.readFileSync(repoAbs('lab.ui', 'hotstring_editor/script.js'), 'utf8');
 			const marker = source.indexOf('// ======= 15/ Event Wiring');
 			assert.ok(marker > 0, 'real editor functions must load');
 			// The scripts the page loads before script.js, as the page loads them.

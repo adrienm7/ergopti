@@ -17,6 +17,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -33,8 +34,7 @@ if (isLocalWindowsHost()) {
 	process.exit(0);
 }
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const DRIVER = repoAbs('ergoptia.linux');
 const HELPER = path.join(DRIVER, 'install', 'compositor_focus.sh');
 const UUID = 'focus@ergopti.fr';
 

@@ -24,8 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
+const LOCALES = repoPaths.abs('i18n', 'data', 'locales');
 
 // key -> approved wording. `translated: false` exempts a value that is
 // legitimately the same in several languages.

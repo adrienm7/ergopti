@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { generator } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
@@ -35,16 +36,7 @@ const klcCodegen = require('../codegen/layouts/codegen-layout-editor-klc-js.cjs'
 const assetsCodegen = require('../codegen/layouts/codegen-layout-editor-export-assets-js.cjs');
 
 const UI = shared('ui');
-const XKB_DATA = path.join(
-	REPO_ROOT,
-	'packages',
-	'layout',
-	'generator',
-	'src',
-	'linux',
-	'xkb_generation',
-	'data'
-);
+const XKB_DATA = path.join(REPO_ROOT, repoPath('{ergopti.linux.xkb_generation}'), 'data');
 // The scripts the site loads on demand, after the page's own.
 const ON_DEMAND = ['vendor/fengari-web.js', 'layout_editor/_generated/klc_generator.js'];
 
@@ -113,16 +105,7 @@ const fixture = Source.read(
 );
 const registryXml = (id) =>
 	fs.readFileSync(
-		path.join(
-			REPO_ROOT,
-			'packages',
-			'layout',
-			'layouts',
-			'catalog',
-			'common',
-			id,
-			`${id}.keylayout`
-		),
+		path.join(REPO_ROOT, repoPath('{layouts.registry}'), id, `${id}.keylayout`),
 		'utf8'
 	);
 // The page validates its own documents: give it a copy made in its realm.
@@ -176,7 +159,11 @@ async function sameKlc(document, label) {
 function hostStep(step, input) {
 	const result = spawnSync(
 		'lua',
-		[path.join(REPO_ROOT, 'tools', 'lib', 'layouts/layout_export_host_step.lua'), shared(), step],
+		[
+			path.join(REPO_ROOT, repoPath('{tools.lib}'), 'layouts/layout_export_host_step.lua'),
+			shared(),
+			step
+		],
 		{
 			encoding: 'utf8',
 			input: JSON.stringify(input),
@@ -191,8 +178,8 @@ function hostStep(step, input) {
 
 // The Windows driver's export step (windows/platform/script_native/ergopti_lua_export.c): the
 // committed executable on Windows once its identity is committed beside it, or a
-// local build named by ERGOPTI_LUA_EXPORT_HOST (tools/build/build-lua-export-host.cjs).
-const WINDOWS_VENDOR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'vendor');
+// local build named by ERGOPTI_LUA_EXPORT_HOST ({tools.build}/build-lua-export-host.cjs).
+const WINDOWS_VENDOR = path.join(REPO_ROOT, repoPath('{ergoptia.windows}'), 'vendor');
 const WINDOWS_HOST_IDENTITY = path.join(WINDOWS_VENDOR, 'ergopti_lua_export.json');
 function windowsHostExecutable() {
 	if (process.env.ERGOPTI_LUA_EXPORT_HOST) return process.env.ERGOPTI_LUA_EXPORT_HOST;

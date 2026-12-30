@@ -40,7 +40,7 @@ const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 const fs = require('fs');
 const p = require('path');
 
-const ROOT = p.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const REL = repoPaths.rel('lab.ui', 'metrics_typing/heatmap_win.js');
 const ABS = p.join(ROOT, REL);
 

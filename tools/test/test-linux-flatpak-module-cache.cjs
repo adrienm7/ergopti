@@ -18,6 +18,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,11 +26,12 @@ const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PACKAGER = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-flatpak.sh'), 'utf8');
+const PACKAGER = fs.readFileSync(repoAbs('tools.build', 'build-linux-flatpak.sh'), 'utf8');
 // The pipeline's view, with the steps of the shared build action inlined in
 // the package-linux job that runs them.
-const WORKFLOW = YAML.parse(require('./ci-pipeline.cjs').file('.github/workflows/ci-linux.yml'));
+const WORKFLOW = YAML.parse(
+	require('./ci-pipeline.cjs').file(repoPath('{github.workflows}/ci-linux.yml'))
+);
 
 // The packager's own derivation, evaluated for the default build directory.
 const derivation = /^FLATPAK_STATE_DIR=.*$/m.exec(PACKAGER);
@@ -80,9 +82,9 @@ assert.match(restore.uses, /^actions\/cache\/restore@/);
 assert.match(save.uses, /^actions\/cache\/save@/);
 assert.equal(save.with.key, '${{ steps.flatpak-builder-cache.outputs.cache-primary-key }}');
 for (const input of [
-	'tools/build/build-linux-flatpak.sh',
-	'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-	'tools/codegen/network/codegen-linux-native-runtime.cjs'
+	repoPath('{tools.build}/build-linux-flatpak.sh'),
+	repoPath('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+	repoPath('{tools.codegen}/network/codegen-linux-native-runtime.cjs')
 ]) {
 	assert.ok(restore.with.key.includes(`'${input}'`), `the module cache key must hash ${input}`);
 	assert.ok(fs.existsSync(path.join(ROOT, input)), `${input} is gone`);

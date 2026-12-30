@@ -15,22 +15,10 @@
 
 'use strict';
 
-const path = require('node:path');
+const { abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MODULE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'core',
-	'network',
-	'native',
-	'go',
-	'native_http'
-);
+const MODULE = repoAbs('ergoptia.shared', 'core', 'network', 'native', 'go', 'native_http');
 // The relay packages only: the module's other files are spliced into Ollama
 // and need its dependencies (golang.org/x/sys), which this gate never fetches.
 const PACKAGES = ['./proxyrelay/', './cmd/ergopti-proxy-relay/'];

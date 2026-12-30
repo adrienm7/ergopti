@@ -1,6 +1,7 @@
 // tools/test/test-js-native-qualification-ownership.cjs
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
@@ -11,12 +12,12 @@ const path = require('node:path');
 const vm = require('node:vm');
 const acorn = require('acorn');
 const FILES = {
-	item36: 'tools/test/test-item36-native-qualification.cjs',
-	pac: 'tools/test/test-macos-native-pac-qualification.cjs',
-	deferral: 'tools/test/test-macos-native-selectors.cjs',
-	inputSource: 'tools/test/fixtures/native-input-source-qualification.cjs',
-	pipeline: 'tools/test/test-ci-pipeline-wiring.cjs',
-	runner: 'tools/test/run-js-suite.cjs'
+	item36: repoPath('{tools.test}/test-item36-native-qualification.cjs'),
+	pac: repoPath('{tools.test}/test-macos-native-pac-qualification.cjs'),
+	deferral: repoPath('{tools.test}/test-macos-native-selectors.cjs'),
+	inputSource: repoPath('{tools.test}/fixtures/native-input-source-qualification.cjs'),
+	pipeline: repoPath('{tools.test}/test-ci-pipeline-wiring.cjs'),
+	runner: repoPath('{tools.test}/run-js-suite.cjs')
 };
 function parse(text) {
 	return acorn.parse(text, { ecmaVersion: 'latest', sourceType: 'script' });

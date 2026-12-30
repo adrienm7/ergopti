@@ -15,8 +15,6 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 
-const root = path.resolve(__dirname, '../..');
-
 /**
  * The site's keyboards draw a layout's text with @ergopti/keyviz: whatever a
  * .keylayout types reaches the SVG and the table as text, never as markup.
@@ -72,7 +70,7 @@ function checkLiteralDemo() {
 	};
 	const ligatures = [];
 	const demo = fs.readFileSync(
-		path.join(root, 'apps/site/src/web/lib/icons/icomoon/demo-files/demo.js'),
+		repoPaths.abs('site.lib', 'icons/icomoon/demo-files/demo.js'),
 		'utf8'
 	);
 	vm.runInNewContext(demo, {

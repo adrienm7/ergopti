@@ -2,15 +2,12 @@
 
 /** Exercise the actual hotstring editor parser and serializer with literal brace text. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { loadCompanions } = require('./lib/hotstring-editor-companions.cjs');
-const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoAbs('lab.ui', 'hotstring_editor/script.js'), 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');
 assert.ok(marker > 0);
 const document = {

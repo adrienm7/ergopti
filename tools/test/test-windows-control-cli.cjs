@@ -9,6 +9,7 @@
  */
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -16,8 +17,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const SOURCE = path.join(ROOT, 'tools/control/request_driver_reload.ps1');
+const SOURCE = repoAbs('tools', 'control/request_driver_reload.ps1');
 const CHILD_TIMEOUT_MS = 60000;
 const argumentsByName = new Map();
 for (const argument of process.argv.slice(2)) {
@@ -69,7 +69,7 @@ assert.match(
 );
 const spec = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/diagnostics/data/control/driver_control.json'),
+		repoAbs('ergoptia.shared', 'diagnostics/data/control/driver_control.json'),
 		'utf8'
 	)
 );

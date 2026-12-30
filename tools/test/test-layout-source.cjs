@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -33,7 +34,7 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
 const clone = (value) => JSON.parse(JSON.stringify(value));
-const registry = path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common');
+const registry = path.join(REPO_ROOT, repoPath('{layouts.registry}'));
 const index = JSON.parse(fs.readFileSync(path.join(registry, 'index.json'), 'utf8'));
 const edges = JSON.parse(
 	fs.readFileSync(shared('tests', 'corpus', 'keylayout', 'edge_cases.json'), 'utf8')
@@ -414,9 +415,13 @@ try {
 	const output = path.join(directory, 'output.keylayout');
 	fs.writeFileSync(input, richXml);
 	const cli = (...args) =>
-		spawnSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'layout-source.cjs'), ...args], {
-			encoding: 'utf8'
-		});
+		spawnSync(
+			process.execPath,
+			[path.join(REPO_ROOT, repoPath('{tools}'), 'layout-source.cjs'), ...args],
+			{
+				encoding: 'utf8'
+			}
+		);
 	assert.equal(cli('import', 'cli_sample', 'iso', input, toml).status, 0);
 	assert.equal(JSON.parse(cli('validate', toml).stdout).valid, true);
 	assert.equal(JSON.parse(cli('report', toml).stdout).length, 7);
@@ -471,16 +476,7 @@ try {
 			[
 				path.join(__dirname, 'fixtures', 'keylayout-xkb-convert.lua'),
 				shared(),
-				path.join(
-					REPO_ROOT,
-					'packages',
-					'layout',
-					'generator',
-					'src',
-					'linux',
-					'xkb_generation',
-					'data'
-				),
+				path.join(REPO_ROOT, repoPath('{ergopti.linux.xkb_generation}'), 'data'),
 				xmlPath,
 				shared('layouts', 'data', 'mac_keycodes.json'),
 				entry.keycode_convention,

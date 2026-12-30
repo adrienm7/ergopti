@@ -3,8 +3,8 @@
 /** Executes the mandatory Linux FILE boundary control for the macOS journal. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
-const path = require('node:path');
 const { constants } = require('node:os');
 const { spawnSync } = require('node:child_process');
 
@@ -13,10 +13,9 @@ assert.equal(
 	'linux',
 	'the native prlimit feature must select its declared Linux host'
 );
-const root = path.resolve(__dirname, '../..');
 const result = spawnSync(
 	process.env.PYTHON || 'python3',
-	['tools/diagnostics/journal_native_append_receipt.py'],
+	[repoPath('{tools}/diagnostics/journal_native_append_receipt.py')],
 	{ cwd: root, encoding: 'utf8', maxBuffer: 1024 * 1024 }
 );
 assert.ifError(result.error);

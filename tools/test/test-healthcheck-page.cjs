@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue, fillText } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -33,8 +34,7 @@ const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const PAGE = path.join(SHARED, 'ui', 'healthcheck');
 
 const failures = [];
@@ -45,7 +45,7 @@ const collectionContract = JSON.parse(
 	fs.readFileSync(path.join(SHARED, 'diagnostics', 'data', 'collection.json'), 'utf8')
 );
 const nativeHeader = fs.readFileSync(
-	path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'platform', 'native', 'nav_event_owner.h'),
+	repoAbs('ergoptia.windows', 'platform', 'native', 'nav_event_owner.h'),
 	'utf8'
 );
 for (const [key, name] of [

@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('node:fs');
@@ -36,8 +37,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
-const driversRoot = path.join(root, 'apps', 'ergoptia', 'src');
+const driversRoot = repoAbs('ergoptia', 'src');
 const en = fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')

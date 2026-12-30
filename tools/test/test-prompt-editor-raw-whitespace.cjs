@@ -1,8 +1,8 @@
 // Verifies that the real prompt editor sends the content it rendered.
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
 function element() {
@@ -46,10 +46,7 @@ const context = vm.createContext({
 });
 context.window = context;
 context._i18n_strings = { 'prompt_editor.required_fields': 'required' };
-const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/src/common/ui/prompt_editor/script.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoAbs('lab.ui', 'prompt_editor/script.js'), 'utf8');
 vm.runInContext(source, context);
 const prompt = '  \tRésumé “漢字”  \t';
 context.init({

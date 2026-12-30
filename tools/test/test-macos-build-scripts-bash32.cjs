@@ -4,24 +4,24 @@
  * ==============================================================================
  * MODULE: macOS Build Scripts Run Under Bash 3.2
  * DESCRIPTION:
- * The macOS app build (tools/build/build_macos_app.sh) and every script it
+ * The macOS app build ({tools.build}/build_macos_app.sh) and every script it
  * starts run under the system /bin/bash 3.2, whose cd has no -e option. A
  * `cd -Pe` there stops the build with "cd: -e: invalid option" (the macOS 26
  * build of run 42335206901), while the Linux scripts, run by a newer Bash,
- * keep it. This gate reads the build script and the tools/build scripts it
+ * keep it. This gate reads the build script and the {tools.build} scripts it
  * names, and refuses that spelling in any of them.
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ENTRY = 'tools/build/build_macos_app.sh';
+const ENTRY = repoPath('{tools.build}/build_macos_app.sh');
 // A cd whose bundled single-letter options include e (-e, -Pe, -eP, -LPe).
 const CD_WITH_E = /(?:^|[\s;&|(`])cd\s+-[LP]*e[LP]*\s/;
 
@@ -33,7 +33,7 @@ function codeLines(text) {
 		.filter(({ line }) => !/^\s*#/.test(line));
 }
 
-/** The build script and the tools/build scripts it starts. */
+/** The build script and the {tools.build} scripts it starts. */
 function macosBuildScripts() {
 	const entry = readSpelled(path.join(ROOT, ENTRY));
 	const named = [...entry.matchAll(/tools\/build\/[A-Za-z0-9_.-]+\.sh/g)].map((m) => m[0]);

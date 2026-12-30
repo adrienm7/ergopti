@@ -25,11 +25,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ui = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const ui = repoAbs('lab.ui');
 const PAGES = ['healthcheck', 'error_dialog'];
 const MINIMUM_RATIO = 4.5;
 

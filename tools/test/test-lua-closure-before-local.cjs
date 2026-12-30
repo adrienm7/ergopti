@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 // All three Lua trees. The trap is a property of the language, not of a driver,
 // and common is consumed by two of them.

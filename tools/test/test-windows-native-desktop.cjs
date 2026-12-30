@@ -70,7 +70,9 @@ function checkWorkflow(body) {
 	assert.match(body, /^ {8}lot: \[[^\]\n]*\bNative cohorts and contracts\b[^\]\n]*\]$/m);
 	const native = pipeline.step(body, 'Run native desktop AHK cohorts');
 	const upload = pipeline.step(body, 'Publish native desktop AHK evidence');
-	assert.deepEqual(pipeline.runOf(native), ['./tools/test/run-windows-native-desktop.ps1']);
+	assert.deepEqual(pipeline.runOf(native), [
+		repoPaths.expand('./{tools.test}/run-windows-native-desktop.ps1')
+	]);
 	assert.equal(pipeline.stepField(native, 'shell'), 'pwsh');
 	assert.equal(pipeline.stepField(native, 'timeout-minutes'), '25');
 	assert.equal(pipeline.stepField(native, 'if'), NATIVE_LOT);
@@ -93,7 +95,7 @@ function admittedNativeWorkflow(files) {
 	const admitted = require('./ci-full-default.cjs').fromFiles(files);
 	const file = admitted
 		.rawFiles()
-		.find((entry) => entry.rel === '.github/workflows/ci-windows.yml');
+		.find((entry) => entry.rel === repoPaths.expand('{github.workflows}/ci-windows.yml'));
 	const jobs = pipeline.jobsOfText(file.text, file.rel);
 	// The cohorts run once, in the Integration stage: no unit category repeats them.
 	const unit = jobs.filter((job) => job.id === 'test-ahk');
@@ -131,9 +133,7 @@ function checkNativeEntry(source) {
 	assert.match(code, /global _AHK_INTERACTIVE := true/);
 	assert.match(code, /^RunTests\(\)$/m);
 }
-const nativeEntry = readSpelled(
-	path.join(root, 'apps/ergoptia/src/windows/tests/run_native_desktop.ahk')
-);
+const nativeEntry = readSpelled(repoPaths.abs('ergoptia.windows', 'tests/run_native_desktop.ahk'));
 checkNativeEntry(nativeEntry);
 for (const [before, after] of [
 	['#Warn All, StdOut', '#Warn All, Off'],
@@ -170,7 +170,9 @@ checkWorkflow(body);
 	assert.notEqual(late, body);
 	assert.throws(() => checkWorkflow(late));
 	const files = pipeline.files();
-	const lane = files.find((file) => file.rel === '.github/workflows/ci-windows.yml');
+	const lane = files.find(
+		(file) => file.rel === repoPaths.expand('{github.workflows}/ci-windows.yml')
+	);
 	const unitMain = '      - name: Run AHK test suite\n';
 	assert.equal(lane.text.split(unitMain).length, 2);
 	const repeated = files.map((file) =>
@@ -183,7 +185,7 @@ for (const [before, after] of [
 	['  core:', '  omitted-core:']
 ]) {
 	const files = pipeline.files();
-	const caller = files.find((file) => file.rel === '.github/workflows/ci.yml');
+	const caller = files.find((file) => file.rel === repoPaths.expand('{github.workflows}/ci.yml'));
 	assert.equal(caller.text.split(before).length, 2);
 	const changed = files.map((file) =>
 		file === caller ? { ...file, text: file.text.replace(before, after) } : file
@@ -195,7 +197,9 @@ const registrations = [
 	'unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 ].map((file) =>
 	stripComments(
-		readSpelled(path.join(root, keptPath(`apps/ergoptia/src/windows/tests/${file}`))),
+		readSpelled(
+			path.join(root, keptPath(`${repoPaths.expand('{ergoptia.windows}')}/tests/${file}`))
+		),
 		'.ahk'
 	)
 );
@@ -230,7 +234,11 @@ for (const [before, after] of [
 	refused += 1;
 }
 for (const [stepName, before, after] of [
-	['Run native desktop AHK cohorts', './tools/test/run-windows-native-desktop.ps1', 'echo skipped'],
+	[
+		'Run native desktop AHK cohorts',
+		repoPaths.expand('./{tools.test}/run-windows-native-desktop.ps1'),
+		'echo skipped'
+	],
 	['Run native desktop AHK cohorts', 'if: ' + NATIVE_LOT, 'if: false'],
 	['Run native desktop AHK cohorts', 'run: ', 'continue-on-error: true\n        run: '],
 	[

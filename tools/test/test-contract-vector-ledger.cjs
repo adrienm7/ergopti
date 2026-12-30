@@ -29,12 +29,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const CORPUS = path.join(SHARED, 'tests', 'corpus');
 // The family contracts: in each folder, the Lua files whose names match. The
 // ledger names each contract by its repository path.
@@ -176,8 +176,8 @@ function replayerCounts(contract, held, label) {
 	const name = path.basename(contract, '.lua');
 	const found = [];
 	for (const relative of [
-		'apps/ergoptia/src/linux/tests/unit/settings/test_toml_codec_shared_decode.lua',
-		'apps/ergoptia/src/macos/tests/unit/core/text/toml/test_writer_transaction.lua'
+		repoPath('{ergoptia.linux}/tests/unit/settings/test_toml_codec_shared_decode.lua'),
+		repoPath('{ergoptia.macos}/tests/unit/core/text/toml/test_writer_transaction.lua')
 	]) {
 		const match = fs
 			.readFileSync(path.join(ROOT, relative), 'utf8')
@@ -193,8 +193,8 @@ const LUA_COUNTS = {
 	toml_batch_write(corpus) {
 		const found = [];
 		for (const relative of [
-			'apps/ergoptia/src/linux/tests/unit/settings/test_toml_codec_shared_decode.lua',
-			'apps/ergoptia/src/macos/tests/unit/core/text/toml/test_writer_transaction.lua'
+			repoPath('{ergoptia.linux}/tests/unit/settings/test_toml_codec_shared_decode.lua'),
+			repoPath('{ergoptia.macos}/tests/unit/core/text/toml/test_writer_transaction.lua')
 		]) {
 			const match = fs
 				.readFileSync(path.join(ROOT, relative), 'utf8')
@@ -206,14 +206,14 @@ const LUA_COUNTS = {
 	},
 	toml_inline_scalar(corpus) {
 		return replayerCounts(
-			'apps/ergoptia/src/common/tests/lua/settings/toml_inline_scalar_vectors_contract.lua',
+			repoPath('{ergoptia.shared}/tests/lua/settings/toml_inline_scalar_vectors_contract.lua'),
 			corpus.vectors.length,
 			'inline scalar'
 		);
 	},
 	toml_hotstring_reader(corpus) {
 		return replayerCounts(
-			'apps/ergoptia/src/common/tests/lua/settings/toml_hotstring_reader_vectors_contract.lua',
+			repoPath('{ergoptia.shared}/tests/lua/settings/toml_hotstring_reader_vectors_contract.lua'),
 			corpus.vectors.length,
 			'hotstring reader'
 		);
@@ -221,8 +221,8 @@ const LUA_COUNTS = {
 	toml_leaf_rows(corpus) {
 		const found = [];
 		for (const relative of [
-			'apps/ergoptia/src/linux/tests/unit/settings/test_toml_codec_shared_decode.lua',
-			'apps/ergoptia/src/macos/tests/unit/core/text/toml/test_writer_transaction.lua'
+			repoPath('{ergoptia.linux}/tests/unit/settings/test_toml_codec_shared_decode.lua'),
+			repoPath('{ergoptia.macos}/tests/unit/core/text/toml/test_writer_transaction.lua')
 		]) {
 			const match = fs
 				.readFileSync(path.join(ROOT, relative), 'utf8')
@@ -235,7 +235,7 @@ const LUA_COUNTS = {
 	menu_numbered_caption(corpus) {
 		const match = fs
 			.readFileSync(
-				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/menu/numbered_caption_contract.lua'),
+				repoAbs('ergoptia.shared', 'tests/lua/menu/numbered_caption_contract.lua'),
 				'utf8'
 			)
 			.match(
@@ -251,7 +251,7 @@ const LUA_COUNTS = {
 	config_scope_plan(corpus) {
 		const match = fs
 			.readFileSync(
-				path.join(ROOT, 'apps/ergoptia/src/common/tests/lua/settings/scope_plan_contract.lua'),
+				repoAbs('ergoptia.shared', 'tests/lua/settings/scope_plan_contract.lua'),
 				'utf8'
 			)
 			.match(

@@ -20,13 +20,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
-const APP_ROOT = path.join(
-	ROOT,
-	repoPaths.rel('ergoptia', 'src'),
-	'macos',
-	'apps',
-	'App Cloner.app'
-);
+const APP_ROOT = repoPaths.abs('ergoptia', 'src', 'macos', 'apps', 'App Cloner.app');
 const LAUNCHER_PATH = path.join(APP_ROOT, 'Contents', 'MacOS', 'AppCloner');
 const CLONE_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'clone_app.sh');
 const BUILDER_PATH = path.join(APP_ROOT, 'Contents', 'Resources', 'ShortcutBuilder.applescript');
@@ -380,7 +374,7 @@ finally:
     os.environ.clear()
     os.environ.update(original_env)
 `;
-const localesDirectory = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');
+const localesDirectory = repoPaths.abs('i18n', 'data', 'locales');
 const localeRun = spawnSync(python, ['-c', localeHarness, LAUNCHER_PATH, localesDirectory], {
 	cwd: ROOT,
 	encoding: 'utf8',

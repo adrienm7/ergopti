@@ -35,8 +35,8 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const ROOT = repoPaths.REPO_ROOT;
+const SP = repoPaths.abs('ergoptia', 'src');
 
 const registry = toml.parse(
 	fs.readFileSync(appPath('common/core/fs/data/paths/app_dirs.toml'), 'utf8')
@@ -53,11 +53,11 @@ const GENERATED_OWNERS = [
 ];
 
 const SCANNED_ROOTS = [
-	{ dir: appPath('macos'), rel: 'apps/ergoptia/src/macos' },
-	{ dir: appPath('windows'), rel: 'apps/ergoptia/src/windows' },
-	{ dir: appPath('linux'), rel: 'apps/ergoptia/src/linux' },
-	{ dir: appPath('common'), rel: 'apps/ergoptia/src/common' },
-	{ dir: path.join(ROOT, 'tools', 'codegen'), rel: 'tools/codegen' }
+	{ dir: appPath('macos'), rel: repoPaths.expand('{ergoptia.macos}') },
+	{ dir: appPath('windows'), rel: repoPaths.expand('{ergoptia.windows}') },
+	{ dir: appPath('linux'), rel: repoPaths.expand('{ergoptia.linux}') },
+	{ dir: appPath('common'), rel: repoPaths.expand('{ergoptia.shared}') },
+	{ dir: repoPaths.abs('tools.codegen'), rel: repoPaths.expand('{tools.codegen}') }
 ];
 
 const EXTENSIONS = new Set(['.lua', '.ahk', '.swift', '.js', '.cjs', '.mjs']);
@@ -235,7 +235,7 @@ function assertManagedWindowsRuntimeContract() {
 	const vm = require('node:vm');
 	const source = fs.readFileSync(appPath('common/core/fs/data/paths/app_dirs.toml'), 'utf8');
 	const generator = fs.readFileSync(
-		path.join(ROOT, 'tools/codegen/app/codegen-app-dirs.cjs'),
+		repoPaths.abs('tools.codegen', 'app/codegen-app-dirs.cjs'),
 		'utf8'
 	);
 	const declared = toml.parse(source);
@@ -267,7 +267,7 @@ function assertManagedWindowsRuntimeContract() {
 			vm.runInNewContext(
 				generator,
 				{
-					__dirname: path.join(ROOT, 'tools/codegen/app'),
+					__dirname: repoPaths.abs('tools.codegen', 'app'),
 					require(name) {
 						if (name === 'fs') return filesystem;
 						if (name === 'path') return path;

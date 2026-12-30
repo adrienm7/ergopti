@@ -3,6 +3,7 @@
 /** Independent native bootstrap pin, drift and shell-admission controls. */
 'use strict';
 
+const { REPO_ROOT: root, expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -24,7 +25,6 @@ const { mountFiles } = require('../build/build-module-mounts.cjs');
 /** Where the app ships the generated selection script. */
 const SHELL_MOUNT = mountFiles().find((file) => file.source === SHELL_OUTPUT).mount;
 
-const root = path.resolve(__dirname, '../..');
 const data = JSON.parse(fs.readFileSync(path.join(root, SOURCE), 'utf8'));
 const identifiers = JSON.parse(fs.readFileSync(path.join(root, IDENTIFIERS), 'utf8'));
 // The projection expands the host from the generated shell identifiers.
@@ -82,7 +82,7 @@ assert.ok(
 assert.deepEqual(JSON.parse(output[METADATA_OUTPUT]), data.downloads);
 assert.equal(
 	LUA_LOCATOR_OUTPUT,
-	'apps/ergoptia/src/common/core/lifecycle/engine/core/managed_python_locator.lua'
+	repoPath('{ergoptia.shared}/core/lifecycle/engine/core/managed_python_locator.lua')
 );
 assert.match(
 	output[LUA_LOCATOR_OUTPUT],
@@ -194,8 +194,8 @@ for (const prefix of nativePrefixes) {
 		for (const relative of [
 			SOURCE,
 			IDENTIFIERS,
-			'apps/ergoptia/src/common/core/text/data/identifiers.sh',
-			'apps/ergoptia/src/macos/ai/engine/uv-release.sh'
+			repoPath('{ergoptia.shared}/core/text/data/identifiers.sh'),
+			repoPath('{ergoptia.macos}/ai/engine/uv-release.sh')
 		]) {
 			const target = path.join(temporary, relative);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -293,7 +293,7 @@ for (const prefix of nativePrefixes) {
 		// Without the shared identifiers the selection stops instead of naming a hostless URL.
 		const shellIdentifiers = path.join(
 			temporary,
-			'apps/ergoptia/src/common/core/text/data/identifiers.sh'
+			repoPath('{ergoptia.shared}/core/text/data/identifiers.sh')
 		);
 		const identifierBytes = fs.readFileSync(shellIdentifiers);
 		fs.unlinkSync(shellIdentifiers);
@@ -323,7 +323,7 @@ for (const prefix of nativePrefixes) {
 			'check mode preserves the edited projection'
 		);
 		generate(temporary);
-		const uv = path.join(temporary, 'apps/ergoptia/src/macos/ai/engine/uv-release.sh');
+		const uv = path.join(temporary, repoPath('{ergoptia.macos}/ai/engine/uv-release.sh'));
 		fs.writeFileSync(uv, 'UV_RELEASE_VERSION="0.12.20"\n');
 		assert.throws(() => generate(temporary), /installed uv release/);
 	} finally {

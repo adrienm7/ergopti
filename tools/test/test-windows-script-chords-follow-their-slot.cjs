@@ -44,8 +44,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const rootArg = process.argv.indexOf('--root');
-const ROOT =
-	rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : path.resolve(__dirname, '..', '..');
+const ROOT = rootArg > 0 ? path.resolve(process.argv[rootArg + 1]) : require('#paths').REPO_ROOT;
 const WIN = appPath('windows');
 
 const errors = [];

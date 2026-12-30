@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: GitHub Issue Forms And Their Registry
  * DESCRIPTION:
- * The app opens the forms of .github/ISSUE_TEMPLATE/ and prefills them by
- * field id from apps/ergoptia/src/common/diagnostics/data/issue_templates.json.
+ * The app opens the forms of {github}/ISSUE_TEMPLATE/ and prefills them by
+ * field id from {ergoptia.shared}/diagnostics/data/issue_templates.json.
  * GitHub silently ignores a prefill whose id the form does not declare, so a
  * renamed field would leave every report without its version or diagnostics
  * and nothing would fail. This test holds the registry and the forms together:
@@ -32,15 +32,15 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
 const { LABELS_FILE } = require('../ci/runner/repository-labels.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const FORMS_DIR = path.join(ROOT, '.github', 'ISSUE_TEMPLATE');
+const SHARED = repoAbs('ergoptia.shared');
+const FORMS_DIR = repoAbs('github', 'ISSUE_TEMPLATE');
 // The builder is a page script (it defines window.ErgoptiIssueLink), so it runs
 // in a sandbox exactly as the pages load it
 const IssueLink = (() => {
@@ -93,7 +93,7 @@ if (
 ) {
 	failures.push('issue_new_url must take the repository from {owner} and {repo}');
 }
-// Measured anonymously on github.com with tools/dev/measure/measure-issue-url-limits.cjs
+// Measured anonymously on github.com with {tools}/dev/measure/measure-issue-url-limits.cjs
 // on 2026-11-24 (synthetic values, minimal request headers): /issues/new
 // answered 302 up to 6440 bytes and 500 from 6460; a signed-out click goes
 // through /login?return_to=<the URL encoded again>, where each %XX grows to
@@ -153,7 +153,7 @@ for (const id of templateIds) {
 	const formPath = path.join(FORMS_DIR, template.file);
 	if (!fs.existsSync(formPath)) {
 		failures.push(
-			`template "${id}" names ${template.file}, which is not in .github/ISSUE_TEMPLATE`
+			`template "${id}" names ${template.file}, which is not in ${repoPath('{github}')}/ISSUE_TEMPLATE`
 		);
 		continue;
 	}

@@ -11,7 +11,7 @@
  * HTTPS allowlist becomes clickable.
  *
  * FEATURES & RATIONALE:
- * 1. Real page chain: tools/test/support/changelog-page-dom.cjs reads the
+ * 1. Real page chain: {tools.test}/support/changelog-page-dom.cjs reads the
  *    scripts from index.html, so a renderer that is written but never loaded by
  *    the document fails here.
  * 2. No HTML parser: the recording DOM throws on innerHTML/outerHTML and

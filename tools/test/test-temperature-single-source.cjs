@@ -28,18 +28,18 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 
 // The single source of truth for the default generation temperature.
-const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'defaults.json');
+const SSOT_FILE = repoPaths.abs('ai', 'data', 'defaults.json');
 
 const ADAPTERS = [
-	'apps/ergoptia/src/macos/ai/engine/api/common.lua',
-	'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
-	'apps/ergoptia/src/macos/ai/engine/api/ollama.lua',
+	repoPaths.expand('{ergoptia.macos}/ai/engine/api/common.lua'),
+	repoPaths.expand('{ergoptia.macos}/ai/engine/api/remote.lua'),
+	repoPaths.expand('{ergoptia.macos}/ai/engine/api/ollama.lua'),
 	// The MLX request builder (where temperature resolves) moved out of api_mlx.lua
 	// into the api_mlx_inference sibling during the P6 god-file split.
-	'apps/ergoptia/src/macos/ai/engine/api/mlx_inference.lua'
+	repoPaths.expand('{ergoptia.macos}/ai/engine/api/mlx_inference.lua')
 ];
 
 // Every adapter must reference the single shared default so the resolution is

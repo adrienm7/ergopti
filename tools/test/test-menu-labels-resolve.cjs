@@ -42,17 +42,8 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { readJsonLedger, reportKnownDebt, shrinkJsonLedger } = require('./lib/known-debt.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const GEN = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'windows',
-	'_generated',
-	'features_manifest.ahk'
-);
-const EN = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales', 'en.json');
+const GEN = repoPaths.abs('ergoptia.windows', '_generated', 'features_manifest.ahk');
+const EN = repoPaths.abs('i18n', 'data', 'locales', 'en.json');
 
 // Manifest entries whose label falls through to the raw path tail, named
 // ("<kind> <path>") in the manifest_entries section of
@@ -217,11 +208,17 @@ if (
 ) {
 	failed = true;
 	console.error(
-		'  Run `node tools/test/test-menu-labels-resolve.cjs --shrink-ledger` to drop fixed entries.'
+		repoPaths.expand(
+			'  Run `node {tools.test}/test-menu-labels-resolve.cjs --shrink-ledger` to drop fixed entries.'
+		)
 	);
 }
 if (failed) {
-	console.error('  Run `node tools/test/test-menu-labels-resolve.cjs --measure` to list them.');
+	console.error(
+		repoPaths.expand(
+			'  Run `node {tools.test}/test-menu-labels-resolve.cjs --measure` to list them.'
+		)
+	);
 	process.exit(1);
 }
 

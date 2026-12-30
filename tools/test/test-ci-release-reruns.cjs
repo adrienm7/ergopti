@@ -33,7 +33,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. Nothing is re-implemented: the scripts are sliced out of the workflow
- *    through tools/test/ci-pipeline.cjs and run byte for byte, with the env
+ *    through {tools.test}/ci-pipeline.cjs and run byte for byte, with the env
  *    GitHub provides. A script that starts reading a workflow expression fails
  *    here, since the harness cannot substitute one; the expressions feeding
  *    each script's env are pinned structurally instead.
@@ -68,21 +68,18 @@ const MacRoles = require('../ci/verdicts/macos-stage-roles.cjs');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const PREFLIGHT = 'Refuse to publish an incomplete or already-taken release';
 const CREATE_TAG = 'Create git tag';
 const CREATE_RELEASE = 'Create draft release, verify assets and publish';
 const PUBLISH_FEED = 'Publish channel feed for Sparkle';
 const REPOSITORY = 'owner/ergopti';
 const LINUX_BUNDLE = JSON.parse(
-	fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('updater', 'data', 'defaults.json'), 'utf8')
 ).release_assets.linux_bundle;
 
 const managedRuntime = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, repoPaths.rel('ai'), 'data', 'managed_ollama_runtime.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ai', 'data', 'managed_ollama_runtime.json'), 'utf8')
 );
 
 const MANAGED_PUBLICATION_ASSETS = [
@@ -95,46 +92,58 @@ const MANAGED_PUBLICATION_ASSETS = [
 const MANAGED_PUBLICATION_SOURCES = [
 	// The publication owners name the release host and the bundle through the
 	// shared identifiers and the repository through the updater defaults.
-	'tools/lib/product/identifiers.cjs',
-	'tools/lib/paths.cjs',
+	repoPaths.expand('{tools.lib}/product/identifiers.cjs'),
+	repoPaths.expand('{tools.lib}/paths.cjs'),
 	...MANIFEST_DEPENDENCIES,
 	// The Python owners read their repository paths from the generated projection.
 	repoPaths.rel('tools.lib', '_generated/repo_paths.py'),
-	'apps/ergoptia/src/common/core/text/data/identifiers.json',
+	repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json'),
 	repoPaths.rel('updater', 'data/defaults.json'),
-	'tools/build/verify-macos-managed-ollama-publication.py',
-	'tools/build/stage-macos-managed-ollama-catalogue.py',
-	'tools/build/build-macos-managed-ollama.py',
+	repoPaths.expand('{tools.build}/verify-macos-managed-ollama-publication.py'),
+	repoPaths.expand('{tools.build}/stage-macos-managed-ollama-catalogue.py'),
+	repoPaths.expand('{tools.build}/build-macos-managed-ollama.py'),
 	repoPaths.rel('ai', 'data/managed_ollama_runtime.json'),
 	repoPaths.rel('ai', 'data/ollama_release.json'),
 	repoPaths.rel('ai', 'adapters/python/managed_ollama_runtime.py'),
-	'apps/ergoptia/src/common/core/network/native/go/native_http/transport.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/range_response.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/range_response_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/worker_darwin.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/worker_other.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/admission.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/address_policy.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/network_bootstrap.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/network_bootstrap_posix.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/network_bootstrap_unsupported.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/transport_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/admission_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/address_policy_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/serve_environment_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/network_bootstrap_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/network_bootstrap_darwin_test.go',
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/transport.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/range_response.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/range_response_test.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/worker_darwin.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/worker_other.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/admission.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/address_policy.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap.go'),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_posix.go'
+	),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_unsupported.go'
+	),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/transport_test.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/admission_test.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/address_policy_test.go'),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/serve_environment_test.go'
+	),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_test.go'
+	),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_darwin_test.go'
+	),
 	repoPaths.rel('ai', 'data/managed_ollama_bootstrap.json'),
 	repoPaths.rel('ai', 'data/managed_ollama_environment.json'),
-	'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-	'tools/diagnostics/macos_owned_process.py',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_posix.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_darwin.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_linux.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_unsupported.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/listener_event_test.go',
-	'apps/ergoptia/src/common/core/network/native/go/native_http/failure_stage_test.go'
+	repoPaths.expand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+	repoPaths.expand('{tools}/diagnostics/macos_owned_process.py'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/listener_event_posix.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/listener_event_darwin.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/listener_event_linux.go'),
+	repoPaths.expand(
+		'{ergoptia.shared}/core/network/native/go/native_http/listener_event_unsupported.go'
+	),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/listener_event_test.go'),
+	repoPaths.expand('{ergoptia.shared}/core/network/native/go/native_http/failure_stage_test.go')
 ];
 function copyManagedPublicationSources(work) {
 	for (const relative of MANAGED_PUBLICATION_SOURCES) {
@@ -256,22 +265,22 @@ function repository(name, branch) {
 	git(work, 'remote', 'add', 'origin', origin);
 	// The extracted workflow calls the real channel resolver and its registry.
 	for (const relative of [
-		'tools/build/release-channel.cjs',
+		repoPaths.expand('{tools.build}/release-channel.cjs'),
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
-		'tools/lib/closed-json.cjs',
-		'tools/ci/release/windows-stable-signing.cjs',
+		repoPaths.expand('{tools.lib}/closed-json.cjs'),
+		repoPaths.expand('{tools.ci}/release/windows-stable-signing.cjs'),
 		// Absent once retired; its loader then requires that absence.
-		...['.github/ci/stable_windows_signing_exception.json'].filter((file) =>
+		...[repoPaths.expand('{github}/ci/stable_windows_signing_exception.json')].filter((file) =>
 			fs.existsSync(path.join(ROOT, file))
 		),
-		'tools/build/publish-verified-release.cjs',
+		repoPaths.expand('{tools.build}/publish-verified-release.cjs'),
 		// The publication gate reads the release listings through it.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'runner/github-api-read.cjs'),
-		'tools/build/macos-release-publication.cjs',
-		'tools/build/macos-release-archives.cjs',
-		'tools/lib/host/owned-descriptor-read.cjs',
-		'tools/lib/paths.cjs',
+		repoPaths.expand('{tools.build}/macos-release-publication.cjs'),
+		repoPaths.expand('{tools.build}/macos-release-archives.cjs'),
+		repoPaths.expand('{tools.lib}/host/owned-descriptor-read.cjs'),
+		repoPaths.expand('{tools.lib}/paths.cjs'),
 		...MANIFEST_DEPENDENCIES,
 		repoPaths.rel('updater', 'data/defaults.json'),
 		repoPaths.rel('updater', 'data/channels.json'),
@@ -1115,7 +1124,7 @@ function requiredAssets(channel) {
 function updateSigningExpected() {
 	const answer = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/update-asset-signature.cjs'), 'expects-signatures'],
+		[repoPaths.abs('tools.build', 'update-asset-signature.cjs'), 'expects-signatures'],
 		{
 			cwd: ROOT,
 			encoding: 'utf8'
@@ -1263,17 +1272,17 @@ function preflight(
 	// These bytes deliberately cannot qualify native production or signing.
 	copyManagedPublicationSources(cwd);
 	for (const relative of [
-		'tools/build/release-channel.cjs',
+		repoPaths.expand('{tools.build}/release-channel.cjs'),
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'release/dev-release-series.sh'),
-		'tools/lib/closed-json.cjs',
-		'tools/ci/release/windows-stable-signing.cjs',
+		repoPaths.expand('{tools.lib}/closed-json.cjs'),
+		repoPaths.expand('{tools.ci}/release/windows-stable-signing.cjs'),
 		// Absent once retired; its loader then requires that absence.
-		...['.github/ci/stable_windows_signing_exception.json'].filter((file) =>
+		...[repoPaths.expand('{github}/ci/stable_windows_signing_exception.json')].filter((file) =>
 			fs.existsSync(path.join(ROOT, file))
 		),
 		// The preflight asks the signing owner whether the assets must carry a .sig.
-		'tools/build/update-asset-signature.cjs',
+		repoPaths.expand('{tools.build}/update-asset-signature.cjs'),
 		repoPaths.rel('updater', 'data/asset_signing.json'),
 		repoPaths.rel('lab.ui', 'update_channels.js'),
 		repoPaths.rel('updater', 'data/defaults.json'),
@@ -1288,7 +1297,7 @@ function preflight(
 	const managed = spawnSync(
 		pythonExecutable(),
 		[
-			path.join(ROOT, 'tools/test/fixtures/managed_native_publication.py'),
+			repoPaths.abs('tools.test', 'fixtures/managed_native_publication.py'),
 			'--repository',
 			cwd,
 			'--assets',
@@ -1903,7 +1912,7 @@ try {
 	try {
 		const result = spawnSync(
 			process.execPath,
-			['-e', source, artifact, path.join(ROOT, 'tools/build/publish-verified-release.cjs')],
+			['-e', source, artifact, repoPaths.abs('tools.build', 'publish-verified-release.cjs')],
 			{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 		);
 		assert.equal(result.error, undefined, String(result.error));
@@ -2396,8 +2405,9 @@ check(
 		const work = repository('unsigned-publication', 'main');
 		const sha = commit(work, 'independent unsigned boundary fixture');
 		const marker = path.join(work, 'unsigned-marker');
-		const script =
-			'set -euo pipefail\nnode tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null\nprintf published > unsigned-marker';
+		const script = repoPaths.expand(
+			'set -euo pipefail\nnode {tools.ci}/release/windows-stable-signing.cjs --publication-admit >/dev/null\nprintf published > unsigned-marker'
+		);
 		const env = {
 			GITHUB_ACTIONS: 'true',
 			GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -2428,7 +2438,9 @@ check(
 			'complete signed configuration retains full defaults'
 		);
 
-		const signing = require(path.join(work, 'tools/ci/release/windows-stable-signing.cjs'));
+		const signing = require(
+			path.join(work, repoPaths.expand('{tools.ci}/release/windows-stable-signing.cjs'))
+		);
 		const context = signing.environmentContext(env);
 		const assets = path.join(work, 'release-assets');
 		fs.mkdirSync(assets, { recursive: true });
@@ -2484,8 +2496,8 @@ check(
 // "the newest dev tag" by the highest N alone would install v1.0.10-dev.179
 // instead of v1.0.11-dev.1. Both macOS tools must order by core first.
 for (const tool of [
-	'tools/dev/run-app/install-macos-dev-prerelease.sh',
-	'tools/dev/field-report/collect-macos-field-report.sh'
+	repoPaths.expand('{tools}/dev/run-app/install-macos-dev-prerelease.sh'),
+	repoPaths.expand('{tools}/dev/field-report/collect-macos-field-report.sh')
 ]) {
 	const source = fs.readFileSync(path.join(ROOT, tool), 'utf8');
 	const pipeline = source.match(/awk '\{ t = \$0;[^\n]*\n?[^\n]*cut -d' ' -f5/);

@@ -16,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { evaluateHost, pinnedNodeVersion } = require('./lib/host-toolchain.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 const CI_LINUX = {
 	nodeVersion: '22.22.2',

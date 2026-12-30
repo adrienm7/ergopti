@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const readJson = (relativePath) =>
 	JSON.parse(fs.readFileSync(path.resolve(ROOT, relativePath), 'utf8'));
 
@@ -151,7 +151,10 @@ assert.strictEqual(
 	pkg.scripts.lint,
 	`prettier --check . && node ./${repoPaths.rel('tools.lint')}/lint-conventions.js --fail-on-violations`
 );
-assert.strictEqual(pkg.scripts.format, 'node ./tools/lint/format.cjs --write');
-assert.strictEqual(pkg.scripts['format:check'], 'node ./tools/lint/format.cjs --check');
+assert.strictEqual(pkg.scripts.format, repoPaths.expand('node ./{tools.lint}/format.cjs --write'));
+assert.strictEqual(
+	pkg.scripts['format:check'],
+	repoPaths.expand('node ./{tools.lint}/format.cjs --check')
+);
 
 console.log('OK: VS Code and Zed use the repository Prettier only for supported formats');

@@ -27,12 +27,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WIN = repoAbs('ergoptia.windows');
 
 const errors = [];
 let checks = 0;

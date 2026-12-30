@@ -1,5 +1,5 @@
 /**
- * tools/test/test-typing-metrics-reset-transaction.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Typing Metrics Reset Delivery
  * DESCRIPTION:
@@ -11,11 +11,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { frontend, bootstrapFrontend, actualPurge } = require('./support/typing-reset-fixture.cjs');
 let passed = 0;
@@ -291,12 +291,7 @@ test('first manifest prefetch cannot complete an explicit Reset', () => {
 });
 
 const EN = fillCatalogue(
-	JSON.parse(
-		fs.readFileSync(
-			path.resolve(__dirname, '../../apps/ergoptia/src/common/core/i18n/data/locales/en.json'),
-			'utf8'
-		)
-	)
+	JSON.parse(fs.readFileSync(repoAbs('i18n', 'data/locales/en.json'), 'utf8'))
 );
 
 /** The range status line the page writes its outcomes into, in English. */

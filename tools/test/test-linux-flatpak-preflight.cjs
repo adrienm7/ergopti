@@ -6,11 +6,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
-const { rel } = require('#paths');
+const { rel, abs: repoAbs } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
-const root = path.resolve(__dirname, '../..');
-const PACKAGER = path.join(root, 'tools/build/build-linux-flatpak.sh');
+const PACKAGER = repoAbs('tools.build', 'build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
 try {
 	const build = path.join(scratch, 'build');

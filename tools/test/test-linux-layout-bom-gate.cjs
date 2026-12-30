@@ -16,6 +16,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { expand: repoPath } = require('#paths');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -23,8 +24,8 @@ const { gitPaths } = require('../lib/host/git-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const REL = '.github/workflows/linux-layout.yml';
-const CORPUS = 'apps/ergoptia/src/common/tests/corpus/tap_hold_shared_file';
+const REL = repoPath('{github.workflows}/linux-layout.yml');
+const CORPUS = repoPath('{ergoptia.shared}/tests/corpus/tap_hold_shared_file');
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
 const job = pipeline

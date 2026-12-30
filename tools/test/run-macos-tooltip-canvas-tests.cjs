@@ -13,11 +13,9 @@
 
 'use strict';
 
-const path = require('node:path');
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 const { findRuntime } = require('./run-linux-lua.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 /** Requires complete Python and Lua observer controls without admitting skips. */
 function run({
@@ -37,7 +35,7 @@ function run({
 	]) {
 		const result = spawn(
 			python,
-			['-m', 'unittest', 'discover', '-s', 'tools/diagnostics', '-p', pattern, '-v'],
+			['-m', 'unittest', 'discover', '-s', repoPath('{tools}/diagnostics'), '-p', pattern, '-v'],
 			{ cwd: ROOT, env, encoding: 'utf8' }
 		);
 		if (result.stdout) log(result.stdout);
@@ -89,9 +87,9 @@ function run({
 				lua,
 				[
 					// Lua diagnostic source locators use forward slashes on every host.
-					path.join(ROOT, 'tools', 'diagnostics', script).replaceAll('\\', '/'),
+					repoAbs('tools', 'diagnostics', script).replaceAll('\\', '/'),
 					order,
-					path.join(ROOT, 'apps', 'ergoptia', 'src')
+					repoAbs('ergoptia', 'src')
 				],
 				{ cwd: ROOT, env, encoding: 'utf8' }
 			);

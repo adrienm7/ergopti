@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * common/ui/layout_optimizer/optimizer_core.js searches the arrangement the
  * layout analysis engine scores best. This gate holds it to
- * packages/analysis/optimizer/docs/layout-optimizer.md.
+ * {optimizer}/docs/layout-optimizer.md.
  *
  * WHAT IS CHECKED:
  * 1. Optimum: on a 4-key toy problem the search finds the best of the 24

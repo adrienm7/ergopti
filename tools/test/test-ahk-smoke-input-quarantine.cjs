@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -27,7 +28,7 @@ const {
 	STARTUP_SCRATCH_REMOVAL
 } = require('./lib/ahk-startup-fixture.cjs');
 
-const WINDOWS = path.resolve(__dirname, '../../apps/ergoptia/src/windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 const AHK = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 const BOOT_TIMEOUT_MS = 120000;
 

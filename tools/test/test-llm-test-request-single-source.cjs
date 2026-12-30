@@ -25,29 +25,29 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.json');
+const ROOT = repoPaths.REPO_ROOT;
+const SSOT_FILE = repoPaths.abs('ai', 'data', 'api_providers.json');
 
 // Files that must read the shared probe instead of restating it.
 const CONSUMERS = [
 	{
-		rel: 'apps/ergoptia/src/windows/ai/engine/api/remote.ahk',
+		rel: repoPaths.expand('{ergoptia.windows}/ai/engine/api/remote.ahk'),
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk',
+		rel: repoPaths.expand('{ergoptia.windows}/ai/ui/menu/api_entries.ahk'),
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
+		rel: repoPaths.expand('{ergoptia.macos}/ai/engine/api/remote.lua'),
 		refs: ['TEST_REQUEST', 'test_request']
 	},
 	{
-		rel: 'apps/ergoptia/src/macos/ai/ui/menu/panels/api_panel.lua',
+		rel: repoPaths.expand('{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua'),
 		refs: ['test_request']
 	},
 	{
-		rel: 'apps/ergoptia/src/linux/ai/engine/api/api_remote.lua',
+		rel: repoPaths.expand('{ergoptia.linux}/ai/engine/api/api_remote.lua'),
 		refs: ['test_request']
 	}
 ];

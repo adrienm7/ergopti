@@ -31,11 +31,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS_DIR = repoAbs('ergoptia', 'src');
 
 const { RULES, GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
@@ -51,9 +51,9 @@ function check(condition, message) {
 // tests/, because both e2e rules exclude that directory on purpose: editing a
 // harness does not require re-running the behaviour it drives.
 const REPRESENTATIVE_SOURCE = {
-	windows: 'apps/ergoptia/src/windows/hotstrings/hotstrings.ahk',
-	macos: 'apps/ergoptia/src/macos/hotstrings/engine/expander/expander.lua',
-	linux: 'apps/ergoptia/src/linux/hotstrings/engine/injector.lua'
+	windows: repoPath('{ergoptia.windows}/hotstrings/hotstrings.ahk'),
+	macos: repoPath('{ergoptia.macos}/hotstrings/engine/expander/expander.lua'),
+	linux: repoPath('{ergoptia.linux}/hotstrings/engine/injector.lua')
 };
 
 /**

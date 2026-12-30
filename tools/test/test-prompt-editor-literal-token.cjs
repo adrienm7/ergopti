@@ -2,11 +2,11 @@
 
 /** Exercises the actual editor parser and serializer without a native WebView. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
-const script = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/prompt_editor/script.js');
+const script = repoAbs('lab.ui', 'prompt_editor/script.js');
 const source = fs.readFileSync(script, 'utf8');
 const marker = source.indexOf('// ======= 3/ Events Wiring');
 assert(marker > 0);

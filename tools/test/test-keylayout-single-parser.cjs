@@ -30,12 +30,12 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CANONICAL = 'apps/ergoptia/src/common/layouts/engine/composer/keylayout.lua';
+const ROOT = repoPaths.REPO_ROOT;
+const CANONICAL = repoPaths.expand('{ergoptia.shared}/layouts/engine/composer/keylayout.lua');
 const ROOTS = [
-	'apps/ergoptia/src/macos',
-	'apps/ergoptia/src/linux',
-	'apps/ergoptia/src/common',
+	repoPaths.expand('{ergoptia.macos}'),
+	repoPaths.expand('{ergoptia.linux}'),
+	repoPaths.expand('{ergoptia.shared}'),
 	'tools',
 	repoPaths.rel('keyviz')
 ];
@@ -53,7 +53,7 @@ const ADMITTED = new Map([
 		'@ergopti/keyviz is a self-contained package that may import nothing of the repository; it reads the same canonical form and test-keyviz-keylayout-parity replays the shared vectors and every shipped layout against the web composer'
 	],
 	[
-		'tools/build/build-layouts-index.cjs',
+		repoPaths.expand('{tools.build}/build-layouts-index.cjs'),
 		'the layout index builder only checks that the required elements are present; it reads no value'
 	]
 ]);
@@ -100,8 +100,8 @@ assert.deepStrictEqual(
 
 // The Lua callers go through the canonical reader.
 for (const [file, needle] of [
-	['apps/ergoptia/src/common/layouts/engine/composer/composer.lua', 'Keylayout.parse('],
-	['apps/ergoptia/src/common/layouts/engine/composer/xkb_converter.lua', 'keylayout']
+	[repoPaths.expand('{ergoptia.shared}/layouts/engine/composer/composer.lua'), 'Keylayout.parse('],
+	[repoPaths.expand('{ergoptia.shared}/layouts/engine/composer/xkb_converter.lua'), 'keylayout']
 ]) {
 	assert(
 		fs.readFileSync(path.join(ROOT, file), 'utf8').includes(needle),
@@ -109,7 +109,7 @@ for (const [file, needle] of [
 	);
 }
 const composer = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/layouts/engine/composer/composer.lua'),
+	repoPaths.abs('ergoptia.shared', 'layouts/engine/composer/composer.lua'),
 	'utf8'
 );
 assert(
@@ -121,10 +121,7 @@ for (const vector of [
 	'composed.canonical.json',
 	'xkb_conversion_vectors.json'
 ]) {
-	assert(
-		fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/common/tests/corpus/keylayout', vector)),
-		vector
-	);
+	assert(fs.existsSync(repoPaths.abs('ergoptia.shared', 'tests/corpus/keylayout', vector)), vector);
 }
 
 console.log(

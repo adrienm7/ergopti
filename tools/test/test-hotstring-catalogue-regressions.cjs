@@ -8,7 +8,7 @@
  * against the SHIPPED catalogue: every rule of the sections a vector names (by
  * default every section « Restore recommended » turns on) is loaded together,
  * then the vector's text is typed key by key through the dependency-free
- * hotstring engine of packages/features/hotstrings/web, which replays the drivers'
+ * hotstring engine of {hotstrings_web}, which replays the drivers'
  * shared corpus in its own tests. A vector pins what a sentence becomes, so a
  * rule that fires inside another word (« prochaine » gave « prochaîne ») or a
  * correction that stops working fails here, whichever file the rule moved to.
@@ -19,6 +19,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -30,8 +31,7 @@ const {
 	matcherClass
 } = require('../lib/hotstrings/hotstring-web-replay.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const CORPUS = path.join(
 	SHARED,
 	'tests',

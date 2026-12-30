@@ -32,11 +32,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 
 // Modules that no tool loads, on purpose. Each needs a reason, because the
 // alternative reading — "nothing can load it and nobody noticed" — is the bug.
@@ -129,7 +129,9 @@ for (const abs of walk(SHARED)) {
 	errors.push(
 		`${rel}: exports only via module.exports, and no tool loads it. In an ESM package that ` +
 			'means it exports nothing to anyone — require() rejects it and import() yields an empty ' +
-			'namespace, silently. Give it a consumer (tools/lib/host/load-cjs-module.cjs), convert it to ' +
+			repoPath(
+				'namespace, silently. Give it a consumer ({tools.lib}/host/load-cjs-module.cjs), convert it to '
+			) +
 			'ESM `export`, or record it in SPEC_ONLY with the reason it is read only by humans.'
 	);
 }

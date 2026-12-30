@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // Each top-level entry, the key every driver must read for it, and which drivers

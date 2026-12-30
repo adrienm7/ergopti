@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Mutation-tests every GitHub dependency result and the evidence requirements
  * that prevent linux-ok from accepting a skipped or unexecuted mandatory lane.
- * The workflow checks read the Linux box through tools/test/ci-pipeline.cjs,
+ * The workflow checks read the Linux box through {tools.test}/ci-pipeline.cjs,
  * which throws when linux-ok or the box itself is missing, so the negative
  * checks below cannot pass against a file that lost the gate they inspect.
  * The manifest's subjects are floored at the count the per-job layout proved,
@@ -73,11 +73,11 @@ const XI2_LUAJIT_RETAIN_IF = rowCondition(
 	'always()'
 );
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(ROOT, '.github', 'linux-ci-coverage.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('github', 'linux-ci-coverage.json'), 'utf8')
 );
-const LINUX_BOX = '.github/workflows/ci-linux.yml';
+const LINUX_BOX = repoPaths.expand('{github.workflows}/ci-linux.yml');
 const WORKFLOW = pipeline.file(LINUX_BOX);
 const GATE = pipeline.locate('linux-ok');
 const SHA = '0123456789abcdef';
@@ -87,7 +87,7 @@ const NATIVE_LUA_EOL = process.platform === 'win32' ? '\r\n' : '\n';
 // The real live-updater probe must expose the same refused HTTP response while
 // its original assertion and exit remain red. No release or network is faked as
 // accepted: these children deliberately stop at the first release-check refusal.
-const updaterProbe = path.join(ROOT, 'apps/ergoptia/src/linux/tests/hardware/updater/run_live.lua');
+const updaterProbe = repoPaths.abs('ergoptia.linux', 'tests/hardware/updater/run_live.lua');
 // The live probe initialises the trusted resolver of its own process. Its simulated
 // backends start no real program, so they only answer that init.
 const RESOLVER_STUB = `package.preload['core.process.engine.system_commands'] = function()
@@ -1133,18 +1133,20 @@ end
 	// the stand-in luajit answers the runner's registry query with it.
 	const logsRelative = AppDirs.segments('logs.linux', 'linux').join('/');
 	const runnerFixture = path.join(updaterScratch, 'runner');
-	const runnerRelative = 'apps/ergoptia/src/linux/tests/hardware/updater/run_updater_live.sh';
+	const runnerRelative = repoPaths.expand(
+		'{ergoptia.linux}/tests/hardware/updater/run_updater_live.sh'
+	);
 	const runner = path.join(runnerFixture, runnerRelative);
 	fs.mkdirSync(path.dirname(runner), { recursive: true });
 	fs.copyFileSync(path.join(ROOT, runnerRelative), runner);
 	plantPaths(runnerFixture);
 	fs.mkdirSync(path.join(runnerFixture, 'bin'), { recursive: true });
-	fs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });
+	fs.mkdirSync(path.join(runnerFixture, repoPaths.expand('{tools.build}')), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/linux'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/_shared'), { recursive: true });
 	fs.mkdirSync(path.join(runnerFixture, 'build/linux/bin'), { recursive: true });
 	fs.writeFileSync(
-		path.join(runnerFixture, 'tools/build/build-linux-driver.sh'),
+		path.join(runnerFixture, repoPaths.expand('{tools.build}/build-linux-driver.sh')),
 		'#!/usr/bin/env bash\nexit "${UPDATER_TEST_BUILD_STATUS:-0}"\n'
 	);
 	fs.writeFileSync(
@@ -1692,7 +1694,7 @@ const subjectCount = Object.values(MANIFEST.jobs).reduce(
 );
 assert.ok(
 	subjectCount >= MIN_SUBJECTS,
-	`.github/linux-ci-coverage.json requires ${subjectCount} subject(s); the floor is ${MIN_SUBJECTS}`
+	`${repoPaths.expand('{github}')}/linux-ci-coverage.json requires ${subjectCount} subject(s); the floor is ${MIN_SUBJECTS}`
 );
 // The four build subjects proved by package-linux; the archive and Flatpak smokes
 // are lots of the install job.
@@ -1792,7 +1794,7 @@ function assertInstallProducer(body) {
 	assert.strictEqual(pipeline.stepField(producer, 'if'), null);
 	assert.strictEqual(pipeline.stepField(producer, 'continue-on-error'), null);
 	assert.deepStrictEqual(pipeline.runOf(producer), [
-		'node tools/ci/scope/linux-install-matrix.cjs'
+		repoPaths.expand('node {tools.ci}/scope/linux-install-matrix.cjs')
 	]);
 	assert.strictEqual(
 		pipeline.steps(body).at(-1).name,
@@ -2098,7 +2100,10 @@ for (const [before, after] of [
 	['steps.install-plan.outputs.matrix', 'steps.install-plan.outputs.metadata'],
 	['steps.install-plan.outputs.metadata', 'steps.install-plan.outputs.matrix'],
 	['id: install-plan', 'id: foreign-plan'],
-	['run: node tools/ci/scope/linux-install-matrix.cjs', 'run: node tools/ci/foreign-plan.cjs'],
+	[
+		repoPaths.expand('run: node {tools.ci}/scope/linux-install-matrix.cjs'),
+		repoPaths.expand('run: node {tools.ci}/foreign-plan.cjs')
+	],
 	['id: install-plan', 'id: install-plan\n        if: false'],
 	['id: install-plan', 'id: install-plan\n        continue-on-error: true'],
 	[pipeline.step(installProducer, 'Plan the authored installation lots of this run'), '']
@@ -2132,7 +2137,7 @@ for (const [id, buildPackages] of [
 	assert.ok(!words.includes('luajit'), `${id} preparation hides a missing runtime dependency`);
 }
 const firstInstallFixture = readSpelled(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh')
+	repoPaths.abs('ergoptia.linux', 'tests/distro/e2e_install.sh')
 );
 assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build"$/m);
 assert.match(
@@ -2147,7 +2152,7 @@ assert.ok(
 // install/xkb_helpers.sh and fails without them; the first-install harness
 // copies only part of the checkout, so it must copy each folder that script
 // reads (a missing copy failed every distribution's first installation).
-const xkbHelpers = readSpelled(path.join(ROOT, 'apps/ergoptia/src/linux/install/xkb_helpers.sh'));
+const xkbHelpers = readSpelled(repoPaths.abs('ergoptia.linux', 'install/xkb_helpers.sh'));
 // xkb_helpers.sh reads those folders from the checkout's generated paths.env,
 // so the harness copies it too, and each folder: the installer's lies inside
 // the folder of the drivers it copies whole.
@@ -2642,7 +2647,7 @@ for (const boxJob of pipeline.jobs(LINUX_BOX)) {
 // other subject is the literal 1 of a step that passed. That no step before a
 // record can be skipped, or swallow a failure with `|| true` or a `| tee`
 // without pipefail, is pinned pipeline-wide by
-// tools/test/test-ci-pipeline-wiring.cjs.
+// {tools.test}/test-ci-pipeline-wiring.cjs.
 const testLinux = pipeline.job('test-linux');
 /**
  * Requires the actual original unit reporter and its immediate pipeline receipt.
@@ -2650,7 +2655,10 @@ const testLinux = pipeline.job('test-linux');
  */
 function assertLinuxUnitFailureLog(job) {
 	const unit = pipeline.step(job, 'Run the driver unit test suite');
-	assert.strictEqual(pipeline.stepField(unit, 'working-directory'), 'apps/ergoptia/src/linux');
+	assert.strictEqual(
+		pipeline.stepField(unit, 'working-directory'),
+		repoPaths.expand('{ergoptia.linux}')
+	);
 	assert.strictEqual(pipeline.stepField(unit, 'id'), 'linux_unit');
 	assert.strictEqual(pipeline.stepField(unit, 'shell'), 'bash');
 	// Only a module-group row the change impact plan keeps runs the Ubuntu suite;
@@ -2722,7 +2730,10 @@ const unitLogMutations = [
 	],
 	// A row that runs the whole suite instead of its group.
 	['-- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1', '-- luajit tests/run.lua 2>&1'],
-	['working-directory: apps/ergoptia/src/linux', 'working-directory: apps/ergoptia/src'],
+	[
+		repoPaths.expand('working-directory: {ergoptia.linux}'),
+		repoPaths.expand('working-directory: {ergoptia}/src')
+	],
 	[
 		"if: matrix.group && steps.unit-scope.outputs.run == 'true'\n        working-directory",
 		'working-directory'
@@ -2783,7 +2794,9 @@ function assertLinuxUnitFailureExcerpt(job) {
 	assert.strictEqual(pipeline.stepField(excerpt, 'continue-on-error'), null);
 	assert.strictEqual(pipeline.stepField(excerpt, 'uses'), null);
 	assert.deepStrictEqual(pipeline.runOf(excerpt), [
-		'node tools/test/linux-unit-failure-excerpt.cjs "$RUNNER_TEMP/linux-unit.log"'
+		repoPaths.expand(
+			'node {tools.test}/linux-unit-failure-excerpt.cjs "$RUNNER_TEMP/linux-unit.log"'
+		)
 	]);
 	const steps = pipeline.steps(job);
 	const uploadAt = steps.findIndex((step) => step.name === 'Upload failed unit log');
@@ -2797,10 +2810,13 @@ const unitExcerptMutations = [
 	["failure() && !cancelled() && steps.linux_unit.outcome == 'failure'", 'failure()'],
 	['shell: bash', 'shell: sh'],
 	['shell: bash', 'shell: bash\n        continue-on-error: true'],
-	['shell: bash', 'shell: bash\n        working-directory: apps/ergoptia/src/linux'],
+	['shell: bash', repoPaths.expand('shell: bash\n        working-directory: {ergoptia.linux}')],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/another.log"'],
 	['"$RUNNER_TEMP/linux-unit.log"', '"$RUNNER_TEMP/linux-unit.log" || true'],
-	['node tools/test/linux-unit-failure-excerpt.cjs', 'node tools/test/report.cjs']
+	[
+		repoPaths.expand('node {tools.test}/linux-unit-failure-excerpt.cjs'),
+		repoPaths.expand('node {tools.test}/report.cjs')
+	]
 ];
 assert.strictEqual(
 	unitExcerptMutations.length,
@@ -2869,7 +2885,9 @@ for (const line of [
 }
 assert.ok(
 	recordScript.includes(
-		'network_runtime_assertions=$(node tools/test/linux-network-runtime-evidence.cjs "$RUNNER_TEMP/linux-network-runtime.log")'
+		repoPaths.expand(
+			'network_runtime_assertions=$(node {tools.test}/linux-network-runtime-evidence.cjs "$RUNNER_TEMP/linux-network-runtime.log")'
+		)
 	),
 	'the actual runtime count must come from its independently validated native receipt'
 );
@@ -2975,7 +2993,7 @@ function distroUnitEvidenceProblems(job) {
 			found.push('the record reads the diagnostic output: ' + line.trim());
 	const run = (pipeline.runOf(record) ?? []).map((line) => line.trim().replace(/ \\$/, ''));
 	for (const line of [
-		'node tools/test/linux-ci-evidence.cjs record',
+		repoPaths.expand('node {tools.test}/linux-ci-evidence.cjs record'),
 		'--job test-linux',
 		'--shard "$LINUX_UNIT_DISTRO"',
 		'--output "$RUNNER_TEMP/linux-ci-evidence/test-linux-$LINUX_UNIT_DISTRO.json"',
@@ -3092,7 +3110,7 @@ function distroIntegrationEvidenceProblems(job) {
 			found.push('the record reads the diagnostic output: ' + line.trim());
 	const run = (pipeline.runOf(record) ?? []).map((line) => line.trim().replace(/ \\$/, ''));
 	for (const line of [
-		'node tools/test/linux-ci-evidence.cjs record',
+		repoPaths.expand('node {tools.test}/linux-ci-evidence.cjs record'),
 		'--job integration-linux-distros',
 		'--shard "$LINUX_INTEGRATION_DISTRO"',
 		'--output "$RUNNER_TEMP/linux-ci-evidence/integration-linux-$LINUX_INTEGRATION_DISTRO.json"',
@@ -3170,10 +3188,10 @@ assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 // same order, then one row per archive distribution of the authored install
 // map, every row run to the end, and the verdict expecting each row.
 const MODULE_GROUPS_SOURCE = readSpelled(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/support/module_groups.lua')
+	repoPaths.abs('ergoptia.linux', 'tests/support/module_groups.lua')
 );
 const INSTALL_MAP = JSON.parse(
-	fs.readFileSync(path.join(ROOT, '.github/linux-install-matrix.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('github', 'linux-install-matrix.json'), 'utf8')
 );
 /**
  * Lists the group names of module_groups.lua, in order.

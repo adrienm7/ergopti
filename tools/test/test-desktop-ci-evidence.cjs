@@ -52,10 +52,7 @@ const SDK_XCTEST_CLASSES = [
  * @returns {Record<string, number>} The test method count per class.
  */
 function xctestCensus(classes) {
-	const directory = path.resolve(
-		__dirname,
-		'../../apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests'
-	);
+	const directory = repoPaths.abs('ergoptia.macos', 'launcher/Tests/ErgoptiPlusTests');
 	const counts = Object.fromEntries(classes.map((name) => [name, 0]));
 	const declared = new Set();
 	for (const file of fs.readdirSync(directory).filter((name) => name.endsWith('.swift'))) {

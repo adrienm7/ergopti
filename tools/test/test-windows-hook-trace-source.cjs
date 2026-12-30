@@ -6,12 +6,12 @@
  * Source observations do not execute Windows, hooks, AHK or receiving controls.
  */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const ROOT = path.resolve(__dirname, '../..');
-const NATIVE = 'apps/ergoptia/src/windows/platform/native/';
+const NATIVE = repoPath('{ergoptia.windows}/platform/native/');
 const EXISTING = [
 	'ErgoptiEditor_Begin',
 	'ErgoptiEditor_Poll',
@@ -464,11 +464,11 @@ const source = {
 	def: read(NATIVE + 'nav_event_owner.def'),
 	cmake: read(NATIVE + 'CMakeLists.txt'),
 	ownedTest: read(NATIVE + 'terminal_capture_owned_test.c'),
-	adapter: read('apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk'),
-	builder: read('tools/build/build_windows_nav_owner.ps1'),
-	runner: read('tools/test/run-nav-event-owner-portable.cjs'),
-	harness: read('apps/ergoptia/src/windows/tests/hardware/group7_hook_trace.ahk'),
-	supervisor: read('tools/diagnostics/run-windows-group7-trace.ps1')
+	adapter: read(repoPath('{ergoptia.windows}/ai/adapters/nav_event_owner.ahk')),
+	builder: read(repoPath('{tools.build}/build_windows_nav_owner.ps1')),
+	runner: read(repoPath('{tools.test}/run-nav-event-owner-portable.cjs')),
+	harness: read(repoPath('{ergoptia.windows}/tests/hardware/group7_hook_trace.ahk')),
+	supervisor: read(repoPath('{tools}/diagnostics/run-windows-group7-trace.ps1'))
 };
 /** Requires process-lifetime DLL custody before a fixture installs native callbacks. */
 function checkModuleCustody(text, prefix) {
@@ -490,7 +490,7 @@ for (const [file, prefix] of [
 	['group7_hook_trace.ahk', 'Trace'],
 	['group7_send_receiving.ahk', 'Probe']
 ]) {
-	const text = read('apps/ergoptia/src/windows/tests/hardware/' + file);
+	const text = read(repoPath('{ergoptia.windows}/tests/hardware/') + file);
 	checkModuleCustody(text, prefix);
 	assert.throws(() =>
 		checkModuleCustody(text.replace('DllCall("LoadLibraryW"', 'DllCall("GetModuleHandleW"'), prefix)

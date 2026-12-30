@@ -19,9 +19,7 @@ function check(name, body) {
 const { admitted, complete, context, host, needsOf } = require('./fixtures/macos-stage-chain.cjs');
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
-	const workflow = YAML.parse(
-		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	const jobs = [
 		'test-hs',
 		'integration-hs',
@@ -222,9 +220,7 @@ check('managed Ollama receivers need the job of the clean builds they receive', 
 		() => roles.aggregate({ 'e2e-hs': { result: 'success' } }, ['e2e']),
 		/Closed stage/
 	);
-	const workflow = YAML.parse(
-		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	assert.equal(
 		workflow.jobs['e2e-hs'].if,
 		require('./fixtures/macos-stage-source.cjs').E2E_CONDITION
@@ -305,9 +301,7 @@ function checkManagedNativeSplit(workflow) {
 		assert.match(step.with.name, /env\.MACOS_STAGE_SCENARIO/, step.name + ' names its scenario');
 }
 check('the Intel managed native role splits XCTest from runtime without dropping a step', () => {
-	const workflow = YAML.parse(
-		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	checkManagedNativeSplit(workflow);
 	const sdk = 'Qualify actual SDK accepted-owner and deadline XCTest controls';
 	const model = 'Receive actual native model create, pull, inference and retirement';
@@ -1216,9 +1210,7 @@ function assertLiteralIntegration(source) {
 	return job;
 }
 
-const literalUnitSource = readSpelled(
-	path.resolve(__dirname, '../../.github/workflows/ci-macos.yml')
-);
+const literalUnitSource = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 check('actual Unit source is the group matrix and retains its exact custody', () => {
 	assertLiteralUnit(literalUnitSource);
 });
@@ -1890,9 +1882,7 @@ check(
 		checkLaunchCells();
 		// A single Apple silicon lot would leave macOS 15 without a launch.
 		assert.throws(() => roles.appleLaunches(['upgraded']), /macOS 15 and a macOS 26 lot/);
-		const workflow = YAML.parse(
-			readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
-		);
+		const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 		checkLaunchLotLoop(workflow);
 		const loopName = 'Install, launch and judge every scenario of the lot';
 		for (const [label, mutate] of [
@@ -1944,9 +1934,7 @@ check('macOS cells name their version from one host table and refuse another', (
 		}
 	}
 	const build = roles.plan('build', context)[0];
-	const workflow = YAML.parse(
-		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'))
-	);
+	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
 	const packaging = workflow.jobs['package-macos'];
 	assert.equal(packaging['runs-on'], build.runner);
 	assert.equal(build.runner, 'macos-26-intel');
@@ -1962,7 +1950,7 @@ check('macOS cells name their version from one host table and refuse another', (
 		),
 		'the repeated Swift run names its macOS'
 	);
-	const source = readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'));
+	const source = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 	assert.match(
 		source,
 		/deliberate cross-version coverage, not duplicated work; do not deduplicate\n# it\./
@@ -2047,7 +2035,7 @@ function buildTestProblems(workflow) {
 check(
 	`Build only builds, ${repoPaths.rel('packages')} and signs; the launcher cell owns the build-host tests`,
 	() => {
-		const text = readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-macos.yml'));
+		const text = readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml'));
 		const workflow = YAML.parse(text);
 		workflow.jobs['package-macos'].steps = withCompositeSteps(workflow.jobs['package-macos'].steps);
 		assert.ok(

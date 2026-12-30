@@ -5,7 +5,7 @@
  * MODULE: Hotstring Conflict Tags Are Current
  * DESCRIPTION:
  * Every bundled hotstring entry carries `conflicts = [...]` exactly when a word
- * of another language can fire it (tools/build/tag-hotstring-conflicts.cjs).
+ * of another language can fire it ({tools.build}/tag-hotstring-conflicts.cjs).
  * The drivers drop such an entry for a user who also types that language
  * (`hotstrings.typed_languages`), so a missing tag breaks a word of that
  * language and a stale one hides a correction for nothing. This gate fails
@@ -19,14 +19,12 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
 
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
 const wordLists = require('../lib/hotstrings/hotstring-word-lists.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 /** The lookups of a word list without a file. */
 const listOf = (words, forms) => wordLists.lookups(new Set(words.map(wordLists.fold)), forms);
@@ -163,7 +161,7 @@ assert.deepStrictEqual(
 
 // 3/ Every word list is pinned and licensed, the English one with its notice.
 const sources = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'tools/data/wordlists/sources.json'), 'utf8')
+	fs.readFileSync(repoAbs('tools', 'data/wordlists/sources.json'), 'utf8')
 );
 for (const source of sources.lists) {
 	assert.ok(
@@ -171,14 +169,14 @@ for (const source of sources.lists) {
 		source.path
 	);
 }
-assert.ok(fs.existsSync(path.join(ROOT, 'tools/data/wordlists/en_12dicts_agid_licence.txt')));
+assert.ok(fs.existsSync(repoAbs('tools', 'data/wordlists/en_12dicts_agid_licence.txt')));
 
 // 4/ The committed catalogue is current.
 const { problems, tags } = tagger.run({ check: true });
 assert.deepStrictEqual(
 	problems,
 	[],
-	`stale hotstring conflict tags; run: node tools/build/tag-hotstring-conflicts.cjs\n${problems.slice(0, 20).join('\n')}`
+	`stale hotstring conflict tags; run: node ${repoPath('{tools.build}')}/tag-hotstring-conflicts.cjs\n${problems.slice(0, 20).join('\n')}`
 );
 assert.ok((tags.get('en') ?? 0) > 0, 'the catalogue has English conflicts (diner, chateau…)');
 

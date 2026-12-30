@@ -23,7 +23,7 @@
  * 3. Writers: every imported layout becomes an Ergopti source the source
  *    model validates; Kalamine TOML and KLA JSON read back to what was written.
  * 4. Plain rows, DOF and cmini blocks; unknown and malformed files refused.
- * 5. Third-party files (tools/test/fixtures/layout-formats/third-party, their
+ * 5. Third-party files ({tools.test}/fixtures/layout-formats/third-party, their
  *    sources and licences in its README): Ergo-L's own Kalamine TOML and the
  *    JSON its project publishes give the same keys, the TOML reporting only
  *    the dead keys whose rules Kalamine keeps built in; Kalamine's qwerty-prog
@@ -236,11 +236,7 @@ check(
 // A registry .keylayout reads to the library's own entry.
 const bepoFile = path.join(
 	REPO_ROOT,
-	'packages',
-	'layout',
-	'layouts',
-	'catalog',
-	'common',
+	repoPaths.expand('{layouts.registry}'),
 	'bepo',
 	'bepo.keylayout'
 );
@@ -304,7 +300,7 @@ const QWERTY_CODE = {
 	"'": 'Quote'
 };
 // The ErgoDox finger keys KLA's QWERTY gives no character take the model's
-// board-only codes (board_only_keys, packages/analysis/analyzer/docs/layout-analysis.md « ErgoDox
+// board-only codes (board_only_keys, {analyzer}/docs/layout-analysis.md « ErgoDox
 // keys »): the outer columns, the inner 1.5-unit keys, the Shift keys'
 // tapped character (40, 53) and the row below the letters.
 const KLA_ERGODOX_BOARD_ONLY =
@@ -426,8 +422,7 @@ check(
 // 5/ Third-party files, as their projects publish them.
 const THIRD_PARTY = path.join(
 	REPO_ROOT,
-	'tools',
-	'test',
+	repoPaths.expand('{tools.test}'),
 	'fixtures',
 	'layout-formats',
 	'third-party'
@@ -598,7 +593,7 @@ for (const [file, expected] of Object.entries(klaThirdParty)) {
 	);
 }
 // The library's KLA layouts are the reader's reading of KLA's published files
-// (tools/build/import-kla-layouts.cjs): the codegen keeps every key and level
+// ({tools.build}/import-kla-layouts.cjs): the codegen keeps every key and level
 // and completes nothing; a file left out names its reason, a duplicate the
 // layout it repeats; all 107 files are accounted for.
 {
@@ -708,7 +703,7 @@ for (const [name, result] of [
 // ===================================================
 
 const kbeFiles = [
-	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
+	path.join(REPO_ROOT, repoPaths.expand('{layouts.registry}'), 'bepo', 'kbdedit'),
 	repoPaths.abs('layouts.windows_installers'),
 	repoPaths.abs('layouts', 'docs', 'history', 'windows', '0_old')
 ].flatMap((dir) =>
@@ -1193,7 +1188,7 @@ for (const [name, result] of [
 	}
 	writerRoundTrips++;
 }
-// The library's genkey layouts (tools/build/import-genkey-layouts.cjs): all 30
+// The library's genkey layouts ({tools.build}/import-genkey-layouts.cjs): all 30
 // files of genkey's layouts folder at the pinned commit are accounted for, each
 // imported one an alphabetic block of the three letter rows the codegen
 // completes, each duplicate naming a library layout.
@@ -2019,7 +2014,7 @@ async function checkLinks() {
 // ======= 16/ Kalamine import: chained dead keys ======
 // =====================================================
 
-// (kalamine-chain-2026-11-25) tools/build/import-kalamine-layouts.cjs keeps a
+// (kalamine-chain-2026-11-25) {tools.build}/import-kalamine-layouts.cjs keeps a
 // rule entering another state with that state's whole table (the 1DK typed
 // twice, then e → ë), leaves a cell's compositions to the codegen, and drops
 // a rule entering a state without rules (the Greek of a file that states no

@@ -8,7 +8,7 @@
  * generated driver copies of common/core/logger/data/log_export.toml match it,
  * every scrub rule is exercised by a vector of
  * common/tests/corpus/logger/log_export_vectors.json, and the field report's
- * own scrubber (tools/dev/field-report/field-log-scrub.py) withholds every secret those
+ * own scrubber ({tools}/dev/field-report/field-log-scrub.py) withholds every secret those
  * vectors list. The Lua and AutoHotkey suites replay the same vectors through
  * the runtime ports.
  *
@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -30,10 +31,9 @@ const toml = require('smol-toml');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE = appPath('common/core/logger/data/log_export.toml');
 const VECTORS = appPath('common/tests/corpus/logger/log_export_vectors.json');
-const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
+const SCRUB = repoAbs('tools', 'dev/field-report/field-log-scrub.py');
 const BUNDLED = appPath('common/hotstrings/data/catalogue');
 
 const data = toml.parse(fs.readFileSync(SOURCE, 'utf8'));

@@ -35,19 +35,19 @@
  *    language shows it raw.
  *
  * Text built by expressions ({…}) is out of its reach; the hand review of
- * the built pages covered it (docs/audits/accessibility/README.md).
+ * the built pages covered it ({docs.audits}/accessibility/README.md).
  * ==============================================================================
  */
 
 'use strict';
 
+const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const repoPaths = require('../lib/repo-paths.cjs');
+const ROOT = repoPaths.REPO_ROOT;
 const SRC = repoPaths.abs('site');
 // The app's showcase pages, wherever the manifest puts the site's routes.
 const BASELINE_PATH = path.join(__dirname, 'site-foreign-passages-baseline.json');
@@ -105,7 +105,7 @@ const FRENCH_HOMOGRAPHS = new Set(['natives', 'office', 'relatives', 'replace'])
 // its own name): the element itself says which one.
 const PINNED_ATTRIBUTES = Object.freeze([
 	[
-		'apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/settings/+page.svelte',
+		repoPaths.expand('{site.routes}/(site)/[[lang=language]]/ergoptia/settings/+page.svelte'),
 		/<li lang=\{code\}>\{name\}/
 	]
 ]);
@@ -291,7 +291,7 @@ assert.deepEqual(frenchPassagesOf("<p>{t('Une phrase traduite')}</p><p>Window st
 // 4/ No French passage in a page's markup: its words are in the two locale files.
 // The former addresses were French pages: the line they keep for a reader without
 // JavaScript is French too.
-const FORMER_ADDRESS = 'apps/site/src/web/lib/components/LegacyRedirect.svelte';
+const FORMER_ADDRESS = repoPaths.expand('{site.lib}/components/LegacyRedirect.svelte');
 const frenchLeft = [];
 for (const file of svelteFiles(SRC).filter((name) => name !== FORMER_ADDRESS))
 	for (const passage of frenchPassagesOf(fs.readFileSync(path.join(ROOT, file), 'utf8')))
@@ -327,7 +327,9 @@ assert.deepEqual(
 assert.deepEqual(
 	lowered,
 	[],
-	'Fewer English passages than the baseline: lower it (node tools/test/test-site-languages.cjs --update-baseline)'
+	repoPaths.expand(
+		'Fewer English passages than the baseline: lower it (node {tools.test}/test-site-languages.cjs --update-baseline)'
+	)
 );
 
 // 2/ The elements that name another language keep saying which.

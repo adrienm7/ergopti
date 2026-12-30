@@ -14,12 +14,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 // The builder is a page script (it defines window.ErgoptiIssueLink), so it runs
 // in a sandbox exactly as the pages load it
 const IssueLink = (() => {

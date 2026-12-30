@@ -31,20 +31,20 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
 
 ROOT = repo_root()
 # The macOS support root of the application, from its one declaration.
-sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(ROOT / rel("tools", "diagnostics")))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
 
-STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
-SHARED = "apps/ergoptia/src/common"
+STAGER = ROOT / rel("tools", "dev/run-app/stage-macos-dev-ollama-catalogue.py")
+SHARED = rel("ergoptia.shared")
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
-RUNTIME = "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_runtime.py"
+RUNTIME = rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_runtime.py")
 INPUTS = (
     CONTRACT,
     OFFICIAL_RELEASE,
@@ -56,7 +56,7 @@ INPUTS = (
     SHARED + "/core/network/adapters/python_network_proxy_policy.py",
     SHARED + "/ai/adapters/python/managed_source_alias.py",
     RUNTIME,
-    "apps/ergoptia/src/macos/ai/engine/managed_bootstrap_http.py",
+    rel("ergoptia.macos", "ai/engine/managed_bootstrap_http.py"),
 )
 CATALOGUE = "managed_ollama_release.json"
 LIBRARY = "lib/ollama/libggml-base.dylib"
@@ -460,7 +460,7 @@ class PinnedGoTests(unittest.TestCase):
                 self.stager.HostPorts(self.go("go1.25.0", settings)).pinned_go("go1.26.12")
 
     def test_the_go_pins_follow_the_contract_version(self):
-        pins = json.loads((ROOT / "tools/dev/run-app/macos-dev-go.json").read_text())
+        pins = json.loads((ROOT / rel("tools", "dev/run-app/macos-dev-go.json")).read_text())
         contract = json.loads((ROOT / CONTRACT).read_text())
         self.assertEqual(pins["version"], contract["go_version"])
         self.assertEqual(set(pins["archives"]), set(self.stager.HOSTS))
@@ -478,7 +478,7 @@ class PinnedGoTests(unittest.TestCase):
             entry.mode = 0o755
             bundle.addfile(entry, io.BytesIO(script))
         data = buffer.getvalue()
-        (self.root / "tools/dev/run-app").mkdir(parents=True, exist_ok=True)
+        (self.root / rel("tools", "dev/run-app")).mkdir(parents=True, exist_ok=True)
         filename = "%s.darwin-arm64.tar.gz" % version
         pins = {
             "version": version,
@@ -491,7 +491,7 @@ class PinnedGoTests(unittest.TestCase):
                 }
             },
         }
-        (self.root / "tools/dev/run-app/macos-dev-go.json").write_text(json.dumps(pins))
+        (self.root / rel("tools", "dev/run-app/macos-dev-go.json")).write_text(json.dumps(pins))
         return data
 
     def host_without_go(self, served):

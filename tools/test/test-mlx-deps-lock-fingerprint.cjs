@@ -13,6 +13,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const crypto = require('crypto');
 const TOML = require('smol-toml');
 const fs = require('fs');
@@ -21,20 +22,15 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MACOS_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const MACOS_ROOT = repoAbs('ergoptia.macos');
 const SOURCE_SCRIPT = path.join(MACOS_ROOT, 'ai', 'engine', 'ensure-mlx-deps.sh');
 const SOURCE_PYPROJECT = path.join(MACOS_ROOT, 'pyproject.toml');
 const SOURCE_LOCK = path.join(MACOS_ROOT, 'uv.lock');
 const SOURCE_NETWORK = path.join(MACOS_ROOT, 'ai', 'engine', 'network-retry.sh');
 const SOURCE_UV_RELEASE = path.join(MACOS_ROOT, 'ai', 'engine', 'uv-release.sh');
 // network-retry.sh reads the shared origin inventory from its bundle-relative path.
-const SOURCE_ROUTE_ORIGINS = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
+const SOURCE_ROUTE_ORIGINS = repoAbs(
+	'ergoptia.shared',
 	'core',
 	'network',
 	'data',

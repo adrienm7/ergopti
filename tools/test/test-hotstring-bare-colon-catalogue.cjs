@@ -19,22 +19,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const TOML = require('smol-toml');
 
-const root = path.resolve(__dirname, '..', '..');
-const catalogue = path.join(
-	root,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'hotstrings',
-	'data',
-	'catalogue'
-);
+const catalogue = repoAbs('ergoptia.hotstrings_catalogue');
 
 // Common URL schemes (RFC 3986 makes the scheme case-insensitive) and other
 // tokens a bare colon follows in code, paths and addresses.

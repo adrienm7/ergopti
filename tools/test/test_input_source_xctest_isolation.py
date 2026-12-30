@@ -12,8 +12,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+sys.path.insert(0, str(ROOT / rel("tools", "diagnostics")))
 try:
     isolation = importlib.import_module("input_source_xctest_isolation")
 finally:
@@ -94,7 +97,7 @@ class IsolationControls(unittest.TestCase):
         for classname, _ in isolation.COHORTS:
             shutil.copyfile(
                 ROOT
-                / "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests"
+                / rel("ergoptia.macos", "launcher/Tests/ErgoptiPlusTests")
                 / (classname + ".swift"),
                 evidence / (classname + ".swift"),
             )
@@ -242,7 +245,7 @@ class IsolationControls(unittest.TestCase):
                 print("real parent exit0 refused; exact descendant retired")
         """)
         result = isolation.subprocess.run(
-            [sys.executable, "-c", controller, str(ROOT / "tools/diagnostics")],
+            [sys.executable, "-c", controller, str(ROOT / rel("tools", "diagnostics"))],
             capture_output=True,
             text=True,
             timeout=15,

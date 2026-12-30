@@ -3,6 +3,7 @@
 /** Runs the source observer's real native success, refusal and cleanup paths. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -29,18 +30,18 @@ module.exports = function checkSourceBootRuntime(root, temporary) {
 		[
 			'-Command',
 			"$ErrorActionPreference = 'Stop'; Add-Type -TypeDefinition ([IO.File]::ReadAllText(" +
-				quote(path.join(root, 'tools/test/fixtures/source_boot_child.cs')) +
+				quote(path.join(root, repoPath('{tools.test}/fixtures/source_boot_child.cs'))) +
 				')) -ReferencedAssemblies System.dll,System.Core.dll,System.Web.Extensions.dll -OutputType ConsoleApplication -OutputAssembly ' +
 				quote(executable)
 		]
 	);
 	assert.equal(compile.status, 0, compile.stdout + compile.stderr);
-	const observer = path.join(root, 'tools/test/fixtures/observe_ahk_source_boot.ps1');
+	const observer = path.join(root, repoPath('{tools.test}/fixtures/observe_ahk_source_boot.ps1'));
 	invokeCensusControls();
 	function invokeCensusControls() {
 		const controls = invoke('pwsh.exe', [
 			'-File',
-			path.join(root, 'tools/test/fixtures/test_source_boot_terminal_census.ps1'),
+			path.join(root, repoPath('{tools.test}/fixtures/test_source_boot_terminal_census.ps1')),
 			'-Observer',
 			observer,
 			'-Executable',

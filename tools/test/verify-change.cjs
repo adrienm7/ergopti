@@ -27,7 +27,7 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
-const { rel: repoRel, expand: repoExpand, ids: REPO_IDS } = require('#paths');
+const { REPO_ROOT: REPO_ROOT, rel: repoRel, expand: repoExpand, ids: REPO_IDS } = require('#paths');
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -70,8 +70,6 @@ const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
 const commitScopes = require('../lib/modules/commit-scopes.cjs');
 const MountEdits = require('../lint/check-mount-edits.cjs');
-
-const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 // Candidate install locations for the AHK v2 interpreter, in preference order.
 // Absent on CI and on non-Windows checkouts, where the AHK gates are skipped
@@ -586,7 +584,7 @@ const RULES = [
 	},
 	{
 		gate: 'linux-e2e',
-		// Found by tools/test/test-e2e-gate-symmetry.cjs, not by a bug report: the
+		// Found by {tools.test}/test-e2e-gate-symmetry.cjs, not by a bug report: the
 		// Linux driver ships tests/e2e/run_e2e.lua and a CI job for it, and had the
 		// same missing rule macOS did. Widening the guard to the whole class is
 		// what surfaced it.

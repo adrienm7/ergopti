@@ -2,9 +2,9 @@
 // Pins the page-to-host boundary using DOM line-ending semantics.
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
 class Element {
@@ -61,10 +61,7 @@ const context = {
 	}
 };
 vm.createContext(context);
-const script = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ui/personal_info_editor/script.js'
-);
+const script = repoAbs('lab.ui', 'personal_info_editor/script.js');
 vm.runInContext(fs.readFileSync(script, 'utf8'), context);
 const original = 'first\r\nsecond\rthird\nfourth';
 context.window.initData({

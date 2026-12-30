@@ -34,7 +34,7 @@ const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 

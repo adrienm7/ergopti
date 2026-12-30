@@ -31,17 +31,16 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-
 const TEMPLATES = {
-	ahk: 'apps/ergoptia/src/windows/_generated/config_template.toml',
-	hs: 'apps/ergoptia/src/macos/_generated/config_template.toml',
-	linux: 'apps/ergoptia/src/linux/_generated/config_template.toml'
+	ahk: repoPath('{ergoptia.windows}/_generated/config_template.toml'),
+	hs: repoPath('{ergoptia.macos}/_generated/config_template.toml'),
+	linux: repoPath('{ergoptia.linux}/_generated/config_template.toml')
 };
 
 // Each entry: the config key, and the ONLY driver that implements it.
@@ -156,7 +155,7 @@ for (const [driver, source] of Object.entries(templates)) {
 	);
 }
 const policy = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/common/layouts/engine/layout/number_row_policy.lua'),
+	repoAbs('ergoptia.shared', 'layouts/engine/layout/number_row_policy.lua'),
 	'utf8'
 );
 assert.match(policy, /return platform == "ahk" and/);
@@ -177,6 +176,6 @@ for (const [driver, file, pattern, role] of [
 	]
 ]) {
 	// One driver-relative path per provider, so a structure step's rewrite follows it.
-	const native = readSourceFile(path.join(ROOT, 'apps/ergoptia/src', file));
+	const native = readSourceFile(repoAbs('ergoptia', 'src', file));
 	assert.match(native, pattern, `${driver}: actual ${role} native provider`);
 }

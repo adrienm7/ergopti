@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Generated Output — No Drift Guard
  * DESCRIPTION:
- * apps/ergoptia/src/{macos,windows,linux}/_generated/ are git-tracked, NOT
+ * {ergoptia}/src/{macos,windows,linux}/_generated/ are git-tracked, NOT
  * gitignored. CI always regenerates-then-tests, so a stale hand-edit is
  * invisible there — but it ships to users unregenerated in any local build that
  * never re-runs `npm run gen`, silently diverging from
@@ -31,11 +31,11 @@
  * those directories. Measured: build-domain.cjs writes twelve files, two of them
  * (`common/layouts/engine/layers/terminators_catalogue.lua`,
  * `common/menu/data/menu_manifest.json`) nowhere near a `_generated/`
- * folder, and gen-architecture-diagram.cjs writes `docs/architecture.md`. Under
+ * folder, and gen-architecture-diagram.cjs writes `{docs}/architecture.md`. Under
  * a directory-scoped gate those three would be overwritten in the working tree
  * and never restored — the identical bug, one layer up.
  *
- * So the gate now reads tools/build/generators.cjs: every generator declares the
+ * So the gate now reads {tools.build}/generators.cjs: every generator declares the
  * files it writes, `npm run gen` runs that same registry, and the two cannot
  * disagree about what exists. A generator that gains an output updates one list.
  *
@@ -53,10 +53,10 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 // Generators and their outputs both come from the shared registry, so "what
 // gets regenerated" and "what gets checked" cannot disagree.
 //
@@ -66,7 +66,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // that write outside _generated/: build-domain.cjs alone writes
 // common/layouts/engine/layers/terminators_catalogue.lua and
 // common/menu/data/menu_manifest.json, and gen-architecture-diagram.cjs
-// writes docs/architecture.md. Under a directory-scoped gate those three would
+// writes {docs}/architecture.md. Under a directory-scoped gate those three would
 // be overwritten in the working tree and never restored — the same bug this
 // guard was fixed for once already, one layer up.
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
@@ -75,18 +75,18 @@ const { runGenerator } = require('../build/run-generator.cjs');
 // Sanity: the files this guard is specifically about must be in the registry.
 // If one moves, the gate would otherwise go green over nothing.
 const EXPECTED_TARGETS = [
-	'apps/ergoptia/src/macos/_generated/features_manifest.lua',
-	'apps/ergoptia/src/windows/_generated/features_manifest.ahk',
-	'apps/ergoptia/src/linux/_generated/features_manifest.lua',
-	'apps/ergoptia/src/macos/_generated/config_template.toml',
-	'apps/ergoptia/src/windows/_generated/config_template.toml',
-	'apps/ergoptia/src/linux/_generated/config_template.toml',
-	'apps/ergoptia/src/common/_generated/config_template.toml',
-	'apps/ergoptia/src/macos/_generated/locale_table.lua',
-	'apps/ergoptia/src/linux/_generated/locale_table.lua',
-	'apps/ergoptia/src/windows/_generated/locale_table.ahk',
-	'apps/ergoptia/src/windows/_generated/config_migration_ops.ahk',
-	'apps/ergoptia/src/common/menu/data/startup_tray_projection.ahk'
+	repoPath('{ergoptia.macos}/_generated/features_manifest.lua'),
+	repoPath('{ergoptia.windows}/_generated/features_manifest.ahk'),
+	repoPath('{ergoptia.linux}/_generated/features_manifest.lua'),
+	repoPath('{ergoptia.macos}/_generated/config_template.toml'),
+	repoPath('{ergoptia.windows}/_generated/config_template.toml'),
+	repoPath('{ergoptia.linux}/_generated/config_template.toml'),
+	repoPath('{ergoptia.shared}/_generated/config_template.toml'),
+	repoPath('{ergoptia.macos}/_generated/locale_table.lua'),
+	repoPath('{ergoptia.linux}/_generated/locale_table.lua'),
+	repoPath('{ergoptia.windows}/_generated/locale_table.ahk'),
+	repoPath('{ergoptia.windows}/_generated/config_migration_ops.ahk'),
+	repoPath('{ergoptia.shared}/menu/data/startup_tray_projection.ahk')
 ];
 
 // ── Snapshot ────────────────────────────────────────────────────────────────
@@ -103,7 +103,7 @@ const setupErrors = [];
 for (const rel of EXPECTED_TARGETS) {
 	if (!DECLARED.includes(rel)) {
 		setupErrors.push(
-			`${rel} is not declared by any generator in tools/build/generators.cjs — it moved or its ` +
+			`${rel} is not declared by any generator in ${repoPath('{tools.build}')}/generators.cjs — it moved or its ` +
 				'generator stopped claiming it, and this guard would pass without ever comparing it'
 		);
 	}

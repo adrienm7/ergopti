@@ -32,7 +32,6 @@ const identifiers = require('../lib/product/identifiers.cjs');
 const { expandIdentifiers } = require('../lib/product/shell-identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED_ROOT = repoPaths.abs('ergoptia.shared');
 const DEFAULTS = path.join(SHARED_ROOT, 'updater', 'data', 'defaults.json');
 const AHK_CORE = repoPaths.abs('ergoptia.windows', 'updater/engine/core.ahk');
@@ -391,7 +390,7 @@ for (const drv of LUA_DRIVERS) {
 // and the .deb/.rpm advertised the wrong Homepage. The canonical owner/repo is
 // already single-sourced in defaults.json, so these files must agree with it.
 // Enumerated as a class rather than pinned per file: any new packaging recipe
-// under tools/build/ is covered the moment it is added.
+// under {tools.build}/ is covered the moment it is added.
 //
 // A GitHub URL in a packaging recipe is one of two things, and the rule differs:
 //   IDENTITY  — Homepage, source=, the release feed. Answers "which project is
@@ -409,7 +408,7 @@ const THIRD_PARTY_SOURCES = new Map([
 	]
 ]);
 
-const PACKAGING_DIR = path.join(ROOT, 'tools', 'build');
+const PACKAGING_DIR = repoPaths.abs('tools.build');
 const GITHUB_URL_RE = /github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?(?=["'\s)#]|$)/g;
 
 const thirdPartySeen = new Set();
@@ -437,7 +436,7 @@ for (const entry of fs.readdirSync(PACKAGING_DIR, { withFileTypes: true })) {
 			continue;
 		}
 		fail(
-			`tools/build/${entry.name}: github.com/${slug} does not match ` +
+			`${repoPaths.expand('{tools.build}')}/${entry.name}: github.com/${slug} does not match ` +
 				`defaults.json github.owner/repo (${owner}/${repo}). If it identifies ` +
 				`this project, point it at ${owner}/${repo}; if it is a third-party ` +
 				`dependency the package builds from, declare it in THIRD_PARTY_SOURCES ` +
@@ -453,20 +452,26 @@ for (const [slug, reason] of THIRD_PARTY_SOURCES) {
 	if (!thirdPartySeen.has(slug)) {
 		fail(
 			`THIRD_PARTY_SOURCES declares github.com/${slug} but no recipe under ` +
-				`tools/build/ references it — remove the stale exemption (${reason})`
+				`${repoPaths.expand('{tools.build}')}/ references it — remove the stale exemption (${reason})`
 		);
 	}
 }
 
 if (packagingFilesScanned === 0) {
-	fail('tools/build/ scan matched no packaging file — the selector is wrong, not the tree');
+	fail(
+		repoPaths.expand(
+			'{tools.build}/ scan matched no packaging file — the selector is wrong, not the tree'
+		)
+	);
 } else if (packagingUrlsChecked === 0) {
 	fail(
-		'tools/build/ contains no github.com URL — expected at least the packaging Homepage/source lines'
+		repoPaths.expand(
+			'{tools.build}/ contains no github.com URL — expected at least the packaging Homepage/source lines'
+		)
 	);
 } else if (exitCode === 0) {
 	pass(
-		`every github.com URL in tools/build/ matches defaults.json (${packagingUrlsChecked} URL(s) across ${packagingFilesScanned} file(s))`
+		`every github.com URL in ${repoPaths.expand('{tools.build}')}/ matches defaults.json (${packagingUrlsChecked} URL(s) across ${packagingFilesScanned} file(s))`
 	);
 }
 

@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # tools/test/prepare-linux-distro-unit.sh
-# Inside a distribution container prepared by .github/linux-install-matrix.json,
+# Inside a distribution container prepared by {github}/linux-install-matrix.json,
 # create the ordinary installation user, give it a private copy of the source
 # checkout, build native test dependencies for the distribution's own LuaJIT,
 # then run one suite of the unchanged module groups as that user: "unit" is
 # every group of tests/support/module_groups.lua but the integration group (the
 # Unit stage's distribution rows), "integration" that group alone (the
-# Integration stage's). tools/test/run-linux-distro-unit.sh starts the
+# Integration stage's). {tools.test}/run-linux-distro-unit.sh starts the
 # container and calls this script as root.
 
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 
 distro="${1:?distribution is required}"
 source_root="${2:?source checkout is required}"
 suite="${3:?suite is required: unit or integration}"
-test -f "$source_root/apps/ergoptia/src/linux/tests/run.lua"
+test -f "$source_root/${P_ERGOPTIA_LINUX}/tests/run.lua"
 case "$suite" in
 	unit|integration) ;;
 	*) echo 'Unsupported distribution suite.' >&2; exit 1 ;;
@@ -65,7 +67,7 @@ unit_root="$(mktemp -d /tmp/ergopti-distro-source.XXXXXXXX)"
 trap 'rm -rf -- "$unit_root"' EXIT
 cp -a "$source_root/." "$unit_root/"
 chown -R ergopti-ci:ergopti-ci "$unit_root"
-cd "$unit_root/apps/ergoptia/src/linux"
+cd "$unit_root/${P_ERGOPTIA_LINUX}"
 
 # Distribution packages often target Lua 5.4. Build the existing vendor versions
 # against this interpreter's headers, without replacing the interpreter itself.
@@ -84,7 +86,7 @@ checkout_source() {
 	git -C "$target" fsck --strict
 }
 
-pin_reader="$source_root/tools/build/read-native-source-pin.py"
+pin_reader="$source_root/${P_TOOLS_BUILD}/read-native-source-pin.py"
 checkout_source "$native_root/luv" "$(python3 "$pin_reader" luv repository)" "$(python3 "$pin_reader" luv revision)"
 checkout_source "$native_root/lfs" "$(python3 "$pin_reader" lfs repository)" "$(python3 "$pin_reader" lfs revision)"
 git -C "$native_root/luv" submodule update --init --depth=1 -- deps/lua-compat-5.3
@@ -103,7 +105,7 @@ install -m 0644 "$native_root/lfs/src/lfs.so" "$native_root/modules/lfs.so"
 
 # The Integration fixture deliberately keeps both original ABIs and all 16
 # admission modes. A second genuine interpreter is required, never a JIT alias.
-bash "$source_root/tools/test/build-linux-distro-lua54.sh" "$source_root" "$native_root/lua54" "$native_root/luv"
+bash "$source_root/${P_TOOLS_TEST}/build-linux-distro-lua54.sh" "$source_root" "$native_root/lua54" "$native_root/luv"
 stock_interpreter="$(command -v lua5.4)"
 test -x "$stock_interpreter"
 

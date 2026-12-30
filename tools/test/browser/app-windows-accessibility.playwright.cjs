@@ -5,7 +5,7 @@
  * MODULE: App Windows Accessibility Ratchet
  * DESCRIPTION:
  * Opens every WebView window of Ergopti+ (the pages under
- * apps/ergoptia/src/common/ui/ that a driver shows in its own window, not
+ * {lab.ui}/ that a driver shows in its own window, not
  * the Studio pages the site frames) in headless Chromium, from a loopback
  * server that serves static/ as the hosts' virtual hosts do. A fake host
  * answers the page's bridge messages and fills it with fixture data

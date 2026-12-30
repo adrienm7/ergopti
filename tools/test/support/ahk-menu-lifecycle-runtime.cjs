@@ -3,6 +3,7 @@
 /** Require a clean native teardown after the real personal-menu owner tests. */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +20,7 @@ module.exports = function checkNativeMenuLifecycle(ahk) {
 	);
 	let accepted = false;
 	try {
-		const runner = path.resolve(__dirname, '../../../apps/ergoptia/src/windows/tests/run_all.ahk');
+		const runner = repoAbs('ergoptia.windows', 'tests/run_all.ahk');
 		const resultsFile = path.join(temporary, 'results.txt');
 		const { result, captures } = runFileBackedNative(
 			ahk,

@@ -20,7 +20,7 @@
  *    purpose folders, so the gate of old spellings follows it.
  * 4. Launcher Reads Little: the Swift launcher still reads paths.toml and the
  *    support root from the support root; the only configuration constant is the
- *    one the Homebrew cask zap removes (tools/build/homebrew-cask.cjs).
+ *    one the Homebrew cask zap removes ({tools.build}/homebrew-cask.cjs).
  * 5. Resolvers Agree: the Node, Python and codegen spellings of "{xdg_app}"
  *    resolve to the same folder.
  * ==============================================================================
@@ -40,7 +40,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const APP = products.name('app', 'file_stem');
 const XDG = products.name('app', 'folder');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const SHARED = repoPaths.abs('ergoptia.shared');
 const GENERATED_LUA = path.join(SHARED, 'core', 'fs', 'engine', 'app_dirs.lua');
 const GENERATED_SWIFT = repoPaths.abs(
@@ -100,7 +100,7 @@ assert.match(data.migration.macos.config_moved_marker, /^[A-Za-z0-9._-]+\.txt$/)
 const swift = fs.readFileSync(GENERATED_SWIFT, 'utf8');
 assert(
 	/'kMacOSConfigHomeRelativePath'/.test(
-		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs'), 'utf8')
+		fs.readFileSync(repoPaths.abs('tools.build', 'homebrew-cask.cjs'), 'utf8')
 	),
 	'the Homebrew zap removes the default configuration folder'
 );
@@ -117,7 +117,7 @@ assert(!fs.readFileSync(GENERATED_AHK, 'utf8').includes(`.config/${XDG}`), 'Wind
 const before = [GENERATED_LUA, GENERATED_SWIFT, GENERATED_AHK].map((file) =>
 	fs.readFileSync(file, 'utf8')
 );
-execFileSync(process.execPath, [path.join(ROOT, 'tools', 'codegen', 'app/codegen-app-dirs.cjs')], {
+execFileSync(process.execPath, [repoPaths.abs('tools.codegen', 'app/codegen-app-dirs.cjs')], {
 	cwd: ROOT,
 	stdio: 'pipe'
 });
@@ -132,7 +132,7 @@ assert.deepEqual(
 
 // 6. The Python resolvers read "{xdg_app}" like the Node one.
 for (const [script, expression] of [
-	[path.join(ROOT, 'tools', 'diagnostics'), 'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)']
+	[repoPaths.abs('tools', 'diagnostics'), 'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)']
 ]) {
 	const out = execFileSync('python3', [
 		'-I',
@@ -156,14 +156,14 @@ function codegenRefuses(mutated, needle) {
 		fs.writeFileSync(source, mutated);
 		// The copy writes below its own scratch root, never into the repository.
 		const script = fs
-			.readFileSync(path.join(ROOT, 'tools', 'codegen', 'app/codegen-app-dirs.cjs'), 'utf8')
+			.readFileSync(repoPaths.abs('tools.codegen', 'app/codegen-app-dirs.cjs'), 'utf8')
 			.replace(
 				/require\('[./]+\/lib\/product\/products\.cjs'\)/,
-				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'product/products.cjs'))})`
+				`require(${JSON.stringify(repoPaths.abs('tools.lib', 'product/products.cjs'))})`
 			)
 			.replace(
 				/require\('[./]+\/lib\/paths\.cjs'\)/,
-				`require(${JSON.stringify(path.join(ROOT, 'tools', 'lib', 'paths.cjs'))})`
+				`require(${JSON.stringify(repoPaths.abs('tools.lib', 'paths.cjs'))})`
 			)
 			.replace(
 				/require\('[./]+\/lib\/repo-paths\.cjs'\)/,

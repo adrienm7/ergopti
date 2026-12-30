@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const SHARED_UI = appPath('common', 'ui');
 
 // The windows this gate covers, and where each driver hosts them. AHK is absent

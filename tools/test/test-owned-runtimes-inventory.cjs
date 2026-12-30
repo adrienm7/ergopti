@@ -7,7 +7,7 @@
  * Keeps the owned runtimes registry (common/core/network/data/owned_runtimes.json, which
  * {ergoptia.docs}/design/owned-runtimes.md renders) complete for the three drivers: every
  * external program the driver code starts, as derived from the code by
- * tools/test/lib/spawned-tools.cjs, is in the `programs` of one of that
+ * {tools.test}/lib/spawned-tools.cjs, is in the `programs` of one of that
  * driver's rows, each of which carries a decision, so a new spawn cannot join
  * the product without one.
  *
@@ -19,19 +19,19 @@
  *    `programs` list. Rows are read from the JSON, not parsed from Markdown.
  *    A Windows name compares without its `.exe` and without case.
  * 3. The registry load rejects a row whose decision is outside its closed
- *    vocabulary (tools/lib/product/owned-runtimes.cjs).
+ *    vocabulary ({tools.lib}/product/owned-runtimes.cjs).
  * ==============================================================================
  */
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { costRatio } = require('./lib/cost-ratio.cjs');
 const Spawned = require('./lib/spawned-tools.cjs');
 const Registry = require('../lib/product/owned-runtimes.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const DATA = path.relative(ROOT, Registry.DATA_PATH);
 // The Windows driver starts few programs: most of its work is in-process. A
 // floor catches an extractor that stopped reading its sources.
@@ -188,7 +188,7 @@ check('a vendor executable named only in the shared identifiers is a Windows pro
 	// so no driver source types its name; the extractor reads the shared group.
 	const derived = Spawned.spawnedTools('windows');
 	assert.deepEqual(derived.get('ergopti_lua_export'), [
-		'apps/ergoptia/src/common/core/text/data/identifiers.json'
+		repoPath('{ergoptia.shared}/core/text/data/identifiers.json')
 	]);
 });
 
@@ -211,7 +211,7 @@ for (const driver of DRIVERS) {
 			missing,
 			[],
 			`add each program to the "programs" of a ${driver} row of ${DATA}, with its decision, ` +
-				'then run node tools/codegen/network/codegen-owned-runtimes.cjs:\n' +
+				repoPath('then run node {tools.codegen}/network/codegen-owned-runtimes.cjs:\n') +
 				missing.join('\n')
 		);
 	});

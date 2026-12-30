@@ -19,6 +19,9 @@ import stat
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 MAX_INPUT = 8 * 1048576
 
 
@@ -189,13 +192,16 @@ def main():
     pins_raw = regular_bytes(pins_path)
     pins = json.loads(pins_raw)
     cfg = capture_pins(pins)
-    owner_path = repo / "tools/build/stage-linux-network-runtime.py"
+    owner_path = repo / rel("tools.build", "stage-linux-network-runtime.py")
     owner_raw = regular_bytes(owner_path, pins["command_owner_sha256"])
     inputs = [
         (pins_path, pins_raw),
         (owner_path, owner_raw),
-        (repo / "tools/lib/host/git_bash.py", regular_bytes(repo / "tools/lib/host/git_bash.py")),
-        (repo / "tools/__init__.py", regular_bytes(repo / "tools/__init__.py")),
+        (
+            repo / rel("tools.lib", "host/git_bash.py"),
+            regular_bytes(repo / rel("tools.lib", "host/git_bash.py")),
+        ),
+        (repo / rel("tools", "__init__.py"), regular_bytes(repo / rel("tools", "__init__.py"))),
         (Path(__file__).absolute(), regular_bytes(Path(__file__).absolute())),
     ]
     spec = importlib.util.spec_from_file_location("validation_keyring_native_owner", owner_path)

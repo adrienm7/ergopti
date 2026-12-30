@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * common/ui/layout_analysis/analysis_engine.js measures a layout on n-gram
  * counts for the site's /studio page and the app's Ergopti Studio. This gate
- * holds it to the definitions of packages/analysis/analyzer/docs/layout-analysis.md.
+ * holds it to the definitions of {analyzer}/docs/layout-analysis.md.
  *
  * WHAT IS CHECKED:
  * 1. Metrics: every reference vector of
@@ -43,14 +43,14 @@
  *    outweighs worse SFBs; each simplicity rule passing and failing.
  * 8. Speed: analysing the whole library on a 2.5 MB corpus, from prepared
  *    tables, costs at most SPEED_WALKS_BOUND reference walks of the same table
- *    (tools/test/lib/table-walk-speed.cjs), timed in the same process.
+ *    ({tools.test}/lib/table-walk-speed.cjs), timed in the same process.
  * 9. Golden: every metric of every library layout on both French corpora (the
  *    speed corpus and the built-in Don Quichotte table) equals the reference
  *    values of library_golden.json, recorded before the engine's speed-ups,
  *    and every layout with a thumb letter on the ErgoDox (its thumb keys):
  *    an optimisation of the walks must not move any metric. A deliberate
  *    change of a definition, layout or corpus records them again with
- *    `node tools/test/test-layout-analysis-engine.cjs --update-golden`.
+ *    `node <this file> --update-golden`.
  * 10. Incomplete layouts: a layout that cannot type the space or one of the 26
  *    letters in either case (each case on its own) is flagged with what it
  *    lacks and ranked after every complete layout, whatever its score, also
@@ -159,7 +159,7 @@ const CREDITED_SOURCES = [
 	'colemak_french_touch',
 	'ergopti_kalamine'
 ];
-// The French layouts of tools/build/import-kalamine-layouts.cjs (Kazerty, an
+// The French layouts of {tools.build}/import-kalamine-layouts.cjs (Kazerty, an
 // AZERTY, is checked with AZERTY's punctuation elsewhere).
 const KALAMINE_FRENCH = [
 	'bepolar',
@@ -2814,7 +2814,7 @@ if (UPDATE_GOLDEN) {
 	// (neo-levels-2026-11-20) The Neo family's own levels (Mod3, Mod4,
 	// Mod3+Mod4) and the dead-key sequences of three keys or more (Neo's
 	// « ´ ^ a », Optimot 1.8's « ^ ^ u » and « ^ à e »), read in the same
-	// files by tools/build/import-xkb-layouts.cjs; before, the library had four
+	// files by {tools.build}/import-xkb-layouts.cjs; before, the library had four
 	// levels and two-key rules, so Neo lost ¿ ¡ and its Mod4 dead ¨.
 	for (const [id, code, level, expected] of [
 		['neo2_new', 'KeyH', 4, '¿'],
@@ -3857,7 +3857,7 @@ if (typeof E.layoutSimilarity === 'function' && typeof E.similarMarkGap === 'fun
 // ===================================================
 
 // (analyser-ideas) The metrics, floors and reference added after the analyser
-// study (packages/analysis/analyzer/docs/layout-analysers/report.md, section 10): each weighed by
+// study ({analyzer}/docs/layout-analysers/report.md, section 10): each weighed by
 // hand on QWERTY ISO, where E to D is 0.25 u across and 1 u down (19.6363 mm).
 {
 	const qwerty = byId.get('qwerty');

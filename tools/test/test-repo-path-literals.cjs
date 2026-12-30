@@ -7,15 +7,15 @@
  * Every repository path is defined once, in manifest/paths.json (restructure
  * plan section 1.5). This gate counts, per tracked file and kind, the literal
  * spellings of every root and anchor that remain elsewhere:
- *   slash      apps/ergoptia/src/windows, ./tools/test
- *   backslash  apps\ergoptia\src\windows
+ *   slash      {ergoptia.windows}, ./{tools.test}
+ *   backslash  {ergoptia.windows}
  *   piecewise  the folder names as separate arguments, after a root or not
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
- *   rooted     "$ROOT/tools/test", `${root}/tools/test`: a path after the
+ *   rooted     "$ROOT/{tools.test}", `${root}/{tools.test}`: a path after the
  *              repository's own folder, as a variable
- * and holds them to tools/lint/baselines/repo-path-literal-baseline.json, which may only
- * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
+ * and holds them to {tools.lint}/baselines/repo-path-literal-baseline.json, which may only
+ * shrink. Exempt: the manifest, generated outputs ({tools.build}/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
  * skill mirror and the test suite registries (a path list by nature). Two
  * structurally required lines are not counted: a file's first-line header
@@ -23,7 +23,7 @@
  * and a workflow or action step's `uses: ./…`, which GitHub reads only as a
  * literal path.
  *
- * USAGE: node tools/test/test-repo-path-literals.cjs [--shrink|--report|--self-test]
+ * USAGE: node <this file> [--shrink|--report|--self-test]
  * ==============================================================================
  */
 
@@ -58,17 +58,17 @@ function selfTest() {
 		"const d = require('../../../static/x');", // move-folder: history
 		"const e = path.join(__dirname, '..', '..', '..');",
 		'f = Path(__file__).parents[5]', // move-folder: history
-		"const g = 'node ./tools/test/x.cjs';",
+		repoPaths.expand("const g = 'node ./{tools.test}/x.cjs';"),
 		"const h = path.join(REPO_ROOT, 'docs');",
 		'const i = `${root}/tools/test/x.cjs`;'
 	].join('\n');
-	const counts = count('tools/test/zz/planted.cjs', planted);
+	const counts = count(repoPaths.expand('{tools.test}/zz/planted.cjs'), planted);
 	assert.deepEqual(
 		counts,
 		{ slash: 2, backslash: 1, piecewise: 2, hop: 3, rooted: 1 },
 		JSON.stringify(counts)
 	);
-	const { rises } = compare({ 'tools/test/zz/planted.cjs': counts }, {});
+	const { rises } = compare({ [repoPaths.expand('{tools.test}/zz/planted.cjs')]: counts }, {});
 	assert.equal(rises.length, 5, 'every planted kind must fail the gate');
 	// Module paths inside one root and foreign folders are not repository paths.
 	const clean = [
@@ -76,7 +76,7 @@ function selfTest() {
 		"const z = 'node_modules/@sveltejs/kit/src/core';",
 		'see https://github.com/owner/repo/tree/dev/docs/x'
 	].join('\n');
-	assert.deepEqual(count('apps/ergoptia/src/windows/a/b/c.ahk', clean), {});
+	assert.deepEqual(count(repoPaths.expand('{ergoptia.windows}/a/b/c.ahk'), clean), {});
 	// A folder of an older release counts only after the repository's own folder.
 	const older = "'static/x.css', './src/error.ts', `${file}/src/x`";
 	assert.deepEqual(count('zz.cjs', older), {});
@@ -113,8 +113,9 @@ if (require.main === module)
 	runCli({
 		name: 'repo-path literals',
 		baselineRel: BASELINE_REL,
-		comment:
-			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.',
+		comment: repoPaths.expand(
+			'Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node {tools.test}/test-repo-path-literals.cjs --shrink and commit this file with it. {docs.tooling}/repo-paths.md explains each kind.'
+		),
 		exemptGlobs: EXEMPT_GLOBS,
 		exemptFiles: exemptFiles(),
 		count,

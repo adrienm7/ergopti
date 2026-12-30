@@ -13,11 +13,12 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
+const UI = repoAbs('lab.ui');
 
 /** Reads the light custom properties of theme.css and of the generated scale its looks read. */
 function themeProperties() {

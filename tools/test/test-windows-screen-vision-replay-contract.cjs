@@ -17,25 +17,25 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => readSpelled(path.join(ROOT, relative));
 
 // The pipeline's view: the shared build action's steps sit in package-windows.
-const workflow = require('./ci-pipeline.cjs').file('.github/workflows/ci-windows.yml');
-const script = read('tools/test/test_screen_vision_matcher_replay.ps1');
+const workflow = require('./ci-pipeline.cjs').file(repoPath('{github.workflows}/ci-windows.yml'));
+const script = read(repoPath('{tools.test}/test_screen_vision_matcher_replay.ps1'));
 const corpus = JSON.parse(
-	read('apps/ergoptia/src/common/tests/corpus/keep_awake/auto_click_match_vectors.json')
+	read(repoPath('{ergoptia.shared}/tests/corpus/keep_awake/auto_click_match_vectors.json'))
 );
 const replayStep = 'Replay the auto-click corpus through the C# matcher';
 
 // 1/ Workflow wiring.
 const buildAt = workflow.indexOf(
-	'./tools/build/build_windows_screen_vision.ps1',
+	repoPath('./{tools.build}/build_windows_screen_vision.ps1'),
 	workflow.indexOf('package-windows:')
 );
 const replayAt = workflow.indexOf(`- name: ${replayStep}`);

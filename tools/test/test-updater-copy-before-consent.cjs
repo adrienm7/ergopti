@@ -33,8 +33,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
-const localesDir = path.join(root, repoPaths.rel('i18n'), 'data', 'locales');
+const localesDir = repoPaths.abs('i18n', 'data', 'locales');
 const errors = [];
 
 // Everything the drivers show between finding an update and the user's choice
@@ -135,7 +134,7 @@ function collectSources(dir) {
 	}
 }
 for (const driver of ['windows', 'macos', 'linux'])
-	collectSources(path.join(root, 'apps', 'ergoptia', 'src', driver));
+	collectSources(repoPaths.abs('ergoptia', 'src', driver));
 const driverText = driverSources.join('\n');
 for (const key of PRE_CONSENT_KEYS) {
 	if (!driverText.includes(`"${key}"`))

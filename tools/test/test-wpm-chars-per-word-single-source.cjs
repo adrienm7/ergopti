@@ -34,14 +34,14 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const CANON = appPath('common', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and

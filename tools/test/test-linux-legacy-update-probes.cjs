@@ -12,6 +12,7 @@
  * fixtures/linux-pre-move-ownership, records the tarball or refuses it.
  */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -22,8 +23,7 @@ const { spawnSync } = require('node:child_process');
 // Several archives are packed here: their size is judged on the release packages.
 process.env.ERGOPTI_PACKAGE_COMPRESSION = 'fast';
 
-const ROOT = path.resolve(__dirname, '../..');
-const PROBES = path.join(ROOT, 'tools/build/add-linux-legacy-update-probes.sh');
+const PROBES = repoAbs('tools.build', 'add-linux-legacy-update-probes.sh');
 
 /**
  * The staged-tree checks of v1.0.9 (modules/updater/installer.lua
@@ -77,7 +77,7 @@ function packAndUnpack(scratch, withProbes) {
 	])
 		fs.mkdirSync(path.join(build, directory), { recursive: true });
 	fs.copyFileSync(
-		path.join(ROOT, 'tools/build/build-linux-bundle-archive.sh'),
+		repoAbs('tools.build', 'build-linux-bundle-archive.sh'),
 		path.join(scripts, 'bundle.sh')
 	);
 	if (withProbes) fs.copyFileSync(PROBES, path.join(scripts, 'add-linux-legacy-update-probes.sh'));
@@ -121,7 +121,7 @@ function packAndUnpack(scratch, withProbes) {
 
 /**
  * The ownership helper each pre-move release installed, frozen byte for byte from
- * its tag (apps/ergoptia/src/linux/install/ownership.sh and ownership_schema.sh).
+ * its tag ({ergoptia.linux}/install/ownership.sh and ownership_schema.sh).
  * The updater runs the installed copy against the new payload, so these are the
  * scripts that read every tarball this checkout publishes.
  */

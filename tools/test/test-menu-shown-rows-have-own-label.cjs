@@ -39,6 +39,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -47,8 +48,7 @@ const { candidateKeys } = require('../lib/menu/manifest-label-keys.cjs');
 const { RAW_KEY_SPELLINGS, rowTextDefect } = require('./lib/menu-row-text.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const ERGOPTI = repoAbs('ergoptia', 'src');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const MENU_MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const FEATURES = appPath('windows', '_generated', 'features_manifest.ahk');

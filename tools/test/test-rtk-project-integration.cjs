@@ -8,6 +8,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -15,8 +16,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { gitForWindowsRoot } = require('../lib/host/git-bash.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TOOL_ROOT = path.join(ROOT, 'tools', 'rtk');
+const TOOL_ROOT = repoAbs('tools', 'rtk');
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-rtk-'));
 const RTK_INVOCATION =
 	/(?:^|[\s`"'$(&])(?:rtk|(?:\.{0,2}[\\/])?tools[\\/]rtk[\\/]rtk\.(?:ps1|sh))(?=\s)/i;
@@ -70,7 +70,7 @@ function read(relativePath) {
 }
 
 function agentInstructionPaths() {
-	const skillsRoot = path.join(ROOT, '.agents', 'skills');
+	const skillsRoot = repoAbs('agents', 'skills');
 	const skills = fs
 		.readdirSync(skillsRoot, { withFileTypes: true })
 		.filter((entry) => entry.isDirectory())
@@ -78,8 +78,8 @@ function agentInstructionPaths() {
 		.filter((relativePath) => fs.existsSync(path.join(ROOT, relativePath)));
 	return [
 		'AGENTS.md',
-		'docs/tooling/rtk.md',
-		'docs/memory/workflow-and-verification.md',
+		repoPath('{docs.tooling}/rtk.md'),
+		repoPath('{docs.memory}/workflow-and-verification.md'),
 		...skills
 	];
 }
@@ -137,7 +137,7 @@ function gitForWindowsPosix() {
 }
 
 try {
-	const manifest = read('tools/rtk/release.tsv')
+	const manifest = read(repoPath('{tools}/rtk/release.tsv'))
 		.trimEnd()
 		.split('\n')
 		.map((line) => line.split('\t'));
@@ -149,7 +149,7 @@ try {
 	);
 
 	const scripts = ['bootstrap.ps1', 'bootstrap.sh', 'rtk.ps1', 'rtk.sh']
-		.map((name) => read(`tools/rtk/${name}`))
+		.map((name) => read(`${repoPath('{tools}')}/rtk/${name}`))
 		.join('\n');
 	assert.match(
 		scripts,
@@ -163,10 +163,10 @@ try {
 		/(?:setx|\.bashrc|\.zshrc|\$PROFILE)/i,
 		'bootstrap must not persist PATH changes'
 	);
-	const powershellBootstrap = read('tools/rtk/bootstrap.ps1');
+	const powershellBootstrap = read(repoPath('{tools}/rtk/bootstrap.ps1'));
 	assert.match(powershellBootstrap, /Test-RtkBinary -Path \$Cached -RequirePinnedVersion/);
 	assert.match(powershellBootstrap, /Test-RtkBinary -Path \$Command\.Source -RequirePinnedVersion/);
-	const posixBootstrap = read('tools/rtk/bootstrap.sh');
+	const posixBootstrap = read(repoPath('{tools}/rtk/bootstrap.sh'));
 	assert.match(posixBootstrap, /is_rtk "\$cached" "\$version"/);
 	assert.match(posixBootstrap, /is_rtk "\$candidate" "\$version"/);
 
@@ -177,11 +177,11 @@ try {
 	);
 	assert.deepEqual(unsafeExamples, [], 'RTK examples must not feed exact machine-data consumers');
 	for (const example of [
-		'./tools/rtk/rtk.sh report --json | jq .',
+		repoPath('./{tools}/rtk/rtk.sh report --json | jq .'),
 		'.\\tools\\rtk\\rtk.ps1 report > receipt.json',
-		'commit=$(./tools/rtk/rtk.sh git rev-parse HEAD)',
-		'./tools/rtk/rtk.sh tests --explain-json',
-		'./tools/rtk/rtk.sh report \\\n  | jq .',
+		repoPath('commit=$(./{tools}/rtk/rtk.sh git rev-parse HEAD)'),
+		repoPath('./{tools}/rtk/rtk.sh tests --explain-json'),
+		repoPath('./{tools}/rtk/rtk.sh report \\\n  | jq .'),
 		'.\\tools\\rtk\\rtk.ps1 report `\n  | ConvertFrom-Json'
 	]) {
 		assert.equal(
@@ -193,7 +193,7 @@ try {
 	assert.deepEqual(
 		unsafeRtkDataExamples(
 			'safe.md',
-			'./tools/rtk/rtk.sh git status\ngit diff --raw > candidate.diff\n'
+			repoPath('./{tools}/rtk/rtk.sh git status\ngit diff --raw > candidate.diff\n')
 		),
 		[]
 	);

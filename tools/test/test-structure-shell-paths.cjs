@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,9 +23,8 @@ const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
 const HOST = 'linux/ui/dialog_host.lua';
-const FILE = 'apps/ergoptia/src/linux/zz_probe.sh';
+const FILE = repoPath('{ergoptia.linux}/zz_probe.sh');
 
 /** A folder joined onto an unbraced variable that holds the driver root. */
 function folderCase() {
@@ -36,7 +36,7 @@ function folderCase() {
 		const focusMap = new Map(
 			[...map].map(([o, t]) => [o, focusStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const sh = 'apps/ergoptia/src/linux/install/zz_probe_focus.sh';
+		const sh = repoPath('{ergoptia.linux}/install/zz_probe_focus.sh');
 		const body =
 			'[ -d "$driver_root/desktop_focus" ] || exit 2\n' +
 			'local source="$1/desktop_focus/gnome"\n' +
@@ -82,9 +82,9 @@ function run() {
 		const probeMap = new Map(
 			[...map].map(([o, t]) => [o, probeStep.moves.some(([so]) => so === o) ? t : o])
 		);
-		const tool = 'tools/build/zz_probe.py';
+		const tool = repoPath('{tools.build}/zz_probe.py');
 		const command =
-			'driver = prefix / "lib/ergopti"  # apps/ergoptia/src/linux\n' +
+			repoPath('driver = prefix / "lib/ergopti"  # {ergoptia.linux}\n') +
 			'cmd = \'exec "$2/bin/luajit" "$3/platform/network/runtime_probe.lua" "$3/common"\'\n';
 		const toolRows = Plan.scanFile(tool, command, Plan.referenceContext(probeMap));
 		const toolOut = Apply.rewriteText(command, toolRows, new Map(), tool);

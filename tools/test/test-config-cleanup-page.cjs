@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
@@ -15,7 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createClassList } = require('./support/class-list.cjs');
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common');
+const shared = repoAbs('ergoptia.shared');
 const page = path.join(shared, 'ui/config_cleanup');
 const html = fs.readFileSync(path.join(page, 'index.html'), 'utf8');
 const elements = {};

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The committed ergopti-proxy-relay.exe must be the one its sources build: its
  * digest and source fingerprint in the manifest are recomputed here, so editing the
- * relay's Go without tools/build/build_windows_proxy_relay.ps1 -Publish fails on
+ * relay's Go without {tools.build}/build_windows_proxy_relay.ps1 -Publish fails on
  * every OS, and the bundle ships both files. Needs no Go: the Windows CI package
  * job proves the rebuild itself (-Verify). The launcher's check of this digest is
  * proven live by test-windows-proxy-relay-e2e.cjs.
@@ -21,9 +21,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const VENDOR = path.join(ROOT, 'apps/ergoptia/src/windows/vendor');
-const MODULE = path.join(ROOT, 'apps/ergoptia/src/common/core/network/native/go/native_http');
+const VENDOR = repoPaths.abs('ergoptia.windows', 'vendor');
+const MODULE = repoPaths.abs('ergoptia.shared', 'core/network/native/go/native_http');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 const manifest = JSON.parse(fs.readFileSync(path.join(VENDOR, 'ergopti-proxy-relay.json'), 'utf8'));
@@ -59,18 +58,20 @@ for (const relative of sources.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)))
 assert.equal(
 	sha256(Buffer.from(identity, 'utf8')),
 	manifest.source_fingerprint,
-	'the relay sources changed: run tools/build/build_windows_proxy_relay.ps1 -Publish'
+	repoPaths.expand(
+		'the relay sources changed: run {tools.build}/build_windows_proxy_relay.ps1 -Publish'
+	)
 );
 
 const bundle = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'tools/build/windows_bundle_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('tools.build', 'windows_bundle_manifest.json'), 'utf8')
 );
 const shipped = JSON.stringify(bundle);
 for (const name of ['ergopti-proxy-relay.exe', 'ergopti-proxy-relay.json'])
 	assert.ok(shipped.includes(`vendor/${name}`), `the bundle ships ${name}`);
 
 const bootstrap = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk'),
+	repoPaths.abs('ergoptia.windows', 'ai/engine/ollama/managed_bootstrap.ahk'),
 	'utf8'
 );
 assert.match(bootstrap, /LLM_OLLAMA_PROXY_RELAY_MANIFEST := "ergopti-proxy-relay\.json"/);

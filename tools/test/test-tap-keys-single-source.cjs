@@ -23,11 +23,10 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const KEYS = appPath('common', 'shortcuts', 'data', 'actions', 'tap_keys.json');
 const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 const AHK_LOGIC = appPath('windows', 'keyboard', 'engine', 'tap_keys.ahk');
@@ -61,7 +60,7 @@ for (const key of keys) {
 	check(Number.isInteger(key.linux) && key.linux > 0, `${key.id}: linux must be an evdev keycode`);
 }
 
-// Parsed as tools/build/build-features-manifest.js does: a nested
+// Parsed as {tools.build}/build-features-manifest.js does: a nested
 // [[features.X.Y]] block is, to TOML, a sub-array of the last [[features.X]]
 // entry, so each block is rewritten into one flat [[entries]] array first.
 const manifest = toml.parse(

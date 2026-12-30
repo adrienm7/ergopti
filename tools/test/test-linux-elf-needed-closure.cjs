@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux AppImage Needed-Library Closure
  * DESCRIPTION:
- * Pins tools/build/check-elf-needed-closure.cjs: every library a bundled ELF
+ * Pins {tools.build}/check-elf-needed-closure.cjs: every library a bundled ELF
  * file needs is in the image or on the documented recipient list, an unbundled
  * dependency fails, and the build and the install job both run the check.
  *
@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -28,7 +29,6 @@ const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const Closure = require('../build/check-elf-needed-closure.cjs');
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
 
@@ -310,7 +310,7 @@ if (gcc.status === 0 && readelf.status === 0) {
 	fs.unlinkSync(path.join(image, 'usr/lib/libergoptifixture.so.7'));
 	const cli = spawnSync(
 		process.execPath,
-		[path.join(ROOT, 'tools/build/check-elf-needed-closure.cjs'), image],
+		[repoAbs('tools.build', 'check-elf-needed-closure.cjs'), image],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(cli.status, 1);
@@ -322,24 +322,24 @@ if (gcc.status === 0 && readelf.status === 0) {
 }
 
 // 5. Wiring: the build and the install job run the check.
-const builder = read('tools/build/build-linux-appimage.sh');
+const builder = read(repoPath('{tools.build}/build-linux-appimage.sh'));
 assert.match(builder, /\nnode "\$SCRIPT_DIR\/check-elf-needed-closure\.cjs" "\$APPDIR"\n/);
 assert.ok(
 	builder.indexOf('check-elf-glibc-ceiling.cjs" "$APPDIR"') <
 		builder.indexOf('check-elf-needed-closure.cjs" "$APPDIR"'),
 	'the closure check follows the symbol-version check'
 );
-const workflow = read('.github/workflows/ci-linux.yml');
+const workflow = read(repoPath('{github.workflows}/ci-linux.yml'));
 assert.ok(
-	workflow.includes('node tools/build/check-elf-needed-closure.cjs squashfs-root pkg'),
+	workflow.includes(repoPath('node {tools.build}/check-elf-needed-closure.cjs squashfs-root pkg')),
 	'the install job checks the extracted image and the packages'
 );
 assert.ok(
-	workflow.includes('bash tools/build/appimage-distro-sweep.sh "$(find pkg -name'),
+	workflow.includes(repoPath('bash {tools.build}/appimage-distro-sweep.sh "$(find pkg -name')),
 	'the install job launches the image on the distribution matrix, Alpine refusal included'
 );
-assert.match(read('tools/build/appimage-distro-sweep.sh'), /alpine:latest/);
-const readme = read('apps/ergoptia/src/linux/README.md');
+assert.match(read(repoPath('{tools.build}/appimage-distro-sweep.sh')), /alpine:latest/);
+const readme = read(repoPath('{ergoptia.linux}/README.md'));
 assert.match(
 	readme,
 	/linux_appimage_recipient_libraries\.json/,

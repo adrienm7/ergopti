@@ -12,13 +12,12 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO_ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
-
-const REPO_ROOT = path.resolve(__dirname, '../..');
 
 let total_pass = 0;
 let total_fail = 0;
@@ -86,7 +85,7 @@ console.log('\n=== Click Lock Fix Structural Validation ===');
 
 // Check AHK Fixes
 //
-const clickSource = read('apps/ergoptia/src/windows/gestures/engine/click.ahk');
+const clickSource = read(repoPath('{ergoptia.windows}/gestures/engine/click.ahk'));
 const startWatcherBody = ahkFunctionBody(clickSource, 'GestureStartKeyboardWatcher');
 const onKeyDownBody = ahkFunctionBody(clickSource, 'GestureOnKeyDown');
 
@@ -126,7 +125,7 @@ checkSource(
 // Check Hammerspoon Fixes
 check(
 	'HS: click_key_watcher includes flagsChanged through its event-types alias',
-	'apps/ergoptia/src/macos/gestures/engine/actions_click.lua',
+	repoPath('{ergoptia.macos}/gestures/engine/actions_click.lua'),
 	/local function construct_click_key_watcher\([\s\S]*local ev_types = hs\.eventtap\.event\.types[\s\S]*construct_eventtap\(\{\s*ev_types\.keyDown\s*,\s*ev_types\.flagsChanged\s*\}/
 );
 

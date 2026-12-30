@@ -24,7 +24,7 @@
  *    move the focus inside every tab list, menu, list box, grid, radio group
  *    and tree; the narrow-screen menu is checked on a phone-sized window.
  *
- * Usage: node tools/test/browser/keyboard-operability.playwright.cjs
+ * Usage: node <this file>
  * site-directory base-path [--only=route,…]. Serves the site on loopback;
  * requests leaving it are answered by the smoke gate's fixtures or refused.
  * ==============================================================================

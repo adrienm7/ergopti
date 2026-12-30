@@ -6,6 +6,7 @@
  */
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -28,10 +29,7 @@ module.exports = function checkNativeTimings(runtimePath) {
 		ahk && fs.existsSync(ahk),
 		'native timing verification requires the actual AutoHotkey v2 binary on Windows'
 	);
-	const fixture = path.resolve(
-		__dirname,
-		'../../../apps/ergoptia/src/windows/tests/fixtures/framework_timings_fixture.ahk'
-	);
+	const fixture = repoAbs('ergoptia.windows', 'tests/fixtures/framework_timings_fixture.ahk');
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ahk-timings-'));
 	try {
 		// The framework clears a sibling results file at startup. Keep even that

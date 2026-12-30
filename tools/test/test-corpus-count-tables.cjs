@@ -5,7 +5,7 @@
  * MODULE: Corpus Count Tables Test
  * DESCRIPTION:
  * Pins the count-table format of the corpus frequency folders (ergopti-count-table)
- * and its importer, tools/build/import-count-tables.cjs: every committed table
+ * and its importer, {tools.build}/import-count-tables.cjs: every committed table
  * passes the codegen's strict reader, has its pinned source and its register
  * entry with the same URL; the importer's rules give hand-written counts on
  * small inputs (a Leipzig sentence file counts as text, across words; a

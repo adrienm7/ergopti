@@ -16,12 +16,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../..');
-const TREE = 'apps/ergoptia/src/linux/tests/hardware';
+const TREE = repoPath('{ergoptia.linux}/tests/hardware');
 
 /** Every .py file under `dir`, as repository-relative POSIX paths. */
 function pythonFiles(dir) {

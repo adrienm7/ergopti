@@ -12,6 +12,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,9 +21,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
-const MACOS = path.join(ROOT, 'apps/ergoptia/src/macos');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
+const MACOS = repoAbs('ergoptia.macos');
+const SHARED = repoAbs('ergoptia.shared');
 const CORPUS = path.join(SHARED, 'tests/corpus/network/mlx_truststore_activation_vectors.json');
 const RECEIVER = path.join(MACOS, 'tests/support/ai/mlx_truststore_receiving.py');
 

@@ -14,10 +14,13 @@ import time
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
 spec = importlib.util.spec_from_file_location(
     "cleanup_receiving",
-    ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_cleanup.py",
+    ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_cleanup.py"),
 )
 CLEANUP = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = CLEANUP
@@ -674,7 +677,7 @@ class OriginalCallerHandoff(unittest.TestCase):
     def setUp(self):
         specification = importlib.util.spec_from_file_location(
             "cleanup_original_caller",
-            ROOT / "apps/ergoptia/src/macos/ai/engine/ollama/managed_ollama_pull.py",
+            ROOT / rel("ergoptia.macos", "ai/engine/ollama/managed_ollama_pull.py"),
         )
         self.caller = importlib.util.module_from_spec(specification)
         sys.modules[specification.name] = self.caller

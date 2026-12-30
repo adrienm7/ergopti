@@ -2,16 +2,16 @@
 
 /** Independent package prerequisites and installed native network qualification. */
 'use strict';
+const { REPO_ROOT: root, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
-const root = path.resolve(__dirname, '../..');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const catalogue = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
-const environmentTemplate = 'tools/build/templates/linux-portable-runtime-env.sh';
+const environmentTemplate = repoPath('{tools.build}/templates/linux-portable-runtime-env.sh');
 const source = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 // Keep native producer diagnostics private. The original assertion remains
 // authoritative; refusal to persist evidence never replaces its exit status.
@@ -487,7 +487,7 @@ assert.ok(!environment.includes('GSETTINGS_BACKEND=memory'));
 passed++;
 for (const [name, snippets] of [
 	[
-		'tools/build/build-linux-appimage.sh',
+		repoPath('{tools.build}/build-linux-appimage.sh'),
 		[
 			'python3 "$SCRIPT_DIR/stage-linux-network-runtime.py"',
 			'source "$DRIVER_ROOT/network-runtime-env.sh" "$HERE/usr" "$DRIVER_ROOT"',
@@ -495,7 +495,7 @@ for (const [name, snippets] of [
 		]
 	],
 	[
-		'tools/build/build-linux-flatpak.sh',
+		repoPath('{tools.build}/build-linux-flatpak.sh'),
 		[
 			'generator.flatpakModules(data)',
 			'source "$DRIVER_ROOT/network-runtime-env.sh" /app "$DRIVER_ROOT"',
@@ -573,7 +573,7 @@ if (process.platform === 'linux') {
 		passed++;
 		// Import-only independent filesystem/ELF receipt controls do not execute a
 		// GIO factory, curl, ldd or any native package component.
-		const helper = path.join(root, 'tools/build/stage-linux-network-runtime.py');
+		const helper = repoAbs('tools.build', 'stage-linux-network-runtime.py');
 		const controlled = spawnSync(
 			'python3',
 			[
@@ -748,7 +748,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-gio-metadata-') as temporary:
  finally:m.os.uname=real_uname
 print('PASS GIO-free staging: no GIO location queried, no module or schema staged.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{
 			cwd: '/',
@@ -803,7 +803,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-recipient-closure-') as tempora
  assert sorted(set(copies))==['libcurl.so.4','libproxy.so.1'],sorted(set(copies))
 print('PASS recipient GLib closure: 2 libraries staged, 9 left to the recipient.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);
@@ -838,7 +838,7 @@ m.set_private_runpaths(prefix,dict.fromkeys(owners))
 assert calls=={'/prefix/bin/curl':'$ORIGIN/../lib','/prefix/bin/sqlite3':'$ORIGIN/../lib/sqlite3:$ORIGIN/../lib','/prefix/lib/libssl.so.3':'$ORIGIN','/prefix/lib/sqlite3/libreadline.so.8':'$ORIGIN/..','/prefix/lib/lua/5.1/luv.so':'$ORIGIN/../..','/prefix/lib/lua/5.1/posix/sys/stat.so':'$ORIGIN/../../../..','/prefix/lib/tray/libdbusmenu-gtk3.so.4':'$ORIGIN'},calls
 print('PASS private runpaths: every staged ELF, at its depth.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);
@@ -874,7 +874,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-readline-closure-') as temporar
  assert sorted(set(copies))==['/prefix/lib/libtinfo.so.6','/prefix/lib/sqlite3/libreadline.so.8'],sorted(set(copies))
 print('PASS readline closure: reachable by sqlite3 alone.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);
@@ -1139,7 +1139,7 @@ finally:m.Path=real_path;m.os.getpid=real_pid
 print('PASS PPID census literal controls: 15 passed; 0 skipped; native authority unqualified.')
 print('PASS PPID owner/view controls: 12 passed; 0 skipped; native authority unqualified.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);
@@ -1162,7 +1162,7 @@ print('PASS PPID owner/view controls: 12 passed; 0 skipped; native authority unq
 		spawnSync(
 			'python3',
 			[
-				path.join(root, 'tools/build/stage-linux-network-runtime.py'),
+				repoAbs('tools.build', 'stage-linux-network-runtime.py'),
 				'--appdir',
 				refusalApp,
 				'--catalogue',
@@ -1200,14 +1200,14 @@ if (process.argv.includes('--native')) {
 	const appdirIdentity = fs.lstatSync(appdir, { bigint: true });
 	const driver = path.join(appdir, 'usr/lib/ergopti');
 	fs.mkdirSync(driver, { recursive: true });
-	fs.cpSync(path.join(root, 'apps/ergoptia/src/linux'), driver, { recursive: true });
-	fs.cpSync(path.join(root, 'apps/ergoptia/src/common'), path.join(driver, '_shared'), {
+	fs.cpSync(repoAbs('ergoptia.linux'), driver, { recursive: true });
+	fs.cpSync(repoAbs('ergoptia.shared'), path.join(driver, '_shared'), {
 		recursive: true
 	});
 	const staged = spawnSync(
 		'python3',
 		[
-			path.join(root, 'tools/build/stage-linux-network-runtime.py'),
+			repoAbs('tools.build', 'stage-linux-network-runtime.py'),
 			'--appdir',
 			appdir,
 			'--catalogue',
@@ -1234,7 +1234,7 @@ if (process.argv.includes('--native')) {
 		spawnSync(
 			'python3',
 			[
-				path.join(root, 'tools/build/stage-linux-network-runtime.py'),
+				repoAbs('tools.build', 'stage-linux-network-runtime.py'),
 				'--appdir',
 				appdir,
 				'--catalogue',
@@ -1307,7 +1307,7 @@ assert m.direct_children()==[] and m.subreaper()==baseline
 assert time.monotonic()-started<5, 'Successful command retirement must be bounded'
 print('PASS actual Linux command ownership: 2 native groups; 0 skipped.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py'),
+			repoAbs('tools.build', 'stage-linux-network-runtime.py'),
 			appdir
 		],
 		{ cwd: '/', encoding: 'utf8' }
@@ -1376,7 +1376,7 @@ assert m.run([sys.executable,'-B','-c',control,sys.argv[1]],budget_seconds=5)=='
 assert m.direct_children()==[] and m.subreaper()==baseline
 print('PASS actual PPID exclusive-child and WNOWAIT reservation: 2 passed; 0 skipped.')
 `,
-			path.join(root, 'tools/build/stage-linux-network-runtime.py')
+			repoAbs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ cwd: '/', encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }
 	);

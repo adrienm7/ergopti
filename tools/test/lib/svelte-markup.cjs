@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const SRC = repoPaths.abs('site');
 
 /** Every Svelte file of the site, as paths relative to the repository, sorted. */

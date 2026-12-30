@@ -16,11 +16,12 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 
-const FILE = 'apps/ergoptia/src/macos/platform/zz_probe/zz_probe.py';
+const FILE = repoPath('{ergoptia.macos}/platform/zz_probe/zz_probe.py');
 const MAP = new Map([
 	['macos/platform/zz_probe/zz_probe.py', 'macos/core/zz/adapters/zz_probe.py']
 ]);

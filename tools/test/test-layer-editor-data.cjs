@@ -7,7 +7,7 @@
  * The navigation layer editor (common/ui/layer_editor) reads everything it
  * knows about keys and actions from one generated file,
  * common/ui/layer_editor/_generated/layer_data.js, built by
- * tools/codegen/layouts/codegen-layer-editor-data-js.cjs from the physical-key registry,
+ * {tools.codegen}/layouts/codegen-layer-editor-data-js.cjs from the physical-key registry,
  * the layer vocabulary and Ergopti's recommended layer. This gate holds that
  * file to its sources.
  *
@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -38,8 +39,7 @@ const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
 const KeyboardForms = require('../lib/layouts/keyboard-forms.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const GENERATOR = path.join(ROOT, 'tools', 'codegen', 'layouts/codegen-layer-editor-data-js.cjs');
+const GENERATOR = repoAbs('tools.codegen', 'layouts/codegen-layer-editor-data-js.cjs');
 const OUT = shared('ui', 'layer_editor', '_generated', 'layer_data.js');
 const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Translation Audit Scope Guard
  * DESCRIPTION:
- * Proves that `tools/lint/audit-translations.cjs` reads every driver and the
+ * Proves that `{tools.lint}/audit-translations.cjs` reads every driver and the
  * shared tree, recognises the accessors each of them uses, and keeps its
  * unused-key baseline honest.
  *
@@ -17,13 +17,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const audit = require('../lint/audit-translations.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const drivers = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const drivers = repoAbs('ergoptia', 'src');
 
 // 1. Every driver and the shared tree are in the scan plan.
 const plan = audit.scanPlan().map((entry) => path.relative(drivers, entry.file).split(path.sep)[0]);
@@ -96,13 +96,10 @@ for (const word of ['legend_title', 'dead_key']) {
 
 // A key the antivirus site inventory lists is a bundle site, not a reader: a
 // baseline key that inventory names stays unused.
-const avSites = fs.readFileSync(
-	path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-sites.json'),
-	'utf8'
-);
+const avSites = fs.readFileSync(repoAbs('tools.ci', 'security/windows-exe-av-sites.json'), 'utf8');
 const baselineForSites = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'tools', 'lint', 'baselines/audit-translations-unused-baseline.json'),
+		repoAbs('tools.lint', 'baselines/audit-translations-unused-baseline.json'),
 		'utf8'
 	)
 );
@@ -121,7 +118,7 @@ for (const key of sitedBaseline) {
 // 4. The baseline is sorted, duplicate-free and names real keys.
 const baseline = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'tools', 'lint', 'baselines/audit-translations-unused-baseline.json'),
+		repoAbs('tools.lint', 'baselines/audit-translations-unused-baseline.json'),
 		'utf8'
 	)
 );

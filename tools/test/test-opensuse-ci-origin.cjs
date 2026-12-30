@@ -11,6 +11,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { PATH_FILES } = require('./lib/planted-paths.cjs');
 const assert = require('assert');
@@ -20,15 +21,14 @@ const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const { SHELL_LOADER, readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 // The install lane admits its canonical map through the actual adjacent transport.
 // The separate layout workflow still owns its inline distribution matrix.
-const workflow = readSpelled(path.join(ROOT, '.github/workflows/ci-linux.yml'));
+const workflow = readSpelled(repoAbs('github.workflows', 'ci-linux.yml'));
 const { plan } = linuxInstall.read(ROOT, workflow);
 const sources = [
 	[
-		'.github/workflows/linux-layout.yml',
-		readSpelled(path.join(ROOT, '.github/workflows/linux-layout.yml'))
+		repoPath('{github.workflows}/linux-layout.yml'),
+		readSpelled(repoAbs('github.workflows', 'linux-layout.yml'))
 	]
 ];
 const originRewrite =
@@ -42,7 +42,9 @@ function coherentInstallOrigin(source, selectedPlan) {
 	assert.strictEqual(row.image, 'opensuse/tumbleweed:latest');
 	assert(
 		row.prep.startsWith(originRewrite),
-		'.github/workflows/ci-linux.yml must bypass download.opensuse.org mirror redirects before zypper install'
+		repoPath(
+			'{github.workflows}/ci-linux.yml must bypass download.opensuse.org mirror redirects before zypper install'
+		)
 	);
 }
 coherentInstallOrigin(workflow, plan);
@@ -80,9 +82,7 @@ console.log('[OK] openSUSE CI package installs use the coherent download origin.
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
-const toolingHarness = readSpelled(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh')
-);
+const toolingHarness = readSpelled(repoAbs('ergoptia.linux', 'tests/distro/e2e_install.sh'));
 const userBoundary =
 	"# An ordinary user with passwordless sudo: the installer's documented audience.";
 assert.strictEqual(
@@ -285,7 +285,7 @@ const copyPhase = toolingHarness.slice(
 	toolingHarness.indexOf(copyStart),
 	toolingHarness.indexOf(copyEnd)
 );
-const installer = readSpelled(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'));
+const installer = readSpelled(repoAbs('ergoptia.linux', 'install.sh'));
 const nativeGuardStart =
 	'NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"';
 const nativeGuardEnd = '\t_ensure_native_output_toolchain || exit 1';
@@ -298,7 +298,7 @@ assert(installer.indexOf(nativeGuardEnd) > installer.indexOf(nativeGuardStart));
 const nativeGuard =
 	installer.slice(installer.indexOf(nativeGuardStart), installer.indexOf(nativeGuardEnd)) +
 	'fi\nprintf "%s\\n" "$NATIVE_OUTPUT_BUILD"\n';
-const helperRelative = 'tools/build/build-linux-native-output.sh';
+const helperRelative = repoPath('{tools.build}/build-linux-native-output.sh');
 const helper = readSpelled(path.join(ROOT, helperRelative));
 assert(
 	helper.includes('for source_name in archive_publication.c archive_publication.h; do'),
@@ -327,11 +327,11 @@ try {
 	const sourceRoot = path.join(layout, 'source checkout');
 	const home = path.join(layout, 'ordinary user home');
 	const inputs = [
-		'apps/ergoptia/src/linux/install.sh',
-		'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-		'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-		'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-		'packages/layout/layouts/catalog/common/index.json',
+		repoPath('{ergoptia.linux}/install.sh'),
+		repoPath('{ergoptia.linux}/updater/native/archive_publication.c'),
+		repoPath('{ergoptia.linux}/updater/native/archive_publication.h'),
+		repoPath('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+		repoPath('{layouts.registry}/index.json'),
 		'package.json',
 		helperRelative
 	];
@@ -352,7 +352,7 @@ try {
 	}
 	// Installer libraries belong to the same genuine driver subtree. Source the
 	// guard's declared library below without acquiring dependencies or compiling.
-	const installLibraries = 'apps/ergoptia/src/linux/install';
+	const installLibraries = repoPath('{ergoptia.linux}/install');
 	for (const file of fs.readdirSync(path.join(ROOT, installLibraries))) {
 		if (fs.statSync(path.join(ROOT, installLibraries, file)).isFile()) {
 			inputs.push(`${installLibraries}/${file}`);
@@ -360,7 +360,7 @@ try {
 	}
 	// The installer prints through install/messages.sh, which reads the generated
 	// catalogues beside install/; the genuine driver tree carries both.
-	const shellMessages = 'apps/ergoptia/src/linux/_generated/shell_messages';
+	const shellMessages = repoPath('{ergoptia.linux}/_generated/shell_messages');
 	for (const file of fs.readdirSync(path.join(ROOT, shellMessages))) {
 		inputs.push(`${shellMessages}/${file}`);
 	}
@@ -415,7 +415,7 @@ try {
 	assert.strictEqual(copied.status, 0, 'the real first-install source copy completes');
 	assert.strictEqual(copied.stderr, '');
 	const checkout = path.join(home, 'ergopti');
-	const driver = path.join(checkout, 'apps/ergoptia/src/linux');
+	const driver = path.join(checkout, repoPath('{ergoptia.linux}'));
 	const admitted = runLayout(guardScript, [driver]);
 	assert.strictEqual(
 		admitted.status,

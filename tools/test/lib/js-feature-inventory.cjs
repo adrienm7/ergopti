@@ -3,6 +3,7 @@
 /** Load the literal, ordered JavaScript check inventory without executing checks. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -68,7 +69,7 @@ function canonical(value) {
 
 /** Return all platform-declared checks; command tokens remain literal until dispatch. */
 function loadInventory(root) {
-	const directory = path.join(root, 'tools', 'test', 'features');
+	const directory = path.join(root, repoPath('{tools.test}'), 'features');
 	const entries = fs
 		.readdirSync(directory, { withFileTypes: true })
 		.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

@@ -25,6 +25,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const os = require('node:os');
@@ -34,8 +35,7 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerRelative } = require('../lib/drivers/driver-tests.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
+const TESTS_DIR = repoAbs('ergoptia.windows', 'tests');
 const RUN_ALL = path.join(TESTS_DIR, 'run_all.ahk');
 const WINDOWS_TREE = `${path.relative(ROOT, path.dirname(TESTS_DIR)).replaceAll('\\', '/')}/`;
 
@@ -257,7 +257,7 @@ function main() {
 			console.error(`    ${rel}   — add:  #Include ${rel}`);
 		}
 		console.error(
-			'  Wire each into apps/ergoptia/src/windows/tests/run_all.ahk (or delete it if obsolete).'
+			repoPath('  Wire each into {ergoptia.windows}/tests/run_all.ahk (or delete it if obsolete).')
 		);
 		return 1;
 	}

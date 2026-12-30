@@ -25,10 +25,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const DEFAULTS = JSON.parse(fs.readFileSync(appPath('common/ai/data/defaults.json'), 'utf8'));
 
 // Strip Lua line comments (`-- …` to EOL) so explanatory comments that mention a

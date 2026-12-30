@@ -24,7 +24,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const driver = repoPaths.abs('ergoptia.macos');
 const sources = path.join(driver, 'launcher', 'Sources', 'ErgoptiPlus');
 const read = (file) => fs.readFileSync(file, 'utf8');

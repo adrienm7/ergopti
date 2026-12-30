@@ -2,6 +2,7 @@
 
 /** Exercise actual first-install prep wiring and closed native capability refusal receipts. */
 'use strict';
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +11,6 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
-const root = path.resolve(__dirname, '../..');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const args = process.argv.slice(2);
 assert.ok(
@@ -18,11 +18,9 @@ assert.ok(
 	'closed causal source selector'
 );
 const workflowPath =
-	args[0] === '--workflow' ? args[1] : path.join(root, '.github/workflows/ci-linux.yml');
+	args[0] === '--workflow' ? args[1] : repoAbs('github.workflows', 'ci-linux.yml');
 const producerPath =
-	args[0] === '--producer'
-		? args[1]
-		: path.join(root, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh');
+	args[0] === '--producer' ? args[1] : repoAbs('ergoptia.linux', 'tests/distro/e2e_install.sh');
 const workflow = fs.readFileSync(workflowPath, 'utf8');
 const { plan } = linuxInstall.read(root, workflow);
 const originPrep =

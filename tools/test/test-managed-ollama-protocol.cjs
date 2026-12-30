@@ -3,6 +3,7 @@
 /** Receive portable source admission and operation closure without native credit. */
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -86,7 +87,9 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n',
+				run: repoPath(
+					'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {tools}/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {ergoptia.macos}/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" {ergoptia.macos}/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n'
+				),
 				'timeout-minutes': 5
 			}
 		],
@@ -96,9 +99,13 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 function receiveNativeHTTPClockWorkflow() {
 	const YAML = require('yaml');
 	const repository = path.resolve(__dirname, '../..');
-	const actual = YAML.parse(readSpelled(path.join(repository, '.github/workflows/ci-macos.yml')));
+	const actual = YAML.parse(
+		readSpelled(path.join(repository, repoPath('{github.workflows}/ci-macos.yml')))
+	);
 	const expected = YAML.parse(
-		readSpelled(path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'))
+		readSpelled(
+			path.join(repository, repoPath('{tools.test}/fixtures/native_http_clock_workflow.yml'))
+		)
 	);
 	assertNativeHTTPClockWorkflow(actual, expected);
 	process.stdout.write('CLOCK_WORKFLOW live_steps=2 native=false official=false\n');
@@ -107,9 +114,7 @@ function receiveNativeHTTPClockWorkflow() {
 if (args.length === 0) receiveNativeHTTPClockWorkflow();
 function receiveWindowsComponentShellSetup() {
 	const YAML = require('yaml');
-	const workflow = YAML.parse(
-		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-windows.yml'))
-	);
+	const workflow = YAML.parse(readSpelled(repoAbs('github.workflows', 'ci-windows.yml')));
 	const steps = workflow.jobs['integration-ahk'].steps.filter(
 		(step) => step.name === 'Receive managed Ollama file component'
 	);
@@ -199,10 +204,7 @@ Write-Output 'COMPONENT-SHELL-SETUP PASS native_calls=0'
 }
 
 function receiveFileFixtureProducer() {
-	const fixtures = path.resolve(
-		__dirname,
-		'../../apps/ergoptia/src/windows/tests/fixtures/ollama-install-files'
-	);
+	const fixtures = repoAbs('ergoptia.windows', 'tests/fixtures/ollama-install-files');
 	const receipts = JSON.parse(fs.readFileSync(path.join(fixtures, 'receipts.json'), 'utf8'));
 	assert.equal(
 		Object.keys(receipts).length,
@@ -270,7 +272,7 @@ function receiveWindowsFilePort() {
 	].join(';');
 	const helper = path.join(
 		repository,
-		'apps/ergoptia/src/windows/ai/engine/ollama/ollama_managed_files.ps1'
+		repoPath('{ergoptia.windows}/ai/engine/ollama/ollama_managed_files.ps1')
 	);
 	let models = 0;
 	for (const [script, count] of [
@@ -364,10 +366,13 @@ function receiveWindowsRuntimeHandoff() {
 			'-File',
 			path.join(
 				repository,
-				'apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_runtime_launch.ps1'
+				repoPath('{ergoptia.windows}/tests/unit/ai/servers/test_ollama_runtime_launch.ps1')
 			),
 			'-Source',
-			path.join(repository, 'apps/ergoptia/src/windows/ai/engine/ollama/ollama-runtime-launch.ps1'),
+			path.join(
+				repository,
+				repoPath('{ergoptia.windows}/ai/engine/ollama/ollama-runtime-launch.ps1')
+			),
 			'-PrivateRoot',
 			owned
 		],
@@ -409,7 +414,7 @@ function receiveWindowsModelEnvironment() {
 				'-NoProfile',
 				'-NonInteractive',
 				'-File',
-				path.join(repository, 'apps/ergoptia/src/windows/tests/unit/ai/servers', script)
+				path.join(repository, repoPath('{ergoptia.windows}/tests/unit/ai/servers'), script)
 			],
 			{ cwd: owned, env, encoding: 'utf8', timeout: HANG_BOUND_MS, windowsHide: true }
 		);
@@ -448,17 +453,17 @@ if (process.platform === 'win32') {
 }
 
 const cases = [
-	['tools/test/managed_ollama_runtime_policy_test.py', 7],
-	['tools/test/managed_ollama_pull_test.py', 10],
+	[repoPath('{tools.test}/managed_ollama_runtime_policy_test.py'), 7],
+	[repoPath('{tools.test}/managed_ollama_pull_test.py'), 10],
 	// OLL-04 and OLL-05: the free-space rule and failure evidence; fakes only.
-	['tools/test/macos_managed_ollama_install_errors_test.py', 10]
+	[repoPath('{tools.test}/macos_managed_ollama_install_errors_test.py'), 10]
 ];
 if (process.platform !== 'win32') {
 	// Real files and CLI; modeled host admission grants no native macOS credit.
-	cases.push(['tools/test/macos_managed_ollama_catalogue_refusal_test.py', 12]);
-	cases.push(['tools/test/macos_native_ollama_api_test.py', 28]);
-	cases.push(['tools/test/macos_native_http_receiving_facts_test.py', 102]);
-	cases.push(['tools/test/macos_native_http_clock_passive_receiving_controls.py', 21]);
+	cases.push([repoPath('{tools.test}/macos_managed_ollama_catalogue_refusal_test.py'), 12]);
+	cases.push([repoPath('{tools.test}/macos_native_ollama_api_test.py'), 28]);
+	cases.push([repoPath('{tools.test}/macos_native_http_receiving_facts_test.py'), 102]);
+	cases.push([repoPath('{tools.test}/macos_native_http_clock_passive_receiving_controls.py'), 21]);
 	const clockResult = spawnSync(
 		process.execPath,
 		[path.join(__dirname, 'test-native-http-clock-evidence.cjs')],
@@ -474,40 +479,40 @@ if (process.platform !== 'win32') {
 	assert.match(clockResult.stdout, /^CLOCK_RECEIVER controls=32 native=false official=false$/m);
 	process.stdout.write(clockResult.stdout);
 	process.stdout.write(clockResult.stderr);
-	cases.push(['tools/test/macos_managed_ollama_explicit_stream_test.py', 6]);
-	cases.push(['tools/diagnostics/macos_managed_ollama_receiving_test.py', 44]);
-	cases.push(['tools/test/managed_ollama_sessions_test.py', 11]);
-	cases.push(['tools/test/managed_ollama_proxy_relay_test.py', 16]);
-	cases.push(['tools/diagnostics/macos_ollama_alias_selector_test.py', 8]);
-	cases.push(['tools/diagnostics/macos_ollama_hint_metadata_test.py', 19]);
-	cases.push(['tools/diagnostics/macos_ollama_serve_command_receiving_test.py', 2]);
-	cases.push(['tools/diagnostics/macos_native_python_probe_io_test.py', 3]);
-	cases.push(['tools/test/macos_managed_ollama_pull_caller_test.py', 19]);
-	cases.push(['tools/test/macos_managed_ollama_cleanup_test.py', 37]);
-	cases.push(['tools/test/managed_source_alias_test.py', 23]);
-	cases.push(['tools/diagnostics/macos_owned_image_alias_test.py', 28]);
-	cases.push(['tools/test/macos_native_ollama_alias_api_test.py', 5]);
-	cases.push(['tools/diagnostics/macos_source_alias_owner_test.py', 19]);
-	cases.push(['tools/diagnostics/macos_listener_path_identity_test.py', 12]);
-	cases.push(['tools/diagnostics/macos_owned_private_session_test.py', 5]);
-	cases.push(['tools/test/macos_bootstrap_tls_numeric_binding_test.py', 8]);
-	cases.push(['tools/test/owned_suspended_image_portable_test.py', 3]);
-	cases.push(['tools/diagnostics/macos_suspended_image_owner_test.py', 44]);
-	cases.push(['tools/diagnostics/macos_ollama_bootstrap_owner_test.py', 24]);
-	cases.push(['tools/diagnostics/macos_trusted_native_guardian_test.py', 10]);
-	cases.push(['tools/diagnostics/macos_guardian_retirement_order_test.py', 6]);
-	cases.push(['tools/diagnostics/macos_ollama_daemon_authority_test.py', 14]);
-	cases.push(['tools/diagnostics/macos_managed_ollama_serve_test.py', 50]);
-	cases.push(['tools/diagnostics/macos_ollama_daemon_authority_reader_test.py', 13]);
-	cases.push(['tools/diagnostics/macos_native_wire_swift_dependencies_test.py', 11]);
+	cases.push([repoPath('{tools.test}/macos_managed_ollama_explicit_stream_test.py'), 6]);
+	cases.push([repoPath('{tools}/diagnostics/macos_managed_ollama_receiving_test.py'), 44]);
+	cases.push([repoPath('{tools.test}/managed_ollama_sessions_test.py'), 11]);
+	cases.push([repoPath('{tools.test}/managed_ollama_proxy_relay_test.py'), 16]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_alias_selector_test.py'), 8]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_hint_metadata_test.py'), 19]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_serve_command_receiving_test.py'), 2]);
+	cases.push([repoPath('{tools}/diagnostics/macos_native_python_probe_io_test.py'), 3]);
+	cases.push([repoPath('{tools.test}/macos_managed_ollama_pull_caller_test.py'), 19]);
+	cases.push([repoPath('{tools.test}/macos_managed_ollama_cleanup_test.py'), 37]);
+	cases.push([repoPath('{tools.test}/managed_source_alias_test.py'), 23]);
+	cases.push([repoPath('{tools}/diagnostics/macos_owned_image_alias_test.py'), 28]);
+	cases.push([repoPath('{tools.test}/macos_native_ollama_alias_api_test.py'), 5]);
+	cases.push([repoPath('{tools}/diagnostics/macos_source_alias_owner_test.py'), 19]);
+	cases.push([repoPath('{tools}/diagnostics/macos_listener_path_identity_test.py'), 12]);
+	cases.push([repoPath('{tools}/diagnostics/macos_owned_private_session_test.py'), 5]);
+	cases.push([repoPath('{tools.test}/macos_bootstrap_tls_numeric_binding_test.py'), 8]);
+	cases.push([repoPath('{tools.test}/owned_suspended_image_portable_test.py'), 3]);
+	cases.push([repoPath('{tools}/diagnostics/macos_suspended_image_owner_test.py'), 44]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_bootstrap_owner_test.py'), 24]);
+	cases.push([repoPath('{tools}/diagnostics/macos_trusted_native_guardian_test.py'), 10]);
+	cases.push([repoPath('{tools}/diagnostics/macos_guardian_retirement_order_test.py'), 6]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_daemon_authority_test.py'), 14]);
+	cases.push([repoPath('{tools}/diagnostics/macos_managed_ollama_serve_test.py'), 50]);
+	cases.push([repoPath('{tools}/diagnostics/macos_ollama_daemon_authority_reader_test.py'), 13]);
+	cases.push([repoPath('{tools}/diagnostics/macos_native_wire_swift_dependencies_test.py'), 11]);
 	// Preserve the original 37 controls, seven atomic-result receiving laws and
 	// the failure summary that names a failed native Go test in the job log,
 	// plus the frozen Linux receipt's refusal of the identities added since and
 	// the census that enrols every copied top-level Go test.
-	cases.push(['tools/test/managed_ollama_go_evidence_test.py', 48]);
-	cases.push(['tools/test/managed_ollama_signal_pid_publication_test.py', 2]);
+	cases.push([repoPath('{tools.test}/managed_ollama_go_evidence_test.py'), 48]);
+	cases.push([repoPath('{tools.test}/managed_ollama_signal_pid_publication_test.py'), 2]);
 	// The developer app's managed Ollama build; injected ports, no network.
-	cases.push(['tools/test/macos_dev_ollama_catalogue_test.py', 23]);
+	cases.push([repoPath('{tools.test}/macos_dev_ollama_catalogue_test.py'), 23]);
 } else {
 	process.stdout.write(
 		'SKIP actual POSIX process peers on Windows; Apple SDK receiving is separate.\n'
@@ -720,10 +725,10 @@ assert.equal(admission.error, undefined, 'the macOS portable receiver requires L
 assert.equal(admission.signal, null, 'the Lua 5.4 admission must retire');
 assert.equal(admission.status, 0, admission.stderr || admission.stdout);
 for (const [script, expected] of [
-	['tools/test/managed_ollama_pull_receipt_test.lua', 41],
-	['tools/test/managed_ollama_pull_adapter_test.lua', 60],
-	['tools/test/managed_native_python_test.lua', 8],
-	['tools/test/managed_ollama_cleanup_receipt_test.lua', 102]
+	[repoPath('{tools.test}/managed_ollama_pull_receipt_test.lua'), 41],
+	[repoPath('{tools.test}/managed_ollama_pull_adapter_test.lua'), 60],
+	[repoPath('{tools.test}/managed_native_python_test.lua'), 8],
+	[repoPath('{tools.test}/managed_ollama_cleanup_receipt_test.lua'), 102]
 ]) {
 	const result = spawnSync(
 		runtime,
@@ -743,9 +748,9 @@ for (const [script, expected] of [
 }
 // Keep real owner phase controls registered; their ports do not grant SDK credit.
 for (const [script, expectedCases, expectedAssertions] of [
-	['tools/test/managed_ollama_cleanup_owner_test.lua', 58, 780],
-	['tools/test/managed_ollama_legacy_cleanup_test.lua', 8, 45],
-	['tools/test/native_python_probe_test.lua', 45, 331]
+	[repoPath('{tools.test}/managed_ollama_cleanup_owner_test.lua'), 58, 780],
+	[repoPath('{tools.test}/managed_ollama_legacy_cleanup_test.lua'), 8, 45],
+	[repoPath('{tools.test}/native_python_probe_test.lua'), 45, 331]
 ]) {
 	const result = spawnSync(
 		runtime,
@@ -768,10 +773,10 @@ for (const [script, expectedCases, expectedAssertions] of [
 }
 // New command composers receive both candidate and canonical source roots.
 for (const [script, expectedCases, expectedAssertions] of [
-	['tools/test/managed_ollama_restart_envelope_test.lua', 5, 83],
-	['tools/test/managed_ollama_serve_command_test.lua', 8, 54],
-	['tools/test/managed_ollama_serve_kind_forwarding_test.lua', 6, 47],
-	['tools/test/managed_ollama_hint_task_test.lua', 29, 361]
+	[repoPath('{tools.test}/managed_ollama_restart_envelope_test.lua'), 5, 83],
+	[repoPath('{tools.test}/managed_ollama_serve_command_test.lua'), 8, 54],
+	[repoPath('{tools.test}/managed_ollama_serve_kind_forwarding_test.lua'), 6, 47],
+	[repoPath('{tools.test}/managed_ollama_hint_task_test.lua'), 29, 361]
 ]) {
 	const root = path.resolve(__dirname, '../..');
 	const result = spawnSync(runtime, [path.join(root, script), root, root], {
@@ -794,8 +799,8 @@ for (const [script, expectedCases, expectedAssertions] of [
 const pullRoot = path.resolve(__dirname, '../..');
 const pullProgram = `
 local root = ${JSON.stringify(pullRoot)}
-local driver = root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/common"
+local driver = root .. "/${repoPath('{ergoptia.macos}')}"
+local shared = root .. "/${repoPath('{ergoptia.shared}')}"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
 assert(loadfile(${JSON.stringify(testPath('macos/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua'))}))()

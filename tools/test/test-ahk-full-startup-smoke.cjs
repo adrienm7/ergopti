@@ -31,6 +31,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
@@ -47,21 +48,11 @@ const {
 const { createStartupDiagnostics } = require('./lib/ahk-startup-diagnostics.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 const ENTRY = path.join(WINDOWS, 'Ergoptia.ahk');
 // The smoke tree mirrors %LOCALAPPDATA%: its logs are <tree>\<logs.windows segments>.
 const SMOKE_LOGS = AppDirs.segments('logs.windows', 'windows');
-const CORPUS = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'tests',
-	'corpus',
-	'config_migrations'
-);
+const CORPUS = repoAbs('ergoptia.shared', 'tests', 'corpus', 'config_migrations');
 // config.toml files seeded before the boot: the wizard's neutral defaults, and
 // every file an older Windows release wrote (the shipped cases of the shared
 // migration corpus, found by name so a new case boots without an edit here).

@@ -8,7 +8,7 @@
  * A field report is pushed to a public repository. The macOS reports of
  * 2026-10-30 to 2026-11-09 published the company directory login of the
  * maintainer's Mac in every `ls -la` and `lsof` step output: those outputs were
- * committed raw. tools/dev/field-report/field-report-redact.py now rewrites every file of a
+ * committed raw. {tools}/dev/field-report/field-report-redact.py now rewrites every file of a
  * report folder before the commit and refuses a folder it cannot prove clean;
  * the pre-commit hook refuses any added line naming this machine.
  *

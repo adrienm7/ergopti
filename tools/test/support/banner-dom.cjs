@@ -1,5 +1,5 @@
 /**
- * tools/test/support/banner-dom.cjs
+ * <this file>
  * ==============================================================================
  * MODULE: Metrics Banner Page Fixture
  * DESCRIPTION:

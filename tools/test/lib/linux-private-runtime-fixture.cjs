@@ -5,7 +5,7 @@
  * MODULE: Linux Private Runtime Fixture
  * DESCRIPTION:
  * The .deb and .rpm packagers copy the private runtime prefix the AppImage
- * stages (tools/build/stage-linux-private-runtime.sh) and admit it through the
+ * stages ({tools.build}/stage-linux-private-runtime.sh) and admit it through the
  * shared environment template. Packaging tests that are not about native ABI
  * stage an existence-only AppDir instead of a real oldest-LTS build.
  *
@@ -21,11 +21,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const TEMPLATE = path.join(ROOT, 'tools/build/templates/linux-portable-runtime-env.sh');
+const TEMPLATE = repoAbs('tools.build', 'templates/linux-portable-runtime-env.sh');
 
 /** The template variables the admission loop names, relative to the prefix. */
 const VARIABLES = Object.freeze({

@@ -26,11 +26,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps/ergoptia/src/windows');
+const WIN = repoAbs('ergoptia.windows');
 
 // Segment → why it exists. Order is the keystroke path first, then render, then
 // idle, because that is the order a latency investigation walks them in.

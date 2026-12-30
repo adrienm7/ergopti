@@ -6,12 +6,16 @@ import io
 from pathlib import Path
 import unittest
 from unittest import mock
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = repo_root()
 SPEC = importlib.util.spec_from_file_location(
     "managed_network_check",
-    ROOT / "apps/ergoptia/src/macos/ai/engine/bootstrap/managed_network_check.py",
+    ROOT / rel("ergoptia.macos", "ai/engine/bootstrap/managed_network_check.py"),
 )
 NETWORK = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(NETWORK)

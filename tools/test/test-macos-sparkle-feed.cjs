@@ -25,36 +25,22 @@ const MacStage = require('./fixtures/macos-stage-source.cjs');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const workflow = pipeline.text();
-const buildScript = readSpelled(path.join(root, 'tools', 'build', 'build_macos_app.sh'));
+const buildScript = readSpelled(repoPaths.abs('tools.build', 'build_macos_app.sh'));
 const launcherSource = readSpelled(
-	path.join(
-		root,
-		'apps',
-		'ergoptia',
-		'src',
-		'macos',
-		'launcher',
-		'Sources',
-		'ErgoptiPlus',
-		'main.swift'
-	)
+	repoPaths.abs('ergoptia.macos', 'launcher', 'Sources', 'ErgoptiPlus', 'main.swift')
 );
-const menuSource = readSpelled(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'menu', 'ui', 'init.lua')
-);
-const aboutSource = readSpelled(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'ui', 'menu_about.lua')
-);
+const menuSource = readSpelled(repoPaths.abs('ergoptia.macos', 'menu', 'ui', 'init.lua'));
+const aboutSource = readSpelled(repoPaths.abs('ergoptia.macos', 'updater', 'ui', 'menu_about.lua'));
 const menuManifest = JSON.parse(
-	fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'), 'utf8')
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
 );
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
 );
 const autoCheckSource = readSpelled(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'engine', 'auto_check.lua')
+	repoPaths.abs('ergoptia.macos', 'updater', 'engine', 'auto_check.lua')
 );
 const errors = [];
 
@@ -81,11 +67,13 @@ if (channelAssignments.some((value) => value !== channelExpression)) {
 // result, so the bundle, the appcast, the Windows stamp and the published feed
 // cannot disagree.
 const planMeta = pipeline.step(pipeline.job('validate'), 'Compute tag and version');
-const channelRule = 'channel="$(node tools/build/release-channel.cjs "$tag")"';
+const channelRule = repoPaths.expand('channel="$(node {tools.build}/release-channel.cjs "$tag")"');
 if (!planMeta.includes(channelRule) || !planMeta.includes('emit channel "$channel"')) {
 	errors.push('plan must resolve the update channel through the registry and emit it');
 }
-if (workflow.split('node tools/build/release-channel.cjs "$tag"').length !== 2) {
+if (
+	workflow.split(repoPaths.expand('node {tools.build}/release-channel.cjs "$tag"')).length !== 2
+) {
 	errors.push('the registry channel resolution must exist once in the pipeline, in plan');
 }
 
@@ -199,16 +187,7 @@ if (
 // Sparkle's standard interface ships English windows that cannot follow the
 // driver's language (and modal alerts that stall the launcher's main queue):
 // the launcher must present every update window through its catalog driver.
-const launcherSourcesDir = path.join(
-	root,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
-	'launcher',
-	'Sources',
-	'ErgoptiPlus'
-);
+const launcherSourcesDir = repoPaths.abs('ergoptia.macos', 'launcher', 'Sources', 'ErgoptiPlus');
 const launcherSwift = fs
 	.readdirSync(launcherSourcesDir)
 	.filter((name) => name.endsWith('.swift'))
@@ -296,7 +275,7 @@ if (!/git -C "\$worktree" push origin "HEAD:refs\/heads\/\$\{branch\}"/.test(fee
 	!feedPublishStep.includes(
 		'raw.githubusercontent.com/${GITHUB_REPOSITORY}/${branch}/${target}?'
 	) ||
-	!feedPublishStep.includes('node tools/build/release-channel.cjs feeds "$TAG"')
+	!feedPublishStep.includes(repoPaths.expand('node {tools.build}/release-channel.cjs feeds "$TAG"'))
 ) {
 	errors.push(
 		'publication verification must read the same raw branch URL stamped into SUFeedURL, for every feed the registry names'
@@ -324,7 +303,7 @@ try {
 
 	const generated = spawnSync(
 		bashExecutable(),
-		[bashPath(path.join(root, 'tools', 'build', 'generate_appcast.sh'))],
+		[bashPath(repoPaths.abs('tools.build', 'generate_appcast.sh'))],
 		{
 			encoding: 'utf8',
 			env: {
@@ -1091,7 +1070,7 @@ try {
 	const assert = require('node:assert/strict');
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
-		[path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture_test.py')],
+		[repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_fixture_test.py')],
 		{
 			cwd: root,
 			encoding: 'utf8',
@@ -1113,9 +1092,9 @@ try {
 		`Sparkle transport controls: ${53 - skipped} passed, ${skipped} platform cases skipped.`
 	);
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	for (const method of [
@@ -1223,12 +1202,14 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_child.swift')
+	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
 	assert.match(fixture, /apps\/ergoptia\/src\/common\/updater\/data\/defaults\.json/);
 	assert.match(fixture, /let github = defaults\["github"\]/);
@@ -1264,9 +1245,9 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
-	const nativeFile = path.join(
-		root,
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+	const nativeFile = repoPaths.abs(
+		'ergoptia.macos',
+		'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertServerExitDiagnosticSource(source) {
@@ -1367,8 +1348,9 @@ try {
 	assert.notEqual(diagnostic, undefined, 'real XCTest failures expose only closed server facts');
 	assert.equal(
 		annotation(diagnostic),
-		'::error title=Swift XCTest failure,file=apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - ' +
-			fixedFacts
+		repoPaths.expand(
+			'::error title=Swift XCTest failure,file={ergoptia.macos}/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift,line=777::failed - '
+		) + fixedFacts
 	);
 	assert.equal(verdict.exit_status, 1);
 	assert.equal(verdict.complete, false, 'a observed exit signal is not retirement success');
@@ -1390,12 +1372,14 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_fixture.py')
+	);
 	function assertPhysicalHelperInputs(source) {
 		assert.match(source, /\["python3", helper\.path, "serve", try ownedCensusPath\(www\), nonce\]/);
 		assert.doesNotMatch(source, /"serve", www\.path/);
@@ -1424,12 +1408,14 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_fixture.py')
+	);
 	function assertStartupProjection(source, python) {
 		assert.ok(python.indexOf('startup_phase("python-entry")') < python.indexOf('import ctypes'));
 		assert.match(python, /os\.environ\.get\("ERGOPTI_SPARKLE_STARTUP_DIAGNOSTICS"\) == "1"/);
@@ -1545,7 +1531,9 @@ try {
 // Numeric loopback authority must not introduce an unrelated reverse-DNS wait.
 try {
 	const assert = require('node:assert/strict');
-	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
+	const helper = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_fixture.py')
+	);
 	function assertNumericLoopbackBinding(python) {
 		const start = python.indexOf('    class PrivateServer(http.server.HTTPServer):');
 		assert.ok(start >= 0);
@@ -1597,9 +1585,9 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
-	const nativeFile = path.join(
-		root,
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+	const nativeFile = repoPaths.abs(
+		'ergoptia.macos',
+		'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(nativeFile, 'utf8');
 	function assertSignerApplicationFacts(source) {
@@ -1757,12 +1745,14 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const { evaluate, annotation } = require('../diagnostics/swift_xctest_evidence.cjs');
-	const file = path.join(
-		root,
-		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+	const file = repoPaths.abs(
+		'ergoptia.macos',
+		'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_child.swift')
+	);
 	function assertClosedChildVisibility(source) {
 		const start = source.indexOf('func observedChildRefusalCode() -> String? {');
 		const end = source.indexOf('\n\t\t}', start);
@@ -1865,12 +1855,14 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_child.swift')
+	);
 	function assertNativeChildPaths(signed, receiver) {
 		assert.match(signed, /"FixtureRoot": try ownedCensusPath\(root\), "FixtureNonce": nonce/);
 		const start = receiver.indexOf('private func nativeDirectoryPath(_ path: String) -> String? {');
@@ -1918,11 +1910,13 @@ try {
 // NATIVE_SPARKLE_UPDATE_PROGRESS_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_child.swift')
+	);
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	const progressEnum = fixture.slice(
@@ -1973,11 +1967,13 @@ try {
 // NATIVE_SPARKLE_STARTUP_ADMISSION_REFUSAL_IDENTITY_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const child = readSpelled(
+		repoPaths.abs('tools', 'diagnostics/macos_sparkle_archive_child.swift')
+	);
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	function admission(source, producer) {
@@ -2055,9 +2051,9 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	function assertFixturePublicKey(source) {
@@ -2120,9 +2116,9 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	function assertClosedRefusalChain(source) {
@@ -2200,9 +2196,9 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const fixture = readSpelled(
-		path.join(
-			root,
-			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
+		repoPaths.abs(
+			'ergoptia.macos',
+			'launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 		)
 	);
 	function requireExactValidationError(source) {
@@ -2258,7 +2254,10 @@ try {
 	const replay = buildScript
 		.replace(/^\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/\.\./m, '. "$1/tools')
 		.replace(/^REPO_ROOT=.*$/m, 'REPO_ROOT="$1"')
-		.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR="$REPO_ROOT/tools/build"')
+		.replace(
+			/^BUILD_SCRIPT_DIR=.*$/m,
+			repoPaths.expand('BUILD_SCRIPT_DIR="$REPO_ROOT/{tools.build}"')
+		)
 		.replace(
 			/^main "\$@"$/m,
 			'APP_PATH="$2"\nmkdir -p "$APP_PATH/Contents"\nplutil() { :; }\ngenerate_info_plist'
@@ -2274,24 +2273,24 @@ try {
 	const canonical = JSON.parse(fs.readFileSync(path.join(root, defaultsRelative), 'utf8')).github;
 	try {
 		for (const relative of [
-			'tools/build/launcher_localizations.py',
+			repoPaths.expand('{tools.build}/launcher_localizations.py'),
 			repoPaths.rel('tools.build', 'release-minimum-system.cjs'),
 			repoPaths.rel('updater', 'data/minimum_system.json'),
-			'apps/ergoptia/src/common/core/text/data/identifiers.sh',
-			'apps/ergoptia/src/macos/ai/engine/network-retry.sh',
-			'apps/ergoptia/src/common/core/network/data/route_origins.json',
+			repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.sh'),
+			repoPaths.expand('{ergoptia.macos}/ai/engine/network-retry.sh'),
+			repoPaths.expand('{ergoptia.shared}/core/network/data/route_origins.json'),
 			repoPaths.rel('i18n', 'data/locale_order.json'),
 			'LICENSE',
 			'CNAME',
-			'tools/lib/product/app-metadata.cjs',
+			repoPaths.expand('{tools.lib}/product/app-metadata.cjs'),
 			repoPaths.rel('tools.lib', 'product/identifiers.cjs'),
 			repoPaths.rel('tools.lib', 'product/products.cjs'),
-			'tools/lib/paths.cjs',
+			repoPaths.expand('{tools.lib}/paths.cjs'),
 			repoPaths.rel('tools.lib', 'platform-stages.cjs'),
 			PLATFORMS_REL,
 			...MANIFEST_DEPENDENCIES,
-			'apps/ergoptia/src/common/core/text/data/app_metadata.json',
-			'apps/ergoptia/src/common/core/text/data/identifiers.json'
+			repoPaths.expand('{ergoptia.shared}/core/text/data/app_metadata.json'),
+			repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json')
 		]) {
 			const destination = path.join(repository, relative);
 			fs.mkdirSync(path.dirname(destination), { recursive: true });

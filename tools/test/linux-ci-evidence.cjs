@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Records machine-readable proof for Linux CI subjects and verifies that every
  * mandatory manifest subject both ran and passed before linux-ok, the evidence
- * gate of .github/workflows/ci-linux.yml, can be green.
+ * gate of {github.workflows}/ci-linux.yml, can be green.
  * A job the manifest splits into matrix shards must deliver exactly one
  * document per declared shard: a successful matrix whose row recorded nothing
  * (or a row the matrix lost) is refused even when its subjects look complete.

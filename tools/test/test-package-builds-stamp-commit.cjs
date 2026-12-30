@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Package Build Commit Stamp Guard
  * DESCRIPTION:
- * Every package the CI pipeline builds (`.github/workflows/ci.yml` and the OS
+ * Every package the CI pipeline builds (`{github.workflows}/ci.yml` and the OS
  * workflows it calls) must carry the commit it was built from, because an
  * installed package has no .git to ask.
  *
@@ -14,14 +14,14 @@
  * Contents/Resources, and the boot snapshot only read .git. Windows had solved
  * this long before with the BUNDLE_COMMIT stamp; the macOS and Linux packages
  * (.deb, .rpm, AppImage, Flatpak, tarball) had nothing. They now share one
- * mechanism — tools/build/write_build_stamp.sh writes `build_stamp.txt` at the
+ * mechanism — {tools.build}/write_build_stamp.sh writes `build_stamp.txt` at the
  * root of the shared tree they ship, and _shared/diagnostics/engine/snapshot.lua
  * reads it — and this guard fails as soon as a build path stops stamping.
  *
  * FEATURES & RATIONALE:
  * 1. Every pipeline workflow is parsed into jobs and steps, so the check follows
  *    the steps that really run a build entry point instead of trusting a text
- *    search. tools/test/ci-pipeline.cjs lists the files CI actually calls.
+ *    search. {tools.test}/ci-pipeline.cjs lists the files CI actually calls.
  * 2. Each build entry point must be handed the workflow's own commit, each
  *    Linux packager must verify the stamp in the tree it packages, and each
  *    tarball must be verified before it is packed.
@@ -49,41 +49,43 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS_WORKFLOW_REL = '.github/workflows/ci-windows.yml';
-const WRITER_REL = 'tools/build/write_build_stamp.sh';
-const READER_REL = 'apps/ergoptia/src/common/diagnostics/engine/snapshot.lua';
-const WINDOWS_BUNDLE_REL = 'apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk';
+const WINDOWS_WORKFLOW_REL = repoPath('{github.workflows}/ci-windows.yml');
+const WRITER_REL = repoPath('{tools.build}/write_build_stamp.sh');
+const READER_REL = repoPath('{ergoptia.shared}/diagnostics/engine/snapshot.lua');
+const WINDOWS_BUNDLE_REL = repoPath('{ergoptia.windows}/core/lifecycle/engine/bundle.ahk');
 
 // The scripts that assemble a shipped tree and therefore write the stamp.
 const STAMPING_BUILDS = {
-	'tools/build/build_macos_app.sh':
+	[repoPath('{tools.build}/build_macos_app.sh')]:
 		/bash\s+tools\/build\/build_macos_app\.sh(?!\s+--native-helper-only)/,
-	'tools/build/build-linux-driver.sh': /bash\s+tools\/build\/build-linux-driver\.sh/
+	[repoPath('{tools.build}/build-linux-driver.sh')]: /bash\s+tools\/build\/build-linux-driver\.sh/
 };
 
 // The Linux packagers, which package build/linux/_shared and must verify it.
 const PACKAGERS = ['deb', 'rpm', 'appimage', 'flatpak'].map(
-	(kind) => `tools/build/build-linux-${kind}.sh`
+	(kind) => `${repoPath('{tools.build}')}/build-linux-${kind}.sh`
 );
 // A packager CI reaches through a wrapper: the AppImage is built inside an
 // ubuntu:22.04 container (glibc ceiling of the AppImage catalogue), whose
 // script then runs build-linux-appimage.sh on the stamped bundle.
 const PACKAGER_WRAPPERS = {
-	'tools/build/build-linux-appimage.sh': ['bash tools/build/appimage-oldest-lts.sh build']
+	[repoPath('{tools.build}/build-linux-appimage.sh')]: [
+		repoPath('bash {tools.build}/appimage-oldest-lts.sh build')
+	]
 };
-const PKGBUILD_REL = 'tools/build/PKGBUILD';
+const PKGBUILD_REL = repoPath('{tools.build}/PKGBUILD');
 // The step that unpacks an already stamped bundle and verifies its stamp.
 const UNPACK_TAR = /\btar\s+-xzf\b[^\n]*\s-C\s+build\/linux\b/;
 const UNPACK_VERIFY = 'write_build_stamp.sh verify build/linux/_shared';
 // The script a workflow step runs to pack the installable tarball; it must
 // verify the stamp of the tree it packs before its tar.
-const TARBALL_BUILDER_REL = 'tools/build/build-linux-bundle-archive.sh';
+const TARBALL_BUILDER_REL = repoPath('{tools.build}/build-linux-bundle-archive.sh');
 const TARBALL_BUILDER = /\bbash\s+tools\/build\/build-linux-bundle-archive\.sh\b/;
 
 // A shared build action receives the commit as its source_sha input; every
@@ -304,7 +306,7 @@ function checkWorkflow(text, rel) {
 				if (verify < 0 || verify > tar) {
 					errors.push(
 						`${where} packs a tarball without first running ` +
-							'`bash tools/build/write_build_stamp.sh verify build/linux/_shared`'
+							repoPath('`bash {tools.build}/write_build_stamp.sh verify build/linux/_shared`')
 					);
 				}
 			}

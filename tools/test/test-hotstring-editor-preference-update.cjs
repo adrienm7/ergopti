@@ -2,14 +2,11 @@
 
 /** Checks that host preference updates preserve the live unsaved editor model. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
-const path = require('path');
 const vm = require('vm');
-const script = path.resolve(
-	__dirname,
-	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
-);
+const script = repoAbs('lab.ui', 'hotstring_editor/script.js');
 const source = fs.readFileSync(script, 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');
 assert(marker > 0);

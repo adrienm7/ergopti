@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('assert');
@@ -27,8 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PLUS = 'apps/ergoptia/src';
+const PLUS = repoPath('{ergoptia}/src');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
 const LOCALES = 'ar cs da de en es fr he hi it ja ko nl no pl pt ru sv tr uk zh'.split(' ');
 const failures = [];

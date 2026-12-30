@@ -8,6 +8,7 @@
  */
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -22,13 +23,12 @@ const { createHash } = require('node:crypto');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
 
-const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-version-'));
 // The test owns its build directory: packaging tests that run at the same time never share one folder.
 const BUILD = path.join(scratch, 'build');
 const shared = path.join(BUILD, '_shared');
-const writer = path.join(ROOT, 'tools/build/write_build_stamp.sh');
-const projector = path.join(ROOT, 'tools/build/linux-package-version.cjs');
+const writer = repoAbs('tools.build', 'write_build_stamp.sh');
+const projector = repoAbs('tools.build', 'linux-package-version.cjs');
 const sourcePackage = path.join(ROOT, 'package.json');
 const env = { ...process.env, DPKG_DEB_COMPRESSOR_TYPE: 'none', ERGOPTI_LINUX_BUILD_DIR: BUILD };
 delete env.ERGOPTI_BUILD_VERSION;
@@ -85,7 +85,7 @@ function refusal(label, directory, json = sourcePackage, versionEnv = env) {
 }
 try {
 	assert.equal(process.platform, 'linux', 'native DEB metadata requires Linux');
-	bash(path.join(ROOT, 'tools/build/build-linux-driver.sh'), [], {
+	bash(repoAbs('tools.build', 'build-linux-driver.sh'), [], {
 		...env,
 		ERGOPTI_BUILD_VERSION: '1.0.3'
 	});
@@ -118,7 +118,7 @@ try {
 			['flatpak', ['--skip-flatpak']]
 		]) {
 			const result = bash(
-				path.join(ROOT, `tools/build/build-linux-${format}.sh`),
+				path.join(ROOT, `${repoPath('{tools.build}')}/build-linux-${format}.sh`),
 				args,
 				versionEnv
 			);

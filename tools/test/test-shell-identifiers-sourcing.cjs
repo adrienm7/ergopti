@@ -89,22 +89,22 @@ function classify(file, text) {
 // Self-test: the runtime form must reach the real file from the script's folder.
 for (const [file, line, expected] of [
 	[
-		'apps/ergoptia/src/macos/modules/llm/x.sh',
+		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
 		'. "$SCRIPT_DIR/../../../common/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/src/macos/modules/llm/x.sh',
+		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
 		'. "$SCRIPT_DIR/../../common/core/text/data/identifiers.sh"',
-		'apps/ergoptia/src/macos/common/core/text/data/identifiers.sh'
+		repoPaths.expand('{ergoptia.macos}/common/core/text/data/identifiers.sh')
 	],
 	[
-		'apps/ergoptia/src/common/modules/llm/install/x.sh',
+		repoPaths.expand('{ergoptia.shared}/modules/llm/install/x.sh'),
 		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
-		'apps/ergoptia/src/linux/x.sh',
+		repoPaths.expand('{ergoptia.linux}/x.sh'),
 		'. "${DRIVERS_ROOT}/common/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
@@ -152,7 +152,7 @@ const macosPayload = new Set(
 		.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest))
 		.files.map((file) => file.source)
 );
-const linuxBundle = readSpelled(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
+const linuxBundle = readSpelled(repoPaths.abs('tools.build', 'build-linux-driver.sh'));
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
@@ -246,7 +246,7 @@ for (const file of scripts) {
 // download, ollama_install.sh) were retired; fewer means the listing broke.
 assert.ok(counts.runtime >= 2, `only ${counts.runtime} runtime script(s) source identifiers.sh`);
 
-const appimage = readSpelled(path.join(ROOT, 'tools/build/appimage-oldest-lts.sh'));
+const appimage = readSpelled(repoPaths.abs('tools.build', 'appimage-oldest-lts.sh'));
 const mounts = [...appimage.matchAll(/-v "\$PROJECT_ROOT:\/src(:ro)?"/g)];
 assert.equal(
 	mounts.length,

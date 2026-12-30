@@ -29,12 +29,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const UI = 'apps/ergoptia/src/common/ui/';
+const UI = repoPath('{lab.ui}/');
 // The Studio's pages: the Comparer and its shared panels, the editor and its
 // app window, the Optimiser, the layout manager, the composer and the layer
 // editor (their models build no DOM, and stay held so a first one is seen).

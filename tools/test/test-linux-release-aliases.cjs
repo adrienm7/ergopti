@@ -24,17 +24,17 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const Aliases = require('../build/linux-release-aliases.cjs');
 const AppImage = require('../build/check-appimage-update.cjs');
 const Signature = require('../build/update-asset-signature.cjs');
-const defaults = require('../../apps/ergoptia/src/common/updater/data/defaults.json');
+const defaults = require(repoAbs('updater', 'data/defaults.json'));
 
 const FORMER_BUNDLE = 'ergopti-plus-linux.tar.gz';
 const FORMER_APPIMAGE = 'ErgoptiPlus-x86_64.AppImage';
@@ -142,12 +142,9 @@ try {
 	});
 
 	// The Linux lane and the release publish through shared actions (c05264e217).
-	const ciLinux = fs.readFileSync(
-		path.join(ROOT, '.github/actions/build-linux/action.yml'),
-		'utf8'
-	);
+	const ciLinux = fs.readFileSync(repoAbs('github', 'actions/build-linux/action.yml'), 'utf8');
 	const ciRelease = fs.readFileSync(
-		path.join(ROOT, '.github/actions/publish-release/action.yml'),
+		repoAbs('github', 'actions/publish-release/action.yml'),
 		'utf8'
 	);
 	check('the Linux lane makes, signs and uploads every alias', () => {

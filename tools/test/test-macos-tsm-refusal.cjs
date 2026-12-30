@@ -11,7 +11,7 @@
  * com.apple.tsm.uiserver, did not answer. Stopping that agent on a hosted
  * runner prints the same lines while the cohort still passes, so the state is
  * shared by the refusals but not proven to cause them.
- * tools/diagnostics/macos_tsm_refusal.py
+ * {tools}/diagnostics/macos_tsm_refusal.py
  * names that state in a receipt and an error annotation. This test runs it on
  * the verbatim transcript lines of job 127206005395 and proves each state can
  * fail: the unanswered state needs the line before the refusal, a refusal
@@ -30,6 +30,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -37,14 +38,13 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const OWNER = path.join(ROOT, 'tools/diagnostics/macos_tsm_refusal.py');
+const OWNER = repoAbs('tools', 'diagnostics/macos_tsm_refusal.py');
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const TEST = (name) => `Test Case '-[ErgoptiPlusTests.NumberRowSourceProbeTests ${name}]'`;
 // The CI lines name the runner's checkout; the classifier reads only the message.
-const SOURCE = path.join(
-	ROOT,
-	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift'
+const SOURCE = repoAbs(
+	'ergoptia.macos',
+	'launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift'
 );
 // Verbatim lines of job 127206005395 (run 42014901978, macos-15-intel).
 const UNANSWERED =
@@ -407,7 +407,7 @@ try {
 
 	// Both steps that select native input sources bracket their cohort with the
 	// agent snapshot and write this receipt beside their transcript.
-	const workflow = readSpelled(path.join(ROOT, '.github/workflows/ci-macos.yml'));
+	const workflow = readSpelled(repoAbs('github.workflows', 'ci-macos.yml'));
 	for (const [step, transcript, evidence] of [
 		['Qualify actual selected number-row Carbon XCTest controls', '"$transcript"', '$evidence'],
 		[
@@ -423,7 +423,7 @@ try {
 		const before = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" before`
 		);
-		const suite = body.indexOf('swift test --package-path apps/ergoptia/src/macos/launcher');
+		const suite = body.indexOf(repoPath('swift test --package-path {ergoptia.macos}/launcher'));
 		const after = body.indexOf(
 			`macos_text_input_agents.sh "${evidence}/text-input-agents.txt" after`
 		);

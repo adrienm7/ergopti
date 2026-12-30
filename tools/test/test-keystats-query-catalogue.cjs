@@ -24,13 +24,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const FIXTURE = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_fixture.sql');
 const EXPECTED = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_results.json');
 

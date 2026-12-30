@@ -224,9 +224,7 @@ check('ambient host routes and loader/config discarded', () => {
 const locked = {
 	locked: {
 		type: 'tarball',
-		...JSON.parse(
-			fs.readFileSync(path.join(root, repoPaths.rel('tools.build'), 'nix/nixpkgs-pin.json'), 'utf8')
-		)
+		...JSON.parse(fs.readFileSync(repoPaths.abs('tools.build', 'nix/nixpkgs-pin.json'), 'utf8'))
 	}
 };
 check('the committed pin is one published release bound to its content', () =>
@@ -256,7 +254,7 @@ const out = '/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ergopti-plus-dev';
 check('one native store output', () =>
 	assert.equal(outputReceipt([{ drvPath: out + '.drv', outputs: { out } }]), out)
 );
-const flake = readSpelled(path.join(root, 'tools/build/nix/flake.nix'));
+const flake = readSpelled(repoPaths.abs('tools.build', 'nix/flake.nix'));
 check('Nix metrics commands belong to the installed executable closure (nix-metrics-cli)', () => {
 	const wrapper = flake.match(
 		/--prefix PATH : \$\{nixpkgs\.lib\.makeBinPath \(with pkgs; \[([\s\S]*?)\]\)\}/
@@ -291,7 +289,7 @@ for (const value of [
 ])
 	check('malformed or non-store output refusal', () => assert.throws(() => outputReceipt(value)));
 check('physical owner is reused and no alternate process supervisor', () => {
-	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
+	const source = readSpelled(repoPaths.abs('tools.test', 'run-linux-nix-native.cjs'));
 	assert.ok(source.includes("require('./run-linux-managed-http-native.cjs')"));
 	assert.ok(source.includes("kind: 'command'"));
 	assert.ok(source.includes('if (!success(result) || hasRetainedPhases()) refuse();'));
@@ -300,7 +298,7 @@ check('physical owner is reused and no alternate process supervisor', () => {
 	assert.ok(source.includes('sandbox = false\\n')); // Actual single-user build, no claim of Nix sandbox execution.
 });
 check('hosted registration is mandatory and additive', () => {
-	const ci = readSpelled(path.join(root, '.github/workflows/ci-linux.yml'));
+	const ci = readSpelled(repoPaths.abs('github.workflows', 'ci-linux.yml'));
 	const marker = '      - name: Qualify genuine Nix installed runtime\n';
 	assert.equal(ci.split(marker).length, 2);
 	const step = ci.split(marker)[1].split('\n      - name:')[0];
@@ -334,7 +332,7 @@ check('hosted registration is mandatory and additive', () => {
 	assert.ok(!step.includes('curl |'));
 	assert.ok(ci.includes('--subject "nix-installed-runtime=$nix_runtime_assertions"'));
 	const coverage = JSON.parse(
-		fs.readFileSync(path.join(root, '.github/linux-ci-coverage.json'), 'utf8')
+		fs.readFileSync(repoPaths.abs('github', 'linux-ci-coverage.json'), 'utf8')
 	);
 	assert.equal(coverage.jobs['e2e-linux'].subjects['nix-installed-runtime'], 7);
 	assert.equal(coverage.jobs['e2e-linux'].subjects['managed-network-runtime'], 4);
@@ -351,7 +349,7 @@ check('real unchanged driver help tail', () => assert.equal(helpReceipt(normalHe
 // The installed-help checkpoint pins the daemon's exact usage text: a new option
 // (--pointer) once left it stale, and only the Nix E2E job refused it.
 check('the pinned help is the daemon print_usage text', () => {
-	const daemon = readSpelled(path.join(root, 'apps/ergoptia/src/linux/ergopti_hotstrings.lua'));
+	const daemon = readSpelled(repoPaths.abs('ergoptia.linux', 'ergopti_hotstrings.lua'));
 	const body = daemon.match(/\nlocal function print_usage\(\)\n[\s\S]*?\nend\n/);
 	assert.ok(body, 'ergopti_hotstrings.lua defines print_usage');
 	// The usage names its config default from app_dirs, so the function runs
@@ -378,7 +376,7 @@ check('the pinned help is the daemon print_usage text', () => {
 			encoding: 'utf8',
 			env: {
 				...process.env,
-				ERGOPTI_APP_DIRS: path.join(root, 'apps/ergoptia/src/common/core/fs/engine/app_dirs.lua'),
+				ERGOPTI_APP_DIRS: repoPaths.abs('ergoptia.shared', 'core/fs/engine/app_dirs.lua'),
 				ERGOPTI_USAGE: body[0]
 			}
 		}
@@ -417,20 +415,30 @@ for (const [name, result] of [
 ])
 	check(name, () => assert.equal(helpReceipt(result), false));
 check('Git index observation does not refresh original locks', () => {
-	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
+	const source = readSpelled(repoPaths.abs('tools.test', 'run-linux-nix-native.cjs'));
 	// A long folder breaks a call over lines: the call is the same.
 	const joins = source.replace(/(?<=\()\s+|\s+(?=\))/g, '').replace(/,\s+/g, ', ');
 	assert.ok(
 		source.includes("phase('/usr/bin/git', ['-C', root, ...args], { GIT_OPTIONAL_LOCKS: '0' })")
 	);
 	assert.ok(
-		joins.includes("worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py')")
+		joins.includes(
+			repoPaths.expand(
+				"worker: path.join(snapshot, '{tools.test}/run-linux-managed-http-phase.py')"
+			)
+		)
 	);
 	assert.ok(
-		joins.includes("owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py')")
+		joins.includes(
+			repoPaths.expand("owner: path.join(snapshot, '{tools.build}/stage-linux-network-runtime.py')")
+		)
 	);
 	assert.ok(source.includes("LUA_INIT: '@' + path.join(snapshot, PROBE)"));
-	assert.ok(source.includes("const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py'"));
+	assert.ok(
+		source.includes(
+			repoPaths.expand("const GIT_INVENTORY = '{tools.test}/run-linux-nix-git-inventory.py'")
+		)
+	);
 	assert.ok(
 		/PROBE,\s*GIT_INVENTORY,[^\]]*\.\.\.repoPaths\.PYTHON_FILES\s*\]/.test(source),
 		'helper belongs to the actual input hash fences'
@@ -440,7 +448,7 @@ check('Git index observation does not refresh original locks', () => {
 
 // Execute only the actual fixed projection in isolation: no Nix or phase owner.
 const vm = require('node:vm');
-const diagnosticSource = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
+const diagnosticSource = readSpelled(repoPaths.abs('tools.test', 'run-linux-nix-native.cjs'));
 const diagnosticStart = diagnosticSource.indexOf('\tfunction emitPhaseObservation() {');
 const diagnosticEnd = diagnosticSource.indexOf('\n\ttry {\n\t\tcurrent();', diagnosticStart);
 assert.ok(
@@ -922,11 +930,11 @@ async function inventoryPhaseControls() {
 		execution = path.join(directory, 'execution');
 	for (const name of [repository, execution]) fs.mkdirSync(name, { mode: 0o700 });
 	const inputs = [
-		'tools/test/run-linux-nix-git-inventory.py',
-		'tools/test/run-linux-managed-http-phase.py',
-		'tools/build/stage-linux-network-runtime.py',
-		'tools/lib/host/git_bash.py',
-		'tools/__init__.py'
+		repoPaths.expand('{tools.test}/run-linux-nix-git-inventory.py'),
+		repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
+		repoPaths.expand('{tools.build}/stage-linux-network-runtime.py'),
+		repoPaths.expand('{tools.lib}/host/git_bash.py'),
+		repoPaths.expand('{tools}/__init__.py')
 	];
 	const hashes = {};
 	for (const name of inputs) {

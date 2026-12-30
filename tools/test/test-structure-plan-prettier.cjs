@@ -16,14 +16,17 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Format = require('../lint/format.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TOOLS = ['tools/audit/structure/plan.cjs', 'tools/audit/shared-literal-inventory.cjs'];
+const TOOLS = [
+	repoPath('{tools}/audit/structure/plan.cjs'),
+	repoPath('{tools}/audit/shared-literal-inventory.cjs')
+];
 
 function run() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-plan-prettier-'));

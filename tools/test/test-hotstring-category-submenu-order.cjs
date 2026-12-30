@@ -14,18 +14,18 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
+
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const assert = require('node:assert/strict');
-const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
 const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 
 const manifest = JSON.parse(
 	fs.readFileSync(appPath('common/menu/data/menu_manifest.json'), 'utf8')

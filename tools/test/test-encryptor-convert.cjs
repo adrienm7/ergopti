@@ -17,14 +17,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const root = path.resolve(__dirname, '../..');
-const resources = path.join(root, 'apps/ergoptia/src/macos/apps/Encryptor.app/Contents/Resources');
+const resources = repoAbs('ergoptia.macos', 'apps/Encryptor.app/Contents/Resources');
 const helper = path.join(resources, 'encryptor_convert.sh');
 const applescript = path.join(resources, 'Scripts/main.applescript');
 const SENTINEL = "s3ntinel-'pw $HOME é";

@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -42,8 +43,7 @@ const { parse } = require('smol-toml');
 const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const KEYS = ['timeout_decrement_sec', 'timeout_floor_sec'];

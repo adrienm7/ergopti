@@ -13,7 +13,7 @@
  * 2. a TYPED copy of the right one in driver code — the Linux changelog bridge
  *    hardcoded the URL and its allow-pattern, so moving the repository would
  *    have silently broken its links while every other surface followed.
- * Scans tracked files under apps/ergoptia/ and .github/. Tests,
+ * Scans tracked files under apps/ergoptia/ and {github}/. Tests,
  * corpora and the example extension (which users copy as a standalone file)
  * may spell the URL; driver code may not.
  *
@@ -23,11 +23,11 @@
  * Face), the bundle ids, the service labels, the Ergoptia.ahk/.exe/.app
  * names and the folder of the embedded macOS engine (app.engine_bundle).
  * Their code-line copies per file are held to
- * tools/lint/baselines/identifier-literal-baseline.json, which may only go down
+ * {tools.lint}/baselines/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
  * common/core/text/engine/identifiers.lua, the shell scripts common/core/text/data/identifiers.sh
- * (tools/test/test-shell-identifiers-sourcing.cjs), the Node tools
- * tools/lib/product/identifiers.cjs and the Swift tests Identifiers.generated.swift.
+ * ({tools.test}/test-shell-identifiers-sourcing.cjs), the Node tools
+ * {tools.lib}/product/identifiers.cjs and the Swift tests Identifiers.generated.swift.
  * What stays in the baseline has no generated copy to read (AHK, PowerShell,
  * C++, Objective-C, the SwiftPM manifest), is a source-bound owned-runtime
  * input, or names an upstream Go module path rather than a host.
@@ -44,8 +44,8 @@ const assert = require('node:assert/strict');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = 'apps/ergoptia/src';
+const ROOT = repoPaths.REPO_ROOT;
+const SP = repoPaths.expand('{ergoptia}/src');
 const DEFAULTS = `${SP}/common/updater/data/defaults.json`;
 const { owner, repo } = JSON.parse(fs.readFileSync(path.join(ROOT, DEFAULTS), 'utf8')).github;
 
@@ -90,15 +90,15 @@ function isFixturePath(file) {
 
 // Self-test: canonical roots are fixtures; a production folder named tests is not.
 for (const [file, expected] of [
-	['apps/ergoptia/src/linux/tests/unit/x.lua', true],
-	['apps/ergoptia/src/common/tests/x_contract.lua', true],
-	['apps/ergoptia/src/macos/modules/tests/x.lua', false],
+	[repoPaths.expand('{ergoptia.linux}/tests/unit/x.lua'), true],
+	[repoPaths.expand('{ergoptia.shared}/tests/x_contract.lua'), true],
+	[repoPaths.expand('{ergoptia.macos}/modules/tests/x.lua'), false],
 	[repoPaths.rel('lab.ui', 'tests/x.js'), false]
 ])
 	assert.equal(isFixturePath(file), expected, `fixture classification of ${file}`);
 
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
-// the issue tracker tools/lib/product/app-metadata.cjs derives from the defaults).
+// the issue tracker {tools.lib}/product/app-metadata.cjs derives from the defaults).
 const GENERATED_OUTPUT =
 	/^apps\/ergoptia\/src\/(?:windows|macos|linux|common)\/(?:[^/]+\/)*_generated\//;
 
@@ -142,17 +142,23 @@ function violations(file, text) {
 const canonicalUrl = `https://github.com/${owner}/${repo}`;
 const foreignUrl = `https://github.com/${owner}-other/${repo}`;
 // Generated output may carry the derived URL; a hand-written sibling may not.
-assert.deepEqual(violations('apps/ergoptia/src/windows/_generated/x.ahk', canonicalUrl), []);
-assert.equal(violations('apps/ergoptia/src/windows/x_generated/x.ahk', canonicalUrl).length, 1);
-assert.equal(violations('apps/ergoptia/src/windows/x.ahk', canonicalUrl).length, 1);
+assert.deepEqual(
+	violations(repoPaths.expand('{ergoptia.windows}/_generated/x.ahk'), canonicalUrl),
+	[]
+);
+assert.equal(
+	violations(repoPaths.expand('{ergoptia.windows}/x_generated/x.ahk'), canonicalUrl).length,
+	1
+);
+assert.equal(violations(repoPaths.expand('{ergoptia.windows}/x.ahk'), canonicalUrl).length, 1);
 
 // Classify complete fixture roots, never a filename that production can inherit.
 const TEST_ROOT_CASES = [
-	'apps/ergoptia/src/windows/tests/',
-	'apps/ergoptia/src/macos/tests/',
-	'apps/ergoptia/src/linux/tests/',
-	'apps/ergoptia/src/common/tests/',
-	'apps/ergoptia/src/common/tests/lua/'
+	repoPaths.expand('{ergoptia.windows}/tests/'),
+	repoPaths.expand('{ergoptia.macos}/tests/'),
+	repoPaths.expand('{ergoptia.linux}/tests/'),
+	repoPaths.expand('{ergoptia.shared}/tests/'),
+	repoPaths.expand('{ergoptia.shared}/tests/lua/')
 ];
 const repeatedForeignUrl = `https://github.com/foreign-${owner}/${repo}-fork`;
 const probeText = `${canonicalUrl}\n${canonicalUrl}\n${repeatedForeignUrl} ${repeatedForeignUrl}`;
@@ -163,11 +169,11 @@ for (const root of TEST_ROOT_CASES) {
 	}
 }
 for (const file of [
-	'apps/ergoptia/src/common/repository_url_contract.lua',
-	'apps/ergoptia/src/common/test_support/url_probe.lua',
-	'apps/ergoptia/src/windows/modules/tests/url_probe.lua',
-	'apps/ergoptia/src/linux/platform/test/url_probe.lua',
-	'.github/scripts/tests/url_probe.js'
+	repoPaths.expand('{ergoptia.shared}/repository_url_contract.lua'),
+	repoPaths.expand('{ergoptia.shared}/test_support/url_probe.lua'),
+	repoPaths.expand('{ergoptia.windows}/modules/tests/url_probe.lua'),
+	repoPaths.expand('{ergoptia.linux}/platform/test/url_probe.lua'),
+	repoPaths.expand('{github}/scripts/tests/url_probe.js')
 ]) {
 	assert.deepEqual(
 		violations(file, probeText),
@@ -180,7 +186,7 @@ for (const file of [
 		`${file} must retain both production rules and every occurrence`
 	);
 }
-const extension = 'apps/ergoptia/src/extensions/example.lua';
+const extension = repoPaths.expand('{ergoptia.extensions}/example.lua');
 assert.deepEqual(violations(extension, canonicalUrl), []);
 assert.equal(
 	violations(extension, repeatedForeignUrl).length,
@@ -227,14 +233,14 @@ for (const [name, file, text, count] of [
 const controlSource = `local canonical = "https://github.com/${owner}/${repo}"
 local foreign = "https://github.com/foreign-owner/${repo}"`;
 for (const fixture of [
-	'apps/ergoptia/src/linux/tests/unit/repository_contract.lua',
-	'apps/ergoptia/src/common/tests/repository_contract.lua'
+	repoPaths.expand('{ergoptia.linux}/tests/unit/repository_contract.lua'),
+	repoPaths.expand('{ergoptia.shared}/tests/repository_contract.lua')
 ]) {
 	assert.deepEqual(violations(fixture, controlSource), [], fixture);
 }
 for (const product of [
 	repoPaths.rel('updater', 'engine/repository_url.lua'),
-	'apps/ergoptia/src/common/test_support/repository_url.lua'
+	repoPaths.expand('{ergoptia.shared}/test_support/repository_url.lua')
 ]) {
 	const found = violations(product, controlSource);
 	assert.equal(found.length, 2, product);
@@ -271,7 +277,7 @@ function scanTrackedFiles(list, read) {
 // Self-test: a refused read propagates instead of shrinking the coverage.
 assert.throws(
 	() =>
-		scanTrackedFiles(['apps/ergoptia/src/linux/modules/x.lua'], () => {
+		scanTrackedFiles([repoPaths.expand('{ergoptia.linux}/modules/x.lua')], () => {
 			throw Object.assign(new Error('controlled read refusal'), { code: 'EACCES' });
 		}),
 	/controlled read refusal/
@@ -288,8 +294,8 @@ const { failures, scanned } = scanTrackedFiles(files, readTrackedSource);
 // ======= 1/ Hosts, Bundle Ids and App Names =======
 // ==================================================
 
-const IDENTIFIERS_REL = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
-const BASELINE_REL = 'tools/lint/baselines/identifier-literal-baseline.json';
+const IDENTIFIERS_REL = repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json');
+const BASELINE_REL = repoPaths.expand('{tools.lint}/baselines/identifier-literal-baseline.json');
 const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL), 'utf8'));
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
@@ -431,7 +437,7 @@ if (process.argv.includes('--shrink')) {
 	for (const [file, kinds] of Object.entries(lowered))
 		failures.push(
 			`${file}: baseline is above the ${JSON.stringify(kinds)} found — lower it with ` +
-				'node tools/test/test-repo-url-single-source.cjs --shrink'
+				repoPaths.expand('node {tools.test}/test-repo-url-single-source.cjs --shrink')
 		);
 }
 

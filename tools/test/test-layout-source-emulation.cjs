@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Pins the emulation of what no .keylayout holds: the table compileEmulation
  * writes for the emulation fixture equals its committed golden file (generated
- * by tools/codegen/layouts/codegen-layout-source-emulation.cjs), the web engine replays the shared
+ * by {tools.codegen}/layouts/codegen-layout-source-emulation.cjs), the web engine replays the shared
  * typing vectors the Lua drivers replay too, the engine refuses malformed
  * tables, every record the emulation cannot perform is reported, and
  * export-all publishes the emulation and web targets.
@@ -15,6 +15,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -39,7 +40,7 @@ for (const platform of ['macos', 'linux', 'windows']) {
 	assert.deepEqual(
 		clone(Source.compileEmulation(fixture, { platform })),
 		golden[platform],
-		`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
+		`${platform}: regenerate with node ${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs`
 	);
 	checks++;
 }
@@ -81,7 +82,7 @@ for (const platform of ['macos', 'linux']) {
 			)
 		),
 		JSON.parse(read(path.join(corpus, 'source_emulation.json'))),
-		'regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs'
+		repoPath('regenerate with node {tools.codegen}/layouts/codegen-layout-source-emulation.cjs')
 	);
 	checks++;
 }
@@ -273,9 +274,13 @@ for (const [label, mutate, message] of [
 	const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'layout-source-emulation-'));
 	try {
 		const cli = (...args) =>
-			spawnSync(process.execPath, [path.join(REPO_ROOT, 'tools', 'layout-source.cjs'), ...args], {
-				encoding: 'utf8'
-			});
+			spawnSync(
+				process.execPath,
+				[path.join(REPO_ROOT, repoPath('{tools}'), 'layout-source.cjs'), ...args],
+				{
+					encoding: 'utf8'
+				}
+			);
 		const out = path.join(temporary, 'out');
 		const run = cli('export-all', path.join(corpus, 'emulation_source.toml'), out);
 		assert.equal(run.status, 0, run.stderr);
@@ -319,18 +324,7 @@ assert.throws(
 	() =>
 		Source.compileEmulation(
 			Source.importKeylayout(
-				read(
-					path.join(
-						REPO_ROOT,
-						'packages',
-						'layout',
-						'layouts',
-						'catalog',
-						'common',
-						'ergopti',
-						'ergopti.keylayout'
-					)
-				),
+				read(path.join(REPO_ROOT, repoPath('{layouts.registry}'), 'ergopti', 'ergopti.keylayout')),
 				'ergopti',
 				'iso'
 			)
@@ -352,7 +346,7 @@ let neoReplayed = 0;
 		assert.deepEqual(
 			clone(Source.compileEmulation(neo, { platform })),
 			neoGolden[platform],
-			`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
+			`${platform}: regenerate with node ${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs`
 		);
 		const model = Engine.compile(neoGolden[platform]);
 		assert.equal(Engine.holdsModifierKey(model, 'AltRight'), true, `${platform}: AltGr holds Mod4`);
@@ -405,7 +399,7 @@ let contextReplayed = 0;
 		assert.deepEqual(
 			table,
 			contextGolden[platform],
-			`${platform}: regenerate with node tools/codegen/layouts/codegen-layout-source-emulation.cjs`
+			`${platform}: regenerate with node ${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs`
 		);
 		assert.deepEqual(table.not_emulated, [], `${platform}: every repeat and magic key is emulated`);
 		assert.deepEqual(Object.keys(table.magic), ['sfb'], `${platform}: the magic table travels`);

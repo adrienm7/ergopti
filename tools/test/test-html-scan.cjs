@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: HTML Scan Test
  * DESCRIPTION:
- * Holds tools/test/lib/html-scan.cjs and tools/lib/text/html-strip.cjs to the HTML
+ * Holds {tools.test}/lib/html-scan.cjs and {tools.lib}/text/html-strip.cjs to the HTML
  * tokenizer's reading: tag
  * names in any case, end tags with trailing whitespace or text, every comment
  * closing form, removed blocks that never splice a new one, and a refusal of

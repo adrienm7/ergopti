@@ -19,7 +19,7 @@ import zipfile
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import expand, repo_root  # noqa: E402  (the generated path projection)
+from repo_paths import expand, repo_root, rel  # noqa: E402  (the generated path projection)
 
 ROOT = repo_root()
 
@@ -31,16 +31,16 @@ def module(name, path):
     return owner
 
 
-STAGE = module("managed_inputs", ROOT / "tools/build/stage-macos-managed-ollama-inputs.py")
-HOST = module("host_capabilities", ROOT / "tools/lib/host/host_capabilities.py")
+STAGE = module("managed_inputs", ROOT / rel("tools.build", "stage-macos-managed-ollama-inputs.py"))
+HOST = module("host_capabilities", ROOT / rel("tools.lib", "host/host_capabilities.py"))
 PUBLICATION = module(
-    "managed_publication", ROOT / "tools/build/verify-macos-managed-ollama-publication.py"
+    "managed_publication", ROOT / rel("tools.build", "verify-macos-managed-ollama-publication.py")
 )
 
 
 FIXTURE = module(
     "independent_managed_publication_fixture",
-    ROOT / "tools/test/fixtures/managed_native_publication.py",
+    ROOT / rel("tools.test", "fixtures/managed_native_publication.py"),
 )
 
 

@@ -15,11 +15,14 @@ import tempfile
 import tomllib
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 ROOT = Path(sys.argv.pop(1)).resolve()
-DRIVER = ROOT / "apps/ergoptia/src/linux"
+DRIVER = ROOT / rel("ergoptia.linux")
 # The application folder under XDG_CONFIG_HOME, read from the one declaration.
 _APP_DIRS = tomllib.loads(
-    (ROOT / "apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml").read_text(encoding="utf-8")
+    (ROOT / rel("ergoptia.shared", "core/fs/data/paths/app_dirs.toml")).read_text(encoding="utf-8")
 )
 # The folder is the application name of manifest/products.json, the field [app] names.
 FOLDER = json.loads((ROOT / "manifest/products.json").read_text(encoding="utf-8"))["products"][

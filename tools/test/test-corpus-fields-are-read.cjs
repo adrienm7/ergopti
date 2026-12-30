@@ -47,13 +47,13 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const CORPUS_DIR = appPath('common', 'tests', 'corpus');
 
 // Structural keys that describe the corpus rather than a vector.
@@ -87,7 +87,7 @@ const readerRoots = [
 	appPath('macos', 'tests'),
 	appPath('linux', 'tests'),
 	appPath('common', 'tests', 'lua'),
-	path.join(ROOT, 'tools')
+	repoAbs('tools')
 ];
 const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('common', 'ui', name));
 for (const base of [...readerRoots, ...importReaderRoots]) {

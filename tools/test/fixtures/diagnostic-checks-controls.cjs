@@ -3,13 +3,14 @@
 /** Executes the actual model, redactor and check owner with an inert timer port. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 exports.run = function run(root) {
-	const shared = path.join(root, 'apps/ergoptia/src/common');
+	const shared = path.join(root, repoPath('{ergoptia.shared}'));
 	const schema = JSON.parse(
 		fs.readFileSync(path.join(shared, 'diagnostics/data/schema.json'), 'utf8')
 	);

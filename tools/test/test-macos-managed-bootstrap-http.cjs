@@ -3,6 +3,7 @@
 /** Receive actual pinned bootstrap publication and redirect controls. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +13,7 @@ const { pythonExecutable } = require('../lib/host/python.cjs');
 
 // Generated authority checks are portable, including Windows.
 function receiveNativeHTTPFailureStages() {
-	// tools/test/test-native-http-failure-stages.cjs
+	// {tools.test}/test-native-http-failure-stages.cjs
 	// Independent closed protocol inventory and deterministic span repair.
 	'use strict';
 	const assert = require('node:assert/strict');
@@ -25,7 +26,7 @@ function receiveNativeHTTPFailureStages() {
 		OUTPUTS
 	} = require('../codegen/network/codegen-native-http-failure-stages.cjs');
 	const authority = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/native_http_failure_stages.json')
+		path.join(ROOT, repoPath('{ergoptia.shared}/core/network/data/native_http_failure_stages.json'))
 	);
 	const expected = [
 		['policyLoad', 'native_policy_load', ['unavailable']],
@@ -139,11 +140,15 @@ if (process.platform === 'win32') {
 	);
 	process.exit(0);
 }
-const result = spawnSync(pythonExecutable(), ['tools/test/macos_managed_bootstrap_http_test.py'], {
-	cwd: path.resolve(__dirname, '../..'),
-	encoding: 'utf8',
-	timeout: HANG_BOUND_MS
-});
+const result = spawnSync(
+	pythonExecutable(),
+	[repoPath('{tools.test}/macos_managed_bootstrap_http_test.py')],
+	{
+		cwd: path.resolve(__dirname, '../..'),
+		encoding: 'utf8',
+		timeout: HANG_BOUND_MS
+	}
+);
 assert.equal(result.error, undefined, 'the bootstrap receiver must start');
 assert.equal(result.signal, null, 'the bootstrap receiver must close within its bound');
 assert.equal(result.status, 0, result.stderr || result.stdout);
@@ -155,7 +160,7 @@ process.stdout.write(result.stderr);
 
 const coldReceipt = spawnSync(
 	pythonExecutable(),
-	['tools/diagnostics/macos_cold_bootstrap_test.py'],
+	[repoPath('{tools}/diagnostics/macos_cold_bootstrap_test.py')],
 	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(coldReceipt.error, undefined, 'the independent cold receipt receiver must start');
@@ -175,13 +180,13 @@ for (const name of fs.readdirSync(path.resolve(__dirname, '../diagnostics'))) {
 	const text = fs.readFileSync(path.resolve(__dirname, '../diagnostics', name), 'utf8');
 	assert(
 		!(/ollama_deps_checker/.test(text) && /\.install_for_selection\(/.test(text)),
-		`tools/diagnostics/${name} drives the stock Ollama installer no product path calls`
+		`${repoPath('{tools}')}/diagnostics/${name} drives the stock Ollama installer no product path calls`
 	);
 }
 
 // The receiver gains a case with each new network field check: the count is
 // read from its own test methods, so a case that stops running still fails.
-const FAILURE_STAGES_TEST = 'tools/test/macos_native_http_failure_stage_test.py';
+const FAILURE_STAGES_TEST = repoPath('{tools.test}/macos_native_http_failure_stage_test.py');
 const failureStageCases = (
 	fs
 		.readFileSync(path.resolve(__dirname, '../..', FAILURE_STAGES_TEST), 'utf8')
@@ -206,7 +211,7 @@ process.stdout.write(failureStages.stderr);
 // unchanged production function bodies with real filesystem/process signals.
 const mlxWorkspaces = spawnSync(
 	pythonExecutable(),
-	['tools/test/macos_mlx_bootstrap_workspace_test.py'],
+	[repoPath('{tools.test}/macos_mlx_bootstrap_workspace_test.py')],
 	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(mlxWorkspaces.error, undefined, 'the MLX workspace receiver must start');
@@ -245,7 +250,7 @@ process.stdout.write(mlxWorkspaces.stderr);
 
 const networkWorkspace = spawnSync(
 	pythonExecutable(),
-	['tools/test/macos_network_check_workspace_test.py'],
+	[repoPath('{tools.test}/macos_network_check_workspace_test.py')],
 	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(networkWorkspace.error, undefined);
@@ -263,7 +268,7 @@ const BLOB_PROBE = String.raw`
 import importlib.util, sys, urllib.error, urllib.request
 port = sys.argv[1]
 spec = importlib.util.spec_from_file_location(
-    "network_check", "apps/ergoptia/src/macos/ai/engine/bootstrap/managed_network_check.py")
+    "network_check", "${repoPath('{ergoptia.macos}')}/ai/engine/bootstrap/managed_network_check.py")
 helper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(helper)
 class Refuse(urllib.request.HTTPRedirectHandler):

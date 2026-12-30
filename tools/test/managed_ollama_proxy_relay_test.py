@@ -18,8 +18,11 @@ import tempfile
 import unittest
 import unittest.mock
 
-ROOT = Path(__file__).resolve().parents[2]
-STATIC = ROOT / "apps/ergoptia/src"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+STATIC = ROOT / rel("ergoptia", "src")
 
 
 def load(name, path):

@@ -2,6 +2,7 @@
 
 /** Keeps portable registration separate from mandatory native execution. */
 'use strict';
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
@@ -24,39 +25,40 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { run } = require('./run-linux-network-runtime.cjs');
-const ROOT = path.resolve(__dirname, '../..');
 const read = (name) => readSpelled(path.join(ROOT, name));
 const aliases = JSON.parse(read('package.json')).scripts;
 assert.equal(
 	aliases['test:linux-network-runtime'],
-	'node ./tools/test/test-linux-network-runtime.cjs'
+	repoPath('node ./{tools.test}/test-linux-network-runtime.cjs')
 );
 assert.equal(
 	aliases['test:linux:network-runtime'],
-	'node ./tools/test/run-linux-network-runtime.cjs'
+	repoPath('node ./{tools.test}/run-linux-network-runtime.cjs')
 );
 assert.equal(
 	aliases['test:linux-network-runtime-registration'],
-	'node ./tools/test/test-linux-network-runtime-registration.cjs'
+	repoPath('node ./{tools.test}/test-linux-network-runtime-registration.cjs')
 );
 const inventory = loadInventory(ROOT);
-assert.ok(ownsCheck(inventory, 'tools/test/test-linux-network-runtime.cjs'));
-assert.ok(ownsCheck(inventory, 'tools/test/test-linux-network-runtime-registration.cjs'));
+assert.ok(ownsCheck(inventory, repoPath('{tools.test}/test-linux-network-runtime.cjs')));
+assert.ok(
+	ownsCheck(inventory, repoPath('{tools.test}/test-linux-network-runtime-registration.cjs'))
+);
 assert.ok(
 	!inventory.checks.some((check) =>
-		check.args.includes('tools/test/run-linux-network-runtime.cjs')
+		check.args.includes(repoPath('{tools.test}/run-linux-network-runtime.cjs'))
 	),
 	'Native admission must not run in JS inventory'
 );
 const planner = require('./verify-change.cjs');
 const sources = [
-	'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
-	'apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/runtime_probe.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua',
-	'tools/test/run-linux-network-runtime.cjs',
-	'tools/test/test-linux-network-runtime.cjs',
-	'tools/test/fixtures/linux-network-runtime-factory.lua'
+	repoPath('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
+	repoPath('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+	repoPath('{ergoptia.linux}/core/network/adapters/runtime_probe.lua'),
+	repoPath('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
+	repoPath('{tools.test}/run-linux-network-runtime.cjs'),
+	repoPath('{tools.test}/test-linux-network-runtime.cjs'),
+	repoPath('{tools.test}/fixtures/linux-network-runtime-factory.lua')
 ];
 function validatePlanner(candidate) {
 	assert.equal(candidate.GATE_COMMANDS['linux-network-runtime']?.npm, 'test:linux:network-runtime');
@@ -244,12 +246,12 @@ assert.equal(positive.result, 0);
 assert.equal(positive.calls.length, 2);
 assert.equal(positive.calls[0].command, 'luajit');
 assert.deepEqual(positive.calls[0].args, [
-	path.join(ROOT, 'tools/test/fixtures/linux-network-runtime-factory.lua'),
-	path.join(ROOT, 'apps/ergoptia/src/linux')
+	repoAbs('tools.test', 'fixtures/linux-network-runtime-factory.lua'),
+	repoAbs('ergoptia.linux')
 ]);
 assert.equal(positive.calls[1].command, process.execPath);
 assert.deepEqual(positive.calls[1].args, [
-	path.join(ROOT, 'tools/test/test-linux-network-runtime.cjs'),
+	repoAbs('tools.test', 'test-linux-network-runtime.cjs'),
 	'--native'
 ]);
 passed++;
@@ -330,10 +332,11 @@ console.log(`Linux network runtime registration: ${passed} passed; 0 skipped.`);
 const Pipeline = require('./ci-pipeline.cjs');
 const { readActualNativeCount } = require('./linux-network-runtime-evidence.cjs');
 const NATIVE_STEP = 'Qualify native managed network runtime';
-const COUNT_LINE =
-	'network_runtime_assertions=$(node tools/test/linux-network-runtime-evidence.cjs "$RUNNER_TEMP/linux-network-runtime.log")';
+const COUNT_LINE = repoPath(
+	'network_runtime_assertions=$(node {tools.test}/linux-network-runtime-evidence.cjs "$RUNNER_TEMP/linux-network-runtime.log")'
+);
 function validateRuntimeCI(workflow, coverage) {
-	const jobs = Pipeline.jobsOfText(workflow, '.github/workflows/ci-linux.yml');
+	const jobs = Pipeline.jobsOfText(workflow, repoPath('{github.workflows}/ci-linux.yml'));
 	const e2e = jobs.filter((job) => job.id === 'e2e-linux');
 	assert.equal(e2e.length, 1);
 	const steps = Pipeline.steps(e2e[0].body);
@@ -355,7 +358,9 @@ function validateRuntimeCI(workflow, coverage) {
 	const install = Pipeline.runOf(steps[at - 1].body);
 	assert.ok(
 		install.includes(
-			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+			repoPath(
+				'sudo python3 "$GITHUB_WORKSPACE/{tools.ci}/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+			)
 		)
 	);
 	const record = Pipeline.runOf(Pipeline.step(e2e[0].body, 'Record mandatory E2E evidence'));
@@ -373,18 +378,18 @@ function validateRuntimeCI(workflow, coverage) {
 	assert.equal(coverage.jobs['e2e-linux'].subjects['http-stream-receipts'], 55);
 }
 assert.ok(
-	read('tools/test/test-npm-aliases-match-the-suite.cjs').includes(
-		"'tools/test/run-linux-network-runtime.cjs',"
+	read(repoPath('{tools.test}/test-npm-aliases-match-the-suite.cjs')).includes(
+		repoPath("'{tools.test}/run-linux-network-runtime.cjs',")
 	),
 	'Native runtime alias must retain its separate execution owner'
 );
 for (const source of [
-	'tools/test/linux-network-runtime-evidence.cjs',
-	'.github/linux-ci-coverage.json'
+	repoPath('{tools.test}/linux-network-runtime-evidence.cjs'),
+	repoPath('{github}/linux-ci-coverage.json')
 ])
 	assert.ok(planner.selectGates([source]).has('linux-network-runtime'), source);
-const workflow = read('.github/workflows/ci-linux.yml');
-const coverage = JSON.parse(read('.github/linux-ci-coverage.json'));
+const workflow = read(repoPath('{github.workflows}/ci-linux.yml'));
+const coverage = JSON.parse(read(repoPath('{github}/linux-ci-coverage.json')));
 validateRuntimeCI(workflow, coverage);
 let evidenceControls = 1;
 const actualReceipt =

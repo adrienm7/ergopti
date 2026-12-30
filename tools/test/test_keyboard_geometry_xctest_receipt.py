@@ -3,11 +3,15 @@
 import importlib.util
 import unittest
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 SOURCE = "func testOne() {}\nfunc testTwo() throws {}\n"
 CLASS = "KeyboardGeometryTests"
-ROOT = Path(__file__).resolve().parents[2]
-MODULE = ROOT / "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
+ROOT = repo_root()
+MODULE = ROOT / rel("tools", "diagnostics/keyboard_geometry_xctest_receipt.py")
 SPEC = importlib.util.spec_from_file_location("geometry_receipt", MODULE)
 RECEIPT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RECEIPT)

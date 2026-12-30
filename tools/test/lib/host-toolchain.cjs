@@ -31,7 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const NODE_PIN = path.join(ROOT, '.node-version');
 const REQUIRED_LUA_SERIES = '5.4';
 

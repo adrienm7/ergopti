@@ -29,7 +29,7 @@
  * not fail the run; a target where the reader says nothing at all fails
  * outright (the reader is not reading).
  *
- * Usage: node tools/test/screen-reader/run.cjs --reader=nvda|voiceover|orca|dry
+ * Usage: node <this file> --reader=nvda|voiceover|orca|dry
  *   [--site=<built site folder>] [--only=<target,…>] [--part=<n>/<parts>]
  *   [--report=<file.json>]
  *   [--update-baseline] [--baseline-from=<report.json of each part of a CI run,…>]
@@ -54,7 +54,7 @@ const {
 } = require('../lib/app-window-host.cjs');
 const { WINDOWS } = require('../browser/app-windows-fixtures.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const STATIC_ROOT = APP_SERVE_ROOT;
 const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(

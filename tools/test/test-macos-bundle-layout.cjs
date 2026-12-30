@@ -5,20 +5,20 @@
  * MODULE: macOS Bundle-Layout Guard
  * DESCRIPTION:
  * Regression guard for the .app bundle's internal driver layout. The
- * static/drivers -> apps/ergoptia reorg migrated the Lua code to expect
- * the driver at apps/ergoptia/src/macos (guarded by the Lua suite's
+ * static/drivers -> {ergoptia} reorg migrated the Lua code to expect
+ * the driver at {ergoptia.macos} (guarded by the Lua suite's
  * test_download_window_assets_dir and test_config_repo_root), but the macOS
  * packaging kept shipping the driver under the legacy
  * Contents/Resources/apps/drivers/hammerspoon prefix. That divergence meant
- * hs.configdir-relative resolution and every gsub("/apps/ergoptia/src/macos$")
+ * hs.configdir-relative resolution and every gsub("/{ergoptia.macos}$")
  * only worked via resilient fallbacks in the bundle, silently differing from a
  * dev checkout.
  *
  * ROOT CAUSE ENCODED:
  * The bundle must mirror the repo layout exactly: the payload manifest
- * (tools/build/macos-bundle-manifest.json, staged by build_macos_app.sh into
- * Contents/Resources/apps) maps the driver to apps/ergoptia/src/macos and
- * common to apps/ergoptia/src/common, and main.swift points MJConfigDir at
+ * ({tools.build}/macos-bundle-manifest.json, staged by build_macos_app.sh into
+ * Contents/Resources/apps) maps the driver to {ergoptia.macos} and
+ * common to {ergoptia.shared}, and main.swift points MJConfigDir at
  * the same path. This guard fails if either reverts to the legacy drivers/
  * prefix or the two stop agreeing.
  * ==============================================================================
@@ -39,12 +39,12 @@ const APP_REL = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
 const { PACKAGE_TREES: APP_TARGET } = require('../lib/paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => readSpelled(path.join(ROOT, rel));
 
-const build = read('tools/build/build_macos_app.sh');
-const manifest = JSON.parse(read('tools/build/macos-bundle-manifest.json'));
-const swift = read('apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift');
+const build = read(repoPaths.expand('{tools.build}/build_macos_app.sh'));
+const manifest = JSON.parse(read(repoPaths.expand('{tools.build}/macos-bundle-manifest.json')));
+const swift = read(repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift'));
 
 const errors = [];
 
@@ -80,18 +80,22 @@ if (
 // 2. The Swift launcher's MJConfigDir must agree with that layout.
 if (/static\/drivers\/hammerspoon/.test(swift)) {
 	errors.push(
-		'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be apps/ergoptia/src/macos.'
+		repoPaths.expand(
+			'main.swift: still points the bundled config dir at static/drivers/hammerspoon — must be {ergoptia.macos}.'
+		)
 	);
 }
 if (!/apps\/ergoptia\/src\/macos/.test(swift)) {
-	errors.push('main.swift: must point the bundled config dir at apps/ergoptia/src/macos.');
+	errors.push(
+		repoPaths.expand('main.swift: must point the bundled config dir at {ergoptia.macos}.')
+	);
 }
 
 // 3. Every bundled tool the launcher points the driver at must be one the build
 // creates, and every launcher key the boot trail reports must still be exported:
 // the launcher kept exporting ERGOPTI_KARABINER_INSTALLER, and the boot trail
 // kept reporting it present, after the build stopped vendoring that installer.
-const launcherSources = path.join(ROOT, 'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus');
+const launcherSources = repoPaths.abs('ergoptia.macos', 'launcher/Sources/ErgoptiPlus');
 const launcherSwift = fs
 	.readdirSync(launcherSources)
 	.filter((name) => name.endsWith('.swift'))
@@ -117,7 +121,7 @@ for (const tool of new Set(launcherTools)) {
 	}
 }
 const environmentLua = read(
-	'apps/ergoptia/src/macos/core/lifecycle/engine/launcher_environment.lua'
+	repoPaths.expand('{ergoptia.macos}/core/lifecycle/engine/launcher_environment.lua')
 );
 const reportedKeys = [...environmentLua.matchAll(/^\t"(ERGOPTI_[A-Z_]+)",$/gm)].map(
 	(match) => match[1]
@@ -147,8 +151,9 @@ assert(
 	),
 	'The full build retains the nested application signature preflight'
 );
-const producerCall =
-	'\tnode "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
+const producerCall = repoPaths.expand(
+	'\tnode "$REPO_ROOT/{tools.build}/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+);
 assert(
 	mainBody.includes(producerCall),
 	'The full build must invoke the real dual archive producer'
@@ -638,7 +643,7 @@ const {
 } = require('./fixtures/archive-contract-filesystem.cjs');
 verifyArchiveFilesystemModel(os.tmpdir());
 const ContractFilesystem = new ArchiveContractFilesystem(os.tmpdir());
-const ProducerPath = path.join(ROOT, 'tools', 'build', 'macos-release-archives.cjs');
+const ProducerPath = repoPaths.abs('tools.build', 'macos-release-archives.cjs');
 verifyArchiveProducerContracts(
 	ContractFilesystem,
 	loadArchiveProducer(ProducerPath, ContractFilesystem)
@@ -657,5 +662,7 @@ if (errors.length > 0) {
 	process.exit(1);
 }
 console.log(
-	'\x1b[32m[OK] macOS .app bundle mirrors the apps/ergoptia layout (build script + launcher agree).\x1b[0m'
+	repoPaths.expand(
+		'\x1b[32m[OK] macOS .app bundle mirrors the {ergoptia} layout (build script + launcher agree).\x1b[0m'
+	)
 );

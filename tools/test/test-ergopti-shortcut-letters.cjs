@@ -21,6 +21,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
@@ -28,13 +29,13 @@ const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 const LETTERS_PATH = shared('layouts/data/ergopti_shortcut_letters.json');
 const WINDOWS_PATH = path.join(
 	REPO_ROOT,
-	'apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk'
+	repoPath('{ergoptia.windows}/layouts/engine/accented_shortcuts.ahk')
 );
 const LINUX_PATH = path.join(
 	REPO_ROOT,
-	'apps/ergoptia/src/linux/shortcuts/engine/accented_shortcuts.lua'
+	repoPath('{ergoptia.linux}/shortcuts/engine/accented_shortcuts.lua')
 );
-const REGISTRY_DIR = path.join(REPO_ROOT, 'packages/layout/layouts/catalog/common');
+const REGISTRY_DIR = path.join(REPO_ROOT, repoPath('{layouts.registry}'));
 const KEYLAYOUT_CHARS = { e_grave: 'è', e_circ: 'ê', e_acute: 'é', a_grave: 'à' };
 // The ids whose letter deviates from the .keylayout Command level, and why.
 const DEVIATIONS = { star: 'maintainer decisions of 2026-11-21 and 2026-12-14' };

@@ -20,6 +20,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { kbdDll, windowsBuild } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -34,16 +35,13 @@ const { compareLayout } = kbdDll('compare.cjs');
 const Installer = windowsBuild('installer.cjs');
 const LayoutIni = kbdDll('layout-ini.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 assert.ok(
 	Installer.makensisAvailable(),
-	'makensis is required (tools/ci/runner/ubuntu_apt.py nsis)'
+	repoPath('makensis is required ({tools.ci}/runner/ubuntu_apt.py nsis)')
 );
-const model = fromKlc(
-	fs.readFileSync(path.join(ROOT, 'tools', 'test', 'fixtures', 'kbd-dll', 'bepo.klc'))
-);
+const model = fromKlc(fs.readFileSync(repoAbs('tools.test', 'fixtures', 'kbd-dll', 'bepo.klc')));
 const { dlls } = buildDlls(model);
 const built = Installer.buildInstaller(model, dlls);
 assert.equal(built.file, 'bepo-setup.exe');

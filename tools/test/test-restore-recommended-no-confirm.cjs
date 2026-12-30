@@ -37,13 +37,13 @@ require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua ma
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('node:child_process');
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const SP = repoAbs('ergoptia', 'src');
 const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const RESTORE_KEY = 'common.restore_recommended';
 const CLEAR_KEY = 'common.clear_to_system';

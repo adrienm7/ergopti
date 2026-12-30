@@ -5,7 +5,7 @@
  * MODULE: Windows Bundle Completeness Gate
  * DESCRIPTION:
  * The compiled Ergoptia.exe reads its data files from the zip that
- * tools/build/build_static_bundle.py assembles from windows_bundle_manifest.json,
+ * {tools.build}/build_static_bundle.py assembles from windows_bundle_manifest.json,
  * while a source run reads the checkout. A file the manifest leaves out therefore
  * breaks only the shipped exe, and no source-run test can see it. This gate asks
  * the builder for the exact selection CI embeds and fails when a path the Windows
@@ -47,9 +47,9 @@ const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
-const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
+const ROOT = repoPaths.REPO_ROOT;
+const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
+const MANIFEST = repoPaths.abs('tools.build', 'windows_bundle_manifest.json');
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
 // The app folder holds the driver folder; the gate names it through the driver's id.
@@ -247,7 +247,10 @@ function builderContract() {
 		])
 			write(rel, '{}');
 		const list = (manifest) => {
-			write('tools/build/windows_bundle_manifest.json', JSON.stringify(manifest));
+			write(
+				repoPaths.expand('{tools.build}/windows_bundle_manifest.json'),
+				JSON.stringify(manifest)
+			);
 			return runBuilder(['--repo-root', fixture, '--list']);
 		};
 		const ok = list(manifestWith({}));
@@ -329,11 +332,11 @@ function builderContract() {
 		// A build output (the screen vision assembly) is listed with its builder
 		// while absent, since only a Windows job can build it, but a bundle
 		// written without it is refused.
-		write('tools/build/build_fixture.ps1', '# fixture builder');
+		write(repoPaths.expand('{tools.build}/build_fixture.ps1'), '# fixture builder');
 		const builtAsset = {
 			source: 'tree/built.dll',
 			dest: 'static/tree/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: repoPaths.expand('{tools.build}/build_fixture.ps1')
 		};
 		const unbuilt = list(manifestWith({ required: [builtAsset] }));
 		const unbuiltRow =
@@ -356,7 +359,7 @@ function builderContract() {
 		const looseAsset = {
 			source: 'loose/built.dll',
 			dest: 'static/loose/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: repoPaths.expand('{tools.build}/build_fixture.ps1')
 		};
 		const looseInclude = { source: looseAsset.source, dest: looseAsset.dest, why: 'fixture' };
 		const withLoose = manifestWith({});
@@ -376,7 +379,7 @@ function builderContract() {
 		for (const [label, asset, message] of [
 			[
 				'a built asset whose builder is missing',
-				{ ...builtAsset, built_by: 'tools/build/gone.ps1' },
+				{ ...builtAsset, built_by: repoPaths.expand('{tools.build}/gone.ps1') },
 				/missing builder/
 			],
 			[
@@ -402,7 +405,11 @@ function builderContract() {
 		const plainBuiltBy = list(
 			manifestWith({
 				include: [
-					{ source: 'tree', dest: 'static/tree', built_by: 'tools/build/build_fixture.ps1' }
+					{
+						source: 'tree',
+						dest: 'static/tree',
+						built_by: repoPaths.expand('{tools.build}/build_fixture.ps1')
+					}
 				]
 			})
 		);
@@ -508,7 +515,7 @@ const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').files
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
 const UNIVERSE_PREFIXES = [
 	SHARED_REL,
-	'apps/ergoptia/src/extensions',
+	repoPaths.expand('{ergoptia.extensions}'),
 	registryFolder,
 	IMG_REL,
 	VENDOR_REL,
@@ -1094,7 +1101,7 @@ if (selection && refs) {
 		['drop', 'vendor/ergopti_user_hotstrings.ahk', 'the separately executed user callback worker'],
 		[
 			'drop',
-			'packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml',
+			repoPaths.expand('{layouts.registry}/ergopti/hotstrings/suffixes_a.toml'),
 			'the shipped French suffix pack'
 		],
 		['drop', `${SHARED_REL}/core/i18n/data/locales/fr.json`, 'a dynamic locale path'],
@@ -1109,7 +1116,7 @@ if (selection && refs) {
 		['drop', `${SHARED_REL}/ui/host_bridge.js`, 'a script a page loads'],
 		[
 			'drop',
-			'apps/ergoptia/src/extensions/ergopti-demo/hotstrings/demo-phrases.toml',
+			repoPaths.expand('{ergoptia.extensions}/ergopti-demo/hotstrings/demo-phrases.toml'),
 			'a file of a directory the driver lists'
 		],
 		['drop', `${registryFolder}/ergol/ergol.keylayout`, 'a file the registry index names'],

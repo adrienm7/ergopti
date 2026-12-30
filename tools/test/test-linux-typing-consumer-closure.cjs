@@ -2,17 +2,17 @@
 
 /** Keep the native dashboard fixture's dependency closure exercised portably. */
 'use strict';
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const vm = require('node:vm');
 const { createRequire } = require('node:module');
-const {
-	createTypingConsumer
-} = require('../../apps/ergoptia/src/linux/tests/hardware/lib/typing_kpi_consumer.cjs');
+const { createTypingConsumer } = require(
+	repoAbs('ergoptia.linux', 'tests/hardware/lib/typing_kpi_consumer.cjs')
+);
 
-const root = path.resolve(__dirname, '../..');
 // Independent modeled values cover the consumer; Linux CI supplies real SQLite.
 const manifest = {
 	'2026-10-03': {
@@ -39,10 +39,7 @@ assert.equal(consumer.element('apps_details').style.display, 'none');
 assert.equal(consumer.element('apps_table_container').innerHTML, '');
 // Execute the complete CLI with one explicitly modeled native return boundary.
 // This catches missing imports outside the Typing consumer as well.
-const fixture = path.join(
-	root,
-	'apps/ergoptia/src/linux/tests/hardware/core/run_sqlite_kc_hold_consumers.cjs'
-);
+const fixture = repoAbs('ergoptia.linux', 'tests/hardware/core/run_sqlite_kc_hold_consumers.cjs');
 const proof = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-consumer-closure-'));
 const nativeManifest = {
 	'2026-10-03': {

@@ -23,6 +23,9 @@ import sys
 import tarfile
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated projection)
+
 
 # Diagnostic protocol only: fixed stage/class, never messages, args or environment.
 SETUP_STAGES = frozenset(
@@ -143,7 +146,9 @@ def main():
         raise RuntimeError("Build concurrency refused.")
     mark_setup_stage("pins-owner-admission")
     pins = json.loads(Path(__file__).with_name("PINS.json").read_text())
-    owner_path = args.repo.resolve(strict=True) / "tools/build/stage-linux-network-runtime.py"
+    owner_path = args.repo.resolve(strict=True) / rel(
+        "tools.build", "stage-linux-network-runtime.py"
+    )
     checked(owner_path, pins["command_owner_sha256"])
     spec = importlib.util.spec_from_file_location("validation_curl_native_owner", owner_path)
     owner = importlib.util.module_from_spec(spec)

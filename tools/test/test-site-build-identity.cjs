@@ -23,13 +23,12 @@ const PAGE_LISTS = ['legal/facts', 'compare/pairs'].map((id) =>
 	repoPaths.abs('site', `content/${id}.json`)
 );
 
-const ROOT = path.resolve(__dirname, '../..');
 /** Execute the unchanged prebuild module body with checked inert Git and owned file ports. */
 function branchWrites(env, attached, commit, failAt) {
 	const os = require('node:os');
 	const acorn = require('acorn');
 	const { resolveSiteContext, SITE_ASSETS } = require('../dev/site/site-context.cjs');
-	const source = fs.readFileSync(path.join(ROOT, 'tools/dev/site/write-branch.js'), 'utf8');
+	const source = fs.readFileSync(repoPaths.abs('tools', 'dev/site/write-branch.js'), 'utf8');
 	const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
 	const imports = ast.body.filter((node) => node.type === 'ImportDeclaration');
 	assert.ok(imports.length >= 3 && imports.length <= 4);
@@ -515,7 +514,10 @@ async function main() {
 		async () => {
 			const acorn = require('acorn');
 			const os = require('node:os');
-			const actual = fs.readFileSync(path.join(ROOT, 'tools/ci/release/site-artifact.cjs'), 'utf8');
+			const actual = fs.readFileSync(
+				repoPaths.abs('tools.ci', 'release/site-artifact.cjs'),
+				'utf8'
+			);
 			const parsed = acorn.parse(actual, { ecmaVersion: 'latest' });
 			const declarations = parsed.body
 				.flatMap((node) => (node.type === 'VariableDeclaration' ? node.declarations : []))

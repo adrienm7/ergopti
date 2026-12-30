@@ -16,10 +16,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const CATALOGUE = repoPaths.abs('i18n', 'data/locales/en.json');
 
 // Wording that schedules work instead of describing the platform.

@@ -1,7 +1,7 @@
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const search = { value: 'ÉDITEUR' };
 const list = { innerHTML: '' };
@@ -16,13 +16,7 @@ const context = vm.createContext({
 	escape_html: (value) => value,
 	_t: (key) => key
 });
-vm.runInContext(
-	fs.readFileSync(
-		path.join(__dirname, '../../apps/ergoptia/src/common/ui/metrics_typing/modal.js'),
-		'utf8'
-	),
-	context
-);
+vm.runInContext(fs.readFileSync(repoAbs('lab.ui', 'metrics_typing/modal.js'), 'utf8'), context);
 vm.runInContext('render_app_list()', context);
 assert.ok(
 	list.innerHTML.includes('E\u0301diteur'),

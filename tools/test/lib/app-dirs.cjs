@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One Source: the drivers read the same TOML through their generated files
- *    (tools/codegen/app/codegen-app-dirs.cjs); a Node caller reads the TOML itself
+ *    ({tools.codegen}/app/codegen-app-dirs.cjs); a Node caller reads the TOML itself
  *    so it cannot drift from them.
  * 2. Fail Fast: a missing table or segment list throws instead of guessing.
  * ==============================================================================
@@ -18,23 +18,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const { parse } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const APP_DIRS = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'core',
-	'fs',
-	'data',
-	'paths',
-	'app_dirs.toml'
-);
+const APP_DIRS = repoAbs('ergoptia.shared', 'core', 'fs', 'data', 'paths', 'app_dirs.toml');
 
 /**
  * The parsed app_dirs.toml, its [app] folder names resolved from

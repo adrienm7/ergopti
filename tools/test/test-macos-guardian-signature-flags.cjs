@@ -1,15 +1,12 @@
 // tools/test/test-macos-guardian-signature-flags.cjs
+const { abs: repoAbs } = require('#paths');
 // Keep public OptionSet flags source-bound; native Swift compilation remains mandatory.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 
 const source = fs.readFileSync(
-	path.resolve(
-		__dirname,
-		'../../apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift'
-	),
+	repoAbs('ergoptia.macos', 'launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift'),
 	'utf8'
 );
 const approved =

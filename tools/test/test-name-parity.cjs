@@ -27,12 +27,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
-const MAC = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
+const WIN = repoAbs('ergoptia.windows');
+const MAC = repoAbs('ergoptia.macos');
 
 let failures = 0;
 
@@ -45,7 +44,7 @@ function check(label, condition, detail) {
 }
 
 function exists(rel) {
-	return fs.existsSync(path.join(ROOT, 'apps', 'ergoptia', 'src', rel));
+	return fs.existsSync(repoAbs('ergoptia', 'src', rel));
 }
 
 // =====================================================================

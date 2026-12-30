@@ -37,37 +37,47 @@ const Pipeline = require('./ci-pipeline.cjs');
 const { run } = require('./run-linux-http-stream-receipts.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const NATIVE = 'tools/test/run-linux-http-stream-receipts.cjs';
-const CONTRACT = 'tools/test/test-linux-http-stream-registration.cjs';
+const NATIVE = repoPaths.expand('{tools.test}/run-linux-http-stream-receipts.cjs');
+const CONTRACT = repoPaths.expand('{tools.test}/test-linux-http-stream-registration.cjs');
 const SOURCES = [
-	'apps/ergoptia/src/common/core/network/engine/proxy_policy_core.lua',
-	'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
-	'apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/system_proxy.lua',
-	'apps/ergoptia/src/linux/core/network/engine/curl_identity.lua',
-	'apps/ergoptia/src/linux/core/network/engine/http_body_pipe.lua',
-	'apps/ergoptia/src/linux/core/network/engine/managed_http.lua',
-	'apps/ergoptia/src/linux/core/network/engine/managed_http_deadline.lua',
-	'apps/ergoptia/src/linux/core/timing/engine/native_timer.lua',
-	'apps/ergoptia/src/linux/core/network/engine/proxy_policy.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/system_proxy_probe.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/native_proxy_runtime.lua',
-	'apps/ergoptia/src/linux/_generated/native_runtime.lua',
-	'apps/ergoptia/src/linux/core/network/adapters/http_client.lua',
-	'apps/ergoptia/src/linux/ai/engine/api/api_ollama.lua',
-	'apps/ergoptia/src/linux/ai/engine/ollama/local_model_probe.lua',
-	'apps/ergoptia/src/linux/ai/engine/ollama/local_model_offer.lua',
-	'apps/ergoptia/src/linux/tests/support/core/network/http_client_curl_fixture.lua',
-	'apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_client_curl_captured_owned_source.lua',
-	'apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_client_curl_file_digest_asynchronous.lua',
-	'apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_client_curl_native_post_redirect.lua',
-	'apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_client_curl_native_private_managed.lua',
-	'apps/ergoptia/src/linux/tests/unit/core/network/adapters/test_http_client_curl_asynchronous_ownership.lua',
-	'apps/ergoptia/src/linux/tests/hardware/run_http_stream_receipts.lua',
-	'apps/ergoptia/src/linux/tests/hardware/core/run_local_api_auth.lua',
-	'apps/ergoptia/src/linux/ai/engine/api/api_remote.lua',
-	'apps/ergoptia/src/linux/ai/engine/settings/api_entries.lua',
-	'apps/ergoptia/src/linux/ai/engine/local_servers/catalogue.lua',
+	repoPaths.expand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
+	repoPaths.expand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
+	repoPaths.expand('{ergoptia.linux}/core/network/adapters/curl_http_client.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/adapters/system_proxy.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine/curl_identity.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine/http_body_pipe.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine/managed_http.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine/proxy_policy.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
+	repoPaths.expand('{ergoptia.linux}/_generated/native_runtime.lua'),
+	repoPaths.expand('{ergoptia.linux}/core/network/adapters/http_client.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/api/api_ollama.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/ollama/local_model_probe.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/ollama/local_model_offer.lua'),
+	repoPaths.expand('{ergoptia.linux}/tests/support/core/network/http_client_curl_fixture.lua'),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_captured_owned_source.lua'
+	),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_file_digest_asynchronous.lua'
+	),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_native_post_redirect.lua'
+	),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_native_private_managed.lua'
+	),
+	repoPaths.expand(
+		'{ergoptia.linux}/tests/unit/core/network/adapters/test_http_client_curl_asynchronous_ownership.lua'
+	),
+	repoPaths.expand('{ergoptia.linux}/tests/hardware/run_http_stream_receipts.lua'),
+	repoPaths.expand('{ergoptia.linux}/tests/hardware/core/run_local_api_auth.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/api/api_remote.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/settings/api_entries.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/local_servers/catalogue.lua'),
 	repoPaths.rel('ai', 'engine/local_servers/auth.lua'),
 	repoPaths.rel('ai', 'data/local_servers.json'),
 	repoPaths.rel('ai', 'engine/ollama/local_model_policy.lua')
@@ -83,7 +93,7 @@ function validate(root) {
 		`node ./${CONTRACT}`,
 		'static npm declaration'
 	);
-	const plannerPath = path.join(root, 'tools/test/verify-change.cjs');
+	const plannerPath = path.join(root, repoPaths.expand('{tools.test}/verify-change.cjs'));
 	delete require.cache[require.resolve(plannerPath)];
 	const planner = require(plannerPath);
 	assert.equal(
@@ -131,7 +141,7 @@ function validate(root) {
 	);
 	assert.match(record, /\$RUNNER_TEMP\/linux-http-stream\.log/);
 	assert.match(record, /--subject "http-stream-receipts=\$http_stream_assertions"/);
-	const manifest = JSON.parse(read('.github/linux-ci-coverage.json'));
+	const manifest = JSON.parse(read(repoPaths.expand('{github}/linux-ci-coverage.json')));
 	assert.equal(manifest.jobs['e2e-linux'].classification, 'mandatory');
 	assert.equal(
 		manifest.jobs['e2e-linux'].subjects['http-stream-receipts'],
@@ -140,7 +150,9 @@ function validate(root) {
 	);
 	assert(ownsCheck(loadInventory(root), CONTRACT), 'static gate must join the actual JS suite');
 	assert(
-		read('tools/test/test-npm-aliases-match-the-suite.cjs').includes(`'${NATIVE}',`),
+		read(repoPaths.expand('{tools.test}/test-npm-aliases-match-the-suite.cjs')).includes(
+			`'${NATIVE}',`
+		),
 		'native execution has an explicit separate owner'
 	);
 }
@@ -218,7 +230,7 @@ function main() {
 			'a first child refusal cannot silently skip the second mandatory fixture'
 		);
 	}
-	assert.equal(invocation[2].cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
+	assert.equal(invocation[2].cwd, repoPaths.abs('ergoptia.linux'));
 	assert.equal(invocation[2].stdio, 'inherit');
 	assert(invocation[2].env.LUA_PATH.includes('../common/?.lua'));
 	if (process.env.ERGOPTI_NATIVE_LUA_CPATH)
@@ -232,21 +244,21 @@ function main() {
 	try {
 		for (const relative of [
 			'package.json',
-			'.github/linux-ci-coverage.json',
-			'tools/test/verify-change.cjs',
+			repoPaths.expand('{github}/linux-ci-coverage.json'),
+			repoPaths.expand('{tools.test}/verify-change.cjs'),
 			...MANIFEST_DEPENDENCIES,
 			...PLANNER_DEPENDENCIES,
-			'tools/test/lib/host-toolchain.cjs',
-			'tools/test/validate-ahk-suite-manifest.cjs',
-			'tools/test/validate-ahk-e2e-manifest.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
-			'tools/test/test-ahk-test-coverage.cjs',
+			repoPaths.expand('{tools.test}/lib/host-toolchain.cjs'),
+			repoPaths.expand('{tools.test}/validate-ahk-suite-manifest.cjs'),
+			repoPaths.expand('{tools.test}/validate-ahk-e2e-manifest.cjs'),
+			repoPaths.expand('{ergoptia.shared}/tests/corpus/hotstrings/vectors.json'),
+			repoPaths.expand('{tools.test}/test-ahk-test-coverage.cjs'),
 			repoPaths.rel('tools.lib', 'android-app.cjs'),
 			repoPaths.rel('tools.lib', 'ios-app.cjs'),
-			'tools/lib/drivers/script-source.cjs',
-			'tools/lint/format.cjs',
-			'tools/test/run-js-suite.cjs',
-			'tools/test/test-npm-aliases-match-the-suite.cjs'
+			repoPaths.expand('{tools.lib}/drivers/script-source.cjs'),
+			repoPaths.expand('{tools.lint}/format.cjs'),
+			repoPaths.expand('{tools.test}/run-js-suite.cjs'),
+			repoPaths.expand('{tools.test}/test-npm-aliases-match-the-suite.cjs')
 		]) {
 			const target = path.join(fixture, relative);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -254,12 +266,20 @@ function main() {
 		}
 
 		seedFeatureFolders(fixture);
-		fs.cpSync(path.join(ROOT, 'tools/test/features'), path.join(fixture, 'tools/test/features'), {
-			recursive: true
-		});
-		fs.cpSync(path.join(ROOT, '.github/workflows'), path.join(fixture, '.github/workflows'), {
-			recursive: true
-		});
+		fs.cpSync(
+			repoPaths.abs('tools.test', 'features'),
+			path.join(fixture, repoPaths.expand('{tools.test}/features')),
+			{
+				recursive: true
+			}
+		);
+		fs.cpSync(
+			repoPaths.abs('github.workflows'),
+			path.join(fixture, repoPaths.expand('{github.workflows}')),
+			{
+				recursive: true
+			}
+		);
 		// The pipeline loader inlines the composite actions the workflows run.
 		const actionsRel = require('../lib/repo-paths.cjs').rel('github', 'actions');
 		fs.cpSync(path.join(ROOT, actionsRel), path.join(fixture, actionsRel), {
@@ -277,30 +297,30 @@ function main() {
 				/native npm declaration/
 			],
 			[
-				'tools/test/verify-change.cjs',
+				repoPaths.expand('{tools.test}/verify-change.cjs'),
 				(source) =>
 					source.replace(/\s*'linux-http-stream': \{ npm: 'test:linux:http-stream' \},/, ''),
 				/native planner command/
 			],
 			[
-				'tools/test/verify-change.cjs',
+				repoPaths.expand('{tools.test}/verify-change.cjs'),
 				(source) => source.replace("gate: 'linux-http-stream'", "gate: 'removed-native-proof'"),
 				/native planner selection/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPaths.expand('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace('Qualify native HTTP streaming receipts', 'Removed native HTTP proof'),
 				/Qualify native HTTP streaming receipts/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPaths.expand('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace('npm run test:linux:http-stream | tee', 'echo omitted-native-proof | tee'),
 				/test:linux:http-stream/
 			],
 			[
-				'.github/workflows/ci-linux.yml',
+				repoPaths.expand('{github.workflows}/ci-linux.yml'),
 				(source) =>
 					source.replace(
 						'--subject "http-stream-receipts=$http_stream_assertions"',
@@ -309,7 +329,7 @@ function main() {
 				/http-stream-receipts/
 			],
 			[
-				'.github/linux-ci-coverage.json',
+				repoPaths.expand('{github}/linux-ci-coverage.json'),
 				(source) => {
 					const data = JSON.parse(source);
 					delete data.jobs['e2e-linux'].subjects['http-stream-receipts'];
@@ -318,7 +338,7 @@ function main() {
 				/native executed assertion floor/
 			],
 			[
-				'tools/test/features/release-ci/suite.json',
+				repoPaths.expand('{tools.test}/features/release-ci/suite.json'),
 				(source) => {
 					const data = JSON.parse(source);
 					const checks = data.checks.filter((check) => check.args[0] === CONTRACT);

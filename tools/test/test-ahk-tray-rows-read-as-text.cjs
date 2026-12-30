@@ -19,6 +19,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
@@ -36,8 +37,7 @@ const {
 	rowTextDefect
 } = require('./lib/menu-row-text.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const WINDOWS = repoAbs('ergoptia.windows');
 const WALKER = path.join(WINDOWS, 'tests', 'fixtures', 'menu', 'tray_rows_walker.ahk');
 const FEATURES = path.join(WINDOWS, '_generated', 'features_manifest.ahk');
 const MENU_MANIFEST = path.join(WINDOWS, '..', 'common', 'menu', 'data', 'menu_manifest.json');

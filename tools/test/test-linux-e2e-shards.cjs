@@ -4,11 +4,11 @@
  * ============================================================================
  * MODULE: Linux E2E Matrix Shard Contract Tests
  * DESCRIPTION:
- * The Linux E2E job of .github/workflows/ci-linux.yml runs as a matrix of
+ * The Linux E2E job of {github.workflows}/ci-linux.yml runs as a matrix of
  * domain rows so that its harnesses no longer queue one after another. The
  * split must not lose a harness, run one twice, separate a harness from the
  * step that prepares it, or let the build, the verdict or the release go ahead
- * while a row is missing. tools/test/fixtures/linux-e2e-shards.json lists every
+ * while a row is missing. {tools.test}/fixtures/linux-e2e-shards.json lists every
  * step of the former single job once; this test pins the workflow to it and
  * mutation-tests each refusal on copies of the real workflow text.
  * ============================================================================
@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -26,13 +27,10 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX_BOX = '.github/workflows/ci-linux.yml';
+const LINUX_BOX = repoPath('{github.workflows}/ci-linux.yml');
 const JOB = 'e2e-linux';
 const WORKFLOW = readSpelled(path.join(ROOT, LINUX_BOX));
-const MANIFEST = JSON.parse(
-	fs.readFileSync(path.join(ROOT, '.github/linux-ci-coverage.json'), 'utf8')
-);
+const MANIFEST = JSON.parse(fs.readFileSync(repoAbs('github', 'linux-ci-coverage.json'), 'utf8'));
 const FIXTURE = LinuxE2E.fixture;
 const NOT_CANCELLED = '${{ !cancelled() }}';
 const ROW_CLAUSE = /matrix\.shard == '([^']*)'/g;
@@ -71,7 +69,7 @@ function recordBranches(run) {
 /**
  * Lists every way the workflow text breaks the shard contract.
  * @param {string} text ci-linux.yml.
- * @param {object} manifest .github/linux-ci-coverage.json.
+ * @param {object} manifest {github}/linux-ci-coverage.json.
  * @returns {string[]}
  */
 function problems(text, manifest = MANIFEST) {

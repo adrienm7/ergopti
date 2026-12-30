@@ -33,55 +33,25 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const assert = require('node:assert/strict');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'data',
-	'menu_manifest.json'
-);
+const MANIFEST = repoAbs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 const RESTORE = { id: 'scope_restore', i18n: 'common.restore_recommended' };
 const CLEAR = { id: 'scope_clear', i18n: 'common.clear_to_system' };
 const WORD_EXPANDER_CONTROLS = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'tests',
-			'corpus',
-			'menus',
-			'word_expander_controls.json'
-		),
+		repoAbs('ergoptia.shared', 'tests', 'corpus', 'menus', 'word_expander_controls.json'),
 		'utf8'
 	)
 ).rows;
 
 const WRAP_CONTROLS = JSON.parse(
 	fs.readFileSync(
-		path.join(
-			ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'common',
-			'tests',
-			'corpus',
-			'menus',
-			'wrap_symbol_controls.json'
-		),
+		repoAbs('ergoptia.shared', 'tests', 'corpus', 'menus', 'wrap_symbol_controls.json'),
 		'utf8'
 	)
 );

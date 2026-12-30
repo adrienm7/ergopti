@@ -28,7 +28,7 @@ const path = require('path');
 const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const PROFILES = appPath('common', 'ai', 'data', 'profiles.json');
 const ACTIONS = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');

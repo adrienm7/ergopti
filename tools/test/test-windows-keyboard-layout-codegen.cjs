@@ -4,12 +4,12 @@
  * ==============================================================================
  * MODULE: Windows Keyboard Layout Codegen Guard
  * DESCRIPTION:
- * Pins tools/codegen/layouts/codegen-windows-keyboard-layout.cjs, which writes the
+ * Pins {tools.codegen}/layouts/codegen-windows-keyboard-layout.cjs, which writes the
  * Ergopti Windows keyboard DLL sources and .klc from the registry .keylayout.
  *
  * ROOT CAUSES ENCODED:
  * 1. The Windows layout installer was a hand-built KbdEdit binary
- *    (packages/layout/layouts/catalog/platforms/windows/Ergopti_v*.exe) that nothing compared with the
+ *    ({layouts.windows_installers}/Ergopti_v*.exe) that nothing compared with the
  *    .keylayout macOS and Linux install, so the three systems could type
  *    different characters. The tracked sources must be what the generator
  *    writes from the registry layout today.
@@ -26,6 +26,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { generator } = require('../lib/layouts/generator.cjs');
 const assert = require('assert');
 const fs = require('fs');
@@ -38,19 +39,12 @@ const {
 const { buildModel, generate, encodeKlc } = generator('windows-keyboard-layout.cjs');
 const { GENERATORS } = require('../build/generators.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const KEYCODES = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/mac_keycodes.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'layouts/data/mac_keycodes.json'), 'utf8')
 );
 const SPEC = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
 const PHYSICAL_KEYS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/keycodes/physical_keys.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'layouts/data/keycodes/physical_keys.json'), 'utf8')
 );
 
 let failures = 0;
@@ -87,7 +81,10 @@ check('the generator registry declares exactly these outputs', () => {
 	const entry = GENERATORS.find(
 		(item) => item.script === 'codegen/layouts/codegen-windows-keyboard-layout.cjs'
 	);
-	assert.ok(entry, 'codegen-windows-keyboard-layout.cjs is not in tools/build/generators.cjs');
+	assert.ok(
+		entry,
+		repoPath('codegen-windows-keyboard-layout.cjs is not in {tools.build}/generators.cjs')
+	);
 	assert.deepStrictEqual([...entry.outputs].sort(), [...outputs()].sort());
 });
 

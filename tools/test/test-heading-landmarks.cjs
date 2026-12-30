@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Heading Order and Landmarks Contract
  * DESCRIPTION:
- * Proves without a browser that tools/test/lib/heading-landmarks.cjs catches
+ * Proves without a browser that {tools.test}/lib/heading-landmarks.cjs catches
  * each outline failure the Studio walk and the app windows' scan rely on: no
  * h1 or two, a skipped level or a first heading below h1, no main landmark
  * or two, an unnamed navigation, region, complementary, search or form

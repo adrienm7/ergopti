@@ -440,10 +440,7 @@ check(
 	const windowsHost = read(
 		path.join(
 			REPO_ROOT,
-			'apps',
-			'ergoptia',
-			'src',
-			'windows',
+			repoPaths.expand('{ergoptia.windows}'),
 			'layouts',
 			'ui',
 			'layout_manager',

@@ -13,18 +13,14 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const CLONE_SCRIPT = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
+const CLONE_SCRIPT = repoAbs(
+	'ergoptia.macos',
 	'apps',
 	'App Cloner.app',
 	'Contents',

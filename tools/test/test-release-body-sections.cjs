@@ -17,7 +17,7 @@
  * section started, so no viewer could reorder it.
  *
  * FEATURES & RATIONALE:
- * 1. Real CI body: the release-body step of .github/workflows/ci-release.yml is
+ * 1. Real CI body: the release-body step of {github.workflows}/ci-release.yml is
  *    interpreted (heredocs, echo lines inside the body group, the changelog
  *    sed) instead of being copied into a fixture, so a workflow edit that drops
  *    or garbles a section marker fails here. An unrecognised statement throws
@@ -41,6 +41,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const products = require('../lib/product/products.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -53,13 +54,12 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { byTag, runPage, textNodes } = require('./support/changelog-page-dom.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const CHANGELOG_UI = path.join(SHARED, 'ui', 'changelog');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // The release body is written by the shared publication action that
 // ci-release.yml and prerelease-fast.yml both run.
-const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
+const WORKFLOW = repoAbs('github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
 const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
@@ -124,7 +124,7 @@ function loadModules() {
 // ==========================================
 // ==========================================
 
-// Changelog shaped like tools/build/build_changelog.py output, including a
+// Changelog shaped like {tools.build}/build_changelog.py output, including a
 // commit body that mentions the structural tokens in prose.
 const CHANGELOG_MD = [
 	'## Changelog',
@@ -260,7 +260,8 @@ function buildCiBody(
 			continue;
 		}
 		if (
-			trimmed === 'node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null'
+			trimmed ===
+			repoPath('node {tools.ci}/release/windows-stable-signing.cjs --publication-admit >/dev/null')
 		) {
 			let notice = '';
 			if (signingFixture) {
@@ -370,10 +371,8 @@ function buildCiBody(
 			continue;
 		}
 		// The cask token comes from the real generator the step runs.
-		if (trimmed === 'cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"') {
-			env.cask = require(path.join(ROOT, 'tools', 'build', 'homebrew-cask.cjs')).tokenForChannel(
-				env.CHANNEL
-			);
+		if (trimmed === repoPath('cask="$(node {tools.build}/homebrew-cask.cjs --token "$CHANNEL")"')) {
+			env.cask = require(repoAbs('tools.build', 'homebrew-cask.cjs')).tokenForChannel(env.CHANNEL);
 			continue;
 		}
 		if (

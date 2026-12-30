@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,8 +24,7 @@ const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
-const FILE = 'apps/ergoptia/src/macos/tests/meta/zz_probe_roots.lua';
+const FILE = repoPath('{ergoptia.macos}/tests/meta/zz_probe_roots.lua');
 
 function run() {
 	const { map } = Plan.moveMap();
@@ -62,8 +62,12 @@ function run() {
 	// A non-capturing alternation is the same list: the Linux pinned-read
 	// ratchet's (?:modules|infra|lib|ui|adapters) lost every pin under core/.
 	const rx = "const LIT = '(?:modules|infra|ui|adapters)[\\\\\\\\/]';\n";
-	const rxRows = Plan.scanFile('tools/lint/zz_probe.cjs', rx, Plan.referenceContext(stepMap));
-	const rxOut = Apply.rewriteText(rx, rxRows, new Map(), 'tools/lint/zz_probe.cjs');
+	const rxRows = Plan.scanFile(
+		repoPath('{tools.lint}/zz_probe.cjs'),
+		rx,
+		Plan.referenceContext(stepMap)
+	);
+	const rxOut = Apply.rewriteText(rx, rxRows, new Map(), repoPath('{tools.lint}/zz_probe.cjs'));
 	assert.ok(rxOut.includes('(?:modules|infra|ui|adapters|core)'), rxOut);
 	// A single element is no list of siblings: it gains nothing.
 	const lone = 'local ROOTS = {\n\tDRIVER_ROOT .. "adapters",\n}\n';

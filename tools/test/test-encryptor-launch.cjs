@@ -12,16 +12,13 @@
 
 'use strict';
 
+const { REPO_ROOT: root, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 
-const root = path.resolve(__dirname, '../..');
-const launcher = path.join(
-	root,
-	'apps/ergoptia/src/macos/apps/Encryptor.app/Contents/MacOS/encryptor'
-);
+const launcher = repoAbs('ergoptia.macos', 'apps/Encryptor.app/Contents/MacOS/encryptor');
 const harness = String.raw`
 import builtins
 import contextlib

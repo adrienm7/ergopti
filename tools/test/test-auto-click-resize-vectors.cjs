@@ -42,10 +42,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 const CORPUS = appPath('common/tests/corpus/keep_awake/auto_click_match_vectors.json');
 
 // Factor -> [p, q] of the legacy fractional scales; the powers of two are p/1 and 1/q.

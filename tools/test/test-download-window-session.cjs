@@ -10,21 +10,15 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { createClassList } = require('./support/class-list.cjs');
 
-const source = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/download_window/script.js'),
-	'utf8'
-);
-const hostBridge = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/host_bridge.js'),
-	'utf8'
-);
+const source = fs.readFileSync(repoAbs('lab.ui', 'download_window/script.js'), 'utf8');
+const hostBridge = fs.readFileSync(repoAbs('lab.ui', 'host_bridge.js'), 'utf8');
 const elements = new Map();
 const messages = [];
 const context = vm.createContext({
@@ -113,7 +107,7 @@ const luaMessages = oldMessages
 	.map(({ action, session }) => `{ action = ${JSON.stringify(action)}, session = ${session} }`)
 	.join(',');
 const lua = spawnSync('lua', ['-'], {
-	cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
+	cwd: repoAbs('ergoptia.macos'),
 	encoding: 'utf8',
 	input: `
 package.path = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;' .. package.path

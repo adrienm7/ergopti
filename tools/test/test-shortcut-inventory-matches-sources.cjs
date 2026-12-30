@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shortcut Inventory Matches The Sources
  * DESCRIPTION:
- * `docs/audits/2026-10-27-shortcut-inventory.json` lists every shortcut config
+ * `{docs.audits}/2026-10-27-shortcut-inventory.json` lists every shortcut config
  * entry of the three drivers (PAR-41 step 1). Later steps of the one-shortcut
  * model consume it, so it must not rot: this gate re-derives each fact from the
  * code that owns it (the features manifest, the macOS hotkey registry, the slot prefix tables) and fails on any drift.
@@ -21,18 +21,20 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
+const DRIVERS = repoAbs('ergoptia', 'src');
 const SHARED = appPath('common');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
-const inventory = JSON.parse(read(ROOT, 'docs', 'audits', '2026-10-27-shortcut-inventory.json'));
+const inventory = JSON.parse(
+	read(ROOT, repoPath('{docs.audits}'), '2026-10-27-shortcut-inventory.json')
+);
 const PLATFORM = { windows: 'ahk', macos: 'hs', linux: 'linux' };
 
 // =======================================

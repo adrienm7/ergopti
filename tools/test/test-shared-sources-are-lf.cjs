@@ -10,7 +10,7 @@
  * nothing covered the other three.
  *
  * ROOT CAUSE ENCODED:
- * `tools/format_toml.py` wrote its output with Python's default newline
+ * `{tools}/format_toml.py` wrote its output with Python's default newline
  * handling, which on Windows translates every line feed to CRLF. It went
  * unnoticed because the pre-commit hook that calls it had been naming a moved
  * path — so the formatter had not successfully run on this machine in a long
@@ -33,11 +33,10 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 const EXTS = new Set(['.lua', '.toml', '.json']);
 const SKIP_DIR = new Set(['vendor', 'node_modules', 'build']);
@@ -49,7 +48,7 @@ const MIN_FILES = 800;
 const offenders = [];
 let checked = 0;
 
-const tracked = trackedUnder(['apps/ergoptia'])
+const tracked = trackedUnder([repoPath('{ergoptia}')])
 	.filter((rel) => EXTS.has(path.extname(rel)))
 	.filter((rel) => !rel.split('/').some((segment) => SKIP_DIR.has(segment)));
 

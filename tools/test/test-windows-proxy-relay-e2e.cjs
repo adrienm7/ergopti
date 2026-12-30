@@ -21,7 +21,7 @@
  *    Windows CI step passes, turns any such row into a failure.
  * 3. Real network is out of reach: a CONNECT only reaches the loopback registry
  *    and the stub refuses any dial outside loopback (see its header).
- * 4. The official ollama.exe runs the same way when tools/test/fetch-real-ollama.cjs
+ * 4. The official ollama.exe runs the same way when {tools.test}/fetch-real-ollama.cjs
  *    has fetched it: an optional mode (lib/windows-real-ollama.cjs) that --required
  *    does not demand.
  *
@@ -59,7 +59,7 @@ const RELAY_MANIFEST = path.join(VENDOR, 'ergopti-proxy-relay.json');
 const STUB_SOURCE = path.join(__dirname, 'fixtures', 'ollama-stub');
 const OWNER_SCRIPT = path.join(
 	ROOT,
-	'apps/ergoptia/src/windows/tests/live/managed_relay_owner.ahk'
+	repoPaths.expand('{ergoptia.windows}/tests/live/managed_relay_owner.ahk')
 );
 const DEFAULT_AHK = 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';
 const MODEL = 'stub-model:latest';
@@ -456,7 +456,7 @@ async function main() {
 	else {
 		if (!fs.existsSync(relayPath))
 			missing.push(
-				`${RELAY_NAME} is not bundled: run tools/build/build_windows_proxy_relay.ps1 -Publish`
+				`${RELAY_NAME} is not bundled: run ${repoPaths.expand('{tools.build}')}/build_windows_proxy_relay.ps1 -Publish`
 			);
 		if (!findGo())
 			missing.push(
@@ -487,7 +487,9 @@ async function main() {
 	const registry = await startFakeRegistry();
 	const profile = runtime.createProfile({ stubExecutable: stub });
 	console.log(
-		'# daemon: stub (tools/test/fixtures/ollama-stub), real launcher, helper, relay and SSPI'
+		repoPaths.expand(
+			'# daemon: stub ({tools.test}/fixtures/ollama-stub), real launcher, helper, relay and SSPI'
+		)
 	);
 	const context = { profile, registry, relayPath, relaySha256 };
 

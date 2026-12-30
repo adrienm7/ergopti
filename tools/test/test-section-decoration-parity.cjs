@@ -40,9 +40,9 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const MACOS_ROOT = path.join(REPO_ROOT, 'apps/ergoptia/src/macos');
+const MACOS_ROOT = repoPaths.abs('ergoptia.macos');
 const I18N_KERNEL = path.join(MACOS_ROOT, 'core/i18n/engine/i18n.lua');
-const SHARED_LABELS = path.join(REPO_ROOT, 'apps/ergoptia/src/common/menu/engine/labels.lua');
+const SHARED_LABELS = repoPaths.abs('ergoptia.shared', 'menu/engine/labels.lua');
 
 let total_pass = 0;
 let total_fail = 0;
@@ -90,10 +90,7 @@ console.log('\n=== Section-Title Decoration Parity & Single-Source ===');
 // 1. One format: common/menu/data/section_header.json, projected into the
 //    Lua data menu.labels reads and the AHK constants MenuSectionTitle reads.
 const FORMAT = JSON.parse(
-	fs.readFileSync(
-		path.join(REPO_ROOT, 'apps/ergoptia/src/common/menu/data/section_header.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/section_header.json'), 'utf8')
 ).format;
 const [PREFIX, SUFFIX] = FORMAT.split('{label}');
 function generated(label, file, pattern) {
@@ -105,39 +102,39 @@ function generated(label, file, pattern) {
 	console.log(`  ${ok ? PASS_SYMBOL : FAIL_SYMBOL}  ${label}`);
 	if (!ok)
 		console.log(
-			`       Violation: ${file} is stale; run tools/codegen/menu/codegen-menu-section-header.cjs`
+			`       Violation: ${file} is stale; run ${repoPaths.expand('{tools.codegen}')}/menu/codegen-menu-section-header.cjs`
 		);
 }
 generated(
 	'shared: menu/engine/_generated/section_header_data.lua carries the format of section_header.json',
-	'apps/ergoptia/src/common/menu/engine/_generated/section_header_data.lua',
+	repoPaths.expand('{ergoptia.shared}/menu/engine/_generated/section_header_data.lua'),
 	/prefix = "([^"]*)",\s*suffix = "([^"]*)"/
 );
 generated(
 	'AHK: _generated/menu_section_header.ahk carries the format of section_header.json',
-	'apps/ergoptia/src/windows/_generated/menu_section_header.ahk',
+	repoPaths.expand('{ergoptia.windows}/_generated/menu_section_header.ahk'),
 	/MENU_SECTION_HEADER_PREFIX := "([^"]*)"\s*global MENU_SECTION_HEADER_SUFFIX := "([^"]*)"/
 );
 check(
 	'shared: menu/labels.lua decorate_section frames with the generated format',
-	'apps/ergoptia/src/common/menu/engine/labels.lua',
+	repoPaths.expand('{ergoptia.shared}/menu/engine/labels.lua'),
 	/require\("menu\.engine\._generated\.section_header_data"\)[\s\S]*function M\.decorate_section\(text\)\s*return SectionHeader\.prefix \.\. text \.\. SectionHeader\.suffix/
 );
 check(
 	'macOS: infra/i18n.lua M.decorate_section delegates to shared Labels.decorate_section',
-	'apps/ergoptia/src/macos/core/i18n/engine/i18n.lua',
+	repoPaths.expand('{ergoptia.macos}/core/i18n/engine/i18n.lua'),
 	/function M\.decorate_section\(text\)[\s\S]*return Labels\.decorate_section\(text\)/
 );
 check(
 	'Linux: infra/i18n.lua M.decorate_section delegates to shared Labels.decorate_section',
-	'apps/ergoptia/src/linux/core/i18n/engine/i18n.lua',
+	repoPaths.expand('{ergoptia.linux}/core/i18n/engine/i18n.lua'),
 	/function M\.decorate_section\(text\)[\s\S]*return Labels\.decorate_section\(text\)/
 );
 
 // 2. AHK kernel reads the same generated format.
 check(
 	'AHK: menu/engine/helpers.ahk MenuSectionTitle frames with the generated format',
-	'apps/ergoptia/src/windows/menu/engine/helpers.ahk',
+	repoPaths.expand('{ergoptia.windows}/menu/engine/helpers.ahk'),
 	/MenuSectionTitle\(Text\)\s*\{\s*return MENU_SECTION_HEADER_PREFIX \. Text \. MENU_SECTION_HEADER_SUFFIX/
 );
 
@@ -147,7 +144,7 @@ check(
 //    frame, and they read it from the generated format. Test files are exempt:
 //    they stub the kernel.
 const DRIVER_ROOTS = ['macos', 'linux', 'windows', 'common', 'common'].map((d) =>
-	path.join(REPO_ROOT, 'apps/ergoptia/src', d)
+	repoPaths.abs('ergoptia', 'src', d)
 );
 function collectSources(dir, acc) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -196,10 +193,7 @@ if (handFramed.length === 0) {
 //    writes it).
 const LOCALE_DIR = repoPaths.abs('i18n', 'data/locales');
 const MANIFEST = JSON.parse(
-	fs.readFileSync(
-		path.join(REPO_ROOT, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'menu/data/menu_manifest.json'), 'utf8')
 );
 // Every section_header row of the manifest, status rows included.
 const headerKeys = new Set();

@@ -29,11 +29,11 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 
 const errors = [];
@@ -103,7 +103,7 @@ const ALLOWED = new Set([
 	// The canonical character itself, as the shared engine's exported constant and
 	// as the onboarding page's option list — those ARE the declaration's twins and
 	// are locked to it by the value check below rather than by absence.
-	'apps/ergoptia/src/common/hotstrings/engine/matcher/init.lua'
+	repoPath('{ergoptia.shared}/hotstrings/engine/matcher/init.lua')
 ]);
 
 let scanned = 0;

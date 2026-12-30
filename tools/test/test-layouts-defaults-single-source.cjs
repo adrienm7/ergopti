@@ -22,6 +22,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -32,7 +33,6 @@ const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const DEFAULTS_PATH = appPath('common', 'layouts', 'data', 'defaults.json');
 const UPDATER_DEFAULTS_PATH = appPath('common', 'updater', 'data', 'defaults.json');
 
@@ -464,7 +464,7 @@ check("every copy of the registry user agent is the shared client's", () => {
 // the same path and refuse to build without the files the emulation reads.
 check('the compiled Windows driver ships the registry folder the Ergopti emulation reads', () => {
 	const manifest = JSON.parse(
-		fs.readFileSync(path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json'), 'utf8')
+		fs.readFileSync(repoAbs('tools.build', 'windows_bundle_manifest.json'), 'utf8')
 	);
 	const trees = manifest.include.map((entry) => [entry.source, entry.dest]);
 	assert.ok(trees.length >= 5, `found only ${trees.length} bundle include entries`);
@@ -500,7 +500,7 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 // (modules/keymap/layout_registry.lua: <shared>/../../../<folder>), so the
 // build must copy it there and refuse to build without its index.
 check('the packaged macOS app ships the registry folder the layout manager reads', () => {
-	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'));
+	const script = readSpelled(repoAbs('tools.build', 'build_macos_app.sh'));
 	const fn = /^bundle_layout_registry\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no bundle_layout_registry()');
 	const assemble = /^assemble_app\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);

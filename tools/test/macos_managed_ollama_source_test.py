@@ -13,9 +13,9 @@ import unittest
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated path projection)
 
-REPOSITORY = Path(__file__).resolve().parents[2]
+REPOSITORY = repo_root()
 UPSTREAM = None
 # These vectors were frozen from the reviewed upstream commit, before applying
 # any product hook. They must not be regenerated from patched candidate files.
@@ -39,7 +39,7 @@ RETIRED_SEAMS = (
     "http.DefaultClient.Do(req)",
 )
 SPEC = importlib.util.spec_from_file_location(
-    "producer", REPOSITORY / "tools/build/build-macos-managed-ollama.py"
+    "producer", REPOSITORY / rel("tools.build", "build-macos-managed-ollama.py")
 )
 PRODUCER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PRODUCER)
@@ -141,7 +141,7 @@ class Hooks(unittest.TestCase):
         self.assertEqual(declared["serve_environment"].get("OLLAMA_NO_CLOUD"), "1")
 
     def test_producer_names_no_retired_upstream_seam(self):
-        producer = (REPOSITORY / "tools/build/build-macos-managed-ollama.py").read_text()
+        producer = (REPOSITORY / rel("tools.build", "build-macos-managed-ollama.py")).read_text()
         contract = PRODUCER.runtime_contract(REPOSITORY)
         for seam in RETIRED_SEAMS:
             self.assertNotIn(seam, producer)
@@ -187,7 +187,7 @@ class Hooks(unittest.TestCase):
                 path.read_bytes(),
                 (
                     REPOSITORY
-                    / "apps/ergoptia/src/common/core/network/native/go/native_http"
+                    / rel("ergoptia.shared", "core/network/native/go/native_http")
                     / path.name
                 ).read_bytes(),
             )

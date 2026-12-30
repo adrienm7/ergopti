@@ -30,6 +30,7 @@
 
 'use strict';
 
+const pathsManifest = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
@@ -48,8 +49,8 @@ const {
 } = require('./generated-linux-native-artifacts.cjs');
 const { PACKAGE_TREES } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD_DIR = path.join(ROOT, 'tools', 'build');
+const ROOT = pathsManifest.REPO_ROOT;
+const BUILD_DIR = pathsManifest.abs('tools.build');
 
 // Floors: five build scripts today, naming dozens of source paths between them.
 const MIN_SCRIPTS = 4;
@@ -142,7 +143,6 @@ assert.deepEqual(
 // linux/xkb_installation/, the system installer and the version folders below
 // linux/xkb_system/. A path under one of them must exist at its source folder,
 // named by the paths manifest.
-const pathsManifest = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const FROM_LAYOUT_FOLDERS = [
 	['linux/xkb_generation/', pathsManifest.abs('ergopti.linux.xkb_generation')],
@@ -172,8 +172,10 @@ const errors = [];
 // No copied reference to the same absent pathname can borrow this admission.
 const MANAGED_BUILDER = 'build_macos_app.sh';
 const MANAGED_OUTPUT = 'common/ai/data/managed_ollama_release.json';
-const MANAGED_OWNER = 'tools/build/stage-macos-managed-ollama-inputs.py';
-const CATALOGUE_OWNER = 'tools/build/stage-macos-managed-ollama-catalogue.py';
+const MANAGED_OWNER = pathsManifest.expand('{tools.build}/stage-macos-managed-ollama-inputs.py');
+const CATALOGUE_OWNER = pathsManifest.expand(
+	'{tools.build}/stage-macos-managed-ollama-catalogue.py'
+);
 function managedCatalogueOutputLine(source) {
 	const lines = source.split(/\r?\n/);
 	const command = 'python3 "$REPO_ROOT/' + MANAGED_OWNER + '" \\';
@@ -207,7 +209,7 @@ for (const owner of [MANAGED_OWNER, CATALOGUE_OWNER]) {
 	);
 }
 for (const [before, after] of [
-	[MANAGED_OWNER, 'tools/build/foreign-catalogue-owner.py'],
+	[MANAGED_OWNER, pathsManifest.expand('{tools.build}/foreign-catalogue-owner.py')],
 	['--inputs "$ERGOPTI_MANAGED_OLLAMA_INPUTS"', '--inputs "$FOREIGN_INPUTS"'],
 	['--source "${ERGOPTI_OLLAMA_SOURCE:', '--source "${FOREIGN_SOURCE:'],
 	[
@@ -224,7 +226,7 @@ for (const [before, after] of [
 assert.throws(() => managedCatalogueOutputLine(managedBuilderSource + '\n' + managedBuilderSource));
 const copiedCatalogue =
 	managedBuilderSource +
-	'\ncp "$REPO_ROOT/apps/ergoptia/src/' +
+	pathsManifest.expand('\ncp "$REPO_ROOT/{ergoptia}/src/') +
 	MANAGED_OUTPUT +
 	'" "$destination"\n';
 assert.equal(
@@ -303,8 +305,8 @@ for (const [file, before, after] of [
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
 }
 for (const input of [
-	'apps/ergoptia/src/linux/updater/native/archive_publication.c',
-	'apps/ergoptia/src/linux/updater/native/archive_publication.h'
+	pathsManifest.expand('{ergoptia.linux}/updater/native/archive_publication.c'),
+	pathsManifest.expand('{ergoptia.linux}/updater/native/archive_publication.h')
 ]) {
 	const sources = { ...generated.sources, [input]: null };
 	assert.throws(() => classifyGeneratedNativeArtifacts(sources), /source recipe refused/);
@@ -335,7 +337,7 @@ const requiredNative = /REQUIRED_FILES=\(([\s\S]*?)\n\)/.exec(generated.sources[
 assert.ok(requiredNative, 'mandatory native output must be inside the bundle requirement array');
 
 if (!fs.existsSync(BUILD_DIR)) {
-	console.error('\x1b[31m[ERROR] tools/build does not exist.\x1b[0m');
+	console.error(pathsManifest.expand('\x1b[31m[ERROR] {tools.build} does not exist.\x1b[0m'));
 	process.exit(1);
 }
 
@@ -423,7 +425,7 @@ for (const name of scripts) {
 				: (fromLayout ?? appPath(rel));
 			if (!fs.existsSync(full)) {
 				errors.push(
-					`tools/build/${name}:${i + 1}: copies "${rel}", which does not exist at ` +
+					`${pathsManifest.expand('{tools.build}')}/${name}:${i + 1}: copies "${rel}", which does not exist at ` +
 						`${path.relative(ROOT, full).split(path.sep).join('/')}. Most of these copies are written "|| true", so the package ` +
 						'ships without it and no suite notices — every test here runs against the source ' +
 						'tree, not a build.'

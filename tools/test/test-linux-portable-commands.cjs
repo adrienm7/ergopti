@@ -20,7 +20,7 @@
  * that is neither in every minimal image, installed by the CI image preparation,
  * nor declared as a runtime dependency.
  *
- * WHAT IS INVENTORIED (apps/ergoptia/src/linux, tracked files only):
+ * WHAT IS INVENTORIED ({ergoptia.linux}, tracked files only):
  *   - Lua: io.popen and os.execute (also through pcall and a local alias), the
  *     ShellRunner helpers (run, exec, exec_line, exec_checked, with_stdin,
  *     exec_stdin, with_exact_stdin, exec_exact_stdin take a shell string;
@@ -90,8 +90,8 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LINUX_DIR = 'apps/ergoptia/src/linux';
+const ROOT = repoPaths.REPO_ROOT;
+const LINUX_DIR = repoPaths.expand('{ergoptia.linux}');
 
 // Placeholder for a part of a command that is not a literal.
 const DYN = '\u0001';
@@ -181,13 +181,13 @@ const WRAPPERS = new Map([
 
 const SHELLS = new Set(['sh', 'bash', 'dash', 'zsh']);
 
-const MATRIX_JSON = '.github/linux-install-matrix.json';
-const DISTRO_PREP = 'tools/test/prepare-linux-distro-unit.sh';
-const CI_LINUX = '.github/workflows/ci-linux.yml';
+const MATRIX_JSON = repoPaths.expand('{github}/linux-install-matrix.json');
+const DISTRO_PREP = repoPaths.expand('{tools.test}/prepare-linux-distro-unit.sh');
+const CI_LINUX = repoPaths.expand('{github.workflows}/ci-linux.yml');
 const INSTALLER = `${LINUX_DIR}/install.sh`;
-const DEB_RECIPE = 'tools/build/build-linux-deb.sh';
-const RPM_RECIPE = 'tools/build/build-linux-rpm.sh';
-const DISTRO_RUNNER = 'tools/test/run-linux-distro-unit.sh';
+const DEB_RECIPE = repoPaths.expand('{tools.build}/build-linux-deb.sh');
+const RPM_RECIPE = repoPaths.expand('{tools.build}/build-linux-rpm.sh');
+const DISTRO_RUNNER = repoPaths.expand('{tools.test}/run-linux-distro-unit.sh');
 
 // Where a program may be launched. "driver" is a user's machine (the driver, the
 // installer and the launcher), "test" the distribution containers that run the

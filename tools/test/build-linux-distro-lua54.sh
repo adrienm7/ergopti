@@ -2,6 +2,8 @@
 # tools/test/build-linux-distro-lua54.sh
 # Build the real stock interpreter and native luv needed by dual-ABI tests.
 set -euo pipefail
+# shellcheck source=/dev/null
+. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"
 source_root="${1:?source checkout required}"
 destination="${2:?fresh native dependency directory required}"
 luv_source="${3:?verified luv checkout required}"
@@ -11,7 +13,7 @@ if [ -e "$stock_interpreter" ] || [ -L "$stock_interpreter" ]; then
     printf '%s\n' 'Stock Lua interpreter destination already exists.' >&2
     exit 1
 fi
-pin_reader="$source_root/tools/build/read-native-source-pin.py"
+pin_reader="$source_root/${P_TOOLS_BUILD}/read-native-source-pin.py"
 version="$(python3 "$pin_reader" lua54 version)"
 url="$(python3 "$pin_reader" lua54 url)"
 mirror_url="$(python3 "$pin_reader" lua54 mirror_url)"

@@ -161,7 +161,7 @@ function unescape(text) {
 /**
  * The problems of the drawings in one rendered container: an SVG whose marks
  * carry hover titles must name a disclosure, beside it, that lists the same
- * words (data-keyboard-equivalent, as tools/test/lib/keyboard-operability.cjs
+ * words (data-keyboard-equivalent, as {tools.test}/lib/keyboard-operability.cjs
  * reads it).
  * @returns {{drawings: number, problems: string[]}}
  */

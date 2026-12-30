@@ -3,6 +3,7 @@
 /** Replay native Windows duration and child failures through the actual wrapper. */
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -70,8 +71,8 @@ assert.ifError(passed.error);
 assert.equal(passed.calls.length, 1);
 const invocation = passed.calls[0];
 assert.equal(invocation.command, 'C:\\Program Files\\Python313\\python.exe');
-assert.deepEqual(invocation.args, ['tools/test/test_compact_data_sql.py']);
-assert.equal(invocation.options.cwd, path.resolve(__dirname, '..', '..'));
+assert.deepEqual(invocation.args, [repoPath('{tools.test}/test_compact_data_sql.py')]);
+assert.equal(invocation.options.cwd, require('#paths').REPO_ROOT);
 assert.equal(invocation.options.encoding, 'utf8');
 assert.equal(invocation.options.env.PYTHONUTF8, '1');
 assert.equal(invocation.options.env.PYTHONIOENCODING, 'utf-8');

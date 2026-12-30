@@ -15,12 +15,13 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const UI = repoAbs('lab.ui');
 const NBSP = /[\u00A0\u202F]/g;
 
 /** Loads page files in a fresh sandbox seeded with `locale`. */

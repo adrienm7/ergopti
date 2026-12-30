@@ -7,8 +7,8 @@
  * Judges a recorded Tab walk of a page (WCAG 2.1.2 no keyboard trap, 2.4.3
  * focus order, 2.4.7 focus visible): the stops a forward walk met until the
  * focus left the page, and the stops a backward walk met from the end. Pure,
- * so tools/test/test-keyboard-walk.cjs proves without a browser that each
- * failure is caught; tools/test/browser/studio-keyboard.playwright.cjs feeds
+ * so {tools.test}/test-keyboard-walk.cjs proves without a browser that each
+ * failure is caught; {tools.test}/browser/studio-keyboard.playwright.cjs feeds
  * it the walks of the Studio pages.
  * ==============================================================================
  */

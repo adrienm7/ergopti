@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard-Layout Registry Gate
  * DESCRIPTION:
- * Guards the layout registry folder (packages/layout/layouts/catalog/common): one
+ * Guards the layout registry folder ({layouts.registry}): one
  * <id>/<id>.keylayout per layout, its meta.toml, and the committed index.json
  * that the drivers download to discover layouts and verify what they fetch.
  *
@@ -43,13 +43,9 @@ const {
 	validateExtensionManifest
 } = require('../build/build-layouts-index.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const BUNDLES_DIR = repoPaths.abs('layouts.macos_bundles');
 const LAYOUT_DEFAULTS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'layouts', 'data', 'defaults.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'defaults.json'), 'utf8')
 );
 
 let failures = 0;
@@ -70,7 +66,7 @@ function sha256(buffer) {
 	return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-// The `conflicts` member is computed by tools/build/tag-hotstring-conflicts.cjs
+// The `conflicts` member is computed by {tools.build}/tag-hotstring-conflicts.cjs
 // (whose --check gate owns it) and always written last: the historical pins
 // below compare the rules and flags the relocation captured, without it.
 const CONFLICTS_MEMBER = /, conflicts = \[[^\]\n]*\] \}$/gm;
@@ -286,13 +282,13 @@ check('a .keylayout-only change selects the registry and XKB conversion gates', 
 	const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 	assert.ok(GATE_COMMANDS['xkb-python'], 'the XKB Python gate has no command');
 	for (const entry of entries) {
-		const gates = selectGates([`packages/layout/layouts/catalog/common/${entry.file}`]);
+		const gates = selectGates([`${repoPaths.expand('{layouts.registry}')}/${entry.file}`]);
 		assert.ok(gates.has('js'), `editing ${entry.file} would not run the registry checksum gate`);
 		assert.ok(gates.has('xkb-python'), `editing ${entry.file} would not re-run its XKB conversion`);
 	}
 	for (const file of [
-		'packages/layout/generator/src/linux/xkb_generation/keylayout_to_xkb.py',
-		'apps/ergoptia/src/common/layouts/data/mac_keycodes.json'
+		repoPaths.expand('{ergopti.linux.xkb_generation}/keylayout_to_xkb.py'),
+		repoPaths.expand('{ergoptia.shared}/layouts/data/mac_keycodes.json')
 	]) {
 		assert.ok(selectGates([file]).has('xkb-python'), `${file} does not select the XKB Python gate`);
 	}
@@ -434,7 +430,7 @@ check('layout extensions inventory existing-format files and reject incomplete p
 
 check('the builder refuses the manifests the extension scanners refuse (shared vectors)', () => {
 	const { parse: parseToml } = require('smol-toml');
-	const corpus = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'tests', 'corpus', 'layouts');
+	const corpus = repoPaths.abs('ergoptia.shared', 'tests', 'corpus', 'layouts');
 	const read = (name) => JSON.parse(fs.readFileSync(path.join(corpus, name), 'utf8'));
 	const bindings = read('extension_binding_vectors.json').cases;
 	assert.ok(bindings.length >= 8, 'the binding vectors lost their coverage');
@@ -483,7 +479,7 @@ check(
 	'distance reduction belongs only to Ergopti with its historical rules, metadata and preference ids',
 	() => {
 		const { parse } = require('smol-toml');
-		const shared = path.join(ROOT, 'apps/ergoptia/src/common');
+		const shared = repoPaths.abs('ergoptia.shared');
 		const reference = JSON.parse(
 			fs.readFileSync(
 				path.join(shared, 'tests/corpus/hotstrings/distance_reduction_entries.json'),
@@ -560,7 +556,7 @@ check(
 
 check('Ergopti owns suffixes with exact historical data and no magic-key replacement', () => {
 	const { parse } = require('smol-toml');
-	const shared = path.join(ROOT, 'apps/ergoptia/src/common');
+	const shared = repoPaths.abs('ergoptia.shared');
 	const extension = parse(
 		fs.readFileSync(path.join(REGISTRY_DIR, 'ergopti/manifest.toml'), 'utf8')
 	).extension;

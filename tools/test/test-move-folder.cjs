@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Folder Mover Test
  * DESCRIPTION:
- * tools/maintainer/move-folder.cjs must record every old path in `former`,
+ * {tools.maintainer}/move-folder.cjs must record every old path in `former`,
  * keep templated anchors under their moved root, let a remote contract move
  * (build-remote-mirrors.cjs keeps its frozen copy), refuse a literal anchor
  * stranded inside a moved root, rewrite paths only at path boundaries,
@@ -121,7 +121,7 @@ const tracked = new Set([
 	'old/data',
 	'old/data/a.json',
 	'tools',
-	'tools/t.cjs'
+	repoPaths.expand('{tools}/t.cjs')
 ]);
 const exists = (p) => tracked.has(p);
 assert.equal(
@@ -135,7 +135,13 @@ assert.equal(
 	"import d from '../../../../old/data/a.json';" // move-folder: history
 );
 assert.equal(
-	fixRelative("require('../web/routes/x/p.js')", 'tools/t.cjs', 'tools/t.cjs', moves, exists),
+	fixRelative(
+		"require('../web/routes/x/p.js')",
+		repoPaths.expand('{tools}/t.cjs'),
+		repoPaths.expand('{tools}/t.cjs'),
+		moves,
+		exists
+	),
 	"require('../web/site/routes/x/p.js')"
 );
 assert.equal(

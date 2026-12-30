@@ -29,6 +29,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 
@@ -39,7 +40,6 @@ const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = appPath('common');
 const UI = path.join(SHARED, 'ui');
 const VENDOR = path.join(UI, 'vendor');
@@ -347,12 +347,12 @@ io.write(Json.encode(scripts))
 const BUILDERS = [
 	{
 		driver: 'macOS',
-		rel: 'apps/ergoptia/src/macos/core/ui/ui/builder.lua',
+		rel: repoPath('{ergoptia.macos}/core/ui/ui/builder.lua'),
 		seed: /window\._i18n_locale="%s";%s<\/script>'[\s\S]{0,120}strings_seed\(/
 	},
 	{
 		driver: 'Linux',
-		rel: 'apps/ergoptia/src/linux/core/ui/ui/webkit_host.lua',
+		rel: repoPath('{ergoptia.linux}/core/ui/ui/webkit_host.lua'),
 		delivers: linuxBootDeliversCatalogue
 	}
 ];
@@ -367,12 +367,12 @@ for (const builder of BUILDERS) {
 	if (source && !source.includes('core.ui.engine.webview.i18n_seed'))
 		fail(`${builder.driver}: ${builder.rel} must build its seed through webview/i18n_seed.lua`);
 }
-const linuxShow = read('apps/ergoptia/src/linux/core/ui/ui/webview_manager.lua');
+const linuxShow = read(repoPath('{ergoptia.linux}/core/ui/ui/webview_manager.lua'));
 if (linuxShow && !/build_app_html\([^)]*catalogue\)/.test(linuxShow))
 	fail('Linux: webview_manager.show() no longer hands build_app_html the locale catalogue');
 
 // The macOS app payload ships what a page needs to be translated
-const payload = require(path.join(ROOT, 'tools', 'build', 'macos-bundle-payload.cjs'));
+const payload = require(repoAbs('tools.build', 'macos-bundle-payload.cjs'));
 const manifest = payload.loadManifest(ROOT);
 const shipped = new Set(
 	payload.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest)).files.map((f) => f.target)

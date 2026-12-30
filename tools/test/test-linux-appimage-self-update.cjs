@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -24,9 +25,8 @@ const path = require('node:path');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const SHARED = repoAbs('ergoptia.shared');
+const LINUX = repoAbs('ergoptia.linux');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
 const failures = [];
@@ -54,7 +54,7 @@ check('the AppImage asset name is declared once, in the shared updater defaults'
 
 // The Linux build and the release publication run in shared actions
 // (c05264e217): the Linux lane calls build-linux, the release publish-release.
-const action = (name) => read(ROOT, '.github', 'actions', name, 'action.yml');
+const action = (name) => read(ROOT, repoPath('{github}'), 'actions', name, 'action.yml');
 
 check('the AppImage packager produces exactly the declared name', () => {
 	const ci = action('build-linux');

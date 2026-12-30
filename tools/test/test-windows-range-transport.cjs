@@ -2,6 +2,7 @@
 
 /** Verify the production range mount and script inside a hidden native WebView. */
 'use strict';
+const { abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -21,9 +22,9 @@ assert.ok(ahk, 'native WebView range transport requires AutoHotkey v2');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-webview-range-'));
 const errors = [];
 try {
-	const fixture = path.resolve(
-		__dirname,
-		'../../apps/ergoptia/src/windows/tests/fixtures/core/webview_range_transport_fixture.ahk'
+	const fixture = repoAbs(
+		'ergoptia.windows',
+		'tests/fixtures/core/webview_range_transport_fixture.ahk'
 	);
 	const result = spawnSync(ahk, ['/ErrorStdOut', fixture, path.join(root, 'native')], {
 		windowsHide: true,

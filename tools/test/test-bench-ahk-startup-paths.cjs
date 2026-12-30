@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Startup Benchmark Fixture Paths Tests
  * DESCRIPTION:
- * tools/dev/ahk/bench-ahk-startup.cjs boots the driver with LOCALAPPDATA set to a
+ * {tools}/dev/ahk/bench-ahk-startup.cjs boots the driver with LOCALAPPDATA set to a
  * private fixture. It wrote paths.toml at the fixture root and read the logs
  * from <fixture>\ergopti_plus\logs, the layout before the one-folder rename:
  * the driver then ignored the copied configuration and the benchmark failed on

@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const UI = path.resolve(__dirname, '..', '..', repoPaths.rel('lab.ui'));
+const UI = path.resolve(repoPaths.REPO_ROOT, repoPaths.rel('lab.ui'));
 const LOCALES = path.join(UI, '..', 'core', 'i18n', 'data', 'locales');
 const read = (...parts) => fs.readFileSync(path.join(UI, ...parts), 'utf8');
 

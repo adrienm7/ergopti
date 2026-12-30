@@ -7,8 +7,8 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const repoPaths = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const PROBE = 'tools/test/fixtures/linux-nix-installed-runtime.lua';
-const GIT_INVENTORY = 'tools/test/run-linux-nix-git-inventory.py';
+const PROBE = repoPaths.expand('{tools.test}/fixtures/linux-nix-installed-runtime.lua');
+const GIT_INVENTORY = repoPaths.expand('{tools.test}/run-linux-nix-git-inventory.py');
 // The nixpkgs the package is built against. Asking the GitHub API where the
 // nixos-unstable branch stood refused 17 runs in five weeks, retries included: the
 // hosted runners share its anonymous quota. A published channel release never
@@ -91,7 +91,7 @@ function nativeExecutableHash(filename) {
 		fs.closeSync(descriptor);
 	}
 }
-const NODE_OWNER = 'tools/test/run-linux-managed-http-native.cjs';
+const NODE_OWNER = repoPaths.expand('{tools.test}/run-linux-managed-http-native.cjs');
 const capturedNodeOwner = sha(bytes(path.join(ROOT, NODE_OWNER)));
 const {
 	ownPhase,
@@ -496,10 +496,10 @@ async function run({
 		const snapshot = path.join(work, 'execution-source');
 		fs.mkdirSync(snapshot, { mode: 0o700 });
 		const inputs = [
-			'tools/test/run-linux-managed-http-phase.py',
-			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/host/git_bash.py',
-			'tools/__init__.py',
+			repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py'),
+			repoPaths.expand('{tools.build}/stage-linux-network-runtime.py'),
+			repoPaths.expand('{tools.lib}/host/git_bash.py'),
+			repoPaths.expand('{tools}/__init__.py'),
 			PROBE,
 			GIT_INVENTORY,
 			// The Python programs name their folders through the generated reader.
@@ -550,8 +550,14 @@ async function run({
 				cwd: work,
 				work,
 				label: String(++serial).padStart(2, '0'),
-				worker: path.join(snapshot, 'tools/test/run-linux-managed-http-phase.py'),
-				owner: path.join(snapshot, 'tools/build/stage-linux-network-runtime.py'),
+				worker: path.join(
+					snapshot,
+					repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py')
+				),
+				owner: path.join(
+					snapshot,
+					repoPaths.expand('{tools.build}/stage-linux-network-runtime.py')
+				),
 				ownerSha: identities.owner,
 				kind: 'command',
 				budgetMs,
@@ -564,10 +570,12 @@ async function run({
 			phaseObservation.boundary = 'native_identity_fence';
 			if (
 				nativeExecutableHash(nix) !== identities.nix ||
-				sha(bytes(path.join(root, 'tools/test/run-linux-managed-http-phase.py'))) !==
-					identities.worker ||
-				sha(bytes(path.join(root, 'tools/build/stage-linux-network-runtime.py'))) !==
-					identities.owner
+				sha(
+					bytes(path.join(root, repoPaths.expand('{tools.test}/run-linux-managed-http-phase.py')))
+				) !== identities.worker ||
+				sha(
+					bytes(path.join(root, repoPaths.expand('{tools.build}/stage-linux-network-runtime.py')))
+				) !== identities.owner
 			)
 				refuse();
 			phaseObservation.boundary = 'accepted';
@@ -614,7 +622,7 @@ async function run({
 				...JSON.parse(bytes(path.join(root, NIXPKGS_PIN)).toString('utf8'))
 			}
 		});
-		const flake = `git+file://${root}?dir=tools/build/nix&rev=${head}&shallow=1`;
+		const flake = `git+file://${root}?dir=${repoPaths.expand('{tools.build}')}/nix&rev=${head}&shallow=1`;
 		const override = [
 			'--override-input',
 			'nixpkgs',

@@ -8,12 +8,13 @@
  * an Ubuntu release that setup-python serves 3.8 for.
  */
 'use strict';
+const { expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const pipeline = require('./ci-pipeline.cjs');
 
-const REL = '.github/workflows/linux-layout.yml';
+const REL = repoPath('{github.workflows}/linux-layout.yml');
 // actions/python-versions versions-manifest.json, read on 2026-11-14: the
 // releases holding the last 3.8 build (3.8.18) for linux x64.
 const RELEASES_WITH_PYTHON_38 = new Set(['20.04', '22.04', '24.04']);

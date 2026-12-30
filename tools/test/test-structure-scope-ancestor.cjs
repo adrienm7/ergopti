@@ -16,15 +16,15 @@
 
 'use strict';
 
+const { REPO_ROOT: REPO, expand: repoPath } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 
-const REPO = path.resolve(__dirname, '..', '..');
 const GROUPS = [
-	'apps/ergoptia/src/linux/tests/support/module_groups.lua',
-	'apps/ergoptia/src/macos/tests/support/module_groups.lua'
+	repoPath('{ergoptia.linux}/tests/support/module_groups.lua'),
+	repoPath('{ergoptia.macos}/tests/support/module_groups.lua')
 ];
 
 /** The repository map with only `id`'s moves applied, as the runner builds it. */

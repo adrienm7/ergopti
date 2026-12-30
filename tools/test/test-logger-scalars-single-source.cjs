@@ -48,7 +48,7 @@
  * spelt `save_failure` on one driver and `save_failed` on another is two
  * diagnoses of one event, and a log reader filtering for one never sees the
  * other. Prose and runtime-built values cannot be enum members; their count per
- * file is held to tools/lint/baselines/log-vocabulary-free-form-baseline.json, which may
+ * file is held to {tools.lint}/baselines/log-vocabulary-free-form-baseline.json, which may
  * only go down (`--shrink` writes a lower count back).
  *
  * NOTE — duplication is still duplication:
@@ -63,14 +63,12 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 const toml = require('smol-toml');
 const LogVocabulary = require('../lib/drivers/log-vocabulary-scan.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const { appPath } = require('../lib/paths.cjs');
-
-const ROOT = path.resolve(__dirname, '..', '..');
 
 const registry = toml.parse(
 	fs.readFileSync(appPath('common/core/timing/data/constants.toml'), 'utf8')
@@ -607,9 +605,9 @@ mustNotDeclare(
 
 // ── Closed log vocabulary: reasons, phases, tags, evidence fields ───────────
 
-const FREE_FORM_BASELINE = path.join(
-	ROOT,
-	'tools/lint/baselines/log-vocabulary-free-form-baseline.json'
+const FREE_FORM_BASELINE = repoAbs(
+	'tools.lint',
+	'baselines/log-vocabulary-free-form-baseline.json'
 );
 const FREE_FORM_KINDS = ['reason', 'phase'];
 
@@ -758,7 +756,7 @@ function vocabularyViolations(hits, enums, baseline) {
 		errors.push(`${g} — use a closed-enum value and put the detail in the message`);
 	for (const st of stale)
 		errors.push(
-			`${st} — lower it with node tools/test/test-logger-scalars-single-source.cjs --shrink`
+			`${st} — lower it with node ${repoPath('{tools.test}')}/test-logger-scalars-single-source.cjs --shrink`
 		);
 	vocabularyCount = hits.length;
 }
@@ -766,7 +764,9 @@ function vocabularyViolations(hits, enums, baseline) {
 if (errors.length > 0) {
 	console.error('\x1b[31m[ERROR] logger scalars have drifted from the shared registry:\x1b[0m');
 	for (const e of errors) console.error('    - ' + e);
-	console.error('    Registry: apps/ergoptia/src/common/core/timing/data/constants.toml [logger]');
+	console.error(
+		repoPath('    Registry: {ergoptia.shared}/core/timing/data/constants.toml [logger]')
+	);
 	process.exit(1);
 }
 

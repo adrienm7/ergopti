@@ -16,7 +16,7 @@ const vm = require('node:vm');
 const subjectPath = path.join(__dirname, 'test-ahk-runners-are-invoked.cjs');
 const source = fs.readFileSync(subjectPath, 'utf8');
 const root = path.resolve(path.dirname(subjectPath), '../..');
-const prefix = 'apps/ergoptia/src/windows/tests/';
+const prefix = repoPaths.expand('{ergoptia.windows}/tests/');
 
 function run(runners, files, { tracked = Object.keys(files), streaming = false } = {}) {
 	const trace = [];
@@ -96,14 +96,17 @@ assert.equal(
 	1,
 	'self reference must not cover a runner'
 );
-assert.equal(run([alpha], { 'docs/audits/report.md': 'run_alpha.ahk' }).code, 0);
 assert.equal(
-	run([alpha], { 'docs/report.md': 'RUN_ALPHA.ahk' }).code,
+	run([alpha], { [repoPaths.expand('{docs.audits}/report.md')]: 'run_alpha.ahk' }).code,
+	0
+);
+assert.equal(
+	run([alpha], { [repoPaths.expand('{docs}/report.md')]: 'RUN_ALPHA.ahk' }).code,
 	1,
 	'matching remains case sensitive'
 );
 assert.equal(
-	run([alpha], { 'docs/report.md': 'prefix-run_alpha.ahk-suffix' }).code,
+	run([alpha], { [repoPaths.expand('{docs}/report.md')]: 'prefix-run_alpha.ahk-suffix' }).code,
 	0,
 	'historical substring mentions count'
 );
@@ -136,16 +139,26 @@ assert.equal(empty.code, 1);
 assert.ok(empty.output.includes('no run_*/bench_* file found under windows/tests'));
 const failure = new Error('injected read failure');
 assert.throws(
-	() => run([alpha], { 'docs/a.md': 'run_alpha.ahk', 'docs/b.md': failure }),
+	() =>
+		run([alpha], {
+			[repoPaths.expand('{docs}/a.md')]: 'run_alpha.ahk',
+			[repoPaths.expand('{docs}/b.md')]: failure
+		}),
 	(error) => error === failure
 );
 console.log('orphan guard semantic scenarios: ok');
 
 const streamed = run(
 	[alpha, beta],
-	{ 'docs/a.md': 'unrelated', 'docs/b.md': 'run_alpha.ahk bench_beta.ahk' },
+	{
+		[repoPaths.expand('{docs}/a.md')]: 'unrelated',
+		[repoPaths.expand('{docs}/b.md')]: 'run_alpha.ahk bench_beta.ahk'
+	},
 	{ streaming: true }
 );
 assert.equal(streamed.code, 0);
-assert.ok(streamed.trace.includes('inspect:docs/b.md'), 'the final file must also be inspected');
+assert.ok(
+	streamed.trace.includes(repoPaths.expand('inspect:{docs}/b.md')),
+	'the final file must also be inspected'
+);
 console.log('orphan guard streaming resource regression: ok');

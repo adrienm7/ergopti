@@ -4,24 +4,23 @@
  * Keep the Windows replay selection of the report-sharing tests true to the
  * AutoHotkey sources. The readable report port, the configuration default
  * filter, the pasted-report bound and the issue-link budget were reviewed from
- * source only; .github/ci/ahk-replay/windows-report-sharing-20261124.json
+ * source only; {github}/ci/ahk-replay/windows-report-sharing-20261124.json
  * names their tests so a dispatch of the Windows test replay runs them on a
  * runner. The replay refuses a filter whose count differs on the runner, so
  * this check finds the same mismatch here, before a dispatch is spent: every
  * filter must match exactly the declared number of Test("...") names in
- * apps/ergoptia/src/windows/tests, and the total must add up.
+ * {ergoptia.windows}/tests, and the total must add up.
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
-const SELECTION = path.join(ROOT, '.github/ci/ahk-replay/windows-report-sharing-20261124.json');
+const TESTS = repoAbs('ergoptia.windows', 'tests');
+const SELECTION = repoAbs('github', 'ci/ahk-replay/windows-report-sharing-20261124.json');
 
 const names = [];
 for (const file of filesUnder(TESTS).filter((name) => name.endsWith('.ahk'))) {

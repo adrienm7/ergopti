@@ -23,6 +23,8 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
@@ -32,18 +34,8 @@ const {
 	SOURCE
 } = require('../codegen/actions/codegen-touchpad-registry.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
-const MENU_MANIFEST = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'menu',
-	'data',
-	'menu_manifest.json'
-);
+const WIN = repoAbs('ergoptia.windows');
+const MENU_MANIFEST = repoAbs('ergoptia.shared', 'menu', 'data', 'menu_manifest.json');
 const OWNER = path.join(WIN, 'gestures', 'adapters', 'touchpad_registry.ahk');
 const GENERATED = path.join(WIN, '_generated', 'touchpad_registry.ahk');
 const KEY_TAIL = 'CurrentVersion\\PrecisionTouchPad';

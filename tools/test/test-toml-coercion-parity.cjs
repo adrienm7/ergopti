@@ -17,15 +17,15 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { parse, TomlError } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
-const MACOS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos');
-const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
-const WINDOWS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
+const SHARED = repoAbs('ergoptia.shared');
+const MACOS = repoAbs('ergoptia.macos');
+const LINUX = repoAbs('ergoptia.linux');
+const WINDOWS = repoAbs('ergoptia.windows');
 
 let passed = 0;
 let failed = 0;

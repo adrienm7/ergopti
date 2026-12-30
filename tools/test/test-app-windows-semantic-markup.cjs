@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Blocks, in every Ergopti+ WebView window and the shared helpers they load:
  * 1. a div or span that no allowlist entry justifies. Each window has its
- *    list in tools/test/app-windows-semantic-markup/<window>.json, one entry
+ *    list in {tools.test}/app-windows-semantic-markup/<window>.json, one entry
  *    per kind of generic element that stays, with the part of its opening
  *    tag (or call line) that finds it, its exact count and the reason no
  *    element carries its meaning. A new div needs its own reason; a removed
@@ -23,19 +23,20 @@
  * pages' scripts; app-windows-accessibility.playwright.cjs checks the
  * rendered windows (names, keyboard, images drawn at run time).
  *
- * Usage: node tools/test/test-app-windows-semantic-markup.cjs [--report]
+ * Usage: node <this file> [--report]
  * --report prints every occurrence with its context, to write a list.
  * ==============================================================================
  */
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const scanner = require('./lib/semantic-markup.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const UI = repoAbs('lab.ui');
 const LISTS = path.join(__dirname, 'app-windows-semantic-markup');
 // The shared helpers' list, for the files under common/ui/ itself.
 const SHARED_LIST = 'shared-helpers';

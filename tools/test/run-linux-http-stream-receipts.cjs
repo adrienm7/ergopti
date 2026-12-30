@@ -12,11 +12,10 @@
 
 'use strict';
 
-const path = require('node:path');
+const { abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
+const DRIVER = repoAbs('ergoptia.linux');
 const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 
 /** Runs the native transport or explicitly defers its proof to Linux CI. */

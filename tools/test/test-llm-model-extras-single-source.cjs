@@ -31,16 +31,16 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SSOT_FILE = path.join(ROOT, repoPaths.rel('ai'), 'data', 'api_providers.json');
+const ROOT = repoPaths.REPO_ROOT;
+const SSOT_FILE = repoPaths.abs('ai', 'data', 'api_providers.json');
 
 // Shipped driver sources that must consume model_extras and thinking_off
 // generically. Test files are excluded: asserting merged output legitimately
 // names fields.
 const SHIPPED = [
-	'apps/ergoptia/src/windows/ai/engine/api/remote.ahk',
-	'apps/ergoptia/src/macos/ai/engine/api/remote.lua',
-	'apps/ergoptia/src/linux/ai/engine/api/api_remote.lua'
+	repoPaths.expand('{ergoptia.windows}/ai/engine/api/remote.ahk'),
+	repoPaths.expand('{ergoptia.macos}/ai/engine/api/remote.lua'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/api/api_remote.lua')
 ];
 
 // Other shipped sources that build or complete request bodies: they may not
@@ -49,10 +49,10 @@ const BODY_SOURCES = [
 	repoPaths.rel('ai', 'engine/policy/thinking_off.lua'),
 	repoPaths.rel('ai', 'data/thinking_off.ahk'),
 	repoPaths.rel('ai', 'engine/prediction/vision.lua'),
-	'apps/ergoptia/src/windows/ai/engine/prediction/vision.ahk',
-	'apps/ergoptia/src/windows/ai/engine/prediction/vision_action.ahk',
-	'apps/ergoptia/src/windows/ai/engine/agent/action.ahk',
-	'apps/ergoptia/src/linux/ai/engine/prediction/vision_request.lua'
+	repoPaths.expand('{ergoptia.windows}/ai/engine/prediction/vision.ahk'),
+	repoPaths.expand('{ergoptia.windows}/ai/engine/prediction/vision_action.ahk'),
+	repoPaths.expand('{ergoptia.windows}/ai/engine/agent/action.ahk'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine/prediction/vision_request.lua')
 ];
 
 // Nested thinking_dialect names too generic to be a restated rule (an object's
@@ -240,68 +240,68 @@ for (const [index, family] of families.entries()) {
 // parent); in AHK, JSON text built in one function. The think it sends must
 // be an expression, never a literal, and its file must reach the resolver.
 const OLLAMA_ROOTS = [
-	'apps/ergoptia/src/macos/updater/engine',
-	'apps/ergoptia/src/macos/tap_hold/engine',
-	'apps/ergoptia/src/macos/shortcuts/engine',
-	'apps/ergoptia/src/macos/metrics/adapters',
-	'apps/ergoptia/src/macos/metrics/engine',
-	'apps/ergoptia/src/macos/layouts/engine',
-	'apps/ergoptia/src/macos/keyboard/engine/layers',
-	'apps/ergoptia/src/macos/hotstrings/engine',
-	'apps/ergoptia/src/macos/gestures/adapters',
-	'apps/ergoptia/src/macos/gestures/engine',
-	'apps/ergoptia/src/macos/diagnostics/engine',
-	'apps/ergoptia/src/macos/ai/engine',
-	'apps/ergoptia/src/macos/updater/ui',
-	'apps/ergoptia/src/macos/tap_hold/ui',
-	'apps/ergoptia/src/macos/shortcuts/ui/action_picker',
-	'apps/ergoptia/src/macos/shortcuts/ui/menu',
-	'apps/ergoptia/src/macos/metrics/ui/menu',
-	'apps/ergoptia/src/macos/metrics/ui/metrics_apps',
-	'apps/ergoptia/src/macos/metrics/ui/metrics_typing',
-	'apps/ergoptia/src/macos/metrics/ui/wpm',
-	'apps/ergoptia/src/macos/layouts/ui',
-	'apps/ergoptia/src/macos/keyboard/ui',
-	'apps/ergoptia/src/macos/onboarding/ui',
-	'apps/ergoptia/src/macos/hotstrings/ui/hotstring_editor',
-	'apps/ergoptia/src/macos/hotstrings/ui/hotstrings_config_window',
-	'apps/ergoptia/src/macos/hotstrings/ui/menu',
-	'apps/ergoptia/src/macos/hotstrings/ui/personal_info_editor',
-	'apps/ergoptia/src/macos/gestures/ui',
-	'apps/ergoptia/src/macos/diagnostics/ui',
-	'apps/ergoptia/src/macos/apps/ui',
-	'apps/ergoptia/src/macos/ai/ui',
-	'apps/ergoptia/src/macos/menu/ui',
-	'apps/ergoptia/src/macos/settings/ui',
-	'apps/ergoptia/src/macos/core/ui/ui',
-	'apps/ergoptia/src/macos/core/network',
-	'apps/ergoptia/src/linux/updater/engine',
-	'apps/ergoptia/src/linux/shortcuts/engine',
-	'apps/ergoptia/src/linux/metrics/engine',
-	'apps/ergoptia/src/linux/layouts/engine',
-	'apps/ergoptia/src/linux/keyboard/engine/layers',
-	'apps/ergoptia/src/linux/hotstrings/engine',
-	'apps/ergoptia/src/linux/gestures/adapters',
-	'apps/ergoptia/src/linux/gestures/engine',
-	'apps/ergoptia/src/linux/diagnostics/engine/reports',
-	'apps/ergoptia/src/linux/updater/engine',
-	'apps/ergoptia/src/linux/tap_hold/engine',
-	'apps/ergoptia/src/linux/keyboard/engine/keys',
-	'apps/ergoptia/src/linux/diagnostics/engine/field_run',
-	'apps/ergoptia/src/linux/ai/engine',
-	'apps/ergoptia/src/linux/menu/engine',
-	'apps/ergoptia/src/linux/settings/engine',
-	'apps/ergoptia/src/linux/platform/input',
-	'apps/ergoptia/src/linux/core/ui/engine',
-	'apps/ergoptia/src/linux/core/timing/engine',
-	'apps/ergoptia/src/linux/core/text/engine',
-	'apps/ergoptia/src/linux/core/network/engine',
-	'apps/ergoptia/src/linux/core/logger/engine',
-	'apps/ergoptia/src/linux/core/lifecycle/engine',
-	'apps/ergoptia/src/linux/core/i18n/engine',
-	'apps/ergoptia/src/linux/core/fs/engine',
+	repoPaths.expand('{ergoptia.macos}/updater/engine'),
+	repoPaths.expand('{ergoptia.macos}/tap_hold/engine'),
+	repoPaths.expand('{ergoptia.macos}/shortcuts/engine'),
+	repoPaths.expand('{ergoptia.macos}/metrics/adapters'),
+	repoPaths.expand('{ergoptia.macos}/metrics/engine'),
+	repoPaths.expand('{ergoptia.macos}/layouts/engine'),
+	repoPaths.expand('{ergoptia.macos}/keyboard/engine/layers'),
+	repoPaths.expand('{ergoptia.macos}/hotstrings/engine'),
+	repoPaths.expand('{ergoptia.macos}/gestures/adapters'),
+	repoPaths.expand('{ergoptia.macos}/gestures/engine'),
+	repoPaths.expand('{ergoptia.macos}/diagnostics/engine'),
+	repoPaths.expand('{ergoptia.macos}/ai/engine'),
+	repoPaths.expand('{ergoptia.macos}/updater/ui'),
+	repoPaths.expand('{ergoptia.macos}/tap_hold/ui'),
+	repoPaths.expand('{ergoptia.macos}/shortcuts/ui/action_picker'),
+	repoPaths.expand('{ergoptia.macos}/shortcuts/ui/menu'),
+	repoPaths.expand('{ergoptia.macos}/metrics/ui/menu'),
+	repoPaths.expand('{ergoptia.macos}/metrics/ui/metrics_apps'),
+	repoPaths.expand('{ergoptia.macos}/metrics/ui/metrics_typing'),
+	repoPaths.expand('{ergoptia.macos}/metrics/ui/wpm'),
+	repoPaths.expand('{ergoptia.macos}/layouts/ui'),
+	repoPaths.expand('{ergoptia.macos}/keyboard/ui'),
+	repoPaths.expand('{ergoptia.macos}/onboarding/ui'),
+	repoPaths.expand('{ergoptia.macos}/hotstrings/ui/hotstring_editor'),
+	repoPaths.expand('{ergoptia.macos}/hotstrings/ui/hotstrings_config_window'),
+	repoPaths.expand('{ergoptia.macos}/hotstrings/ui/menu'),
+	repoPaths.expand('{ergoptia.macos}/hotstrings/ui/personal_info_editor'),
+	repoPaths.expand('{ergoptia.macos}/gestures/ui'),
+	repoPaths.expand('{ergoptia.macos}/diagnostics/ui'),
+	repoPaths.expand('{ergoptia.macos}/apps/ui'),
+	repoPaths.expand('{ergoptia.macos}/ai/ui'),
+	repoPaths.expand('{ergoptia.macos}/menu/ui'),
+	repoPaths.expand('{ergoptia.macos}/settings/ui'),
+	repoPaths.expand('{ergoptia.macos}/core/ui/ui'),
+	repoPaths.expand('{ergoptia.macos}/core/network'),
+	repoPaths.expand('{ergoptia.linux}/updater/engine'),
+	repoPaths.expand('{ergoptia.linux}/shortcuts/engine'),
+	repoPaths.expand('{ergoptia.linux}/metrics/engine'),
+	repoPaths.expand('{ergoptia.linux}/layouts/engine'),
+	repoPaths.expand('{ergoptia.linux}/keyboard/engine/layers'),
+	repoPaths.expand('{ergoptia.linux}/hotstrings/engine'),
+	repoPaths.expand('{ergoptia.linux}/gestures/adapters'),
+	repoPaths.expand('{ergoptia.linux}/gestures/engine'),
+	repoPaths.expand('{ergoptia.linux}/diagnostics/engine/reports'),
+	repoPaths.expand('{ergoptia.linux}/updater/engine'),
+	repoPaths.expand('{ergoptia.linux}/tap_hold/engine'),
+	repoPaths.expand('{ergoptia.linux}/keyboard/engine/keys'),
+	repoPaths.expand('{ergoptia.linux}/diagnostics/engine/field_run'),
+	repoPaths.expand('{ergoptia.linux}/ai/engine'),
+	repoPaths.expand('{ergoptia.linux}/menu/engine'),
+	repoPaths.expand('{ergoptia.linux}/settings/engine'),
+	repoPaths.expand('{ergoptia.linux}/platform/input'),
+	repoPaths.expand('{ergoptia.linux}/core/ui/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/timing/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/text/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/network/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/logger/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/lifecycle/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/i18n/engine'),
+	repoPaths.expand('{ergoptia.linux}/core/fs/engine'),
 	repoPaths.rel('ai', 'engine'),
-	'apps/ergoptia/src/windows/ai/engine'
+	repoPaths.expand('{ergoptia.windows}/ai/engine')
 ];
 
 function sourceFiles(dir) {

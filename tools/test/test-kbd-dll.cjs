@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Layout DLL Tests
  * DESCRIPTION:
- * Proves the Windows layout DLL toolchain (packages/layout/generator/src/common/kbd-dll) without Windows:
+ * Proves the Windows layout DLL toolchain ({generator.kbd_dll}) without Windows:
  * the KLC reader on the official bepo.klc and on the KLC the layout source
  * writes for Ergopti, the four images (x86, wow64, x64, arm64) read back by the
  * independent reader and compared key × level × dead key × ligature with their
@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { expand: repoPath, abs: repoAbs } = require('#paths');
 const { kbdDll, windowsBuild } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -30,14 +31,15 @@ const { compareLayout } = kbdDll('compare.cjs');
 const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const BEPO = path.join(__dirname, 'fixtures', 'kbd-dll', 'bepo.klc');
 const clone = (value) => JSON.parse(JSON.stringify(value));
 let checks = 0;
 
 assert.ok(
 	toolchainAvailable(),
-	'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
+	repoPath(
+		'clang, llvm-rc and lld-link are required ({tools.ci}/runner/ubuntu_apt.py clang lld llvm)'
+	)
 );
 
 /** Every resource leaf of an image as hex, keyed type/name/language (read with the reader's PE parser). */
@@ -195,19 +197,7 @@ const bepoBuilt = proveBuild(bepo, 'bepo');
 // 2. The KLC the layout source writes for the registry Ergopti (ligatures, Shift+Ctrl).
 const source = loadLayoutSource();
 const imported = source.importKeylayout(
-	fs.readFileSync(
-		path.join(
-			ROOT,
-			'packages',
-			'layout',
-			'layouts',
-			'catalog',
-			'common',
-			'ergopti',
-			'ergopti.keylayout'
-		),
-		'utf8'
-	),
+	fs.readFileSync(repoAbs('layouts.registry', 'ergopti', 'ergopti.keylayout'), 'utf8'),
 	'ergopti',
 	'iso'
 );

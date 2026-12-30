@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Managed Phase Late TERM Test
  * DESCRIPTION:
- * The managed phase worker (tools/test/run-linux-managed-http-phase.py) publishes
+ * The managed phase worker ({tools.test}/run-linux-managed-http-phase.py) publishes
  * its closure receipt (closed.json) and then exits with the same status. Its
  * Node owner (run-linux-managed-http-native.cjs) may still send one TERM after
  * the command ended: the capture watcher notices an oversized output on its next
@@ -19,6 +19,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -26,9 +27,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const ROOT = path.resolve(__dirname, '../..');
-const WORKER = path.join(ROOT, 'tools/test/run-linux-managed-http-phase.py');
-const OWNER = path.join(ROOT, 'tools/build/stage-linux-network-runtime.py');
+const WORKER = repoAbs('tools.test', 'run-linux-managed-http-phase.py');
+const OWNER = repoAbs('tools.build', 'stage-linux-network-runtime.py');
 // Each attempt has a fair chance to land a TERM in the finalization window;
 // before the fix nearly every run of this many attempts failed.
 const ATTEMPTS = 12;

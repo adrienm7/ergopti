@@ -12,18 +12,14 @@
  */
 
 'use strict';
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const PTY_PROCESS_GROUP = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'macos',
+const PTY_PROCESS_GROUP = repoAbs(
+	'ergoptia.macos',
 	'ai',
 	'engine',
 	'bootstrap',

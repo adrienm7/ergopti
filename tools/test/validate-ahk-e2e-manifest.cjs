@@ -7,10 +7,11 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
-const corpus = require('../../apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json');
+const corpus = require(repoAbs('ergoptia.shared', 'tests/corpus/hotstrings/vectors.json'));
 
 /** Validates observed terminal results against both mandatory corpus tiers. */
 function validateAhkE2eManifest(source, vectors = corpus.vectors) {

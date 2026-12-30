@@ -40,21 +40,10 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const fs = require('fs');
-const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const REGISTRY = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'common',
-	'shortcuts',
-	'data',
-	'actions',
-	'actions.toml'
-);
+const REGISTRY = repoAbs('ergoptia.shared', 'shortcuts', 'data', 'actions', 'actions.toml');
 
 // The one modifier vocabulary. "super" is stored neutrally and each driver maps
 // it to its own physical key, which is why "win" and "meta" are not spellings

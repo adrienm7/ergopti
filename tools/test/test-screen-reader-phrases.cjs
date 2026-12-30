@@ -5,7 +5,7 @@
  * MODULE: Screen Reader Phrase Matching Tests
  * DESCRIPTION:
  * Proves, without a screen reader, that the judge of the real NVDA, VoiceOver
- * and Orca walks (tools/test/screen-reader/phrases.cjs) accepts each reader's
+ * and Orca walks ({tools.test}/screen-reader/phrases.cjs) accepts each reader's
  * own wording of a heading, a landmark, a control and a live region, and
  * refuses a wrong name, a wrong level, a missing role or state, an order
  * the reader did not follow and a live region it did not say.

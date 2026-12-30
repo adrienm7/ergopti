@@ -38,7 +38,7 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
@@ -236,7 +236,7 @@ passed++;
 	}
 	// The plain statement a user reads: the minimum glibc and the musl refusal, in the
 	// docs and in the locale text AppRun prints.
-	const readme = read('apps/ergoptia/src/linux/README.md');
+	const readme = read(repoPaths.expand('{ergoptia.linux}/README.md'));
 	assert.ok(
 		readme.includes(`**glibc ${Ceiling.GLIBC_CEILING} or newer**`),
 		'the README states the minimum glibc'
@@ -253,7 +253,7 @@ passed++;
 
 // The packager refuses its own image, and CI builds and launches it in the
 // container of the ceiling's LTS.
-const builder = read('tools/build/build-linux-appimage.sh');
+const builder = read(repoPaths.expand('{tools.build}/build-linux-appimage.sh'));
 /** The AppRun the packager writes. */
 function appRunSourceOf(text) {
 	const start = 'cat > "$APPDIR/AppRun" << \'APPRUN_EOF\'\n';
@@ -265,7 +265,7 @@ assert.ok(
 		builder.indexOf('ARCH="$ARCH" appimagetool'),
 	'the ceiling is checked before the image is packaged'
 );
-const stager = read('tools/build/stage-linux-network-runtime.py');
+const stager = read(repoPaths.expand('{tools.build}/stage-linux-network-runtime.py'));
 for (const library of ['libglib-2.0.so.0', 'libgio-2.0.so.0', 'libstdc++.so.6']) {
 	assert.ok(stager.includes(`"${library}"`), `${library} is left to the recipient`);
 }
@@ -297,7 +297,7 @@ assert.match(
 );
 assert.ok(stager.includes('TRAY_LIBRARY_DIRECTORY = "lib/tray"'));
 assert.ok(stager.includes('search = "$ORIGIN"'), 'the fallback tray libraries find each other');
-const container = read('tools/build/appimage-oldest-lts.sh');
+const container = read(repoPaths.expand('{tools.build}/appimage-oldest-lts.sh'));
 const containerBuildBody = container.slice(
 	container.indexOf('container_build() {'),
 	container.indexOf('container_smoke() {')
@@ -314,12 +314,15 @@ assert.match(
 );
 assert.ok(/\bpatchelf\b/.test(containerBuildBody), 'the build container carries patchelf');
 assert.doesNotMatch(
-	read('tools/build/templates/linux-portable-runtime-env.sh').replace(/^\s*#.*$/gm, ''),
+	read(repoPaths.expand('{tools.build}/templates/linux-portable-runtime-env.sh')).replace(
+		/^\s*#.*$/gm,
+		''
+	),
 	/LD_LIBRARY_PATH/,
 	'the launch environment reaches host programs and names no library directory'
 );
 assert.doesNotMatch(
-	read('apps/ergoptia/src/linux/install.sh'),
+	read(repoPaths.expand('{ergoptia.linux}/install.sh')),
 	/LD_LIBRARY_PATH/,
 	'the installer has no library path of its own to keep from apt, dnf or pkexec'
 );
@@ -384,7 +387,7 @@ assert.ok(
 	"the release's lua-lgi 0.9.2, older than GLib 2.80, is never staged"
 );
 assert.match(
-	JSON.parse(read('tools/build/native-source-pins.json')).lgi.revision,
+	JSON.parse(read(repoPaths.expand('{tools.build}/native-source-pins.json'))).lgi.revision,
 	/^[0-9a-f]{40}$/
 );
 // The release's lua-luv 1.36.0-0 keyed a directory handle by its address: a
@@ -423,7 +426,7 @@ assert.match(
 	// without lua-lgi and the introspection packages its LuaJIT lgi admission
 	// refused, and the shard failed on "Native packaging command refused: luajit"
 	// (2026-11-25).
-	const ciLinux = read('.github/workflows/ci-linux.yml');
+	const ciLinux = read(repoPaths.expand('{github.workflows}/ci-linux.yml'));
 	const start = ciLinux.indexOf('- name: Install portable network staging prerequisites');
 	assert.ok(start >= 0, 'the updater shard installs the staging prerequisites');
 	const step = ciLinux.slice(start, ciLinux.indexOf('\n      - name:', start));
@@ -454,7 +457,7 @@ assert.ok(
 	'the build admits lgi with the bundled typelibs alone'
 );
 {
-	const template = read('tools/build/templates/linux-portable-runtime-env.sh');
+	const template = read(repoPaths.expand('{tools.build}/templates/linux-portable-runtime-env.sh'));
 	const line = template.split('\n').find((entry) => entry.startsWith('export GI_TYPELIB_PATH='));
 	assert.ok(line, 'the launch environment names the typelib search');
 	const order = [
@@ -500,23 +503,31 @@ assert.ok(
 	'a menu is an override-redirect popup'
 );
 assert.ok(container.includes(`\nOLDEST_LTS_IMAGE="${Ceiling.OLDEST_LTS_IMAGE}"\n`));
-assert.ok(container.includes('\n\tbash tools/build/build-linux-appimage.sh\n'));
+assert.ok(container.includes(repoPaths.expand('\n\tbash {tools.build}/build-linux-appimage.sh\n')));
 assert.ok(container.includes('unshare --net -- runuser -u "$SMOKE_USER"'), 'launched offline');
 assert.ok(
 	container.includes('xvfb-run -a "$appimage"'),
 	'launched with no arguments, as a desktop does'
 );
 assert.ok(container.includes('runuser -u "$SMOKE_USER"'), 'launched outside the input group');
-const workflow = read('.github/workflows/ci-linux.yml');
+const workflow = read(repoPaths.expand('{github.workflows}/ci-linux.yml'));
 // The package job builds through the shared Linux build action (c05264e217).
-const packageJob = read('.github/actions/build-linux/action.yml');
-const containerBuild = packageJob.indexOf('run: bash tools/build/appimage-oldest-lts.sh build\n');
-assert.ok(containerBuild > packageJob.indexOf('run: bash tools/build/build-linux-driver.sh\n'));
+const packageJob = read(repoPaths.expand('{github}/actions/build-linux/action.yml'));
+const containerBuild = packageJob.indexOf(
+	repoPaths.expand('run: bash {tools.build}/appimage-oldest-lts.sh build\n')
+);
+assert.ok(
+	containerBuild >
+		packageJob.indexOf(repoPaths.expand('run: bash {tools.build}/build-linux-driver.sh\n'))
+);
 assert.ok(
 	containerBuild <
 		packageJob.indexOf(
-			'run: bash tools/build/build-linux-bundle-archive.sh "$LINUX_BUNDLE_ASSET"'
-		) && containerBuild < packageJob.indexOf('bash tools/build/build-linux-deb.sh'),
+			repoPaths.expand(
+				'run: bash {tools.build}/build-linux-bundle-archive.sh "$LINUX_BUNDLE_ASSET"'
+			)
+		) &&
+		containerBuild < packageJob.indexOf(repoPaths.expand('bash {tools.build}/build-linux-deb.sh')),
 	'every package is made from the bundle after its native backend is rebuilt'
 );
 assert.ok(
@@ -524,13 +535,21 @@ assert.ok(
 	'the AppImage is never built on the runner itself'
 );
 const installJob = workflow.slice(workflow.indexOf('\n  install-linux:\n'));
-assert.ok(installJob.includes('node tools/build/check-elf-glibc-ceiling.cjs squashfs-root pkg'));
-assert.ok(installJob.includes('run: bash tools/build/appimage-oldest-lts.sh smoke "$(find pkg'));
+assert.ok(
+	installJob.includes(
+		repoPaths.expand('node {tools.build}/check-elf-glibc-ceiling.cjs squashfs-root pkg')
+	)
+);
+assert.ok(
+	installJob.includes(
+		repoPaths.expand('run: bash {tools.build}/appimage-oldest-lts.sh smoke "$(find pkg')
+	)
+);
 passed++;
 
 // A machine without a CA bundle still starts the app: the environment used to
 // return 1 there, and an offline sandbox without /etc/ssl never showed its tray.
-const environment = read('tools/build/templates/linux-portable-runtime-env.sh');
+const environment = read(repoPaths.expand('{tools.build}/templates/linux-portable-runtime-env.sh'));
 const missingTrust = environment.slice(
 	environment.indexOf('if [ "$ERGOPTI_SYSTEM_CA_FOUND" != true ]; then')
 );
@@ -665,11 +684,15 @@ passed++;
 		'no library the recipient list documents is staged'
 	);
 	const runtime = JSON.parse(
-		read('apps/ergoptia/src/common/core/network/data/linux_native_runtime.json')
+		read(repoPaths.expand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'))
 	);
 	assert.ok(!Object.hasOwn(runtime.network_runtime.portable, 'gio_modules'));
 	// The release workflow runs the closure check, which now refuses them too.
-	assert.ok(installJob.includes('node tools/build/check-elf-needed-closure.cjs squashfs-root pkg'));
+	assert.ok(
+		installJob.includes(
+			repoPaths.expand('node {tools.build}/check-elf-needed-closure.cjs squashfs-root pkg')
+		)
+	);
 }
 passed++;
 
@@ -684,7 +707,7 @@ assert.ok(!/export PATH=/.test(environment), 'owned programs run by absolute pat
 // daemon reads them from there; the template spells them as shell variable
 // names, so they are pinned here (a rename on one side alone loses the record).
 const HostRecord = JSON.parse(
-	read('apps/ergoptia/src/common/core/text/data/identifiers.json')
+	read(repoPaths.expand('{ergoptia.shared}/core/text/data/identifiers.json'))
 ).linux_host_environment;
 assert.ok(
 	environment.includes(`${HostRecord.names_env}="LUA_PATH `) &&
@@ -809,10 +832,12 @@ passed++;
 // build-time self-check (CI run 45568762252), while a private runtime that
 // lost its lgi must still be refused.
 {
-	const flatpakBuilder = read('tools/build/build-linux-flatpak.sh');
+	const flatpakBuilder = read(repoPaths.expand('{tools.build}/build-linux-flatpak.sh'));
 	const flatpakModules =
 		require('../codegen/network/codegen-linux-native-runtime.cjs').flatpakModules(
-			JSON.parse(read('apps/ergoptia/src/common/core/network/data/linux_native_runtime.json'))
+			JSON.parse(
+				read(repoPaths.expand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'))
+			)
 		);
 	assert.ok(
 		!/\blgi\b|girepository/.test(flatpakBuilder + flatpakModules),
@@ -922,7 +947,7 @@ with tempfile.TemporaryDirectory() as scratch:
  else:raise AssertionError('a luajit without a build-id was recorded')
 print('build identities ok')
 `,
-			path.join(ROOT, 'tools/build/stage-linux-network-runtime.py')
+			repoPaths.abs('tools.build', 'stage-linux-network-runtime.py')
 		],
 		{ encoding: 'utf8' }
 	);
@@ -952,7 +977,7 @@ assert.ok(
 	),
 	'the packager renders the preflight into the image'
 );
-// The catalogue keys the preflight reads (tools/build is outside the
+// The catalogue keys the preflight reads ({tools.build} is outside the
 // translation audit's usage scan, which skips every build directory).
 assert.deepEqual(Preflight.MESSAGE_KEYS, {
 	title: 'startup.linux_appimage_libc_title',
@@ -978,7 +1003,7 @@ for (const image of [
 // glib-networking modules loaded and no libayatana, so the image's fallback tray
 // meets Arch's GTK.
 {
-	const check = read('tools/build/appimage-distro-check.sh');
+	const check = read(repoPaths.expand('{tools.build}/appimage-distro-check.sh'));
 	const branch = check.indexOf('elif command -v pacman');
 	const pacman = check.slice(branch, check.indexOf('\nelse\n', branch));
 	for (const name of ['xorg-server-xvfb', 'gtk3', 'stalonetray', 'dconf', 'glib-networking'])
@@ -989,7 +1014,7 @@ for (const image of [
 assert.ok(matrix.includes("check-elf-glibc-ceiling.cjs').GLIBC_CEILING"));
 assert.ok(matrix.includes("render-appimage-libc-preflight.cjs').REFUSAL_EXIT"));
 assert.ok(
-	read('tools/build/appimage-distro-check.sh').startsWith('#!/bin/sh\n'),
+	read(repoPaths.expand('{tools.build}/appimage-distro-check.sh')).startsWith('#!/bin/sh\n'),
 	'Alpine has no bash'
 );
 const preflightLocales = Preflight.readLocales();
@@ -1015,7 +1040,7 @@ if (process.platform === 'linux') {
 		fs.writeFileSync(sentinel, 'previous state\n');
 		const unavailable = spawnSync(
 			bashExecutable(),
-			[path.join(ROOT, 'tools/build/build-linux-appimage.sh')],
+			[repoPaths.abs('tools.build', 'build-linux-appimage.sh')],
 			{
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
@@ -1027,7 +1052,7 @@ if (process.platform === 'linux') {
 		assert.equal(fs.readFileSync(sentinel, 'utf8'), 'previous state\n');
 		const stagingOnly = spawnSync(
 			bashExecutable(),
-			[path.join(ROOT, 'tools/build/build-linux-appimage.sh'), '--skip-appimage'],
+			[repoPaths.abs('tools.build', 'build-linux-appimage.sh'), '--skip-appimage'],
 			{
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,
@@ -1212,14 +1237,16 @@ passed++;
 // "linux-" prefix; only the AppImage must stay without it.
 for (const [relative, minimum] of [
 	// The Linux build and the release publication run in shared actions.
-	['.github/actions/build-linux/action.yml', 2],
-	['.github/actions/publish-release/action.yml', 3],
-	['apps/site/src/web/lib/server/downloads.server.js', 0],
-	['tools/test/browser/site-artifact-smoke.playwright.cjs', 1],
-	['tools/build/build-linux-appimage.sh', 0],
-	['tools/build/appimage-oldest-lts.sh', 0],
+	[repoPaths.expand('{github}/actions/build-linux/action.yml'), 2],
+	[repoPaths.expand('{github}/actions/publish-release/action.yml'), 3],
+	[repoPaths.expand('{site.lib}/server/downloads.server.js'), 0],
+	[repoPaths.expand('{tools.test}/browser/site-artifact-smoke.playwright.cjs'), 1],
+	[repoPaths.expand('{tools.build}/build-linux-appimage.sh'), 0],
+	[repoPaths.expand('{tools.build}/appimage-oldest-lts.sh'), 0],
 	[
-		'packages/services/updater/tests/linux/unit/engine/check/test_manager_module_loads_without.lua',
+		repoPaths.expand(
+			'{updater.package}/tests/linux/unit/engine/check/test_manager_module_loads_without.lua'
+		),
 		1
 	]
 ]) {
@@ -1453,7 +1480,7 @@ passed++;
 // The packager embeds the update information through the single source, builds
 // the AppImage under its release name and refuses a missing or wrong .zsync;
 // the workflows publish the .zsync and the release refuses to go without it.
-const packager = read('tools/build/build-linux-appimage.sh');
+const packager = read(repoPaths.expand('{tools.build}/build-linux-appimage.sh'));
 assert.match(packager, /--print-update-information/);
 assert.match(packager, /appimagetool -u "\$UPDATE_INFORMATION" "\$APPDIR" "\$APPIMAGE_ASSET"/);
 assert.match(
@@ -1466,7 +1493,7 @@ assert.ok(
 );
 const ZSYNC = `${APPIMAGE_ASSET}.zsync`;
 // The Linux build and the release publication run in shared actions.
-const linuxWorkflow = read('.github/actions/build-linux/action.yml');
+const linuxWorkflow = read(repoPaths.expand('{github}/actions/build-linux/action.yml'));
 assert.ok(
 	new RegExp(`\\n\\s+build/linux/${escapeRegExp(ZSYNC)}\\n`).test(linuxWorkflow),
 	'the assets-linux artifact uploads the .zsync'
@@ -1475,7 +1502,7 @@ assert.ok(
 	linuxWorkflow.includes(`build/linux/${ZSYNC}; do`),
 	'the packaging step demands the .zsync'
 );
-const linuxRequired = read('.github/actions/publish-release/action.yml');
+const linuxRequired = read(repoPaths.expand('{github}/actions/publish-release/action.yml'));
 assert.ok(
 	linuxRequired
 		.slice(linuxRequired.indexOf('if has linux; then\n            required+=('))
@@ -1489,7 +1516,7 @@ passed++;
 // distribution sweep installed it unconditionally and failed on debian:12 every
 // time. The check picks the first XEmbed tray apt can install, and finds the
 // docked icon by its WM class, since trayer's 1-pixel spacer is not 1x1.
-const distroCheck = read('tools/build/appimage-distro-check.sh');
+const distroCheck = read(repoPaths.expand('{tools.build}/appimage-distro-check.sh'));
 assert.ok(
 	!/apt-get install[^\n]* stalonetray /.test(distroCheck),
 	'no unconditional stalonetray install'

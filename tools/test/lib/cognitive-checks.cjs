@@ -22,7 +22,7 @@
  * Each check has two halves: a collector run in the page (page.evaluate or
  * addInitScript; self-contained, it only uses what it receives) that returns
  * plain data, and a judge run in Node that turns the data into problems. The
- * judges are proven to fail by tools/test/test-cognitive-checks.cjs without
+ * judges are proven to fail by {tools.test}/test-cognitive-checks.cjs without
  * a browser; the browser gates run the collectors on every site page, Studio
  * frame and app window and count the judges' problems in their ratchets.
  * ==============================================================================

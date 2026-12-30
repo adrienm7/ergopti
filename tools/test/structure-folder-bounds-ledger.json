@@ -1,5 +1,5 @@
 {
-	"_comment": "Named ledger of tools/test/test-structure-folder-bounds.cjs (Rule B of docs/design/structure-plan.md): every out-of-bounds driver folder, per tree and kind, and every top-level folder present on one or two drivers only. It only shrinks: drop the entries of fixed folders with --update-baseline in the change that fixes them; only the structure phase 2 runner may add one, naming it in its commit.",
+	"_comment": "Named ledger of {tools.test}/test-structure-folder-bounds.cjs (Rule B of {docs}/design/structure-plan.md): every out-of-bounds driver folder, per tree and kind, and every top-level folder present on one or two drivers only. It only shrinks: drop the entries of fixed folders with --update-baseline in the change that fixes them; only the structure phase 2 runner may add one, naming it in its commit.",
 	"windows.code_oversized": {
 		"reason": "A code folder above 20 entries, measured when the structure plan was written; its plan step splits it.",
 		"entries": ["windows/shortcuts/engine"]

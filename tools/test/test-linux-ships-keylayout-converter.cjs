@@ -7,7 +7,7 @@
  * A registry layout reaches Linux as its macOS .keylayout only; the XKB files
  * are produced on the user's machine, in Lua, by layouts/engine/registry/registry.lua
  * (layouts/keylayout.lua and layouts/xkb_converter.lua) from the data files of
- * packages/layout/generator/src/linux/xkb_generation/data. This guard pins the places that must
+ * {ergopti.linux.xkb_generation}/data. This guard pins the places that must
  * agree for that to work in an installed package:
  *   1. the Linux build stages the conversion data into linux/xkb_generation/
  *      through install/xkb_helpers.sh, and its integrity check requires EVERY
@@ -44,22 +44,24 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 const CONVERTER_DIR = repoPaths.rel('ergopti.linux.xkb_generation');
-const BUILD = 'tools/build/build-linux-driver.sh';
+const BUILD = repoPaths.expand('{tools.build}/build-linux-driver.sh');
 const LUA_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/registry.lua');
 const PACKAGED_DIR = 'linux/xkb_generation';
 const INSTALLER_DIR = repoPaths.rel('ergopti.linux.xkb_installation');
 const INSTALLER = `${INSTALLER_DIR}/user_layout_installer.py`;
 const PACKAGED_INSTALLER_DIR = 'linux/xkb_installation';
-const LAYOUT_DEFAULTS = JSON.parse(read('apps/ergoptia/src/common/layouts/data/defaults.json'));
-const DRIVERS = path.join(ROOT, 'apps/ergoptia/src');
+const LAYOUT_DEFAULTS = JSON.parse(
+	read(repoPaths.expand('{ergoptia.shared}/layouts/data/defaults.json'))
+);
+const DRIVERS = repoPaths.abs('ergoptia', 'src');
 const DRIVER = appPath('linux');
 const HELPERS = path.join(DRIVER, 'install/xkb_helpers.sh');
 const OWNERSHIP = path.join(DRIVER, 'install/ownership.sh');
-const INSTALL_SH = 'apps/ergoptia/src/linux/install.sh';
+const INSTALL_SH = repoPaths.expand('{ergoptia.linux}/install.sh');
 const SYSTEM_MODULE = repoPaths.rel('ergoptia.linux', 'layouts/engine/registry/system_install.lua');
 const SYSTEM_DIR = 'xkb_system';
 

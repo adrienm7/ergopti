@@ -35,6 +35,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
@@ -44,18 +45,12 @@ const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const BUILD = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
-const NETWORK_RETRY = readSpelled(
-	path.join(ROOT, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh')
-);
-const CREATE = path.join(ROOT, 'tools/build/create_macos_signing_identity.sh');
+const BUILD = readSpelled(repoAbs('tools.build', 'build_macos_app.sh'));
+const NETWORK_RETRY = readSpelled(repoAbs('ergoptia.macos', 'ai/engine/network-retry.sh'));
+const CREATE = repoAbs('tools.build', 'create_macos_signing_identity.sh');
 const HASH = '0123456789ABCDEF0123456789ABCDEF01234567';
 const IDENTIFIERS = JSON.parse(
-	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
-		'utf8'
-	)
+	fs.readFileSync(repoAbs('ergoptia.shared', 'core/text/data/identifiers.json'), 'utf8')
 );
 const INSTALLED_SOURCE_ID = IDENTIFIERS.signing_ids.installed_physical_source;
 // The embedded engine's folder, as the build reads it from identifiers.sh.
@@ -227,12 +222,12 @@ python3() {
 # signing replay accepts only that exact boundary; it does not create archives.
 node() {
 	# The required-outputs guard on the signed app, just before the producer.
-	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" ] && \
+	if [ "$#" -eq 4 ] && [ "$1" = "$REPO_ROOT/${repoPath('{tools.build}')}/macos-bundle-payload.cjs" ] && \
 		[ "$2" = require-externals ] && [ "$3" = "$REPO_ROOT" ] && [ "$4" = "$APP_PATH" ]; then
 		record externals-guard
 		return 0
 	fi
-	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/tools/build/macos-release-archives.cjs" ] && \
+	[ "$#" -eq 3 ] && [ "$1" = "$REPO_ROOT/${repoPath('{tools.build}')}/macos-release-archives.cjs" ] && \
 		[ "$2" = "$APP_PATH" ] && [ "$3" = "$BUILD_DIR" ] || fail "Unexpected archive producer invocation."
 	record archive-producer "$@"
 	# ZIP is one output of this admitted producer, preserving the signing-order check.
@@ -608,17 +603,21 @@ if (adHocOnly === BUILD) {
 }
 
 // Self-check the narrowly admitted producer boundary, not a generic node double.
-const archiveInvocation =
-	'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"';
+const archiveInvocation = repoPath(
+	'node "$REPO_ROOT/{tools.build}/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
+);
 for (const [label, invocation] of [
-	['wrong producer', 'node "$REPO_ROOT/tools/build/foreign-archives.cjs" "$APP_PATH" "$BUILD_DIR"'],
+	[
+		'wrong producer',
+		repoPath('node "$REPO_ROOT/{tools.build}/foreign-archives.cjs" "$APP_PATH" "$BUILD_DIR"')
+	],
 	[
 		'wrong app',
-		'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"'
+		repoPath('node "$REPO_ROOT/{tools.build}/macos-release-archives.cjs" "$BUILD_DIR" "$BUILD_DIR"')
 	],
 	[
 		'wrong output',
-		'node "$REPO_ROOT/tools/build/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"'
+		repoPath('node "$REPO_ROOT/{tools.build}/macos-release-archives.cjs" "$APP_PATH" "$APP_PATH"')
 	]
 ]) {
 	const source = BUILD.replace(archiveInvocation, invocation);
@@ -666,9 +665,9 @@ check(
 
 // No workflow signs ad hoc: build_macos_app.sh alone owns the signature.
 for (const rel of [
-	'.github/workflows/ci-macos.yml',
-	'.github/workflows/ci.yml',
-	'.github/workflows/ci-release.yml'
+	repoPath('{github.workflows}/ci-macos.yml'),
+	repoPath('{github.workflows}/ci.yml'),
+	repoPath('{github.workflows}/ci-release.yml')
 ]) {
 	const text = readSpelled(path.join(ROOT, rel));
 	check(
@@ -822,7 +821,7 @@ check(
 // The SDK diagnostic must enter only after the existing helper signature and
 // signed build receipt admission; its metadata never admits business success.
 const queryObserver = readSpelled(
-	path.join(ROOT, 'tools/diagnostics/program_actions/run_signed_query_probe.py')
+	repoAbs('tools', 'diagnostics/program_actions/run_signed_query_probe.py')
 );
 const diagnosticLoad = queryObserver.indexOf(
 	'permission_query = load_permission_query(root, args.source_sha, hashes)'

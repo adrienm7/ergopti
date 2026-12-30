@@ -24,6 +24,7 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const { fillCatalogue } = require('../lib/product/products.cjs');
 const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
@@ -35,8 +36,7 @@ const { folderName } = require('./lib/app-dirs.cjs');
 const { makeDocument } = require('./support/dialog-page-dom.cjs');
 const XDG_FOLDER = folderName('linux');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const PAGE = path.join(SHARED, 'ui', 'error_dialog');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 

@@ -3,6 +3,7 @@
 // Preserve the independently authored desktop fixture's literal expected values.
 'use strict';
 
+const { expand: repoPath } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -83,11 +84,11 @@ function coldBootstrapRecord() {
 			},
 			sources,
 			diagnostics: {
-				'tools/diagnostics/macos_cold_bootstrap.lua': hash(
-					'tools/diagnostics/macos_cold_bootstrap.lua'
+				[repoPath('{tools}/diagnostics/macos_cold_bootstrap.lua')]: hash(
+					repoPath('{tools}/diagnostics/macos_cold_bootstrap.lua')
 				),
-				'tools/diagnostics/macos_cold_bootstrap.py': hash(
-					'tools/diagnostics/macos_cold_bootstrap.py'
+				[repoPath('{tools}/diagnostics/macos_cold_bootstrap.py')]: hash(
+					repoPath('{tools}/diagnostics/macos_cold_bootstrap.py')
 				)
 			},
 			fingerprint: sources['macos/pyproject.toml'] + ':' + sources['macos/uv.lock'],

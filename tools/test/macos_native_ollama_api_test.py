@@ -18,8 +18,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[2]
-API = ROOT / "apps/ergoptia/src/macos/core/network/adapters/native_ollama_api.py"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
+
+ROOT = repo_root()
+API = ROOT / rel("ergoptia.macos", "core/network/adapters/native_ollama_api.py")
 ENGINE = API.with_name("native_http.py")
 IDENTITY = {
     "pid": 42,

@@ -26,6 +26,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const os = require('os');
@@ -34,8 +35,7 @@ const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const build = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
+const build = readSpelled(repoAbs('tools.build', 'build_macos_app.sh'));
 
 const REQUIRED_ARCHS = ['arm64', 'x86_64'];
 const errors = [];
@@ -182,9 +182,9 @@ if (!assemblyFunction) {
 		fs.writeFileSync(product, 'launcher');
 		fs.writeFileSync(path.join(launcher, 'fr.ergopti.ergoptia.remap-guardian.plist'), 'plist');
 		// The proxy relay builder stands in for Go: it writes the slice it is asked for.
-		fs.mkdirSync(path.join(fixture, 'tools/build'), { recursive: true });
+		fs.mkdirSync(path.join(fixture, repoPath('{tools.build}')), { recursive: true });
 		fs.writeFileSync(
-			path.join(fixture, 'tools/build/build-proxy-relay.sh'),
+			path.join(fixture, repoPath('{tools.build}/build-proxy-relay.sh')),
 			'while [ $# -gt 0 ]; do [ "$1" = --output ] && : > "$2"; shift; done\n'
 		);
 		const replay = (frameworks, failTraversal = false) => {
@@ -203,7 +203,7 @@ if (!assemblyFunction) {
 					`
 set -euo pipefail
 # The builder names the guardian plist through the shared identifiers.
-. "$2/apps/ergoptia/src/common/core/text/data/identifiers.sh"
+. "$2/${repoPath('{ergoptia.shared}')}/core/text/data/identifiers.sh"
 REPO_ROOT="$1"
 LAUNCHER_DIR="$1/launcher"
 BUILD_DIR="$1/build"
@@ -344,7 +344,7 @@ esac
 		const relay = (arguments_) =>
 			spawnSync(
 				bashExecutable(),
-				[bashPath(path.join(ROOT, 'tools/build/build-proxy-relay.sh')), ...arguments_],
+				[bashPath(repoAbs('tools.build', 'build-proxy-relay.sh')), ...arguments_],
 				{ encoding: 'utf8', timeout: HANG_BOUND_MS }
 			);
 		const output = `${bashPath(fixture)}/relay`;

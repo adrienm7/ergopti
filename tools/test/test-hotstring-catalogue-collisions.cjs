@@ -29,17 +29,17 @@
 
 'use strict';
 
+const { abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
+const SHARED = repoAbs('ergoptia.shared');
 const CATALOGUE = path.join(SHARED, 'hotstrings', 'data', 'catalogue');
 const ALLOWLIST = path.join(CATALOGUE, 'collision_allowlist.json');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'hotstrings', 'collision_report_vectors.json');
-const EXTENSION = path.join(ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'ergopti');
+const EXTENSION = repoAbs('layouts.registry', 'ergopti');
 const LIMIT = 3;
 
 // ==============================

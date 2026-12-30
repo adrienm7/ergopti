@@ -17,10 +17,9 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = require('#paths').REPO_ROOT;
 
 // The Karabiner spelling of the one-shot Shift; Windows and Linux name it one_shot_shift.
 const MACOS_ONLY_IDS = new Set(['sticky_shift']);

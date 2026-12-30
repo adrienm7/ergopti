@@ -44,14 +44,14 @@ const BASE = checkout('base of the change');
 /** The same failure as two runs print it. */
 const said = (root, seed) =>
 	lines(
-		`${root}/tools/a.cjs:${seed}`,
+		`${root}/${repoPaths.expand('{tools}')}/a.cjs:${seed}`,
 		'  throw new AssertionError(obj);',
 		'  ^',
 		'',
-		`AssertionError [ERR_ASSERTION]: ${root}/tools/b.cjs:${seed}:4 is wrong`,
-		`    at Object.<anonymous> (${root}/tools/a.cjs:${seed}:9)`,
+		`AssertionError [ERR_ASSERTION]: ${root}/${repoPaths.expand('{tools}')}/b.cjs:${seed}:4 is wrong`,
+		`    at Object.<anonymous> (${root}/${repoPaths.expand('{tools}')}/a.cjs:${seed}:9)`,
 		'    at node:internal/main/run_main_module:36:49 {',
-		`  file: 'file://${root}/tools/a.cjs',`,
+		`  file: 'file://${root}/${repoPaths.expand('{tools}')}/a.cjs',`,
 		`browserType.launch: no browser at ${path.join(os.tmpdir(), `run-${seed}`, 'chrome')}`,
 		`FAIL ${seed}/481 — a rule`,
 		`duration: ${seed}.5 ms, then ${seed} s`,
@@ -158,7 +158,11 @@ function verdict(here, base) {
 	}
 }
 const literal = (root, ...counts) =>
-	lines('repo-path literals: new counts:', ...counts, `at x (${root}/tools/a.cjs:3:1)`);
+	lines(
+		'repo-path literals: new counts:',
+		...counts,
+		`at x (${root}/${repoPaths.expand('{tools}')}/a.cjs:3:1)`
+	);
 const known = verdict(
 	literal(repoPaths.REPO_ROOT, 'a: slash 0 -> 1'),
 	literal(BASE, 'a: slash 0 -> 1')

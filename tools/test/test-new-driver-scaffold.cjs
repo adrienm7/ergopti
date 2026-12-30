@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: new-driver Scaffold Guard
  * DESCRIPTION:
- * `tools/codegen/new-driver.js` must emit one adapter stub per port spec.
+ * `{tools.codegen}/new-driver.js` must emit one adapter stub per port spec.
  *
  * ROOT CAUSE ENCODED:
  * Every path in the tool was pre-reorg and resolved to nothing:
@@ -36,15 +36,15 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const PORTS = appPath('common', 'core', 'ports');
 const DOMAIN = appPath('common', 'core', 'text', 'data', 'domain');
-const TOOL = path.join(ROOT, 'tools', 'codegen', 'new-driver.js');
+const TOOL = repoAbs('tools.codegen', 'new-driver.js');
 
 // A name no real driver will ever take, so a failed cleanup is obvious rather
 // than mistaken for a driver somebody added.
@@ -52,16 +52,13 @@ const PROBE = 'scaffold-probe-driver';
 const TARGET = path.join(ROOT, TREES_REL, PROBE);
 
 // Places a mis-rooted run has been observed to write to, checked and cleaned
-// after every run. tools/static/drivers/ is where the tool actually put its
-// output while REPO_ROOT resolved to tools/.
+// after every run. {tools}/static/drivers/ is where the tool actually put its
+// output while REPO_ROOT resolved to {tools}/.
 const STRAY_LOCATIONS = [
-	path.join(ROOT, 'tools', 'static', 'drivers', PROBE),
+	repoAbs('tools', 'static', 'drivers', PROBE),
 	path.join(ROOT, 'static', 'drivers', PROBE)
 ];
-const STRAY_PARENTS = [
-	path.join(ROOT, 'tools', 'static', 'drivers'),
-	path.join(ROOT, 'tools', 'static')
-];
+const STRAY_PARENTS = [repoAbs('tools', 'static', 'drivers'), repoAbs('tools', 'static')];
 
 const errors = [];
 
@@ -156,7 +153,7 @@ if (errors.length === 0) {
 
 		// And clean up where a WRONG path would have put it. This is not
 		// hypothetical: with REPO_ROOT resolving to tools/, the tool wrote its
-		// scaffold to tools/static/drivers/<name>/ — so proving the bug left a
+		// scaffold to {tools}/static/drivers/<name>/ — so proving the bug left a
 		// stray tree behind that cleanup aimed at the correct location could not
 		// see. A cleanup that only works when the tool works is not a cleanup.
 		for (const stray of STRAY_LOCATIONS) {

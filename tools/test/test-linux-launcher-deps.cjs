@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Launcher Startup Guard
  * DESCRIPTION:
- * `apps/ergoptia/src/linux/install/ergopti-hotstrings` is the only thing standing
+ * `{ergoptia.linux}/install/ergopti-hotstrings` is the only thing standing
  * between a user who has installed the driver and a running daemon. It shipped
  * two defects that made it a wall instead of a door, and neither could be caught
  * by any Lua or AutoHotkey suite — a shell launcher belongs to no driver's test
@@ -52,6 +52,7 @@
 
 'use strict';
 
+const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -60,23 +61,20 @@ const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const nativeRuntimeGenerator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
+const DRIVER = repoAbs('ergoptia.linux');
 // The installer's functions print through its message reader.
 const { launcherVariables } = require('./lib/launcher-variables.cjs');
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
 // The installer sources the shared hosts before its functions; so do the fixtures.
 const IDENTIFIERS_READER = `. ${JSON.stringify(
-	bashPath(
-		path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'core', 'text', 'data', 'identifiers.sh')
-	)
+	bashPath(repoAbs('ergoptia.shared', 'core', 'text', 'data', 'identifiers.sh'))
 )}\n`;
 const LAUNCHER = path.join(DRIVER, 'install', 'ergopti-hotstrings');
 const INSTALLER = path.join(DRIVER, 'install.sh');
-const DEB_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-deb.sh');
-const RPM_BUILDER = path.join(ROOT, 'tools', 'build', 'build-linux-rpm.sh');
-const PKGBUILD = path.join(ROOT, 'tools', 'build', 'PKGBUILD');
-const NIX_FLAKE = path.join(ROOT, 'tools', 'build', 'nix', 'flake.nix');
+const DEB_BUILDER = repoAbs('tools.build', 'build-linux-deb.sh');
+const RPM_BUILDER = repoAbs('tools.build', 'build-linux-rpm.sh');
+const PKGBUILD = repoAbs('tools.build', 'PKGBUILD');
+const NIX_FLAKE = repoAbs('tools.build', 'nix', 'flake.nix');
 
 const errors = [];
 
@@ -715,13 +713,13 @@ try {
 	const changedOutputs = nativeRuntimeGenerator.render(changed, read);
 	if (
 		!changedOutputs[nativeRuntimeGenerator.LUA_OUTPUT].includes('libX11.so.7') ||
-		!changedOutputs['apps/ergoptia/src/linux/install.sh'].includes(
+		!changedOutputs[repoPath('{ergoptia.linux}/install.sh')].includes(
 			'_check_or_install_library libX11.so.7'
 		) ||
-		!changedOutputs['tools/build/build-linux-deb.sh'].includes('libx11-7') ||
-		!changedOutputs['tools/build/build-linux-rpm.sh'].includes('libX11-next') ||
-		!changedOutputs['tools/build/PKGBUILD'].includes('libx11-next') ||
-		!changedOutputs['tools/build/nix/flake.nix'].includes('xorg.libX11Next')
+		!changedOutputs[repoPath('{tools.build}/build-linux-deb.sh')].includes('libx11-7') ||
+		!changedOutputs[repoPath('{tools.build}/build-linux-rpm.sh')].includes('libX11-next') ||
+		!changedOutputs[repoPath('{tools.build}/PKGBUILD')].includes('libx11-next') ||
+		!changedOutputs[repoPath('{tools.build}/nix/flake.nix')].includes('xorg.libX11Next')
 	)
 		errors.push(
 			'a catalogue change failed to reach the actual FFI, installer and package projection'

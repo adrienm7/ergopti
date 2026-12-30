@@ -11,7 +11,7 @@ const vm = require('node:vm');
 const registry = require('../build/generators.cjs');
 const sourcePath = path.join(__dirname, 'test-features-manifest-no-drift.cjs');
 const source = fs.readFileSync(sourcePath, 'utf8');
-const root = path.resolve(__dirname, '..', '..');
+const root = repoPaths.REPO_ROOT;
 const outputs = registry.allOutputs();
 assert.ok(outputs.length >= 15, 'exercise the actual complete generator registry');
 
