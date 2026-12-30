@@ -22,6 +22,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FifoWriter = require("tests.support.core.fs.fifo_writer")
 
 -- The shared folder of the Ollama policy files, under the shared root.
 local POLICY = "/ai/data"
@@ -45,9 +46,7 @@ for _, name in ipairs({ "defaults.json", "inference.json" }) do
 			else assert(uv.fs_symlink(root .. POLICY .. "/" .. file, path)) end
 		end
 		local path = base .. POLICY .. "/" .. name
-		local exited, code, process = false, nil, nil
-		process = assert(uv.spawn("sh", { args = { "-c", 'sleep 1; cat "$2" > "$1"', "fixture", path,
-			root .. POLICY .. "/" .. name } }, function(result) code, exited = result, true; process:close() end))
+		local writer = FifoWriter.start(path, root .. POLICY .. "/" .. name)
 		Paths.shared_root = function() return base end
 		package.loaded["ai.engine.api.api_ollama"] = nil
 		local ok, owner = pcall(require, "ai.engine.api.api_ollama")
@@ -55,9 +54,9 @@ for _, name in ipairs({ "defaults.json", "inference.json" }) do
 		os.remove(base .. POLICY .. "/defaults.json"); os.remove(base .. POLICY .. "/inference.json")
 		for index = #folders, 1, -1 do os.remove(folders[index]) end
 		os.remove(base)
-		while not exited do uv.run("once") end
+		local opened = writer.stop()
 		assert(ok, owner)
-		helpers.assert_true(code ~= 0, "the configuration reader opened the FIFO")
+		helpers.assert_eq(opened, false, "the configuration reader opened the FIFO")
 	end)
 end
 
