@@ -334,7 +334,7 @@ function allFiles(driver) {
 // ==================================================
 
 /** The search of an earlier test that turned one red. */
-const CULPRIT = 'node tools/test/find-order-culprit.cjs';
+const CULPRIT = `node ${path.relative(repoPaths.REPO_ROOT, path.join(__dirname, 'find-order-culprit.cjs'))}`;
 
 /** A command with its arguments quoted for a POSIX shell. */
 const asCommand = (command, words) =>
