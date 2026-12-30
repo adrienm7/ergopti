@@ -86,6 +86,8 @@ async function runPart(part, entries, where) {
 	const failure = await beside(part, [
 		// Without this the compiler leaves out some objects, or not, as the load of the machine lets it: no count would hold.
 		'-XX:-DoEscapeAnalysis',
+		// Java leaves up to 5 % of dead objects where moving the others costs more: the same code weighed 100 KiB more or less.
+		'-XX:MarkSweepDeadRatio=0',
 		...recorder,
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${path.join(OUT, 'sdk')}`],
 		...[WORDS, `-Dbench.out=${result}`, '-cp', classpath(entries)],
