@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: llm_screen_region / llm_screen_full / llm_screen_error parameter (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/vision_vectors.json, which the macOS suite
+--- Replays common/tests/corpus/llm/vision_vectors.json, which the macOS suite
 --- and the AutoHotkey port replay too: the binding values through the gesture
 --- validator, the model each resolves to, every request body and the answer
 --- reading. Then pins what the binding editors receive for the llm_vision
@@ -20,12 +20,12 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local ACTIONS = { "llm_screen_region", "llm_screen_full", "llm_screen_error" }
 -- The provider formats whose requests carry no image
 local NO_IMAGE_FORMATS = { backboard = true, decisions = true, perplexity_agent = true }
 
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_json(relative)
 	local fh = assert(io.open(SHARED .. relative, "r"), "cannot open " .. relative)

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Lists the desktop session's keyboard layouts and makes one of them active,
 --- for the automatic layout switch on a pause, a resume and a quit
---- (_shared/layouts/engine/layout/pause_switch_policy.lua decides which).
+--- (common/layouts/engine/layout/pause_switch_policy.lua decides which).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Three backends, one id per backend. GNOME (X11 or Wayland) keeps its

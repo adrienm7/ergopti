@@ -1,6 +1,6 @@
 {
 	"$schema": "https://ergopti.com/schema/corpus/hotstring_collision_report.v1.json",
-	"description": "Cross-driver vectors for the collision report every driver logs once per hotstring load: the overrides (one case-folded trigger and completion kind, different outputs, several sections) with their winner and the deciding step of the collision order, the identity masks hiding a lower entry, and the one compact log line. Replayed by the shared Lua module (_shared/hotstrings/engine/matcher/collisions.lua, through Linux and macOS) and the Windows port (windows/hotstrings/engine/matcher/collisions.ahk).",
+	"description": "Cross-driver vectors for the collision report every driver logs once per hotstring load: the overrides (one case-folded trigger and completion kind, different outputs, several sections) with their winner and the deciding step of the collision order, the identity masks hiding a lower entry, and the one compact log line. Replayed by the shared Lua module (common/hotstrings/engine/matcher/collisions.lua, through Linux and macOS) and the Windows port (windows/hotstrings/engine/matcher/collisions.ahk).",
 	"version": "1.0.0",
 	"field_semantics": {
 		"records": "The loaded entries as a driver adapts them: trigger, output, auto (completes on its last character), exact (only the written casing matches), priority (effective), label (group.section), personal, order (registration rank, lower first).",

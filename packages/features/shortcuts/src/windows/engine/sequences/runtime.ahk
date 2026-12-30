@@ -34,7 +34,7 @@ global SHORTCUT_SEQUENCES_RUNTIME := ""
 ; The roles a physical modifier taps alone, by key name. Right Alt is absent.
 global SHORTCUT_SEQUENCES_MODIFIER_ROLES := Map("LShift", "shift", "RShift", "shift", "LControl", "primary",
 	"RControl", "primary", "LAlt", "alt", "LWin", "meta", "RWin", "meta")
-; The tap-hold key of each modifier (_shared/tap_hold/data/defaults.toml, ahk column).
+; The tap-hold key of each modifier (common/tap_hold/data/defaults.toml, ahk column).
 global SHORTCUT_SEQUENCES_TAP_HOLD_IDS := Map("LShift", "left_shift", "RShift", "right_shift",
 	"LControl", "left_ctrl", "RControl", "right_ctrl", "LAlt", "left_alt", "LWin", "win")
 

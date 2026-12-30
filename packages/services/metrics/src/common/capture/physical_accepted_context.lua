@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_accepted_context.lua
+--- common/metrics/engine/capture/physical_accepted_context.lua
 
 --- Projects retained event permission and freezes the accepted press calendar.
 local M = {}

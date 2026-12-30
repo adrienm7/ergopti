@@ -4,11 +4,11 @@
 ; MODULE: Dictionary Engine
 ; DESCRIPTION:
 ; The AutoHotkey port of the shared dictionary layer
-; (_shared/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
+; (common/dictionary/engine/charset.lua, store.lua and init.lua): the offline,
 ; deterministic autocorrection and word completion of
 ; {ergoptia.docs}/design/dictionary-autocorrect.md, over the same data files. Both
 ; answer every decision of
-; _shared/tests/corpus/dictionary/dictionary_vectors.json
+; common/tests/corpus/dictionary/dictionary_vectors.json
 ; (tests/unit/dictionary/test_dictionary.ahk).
 ;
 ; FEATURES & RATIONALE:
@@ -34,7 +34,7 @@
 ; The format version every dictionary file must declare (store.lua FORMAT_VERSION).
 global DICTIONARY_FORMAT_VERSION := "1"
 
-; The platforms of excluded_apps.json, as _shared/apps/engine/secure_apps.lua names them.
+; The platforms of excluded_apps.json, as common/apps/engine/secure_apps.lua names them.
 global DICTIONARY_PLATFORMS := ["windows", "macos", "linux"]
 
 
@@ -427,7 +427,7 @@ _Dictionary_CheckedConstants(Constants) {
 
 /**
  * Creates an engine over the dictionaries of `Languages`.
- * @param {String} DataDir The _shared/dictionary/data folder.
+ * @param {String} DataDir The common/dictionary/data folder.
  * @param {Array} Languages Language codes to load.
  * @param {Map} Constants Parsed constants.toml.
  * @returns {Object} {Constants, Charset, Neighbours, Dicts}
@@ -475,7 +475,7 @@ Dictionary_AvailableLanguages(DataDir) {
 
 /**
  * The matcher of the shipped exclusions (terminals, code editors) on one
- * platform. excluded_apps.json has the schema of _shared/data/secure_apps.json
+ * platform. excluded_apps.json has the schema of common/data/secure_apps.json
  * and its identities: Windows process names compared without case, macOS
  * display names exactly, Linux lowercase fragments of the identity.
  * @param {String} DataDir

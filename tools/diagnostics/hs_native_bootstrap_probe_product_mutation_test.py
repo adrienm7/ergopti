@@ -117,7 +117,7 @@ class Product(Case):
 
     def test_the_two_module_roots(self):
         base = (self.root / "Contents/Resources" / rel("ergoptia.macos")).parent
-        self.assertEqual(probe.module_roots(self.root), (base / "macos", base / "_shared"))
+        self.assertEqual(probe.module_roots(self.root), (base / "macos", base / "common"))
 
     def test_the_installed_executable_and_its_signature_command(self):
         fixture = self.fixture()

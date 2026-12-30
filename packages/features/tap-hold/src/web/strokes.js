@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. A page shows « Ctrl+A » where a visitor's chord lands, and the parity test
  *    compares the corpus with the same reading the Lua contract makes
- *    (_shared/tests/lua/keyboard/tap_hold_decision_contract.lua).
+ *    (common/tests/lua/keyboard/tap_hold_decision_contract.lua).
  * 2. Stateful across calls: a modifier pressed in one batch is still down for
  *    the next one, as an application sees it.
  * ==============================================================================

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Floating webview that renders the curated LLM model catalogue as a sortable,
 --- filterable table and lets the user pick a model. Replaces the old hs.chooser
---- list with the _shared/ui/model_browser/ HTML/CSS/JS frontend, so the macOS
+--- list with the common/ui/model_browser/ HTML/CSS/JS frontend, so the macOS
 --- (Hammerspoon) and Windows (AHK + WebView2) drivers share one model browser
 --- instead of each maintaining its own (hs.chooser vs AHK ListView).
 ---
@@ -34,7 +34,7 @@ local ModelCatalogue = require("ai.engine.local_servers.model_catalogue")
 local LOG = "model_browser"
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
 local _wv        = nil
@@ -68,7 +68,7 @@ local function release_controller(controller)
 	return released
 end
 
--- The shared UI assets live in the app folder's _shared/ui/model_browser/. Resolved
+-- The shared UI assets live in the app folder's common/ui/model_browser/. Resolved
 -- through the single shared-tree resolver (Paths.shared); the trailing slash is
 -- preserved because ui_builder concatenates asset filenames directly onto this
 -- directory.

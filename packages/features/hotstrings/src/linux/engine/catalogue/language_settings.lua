@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Language Settings (Linux)
 --- DESCRIPTION:
 --- The Linux owner of « Je tape aussi en » and « Ne plus jamais corriger ce
---- mot » (_shared/hotstrings/engine/language_conflicts.lua holds the rules):
+--- mot » (common/hotstrings/engine/language_conflicts.lua holds the rules):
 --- reads and writes hotstrings.typed_languages, typed_languages_apps and
 --- disabled_entries in config.toml, and tells the shared matcher which
 --- languages are blocked for the application in front (follow_focus, called by

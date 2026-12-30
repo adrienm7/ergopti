@@ -18,11 +18,11 @@ const vm = require('node:vm');
 const { FakeElement, FakeDocument } = require('./action-picker-dom.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
-const UI = (...parts) => appPath('_shared', 'ui', ...parts);
+const UI = (...parts) => appPath('common', 'ui', ...parts);
 const SCRIPT = UI('action_picker', 'script.js');
 const HTML = fs.readFileSync(UI('action_picker', 'index.html'), 'utf8');
 const VOCABULARY = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'shortcuts', 'data', 'actions', 'send_keys.json'), 'utf8')
 );
 const SOURCES = ['value_check.js', 'program_parameter.js', 'host_bridge.js'].map((name) => ({
 	name: UI(name),

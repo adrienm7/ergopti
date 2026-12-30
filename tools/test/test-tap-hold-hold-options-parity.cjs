@@ -10,13 +10,13 @@
  *
  * WHAT THIS CAUGHT (2026-08-08):
  * the list was a hardcoded array in windows/tap_hold/engine/writer.ahk
- * whose own comment claimed it "mirrors _shared/menu/data/menu_manifest.json
+ * whose own comment claimed it "mirrors common/menu/data/menu_manifest.json
  * hold_options" — a key that has never existed in that file. So the canonical
  * list was a copy pointing at nothing, and the two Lua drivers offered no hold
  * picker at all: on Linux the whole tap-hold submenu was greyed read-outs.
  *
  * WHAT IS COMPARED:
- * the ids in `_shared/tap_hold/data/defaults.toml` under `[tap_hold.hold_picker]`,
+ * the ids in `common/tap_hold/data/defaults.toml` under `[tap_hold.hold_picker]`,
  * the sequence the shared Lua module builds from them, and the sequence the
  * AutoHotkey enumerator produces. The ORDER is the thing that must not differ:
  * both walk the modifiers depth-first, left to right, and this reproduces that
@@ -33,8 +33,8 @@ const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = appPath('_shared', 'tap_hold', 'data', 'defaults.toml');
-const SHARED_LUA = appPath('_shared', 'tap_hold', 'engine', 'hold_options.lua');
+const DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');
+const SHARED_LUA = appPath('common', 'tap_hold', 'engine', 'hold_options.lua');
 const AHK_WRITER = appPath('windows', 'tap_hold', 'engine', 'writer.ahk');
 
 const errors = [];
@@ -57,7 +57,7 @@ const layers = readArray(toml, 'layers');
 
 if (!modifiers || modifiers.length === 0) {
 	errors.push(
-		'_shared/tap_hold/data/defaults.toml declares no [tap_hold.hold_picker] modifiers. Every driver builds ' +
+		'common/tap_hold/data/defaults.toml declares no [tap_hold.hold_picker] modifiers. Every driver builds ' +
 			'its hold picker from that table; without it they each fall back to whatever they had, which is ' +
 			'how the lists drifted in the first place.'
 	);
@@ -107,7 +107,7 @@ if (modifiers && modifiers.length > 0) {
 	if (/_TH_HoldModifierIds\s*:=\s*\[/.test(ahk)) {
 		errors.push(
 			'windows/tap_hold/engine/writer.ahk declares its own modifier array again. The ids ' +
-				'belong to _shared/tap_hold/data/defaults.toml — a second list is one edit away from two ' +
+				'belong to common/tap_hold/data/defaults.toml — a second list is one edit away from two ' +
 				'different hold pickers reading one config file.'
 		);
 	}
@@ -183,7 +183,7 @@ if (Object.keys(aliases).length > 0) {
 	for (const field of aliasTables) {
 		if (!lua.includes(field)) {
 			errors.push(
-				`_shared/tap_hold/engine/hold_options.lua does not read \`${field}\` from the hold picker.`
+				`common/tap_hold/engine/hold_options.lua does not read \`${field}\` from the hold picker.`
 			);
 		}
 		if (!ahkLoader.includes('"' + field + '"')) {
@@ -195,7 +195,7 @@ if (Object.keys(aliases).length > 0) {
 	for (const alias of Object.keys(aliases)) {
 		if (new RegExp(`\\b${alias}\\s*=\\s*"`).test(lua)) {
 			errors.push(
-				`_shared/tap_hold/engine/hold_options.lua spells the alias '${alias}' itself again.`
+				`common/tap_hold/engine/hold_options.lua spells the alias '${alias}' itself again.`
 			);
 		}
 		if (new RegExp(`case[^\\n]*"${alias}"`).test(resolveBody)) {

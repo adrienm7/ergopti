@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Thinking Off Boundaries
 ; DESCRIPTION:
-; The edges of _shared/ai/data/thinking_off.ahk the shared corpus does not
+; The edges of common/ai/data/thinking_off.ahk the shared corpus does not
 ; reach: every refusal of a malformed table or dialect with its reason, glob
 ; and control selection at their limits, the exact text a merge, a strip and a
 ; resolve write, and the refusal store at its expiry and size bounds.

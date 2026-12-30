@@ -391,7 +391,7 @@ helpers.describe("Single shipped source binding admission", function()
 			local Config = helpers.load_module("hotstrings.engine.catalogue.config")
 			local Loader = require("hotstrings.engine.loader")
 			local canonical = Paths.shared("hotstrings/data/catalogue/magickey.toml")
-			local selected = route == "absolute" and canonical or "../_shared/hotstrings/data/catalogue/magickey.toml"
+			local selected = route == "absolute" and canonical or "../common/hotstrings/data/catalogue/magickey.toml"
 			helpers.assert_true(Loader.same_file(selected, canonical), "the native filesystem proves the actual shipped route")
 			local choices = os.tmpname()
 			write(choices, '[hotstrings]\ngroups = { magickey = true }\n[hotstrings.modules.magickey]\nrepeat_corrections = false\n')

@@ -56,7 +56,7 @@ _SDF_Load(Text, UseGlobal := false) {
 }
 
 _SDF_Defaults() {
-	Text := _SDF_Text(), Shared := "_shared/hotstrings/data/catalogue/defaults.toml"
+	Text := _SDF_Text(), Shared := "common/hotstrings/data/catalogue/defaults.toml"
 	Expected := "1.0 Float 3.0 Float #a1b2c3 #0f0F0f 2 ab k.all p k.mine / HotstringsConfig: Shared defaults loaded (delay=1.0s dyn=3.0s color=#a1b2c3 personal=#0f0F0f)."
 	AssertExact(Expected, _SDF_Load(Text))
 	AssertExact(Expected, _SDF_Load(Text, true), "from the driver's own shared folder")

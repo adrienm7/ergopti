@@ -47,7 +47,7 @@ Final run of 30 December, 15:05 to 15:19 (Paris), the tool's default limits: **1
 ## Left
 
 - `plan.cjs`, in its own container. Its tests go beside these; the configuration selects them already.
-- The tools still spell `_shared`, `windows`, `macos` and `linux` themselves: point 2 of 5.1b (the trees of the
+- The tools still spell `common`, `windows`, `macos` and `linux` themselves: point 2 of 5.1b (the trees of the
   day read from the manifest) is not done.
 - Nothing here needs a real Windows or Mac. A whole step was never applied to the live tree in this lot: the
   2026-11 steps are done, and the next migration will be the first real use of these changes.

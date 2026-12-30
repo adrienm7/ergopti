@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/menu.lua
+--- common/layouts/engine/emulation/menu.lua
 
 --- ==============================================================================
 --- MODULE: Layout Emulation Menu Rows (Shared)
@@ -167,7 +167,7 @@ function M.choice_rows(opts)
 	return { { label = LabelValue.compose(t, t("menu.layout.emulated_layout"), shown), items = items } }
 end
 
---- The choices of the emulation picker window (_shared/ui/emulation_picker):
+--- The choices of the emulation picker window (common/ui/emulation_picker):
 --- every layout the menu could emulate, « None » left to the menu's first row:
 --- the built-in variants, the layouts saved from the layout editor (read at
 --- each opening, so one saved a moment ago is there), then the registry ones.

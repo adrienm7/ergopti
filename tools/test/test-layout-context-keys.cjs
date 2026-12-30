@@ -5,10 +5,10 @@
  * MODULE: Layout Repeat and Magic Keys Gate
  * DESCRIPTION:
  * A layout's own repeat and magic keys (packages/layout/format/docs/magic-and-repeat-keys.md)
- * in the Studio's analysis engine (_shared/ui/layout_analysis/analysis_engine.js).
+ * in the Studio's analysis engine (common/ui/layout_analysis/analysis_engine.js).
  *
  * WHAT IS CHECKED:
- * 1. Output: every vector of _shared/tests/corpus/layouts/magic_vectors.json,
+ * 1. Output: every vector of common/tests/corpus/layouts/magic_vectors.json,
  *    the one source the drivers replay too, gives what contextOutput types.
  * 2. Model: layoutFromRows keeps the context and the magic tables, a layout
  *    without them reads as before, and every malformed action, rule or table

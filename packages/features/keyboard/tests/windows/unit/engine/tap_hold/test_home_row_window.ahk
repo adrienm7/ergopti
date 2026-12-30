@@ -4,7 +4,7 @@
 ; MODULE: Home Row Window (Windows)
 ; DESCRIPTION:
 ; The session behind the window of the home row modifiers, as the shared contract
-; has it (_shared/tests/lua/keyboard/home_row_editor_contract.lua), then the rows
+; has it (common/tests/lua/keyboard/home_row_editor_contract.lua), then the rows
 ; it writes in a real tap_hold.toml text and the decisions the driver tells.
 ; ==============================================================================
 

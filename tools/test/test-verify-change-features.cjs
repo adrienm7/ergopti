@@ -101,13 +101,13 @@ for (const domain of domains) {
 		const folder = path.join(ROOT, `${APP}/${root}/${domain}`);
 		if (!fs.existsSync(folder)) continue;
 		// A shared folder is consumed by the drivers, so their tests cover it.
-		const own = root === '_shared' ? [...driverTestsOf.values()].flat() : driverTestsOf.get(root);
-		const shared = driverTestsOf.get('_shared');
+		const own = root === 'common' ? [...driverTestsOf.values()].flat() : driverTestsOf.get(root);
+		const shared = driverTestsOf.get('common');
 		check(
 			own.length + shared.length + jsChecks.length > 0,
 			`${root}/${domain} maps to no tests: name a test of this feature after it`
 		);
-		if (root !== '_shared')
+		if (root !== 'common')
 			check(
 				own.length > 0,
 				`${root}/${domain} has no ${root} test naming the feature; its OS would run none of it`
@@ -125,8 +125,8 @@ const tapHoldSources = [
 	'windows/tap_hold/engine/tap_hold.ahk',
 	'macos/tap_hold/engine/tap_hold.lua',
 	'linux/tap_hold/engine/tap_hold.lua',
-	'_shared/tap_hold/data/defaults.toml',
-	'_shared/tests/corpus/tap_hold/vectors.json'
+	'common/tap_hold/data/defaults.toml',
+	'common/tests/corpus/tap_hold/vectors.json'
 ].map((file) => `${APP}/${file}`);
 const tapHoldJs = Features.featureJsChecks(inventory, 'tap_hold')
 	.filter((entry) => entry.always !== true)
@@ -143,7 +143,7 @@ for (const file of tapHoldSources) {
 			`${file}: a tap-hold change must run every tap-hold JS check`
 		);
 }
-const menuRow = `${APP}/_shared/menu/data/menu.toml`;
+const menuRow = `${APP}/common/menu/data/menu.toml`;
 const menuGates = selectGates([menuRow], {
 	changedText: () => '+[[rows]]\n+id = "tap_hold_key_delay"'
 });
@@ -233,7 +233,7 @@ assert.ok(
 	'a driver source runs the tests that scan its folders'
 );
 
-const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.toml`]);
+const layerScope = selectGates([`${APP}/common/layouts/data/layers.recommended.toml`]);
 check(
 	layerScope
 		.get('linux')
@@ -343,7 +343,7 @@ const REPLAYS = [
 	],
 	// 3fa4d8a6df: a menu row drawn on macOS only changed the Windows row count.
 	[
-		['_shared/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
+		['common/menu/data/menu.toml', 'macos/menu/engine/probe.lua'],
 		['ahk-suite', 'hs', 'linux', 'js']
 	],
 	// 0478b5622c: a Linux config read fix broke a Linux tap-hold test run in order.

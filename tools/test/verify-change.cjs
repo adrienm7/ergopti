@@ -363,7 +363,7 @@ function checkScannedSymbolsExist(files) {
 // ==================================================
 
 /**
- * True for the two `_shared/` sub-trees ADR-006 declares binding on EVERY
+ * True for the two `common/` sub-trees ADR-006 declares binding on EVERY
  * driver: `core/` holds the port contracts, `tests/` holds the cross-driver
  * corpora the three suites replay. Editing either changes what all three
  * drivers are measured against, so all three suites have to run.
@@ -372,7 +372,7 @@ function checkScannedSymbolsExist(files) {
  * was the only one whose edit selected no driver suite at all — a corpus vector
  * could be changed and land fully "verified" having executed nothing.
  *
- * The layer data belongs here for the same reason: `_shared/layouts/data/` and the
+ * The layer data belongs here for the same reason: `common/layouts/data/` and the
  * physical-key registry are read by the AHK and Lua layer loaders and replayed
  * by every driver's corpus consumer, and no JS gate runs those loaders.
  * @param {string} f Repo-relative path.
@@ -401,7 +401,7 @@ function isSharedLuaSource(f) {
 
 /**
  * Shared Lua the drivers execute at run time, as opposed to the shared test
- * harness under _shared/tests/, which no end-to-end run loads.
+ * harness under common/tests/, which no end-to-end run loads.
  * @param {string} f Repo-relative path.
  * @returns {boolean} Whether an end-to-end run exercises it.
  */
@@ -497,7 +497,7 @@ const RULES = [
 			// Every workflow's contract tests (pipeline wiring, receipts, release) run in test:js.
 			(f.startsWith(repoExpand('{github}/workflows/')) ||
 				f.includes('/adapters/') ||
-				f.includes('_shared/') ||
+				f.includes('common/') ||
 				f.startsWith(repoExpand('{ergoptia.macos}/launcher/')) ||
 				// A .keylayout edit alone changes the registry checksums the drivers verify.
 				f.startsWith(repoExpand('{layouts.registry}/')) ||

@@ -222,7 +222,7 @@ _WebView_SharedEnvironmentSettled(BootPromise, Succeeded, Value) {
 ; navigation, queue-based eval, resize → Fill, safe teardown) now calls
 ; WebViewHost.TryOpen(AppId, Opts) and keeps only its business logic.
 ;
-; The factory reads _shared/ui/apps.manifest.json once (lazy, cached) for
+; The factory reads common/ui/apps.manifest.json once (lazy, cached) for
 ; per-app geometry + vhost name. macOS and the future Linux host also consume
 ; that manifest, so geometry is defined once for all three drivers.
 ; ==============================================================================

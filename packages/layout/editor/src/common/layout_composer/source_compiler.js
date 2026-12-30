@@ -684,7 +684,7 @@ var LayoutSourceCompiler = (function () {
 
 	/**
 	 * Compile a structured source straight into the canonical form the XKB and
-	 * KLC writers read (schema 1 of _shared/layouts/engine/composer/keylayout.lua),
+	 * KLC writers read (schema 1 of common/layouts/engine/composer/keylayout.lua),
 	 * with no .keylayout text in between. The target chooses the selector tokens,
 	 * so a modifier no .keylayout holds (a sided modifier, Kana, a custom one)
 	 * keeps its layer when the target has a level for it. With the converter

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/grammar/agree.lua
+--- common/dictionary/engine/words/grammar/agree.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, A Verb That Agrees (Shared)

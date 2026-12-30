@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Locale (macOS)
 --- DESCRIPTION:
---- Thin wrapper around _shared/core/i18n/engine/core.lua. Injects macOS-specific
+--- Thin wrapper around common/core/i18n/engine/core.lua. Injects macOS-specific
 --- dependencies (JsonCodec.decode, Paths.shared, Logger) and re-exports the
 --- shared surface. All locale logic lives in the shared module — this file
 --- only wires the platform layer.

@@ -117,7 +117,7 @@ _ULH_Recorder(Presses) {
 ; (maintainer decision THD-4 of 2026-11-21, thumb-backspace-vectors).
 _ULH_ThumbBackspaceVectors() {
 	global TapHold, _TH_SyntheticEpoch
-	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\thumb_backspace_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\thumb_backspace_vectors.json", "UTF-8"))
 	Vectors := Corpus["vectors"]
 	AssertEqual(8, Vectors.Length, "every thumb Backspace vector is replayed")
 	SavedTapHold := TapHold

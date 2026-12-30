@@ -4,7 +4,7 @@
 ; MODULE: Security / Keystats Privacy Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Validates AHK keystats privacy invariants against the cross-driver contract
-; defined in _shared/tests/corpus/security/keystats_no_persist_vectors.json.
+; defined in common/tests/corpus/security/keystats_no_persist_vectors.json.
 ;
 ; APPROACH: Each corpus vector is loaded from the JSON file and either tested
 ; or explicitly skipped with a documented reason. This ensures the corpus is
@@ -111,7 +111,7 @@ _SecCorpus_Unconsumed(VecId) {
 }
 
 _SecurityCorpus_RunAll() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\security\keystats_no_persist_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\security\keystats_no_persist_vectors.json"
 	_SecurityCorpus_Load() {
 		AssertTrue(FileExist(CorpusPath) != "", "Security corpus file must exist at: " . CorpusPath)
 	}

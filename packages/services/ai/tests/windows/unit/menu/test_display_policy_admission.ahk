@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Prediction Display Admission
 ; DESCRIPTION:
-; Calls _shared/ai/data/display_policy.ahk directly: which snapshot admits each
+; Calls common/ai/data/display_policy.ahk directly: which snapshot admits each
 ; display checkbox, which drift between render and click refuses it, and the
 ; value an admitted click publishes.
 ;

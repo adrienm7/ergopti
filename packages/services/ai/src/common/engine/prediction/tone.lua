@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/tone.lua
+--- common/ai/engine/prediction/tone.lua
 
 --- ==============================================================================
 --- MODULE: Tone Ladder — Shared Lua Implementation
@@ -19,7 +19,7 @@
 ---    selection is replaced whole.
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/tone.ahk. Both are pinned by
---- _shared/tests/corpus/llm/tone_vectors.json.
+--- common/tests/corpus/llm/tone_vectors.json.
 --- ==============================================================================
 
 local M = {}

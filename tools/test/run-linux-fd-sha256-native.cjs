@@ -238,7 +238,7 @@ function qualifyStandalonePaths() {
 				'apps/ergoptia/src/linux/core/i18n/engine',
 				'apps/ergoptia/src/linux/core/fs/engine',
 				'apps/ergoptia/src/linux/_generated',
-				'apps/ergoptia/src/_shared'
+				'apps/ergoptia/src/common'
 			])
 				copyLuaTree(path.join(ROOT, relative), path.join(root, relative), inventory, relative);
 			for (const relative of [
@@ -317,9 +317,9 @@ function run({
 			'/?.lua;' +
 			driver +
 			'/?/init.lua;' +
-			path.join(driver, '../_shared/?.lua') +
+			path.join(driver, '../common/?.lua') +
 			';' +
-			path.join(driver, '../_shared/?/init.lua')
+			path.join(driver, '../common/?/init.lua')
 	};
 	let result;
 	try {

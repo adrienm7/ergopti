@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Host Bridge Behaviour
  * DESCRIPTION:
- * Exact behaviour of _shared/ui/host_bridge.js: the capability lookup, the
+ * Exact behavior of common/ui/host_bridge.js: the capability lookup, the
  * Linux document protocol, the posts to each host, the response decoder, the
  * visibility poller and the context menu guard, run in a VM with a recording
  * window and document.

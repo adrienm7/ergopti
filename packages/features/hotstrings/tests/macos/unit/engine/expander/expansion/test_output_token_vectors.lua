@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tokens of a hotstring output replay the shared vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/output_token_vectors.json, which the
+--- Replays common/tests/corpus/hotstrings/output_token_vectors.json, which the
 --- Linux and Windows suites replay too, through send_input.parse_output and the
 --- emitter's tokens_from_repl, over the real vocabulary.
 ---

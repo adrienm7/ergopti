@@ -273,7 +273,7 @@ cataloguing = "cataloging"
 # Texts that keep their British form, each with its reason. Paths are
 # written as above.
 [exceptions.files]
-"**/_shared/tests/corpus/**" = "test vectors shared by the drivers"
+"**/common/tests/corpus/**" = "test vectors shared by the drivers"
 "{docs.audits}/**2026**" = "the evidence of a dated audit, sealed by hashes"
 "{tools.test}/fixtures/**" = "files kept as another program or an old version wrote them"
 ".claude/skills/**" = "the mirror of {agents}/skills"

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: LLM Defaults Loader
 ; DESCRIPTION:
-; Reads apps/ergoptia/src/_shared/ai/data/defaults.json at boot and exposes a global
+; Reads apps/ergoptia/src/common/ai/data/defaults.json at boot and exposes a global
 ; LLM_Defaults Map so every LLM module reads its initial values from a single
 ; cross-platform source of truth instead of duplicating hardcoded constants.
 ;
@@ -155,9 +155,9 @@ _LLMD_HasKey(raw, key) {
 ; ================================
 
 /**
- * Returns the absolute path to a file inside _shared/ai/data/.
- * Walks up from the current script location to find the _shared sibling.
- * @param {string} filename - Filename within _shared/ai/data/ (e.g. "models.json").
+ * Returns the absolute path to a file inside common/ai/data/.
+ * Walks up from the current script location to find the common sibling.
+ * @param {string} filename - Filename within common/ai/data/ (e.g. "models.json").
  * @returns {string} Absolute path, or "" if not found.
  */
 LLM_GetSharedPath(filename) {
@@ -171,7 +171,7 @@ LLM_GetSharedPath(filename) {
 }
 
 /**
- * Loads defaults.json from _shared/ai/data/ and populates the global LLM_Defaults
+ * Loads defaults.json from common/ai/data/ and populates the global LLM_Defaults
  * Map. defaults.json is REQUIRED: a missing/unreadable file or any missing
  * shared key raises (fail fast) rather than substituting a hardcoded mirror that
  * could drift from the JSON. Only the AHK-local keys (model, backend) come from
@@ -186,8 +186,8 @@ LLM_Defaults_Load() {
 	try raw := FileRead(path, "UTF-8")
 
 	if (raw == "") {
-		LoggerError("LLMDefaults", "_shared/ai/data/defaults.json not found or empty at '{1}' — LLM defaults cannot be initialised.", path)
-		throw Error("ergopti_plus: _shared/ai/data/defaults.json is required but was not found")
+		LoggerError("LLMDefaults", "common/ai/data/defaults.json not found or empty at '{1}' — LLM defaults cannot be initialized.", path)
+		throw Error("ergopti_plus: common/ai/data/defaults.json is required but was not found")
 	}
 
 	d       := Map()
@@ -249,8 +249,8 @@ LLM_Defaults_Load() {
 	}
 
 	if (missing.Length > 0) {
-		LoggerError("LLMDefaults", "_shared/ai/data/defaults.json is missing required key(s): {1} — LLM defaults incomplete.", _LLMD_JoinArray(missing, ", "))
-		throw Error("ergopti_plus: _shared/ai/data/defaults.json is missing required key(s): " . _LLMD_JoinArray(missing, ", "))
+		LoggerError("LLMDefaults", "common/ai/data/defaults.json is missing required key(s): {1} — LLM defaults incomplete.", _LLMD_JoinArray(missing, ", "))
+		throw Error("ergopti_plus: common/ai/data/defaults.json is missing required key(s): " . _LLMD_JoinArray(missing, ", "))
 	}
 
 	; AHK-local keys (model, backend) — not part of the cross-platform JSON.
@@ -264,7 +264,7 @@ LLM_Defaults_Load() {
 /**
  * Returns the shared default modifier chord in the tray string form.
  * Fails fast when the defaults were not loaded, so no caller can substitute a
- * literal that drifts from _shared/ai/data/defaults.json.
+ * literal that drifts from common/ai/data/defaults.json.
  * @param {string} SharedKey - "llm_val_modifiers" or "llm_nav_modifiers".
  * @returns {string} Chord such as "alt" or "alt+ctrl"; "" means bare keys.
  */

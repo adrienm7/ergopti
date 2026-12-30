@@ -1,0 +1,7 @@
+# common/tests/corpus/config_migrations/shipped_language_section_orders_dropped_on_linux/expected.toml
+
+[_meta]
+schema_version = 32
+
+[script]
+locale = "fr"

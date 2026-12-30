@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Every expected label comes from where the tray takes it: the shared menu
----    declaration (_shared/menu/data/menu.toml) for the captions and section
+---    declaration (common/menu/data/menu.toml) for the captions and section
 ---    titles, the shortcut hint owner for the chords beside « Suspendre »,
 ---    « Recharger » and « Quitter », the component status for the red rows.
 --- 2. A request is bounded by a share of the step's deadline, so the check's
@@ -67,7 +67,7 @@ local function section_switches(rows, header_key, t)
 end
 
 --- The command rows the menu draws after the « Layout to emulate » choices
---- (_shared/menu/data/menu.toml, layout_emulation_others_commands): « Others… »
+--- (common/menu/data/menu.toml, layout_emulation_others_commands): « Others… »
 --- opens the picker; it is no choice of the radio group.
 local function emulation_commands(rows, t)
 	local labels = {}

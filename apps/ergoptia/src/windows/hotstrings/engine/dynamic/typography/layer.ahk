@@ -6,7 +6,7 @@
 ; The one owner of typography while typing on Windows
 ; (design page typography.md): its settings, the rules with their memory of the
 ; text (typography.ahk), the applications where it stays silent, and its menu
-; rows. The Windows twin of _shared/hotstrings/engine/dynamic/typography/layer.lua.
+; rows. The Windows twin of common/hotstrings/engine/dynamic/typography/layer.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. An edit is a transient hotstring Spec, so it takes the hotstring's burst,

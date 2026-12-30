@@ -10,7 +10,7 @@
 local table_unpack = table.unpack or unpack
 --- TEST: Logger Contract — shared cross-driver vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/core/logger/data/test_vectors.json through the shared logger
+--- Replays common/core/logger/data/test_vectors.json through the shared logger
 --- core and asserts every rendered line matches the vector's expected output.
 ---
 --- WHY THIS EXISTS:
@@ -21,7 +21,7 @@ local table_unpack = table.unpack or unpack
 --- cross-driver corpus test lists nine corpora with the logger not among them.
 --- The corpus header said as much — "shared by AHK and Hammerspoon test suites".
 ---
---- Linux and macOS run the SAME shared logger (_shared/core/logger/engine/init.lua), so
+--- Linux and macOS run the SAME shared logger (common/core/logger/engine/init.lua), so
 --- a divergence here would not come from the logger itself. It would come from
 --- the sink, the level, or the timestamp function the driver installs around it
 --- — which is exactly the layer this driver owns and nothing was checking.
@@ -175,7 +175,7 @@ describe("logger shim print fallback", function()
 		package.preload["core.logger.engine"] = function() error("core unavailable in this fixture") end
 		print = function(line) printed[#printed + 1] = line end
 		local ok, err = pcall(function()
-			local fallback = dofile(helpers.driver_root() .. "/../_shared/core/logger/engine/shim.lua")
+			local fallback = dofile(helpers.driver_root() .. "/../common/core/logger/engine/shim.lua")
 			fallback.warn("probe", "careful %s", "now")
 			fallback.info("probe", "value=%d tail", {})
 		end)

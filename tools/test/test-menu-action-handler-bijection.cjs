@@ -86,7 +86,7 @@ assert.equal(
 );
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 
 // Frozen baselines — declared rows with no handler named, on 2026-08-01.
 // 2026-08-04: hs 20 → 16, linux 27 → 10. Two different kinds of progress, and
@@ -599,7 +599,7 @@ function nativeFunctionReferenceKeys(source) {
 	const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
-		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(appPath('common/core/i18n/data/locales/en.json'), 'utf8'))
 	);
 	const caption = (key) => (Object.hasOwn(english, key) ? english[key] : undefined);
 	const behavior = [['layout_native_record_choice', 'layout_native_select']];
@@ -783,7 +783,7 @@ function nativeFunctionReferenceKeys(source) {
 }
 
 const layoutEnglish = fillCatalogue(
-	JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
+	JSON.parse(fs.readFileSync(appPath('common/core/i18n/data/locales/en.json'), 'utf8'))
 );
 const canonicalLayoutCaption = (key) =>
 	Object.hasOwn(layoutEnglish, key) ? layoutEnglish[key] : undefined;
@@ -886,7 +886,7 @@ for (const { key, driver, ext } of PLATFORMS) {
 			}
 		}
 	})(base);
-	const delegated = delegatedMenuSources(nativeSources, appPath('_shared'));
+	const delegated = delegatedMenuSources(nativeSources, appPath('common'));
 	const sharedHandlers = new Set(delegated.flatMap((source) => [...source.handlers]));
 	const nativeReferences =
 		ext === '.lua'

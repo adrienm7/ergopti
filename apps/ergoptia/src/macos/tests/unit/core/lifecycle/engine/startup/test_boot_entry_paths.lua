@@ -20,7 +20,7 @@ helpers.describe("boot paths", function()
 	helpers.it("searches the shared tree first and resolves the config paths from its own folder", function()
 		local world = World.booted()
 		local root = helpers.driver_root()
-		local shared = root:gsub("/[^/]+/$", "") .. "/_shared"
+		local shared = root:gsub("/[^/]+/$", "") .. "/common"
 		helpers.assert_eq(world.env.package.path, shared .. "/?.lua;" .. shared .. "/?/init.lua;")
 		helpers.assert_eq(world:calls("settings.engine.paths.init")[1][1], root)
 		helpers.assert_eq(world:calls("core.logger.adapters.boot_journal.read_privacy_policy")[1][1], shared)
@@ -167,7 +167,7 @@ helpers.describe("the module search paths", function()
 		helpers.assert_eq(world:calls(DEV .. ".payload_searcher")[1][1], "/Applications/Probe.app/payload")
 		helpers.assert_eq(world.env.package.searchers[2], "payload")
 		local watched = world:calls("core.fs.engine.file_watchers.start")[1][1]
-		helpers.assert_contains(watched.shared_source_dir, "/_shared")
+		helpers.assert_contains(watched.shared_source_dir, "/common")
 		helpers.assert_eq(packaged:calls("core.fs.engine.file_watchers.start")[1][1].shared_source_dir, nil)
 	end)
 

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Home Row Modifiers (Karabiner rules)
 --- DESCRIPTION:
---- Says the shared home row machine (_shared/tap_hold/engine/home_row.lua) in
+--- Says the shared home row machine (common/tap_hold/engine/home_row.lua) in
 --- Karabiner rules, so the letters are decided before any application or event
 --- tap sees them, in a password field too. tests/unit/keyboard/engine/generator/
 --- test_home_row_rules.lua replays the shared corpus through them.

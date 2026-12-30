@@ -4,9 +4,9 @@
 ; MODULE: Dictionary Engine Port (dictionary-autocorrect)
 ; DESCRIPTION:
 ; Replays every section of
-; _shared/tests/corpus/dictionary/dictionary_vectors.json against the
+; common/tests/corpus/dictionary/dictionary_vectors.json against the
 ; AutoHotkey port (dictionary/engine/dictionary.ahk) over the shipped
-; dictionaries, as _shared/tests/lua/hotstrings/dictionary_contract.lua does for
+; dictionaries, as common/tests/lua/hotstrings/dictionary_contract.lua does for
 ; the shared Lua engine on macOS and Linux, so the three drivers correct and
 ; complete identically. A malformed file is refused.
 ; ==============================================================================
@@ -14,13 +14,13 @@
 #Requires AutoHotkey v2.0
 
 _DT_DataDir() {
-	return A_ScriptDir . "\..\..\_shared\dictionary\data"
+	return A_ScriptDir . "\..\..\common\dictionary\data"
 }
 
 _DT_Vectors() {
 	static Cached := 0
 	if !IsObject(Cached)
-		Cached := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\dictionary_vectors.json", "UTF-8"))
+		Cached := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\dictionary_vectors.json", "UTF-8"))
 	return Cached
 }
 

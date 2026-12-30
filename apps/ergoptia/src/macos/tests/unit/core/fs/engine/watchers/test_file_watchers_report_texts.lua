@@ -18,7 +18,7 @@ local MODULE = "core.fs.engine.file_watchers"
 local FULL = {
 	hotstrings_dir = "/fake/hot", personal_hotstrings_dir = "/me/hot", personal_info_path = "/info/me.toml",
 	config_source = { path = "/cfg/config.toml", on_change = function() end }, base_dir = World.BASE,
-	shared_source_dir = "/clone/_shared",
+	shared_source_dir = "/clone/common",
 }
 -- In the order they are acquired.
 local LABELS = { "Hotstrings directory watcher", "Personal hotstrings watcher", "Personal-info configuration watcher",

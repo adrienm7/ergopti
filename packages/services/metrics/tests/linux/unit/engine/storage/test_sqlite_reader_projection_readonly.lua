@@ -957,7 +957,7 @@ end)
 
 
 helpers.describe("linux-sqlite-catalogue", function()
-	-- The manifest SQL is the shared catalogue's (_shared/metrics/data/db/queries.sql) in
+	-- The manifest SQL is the shared catalogue's (common/metrics/data/db/queries.sql) in
 	-- the CLI dialect: the reader must issue exactly those renderings, each once,
 	-- so a statement retyped here cannot drift from macOS and Windows again.
 	local Queries = require("metrics.engine.queries")

@@ -43,7 +43,7 @@ class NativeFixture:
         macos = self.app / "Contents/Resources/apps/ergoptia/src/macos"
         macos.mkdir(parents=True)
         (macos / "init.lua").write_text("-- Must never execute the full driver.")
-        (macos.parent / "_shared").mkdir(parents=True)
+        (macos.parent / "common").mkdir(parents=True)
         self.preferences = {probe.CONFIG_KEY: ["physical", "legacy"], "unrelated": 91}
         self.initial = copy.deepcopy(self.preferences)
         self.owners = []

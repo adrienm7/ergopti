@@ -1,4 +1,4 @@
---- _shared/ai/engine/request_plan/debounce.lua
+--- common/ai/engine/request_plan/debounce.lua
 
 --- ==============================================================================
 --- MODULE: LLM Request Plan — Debounce and Rate Floor
@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. No IO and no clock: every method takes the time as an argument and returns
 ---    a list of decisions, so a transcript of events replays identically on any
----    driver (_shared/tests/corpus/llm/request_plan_debounce_vectors.json).
+---    driver (common/tests/corpus/llm/request_plan_debounce_vectors.json).
 --- 2. One token per armed timer: a timer that fired after a newer arm or a cancel
 ---    answers `stale` and is dropped, so a superseded keystroke never sends.
 --- 3. One behaviour for every driver, no per-driver option: "never" is a

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The target tree of docs/design/structure-plan.md, written as data so the
  * move map is computed rather than typed. The top level of every driver and
- * of _shared is one folder per feature a user can name (hotstrings, layouts,
+ * of common is one folder per feature a user can name (hotstrings, layouts,
  * ai, metrics, …), plus core/ for the foundations every feature uses and
  * platform/ for OS bindings no single feature owns. Inside a feature the
  * same sub-folders, layered: engine/ (the feature's logic), adapters/ (its OS
@@ -256,7 +256,7 @@ function applySplits(rel) {
  * other target folder is no layer, so no rule below looks at it.
  */
 function isTargetShaped(tree, parts) {
-	if (tree === '_shared') return parts[0] === 'tap_hold' && parts.length > 2;
+	if (tree === 'common') return parts[0] === 'tap_hold' && parts.length > 2;
 	const [layer, domain, ...rest] = parts[0] === 'tests' ? parts.slice(2) : parts;
 	return layer === 'platform' && PLATFORM_DOMAINS.includes(domain) && rest.length > 0;
 }
@@ -271,7 +271,7 @@ function mapPath(treeRel) {
 	// Already in the target tree: the rules are idempotent, so a step
 	// recomputed after its predecessors have landed moves nothing twice.
 	if (isTargetShaped(tree, restParts)) return treeRel;
-	if (tree === '_shared') return `_shared/${mapShared(rest)}`;
+	if (tree === 'common') return `common/${mapShared(rest)}`;
 	if (!DRIVERS.includes(tree)) return treeRel;
 
 	// Linux-only folders folded into their roots (see OS_SPECIFIC).
@@ -293,7 +293,7 @@ function mapPath(treeRel) {
 	return `${tree}/${mapCode(rest)}`;
 }
 
-/** _shared: the same feature roots; Lua under engine/, pages under ui/, data under data/. */
+/** common: the same feature roots; Lua under engine/, pages under ui/, data under data/. */
 function mapShared(rest) {
 	const parts = rest.split('/');
 	const [root, segment] = parts;
@@ -353,7 +353,7 @@ function mapShared(rest) {
 		]);
 	if (root === 'go') return place('core/network', 'native', ['go', ...parts.slice(1)]);
 	if (root === 'native') return place('core/network', 'native', isFile ? [segment] : tail);
-	// _shared/ui/ is the webview document root: hosts build _shared/ui/<page>
+	// common/ui/ is the webview document root: hosts build common/ui/<page>
 	// at runtime, pages import ../dom_utils.js, and the WebViews are allowed
 	// to read that one tree. It keeps its place (decided by the coordinator on
 	// 2026-11-11, to review by the maintainer); its page names already name

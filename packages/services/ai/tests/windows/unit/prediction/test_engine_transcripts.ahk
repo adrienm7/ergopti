@@ -6,7 +6,7 @@
 ; Runs the real Windows prediction engine on recording fakes of its three ports
 ; (TimerScheduler, HttpClient, TooltipRenderer: ai/engine/prediction/ports.ahk)
 ; and compares the port calls with the shared corpus
-; _shared/tests/corpus/llm/request_plan_engine_transcripts.json, which the macOS
+; common/tests/corpus/llm/request_plan_engine_transcripts.json, which the macOS
 ; and Linux engines replay too. The live-mode fixture of test_live_mode.ahk
 ; provides the menu, the bridge and the notices; the engine runs on the shared
 ; defaults with the scenario's menu settings over them.

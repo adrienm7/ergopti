@@ -1,10 +1,10 @@
---- _shared/updater/engine/channels.lua
+--- common/updater/engine/channels.lua
 
 --- ==============================================================================
 --- MODULE: Update Channel Registry (Shared Lua Port)
 --- DESCRIPTION:
 --- Interprets the shared update-channel registry
---- (_shared/updater/data/channels.json) for the macOS and Linux drivers:
+--- (common/updater/data/channels.json) for the macOS and Linux drivers:
 --- which channel a release tag belongs to, how a persisted value maps to a
 --- channel, which releases a channel's Versions view lists, whether an update
 --- check offers a candidate, which release is a channel's latest (optionally
@@ -12,8 +12,8 @@
 --- other channels published a newer release than the installed build.
 ---
 --- FEATURES & RATIONALE:
---- 1. Port of the canonical JavaScript matcher (_shared/ui/update_channels.js);
----    both replay _shared/updater/data/channel_vectors.json, so the tag rule
+--- 1. Port of the canonical JavaScript matcher (common/ui/update_channels.js);
+---    both replay common/updater/data/channel_vectors.json, so the tag rule
 ---    is interpreted, never translated into a Lua pattern of a JS regex.
 --- 2. PURE Lua (LuaJIT and 5.4): no driver imports, no io, no OS calls. The
 ---    driver decodes channels.json and passes the table to M.load().
@@ -202,7 +202,7 @@ end
 -- =====================================
 
 --- Validates a decoded channels.json and returns its interpreter.
---- @param decoded table Decoded _shared/updater/data/channels.json.
+--- @param decoded table Decoded common/updater/data/channels.json.
 --- @return table|nil registry Interpreter, see the methods below.
 --- @return string|nil error Exact reason when the registry is unusable.
 function M.load(decoded)

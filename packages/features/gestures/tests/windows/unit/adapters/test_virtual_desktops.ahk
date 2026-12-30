@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Virtual desktop navigation, plain and wrapping (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/desktop_navigation/vectors.json, the corpus the
+; Replays common/tests/corpus/desktop_navigation/vectors.json, the corpus the
 ; macOS and Linux suites replay too, against DesktopNavigationTarget; reads the
 ; desktop state from registry values shaped like Explorer's (Windows 10 and
 ; Windows 11 locations) under a private test key; and drives the

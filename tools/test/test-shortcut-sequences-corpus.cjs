@@ -5,7 +5,7 @@
  * MODULE: Shortcut Sequences Corpus And Single Source
  * DESCRIPTION:
  * Replays the shared double-tap and chord-sequence corpus
- * (_shared/tests/corpus/shortcuts/sequence_vectors.json) and the multi-tap
+ * (common/tests/corpus/shortcuts/sequence_vectors.json) and the multi-tap
  * corpus through the page twins (the shortcut_sequences page scripts), the
  * third engine beside the Lua one and the AutoHotkey port, and holds the
  * values that live in two places together (ADR 013).

@@ -9,7 +9,7 @@
  * modifier wins a chord, what CapsLock does to the number-row ordering, when a
  * waiting dead key survives a press the OS keeps, and what each refusal says.
  * The expected answers follow the Lua twin's documented rules
- * (_shared/layouts/engine/composer/keylayout_emulation.lua) and the README.
+ * (common/layouts/engine/composer/keylayout_emulation.lua) and the README.
  * ==============================================================================
  */
 

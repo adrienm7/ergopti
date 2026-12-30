@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Comparer Page Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/index.html is the « Comparer » tab of Ergopti
+ * common/ui/layout_analysis/index.html is the « Comparer » tab of Ergopti
  * Studio on the site and in the app. This gate holds its wiring.
  *
  * WHAT IS CHECKED:

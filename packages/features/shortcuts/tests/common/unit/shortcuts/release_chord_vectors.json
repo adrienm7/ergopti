@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"description": "Cross-driver vectors of the release chord (ADR 013): two modifier keys pressed together and let go with nothing in between. An event is [at_ms, \"down\"|\"up\", key] or [at_ms, \"spoil\"] (any other key, a button or the wheel); an \"up\" that completes a bound pair names it in fourth place. The Lua recognizer of macOS and Linux (_shared/shortcuts/engine/sequences/release_chord.lua) and its AutoHotkey port replay every vector.",
+	"description": "Cross-driver vectors of the release chord (ADR 013): two modifier keys pressed together and let go with nothing in between. An event is [at_ms, \"down\"|\"up\", key] or [at_ms, \"spoil\"] (any other key, a button or the wheel); an \"up\" that completes a bound pair names it in fourth place. The Lua recognizer of macOS and Linux (common/shortcuts/engine/sequences/release_chord.lua) and its AutoHotkey port replay every vector.",
 	"press_max_ms": 500,
 	"vectors": [
 		{

@@ -1,4 +1,4 @@
-# _shared/tests/corpus/tap_hold_shared_file/windows_written.config.toml
+# common/tests/corpus/tap_hold_shared_file/windows_written.config.toml
 # The config.toml rows the Windows writers publish beside windows_written.toml
 # for the changes in windows/tests/unit/keyboard/engine/tap_hold/test_shared_file.ahk.
 

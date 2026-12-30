@@ -1,4 +1,4 @@
---- _shared/updater/engine/minimum_system.lua
+--- common/updater/engine/minimum_system.lua
 
 --- ==============================================================================
 --- MODULE: Minimum System of a Release (Shared Lua)
@@ -6,7 +6,7 @@
 --- Reads the oldest system a release runs on from its notes and compares it with
 --- the running one, so an installed version neither offers nor installs a release
 --- its own system cannot run. The line is written at publication from the app's
---- declared floors (_shared/updater/data/minimum_system.json).
+--- declared floors (common/updater/data/minimum_system.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. One line, two sources: the same text stands in the Markdown body of the

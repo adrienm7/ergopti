@@ -4,7 +4,7 @@
 ; MODULE: Logger Contract Tests
 ; DESCRIPTION:
 ; Validates the AHK Logger against the cross-driver test vectors defined in
-; apps/ergoptia/src/_shared/core/logger/data/test_vectors.json. Every vector describes an
+; apps/ergoptia/src/common/core/logger/data/test_vectors.json. Every vector describes an
 ; expected formatted log line; these tests assert that the AHK Logger produces
 ; exactly that output for each variant/module/message combination.
 ;
@@ -171,8 +171,8 @@ _StripLogTimestamp(Line) {
 _RunLoggerContractTests() {
 	global LOGGER_RING_BUFFER, LOGGER_RING_CURSOR
 
-	; Resolve path: tests/ → windows/ → ergopti_plus/ → _shared/
-	VectorsPath := A_ScriptDir . "\..\..\_shared\core\logger\data\test_vectors.json"
+	; Resolve path: tests/ → windows/ → ergopti_plus/ → common/
+	VectorsPath := A_ScriptDir . "\..\..\common\core\logger\data\test_vectors.json"
 
 	; ── Load and decode the JSON ──
 	JsonBody := ""

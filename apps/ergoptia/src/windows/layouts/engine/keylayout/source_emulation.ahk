@@ -7,10 +7,10 @@
 ; custom modifiers (held or locked) and the layers they select, key-chord
 ; mappings, shortcuts sending another key, tap-holds and remaps of system keys.
 ; It reads the emulation table the one source compiler writes
-; (_shared/ui/layout_composer/source_compiler.js, compileEmulation) and is the
-; AutoHotkey port of _shared/layouts/engine/composer/source_emulation.lua: every driver and
+; (common/ui/layout_composer/source_compiler.js, compileEmulation) and is the
+; AutoHotkey port of common/layouts/engine/composer/source_emulation.lua: every driver and
 ; the web emulation replay the same vectors
-; (_shared/tests/corpus/layouts/source/emulation_vectors.json).
+; (common/tests/corpus/layouts/source/emulation_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no hotkey, no file, no clock. The caller passes the press time in
@@ -268,7 +268,7 @@ _SrcEmu_MagicOf(Table) {
  * What a repeat or magic key types after a text: the character "repeat"
  * places back (a surrogate pair is one character), or the rule whose context
  * is the longest end of the text, else the table's fallback; "" when it types
- * nothing. The definition of _shared/tests/corpus/layouts/magic_vectors.json,
+ * nothing. The definition of common/tests/corpus/layouts/magic_vectors.json,
  * as the web and Lua engines and the Studio's analysis.
  * @param {Map} MagicTables - Id -> Map("rules", [Map("after", "types")], "fallback").
  * @param {Map} Mapping - Map("repeat", 1|2) or Map("magic", Id).

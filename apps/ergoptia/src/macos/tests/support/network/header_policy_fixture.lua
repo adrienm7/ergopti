@@ -14,7 +14,7 @@ local M = {}
 function M.load()
 	local saved_paths, saved_files = package.loaded["core.fs.engine.paths"], package.loaded["core.fs.adapters.file_system"]
 	local ok, policy = xpcall(function()
-		package.loaded["core.fs.engine.paths"] = { shared = function(path) return helpers.driver_root() .. "../_shared/" .. path end }
+		package.loaded["core.fs.engine.paths"] = { shared = function(path) return helpers.driver_root() .. "../common/" .. path end }
 		package.loaded["core.fs.adapters.file_system"] = { read_bounded = function(path, maximum)
 			local file = assert(io.open(path, "rb")); local text = assert(file:read("*a")); assert(file:close())
 			assert(#text <= maximum); return text, "ok"

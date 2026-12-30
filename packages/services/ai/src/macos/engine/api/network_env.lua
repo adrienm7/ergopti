@@ -61,7 +61,7 @@ local function locate_policy()
 end
 
 -- The shared inventory of the origins each download client contacts.
-local ORIGINS_RELATIVE = "/../_shared/core/network/data/route_origins.json"
+local ORIGINS_RELATIVE = "/../common/core/network/data/route_origins.json"
 
 -- Located once, when the module loads: the file ships beside it in the bundle.
 local _policy_path = locate_policy()
@@ -88,7 +88,7 @@ local function route_inventory()
 end
 
 -- The contract of the local sign-in relay ({ergoptia.docs}/design/proxy-auth-relay.md).
-local RELAY_RELATIVE = "/../_shared/core/network/data/proxy_auth_relay.json"
+local RELAY_RELATIVE = "/../common/core/network/data/proxy_auth_relay.json"
 
 --- The shared sign-in relay policy (core/network/engine/proxy_auth_relay_core.lua).
 --- @return table|nil policy
@@ -129,7 +129,7 @@ function M.route_origins(client)
 end
 
 -- The shared proxy override declaration, relative to the driver root.
-local OVERRIDE_RELATIVE = "/../_shared/core/network/data/proxy_override.json"
+local OVERRIDE_RELATIVE = "/../common/core/network/data/proxy_override.json"
 
 --- Reads and validates the shared proxy override declaration.
 --- @return table|nil setting
@@ -180,7 +180,7 @@ local function override_assignment()
 end
 
 -- The shared proxy policy, relative to the driver root's shared tree.
-local PROXY_POLICY_RELATIVE = "/../_shared/core/network/data/proxy_policy.json"
+local PROXY_POLICY_RELATIVE = "/../common/core/network/data/proxy_policy.json"
 
 --- The shell parameter expansion of the HTTPS proxy precedence, built from the
 --- shared proxy policy: one nested ${name:-...} level per variable, in order.

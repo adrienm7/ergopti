@@ -12,7 +12,7 @@
  * installed lookup.
  *
  * ROOT CAUSE ENCODED:
- * The projection was extracted into _shared/ai/engine/local_servers/model_catalogue.lua, but the
+ * The projection was extracted into common/ai/engine/local_servers/model_catalogue.lua, but the
  * Linux bridge kept a byte-identical private copy of the normaliser. Nothing
  * failed, because the copies agreed on the day they were written. That is
  * exactly the shape this repository has been bitten by before: two hand-
@@ -45,7 +45,7 @@ const CONSUMERS = ['apps/ergoptia/src/linux/ai/ui/model_browser/bridge.lua'];
 const DRIVER_TREES = [
 	'apps/ergoptia/src/linux',
 	'apps/ergoptia/src/macos',
-	'apps/ergoptia/src/_shared'
+	'apps/ergoptia/src/common'
 ];
 
 /**

@@ -11,7 +11,7 @@
  * rows), and the backup and journal that let one command undo it.
  *
  * FEATURES & RATIONALE:
- * 1. Paths come from _shared/core/fs/data/paths/app_dirs.toml and
+ * 1. Paths come from common/core/fs/data/paths/app_dirs.toml and
  *    manifest/products.json, the sources the drivers' generated tables come
  *    from, with the ConfigDirPath of paths.toml honored on macOS and Windows.
  * 2. The edit renders rows exactly as the drivers' writer does

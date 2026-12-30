@@ -11,7 +11,7 @@
  * 1. check-elf-glibc-ceiling.cjs proves the symbol versions; this proves the
  *    other half of "self-contained": every DT_NEEDED entry of every ELF file in
  *    the tree has a file name or symlink in the tree or is listed in
- *    _shared/updater/data/linux_appimage_recipient_libraries.json,
+ *    common/updater/data/linux_appimage_recipient_libraries.json,
  *    the documented list of what the recipient supplies (glibc and its loader,
  *    GLib and the C++ runtime, GTK 3). A library a build host linked by accident
  *    fails here, on the runner, instead of at the first launch on a machine
@@ -41,7 +41,7 @@ const { isElf, regularFiles } = require('./check-elf-glibc-ceiling.cjs');
 
 const RECIPIENT_LIBRARIES = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/src/_shared/updater/data/linux_appimage_recipient_libraries.json'
+	'../../apps/ergoptia/src/common/updater/data/linux_appimage_recipient_libraries.json'
 );
 
 /**

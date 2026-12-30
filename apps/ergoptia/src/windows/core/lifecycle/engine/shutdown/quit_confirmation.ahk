@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; `script.confirm_quit` (Configuration menu) and the question the tray's Quit
 ; row asks when it is on, port of
-; _shared/core/lifecycle/engine/shutdown/quit_confirmation.lua.
+; common/core/lifecycle/engine/shutdown/quit_confirmation.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Only the tray's Quit row asks. The script_quit shortcut and gesture, a

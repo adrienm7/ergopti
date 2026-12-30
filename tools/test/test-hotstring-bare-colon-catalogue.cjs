@@ -30,7 +30,7 @@ const catalogue = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'hotstrings',
 	'data',
 	'catalogue'

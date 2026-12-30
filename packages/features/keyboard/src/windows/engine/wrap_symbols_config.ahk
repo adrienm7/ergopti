@@ -32,7 +32,7 @@
 
 ; ----------------------------- Built-in catalogue ----------------------------
 ; The canonical catalogue + its grouping live in the SHARED single source of
-; truth: ``apps/ergoptia/src/_shared/wrap_symbols.json`` (the same file the
+; truth: ``apps/ergoptia/src/common/wrap_symbols.json`` (the same file the
 ; macOS driver reads). It is loaded once by _WS_LoadBuiltinCatalogue() into the
 ; two globals below — NEVER hardcode the list or its order here.
 ;   _WS_BUILTIN_PAIRS  — flat array of Map("left", …, "right", …), used to build
@@ -140,7 +140,7 @@ WrapSymbols_Init(ConfigDir) {
 }
 
 ; Load the built-in catalogue from the shared single source of truth
-; (``_shared/wrap_symbols.json``). Populates _WS_BUILTIN_GROUPS (ordered groups)
+; (``common/wrap_symbols.json``). Populates _WS_BUILTIN_GROUPS (ordered groups)
 ; and the flattened _WS_BUILTIN_PAIRS. Falls back to _WS_FALLBACK_GROUPS on any
 ; read/parse failure so wrapping degrades gracefully rather than vanishing.
 _WS_LoadBuiltinCatalogue() {
@@ -285,7 +285,7 @@ WrapSymbols_Reset(WriterFn := 0, ReplaceFn := 0, DeleteFn := 0) {
 }
 
 ; Whether a custom wrap symbol is exactly one user-perceived character, as on
-; macOS and Linux (_shared/keyboard/engine/wrap_symbol_input.lua): an emoji with
+; macOS and Linux (common/keyboard/engine/wrap_symbol_input.lua): an emoji with
 ; its skin tone, a flag or a letter with combining accents is one, counted by
 ; the shared caret-step rule (_TextCaretSteps). An orphan surrogate and a
 ; control character are refused.

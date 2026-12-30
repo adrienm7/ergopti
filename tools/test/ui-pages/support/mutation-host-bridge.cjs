@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Host Bridge Test Source
  * DESCRIPTION:
- * The script of _shared/ui/host_bridge.js and the nonce its injected random
+ * The script of common/ui/host_bridge.js and the nonce its injected random
  * bytes give, for the mutation tests of that file.
  * ==============================================================================
  */

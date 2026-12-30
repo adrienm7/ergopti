@@ -388,14 +388,14 @@ require("tests.lua.numeric_entry_contract").register(helpers, require("core.fs.e
 
 helpers.describe("numeric prompt: shipped page contract", function()
 	helpers.it("pck-03: the page sends the text as typed and parses no number of its own", function()
-		local path = helpers.driver_root() .. "/../_shared/ui/numeric_prompt/script.js"
+		local path = helpers.driver_root() .. "/../common/ui/numeric_prompt/script.js"
 		local fh = assert(io.open(path, "r"))
 		local source = fh:read("*a")
 		fh:close()
 		helpers.assert_contains(source, "text: input ? input.value : ''")
 		helpers.assert_true(not source:find("Number(", 1, true), "the page must not read the number itself")
 		helpers.assert_contains(source, "function show_refusal(")
-		local html = assert(io.open(helpers.driver_root() .. "/../_shared/ui/numeric_prompt/index.html", "r"))
+		local html = assert(io.open(helpers.driver_root() .. "/../common/ui/numeric_prompt/index.html", "r"))
 		local markup = html:read("*a")
 		html:close()
 		helpers.assert_true(not markup:find('type="number"', 1, true),
@@ -403,7 +403,7 @@ helpers.describe("numeric prompt: shipped page contract", function()
 	end)
 
 	helpers.it("echoes the host request epoch on both completion actions", function()
-		local path = helpers.driver_root() .. "/../_shared/ui/numeric_prompt/script.js"
+		local path = helpers.driver_root() .. "/../common/ui/numeric_prompt/script.js"
 		local fh = assert(io.open(path, "r"))
 		local source = fh:read("*a")
 		fh:close()

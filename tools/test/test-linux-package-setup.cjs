@@ -121,7 +121,7 @@ try {
 		fs.mkdirSync(path.join(bundle, '_shared/core/text/data'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'), script);
 		fs.copyFileSync(
-			path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh'),
+			path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.sh'),
 			path.join(bundle, '_shared/core/text/data/identifiers.sh')
 		);
 		const commonFolder = path.join(bundle, 'linux', 'core', 'fs', 'engine', 'common_folder.sh');

@@ -426,7 +426,7 @@ async function run({
 			600000
 		);
 		const payload = path.join(clone, 'build/linux');
-		const stampPath = path.join(payload, '_shared/build_stamp.txt');
+		const stampPath = path.join(payload, 'common/build_stamp.txt');
 		ordinary(stampPath);
 		if (fs.readFileSync(stampPath, 'utf8') !== 'commit=' + head + '\nversion=' + version + '\n')
 			refused();

@@ -190,7 +190,7 @@ function validate(input) {
 }
 
 const manifest = toml.parse(
-	read('_shared/settings/data/features/manifest.toml').replace(
+	read('common/settings/data/features/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_match, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	)
@@ -198,7 +198,7 @@ const manifest = toml.parse(
 const input = {
 	slots: (manifest.entries || []).filter((entry) => entry.path_prefix === 'shortcuts.keyboard'),
 	ahk: read('windows/settings/engine/preferences/feature_state.ahk'),
-	shared: read('_shared/shortcuts/engine/assignment.lua'),
+	shared: read('common/shortcuts/engine/assignment.lua'),
 	lua: {
 		hs: read('macos/shortcuts/engine/keyboard_shortcuts.lua'),
 		linux: read('linux/shortcuts/engine/keyboard_shortcuts.lua')

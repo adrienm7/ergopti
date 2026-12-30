@@ -3,14 +3,14 @@
 ; ==============================================================================
 ; MODULE: Minimum System Of A Release Tests
 ; DESCRIPTION:
-; Replays the shared _shared/updater/data/minimum_system_vectors.json through the
+; Replays the shared common/updater/data/minimum_system_vectors.json through the
 ; AHK port (updater/engine/minimum_system.ahk), then the release selection. The
 ; Lua and page ports replay the same file. Without the check an installed version
 ; offered and installed any newer release, whatever system it needs (2026-12-22).
 ; ==============================================================================
 
 _MinSysTest_Vectors() {
-	Path := A_ScriptDir . "\..\..\_shared\updater\data\minimum_system_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\updater\data\minimum_system_vectors.json"
 	AssertTrue(FileExist(Path) != "", "minimum system vectors must exist at: " . Path)
 	return JsonParse(FileRead(Path, "UTF-8"))
 }

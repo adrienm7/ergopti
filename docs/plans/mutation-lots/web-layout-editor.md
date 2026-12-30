@@ -105,7 +105,7 @@ The first command traces the checks the lot's configuration lists (about two min
 | `keyboard_map/routes.js`       |      96 |     60 |  45 % |       33 |            0 |      1 |
 | `layout_editor/standalone.js`  |      94 |     60 |   7 % |       56 |            0 |      7 |
 
-Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+Paths are below `apps/ergoptia/src/common/ui/` unless they start with another folder.
 
 ### Files no check loads
 

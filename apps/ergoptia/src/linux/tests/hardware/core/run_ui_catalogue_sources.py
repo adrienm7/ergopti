@@ -72,7 +72,7 @@ def main():
                 sock = None
                 if shape in ("regular", "file-link"):
                     actual = case / "target" if shape == "file-link" else endpoint
-                    actual.write_bytes((args.driver.parent / "_shared" / relative).read_bytes())
+                    actual.write_bytes((args.driver.parent / "common" / relative).read_bytes())
                     if shape == "file-link":
                         endpoint.symlink_to(actual)
                 elif shape.startswith("fifo"):
@@ -95,7 +95,7 @@ def main():
                     UI_SOURCE_PATH=str(endpoint),
                     UI_SOURCE_REGULAR="1" if shape in ("regular", "file-link") else "0",
                     XDG_CONFIG_HOME=str(root / "config"),
-                    LUA_PATH="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;",
+                    LUA_PATH="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;",
                 )
                 try:
                     result = subprocess.run(

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/number_words.lua
+--- common/hotstrings/engine/template/number_words.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Numbers in Words

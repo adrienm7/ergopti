@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Studio Hotstrings Ports (macOS)
 --- DESCRIPTION:
---- Wires the shared Studio hotstrings read (_shared/hotstrings/engine/
+--- Wires the shared Studio hotstrings read (common/hotstrings/engine/
 --- studio_hotstrings.lua) to this driver's own state: the expander's group and
 --- section gates, the personal files it loaded (personal_hotstrings.lua), the
 --- shared TOML reader it loads them with, its end characters and its cascade

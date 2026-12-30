@@ -33,7 +33,7 @@ Three selections are added to the file rules:
 - **Checks that read a changed file without naming it**, from `tools/data/check-scans.json`
   and their source; on Linux the runner refuses a check that opens any other file.
 - **Feature tests on every OS**: a source under a feature folder (a folder such
-  as `tap_hold/` present in at least two of `_shared/`, `windows/`, `macos/`,
+  as `tap_hold/` present in at least two of `common/`, `windows/`, `macos/`,
   `linux/`), its shared corpus, or a `menu/data/` line naming the feature,
   selects the three driver suites (`ahk-suite`, `hs`, `linux`) and the
   feature's JS checks (`feature-js`, the checks whose test file name names the
@@ -152,17 +152,17 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 
 ## 3. The file-to-gate map, and why each pairing exists
 
-| You touched                                 | Gate that catches it                      | Why it is not obvious                                                                   |
-| ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
-| any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
-| `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
-| an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
-| `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
-| `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |
-| `macos/**`                                  | `test:hs`                                 | —                                                                                       |
-| `linux/**`                                  | `test:linux`                              | —                                                                                       |
-| section banners, anything                   | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
+| You touched                                | Gate that catches it                      | Why it is not obvious                                                                   |
+| ------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------- |
+| any `.ahk`                                 | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
+| `windows/**.ahk`                           | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
+| `windows/**.ahk` outside `tests/`          | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
+| an `ADAPTER_*` map, `common/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
+| `common/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
+| `locales/**`, any user-facing string       | **`test:js`**                             | the translations audit                                                                  |
+| `macos/**`                                 | `test:hs`                                 | —                                                                                       |
+| `linux/**`                                 | `test:linux`                              | —                                                                                       |
+| section banners, anything                  | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
 
 **The row that has actually bitten us:** adding one name to an `ADAPTER_*`
 contract map left the AHK suite at a full 3380/3380 green while the

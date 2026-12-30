@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local Typography = require("hotstrings.engine.dynamic.typography")
 local Json = require("core.text.engine.json")
 
-local handle = assert(io.open(helpers.driver_root() .. "/../_shared/hotstrings/data/typography.json", "rb"))
+local handle = assert(io.open(helpers.driver_root() .. "/../common/hotstrings/data/typography.json", "rb"))
 local raw = handle:read("*a")
 handle:close()
 local rules = Typography.compile(assert(Json.decode(raw)))

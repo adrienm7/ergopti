@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Every step id the field checks of the three drivers spell as a literal has
  * its label (field_check.step.<id>) in every locale, unless a step family
- * (_shared/diagnostics/engine/field_check/report.lua STEP_FAMILIES) labels it.
+ * (common/diagnostics/engine/field_check/report.lua STEP_FAMILIES) labels it.
  *
  * THE GAP THIS CLOSES:
  * A step label is looked up at run time from a key built from the step id, so
@@ -33,9 +33,9 @@ const SHARED_ID = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWi
 
 const root = path.resolve(__dirname, '../..');
 const drivers = path.dirname(repoPaths.abs(SHARED_ID));
-const localesDir = path.join(drivers, '_shared/core/i18n/data/locales');
+const localesDir = path.join(drivers, 'common/core/i18n/data/locales');
 const reportLua = fs.readFileSync(
-	path.join(drivers, '_shared/diagnostics/engine/field_check/report.lua'),
+	path.join(drivers, 'common/diagnostics/engine/field_check/report.lua'),
 	'utf8'
 );
 
@@ -69,8 +69,8 @@ const steps = new Map();
 for (const [dir, extension] of [
 	['macos/diagnostics', '.lua'],
 	['linux/diagnostics', '.lua'],
-	['_shared/diagnostics', '.lua'],
-	['_shared/core/network', '.lua'],
+	['common/diagnostics', '.lua'],
+	['common/core/network', '.lua'],
 	['windows/diagnostics', '.ahk']
 ]) {
 	for (const file of sources(path.join(drivers, dir), extension)) {

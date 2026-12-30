@@ -194,7 +194,7 @@ try {
     $ProxyNativeDiagnosticStage='entrypoint_input'
     $ProxyEntrySite='paths'
     $VendorRoot=Split-Path -Parent ([IO.Path]::GetFullPath($WorkerPath))
-    $SharedRoot=Join-Path (Split-Path -Parent (Split-Path -Parent $VendorRoot)) '_shared'
+    $SharedRoot=Join-Path (Split-Path -Parent (Split-Path -Parent $VendorRoot)) 'common'
     $PolicyPath=Join-Path $SharedRoot 'core/network/data/proxy_policy.json'
     $DefaultsPath=Join-Path $SharedRoot 'updater/data/defaults.json'
     $ProxyEntrySite='defaults_read'

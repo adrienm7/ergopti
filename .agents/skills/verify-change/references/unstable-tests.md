@@ -36,7 +36,7 @@ the order.
   an expansion to undo) is put back before each test by `ProcessStatePutBack`.
   The Wine list excuses what Wine cannot do, never what a listed test leaves.
 - macOS and Linux: production modules and test helpers are loaded again for each
-  file (`_shared/tests/lua/core_lifecycle/module_isolation.lua`).
+  file (`common/tests/lua/core_lifecycle/module_isolation.lua`).
 - The desktop is shared: a case that is not about the focus runs its typing in
   `TestWithFixedFocus`, and the output host is the suite's fake one.
 

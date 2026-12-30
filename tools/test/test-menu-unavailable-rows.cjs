@@ -43,10 +43,10 @@ const assert = require('node:assert/strict');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const RENDERERS = [
-	appPath('_shared', 'menu', 'engine', 'renderer.lua'),
+	appPath('common', 'menu', 'engine', 'renderer.lua'),
 	appPath('windows', 'menu', 'engine', 'manifest_menu.ahk')
 ];
 

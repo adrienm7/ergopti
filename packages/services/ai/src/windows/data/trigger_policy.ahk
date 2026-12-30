@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/trigger_policy.ahk
+﻿; common/ai/data/trigger_policy.ahk
 
 ; ==============================================================================
 ; MODULE: Prediction Privacy Intent

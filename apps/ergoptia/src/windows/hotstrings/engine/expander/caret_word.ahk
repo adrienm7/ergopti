@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; The word the caret is inside, or touches at its start or its end, from the
 ; text on both sides of it: the rule of the macOS and Linux drivers
-; (_shared/hotstrings/engine/catalogue/caret_word.lua). One corpus holds the
-; three (_shared/tests/corpus/hotstrings/caret_word_vectors.json).
+; (common/hotstrings/engine/catalogue/caret_word.lua). One corpus holds the
+; three (common/tests/corpus/hotstrings/caret_word_vectors.json).
 ; ==============================================================================
 
 ; Finds the word at the caret.

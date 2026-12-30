@@ -33,7 +33,7 @@
 ; kill the process tree, which lets a canceled owner reap private staging output
 ; even when the kill request fails. None is part of the shared surface.
 ; ShellRunner is an OS-infrastructure helper, not a formal port contract — it has
-; no counterpart in _shared/core/ports/ — it wraps Windows-only process spawning.
+; no counterpart in common/core/ports/ — it wraps Windows-only process spawning.
 ; ==============================================================================
 
 #Include ../../../metrics/engine/perf/phase_stats.ahk

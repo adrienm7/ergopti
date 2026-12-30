@@ -612,7 +612,7 @@ function M.prompt_action_parameter(gestures, binding, action, spec, picked, muta
 end
 
 --- Greys the picker rows whose catalogue requirement is proven absent: an
---- action that needs the AI ("ai:on" in _shared/shortcuts/data/actions/actions.toml,
+--- action that needs the AI ("ai:on" in common/shortcuts/data/actions/actions.toml,
 --- the agent's manual actions) stays visible and greyed, with the AI-off hint
 --- (dialog.action_picker.requires_ai) as its reason, while the AI is switched
 --- off. Read at each open, so switching the AI on offers them again without a

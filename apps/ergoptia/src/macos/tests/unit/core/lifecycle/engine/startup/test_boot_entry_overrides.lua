@@ -17,7 +17,7 @@ local LANGUAGES = "hotstrings.engine.languages"
 local WINDOW = "hotstrings.ui.hotstrings_config_window"
 local KEYMAP = "hotstrings.engine.expander"
 local OWN = "/cfg/HotstringsDirPath/"
-local BUNDLED = helpers.driver_root() .. "../_shared/hotstrings/data/catalogue/"
+local BUNDLED = helpers.driver_root() .. "../common/hotstrings/data/catalogue/"
 
 --- Boots and returns the ports the override owner was initialized with. An
 --- extension binds the categories "bound" and "mine".

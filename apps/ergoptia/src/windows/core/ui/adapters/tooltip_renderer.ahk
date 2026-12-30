@@ -4,7 +4,7 @@
 ; MODULE: TooltipRenderer Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the TooltipRenderer port contract defined in
-; apps/ergoptia/src/_shared/core/ports/TooltipRenderer.spec.js. Wraps the existing
+; apps/ergoptia/src/common/core/ports/TooltipRenderer.spec.js. Wraps the existing
 ; infra/tooltip.ahk subsystem behind the four canonical functions
 ; (TooltipRShow, TooltipRHide, TooltipRIsVisible, TooltipRUpdateElement) so
 ; domain modules can control tooltip display without coupling to the AHK-
@@ -193,7 +193,7 @@ TooltipRWindowRedrawNow(Hwnd) {
 }
 
 ; Port dispatch map (ADAPTER_TOOLTIP_RENDERER) — the single-source-of-truth
-; contract surface, verified against _shared/core/ports/contracts.json by
+; contract surface, verified against common/core/ports/contracts.json by
 ; tools/test/test-port-compliance.cjs.
 global ADAPTER_TOOLTIP_RENDERER := Map(
     "hide", TooltipRHide,

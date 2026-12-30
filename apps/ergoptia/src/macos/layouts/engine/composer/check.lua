@@ -4,7 +4,7 @@
 --- MODULE: Layout Composer Check (macOS)
 --- DESCRIPTION:
 --- The macOS side of the Debug menu's « Test the composed layout »: wires the
---- shared steps (_shared/layouts/engine/composer/check_core.lua) to this driver's layout
+--- shared steps (common/layouts/engine/composer/check_core.lua) to this driver's layout
 --- registry, the shipped check composition and the system's enabled input
 --- sources. The composed layout is installed as a real input source and removed
 --- again; a user's own composition is only read.

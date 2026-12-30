@@ -49,11 +49,11 @@ class CurlAsyncRequest {
 }
 
 #Include ..\..\..\..\core\text\engine\json.ahk
-#Include ..\..\..\..\..\_shared\core\network\data\failure.ahk
+#Include ..\..\..\..\..\common\core\network\data\failure.ahk
 #Include ..\..\..\..\core\network\adapters\failure_host.ahk
 #Include ..\..\..\..\core\network\engine\external_url_policy.ahk
 
-global _SharedDir := A_ScriptDir . "\..\..\..\..\..\_shared"
+global _SharedDir := A_ScriptDir . "\..\..\..\..\..\common"
 
 FHW_Tell(Label, Work) {
 	try Answer := "<" . Work.Call() . ">"

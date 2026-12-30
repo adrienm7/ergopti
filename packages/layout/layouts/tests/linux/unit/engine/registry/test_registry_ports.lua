@@ -272,7 +272,7 @@ local function settings()
 			raised()
 		end
 		stage.files[path] = false
-		helpers.assert_contains(raised(), "failures.nobody: _shared/layouts/data/defaults.json is unreadable")
+		helpers.assert_contains(raised(), "failures.nobody: common/layouts/data/defaults.json is unreadable")
 	end)
 
 	helpers.it("answers why the settings cannot be resolved", function()
@@ -283,7 +283,7 @@ local function settings()
 			local resolved, problem = R.settings()
 			helpers.assert_nil(resolved)
 			helpers.assert_contains(problem, name)
-			helpers.assert_eq({ pcall(R.shipped_extension_root) }, { false, "_shared/" .. name .. " is unreadable" })
+			helpers.assert_eq({ pcall(R.shipped_extension_root) }, { false, "common/" .. name .. " is unreadable" })
 		end
 		local R, stage = Stage.new()
 		for _, updater in ipairs({ 7, { installed_channel = "dev" } }) do

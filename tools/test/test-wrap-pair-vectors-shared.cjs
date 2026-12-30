@@ -5,13 +5,13 @@
  * MODULE: Shared Wrap-Pair Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the wrap_selection parameter,
- * _shared/tests/corpus/action_parameters/wrap_pair_vectors.json, against the
- * built-in catalogue _shared/keyboard/data/wrap_symbols/wrap_symbols.json with a
+ * common/tests/corpus/action_parameters/wrap_pair_vectors.json, against the
+ * built-in catalogue common/keyboard/data/wrap_symbols/wrap_symbols.json with a
  * reference implementation of its documented rule, and checks that each driver
  * suite replays it.
  *
  * WHY:
- * The wrap_pair rule is implemented three times (_shared/keyboard/engine for
+ * The wrap_pair rule is implemented three times (common/keyboard/engine for
  * macOS and Linux, windows/keyboard/engine/wrap_pair.ahk). The corpus is what keeps them
  * equal; a corpus whose expectations disagree with the catalogue, or that no
  * suite replays, pins nothing.
@@ -26,8 +26,8 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath('_shared', 'tests', 'corpus', 'action_parameters', 'wrap_pair_vectors.json');
-const CATALOGUE = appPath('_shared', 'keyboard', 'data', 'wrap_symbols', 'wrap_symbols.json');
+const CORPUS = appPath('common', 'tests', 'corpus', 'action_parameters', 'wrap_pair_vectors.json');
+const CATALOGUE = appPath('common', 'keyboard', 'data', 'wrap_symbols', 'wrap_symbols.json');
 
 const errors = [];
 let checks = 0;
@@ -109,7 +109,7 @@ const CONSUMERS = [
 	},
 	{
 		file: 'linux/tests/unit/shortcuts/text_actions/test_wrap_pair_parameter_vectors.lua',
-		path: '_shared/tests/corpus/action_parameters/wrap_pair_vectors.json'
+		path: 'common/tests/corpus/action_parameters/wrap_pair_vectors.json'
 	},
 	{
 		file: 'windows/tests/unit/shortcuts/engine/test_wrap_selection_action.ahk',

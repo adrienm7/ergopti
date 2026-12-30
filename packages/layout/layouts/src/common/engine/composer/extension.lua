@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/extension.lua
+--- common/layouts/engine/composer/extension.lua
 
 --- ==============================================================================
 --- MODULE: Layout Extension Content

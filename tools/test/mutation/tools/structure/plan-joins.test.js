@@ -28,7 +28,7 @@ const TREES_PIECES = paths.TREES_REL.split('/')
 const ROOT = "const ROOT = path.resolve(__dirname, '..', '..');\n";
 const TREES = `${ROOT}const SP = path.join(ROOT, ${TREES_PIECES});\n`;
 const LINUX = `${TREES}const LINUX = path.join(SP, 'linux');\n`;
-const SHARED = `${TREES}const DATA = path.join(SP, '_shared');\n`;
+const SHARED = `${TREES}const DATA = path.join(SP, 'common');\n`;
 
 test('the literals that end a call are the path, one piece each', () => {
 	const { joinedPaths } = openPlan({});
@@ -102,9 +102,9 @@ test('a script’s constants are followed to the folder they hold', () => {
 			{ A: '{tools}/zz/b' }
 		],
 		["const { dirname } = require('path');\nconst A = join(__dirname, 'b')", {}],
-		["const A = shared('b', 'c')", { A: at('_shared/b/c') }],
-		["const A = paths.shared('b')", { A: at('_shared/b') }],
-		['const A = shared()', { A: at('_shared') }],
+		["const A = shared('b', 'c')", { A: at('common/b/c') }],
+		["const A = paths.shared('b')", { A: at('common/b') }],
+		['const A = shared()', { A: at('common') }],
 		["const A = shared('b', c)", {}],
 		[
 			"const B = path.join(__dirname, 'b');\nconst A = path.dirname(B)",
@@ -267,8 +267,8 @@ table(test, open, [
 	[
 		'a climb from the constant is kept',
 		JS,
-		`${LINUX}path.join(LINUX, '..', '_shared', 'mm', 'x.json')`,
-		"join: path.join(LINUX, '..', '_shared', 'mm', 'x.json' => path.join(LINUX, '..', '_shared', 'aa', 'data', 'x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		`${LINUX}path.join(LINUX, '..', 'common', 'mm', 'x.json')`,
+		"join: path.join(LINUX, '..', 'common', 'mm', 'x.json' => path.join(LINUX, '..', 'common', 'aa', 'data', 'x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'a climb out of the repository is none of ours',
@@ -343,14 +343,14 @@ table(test, open, [
 		'a base named for the shared tree is the shared tree',
 		JS,
 		"resolve(SHARED_ROOT, 'mm/x.json')",
-		"source-check: 'mm/x.json' => 'aa/data/x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)",
-		"join: resolve(SHARED_ROOT, 'mm/x.json' => resolve(SHARED_ROOT, 'aa/data/x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		"source-check: 'mm/x.json' => 'aa/data/x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)",
+		"join: resolve(SHARED_ROOT, 'mm/x.json' => resolve(SHARED_ROOT, 'aa/data/x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'in small letters too',
 		JS,
 		"resolve(sharedDir, 'mm', 'deep')",
-		"join: resolve(sharedDir, 'mm', 'deep' => resolve(sharedDir, 'aa', 'data', 'deep' (~/_shared/mm/deep; now ~/_shared/aa/data/deep)"
+		"join: resolve(sharedDir, 'mm', 'deep' => resolve(sharedDir, 'aa', 'data', 'deep' (~/common/mm/deep; now ~/common/aa/data/deep)"
 	],
 	['a base of another name is not', JS, "resolve(shared.dir, 'none', 'x.json')"]
 ]);

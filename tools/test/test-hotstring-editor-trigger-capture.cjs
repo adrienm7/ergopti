@@ -31,7 +31,7 @@ const vm = require('node:vm');
 
 const SCRIPT = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/hotstring_editor/script.js'
+	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
 );
 
 /**

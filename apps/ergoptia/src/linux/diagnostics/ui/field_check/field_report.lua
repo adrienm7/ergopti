@@ -8,8 +8,8 @@
 --- (diagnostics/engine/field_run/field_run.lua Session:submit_in_app), so the
 --- run is the field report's own, with no clone and no collector: the same
 --- steps, verdicts and result files under the session's folder. The shared
---- field report window (_shared/ui/field_report/) shows each step as it goes,
---- then the summary (_shared/diagnostics/engine/field_check/field_report.lua)
+--- field report window (common/ui/field_report/) shows each step as it goes,
+--- then the summary (common/diagnostics/engine/field_check/field_report.lua)
 --- and its buttons; one evidence line goes to the log.
 --- Bridge name: "field_report"
 ---
@@ -22,7 +22,7 @@
 ---    the focused Close button canceled the run silently).
 --- 4. The page sends action names only. Copy puts the complete report on the
 ---    clipboard, the text saved as report.txt beside report.json, the run's
----    aggregate (_shared/diagnostics/engine/field_check/field_report.lua
+---    aggregate (common/diagnostics/engine/field_check/field_report.lua
 ---    save_run). « Show in the file manager » opens the results folder: Linux
 ---    has no portable request to select a file (xdg-open opens a folder, and
 ---    org.freedesktop.FileManager1.ShowItems is not served by every file
@@ -46,7 +46,7 @@ local FieldReport = require("diagnostics.engine.field_check.field_report")
 
 local LOG = "diagnostics.ui.field_check.field_report"
 
--- The window's app id (its _shared/ui directory), the name of its bridge too
+-- The window's app id (its common/ui directory), the name of its bridge too
 local APP = M.bridge_name
 
 --- The row and the title of its report (the row's own label).

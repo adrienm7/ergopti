@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystats Named-Query Catalogue Test
  * DESCRIPTION:
- * Proves the catalogue in `_shared/metrics/data/db/queries.sql` against a realistic
+ * Proves the catalogue in `common/metrics/data/db/queries.sql` against a realistic
  * SQLite fixture and pins its compiler.
  *
  * FEATURES & RATIONALE:
@@ -30,7 +30,7 @@ const path = require('node:path');
 const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const FIXTURE = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_fixture.sql');
 const EXPECTED = path.join(SHARED, 'tests', 'corpus', 'keystats', 'query_results.json');
 

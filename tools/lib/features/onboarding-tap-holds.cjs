@@ -46,7 +46,7 @@ function createKarabinerLabels(labels) {
 			return segments;
 		};
 		// A sticky label is a template its modifiers fill, as
-		// _shared/shortcuts/engine/actions/sticky_label.lua fills it (« 📌 {1} rémanents »).
+		// common/shortcuts/engine/actions/sticky_label.lua fills it (« 📌 {1} rémanents »).
 		const sticky = KeyNames.stickyModifiers(action);
 		if (sticky !== null && labels.hasKey(registryKey))
 			return [

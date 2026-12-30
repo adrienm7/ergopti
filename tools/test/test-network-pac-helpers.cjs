@@ -6,7 +6,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(
-	path.join(__dirname, '../../apps/ergoptia/src/_shared/core/network/data/pac_helpers.js'),
+	path.join(__dirname, '../../apps/ergoptia/src/common/core/network/data/pac_helpers.js'),
 	'utf8'
 );
 const clock = Date.parse('2026-01-02T23:30:15Z');

@@ -24,7 +24,7 @@
  * checked to expand back exactly from the collapsed list, and block spellings
  * were taken from the official 16.0.0 Blocks.txt for every block 17.0 kept
  * (the eight blocks new in 17.0 have no hyphen or apostrophe). Unicode data is
- * under the Unicode License v3 (notice in _shared/ui/vendor/LICENSES.md).
+ * under the Unicode License v3 (notice in common/ui/vendor/LICENSES.md).
  * Replace the three files with the official UCD when refreshing, keep their
  * layout and update the digests below.
  *

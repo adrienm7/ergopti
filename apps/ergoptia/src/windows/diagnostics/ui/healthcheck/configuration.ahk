@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Healthcheck / Configuration Reducer
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/healthcheck/configuration.lua: turns the user's typed
+; AHK port of common/diagnostics/engine/healthcheck/configuration.lua: turns the user's typed
 ; config.toml document into the closed rows of the diagnostics `configuration`
 ; section. Only manifest-declared settings are read, so a key the user invented
 ; never becomes a row.
@@ -18,7 +18,7 @@
 ;    that spells out every default would otherwise bury the few changed
 ;    settings a bug report needs, and cut them off the issue link.
 ; 4. Both ports replay
-;    _shared/tests/corpus/healthcheck/configuration_vectors.json.
+;    common/tests/corpus/healthcheck/configuration_vectors.json.
 ; 5. HealthCheck_ConfigurationFiles and HealthCheck_CollectConfiguration report
 ;    the state of each configuration file in the order they apply: ok, missing,
 ;    unreadable or invalid. A file that cannot be read is named, never skipped,

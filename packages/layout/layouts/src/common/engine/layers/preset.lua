@@ -1,9 +1,9 @@
---- _shared/layouts/engine/layers/preset.lua
+--- common/layouts/engine/layers/preset.lua
 
 --- ==============================================================================
 --- MODULE: Recommended Layer Import (Shared)
 --- DESCRIPTION:
---- Puts Ergopti's recommended navigation layer (_shared/layouts/data/layers.recommended.toml)
+--- Puts Ergopti's recommended navigation layer (common/layouts/data/layers.recommended.toml)
 --- into a configuration folder that has no layers.toml. The layer is data the
 --- user owns: an absent file binds no key, so without this import the
 --- recommended tap-hold key that enters the layer held an empty layer on a
@@ -37,7 +37,7 @@ local WholeFile = require("core.fs.engine.whole_file")
 -- ============================
 -- ============================
 
--- The shipped files, relative to the _shared root.
+-- The shipped files, relative to the common root.
 M.PRESET_FILE = "layouts/data/layers.recommended.toml"
 M.VOCABULARY_FILE = "layouts/data/layer_actions.toml"
 
@@ -81,11 +81,11 @@ end
 -- =============================
 
 --- Reads the shipped preset and the name of the user's layer file.
---- @param shared_root string The _shared folder.
+--- @param shared_root string The common folder.
 --- @param toml_decode function The TOML decoder.
 --- @return table preset { text, user_file, layer_id }
 function M.read(shared_root, toml_decode)
-	if type(shared_root) ~= "string" or shared_root == "" then error("layer_preset: the _shared tree is unreachable", 2) end
+	if type(shared_root) ~= "string" or shared_root == "" then error("layer_preset: the common tree is unreachable", 2) end
 	local root = NativePath.without_trailing_separators(shared_root)
 	local vocabulary = toml_decode(read_shipped(root .. "/" .. M.VOCABULARY_FILE))
 	local meta = type(vocabulary) == "table" and vocabulary._meta or nil

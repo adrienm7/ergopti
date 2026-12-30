@@ -4,8 +4,8 @@
 --- MODULE: Typography Menu Rows (macOS)
 --- DESCRIPTION:
 --- The hotstrings menu's « Typographie à la frappe » group
---- (_shared/menu/data/menu.toml hotstrings_typography_group), whose rows
---- _shared/hotstrings/engine/dynamic/typography/rows.lua builds. A change is saved, then
+--- (common/menu/data/menu.toml hotstrings_typography_group), whose rows
+--- common/hotstrings/engine/dynamic/typography/rows.lua builds. A change is saved, then
 --- published to the layer through the keymap, which applies it at once.
 --- ==============================================================================
 

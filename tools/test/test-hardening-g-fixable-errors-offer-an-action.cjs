@@ -128,7 +128,7 @@ const EXCEPTIONS = [
 // ===========================================
 // ===========================================
 
-/** Production sources of the three drivers and _shared: [{ rel, content }]. */
+/** Production sources of the three drivers and common: [{ rel, content }]. */
 function sources() {
 	const keep = (rel) =>
 		/\.(lua|ahk)$/.test(rel) && !/(^|\/)(tests|vendor|_generated|launcher)\//.test(rel);

@@ -11,7 +11,7 @@
 ; 1. Its own surface: the hotstring preview and the AI tooltip keep the shared
 ;    typing tooltip, so neither hides the notice nor is hidden by it.
 ; 2. The shared look: the tooltip's background, text colour, font, padding and
-;    corner radius (_shared/core/ui/data/tooltip/constants.toml, loaded by
+;    corner radius (common/core/ui/data/tooltip/constants.toml, loaded by
 ;    core/ui/engine/style.ahk), never a colour or a font of its own.
 ; 3. Click-through and never activated, as the tooltip: the keys keep reaching
 ;    the application in front (a game) while the banner is up.

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: API Entry Identity Allocation Pins
 --- DESCRIPTION:
---- Pins _shared/ai/engine/api/entry_identity.lua: the legacy ID format, the
+--- Pins common/ai/engine/api/entry_identity.lua: the legacy ID format, the
 --- skipping of every durable ID, the untouched entry list and the refusal of
 --- each invalid argument.
 --- ==============================================================================

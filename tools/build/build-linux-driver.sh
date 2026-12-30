@@ -52,8 +52,8 @@ copy_tree() {
 }
 
 LINUX_SRC="${REPO_ROOT}/apps/ergoptia/src/linux"
-SHARED_SRC="${REPO_ROOT}/apps/ergoptia/src/_shared"
-SHARED_RELATIVE="apps/ergoptia/src/_shared"
+SHARED_SRC="${REPO_ROOT}/apps/ergoptia/src/common"
+SHARED_RELATIVE="apps/ergoptia/src/common"
 # What the bundle leaves out of both trees, with the reason for each group.
 BUNDLE_MANIFEST="${SCRIPT_DIR}/linux-bundle-manifest.json"
 # A caller that runs several builds at once gives each its own output directory.

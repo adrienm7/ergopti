@@ -44,7 +44,7 @@
 ---    (ai/engine/agent/learning.lua).
 ---
 --- The pure logic (prompts, triage, validation, labels) is shared:
---- _shared/ai/engine/agent/agent.lua, configured by _shared/ai/data/agent.json.
+--- common/ai/engine/agent/agent.lua, configured by common/ai/data/agent.json.
 --- ==============================================================================
 
 local M = {}
@@ -146,14 +146,14 @@ local _mode_persister = nil
 -- =====================================
 -- =====================================
 
---- Returns the decoded _shared/ai/data/agent.json, read once. A missing or
+--- Returns the decoded common/ai/data/agent.json, read once. A missing or
 --- malformed file is a broken install and raises.
 --- @return table config
 function M.config()
 	if _config then return _config end
 	local path = Paths.shared_llm_path("agent.json")
 	local raw = path and FileSystem.read(path) or nil
-	if type(raw) ~= "string" then error("agent_runner: _shared/ai/data/agent.json is unreadable") end
+	if type(raw) ~= "string" then error("agent_runner: common/ai/data/agent.json is unreadable") end
 	local config, decode_error = JsonCodec.decode(raw)
 	if type(config) ~= "table" then
 		error("agent_runner: agent.json is not valid JSON: " .. tostring(decode_error))

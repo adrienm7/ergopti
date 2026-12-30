@@ -1,11 +1,11 @@
---- _shared/tap_hold/engine/keyboards.lua
+--- common/tap_hold/engine/keyboards.lua
 
 --- ==============================================================================
 --- MODULE: Keyboards Set Apart (shared)
 --- DESCRIPTION:
 --- Reads the `[keyboards]` tables of tap_hold.toml: one entry per keyboard
 --- model whose keys do something else than on the other keyboards
---- (_shared/tap_hold/data/SCHEMA.md). It owns the names (a keyboard, a key, a
+--- (common/tap_hold/data/SCHEMA.md). It owns the names (a keyboard, a key, a
 --- modifier + key chord) and the binding an action of such a key runs under.
 ---
 --- FEATURES & RATIONALE:

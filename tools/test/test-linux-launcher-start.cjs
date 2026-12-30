@@ -114,13 +114,13 @@ function daemonEnvironment() {
 		assert.equal(at.daemon().env.ERGOPTI_SESSION_LOCK_FD, '9');
 	});
 	for (const [layout, shared] of [
-		['checkout', '../_shared'],
+		['checkout', '../common'],
 		['package', '_shared']
 	])
 		check(`a ${layout} path Lua cannot search travels literally`, () => {
 			const at = installation(layout, 'a;b');
 			if (layout === 'checkout')
-				plant(path.join(at.driver, '..', '_shared', 'core', 'i18n', 'data', 'locales', 'en.json'));
+				plant(path.join(at.driver, '..', 'common', 'core', 'i18n', 'data', 'locales', 'en.json'));
 			at.run([]);
 			const { env } = at.daemon();
 			assert.equal(env.ERGOPTI_LITERAL_DRIVER_ROOT, at.driver);

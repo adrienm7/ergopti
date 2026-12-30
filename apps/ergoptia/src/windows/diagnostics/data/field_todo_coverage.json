@@ -129,7 +129,7 @@
 			"id": "workflow_action_values",
 			"title": "Workflow steps with a value",
 			"checks": [],
-			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `common/tests/corpus/workflows/` and in a browser."
 		},
 		{
 			"id": "menu_row_entries",

@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Actions (macOS)
 --- DESCRIPTION:
 --- Replays the shared action entry contract
---- (_shared/tests/lua/hotstrings/action_entry_contract.lua) on the Hammerspoon
+--- (common/tests/lua/hotstrings/action_entry_contract.lua) on the Hammerspoon
 --- runtime, and runs an entry's action through the macOS runner, never inside
 --- the event tap.
 --- ==============================================================================

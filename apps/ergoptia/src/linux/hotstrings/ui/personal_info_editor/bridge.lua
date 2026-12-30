@@ -2,7 +2,7 @@
 
 --- ==============================================================================
 --- BRIDGE HANDLER: Personal Info Editor
---- Handles JS->Lua messages from _shared/ui/personal_info_editor/.
+--- Handles JS->Lua messages from common/ui/personal_info_editor/.
 --- Bridge name: "hsPersonalInfo"
 --- ==============================================================================
 

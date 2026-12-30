@@ -15,7 +15,7 @@ helpers.describe("managed Python locator (engine-python-locator)", function()
 	helpers.it("names one interpreter per architecture of the pinned release", function()
 		local source = debug.getinfo(1, "S").source:gsub("^@", "")
 		local root = source:match("^(.*)/macos/tests/unit/") or ".."
-		local file = assert(io.open(root .. "/_shared/ai/data/managed_python_release.json", "r"))
+		local file = assert(io.open(root .. "/common/ai/data/managed_python_release.json", "r"))
 		local record = Json.decode(file:read("*a"))
 		file:close()
 		local expected, families = {}, { aarch64 = "arm64", x86_64 = "x86_64" }

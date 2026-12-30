@@ -41,7 +41,7 @@ const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
 const RELEASE = repoPaths.rel('ai', 'data/ollama_release.json');
 const RUNTIME = repoPaths.rel('ai', 'data/managed_ollama_runtime.json');
 const PRODUCER = 'tools/build/build-macos-managed-ollama.py';
-const BRIDGE = 'apps/ergoptia/src/_shared/core/network/native/go/native_http';
+const BRIDGE = 'apps/ergoptia/src/common/core/network/native/go/native_http';
 
 // Independent transcription of the official v0.40.6 release (its sha256sum.txt,
 // cross-checked by streaming each asset through SHA-256) and of its tag commit.

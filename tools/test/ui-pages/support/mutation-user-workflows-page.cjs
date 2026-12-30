@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: User Workflows Page Harness
  * DESCRIPTION:
- * Runs the workflow editor (_shared/ui/user_workflows/) and its model outside a
+ * Runs the workflow editor (common/ui/user_workflows/) and its model outside a
  * browser: the real index.html parsed into a small document, the real host
  * bridge, model and page script in one vm context, and a recording host.
  *
@@ -37,10 +37,10 @@ const PAGE_SCRIPTS = [
 ];
 const BRIDGE_NAME = 'hsWorkflows';
 
-/** @param {string} name A file of _shared/ui. @returns {string} Its text. */
+/** @param {string} name A file of common/ui. @returns {string} Its text. */
 const readUi = (name) => fs.readFileSync(shared('ui', ...name.split('/')), 'utf8');
 
-/** @param {string} relative A path under _shared. @returns {*} The decoded JSON file. */
+/** @param {string} relative A path under common. @returns {*} The decoded JSON file. */
 const readSharedJson = (relative) =>
 	JSON.parse(fs.readFileSync(shared(...relative.split('/')), 'utf8'));
 

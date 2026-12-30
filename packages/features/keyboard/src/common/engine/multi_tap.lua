@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/multi_tap.lua
+--- common/keyboard/engine/multi_tap.lua
 
 --- ==============================================================================
 --- MODULE: Multi-Tap Counter (shared)
@@ -12,7 +12,7 @@
 --- 1. Pure and tick-free: the caller passes every time in, so a replay of a
 ---    timed stream decides exactly as the live keyboard does, on every driver
 ---    (the AutoHotkey port is windows/keyboard/engine/multi_tap.ahk; the corpus
----    is _shared/tests/corpus/keyboard/multi_tap_vectors.json).
+---    is common/tests/corpus/keyboard/multi_tap_vectors.json).
 --- 2. A run restarts at 1 for another id, after the window, after an
 ---    interrupt (another key went down between the taps: fast typing) and after
 ---    an auto-repeat (a held key is a hold, never a tap).

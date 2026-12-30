@@ -127,7 +127,7 @@ test('a folder that only held its description is retired with it', (t) => {
 	const repo = plantDrivers(t, { [readme]: 'old\n' });
 	assert.deepEqual(lines(repo.apply(['modules'])).slice(0, 2), [
 		'S04 modules: 0 move(s), 1 retirement(s), 0 reference(s) in 0 file(s)',
-		`  git rm ${readme}  (absence declared in _shared/core/features.json)`
+		`  git rm ${readme}  (absence declared in common/core/features.json)`
 	]);
 	assert.equal(repo.apply(['modules', '--apply']).status, 0);
 	assert.equal(repo.git('status', '--porcelain'), `D  ${readme}\n`);
