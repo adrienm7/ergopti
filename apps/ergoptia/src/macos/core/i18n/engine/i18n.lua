@@ -105,16 +105,22 @@ local _locale_set_fn = nil  -- injected by init() below
 -- =============================
 -- =============================
 
+--- What macOS answers about its locale, nil when it does not say.
+--- @param question string A function of the host's locale module.
+local function ask_locale(question)
+	local locale = hs.host and hs.host.locale
+	if not locale or type(locale[question]) ~= "function" then return nil end
+	local read, answer = pcall(locale[question])
+	return read and answer or nil
+end
+
 --- The locale names this Mac is set to: the languages of the system settings, the
 --- preferred one first. The input sources are left out: Hammerspoon names their keys,
 --- not their language.
 --- @return table names Empty when macOS does not say.
 function M.system_locales()
-	local locale = hs.host and hs.host.locale
-	if not locale or type(locale.preferredLanguages) ~= "function" then return {} end
-	local read, names = pcall(locale.preferredLanguages)
-	if not read or type(names) ~= "table" then return {} end
-	return names
+	local names = ask_locale("preferredLanguages")
+	return type(names) == "table" and names or {}
 end
 
 --- Detects the macOS system UI locale and returns the best matching supported
@@ -124,12 +130,9 @@ end
 --- when the API is unavailable.
 --- @return string A supported locale code, e.g. ``"fr"`` or ``"en"``.
 function M.detect_system_locale()
-	local raw = nil
-	-- hs.host.locale.current() returns e.g. "fr_FR", "en_GB", "zh_Hans_CN"
-	if hs.host and hs.host.locale and type(hs.host.locale.current) == "function" then
-		local ok, val = pcall(hs.host.locale.current)
-		if ok and type(val) == "string" then raw = val end
-	end
+	-- e.g. "fr_FR", "en_GB", "zh_Hans_CN"
+	local raw = ask_locale("current")
+	if type(raw) ~= "string" then raw = nil end
 	-- Declared once in common/core/text/data/identifiers.json (locales.system_fallback).
 	local fallback = require("core.text.engine.identifiers").locales.system_fallback
 	if not raw then
