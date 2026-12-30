@@ -71,7 +71,7 @@
 	"statistics": {
 		"how": "Comment c’est compté",
 		"forget": "Effacer les statistiques",
-		"stays": "Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
+		"stays": "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».",
 		"needsAccess": "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	},
 	"themes": {
@@ -84,6 +84,10 @@
 	},
 	"backup": {
 		"title": "Profils et sauvegarde",
+		"systemTitle": "Sauvegardes du téléphone",
+		"system": "Inclure dans les sauvegardes d’{system}",
+		"systemHint": "Réglages, mots appris, adresses, statistiques et copies reviennent ainsi sur un nouveau téléphone. Les copies privées, les mots de passe et les clés des sites n’en font jamais partie",
+		"androidUnencrypted": "Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : les mots, les adresses, les copies et les images n’y vont pas.",
 		"profiles": "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.",
 		"profile": "Profil « {name} »",
 		"back": "Revenir aux réglages d’avant",
@@ -107,7 +111,7 @@
 	},
 	"words": {
 		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",
-		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil.",
+		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil et dans ses sauvegardes.",
 		"off": "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.",
 		"later": "Le clavier fait ces changements quand il s’ouvre.",
 		"add": "Ajouter un mot",

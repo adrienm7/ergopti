@@ -69,7 +69,7 @@ public enum Texts {
 	public enum Statistics {
 		public static let how: String = "Comment c’est compté"
 		public static let forget: String = "Effacer les statistiques"
-		public static let stays: String = "Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
+		public static let stays: String = "Ces nombres restent sur cet appareil et dans ses sauvegardes : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe »."
 		public static let needsAccess: String = "iOS ne laisse le clavier donner ces chiffres à l’application qu’avec l’accès complet."
 	}
 
@@ -84,6 +84,10 @@ public enum Texts {
 
 	public enum Backup {
 		public static let title: String = "Profils et sauvegarde"
+		public static let systemTitle: String = "Sauvegardes du téléphone"
+		public static let system: String = "Inclure dans les sauvegardes d’{system}"
+		public static let systemHint: String = "Réglages, mots appris, adresses, statistiques et copies reviennent ainsi sur un nouveau téléphone. Les copies privées, les mots de passe et les clés des sites n’en font jamais partie"
+		public static let androidUnencrypted: String = "Sans verrouillage de l’écran, Android ne chiffre pas la sauvegarde en ligne : les mots, les adresses, les copies et les images n’y vont pas."
 		public static let profiles: String = "Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas."
 		public static let profile: String = "Profil « {name} »"
 		public static let back: String = "Revenir aux réglages d’avant"
@@ -109,7 +113,7 @@ public enum Texts {
 
 	public enum Words {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
-		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil."
+		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil et dans ses sauvegardes."
 		public static let off: String = "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
 		public static let later: String = "Le clavier fait ces changements quand il s’ouvre."
 		public static let add: String = "Ajouter un mot"

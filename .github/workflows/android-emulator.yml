@@ -72,7 +72,7 @@ jobs:
     name: Type on Android ${{ matrix.api }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 53
+    timeout-minutes: 61
     strategy:
       # Each system answers for itself
       fail-fast: false
@@ -179,6 +179,12 @@ jobs:
           ANDROID_CARRY_WORDS: '1'
         run: node apps/*/src/android/tools/measure-opening.cjs
 
+      # Last: it takes the keyboard away and wipes what it kept
+      - name: Back the keyboard up, install it anew and read what came back
+        timeout-minutes: 8
+        if: always() && steps.phone.outcome == 'success'
+        run: node apps/*/src/android/tools/restore-backup.cjs
+
       - name: Read what Android said
         if: always()
         run: timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/emulator/logcat.txt"
@@ -196,6 +202,7 @@ jobs:
             apps/*/src/android/out/frames/
             apps/*/src/android/out/opening/
             apps/*/src/android/out/from-bundle/
+            apps/*/src/android/out/backups/
             ${{ runner.temp }}/emulator/
           if-no-files-found: warn
           retention-days: 7

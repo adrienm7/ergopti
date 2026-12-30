@@ -203,8 +203,12 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		return new File(c.getFilesDir(), "captures");
 	}
 
-	File picture(Clip k) {
+	static File picture(Context c, Clip k) {
 		return new File(pictures(c), k.picture);
+	}
+
+	File picture(Clip k) {
+		return picture(c, k);
 	}
 
 	/** Deletes the files of a picture whose line is gone, where no keyboard does it. */
@@ -215,6 +219,10 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 
 	/** The small picture the page shows. */
 	File thumbnail(Clip k) {
+		return thumbnail(c, k);
+	}
+
+	static File thumbnail(Context c, Clip k) {
 		return new File(pictures(c), k.picture + THUMB);
 	}
 

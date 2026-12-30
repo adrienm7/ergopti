@@ -7,7 +7,8 @@
 		{ "id": "back", "default": "" },
 		{ "id": "captures", "default": true, "platforms": ["android"] },
 		{ "id": "center", "default": "", "platforms": ["android"] },
-		{ "id": "nameContacts", "default": false }
+		{ "id": "nameContacts", "default": false },
+		{ "id": "systemBackup", "default": true }
 	],
 	"pages": {
 		"typing": [
@@ -407,7 +408,7 @@
 			},
 			{
 				"title": "Zones apprises",
-				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil ; rien n’est appris dans un mot de passe.",
+				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil et dans ses sauvegardes ; rien n’est appris dans un mot de passe.",
 				"rows": [
 					{
 						"type": "switch",
@@ -1505,7 +1506,7 @@
 						"type": "choice",
 						"id": "clipDays",
 						"label": "Garder les textes copiés",
-						"help": "Dans le téléphone seulement",
+						"help": "Dans le téléphone et ses sauvegardes seulement",
 						"choices": "clipboard.days",
 						"default": 30
 					},
@@ -1589,7 +1590,7 @@
 						"type": "switch",
 						"id": "clipPictures",
 						"label": "Garder les images copiées",
-						"help": "Celles que copient les autres applications, dans le téléphone seulement. Un appui les redonne à un champ qui prend les images",
+						"help": "Celles que copient les autres applications, dans le téléphone et ses sauvegardes seulement. Un appui les redonne à un champ qui prend les images",
 						"default": true,
 						"redraws": true
 					},
@@ -2446,7 +2447,7 @@
 		"gifs": [
 			{
 				"title": "Mes images",
-				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
+				"help": "Des images du téléphone, retrouvées par les mots choisis pour elles, dans la même page que les GIF. Elles ne le quittent que pour ses sauvegardes et l’application où elles sont insérées. Un appui long sur l’une d’elles, dans le clavier, en fait un autocollant.",
 				"rows": [
 					{
 						"type": "slot",
@@ -2786,7 +2787,7 @@
 		"stats": [
 			{
 				"title": "Compter la frappe",
-				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
+				"help": "Des nombres pour chaque jour, gardés sur cet appareil et dans ses sauvegardes seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
 				"rows": [
 					{
 						"type": "switch",

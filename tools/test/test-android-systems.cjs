@@ -36,6 +36,7 @@ const { frameTimes, memoryOf, processorOf, spread } = require(
 	path.join(TOOLS, 'measure-frames.cjs')
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
+const { localTransport } = require(path.join(TOOLS, 'restore-backup.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 const { emptied, groups, roles, typed, uinput } = require(
 	path.join(TOOLS, 'type-with-keyboard.cjs')
@@ -295,7 +296,8 @@ function checkSystems() {
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
 		'measure-frames.cjs',
-		'measure-opening.cjs'
+		'measure-opening.cjs',
+		'restore-backup.cjs'
 	])
 		assert.ok(commands.includes(script), script);
 }
@@ -446,7 +448,19 @@ function checkSystemLayouts() {
 	assert.throws(() => map('ergol'), /ergol cannot write/);
 }
 
+/** The transport that keeps a backup on the phone itself, by its name of Android 8 and by the later one. */
+function checkLocalTransport() {
+	const google = '    com.google.android.gms/.backup.BackupTransportService\n';
+	for (const name of [
+		'android/com.android.internal.backup.LocalTransport',
+		'com.android.localtransport/.LocalTransport'
+	])
+		assert.equal(localTransport(`${google}  * ${name}\n`), name);
+	assert.throws(() => localTransport(google), /no local transport/);
+}
+
 checkStrokes();
+checkLocalTransport();
 checkSystemLayouts();
 checkCovered();
 checkFloating();

@@ -21,7 +21,7 @@
     <!-- The names of the applications, as known words. -->
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
   </queries>
-  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:dataExtractionRules="@xml/transfer" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
+  <application android:label="{app_label}" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="true" android:backupAgent="keyboard.SystemBackup" android:fullBackupOnly="true" android:dataExtractionRules="@xml/transfer" android:enableOnBackInvokedCallback="true" android:supportsRtl="true">
     <activity android:name="keyboard.Reglages" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="keyboard|keyboardHidden">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>

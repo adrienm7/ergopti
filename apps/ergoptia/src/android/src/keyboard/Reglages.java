@@ -816,9 +816,7 @@ public final class Reglages
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
 		entry(
 			STATS,
-			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS)
-				? "Vitesse, touches, erreurs, sur cet appareil seulement"
-				: "Désactivées"
+			prefs.getBoolean(Stats.ON, Shared.Defaults.STATS) ? "Vitesse, touches, erreurs, sur cet appareil" : "Désactivées"
 		);
 		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
@@ -1657,7 +1655,7 @@ public final class Reglages
 		ui.note(
 			seen.isEmpty()
 				? "Les applications où le clavier a servi apparaîtront ici."
-				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone."
+				: "Une autre disposition, ou moins d’aides, dans une seule application. Cette liste reste sur le téléphone et dans ses sauvegardes."
 		);
 		for (int i = 0; i < 2; i++) {
 			boolean first = true;

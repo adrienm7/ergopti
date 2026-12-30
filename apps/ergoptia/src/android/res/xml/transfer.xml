@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nothing leaves the phone, not even for the user's next one: some phones transfer everything despite allowBackup. -->
+<!-- What may come back on a phone. SystemBackup chooses among them, in order; anything not named here never follows. -->
 <data-extraction-rules>
 	<cloud-backup>
-		<exclude domain="root" path="."/>
-		<exclude domain="file" path="."/>
-		<exclude domain="database" path="."/>
-		<exclude domain="sharedpref" path="."/>
-		<exclude domain="external" path="."/>
+		<include domain="file" path="sauvegarde.json"/>
+		<include domain="file" path="layouts/"/>
+		<include domain="file" path="mots-appris.json"/>
+		<include domain="file" path="presse-papiers.json"/>
+		<include domain="file" path="captures/"/>
+		<include domain="file" path="memes/"/>
+		<include domain="file" path="fond"/>
+		<include domain="file" path="emojis-own.ttf"/>
 	</cloud-backup>
 	<device-transfer>
-		<exclude domain="root" path="."/>
-		<exclude domain="file" path="."/>
-		<exclude domain="database" path="."/>
-		<exclude domain="sharedpref" path="."/>
-		<exclude domain="external" path="."/>
+		<include domain="file" path="sauvegarde.json"/>
+		<include domain="file" path="layouts/"/>
+		<include domain="file" path="mots-appris.json"/>
+		<include domain="file" path="presse-papiers.json"/>
+		<include domain="file" path="captures/"/>
+		<include domain="file" path="memes/"/>
+		<include domain="file" path="fond"/>
+		<include domain="file" path="emojis-own.ttf"/>
 	</device-transfer>
 </data-extraction-rules>

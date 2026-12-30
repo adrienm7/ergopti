@@ -218,7 +218,8 @@ final class Known {
 			Dates.ON,
 			TryField.ON,
 			Reglages.ALL,
-			Backup.WORDS
+			Backup.WORDS,
+			SystemBackup.ON
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");

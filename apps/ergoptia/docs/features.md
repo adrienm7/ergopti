@@ -429,7 +429,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
+A word typed several times is offered from then on. Everything stays on the phone and in its backups, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -599,7 +599,7 @@ Settings: Voices through the Internet · Speed
 
 ### Your own pictures as memes
 
-Pictures of the phone are found by the words given to them, on the same page as the GIFs. A long press makes a sticker of one. They stay on the phone, except for the application where they are inserted.
+Pictures of the phone are found by the words given to them, on the same page as the GIFs. A long press makes a sticker of one. They stay on the phone and in its backups, except for the application where they are inserted.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS lets a keyboard insert text only, no picture.
@@ -1432,6 +1432,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | --- | --- | --- | --- | --- | --- |
 | [The app in 21 languages](#interface-languages) | Yes | Yes | Yes | Not yet | Not yet |
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
+| [The keyboard comes back on a new phone](#phone-system-backup) | No | No | No | Yes | Not yet |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
 | [A low battery](#low-battery) | No | No | No | Yes | Yes |
@@ -1457,6 +1458,14 @@ Settings: Language of the app
 ### Screen readers
 
 Every key has a name that a screen reader says. This holds for the letters, the signs and the buttons of the bar.
+
+<a id="phone-system-backup"></a>
+
+### The keyboard comes back on a new phone
+
+The backups of the phone take the settings, the learned words and the copies. The addresses, the statistics, the touch areas and the pictures follow too, as far as the limit of Android allows. Private copies, passwords and the keys of the sites never go. Without a screen lock, Android does not encrypt the online backup: only the settings and the numbers go then. One switch takes the keyboard out of the backups.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
 
 <a id="pause-everything"></a>
 
@@ -1576,7 +1585,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [The keyboard comes back on a new phone](#phone-system-backup), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

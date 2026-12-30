@@ -62,7 +62,7 @@ final class WordsPage {
 		Learned learned = new Learned(ui.a);
 		all = learned.all();
 		shown = SHOWN;
-		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone.");
+		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone et dans ses sauvegardes.");
 		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);
 		ui.card("Chercher");
 		EditText q = ui.field(Shared.Texts.WORDS_SEARCH, false);
