@@ -64,6 +64,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **To ask in the morning:** does « mutation 100 % before 2.0 » include the code that moves to Rust after 2.0 (tap-hold, Windows layouts, hotstring matcher)? Trial of `swift` on a real Mac (half an hour) once `mutation/swift-fin` is pushed.
 - [ ] **State at 01:48:** `restructure-land` (rename eec1a8a885) on GitHub at e77d7b2f78; my two repairs of dev's Linux test reds on top, tip `60f64f3203`, in its hook, worktree /home/runner/work/fixlua. Next: full CI on it, then dev once run 52632561550 is over. Android 26, 34, 35, 36 type green (run 52637694598); only the tools step « App Bundle » is red, being repaired. `small-repairs` `d0ac39bc5f` ready for batch-5.
 - [ ] **To ask in the morning:** (1) folder name inside Linux packages: keep `_shared` (advised) or `common`; (2) the gate of written paths takes `src/` and `static/` of other projects for ours, 371 false alarms: count them only after the root of the repository (advised).
+- [ ] **To ask in the morning, publications:** (1) run « Publish emoji fonts » (release `emoji-fonts-1` answers 404, the emoji styles download from it: needed before 2.0); (2) run « Publish language files » once its branch is on dev; then new words leave by themselves on each push of main (advised) or by hand.
+- [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
 ## Decisions of the maintainer
