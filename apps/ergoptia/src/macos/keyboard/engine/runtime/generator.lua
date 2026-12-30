@@ -1140,7 +1140,9 @@ local function pair_keys(manipulator)
 end
 
 --- Has a key combination's tap follow the shared pair policy: it is judged on its
---- second key's own tap-hold threshold, or the global one without it.
+--- second key's own tap-hold threshold, or the global one without it, and runs only
+--- while its first key is still held. Karabiner ends no pending tap at a key-up, so
+--- each tap event requires that key's held variable, read when it is posted.
 --- @param rule table One rule of a key combination, updated in place.
 --- @param own_ms table Key code → the key's own threshold in milliseconds.
 local function apply_pair_tap(rule, own_ms)
@@ -1151,6 +1153,14 @@ local function apply_pair_tap(rule, own_ms)
 				manipulator.parameters = manipulator.parameters or {}
 				manipulator.parameters["basic.to_if_alone_timeout_milliseconds"] = own_ms[second]
 			end
+			local taps = {}
+			for index, event in ipairs(manipulator.to_if_alone) do
+				local gated = deep_copy(event)
+				gated.conditions = gated.conditions or {}
+				table.insert(gated.conditions, { type = "variable_if", name = held_var_name(first), value = 1 })
+				taps[index] = gated
+			end
+			manipulator.to_if_alone = taps
 		end
 	end
 end

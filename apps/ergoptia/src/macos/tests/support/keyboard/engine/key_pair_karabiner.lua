@@ -35,7 +35,6 @@ local START_MS = 100000
 -- What macOS answers otherwise, and why. An entry that stops being true fails.
 M.DIFFERENT = {
 	tap_held_100_ms_taps = "Karabiner's limit is excluded: a release at that very millisecond is no tap",
-	disturbed_by_the_first_key_released_drops_the_tap = "a key-up ends no pending tap in Karabiner, only a key-down does",
 }
 
 local function options_of(case)
