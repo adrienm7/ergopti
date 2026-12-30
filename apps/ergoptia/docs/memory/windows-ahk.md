@@ -600,8 +600,9 @@ does; `test-windows-exe-av-surface.cjs` replays every script ceiling on the
 sources stripped that way. A batch send is `TextSender_SendBatch` (Send in the
 Input mode for that call only, since the driver's default mode is Event), never
 a `SendInput()` call or a wrapper named after it: the compiled script names
-`SendInput` once, in the terminal key packets' native call, which needs the
-inserted count Send does not return. Build every PowerShell argv with
+`SendInput` nowhere. One key alone goes out in Event mode, through
+`TextSender_SendKeys`
+(`project-ahk-a-key-struck-during-sendinput-has-no-hotkey`). Build every PowerShell argv with
 `ShellRunner_WinPsArgs` or `ShellRunner_WinPsArgv`
 (`core/process/adapters/shell_runner.ahk`), the only spelling of the
 execution policy: `RemoteSigned`, never `Bypass` (both ceilings are 0), so a
@@ -1247,8 +1248,9 @@ is 0.1 to 3.5 ms for GUI expansions, SendInput, and 20 to 64 ms for the paced
 terminal and Notepad ones, which is the 20 ms key delay and the native edit, not
 the primitive); modifier releases
 (`config_io`, `error_net`, `lifecycle`) need the hook path. Expansions, the
-ellipsis, the ê dead key, TextSender, predictions and paste already use
-`SendInput`.
+ellipsis, the ê dead key, predictions, paste and the texts and chords of
+TextSender already use `SendInput`; a lone key of TextSender goes out as a
+`SendEvent` (`project-ahk-a-key-struck-during-sendinput-has-no-hotkey`).
 `tests/unit/hotstrings/engine/engine/test_output_is_final.ahk` and
 `test_chaining.ahk` (`--interactive` adds the real engine and keyboard).
 A test of this contract pins `HSE_CascadeMaxArrows := 1`: with the default
@@ -1376,7 +1378,7 @@ AutoHotkey unhooks and rehooks its keyboard hook around every SendInput
 (keyboard_mouse.cpp SendEventArray, `sHooksToRemoveDuringSendInput`; the rehook
 calls SetWindowsHookEx again). A hook installed after AutoHotkey's, such as
 `ergopti_nav_owner.dll` at boot, therefore runs first only until the driver's
-next SendInput (TextSender, hotstrings). The SendEvent fallback detects only
+next SendInput (a text or a chord of TextSender, a hotstring). The SendEvent fallback detects only
 other AutoHotkey hooks, through their mutex. Action: never let correctness
 depend on the order of the AutoHotkey hook and a native hook; give each
 decision to one hook outright.

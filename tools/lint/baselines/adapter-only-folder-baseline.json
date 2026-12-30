@@ -1650,7 +1650,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/linux/platform/input/keyboard_hook.lua": {
-			"number_constant": 6,
+			"number_constant": 5,
 			"text": 126,
 			"word_list": 6
 		},
