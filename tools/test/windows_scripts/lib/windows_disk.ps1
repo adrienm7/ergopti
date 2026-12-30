@@ -271,7 +271,7 @@ public static class Environment {
 	public enum SpecialFolder { LocalApplicationData = 28 }
 	public static Machine OSVersion { get { return new Machine { Platform = Host.Platform }; } }
 	public static string NewLine { get { return "\r\n"; } }
-	public static string GetFolderPath(SpecialFolder folder) { return "C:\\Users\\me\\AppData\\Local"; }
+	public static string GetFolderPath(SpecialFolder folder) { return "C:\\Profiles\\me\\AppData\\Local"; }
 }
 public static class Host { public static PlatformID Platform = PlatformID.Win32NT; }
 '@

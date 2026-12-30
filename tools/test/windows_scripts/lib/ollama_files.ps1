@@ -8,7 +8,7 @@
 # windows_disk.ps1.
 # ==============================================================================
 
-$Local = 'C:\Users\me\AppData\Local'
+$Local = 'C:\Profiles\me\AppData\Local'
 $ManagedFolder = "$Local\Ergoptia\ollama"
 $Sid = 'S-1-5-21-7'
 $Private = "O:${Sid}D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;${Sid})"
@@ -37,8 +37,8 @@ function New-Release([Collections.IDictionary]$Entries = [ordered]@{ 'ollama.exe
 	foreach ($Key in $Change.Keys) { if ($Pin.Contains($Key)) { $Pin[$Key] = $Change[$Key] } else { $Catalogue[$Key] = $Change[$Key] } }
 	$Text = $Catalogue | ConvertTo-Json -Depth 5
 	Write-WindowsFile 'C:\app\releases.json' $Text
-	Write-WindowsFile 'C:\Users\me\Downloads\archive.zip' ''
-	[System.IO.File]::WriteAllBytes([Drive]::At('C:\Users\me\Downloads\archive.zip'), $World.Zip)
+	Write-WindowsFile 'C:\Profiles\me\Downloads\archive.zip' ''
+	[System.IO.File]::WriteAllBytes([Drive]::At('C:\Profiles\me\Downloads\archive.zip'), $World.Zip)
 	$World.Catalogue = Get-Digest ([System.Text.Encoding]::UTF8.GetBytes($Text))
 }
 
@@ -72,7 +72,7 @@ Prepares the pinned archive as a stage; gives its receipt.
 function New-Stage([string]$Name = $Ticket, [bool]$Told = $false, [scriptblock]$After = $null) {
 	return Use-Root {
 		param($Root)
-		$Archive = Read-OllamaPinnedArchive 'C:\app\releases.json' $World.Catalogue 'windows-amd64' 'C:\Users\me\Downloads\archive.zip' 0 0
+		$Archive = Read-OllamaPinnedArchive 'C:\app\releases.json' $World.Catalogue 'windows-amd64' 'C:\Profiles\me\Downloads\archive.zip' 0 0
 		try { return Prepare-OllamaManagedStage $Root $Archive $Name $Told $After } finally { Close-OllamaPinnedArchive $Archive }
 	}
 }

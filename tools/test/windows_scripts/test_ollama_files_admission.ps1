@@ -97,7 +97,7 @@ Test-Case 'the release is the exact file the application pins' {
 Reads the archive of the current release; gives the entries it admits.
 #>
 function Read-Archive([long]$Expanded = 0, [int]$Entries = 0) {
-	$Archive = Read-OllamaPinnedArchive 'C:\app\releases.json' $World.Catalogue 'windows-amd64' 'C:\Users\me\Downloads\archive.zip' $Expanded $Entries
+	$Archive = Read-OllamaPinnedArchive 'C:\app\releases.json' $World.Catalogue 'windows-amd64' 'C:\Profiles\me\Downloads\archive.zip' $Expanded $Entries
 	try { return "$($Archive.total) " + (@($Archive.entries | ForEach-Object { $_.path + $(if ($_.directory) { '/' }) }) -join ' ') } finally { Close-OllamaPinnedArchive $Archive }
 }
 

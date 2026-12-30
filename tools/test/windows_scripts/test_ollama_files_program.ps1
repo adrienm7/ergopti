@@ -17,7 +17,7 @@ Runs the program; gives its status and each line it printed, read as JSON.
 #>
 function Invoke-Files([string]$Action, [hashtable]$Change = @{}) {
 	[Spoken]::Clear()
-	$Given = @{ Action = $Action; ManagedRoot = $ManagedFolder; CataloguePath = 'C:\app\releases.json'; CatalogueSha256 = $World.Catalogue; AssetId = 'windows-amd64'; ArchivePath = 'C:\Users\me\Downloads\archive.zip'; TicketId = $Ticket }
+	$Given = @{ Action = $Action; ManagedRoot = $ManagedFolder; CataloguePath = 'C:\app\releases.json'; CatalogueSha256 = $World.Catalogue; AssetId = 'windows-amd64'; ArchivePath = 'C:\Profiles\me\Downloads\archive.zip'; TicketId = $Ticket }
 	foreach ($Key in $Change.Keys) { $Given[$Key] = $Change[$Key] }
 	$ErrorActionPreference = 'Continue'
 	Set-StrictMode -Off

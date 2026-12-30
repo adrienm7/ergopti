@@ -19,7 +19,7 @@ Test-Case 'a first use makes the folder private, signed, and holds the way to it
 	foreach ($Folder in $ManagedFolder, "$ManagedFolder\versions") { Assert-Equal ([Drive]::List($Folder)) $Private $Folder }
 	$Text = [System.IO.File]::ReadAllText([Drive]::At("$ManagedFolder\root-owner.json"))
 	Assert-Equal $Text ('{"kind":"ollama-managed-root","owner_sid":"' + $Sid + '","identity":"' + $Root.identity + "`"}`n") 'the signature'
-	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match '^(?:hold folder|make)' }) @("hold folder $Local", 'hold folder C:\Users\me\AppData', 'hold folder C:\Users\me', 'hold folder C:\Users', 'hold folder C:\',
+	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match '^(?:hold folder|make)' }) @("hold folder $Local", 'hold folder C:\Profiles\me\AppData', 'hold folder C:\Profiles\me', 'hold folder C:\Profiles', 'hold folder C:\',
 		"hold folder $Local\Ergoptia", "make protected $ManagedFolder", "hold folder $ManagedFolder", "make protected $ManagedFolder\versions", "hold folder $ManagedFolder\versions") 'every folder above is held, the nearest first'
 	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match 'root-owner' }) @("open CreateNew Write None $ManagedFolder\root-owner.json", "write $ManagedFolder\root-owner.json", "keep $ManagedFolder\root-owner.json", "read $ManagedFolder\root-owner.json") 'the signature is on the disk before it is read'
 	Assert-Equal @([Drive]::Held).Count 8 'what is held'
@@ -54,7 +54,7 @@ Test-Case 'a cleanup never makes what it was to clean' {
 Test-Case 'the folder is one of this user, right under theirs' {
 	New-Disk
 	$Words = 'The managed root must be one folder inside a direct child of the current user LocalApplicationData.'
-	foreach ($Path in "$Local\ollama", "$Local\Ergoptia\a\ollama", 'C:\Users\you\AppData\Local\Ergoptia\ollama', 'C:\ollama') { Assert-Closed { Open-OllamaManagedRoot $Path } $Words }
+	foreach ($Path in "$Local\ollama", "$Local\Ergoptia\a\ollama", 'C:\Profiles\you\AppData\Local\Ergoptia\ollama', 'C:\ollama') { Assert-Closed { Open-OllamaManagedRoot $Path } $Words }
 	Assert-Refused { Open-OllamaManagedRoot 'ollama' } 'Managed paths must be absolute local Windows paths.'
 	[Host]::Platform = 'Unix'
 	try { Assert-Refused { Open-OllamaManagedRoot $ManagedFolder } 'Managed Ollama files require native Windows.' } finally { [Host]::Platform = 'Win32NT' }
