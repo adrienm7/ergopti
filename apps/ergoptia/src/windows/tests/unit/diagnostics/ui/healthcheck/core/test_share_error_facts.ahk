@@ -136,6 +136,7 @@ _HCEF_PageShapes() {
 	AssertEqual("unqualified", Good["qualification"])
 	AssertEqual(5, Good["results"].Count)
 	AssertEqual(3, Good["results"]["redaction"]["ms"])
+	AssertFalse(_HCEF_Judge("driver_suites", _HCEF_Set("ms", 3)), "a check the page never runs has no duration")
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "error")))
 	AssertTrue(_HCEF_Judge("redaction", _HCEF_Set("state", "error", "reason", "invalid_diagnostic_model")))
 	AssertFalse(_HCEF_Judge("redaction", _HCEF_Set("reason", "not_embedded")), "an ok check has no other reason")

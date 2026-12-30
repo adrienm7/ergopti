@@ -28,12 +28,12 @@ _HCGE_Feature(Path, Default := 0) {
 }
 _HCGE_Rows() {
 	Features := [_HCGE_Feature("b"), _HCGE_Feature("B"), _HCGE_Feature("mutated"), _HCGE_Feature("table"),
-		_HCGE_Feature("same", 1)]
-	Document := Map("b", 1, "B", 2, "mutated", 3, "table", Map("x", 1), "same", 1)
+		_HCGE_Feature("same", 1), _HCGE_Feature("a")]
+	Document := Map("b", 1, "B", 2, "mutated", 3, "table", Map("x", 1), "same", 1, "a", 4)
 	Said := ""
 	for Row in HealthCheck_ConfigurationRows(Features, Document, "windows", 10)
 		Said .= Row["setting"] . "=" . Row["value"] . " "
-	AssertEqual("B=2 b=1 mutated=3 ", Said, "capitals first, as the other drivers sort, and no table")
+	AssertEqual("B=2 a=4 b=1 mutated=3 ", Said, "capitals first, as the other drivers sort, and no table")
 	AssertEqual("Unknown diagnostics driver: amiga",
 		_LXO_Message(HealthCheck_ConfigurationRows.Bind(Features, Document, "amiga", 10)))
 	AssertEqual("Unknown configuration file: elsewhere", _LXO_Message(_HCConfig_PathOf.Bind("elsewhere")))

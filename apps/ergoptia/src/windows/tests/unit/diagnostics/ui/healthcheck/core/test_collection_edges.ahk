@@ -218,12 +218,14 @@ Test("collection session: a refused progress names its part (collection-messages
 _HCED_CancelOnce(D) {
 	D.DefineProp("Write", { Call: (*) => _CWRU_Throw("full") })
 	D.Cancel()
+	Said := "Diagnostic cancellation control could not be written"
+	AssertEqual(1, _ENR_Count(_ENR_Logged(), Said), "said at the first refusal")
 	D.CancelTick := 1
 	LoggerError("CollectionTest", "Separator.")
 	D.Cancel()
 	D.DeleteProp("Write")
 	AssertEqual(1, D.CancelTick, "the grace is not extended")
-	AssertEqual(1, _ENR_Count(_ENR_Logged(), "Diagnostic cancellation control could not be written"), "said once")
+	AssertEqual(1, _ENR_Count(_ENR_Logged(), Said), "and not again")
 }
 Test("collection session: a cancellation that cannot be written is said once (collection-cancel-once)",
 	_HCED_Session.Bind(_HCED_CancelOnce))
@@ -257,6 +259,7 @@ _HCED_Receipts(D) {
 	AssertEqual(0, _HCED_Receipt(D, "", Map()), "an empty file is none")
 	for Key in ["schema_version", "session_id", "archive_committed", "bytes", "sha256"]
 		AssertEqual(0, _HCED_Receipt(D, "x", Map("other", 1), Key), "without " . Key)
+	AssertFalse(InStr(_ENR_Logged(), "was refused"), "a receipt without a field is no unreadable one")
 	AssertEqual(0, _HCED_Receipt(D, "x", Map("sha256", "none")), "no digest")
 }
 Test("collection session: a receipt with a field replaced is refused (collection-receipts)",

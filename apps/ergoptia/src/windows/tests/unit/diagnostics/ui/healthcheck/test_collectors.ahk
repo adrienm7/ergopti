@@ -206,6 +206,7 @@ _HCC_Machine() {
 	AssertEqual((Right - Left) . "×" . (Bottom - Top) . " @" . Round(A_ScreenDPI / 96 * 100) . "% (main)",
 		_HealthCheck_Displays()[MonitorGetPrimary()])
 	Hardware := _HealthCheck_Hardware()
+	AssertEqual(Trim(RegRead("HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString")), Hardware["cpu"])
 	AssertEqual(Integer(EnvGet("NUMBER_OF_PROCESSORS")), Hardware["cpu_cores"])
 	AssertEqual(Memory["total"], Hardware["ram_total"])
 	AssertEqual(MonitorGetCount(), Hardware["displays"].Length)
