@@ -66,3 +66,19 @@ _TBL_OpaqueRecord() {
 		"a comment, a blank line and a header are no broken line")
 }
 Test("toml broken line: it is one opaque record", _TBL_OpaqueRecord)
+
+; A damaged value read as text can be replaced from the application like any other,
+; and its comment stays. A quote in that comment opens no text either.
+_TBL_RewritesBareValue() {
+	for Row in [["a[", ""], ["a]", ""], ["a{ [", ""], ["a[", "  # c ["], ["a[", " # " . Chr(39) . Chr(39) . Chr(39)],
+			["a[", ' # """'], ["a", " # ]"], ["it" . Chr(39) . "s [", " # c"]] {
+		for Eol in ["`n", "`r`n"] {
+			Head := "[s]" . Eol, After := Eol . "[seen]" . Eol . "after = 1" . Eol
+			Source := Head . "b = " . Row[1] . Row[2] . After
+			AssertExact(Row[1], TOML_ParseDocument(Source)["s"]["b"], Source)
+			Built := TOML_BuildConfigDocumentCandidate(Source, [{ Section: "s", Key: "b", Value: 2 }], [])
+			AssertExact(Head . "b = 2" . Row[2] . After, Built["content"], Source)
+		}
+	}
+}
+Test("toml broken line: a damaged bare value is replaced and keeps its comment", _TBL_RewritesBareValue)

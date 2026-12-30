@@ -522,11 +522,6 @@ end
 --- line of a 466 KB hotstring pack).
 local trim_line = TextUtils.trim
 
---- Whether the equals sign of an assignment stands outside its comment.
---- @param line string One trimmed line that holds an equals sign.
---- @return boolean
-local function in_code(line) return RecordScanner.split_assignment(RecordScanner.without_comment(line)) ~= nil end
-
 local function empty_document()
 	return {
 		meta = { description = "", sections = {}, sections_order = {}, section_delays = {} },
@@ -613,13 +608,9 @@ local function parse_lines(lines)
 				-- Skip TOML comments outside an open value; a blank line says nothing below.
 				goto continue
 			elseif line:sub(1, 1) ~= "[" then
-				local _, value = RecordScanner.split_assignment(line)
-				if value then
-					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
-					fragment, comment = line, comment and #line - #value + comment
-					-- An equals sign in a comment assigns nothing, so nothing stays open.
-					if (value_depth > 0 or value_quote ~= nil) and not in_code(line) then value_depth, value_quote = 0, nil end
-				end
+				fragment = line
+				local _
+				_, _, value_depth, value_quote, comment = RecordScanner.open_assignment(line)
 			end
 			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
 				value_lines[#value_lines + 1] = comment and fragment:sub(1, comment - 1) or fragment

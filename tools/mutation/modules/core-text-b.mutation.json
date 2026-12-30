@@ -488,13 +488,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The section of a record is rendered from its decoded header, colons quoted, so the strict form reads it as well."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if (value_depth > 0 or value_quote ~= nil) and not in_code(line) then value_depth, value_quote = 0, nil end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A depth is never negative, so this one always holds. The test only spares the work: a value that opened nothing already holds the depth 0 and the nil quote the line sets."
 		}
 	]
 }

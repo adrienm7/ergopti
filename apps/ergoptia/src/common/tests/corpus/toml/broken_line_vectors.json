@@ -1,5 +1,5 @@
 {
-	"description": "A line with no equals sign outside quotes and comments assigns nothing: every reader skips that one line, whatever bracket, brace or quote it holds, and reads the headers after it. headers lists the table headers the text holds, in order; the table seen holds after = 1 in every vector. The two last vectors are values that do span lines, whose header-looking lines are data.",
+	"description": "A line with no equals sign outside quotes and comments assigns nothing: every reader skips that one line, whatever bracket, brace or quote it holds, and reads the headers after it. headers lists the table headers the text holds, in order; the table seen holds after = 1 in every vector. A bare value ends with its line too: only a value that opens with a bracket, a brace or a triple quote spans lines, and the bracket of a-bare-value vectors is a character of their text. The a-real vectors are values that do span lines, whose header-looking lines are data.",
 	"version": 1,
 	"vectors": [
 		{
@@ -71,6 +71,36 @@
 			"id": "a-real-value-with-a-comment-on-its-first-line",
 			"toml": "[first]\na = 1\nb = [# note = {\n\t1,\n]\n[seen]\nafter = 1\n",
 			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-ends-with-a-bracket",
+			"toml": "[first]\na = 1\nb = a[\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-ends-with-a-brace",
+			"toml": "[first]\na = 1\nb = a{\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-with-closed-brackets-then-an-open-one",
+			"toml": "[first]\na = 1\nb = a[1] [\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-that-closes-what-it-never-opened",
+			"toml": "[first]\na = 1\nb = a]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-whose-comment-closes-its-bracket",
+			"toml": "[first]\na = 1\nb = a[ # ]\n[seen]\nafter = 1\n",
+			"headers": ["first", "seen"]
+		},
+		{
+			"id": "a-bare-value-closed-under-another-table",
+			"toml": "[first]\nb = a[\n[second]\nc = 2\n]\n[seen]\nafter = 1\n",
+			"headers": ["first", "second", "seen"]
 		}
 	]
 }

@@ -197,6 +197,37 @@ function M.split_assignment(line)
 	return nil
 end
 
+--- What the first line of a value leaves open. Only a value that opens with a
+--- bracket or a brace has brackets to close: in a bare one, as `a[`, they are
+--- characters of its text, which ends with the line.
+--- @param value string Trimmed value spelling, comment included or not.
+--- @return number depth Nesting depth left open.
+--- @return string|nil multiline_quote Triple-quote delimiter left open.
+--- @return number|nil comment_offset Index of the comment in the value.
+function M.open_value(value)
+	local depth, multiline_quote, comment_offset = M.advance(value, 0, nil)
+	if multiline_quote == nil and not value:find("^[%[{]") then depth = 0 end
+	return depth, multiline_quote, comment_offset
+end
+
+--- Splits the first line of an assignment and says what its value leaves open.
+--- @param line string One trimmed physical line.
+--- @return string|nil key Trimmed key spelling, nil when the line has no equals sign.
+--- @return string|nil value Trimmed value spelling.
+--- @return number depth Nesting depth left open.
+--- @return string|nil multiline_quote Triple-quote delimiter left open.
+--- @return number|nil comment_offset Index in the line of the comment after the value.
+function M.open_assignment(line)
+	local key, value = M.split_assignment(line)
+	if not key then return nil, nil, 0 end
+	local depth, multiline_quote, comment_offset = M.open_value(value)
+	-- An equals sign in a comment assigns nothing, so nothing stays open.
+	if (depth > 0 or multiline_quote ~= nil) and not M.split_assignment(M.without_comment(line)) then
+		depth, multiline_quote = 0, nil
+	end
+	return key, value, depth, multiline_quote, comment_offset and #line - #value + comment_offset
+end
+
 --- The text of a one-line value without its trailing comment.
 --- @param text string One complete value, as a record holds it.
 --- @return string value
@@ -289,7 +320,10 @@ scan_source = function(source, quoted)
 					and KeyPath.render(current.segments) or table.concat(current.segments, ".")) or nil
 				headers[#headers + 1] = current
 			elseif trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then
-				local key_text, value_text = M.split_assignment(trimmed)
+				-- Without an equals sign there is no value to leave open: the decoder
+				-- passes over such a line, and it must not refuse every later change.
+				local key_text, value_text
+				key_text, value_text, depth, multiline_quote = M.open_assignment(trimmed)
 				open = {
 					first = index,
 					last = index,
@@ -299,9 +333,6 @@ scan_source = function(source, quoted)
 					value_parts = { value_text or "" },
 				}
 				records[#records + 1] = open
-				-- Without an equals sign there is no value to leave open: the decoder
-				-- passes over such a line, and it must not refuse every later change.
-				if key_text then depth, multiline_quote = M.advance(raw, 0, nil) end
 			end
 		end
 	end

@@ -685,19 +685,6 @@ parse_key = function(raw)
 	return KeyPath.parse(raw)
 end
 
---- Advance the array-bracket nesting depth across a line fragment, honouring
---- double-quoted strings so a '[' or ']' inside a string does not count. The
---- state is threaded across the lines of a multi-line array so decode() knows
---- when the array finally closes.
---- @param s string The fragment to scan.
---- @param depth number Bracket depth on entry.
---- @param in_str boolean Whether we start inside a double-quoted string.
---- @param escape boolean Whether the previous char was a backslash escape.
---- @return number, boolean, boolean The depth, in_str and escape state on exit.
-local function scan_bracket_depth(s, depth, multiline_quote)
-	return RecordScanner.advance(s, depth, multiline_quote)
-end
-
 --- Decode a TOML body into a nested Lua table.
 --- Returns nil on any spec violation (duplicate keys, invalid syntax, etc.).
 --- @param content string The TOML source.
@@ -766,7 +753,7 @@ local function decode_document(content, shapes)
 			-- quoted string remains open.
 			pending.parts[#pending.parts + 1] = line
 			pending.depth, pending.multiline_quote =
-				scan_bracket_depth(line, pending.depth, pending.multiline_quote)
+				RecordScanner.advance(line, pending.depth, pending.multiline_quote)
 			if pending.depth == 0 and pending.multiline_quote == nil then
 				local v, detail = coerce_value(table.concat(pending.parts, "\n"), shapes, pending.target, pending.key)
 				if v == PARSE_ERROR then return refused(detail, pending.first_line) end
@@ -835,8 +822,8 @@ local function decode_document(content, shapes)
 			-- Arrays, inline tables and multiline strings share one exact record
 			-- boundary. Defer coercion until neither a container nor a triple quote
 			-- remains open.
-			local depth, multiline_quote = scan_bracket_depth(raw, 0, nil)
-			if multiline_quote ~= nil or (raw:find("^[%[{]") and depth > 0) then
+			local depth, multiline_quote = RecordScanner.open_value(raw)
+			if multiline_quote ~= nil or depth > 0 then
 				pending = {
 					key = parsed_key,
 					target = target,

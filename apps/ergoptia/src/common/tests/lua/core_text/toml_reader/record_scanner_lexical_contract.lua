@@ -95,6 +95,19 @@ local ASSIGNMENTS = {
 	{ "" }, { "plain" }, { '"a=1' }, { "'a=1" },
 }
 
+-- Assignment line, then the depth and the quote its value leaves open and where its comment starts.
+local OPENED = {
+	{ "k = [", 1 }, { "k = {", 1 }, { "k = [[1], { a = [", 3 }, { "k = [1]", 0 }, { "k = [ # ]", 1, nil, 7 },
+	-- The brackets of a bare value are its text.
+	{ "k = a[", 0 }, { "k = a{ [", 0 }, { "k = 1 # [", 0, nil, 7 }, { "k = ", 0 },
+	{ 'k = """', 0, BASIC }, { "k = '''[", 0, LITERAL }, { 'k = a[ """', 1, BASIC }, { 'k = "["', 0 }, { 'k = "[', 0 },
+	-- A bracket of the key belongs to no value.
+	{ "k[ = 1", 0 }, { "k[ = [", 1 },
+	-- An equals sign in a comment assigns nothing.
+	{ "k # a = [", 0 }, { 'k # a = """', 0 }, { "k #= {", 0 }, { '"#" = [', 1 },
+	{ "k [", 0 }, { "", 0 },
+}
+
 --- Pins the state each line leaves and what finding it costs.
 --- @param helpers table The driver's test helpers.
 local function register_lexical(helpers)
@@ -126,6 +139,16 @@ local function register_lexical(helpers)
 				helpers.assert_eq(key, case[2], case[1] .. ": key")
 				helpers.assert_eq(value, case[3], case[1] .. ": value")
 				helpers.assert_eq(rhs, case[4], case[1] .. ": right-hand side")
+			end
+		end)
+
+		helpers.it("(toml-record-spans) says what the first line of a value leaves open", function()
+			for _, case in ipairs(OPENED) do
+				local key, value, depth, quote, comment = Scanner.open_assignment(case[1])
+				local split_key, split_value = Scanner.split_assignment(case[1])
+				helpers.assert_eq(key, split_key, case[1] .. ": key")
+				helpers.assert_eq(value, split_value, case[1] .. ": value")
+				helpers.assert_eq({ depth, quote or "none", comment or "none" }, { case[2], case[3] or "none", case[4] or "none" }, case[1])
 			end
 		end)
 

@@ -539,9 +539,22 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 		; A line that assigns nothing is one opaque record, whatever bracket or quote it
 		; holds: the flat reader skips it alone, and both must see the same headers.
 		Line := Trim(SubStr(Source, Position, LineStop - Position), " `t`r")
-		if Line != "" && !InStr("[#", SubStr(Line, 1, 1)) && !_TOML_AssignmentDelimiter(Line) {
+		Assigns := Line != "" && !InStr("[#", SubStr(Line, 1, 1))
+		Delimiter := Assigns ? _TOML_AssignmentDelimiter(Line) : 0
+		if Assigns && !Delimiter {
 			Position := LineEnd ? LineEnd + 1 : LineStop
 			Physical.Push({ Kind: "opaque", Section: NativeSection, Text: SubStr(Exact, Start, Position - Start) })
+			continue
+		}
+		; A bare value ends with its line, and a bracket in it is a character of its text:
+		; only a value that opens with one, or a text between triple quotes, spans lines.
+		if Delimiter && _TOML_DocumentBareValue(SubStr(Line, Delimiter + 1), &Raw) {
+			Position := LineEnd ? LineEnd + 1 : LineStop
+			KeyText := Trim(SubStr(Line, 1, Delimiter - 1), " `t")
+			if MayBeWide
+				_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
+			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw,
+				SubStr(Exact, Start, Position - Start), Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
@@ -593,6 +606,24 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 			Declared, Dotted, Arrays, Sealed, Records, Physical)
 	}
 	return Root
+}
+
+/**
+ * Whether the text after an equals sign is a bare value: one that opens with no
+ * quote, bracket or brace, not even a closing one. The flat reader takes such a line alone; read by the
+ * lexer, a bracket of its text took the next tables for the value, or refused the
+ * whole document.
+ * @param {String} Text The rest of the line.
+ * @param {String} Raw Set to the value, without its comment.
+ * @returns {Boolean} Whether it is one.
+ */
+_TOML_DocumentBareValue(Text, &Raw) {
+	static Opens := "^[ \t]*(?:[\[\]{}\x22\x27#]|$)", Triple := "\x22{3}|\x27{3}"
+	if RegExMatch(Text, Opens)
+		return false
+	; A quote in the comment opens nothing.
+	Raw := TOML_StripInlineComment(Text)
+	return !RegExMatch(Raw, Triple)
 }
 
 ; Stores one assignment record in its table, whichever path cut it from the
@@ -832,7 +863,11 @@ _TOML_RewrittenLineTail(Text) {
 	if !Assigned
 		throw ValueError("A configuration assignment lost its source delimiter")
 	Value := SubStr(Text, Position), ValuePosition := 1
-	_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
+	; The brackets of a bare value are its text, which the lexer would refuse.
+	if _TOML_DocumentBareValue(RTrim(Value, "`r`n"), &Raw)
+		ValueEnd := InStr(Value, Raw, true) + StrLen(Raw) - 1
+	else
+		_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
 	Tail := SubStr(Value, ValueEnd + 1)
 	return InStr(Tail, "#") ? Tail : _TOML_FinalLineBreak(Text)
 }
