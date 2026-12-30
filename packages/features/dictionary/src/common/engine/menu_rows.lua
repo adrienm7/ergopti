@@ -6,7 +6,8 @@
 --- The row data macOS and Linux draw for the `hotstring_dictionary_languages`
 --- list row of _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
---- the window in front. Windows builds the same rows in
+--- the window in front, and between them the languages that wait for their words.
+--- Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
@@ -43,10 +44,10 @@ function M.toggled(list, value)
 	return out
 end
 
---- The group's two switches as the renderer's feature rows (ctx.feature_rows
+--- The group's switches as the renderer's feature rows (ctx.feature_rows
 --- of _shared/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only supplies its data.
---- @param opts table { t, paths = { autocorrect = path, completion = path },
+--- @param opts table { t, paths = { autocorrect = path, completion = path, learn = path },
 ---   checked = function(key) -> boolean, toggle = function(key, value) -> boolean }
 --- @return table path -> function returning one row
 function M.feature_rows(opts)
@@ -54,7 +55,7 @@ function M.feature_rows(opts)
 		error("The dictionary switches need their checked and toggle ports.")
 	end
 	local rows = {}
-	for _, key in ipairs({ "autocorrect", "completion" }) do
+	for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
 		local path = opts.paths[key]
 		if type(path) ~= "string" then error("The dictionary switch " .. key .. " has no setting path.") end
 		rows[path] = function()
@@ -66,10 +67,25 @@ function M.feature_rows(opts)
 	return rows
 end
 
+--- The rows that say which languages do not answer yet, for want of their words.
+local function waiting_rows(opts)
+	local out = {}
+	for _, state in ipairs({ "coming", "missing" }) do
+		local names = {}
+		for _, code in ipairs(opts.waiting[state]) do names[#names + 1] = opts.name(code) end
+		if #names > 0 then
+			out[#out + 1] = { label = fill(opts.t("menu.hotstrings.dictionary.words_" .. state), table.concat(names, ", ")),
+				disabled = true }
+		end
+	end
+	return out
+end
+
 --- The rows of the dictionary list.
 --- @param opts table { t, available = sorted language codes, languages = selected codes,
 ---   label = function(code) -> row label, name = function(code) -> name in a summary,
 ---   app = front application identity or nil, app_name = its shown name,
+---   waiting = { coming = codes, missing = codes } (word_owner.lua waiting),
 ---   disabled_apps = list, set_languages = function(list), set_disabled_apps = function(list) }
 --- @return table rows
 function M.rows(opts)
@@ -86,6 +102,7 @@ function M.rows(opts)
 	end
 	local summary = #names > 0 and table.concat(names, ", ") or t("menu.hotstrings.typed_languages_none")
 	local rows = { { label = LabelValue.compose(t, t("menu.hotstrings.dictionary.languages"), summary), items = items } }
+	for _, row in ipairs(waiting_rows(opts)) do rows[#rows + 1] = row end
 	if opts.app ~= nil then
 		rows[#rows + 1] = {
 			label = fill(t("menu.hotstrings.dictionary.app_disable"), opts.app_name or opts.app),

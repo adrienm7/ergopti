@@ -748,6 +748,22 @@ rule: corrector-2 reached Java and Lua but not Swift, and the iOS replay stayed
 red until it was ported. A Linux container replays Swift too with the
 swift.org toolchain on PATH (`test:word-context` uses it when `swift` runs).
 
+Windows asks the host on a named pipe (`words_host.ahk`), because ShellRunner
+gives a running child no stdin. Three rules keep typing safe there:
+
+- The key only queues the request; the answer comes on a timer turn, about 10 to
+  40 ms later under Wine, and is typed only if the buffer still reads the text
+  asked about plus the end character (typography may have put its no-break space
+  before it) in the same input context. Nothing on the key path waits.
+- The pipe is non-blocking on both sides of a request: a host busy loading a
+  language (1 to 2 s) takes no bytes, and a blocking write would freeze typing.
+- The client believes the pipe only when its server is the process it started,
+  and the host serves only the driver's process id.
+
+The old dictionaries still load and answer until every language written is
+loaded; what must happen before they go is in
+`{ergoptia.docs}/design/dictionary-autocorrect.md`, « Retiring the dictionaries ».
+
 ### project-hotstring-reminder-is-memory-only
 
 `hotstrings.reminder_mode` (off, reminder, strict; off by default) names the

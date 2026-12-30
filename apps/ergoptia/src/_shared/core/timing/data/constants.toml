@@ -2302,8 +2302,26 @@ managed_python_download_timeout_ms = 600000
 
 # Deadline of the download of the words of one language (about 2 MB,
 # _shared/dictionary/data/word_downloads.json), of its digest and of its unpacking.
-# HS, LX: dictionary/engine/word_downloads.lua.
+# HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
 word_files_timeout_ms = 120000
+
+# How long after a failed download the words still missing are asked for again:
+# a computer that started without a network gets them once it has one.
+# HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
+word_files_retry_ms = 600000
+
+# Windows: how often the download of the words of a language is asked whether it
+# is done. AHK: dictionary/engine/word_files.ahk.
+word_files_poll_ms = 250
+
+# Windows: the word engine host (platform/script_native/words_host.c). How often
+# its pipe is read while an answer is awaited, never otherwise: a correction is
+# typed that much later at most, before the next key of a fast typist. How long it
+# may take to open its pipe, then to answer one request: the longest loads the
+# words of a language, one to a few seconds. AHK: dictionary/engine/words_host.ahk.
+word_host_poll_ms = 10
+word_host_start_timeout_ms = 10000
+word_host_answer_timeout_ms = 60000
 
 # Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the

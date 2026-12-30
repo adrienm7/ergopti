@@ -39,6 +39,7 @@ local function port_starts()
 		local layer = new_layer()
 		helpers.assert_eq(layer.SETTING, {
 			autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
+			learn = "hotstrings.dictionary.learn",
 			languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
 		})
 	end)
@@ -111,25 +112,28 @@ local function port_settings()
 	helpers.it("takes the manifest default of each absent setting", function()
 		local layer, world = new_layer()
 		helpers.assert_eq(layer.settings(), DEFAULTS, "before any publication")
-		world.defaults = { autocorrect = true, completion = true, languages = { "en" }, disabled_apps = { "com.example.Mail" } }
+		world.defaults = { autocorrect = true, completion = true, learn = false, languages = { "en" },
+			disabled_apps = { "com.example.Mail" } }
 		layer.configure({})
 		helpers.assert_eq(layer.settings(), world.defaults)
-		local given = { autocorrect = false, completion = false, languages = { "fr", "en" }, disabled_apps = { "a", "b" } }
+		local given = { autocorrect = false, completion = false, learn = true, languages = { "fr", "en" },
+			disabled_apps = { "a", "b" } }
 		layer.configure(given)
 		helpers.assert_eq(layer.settings(), given, "a published false wins over a default that is on")
 		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: autocorrect false, completion false, "
-			.. "languages fr,en, 2 disabled application(s).")
+			.. "learn true, languages fr,en, 2 disabled application(s).")
 	end)
 
 	helpers.it("refuses malformed settings with their reason and keeps those in force", function()
 		local layer, world = new_layer()
-		local in_force = { autocorrect = true, completion = false, languages = { "en" }, disabled_apps = { "a" } }
+		local in_force = { autocorrect = true, completion = false, learn = false, languages = { "en" }, disabled_apps = { "a" } }
 		layer.configure(in_force)
 		Recorder.take(world.lines)
 		local cases = {
 			{ "on", "dictionary settings must be a table" },
 			{ { autocorrect = "yes" }, "dictionary settings: autocorrect must be a boolean" },
 			{ { completion = 1 }, "dictionary settings: completion must be a boolean" },
+			{ { learn = 1 }, "dictionary settings: learn must be a boolean" },
 			{ { languages = "fr" }, "dictionary settings: languages must be a list" },
 			{ { languages = { "fr", "" } }, "dictionary settings: languages[2] is not a non-empty string" },
 			{ { languages = { 1 } }, "dictionary settings: languages[1] is not a non-empty string" },

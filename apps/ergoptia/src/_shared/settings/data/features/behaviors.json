@@ -15,14 +15,14 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "29dc0d7e3ff2363b4a65effb150faf7481fc0696057ecacd21be473dc46dc6ae"
+			"sha256": "00b168ebf4eb5fb00d9d0bdb46642b1a8242401cb7649f6d7236c88105f14360"
 		},
 		{
 			"id": "windows-undo",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "c3368c7446f6cf4b1e3117053015b75224a528b672cc390b50cf38672fc42537"
+			"sha256": "03bb04c7b6045821b93189501bd3df43f6c904d3359722439c24eb79bd6c220b"
 		},
 		{
 			"id": "macos-repeat",
@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "bbfa90f02e2b07607ad080d9e5481c89884df2a00a9797a43230a78c91d7055d"
+			"sha256": "e904241049de635caadf01cea13c35ae419d25544729cbd8166340d7e8ebbc7c"
 		},
 		{
 			"id": "windows-dead-legacy",

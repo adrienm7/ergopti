@@ -40,7 +40,7 @@ local CORRECTION = { output = "très", erase = 4, kind = "accent", language = "f
 	section = "dictionary" }
 local COMPLETION = { output = "pourquoi", erase = 5, suffix = "uoi", language = "fr", category = "autocorrection",
 	section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" }
-local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }, disabled_apps = {} }
+local DEFAULTS = { autocorrect = false, completion = false, learn = true, languages = { "fr" }, disabled_apps = {} }
 
 --- The constants the double of the TOML codec reads: the text, and what the word engine asks of them.
 function M.decoded(text)

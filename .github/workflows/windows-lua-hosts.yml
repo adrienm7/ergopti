@@ -1,0 +1,50 @@
+# .github/workflows/windows-lua-hosts.yml
+#
+# Builds the two Lua hosts of the Windows driver alone (the export host of the
+# layout editor and the words host), as the build-windows action does in a full
+# run: one machine, a few minutes, to commit the executable that a change of
+# their C sources needs. A push to the branch below starts it on the exact
+# commit pushed; a manual run works once this file is on the default branch.
+
+name: Windows Lua hosts
+
+on:
+  push:
+    branches: [build/windows-lua-hosts]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-lua-hosts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and self-test the Lua hosts
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages of the self-test
+        run: npm ci
+
+      - name: Build and self-test the Lua hosts
+        shell: pwsh
+        run: ./tools/build/build_windows_lua_export.ps1
+
+      - name: Retain the Lua hosts and their source identities
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-lua-export-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            apps/*/src/windows/build/native/lua_export/*.exe
+            apps/*/src/windows/build/native/lua_export/*.json

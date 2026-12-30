@@ -3989,6 +3989,10 @@
 					"path": "src/windows/engine"
 				},
 				{
+					"task": "Change how words are corrected in context on the three computers, whose answers must stay those of Android",
+					"path": "src/common/engine/words"
+				},
+				{
 					"task": "Tune how words are ranked from the words before them",
 					"path": "catalog/languages/context.toml"
 				},
@@ -4023,7 +4027,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
+						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\nOnce the words of the languages written are downloaded, the computers ask the\nphones' engine instead (`src/common/engine/words/`, held to Android's cases).\nmacOS and Linux run it in their own Lua; Windows runs it in a small program of\nits own and asks it through a named pipe (`src/windows/engine/words_host.ahk`).\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
 					},
 					{
 						"heading": "Data",
@@ -4075,7 +4079,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
+							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\nUne fois les mots des langues écrites téléchargés, les ordinateurs interrogent plutôt le moteur des téléphones.\nIl se trouve dans `src/common/engine/words/` et répond comme Android. macOS et Linux l’exécutent dans leur propre Lua. Windows\nl’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
 						},
 						{
 							"heading": "Données",
@@ -4103,6 +4107,9 @@
 					"entries": [
 						"A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting turns it off.",
 						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
+						"The menu of the computers says which words are still being downloaded, and a computer that starts without a network gets them once it has one.",
+						"The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are never learned.",
+						"Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it, a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release publishes the words of the languages written; until then the lists shipped with the application do.",
 						"Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver », « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.",
 						"A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).",
 						"The end offered to a word being typed fits the words before it: four to seven keys more saved out of a hundred.",
@@ -19346,6 +19353,39 @@
 					"active_by_default": false,
 					"label": "Suggest word completions (Tab)",
 					"label_key": "menu.hotstrings.dictionary.completion",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.learn",
+					"id": "learn",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Learn the words typed",
+					"label_key": "menu.hotstrings.dictionary.learn",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -53017,11 +53057,11 @@
 			"macos": 304,
 			"linux": 284
 		},
-		"settings": 409,
+		"settings": 410,
 		"settings_per_os": {
-			"windows": 296,
-			"macos": 372,
-			"linux": 352
+			"windows": 297,
+			"macos": 373,
+			"linux": 353
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -53054,9 +53094,9 @@
 		],
 		"tests": {
 			"js_checks": 1463,
-			"windows_ahk_files": 3914,
+			"windows_ahk_files": 3917,
 			"macos_lua_files": 5481,
-			"linux_lua_files": 3370,
+			"linux_lua_files": 3371,
 			"shared_lua_files": 4
 		}
 	},

@@ -2404,6 +2404,11 @@
 				"ledger.completion_section": ["string"],
 				"ledger.correction_section": ["string"],
 				"words": ["table"],
+				"words.files": ["table"],
+				"words.files.charset": ["string"],
+				"words.files.downloads": ["string"],
+				"words.files.keyboards": ["string"],
+				"words.files.rules": ["string"],
 				"words.strength": ["string"]
 			}
 		},

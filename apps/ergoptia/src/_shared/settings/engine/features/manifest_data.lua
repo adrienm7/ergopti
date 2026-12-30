@@ -460,6 +460,9 @@ M.features = {
 		path = "hotstrings.dictionary.completion", id = "completion", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.completion", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
 	},
 	{
+		path = "hotstrings.dictionary.learn", id = "learn", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
 		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "en", "fr" },
 	},
 	{

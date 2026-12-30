@@ -20,8 +20,14 @@ local function typed_language_lists(typed)
 	return lists
 end
 
+--- Runs fn once, when a word download that failed may be asked for again.
+local function later(fn)
+	local delay_ms = require("core.timing.engine.timings").ms("adapters", "word_files_retry_ms")
+	require("core.events.timer_scheduler").after(delay_ms / 1000, fn)
+end
+
 --- Starts the word engine shared with the phones: its words, those the user's typing taught, the keys of the layout.
-local function start_words(data_dir, defer)
+local function start_words(data_dir, daemon)
 	local Words = require("dictionary.engine.word_owner")
 	local Json = require("core.text.engine.json")
 	local FileSystem = require("core.fs.adapters.file_system")
@@ -32,10 +38,12 @@ local function start_words(data_dir, defer)
 		shared_dir = data_dir,
 		read = FileSystem.read,
 		decode_json = Json.decode,
-		defer = defer,
+		defer = daemon.defer,
+		-- Without a tray there is no menu to draw again.
+		changed = daemon.refresh_menu or function() end,
 		now_ms = require("core.logger.engine.monotonic").now_ms,
 		files = function(arrived)
-			return require("dictionary.engine.word_downloads").files(listed, release, defer, arrived)
+			return require("dictionary.engine.word_downloads").files(listed, release, daemon.defer, later, arrived)
 		end,
 		-- The layout the daemon emulates; the system's own layout is not known here.
 		keyboard = function()
@@ -53,7 +61,7 @@ local function start_layer(daemon)
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
-	local words = start_words(data_dir, daemon.defer)
+	local words = start_words(data_dir, daemon)
 	require("dictionary.engine.learned_start").start(data_dir, require("core.fs.adapters.file_system").read, os,
 		function(word) words.forget(word) end)
 	Layer.init({
@@ -79,7 +87,7 @@ local function start_layer(daemon)
 end
 
 --- Starts the layer later; a refusal is logged and leaves it off.
---- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run,
+--- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run, refresh_menu = function() or nil,
 ---   inject = function(erase, text, destination), record_completion =
 ---   function(typed, output, erase, category) }.
 function M.start(daemon)

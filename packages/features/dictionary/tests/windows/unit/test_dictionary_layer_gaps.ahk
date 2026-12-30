@@ -26,6 +26,7 @@ _DCL_WriteData(Dir) {
 		. "min_prefix_length = 3`nmin_extra_letters = 2`nmin_zipf10 = 30`n"
 		. '[ledger]' . "`n" . 'category = "autocorrection"' . "`n" . 'correction_section = "dictionary"' . "`n"
 		. 'completion_section = "dictionary_completion"' . "`n" . 'accept_label_key = "ui_typing.key_tab"' . "`n"
+		. '[words]' . "`n" . 'strength = "normal"' . "`n" . '[words.files]' . "`n" . 'charset = "charset.txt"' . "`n"
 		. "[build]`ncompletion_bucket_length = 3`n")
 	Write("dictionaries\sources.json", '[{"language":"fr"},{"language":"en"}]')
 	Write("dictionaries\fr.txt", "@format 1`n@language fr`n@alphabet abehjlnorstuzé`n@count 3`n@frequent`n"
@@ -39,7 +40,7 @@ _DCL_Typed(Languages := [], Apps := Map()) {
 }
 
 _DCL_Features(Autocorrect := true, Completion := true, Languages := ["fr"], Disabled := []) {
-	return Map("hotstrings", Map("dictionary", Map("autocorrect", Autocorrect, "completion", Completion,
+	return Map("hotstrings", Map("dictionary", Map("autocorrect", Autocorrect, "completion", Completion, "learn", true,
 		"languages", Languages, "disabled_apps", Disabled)))
 }
 
@@ -284,6 +285,8 @@ TestDictionaryLayerSettings_Toggle() {
 			AssertTrue(DictionaryLayer_ToggleFeature(Path).ok)
 			AssertFalse(Features["hotstrings"]["dictionary"]["autocorrect"] ? true : false)
 			AssertTrue(!_DictionaryLayer.Autocorrect && _DictionaryLayer.Job == 0)
+			AssertTrue(_DictionaryLayer.Learn && DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN).ok)
+			AssertFalse(_DictionaryLayer.Learn, "the learning switch applies at once too")
 			Features := Map()
 			Redraws := _TrayRootRequestedGeneration
 			Result := DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION)

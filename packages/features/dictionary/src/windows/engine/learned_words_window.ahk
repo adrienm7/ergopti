@@ -137,7 +137,7 @@ LearnedWords_OpenWindow(OpenFn := 0) {
 		LoggerWarn("Dictionary", "The learned words are not started yet: their window stays closed.")
 		return false
 	}
-	Session := LearnedWordsSession(Map("Limits", LearnedWords_Limits(), "Learning", DictionaryLayer_IsWanted,
+	Session := LearnedWordsSession(Map("Limits", LearnedWords_Limits(), "Learning", DictionaryLayer_IsLearning,
 		"Export", (Text) => LearnedWords_ExportTo(Text)))
 	LoggerInfo("Dictionary", "Opening the learned words.")
 	; A configuration window opens while paused, as the editor does (EDD-1).

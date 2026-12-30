@@ -161,6 +161,7 @@ two disagree in either direction.
 | `hotstrings.personal.test`                                    | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.autocorrect`                           | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.learn`                                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |

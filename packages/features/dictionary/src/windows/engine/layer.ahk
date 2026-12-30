@@ -7,7 +7,9 @@
 ; on Windows: which dictionaries are loaded and when, and the two questions the
 ; hotstring engine asks it, the correction of a finished word and the
 ; completion of the word being typed. The decisions themselves belong to the
-; engine port (dictionary/engine/dictionary.ahk).
+; word engine the computers share with the phones (dictionary/engine/words.ahk)
+; once the words of every language written are loaded, and until then to the
+; engine port (dictionary/engine/dictionary.ahk), as on macOS and Linux.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Ownership: DictionaryLayer_Init creates the one layer and refuses a second;
@@ -28,12 +30,18 @@
 ;    Tab (keyboard/engine/keys/tab.ahk). The AI prediction tooltip cannot carry it:
 ;    its records, its navigation owner and its acceptance belong to the AI
 ;    bridge, which is not running while the AI is off.
+; 5. The word engine answers on a later turn, never on the key: a correction is
+;    typed only while the text it was asked about is still what the screen reads
+;    (nothing typed since, the same field), and a completion only for the letters
+;    it was asked for. A word it leaves is learned, and a correction taken back
+;    makes the word typed a word.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\dictionary.ahk
 #Include %A_LineFile%\..\learned_words.ahk
 #Include %A_LineFile%\..\learned_words_window.ahk
+#Include %A_LineFile%\..\words.ahk
 #Include %A_LineFile%\..\..\..\_generated\config_keys.ahk
 
 ; The layer once DictionaryLayer_Init ran, 0 before.
@@ -46,6 +54,14 @@ global DICTIONARY_WORD_JOINERS := Chr(0x27) . Chr(0x2019)
 ; Enter and Tab submit a line or move the focus before the watcher sees them:
 ; editing the text behind them could change what was already sent.
 global DICTIONARY_HELD_END_KEYS := "`r`n`t"
+
+; What typography while typing may have put before the end character while the
+; word engine answered: a no-break space, thin or not.
+global DICTIONARY_TYPOGRAPHY_SPACES := Chr(0xA0) . Chr(0x202F)
+
+; What DictionaryLayer_CompletionItems answers while the word engine is asked.
+; An object of its own, which no word can be.
+global DICTIONARY_ANSWER_AWAITED := {}
 
 
 
@@ -73,11 +89,12 @@ DictionaryLayer_Init(DataDir := "") {
 		Available: Dictionary_AvailableLanguages(DataDir),
 		Excluded: Dictionary_ExcludedAppMatcher(DataDir, "windows"),
 		Constants: ParseTomlFile(DataDir . "\constants.toml"),
-		Engine: 0, Loaded: [], Job: 0, Generation: 0,
-		Autocorrect: false, Completion: false, Selected: [], DisabledApps: Map(),
-		Correction: 0, Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
+		Engine: 0, Loaded: [], Job: 0, Generation: 0, Words: 0, Suggested: 0,
+		Autocorrect: false, Completion: false, Learn: false, Selected: [], DisabledApps: Map(),
+		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
-		SurfaceFn: TooltipSurfaceTokenIsCurrent, TeachesFn: LearnedWords_WindowTeaches
+		SurfaceFn: TooltipSurfaceTokenIsCurrent, SameFieldFn: _PrefixEnsureInputContext,
+		TeachesFn: LearnedWords_WindowTeaches
 	}
 	_DictionaryLayer := Layer
 	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
@@ -92,6 +109,10 @@ DictionaryLayer_BootStart() {
 	try {
 		DictionaryLayer_Init()
 		_DictionaryLayer_StartLearned()
+		Layer := _DictionaryLayer_Require()
+		DictionaryLayer_UseWords(WordsOwner_ForDriver(Layer.DataDir, Layer.Constants["words.files"]))
+		; What the user forgets, the word engine forgets too.
+		LearnedWords_Follow((Word) => Layer.Words.Forget(Word))
 		DictionaryLayer_Sync()
 	} catch as Err
 		LoggerError("Dictionary", "The dictionary layer could not start: {1}.", Err.Message)
@@ -115,8 +136,32 @@ DictionaryLayer_Shutdown() {
 	if !IsObject(_DictionaryLayer)
 		return
 	_DictionaryLayer.Generation += 1
+	if IsObject(_DictionaryLayer.Words)
+		_DictionaryLayer.Words.Release()
 	_DictionaryLayer := 0
 	LoggerInfo("Dictionary", "Dictionary layer shut down.")
+}
+
+/**
+ * Gives the layer the word engine shared with the phones. Once per layer.
+ * @param {WordsOwner} Words Its owner on this computer.
+ */
+DictionaryLayer_UseWords(Words) {
+	Layer := _DictionaryLayer_Require()
+	if IsObject(Layer.Words)
+		throw Error("The dictionary layer already has its word engine.")
+	Layer.Words := Words
+}
+
+/**
+ * The languages that do not answer yet, for want of their words (menu rows).
+ * @returns {Object} { Coming, Missing }, empty lists while the layer is off.
+ */
+DictionaryLayer_WordsWaiting() {
+	global _DictionaryLayer
+	if !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Words)
+		return { Coming: [], Missing: [] }
+	return _DictionaryLayer.Words.Waiting()
 }
 
 /**
@@ -124,14 +169,16 @@ DictionaryLayer_Shutdown() {
  * @param {Func} SecureFieldFn () → Boolean, the focused field is secure.
  * @param {Func} AppFn () → String, the executable in front ("" when unknown).
  * @param {Func} SurfaceFn (Token) → Boolean, the bubble is still on screen.
+ * @param {Func} SameFieldFn () → Boolean, the focused field is the one the watcher reads.
  * @param {Func} TeachesFn () → Boolean, a word typed in the window in front may be learned.
  */
 DictionaryLayer_ConfigureProbes(SecureFieldFn, AppFn, SurfaceFn := TooltipSurfaceTokenIsCurrent,
-		TeachesFn := LearnedWords_WindowTeaches) {
+		SameFieldFn := _PrefixEnsureInputContext, TeachesFn := LearnedWords_WindowTeaches) {
 	Layer := _DictionaryLayer_Require()
 	Layer.SecureFieldFn := SecureFieldFn
 	Layer.AppFn := AppFn
 	Layer.SurfaceFn := SurfaceFn
+	Layer.SameFieldFn := SameFieldFn
 	Layer.TeachesFn := TeachesFn
 }
 
@@ -144,14 +191,17 @@ DictionaryLayer_Sync() {
 	Layer := _DictionaryLayer_Require()
 	Layer.Autocorrect := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT)
 	Layer.Completion := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION)
+	Layer.Learn := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN)
 	Layer.Selected := _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)
 	Layer.DisabledApps := Map()
 	for App in _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS)
 		Layer.DisabledApps[StrLower(App)] := true
-	LoggerDebug("Dictionary", "Settings: autocorrect={1} completion={2} languages={3} disabled_apps={4}.",
-		Layer.Autocorrect, Layer.Completion, _DictionaryLayer_Join(Layer.Selected), Layer.DisabledApps.Count)
-	Layer.Offer := 0
+	LoggerDebug("Dictionary", "Settings: autocorrect={1} completion={2} learn={3} languages={4} disabled_apps={5}.",
+		Layer.Autocorrect, Layer.Completion, Layer.Learn, _DictionaryLayer_Join(Layer.Selected), Layer.DisabledApps.Count)
+	Layer.Offer := 0, Layer.Suggested := 0
 	if !Layer.Autocorrect && !Layer.Completion {
+		if IsObject(Layer.Words)
+			Layer.Words.Release()
 		if IsObject(Layer.Engine) || IsObject(Layer.Job) {
 			Layer.Generation += 1
 			Layer.Engine := 0, Layer.Loaded := [], Layer.Job := 0
@@ -159,6 +209,8 @@ DictionaryLayer_Sync() {
 		}
 		return
 	}
+	if IsObject(Layer.Words)
+		Layer.Words.Follow(Layer.Selected, _DictionaryLayer_TypedLists())
 	Needed := _DictionaryLayer_NeededLanguages(Layer)
 	Wanted := _DictionaryLayer_Join(Needed)
 	if IsObject(Layer.Job) && _DictionaryLayer_Join(Layer.Job.Languages) == Wanted
@@ -224,12 +276,8 @@ DictionaryLayer_UseEngine(Engine) {
 ; Every language that can be a guard or a candidate: the selected ones and every
 ; typed language, global or per application, that has a dictionary.
 _DictionaryLayer_NeededLanguages(Layer) {
-	Settings := LanguageConflicts_Settings()
 	Wanted := Map()
-	for List in [Layer.Selected, Settings["languages"]]
-		for Language in List
-			Wanted[Language] := true
-	for _, List in Settings["apps"]
+	for List in [Layer.Selected, _DictionaryLayer_TypedLists()*]
 		for Language in List
 			Wanted[Language] := true
 	Out := []
@@ -237,6 +285,20 @@ _DictionaryLayer_NeededLanguages(Layer) {
 		if Wanted.Has(Language)
 			Out.Push(Language)
 	return Out
+}
+
+; The languages typed: the global list, then the one of each application.
+_DictionaryLayer_TypedLists() {
+	Settings := LanguageConflicts_Settings()
+	Out := [Settings["languages"]]
+	for _, List in Settings["apps"]
+		Out.Push(List)
+	return Out
+}
+
+; Whether the word engine shared with the phones answers.
+_DictionaryLayer_WordsReady(Layer) {
+	return IsObject(Layer.Words) && Layer.Words.IsReady()
 }
 
 _DictionaryLayer_Require() {
@@ -314,14 +376,17 @@ _DictionaryLayer_TrailingWord(Buffer, &StartKnown) {
 	return SubStr(Buffer, Position + 1)
 }
 
+; Whether the layer may answer in the window in front, and which one it is.
+_DictionaryLayer_AdmitApp(Layer, &App) {
+	App := StrLower(Layer.AppFn.Call())
+	return App != "" && !Layer.Excluded.Call(App) && !Layer.DisabledApps.Has(App) && !Layer.SecureFieldFn.Call()
+}
+
 ; The languages in force for the window in front, or "" when the layer cannot
 ; answer there. The dictionaries a guard needs and the layer has not loaded yet
 ; (a typed language just added) are requested, and nothing is answered meanwhile.
 _DictionaryLayer_Admit(Layer, &App) {
-	App := StrLower(Layer.AppFn.Call())
-	if App == "" || Layer.Excluded.Call(App) || Layer.DisabledApps.Has(App)
-		return ""
-	if Layer.SecureFieldFn.Call()
+	if !IsObject(Layer.Engine) || !_DictionaryLayer_AdmitApp(Layer, &App)
 		return ""
 	Typed := LanguageConflicts_LanguagesFor(LanguageConflicts_Settings(), "windows", App)["languages"]
 	Active := Dictionary_ActiveLanguages(Layer.Selected, Typed, Layer.Available)
@@ -360,38 +425,48 @@ _DictionaryLayer_CorrectionOf(Layer, Word, Active, &Reason) {
 	return Result
 }
 
-/** Whether a word typed is learned: the correction or the completion is on. */
-DictionaryLayer_IsWanted() {
-	global _DictionaryLayer
-	return IsObject(_DictionaryLayer) && (_DictionaryLayer.Autocorrect || _DictionaryLayer.Completion)
+; Whether the words typed are learned: while a feature of the layer that uses them is on, as on the phone.
+_DictionaryLayer_Learns(Layer) {
+	return Layer.Learn && (Layer.Autocorrect || Layer.Completion)
 }
 
-/**
- * A correction taken back by Backspace: the word typed is one of the user's own from now on.
- * @param {String} Trigger What the Backspace typed back.
- */
-DictionaryLayer_Undone(Trigger) {
+/** Whether the words typed are learned now: its switch is on, and the correction or the completion. */
+DictionaryLayer_IsLearning() {
 	global _DictionaryLayer
-	if !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Correction)
+	return IsObject(_DictionaryLayer) && _DictionaryLayer_Learns(_DictionaryLayer)
+}
+
+; A word left as typed, in an ordinary window, is learned: by the word engine for its choices until the driver stops,
+; unless it is one of the user's own already, and by the learned words, which are kept on this computer.
+_DictionaryLayer_Left(Layer, Before, Word) {
+	if !_DictionaryLayer_Learns(Layer)
 		return
-	Correction := _DictionaryLayer.Correction
-	_DictionaryLayer.Correction := 0
-	if Correction.Teaches && Correction.Word == Trigger
-		LearnedWords_Keep(Trigger)
+	if _DictionaryLayer_WordsReady(Layer) && !LearnedWords_Owns(Word)
+		Layer.Words.Learn(Before)
+	LearnedWords_Learn(SubStr(Before, 1, StrLen(Before) - StrLen(Word)), Word)
+}
+
+; A correction taken back: the word typed is one of the user's own from now on, kept unless its window may not teach.
+_DictionaryLayer_TakenBack(Layer, Word, Teaches) {
+	if IsObject(Layer.Words)
+		Layer.Words.Keep(Word)
+	if Teaches
+		LearnedWords_Keep(Word)
 }
 
 /**
  * The correction of the word an end character just finished, as a transient
  * hotstring Spec for HSE_DispatchMatch, or "". Asked by the watcher only when
- * nothing else answered this character.
+ * nothing else answered this character. The word engine is only asked here: its
+ * correction is typed later (_DictionaryLayer_Corrected), and a word it leaves is
+ * learned, while completion alone is on too, as on the phone.
  * @param {String} Char The end character just fed to the engine.
  * @returns {Object|String}
  */
 DictionaryLayer_CorrectionSpec(Char) {
 	global _DictionaryLayer, HSE_Buffer, HSE_WORD_TERMINATORS, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !(Layer.Autocorrect || Layer.Completion) || !IsObject(Layer.Engine) || A_IsSuspended
-			|| QuietTyping_IsOn()
+	if !IsObject(Layer) || !(Layer.Autocorrect || _DictionaryLayer_Learns(Layer)) || A_IsSuspended || QuietTyping_IsOn()
 		return ""
 	if Char == "" || !InStr(HSE_WORD_TERMINATORS, Char, true)
 			|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)
@@ -401,10 +476,15 @@ DictionaryLayer_CorrectionSpec(Char) {
 		return ""
 	if SubStr(HSE_Buffer, -StrLen(Char)) !== Char
 		return ""
-	Typed := SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - StrLen(Char))
-	Word := _DictionaryLayer_TrailingWord(Typed, &StartKnown)
+	Before := SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - StrLen(Char))
+	Word := _DictionaryLayer_TrailingWord(Before, &StartKnown)
 	if !StartKnown || Word == ""
 		return ""
+	if _DictionaryLayer_WordsReady(Layer) {
+		if _DictionaryLayer_AdmitApp(Layer, &App)
+			_DictionaryLayer_AskWord(Layer, Before, Word, Char)
+		return ""
+	}
 	Active := _DictionaryLayer_Admit(Layer, &App)
 	if !IsObject(Active)
 		return ""
@@ -413,28 +493,92 @@ DictionaryLayer_CorrectionSpec(Char) {
 	if !IsObject(Result) {
 		if LoggerIsDebugEnabled()
 			LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
-		; A word nothing corrects teaches, in an ordinary window alone.
 		if Teaches
-			LearnedWords_Learn(SubStr(Typed, 1, StrLen(Typed) - StrLen(Word)), Word)
+			_DictionaryLayer_Left(Layer, Before, Word)
 		return ""
 	}
-	Layer.Correction := { Word: Word, Teaches: Teaches }
 	LoggerDebug("Dictionary", "Correction ({1}, {2}) of a {3}-letter word.", Result.Kind, Result.Language, StrLen(Word))
+	return _DictionaryLayer_SpecOf(Layer, Word, Result.Output, Result.Section, Teaches)
+}
+
+; The transient Spec that types a correction in place of what was typed, and what taking it back means. The category
+; and section come from constants.toml [ledger].
+_DictionaryLayer_SpecOf(Layer, Typed, Output, Section, Teaches) {
 	return {
-		Trigger: Word,
-		Length: StrLen(Word),
+		Trigger: Typed,
+		Length: StrLen(Typed),
 		Star: false,
 		InWord: false,
 		CaseSensitive: true,
 		TransientKind: "dictionary",
-		Replacement: Result.Output,
+		Replacement: Output,
 		OnlyText: true,
 		FinalResult: false,
 		IsPrivate: false,
-		; The category and section come from constants.toml [ledger], through the engine.
-		Category: Result.Category,
-		Section: Result.Section
+		Category: Layer.Constants["ledger"]["category"],
+		Section: Section,
+		OnUndone: () => _DictionaryLayer_TakenBack(Layer, Typed, Teaches)
 	}
+}
+
+; Asks the word engine to correct the word an end character just finished; one that needs no correction is learned.
+_DictionaryLayer_AskWord(Layer, Before, Word, Char) {
+	global _PrefixInputContextGeneration
+	Teaches := Layer.TeachesFn.Call()
+	Left := Teaches ? _DictionaryLayer_Left.Bind(Layer, Before, Word) : (*) => 0
+	; The user's own words are never corrected.
+	if !Layer.Autocorrect || LearnedWords_Owns(Word)
+		return Left.Call()
+	Asked := { Before: Before, Char: Char, Teaches: Teaches, InputGeneration: _PrefixInputContextGeneration }
+	Layer.Words.Correct(Before, Layer.Constants["words"]["strength"], _DictionaryLayer_Corrected.Bind(Layer, Asked), Left)
+}
+
+/**
+ * Types the correction the word engine answered, unless the text changed since it was asked. Keys typed since were
+ * read before this turn: a timer runs once the messages of the keyboard hook are served.
+ * @param {Object} Layer The layer that asked.
+ * @param {Object} Asked { Before, Char, Teaches, InputGeneration }.
+ * @param {Object} Made { Text, Erase, Kind }.
+ */
+_DictionaryLayer_Corrected(Layer, Asked, Made) {
+	PreviousCritical := Critical("On")
+	try {
+		Refusal := _DictionaryLayer_AnswerRefusal(Layer, Asked, &Ending)
+		if Refusal != "" {
+			LoggerDebug("Dictionary", "Correction ({1}) not typed: {2}.", Made.Kind, Refusal)
+			return
+		}
+		Typed := _DictionaryLayer_LastCharacters(Asked.Before, Made.Erase)
+		Spec := _DictionaryLayer_SpecOf(Layer, Typed, Made.Text, Layer.Constants["ledger"]["correction_section"],
+			Asked.Teaches)
+		LoggerDebug("Dictionary", "Correction ({1}, words in context) of {2} character(s).", Made.Kind, Made.Erase)
+		_PrefixFireLater(Spec, Ending)
+	} finally Critical(PreviousCritical)
+}
+
+; Why the text is no longer the one a correction was asked about, "" when it is: Ending is then what follows it.
+_DictionaryLayer_AnswerRefusal(Layer, Asked, &Ending) {
+	global _DictionaryLayer, HSE_Buffer, _PrefixInputContextGeneration
+	Ending := ""
+	if _DictionaryLayer != Layer || !Layer.Autocorrect || A_IsSuspended || !IsCategoryGated("Hotstrings")
+		return "the layer is off"
+	if HSE_TerminalTransactionPending()
+		return "another text is being typed"
+	if !Layer.SameFieldFn.Call() || _PrefixInputContextGeneration != Asked.InputGeneration
+		return "the field changed"
+	Length := StrLen(Asked.Before)
+	Ending := SubStr(HSE_Buffer, Length + 1)
+	if SubStr(HSE_Buffer, 1, Length) !== Asked.Before || LTrim(Ending, DICTIONARY_TYPOGRAPHY_SPACES) !== Asked.Char
+		return "something was typed since"
+	return ""
+}
+
+; The last characters of a text, a surrogate pair counted once.
+_DictionaryLayer_LastCharacters(Text, Count) {
+	Start := StrLen(Text) + 1
+	loop Count
+		Start := _TextCodepointStart(Text, Start - 1)
+	return SubStr(Text, Start)
 }
 
 
@@ -453,12 +597,13 @@ DictionaryLayer_CorrectionSpec(Char) {
  * @param {String} PrefixSnapshot The watcher's word, as the render read it.
  * @param {Integer} ContentGeneration The watcher's content generation it read.
  * @param {Integer} InputGeneration The input-context generation it read.
- * @returns {Array|String} The rows for TooltipShow, or "".
+ * @param {Func} OnAnswer () → asks for the rows again once the word engine answered.
+ * @returns {Array|String} The rows for TooltipShow, "" for none, or DICTIONARY_ANSWER_AWAITED.
  */
-DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGeneration) {
+DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGeneration, OnAnswer := (*) => 0) {
 	global _DictionaryLayer, HSE_Buffer, HSE_PrivateAncestry, UI_LLM_HINT_ACCEPT_KEY
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !Layer.Completion || !IsObject(Layer.Engine) || A_IsSuspended
+	if !IsObject(Layer) || !Layer.Completion || A_IsSuspended
 		return ""
 	if PrefixSnapshot == "" || HSE_PrivateAncestry != ""
 		return ""
@@ -468,6 +613,19 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	Word := _DictionaryLayer_TrailingWord(HSE_Buffer, &StartKnown)
 	if !StartKnown || Word !== PrefixSnapshot
 		return ""
+	if _DictionaryLayer_WordsReady(Layer) {
+		if !_DictionaryLayer_AdmitApp(Layer, &App)
+			return ""
+		Own := LearnedWords_Ending(Word, Layer.Constants)
+		if IsObject(Own) {
+			Own.Word := Word
+			return _DictionaryLayer_OfferItems(Layer, Own, ContentGeneration, InputGeneration)
+		}
+		Best := _DictionaryLayer_Suggestion(Layer, Word, InputGeneration, OnAnswer)
+		if Best == "" || Best == DICTIONARY_ANSWER_AWAITED
+			return Best
+		return _DictionaryLayer_OfferItems(Layer, Best, ContentGeneration, InputGeneration)
+	}
 	if StrLen(Word) < Layer.Constants["completion"]["min_prefix_length"]
 		return ""
 	Active := _DictionaryLayer_Admit(Layer, &App)
@@ -480,13 +638,47 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	HotPath_LogIfSlow("Dictionary.Complete", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result)
 		return ""
-	Offer := { Word: Word, Output: Result.Output, Suffix: Result.Suffix, Category: Result.Category,
+	Result.Word := Word
+	return _DictionaryLayer_OfferItems(Layer, Result, ContentGeneration, InputGeneration)
+}
+
+; The best word of the word engine for the word being typed: { Word, Output, Suffix, Category, Section }, "" when
+; there is none, or DICTIONARY_ANSWER_AWAITED while it is asked. The answer is kept for the text it is about.
+_DictionaryLayer_Suggestion(Layer, Word, InputGeneration, OnAnswer) {
+	global HSE_Buffer
+	Known := Layer.Suggested
+	if !IsObject(Known) || Known.Buffer !== HSE_Buffer || Known.InputGeneration != InputGeneration {
+		Asked := { Buffer: HSE_Buffer, InputGeneration: InputGeneration, Best: DICTIONARY_ANSWER_AWAITED }
+		Layer.Suggested := Asked
+		Layer.Words.Suggest(HSE_Buffer, Layer.Constants["words"]["strength"],
+			_DictionaryLayer_Suggested.Bind(Layer, Asked, OnAnswer))
+		return DICTIONARY_ANSWER_AWAITED
+	}
+	if Known.Best == "" || Known.Best == DICTIONARY_ANSWER_AWAITED || Known.Best == Word
+		return Known.Best == DICTIONARY_ANSWER_AWAITED ? DICTIONARY_ANSWER_AWAITED : ""
+	Ledger := Layer.Constants["ledger"]
+	return { Word: Word, Output: Known.Best,
+		Suffix: InStr(Known.Best, Word, true) == 1 ? SubStr(Known.Best, StrLen(Word) + 1) : "",
+		Category: Ledger["category"], Section: Ledger["completion_section"] }
+}
+
+; An answer about a text typed further is dropped: the newer text has its own request.
+_DictionaryLayer_Suggested(Layer, Asked, OnAnswer, Best) {
+	Asked.Best := Best
+	if Layer.Suggested == Asked
+		OnAnswer.Call()
+}
+
+; Keeps an offer and gives the preview row that shows it.
+_DictionaryLayer_OfferItems(Layer, Result, ContentGeneration, InputGeneration) {
+	global HSE_Buffer, UI_LLM_HINT_ACCEPT_KEY
+	Offer := { Word: Result.Word, Output: Result.Output, Suffix: Result.Suffix, Category: Result.Category,
 		Section: Result.Section, Buffer: HSE_Buffer,
 		ContentGeneration: ContentGeneration, InputGeneration: InputGeneration, Surface: 0 }
 	Layer.Offer := Offer
 	Layer.TabKeyDownSeen := false
 	return [{ Text: Result.Output, TriggerLabel: KeyNameComboLabel(UI_LLM_HINT_ACCEPT_KEY), Glyph: "",
-		GlyphNameKey: "", ColorHex: "", DurationSec: 0, Trigger: Word, Category: Result.Category,
+		GlyphNameKey: "", ColorHex: "", DurationSec: 0, Trigger: Result.Word, Category: Result.Category,
 		IsDimmed: false, IsPrivate: false, DictionaryOffer: Offer }]
 }
 
@@ -634,13 +826,14 @@ _DictionaryLayer_ApplyWritten() {
 }
 
 /**
- * Toggles one of the two switches from its menu row and applies it live.
- * @param {String} Path ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT or _COMPLETION.
+ * Toggles one of the switches from its menu row and applies it live.
+ * @param {String} Path ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT, _COMPLETION or _LEARN.
  * @returns {Object} {handled, ok} for ToggleFeatureV2 (paused when refused for the pause).
  */
 DictionaryLayer_ToggleFeature(Path) {
 	global Features
 	if Path !== ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT && Path !== ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
+			&& Path !== ConfigKey.HOTSTRINGS_DICTIONARY_LEARN
 		throw ValueError("Not a dictionary switch: " . Path)
 	if A_IsSuspended {
 		NotifyPausedRefusal("The dictionary switch")

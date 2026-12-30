@@ -630,13 +630,13 @@ Pictures of the phone are found by the words given to them, on the same page as 
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
 
 For example: bonjuor becomes “bonjour”.
 
 Off until it is turned on.
 
-Settings: Correct typos (offline dictionary) · Suggest word completions (Tab) · Dictionary languages · Applications without the dictionary
+Settings: Correct typos (offline dictionary) · Suggest word completions (Tab) · Learn the words typed · Dictionary languages · Applications without the dictionary
 
 <a id="french-corrections"></a>
 

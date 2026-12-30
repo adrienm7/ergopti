@@ -1874,6 +1874,20 @@ family = "feature"
 type = "boolean"
 description_key = "menu.hotstrings.dictionary.completion"
 
+# Whether the words typed are learned, on this computer alone, while one of the
+# two switches above is on (decided by the maintainer on 2026-12-29: on at
+# first, like the phone's « learn », never in a protected field). Off, nothing
+# new is learned; the words learned before stay, and a correction taken back
+# still makes the word typed a word.
+[[features.hotstrings.dictionary]]
+id = "learn"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.dictionary.learn"
+
 # The languages whose words the layer may produce, one per shipped dictionary
 # (_shared/dictionary/data/dictionaries/sources.json). The words of every
 # language of `typed_languages` are never corrected either.

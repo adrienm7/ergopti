@@ -115,6 +115,7 @@ Corrects a finished word that no typed language knows and completes the word bei
 - Read a word list's source and license: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
 - Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
 - Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Change how words are corrected in context on the three computers, whose answers must stay those of Android: [`packages/features/dictionary/src/common/engine/words`](../packages/features/dictionary/src/common/engine/words)
 - Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
 - Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)

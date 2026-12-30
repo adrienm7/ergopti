@@ -388,6 +388,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_dictionary_settings",         val = {
 				autocorrect = state.dictionary_autocorrect,
 				completion = state.dictionary_completion,
+				learn = state.dictionary_learn,
 				languages = state.dictionary_languages,
 				disabled_apps = state.dictionary_disabled_apps,
 			} },

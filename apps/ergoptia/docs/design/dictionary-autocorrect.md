@@ -137,10 +137,10 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
 ## Settings and menu
 
 Manifest section `hotstrings.dictionary`: `autocorrect` and `completion`
-(features, default off), `languages` (setting, enum of the shipped languages),
+(features, default off), `learn` (setting, default on), `languages` (setting, enum of the shipped languages),
 `disabled_apps` (setting, per application identity as the other per-app
-lists). Tray: Hotstrings › « Dictionnaire » with the two switches, a check per
-language and « Désactiver dans <application> » for the window in front.
+lists). Tray: Hotstrings › « Dictionnaire » with the three switches, a check
+per language and « Désactiver dans <application> » for the window in front.
 
 ## Cross-driver sharing
 
@@ -150,6 +150,62 @@ over the same data files. `packages/features/dictionary/tests/common/unit/dictio
 holds the decisions against the shipped dictionaries, read by
 `_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
+
+## The word engine shared with the phones
+
+The dictionaries above judge a word alone. The phones' engine judges it from the
+words before it, in seven languages, and learns; the computers run it as one Lua
+port, `packages/features/dictionary/src/common/engine/words/`, held to the
+phones' shared cases (`npm run test:word-context`, `test:word-engine-host`). This
+port is the computers' engine for 2.0; a Rust core that passes the same cases
+replaces the Lua, Java and Swift ones later.
+
+- **Words.** A release publishes one packed file per language
+  (`word_downloads.json`). The driver downloads those of the languages offered
+  and typed, checks size and SHA-256, and keeps them in its cache folder. A build
+  that no release publishes downloads nothing. A failed download is asked for
+  again every `word_files_retry_ms`, as long as the language is written.
+- **What the menu says.** Under the languages, one line names those whose words
+  still come and one those this version has no words for: until neither shows a
+  language written, nothing is corrected.
+- **Who answers.** The engine, once every language offered or typed is loaded;
+  the dictionaries above until then, and always in a build without words.
+- **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in
+  `words_host.exe` (`platform/script_native/words_host.c`, Lua 5.4.6), started by
+  `words_host.ahk` and asked on a named pipe with one line per request.
+- **When a correction is typed.** At the end character on macOS and Linux. On
+  Windows on a later turn, only if nothing was typed since and the field is the
+  same, so the key itself never waits for the engine.
+- **Learning.** A word left as typed is learned while `hotstrings.dictionary.learn`
+  is on, as it is at first, with completion alone on too. A correction taken back
+  with Backspace makes the word typed a word, whatever that switch says. What the
+  engine learned lasts until the driver stops. Words typed often and words the user
+  kept are held on this computer by `learned_owner.lua` and `learned_words.ahk`, in
+  a file sealed for the account: the layer never sends them for a correction, offers
+  them first, and tells the engine what the user forgets. Nothing typed in a secure
+  field, a private window, an excluded application or a private expansion is learned.
+
+## Retiring the dictionaries
+
+The older engine (`src/common/engine/init.lua`, `store.lua`, `charset.lua`, and
+`src/windows/engine/dictionary.ahk`) goes once the new one really answers on the
+three computers. One fact blocks it today: no published release holds the word
+files, so no computer can load them and the older engine is the only one that
+answers for a user.
+
+Once a release publishes the files and a real Windows PC, Mac
+and Linux machine each corrected, completed and learned a word:
+
+1. Read the languages of the menu from the published word files instead of the
+   dictionaries' `sources.json`: seven languages instead of two, each row saying
+   when its words are still coming.
+2. Move the application exclusion list and the ledger names out of the older
+   engine: typography, the magic key and the layers read them there.
+3. Make the layers ask the word engine alone, and silent until the words are
+   here. Remove the load job, the guard languages and the timing segment.
+4. Delete the older engine, its Windows port, `keyboard_neighbours.txt`, the
+   `[correction]` and `[completion]` thresholds, their generators, vectors and
+   tests, and the shipped lists where the npm package does not publish them.
 
 ## Measurements
 

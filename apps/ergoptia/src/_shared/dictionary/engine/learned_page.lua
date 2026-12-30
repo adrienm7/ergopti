@@ -15,7 +15,7 @@ local Owner = require("dictionary.engine.learned_owner")
 local Session = require("dictionary.engine.learned_session")
 
 --- @param window table core/ui/ui/session_window.
---- @param host table { write = function(path, text) -> boolean, settings = function() -> { autocorrect, completion },
+--- @param host table { write = function(path, text) -> boolean, settings = function() -> { autocorrect, completion, learn },
 ---   choose = function(title, name, on_path(path|nil)) asks for a file }
 --- @return function open() -> boolean opened, or the open window brought forward
 function M.opener(window, host)
@@ -26,10 +26,10 @@ function M.opener(window, host)
 			done(host.write(path, text) == true and Session.SAVED or Session.FAILED)
 		end)
 	end
-	-- A word typed is learned while the correction or the completion is on.
+	-- A word typed is learned while its own switch is on, and the correction or the completion.
 	local function learning()
 		local settings = host.settings()
-		return settings.autocorrect or settings.completion
+		return settings.learn and (settings.autocorrect or settings.completion)
 	end
 	return function()
 		if not Owner.is_initialized() then

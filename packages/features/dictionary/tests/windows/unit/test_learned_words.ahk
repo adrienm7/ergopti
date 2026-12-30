@@ -49,15 +49,15 @@ class _LWT_Computer {
 
 ; Runs Body(Computer) with the owner started over that computer, and restores it.
 _LWT_With(Body, Computer := unset) {
-	global _LearnedWords
-	Saved := _LearnedWords
+	global _LearnedWords, _LearnedWordsForgotten
+	Saved := _LearnedWords, SavedListener := _LearnedWordsForgotten
 	if !IsSet(Computer)
 		Computer := _LWT_Computer()
-	_LearnedWords := 0
+	_LearnedWords := 0, _LearnedWordsForgotten := 0
 	try {
 		LearnedWords_Init(Computer.Ports())
 		Body.Call(Computer)
-	} finally _LearnedWords := Saved
+	} finally _LearnedWords := Saved, _LearnedWordsForgotten := SavedListener
 }
 
 _LWT_Words() {
@@ -162,6 +162,22 @@ _LWT_NotWritten(Computer) {
 }
 Test("learned words: words that cannot be written last, and the state says so", () => _LWT_With(_LWT_NotWritten))
 
+_LWT_Told(Computer) {
+	Told := []
+	LearnedWords_Follow((Word) => Told.Push(Word == "" ? "every word" : Word))
+	LearnedWords_Keep("zorblax")
+	LearnedWords_Keep("wibbly")
+	LearnedWords_Forget("zorblax")
+	Computer.Refused := true
+	LearnedWords_ForgetAll()
+	AssertEqual("zorblax", _DT_Text(Told), "a word kept is not forgotten, nor are those of a file that stays")
+	Computer.Refused := false
+	LearnedWords_ForgetAll()
+	AssertEqual("every word", Told[2])
+	AssertThrows(() => LearnedWords_Follow(""), "a listener is a function")
+}
+Test("learned words: the listener is told what the user forgets", () => _LWT_With(_LWT_Told))
+
 TestLearnedWords_FileIsSealed() {
 	Folder := A_Temp . "\ergopti-learned-" . A_ScriptHwnd . "-" . A_TickCount
 	DirCreate(Folder)
@@ -188,7 +204,7 @@ Test("learned words: the file is sealed for this account", TestLearnedWords_File
 
 ; Types in a window that may teach, or not.
 _LWT_InLayer(Teaches, Body) {
-	_LWT_With((*) => _DLT_With(() => (_DictionaryLayer.TeachesFn := () => Teaches, Body.Call())))
+	_LWT_With((*) => _DLT_With(() => (_DictionaryLayer.TeachesFn := () => Teaches, _DictionaryLayer.Learn := true, Body.Call())))
 }
 
 TestLearnedWords_LayerTeaches() {
@@ -203,6 +219,11 @@ TestLearnedWords_LayerTeaches() {
 		_DictionaryLayer.Autocorrect := false,
 		_DLT_Type("zorblax zorblax "),
 		AssertEqual("zorblax:2", _LWT_Words(), "learned for the completions alone")))
+	_LWT_InLayer(true, () => (
+		_DictionaryLayer.Learn := false,
+		_DLT_Type("zorblax zorblax "),
+		AssertEqual("", _LWT_Words(), "nothing is learned once its switch is off"),
+		AssertFalse(DictionaryLayer_IsLearning(), "and the page says so")))
 }
 Test("learned words: the dictionary layer teaches what nothing corrects", TestLearnedWords_LayerTeaches)
 
@@ -214,11 +235,11 @@ TestLearnedWords_LayerLeavesOwnWords() {
 	_LWT_InLayer(true, () => (
 		_DLT_Type("tres "),
 		AssertEqual("", _LWT_Words(), "a word corrected teaches nothing"),
-		DictionaryLayer_Undone("tres"),
+		HSE_UndoExpansion(HSE_Undoable, 1),
 		AssertEqual("tres:2", _LWT_Words(), "a correction taken back is a word")))
 	_LWT_InLayer(false, () => (
 		_DLT_Type("tres "),
-		DictionaryLayer_Undone("tres"),
+		HSE_UndoExpansion(HSE_Undoable, 1),
 		AssertEqual("", _LWT_Words(), "nothing is kept from a private window")))
 }
 Test("learned words: the dictionary layer leaves the user's own words alone", TestLearnedWords_LayerLeavesOwnWords)

@@ -482,6 +482,7 @@ InstallHotstringHooks()
 #Include ../tray/adapters/menu_font.ahk
 #Include ../core/ui/ui/spotlight/ownership.ahk
 #Include ../core/process/adapters/shell_runner.ahk
+#Include ../core/process/adapters/vendor_program.ahk
 #Include ../../_shared/shortcuts/data/actions/brightness.ahk
 #Include ../shortcuts/adapters/screen_brightness.ahk
 #Include ../diagnostics/adapters/crash_report_worker.ahk

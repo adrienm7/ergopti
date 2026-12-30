@@ -1885,6 +1885,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			i18n.get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off"))
 		updateMenu()
 	end)
+	require("dictionary.engine.word_downloads").follow(updateMenu)
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

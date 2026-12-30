@@ -454,7 +454,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 				if TrailingText == "" && Owner.Get("UndoTriggerUnits", 0)
 					_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer,
 						PreviousBoundary, Effect, Owner["Hwnd"], Owner.Get("UndoRoute", "terminal"),
-						Owner.Has("Longer") ? Owner["Longer"].Letters : "")
+						Owner.Has("Longer") ? Owner["Longer"].Letters : "", Owner.Get("OnUndone", 0))
 			}
 			if TrailingText == "" && Owner.Get("MagicKeySpace", false)
 				MagicKeySpace_Note()
@@ -943,7 +943,7 @@ _HSE_CommitNotepadOwner(Owner) {
 			Effect, Owner["Longer"].Letters)
 	if Owner.Get("UndoTriggerUnits", 0)
 		_HSE_RememberUndoRecord(Owner["UndoTriggerUnits"], PreviousBuffer, PreviousBoundary, Effect,
-			Owner["Hwnd"], "notepad", Owner.Has("Longer") ? Owner["Longer"].Letters : "")
+			Owner["Hwnd"], "notepad", Owner.Has("Longer") ? Owner["Longer"].Letters : "", Owner.Get("OnUndone", 0))
 	if Owner.Get("MagicKeySpace", false)
 		MagicKeySpace_Note()
 	Owner["Effect"] := Effect
@@ -1738,6 +1738,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					DeferredOwner["OpensWord"] := Spec.HasOwnProp("OpensWord") && Spec.OpensWord
 					DeferredOwner["UndoTriggerUnits"] := _HSE_UndoTriggerUnits(Spec, CascadeUnits)
 					DeferredOwner["MagicKeySpace"] := MagicSpace != ""
+					DeferredOwner["OnUndone"] := _HSE_OnUndoneOf(Spec)
 					DeferredOwner["Longer"] := { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters }
 					TerminalOwnershipTransferred := true
 					return _HSE_BeginOwnedNotepadTransaction(DeferredOwner, NativeSendFn?)
@@ -1769,6 +1770,7 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 									"OpensWord", Spec.HasOwnProp("OpensWord") && Spec.OpensWord,
 									"UndoTriggerUnits", _HSE_UndoTriggerUnits(Spec, CascadeUnits),
 									"MagicKeySpace", MagicSpace != "",
+									"OnUndone", _HSE_OnUndoneOf(Spec),
 									"Longer", { Spec: Spec, Covered: LongerCovered, Letters: LongerLetters },
 									"DelayMs", TerminalDelayMs,
 									"EmitFn", EmitFn,
@@ -1970,7 +1972,14 @@ _HSE_UndoRoute(Host) {
 ; @param Letters {Object|String} The letters typed, over a shorter hotstring.
 _HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, OutputHost, Letters := "") {
 		_HSE_RememberUndoRecord(_HSE_UndoTriggerUnits(Spec, CascadeUnits), BufferBefore,
-				BoundaryBefore, Effect, OutputHost["Hwnd"], "atomic", Letters)
+				BoundaryBefore, Effect, OutputHost["Hwnd"], "atomic", Letters, _HSE_OnUndoneOf(Spec))
+}
+
+; What a Spec asks to be told once its expansion is taken back, 0 for nothing.
+; @param Spec {Object} The matched Spec.
+; @returns {Func|Integer}
+_HSE_OnUndoneOf(Spec) {
+		return Spec.HasOwnProp("OnUndone") ? Spec.OnUndone : 0
 }
 
 ; Keeps a committed literal expansion for an immediate Backspace. The atomic
@@ -1987,7 +1996,8 @@ _HSE_RememberUndo(Spec, BufferBefore, BoundaryBefore, Effect, CascadeUnits, Outp
 ; @param Route {String} The owned output: "atomic", "notepad" or "terminal".
 ; @param Letters {Object|String} Over a shorter hotstring, the letters typed
 ;   (HSE_LongerPlan), which come back instead of what that one wrote.
-_HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd, Route, Letters := "") {
+; @param OnUndone {Func|Integer} Told once the expansion is taken back, 0 for nobody.
+_HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd, Route, Letters := "", OnUndone := 0) {
 		global HSE_Undoable, HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
 		global ScriptInformation
 		HSE_Undoable := ""
@@ -2022,6 +2032,8 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 				Hwnd: Hwnd,
 				Route: Route
 		}
+		if OnUndone
+				HSE_Undoable.OnUndone := OnUndone
 }
 
 ; Puts the trigger back for a Backspace pressed right after an expansion. The
@@ -2163,8 +2175,6 @@ _HSE_ApplyRestoredBuffer(Undo) {
 				_PrefixSetBuffer(_PrefixWordTail(HSE_Buffer))
 				TypographyLayer_Undone(Undo.Restored)
 		} finally Critical(PreviousCritical)
-		if Undo.HasOwnProp("Trigger")
-				DictionaryLayer_Undone(Undo.Trigger)
 		if Undo.HasOwnProp("OnUndone")
 				Undo.OnUndone.Call()
 		; The restored characters are the last ones sent, stamped now: the time

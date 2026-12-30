@@ -242,15 +242,11 @@ never predicted.
 
 ### The three computers
 
-Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`.
+Theme 7. The three ask the new engine once the words of every language written are there; until then the shipped
+dictionaries answer.
 
-- [ ] **Windows:** `words_host.c` serves a named pipe (duplex, first instance, no remote client) and reads the
-      downloaded words from a second root; commit `vendor/words_host.exe` and `words_host.json` from the CI build and
-      list them in the bundle manifest through `manifest/paths.json`; write the AutoHotkey client: checked downloads,
-      correction at Space applied only if nothing was typed since, completion, learning, Backspace keeps. ShellRunner
-      gives a running child no stdin and ignores OnChunk.
 - [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
-      `wordsBold`, `learn`, `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
+      `wordsBold`, `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
       « Masquer les gros mots » (off), and the switch of the grammar.
 - [ ] **Enter, Tab or the shortcut that sends corrects the last word,** and the Backspace that follows gives it back.
       A letter erased twice at the same place is trusted as typed; a site, a file or the start of an address keeps its
@@ -507,7 +503,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
-- [ ] **115. Do the computers learn words by default?** The rows of the menus wait for it; the phone does.
 - [ ] **116. History of copies on the computers:** before 2.0 with rules written again for each system, or after with
       the Rust core.
 - [ ] **117. Rules iOS lacks** (dates, CapsWord, typography while typing, personal information): from the Rust core

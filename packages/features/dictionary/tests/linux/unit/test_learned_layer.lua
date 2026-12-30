@@ -55,6 +55,15 @@ helpers.describe("dictionary layer (Linux) and the words typed often", function(
 		helpers.assert_eq(#owner.list(), 1)
 	end)
 
+	helpers.it("learns nothing once its own switch is off, the dictionaries loading or not", function()
+		for _, ready in ipairs({ true, false }) do
+			local layer, _, owner = loaded(function(s) s.settings.learn, s.words.ready = false, ready end)
+			finish(layer, "my zorblax ")
+			finish(layer, "my zorblax ")
+			helpers.assert_eq(owner.list(), {})
+		end
+	end)
+
 	helpers.it("learns nothing in a private window, a protected field or an application left out", function()
 		local layer, _, owner = loaded()
 		finish(layer, "my zorblax ", { learnable = false })

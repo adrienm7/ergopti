@@ -629,6 +629,7 @@
 			"members": [
 				"hotstrings.dictionary.autocorrect",
 				"hotstrings.dictionary.completion",
+				"hotstrings.dictionary.learn",
 				"hotstrings.dictionary.languages",
 				"hotstrings.dictionary.disabled_apps"
 			],

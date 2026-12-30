@@ -30,6 +30,9 @@ global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
 ; The owner once LearnedWords_Init ran, 0 before.
 global _LearnedWords := 0
 
+; Told what the user forgets: the word, "" for every one. 0 for nobody.
+global _LearnedWordsForgotten := 0
+
 
 
 
@@ -66,6 +69,24 @@ LearnedWords_Init(Ports) {
 	Owner.Unreadable := true
 	LoggerError("Dictionary", "The learned words kept could not be read ({1}): the file stays, nothing is written over it.",
 		Status == "ok" ? "damaged" : Status)
+}
+
+/**
+ * Names the one listener of what the user forgets.
+ * @param {Func} OnForgotten (Word) → told the word, "" for every one.
+ */
+LearnedWords_Follow(OnForgotten) {
+	global _LearnedWordsForgotten
+	if !HasMethod(OnForgotten, "Call")
+		throw TypeError("The learned words need their listener.")
+	_LearnedWordsForgotten := OnForgotten
+}
+
+; Tells the listener, if there is one.
+_LearnedWords_Tell(Word) {
+	global _LearnedWordsForgotten
+	if IsObject(_LearnedWordsForgotten)
+		_LearnedWordsForgotten.Call(Word)
 }
 
 /** Whether LearnedWords_Init ran. */
@@ -180,6 +201,7 @@ LearnedWords_Forget(Word) {
 	Learned_Forget(_LearnedWords.Memory, _LearnedWords.Letters, Word)
 	_LearnedWords.Unsaved := true
 	LearnedWords_Save()
+	_LearnedWords_Tell(Word)
 }
 
 /**
@@ -196,6 +218,7 @@ LearnedWords_ForgetAll() {
 	}
 	_LearnedWords.Memory := Learned_Create(), _LearnedWords.Unsaved := false, _LearnedWords.SessionOnly := _LearnedWords.Unreadable := false
 	LoggerInfo("Dictionary", "Every learned word was forgotten.")
+	_LearnedWords_Tell("")
 	return true
 }
 
@@ -261,8 +284,8 @@ LearnedWords_WindowTeaches() {
 
 /** Forgets every state (tests). */
 LearnedWords_Shutdown() {
-	global _LearnedWords
-	_LearnedWords := 0
+	global _LearnedWords, _LearnedWordsForgotten
+	_LearnedWords := 0, _LearnedWordsForgotten := 0
 }
 
 /**

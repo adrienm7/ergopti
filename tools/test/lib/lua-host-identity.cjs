@@ -51,10 +51,7 @@ function checkLuaHost({ name, source, title, absent }) {
 	);
 	if (!fs.existsSync(identityFile)) {
 		for (const file of files)
-			assert(
-				!required.has(`vendor/${file}`),
-				`the bundle requires no ${file} before it is committed`
-			);
+			assert(!required.has(file), `the bundle requires no ${file} before it is committed`);
 		console.log(
 			`[OK] ${title}: not committed yet; the bundle requires neither file and ${absent}.`
 		);

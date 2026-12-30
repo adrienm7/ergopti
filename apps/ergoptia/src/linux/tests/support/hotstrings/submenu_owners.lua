@@ -241,7 +241,8 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_settings"] = {
-		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion" },
+		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
+			learn = "hotstrings.dictionary.learn" },
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}
@@ -253,6 +254,7 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_layer"] = { on_config_changed = setter("layer_changed") }
+	modules["dictionary.engine.word_owner"] = { waiting = function() return world.words_waiting end }
 	modules["layouts.engine.emulation.game_keys"] = {
 		app_key = function(platform, app) return platform .. ":" .. tostring(app) end,
 	}

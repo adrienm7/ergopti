@@ -13,6 +13,7 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local ROWS = "dictionary.menu_rows"
 local AUTOCORRECT, COMPLETION = "hotstrings.dictionary.autocorrect", "hotstrings.dictionary.completion"
+local LEARN = "hotstrings.dictionary.learn"
 
 -- Loaded now with the runner's own logger, so no dependency keeps a case's.
 require(ROWS)
@@ -39,11 +40,13 @@ local function with_rows(body)
 	local logger, lines = Recorder.logger()
 	local world = {
 		lines = lines, events = {}, saves = true, applies = true,
-		settings = { autocorrect = true, completion = false, languages = { "fr" }, disabled_apps = { "com.example.Mail" } },
+		settings = { autocorrect = true, completion = false, learn = true, languages = { "fr" }, disabled_apps = { "com.example.Mail" } },
+		waiting = { coming = {}, missing = {} },
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
-		state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_languages = { "fr" },
+		state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_learn = true,
+			dictionary_languages = { "fr" },
 			dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" },
 		save_prefs = function()
 			local saved = {}
@@ -62,10 +65,11 @@ local function with_rows(body)
 		["core.logger.engine.logger"] = logger,
 		["core.i18n.engine.i18n"] = { get = function(key) return TEXTS[key] or key end },
 		["dictionary.engine.dictionary_layer"] = {
-			SETTING = { autocorrect = AUTOCORRECT, completion = COMPLETION },
+			SETTING = { autocorrect = AUTOCORRECT, completion = COMPLETION, learn = LEARN },
 			settings = function() return world.settings end,
 			available_languages = function() return { "en", "fr" } end,
 		},
+		["dictionary.engine.word_owner"] = { waiting = function() return world.waiting end },
 		["platform.focus.window_info"] = {
 			frontmost_application = function() return world.front end,
 			frontmost_application_name = function() return world.front_name end,
@@ -93,12 +97,13 @@ end
 -- =======================
 
 local function register_shown_row_cases()
-	helpers.it("shows both switches with the layer's state", function()
+	helpers.it("shows its switches with the layer's state", function()
 		with_rows(function(Rows, world)
 			local rows = Rows.feature_rows(world.ctx)
-			helpers.assert_eq(shown({ rows[AUTOCORRECT](), rows[COMPLETION]() }), {
+			helpers.assert_eq(shown({ rows[AUTOCORRECT](), rows[COMPLETION](), rows[LEARN]() }), {
 				{ label = "menu.hotstrings.dictionary.autocorrect", checked = true },
 				{ label = "menu.hotstrings.dictionary.completion", checked = false },
+				{ label = "menu.hotstrings.dictionary.learn", checked = true },
 			})
 			world.settings = { autocorrect = false, completion = true }
 			helpers.assert_eq(rows[AUTOCORRECT]().checked, false, "a row reads the state when it is drawn")
@@ -124,17 +129,28 @@ local function register_shown_row_cases()
 		end)
 	end)
 
-	helpers.it("saves a switch, publishes the four settings and redraws", function()
+	helpers.it("shows the languages whose words still come", function()
+		with_rows(function(Rows, world)
+			world.waiting = { coming = { "fr" }, missing = {} }
+			local row = Rows.languages(world.ctx)[2]
+			helpers.assert_eq(row, { label = "menu.hotstrings.dictionary.words_coming", disabled = true })
+		end)
+	end)
+
+	helpers.it("saves a switch, publishes every setting and redraws", function()
 		for _, case in ipairs({ { AUTOCORRECT, "dictionary_autocorrect", "autocorrect", false },
-			{ COMPLETION, "dictionary_completion", "completion", true } }) do
+			{ COMPLETION, "dictionary_completion", "completion", true },
+			{ LEARN, "dictionary_learn", "learn", false } }) do
 			with_rows(function(Rows, world)
 				helpers.assert_eq(Rows.feature_rows(world.ctx)[case[1]]().action(), true)
-				local state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_languages = { "fr" },
+				local state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_learn = true,
+			dictionary_languages = { "fr" },
 					dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" }
 				state[case[2]] = case[4]
 				helpers.assert_eq(world.ctx.state, state)
 				helpers.assert_eq(world.events, { { "save", state }, { "publish", {
 					autocorrect = state.dictionary_autocorrect, completion = state.dictionary_completion,
+					learn = state.dictionary_learn,
 					languages = { "fr" }, disabled_apps = { "com.example.Mail" },
 				} }, { "redraw" } })
 				helpers.assert_eq(world.lines, { "info dictionary.menu_rows hotstrings.dictionary." .. case[3] .. " updated." })
@@ -149,7 +165,7 @@ local function register_shown_row_cases()
 			helpers.assert_eq(world.ctx.state.dictionary_languages, { "en", "fr" })
 			helpers.assert_eq(rows[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_disabled_apps, { "com.example.Mail", "com.example.Notes" })
-			helpers.assert_eq(world.events[5], { "publish", { autocorrect = true, completion = false,
+			helpers.assert_eq(world.events[5], { "publish", { autocorrect = true, completion = false, learn = true,
 				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" } } })
 			helpers.assert_eq(world.lines, {
 				"info dictionary.menu_rows hotstrings.dictionary.languages updated.",

@@ -28,6 +28,7 @@ local SCALARS = {
 	dictionary_completion = "hotstrings.dictionary.completion",
 	dictionary_disabled_apps = "hotstrings.dictionary.disabled_apps",
 	dictionary_languages = "hotstrings.dictionary.languages",
+	dictionary_learn = "hotstrings.dictionary.learn",
 	disabled_entries = "hotstrings.disabled_entries",
 	dynamichotstrings_date = "hotstrings.dynamic.date.enabled",
 	dynamichotstrings_datefr = "hotstrings.dynamic.datefr",

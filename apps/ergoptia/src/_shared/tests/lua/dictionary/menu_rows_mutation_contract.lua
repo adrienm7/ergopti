@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows Contract (Shared)
 --- DESCRIPTION:
---- The rows macOS and Linux draw for the dictionary group: the two switches,
+--- The rows macOS and Linux draw for the dictionary group: the switches,
 --- the language list with its summary, and the row that turns the dictionary
 --- off in the application in front. Every port is a recorder.
 --- ==============================================================================
@@ -20,6 +20,9 @@ local LABELS = {
 	["menu.hotstrings.dictionary.app_disable"] = "Désactiver dans {1} ici",
 	["menu.hotstrings.dictionary.autocorrect"] = "Corriger",
 	["menu.hotstrings.dictionary.completion"] = "Compléter",
+	["menu.hotstrings.dictionary.learn"] = "Apprendre",
+	["menu.hotstrings.dictionary.words_coming"] = "En route : {1}",
+	["menu.hotstrings.dictionary.words_missing"] = "Sans mots : {1}",
 }
 local function t(key) return LABELS[key] or key end
 
@@ -67,28 +70,30 @@ end
 
 --- Switch options with a recording toggle over `state`.
 local function switches(state, calls)
-	return { t = t, paths = { autocorrect = "path.correct", completion = "path.complete" },
+	return { t = t, paths = { autocorrect = "path.correct", completion = "path.complete", learn = "path.learn" },
 		checked = function(key) return state[key] end,
 		toggle = function(key, value) calls[#calls + 1] = { key, value }; return "receipt " .. key end }
 end
 
---- The two switches.
+--- The switches.
 local function switch_cases()
 	helpers.it("draws each switch with its current state and asks for the opposite", function()
-		local state, calls = { autocorrect = true, completion = false }, {}
+		local state, calls = { autocorrect = true, completion = false, learn = true }, {}
 		local rows = MenuRows.feature_rows(switches(state, calls))
 		local paths = {}
 		for path in pairs(rows) do paths[#paths + 1] = path end
 		table.sort(paths)
-		helpers.assert_eq(paths, { "path.complete", "path.correct" })
+		helpers.assert_eq(paths, { "path.complete", "path.correct", "path.learn" })
 
-		local correct, complete = rows["path.correct"](), rows["path.complete"]()
+		local correct, complete, learn = rows["path.correct"](), rows["path.complete"](), rows["path.learn"]()
 		helpers.assert_eq({ correct.label, correct.checked }, { "Corriger", true })
 		helpers.assert_eq({ complete.label, complete.checked }, { "Compléter", false })
+		helpers.assert_eq({ learn.label, learn.checked }, { "Apprendre", true })
 		helpers.assert_eq(calls, {}, "drawing changes nothing")
 		helpers.assert_eq(correct.action(), "receipt autocorrect")
 		helpers.assert_eq(complete.action(), "receipt completion")
-		helpers.assert_eq(calls, { { "autocorrect", false }, { "completion", true } })
+		helpers.assert_eq(learn.action(), "receipt learn")
+		helpers.assert_eq(calls, { { "autocorrect", false }, { "completion", true }, { "learn", false } })
 	end)
 
 	helpers.it("reads a switch again each time its row is drawn", function()
@@ -120,7 +125,7 @@ local function switch_cases()
 	end)
 
 	helpers.it("names the switch without a setting path", function()
-		for _, key in ipairs({ "autocorrect", "completion" }) do
+		for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
 			for _, wrong in ipairs({ false, {} }) do
 				local opts = switches({}, {})
 				opts.paths[key] = wrong or nil
@@ -145,6 +150,7 @@ end
 --- List options with recording writers.
 local function list(calls, overrides)
 	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, disabled_apps = {},
+		waiting = { coming = {}, missing = {} },
 		label = function(code) return "[" .. code .. "]" end,
 		name = function(code) return code:upper() end,
 		set_languages = function(value) calls[#calls + 1] = { "languages", value }; return "languages saved" end,
@@ -167,6 +173,15 @@ local function list_cases()
 		helpers.assert_eq(rows[1].items[2].action(), "languages saved")
 		helpers.assert_eq(rows[1].items[3].action(), "languages saved")
 		helpers.assert_eq(calls, { { "languages", { "de", "en", "fr" } }, { "languages", { "de" } } })
+	end)
+
+	helpers.it("says, before the application, which languages wait for their words", function()
+		local rows = MenuRows.rows(list({}, { waiting = { coming = { "fr", "de" }, missing = { "sv" } }, app = "app" }))
+		helpers.assert_eq(#rows, 4)
+		helpers.assert_eq(rows[2], { label = "En route : FR, DE", disabled = true })
+		helpers.assert_eq(rows[3], { label = "Sans mots : SV", disabled = true })
+		rows = MenuRows.rows(list({}, { waiting = { coming = {}, missing = { "sv" } } }))
+		helpers.assert_eq({ #rows, rows[2].label }, { 2, "Sans mots : SV" })
 	end)
 
 	helpers.it("summarises one language and none", function()

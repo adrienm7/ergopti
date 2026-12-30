@@ -72,6 +72,8 @@ class Identifiers {
 	class WindowsVendor {
 		static LUA_EXPORT_EXE := "ergopti_lua_export.exe"
 		static LUA_EXPORT_IDENTITY := "ergopti_lua_export.json"
+		static WORDS_HOST_EXE := "words_host.exe"
+		static WORDS_HOST_IDENTITY := "words_host.json"
 	}
 	; The product names of the user texts, by {@name} placeholder.
 	class ProductNames {

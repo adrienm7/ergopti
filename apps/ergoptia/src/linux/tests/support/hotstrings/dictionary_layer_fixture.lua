@@ -125,7 +125,7 @@ local function new_state()
 			ledger = { category = "ledger_category", correction_section = "ledger_section",
 				completion_section = "completion_section", accept_label_key = "key.accept" } },
 		words = { ready = false, calls = {}, corrections = {}, endings = {} },
-		settings = { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} },
+		settings = { autocorrect = true, completion = true, learn = true, languages = { "fr" }, disabled_apps = {} },
 		typed = { "en" }, typed_lists = {}, active = { source = "active" }, ai = false, blocked = false,
 		owner = { field = "owned" }, delivery = { ok = true }, refresh_ok = true,
 	}

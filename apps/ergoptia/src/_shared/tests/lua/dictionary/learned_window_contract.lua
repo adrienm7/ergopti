@@ -34,7 +34,7 @@ end
 return function(system)
 	--- Runs body(host, window) with the window's collaborators recorded.
 	local function with_window(body)
-		local host = { path = "/home/me/words.txt", written = true, settings = { autocorrect = false, completion = true } }
+		local host = { path = "/home/me/words.txt", written = true, settings = { autocorrect = false, completion = true, learn = true } }
 		local modules, saved = doubles(host), {}
 		for name, module in pairs(system.doubles(host)) do modules[name] = module end
 		modules["dictionary.engine.learned_page"], modules[WINDOW] = false, false
@@ -54,7 +54,9 @@ return function(system)
 				helpers.assert_eq({ host.spec.app_id, host.spec.receive }, { "learned_words", "receiveLearnedWords" })
 				helpers.assert_eq(system.bridge(host, Window), "learned_words_bridge")
 				helpers.assert_eq(host.owner.session:handle("ready").learning, true)
-				host.settings.completion = false
+				host.settings.learn = false
+				helpers.assert_eq(host.owner.session:handle("ready").learning, false, "its switch is off")
+				host.settings.learn, host.settings.completion = true, false
 				helpers.assert_eq(host.owner.session:handle("ready").learning, false)
 			end)
 		end)

@@ -45,6 +45,13 @@ helpers.describe("dictionary layer (macOS) and the words typed often", function(
 		helpers.assert_eq(#owner.list(), 1)
 	end)
 
+	helpers.it("learns nothing once its own switch is off", function()
+		local layer, owner = loaded({ autocorrect = true, completion = true, learn = false })
+		layer.correction_for("my zorblax", true, " ")
+		layer.correction_for("my zorblax", true, " ")
+		helpers.assert_eq(owner.list(), {})
+	end)
+
 	helpers.it("learns nothing where learning is not allowed", function()
 		local layer, owner = loaded(nil, false)
 		layer.correction_for("my zorblax", true, " ")

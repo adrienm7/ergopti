@@ -292,14 +292,16 @@ helpers.describe("dictionary group and ports (linux)", function()
 		return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
 	end
 
-	helpers.it("shows both switches from the settings, then the languages", function()
-		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes" end,
+	helpers.it("shows its switches from the settings, then the languages", function()
+		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes"
+				world.dictionary.learn = true end,
 			function(world)
 				local rows = group(world)
 				helpers.assert_eq(World.titles(rows),
-					{ caption("autocorrect"), caption("completion"), "-", "dictionary_languages row" })
+					{ caption("autocorrect"), caption("completion"), caption("learn"), "-", "dictionary_languages row" })
 				helpers.assert_eq(rows[1].checked, true)
 				helpers.assert_eq(rows[2].checked, false)
+				helpers.assert_eq(rows[3].checked, true)
 			end)
 	end)
 
@@ -319,7 +321,7 @@ helpers.describe("dictionary group and ports (linux)", function()
 	end)
 
 	helpers.it("hands the languages rows the dictionaries and the application in front", function()
-		World.run(function(world) world.dictionary.disabled_apps = { "x" } end, function(world)
+		World.run(function(world) world.dictionary.disabled_apps, world.words_waiting = { "x" }, {} end, function(world)
 			local given = ports(world, "dictionary_languages")
 			helpers.assert_eq(given.available, { "fr" })
 			local asked = Owners.calls(world, "available_languages")[1]
@@ -327,6 +329,7 @@ helpers.describe("dictionary group and ports (linux)", function()
 			helpers.assert_true(rawequal(asked[2], require("core.fs.adapters.file_system").read))
 			helpers.assert_eq(given.languages, { "fr" })
 			helpers.assert_eq(given.disabled_apps, { "x" })
+			helpers.assert_true(rawequal(given.waiting, world.words_waiting))
 			helpers.assert_eq({ given.app, given.app_name }, { "linux:editor.app", "editor.app" })
 			helpers.assert_eq(given.label("fr"), FRENCH)
 			helpers.assert_eq(given.name("fr"), "Français")

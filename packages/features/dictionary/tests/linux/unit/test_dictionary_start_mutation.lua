@@ -43,7 +43,7 @@ end
 
 --- The daemon's side: distinct values, so a swapped port shows.
 local function daemon_double()
-	local daemon = { deferred = {} }
+	local daemon = { deferred = {}, refresh_menu = function() end }
 	daemon.engine, daemon.overlay, daemon.prediction = { name = "engine" }, { name = "overlay" }, { name = "prediction" }
 	daemon.dry_run = true
 	daemon.inject = function() end
@@ -185,6 +185,7 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			local given = daemon.words.started
 			helpers.assert_eq(given.shared_dir, ports.data_dir)
 			helpers.assert_true(rawequal(given.defer, daemon.defer), "the words load on the daemon's loop turns")
+			helpers.assert_true(rawequal(given.changed, daemon.refresh_menu), "the tray is drawn again as the words come")
 			helpers.assert_eq(given.learned_path, nil, "what typing taught is learned_owner.lua's, sealed")
 			local forgotten = {}
 			daemon.words.forget = function(word) forgotten[#forgotten + 1] = word or "every word" end

@@ -21,6 +21,8 @@
 ---    without network or disk; the file is unpacked in Lua (data/inflate.lua),
 ---    a slice per loop turn, so no computer needs a program for it.
 --- 5. A build that no release publishes downloads nothing: its tag is nil.
+--- 6. A download that failed is asked for again later, as long as its language is
+---    written: a computer started without a network gets its words afterwards.
 --- ==============================================================================
 
 local M = {}
@@ -40,11 +42,12 @@ local PACKED = ".gz"
 --- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
 ---   fetch(url, path, bytes, done(ok, why)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
 ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
+---   later(fn) runs fn once, when a failed download may be asked for again,
 ---   rename(from, to) -> ok, why,
 ---   delete(path) -> boolean, arrived(code) told once the words of a language are in place }
 --- @return table
 function M.new(deps)
-	for _, name in ipairs({ "list", "ensure_dir", "fetch", "size", "sha256", "read", "write", "defer", "rename", "delete",
+	for _, name in ipairs({ "list", "ensure_dir", "fetch", "size", "sha256", "read", "write", "defer", "later", "rename", "delete",
 		"arrived" }) do
 		if type(deps[name]) ~= "function" then error("word files: the " .. name .. " dependency", 2) end
 	end
@@ -52,7 +55,8 @@ function M.new(deps)
 	if type(deps.offers) ~= "table" then error("word files: the offers of this version", 2) end
 	local offered = {}
 	for _, offer in ipairs(deps.offers) do offered[offer.code] = offer end
-	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil }, Files)
+	return setmetatable({ deps = deps, offered = offered, queue = {}, running = nil,
+		wanted = nil, retrying = false, refused = {} }, Files)
 end
 
 --- The files of a language on this computer, by name.
@@ -77,6 +81,27 @@ function Files:stored(code)
 	return names[1] and self.deps.dir .. "/" .. names[1] or nil
 end
 
+--- Whether the words of a language are on this computer, or come.
+--- @return boolean
+function Files:expects(code)
+	return self.offered[code] ~= nil or self:stored(code) ~= nil
+end
+
+--- Asks again later for the words still missing, once for every download that fails meanwhile.
+function Files:retry()
+	if self.retrying then return end
+	self.retrying = true
+	self.deps.later(function()
+		self.retrying = false
+		if self.wanted then self:sync(self.wanted) end
+	end)
+end
+
+--- No language is written for now: nothing more is asked for, the files stay.
+function Files:stop()
+	self.wanted, self.queue = nil, {}
+end
+
 --- Deletes the words of a language, but one file.
 function Files:clear(code, but)
 	for _, name in ipairs(self:names_of(code)) do
@@ -95,9 +120,14 @@ function Files:finish(offer, ok, why)
 	if ok then
 		self:clear(offer.code, offer.name)
 		Logger.success(LOG, "Words of %s in place (%d bytes downloaded).", offer.code, offer.bytes)
+		self.refused[offer.code] = nil
 		self.deps.arrived(offer.code)
 	else
-		Logger.error(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
+		-- A computer that stays without a network says so once, not at each retry.
+		local report = self.refused[offer.code] == tostring(why) and Logger.debug or Logger.error
+		self.refused[offer.code] = tostring(why)
+		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
+		self:retry()
 	end
 	self.running = nil
 	self:next()
@@ -156,6 +186,7 @@ end
 --- Makes the files follow the languages the user writes: the missing ones start to come, the others leave.
 --- @param codes table The languages written, in the order chosen.
 function Files:sync(codes)
+	self.wanted = codes
 	local wanted = {}
 	for _, code in ipairs(codes) do wanted[code] = true end
 	for code in pairs(self.offered) do

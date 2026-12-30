@@ -4,8 +4,8 @@
 --- MODULE: Dictionary Settings (Linux)
 --- DESCRIPTION:
 --- The Linux owner of the manifest section `hotstrings.dictionary`
---- ({ergoptia.docs}/design/dictionary-autocorrect.md): the autocorrection and completion
---- switches, the dictionary languages and the applications where the layer
+--- ({ergoptia.docs}/design/dictionary-autocorrect.md): the autocorrection, completion
+--- and learning switches, the dictionary languages and the applications where the layer
 --- stays silent. Reads and writes them in config.toml for the dictionary layer
 --- (dictionary/engine/dictionary_layer.lua) and its tray rows.
 ---
@@ -36,12 +36,14 @@ local LOG = "dictionary.settings"
 M.PATH = {
 	autocorrect = KEY.HOTSTRINGS_DICTIONARY_AUTOCORRECT,
 	completion = KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
+	learn = KEY.HOTSTRINGS_DICTIONARY_LEARN,
 	languages = KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
 	disabled_apps = KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
 }
 
 -- Leaf name → its expected Lua type once decoded.
-local LEAF_TYPES = { autocorrect = "boolean", completion = "boolean", languages = "table", disabled_apps = "table" }
+local LEAF_TYPES = { autocorrect = "boolean", completion = "boolean", learn = "boolean", languages = "table",
+	disabled_apps = "table" }
 
 local _settings = nil
 
@@ -77,10 +79,10 @@ local function sorted_copy(list)
 	return copy
 end
 
---- Resolves the four leaves of a decoded configuration.
+--- Resolves the leaves of a decoded configuration.
 --- @param document table Decoded config.toml.
 --- @param mark function|nil Cleanup mark(...segments) for every leaf kept.
---- @return table settings { autocorrect, completion, languages, disabled_apps }
+--- @return table settings { autocorrect, completion, learn, languages, disabled_apps }
 local function resolve(document, mark)
 	local hotstrings = ConfigOutdated.settings_table(document[KEY.HOTSTRINGS], { KEY.HOTSTRINGS }, Logger) or {}
 	local section = ConfigOutdated.settings_table(hotstrings[LEAF.DICTIONARY],
@@ -129,19 +131,19 @@ function M.refresh()
 		return false
 	end
 	_settings = value
-	Logger.debug(LOG, "Dictionary settings: autocorrect=%s completion=%s languages=%s disabled_apps=%d.",
-		tostring(value.autocorrect), tostring(value.completion), table.concat(value.languages, ","),
+	Logger.debug(LOG, "Dictionary settings: autocorrect=%s completion=%s learn=%s languages=%s disabled_apps=%d.",
+		tostring(value.autocorrect), tostring(value.completion), tostring(value.learn), table.concat(value.languages, ","),
 		#value.disabled_apps)
 	return true
 end
 
 --- The settings, read once. An unreadable file keeps the layer off until a
 --- refresh succeeds, and says so.
---- @return table { autocorrect, completion, languages, disabled_apps }
+--- @return table { autocorrect, completion, learn, languages, disabled_apps }
 function M.current()
 	if _settings == nil and not M.refresh() then
 		Logger.error(LOG, "Dictionary configuration is unreadable; the layer stays off until a refresh succeeds.")
-		_settings = { autocorrect = false, completion = false, languages = {}, disabled_apps = {} }
+		_settings = { autocorrect = false, completion = false, learn = false, languages = {}, disabled_apps = {} }
 	end
 	return _settings
 end

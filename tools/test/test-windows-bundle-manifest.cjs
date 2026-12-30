@@ -41,6 +41,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { wordEngineLua } = require('./lib/word-engine-lua.cjs');
 const { indexArcs, quotedPaths } = require('./lib/bundle-paths.cjs');
 const { isContributorTable } = require('./lib/contributor-tables.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
@@ -81,6 +82,8 @@ const PATH_TOKEN = new RegExp(
 // Licence notices ship even though they are Markdown.
 const LICENSE_NOTICES = new Set([`${SHARED_REL}/ui/vendor/LICENSES.md`]);
 
+const WORD_ENGINE_LUA = wordEngineLua(ROOT);
+
 // Categories no Windows code can need at run time, judged by what the file is,
 // not by what the manifest says. A reference into one of them is itself a failure.
 const NEVER_RUNTIME = [
@@ -109,7 +112,8 @@ const NEVER_RUNTIME = [
 	],
 	// The structure move put the shared Lua modules at the shared root, beside
 	// the data and pages the bundle ships: a Lua source is a .lua file.
-	['Lua sources', (arc) => arc.endsWith('.lua')],
+	// The word engine host runs the shared word engine: it and what it requires are read.
+	['Lua sources', (arc) => arc.endsWith('.lua') && !WORD_ENGINE_LUA.has(arc)],
 	['documentation', (arc) => arc.endsWith('.md') && !LICENSE_NOTICES.has(arc)],
 	['developer scripts', (arc) => /\.(?:py|sh)$/.test(arc)],
 	['test vectors', (arc) => /(?:^|\/)(?:test_vectors|[^/]*_vectors)\.(?:json|toml)$/.test(arc)],
@@ -994,6 +998,7 @@ function audit(shipped, refs) {
 		else need(ref.target, `${ref.from} loads "${ref.ref}"`);
 	}
 	for (const ref of dataReferences(shipped)) need(ref.target, `${ref.from} names it`);
+	for (const arc of WORD_ENGINE_LUA) need(arc, 'the word engine host loads it');
 
 	// Groups that never run on Windows, and machine or compile-time files.
 	for (const arc of shipped) {

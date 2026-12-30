@@ -268,6 +268,11 @@ end
 -- ===================================
 -- ===================================
 
+--- Whether the words typed are learned: while a feature of the layer that uses them is on, as on the phone.
+local function learning(settings)
+	return settings.learn and (settings.autocorrect or settings.completion)
+end
+
 --- Why the layer leaves the word an end character just finished, whatever the switches, or nil.
 local function word_refusal(settings, ctx)
 	if require("hotstrings.engine.matcher.quiet_typing").is_on() then return "quiet_typing" end
@@ -299,13 +304,13 @@ local function correction_result(ctx, typed, output, erase, category, section, d
 end
 
 --- The correction of the word engine shared with the phones, which reads the text before the cursor; a word it
---- leaves is learned.
-local function words_correction(ctx)
+--- leaves is learned, unless `hotstrings.dictionary.learn` is off.
+local function words_correction(settings, ctx)
 	local before = ctx.buffer:sub(1, #ctx.buffer - #ctx.terminator)
-	local made = _ports.words.correct(before, _constants.words.strength)
+	local made = settings.autocorrect and _ports.words.correct(before, _constants.words.strength) or nil
 	if not made then
-		_ports.words.learn(before)
-		return nil, "no_correction"
+		if learning(settings) and ctx.learnable then _ports.words.learn(before) end
+		return nil, settings.autocorrect and "no_correction" or "off"
 	end
 	Logger.debug(LOG, "Correction (%s, words in context): %d char(s) replaced.", made.kind, made.erase)
 	return correction_result(ctx, made.word, made.text, made.erase, _constants.ledger.category,
@@ -314,9 +319,9 @@ end
 
 --- The correction of a word, or nil and why it stays: the user's own words always do.
 local function correction_of(word, settings, ctx)
-	if not settings.autocorrect then return nil, "off" end
 	if Learned.owns(word) then return nil, "learned" end
-	if words_ready() then return words_correction(ctx) end
+	if words_ready() then return words_correction(settings, ctx) end
+	if not settings.autocorrect then return nil, "off" end
 	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
 	local correction, refusal = _engine:correct(word, active_for(settings, ctx.app_id))
 	if not correction then return nil, refusal end
@@ -333,7 +338,7 @@ end
 function M.correction(ctx)
 	if not M.is_ready() then return nil, "not_loaded" end
 	local settings = _ports.settings.current()
-	if not (settings.autocorrect or settings.completion) then return nil, "off" end
+	if not (settings.autocorrect or learning(settings)) then return nil, "off" end
 	local word, reason = nil, word_refusal(settings, ctx)
 	if not reason then word, reason = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true) end
 	local result = nil
@@ -343,7 +348,7 @@ function M.correction(ctx)
 		return result
 	end
 	-- A word nothing corrects teaches; one the dictionaries did not judge yet does not.
-	if word and reason ~= "not_loaded" and ctx.learnable then
+	if word and reason ~= "not_loaded" and learning(settings) and ctx.learnable then
 		LearnedTyping.left(ctx.buffer, word, ctx.terminator)
 	end
 	return nil, settings.autocorrect and reason or "off"
