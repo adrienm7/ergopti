@@ -26,8 +26,11 @@ const path = require('node:path');
 /** A line of a script, as a pattern of the start of the script's own work. */
 const LOADERS = Object.freeze({
 	shell: {
-		applies: (text) => /^#!.*\bbash\b/.test(text) || text.includes('BASH_SOURCE'),
+		applies: (text) =>
+			/^#!.*\bbash\b/.test(text) || /BASH_SOURCE|^# shellcheck shell=bash$/m.test(text),
 		start: /^set [-+][a-z].*\n/m,
+		// A file others source sets no option: its work starts below its comments.
+		sourced: /^(?:(?:#.*\n)+\n+)+/,
 		later: /^(?:# shellcheck source=.*\n)?\. "[^"\n]*\/_generated\/paths\.env"\n/m,
 		line: (folder) =>
 			`# shellcheck source=/dev/null\n. "$(dirname "\${BASH_SOURCE[0]}")/${folder}/_generated/paths.env"\n`
@@ -51,7 +54,7 @@ function withLoader({ rel, text, language }, ids) {
 	if (!loader || !rel.startsWith(`${ids.tools}/`) || !loader.applies(text)) return text;
 	const folder = path.posix.relative(path.posix.dirname(rel), ids['tools.lib']);
 	const line = loader.line(folder);
-	const start = loader.start.exec(text);
+	const start = loader.start.exec(text) ?? loader.sourced?.exec(text);
 	if (!start || text.includes(line)) return text;
 	const at = start.index + start[0].length;
 	const after = text.slice(at);

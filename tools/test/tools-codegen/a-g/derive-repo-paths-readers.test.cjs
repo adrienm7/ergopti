@@ -71,6 +71,12 @@ test('a shell or PowerShell tool gets the reader at the start of its work, once'
 	);
 	assert.equal(text, shell(`${load}f "$R/\${P_TOOLS_TEST}/x"\ng\n`));
 	assert.deepEqual(left, []);
+	const helper = '#!/usr/bin/env bash\n# a\n\n# ==\n# b\n# ==\n\n';
+	assert.equal(
+		run('kit/run/b.sh', `${helper}# c\ng() { f kit/test/x; }\n`).text,
+		`${helper}${load}# c\ng() { f \${P_TOOLS_TEST}/x; }\n`,
+		'a file others source sets no option'
+	);
 	const power = "param($A)\n$ErrorActionPreference = 'Stop'\n";
 	assert.equal(
 		run('kit/a.ps1', `${power}f 'kit/test/x'\n`).text,
