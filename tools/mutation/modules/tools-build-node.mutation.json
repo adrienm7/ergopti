@@ -29,6 +29,7 @@
 				"{tools.build}/site-layout-library.cjs",
 				"{tools.build}/hotstring-generators.cjs",
 				"{tools.build}/run-generator.cjs",
+				"{tools.build}/settle-generators.cjs",
 				"{tools.build}/shortcut-generators.cjs",
 				"{tools.build}/build-generated-mounts.cjs"
 			],

@@ -71,6 +71,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 // guard was fixed for once already, one layer up.
 const { GENERATORS, allOutputs } = require('../build/generators.cjs');
 const { runGenerator } = require('../build/run-generator.cjs');
+const { settleGenerators } = require('../build/settle-generators.cjs');
 
 // Sanity: the files this guard is specifically about must be in the registry.
 // If one moves, the gate would otherwise go green over nothing.
@@ -128,7 +129,7 @@ const created = [];
 const restorationErrors = [];
 
 try {
-	for (const g of GENERATORS) runGenerator(g.script);
+	if (!settleGenerators()) for (const g of GENERATORS) runGenerator(g.script);
 } catch (err) {
 	regenerationFailed = true;
 	regenerationError = err;
