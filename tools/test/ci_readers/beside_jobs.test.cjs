@@ -13,17 +13,15 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
+const { abs, rel } = require('../../lib/repo-paths.cjs');
 const YAML = require('yaml');
 const Beside = require('../lib/ci-beside-jobs.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
-const workflow = (name) =>
-	YAML.parse(fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8')).jobs;
+const workflow = (name) => YAML.parse(fs.readFileSync(abs('github.workflows', name), 'utf8')).jobs;
 const entry = workflow('ci.yml');
 const PROBLEM = ['a release must wait for the live checks of the real Windows driver'];
-const LIVE = 'node tools/maintainer/windows-live-checks.cjs --all --strict';
+const LIVE = `node ${rel('tools.maintainer')}/windows-live-checks.cjs --all --strict`;
 
 test('each job is the one ci.yml runs: its name, what it needs and when', () => {
 	assert.deepEqual(Object.keys(Beside.BESIDE).sort(), [

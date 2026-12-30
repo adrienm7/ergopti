@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 const Inventory = require('../lib/js-feature-inventory.cjs');
 
 const check = (id, ordinal, more = {}) => ({
@@ -40,7 +41,7 @@ const refusal = (message) => ({ message: `Invalid JS feature inventory: ${messag
 function load(t, features = { alpha: ALPHA, 'beta-2': BETA }, also = () => {}) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-inventory-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const folder = path.join(root, 'tools', 'test', 'features');
+	const folder = path.join(root, rel('tools.test'), 'features');
 	fs.mkdirSync(folder, { recursive: true });
 	for (const [name, value] of Object.entries(features)) {
 		fs.mkdirSync(path.join(folder, name));

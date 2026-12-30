@@ -243,6 +243,13 @@ function describe(title, entries) {
 	}
 }
 
+/** Ends the conditions of a round, and says which had ended before it. */
+function closeHost(host, plan) {
+	const ended = host.close();
+	if (ended.length > 0)
+		console.log(`Not exercised to the end of round ${plan.round}: ${ended.join(', ')}`);
+}
+
 async function main(argv) {
 	const options = parseArguments(argv);
 	const { can, cannot } = availableConditions();
@@ -278,9 +285,7 @@ async function main(argv) {
 			try {
 				rounds.push({ ...plan, ...(await ROUND[options.suite](options, plan, host, folder)) });
 			} finally {
-				const ended = host.close();
-				if (ended.length > 0)
-					console.log(`Not exercised to the end of round ${plan.round}: ${ended.join(', ')}`);
+				closeHost(host, plan);
 				for (const signal of SIGNALS) process.removeListener(signal, interrupt);
 			}
 			console.log(

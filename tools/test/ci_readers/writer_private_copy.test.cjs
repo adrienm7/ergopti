@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 
 const TOOLS = path.resolve(__dirname, '..', '..');
 /** Loaded before the command: the copy is an empty tree, and a generator of ours is in it. */
@@ -42,7 +43,7 @@ const WRITER =
 function run(t, args, env = {}) {
 	const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-writer-')));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-	const build = path.join(root, 'copy', 'tools', 'build');
+	const build = path.join(root, 'copy', rel('tools.build'));
 	fs.mkdirSync(build, { recursive: true });
 	for (const name of ['gen-all.cjs', 'other.cjs']) fs.writeFileSync(path.join(build, name), WRITER);
 	fs.writeFileSync(path.join(root, 'plant.cjs'), PLANT);

@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 const { Finder, named, over, scannerOf } = require('./support/false_greens.cjs');
 
 const ahk = over(Finder.findDeadTests, '.ahk');
@@ -28,7 +29,7 @@ test('a registered body that asserts nothing is named where it is defined', () =
 		'.ahk'
 	);
 	assert.deepEqual(finding, {
-		file: 'tools/test/ci_readers/a.ahk',
+		file: `${rel('tools.test')}/ci_readers/a.ahk`,
 		line: 1,
 		text: 'Tried()',
 		detail: 'registered test body asserts nothing'

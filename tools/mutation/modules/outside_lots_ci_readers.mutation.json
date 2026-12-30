@@ -25,7 +25,11 @@
 		},
 		{
 			"lane": "node",
-			"mutate": ["{tools.test}/ci-pipeline.cjs", "{tools.test}/lib/ci-beside-jobs.cjs"],
+			"mutate": [
+				"{tools.test}/ci-pipeline.cjs",
+				"{tools.test}/lib/ci-beside-jobs.cjs",
+				"{tools.test}/lib/workflow_lines.cjs"
+			],
 			"tests": [
 				"{tools.test}/test-ci-pipeline.cjs",
 				"{tools.test}/test-ci-full-default.cjs",

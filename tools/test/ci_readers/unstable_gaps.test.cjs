@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const { APP_ID, rel } = require('../../lib/repo-paths.cjs');
 const { plant } = require('./support/unstable_tree.cjs');
 const { findingsOf } = require('../find-unstable-tests.cjs');
 
@@ -41,8 +42,8 @@ test('a reason at the end of a line of code excuses that line alone', () => {
 
 test('a folder of tests that holds nothing is refused, each by its name', () => {
 	const [trees, tools] = [
-		['windows', 'macos', 'linux', 'common'].map((name) => `apps/ergoptia/src/${name}/tests`),
-		'tools'
+		['windows', 'macos', 'linux', 'shared'].map((name) => `${rel(`${APP_ID}.${name}`)}/tests`),
+		rel('tools')
 	];
 	for (const moved of [...trees, tools]) {
 		const planted = plant({ files: {}, moved });

@@ -211,11 +211,8 @@ function runSuite() {
 
 	console.log('\nErgopti+ JS validation suite' + (FULL ? ' (full)' : '') + '\n' + '='.repeat(50));
 	console.log(`Timing journal: ${timingPath}\n`);
-	for (const check of LEFT_OUT)
-		console.log(
-			`  NOT EXECUTED on this host — ${check.name} (runs on ${check.platforms.join(', ')})`
-		);
-
+	for (const { name, platforms } of LEFT_OUT)
+		console.log(`  NOT EXECUTED on this host — ${name} (runs on ${platforms.join(', ')})`);
 	const results = [];
 	if (JOBS > 1) {
 		const units = checks.map((check, index) => ({

@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 
 const REPORTER = path.join(__dirname, '..', 'report.cjs');
 const SKIP = ' # SKIP NOT EXECUTED: no screen';
@@ -318,8 +319,7 @@ test('a summary or a JSON that cannot be written changes no verdict', (t) => {
 
 test('the command needs a program to run', () => {
 	const run = (...args) => spawnSync(process.execPath, [REPORTER, ...args], { encoding: 'utf8' });
-	const usage =
-		'Usage: node tools/test/report.cjs --name <label> [--json out.json] -- <cmd> [args…]\n';
+	const usage = `Usage: node ${rel('tools.test')}/report.cjs --name <label> [--json out.json] -- <cmd> [args…]\n`;
 	for (const args of [[], ['--name', 'x'], ['--'], ['node', '-e', '']]) {
 		const { status, stdout, stderr } = run(...args);
 		assert.deepEqual([status, stdout, stderr], [2, '', usage]);

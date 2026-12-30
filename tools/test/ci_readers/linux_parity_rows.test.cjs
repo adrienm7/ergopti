@@ -14,6 +14,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const test = require('node:test');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 const { buildParityRows, summarize } = require('../linux-feature-parity.cjs');
 
 const HERE = path.basename(__filename);
@@ -172,14 +173,14 @@ test('a claim of proof names a file that exists', () => {
 		'supported_defaults evidence path does not exist: no/file.cjs',
 		inDefaults({ evidence: [HERE, 'no/file.cjs'] })
 	);
-	const root = path.resolve(__dirname, '..', '..', '..');
 	const config = {
 		...CONFIG,
 		evidence_groups: {},
 		supported_defaults: { ...DEFAULTS, evidence: ['{tools.test}/linux-feature-parity.cjs'] }
 	};
 	assert.equal(
-		buildParityRows({ manifest: MANIFEST, evidenceConfig: config, rootDirectory: root }).length,
+		buildParityRows({ manifest: MANIFEST, evidenceConfig: config, rootDirectory: REPO_ROOT })
+			.length,
 		8
 	);
 });

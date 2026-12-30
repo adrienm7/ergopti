@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
+const { abs } = require('../../lib/repo-paths.cjs');
 const { summarize } = require('../layout-matrix-summary.cjs');
 
 const CLASSES = [
@@ -98,9 +99,7 @@ test('the command prints the table, and refuses results without a case or a file
 				encoding: 'utf8'
 			}
 		);
-	const {
-		classes
-	} = require('../../../apps/ergoptia/src/common/tests/fixtures/os_layout_classes.json');
+	const { classes } = require(abs('ergoptia.shared', 'tests/fixtures/os_layout_classes.json'));
 	fs.writeFileSync(file, line('ok', classes[0].id, 'types'));
 	const whole = run('--input', file);
 	assert.deepEqual([whole.status, whole.stderr], [0, '']);

@@ -17,6 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const test = require('node:test');
+const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 const Plan = require('../lib/stress-plan.cjs');
 
 const COMMAND = path.join(__dirname, '..', 'stress-tests.cjs');
@@ -69,7 +70,7 @@ function stress(t, args, plan = {}) {
 		left: fs.readdirSync(folder).filter((name) => name.startsWith('ergopti-'))
 	};
 }
-const LINUX = 'apps/ergoptia/src/linux';
+const LINUX = rel('ergoptia.linux');
 const shard = (red = {}, output = '') => ({ red: Object.keys(red), names: red, output });
 
 test('a Lua suite, several rounds: the red cases, sorted by what they did', (t) => {
@@ -227,7 +228,7 @@ test('the Windows suite is started whole, under the conditions of the round', (t
 			given: ['--all', `--shuffle=${seed}`, '--budget=7200', '--report=windows-1.json'],
 			env: { ROUND: '1' },
 			stdio: ['ignore', 'inherit', 'inherit'],
-			cwd: path.basename(path.resolve(__dirname, '..', '..', '..'))
+			cwd: path.basename(REPO_ROOT)
 		}
 	]);
 	assert.match(told, /^round 1\/1 \(cpu\): 2 files, 1 red, T s\n {2}red b\.ahk — types\n {6}why$/m);

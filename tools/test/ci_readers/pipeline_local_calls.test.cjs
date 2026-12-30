@@ -17,10 +17,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 const pipeline = require('../ci-pipeline.cjs');
 
-const CALL = './.github/workflows/box.yml';
-const ACTION = './.github/actions/build';
+const GITHUB = rel('github');
+const CALL = `./${GITHUB}/workflows/box.yml`;
+const ACTION = `./${GITHUB}/actions/build`;
 const STEPS = '    runs-on: ubuntu-latest\n    steps:\n';
 
 /** Opens a checkout whose ci.yml calls box.yml, which runs one local action. */
@@ -35,13 +37,13 @@ function open(
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-local-calls-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const write = (name, text) => {
-		const file = path.join(root, '.github', name);
+		const file = path.join(root, GITHUB, name);
 		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, text);
 	};
 	write(
 		'workflows/ci.yml',
-		`jobs:\n  other:\n    uses: ./.github/workflows/other.yml\n  box:\n    ${call}\n`
+		`jobs:\n  other:\n    uses: ./${GITHUB}/workflows/other.yml\n  box:\n    ${call}\n`
 	);
 	write('workflows/other.yml', `jobs:\n  side:\n${STEPS}      - run: side\n`);
 	write('workflows/box.yml', `jobs:\n  inside:\n${STEPS}      ${action}\n`);
@@ -58,7 +60,7 @@ test('a called workflow and the action it runs are read', (t) => {
 for (const call of [
 	`uses: ${CALL} # why`,
 	`uses:  "${CALL}"  # why`,
-	'uses: ./.github/workflows/sub/box.yml',
+	`uses: ./${GITHUB}/workflows/sub/box.yml`,
 	'uses: ./elsewhere/box.yml'
 ])
 	test(`a workflow called as « ${call} » is refused, not left out`, (t) => {
@@ -68,7 +70,7 @@ for (const call of [
 for (const action of [
 	`- uses: ${ACTION} # why`,
 	`- name: Build\n        uses: ${ACTION} # why`,
-	'- uses: ./.github/actions/group/build'
+	`- uses: ./${GITHUB}/actions/group/build`
 ])
 	test(`an action run as « ${action.replace(/\s+/g, ' ')} » is refused, not left out`, (t) => {
 		assert.throws(() => open(t, { action }).files(), /cannot follow the local call/);

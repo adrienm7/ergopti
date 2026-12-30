@@ -56,6 +56,7 @@ const fs = require('fs');
 const path = require('path');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
+const { fail, indentOf, isComment, trimTrailing } = require('./lib/workflow_lines.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
@@ -76,46 +77,9 @@ const STEP_HEAD = /^ {6}- [A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const STEP_PROPERTY = /^ {8}[A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const BLOCK_SCALAR = /^[>|][-+]?$/;
 
-/** Returns the column of the first non-space character, or -1 for a blank line. */
-function indentOf(line) {
-	if (line.trim() === '') return -1;
-	return line.length - line.trimStart().length;
-}
-
-/** True for a full-line YAML comment. */
-function isComment(line) {
-	return line.trimStart().startsWith('#');
-}
-
 /** Escapes a literal for use inside a RegExp. */
 function escapeRegExp(value) {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Throws a loader error that names the pipeline. */
-function fail(message) {
-	throw new Error(`[ci-pipeline] ${message}`);
-}
-
-/**
- * Drops trailing blank lines, and trailing comments indented at most `maxIndent`,
- * which belong to whatever follows.
- * @param {string[]} lines
- * @param {number} maxIndent
- * @returns {string[]}
- */
-function trimTrailing(lines, maxIndent) {
-	let end = lines.length;
-	while (end > 0) {
-		const line = lines[end - 1];
-		const ind = indentOf(line);
-		if (ind === -1 || (isComment(line) && ind <= maxIndent)) {
-			end--;
-			continue;
-		}
-		break;
-	}
-	return lines.slice(0, end);
 }
 
 /**
