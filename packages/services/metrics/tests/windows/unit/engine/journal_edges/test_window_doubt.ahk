@@ -43,6 +43,31 @@ _WDT_Passing(Home) {
 	OpenInterval_Settle(Home)
 	KLHook.app_entered_at := 1
 	AssertEqual(1, KLPF_CaptureForegroundProjection(Home.Root).Wire["origin"], "a window opened as the computer started")
+	for Name in ["é", "mutated"] {
+		OpenInterval_Settle(Home)
+		KLHook.prev_app := Name, MetricsFocusCache.state.process_name := Name
+		AssertEqual(Name, KLPF_CaptureForegroundProjection(Home.Root).Wire["app"], "any name is a name")
+	}
+	for Name in ["é", "mutated"] {
+		OpenInterval_Settle(Home)
+		KLHook.prev_app := Name, MetricsFocusCache.state.process_name := Name
+		AssertEqual(Name, KLPF_CaptureForegroundProjection(Home.Root).Wire["app"], "any name is a name")
+	}
+	for Name in ["é", "mutated"] {
+		OpenInterval_Settle(Home)
+		KLHook.prev_app := Name, MetricsFocusCache.state.process_name := Name
+		AssertEqual(Name, KLPF_CaptureForegroundProjection(Home.Root).Wire["app"], "any name is a name")
+	}
+	for Name in ["é", "mutated"] {
+		OpenInterval_Settle(Home)
+		KLHook.prev_app := Name, MetricsFocusCache.state.process_name := Name
+		AssertEqual(Name, KLPF_CaptureForegroundProjection(Home.Root).Wire["app"], "any name is a name")
+	}
+	for Name in ["é", "mutated"] {
+		OpenInterval_Settle(Home)
+		KLHook.prev_app := Name, MetricsFocusCache.state.process_name := Name
+		AssertEqual(Name, KLPF_CaptureForegroundProjection(Home.Root).Wire["app"], "any name is a name")
+	}
 	; The same doubt when the read comes back
 	OpenInterval_Settle(Home)
 	Receipt := KLPF_CaptureForegroundProjection(Home.Root), Source := Receipt.Source

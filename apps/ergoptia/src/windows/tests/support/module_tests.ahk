@@ -1511,6 +1511,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_history_receipts.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_job_answers.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_job_state.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_left_copies.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_owner_edges.ahk"] := true
@@ -3564,6 +3565,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_history_receipts.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_job_state.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_left_copies.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_owner_edges.ahk

@@ -180,6 +180,11 @@ _CPE_Keys() {
 	AssertEqual("¨", Label(0x800080A8), "whatever its class")
 	AssertEqual(Chr(0xAC01), Label(0xAC01), "a Korean letter is no dead key")
 	AssertEqual(Chr(1), Label(1))
+	AssertEqual(0, KLPF_SystemKeycodeLayout((Code, Kind, *) => Kind = 3 ? 0 : 97).Count, "a key the layout does not have")
+	AssertEqual(0, KLPF_SystemKeycodeLayout((Code, Kind, *) => Kind = 3 ? 0 : 97).Count, "a key the layout does not have")
+	AssertEqual(0, KLPF_SystemKeycodeLayout((Code, Kind, *) => Kind = 3 ? 0 : 97).Count, "a key the layout does not have")
+	AssertEqual(0, KLPF_SystemKeycodeLayout((Code, Kind, *) => Kind = 3 ? 0 : 97).Count, "a key the layout does not have")
+	AssertEqual(0, KLPF_SystemKeycodeLayout((Code, Kind, *) => Kind = 3 ? 0 : 97).Count, "a key the layout does not have")
 	AssertEqual("none none", Label(0) . " " . Label(0x80000000), "a key that types nothing has no label")
 }
 Test("Copy edges: every key of the heatmap has its label (copy-edge-keys)", _CPE_Keys)
