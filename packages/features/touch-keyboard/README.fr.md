@@ -32,14 +32,15 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 37be1bcd801b -->
+<!-- translates: c6a65ce2e191 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/names/` : un fichier par langue des applications d’ordinateur, une ligne par emoji de la liste. Elle contient son
-  nom tel qu’il s’écrit, puis `|` et ses mots quand `words.txt` n’a pas cette langue.
+  nom tel qu’il s’écrit, puis `|` et les mots absents de `words.txt`. Une langue de `words.txt` commence par `#` et la
+  place de ses noms dans ce fichier. Une ligne y reste vide quand le nom s’y lit déjà tel qu’il s’écrit.
 - `emoji/license.txt` : la licence de ces fichiers, que chaque application emporte.
 - `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.
 - `tuning.json` : les nombres qui règlent les deux claviers (distances, délais, limites) et quelques courtes listes.

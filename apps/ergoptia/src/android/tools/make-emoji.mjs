@@ -205,26 +205,39 @@ function composer(folder, locale) {
 }
 
 /**
- * The names of the emojis in one language of the application, one line each: the
- * name as one writes it, then, for a language the shared words lack, `|` and the
- * keywords that find it.
- * @param {string[]} emojis - In the order of the list.
- * @param {ReturnType<typeof annotations>} found - The names and keywords of the language.
- * @param {ReturnType<typeof composer>} composed - The names its files leave out.
+ * The names of every emoji in one language, one line for each emoji of the list. What
+ * the search already has is not written again: a language of words.txt starts with
+ * « # » and its place among the names there, and leaves the line of an emoji empty when
+ * its name reads there as it is written; another one adds « | » and its own keywords.
+ * @param {string[]} emojis
+ * @param {string[]} search The lines of words.txt.
+ * @param {Record<string, any>} found The annotations of the language.
+ * @param {(emoji: string) => string|undefined} composed The names CLDR composes.
  * @param {string} locale
- * @returns {string} The content of the file.
+ * @returns {string}
  */
-function namesFile(emojis, found, composed, locale) {
-	const lines = emojis.map((emoji) => {
+function namesFile(emojis, search, found, composed, locale) {
+	const place = LANGUAGES.indexOf(locale);
+	const lines = emojis.map((emoji, at) => {
 		const known = found[annotationKey(emoji)];
 		const name = known?.tts?.[0] ?? composed(emoji);
 		if (!name) throw new Error(`${emoji} has no name in ${locale}`);
-		if (LANGUAGES.includes(locale)) return name;
-		const named = new Set(words(name));
-		const more = new Set((known?.default ?? []).flatMap(words).filter((w) => !named.has(w)));
+		const [plain, keywords] = search[at].split('|');
+		const plainNames = plain.split(';');
+		if (place >= 0) {
+			// Two languages with one name share it: the places are no longer theirs.
+			const told = plainNames.length === LANGUAGES.length && plainNames[place] === name;
+			return told ? '' : name;
+		}
+		const has = new Set([
+			...words(name),
+			...plainNames.flatMap((n) => n.split(' ')),
+			...keywords.split(' ')
+		]);
+		const more = new Set((known?.default ?? []).flatMap(words).filter((w) => !has.has(w)));
 		return `${name}|${[...more].join(' ')}`;
 	});
-	return `${lines.join('\n')}\n`;
+	return `${[...(place < 0 ? [] : [`# ${place}`]), ...lines].join('\n')}\n`;
 }
 
 // =============================
@@ -266,7 +279,7 @@ try {
 	for (const locale of LOCALES)
 		fs.writeFileSync(
 			path.join(names, `${locale}.txt`),
-			namesFile(emojis, annotations(folder, locale), composer(folder, locale), locale)
+			namesFile(emojis, search, annotations(folder, locale), composer(folder, locale), locale)
 		);
 	console.log(`${search.length} emojis in ${list.length} groups.`);
 } finally {

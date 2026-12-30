@@ -1,3 +1,4 @@
+# 2
 grinsendes Gesicht
 grinsendes Gesicht mit großen Augen
 grinsendes Gesicht mit lachenden Augen
@@ -71,7 +72,7 @@ Gesicht mit Spiralen als Augen
 explodierender Kopf
 Gesicht mit Cowboyhut
 Partygesicht
-verkleidet
+
 lächelndes Gesicht mit Sonnenbrille
 Strebergesicht
 Gesicht mit Monokel
@@ -160,7 +161,7 @@ Kussabdruck
 Ärger
 Kampfwolke
 Zusammenstoß
-schwindlig
+
 Schweißtropfen
 Staubwolke
 Loch
@@ -905,7 +906,7 @@ Shinto-Schrein
 Kaaba
 Springbrunnen
 Zelt
-neblig
+
 Sternenhimmel
 Skyline
 Sonnenaufgang über Bergen
@@ -1528,10 +1529,10 @@ Mobiltelefon aus
 Frauensymbol
 Männersymbol
 Transgender-Symbol
-mal
+
 plus
 minus
-geteilt durch
+
 Gleichheitszeichen extrafett
 Unendlichkeit
 doppeltes Ausrufezeichen
