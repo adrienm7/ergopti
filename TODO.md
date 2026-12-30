@@ -146,6 +146,10 @@ it only shrinks.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
       key to letter and memory in a release build, with a picture behind the keys too.
 
+- [ ] **Try on a real foldable iPhone,** which no one has done: the keyboard open and closed, upright and on its side,
+      folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
+      build machine, and the tests take an iPad for its inner screen.
+
 Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
 
 ## Site and user documentation
@@ -396,6 +400,10 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)): after
       the maintainer's pass (`owned_runtime_wp9`), delete the shared mode and set the three macOS `follow_up` rows of
       `owned_runtimes.json` to done.
+- [ ] **The open screen of a foldable iPhone, from edge to edge:** build the iOS app with the iOS 27.1 SDK once the build
+      machine has it. With the SDK of iOS 26, [Apple](https://developer.apple.com/iphone-duo/prepare/) shows an app in
+      the middle of that screen. Then see whether its fold areas (`reservedRegions`) work in a keyboard, and run the UI
+      tests on that simulator.
 - [ ] **The other Windows tests that read source.**
 - [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
       pass the same locale gates.

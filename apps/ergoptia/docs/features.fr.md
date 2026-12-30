@@ -1294,7 +1294,7 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur un iPad.
+- iOS : Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai.
 
 Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 

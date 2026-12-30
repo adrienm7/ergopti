@@ -30,6 +30,7 @@ struct HomeView: View {
 				Text(model.problem ?? "")
 			}
 		}
+		.background(ScreenWatch { model.stand(on: $0) })
 	}
 
 	@ViewBuilder
@@ -92,11 +93,37 @@ struct HomeView: View {
 	}
 }
 
+/// Tells which screen the app is on, at first and each time its room changes: folding a phone ends no app.
+private struct ScreenWatch: UIViewRepresentable {
+	let onScreen: @MainActor (Screen) -> Void
+
+	final class Watcher: UIView {
+		var onScreen: (@MainActor (Screen) -> Void)?
+
+		override func layoutSubviews() {
+			super.layoutSubviews()
+			guard window != nil else { return }
+			let screen = screen
+			// SwiftUI may be laying its views out, and takes no change until it is done.
+			Task { @MainActor [onScreen] in onScreen?(screen) }
+		}
+	}
+
+	func makeUIView(context: Context) -> Watcher {
+		let view = Watcher()
+		view.isUserInteractionEnabled = false
+		return view
+	}
+
+	func updateUIView(_ view: Watcher, context: Context) { view.onScreen = onScreen }
+}
+
 /// The keyboard as the settings make it, drawn by the code of the real one.
 struct PreviewView: UIViewRepresentable {
 	let settings: Settings
 	/// The way to show the keyboard whose sizes the page changes.
 	let mode: Mode
+	let screen: Screen
 	@Environment(\.colorScheme) private var scheme
 
 	func makeCoordinator() -> Coordinator { Coordinator() }
@@ -122,8 +149,7 @@ struct PreviewView: UIViewRepresentable {
 				target: target)
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(mode.isWide)
-			let screen = UIScreen.main.bounds
-			let sizes = Sizes(settings, mode, screen: (screen.width, screen.height))
+			let sizes = Sizes(settings, mode, screen: screen)
 			model.setHand(isLeft: sizes.isLeft)
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))

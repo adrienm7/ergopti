@@ -1294,7 +1294,7 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On an iPad.
+- iOS: On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.
 
 Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 

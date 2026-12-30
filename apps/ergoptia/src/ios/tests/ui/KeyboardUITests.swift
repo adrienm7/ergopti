@@ -343,6 +343,25 @@ final class KeyboardUITests: XCTestCase {
 		XCUIDevice.shared.orientation = .portrait
 	}
 
+	/// The sizes of an open screen: an iPad stands for the inner screen of a foldable, and no other phone takes them.
+	func testGivesAnOpenScreenItsOwnSizes() {
+		func height(_ settings: String) -> CGFloat {
+			launch(settings)
+			_ = open("try")
+			XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+			return key("back").frame.height
+		}
+		let sizes = "\"height_openOpen\": 34, \"height_openWhole\": 34, \"height_openFold\": 34"
+		let usual = height(sizes)
+		let apart = height("\"openApart\": true, \(sizes)")
+		picture("open-apart")
+		if UIDevice.current.userInterfaceIdiom == .pad {
+			XCTAssertLessThan(apart, usual - 5)
+		} else {
+			XCTAssertEqual(apart, usual, accuracy: 0.5)
+		}
+	}
+
 	func testDrawsTheSettings() {
 		picture("home")
 		openSettings("look")

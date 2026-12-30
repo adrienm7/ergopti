@@ -1977,8 +1977,8 @@
 				"ios": {
 					"state": "done",
 					"note": {
-						"en": "On an iPad.",
-						"fr": "Sur un iPad."
+						"en": "On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.",
+						"fr": "Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai."
 					}
 				}
 			},
