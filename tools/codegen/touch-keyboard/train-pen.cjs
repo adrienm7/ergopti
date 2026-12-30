@@ -26,6 +26,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { seeded } = require('../../lib/seeded-random.cjs');
+const { shuffle } = require('./annealing.cjs');
 const { Net, featuresOf, packed } = require('./pen-net.cjs');
 
 const OUT = repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/pen.json');
@@ -144,10 +145,7 @@ function train(letters) {
 	const net = Net.random(LETTERS.length, DIGITS.length, HIDDEN, normal);
 	const adam = new Adam(net.weights);
 	for (let round = 0; round < ROUNDS; round++) {
-		for (let i = all.length - 1; i > 0; i--) {
-			const j = Math.floor(random() * (i + 1));
-			[all[i], all[j]] = [all[j], all[i]];
-		}
+		shuffle(all, random);
 		for (let i = 0; i < all.length; i += BATCH) {
 			const batch = all.slice(i, i + BATCH);
 			for (const one of batch) learn(net, adam.slopes, one, random, 1 / batch.length);
@@ -190,4 +188,6 @@ function main([file]) {
 	console.log(figures);
 }
 
-main(process.argv.slice(2));
+module.exports = { Adam, bend, judge, learn, main, read, train };
+
+if (require.main === module) main(process.argv.slice(2));

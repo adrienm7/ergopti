@@ -21,6 +21,7 @@
 'use strict';
 
 const { seeded } = require('../../lib/seeded-random.cjs');
+const { anneal, shuffle } = require('./annealing.cjs');
 const { REPAIR, outside } = require('./slide-errors.cjs');
 
 /** The sides around the circle; `compare` says why six. */
@@ -32,12 +33,11 @@ const RADIUS_MS = 60;
 /** A loop crosses the circle twice, and each crossing may be read as its neighbor. */
 const CROSSINGS = 2;
 const SPACE = ' ';
-const SEED = 1;
+/** Where the first search starts; each other one follows. */
+const SEED = 8;
 const RESTARTS = 8;
-const STEPS = 40000;
-/** The temperatures of the search, in ms for one character. */
-const HOT = 20;
-const COLD = 0.01;
+/** The temperatures are in ms for one character. */
+const SCHEDULE = { steps: 40000, hot: 20, cold: 0.01 };
 
 /** The turns to each side that `count` loops need, the shorter ones first. */
 const turnsFor = (count, sides) => Math.ceil((count / sides - 1) / 2);
@@ -109,23 +109,17 @@ function arrange(trigrams, characters, sides = SIDES) {
 	const both = (at, one, two) => costOf(at, one) + costOf(at, two, one);
 	let best = { cost: Infinity };
 	for (let start = 0; start < RESTARTS; start++) {
-		const random = seeded(SEED * RESTARTS + start);
+		const random = seeded(SEED + start);
 		const at = loops.map((_, i) => i);
-		for (let i = at.length - 1; i > 0; i--) {
-			const j = Math.floor(random() * (i + 1));
-			[at[i], at[j]] = [at[j], at[i]];
-		}
+		shuffle(at, random);
 		const swap = (one, two) => ([at[one], at[two]] = [at[two], at[one]]);
-		for (let step = 0; step < STEPS; step++) {
-			const heat = HOT * (COLD / HOT) ** (step / STEPS);
+		anneal(SCHEDULE, random, (takes) => {
 			const one = Math.floor(random() * characters.length);
 			const two = Math.floor(random() * loops.length);
-			if (one === two) continue;
 			const before = both(at, one, two);
 			swap(one, two);
-			const change = both(at, one, two) - before;
-			if (change > 0 && random() >= Math.exp(-change / heat)) swap(one, two);
-		}
+			if (!takes(both(at, one, two) - before)) swap(one, two);
+		});
 		const cost =
 			once.reduce((sum, share, i) => sum + share * alone[at[i]], 0) +
 			pairs.reduce((sum, [a, b, share]) => sum + share * bends[at[a]][at[b]], 0);
