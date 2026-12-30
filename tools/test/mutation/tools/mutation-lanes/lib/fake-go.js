@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import hostBash from '../../../../../lib/host/git-bash.cjs';
 import { write } from './repository.js';
 
 /** Why no stand-in can run here, or false. */
@@ -56,7 +57,7 @@ if (args[0] === '-test.list') {
 	process.exit();
 }
 const { ERGOPTI_MUTATION_ACTIVE: active, ERGOPTI_MUTATION_REACHED: reached } = process.env;
-const limit = spawnSync('bash', ['-c', 'ulimit -v'], { encoding: 'utf8' }).stdout.trim();
+const limit = spawnSync(${JSON.stringify(hostBash.bashExecutable())}, ['-c', 'ulimit -v'], { encoding: 'utf8' }).stdout.trim();
 const scratch = { folder: os.tmpdir(), held: fs.readdirSync(os.tmpdir()) };
 fs.appendFileSync(path.join(own, 'ran'), JSON.stringify({ binary: path.basename(process.argv[1]), args, cwd: process.cwd(), active, scratch, limit }) + '\\n');
 // A test that gives its scratch file a fixed name, and leaves it.
