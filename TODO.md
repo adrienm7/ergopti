@@ -117,6 +117,11 @@ its own switch and strength. Ideas and sources: [phone keyboards](apps/ergoptia/
 ideas only, never code or data. What only a phone in the hand can tell is in
 [TODO-local.md](TODO-local.md#5-the-phone-any-system-if-the-maintainer-plugs-it-in).
 
+- [ ] **First publication of the language files**
+      ([how they work](packages/features/touch-keyboard/docs/language-files.md)), then on a real Android and a real iOS
+      device: the light app downloads its words, the offline one installs over it and back, and settings and learned
+      words stay.
+
 ### Android
 
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
@@ -186,7 +191,8 @@ learned words and picture copies are done.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
-      key to letter and memory in a release build, with a picture behind the keys too.
+      key to letter and memory in a release build, with a picture behind the keys too. It is the first time
+      Xcode builds the download of the language files (`apps/ergoptia/src/ios/src/app`).
 
 Dates, CapsWord and typography while typing on iOS wait for the decision « Rules iOS lacks » below.
 
