@@ -146,4 +146,15 @@ final class ManagedNetworkAppleAnswersTests: XCTestCase {
 		XCTAssertTrue(ManagedCertificateAuthorities.evaluate(try trust(judged), adding: [added]))
 		XCTAssertFalse(ManagedCertificateAuthorities.evaluate(try trust(judged), adding: []), "with nothing to add it is not asked")
 	}
+
+	// ===================================================
+	// ===== 1.4) Numbers, as Foundation writes them =====
+	// ===================================================
+
+	/// A number written with a fraction is no count, even when the fraction is nothing.
+	func testANumberWithAFractionIsNoCount() {
+		XCTAssertEqual(ManagedBootstrapRequest.integer(NSNumber(value: Int64(1))), 1)
+		XCTAssertNil(ManagedBootstrapRequest.integer(NSNumber(value: 1.0 as Double)))
+		XCTAssertNil(ManagedBootstrapRequest.integer(NSNumber(value: 1.0 as Float)))
+	}
 }
