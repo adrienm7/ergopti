@@ -26,6 +26,7 @@ OneShotShift() {
 		; Capture ownership ends before activation/output; the gesture epoch must
 		; remain current through those later effects as well.
 		GestureOwner := TapHoldNewOwner()
+		Cancels := OneShotShiftFix(true)
 		; Skip entirely when the script is suspended — an in-flight InputHook would
 		; intercept keystrokes that belong to other applications while AHK is paused
 		if A_IsSuspended
@@ -60,8 +61,9 @@ OneShotShift() {
 						PreviousCritical := Critical("On")
 						try {
 								Admitted := SIHO_IsOwned(OwnerToken, ihvText) && TapHoldOwnerCurrent(GestureOwner) && !A_IsSuspended
+								; A chord may have canceled it before this line
 								if Admitted
-										OneShotShiftEnabled := True
+										OneShotShiftEnabled := OneShotShiftFix(true) == Cancels
 						} finally Critical(PreviousCritical)
 						if !Admitted
 								return
@@ -155,12 +157,20 @@ OneShotShiftRestart() {
 		} finally Critical(PreviousCritical)
 }
 
-OneShotShiftFix() {
+; Cancels the one-shot Shift, or tells how often one was canceled: the capture starts
+; before its latch is set, and a cancellation in between would be lost.
+; @param {Boolean} OnlyCount Whether to cancel nothing.
+; @returns {Integer} The cancellations so far.
+OneShotShiftFix(OnlyCount := false) {
+		static Cancels := 0
+		if OnlyCount
+				return Cancels
 		; This function and global variable solves a problem when we use the OneShotShift key as a modifier.
 		; In that case, we first press this key, thus firing the OneShotShift() function that will uppercase the next character in the next 2 seconds.
 		; The only way to disable it after it has fired is to modify this global variable by setting global OneShotShiftEnabled := False.
 		; That way, calling this function OneShotShiftFix() won't uppercase the next character in our shortcuts involving the OneShotShift key.
 		global OneShotShiftEnabled := False
+		return ++Cancels
 }
 
 ; Flips genuine CapsLock intent and delegates the toggle/LED to its single
