@@ -36,7 +36,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { BASELINES, globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
+const {
+	BASELINES,
+	globToRegExp,
+	readText,
+	renameCountedFiles
+} = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { followDigests } = require('../lib/digest-follow.cjs');
 const { outsideHistory, rewriteJoined } = require('../lib/modules/moved-text.cjs');
@@ -413,12 +418,7 @@ function main() {
 		const abs = path.join(ROOT, rel);
 		if (!fs.existsSync(abs)) continue;
 		const body = JSON.parse(fs.readFileSync(abs, 'utf8'));
-		const files = {};
-		for (const key of Object.keys(body.files).sort((a, b) =>
-			mapPath(a, mapping) < mapPath(b, mapping) ? -1 : 1
-		))
-			files[mapPath(key, mapping)] = body.files[key];
-		body.files = files;
+		if (!renameCountedFiles(body, (file) => mapPath(file, mapping))) continue;
 		fs.writeFileSync(abs, `${JSON.stringify(body, null, '\t')}\n`);
 		rewrites.push({ file: rel });
 	}
