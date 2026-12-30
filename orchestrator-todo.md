@@ -90,7 +90,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **Question withdrawn (04:18):** `batch-5` moved everything the three new gates counted (123, 83 and 14 entries to 0) into the shared catalog (`tuning.json`, `texts.json`); no baseline raised, all three shrink. Left for me: read the commit that repairs the gate's reader (four faults), and the first compile of the UIKit files on a Mac.
 - [x] iOS file 0.1.0 (1.58) on ios-sideload 5017e2e21b sent to the maintainer at 03:32 (repairs the settings search).
 - [ ] **restructure-land**, Linux run 52654864911: two more reds repaired in ~/work/rl2 (stamp under the package name `_shared`; manual Ollama run counted the install window), to push after 7392606912.
-- [ ] **dev push of 3de1a39d71 (restructuring), second try, in its hook since about 04:47** (`dev` alone; the first was refused for one needless exemption, js only). `restructure-land` stays at 68074c5069. When it is on dev: tell windows-repairs, layouts-parity, feature-packages, no-repo-paths, unstable-tests, computers-joined, coverage-lua, coverage-windows, batch-5, the mutation orchestrator.
+- [x] **The restructuring is on `dev` since 05:36: 3de1a39d71**, run 52680298735; every session told. Next push: `mutation/integration-13` (hook of the mutation orchestrator running) + 83cf06cd31 (minimatch, advisory).
 - [ ] **coverage-windows** first push 3baedfaf30 (from dev 1eb866e5d9; 98.06 % before, new figure expected about 05:15; the emulation.ahk deletions read by me). **coverage-lua**: 99.27 %, push coming.
 - [x] **windows-behavior-tests** final c39f76eecf, archived, given to `batch-5` at 04:02.
 - [ ] **Swift on a Mac:** the launcher compiles with Apple's SDK (run 52660849913); its tests do not yet (Darwin.bind ×2, one long expression): repair by the swift-fin session, then start the macOS lane again.
@@ -106,7 +106,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **computers-joined**: second push running (9b748293d1, about 06:00); then the shared-first ratchet (142 counts): moved to shared data by owner, no baseline raised.
 - [ ] **unstable-tests-causes** 0f84181860 pushed (AutoHotkey crash before the first statement understood, cure with windows-repairs); goes on with the Windows stress reds.
 - [ ] **android-speed-systems** c370550281 (the comparison « 8 of 8 » on its side was measured upright: figures of 34, 35, 36 to take again): keyboard left over the Home screen on Android 16 on its side, real fault, repaired; **its emulator start waits for the maintainer's approval in that session**.
-- [ ] **ios-typing** 31c1bebfa2, run 52673590437.
+- [x] **ios-typing** 31c1bebfa2: simulator run 52673590437 all green, iPhone and iPad; archived; inside ios-sideload c16b16f147.
 - [ ] **windows-repairs**: black-box test of the start fault red 9 of 16 today, green with the cure; verify-change running.
 - [x] **computers-clipboard** follow-up e94fcbd965 (uninstall proven on three systems, pictures given up before the key, Linux row), given to computers-joined; the session stays for its part of the ratchet. TODO.md: drop « uninstall removes the Keychain key », add « Linux: keep the clipboard history's space-used line current without rebuilding the tray menu at each copy ».
 - [ ] **coverage-lua** dc9cd08f68 pushed (99.27 % lines, 99.23 % functions; ledger by file; CI job on complete runs). Table by lot to come as a message; `macos/init.lua` (1,407 lines) asked to the mutation orchestrator.
