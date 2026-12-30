@@ -137,15 +137,12 @@ function deriveAll({
 	let finals = null;
 	const located = (f) => {
 		if (fs.existsSync(at(f))) return f;
-		if (!finals)
-			finals = new Map(
-				fs
-					.readFileSync(path.join(root, MOVE_MAP), 'utf8')
-					.split('\n')
-					.slice(1)
-					.filter(Boolean)
-					.map((line) => line.split('\t').map((f) => repoPaths.currentPath(f)))
-			);
+		finals ??= new Map(
+			fs
+				.readFileSync(path.join(root, MOVE_MAP), 'utf8')
+				.split('\n')
+				.map((line) => line.split('\t').map((f) => repoPaths.currentPath(f)))
+		);
 		const moved = finals.get(f);
 		if (moved && fs.existsSync(at(moved))) return moved;
 		throw new Error(`repin: derived pin names a missing file ${f}`);
@@ -193,7 +190,8 @@ function repin({
 	const read = (f) => {
 		if (!contents.has(f)) {
 			const abs = path.join(root, f);
-			const bytes = fs.existsSync(abs) && fs.lstatSync(abs).isFile() ? fs.readFileSync(abs) : null;
+			const file = fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile();
+			const bytes = file ? fs.readFileSync(abs) : null;
 			contents.set(
 				f,
 				bytes && !bytes.subarray(0, 8192).includes(0) ? bytes.toString('utf8') : null
@@ -227,10 +225,7 @@ function repin({
 			}
 			const abs = path.join(root, now);
 			const from = before.get(old);
-			const cached = contents.get(now);
-			const to = sha256(
-				typeof cached === 'string' ? Buffer.from(cached, 'utf8') : fs.readFileSync(abs)
-			);
+			const to = sha256(fs.readFileSync(abs));
 			if (from !== to) {
 				if (next.has(from) && next.get(from) !== to) ambiguous.add(from);
 				else {
@@ -253,8 +248,7 @@ function repin({
 		let changed = false;
 		for (const f of files) {
 			const text = read(f);
-			if (text === null || !PIN.test(text)) continue;
-			PIN.lastIndex = 0;
+			if (text === null) continue;
 			const pins = [];
 			const updated = text.replace(PIN, (h) => {
 				if (ambiguous.has(h))
@@ -288,7 +282,7 @@ function repin({
 			const from = derivedBefore[holder];
 			if (!from) throw new Error(`repin: no pre-step value of the derived pin ${holder}`);
 			const text = read(f);
-			if (from === to || text.includes(to)) continue;
+			if (text.includes(to)) continue;
 			if (!text.includes(from)) throw new Error(`repin: ${f} lost its pin ${from}`);
 			const updated = text.split(from).join(to);
 			contents.set(f, updated);
@@ -298,9 +292,8 @@ function repin({
 			edits.set(f, entry);
 			changed = true;
 		}
-		if (!changed) return [...edits.values()];
 		// Without writing, the next round would read the old bytes again.
-		if (!write) return [...edits.values()];
+		if (!changed || !write) return [...edits.values()];
 	}
 	throw new Error(`repin: the pins do not settle after ${MAX_ROUNDS} rounds`);
 }
