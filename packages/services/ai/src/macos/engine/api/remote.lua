@@ -827,9 +827,7 @@ local function settle_token_resolutions(reason, notify_waiters)
 			end
 		end
 		if record.done == true then
-			if _token_inflight[cache_key] == record then
-				_token_inflight[cache_key] = nil
-			end
+			if _token_inflight[cache_key] == record then _token_inflight[cache_key] = nil end
 		else
 			local cancel_ok, cancel_result = xpcall(function()
 				if type(record.operation) ~= "table"
