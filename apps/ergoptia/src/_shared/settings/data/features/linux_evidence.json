@@ -1336,9 +1336,9 @@
 			"proof_tier": "unit",
 			"intentional": true,
 			"evidence": [
-				"apps/ergoptia/src/linux/shortcuts/engine/keyboard_shortcuts.lua",
-				"packages/features/shortcuts/tests/linux/unit/keyboard/test_emoji_combination.lua",
-				"packages/features/shortcuts/tests/linux/unit/keyboard/test_which_slots_exist.lua"
+				"{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_emoji_combination.lua",
+				"{shortcuts}/tests/linux/unit/keyboard/test_which_slots_exist.lua"
 			]
 		},
 		"shortcuts.keyboard.meta_star": {
