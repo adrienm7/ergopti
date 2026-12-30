@@ -25,7 +25,7 @@ final class LanguageRows {
 					Predictor.usual(a, code),
 					new Act() {
 						void run() {
-							Languages.sync(a);
+							LanguageFiles.sync(a);
 							tell();
 						}
 					}
@@ -43,11 +43,63 @@ final class LanguageRows {
 			ui.lines = lines;
 		}
 		tell();
-		Languages.changed = new Runnable() {
+		LanguageFiles.follow(
+			new Runnable() {
+				public void run() {
+					tell();
+				}
+			}
+		);
+	}
+
+	/** The button that looks for newer words now, with what came of it and the day of the words. */
+	static void fresh(final Activity a, final Ui ui) {
+		ui.button(
+			Shared.FreshWords.CHECK_NAME,
+			false,
+			new Act() {
+				void run() {
+					LanguageFiles.look(a);
+				}
+			}
+		);
+		final TextView said = ui.note("");
+		said.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+		Runnable tell = new Runnable() {
 			public void run() {
-				tell();
+				String dated = LanguageFiles.dated(a),
+					now = LanguageFiles.looked(a) + (dated.isEmpty() ? "" : "\n" + dated);
+				// A screen reader says again what is written again.
+				if (!now.contentEquals(said.getText())) said.setText(now);
 			}
 		};
+		tell.run();
+		LanguageFiles.follow(tell);
+	}
+
+	/** The languages chosen whose words are still to come, a line for each: how far they are, or what they wait for. */
+	static String coming(Activity a) {
+		StringBuilder b = new StringBuilder();
+		String last = "";
+		for (String[] l : Languages.ALL) {
+			String s = Languages.status(a, l[0]);
+			if (s.isEmpty()) continue;
+			// Languages that wait for one thing are named together.
+			if (!s.equals(last)) b.append(b.length() == 0 ? "" : "\n")
+				.append(l[1])
+				.append(" : ")
+				.append(s);
+			else b.insert(b.lastIndexOf(" : " + s), ", " + l[1]);
+			last = s;
+		}
+		return b.toString();
+	}
+
+	/** The names of the languages chosen. */
+	static String chosen(Activity a) {
+		StringBuilder b = new StringBuilder();
+		for (String l : LanguageFiles.languages(a)) b.append(b.length() == 0 ? "" : ", ").append(Languages.named(l));
+		return b.length() == 0 ? Shared.FreshWords.SETUP_NONE : b.toString();
 	}
 
 	private void tell() {

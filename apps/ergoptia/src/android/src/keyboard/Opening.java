@@ -19,8 +19,7 @@ final class Opening {
 		WORDS = 7,
 		WINDOW = 8,
 		SETTINGS = 9,
-		CLIPS = 10,
-		LANGUAGES = 11;
+		CLIPS = 10;
 	static final String[] NAMES = {
 		"created",
 		"view",
@@ -33,7 +32,6 @@ final class Opening {
 		"window",
 		"settings",
 		"clips",
-		"languages",
 	};
 
 	private static final long[] BEGAN = new long[NAMES.length],

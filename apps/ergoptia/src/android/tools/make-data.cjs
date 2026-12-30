@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
+const Catalog = require(repoPaths.abs('tools.lib', 'language-file-catalog.cjs'));
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -113,6 +114,7 @@ const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_
 /** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
 const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+const HOTSTRINGS = repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue', 'index.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
@@ -179,8 +181,38 @@ function settingsTable(pages) {
 	};
 }
 
-/** The class the application compiles: every shared file, and the table of its settings. */
-function sharedClass() {
+/**
+ * What the keyboard knows of the files of the languages: the rules both phones share, where the files are, and the key
+ * that signs their list, which is that of the updates of the computers.
+ * @param {string} [key] Another key, for a build that nobody installs.
+ */
+function languageFiles(key) {
+	const { kinds, usual_layouts: _usual, ...policy } = Catalog.loadPolicy();
+	const signing = readJson(
+		repoPaths.abs('updater.package', 'catalog', 'common', 'asset_signing.json')
+	);
+	return {
+		...policy,
+		kinds: Object.entries(kinds).map(([id, { parts: _parts, ...kind }]) => ({ id, ...kind })),
+		address: Catalog.addressOf(policy),
+		releases: repoPaths.manifest.release_download,
+		signature_bytes: signing.signature_bytes,
+		key: key ?? signing.public_key_spki_base64
+	};
+}
+
+/** The language of each family of hotstrings that comes with one; the others are in the application. */
+function hotstringLanguages() {
+	const { families } = readJson(HOTSTRINGS);
+	const own = families.filter(({ language }) => language);
+	return { family: own.map(({ id }) => id), language: own.map(({ language }) => language) };
+}
+
+/**
+ * The class the application compiles: every shared file, and the table of its settings.
+ * @param {string} [key] The key of the files of the languages, when it is not the published one.
+ */
+function sharedClass(key) {
 	const files = [
 		'shapes',
 		'arrangements',
@@ -197,13 +229,16 @@ function sharedClass() {
 		'emoji',
 		'mail',
 		'gestures',
-		'dictation'
+		'dictation',
+		'fresh_words'
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
+		LanguageFiles: languageFiles(key),
+		HotstringLanguages: hotstringLanguages(),
 		Settings: settingsTable(settingsPages()),
 		Workflows: workflowModel(),
 		WrapSymbols: wrapSymbols()
 	});
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass });
+module.exports = Object.freeze({ hotstringLanguages, settingsPages, sharedClass });

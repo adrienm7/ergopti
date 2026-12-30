@@ -19,6 +19,17 @@ Any HTTPS request can also make the system contact your proxy's configuration
 address (PAC or WPAD), if you use one. On Windows, it can also contact the
 certificate authority of the site, to check that its certificate was not revoked.
 
+## The phone keyboard
+
+**Files of the languages** (Android). The keyboard downloads from `github.com` the
+words and the hotstrings of the languages you choose, the names of the emojis and
+the rarer layouts. About once a week, while nobody types, it reads the signed list
+of these files at `raw.githubusercontent.com`, to download those that changed. A
+switch of the settings stops this look, and a button makes it at once. No
+identifier, no list of languages and nothing you type is sent; GitHub sees the IP
+address and the file asked for, so the language. The offline version carries these
+files, and only looks for newer ones.
+
 ## When you use a feature
 
 | Host                                 | When                                                                                                      | Systems                                  |

@@ -178,7 +178,7 @@ public class CountryTest extends Bench {
 	public void aWordOfTwoLanguagesKeepsItsOwn() throws Exception {
 		open();
 		put(Region.ENGLISH, "gb");
-		words(k, "es");
+		release();
 		put(Predictor.LANGUAGE + "es", true);
 		becomes("es", () -> p.language("creo que no hay "));
 		Assert.assertFalse(p.suggest("creo que no hay colo", 12).contains("colour"));

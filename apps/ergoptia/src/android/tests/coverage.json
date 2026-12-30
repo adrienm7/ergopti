@@ -8,15 +8,19 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 97.7,
+	"lines": 97.8,
 	"branches": 92.6,
 	"classes": {
 		"Act": {
 			"lines": 100,
 			"branches": 100
 		},
+		"ActionPick": {
+			"lines": 96.9,
+			"branches": 76.1
+		},
 		"Actions": {
-			"lines": 96,
+			"lines": 100,
 			"branches": 96.4
 		},
 		"Aims": {
@@ -73,7 +77,15 @@
 		},
 		"Braille": {
 			"lines": 100,
-			"branches": 86.8
+			"branches": 93.8
+		},
+		"BrailleCode": {
+			"lines": 97.3,
+			"branches": 100
+		},
+		"BrailleWords": {
+			"lines": 94.7,
+			"branches": 82.1
 		},
 		"Capitals": {
 			"lines": 100,
@@ -104,8 +116,8 @@
 			"branches": 83.3
 		},
 		"Clavier": {
-			"lines": 99.3,
-			"branches": 92.9
+			"lines": 99.4,
+			"branches": 93.1
 		},
 		"ClipApps": {
 			"lines": 85.1,
@@ -148,8 +160,8 @@
 			"branches": 81
 		},
 		"ClipPage": {
-			"lines": 97.5,
-			"branches": 86.2
+			"lines": 97.7,
+			"branches": 88
 		},
 		"ClipParts": {
 			"lines": 100,
@@ -178,6 +190,10 @@
 		"ClipTips": {
 			"lines": 100,
 			"branches": 86.8
+		},
+		"Conjugations": {
+			"lines": 100,
+			"branches": 91.9
 		},
 		"Context": {
 			"lines": 100,
@@ -212,8 +228,8 @@
 			"branches": 100
 		},
 		"Downloads": {
-			"lines": 97.2,
-			"branches": 95
+			"lines": 98.5,
+			"branches": 96.2
 		},
 		"Drawn": {
 			"lines": 100,
@@ -224,7 +240,7 @@
 			"branches": 100
 		},
 		"Emoji": {
-			"lines": 97,
+			"lines": 97.7,
 			"branches": 97
 		},
 		"EmojiNames": {
@@ -240,7 +256,7 @@
 			"branches": 82.8
 		},
 		"EmojiStyle": {
-			"lines": 94.8,
+			"lines": 95.6,
 			"branches": 86.6
 		},
 		"EmojiStyles": {
@@ -283,13 +299,21 @@
 			"lines": 100,
 			"branches": 94
 		},
+		"FileCatalog": {
+			"lines": 94.9,
+			"branches": 95.2
+		},
+		"FileKeeper": {
+			"lines": 100,
+			"branches": 96.6
+		},
 		"Finder": {
 			"lines": 100,
 			"branches": 93.6
 		},
 		"Fit": {
 			"lines": 100,
-			"branches": 83.3
+			"branches": 84.2
 		},
 		"Floating": {
 			"lines": 100,
@@ -372,11 +396,11 @@
 			"branches": 88.9
 		},
 		"KeyboardView": {
-			"lines": 97.8,
+			"lines": 98,
 			"branches": 91.6
 		},
 		"Keylayout": {
-			"lines": 97.4,
+			"lines": 100,
 			"branches": 96.2
 		},
 		"KeyNeighbours": {
@@ -385,23 +409,31 @@
 		},
 		"KeySearch": {
 			"lines": 100,
-			"branches": 94.9
+			"branches": 96.1
 		},
 		"KeyShape": {
 			"lines": 100,
 			"branches": 100
 		},
 		"Known": {
-			"lines": 99.4,
+			"lines": 99.5,
 			"branches": 97
+		},
+		"LanguageFile": {
+			"lines": 100,
+			"branches": 90
+		},
+		"LanguageFiles": {
+			"lines": 94.8,
+			"branches": 89.5
 		},
 		"LanguageRows": {
 			"lines": 100,
 			"branches": 100
 		},
 		"Languages": {
-			"lines": 97.6,
-			"branches": 88.3
+			"lines": 100,
+			"branches": 95.5
 		},
 		"Layers": {
 			"lines": 90,
@@ -455,6 +487,10 @@
 			"lines": 75.7,
 			"branches": 100
 		},
+		"MacLayout": {
+			"lines": 100,
+			"branches": 95.5
+		},
 		"Mails": {
 			"lines": 100,
 			"branches": 90.4
@@ -476,7 +512,7 @@
 			"branches": 100
 		},
 		"Modifiers": {
-			"lines": 95.3,
+			"lines": 95.5,
 			"branches": 91.8
 		},
 		"Morse": {
@@ -495,6 +531,10 @@
 			"lines": 100,
 			"branches": 95.2
 		},
+		"Needs": {
+			"lines": 94.6,
+			"branches": 100
+		},
 		"Offline": {
 			"lines": 100,
 			"branches": 91.7
@@ -512,7 +552,7 @@
 			"branches": 95
 		},
 		"Packs": {
-			"lines": 92.6,
+			"lines": 100,
 			"branches": 100
 		},
 		"Pad": {
@@ -537,7 +577,7 @@
 		},
 		"Partage": {
 			"lines": 100,
-			"branches": 86.4
+			"branches": 87.5
 		},
 		"Pen": {
 			"lines": 98.3,
@@ -548,12 +588,12 @@
 			"branches": 86.7
 		},
 		"Physical": {
-			"lines": 98.6,
-			"branches": 93.1
+			"lines": 98.8,
+			"branches": 93.7
 		},
 		"PhysicalPage": {
-			"lines": 97.7,
-			"branches": 90.9
+			"lines": 97.8,
+			"branches": 91.7
 		},
 		"Places": {
 			"lines": 100,
@@ -564,8 +604,8 @@
 			"branches": 87.1
 		},
 		"Predictor": {
-			"lines": 98.7,
-			"branches": 96.1
+			"lines": 98.8,
+			"branches": 96.7
 		},
 		"PreparedReader": {
 			"lines": 100,
@@ -585,7 +625,7 @@
 		},
 		"Reglages": {
 			"lines": 97.3,
-			"branches": 92.9
+			"branches": 93.1
 		},
 		"Roles": {
 			"lines": 100,
@@ -597,14 +637,14 @@
 		},
 		"Rules": {
 			"lines": 100,
-			"branches": 88.9
+			"branches": 92.3
 		},
 		"Scan": {
 			"lines": 100,
 			"branches": 96.7
 		},
 		"Scores": {
-			"lines": 93.5,
+			"lines": 94.1,
 			"branches": 100
 		},
 		"Sealed": {
@@ -617,7 +657,7 @@
 		},
 		"Selected": {
 			"lines": 100,
-			"branches": 82.5
+			"branches": 91.9
 		},
 		"Shared": {
 			"lines": 100,
@@ -626,6 +666,10 @@
 		"SharedPages": {
 			"lines": 94.7,
 			"branches": 100
+		},
+		"Shortcuts": {
+			"lines": 99,
+			"branches": 90.3
 		},
 		"Sorted": {
 			"lines": 98.3,
@@ -652,7 +696,7 @@
 			"branches": 95.1
 		},
 		"Stage": {
-			"lines": 98.6,
+			"lines": 98.7,
 			"branches": 93.1
 		},
 		"Stand": {
@@ -668,8 +712,8 @@
 			"branches": 88.6
 		},
 		"Store": {
-			"lines": 89.4,
-			"branches": 94.2
+			"lines": 91.1,
+			"branches": 94.4
 		},
 		"Stray": {
 			"lines": 100,
@@ -752,8 +796,8 @@
 			"branches": 83.3
 		},
 		"UserWords": {
-			"lines": 77.6,
-			"branches": 69.5
+			"lines": 80.8,
+			"branches": 72.9
 		},
 		"Vault": {
 			"lines": 74.2,
@@ -777,15 +821,23 @@
 		},
 		"WordEngine": {
 			"lines": 99.9,
-			"branches": 97.6
+			"branches": 97.7
 		},
 		"Words": {
 			"lines": 100,
-			"branches": 97.8
+			"branches": 98
 		},
 		"WordsPage": {
 			"lines": 98.7,
 			"branches": 93.9
+		},
+		"WorkflowRun": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Workflows": {
+			"lines": 94.9,
+			"branches": 90.5
 		},
 		"Worn": {
 			"lines": 78.8,
@@ -793,7 +845,7 @@
 		},
 		"Wrap": {
 			"lines": 100,
-			"branches": 93.8
+			"branches": 95.8
 		}
 	}
 }

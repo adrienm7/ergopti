@@ -191,16 +191,17 @@
 		"doors": ["Web", "Downloads"],
 		"sites": {
 			"github.com": "GitHub",
+			"githubusercontent.com": "GitHub",
 			"klipy.com": "Klipy",
 			"giphy.com": "GIPHY",
 			"imgflip.com": "Imgflip"
 		},
 		"uses": [
 			{
-				"class": "Languages",
-				"sites": ["github.com"],
-				"en": "It downloads the words of the languages you choose, from {sites}",
-				"fr": "Il télécharge les mots des langues choisies, depuis {sites}"
+				"class": "LanguageFiles",
+				"sites": ["github.com", "githubusercontent.com"],
+				"en": "It downloads the files of the languages you choose, and looks about once a week for newer ones, from {sites}",
+				"fr": "Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis {sites}"
 			},
 			{
 				"class": "EmojiStyle",

@@ -21,7 +21,7 @@ const flipped = (bytes) => {
 	return copy;
 };
 const LOOK = { begin: 'catalog', answer: 'catalog' };
-/** Steps: « begin » what comes, then « end » it with bytes or say why it « fails », « choose » languages, « restart »; then what the phone holds and misses. */
+/** Steps: « begin » what comes, on a « network » for a download, then « end » it with bytes or say why it « fails », « choose » languages, « restart »; then what the phone holds and misses. */
 const end = (came, answer, held, missing) => ({
 	...(Buffer.isBuffer(came) ? { end: base64(came) } : { fails: came }),
 	answer,
@@ -32,8 +32,17 @@ const looked = (text, answer, held, missing) => [
 	LOOK,
 	end(Buffer.from(text), answer, held, missing)
 ];
-const brought = (one, came, answer, held, missing) => [
-	{ begin: 'file', answer: name(one) },
+/** A network that costs nothing, one paid by what goes through it, and one the phone spares. */
+const FREE = { asked: false, saving: false, metered: false };
+const PAID = { ...FREE, metered: true };
+const SPARED = { ...PAID, saving: true };
+const next = (one, network = FREE) => ({
+	begin: 'file',
+	network,
+	answer: typeof one === 'string' ? one : name(one)
+});
+const brought = (one, came, answer, held, missing, network) => [
+	next(one, network),
 	end(came, answer, held, missing)
 ];
 /** The next file, copied from the application itself. */
@@ -64,7 +73,7 @@ const bad = (id, came, answer) => ({
 	]
 });
 const stories = [
-	{ id: 'first_start', languages: ['fr'], steps: [...start, { begin: 'file', answer: 'nothing' }] },
+	{ id: 'first_start', languages: ['fr'], steps: [...start, next('nothing')] },
 	bad('cut_file', F.frNew.packed.subarray(0, -1), 'cut'),
 	bad('nothing_came', Buffer.alloc(0), 'cut'),
 	bad('altered_file', flipped(F.frNew.packed), 'altered'),
@@ -92,10 +101,10 @@ const stories = [
 		steps: [
 			LOOK,
 			{ begin: 'catalog', answer: 'busy' },
-			{ begin: 'file', answer: 'busy' },
+			next('busy'),
 			end(Buffer.from(SIGNED.first), 'newer', [], [F.frOld]),
-			{ begin: 'file', answer: name(F.frOld) },
-			{ begin: 'file', answer: 'busy' },
+			next(F.frOld),
+			next('busy'),
 			{ begin: 'catalog', answer: 'busy' },
 			end(F.frOld.packed, 'whole', [F.frOld], [])
 		]
@@ -105,7 +114,7 @@ const stories = [
 		languages: ['fr', 'en'],
 		steps: [
 			...looked(SIGNED.first, 'newer', [], [F.frOld, F.en]),
-			{ begin: 'file', answer: name(F.frOld) },
+			next(F.frOld),
 			{ choose: ['en'], answer: 'chosen', held: [], missing: [name(F.en)] },
 			end(F.frOld.packed, 'unwanted', [], [F.en]),
 			...brought(F.en, F.en.packed, 'whole', [F.en], []),
@@ -117,7 +126,7 @@ const stories = [
 		languages: ['fr'],
 		steps: [
 			...looked(SIGNED.first, 'newer', [], [F.frOld]),
-			{ begin: 'file', answer: name(F.frOld) },
+			next(F.frOld),
 			{ choose: ['en', 'fr'], answer: 'chosen', held: [], missing: [name(F.en), name(F.frOld)] },
 			end(F.frOld.packed, 'whole', [F.frOld], [F.en])
 		]
@@ -129,7 +138,7 @@ const stories = [
 			installed(SIGNED.first, [F.frOld, F.en], 'newer', [], []),
 			...copied(F.frOld, F.frOld.packed, 'whole', [F.frOld], []),
 			{ begin: 'carried', answer: 'nothing' },
-			{ begin: 'file', answer: 'nothing' },
+			next('nothing'),
 			{ choose: ['fr', 'en'], answer: 'chosen', held: [name(F.frOld)], missing: [] },
 			...copied(F.en, F.en.packed, 'whole', [F.frOld, F.en], [])
 		]
@@ -181,7 +190,7 @@ const stories = [
 			installed(SIGNED.first, [F.frOld, F.en], 'newer', [], []),
 			...copied(F.frOld, F.frOld.packed, 'whole', [F.frOld], []),
 			installed(null, [], 'light', [F.frOld], []),
-			{ begin: 'file', answer: 'nothing' },
+			next('nothing'),
 			{ choose: ['en'], answer: 'chosen', held: [], missing: [name(F.en)] }
 		]
 	},
@@ -201,11 +210,36 @@ const stories = [
 		steps: [...start, installed(`${SIGNED.second} `, [F.frNew], 'unsigned', [F.frOld], [])]
 	},
 	{
+		id: 'a_file_that_never_comes_holds_back_no_other',
+		languages: ['fr', 'en'],
+		steps: [
+			...looked(SIGNED.first, 'newer', [], [F.frOld, F.en]),
+			...brought(F.frOld, 'refused', 'refused', [], [F.frOld, F.en]),
+			...brought(F.en, 'dropped', 'dropped', [], [F.frOld, F.en]),
+			...brought(F.frOld, 'refused', 'refused', [], [F.frOld, F.en]),
+			...brought(F.en, F.en.packed, 'whole', [F.en], [F.frOld]),
+			...brought(F.frOld, F.frOld.packed, 'whole', [F.en, F.frOld], [])
+		]
+	},
+	{
+		id: 'newer_words_wait_for_a_free_network_and_first_ones_do_not',
+		languages: ['fr', 'en'],
+		steps: [
+			installed(SIGNED.first, [F.frOld], 'newer', [], [F.en]),
+			...copied(F.frOld, F.frOld.packed, 'whole', [F.frOld], [F.en]),
+			...looked(SIGNED.second, 'newer', [F.frOld], [F.frNew, F.en]),
+			next('nothing', SPARED),
+			...brought(F.en, F.en.packed, 'whole', [F.frOld, F.en], [F.frNew], PAID),
+			next('nothing', PAID),
+			...brought(F.frNew, F.frNew.packed, 'whole', [F.en, F.frNew], [], { ...SPARED, asked: true })
+		]
+	},
+	{
 		id: 'stopped_while_it_comes',
 		languages: ['fr'],
 		steps: [
 			...update,
-			{ begin: 'file', answer: name(F.frNew) },
+			next(F.frNew),
 			{ restart: true, answer: 'restarted', held: [name(F.frOld)], missing: [name(F.frNew)] },
 			...brought(F.frNew, F.frNew.packed, 'whole', [F.frNew], [])
 		]

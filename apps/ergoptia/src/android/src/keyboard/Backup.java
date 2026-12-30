@@ -117,6 +117,8 @@ final class Backup {
 			String now = o.getJSONObject("texts").optString("layout", Store.LAYOUT);
 			boolean known = layouts.has(now);
 			if (!known) for (Store.Item t : Store.items(c)) known |= t.id.equals(now);
+			// The other layouts may still be on their way: the one chosen then comes with them.
+			known |= Packs.others(c) == null;
 			if (!known) throw new JSONException("disposition absente : " + now);
 			if (learned != null) Learned.check(learned);
 		}

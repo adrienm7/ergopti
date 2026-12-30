@@ -27,6 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
+const carriedFiles = require('./carried-files.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
 const Phone = require('./phone.cjs');
 const { SETTLE_MS, ask, look, start } = require('./type-on-systems.cjs');
@@ -64,7 +65,7 @@ const FIRST = 'F12';
 const ATTEMPTS = 3;
 /** The levels of the layout, with the keys that open them. */
 const LEVELS = [[], ['ShiftLeft'], ['AltRight'], ['ShiftLeft', 'AltRight']];
-const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
+const CARRIES_WORDS = carriedFiles.variant() === 'offline';
 
 const layout = systemLayouts.library().layouts.find(({ id }) => id === LAYOUT);
 

@@ -54,6 +54,17 @@ const POLICY = repoPaths.abs(
 /** What both keyboards and the generator share. */
 const loadPolicy = () => JSON.parse(fs.readFileSync(POLICY, 'utf8'));
 
+/** The address every phone asks, whole. */
+function addressOf({ catalog }) {
+	const { github } = JSON.parse(
+		fs.readFileSync(repoPaths.abs('updater.package', 'catalog', 'common', 'defaults.json'), 'utf8')
+	);
+	return Object.entries({ ...github, ...catalog }).reduce(
+		(address, [name, value]) => address.replace(`{${name}}`, value),
+		catalog.address
+	);
+}
+
 /** @param {Buffer} bytes @returns {string} Their SHA-256. */
 const digestOf = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
@@ -188,6 +199,7 @@ function open(policy, bytes, key, known) {
 
 module.exports = {
 	ALL,
+	addressOf,
 	digestOf,
 	isKnown,
 	join,

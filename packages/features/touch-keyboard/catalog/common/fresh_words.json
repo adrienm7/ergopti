@@ -1,0 +1,30 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What they say of the files of the languages (language-files.md of this package): how far one is, what it waits for, why it cannot come, and of which day the words are. {size} is a size with its unit, {percent} a number, {date} a day in full, {status} one of these texts.",
+	"coming": "{size}, {percent} %",
+	"waits": {
+		"network": "Pas de réseau : les mots arriveront dès qu’il y en aura. Les touches écrivent déjà.",
+		"saver": "{size} : attend le Wi-Fi, car l’économiseur de données est activé",
+		"saver_catalog": "Attend le Wi-Fi, car l’économiseur de données est activé",
+		"free": "Des mots plus récents attendent le Wi-Fi",
+		"damaged": "Fichier reçu abîmé : nouvel essai bientôt",
+		"full": "Plus de place sur le téléphone : nouvel essai bientôt",
+		"blocked": "Ce réseau bloque le téléchargement : nouvel essai bientôt",
+		"unpublished": "Pas encore publié : nouvel essai plus tard",
+		"needs_app": "Demande une version plus récente de l’application",
+		"soon": "En attente"
+	},
+	"check": {
+		"name": "Vérifier maintenant",
+		"running": "Vérification…",
+		"done": "À jour, vérifié le {date}",
+		"never": "Pas encore vérifié"
+	},
+	"dated": "Mots du {date}",
+	"layouts": "Les autres dispositions arrivent. {status}",
+	"emojis": "Les noms des emojis arrivent. {status}",
+	"setup": {
+		"layout": "Disposition",
+		"languages": "Langues que j’écris",
+		"none": "Aucune"
+	}
+}

@@ -271,14 +271,13 @@ jobs:
           node-version-file: '.node-version'
           cache: npm
 
-      - name: Test the Android keyboard and sign its APK
+      - name: Test the Android keyboard and sign its two APKs
         # The other systems of a release do not wait for this app to be right.
         continue-on-error: true
         timeout-minutes: 20
         uses: ./.github/actions/build-android
         with:
           release: 'true'
-          tag: ${{ needs.plan.outputs.tag }}
           keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
 

@@ -226,9 +226,12 @@ if (android('tests', 'unit', 'Bench.java').includes('getProperty("ergopti.words"
 
 // A new kind of file to download would need its words in the privacy part.
 assert.deepEqual(
-	classes.filter((file) => /new Downloads\(/.test(source(path.basename(file, '.java')))),
-	['EmojiStyle.java', 'Languages.java'],
-	'the app downloads the words of the languages and the emojis, nothing else'
+	classes.filter((file) =>
+		/new Downloads\(|Web\.net\.save\(/.test(source(path.basename(file, '.java')))
+	),
+	// Downloads.java is what EmojiStyle.java saves with.
+	['Downloads.java', 'EmojiStyle.java', 'LanguageFiles.java'],
+	'the app downloads the files of the languages and the emojis, nothing else'
 );
 const emojiStyles = shared(
 	'features',

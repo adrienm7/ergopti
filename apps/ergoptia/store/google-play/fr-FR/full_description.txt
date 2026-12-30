@@ -30,11 +30,11 @@ TAPER
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
-• Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
 
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Un vrai clavier aussi : Un clavier Bluetooth ou USB écrit avec la même disposition.
+• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
@@ -45,6 +45,6 @@ VIE PRIVÉE
 • Aucune publicité.
 • Aucun abonnement.
 • Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
-• Le clavier n’utilise Internet que pour trois choses. Il télécharge les mots des langues choisies, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
+• Le clavier n’utilise Internet que pour trois choses. Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
 
 C’est une première version : des fonctions manquent, et d’autres peuvent changer. Les retours sont les bienvenus sur GitHub.

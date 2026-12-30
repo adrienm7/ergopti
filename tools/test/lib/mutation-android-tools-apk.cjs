@@ -17,6 +17,8 @@ const { plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'dalvik-exchange', 'zipalign', 'apksigner'];
+/** Those only the offline app needs. */
+const PACKERS = ['zip', 'unzip'];
 const APP = 'ergoptia.android';
 // The sandbox names its folders by path id.
 const SHARED_ID = `${products.name('app', 'slug')}.shared`;
@@ -72,6 +74,22 @@ if (name === 'javac' && process.env.LAMBDA_IN) {
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	fs.writeFileSync(file, 'constants java/lang/invoke/LambdaMetafactory end');
 }
+// An APK is a list of its files here, each with its content.
+const listed = (apk) => JSON.parse(fs.readFileSync(apk, 'latin1'));
+const kept = (apk, files) => fs.writeFileSync(apk, JSON.stringify(files), 'latin1');
+if (name === 'aapt' && argv.includes('-F')) kept(argv[argv.indexOf('-F') + 1], { manifest: 'light' });
+if (name === 'aapt' && argv[0] === 'add') kept(argv[1], { ...listed(argv[1]), [argv[2]]: 'code' });
+if (name === 'zip') {
+	const [apk, folder] = argv.slice(-2);
+	const added = fs.readdirSync(folder, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => path.join(entry.parentPath, entry.name))
+		.map((file) => [file, fs.readFileSync(file, 'latin1')]);
+	if (process.env.SLIP) added.push([process.env.SLIP, 'slipped in']);
+	kept(apk, { ...listed(apk), ...Object.fromEntries(added) });
+}
+if (name === 'unzip' && argv[0] === '-Z1') console.log(Object.keys(listed(argv[1])).join('\\n'));
+if (name === 'unzip' && argv[0] === '-p') process.stdout.write(listed(argv[1])[argv[2]], 'latin1');
 if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAIL_TOOL === name) process.exit(3);
 `;
@@ -84,7 +102,7 @@ function apkSandbox() {
 		'fake-libraries.cjs',
 		`module.exports = {
 	files: (use) => ['/libraries/' + use + '.jar', '/libraries/unused.jar'],
-	runTool: (main) => { try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; } }
+	runTool: async (main) => { try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; } }
 };
 `
 	);
@@ -111,7 +129,7 @@ function apkSandbox() {
 		JSON.stringify({ keys: { KeyQ: { evdev: 16 } } })
 	);
 	plant(LOGO, LOGO_PARTS.join('\n'));
-	for (const name of TOOLS) plant(`bin/${name}`, fakeTool(name), 0o755);
+	for (const name of [...TOOLS, ...PACKERS]) plant(`bin/${name}`, fakeTool(name), 0o755);
 
 	/** Runs the build; answers the child and the calls of the tools. */
 	const build = (args = [], env = {}) => {
@@ -121,7 +139,8 @@ function apkSandbox() {
 			TOOL_LOG: at('calls.log'),
 			ANDROID_KEYSTORE: 'keys/release.jks',
 			ANDROID_KEYSTORE_PASS: 'secret',
-			ANDROID_RELEASE_TAG: 'v1',
+			PHONE_DATA: '',
+			PHONE_LANGUAGES: '',
 			ANDROID_JAR: '',
 			STAGE: '',
 			...env

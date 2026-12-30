@@ -58,7 +58,7 @@ seules les applications les lisent.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
 - `language_files.json` : les fichiers des langues, que les téléphones téléchargent d’eux-mêmes, et tous les combien ils
-  en cherchent de plus récents ([comment](docs/language-files.md)).
+  en cherchent de plus récents ([comment](docs/language-files.md)) ; `fresh_words.json` : ce que les téléphones en disent.
 - `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,
   et les mots qu’un trait d’union joint.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur

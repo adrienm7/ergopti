@@ -2,10 +2,12 @@
  * ==============================================================================
  * MODULE: Android Keyboard Assets
  * DESCRIPTION:
- * Writes what the app carries, from the repository's own data: the layouts of the
- * analyzer's library, several to a file (Packs.java), the shipped hotstrings, and the cases that
- * compare the Java engine with the web engine. Everything goes to out/, which
- * Git ignores.
+ * Writes what every app carries, from the repository's own data: the usual layouts,
+ * a line for each (Packs.java), the hotstrings of no language, and the cases that
+ * compare the Java engine with the web engine. What comes in the files of the
+ * languages goes to out/files (language-file-contents.cjs reads it): every layout
+ * with its scores, the hotstrings of each language, the names of the emojis.
+ * Everything goes to out/, which Git ignores.
  * ==============================================================================
  */
 
@@ -19,18 +21,17 @@ import { DEAD, writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
-import wordFiles from './word-files.cjs';
-import products from '#products';
 import { createRequire } from 'node:module';
 
-/** The packed words of each language, which the computers download too. */
-const publishedWords = createRequire(import.meta.url)(
-	repoPaths.abs('tools.lib', 'published-words.cjs')
+const { loadPolicy } = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'language-file-catalog.cjs')
 );
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
+/** What the files of the languages are made of. */
+const FILES = path.join(OUT, 'files');
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 
@@ -50,31 +51,34 @@ const { catalogueHotstrings, defaultSelection, matcherOptions } = await import(
 const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matcher.ts'));
 const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
+/** The layouts every app carries, by their source or their id. */
+const { sources: USUAL_SOURCES, ids: USUAL_IDS } = loadPolicy().usual_layouts;
+
 /**
- * The packs of layouts, one for each first letter of their names, « id, tab, JSON » to a line. Alone they weigh 543 KB
- * once compressed, so 193 KB: neighbors by name are variants of one another. The name tells its file, without a list.
- * Reading ends at the layout sought: those of the systems and ours, which nearly everyone types with, come first.
+ * Writes the layouts, « id, tab, layout » to a line. Reading ends at the layout sought, so ours and those of the systems,
+ * which nearly everyone types with, come first; then neighbors by name, variants of one another, compress best together.
+ * The application has the usual ones by first letter: each opening of the keyboard unpacks the file of one.
  */
-function pack(texts, usual) {
-	const ids = [...texts.keys()].sort();
-	const ordered = [...ids.filter((id) => usual.has(id)), ...ids.filter((id) => !usual.has(id))];
-	const packs = Map.groupBy(ordered, (id) => id[0]);
-	for (const [letter, ids] of packs) {
+function pack(texts, usual, ours) {
+	const rank = (id) => (ours.has(id) ? 0 : usual.has(id) ? 1 : 2);
+	const ids = [...texts.keys()].sort().sort((a, b) => rank(a) - rank(b));
+	const lines = (list) => list.map((id) => `${id}\t${texts.get(id)}\n`).join('');
+	fs.writeFileSync(path.join(FILES, 'layouts.txt'), lines(ids));
+	const own = ids.filter((id) => usual.has(id));
+	for (const [letter, some] of Map.groupBy(own, (id) => id[0])) {
 		// A phone and a computer do not agree on whether « A » and « a » name one file.
-		if (!/[a-z0-9]/.test(letter)) throw new Error(`layout id: ${ids[0]}`);
-		fs.writeFileSync(
-			path.join(ASSETS, 'layouts', `${letter}.txt`),
-			ids.map((id) => `${id}\t${texts.get(id)}\n`).join('')
-		);
+		if (!/[a-z0-9]/.test(letter)) throw new Error(`layout id: ${some[0]}`);
+		fs.writeFileSync(path.join(ASSETS, 'layouts', `${letter}.txt`), lines(some));
 	}
 }
 
-/** The packs, and the index the lists read. */
+/** The layouts, and the index the lists read. */
 function layouts() {
 	const data = systemLayouts.library();
 	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
 	const texts = new Map();
-	const usual = new Set();
+	const usual = new Set(USUAL_IDS);
+	const ours = new Set();
 	const index = data.layouts.map((layout) => {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
 		const rows = {};
@@ -93,7 +97,8 @@ function layouts() {
 			: layout.origin === 'reference'
 				? 'Référence système'
 				: 'Ergopti';
-		if (!from) usual.add(layout.id);
+		if (!from) ours.add(layout.id);
+		if (USUAL_SOURCES.includes(layout.source)) usual.add(layout.id);
 		const ansi = layout.geometry === 'ansi';
 		texts.set(
 			layout.id,
@@ -102,10 +107,19 @@ function layouts() {
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
 	// Their board is a description of its own, which only JSON holds.
-	index.unshift(...bigBoards(texts));
-	pack(texts, usual);
-	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
+	const big = bigBoards(texts);
+	for (const [id] of big) usual.add(id);
+	index.unshift(...big);
+	const lost = [...usual].filter((id) => !texts.has(id));
+	if (lost.length > 0) throw new Error(`no such usual layout: ${lost.join(', ')}`);
+	pack(texts, usual, ours);
+	fs.writeFileSync(path.join(FILES, 'index.json'), JSON.stringify(index));
+	fs.writeFileSync(
+		path.join(ASSETS, 'index.json'),
+		JSON.stringify(index.filter(([id]) => usual.has(id)))
+	);
 	boards(data.boards);
+	scores(usual);
 	return index.length;
 }
 
@@ -177,7 +191,10 @@ const { families: FAMILIES } = JSON.parse(
 );
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
-/** The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. */
+/**
+ * The shipped hotstrings, one file per family: trigger, output, flags (Hotstrings.java), priority. Those of a language come
+ * with it, in its file.
+ */
 function hotstrings() {
 	const folder = feature('hotstrings/_generated/web/catalogue');
 	const index = JSON.parse(read(path.join(folder, 'index.json')));
@@ -185,6 +202,7 @@ function hotstrings() {
 		index.families.map((f) => [f.id, JSON.parse(read(path.join(folder, f.file)))])
 	);
 	const selection = [...defaultSelection(index, 'recommended')];
+	const ofLanguage = makeData.hotstringLanguages().family;
 	const kept = [];
 	for (const { id: family, on } of FAMILIES) {
 		// A section offered on its own leaves its family, or it would be on twice.
@@ -216,7 +234,7 @@ function hotstrings() {
 				h.priority
 			].join('\t');
 		fs.writeFileSync(
-			path.join(ASSETS, 'hotstrings', `${family}.tsv`),
+			path.join(ofLanguage.includes(family) ? FILES : ASSETS, 'hotstrings', `${family}.tsv`),
 			`${list.map(line).join('\n')}\n`
 		);
 	}
@@ -259,32 +277,6 @@ function cases(list, options) {
 const { release_download: RELEASES } = repoPaths.manifest;
 
 /**
- * The files of the languages, published beside the APK, and the list the app holds of them:
- * where they are, then the name, size and SHA-256 of each. A release has a place for them (ANDROID_RELEASE_TAG), and an
- * app built by hand may carry them (word-files.cjs). The computers download the same files
- * (published-words.cjs), whose sizes and digests codegen-word-downloads.cjs lists for them.
- */
-function downloads() {
-	const folder = path.join(OUT, 'languages');
-	fs.rmSync(folder, { recursive: true, force: true });
-	fs.mkdirSync(folder, { recursive: true });
-	const place = wordFiles.placeOf(RELEASES);
-	const carried = wordFiles.carries();
-	const lines = Object.keys(publishedWords.LANGUAGES).map((language) => {
-		const packed = publishedWords.packedWords(language);
-		const file = publishedWords.assetName(products.name('app', 'asset_stem'), language);
-		fs.writeFileSync(path.join(folder, file), packed);
-		const listed = carried ? wordFiles.carriedName(file) : file;
-		if (carried) fs.writeFileSync(path.join(ASSETS, 'words', listed), packed);
-		return [language, listed, packed.length, publishedWords.digestOf(packed)].join('\t');
-	});
-	fs.writeFileSync(
-		path.join(ASSETS, 'words', 'downloads.tsv'),
-		`${[place, ...lines].join('\n')}\n`
-	);
-}
-
-/**
  * The styles of emojis: where the fonts are, then the name, the size, the SHA-256, the title, the author and the share of
  * each. They stay in one release of their own, which every version of the app asks: they change once a year.
  */
@@ -300,17 +292,12 @@ function styles() {
 		fs.copyFileSync(path.join(folder, file), path.join(ASSETS, `emoji-${file}`));
 }
 
-/** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
+/** The letters a word may hold, and the numbers the engine decides with. */
 function rules() {
 	for (const file of ['common/charset.txt', 'languages/context.toml'])
 		fs.copyFileSync(
 			feature('dictionary/catalog', file),
 			path.join(ASSETS, 'words', path.basename(file))
-		);
-	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
-		fs.copyFileSync(
-			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
-			path.join(ASSETS, 'words', `never_${language}.txt`)
 		);
 }
 
@@ -320,7 +307,7 @@ const MEASURED = { fr: 'fr_wikipedia_1m', en: 'en_wikipedia_1m' };
 const METRICS = ['sfb', 'lsb', 'distance', 'alternation', 'roll_in', 'unsupported'];
 
 /** What the analyzer finds for every layout, on the site's default settings: one line per layout and language. */
-function scores() {
+function scores(usual) {
 	const lines = Object.entries(MEASURED).flatMap(([language, corpus]) => {
 		const { columns, ids } = ranking.defaultRanking(corpus);
 		return ids.map((id, i) =>
@@ -331,7 +318,9 @@ function scores() {
 			].join('\t')
 		);
 	});
-	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), lines.join('\n'));
+	const known = lines.filter((line) => usual.has(line.split('\t', 1)[0]));
+	fs.writeFileSync(path.join(FILES, 'scores.tsv'), lines.join('\n'));
+	fs.writeFileSync(path.join(ASSETS, 'scores.tsv'), known.join('\n'));
 }
 
 /** What pen-net.cjs reads of a shape of each letter, from the nearest to the farthest: the phone must read the same. */
@@ -409,19 +398,21 @@ function braille() {
 	brailleCases(codes);
 }
 
-fs.rmSync(ASSETS, { recursive: true, force: true });
-for (const folder of ['braille', 'hotstrings', 'layouts', 'words'])
-	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
-downloads();
+for (const folder of [ASSETS, FILES]) {
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(path.join(folder, 'hotstrings'), { recursive: true });
+}
+for (const folder of ['braille', 'layouts', 'words']) fs.mkdirSync(path.join(ASSETS, folder));
 rules();
-scores();
 pen();
 braille();
 fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
-fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
+// The names follow the order of the list: both come in one file.
+fs.copyFileSync(emojis('list'), path.join(FILES, 'emoji-list.txt'));
+fs.writeFileSync(path.join(FILES, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));

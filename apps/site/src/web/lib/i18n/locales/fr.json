@@ -1384,7 +1384,7 @@
 				"heading": "{@app} pour Android.",
 				"lead": "Un clavier tactile avec sa propre disposition et ses abréviations.",
 				"steps": [
-					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir.",
+					"Télécharger le fichier APK sur le téléphone, puis l’ouvrir. Il va chercher seul les langues choisies ; pour un téléphone sans réseau, prendre dans la même version publiée le fichier qui finit par -offline.apk, qui les contient toutes.",
 					"Android demande si le navigateur peut installer des applications : l’autoriser, puis choisir « Installer ».",
 					"Ouvrir {@app} et appuyer sur ses deux boutons, dans l’ordre. Le premier active le clavier, le second le choisit."
 				],
@@ -2435,7 +2435,7 @@
 			"kicker": "Vie privée",
 			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
 			"lead": "Aucun compte, aucune publicité, aucune télémétrie. {internet}",
-			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les mots des langues et le style d’emojis choisis. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
+			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les fichiers des langues et le style d’emojis choisis, et cherche environ une fois par semaine des mots plus récents, sauf si ce réglage est coupé. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
@@ -2459,8 +2459,8 @@
 			},
 			"lists": {
 				"title": "Ce qu’envoie le téléchargement des mots et des emojis",
-				"file": "L’application demande à GitHub un fichier par langue choisie. La première fois, elle prend les langues du téléphone et l’anglais. Un style d’emojis est un autre fichier, demandé une fois choisi. Rien de ce qui a été tapé n’accompagne ces demandes.",
-				"site": "GitHub voit l’adresse de la connexion, comme pour tout téléchargement.",
+				"file": "L’application demande à GitHub les fichiers de chaque langue choisie, les noms des emojis et les dispositions plus rares. La première fois, elle prend les langues du téléphone et l’anglais. Environ une fois par semaine, elle lit la liste de ces fichiers et prend ceux qui ont changé. Un style d’emojis est un autre fichier, demandé une fois choisi. Aucun identifiant et rien de ce qui a été tapé n’accompagne ces demandes.",
+				"site": "GitHub voit l’adresse de la connexion et le fichier demandé, comme pour tout téléchargement.",
 				"off": "Les mots d’une langue désactivée quittent le téléphone."
 			}
 		},
@@ -2569,7 +2569,7 @@
 				},
 				"update": {
 					"question": "Comment le mettre à jour ?",
-					"answer": "Il ne cherche pas les nouvelles versions. Le nouveau fichier s’installe par-dessus l’ancien, et les réglages restent."
+					"answer": "Les nouveaux mots arrivent d’eux-mêmes. Pour une nouvelle version de l’application, le nouveau fichier s’installe par-dessus l’ancien, et les réglages restent."
 				},
 				"return": {
 					"question": "Comment revenir à mon ancien clavier ?",

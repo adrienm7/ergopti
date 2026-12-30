@@ -1073,7 +1073,16 @@
 					{
 						"type": "slot",
 						"slot": "languages"
-					}
+					},
+					{
+						"type": "switch",
+						"id": "freshWords",
+						"platforms": ["android"],
+						"label": "Mettre à jour les mots automatiquement",
+						"help": "Une fois par semaine, quand rien n’est tapé. Rien de ce qui est écrit n’est envoyé",
+						"default": true
+					},
+					{ "type": "slot", "slot": "freshWords", "platforms": ["android"] }
 				]
 			},
 			{

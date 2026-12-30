@@ -37,7 +37,7 @@ function words(language) {
 }
 
 /** The hotstrings of a language, each line after the family it belongs to; null for a language without any. */
-function hotstrings(assets, language) {
+function hotstrings(data, language) {
 	const { families } = JSON.parse(
 		fs.readFileSync(
 			repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue', 'index.json'),
@@ -46,7 +46,7 @@ function hotstrings(assets, language) {
 	);
 	const lines = families
 		.filter((family) => family.language === language)
-		.map(({ id }) => [id, path.join(assets, 'hotstrings', `${id}.tsv`)])
+		.map(({ id }) => [id, path.join(data, 'hotstrings', `${id}.tsv`)])
 		.filter(([, file]) => fs.existsSync(file))
 		.flatMap(([id, file]) =>
 			fs
@@ -58,32 +58,20 @@ function hotstrings(assets, language) {
 	return lines.length ? [lines.join('')] : null;
 }
 
-/** Every layout, then the list and the scores the page of layouts shows. */
-function layouts(assets) {
-	const folder = path.join(assets, 'layouts');
-	const packs = fs
-		.readdirSync(folder)
-		.sort()
-		.map((name) => fs.readFileSync(path.join(folder, name)));
-	return [
-		Buffer.concat(packs),
-		...['index.json', 'scores.tsv'].map((name) => fs.readFileSync(path.join(assets, name)))
-	];
-}
-
 /**
  * Every content to publish.
  * @param {object} policy language_files.json.
- * @param {string} assets What make-assets.mjs wrote.
+ * @param {string} data What make-assets.mjs wrote for them.
  * @returns {{kind: string, language: string, format: number, content: Buffer}[]}
  */
-function contents(policy, assets) {
+function contents(policy, data) {
+	const read = (...names) => [ALL, names.map((name) => fs.readFileSync(path.join(data, name)))];
 	const languages = Object.keys(Words.LANGUAGES);
 	const makers = {
 		words: () => languages.map((language) => [language, words(language)]),
-		hotstrings: () => languages.map((language) => [language, hotstrings(assets, language)]),
-		'emoji-names': () => [[ALL, [fs.readFileSync(path.join(assets, 'emoji-words.txt'))]]],
-		layouts: () => [[ALL, layouts(assets)]]
+		hotstrings: () => languages.map((language) => [language, hotstrings(data, language)]),
+		'emoji-names': () => [read('emoji-list.txt', 'emoji-names.bin')],
+		layouts: () => [read('index.json', 'scores.tsv', 'layouts.txt')]
 	};
 	return Object.entries(policy.kinds).flatMap(([kind, { format, parts, most_unpacked: most }]) =>
 		makers[kind]()

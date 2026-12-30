@@ -1384,7 +1384,7 @@
 				"heading": "{@app} for Android.",
 				"lead": "A touch keyboard with your layout and your abbreviations.",
 				"steps": [
-					"Download the APK file on your phone, then open it.",
+					"Download the APK file on your phone, then open it. It fetches the languages you choose by itself; for a phone without network, take the file ending in -offline.apk in the same release, which holds them all.",
 					"Android asks whether your browser may install apps: allow it, then choose Install.",
 					"Open {@app} and press its two buttons, in order. The first turns the keyboard on, the second chooses it."
 				],
@@ -2435,7 +2435,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things only. It downloads the words of the languages and the style of emojis you choose. It also searches GIFs and memes, once you turn that on.",
+			"internet": "The app uses the Internet for two things only. It downloads the files of the languages and the style of emojis you choose, and looks about once a week for newer words, unless you turn that off. It also searches GIFs and memes, once you turn that on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2459,8 +2459,8 @@
 			},
 			"lists": {
 				"title": "What the download of words and emojis sends",
-				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. A style of emojis is one more file, asked for once you choose it. Nothing you typed goes with these requests.",
-				"site": "GitHub sees the address of your connection, as for any download.",
+				"file": "The app asks GitHub for the files of each language you choose, the names of the emojis and the rarer layouts. The first time, it takes the languages of your phone and English. About once a week, it reads the list of these files and takes those that changed. A style of emojis is one more file, asked for once you choose it. No identifier and nothing you typed goes with these requests.",
+				"site": "GitHub sees the address of your connection and the file asked for, as for any download.",
 				"off": "The words of a language you turn off leave the phone."
 			}
 		},
@@ -2569,7 +2569,7 @@
 				},
 				"update": {
 					"question": "How do I update it?",
-					"answer": "It does not look for new versions. Download the new file and install it over the old one: your settings stay."
+					"answer": "New words come by themselves. For a new version of the app, download the new file and install it over the old one: your settings stay."
 				},
 				"return": {
 					"question": "How do I go back to my former keyboard?",

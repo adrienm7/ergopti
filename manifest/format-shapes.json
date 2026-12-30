@@ -5990,6 +5990,36 @@
 				"usual": ["string"]
 			}
 		},
+		"touch-keyboard-fresh-words": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"check": ["table"],
+				"check.done": ["string"],
+				"check.name": ["string"],
+				"check.never": ["string"],
+				"check.running": ["string"],
+				"coming": ["string"],
+				"dated": ["string"],
+				"emojis": ["string"],
+				"layouts": ["string"],
+				"setup": ["table"],
+				"setup.languages": ["string"],
+				"setup.layout": ["string"],
+				"setup.none": ["string"],
+				"waits": ["table"],
+				"waits.blocked": ["string"],
+				"waits.damaged": ["string"],
+				"waits.free": ["string"],
+				"waits.full": ["string"],
+				"waits.needs_app": ["string"],
+				"waits.network": ["string"],
+				"waits.saver": ["string"],
+				"waits.saver_catalog": ["string"],
+				"waits.soon": ["string"],
+				"waits.unpublished": ["string"]
+			}
+		},
 		"touch-keyboard-gestures": {
 			"version": 1,
 			"shape": {
@@ -6047,7 +6077,12 @@
 				"look.quiet_seconds": ["number"],
 				"look.retry_seconds": ["list"],
 				"look.retry_seconds[]": ["number"],
-				"release": ["string"]
+				"release": ["string"],
+				"usual_layouts": ["table"],
+				"usual_layouts.ids": ["list"],
+				"usual_layouts.ids[]": ["string"],
+				"usual_layouts.sources": ["list"],
+				"usual_layouts.sources[]": ["string"]
 			}
 		},
 		"touch-keyboard-look": {

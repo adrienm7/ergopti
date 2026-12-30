@@ -41,9 +41,9 @@ function checkLists() {
 	for (const [list, least] of Object.entries({
 		catalogs: 35,
 		plans: 14,
-		looks: 8,
+		looks: 12,
 		networks: 6,
-		stories: 20
+		stories: 23
 	})) {
 		const ids = cases[list].map(({ id }) => id);
 		assert.ok(ids.length >= least, `${list}: only ${ids.length} cases`);
@@ -77,9 +77,9 @@ function checkTimes() {
 }
 
 /** What a step does; its answer is compared. */
-function done(keeper, { begin, end, fails, choose, restart, install, inside }) {
+function done(keeper, { begin, network, end, fails, choose, restart, install, inside }) {
 	if (inside) return keeper.install(install && Buffer.from(install), inside);
-	if (begin) return keeper.begin(begin);
+	if (begin) return keeper.begin(begin, network);
 	if (choose) return keeper.choose(choose);
 	if (restart) return keeper.restart();
 	return keeper.end(fails ?? Buffer.from(end, 'base64'));
@@ -173,7 +173,7 @@ async function checkCarried() {
 	const asked = [];
 	const download = async (address) => {
 		asked.push(address);
-		return address === Build.addressOf(policy) ? text : files.get(address.split('/').at(-1));
+		return address === Catalog.addressOf(policy) ? text : files.get(address.split('/').at(-1));
 	};
 	const carry = (...languages) =>
 		Build.carried(policy, keys.publicKeySpkiBase64, languages, download);
@@ -233,9 +233,9 @@ function checkContents() {
 		fs.writeFileSync(path.join(assets, name), text);
 	};
 	try {
-		write('emoji-words.txt', 'smile\n');
-		write('layouts/b.txt', 'b\tB\n');
-		write('layouts/a.txt', 'a\tA\n');
+		write('emoji-list.txt', '😀\n');
+		write('emoji-names.bin', 'smile');
+		write('layouts.txt', 'a\tA\nb\tB\n');
 		write('index.json', '[]');
 		write('scores.tsv', 'a\tfr');
 		write('hotstrings/french_magickey.tsv', 'bjr\tbonjour\t0\t10\n');
@@ -246,8 +246,8 @@ function checkContents() {
 			Catalog.split(all.find((one) => one.kind === kind && one.language === language).content).map(
 				String
 			);
-		assert.deepEqual(parts('layouts', 'all'), ['a\tA\nb\tB\n', '[]', 'a\tfr']);
-		assert.deepEqual(parts('emoji-names', 'all'), ['smile\n']);
+		assert.deepEqual(parts('layouts', 'all'), ['[]', 'a\tfr', 'a\tA\nb\tB\n']);
+		assert.deepEqual(parts('emoji-names', 'all'), ['😀\n', 'smile']);
 		assert.deepEqual(
 			parts('hotstrings', 'fr')[0].split('\n').sort(),
 			[
@@ -267,7 +267,7 @@ function checkContents() {
 		assert.equal(list, String(same));
 		assert.match(context, /^# Words in context/);
 		assert.ok(refused.split('\n').length > 5);
-		write('emoji-words.txt', '');
+		write('emoji-names.bin', '');
 		assert.throws(() => Contents.contents(policy, assets), /emoji-names\.all: its parts/);
 	} finally {
 		fs.rmSync(assets, { recursive: true });
@@ -310,7 +310,7 @@ function checkWorkflow() {
 		'the cleaning of branches would delete the catalog'
 	);
 	assert.ok(text.includes(`branch=${policy.catalog.branch}\n`));
-	assert.match(Build.addressOf(policy), /^https:\/\/raw\.githubusercontent\.com\/[^{}]+\.txt$/);
+	assert.match(Catalog.addressOf(policy), /^https:\/\/raw\.githubusercontent\.com\/[^{}]+\.txt$/);
 }
 
 checkLists();

@@ -1,20 +1,13 @@
 package keyboard;
 
 import android.content.Context;
-import android.util.Log;
-import java.io.DataInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.zip.GZIPInputStream;
 
 /**
- * The words of the languages the user writes. The app carries none: each is a file published beside it, in the same
- * release, that comes by itself once its language is chosen, and goes when it no longer is. Downloads.java brings them.
- * The words of an earlier version serve until those of this one are there: the engine refuses a format it does not know.
+ * The words of the languages the user writes. Each language is a file of its own, that comes by itself once it is chosen
+ * and goes when it no longer is (LanguageFiles.java). The words of an earlier version serve until those of the signed list
+ * are there: the engine refuses a format it does not know.
  */
 final class Languages {
 
@@ -39,58 +32,30 @@ final class Languages {
 		return ALL[place(code)][1];
 	}
 
-	/** The most a file may hold once unpacked. */
-	private static final int UNPACKED_MOST = 16 << 20;
-	private static final int LENGTH_MOST = String.valueOf(UNPACKED_MOST).length();
-	/** Bytes of a packed file read at once: 512 without it, thousands of calls. */
-	private static final int READ_AT_ONCE = 1 << 16;
-	private static final String PACKED = ".gz",
-		PREPARED = ".bin";
-	/** Enough of the digest to tell the files of two versions apart. */
-	private static final int NAMED = 16;
-
-	/** The list of the app: where the files are, then one line for each. A test gives its own. */
-	static String list;
-	/** Reads a file the app carries; a test gives its own. */
-	static Web.Net carried;
-	/** Told on the main thread: a status changed, for the page that shows them, and words came, for the keyboard. */
-	static Runnable changed, arrived;
+	private static final String KIND = "words",
+		PACKED = ".gz",
+		PREPARED = ".bin",
+		REFUSED = ".refused";
+	/** The parts of a file: its words, those it expects after others, and those it never offers. */
+	private static final int NEVER_OFFERED = 2;
 
 	private Languages() {}
 
-	/** What this version offers; nothing in a build that no release publishes. */
-	static List<Downloads.Offer> offers(Context c) {
-		String text = list;
-		try {
-			if (text == null) text = Store.asset(c, "words/downloads.tsv");
-		} catch (IOException e) {
-			throw new IllegalStateException("downloads", e);
-		}
-		return Downloads.read(text);
-	}
-
-	// ----- The files -----
-
-	private static String name(String code) {
+	/** How the versions before the signed list named the words: they serve until those of the list are there. */
+	private static String former(String code) {
 		return "words-" + code + "-";
 	}
 
-	private static File file(Context c, Downloads.Offer o) {
-		return new File(c.getFilesDir(), name(o.code) + o.digest.substring(0, NAMED) + PACKED);
-	}
-
-	/** The files of a folder that hold the words of a language, whole. */
-	private static List<File> of(File folder, String code, String end) {
-		List<File> r = new ArrayList<File>();
-		File[] all = folder.listFiles();
-		if (all != null) for (File f : all) if (f.getName().startsWith(name(code)) && f.getName().endsWith(end)) r.add(f);
-		return r;
+	private static File first(File folder, String begins) {
+		for (File f : LanguageFiles.in(folder))
+			if (f.getName().startsWith(begins) && f.getName().endsWith(PACKED)) return f;
+		return null;
 	}
 
 	/** The words of a language on the phone, those of an earlier version included; null without any. */
 	static File stored(Context c, String code) {
-		List<File> all = of(c.getFilesDir(), code, PACKED);
-		return all.isEmpty() ? null : all.get(0);
+		File now = LanguageFiles.stored(c, KIND, code);
+		return now == null ? first(c.getFilesDir(), former(code)) : now;
 	}
 
 	/** Where the form the engine opens in a moment goes: a name for each version of the words, so none is taken for another. */
@@ -98,113 +63,43 @@ final class Languages {
 		return new File(c.getCodeCacheDir(), words.getName().replace(PACKED, PREPARED));
 	}
 
-	/** Deletes the words of a language, but this file. */
-	private static void clear(Context c, String code, File but) {
-		List<File> all = of(c.getFilesDir(), code, PACKED);
-		all.addAll(of(c.getCodeCacheDir(), code, PREPARED));
-		for (File f : all) if (!f.equals(but) && !f.delete()) Log.w("Clavier", f + " not deleted");
+	/** Deletes the words of an earlier version that no longer serve, and what was made from words that left. */
+	static void clean(Context c) {
+		for (String[] l : ALL) {
+			File old = first(c.getFilesDir(), former(l[0]));
+			if (
+				old != null && (!Predictor.uses(c, l[0]) || LanguageFiles.stored(c, KIND, l[0]) != null)
+			) LanguageFiles.delete(old);
+			File words = stored(c, l[0]);
+			String kept = words == null ? null : words.getName().replace(PACKED, "");
+			for (File f : LanguageFiles.in(c.getCodeCacheDir())) {
+				String name = f.getName();
+				boolean its = name.startsWith(KIND + "." + l[0] + ".") || name.startsWith(former(l[0]));
+				boolean ends = name.endsWith(PREPARED) || name.endsWith(REFUSED);
+				if (its && ends && (kept == null || !name.startsWith(kept))) LanguageFiles.delete(f);
+			}
+		}
+	}
+
+	/** The words of a file, those it expects after others, and those it never offers unless they are asked for. */
+	static byte[][] read(File words) throws IOException {
+		return LanguageFile.read(words);
 	}
 
 	/**
-	 * The words of a file, then those it expects after others. Each part is unpacked where it stays: megabytes that no copy
-	 * passes through, since this is most of what the first opening after an install waits for.
+	 * The coarse words of a language, one to a line. They are kept apart once read: they come after megabytes, which every
+	 * start would unpack for a few hundred words.
 	 */
-	static byte[][] read(File words) throws IOException {
-		int all = unpacked(words);
-		DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(words), READ_AT_ONCE));
-		try {
-			String length = line(in);
-			int one = Integer.parseInt(length),
-				two = all - length.length() - 1 - one;
-			if (one < 0 || two < 0) throw new IOException("cut short");
-			byte[] first = new byte[one],
-				second = new byte[two];
-			in.readFully(first);
-			in.readFully(second);
-			// Reading past the end is what checks the sum of the whole file.
-			if (in.read() >= 0) throw new IOException("longer than it says");
-			return new byte[][] { first, second };
-		} catch (NumberFormatException e) {
-			throw new IOException("no length", e);
-		} finally {
-			in.close();
-		}
-	}
-
-	/** How long a file is once unpacked, which its last bytes tell. */
-	private static int unpacked(File words) throws IOException {
-		RandomAccessFile f = new RandomAccessFile(words, "r");
-		try {
-			f.seek(Math.max(0, f.length() - Integer.BYTES));
-			int bytes = Integer.reverseBytes(f.readInt());
-			if (bytes < 0 || bytes > UNPACKED_MOST) throw new IOException("too large");
-			return bytes;
-		} finally {
-			f.close();
-		}
-	}
-
-	/** A file starts with the length of its first part, on a line. */
-	private static String line(DataInputStream in) throws IOException {
-		StringBuilder r = new StringBuilder();
-		for (int b; (b = in.readUnsignedByte()) != '\n'; ) {
-			if (r.length() == LENGTH_MOST) throw new IOException("no length");
-			r.append((char) b);
-		}
-		return r.toString();
-	}
-
-	// ----- The downloads -----
-
-	static final Downloads FILES = new Downloads("Mots", "words.part") {
-		@Override
-		List<Offer> offers(Context c) {
-			return Languages.offers(c);
-		}
-
-		@Override
-		boolean wanted(Context c, String code) {
-			return Predictor.uses(c, code);
-		}
-
-		@Override
-		File file(Context c, Offer o) {
-			return Languages.file(c, o);
-		}
-
-		@Override
-		void clear(Context c, String code, File but) {
-			Languages.clear(c, code, but);
-		}
-
-		@Override
-		byte[] carried(Context c, String name, int most) throws IOException {
-			return carried == null ? Store.bytes(c, name) : carried.read(name, most);
-		}
-
-		@Override
-		void changed() {
-			if (changed != null) changed.run();
-		}
-
-		@Override
-		void arrived() {
-			if (arrived != null) arrived.run();
-		}
-	};
-
-	/** Makes the files follow the languages the user chose: the missing ones start to come, the others leave. */
-	static void sync(Context any) {
-		Context c = any.getApplicationContext();
-		for (String[] g : ALL) if (!Predictor.uses(c, g[0])) clear(c, g[0], null);
-		FILES.sync(c);
+	static String refused(Context c, File words) throws IOException {
+		File apart = new File(c.getCodeCacheDir(), words.getName().replace(PACKED, REFUSED));
+		if (apart.isFile()) return Store.text(apart);
+		String all = new String(LanguageFile.part(words, NEVER_OFFERED), "UTF-8");
+		LanguageFiles.keep(c, apart, all);
+		return all;
 	}
 
 	/** What to say under the name of a language: how far it is, or what it waits for. Nothing once its words are there. */
 	static String status(Context c, String code) {
-		String s = FILES.status(c, code);
-		return s.isEmpty() && Predictor.uses(c, code) && stored(c, code) == null && offers(c).isEmpty()
-			? "Cette version d’essai n’a pas ces mots"
-			: s;
+		return Predictor.uses(c, code) ? LanguageFiles.status(c, KIND, code) : "";
 	}
 }

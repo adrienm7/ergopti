@@ -13,7 +13,6 @@
 'use strict';
 
 const products = require('#products');
-const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/common`;
@@ -54,6 +53,7 @@ const SHARED = {
 	loops: { letters: ['a'] },
 	dates: { on: true },
 	caps_word: { ends: [' '] },
+	fresh_words: { soon: 'Bientôt' },
 	dictation: { languages: [{ language: 'fr' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
@@ -74,6 +74,38 @@ const PAGES = {
 	}
 };
 
+/** The rules of the files of the languages, and a list whose seal says who signed it. */
+const LANGUAGE_CATALOG = `const POLICY = {
+	catalog: { file: 'list.txt' },
+	kinds: { words: { format: 1, by_language: true, parts: ['list'] } },
+	usual_layouts: { sources: ['bare', 'registry'], ids: ['three'] }
+};
+module.exports = {
+	loadPolicy: () => POLICY,
+	addressOf: () => 'https://example.org/list.txt',
+	seal: (policy, catalog, secret) =>
+		Buffer.from('list of ' + catalog.of + (secret.includes('PRIVATE KEY') ? ', signed' : ''))
+};
+`;
+/** The maker of these files: those of this build, or the published ones, for the languages asked. */
+const LANGUAGE_BUILDER = `const fs = require('node:fs');
+const path = require('node:path');
+const taken = (list, languages) =>
+	new Map([['list.txt', list], ...languages.map((language) => ['words.' + language + '.gz', Buffer.from(language)])]);
+module.exports = {
+	next: () => ({ catalog: { of: 'this build' }, files: taken(Buffer.from(''), ['fr', 'en']) }),
+	carried: async (policy, key, languages, download) =>
+		taken(await download('https://example.org/list.txt'), languages.length ? languages : ['fr', 'en'])
+};
+if (require.main === module) {
+	const [command, folder, ...languages] = process.argv.slice(2);
+	if (command !== 'carry') throw new Error(command);
+	fs.mkdirSync(folder);
+	for (const [name, bytes] of taken(Buffer.from('published list'), languages.length ? languages : ['fr', 'en']))
+		fs.writeFileSync(path.join(folder, name), bytes);
+}
+`;
+
 /**
  * Plants every shared data file of the sandbox.
  * @param {Function} plant The sandbox's writer.
@@ -88,15 +120,15 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(WRAPS, WRAPS_DATA);
 	json(STEPS, STEPS_DATA);
 	plant(TIMING, TIMING_DATA);
-	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
-	plant(
-		'tools.lib/published-words.cjs',
-		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(
-			"require('./repo-paths.cjs')",
-			// The sandbox keeps the dictionary package where the features are.
-			`{ abs: (anchor, ...parts) => require('../fake-paths.cjs').abs(...(anchor === 'dictionary.package' ? [${JSON.stringify(repoPaths.rel('dictionary.package'))}] : [anchor]), ...parts) }`
-		)
-	);
+	json('hotstrings/_generated/web/catalogue/index.json', {
+		families: [{ id: 'fam' }, { id: 'french', language: 'fr' }]
+	});
+	json('updater.package/catalog/common/asset_signing.json', {
+		...{ signature_bytes: 64, public_key_spki_base64: 'the published key' }
+	});
+	plant('tools.lib/language-file-catalog.cjs', LANGUAGE_CATALOG);
+	plant('tools.lib/language-file-contents.cjs', 'module.exports = { contents: () => [] };\n');
+	plant('tools.build/build-language-files.cjs', LANGUAGE_BUILDER);
 }
 
 module.exports = { plantSharedData, TOUCH };

@@ -210,16 +210,24 @@ public class Bench {
 	private static final int KNOWN_WORDS = 3000,
 		KNOWN_PAIRS = 6000;
 
+	/** The files of French, of English and of every language, as a phone that downloaded them today holds them. */
+	static void held(android.content.Context app) throws Exception {
+		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles())
+			if (f.getName().matches("(words|hotstrings)\\.(fr|en)\\..*|.*\\.all\\..*|.*\\.txt")) java.nio.file.Files.copy(
+				f.toPath(),
+				new java.io.File(LanguageFiles.folder(app), f.getName()).toPath()
+			);
+		app
+			.getSharedPreferences("language-files", 0)
+			.edit()
+			.putLong("looked", System.currentTimeMillis() / 1000)
+			.commit();
+	}
+
 	/** A user of long standing: as many learned words and pairs as the keyboard keeps. */
 	private void experienced() throws Exception {
 		android.content.Context app = org.robolectric.RuntimeEnvironment.getApplication();
-		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles()) {
-			java.util.regex.Matcher m = java.util.regex.Pattern.compile(".*-words-(fr|en)\\.gz").matcher(f.getName());
-			if (m.matches()) java.nio.file.Files.copy(
-				f.toPath(),
-				new java.io.File(app.getFilesDir(), "words-" + m.group(1) + "-bench.gz").toPath()
-			);
-		}
+		held(app);
 		String all = new String(Languages.read(Languages.stored(app, "fr"))[1], "UTF-8");
 		String[] listed = all.substring(all.indexOf("\n@words\n") + 8, all.indexOf("\n@pairs\n")).split("[\\n: ]");
 		org.json.JSONObject words = new org.json.JSONObject(),

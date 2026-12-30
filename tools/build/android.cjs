@@ -14,8 +14,11 @@
  *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
  *   node {tools.build}/android.cjs store              draws the pictures of the store page
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
- *                                                     checksum, and the App Bundle of Google
- *                                                     Play, and prints its version
+ *                                                     checksum, the App Bundle of Google Play
+ *                                                     and the words of the computers, and
+ *                                                     prints its version, size and SHA-256
+ *   PHONE_DATA=offline node {tools.build}/android.cjs release <folder>
+ *                                                     adds the app that carries its languages
  * ==============================================================================
  */
 
@@ -25,7 +28,11 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const products = require('../lib/product/products.cjs');
+const Words = require('../lib/published-words.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+
+const MEGA = 1_000_000;
 
 const tool = (name) => repoPaths.abs('ergoptia.android', 'tools', name);
 
@@ -36,22 +43,36 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum, the languages it downloads and its App Bundle. */
-function release(folder) {
+/** Signs the APK that PHONE_DATA asks for and puts it in a folder beside its checksum; gives the folder of the build. */
+function signed(folder) {
 	run('build-apk.cjs', []);
-	run('build-bundle.cjs', []);
-	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
+	const { OUT, VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
+	const apk = apkOf(require(tool('carried-files.cjs')).variant());
 	fs.mkdirSync(folder, { recursive: true });
-	const signed = fs.readFileSync(path.join(OUT, APK));
-	fs.writeFileSync(path.join(folder, APK), signed);
-	const digest = crypto.createHash('sha256').update(signed).digest('hex');
-	fs.writeFileSync(path.join(folder, `${APK}.sha256`), `${digest}  ${APK}\n`);
-	const languages = path.join(OUT, 'languages');
-	for (const file of fs.readdirSync(languages))
-		fs.copyFileSync(path.join(languages, file), path.join(folder, file));
-	const { BUNDLE } = require(tool('build-bundle.cjs'));
-	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
-	console.log(`${APK} ${VERSION_NAME}`);
+	const bytes = fs.readFileSync(path.join(OUT, apk));
+	fs.writeFileSync(path.join(folder, apk), bytes);
+	const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+	fs.writeFileSync(path.join(folder, `${apk}.sha256`), `${digest}  ${apk}\n`);
+	return {
+		OUT,
+		said: `${apk} ${VERSION_NAME}, ${(bytes.length / MEGA).toFixed(1)} MB, SHA-256 ${digest}`
+	};
+}
+
+/** The light app comes with its App Bundle and the words the computers download from the release; the offline one alone. */
+function release(folder) {
+	const { OUT, said } = signed(folder);
+	if (require(tool('carried-files.cjs')).variant() === 'light') {
+		run('build-bundle.cjs', []);
+		const { BUNDLE } = require(tool('build-bundle.cjs'));
+		fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
+		for (const language of Object.keys(Words.LANGUAGES))
+			fs.writeFileSync(
+				path.join(folder, Words.assetName(products.name('app', 'asset_stem'), language)),
+				Words.packedWords(language)
+			);
+	}
+	console.log(said);
 }
 
 const [command, ...args] = process.argv.slice(2);

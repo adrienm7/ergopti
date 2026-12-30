@@ -16,7 +16,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 - Aucun abonnement.
 - Aucun pistage dans l’application, et aucun serveur du projet derrière elle.
 - iOS : Le clavier n’utilise jamais Internet.
-- Android : Le clavier n’utilise Internet que pour trois choses. Il télécharge les mots des langues choisies, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
+- Android : Le clavier n’utilise Internet que pour trois choses. Il télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub. Il télécharge le style d’emojis choisi, depuis GitHub. Il cherche des GIF et des mèmes sur Klipy, GIPHY et Imgflip, une fois cette recherche activée.
 
 ## Taper
 
@@ -657,7 +657,7 @@ Par exemple : etait devient « était », et coeur devient « cœur ».
 
 ### Correction pendant la frappe
 
-Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.
+Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.
 
 Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider.
 
@@ -666,7 +666,7 @@ Active au départ.
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Mettre à jour les mots automatiquement · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
 
 <a id="brand-capitals"></a>
 

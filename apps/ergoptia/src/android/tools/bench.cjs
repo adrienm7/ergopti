@@ -21,7 +21,8 @@
  * 4. The same work allocates more or less from one Java to another, in the shadows of
  *    Robolectric: the budgets name the Java they were counted with, and are held with
  *    no other.
- * 5. --where also tells, for each step, which lines allocate and which take the time.
+ * 5. The offline app is weighed too, once it was checked to be the light one with its files.
+ * 6. --where also tells, for each step, which lines allocate and which take the time.
  *
  * USAGE:  npm run bench:android [-- --no-build] [-- --where] [-- --check | --tighten]
  *                               [-- --against=<file>] [-- --save=<file>]
@@ -30,13 +31,14 @@
 
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
+const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
-const { OUT, TEST_APK, run } = require('./build-apk.cjs');
-const wordFiles = require('./word-files.cjs');
+const { OUT, TEST_APK, run, withFiles } = require('./build-apk.cjs');
 const {
 	CLASSES,
 	WORDS,
@@ -146,6 +148,21 @@ function sizes(apk) {
 	}));
 }
 
+/** What the offline app weighs, made from the light one just measured with the files of every language. */
+async function offlineSize() {
+	const secret = fs.readFileSync(path.join(OUT, carriedFiles.TRIAL_KEY));
+	const key = crypto.createPublicKey(secret).export({ type: 'spki', format: 'der' });
+	const { size } = fs.statSync(path.join(OUT, await withFiles(key.toString('base64'))));
+	return {
+		name: 'APK: offline, not signed',
+		unit: 'B',
+		median: size,
+		high: size,
+		most: size,
+		count: 1
+	};
+}
+
 const shown = (value, unit) =>
 	unit === 'B' ? `${(value / KIB).toFixed(1)} KiB` : `${Number(value.toFixed(3))} ${unit}`.trim();
 
@@ -233,14 +250,18 @@ async function main() {
 			);
 		options[found[1]] = found[2] ?? true;
 	}
-	wordFiles.refuse();
+	carriedFiles.refuse();
 	if (options.check || options.tighten)
 		refuseOtherJava(
 			JSON.parse(fs.readFileSync(BUDGETS, 'utf8')),
 			javaOf(spawnSync('java', ['-version'], { encoding: 'utf8' }).stderr)
 		);
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
-	const rows = [...(await measure(options.where)), ...sizes(path.join(OUT, TEST_APK))];
+	const rows = [
+		...(await measure(options.where)),
+		...sizes(path.join(OUT, TEST_APK)),
+		await offlineSize()
+	];
 	const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));
 	console.log(`Columns: ${earlier ? 'median before, ' : ''}median, 95th percentile, worst.`);
 	print(rows, earlier);

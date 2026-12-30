@@ -2,6 +2,8 @@ package keyboard;
 
 import android.content.Context;
 import android.graphics.Paint;
+import android.util.Log;
+import java.io.File;
 import java.io.IOException;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -116,7 +118,7 @@ final class Emoji {
 		List<Emoji> find(String typed, final EmojiUses uses) {
 			final String[] asked = split(typed);
 			List<Found> l = new ArrayList<Found>();
-			if (asked.length == 0) return new ArrayList<Emoji>();
+			if (asked.length == 0 || names == null) return new ArrayList<Emoji>();
 			byte[][] wholes = new byte[asked.length][],
 				starts = new byte[asked.length][];
 			for (int i = 0; i < asked.length; i++) {
@@ -181,6 +183,8 @@ final class Emoji {
 	}
 
 	private static Catalog catalog;
+	/** Whether it is the list the names follow. */
+	private static boolean named;
 
 	/** Lets go of the list: a page that is open keeps its own. */
 	static synchronized void forget() {
@@ -191,14 +195,16 @@ final class Emoji {
 	static synchronized Catalog catalog(Context c) {
 		if (catalog == null) {
 			final Paint p = new Paint();
-			catalog = new Catalog(
-				read(c, "emoji-list.txt"),
-				new Font() {
-					public boolean draws(String emoji) {
-						return p.hasGlyph(emoji);
-					}
+			Font font = new Font() {
+				public boolean draws(String emoji) {
+					return p.hasGlyph(emoji);
 				}
-			);
+			};
+			String came = list(c);
+			catalog = came == null ? null : new Catalog(came, font);
+			// A list with other groups is for another application: its names then follow no list either.
+			named = catalog != null && Emojis.takes(catalog);
+			if (!named) catalog = new Catalog(read(c, "emoji-list.txt"), font);
 		}
 		return catalog;
 	}
@@ -206,12 +212,33 @@ final class Emoji {
 	/** The same list, ready for a search. */
 	static synchronized Catalog searchable(Context c) {
 		Catalog l = catalog(c);
-		if (l.names == null) try {
-			l.words(Store.bytes(c, "emoji-names.bin"));
-		} catch (IOException e) {
-			throw new IllegalStateException("emoji names", e);
+		File names = names(c);
+		if (l.names == null && named && names != null) try {
+			l.words(LanguageFile.part(names, NAMES));
+		} catch (IOException | RuntimeException e) {
+			// The pages go on without the search, until the file comes again.
+			Log.w("Clavier", "emoji names", e);
 		}
 		return l;
+	}
+
+	/** The parts of the file of the names: the list they follow, then the names. */
+	private static final int LIST = 0,
+		NAMES = 1;
+
+	private static File names(Context c) {
+		return LanguageFiles.stored(c, "emoji-names", FileCatalog.ALL);
+	}
+
+	/** The list the names were made with, since they follow its order; null until they are there. */
+	private static String list(Context c) {
+		File names = names(c);
+		if (names != null) try {
+			return new String(LanguageFile.part(names, LIST), "UTF-8");
+		} catch (IOException e) {
+			Log.w("Clavier", "list of the emojis", e);
+		}
+		return null;
 	}
 
 	private static String read(Context c, String file) {

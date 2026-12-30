@@ -3,8 +3,9 @@
 # The one build of the Android keyboard: it builds the app and runs its tests
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
-# floor. For a release it then signs the APK with the one key of the app and
-# uploads it with its checksum, and the languages it downloads, as assets-android.
+# floor. For a release it then signs two APKs with the one key of the app, the light
+# one, then the offline one that carries the files of its languages, and uploads them
+# with their checksums, and the words the computers download, as assets-android.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
@@ -23,10 +24,6 @@ inputs:
   release:
     description: "'true' to sign and upload the APK of a release"
     required: true
-  tag:
-    description: Tag of the release, where the app finds the languages it downloads; empty outside a release
-    required: false
-    default: ''
   keystore_base64:
     description: Signing key of the app, a keystore in base64; empty outside a release or when unset
     required: false
@@ -111,7 +108,6 @@ runs:
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
-        ANDROID_RELEASE_TAG: ${{ inputs.tag }}
       shell: bash
       run: |
         set -euo pipefail
@@ -122,7 +118,37 @@ runs:
         node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-apk.log"
         printf '## Android\n\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Upload the APK as a release asset
+    # The same app with the files of every language inside. It is made of the published files
+    # (publish-language-files.yml): until they exist, or when they cannot be downloaded, the
+    # release goes on with the light one, which every phone can use.
+    - name: Sign the offline APK of the release
+      if: inputs.release == 'true'
+      id: offline
+      continue-on-error: true
+      env:
+        PHONE_DATA: offline
+        ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+        ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        umask 077
+        export ANDROID_KEYSTORE="$RUNNER_TEMP/android-offline.keystore"
+        trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+        base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+        node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-offline-apk.log"
+        printf '\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-offline-apk.log")" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Say that the release has no offline APK
+      if: inputs.release == 'true' && steps.offline.outcome == 'failure'
+      shell: bash
+      run: |
+        text='This release carries no offline Android APK: its step failed, see above. The light one is there.'
+        echo "::warning title=No offline Android APK::$text"
+        printf '\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the APKs as release assets
       if: inputs.release == 'true'
       uses: actions/upload-artifact@v4
       with:
@@ -130,6 +156,8 @@ runs:
         path: |
           ${{ runner.temp }}/android-apk/*-android.apk
           ${{ runner.temp }}/android-apk/*-android.apk.sha256
+          ${{ runner.temp }}/android-apk/*-android-offline.apk
+          ${{ runner.temp }}/android-apk/*-android-offline.apk.sha256
           ${{ runner.temp }}/android-apk/*-android-words-*.gz
         if-no-files-found: error
         retention-days: 7

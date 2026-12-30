@@ -27,7 +27,8 @@ import java.util.concurrent.Executors;
 /**
  * Files published beside the app, each of which comes by itself once it is chosen and leaves when it no longer is. The app
  * knows the size and the SHA-256 of each, so nothing else is ever kept, whatever answered; and it writes them as they
- * come, so that a large one never fills the memory. An app built by hand may carry them: they take the same way.
+ * come, so that a large one never fills the memory. The files of the languages, whose list is not the app's own, have their
+ * own rules (LanguageFiles.java), and share how a file is written, when the network is asked for and when it is tried again.
  */
 abstract class Downloads {
 
@@ -38,8 +39,6 @@ abstract class Downloads {
 	private static final long MINUTE = 60000L;
 	/** In milliseconds: a slow phone has drawn its keyboard by then, and a file that is missing is asked for without waiting. */
 	static final long LISTENS_AFTER = 2000L;
-	/** How the address of a file the app carries begins. */
-	static final String CARRIED = "asset:";
 	static final ExecutorService ONE = Executors.newSingleThreadExecutor();
 	private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -66,14 +65,14 @@ abstract class Downloads {
 	/** The files a list of the app names: where they are, then one line for each. None in a build that no release publishes. */
 	static List<Offer> read(String list) {
 		String[] lines = list.trim().split("\n");
-		if (!lines[0].startsWith("https://") && !lines[0].startsWith(CARRIED)) return Collections.emptyList();
+		if (!lines[0].startsWith("https://")) return Collections.emptyList();
 		List<Offer> r = new ArrayList<Offer>();
 		for (int i = 1; i < lines.length; i++) r.add(new Offer(lines[0], lines[i]));
 		return r;
 	}
 
 	/** The phone could not write: it has no room left. */
-	private static final class Full extends IOException {
+	static final class Full extends IOException {
 
 		Full(IOException e) {
 			super("not written", e);
@@ -109,9 +108,6 @@ abstract class Downloads {
 	/** Deletes what the phone holds under this code, but this file. */
 	abstract void clear(Context c, String code, File but);
 
-	/** Reads a file the app carries. */
-	abstract byte[] carried(Context c, String name, int most) throws IOException;
-
 	/** Told on the main thread: a status changed, then a file came. */
 	abstract void changed();
 
@@ -129,7 +125,7 @@ abstract class Downloads {
 				continue;
 			}
 			if (running.containsKey(o.code) || file(c, o).isFile()) continue;
-			if (!inside(o) && saving(c)) waiting.put(
+			if (saving(manager(c))) waiting.put(
 				o.code,
 				o.size() + " : en attente du Wi-Fi, car l’économiseur de données est activé"
 			);
@@ -138,53 +134,49 @@ abstract class Downloads {
 		changed();
 	}
 
-	private static boolean inside(Offer o) {
-		return o.address.startsWith(CARRIED);
-	}
-
-	private void fetch(Context c, Offer o, OutputStream to) throws IOException {
-		if (inside(o)) to.write(carried(c, o.address.substring(CARRIED.length()), o.bytes));
-		else Web.net.save(o.address, o.bytes, to, follow(o));
+	private static ConnectivityManager manager(Context c) {
+		return (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
 	}
 
 	/** Whether the user asked Android to spare a network paid by what goes through it. */
-	private static boolean saving(Context c) {
-		ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+	static boolean saving(ConnectivityManager m) {
 		return (
 			m.isActiveNetworkMetered() &&
 			m.getRestrictBackgroundStatus() == ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
 		);
 	}
 
-	/** Tries again as soon as a network comes; asks Android for it once the keyboard that starts has been drawn. */
+	/** Tries again as soon as a network comes. */
 	private void watch(final Context c) {
 		if (watched.get() == c) return;
 		watched = new WeakReference<Context>(c);
-		MAIN.postDelayed(
+		watch(
+			c,
 			new Runnable() {
 				public void run() {
-					listen(c);
+					tries = 0;
+					sync(c);
 				}
-			},
-			LISTENS_AFTER
+			}
 		);
 	}
 
-	private void listen(final Context c) {
-		((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).registerDefaultNetworkCallback(
-			new ConnectivityManager.NetworkCallback() {
-				@Override
-				public void onAvailable(Network n) {
-					MAIN.post(
-						new Runnable() {
-							public void run() {
-								tries = 0;
-								sync(c);
+	/** Calls this on the main thread each time a network comes; Android is asked for it once the keyboard that starts has been drawn. */
+	static void watch(final Context c, final Runnable then) {
+		MAIN.postDelayed(
+			new Runnable() {
+				public void run() {
+					manager(c).registerDefaultNetworkCallback(
+						new ConnectivityManager.NetworkCallback() {
+							@Override
+							public void onAvailable(Network n) {
+								MAIN.post(then);
 							}
 						}
 					);
 				}
-			}
+			},
+			LISTENS_AFTER
 		);
 	}
 
@@ -207,11 +199,11 @@ abstract class Downloads {
 			MessageDigest digest = MessageDigest.getInstance("SHA-256");
 			OutputStream out = new DigestOutputStream(written(part), digest);
 			try {
-				fetch(c, o, out);
+				Web.net.save(o.address, o.bytes, out, follow(o));
 			} finally {
 				out.close();
 			}
-			if (!hex(digest.digest()).equals(o.digest)) return name + " reçus abîmés : nouvel essai bientôt";
+			if (!FileCatalog.hex(digest.digest()).equals(o.digest)) return name + " reçus abîmés : nouvel essai bientôt";
 			if (!part.renameTo(file(c, o))) throw new Full(new IOException("not renamed"));
 			clear(c, o.code, file(c, o));
 			return "";
@@ -236,7 +228,7 @@ abstract class Downloads {
 	}
 
 	/** A file to write, whose failures are told apart from those of the network. */
-	private static OutputStream written(File f) throws Full {
+	static OutputStream written(File f) throws Full {
 		try {
 			return new FilterOutputStream(new FileOutputStream(f)) {
 				@Override
@@ -279,12 +271,6 @@ abstract class Downloads {
 		};
 	}
 
-	static String hex(byte[] digest) {
-		StringBuilder r = new StringBuilder();
-		for (byte x : digest) r.append(String.format("%02x", x));
-		return r.toString();
-	}
-
 	private void end(final Context c, final Offer o, final String said) {
 		MAIN.post(
 			new Runnable() {
@@ -312,7 +298,12 @@ abstract class Downloads {
 				sync(c);
 			}
 		};
-		MAIN.postDelayed(next, WAITS[Math.min(tries++, WAITS.length - 1)] * MINUTE);
+		MAIN.postDelayed(next, wait(tries++));
+	}
+
+	/** How long to wait after so many failures, in milliseconds. */
+	static long wait(int tries) {
+		return WAITS[Math.min(tries, WAITS.length - 1)] * MINUTE;
 	}
 
 	/** How far this file is, or what it waits for; nothing once it is there. */

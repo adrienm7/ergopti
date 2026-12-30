@@ -546,13 +546,17 @@ public class WordsTest extends Bench {
 		Predictor p = (Predictor) f(k, "words");
 		Assert.assertTrue(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
 		Assert.assertEquals("putain", p.correct("oh putian", "il"));
-		words(k, "es");
+		release();
 		Store.prefs(k)
 			.edit()
 			.putBoolean(Predictor.LANGUAGE + "es", true)
 			.commit();
 		Store.prefs(k).edit().putBoolean(Predictor.MILD, true).commit();
-		for (int i = 0; i < 400 && p.suggest("oh puta", 8).contains("putain"); i++) {
+		for (
+			int i = 0;
+			i < 400 && (p.suggest("oh puta", 8).contains("putain") || !p.suggest("voy co", 8).contains("con"));
+			i++
+		) {
 			Thread.sleep(50);
 			ShadowLooper.idleMainLooper();
 		}

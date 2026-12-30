@@ -34,6 +34,8 @@ const PACKAGES = Object.freeze([
 	'apksigner',
 	'dalvik-exchange',
 	'libandroid-23-java',
+	'unzip',
+	'zip',
 	'zipalign'
 ]);
 /** The programs they and a JDK put on PATH. */
@@ -41,6 +43,8 @@ const PROGRAMS = Object.freeze([
 	'aapt',
 	'apksigner',
 	'dalvik-exchange',
+	'unzip',
+	'zip',
 	'zipalign',
 	'java',
 	'javac'
@@ -55,17 +59,23 @@ const INPUTS = Object.freeze(
 		'{github}/actions/build-android/',
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/android.cjs',
+		// The files of the languages: a build of the tests makes and signs its own.
+		'{tools.build}/build-language-files.cjs',
 		'{tools.build}/site-library-ranking.cjs',
+		'{tools.build}/update-asset-signature.cjs',
 		// What the phone must read of a drawn letter comes from them.
 		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
 		'{tools.codegen}/touch-keyboard/braille-words.cjs',
 		'{tools.codegen}/touch-keyboard/pen-net.cjs',
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
 		'{tools.lib}/android-app.cjs',
+		'{tools.lib}/language-file-catalog.cjs',
+		'{tools.lib}/language-file-contents.cjs',
+		'{tools.lib}/language-file-keeper.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
-		// The words of each language it publishes, the same bytes the computers download.
+		// The words of each language, which the computers download from the release.
 		'{tools.lib}/published-words.cjs',
 		'{tools.lib}/repo-paths.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
@@ -81,6 +91,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{workflows}/catalog/common/steps.json',
 		'{clipboard.package}/catalog/common/',
+		// The key that signs the files of the languages, and the repository that publishes them.
+		'{updater.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
 		'{packages}/features/dictionary/src/android/engine/',
@@ -99,7 +111,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
 		'{tap_hold.package}/tests/web/unit/engine_cases.js',
 		'{tap_hold.package}/tests/web/unit/fixture.js',
-		'{packages}/features/touch-keyboard/tests/android/unit/'
+		'{packages}/features/touch-keyboard/tests/android/unit/',
+		'{packages}/features/touch-keyboard/tests/common/unit/language_files.cases.json'
 	].map(expand)
 );
 

@@ -133,27 +133,42 @@ public abstract class Bench {
 		words(org.robolectric.RuntimeEnvironment.getApplication(), "fr", "en");
 	}
 
-	/** The words of these languages as if they had been downloaded. */
+	/** The files of these languages, and those of every language, as if they had been downloaded today. */
 	static void words(Context c, String... codes) {
-		for (String code : codes)
-			try {
-				java.nio.file.Files.copy(
-					published(code).toPath(),
-					new java.io.File(c.getFilesDir(), "words-" + code + "-test.gz").toPath(),
-					java.nio.file.StandardCopyOption.REPLACE_EXISTING
-				);
-			} catch (java.io.IOException e) {
-				throw new java.io.UncheckedIOException(e);
-			}
+		// The keyboard knows what it put in its folder: another hand did here.
+		LanguageFiles.forget();
+		for (String code : codes) {
+			hold(c, published(code));
+			if (java.util.Arrays.asList(Shared.HotstringLanguages.LANGUAGE).contains(code)) hold(
+				c,
+				LanguageSite.made("hotstrings", code)
+			);
+		}
+		hold(c, LanguageSite.made("emoji-names", "all"));
+		hold(c, LanguageSite.made("layouts", "all"));
+		hold(c, LanguageSite.list());
+		// Another look would only be due in a week.
+		c.getSharedPreferences("language-files", 0)
+			.edit()
+			.putLong("looked", System.currentTimeMillis() / 1000)
+			.commit();
 	}
 
-	/** A release to download French from, for a test that chooses it again. */
+	private static void hold(Context c, java.io.File f) {
+		try {
+			java.nio.file.Files.copy(
+				f.toPath(),
+				new java.io.File(LanguageFiles.folder(c), f.getName()).toPath(),
+				java.nio.file.StandardCopyOption.REPLACE_EXISTING
+			);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	/** A site to download the languages from, for a test that chooses one again. */
 	static void release() throws Exception {
-		final byte[] all = java.nio.file.Files.readAllBytes(published("fr").toPath());
-		StringBuilder hex = new StringBuilder();
-		for (byte b : java.security.MessageDigest.getInstance("SHA-256").digest(all)) hex.append(String.format("%02x", b));
-		Languages.list = "https://example.org/\nfr\tfr.gz\t" + all.length + "\t" + hex;
-		Web.net = (address, most) -> all;
+		Web.net = new LanguageSite();
 	}
 
 	private final Web.Net usual = Web.net;
@@ -163,13 +178,13 @@ public abstract class Bench {
 	public void noRelease() throws Exception {
 		quieted();
 		brought();
-		for (Downloads d : new Downloads[] { Languages.FILES, EmojiStyle.FILES }) {
-			d.running.clear();
-			d.waiting.clear();
-			d.tries = 0;
-		}
+		EmojiStyle.FILES.running.clear();
+		EmojiStyle.FILES.waiting.clear();
+		EmojiStyle.FILES.tries = 0;
+		LanguageFiles.forget();
+		LanguageFiles.inside = null;
 		Web.net = usual;
-		Languages.list = EmojiStyle.list = null;
+		EmojiStyle.list = null;
 	}
 
 	/** What the keyboard reads aside, by the names of its threads. */
@@ -206,9 +221,7 @@ public abstract class Bench {
 
 	/** The file a release publishes for a language. */
 	static java.io.File published(String code) {
-		for (java.io.File f : new java.io.File(System.getProperty("ergopti.words")).listFiles())
-			if (f.getName().endsWith("-words-" + code + ".gz")) return f;
-		throw new IllegalStateException("no words for " + code);
+		return LanguageSite.made("words", code);
 	}
 
 	void start(int w) {
@@ -341,7 +354,10 @@ public abstract class Bench {
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();
-		} while (!Languages.FILES.running.isEmpty() || !EmojiStyle.FILES.running.isEmpty());
+		} while (!EmojiStyle.FILES.running.isEmpty());
+		// What just came may have asked for something.
+		brought();
+		ShadowLooper.idleMainLooper();
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 		ShadowLooper.idleMainLooper();
 	}
@@ -603,7 +619,7 @@ public abstract class Bench {
 				}
 			}
 		);
-		l.words(Store.bytes(k, "emoji-names.bin"));
+		l.words(LanguageFile.part(LanguageSite.made("emoji-names", "all"), 1));
 		return l;
 	}
 

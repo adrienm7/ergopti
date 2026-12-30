@@ -18,7 +18,8 @@
 const assert = require('node:assert/strict');
 const { assetsSandbox, item, APP } = require('./lib/mutation-android-tools-assets.cjs');
 
-const data = { library_sources: {}, layouts: [], boards: {} };
+const usual = { id: 'three', name: 'Three', rows: {} };
+const data = { library_sources: {}, layouts: [usual], boards: {} };
 const flagged = [
 	item('p', 'plain'),
 	item('w', 'word', { wordStart: true }),
@@ -38,23 +39,25 @@ const flagged = [
 const families = {
 	fam: [...flagged, item('own', 'alone', { section: 'own' })],
 	famous: [item('f', 'famous'), item('g', 'extra', { section: 'own' })],
-	off: [item('o', 'off')]
+	off: [item('o', 'off')],
+	french: [item('bjr', 'bonjour')]
 };
 const box = assetsSandbox({
 	offered: [
 		{ id: 'fam', on: true },
 		{ id: 'fam.own', on: false },
 		{ id: 'famous', on: true },
-		{ id: 'off', on: false }
+		{ id: 'off', on: false },
+		{ id: 'french', on: true }
 	],
-	presets: { recommended: ['fam.main', 'fam.own', 'famous.own', 'off'], all: [] },
+	presets: { recommended: ['fam.main', 'fam.own', 'famous.own', 'off', 'french'], all: [] },
 	families,
 	data
 });
 const made = box.make();
 assert.equal(made.status, 0, made.stderr);
-// Six of fam and one of famous are on; `off` is offered but off. The board of big keys counts as a layout.
-assert.equal(made.stdout, '1 layouts, 7 hotstrings on by default.\n');
+// Six of fam, one of famous and one of french are on; `off` is offered but off. The board of big keys counts as a layout.
+assert.equal(made.stdout, '2 layouts, 8 hotstrings on by default.\n');
 
 // ==============================
 // ======= 1/ The files =========
@@ -75,6 +78,10 @@ assert.equal(
 assert.equal(box.asset('hotstrings/fam.own.tsv'), rows(['own', 'alone', 0, 0]));
 assert.equal(box.asset('hotstrings/famous.tsv'), rows(['g', 'extra', 0, 0]));
 assert.equal(box.asset('hotstrings/off.tsv'), rows(['o', 'off', 0, 0]));
+// Those of a language go to its file, never in the application.
+assert.equal(box.read(`${APP}/out/files/hotstrings/french.tsv`), rows(['bjr', 'bonjour', 0, 0]));
+assert.throws(() => box.asset('hotstrings/french.tsv'), /ENOENT/);
+assert.throws(() => box.read(`${APP}/out/files/hotstrings/fam.tsv`), /ENOENT/);
 
 // ==============================
 // ======= 2/ The cases =========

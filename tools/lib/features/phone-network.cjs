@@ -26,6 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const Catalog = require('../language-file-catalog.cjs');
 const repoPaths = require('../repo-paths.cjs');
 
 /** How Java opens a connection, whatever the class. */
@@ -60,9 +61,11 @@ function readPhoneSources() {
 	const assets = fs.readFileSync(android('tools', 'make-assets.mjs'), 'utf8');
 	// The address of the downloads is written into the assets, from the paths of the repository.
 	const releases = assets.includes(RELEASES) ? `"${repoPaths.manifest[RELEASES]}"` : '';
+	// That of the list of the files of the languages comes from their rules.
+	const list = `"${Catalog.addressOf(Catalog.loadPolicy())}"`;
 	return {
 		android: new Map(files(android('src'), '.java')),
-		downloads: `${assets}\n${releases}`,
+		downloads: [assets, releases, list].join('\n'),
 		ios: new Map(files(repoPaths.abs('ergoptia.ios', 'src'), '.swift')),
 		version: JSON.parse(fs.readFileSync(android('data', 'release.json'), 'utf8')).name
 	};
@@ -175,10 +178,9 @@ function internetFact(internet, uses, rows, inLetters) {
 	return Object.fromEntries(
 		Object.entries(internet.sentence).map(([language, sentence]) => {
 			const items = ordered.map((use) => {
-				const sites = listed(
-					use.sites.map((site) => internet.sites[site]),
-					language
-				);
+				// Two addresses may be one company, which is what a reader knows.
+				const names = new Set(use.sites.map((site) => internet.sites[site]));
+				const sites = listed([...names], language);
 				return `${use[language].replace('{sites}', sites)}${isOff(use) ? internet.off[language] : ''}.`;
 			});
 			return [

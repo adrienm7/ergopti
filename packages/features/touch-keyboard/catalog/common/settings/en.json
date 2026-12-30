@@ -5,6 +5,10 @@
 			"label": "Layer only while the key is held",
 			"help": "Lifting Shift or AltGr leaves it"
 		},
+		"freshWords": {
+			"label": "Update the words automatically",
+			"help": "Once a week, while nothing is typed. Nothing that is written is sent"
+		},
 		"caps": {
 			"label": "Capital at the start of a sentence"
 		},

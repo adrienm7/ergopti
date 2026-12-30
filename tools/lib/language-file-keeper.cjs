@@ -25,11 +25,17 @@
 
 const Catalog = require('./language-file-catalog.cjs');
 
-/** What the user needs now, in the order it comes: « words.fr », « words.en », « hotstrings.fr »… */
+/**
+ * What the user needs now, in the order it comes: « words.fr », « words.en », « hotstrings.fr »…
+ * @param {object} policy language_files.json.
+ * @param {string[]|Record<string, string[]>} languages Those the user chose, for every kind or for each: the words of a
+ *   language are turned off without the hotstrings of that language, which have switches of their own.
+ */
 function wantedSlots(policy, languages) {
-	return Object.entries(policy.kinds).flatMap(([kind, { by_language: each }]) =>
-		(each ? languages : [Catalog.ALL]).map((language) => Catalog.slotOf({ kind, language }))
-	);
+	return Object.entries(policy.kinds).flatMap(([kind, { by_language: each }]) => {
+		const chosen = Array.isArray(languages) ? languages : (languages[kind] ?? []);
+		return (each ? chosen : [Catalog.ALL]).map((language) => Catalog.slotOf({ kind, language }));
+	});
 }
 
 /**
@@ -37,7 +43,7 @@ function wantedSlots(policy, languages) {
  * @param {object} policy language_files.json.
  * @param {object|null} catalog The catalog last accepted.
  * @param {string[]} held The names of the files on the phone, whole.
- * @param {string[]} languages The languages the user chose.
+ * @param {string[]|Record<string, string[]>} languages The languages the user chose, as wantedSlots() takes them.
  * @param {object[]} inside The entries of the files the application carries; none in a light one.
  * @returns {{take: object[], fetch: object[], remove: string[], serve: Record<string,string>, lacks: Record<string,string>}}
  * The entries to copy from the application, those to download, the files to delete, the file each need is served by, and what no file can
@@ -89,10 +95,14 @@ function judge(entry, bytes) {
  * How long until the next look at the catalog.
  * @param {object} policy language_files.json.
  * @param {{now: number, looked: number|null, tried: number|null, failures: number}} state In seconds:
- * the last look that succeeded, the last one tried, and how many failed since.
- * @returns {number} Seconds; 0 when it is time.
+ * the last look that succeeded, the last one tried, and how many failed since. « automatic » is the switch
+ * of the user, and « held » whether the phone has a catalog.
+ * @returns {number|null} Seconds; 0 when it is time, null for never.
  */
-function waitBeforeLook({ look }, { now, looked, tried, failures }) {
+function waitBeforeLook({ look }, { now, looked, tried, failures, automatic, held }) {
+	// Without a catalog no language has any words: it is needed as they are, switched off or not.
+	if (!held) return 0;
+	if (!automatic) return null;
 	const from = failures > 0 ? tried : looked;
 	// Never yet, or a clock set back since: a date to come would silence the keyboard for years.
 	if (from === null || from > now) return 0;
@@ -125,6 +135,8 @@ class Keeper {
 		this.inside = [];
 		/** What is on its way: « catalog », or the entry of a file. */
 		this.running = null;
+		/** The files that did not come: the others go before them. */
+		this.failed = new Set();
 	}
 
 	plan() {
@@ -163,14 +175,29 @@ class Keeper {
 		return 'chosen';
 	}
 
+	/** The files that may be downloaded on this network, in order. */
+	allowed(network) {
+		const { fetch, serve } = this.plan();
+		return fetch.filter((entry) =>
+			mayTransfer({ ...network, serves: Object.hasOwn(serve, Catalog.slotOf(entry)) })
+		);
+	}
+
 	/**
 	 * Starts to look at the catalog, to copy the next file from the application (« carried ») or to download
 	 * one (« file »): its name, « busy » or « nothing ».
+	 * @param {string} what
+	 * @param {{asked: boolean, saving: boolean, metered: boolean}} network The network there is, for a download.
 	 */
-	begin(what) {
+	begin(what, network) {
 		if (this.running) return 'busy';
 		if (what === 'catalog') this.running = 'catalog';
-		else [this.running = null] = this.plan()[what === 'carried' ? 'take' : 'fetch'];
+		else {
+			const next = what === 'carried' ? this.plan().take : this.allowed(network);
+			// One file that never comes must not hold back the others: it waits until each was tried.
+			if (next.every(({ file }) => this.failed.has(file))) this.failed.clear();
+			this.running = next.find(({ file }) => !this.failed.has(file)) ?? null;
+		}
 		if (!this.running) return 'nothing';
 		return this.running.file ?? this.running;
 	}
@@ -183,6 +210,14 @@ class Keeper {
 	end(came) {
 		const { running } = this;
 		this.running = null;
+		const verdict = this.ended(running, came);
+		if (running !== 'catalog' && !['whole', 'unwanted'].includes(verdict))
+			this.failed.add(running.file);
+		return verdict;
+	}
+
+	/** What became of what came. */
+	ended(running, came) {
 		if (typeof came === 'string') return came;
 		if (running === 'catalog') {
 			const { verdict, catalog } = Catalog.open(

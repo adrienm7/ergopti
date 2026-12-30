@@ -7,9 +7,9 @@ itself once the languages are chosen, and stays fresh without a new application:
 words, hotstrings of a language, names of the emojis, all the layouts, and
 later the models that write.
 
-**State:** the format, the generator, the publication and the shared cases exist.
-Nothing is published yet, and neither application reads it yet: Android still asks
-the release of its own version, and iOS still carries French and English.
+**State:** the format, the generator, the publication and the shared cases exist, and
+Android reads them. Nothing is published yet: until then a light Android application says
+that its words are not published. iOS still carries French and English.
 
 ## Why the files do not follow the application
 
@@ -71,7 +71,7 @@ its parts, then the parts follow. Their order is in
 | ------------- | --------------------- | ------------------------------------------------------ | ------------- |
 | `words`       | yes, seven            | the list, the words in context, those never offered    | 1.2 to 1.9 MB |
 | `hotstrings`  | French and English    | each line after its family                             | 16 to 21 KB   |
-| `emoji-names` | no                    | the names and words of the search                      | 178 KB        |
+| `emoji-names` | no                    | the list they are of, then their names and keywords    | 167 KB        |
 | `layouts`     | no                    | every layout, then the list and the scores of the page | 194 KB        |
 
 The words and their context are one file on purpose: they are made together and must
@@ -95,6 +95,9 @@ which each keyboard replays in its own language.
   long, no room, refused), the older words still serve.
 - **What is never touched.** Only a file whose name is one of these is ever deleted:
   never the words, the addresses or the settings of the user.
+- **What a language turned off keeps.** Its words leave. Its hotstrings stay as long as one of
+  their families is on: they have switches of their own, and one may write « bjr★ »
+  without the words of French.
 - **What is sent.** Two plain requests, for the catalog and for a file. No
   identifier, no version, no list of languages. GitHub sees the IP address and the
   file asked for, so the language.
@@ -146,12 +149,12 @@ folder both share. The keyboard only reads.
   Power Mode. So the words can grow old there. They keep working, and
   the settings say of which day they are. Opening the application is enough.
 - **There is no shared folder**, as with some ways of signing an application outside of
-  the store. The keyboard then cannot see what the application brought. With full access it may
-  download by itself into its own folder; without it, it types with the layouts it
+  the store. The keyboard then cannot see what the application brought: it types with the layouts it
   carries and offers no words, and the application says why. The offline application has its words
-  in the keyboard itself, so it needs neither: it is the one to take there. Whether the memory
-  iOS leaves to a keyboard is enough to prepare the words there is to be measured; if not, the offline one
-  carries them prepared, as today.
+  in the keyboard itself, so it is the one to take there.
+- **The keyboard never prepares anything.** Preparing the French words takes 63 MB of memory, and the English ones 42 MB
+  (measured on a computer), which is more than iOS is known to leave to a keyboard. The application does it once, beside
+  the file, and the keyboard maps the result in memory. The offline application carries that result.
 
 ## Models
 

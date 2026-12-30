@@ -101,11 +101,6 @@ final class EmojiStyle {
 		}
 
 		@Override
-		byte[] carried(Context c, String name, int most) throws IOException {
-			return Store.bytes(c, name);
-		}
-
-		@Override
 		void changed() {
 			if (changed != null) changed.run();
 		}

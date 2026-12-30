@@ -26,6 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const carriedFiles = require('./carried-files.cjs');
 const Phone = require('./phone.cjs');
 const Places = require('./key-places.cjs');
 const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
@@ -40,7 +41,7 @@ const WANTED = 'bonjour était la';
 const MISTAKE = "j'ai manger.";
 const CORRECTED = "j'ai mangé.";
 /** Whether the build under test carries its words; without them nothing corrects a word. */
-const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
+const CARRIES_WORDS = carriedFiles.variant() === 'offline';
 /** The time a slow phone takes to unpack and read the words of a language just chosen. */
 const WORDS_MS = 15000;
 const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };

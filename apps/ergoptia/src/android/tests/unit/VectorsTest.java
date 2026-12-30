@@ -48,7 +48,7 @@ public class VectorsTest {
 				}
 			}
 		);
-		c.words(Store.bytes(RuntimeEnvironment.getApplication(), "emoji-names.bin"));
+		c.words(LanguageFile.part(LanguageSite.made("emoji-names", "all"), 1));
 		Context x = RuntimeEnvironment.getApplication();
 		EmojiUses none = new EmojiUses(x.getSharedPreferences("vectors-none", 0));
 		Assert.assertEquals(v.getString("usual"), EmojiUses.USUAL);

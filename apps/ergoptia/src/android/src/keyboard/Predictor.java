@@ -150,7 +150,7 @@ final class Predictor {
 				Region own = Region.of(c, g[0], r);
 				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
-				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(g[0]));
+				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(Languages.stored(c, g[0])));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -343,9 +343,9 @@ final class Predictor {
 	}
 
 	/** The words of a language that some want hidden. */
-	private List<String> coarse(String code) throws IOException {
+	private List<String> coarse(File read) throws IOException {
 		List<String> words = new ArrayList<String>();
-		for (String line : Store.asset(c, "words/never_" + code + ".txt").split("\n"))
+		for (String line : Languages.refused(c, read).split("\n"))
 			if (!line.isEmpty() && line.charAt(0) != '#') words.add(line);
 		return words;
 	}

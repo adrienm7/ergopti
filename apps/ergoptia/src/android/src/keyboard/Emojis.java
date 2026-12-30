@@ -224,6 +224,13 @@ final class Emojis extends Page implements EmojiTones.Host {
 		return gap + line(TOUCH) + line(FOUND_ROWS * EmojiRows.CELL);
 	}
 
+	/** Whether this page has a tab for each group of a list, in its order. */
+	static boolean takes(Emoji.Catalog l) {
+		if (l.groups.size() != GROUPS.length) return false;
+		for (int i = 0; i < GROUPS.length; i++) if (!l.groups.get(i).name.equals(GROUPS[i][0])) return false;
+		return true;
+	}
+
 	private void search() {
 		if (searching) return;
 		Emoji.searchable(getContext());
@@ -262,14 +269,21 @@ final class Emojis extends Page implements EmojiTones.Host {
 			rows.add(MOST, most);
 			for (int i = 0; i < GROUPS.length; i++) {
 				Emoji.Group g = catalog.groups.get(i);
-				if (!g.name.equals(GROUPS[i][0])) throw new IllegalStateException("group " + g.name);
 				rows.add(GROUPS[i][1], g.emojis);
 			}
 		}
 		sticky.setVisibility(searching ? GONE : VISIBLE);
 		boolean none = searching && found.isEmpty();
 		empty.setVisibility(none ? VISIBLE : GONE);
-		empty.setText(none ? "Aucun emoji pour « " + typed.trim() + " »" : "");
+		if (none) {
+			// Without their names nothing can be found, whatever is typed.
+			String coming = LanguageFiles.status(getContext(), "emoji-names", FileCatalog.ALL);
+			empty.setText(
+				coming.isEmpty()
+					? "Aucun emoji pour « " + typed.trim() + " »"
+					: Shared.FreshWords.EMOJIS.replace("{status}", coming)
+			);
+		}
 		rows.notifyDataSetChanged();
 		list.setSelection(0);
 		scrolled(0);

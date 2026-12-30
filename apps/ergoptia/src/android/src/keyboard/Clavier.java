@@ -115,12 +115,14 @@ public class Clavier
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
 		words = new Predictor(this);
-		Languages.arrived = new Runnable() {
-			public void run() {
-				reread();
-				drawing.refresh(true);
+		LanguageFiles.arrived = new LanguageFiles.Arrival() {
+			public void came(String kind, boolean first) {
+				come.add(kind);
+				// What takes the place of another waits for the keyboard to leave: nobody then waits for it.
+				if (first || !isInputViewShown()) arrived();
 			}
 		};
+		LanguageFiles.starts(this);
 		EmojiStyle.arrived = new Runnable() {
 			public void run() {
 				restyled();
@@ -172,7 +174,9 @@ public class Clavier
 
 	@Override
 	public void onDestroy() {
-		Languages.arrived = EmojiStyle.arrived = null;
+		LanguageFiles.arrived = null;
+		EmojiStyle.arrived = null;
+		LanguageFiles.stirs();
 		Speller.ends(this);
 		hand.removeCallbacks(again);
 		hand.removeCallbacks(unwanted);
@@ -200,6 +204,7 @@ public class Clavier
 			changed = true;
 			physical.changed(key);
 			// No key: everything was put back at once.
+			if (key == null || key.startsWith("words") || key.startsWith("family_")) LanguageFiles.sync(this);
 			if (key == null || key.startsWith("words")) reread();
 			if (key == null || key.equals(Drawn.ON) || key.startsWith(Predictor.LANGUAGE)) drawing.refresh(true);
 			if (Drawn.ON.equals(key) && view != null) drawable();
@@ -842,6 +847,7 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		Opening.begins(Opening.SHOWN);
+		LanguageFiles.stirs();
 		super.onStartInputView(a, restarting);
 		if (turning && former) {
 			started = a;
@@ -928,6 +934,8 @@ public class Clavier
 	@Override
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
+		arrived();
+		LanguageFiles.rests(this);
 		closeList();
 		selected.stop();
 		if (autofills != null) autofills.clear();
@@ -3092,11 +3100,29 @@ public class Clavier
 		if (list instanceof Emojis) ((Emojis) list).restyled();
 	}
 
+	/** The kinds of the files that came and are not read yet. */
+	private final java.util.Set<String> come = new java.util.HashSet<String>();
+
+	/** Reads the files of the languages that came. */
+	private void arrived() {
+		if (come.isEmpty()) return;
+		if (come.contains("words")) {
+			reread();
+			drawing.refresh(true);
+		}
+		if (come.contains("emoji-names")) {
+			emojis = null;
+			Emoji.forget();
+		}
+		boolean keys = come.contains("layouts") || come.contains("hotstrings");
+		come.clear();
+		if (!keys) return;
+		dirty = true;
+		if (view != null && isInputViewShown()) refresh();
+	}
+
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void reread() {
-		Opening.begins(Opening.LANGUAGES);
-		Languages.sync(this);
-		Opening.ends(Opening.LANGUAGES);
 		words.load(
 			learnedWords,
 			new Runnable() {

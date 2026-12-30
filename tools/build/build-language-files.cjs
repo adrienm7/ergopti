@@ -51,17 +51,6 @@ const DOWNLOAD_MS = 120_000;
 const DAY_LENGTH = 'YYYY-MM-DD'.length;
 const same = (a) => (b) => Catalog.slotOf(a) === Catalog.slotOf(b) && a.format === b.format;
 
-/** The address every phone asks, whole. */
-function addressOf({ catalog }) {
-	const { github } = JSON.parse(
-		fs.readFileSync(repoPaths.abs('updater.package', 'catalog', 'common', 'defaults.json'), 'utf8')
-	);
-	return Object.entries({ ...github, ...catalog }).reduce(
-		(address, [name, value]) => address.replace(`{${name}}`, value),
-		catalog.address
-	);
-}
-
 /**
  * The next catalog and the files it brings.
  * @param {object} policy language_files.json.
@@ -147,7 +136,7 @@ function check(policy, key, folder) {
  * @returns {Promise<Map<string, Buffer>>} The files, the catalog first.
  */
 async function carried(policy, key, languages, download) {
-	const text = await download(addressOf(policy));
+	const text = await download(Catalog.addressOf(policy));
 	const { files } = accepted(policy, key, text);
 	const listed = files.filter((entry) => Catalog.isKnown(policy, entry));
 	const offered = new Set(listed.map(({ language }) => language));
@@ -183,7 +172,7 @@ function prepared() {
 	execFileSync('node', [repoPaths.abs('ergoptia.android', 'tools', 'make-assets.mjs')], {
 		stdio: ['ignore', 'ignore', 'inherit']
 	});
-	return repoPaths.abs('ergoptia.android', 'out', 'assets');
+	return repoPaths.abs('ergoptia.android', 'out', 'files');
 }
 
 /** Writes files in a new folder: one that exists may hold those of another publication. */
@@ -194,7 +183,7 @@ function written(folder, files) {
 
 /** Each command, given the policy, the public key, the environment, then its arguments. */
 const COMMANDS = {
-	address: ({ policy }) => addressOf(policy),
+	address: ({ policy }) => Catalog.addressOf(policy),
 	make({ policy, key }, folder, last, published, ...tags) {
 		if (!published)
 			throw new Error('make: which catalog was published last, or none, and what time is it?');
@@ -240,4 +229,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { addressOf, carried, check, next };
+module.exports = { carried, check, next };

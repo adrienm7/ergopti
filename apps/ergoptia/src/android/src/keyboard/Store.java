@@ -10,7 +10,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
@@ -243,11 +247,21 @@ final class Store {
 		}
 	}
 
+	/** One of the library; ours in its place while the file that holds it is still to come. */
+	private static Layout shared(Context c, String id) throws IOException {
+		try {
+			return Packs.layout(c, id);
+		} catch (java.io.FileNotFoundException e) {
+			android.util.Log.w("Clavier", "layout " + id + " to come", e);
+			return Packs.standIn(c, id);
+		}
+	}
+
 	static Layout layout(Context c, String id) {
 		try {
 			Layout l = id.startsWith("own-")
 				? Layout.parse(id, text(new java.io.File(imported(c), id + ".json")))
-				: Packs.layout(c, id);
+				: shared(c, id);
 			JSONObject own = own(c, id);
 			for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
 				String k = i.next();
@@ -279,16 +293,11 @@ final class Store {
 		final List<String> last = Arrays.asList(prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","));
 		List<Item> r = new ArrayList<Item>();
 		try {
-			JSONArray a = new JSONArray(asset(c, "index.json"));
-			for (int i = 0; i < a.length(); i++) {
-				JSONArray x = a.getJSONArray(i);
-				Item t = new Item();
-				t.id = x.getString(0);
-				t.name = x.getString(1);
-				t.lang = x.getString(2);
-				t.source = x.getString(3);
-				r.add(t);
-			}
+			java.io.File others = Packs.others(c);
+			// The application's own come first: it reads those in its place, whatever the file says of them.
+			Set<String> ids = new HashSet<String>();
+			list(r, ids, asset(c, "index.json"));
+			if (others != null) list(r, ids, new String(LanguageFile.part(others, Packs.INDEX), "UTF-8"));
 			for (java.io.File f : imported(c).listFiles()) {
 				Item t = new Item();
 				t.id = f.getName().replace(".json", "");
@@ -317,6 +326,20 @@ final class Store {
 			}
 		);
 		return r;
+	}
+
+	private static void list(List<Item> r, Set<String> ids, String index) throws JSONException {
+		JSONArray a = new JSONArray(index);
+		for (int i = 0; i < a.length(); i++) {
+			JSONArray x = a.getJSONArray(i);
+			if (!ids.add(x.getString(0))) continue;
+			Item t = new Item();
+			t.id = x.getString(0);
+			t.name = x.getString(1);
+			t.lang = x.getString(2);
+			t.source = x.getString(3);
+			r.add(t);
+		}
 	}
 
 	/** Whether a layout writes a language whose words are all known here; an imported one counts as French, as in items(). */
@@ -380,7 +403,12 @@ final class Store {
 	static Hotstrings hotstrings(Context c) {
 		Hotstrings h = new Hotstrings();
 		try {
-			for (Family f : FAMILIES) if (family(c, f.id)) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
+			Map<String, String> came = came(c);
+			for (Family f : FAMILIES) {
+				if (!family(c, f.id)) continue;
+				if (language(f.id) == null) read(h, asset(c, "hotstrings/" + f.id + ".tsv"));
+				else if (came.containsKey(f.id)) read(h, came.get(f.id));
+			}
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}
@@ -408,6 +436,40 @@ final class Store {
 		}
 		h.ready();
 		return h;
+	}
+
+	/** The language a family of hotstrings comes with, or null for one of the application. */
+	static String language(String family) {
+		String[] all = Shared.HotstringLanguages.FAMILY;
+		for (int i = 0; i < all.length; i++) if (all[i].equals(family)) return Shared.HotstringLanguages.LANGUAGE[i];
+		return null;
+	}
+
+	/** The families that came with the languages, each as the application would carry it. A line there starts with its family. */
+	private static Map<String, String> came(Context c) {
+		Map<String, String> r = new HashMap<String, String>();
+		for (String l : LanguageFiles.spoken(c)) {
+			java.io.File f = LanguageFiles.stored(c, LanguageFiles.HOTSTRINGS, l);
+			if (f != null) try {
+				String all = new String(LanguageFile.part(f, 0), "UTF-8");
+				// Its lines follow one another by family.
+				for (int from = 0; from < all.length(); ) {
+					String family = all.substring(from, all.indexOf('\t', from));
+					StringBuilder b = new StringBuilder();
+					while (all.startsWith(family + "\t", from)) {
+						int end = all.indexOf('\n', from) + 1;
+						if (end == 0) throw new IOException("cut short");
+						b.append(all, from + family.length() + 1, end);
+						from = end;
+					}
+					r.put(family, b.toString());
+				}
+			} catch (IOException | RuntimeException e) {
+				// The others go on, until the file comes again.
+				android.util.Log.w("Clavier", "hotstrings of " + l, e);
+			}
+		}
+		return r;
 	}
 
 	static void read(Hotstrings h, String tsv) {

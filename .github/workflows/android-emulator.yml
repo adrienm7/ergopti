@@ -54,7 +54,7 @@ jobs:
       - name: Build both with one key of their own
         run: |
           set -euo pipefail
-          ANDROID_CARRY_WORDS=1 node apps/*/src/android/tools/build-apk.cjs --test-key
+          PHONE_DATA=offline node apps/*/src/android/tools/build-apk.cjs --test-key
           node apps/*/src/android/tools/build-probe.cjs
 
       - name: Keep them for the phones
@@ -141,7 +141,7 @@ jobs:
       - name: Type with each bar, upright and on the side
         timeout-minutes: 25
         env:
-          ANDROID_CARRY_WORDS: '1'
+          PHONE_DATA: offline
         run: node apps/*/src/android/tools/type-on-systems.cjs
 
       # Android 8 says otherwise which windows it draws
@@ -154,7 +154,7 @@ jobs:
         timeout-minutes: 8
         if: always() && steps.phone.outcome == 'success'
         env:
-          ANDROID_CARRY_WORDS: '1'
+          PHONE_DATA: offline
         run: node apps/*/src/android/tools/type-with-keyboard.cjs
 
       - name: Install from the App Bundle and type
@@ -176,7 +176,7 @@ jobs:
         timeout-minutes: 8
         if: always() && steps.phone.outcome == 'success' && (matrix.api == 34 || matrix.api == 26)
         env:
-          ANDROID_CARRY_WORDS: '1'
+          PHONE_DATA: offline
         run: node apps/*/src/android/tools/measure-opening.cjs
 
       - name: Read what Android said

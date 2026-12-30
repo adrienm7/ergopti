@@ -712,6 +712,8 @@
 					"grammar",
 					"wordsBold",
 					"slot:languages",
+					"freshWords",
+					"slot:freshWords",
 					"correctSend",
 					"trustSlow",
 					"languageCue",
@@ -747,14 +749,14 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
 					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
 					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
 				},
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. De nouveaux mots arrivent d’eux-mêmes, environ une fois par semaine. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
 					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
 					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
 				}

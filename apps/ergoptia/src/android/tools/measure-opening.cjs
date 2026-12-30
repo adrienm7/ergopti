@@ -24,6 +24,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const carriedFiles = require('./carried-files.cjs');
 const Phone = require('./phone.cjs');
 const { spread } = require('./measure-frames.cjs');
 const { ask, start } = require('./type-on-systems.cjs');
@@ -35,7 +36,7 @@ const MICROSECONDS = 1000;
 /** What holds the main thread, then what other threads read meanwhile. */
 const MAIN = ['created', 'view', 'shown', 'drawn'];
 const BESIDE = ['hotstrings', 'learned', 'words'];
-const CARRIES_WORDS = process.env.ANDROID_CARRY_WORDS === '1';
+const CARRIES_WORDS = carriedFiles.variant() === 'offline';
 
 /**
  * The steps of an opening.

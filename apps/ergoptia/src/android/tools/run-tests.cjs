@@ -35,17 +35,17 @@ const os = require('node:os');
 const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
+const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
-const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 /** Tells a test where the build wrote the files of the languages. */
-const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
+const WORDS = `-Dergopti.words=${path.join(OUT, carriedFiles.FOLDER)}`;
 /** Tells a test where the cases of typing are, which the iPhone replays too. */
 const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
 /** The same for a sign typed over a selection. */
@@ -370,7 +370,7 @@ async function main() {
 	const [option, ...rest] = process.argv.slice(2);
 	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
 		throw new Error('usage: run-tests.cjs [--raise | --classes]');
-	wordFiles.refuse();
+	carriedFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
 	buildWatched();

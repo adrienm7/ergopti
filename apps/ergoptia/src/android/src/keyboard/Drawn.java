@@ -165,7 +165,8 @@ final class Drawn {
 	/** Every word of a language, with how often it is used, from the file of its words. */
 	private static Glide.Tree read(File file) throws IOException {
 		TreeMap<String, Byte> all = new TreeMap<String, Byte>();
-		for (byte[] part : Languages.read(file)) {
+		byte[][] parts = Languages.read(file);
+		for (byte[] part : new byte[][] { parts[0], parts[1] }) {
 			String section = "";
 			String text = new String(part, "UTF-8");
 			for (int from = 0; from < text.length(); ) {

@@ -17,8 +17,9 @@
  *    Android refuses to update the installed app.
  * 3. --test-key signs with a key made for this build alone, for the checks: the file
  *    is then named out/test.apk, so that it is never taken for the published one.
- * 4. ANDROID_CARRY_WORDS=1 builds an app that carries its words, for a build by hand that
- *    no release holds the words of (word-files.cjs).
+ * 4. PHONE_DATA=offline builds an app that carries the files of its languages, for a phone
+ *    without network (carried-files.cjs). Its name, its key and its version are those of the
+ *    light one: each installs over the other.
  *
  * USAGE:  node {ergoptia.android}/tools/build-apk.cjs [--test-key]
  * ==============================================================================
@@ -33,10 +34,10 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
+const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
-const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -51,9 +52,13 @@ const PLATFORM =
 	process.env.ANDROID_JAR || path.join(UBUNTU_SDK, 'platforms', 'android-23', 'android.jar');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
-/** The published file: the name the site and the release ask for. */
-const APK = `${productName('app', 'asset_stem')}-android.apk`;
+/** The published file of each variant: the names the site and the release ask for. */
+const apkOf = (variant) =>
+	`${productName('app', 'asset_stem')}-android${carriedFiles.ENDINGS[variant]}.apk`;
 const TEST_APK = 'test.apk';
+/** Neither aligned nor signed: the light app, then the offline one made from it. */
+const RAW_APK = 'raw.apk';
+const OFFLINE_APK = 'raw-offline.apk';
 /** The version as Android shows it, with the release stage of the app until it is stable. */
 const { shown: STAGE } = stageOf('android');
 const VERSION_NAME = STAGE ? `${VERSION.name}-${STAGE}` : VERSION.name;
@@ -196,12 +201,28 @@ function testKey() {
 /** The signing key of the published app. */
 function releaseKey() {
 	required('ANDROID_KEYSTORE_PASS', 'the password of the signing key');
-	if (!wordFiles.carries())
-		required('ANDROID_RELEASE_TAG', 'the release that holds the languages the app downloads');
 	return path.resolve(required('ANDROID_KEYSTORE', 'the file of the signing key'));
 }
 
-function main() {
+/**
+ * The offline app: the light one just built, with the files of its languages beside its own.
+ * @param {string} [trialKey] The public key of a build of the tests, whose files are those of this repository.
+ * @returns {Promise<string>} Its file in out/, neither aligned nor signed.
+ */
+async function withFiles(trialKey) {
+	const { root, files } = await carriedFiles.prepare(OUT, trialKey);
+	const offline = path.join(OUT, OFFLINE_APK);
+	fs.copyFileSync(path.join(OUT, RAW_APK), offline);
+	// Already packed: they are stored as they are, and the app copies them.
+	run('zip', ['-q', '-X', '-D', '-0', '-r', offline, 'assets'], root);
+	carriedFiles.checkPacked(path.join(OUT, RAW_APK), offline, files);
+	return OFFLINE_APK;
+}
+
+async function main() {
+	const variant = carriedFiles.variant();
+	// A list of languages for the light app is a mistake, said before anything is built.
+	carriedFiles.languages();
 	const [option, ...rest] = process.argv.slice(2);
 	if (rest.length > 0 || (option !== undefined && option !== '--test-key'))
 		throw new Error('usage: build-apk.cjs [--test-key]');
@@ -212,6 +233,7 @@ function main() {
 		'--no-warnings',
 		path.join(__dirname, 'make-assets.mjs')
 	]);
+	const trialKey = option && carriedFiles.makeTrial(OUT, path.join(OUT, 'files'));
 	for (const folder of ['classes', 'gen', 'res'])
 		fs.rmSync(path.join(OUT, folder), { recursive: true, force: true });
 	for (const folder of ['classes', 'gen']) fs.mkdirSync(path.join(OUT, folder));
@@ -224,7 +246,7 @@ function main() {
 		// The numbers of the resources, which the bundle must keep: the classes hold them.
 		...['--output-text-symbols', 'out']
 	]);
-	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
+	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass(trialKey));
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
@@ -239,10 +261,11 @@ function main() {
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
 	]);
-	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
+	run('aapt', ['add', RAW_APK, 'classes.dex'], OUT);
+	const raw = variant === carriedFiles.OFFLINE ? await withFiles(trialKey) : RAW_APK;
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
-	run('zipalign', ['-f', ...(option ? [] : ['-z']), '-p', '4', 'raw.apk', 'aligned.apk'], OUT);
-	const apk = path.join(OUT, option ? TEST_APK : APK);
+	run('zipalign', ['-f', ...(option ? [] : ['-z']), '-p', '4', raw, 'aligned.apk'], OUT);
+	const apk = path.join(OUT, option ? TEST_APK : apkOf(variant));
 	run('apksigner', [
 		...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
 		// Only Android 6 and older read the oldest signature, which lists every file twice: 70 KiB for the layouts.
@@ -250,12 +273,14 @@ function main() {
 		...['--out', apk, 'out/aligned.apk']
 	]);
 	run('apksigner', ['verify', '--min-sdk-version', '26', apk]);
-	console.log(`${path.relative(repoPaths.REPO_ROOT, apk)}: ${VERSION_NAME} (${VERSION.code})`);
+	console.log(
+		`${path.relative(repoPaths.REPO_ROOT, apk)}: ${VERSION_NAME} (${VERSION.code}), ${variant}`
+	);
 }
 
 if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
-	...{ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
-	...{ releaseKey, run, testKey }
+	...{ OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ apkOf, releaseKey, run, testKey, withFiles }
 });

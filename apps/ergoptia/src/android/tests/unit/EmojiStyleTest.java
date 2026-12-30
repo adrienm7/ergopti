@@ -45,7 +45,7 @@ public class EmojiStyleTest extends Options {
 	}
 
 	private static String digest(byte[] b) throws Exception {
-		return Downloads.hex(java.security.MessageDigest.getInstance("SHA-256").digest(b));
+		return FileCatalog.digest(b);
 	}
 
 	/** The color in the middle of an emoji as a cell of the page draws it. */
@@ -161,6 +161,100 @@ public class EmojiStyleTest extends Options {
 		Assert.assertFalse(new File(k.getFilesDir(), "emojis.part").exists());
 	}
 
+	private String chosen() throws Exception {
+		EmojiStyle.sync(k);
+		came();
+		return EmojiStyle.status(k);
+	}
+
+	/** Whatever stops the font, the page says it, and the phone draws meanwhile. */
+	@Test
+	public void whatStopsIt() throws Exception {
+		open(1170);
+		byte[] font = Files.readAllBytes(SQUARES.toPath());
+		publish(font, digest(font));
+		Web.Net gives = Web.net;
+		String blocked = "Ce réseau bloque le téléchargement des emojis : nouvel essai bientôt",
+			full = "Plus de place pour les emojis : nouvel essai bientôt";
+		p.edit().putString(EmojiStyle.STYLE, "carres").commit();
+		came();
+		File there = null;
+		for (File f : k.getFilesDir().listFiles()) if (f.getName().startsWith("emojis-")) there = f;
+		Assert.assertTrue(there.delete());
+		for (IOException refusal : new IOException[] {
+			new Web.Refused(403),
+			new javax.net.ssl.SSLHandshakeException("the certificate of the company"),
+		}) {
+			Web.net = (address, most) -> {
+				throw refusal;
+			};
+			Assert.assertEquals(blocked, chosen());
+		}
+		Web.net = gives;
+		// No room for the file, then none under its name.
+		for (File place : new File[] { new File(k.getFilesDir(), "emojis.part"), there }) {
+			File taken = new File(place, "taken");
+			Assert.assertTrue(taken.mkdirs());
+			Assert.assertEquals(full, chosen());
+			Assert.assertTrue(taken.delete() && (place.delete() || !place.exists()));
+		}
+		Assert.assertThrows(Downloads.Full.class, () -> Downloads.written(new File("/dev/full")).write(new byte[1]));
+		org.robolectric.shadows.ShadowConnectivityManager phone = Shadows.shadowOf(
+			(android.net.ConnectivityManager) k.getSystemService(Context.CONNECTIVITY_SERVICE)
+		);
+		phone.setRestrictBackgroundStatus(android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED);
+		Assert.assertEquals("0,0 Mo : en attente du Wi-Fi, car l’économiseur de données est activé", chosen());
+		phone.setRestrictBackgroundStatus(android.net.ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED);
+		EmojiStyle.open(k);
+		Assert.assertNull(EmojiStyle.of(FACE));
+		// The next try is the application's own.
+		ShadowLooper.idleMainLooper(30, java.util.concurrent.TimeUnit.MINUTES);
+		came();
+		Assert.assertEquals("", EmojiStyle.status(k));
+		Assert.assertEquals(RED, drawn(FACE));
+	}
+
+	/** How far it is; another choice made meanwhile leaves nothing of it. */
+	@Test
+	public void anotherChoiceWhileItComes() throws Exception {
+		open(1170);
+		byte[] font = Files.readAllBytes(SQUARES.toPath());
+		publish(font, digest(font));
+		for (boolean whole : new boolean[] { true, false }) {
+			java.util.concurrent.CountDownLatch half = new java.util.concurrent.CountDownLatch(1),
+				go = new java.util.concurrent.CountDownLatch(1);
+			Web.net = new Web.Net() {
+				@Override
+				public byte[] read(String address, int most) throws IOException {
+					throw new IOException("asked without its progress");
+				}
+
+				@Override
+				public byte[] read(String address, int most, Web.Progress told) throws IOException {
+					told.read((font.length + 1) / 2);
+					told.read((font.length + 1) / 2);
+					half.countDown();
+					try {
+						go.await();
+					} catch (InterruptedException e) {
+						throw new IOException(e);
+					}
+					if (!whole) throw new IOException("no network");
+					return font;
+				}
+			};
+			p.edit().putString(EmojiStyle.STYLE, "carres").commit();
+			half.await();
+			ShadowLooper.idleMainLooper();
+			Assert.assertEquals("0,0 Mo, 50 %", EmojiStyle.status(k));
+			p.edit().putString(EmojiStyle.STYLE, EmojiStyle.PHONE).commit();
+			go.countDown();
+			came();
+			Assert.assertEquals("", EmojiStyle.status(k));
+			for (File f : k.getFilesDir().listFiles()) Assert.assertFalse(f.getName(), f.getName().startsWith("emojis"));
+		}
+	}
+
 	/** An application that draws every emoji with Google's set has it in the keyboard too, once that is chosen. */
 	@Test
 	public void likeTheApplication() throws Exception {
@@ -217,6 +311,7 @@ public class EmojiStyleTest extends Options {
 		Assert.assertEquals("", EmojiStyle.status(k));
 		p.edit().putString(EmojiStyle.STYLE, EmojiStyle.OWN).commit();
 		Assert.assertEquals("its file is gone", EmojiStyle.PHONE, EmojiStyle.chosen(k));
+		Assert.assertTrue("no address, no file", Downloads.read("none\nx\tx.ttf\t1\t2").isEmpty());
 	}
 
 	/** A font of the user draws; a font of letters, a picture or an empty file is refused and changes nothing. */

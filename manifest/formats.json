@@ -702,6 +702,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-fresh-words",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/fresh_words.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-gestures",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/gestures.json"],
 			"version": 1

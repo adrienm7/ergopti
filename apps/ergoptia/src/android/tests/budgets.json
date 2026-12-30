@@ -3,8 +3,8 @@
 	"java": 21,
 	"slack": 10,
 	"most": {
-		"1 service created.bytes": 4475960,
-		"2 onCreateInputView.bytes": 728848,
+		"1 service created.bytes": 4419672,
+		"2 onCreateInputView.bytes": 675776,
 		"3 onStartInputView (again).bytes": 25432,
 		"4 first draw (again).bytes": 1528,
 		"6 key.bytes": 49256,
@@ -23,7 +23,7 @@
 		"17 hidden: how many times it wakes": 0,
 		"memory: dictionaries": 4687152,
 		"memory: hotstrings": 1297680,
-		"APK: assets/emoji-names.bin": 143285,
-		"APK: whole file": 1065632
+		"APK: whole file": 814529,
+		"APK: offline, not signed": 12921278
 	}
 }

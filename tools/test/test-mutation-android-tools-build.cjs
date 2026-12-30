@@ -38,7 +38,7 @@ const JAVA_SOURCES = [
 const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
 
 /** The calls of a whole build, for one key and one final name. */
-const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
+const expected = ({ key, pass, apk, zip, platform = PLATFORM, raw = 'raw.apk', packed = [] }) =>
 	[
 		['node', ['--experimental-strip-types', '--no-warnings', toolSource('make-assets.mjs')], inApp],
 		[
@@ -66,7 +66,8 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
-		['zipalign', ['-f', ...zip, '-p', '4', 'raw.apk', 'aligned.apk'], OUT],
+		...packed,
+		['zipalign', ['-f', ...zip, '-p', '4', raw, 'aligned.apk'], OUT],
 		[
 			'apksigner',
 			[
@@ -96,7 +97,7 @@ assert.deepEqual(
 		zip: ['-z']
 	})
 );
-assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45)\n`);
+assert.equal(release.stdout, `${APP}/out/${APK}: 1.2.3 (45), light\n`);
 assert.deepEqual(fs.readdirSync(path.join(OUT, 'classes')), [], 'stale classes are removed');
 assert.deepEqual(
 	fs.readdirSync(path.join(OUT, 'gen'), { recursive: true }).sort(),
@@ -109,7 +110,9 @@ for (const line of [
 	'static final int KEY_WIDTH = 2;',
 	'static final int ACCENT = 0xff0a0b0c;',
 	'static final String[] FAMILIES_ID = { "fam" };',
-	'static final String[] SWITCHES = { "sound" };'
+	'static final String[] SWITCHES = { "sound" };',
+	'static final String KEY = "the published key";',
+	'static final String[] LANGUAGE = { "fr" };'
 ])
 	assert.ok(shared.includes(line), `${line}\n${shared}`);
 assert.ok(!fs.existsSync(path.join(OUT, 'res', 'old.xml')), 'stale resources are removed');
@@ -122,7 +125,7 @@ for (const said of ['android:label="A &#38; &#34;B&#34;"', '"@raw/layout_mine"',
 	assert.ok(list.includes(said), `${said}\n${list}`);
 
 const staged = box.build([], { STAGE: 'beta', ANDROID_JAR: '/own/android.jar' });
-assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45)\n`);
+assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45), light\n`);
 assert.ok(staged.calls[2].argv.includes('/libraries/api.jar:/own/android.jar'));
 
 assert.match(box.build([], { SAY: 'aapt' }).stdout, /^aapt speaks$/m, 'a tool is heard');
@@ -153,11 +156,72 @@ assert.deepEqual(
 	rest,
 	expected({ key: jks, pass: keytool.pass, apk: path.join(OUT, 'test.apk'), zip: [] })
 );
-assert.equal(test.stdout, `${APP}/out/test.apk: 1.2.3 (45)\n`);
+assert.equal(test.stdout, `${APP}/out/test.apk: 1.2.3 (45), light\n`);
 assert.notEqual(box.build(['--test-key']).calls[0].pass, keytool.pass, 'one key per build');
 
+// ================================
+// ======= 3/ The offline app =====
+// ================================
+
+const RAW = path.join(OUT, 'raw-offline.apk');
+const PLACE = 'assets/language-files';
+/** Packs the files of the languages in the light app, then reads each of them again. */
+const packing = (...languages) => [
+	['zip', ['-q', '-X', '-D', '-0', '-r', RAW, 'assets'], path.join(OUT, 'carried')],
+	['unzip', ['-Z1', path.join(OUT, 'raw.apk')], inApp],
+	['unzip', ['-Z1', RAW], inApp],
+	...['list.txt', ...languages.map((language) => `words.${language}.packed`)].map((name) => [
+		...['unzip', ['-p', RAW, `${PLACE}/${name}`], inApp]
+	])
+];
+const holds = () => JSON.parse(fs.readFileSync(RAW, 'latin1'));
+const offline = { PHONE_DATA: 'offline' };
+const carrying = box.build([], offline);
+assert.equal(carrying.status, 0, carrying.stderr);
+const OFFLINE_APK = APK.replace('.apk', '-offline.apk');
+/** Where a tool runs does not matter to unzip, which is given whole paths. */
+const placed = (calls) =>
+	calls.map((call) => (call.name === 'unzip' ? { ...call, cwd: inApp } : call));
+assert.deepEqual(
+	placed(carrying.calls),
+	expected({
+		...{ key: at('keys', 'release.jks'), pass: 'secret', apk: path.join(OUT, OFFLINE_APK) },
+		...{ zip: ['-z'], raw: 'raw-offline.apk', packed: packing('en', 'fr') }
+	})
+);
+assert.equal(carrying.stdout, `${APP}/out/${OFFLINE_APK}: 1.2.3 (45), offline\n`);
+const light = { manifest: 'light', 'classes.dex': 'code' };
+assert.deepEqual(holds(), {
+	...{ ...light, [`${PLACE}/list.txt`]: 'published list' },
+	...{ [`${PLACE}/words.fr.packed`]: 'fr', [`${PLACE}/words.en.packed`]: 'en' }
+});
+
+// Fewer languages, and in a build of the tests the files it made and signed itself.
+assert.equal(box.build([], { ...offline, PHONE_LANGUAGES: 'en' }).status, 0);
+assert.deepEqual(Object.keys(holds()).length, 4);
+assert.equal(box.build(['--test-key'], { ...offline, PHONE_LANGUAGES: 'fr' }).status, 0);
+assert.deepEqual(holds(), {
+	...{ ...light, [`${PLACE}/list.txt`]: 'list of this build, signed' },
+	[`${PLACE}/words.fr.packed`]: 'fr'
+});
+// That build knows the key it signed them with, and keeps its private half beside them for the suites.
+const { createPublicKey } = require('node:crypto');
+const own = createPublicKey(fs.readFileSync(path.join(OUT, 'trial-key.pem')))
+	.export({ type: 'spki', format: 'der' })
+	.toString('base64');
+assert.ok(box.read(`${APP}/out/gen/keyboard/Shared.java`).includes(`KEY = "${own}"`));
+
+// Nothing but these files is ever added: a model least of all, which is a download of its own.
+const slipped = box.build([], { ...offline, SLIP: 'assets/model.gguf' });
+assert.equal(slipped.status, 1);
+assert.equal(
+	slipped.stderr.trim(),
+	'the offline app is not the light one with the files of its languages'
+);
+assert.ok(!slipped.calls.some(({ name }) => name === 'apksigner'), 'nothing is signed');
+
 // ===============================
-// ======= 3/ The refusals =======
+// ======= 4/ The refusals =======
 // ===============================
 
 const refused = (args, env, message, steps) => {
@@ -188,16 +252,9 @@ refused(
 	[]
 );
 
+refused([], { PHONE_DATA: 'heavy' }, 'PHONE_DATA is light or offline', []);
 refused(
-	[],
-	{ ANDROID_RELEASE_TAG: '' },
-	'ANDROID_RELEASE_TAG is missing: the release that holds the languages the app downloads',
-	[]
-);
-assert.equal(
-	box.build([], { ANDROID_RELEASE_TAG: '', ANDROID_CARRY_WORDS: '1' }).status,
-	0,
-	'an app that carries its words needs no release'
+	...[[], { PHONE_LANGUAGES: 'fr' }, 'PHONE_LANGUAGES: a light application carries no language', []]
 );
 
 // A phone stops there, and the suites do not see it: they run on Java.
@@ -249,16 +306,16 @@ assert.match(denied.stderr, /javac.*EACCES|EACCES.*javac/);
 fs.chmodSync(at('bin', 'javac'), 0o755);
 
 // ==================================
-// ======= 4/ What is exported ======
+// ======= 5/ What is exported ======
 // ==================================
 
 const script = `const build = require(${JSON.stringify(toolSource('build-apk.cjs'))});
 build.run('aapt', ['one']);
 build.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
 build.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
-const { run, releaseKey, testKey, ...values } = build;
-if (typeof releaseKey !== 'function' || typeof testKey !== 'function') throw new Error('no key');
-console.log(JSON.stringify({ ...values, frozen: Object.isFrozen(build) }));`;
+const { run, releaseKey, testKey, withFiles, apkOf, ...values } = build;
+if ([releaseKey, testKey, withFiles].some((f) => typeof f !== 'function')) throw new Error('no key');
+console.log(JSON.stringify({ ...values, APK: apkOf('light'), frozen: Object.isFrozen(build) }));`;
 fs.rmSync(at('calls.log'), { force: true });
 const required = box.node(['-e', script], {
 	PATH: at('bin'),

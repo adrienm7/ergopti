@@ -158,13 +158,12 @@ final class Chooser extends Page {
 		empty.setTextSize(16);
 		empty.setGravity(Gravity.CENTER);
 		empty.setTextColor(colors.contrastOnBack());
-		String none = "Aucune disposition ne correspond.";
-		empty.setText(none);
 		body.addView(empty, new FrameLayout.LayoutParams(-1, -1));
 		fill();
 	}
 
-	private static final String HINT = "Nom, langue";
+	private static final String HINT = "Nom, langue",
+		NONE = "Aucune disposition ne correspond.";
 
 	/** The search the keys below write in. */
 	private FrameLayout field() {
@@ -348,6 +347,11 @@ final class Chooser extends Page {
 		// Above the keys every line is a result; the two buttons still tell that something is chosen.
 		boolean writes = clear != null && clear.getVisibility() == VISIBLE;
 		active.setVisibility((filtered > 0 || order > 0) && !writes ? VISIBLE : GONE);
+		// Asked of the files only when there is something to say: this runs at each letter of the search.
+		if (shown.isEmpty()) {
+			String coming = LanguageFiles.status(getContext(), "layouts", FileCatalog.ALL);
+			empty.setText(NONE + (coming.isEmpty() ? "" : "\n" + Shared.FreshWords.LAYOUTS.replace("{status}", coming)));
+		}
 		empty.setVisibility(shown.isEmpty() ? VISIBLE : GONE);
 		rows.notifyDataSetChanged();
 	}

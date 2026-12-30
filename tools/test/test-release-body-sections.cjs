@@ -69,8 +69,10 @@ const EN = fillCatalogue(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
-/** The one optional file of a release. */
+/** The one optional file of a release, with the offline one beside it. */
 const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
+/** The one that carries its languages, there only when they are published. */
+const OFFLINE_APK = ANDROID_APK.replace('.apk', '-offline.apk');
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -309,6 +311,10 @@ function buildCiBody(
 			conditions.push(env.ANDROID_APK === true);
 			continue;
 		}
+		if (trimmed === `if [ -s release-assets/${OFFLINE_APK} ]; then`) {
+			conditions.push(env.OFFLINE_APK === true);
+			continue;
+		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
 		if (trimmed === 'if [ -s "$RUNNER_TEMP/changelog.md" ]; then') {
 			conditions.push(changelog !== '');
@@ -463,6 +469,16 @@ function checkAndroidSection(modules) {
 				`${heading}${products.name('app', 'display')}\n\n${stageOf('android').notice}\n`
 			),
 		'the APK must come with its section and the stage of the app'
+	);
+	const rows = (text) => text.split('\n').filter((line) => line.startsWith(`| [${OFFLINE_APK}`));
+	expect(rows(downloads).length === 0, 'a release without the offline APK must not link it');
+	const both = modules.splitReleaseBody(
+		buildCiBody({ ...env, OFFLINE_APK: true }, CHANGELOG_MD)
+	).downloads;
+	expect(rows(both).length === 2, 'the offline APK comes with its checksum');
+	expect(
+		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${OFFLINE_APK}]`),
+		'the four files stand in one table'
 	);
 }
 

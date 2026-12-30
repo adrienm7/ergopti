@@ -16,7 +16,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 - No subscription.
 - No tracking in the app, and no server of the project behind it.
 - iOS: The keyboard never uses the Internet.
-- Android: The keyboard uses the Internet for three things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+- Android: The keyboard uses the Internet for three things only. It downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
 
 ## Typing
 
@@ -657,7 +657,7 @@ For example: etait becomes “était”, and coeur becomes “cœur”.
 
 ### Correction as you type
 
-Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.
+Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. New words come by themselves, about once a week. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.
 
 For example: “Ma regle” becomes “Ma règle”: the words before help to decide.
 
@@ -666,7 +666,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Update the words automatically · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 

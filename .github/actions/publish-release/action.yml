@@ -217,11 +217,13 @@ runs:
                 fi
             done
         fi
-        # The APK is the one optional asset, but never without its checksum.
-        if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
-            echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
-            missing=$((missing + 1))
-        fi
+        # The two APKs are the only optional assets, but never without their checksum.
+        for apk in Ergoptia-android.apk Ergoptia-android-offline.apk; do
+            if [ -e "release-assets/$apk" ] && [ ! -s "release-assets/$apk.sha256" ]; then
+                echo "::error::release-assets/$apk came without its checksum."
+                missing=$((missing + 1))
+            fi
+        done
         if [ "$missing" -gt 0 ]; then
             echo "::error::$missing release asset(s) missing; nothing was published."
             exit 1
@@ -772,13 +774,22 @@ runs:
         |---|---|
         | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, in French only for now |
         | [Ergoptia-android.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk.sha256) | Its SHA-256 checksum |
+        EOF
+            # The offline one is missing until the files of the languages are published.
+            if [ -s release-assets/Ergoptia-android-offline.apk ]; then
+                cat >> "$body_file" << EOF
+        | [Ergoptia-android-offline.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-offline.apk) | The same keyboard with every language inside, several times heavier, for a phone without network |
+        | [Ergoptia-android-offline.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android-offline.apk.sha256) | Its SHA-256 checksum |
+        EOF
+            fi
+            cat >> "$body_file" << EOF
 
         **Installation — app:**
         1. Download \`Ergoptia-android.apk\` on the phone and open it.
         2. Allow your browser to install apps when Android asks, then choose Install.
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
-        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. The \`Ergoptia-android-words-*.gz\` files are the words of its languages: it downloads those of the languages you choose, and you need none of them by hand.
+        The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other. The \`Ergoptia-android-words-*.gz\` files are for the computers, which download them by themselves.
         EOF
         fi
         cat >> "$body_file" << EOF

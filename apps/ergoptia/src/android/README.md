@@ -2,10 +2,10 @@
 
 An input method in plain Java, without any dependency. It types with any layout of the
 repository's library and expands the shipped hotstrings. Two things go on
-the Internet (`Web`): the words of the languages the user chose (`Languages`), which the app does not carry,
-and the search of GIFs, off until the user turns it on. The words are files of the same release, refused
-when their SHA-256 is not the one the app was built with; a build without a release (`ANDROID_RELEASE_TAG`)
-has none.
+the Internet (`Web`): the files of the languages the user chose (`LanguageFiles`), with the names of the emojis and
+the rarer layouts, and the search of GIFs, off until the user turns it on. A signed list says what these files are;
+[their rules](../../../../packages/features/touch-keyboard/docs/language-files.md) are those of both phones: `FileKeeper`
+applies them, `FileCatalog` reads the list, `LanguageFile` opens a file.
 
 - `src/`: `Clavier` (the service: text, hotstrings), `KeyboardView`
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
@@ -146,7 +146,7 @@ compare two versions, and a slow phone takes several times more.
 | One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
 
 Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
-languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.0 MiB, of which the code is 0.5, the emojis 0.2 and the layouts 0.2.
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The light APK weighs 0.8 MiB, of which the code is 0.55, the emojis 0.07 and the usual layouts 0.07; the offline one weighs 12.3 MiB.
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
@@ -160,16 +160,26 @@ shown and 36 MiB just after it hides. The emulator draws without a graphics proc
 unpacks and prepares them once, and under 0.1 s after a restart. The emojis took 0.1 to 0.4 s of another thread at each
 start; they are now read at the first word that may name one.
 
-Four things were made lighter on 2026-12-29, measured on a computer only: the emulated phones have not timed them yet.
+Three things were made lighter on 2026-12-29, measured on a computer only: the emulated phones have not timed them yet.
 
 | Step                                          |     Before |       Now |
 | --------------------------------------------- | ---------: | --------: |
 | Preparing French and English after an install |     246 ms |    157 ms |
 | The service created, once the process is warm |  4,770 KiB | 4,371 KiB |
 | The page of emojis opened and drawn           | 32,073 KiB | 9,153 KiB |
-| The names of the emojis in the APK            |    175 KiB |   140 KiB |
 
-Two languages are now read at a time, each part of a file straight where it stays, and the network is only watched two
+The rarer layouts, the hotstrings of each language and the names of the emojis left the application on 2026-12-30
+([language files](../../../../packages/features/touch-keyboard/docs/language-files.md)). Same bench, before and after:
+
+| Step                                 |    Before |       Now |
+| ------------------------------------ | --------: | --------: |
+| The light APK, whole                 | 1,110 KiB |   816 KiB |
+| The service created, once it is warm | 4,370 KiB | 4,323 KiB |
+| The first display, by a new process  | 9,363 KiB | 8,328 KiB |
+| The keys made                        |   716 KiB |   660 KiB |
+| A key, from the finger to its tips   |  49.1 KiB |  49.0 KiB |
+
+Two languages are read at a time, each part of a file straight where it stays, and the network is only watched two
 seconds after the start (`Downloads.LISTENS_AFTER`).
 
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
@@ -194,8 +204,12 @@ A release carries `Ergoptia-android.apk` when the repository secrets
 without the APK and says so. The version is the one of `data/release.json`, whose `code`
 must grow with each published version.
 
-An app built by hand has no release to download its words from, and would correct nothing. Built with
-`ANDROID_CARRY_WORDS=1` it carries them, and weighs several times more: `ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=…
-ANDROID_CARRY_WORDS=1 node tools/build/android.cjs release <folder>`. A release, the tests and the measures refuse it.
+Two applications come from the same code: `Ergoptia-android.apk`, which downloads the files of its languages, and
+`Ergoptia-android-offline.apk`, which carries them all and needs no network. The second is the first with those files
+added (`tools/carried-files.cjs`), and nothing else: a build that finds more stops. Each installs over the other.
+`PHONE_DATA=offline` asks for it, `PHONE_LANGUAGES=fr,en` for a smaller one: `ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=…
+PHONE_DATA=offline node tools/build/android.cjs release <folder>`. It takes the published files, so it stops until
+some are published. A trial build (`--test-key`) makes the files from this repository instead, signed by a key of its own.
+The tests and the measures run on the light one, and weigh both.
 
 The texts are French only for now.
