@@ -59,10 +59,11 @@ _FileMov_Create(Folder) {
 	AssertEqual("", FileExist(A))
 
 	Refused := FSMove(C, B)
-	AssertTrue(Refused is Integer && Refused == 0, "a plain move does not replace by default")
+	AssertTrue(Refused is Integer && Refused == 0, "a plain move never replaces")
 	AssertEqual("62", CoreFileHex(B))
-	Moved := FSMove(C, B, true)
-	AssertTrue(Moved is Integer && Moved == 1, "unless asked")
+	FileDelete(B)
+	Moved := FSMove(C, B)
+	AssertTrue(Moved is Integer && Moved == 1, "a free name is taken by it too")
 	AssertEqual("61", CoreFileHex(B))
 	AssertEqual("b", CoreFolderNames(Folder))
 }
@@ -72,12 +73,17 @@ Test("file moves: a creation or a plain move never replaces a file", () => CoreS
 ; name goes with the last reader, and a refused move then leaves neither content.
 _FileMov_ReplaceRead(Folder) {
 	A := Folder . "\a", B := Folder . "\b"
-	CoreWriteHex(A, "61"), CoreWriteHex(B, "62")
-	Reader := FileOpen(B, "r")
-	try Moved := FSMove(A, B, true)
-	finally Reader.Close()
-	AssertEqual(Moved ? "61" : "62", CoreFileHex(B), "the new content, or the old one: never none")
-	AssertEqual(Moved ? "" : "A", FileExist(A), "a refused move keeps its source")
+	; The second reader lets nobody delete the file
+	for Sharing in ["r", "r-d"] {
+		CoreWriteHex(A, "61"), CoreWriteHex(B, "62")
+		Reader := FileOpen(B, Sharing), Code := 0
+		try Moved := FSAtomicMoveReplace(A, B, &Code)
+		finally Reader.Close()
+		AssertEqual(Moved ? "61" : "62", CoreFileHex(B), Sharing . ": the new content, or the old one: never none")
+		AssertEqual(Moved ? "" : "A", FileExist(A), Sharing . ": a refused move keeps its source")
+		AssertEqual(!Moved, Code != 0, Sharing . ": and says why")
+	}
+	AssertFalse(Moved, "a file nobody may delete is not replaced")
 }
 Test("file moves: a file being read is replaced or kept, never lost (file-move-read)", () => CoreScratchFolder(_FileMov_ReplaceRead))
 

@@ -53113,7 +53113,7 @@
 		],
 		"tests": {
 			"js_checks": 1472,
-			"windows_ahk_files": 3896,
+			"windows_ahk_files": 3897,
 			"macos_lua_files": 5635,
 			"linux_lua_files": 3394,
 			"shared_lua_files": 4

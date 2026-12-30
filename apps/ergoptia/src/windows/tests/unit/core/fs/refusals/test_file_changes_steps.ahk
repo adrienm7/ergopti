@@ -231,7 +231,7 @@ _ChangeStep_Writes() {
 _ChangeStep_Gate() {
 	return ["gate of copy", "0 | gate'C:\r\..\b'",
 		"gate of delete", "1 | FileExist(s'C:\o') gate'C:\o' DeleteFileW(s'C:\o'):i",
-		"gate of file move", "1 | gate'C:\b' SetLastError(u0) MoveFileExW(s'C:\a',s'C:\b',u9):i",
+		"gate of file move", "1 | gate'C:\b' FileMove(s'C:\a',s'C:\b',i0)",
 		"gate of move", "1,5 | gate'C:\b' SetLastError(u0) MoveFileExW(s'C:\a',s'C:\b',u9):i",
 		"gate of move create", "1 | gate'C:\b' MoveFileExW(s'C:\a',s'C:\b',u8):i",
 		"gate of nothing to delete", "1 | FileExist(s'C:\o') DeleteFileW(s'C:\o'):i",

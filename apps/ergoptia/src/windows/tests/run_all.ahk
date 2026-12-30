@@ -1434,6 +1434,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/profiles/test_delete_path.ahk
 #Include meta/ai/navigation/test_nav_val_modifiers_wired.ahk
 #Include meta/updater/test_sync_winhttp_blocks.ahk
+#Include meta/core/fs/test_file_replacement.ahk
 #Include meta/core/fs/test_sqlite_progress_yield.ahk
 #Include meta/metrics/engine/ergonomics/test_agg_app_day_llm_suggested.ahk
 #Include meta/metrics/engine/reader/test_preserves_walker_aggregates.ahk

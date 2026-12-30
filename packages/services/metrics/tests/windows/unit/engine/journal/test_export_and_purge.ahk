@@ -187,6 +187,31 @@ _KEP_CleanedWhileRead(Home) {
 Test("Export and purge: a history read while it is cleaned is not lost (purge-cleaned-while-read)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_CleanedWhileRead)))
 
+; A reader that lets nobody delete the ledger refuses the cleaning, which says why.
+_KEP_CleanedWhileHeld(Home) {
+	Keystats._pending_entries := [_KEP_Typed(10, "2026-01-01 10:00:00.000"), _KEP_Typed(11, "2099-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	Ledger := Keystats.data_sql_path, Stage := Ledger . KLLedgerPurge.STAGE_SUFFIX, Before := FileRead(Ledger, "RAW")
+	KL_LedgerPurge_Ask("2026-01-02 10:00:00.000|2026-01-02 10:00:00.000")
+	Reader := FileOpen(Ledger, "r-d")
+	try AssertFalse(KL_LedgerPurge_Run())
+	finally Reader.Close()
+	AssertTrue(FSHoldsBytes(Ledger, Before), "the history is as it was")
+	AssertFalse(FSExists(Stage), "it is not left twice on the disk")
+	AssertEqual(1, JournalHome_Logged(Home, "the history file is held by another program (Win32 "), "the log names the error of Windows")
+	; Lost by whatever else than this move, the history is still in the prepared file
+	Lose(Source, Destination, &Code) {
+		FileDelete(Destination)
+		return Code := 0
+	}
+	StandIns_Run([FSAtomicMoveReplace, {call: (This, Source, Destination, &Code) => Lose(Source, Destination, &Code)}],
+		() => AssertFalse(KL_LedgerPurge_Run()))
+	AssertContains(FileRead(Stage, "UTF-8"), "2099-01-01", "the prepared file is kept when it is all that is left")
+	FileMove(Stage, Ledger)
+}
+Test("Export and purge: a cleaning that is refused keeps the history and says why (purge-cleaned-while-held)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_CleanedWhileHeld)))
+
 ; Windows may let the move through while the ledger is read: the read then starts again,
 ; over the new file. Once: a drive that gives a file no lasting identity would never end.
 _KEP_ReplacedWhileRead(Home) {
