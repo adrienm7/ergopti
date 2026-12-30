@@ -31,7 +31,7 @@ seules les applications les lisent.
 
 ## Données
 
-<!-- translates: 82fc70e31927 -->
+<!-- translates: 96fb13e4744a -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
