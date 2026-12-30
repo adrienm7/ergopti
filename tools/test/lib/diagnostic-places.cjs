@@ -13,6 +13,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('../../lib/repo-paths.cjs');
 
 /**
  * The place of every diagnostic tool of a checkout.
@@ -20,7 +21,9 @@ const path = require('node:path');
  * @returns {Map<string, string>} File name to its path below the diagnostics folder.
  */
 function diagnosticPlaces(root) {
-	const files = fs.readdirSync(path.join(root, 'tools', 'diagnostics'), { recursive: true });
+	const files = fs.readdirSync(path.join(root, repoPaths.rel('tools'), 'diagnostics'), {
+		recursive: true
+	});
 	return new Map(
 		files.map((file) => [path.basename(file), file.split(path.sep).join(path.posix.sep)])
 	);

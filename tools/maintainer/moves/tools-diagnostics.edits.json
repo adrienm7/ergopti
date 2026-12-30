@@ -532,6 +532,11 @@
 	{
 		"file": "tools/test/test-macos-swift-launcher-ci.cjs",
 		"old": "\t\tfs.readFileSync(\n\t\t\tpath.join(ROOT, 'tools', 'diagnostics', 'macos/launch/macos-release-launch.py'),\n\t\t\t'utf8'\n\t\t)\n",
-		"new": "\t\tpipeline.file(`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos-release-launch.py`)\n"
+		"new": "\t\tfs.readFileSync(RELEASE_LAUNCH, 'utf8')\n"
+	},
+	{
+		"file": "tools/test/test-macos-swift-launcher-ci.cjs",
+		"old": "const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;\n",
+		"new": "const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;\nconst RELEASE_LAUNCH = repoPaths.abs('tools', 'diagnostics/macos/launch/macos-release-launch.py');\n"
 	}
 ]
