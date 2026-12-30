@@ -159,9 +159,19 @@ build puts one there, so nothing was changed.
 To prove on a real Mac: `RemapLeaseGuardian` ignored SIGTERM before its listener was
 registered, which another thread does. A stop asked in between was lost and the
 guardian stayed. A test starts the real guardian twenty times and stops it at once: red
-24 times of 24 on a loaded Linux machine, none of 60 since the repair (`c71af68acd`, agreed by the maintainer on 30 December). On a Mac the loss was
-only read in the code. `ManagedPTYWorker`, `ManagedOllamaAPIWorker` and
-`InstalledPhysicalSourceBridge` listen in the former order and are unchanged.
+24 times of 24 on a loaded Linux machine, none of 60 since the repair (`c71af68acd`,
+agreed by the maintainer on 30 December). On a Mac the loss was only read in the code.
+
+Three other roles listen in the former order and are unchanged. A stop sent on
+purpose at the instant each begins to ignore it, 200 times on a loaded Linux machine
+(the other runs missed the instant), then 30 times alone; a stop sent later was heard
+200 times of 200 in each:
+
+| Role                                      | Lost of 200 | Heard of 200 | Lost of 30, alone |
+| ----------------------------------------- | ----------- | ------------ | ----------------- |
+| `ManagedPTYWorker.swift:369`              | 64          | 0            | 30                |
+| `ManagedOllamaAPIWorker.swift:245`        | 45          | 0            | 30                |
+| `InstalledPhysicalSourceBridge.swift:134` | 175         | 25           | 30                |
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
@@ -194,11 +204,12 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | File                       | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
 | -------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
 | `RemapLeaseGuardian.swift` | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
+| `RemapLeaseWorker.swift`   | 81.87 % of 1936 | 1351   | 175       | 241      | 97            | 2       | `6647517ef4`, 30 December |
 
-It was 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
+The guardian was at 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
 equivalents, which left the count, and the rest from new tests. This run did not judge
-the equivalents again: the final one needs `--check-equivalents`. The rows of this file
-in `swift.survivors.tsv` come from this run; those of the other files are older.
+the equivalents again: the final one needs `--check-equivalents`. The rows of these
+two files in `swift.survivors.tsv` come from these runs; the others are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 
@@ -296,7 +307,7 @@ counts the mutants that lead to a call only a Mac answers.
 
 Three parts that share no source file; each session writes its tests in new files
 named after its sources. The counts are the lines of `swift.survivors.tsv`
-when the split was made; the guardian has 149 left.
+when the split was made; the guardian has 149 left, the worker 338.
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
