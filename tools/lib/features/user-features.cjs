@@ -184,14 +184,14 @@ function androidState({ covers = {} }, { phone }) {
 	return null;
 }
 
-/** What settings.toml says of iOS: there, refused by the system, or not written yet. */
+/** What settings.toml says of iOS: there, refused by the system, or not written yet, before or after 2.0. */
 function iosState({ covers = {} }, { ios }) {
 	const ids = covers.phone ?? [];
 	const there = (covers.ios ?? []).concat(ids).some((id) => ios.rows.has(id));
 	if (there) return { state: 'done' };
 	const known = (group) => ids.filter((id) => Object.hasOwn(ios.skipped[group], id));
 	if (known('elsewhere').length > 0) return null;
-	if (known('later').length > 0) return { state: 'planned' };
+	if (known('later').length + known('after_2_0').length > 0) return { state: 'planned' };
 	return known('system').length > 0 ? { state: 'impossible' } : null;
 }
 

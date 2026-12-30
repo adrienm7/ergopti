@@ -183,6 +183,7 @@ symbol = "hand.tap"
 rows = [
 	{ id = "momentary" },
 	{ id = "caps" },
+	{ id = "listCase" },
 	{ id = "shiftCase" },
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
@@ -260,6 +261,7 @@ rows = [
 	{ id = "emojiStays" },
 	{ id = "tipSpace" },
 	{ id = "starSpace" },
+	{ id = "hotCode" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
@@ -403,11 +405,12 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"
-listCase = "a capital as the line before of a list"
 wordsGerman = "the country of German, which has no dictionary here yet"
 wordsWhole = "offering two words at once"
 frenchSpace = "a no-break space before a French sign"
 unitSpace = "a no-break space before a unit"
-hotCode = "hotstrings in the fields without help"
 trustSlow = "leaving the words typed slowly"
-"slot:ai" = "a prediction by a model"
+
+[skipped.after_2_0]
+# The maintainer's decision: not before the version 2.0.
+"slot:ai" = "after 2.0: a prediction by a model on the phone"

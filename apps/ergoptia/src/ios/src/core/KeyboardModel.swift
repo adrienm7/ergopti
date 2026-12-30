@@ -148,6 +148,7 @@ public final class KeyboardModel {
 		typist.options.correctsBeforeEnter = settings.flag("correctSend")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
+		typist.options.expandsCode = settings.flag("hotCode")
 		typist.options.erasesDrawn = settings.flag("glideBack")
 		typist.options.learns = settings.flag("learn")
 		typist.options.offersNext = settings.flag("learnNext")
@@ -333,8 +334,11 @@ public final class KeyboardModel {
 		defer { isShiftAsked = false }
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
 		let isWanted = settings.flag("caps") && field == .text && manners.hasCapitals && !typist.options.isSearch && !isQuiet
-		let isStart = KeyboardModel.startsSentence(target?.before ?? "")
-		shift = isWanted && typist.capitals.opens(typist.line, isStart: isStart) ? .once : .off
+		let before = target?.before ?? ""
+		// The item before decides for the next one, when the user wants it so.
+		let item = settings.flag("listCase") ? typist.rules.isItemCapital(before) : nil
+		let opens = item ?? typist.capitals.opens(typist.line, isStart: KeyboardModel.startsSentence(before))
+		shift = isWanted && opens ? .once : .off
 	}
 
 	static func startsSentence(_ before: String) -> Bool {

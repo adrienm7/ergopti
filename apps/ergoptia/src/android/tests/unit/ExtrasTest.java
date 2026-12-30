@@ -57,6 +57,25 @@ public class ExtrasTest extends Bench {
 			Assert.assertNull(none, Extras.item(none));
 	}
 
+	/** The cases both phones replay. */
+	@Test
+	public void everyItemOfTheSharedCases() throws Exception {
+		org.json.JSONArray cases = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.touch"), "list_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("cases");
+		Assert.assertTrue(cases.length() > 15);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			Object expected = x.isNull("capital") ? null : x.getBoolean("capital");
+			Assert.assertEquals(x.toString(), expected, Extras.item(x.getString("before")));
+		}
+	}
+
 	@Test
 	public void aUnitStaysWithItsNumber() throws Exception {
 		open();

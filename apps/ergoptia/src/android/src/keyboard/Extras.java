@@ -22,7 +22,9 @@ final class Extras {
 
 	// ----- Lists -----
 
-	private static final Pattern ITEM = Pattern.compile("^\\s*(?:([-–—•*])|\\d+[.)])\\s+(.*)$");
+	private static final Pattern ITEM = Pattern.compile(
+		"^\\s*(?:([" + Pattern.quote(String.join("", Shared.Typing.LIST_SIGNS)) + "])|\\d+[.)])\\s+(.*)$"
+	);
 
 	/**
 	 * Whether a new item of a list starts with a capital, as the one before does; null when this is no new item, or the

@@ -165,8 +165,8 @@ refuses(
 );
 refuses(
 	'there, and iOS has no such setting',
-	(copy, feature) => (feature('learned-touches').systems.ios = 'done'),
-	/learned-touches says « done » of ios, whose data say « planned »/
+	(copy, feature) => (feature('ai-suggestions').systems.ios = 'done'),
+	/ai-suggestions says « done » of ios, whose data say « planned »/
 );
 refuses(
 	'a system without a word',

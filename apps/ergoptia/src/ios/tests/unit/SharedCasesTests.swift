@@ -12,7 +12,7 @@ final class SharedCasesTests: XCTestCase {
 	}
 
 	private func typist(_ field: Field, _ hotstrings: Hotstrings = Hotstrings(), wraps: Wraps = Wraps()) throws -> Typist {
-		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), words: nil, wraps: wraps, target: field)
+		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: nil, wraps: wraps, target: field)
 	}
 
 	private struct Wrapped: Decodable {

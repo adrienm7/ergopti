@@ -105,7 +105,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			words = try Store.words(settings)
 			let typist = Typist(
 				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
-				words: words, wraps: try Store.wraps(), target: target)
+				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			if settings.flag("stats") {
 				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())

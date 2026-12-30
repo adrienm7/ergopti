@@ -108,6 +108,44 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(field.before, "bonjour", "a hotstring is asked for, and no space follows it")
 	}
 
+	/// The star is always meant; the others are left out of a field for code by who asks for it.
+	func testHotstringsLeaveCodeWhenAsked() throws {
+		for (isOn, written) in [(true, "état;"), (false, "etat;")] {
+			let model = try Fixtures.model(field, Fixtures.words(), families: Fixtures.usualFamilies()) { $0["hotCode"] = .flag(isOn) }
+			field.before = ""
+			var manners = FieldManners()
+			manners.isCode = true
+			model.start(.text, manners)
+			for c in "etat;" { model.typist.type(String(c)) }
+			XCTAssertEqual(field.before, written)
+			for c in " bjr★" { model.typist.type(String(c)) }
+			XCTAssertEqual(field.before, written + " bonjour")
+		}
+	}
+
+	/// The item before decides for the next one; the switch off, no sentence starts after « - ».
+	func testANewItemOfAListFollowsTheOneBefore() throws {
+		struct Case: Decodable {
+			let before: String
+			let capital: Bool?
+		}
+		struct Cases: Decodable { let cases: [Case] }
+		let file = Fixtures.out.appendingPathComponent("cases/list_vectors.json")
+		let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: file)).cases
+		XCTAssertGreaterThan(cases.count, 15)
+		for isOn in [true, false] {
+			let model = try model { $0["listCase"] = .flag(isOn) }
+			model.start(.text)
+			for item in cases {
+				XCTAssertEqual(try Fixtures.rules().isItemCapital(item.before), item.capital, item.before)
+				field.before = item.before
+				model.capitalize()
+				let usual = model.typist.capitals.opens(model.typist.line, isStart: KeyboardModel.startsSentence(item.before))
+				XCTAssertEqual(model.shift.isOn, isOn ? item.capital ?? usual : usual, item.before)
+			}
+		}
+	}
+
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
 		let model = try model { $0["reach"] = .number(60) }

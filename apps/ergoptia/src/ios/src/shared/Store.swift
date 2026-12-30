@@ -204,6 +204,9 @@ enum Store {
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
+	/// The rules of typing that both phones share.
+	static func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
+
 	static func words(_ settings: Settings) throws -> WordService {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }

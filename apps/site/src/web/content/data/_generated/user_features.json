@@ -2817,7 +2817,8 @@
 						"fr": "Hotstrings dans les champs sans aide"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -5644,7 +5645,8 @@
 						"fr": "Listes : majuscule comme la ligne d’avant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],

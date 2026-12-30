@@ -118,6 +118,8 @@ public final class Typist {
 		public var takesWords = true
 		/// Whether the field takes text that may be corrected, learned or drawn: one of code asks to be left alone.
 		public var isProse = true
+		/// Whether hotstrings are written in code too; the star always writes them.
+		public var expandsCode = true
 		/// Whether the field is for a search: what is looked for has no period of its own.
 		public var isSearch = false
 		/// Whether the user asked for the text to stay as it is typed: what the star writes and what the bar offers remain.
@@ -188,6 +190,7 @@ public final class Typist {
 	public private(set) var deadKey: String?
 	private let hotstrings: Hotstrings
 	let words: WordService?
+	let rules: TypingRules
 	private weak var target: TextTarget?
 	/// The signs that go around a selection.
 	let wraps: Wraps
@@ -232,8 +235,10 @@ public final class Typist {
 	private var changed = (written: 0, removed: 0)
 
 	public init(
-		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, words: WordService?, wraps: Wraps = Wraps(), target: TextTarget
+		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, rules: TypingRules, words: WordService?, wraps: Wraps = Wraps(),
+		target: TextTarget
 	) {
+		self.rules = rules
 		self.wraps = wraps
 		self.layout = layout
 		self.hotstrings = hotstrings
@@ -389,6 +394,8 @@ public final class Typist {
 		if options.takesWords {
 			var edit = hotstrings.match(line, key).flatMap { isInside($0, key) ? nil : $0 }
 			let spelled = edit.flatMap { spelling(line, key, $0) }
+			// Who writes code may want only the hotstrings asked for.
+			if !options.isProse, !options.expandsCode, key != Hotstrings.magic { edit = nil }
 			// The word was given back: its hotstring would write it again.
 			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
 			if edit == nil, take(line, with: key) { return }
