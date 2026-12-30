@@ -6,7 +6,7 @@
 // What the capture bridge gives back and when: its pipes before the console is
 // asked to stop, each number once, and nothing at all when the program's record
 // cannot be released. And what it never lets through: a stranger, a program that
-// gained a second name, a word that came after the request to stop.
+// gained a second name, a word that waited when the console failed.
 // ==============================================================================
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
@@ -194,26 +194,38 @@ extension InstalledPhysicalSourceBoundaryTests {
 		_ = closeKept(since: before)
 	}
 
-	func testAWordAfterTheRequestToStopIsNotPassedOn() throws {
-		var stopped = false
-		let script = """
-		exec 3<&0
-		cat <&3 > heard &
-		reader=$!
-		trap 'sleep 0.5; kill $reader; \(say(retired).replacingOccurrences(of: "'", with: "'\"'\"'")); exit 0' TERM
-		\(say(prepared))
-		while :; do sleep 0.02; done
-		"""
-		let (said, exit) = try run(script, react: { said in
-			if stopped || !said.contains("\n") { return nil }
-			stopped = true
-			XCTAssertEqual(kill(getpid(), SIGTERM), 0)
-			for _ in 0..<5 { usleep(LauncherTimings.testPoll.microseconds) }
-			return "late\n"
+	/// The console fails in the very turn in which a word waits: the program is ended, and the word stays outside.
+	func testAWordThatWaitsWhenTheConsoleFailsIsNotPassedOn() throws {
+		var interface: [Int32] = [-1, -1]
+		let ready = ManagedLocked(false)
+		var told = false
+		onStart = {
+			XCTAssertEqual(pipe(&interface), 0)
+			for descriptor in interface { XCTAssertEqual(fcntl(descriptor, F_SETFD, FD_CLOEXEC), 0) }
+			XCTAssertEqual(dup2(interface[0], STDIN_FILENO), STDIN_FILENO)
+			Darwin.close(interface[0])
+		}
+		let console = system.console
+		system.console = { peer in
+			console(peer).map { usual in
+				.init(owner: usual.owner, start: usual.start, stop: usual.stop, ended: usual.ended, failed: {
+					guard ready.value, !told else { return false }
+					told = true
+					XCTAssertEqual(Darwin.write(interface[1], "late\n", 5), 5)
+					return true
+				})
+			}
+		}
+		let script = "trap '' TERM\n\(say(prepared)); read -r word; echo \"$word\" > heard; \(say(retired))"
+		let (said, exit) = try run(script, react: { _ in
+			ready.change { $0 = true }
+			return nil
 		})
-		XCTAssertEqual(exit, 0)
-		XCTAssertEqual(said, [prepared, retired])
-		XCTAssertEqual(text("heard"), "")
+		XCTAssertEqual(Darwin.close(interface[1]), 0)
+		XCTAssertTrue(told)
+		XCTAssertEqual(exit, 70)
+		XCTAssertEqual(said, [prepared])
+		XCTAssertNil(text("heard"))
 	}
 
 	/// The listeners of the stop signals keep files of the system for good: a first run has them made.
