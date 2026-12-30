@@ -34,6 +34,7 @@ const ONE_RELOAD = { reloads: 1, every: EVERY_MS, prepared: true, wine: true };
 // Left Shift, and Caps Lock, which the shipped tap-holds turn into another key.
 const HELD_KEYS = ['sc02a', 'sc03a'];
 const RELEASED = 'Keys released to the prepared driver (signaled=true)';
+const LAST_LINE = '[HotPath] Latency statistics stopped.';
 const FALLBACK = 'The prepared reload started again as an ordinary one: ';
 
 /**
@@ -83,6 +84,8 @@ async function main() {
 		assert(served, 'the last driver must serve the keys');
 		assert.equal(count(log, RELEASED), RELOADS, 'every reload must be prepared');
 		assert.equal(count(log, FALLBACK), 0, 'nothing changed, so nothing starts again');
+		// A prepared driver starts its logger late: its process must still end after it.
+		assert(count(log, LAST_LINE) >= RELOADS, 'every driver must write its last lines');
 
 		// The user, or another program, saves the configuration while the next driver boots.
 		const changed = await run(1, (windows) =>

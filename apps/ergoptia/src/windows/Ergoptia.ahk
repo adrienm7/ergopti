@@ -1418,11 +1418,15 @@ KeyCombinationsReadConfig(_IniCache)
 TapHoldLoneTapReadConfig(_IniCache)
 TapHoldOneShotTimeoutReadConfig(_IniCache)
 #Include core/lifecycle/engine/shutdown/key_release.ahk
+#Include core/lifecycle/engine/shutdown/process_end.ahk
 #Include core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include core/lifecycle/engine/lifecycle.ahk
 ; Cleanup must own windows before the configured menu admits diagnostic clicks.
 ; Empty, uninitialized metrics now pass the reversible persistence preflight.
 OnExit(Ergopti_OnShutdown, -1)
+; Nothing runs after this one. A prepared driver starts its logger as it takes over, so
+; this waits for that turn too: the logger's last flush is registered first.
+ReloadTakeOver_Own(() => OnExit(Driver_EndProcess))
 global _DriverUiCleanupReady := true
 LoggerInfo("ErgoptiPlus", "Shutdown handler registered before configured menu publication.")
 global _DriverInputInitPending := true

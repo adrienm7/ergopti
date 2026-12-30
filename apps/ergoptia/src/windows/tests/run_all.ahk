@@ -429,6 +429,7 @@ InstallHotstringHooks()
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
 #Include ../core/lifecycle/engine/shutdown/key_release.ahk
+#Include ../core/lifecycle/engine/shutdown/process_end.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
@@ -2495,6 +2496,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_bounds.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_edges.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_key_release_answers.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_process_end.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission_boundaries.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation_answers.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_ownership.ahk
