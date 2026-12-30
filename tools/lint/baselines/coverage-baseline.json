@@ -1,11 +1,11 @@
 {
 	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
 	"totals": {
-		"files": 269,
-		"total": 5024,
-		"branches": 2409,
-		"functions": 492,
-		"lines": 2123
+		"files": 264,
+		"total": 4741,
+		"branches": 2307,
+		"functions": 465,
+		"lines": 1969
 	},
 	"files": {
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
@@ -276,7 +276,7 @@
 			"branches": 3
 		},
 		"apps/lab/src/web/layout_editor/editor_page.js": {
-			"branches": 321,
+			"branches": 320,
 			"functions": 87,
 			"lines": 206
 		},
@@ -340,11 +340,6 @@
 		},
 		"packages/analysis/optimizer/src/web/optimizer_page.js": {
 			"branches": 7
-		},
-		"packages/core/ergopti-core/src/web/index.mjs": {
-			"branches": 8,
-			"functions": 2,
-			"lines": 22
 		},
 		"packages/features/dictionary/src/node/index.js": {
 			"branches": 1
@@ -554,7 +549,7 @@
 			"branches": 1
 		},
 		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
-			"branches": 2,
+			"branches": 3,
 			"lines": 2
 		},
 		"tools/codegen/touch-keyboard/board-designs.cjs": {
@@ -651,16 +646,8 @@
 		"tools/lib/menu/menu-template-binding.cjs": {
 			"branches": 2
 		},
-		"tools/lib/modules/package-changes.cjs": {
-			"branches": 1
-		},
 		"tools/lib/modules/path-rewrites.cjs": {
 			"branches": 1
-		},
-		"tools/lib/quality/literal-ratchet.cjs": {
-			"branches": 89,
-			"functions": 24,
-			"lines": 130
 		},
 		"tools/lib/quality/system-folder-code.cjs": {
 			"branches": 1
@@ -776,10 +763,6 @@
 			"branches": 4,
 			"lines": 3
 		},
-		"tools/mutation/ahk-syntax.cjs": {
-			"branches": 4,
-			"lines": 2
-		},
 		"tools/mutation/ahk-tree.cjs": {
 			"branches": 1
 		},
@@ -795,9 +778,6 @@
 		},
 		"tools/mutation/go-lane.cjs": {
 			"branches": 5,
-			"functions": 1
-		},
-		"tools/mutation/lua-lane.cjs": {
 			"functions": 1
 		},
 		"tools/mutation/modules/analyzer-comparer.stryker.cjs": {

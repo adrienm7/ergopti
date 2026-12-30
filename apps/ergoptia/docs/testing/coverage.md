@@ -18,6 +18,20 @@ npm run coverage -- --report --shrink            # writes back what is no longer
 What each check executed is kept in `.coverage-cache/` and counts while the source
 has the same text. After writing a test, `--only` with that test is enough.
 
+## The floor
+
+`tools/lint/baselines/coverage-baseline.json` lists each file something is left in, with
+how many lines, functions and branches; a file it does not name is executed whole. The
+counts only fall: after new tests, measure, then write them back with `--shrink`.
+
+A measure is too long for a push, so no push makes one. The check `coverage-measure`
+only holds the floor to its own totals and to the sources that exist. A source that
+lost its tests is seen by the next measure with `--check`, not before.
+
+A few places are seen by one run and not by the next, so `--check` can name a file for
+one branch no change explains. Measure the check that runs it again before looking
+further (`--only=<check>`).
+
 ## What is measured
 
 Every tracked `.js`, `.cjs`, `.mjs`, `.ts`, `.svelte` and `.py` file, except those
