@@ -6,10 +6,14 @@
 ; What the menu engine keeps and says when Windows or AutoHotkey fails it: a
 ; timer that can be neither armed nor withdrawn, and an owner ledger that cannot
 ; be walked (menu/engine/population.ahk, dispatcher.ahk). It also reads the
-; command that opens a file from its row (helpers.ahk).
+; command that opens a file from its row (helpers.ahk) and what the probe of a
+; deferred build copies.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+; Read before any test can publish a tray.
+global _MEF_BuildingAtStart := _MenuPopulationBuilding
 
 
 
@@ -107,3 +111,34 @@ _MEF_OpenFile() {
 	AssertEqual("C:\some folder\personal.toml", _TSCS_Join(Opened), "the click opens its file, once")
 }
 Test("menu failures: a file row opens the file it was built for (menu-engine-failures)", _MEF_OpenFile)
+
+
+
+
+
+; ================================
+; ================================
+; ======= 4/ Started State =======
+; ================================
+; ================================
+
+_MEF_NoOwnerAtStart() {
+	global _MEF_BuildingAtStart
+	AssertEqual("Integer 0", Type(_MEF_BuildingAtStart) . " " . _MEF_BuildingAtStart, "no build owns the leaves yet")
+}
+Test("menu failures: a started instance has no build in progress (menu-engine-failures)", _MEF_NoOwnerAtStart)
+
+_MEF_SegmentCopy() {
+	Owner := _HotPathStatisticsOwner(), Saved := Owner.Stats
+	try {
+		Owner.Stats := HotPathLatencyStatistics(2)
+		loop 3
+			HotPath_RecordLatency("mef.segment", 0.1, 5)
+		Before := _MenuDeferred_CounterSnapshot()
+		HotPath_RecordLatency("mef.segment", 0.1, 5)
+		AssertEqual(3, Before.Segments["mef.segment"], "a snapshot keeps the count it met")
+		AssertContains(_MenuDeferred_CounterMoves(Before, _MenuDeferred_CounterSnapshot()),
+			"hot-path segments run: mef.segment x1", "and the probe names the segment run since")
+	} finally Owner.Stats := Saved
+}
+Test("menu failures: the probe copies the segments run before a build (menu-engine-failures)", _MEF_SegmentCopy)
