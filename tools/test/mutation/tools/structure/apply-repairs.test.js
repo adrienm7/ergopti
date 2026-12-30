@@ -95,17 +95,17 @@ test('a Windows fixture creates the folder a respelled file lands in', () => {
 	const repaired = (created, from, to) =>
 		repairCoupled(fixture(created, from), fixture(created, to));
 	assert.equal(
-		repaired(['infra'], ['infra\\x.ahk'], ['core\\fs\\x.ahk']),
-		fixture(['infra', 'core\\fs'], ['core\\fs\\x.ahk'])
+		repaired(['before'], ['before\\x.ahk'], ['after\\fs\\x.ahk']),
+		fixture(['before', 'after\\fs'], ['after\\fs\\x.ahk'])
 	);
 	assert.equal(
-		repaired(['infra'], ['infra\\deep\\x.ahk'], ['core\\x.ahk']),
-		fixture(['infra', 'core'], ['core\\x.ahk']),
+		repaired(['before'], ['before\\deep\\x.ahk'], ['after\\x.ahk']),
+		fixture(['before', 'after'], ['after\\x.ahk']),
 		'the nearest folder above the old one'
 	);
 	assert.equal(
-		repaired(['infra'], ['infra\\x.ahk', 'infra\\y.ahk'], ['core\\x.ahk', 'core\\y.ahk']),
-		fixture(['infra', 'core'], ['core\\x.ahk', 'core\\y.ahk']),
+		repaired(['before'], ['before\\x.ahk', 'before\\y.ahk'], ['after\\x.ahk', 'after\\y.ahk']),
+		fixture(['before', 'after'], ['after\\x.ahk', 'after\\y.ahk']),
 		'once'
 	);
 	assert.equal(
@@ -115,9 +115,12 @@ test('a Windows fixture creates the folder a respelled file lands in', () => {
 });
 
 test('a Windows fixture that needs no folder, or shows none, stays as written', () => {
-	const kept = (before, after) => assert.equal(repairCoupled(before, after), after);
-	kept(fixture(['infra', 'core'], ['infra\\x.ahk']), fixture(['infra', 'core'], ['core\\x.ahk']));
-	kept(fixture(['other'], ['infra\\x.ahk']), fixture(['other'], ['core\\x.ahk']));
+	const kept = (was, is) => assert.equal(repairCoupled(was, is), is);
+	kept(
+		fixture(['before', 'after'], ['before\\x.ahk']),
+		fixture(['before', 'after'], ['after\\x.ahk'])
+	);
+	kept(fixture(['other'], ['before\\x.ahk']), fixture(['other'], ['after\\x.ahk']));
 	kept(fixture(['a'], ['a\\x.ahk']), fixture(['a'], ['a\\y.ahk']));
 	kept(fixture(['a'], ['a\\x.ahk']), fixture(['a'], ['c\\x.ahk', 'd\\y.ahk']));
 	const other = (base, folder) => `DirCreate(Base . "\\a")\nRun(${base} . "\\${folder}\\x.ahk")\n`;
