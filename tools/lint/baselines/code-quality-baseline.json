@@ -3,8 +3,8 @@
 	"totals": {
 		"files": 4064,
 		"total": 17425,
-		"complex_function": 2991,
-		"dead_export": 376,
+		"complex_function": 2990,
+		"dead_export": 375,
 		"long_function": 4862,
 		"duplicate_block": 3282,
 		"long_file": 5605,
@@ -13677,9 +13677,6 @@
 		"tools/test/lib/app-window-host.cjs": {
 			"duplicate_block": 1
 		},
-		"tools/test/lib/change-features.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/cognitive-checks.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 1,
@@ -15093,11 +15090,10 @@
 			"long_function": 1
 		},
 		"tools/test/verify-change.cjs": {
-			"complex_function": 4,
-			"dead_export": 2,
+			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 19,
-			"long_function": 4
+			"long_function": 3
 		}
 	}
 }

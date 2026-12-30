@@ -95,9 +95,7 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
 	return {
 		root,
 		place(file) {
-			baseIds ??= resolveIds(
-				JSON.parse(fs.readFileSync(path.join(base.root, MANIFEST_REL), 'utf8'))
-			);
+			baseIds ??= resolveIds(JSON.parse(fs.readFileSync(path.join(base.root, MANIFEST_REL))));
 			return path.join(base.root, basePath(file, repoIds, baseIds));
 		},
 		dispose() {
@@ -111,16 +109,15 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
  * Runs JS checks on the base.
  * @param {string} baseRoot Base checkout.
  * @param {string[]} ids Check ids.
- * @returns {{said: Record<string, string[]>, unknown: string[]}} What each says there, nothing
- *   when it passes; a check the base lacks is unknown there.
+ * @returns {Record<string, string[]>} What each says there, nothing when it passes; a check
+ *   the base lacks is left out.
  */
 function runBaseChecks(baseRoot, ids) {
 	const inBase = (...parts) => path.join(baseRoot, ...repoRel('tools.test', ...parts).split('/'));
 	const { loadInventory } = require(inBase('lib', 'js-feature-inventory.cjs'));
 	const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
 	const present = ids.filter((id) => inventory.has(id));
-	const unknown = ids.filter((id) => !inventory.has(id));
-	if (present.length === 0) return { said: {}, unknown };
+	if (present.length === 0) return {};
 	const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
 	spawnSync(process.execPath, [inBase('run-js-suite.cjs'), `--checks=${present.join(',')}`], {
 		cwd: baseRoot,
@@ -130,7 +127,7 @@ function runBaseChecks(baseRoot, ids) {
 	const red = Verdict.redChecksFromJournals(journal);
 	const outputs = outputsOf(journal, baseRoot);
 	const said = (id) => (red.includes(id) ? (outputs.get(id)?.lines ?? ['no output']) : []);
-	return { said: Object.fromEntries(present.map((id) => [id, said(id)])), unknown };
+	return Object.fromEntries(present.map((id) => [id, said(id)]));
 }
 
 /**
@@ -196,7 +193,7 @@ async function runBaseLuaLists(checkout, driver, lists) {
 function baseHasGate(checkout, script, info) {
 	const baseRoot = checkout.root();
 	if (script) {
-		const manifest = JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8'));
+		const manifest = JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json')));
 		if (!manifest.scripts?.[script]) return false;
 	}
 	if (!Array.isArray(info.files)) return true;
@@ -205,7 +202,7 @@ function baseHasGate(checkout, script, info) {
 	return (
 		info.files.every((file) => fs.existsSync(checkout.place(file))) &&
 		fs.existsSync(framework) &&
-		fs.readFileSync(framework, 'utf8').includes('_AHK_FILES_LIST')
+		fs.readFileSync(framework).includes('_AHK_FILES_LIST')
 	);
 }
 
@@ -264,12 +261,8 @@ function baselineContext({ root, baseRef, ids: repoIds, driverOfGate, npmScriptO
 			// The lines each check says there; none when it is green.
 			const kept = (id) => known().get(JS_OUTPUT, id);
 			const asked = ids.filter((id) => kept(id) === null);
-			let ran = { said: {}, unknown: [] };
-			if (asked.length > 0)
-				ran = checkout.root()
-					? runBaseChecks(checkout.root(), asked)
-					: { said: {}, unknown: asked };
-			known().record(JS_OUTPUT, ran.said);
+			if (asked.length > 0 && checkout.root())
+				known().record(JS_OUTPUT, runBaseChecks(checkout.root(), asked));
 			return Object.fromEntries(
 				ids.filter((id) => kept(id)?.length > 0).map((id) => [id, kept(id)])
 			);

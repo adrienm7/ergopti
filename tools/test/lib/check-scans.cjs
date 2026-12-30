@@ -130,7 +130,6 @@ class Coverage {
  */
 function patternsOver(file) {
 	const extension = path.posix.extname(file);
-	if (!extension) return [];
 	if (!file.includes('/')) return [`*${extension}`];
 	return foldersAbove(file).map((folder) => `${folder}/*${extension}`);
 }
