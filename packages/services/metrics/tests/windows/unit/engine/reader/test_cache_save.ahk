@@ -186,6 +186,8 @@ _KCS_MovedLedger(Home) {
 	Check("1 5 KLR cache saved in Nms", 0)
 	Check("1 5 KLR cache saved in Nms", 9, ReaderHome_Shorter(Home.Ledger, 9))
 	Check("0 5 " . Refused, 9, Map("size", 9, "write_low", 1))
+	Home.Snapshots[Home.Ledger] := Consumed.Clone(), Home.Snapshots[Home.Ledger].Delete("tail")
+	AssertEqual("0 5 " . Refused, _KCS_Save(Home) . " " . ReaderHome_Said(Home), "what cannot be compared is not recorded")
 	FileAppend("more", Home.Ledger)
 	Check("1 5 KLR cache saved in Nms", 10)
 	FileDelete(Home.Ledger)

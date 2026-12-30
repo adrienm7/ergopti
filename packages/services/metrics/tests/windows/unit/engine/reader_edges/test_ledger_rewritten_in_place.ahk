@@ -169,3 +169,9 @@ _LRIP_Bytes(Root) {
 }
 Test("Ledger rewritten in place: only bytes that are there are compared (ledger-in-place)",
 	_KLRDC_CheckTeardown.Bind(_LRIP_Run.Bind(_LRIP_Bytes)))
+
+; A name that opens and is no file has neither an identity nor bytes to compare.
+_LRIP_NoFile() {
+	AssertEqual("{ok:0}", _WKB_Text(KLR_LedgerSnapshot("NUL")))
+}
+Test("Ledger rewritten in place: what is no file has no snapshot (ledger-in-place)", _LRIP_NoFile)
