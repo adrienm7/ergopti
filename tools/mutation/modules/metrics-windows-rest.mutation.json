@@ -6,7 +6,12 @@
 			"mutate": [
 				"{metrics}/src/windows/**/*.ahk",
 				"{ergoptia.windows}/metrics/ui/**/*.ahk",
-				"!{metrics}/src/windows/engine/reader/**"
+				"!{metrics}/src/windows/engine/reader/**",
+				"!{metrics}/src/windows/engine/capture/password.ahk",
+				"!{metrics}/src/windows/engine/journal/ingest.ahk",
+				"!{metrics}/src/windows/engine/journal/ledger_version.ahk",
+				"!{metrics}/src/windows/engine/local_time.ahk",
+				"!{metrics}/src/windows/engine/json.ahk"
 			],
 			"tests": [
 				"{metrics}/tests/windows/unit/**/*.ahk",
@@ -523,29 +528,6 @@
 			"original": "\"UTF-8-RAW\"",
 			"replacement": "\"\"",
 			"reason": "only raw bytes are written"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Secure := true",
-			"original": "Secure := true",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "KL_TryGetPwCachedVerdict, called on the next line, sets it to true on its own first line"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "CachedSecure := true",
-			"original": "CachedSecure := true",
-			"replacement": "",
-			"reason": "the function that receives it sets it first"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Conclusive := false",
-			"original": "Conclusive := false",
-			"replacement": "",
-			"occurrence": 3,
-			"reason": "KL_DetectPasswordCheap, called on the next line, sets it to false on its own first line"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/capture/av_state.ahk",
@@ -2098,13 +2080,6 @@
 			"reason": "the log names the kind of the refusal, not its text"
 		},
 		{
-			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
-			"source": "Reported[Path] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "only the presence of the path is asked"
-		},
-		{
 			"file": "{metrics}/src/windows/engine/journal/maintenance.ahk",
 			"source": "if Entry.Get(\"type\", \"\") != \"system_event\" || Entry.Get(\"action\", \"\") != KLMaintenance.TOMBSTONE_ACTION",
 			"original": "\"\"",
@@ -2601,71 +2576,6 @@
 			"original": "KLMouse.HasOwnProp(\"hk_ldown\")",
 			"replacement": "(true)",
 			"reason": "without a subscription each removal is tried, fails and changes nothing"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Secure := true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "the function that receives it sets it first"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "CachedSecure := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the function that receives it sets it first"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Conclusive := false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "the function that receives it sets it first"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Style := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "it is read only for an edit field, whose style is read before"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Payload := Result.Get(\"Text\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "neither text holds the line break that parts an answer"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "if !Verdict.Get(\"known\", false) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "a verdict always holds the three fields"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Verdict.Get(\"secure\", true), FocusGeneration,",
-			"original": "true",
-			"replacement": "false",
-			"reason": "a verdict always holds the three fields"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "Verdict.Get(\"element_id\", \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "a verdict always holds the three fields"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "if !(Context is Map) || Context.Get(\"Control\", 0) != hwnd",
-			"original": "0",
-			"replacement": "1",
-			"reason": "no window has either number"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/hotstring_family.ahk",
@@ -3325,78 +3235,6 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 3,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 4,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 5,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 6,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 7,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 8,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/capture/password.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 9,
-			"reason": "both texts turn the protection on"
-		},
-		{
 			"file": "{metrics}/src/windows/engine/context_owner.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -3570,20 +3408,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 12,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
-			"source": "previous_critical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
 			"reason": "both texts turn the protection on"
 		},
 		{
@@ -6093,28 +5917,6 @@
 			"replacement": "(true)",
 			"reason": "KLWV_QueueWarmWindow refuses a painted page and a whole history itself, without an effect, when the reason is \"committed\".",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
-			"source": "JournalResult := _KL_JournalPendingEntries(0, Scope.Token)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
-			"source": "KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "no call in the block raises an OSError: opening and reading answer an empty text when the system refuses, so this branch is never taken"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
