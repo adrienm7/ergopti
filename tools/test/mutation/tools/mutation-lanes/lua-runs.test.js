@@ -233,7 +233,7 @@ test('the texts are checked in a folder of their own, inside the sandboxes', { s
 );
 
 test('the coverage run of a file has ten minutes and says what to record', { skip }, () =>
-	withRunner(RUNNER, { test_a: '' }, async ({ lane, base, names }) => {
+	withRunner(RUNNER, { test_a: '' }, async ({ lane, base, root, names }) => {
 		const launched = [];
 		lane.launch = async (worker, files, extra, timeoutMs) => {
 			launched.push({ worker, files, extra, timeoutMs });
@@ -246,6 +246,8 @@ test('the coverage run of a file has ten minutes and says what to record', { ski
 			worker: 0,
 			files: [names[0]],
 			extra: {
+				ERGOPTI_MUTATION_SANDBOX: root,
+				ERGOPTI_MUTATION_HOME: path.join(root, ROOT),
 				ERGOPTI_MUTATION_COVERAGE: path.join(base, 'coverage-0'),
 				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole,
 				LUA_INIT: hook

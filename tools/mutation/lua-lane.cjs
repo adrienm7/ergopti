@@ -46,6 +46,8 @@ const DRIVERS = {
 const RUN_FILES = [1, 2, 4, 8];
 const LATER_RUN_FILES = 10;
 const COVERAGE_TIMEOUT_MS = 600000;
+// Counted up when what a measure notes changes: 2, the files of a child behind a link.
+const COVERAGE_FORMAT = 2;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
 // Endless allocation in several workers at once must not exhaust a 16 GB machine.
@@ -265,10 +267,14 @@ class LuaLane {
 		const out = path.join(this.base, `coverage-${worker}`);
 		fs.rmSync(out, { force: true });
 		const started = Date.now();
+		// A test that asks for a real path would otherwise name files of no sandbox.
+		const sandbox = fs.realpathSync(this.roots[worker]);
 		const { status } = await this.launch(
 			worker,
 			[file],
 			{
+				ERGOPTI_MUTATION_SANDBOX: sandbox,
+				ERGOPTI_MUTATION_HOME: path.join(sandbox, this.root),
 				ERGOPTI_MUTATION_COVERAGE: out,
 				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole ? '1' : '0',
 				LUA_INIT: `@${path.join(__dirname, 'coverage.lua')}`
@@ -277,12 +283,12 @@ class LuaLane {
 		);
 		if (status !== 0) return null;
 		const ms = Date.now() - started;
-		return { ms, ...readCoverage(out, this.roots[worker], this.root) };
+		return { ms, ...readCoverage(out, sandbox, this.root) };
 	}
 
 	/** Measures the lines one test file executes, unless an earlier run did. */
 	async measure(file, worker) {
-		const key = `coverage:${this.driver}:${file}`;
+		const key = `coverage:${COVERAGE_FORMAT}:${this.driver}:${file}`;
 		let entry = this.cache.get(key);
 		if (!entry || entry.state !== this.stateOf([file, ...entry.used])) {
 			const run = (await this.cover(file, worker, false)) || (await this.cover(file, worker, true));

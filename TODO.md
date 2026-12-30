@@ -474,6 +474,18 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         pause shows at once.
   - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
         at every click.
+  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
+        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
+        stop the daemon. No input that raises is known.
+  - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
+        starts and announces no move; a comment of the personal file survives a save from the editor.
+  - [ ] **The start of the drivers, on real machines**: the trials listed in
+        [entry-points](docs/plans/mutation-lots/entry-points.md) (a pause in the second after a Windows start; a Mac start with
+        the tap-hold defaults renamed).
+  - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
+        `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
+  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
+        `epoch` of a direct capture. Remove them.
   - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
         try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in

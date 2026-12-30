@@ -5009,6 +5009,8 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "{@app} heeft de toegankelijkheidsmachtiging nodig om het toetsenbord te lezen. Open {@app} opnieuw: het opent Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid en laat stap voor stap zien hoe je {@app} met de knop + toevoegt en aanzet.",
 	"startup.permission_missing": "Ontbrekende toestemming: {1}",
+	"startup.remap_unavailable": "De remapping-engine van {@app} kon niet worden geladen: tap-holds en toetscombinaties staan uit in deze sessie. Het menu, de instellingen en de updates werken nog. Stop {@app} en open het opnieuw; komt dit bericht terug, installeer {@app} dan opnieuw.",
+	"startup.remap_unavailable_title": "Het toetsenbord is niet opnieuw toegewezen",
 	"startup.curl_missing": "Het curl-programma van Windows ({1}) ontbreekt of kan niet worden gelezen. Verzoeken aan de lokale AI worden geweigerd totdat het terug is: herstel of werk Windows bij; {@app} vervangt het nooit.",
 	"startup.former_identity_regrant": "De app heet nu {@app}. macOS behandelt hem als een nieuwe app en vraagt dus opnieuw om Toegankelijkheid en Invoermonitoring, en om Schermopname of het inlogonderdeel als je die gebruikte. Sta {@app} toe in Systeeminstellingen > Privacy en beveiliging; de items van de oude naam kun je verwijderen.",
 	"startup.engine_renamed_regrant": "De engine van {@app} heeft in deze versie een nieuwe naam. Als macOS hem nog onder de oude naam toont of opnieuw om Toegankelijkheid of Invoermonitoring vraagt, sta {@app} dan toe in Systeeminstellingen > Privacy en beveiliging; een item dat onder de oude naam blijft staan, kan worden verwijderd.",

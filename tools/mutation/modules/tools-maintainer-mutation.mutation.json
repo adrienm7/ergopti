@@ -79,6 +79,7 @@
 				"{tools.maintainer}/update-nixpkgs-pin.cjs",
 				"{tools}/social-preview/icons.cjs",
 				"{tools}/mutation/modules/svelte-site/trace.mjs",
+				"{tools}/mutation/modules/svelte-site/tree.mjs",
 				"{tools.maintainer}/windows-live-checks-config.cjs",
 				"{tools}/mutation/modules/editor.stryker.mjs",
 				"{tools}/mutation/node-hook.cjs",
@@ -88,6 +89,7 @@
 				"{tools}/social-preview/markup.cjs",
 				"{tools}/mutation/python-mutants.cjs",
 				"{tools}/site-seo/lib/statistics.js",
+				"{tools}/site-seo/lib/text.js",
 				"{tools}/mutation/modules/svelte-site/app/navigation.js",
 				"{tools}/mutation/modules/svelte-site/app/state.svelte.js",
 				"{tools}/mutation/modules/svelte-site/infrastructure.mjs",
@@ -129,6 +131,7 @@
 				"{tools}/mutation/ahk-syntax.cjs",
 				"{tools}/mutation/ahk-tree.cjs",
 				"{tools}/mutation/ahk-weave.cjs",
+				"{tools}/mutation/blind-sources.cjs",
 				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/shell-lane.cjs",
 				"{tools}/mutation/shell-mutants.cjs"
@@ -621,6 +624,30 @@
 			"replacement": "''",
 			"occurrence": 1,
 			"reason": "with an empty encoding readFileSync returns a Buffer, which JSON.parse reads through its toString(), UTF-8 as well"
+		},
+		{
+			"file": "{tools.maintainer}/move-folder.cjs",
+			"source": "windowsHide: true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "On Windows it only keeps a console window from flashing while Git runs, and on the other systems Node ignores it: Git gets the same arguments and gives the same answer."
+		},
+		{
+			"file": "{tools.maintainer}/rename-product.cjs",
+			"source": "windowsHide: true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "On Windows it only keeps a console window from flashing while the command runs, and on the other systems Node ignores it: the command and its exit code are the same."
+		},
+		{
+			"file": "{tools.maintainer}/split-folder.cjs",
+			"source": "const out = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', windowsHide: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "On Windows it only keeps a console window from flashing while Git runs, and on the other systems Node ignores it: Git gets the same arguments and gives the same answer."
 		}
 	]
 }

@@ -130,11 +130,39 @@ test('a line is judged by the unit files that execute it', { skip }, () =>
 		assert.equal(entries.size, 2);
 		assert.equal(lane.hashOf(unit('test_red')), 'not measured');
 		assert.match(lane.hashOf(unit('test_double')), /^[0-9a-f]{16}$/);
-		const lines = entries.get(`coverage:linux:${unit('test_double')}`);
+		const lines = entries.get(`coverage:2:linux:${unit('test_double')}`);
 		assert.deepEqual(Object.keys(lines.lines), [`${ROOT}/mod.lua`]);
 		assert.ok(lines.used.includes(unit('test_double')));
 		assert.deepEqual(lane.loads(['return 1', 'return (']), [true, false]);
 	})
+);
+
+/** A test whose child interpreter runs the driver's module from a folder it removes at the end. */
+const throughLink = (load) => `local scratch = os.tmpname()
+os.remove(scratch)
+local function run(command) assert(os.execute(command)) end
+run("mkdir " .. scratch .. " && ln -s \\"$(pwd)\\" " .. scratch .. "/driver")
+local probe = assert(io.open(scratch .. "/probe.lua", "w"))
+probe:write('os.exit(assert(loadfile(${load}))().double(2) == 4 and 0 or 1)')
+probe:close()
+run("cd " .. scratch .. " && luajit probe.lua " .. scratch)
+run("rm -rf " .. scratch)`;
+
+test(
+	'a line only a child process reaches through a link counts, gone as the link is',
+	{ skip },
+	() =>
+		withLane(
+			({ lane }) => {
+				const reaching = ['test_double', 'test_linked', 'test_near'].map(unit);
+				assert.deepEqual(select(lane, 4), reaching);
+				assert.deepEqual(select(lane, 7), [unit('test_other')]);
+			},
+			{
+				'tests/unit/test_linked': throughLink('arg[1] .. "/driver/mod.lua"'),
+				'tests/unit/test_near': throughLink('"driver/mod.lua"')
+			}
+		)
 );
 
 test('a line of a long statement is found at an earlier one, not too far', { skip }, () =>

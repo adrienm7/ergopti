@@ -5,6 +5,19 @@ Branch `mutation/hotstrings-macos-end`. Scope: `{hotstrings}/src/macos` and
 `tools/mutation/modules/hotstrings-macos.mutation.json`, which now also selects the
 package tests.
 
+## Last pass (30 December, branch `mutation/last-hotstrings-lua-fin`)
+
+- **The statements the tool used to miss:** 70 new mutants of `hotstrings-macos`, all killed: 65 by the tests of before,
+  5 by new ones (the last word left behind by a final expansion, the word a Backspace gives back to the dictionary, the
+  prediction context after a protected word, the space of a dynamic hotstring, the trace of a choice list closed empty).
+- **No broad equivalent** is left in `hotstrings-macos` nor in `hotstrings-common`.
+- **`hotstrings-common` was blind:** its tests had moved to the package and the configuration selected none of them, on
+  either lane. The selection is repaired. Its 18 new mutants are killed. Its 65 broad entries stood for 177 mutants: 82 were
+  killed as soon as those tests ran, 7 by new tests, 88 are equivalent, each with its own reason and a second reader.
+- **`shared-dictionary`:** its 11 new mutants are killed by one contract both Lua drivers run
+  (`words_transaction_contract.lua`).
+- The whole configuration was not measured again: the score below is that of 29 December.
+
 ## Repairs (29 December, branch `mutation/hotstrings-macos-fin`)
 
 **Take this part first.** It starts from the finished measure below (`c744da2964`) and nothing was measured again.
