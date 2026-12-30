@@ -72,6 +72,9 @@ runs:
         sudo xcode-select -s /Applications/Xcode_26.6.app
         xcodebuild -version
 
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     - name: Cache SwiftPM dependencies
       uses: actions/cache@v4
       with:
@@ -79,7 +82,7 @@ runs:
           ${{ runner.temp }}/swift-launcher-ci/artifacts
           ${{ runner.temp }}/swift-launcher-ci/checkouts
           ${{ runner.temp }}/swift-launcher-ci/repositories
-        key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
+        key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/launcher/Package.swift', env.P_ERGOPTIA_MACOS)) }}
         restore-keys: |
           swiftpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -92,7 +95,7 @@ runs:
     # carries the resolved state to every later Swift command.
     - name: Resolve SwiftPM dependencies
       shell: bash
-      run: bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+      run: bash ${{ env.P_TOOLS_CI }}/runner/swiftpm-resolve.sh ${{ env.P_ERGOPTIA_MACOS }}/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
     # A composite action step takes no timeout-minutes: the caller's job
     # timeout bounds the build.
@@ -100,7 +103,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"
+        swift build -c release --product ErgoptiPlus --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$RUNNER_TEMP/macos-release-launcher-build.log"
 
     - name: Retain launcher build diagnostics
       if: ${{ always() }}
@@ -141,8 +144,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
-        official = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())
+        contract = json.loads(Path('${{ env.P_AI }}/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('${{ env.P_AI }}/data/ollama_release.json').read_text())
         identity = official['assets'][contract['official_asset_key']]
         root = Path(os.environ['RUNNER_TEMP']) / 'managed-ollama-package'
         values = {
@@ -198,7 +201,7 @@ runs:
         test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
         git init "$ERGOPTI_OLLAMA_SOURCE"
         git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
-        bash tools/ci/runner/retry-network.sh git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
+        bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
         test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"
@@ -209,8 +212,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
-        identity = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        contract = json.loads(Path('${{ env.P_AI }}/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('${{ env.P_AI }}/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
         archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
         assert archive.stat().st_size == identity['bytes']
         with archive.open('rb') as stream:
@@ -270,7 +273,7 @@ runs:
             export SPARKLE_PUBLIC_KEY
         fi
         export ERGOPTI_MANAGED_OLLAMA_GO="$(command -v go)"
-        bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/macos-application-build.log"
+        bash ${{ env.P_TOOLS_BUILD }}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/macos-application-build.log"
 
     - name: Retain application build diagnostics
       if: ${{ always() }}
@@ -288,13 +291,13 @@ runs:
     - name: Refuse a release the installed copies would not take for an update
       if: ${{ inputs.release == 'true' }}
       shell: bash
-      run: node tools/build/macos-update-identity.cjs release build/macos/Ergoptia.app
+      run: node ${{ env.P_TOOLS_BUILD }}/macos-update-identity.cjs release build/macos/Ergoptia.app
 
     - name: Record signed CI archive source
       shell: bash
       run: |
-        node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
-        node tools/build/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
+        node ${{ env.P_TOOLS_BUILD }}/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"
+        node ${{ env.P_TOOLS_BUILD }}/macos-release-archives.cjs --ci-receipt "$PWD/build/macos/Ergoptia.app" "$PWD/build/macos"
 
     # The one test of the build host: a release archive that crashes on launch is
     # never signed. ci-macos.yml runs it in Install and launch, on both processors,
@@ -311,9 +314,9 @@ runs:
         set -euo pipefail
         perl -e 'alarm shift; exec @ARGV or die "exec: $!"' 180 bash -euo pipefail -c '
             test ! -e /Applications/Ergoptia.app
-            node tools/build/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
+            node ${{ env.P_TOOLS_BUILD }}/macos-release-archives.cjs --ci-install "$PWD/build/macos" /Applications \
                 > "$RUNNER_TEMP/release-install.json"
-            python3 tools/diagnostics/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
+            python3 ${{ env.P_TOOLS }}/diagnostics/macos-release-launch.py /Applications/Ergoptia.app "$RUNNER_TEMP/release-launch"
         '
 
     - name: Retain packaged application startup evidence
@@ -341,18 +344,18 @@ runs:
         fi
         printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > /tmp/sparkle_priv.key
         trap 'rm -f /tmp/sparkle_priv.key' EXIT
-        node tools/build/macos-release-publication.cjs sign \
+        node ${{ env.P_TOOLS_BUILD }}/macos-release-publication.cjs sign \
             build/macos "$SIGN_UPDATE" /tmp/sparkle_priv.key
         # The same signed app under the former bundle and asset names
         # (ErgoptiPlus.app.*), which an installed 1.1.x finds and Sparkle
         # accepts across the identifier change (macos-release-aliases.cjs).
-        node tools/build/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
-        node tools/build/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
+        node ${{ env.P_TOOLS_BUILD }}/macos-release-aliases.cjs archive build/macos/Ergoptia.app build/macos/aliases
+        node ${{ env.P_TOOLS_BUILD }}/macos-release-aliases.cjs sign build/macos/aliases "$SIGN_UPDATE" /tmp/sparkle_priv.key
         # The alias signatures publish beside the primary ones (one _*.sig upload path).
         cp build/macos/aliases/_ErgoptiPlus.app.zip.sig build/macos/aliases/_ErgoptiPlus.app.tar.xz.sig build/macos/
         # sign_update checks a signature with the private key that made it; the
         # installed copies check it with the published public key.
-        node tools/build/macos-update-identity.cjs archives build/macos build/macos/aliases
+        node ${{ env.P_TOOLS_BUILD }}/macos-update-identity.cjs archives build/macos build/macos/aliases
         echo "Declared Sparkle archive signatures and exact publication receipt written."
 
     - name: Generate Sparkle appcast
@@ -369,7 +372,7 @@ runs:
       # The feed names the former-name alias while the alias window is open:
       # Sparkle in 1.1.x only finds a bundle named like its host, and the
       # renamed host finds the same bundle by its identifier.
-      run: node tools/build/macos-release-aliases.cjs appcast
+      run: node ${{ env.P_TOOLS_BUILD }}/macos-release-aliases.cjs appcast
 
     - name: Package latest keylayout bundle
       if: ${{ inputs.release == 'true' }}
@@ -377,7 +380,7 @@ runs:
       # Released as Ergopti_macOS.zip — keyboard layout only, no app.
       run: |
         set -euo pipefail
-        latest=$(ls -d packages/layout/layouts/catalog/platforms/macos/bundles/*.bundle | sort -V | tail -1)
+        latest=$(ls -d ${{ env.P_LAYOUTS_MACOS_BUNDLES }}/*.bundle | sort -V | tail -1)
         bundle_name=$(basename "$latest")
         archive="$PWD/build/macos/Ergopti_macOS.zip"
         (cd "$(dirname "$latest")" && zip -r "$archive" "$bundle_name")
@@ -409,7 +412,7 @@ runs:
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package sizes
       shell: bash
-      run: node tools/ci/publishing/check-package-sizes.cjs macos
+      run: node ${{ env.P_TOOLS_CI }}/publishing/check-package-sizes.cjs macos
 
     - name: Upload the package
       uses: actions/upload-artifact@v4

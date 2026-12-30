@@ -19,7 +19,7 @@
 #
 # This file must keep its name: its run number is the build number macOS updates
 # are compared by, and GitHub counts from 1 again for a workflow in another file
-# (tools/build/macos-update-identity.cjs refuses such a release).
+# ({tools.build}/macos-update-identity.cjs refuses such a release).
 
 name: CI
 
@@ -97,10 +97,13 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Check formatting
         run: |
-          python3 -m pip install --disable-pip-version-check "ruff==$(node tools/lint/format.cjs --ruff-version)"
-          node tools/lint/format.cjs --check
+          python3 -m pip install --disable-pip-version-check "ruff==$(node ${{ env.P_TOOLS_LINT }}/format.cjs --ruff-version)"
+          node ${{ env.P_TOOLS_LINT }}/format.cjs --check
 
       - name: Refuse AI assistant commit identities and attribution trailers
         env:
@@ -110,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           # The checkout is shallow; a blobless fetch gives the commit graph cheaply.
-          bash tools/ci/runner/retry-network.sh git fetch --no-tags --filter=blob:none --unshallow origin
+          bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git fetch --no-tags --filter=blob:none --unshallow origin
           if [ "$EVENT_NAME" = pull_request ]; then
             base="$PR_BASE"
           elif [ "$EVENT_NAME" = push ] && [ -n "$PUSH_BEFORE" ] && ! printf '%s' "$PUSH_BEFORE" | grep -qE '^0+$'; then
@@ -121,8 +124,8 @@ jobs:
           # A worker branch may still await the coordinator's author rewrite, so
           # only a push to dev or main fails here; other runs keep their proof.
           if [ "$EVENT_NAME" = push ] && { [ "$GITHUB_REF" = refs/heads/dev ] || [ "$GITHUB_REF" = refs/heads/main ]; }; then
-            node tools/lint/check-commit-identity.cjs --range "$base..HEAD"
-          elif ! node tools/lint/check-commit-identity.cjs --range "$base..HEAD"; then
+            node ${{ env.P_TOOLS_LINT }}/check-commit-identity.cjs --range "$base..HEAD"
+          elif ! node ${{ env.P_TOOLS_LINT }}/check-commit-identity.cjs --range "$base..HEAD"; then
             echo "::warning::Commits authored as an AI assistant must be rewritten before they reach dev."
           fi
 
@@ -130,7 +133,7 @@ jobs:
         id: plan
         run: |
           set -euo pipefail
-          node tools/ci/scope/js-feature-matrix.cjs plan
+          node ${{ env.P_TOOLS_CI }}/scope/js-feature-matrix.cjs plan
 
   # ─────────────────────────────────────────────────
   # 1.1) Load the Windows driver before its lane starts
@@ -164,9 +167,12 @@ jobs:
         with:
           deadline_seconds: '420'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Load the driver and its test runners
         if: steps.wine.outputs.installed == 'true'
-        run: node tools/test/run-ahk-wine-suite.cjs --load-check
+        run: node ${{ env.P_TOOLS_TEST }}/run-ahk-wine-suite.cjs --load-check
 
       # The Windows runners load the driver anyway: a slow archive mirror says
       # nothing of the driver and must not keep them from running.
@@ -223,12 +229,15 @@ jobs:
           node-version-file: '.node-version'
           cache: 'npm'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Select native OS lanes
         id: lanes
         env:
           CI_EVENT: ${{ github.event_name }}
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
-        run: node tools/ci/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"
+        run: node ${{ env.P_TOOLS_CI }}/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"
 
       # The release plan starts here: tag, version, title and channel. It
       # numbers the next tag from every tag of its series and the commit
@@ -279,7 +288,7 @@ jobs:
       - name: Load the Linux release artifact contract
         id: contract
         shell: bash
-        run: bash tools/ci/release/linux-bundle-asset.sh >> "$GITHUB_OUTPUT"
+        run: bash ${{ env.P_TOOLS_CI }}/release/linux-bundle-asset.sh >> "$GITHUB_OUTPUT"
 
       - name: Compute tag and version
         id: meta
@@ -341,7 +350,7 @@ jobs:
               # dev branch: the numbering rule is the dev-release-series.sh of
               # the CI tools, which the fast prerelease plan sources too. It
               # sets series_glob, series_re, last_dev and tag, the next dev tag.
-              . tools/ci/release/dev-release-series.sh
+              . ${{ env.P_TOOLS_CI }}/release/dev-release-series.sh
               dev_release_series
               if [ -z "$last_dev" ]; then
                   request_range="HEAD"
@@ -434,7 +443,7 @@ jobs:
               # Captured, never piped: under pipefail a failing ls-remote must
               # fail the step, not read as "tag free".
               local_tag=$(git tag --list "$requested_tag")
-              remote_tag=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$requested_tag")
+              remote_tag=$(bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$requested_tag")
               if [ -n "$local_tag" ] || [ -n "$remote_tag" ]; then
                   echo "::error::Release-As $request in commit ${request_commit:0:12} names $requested_tag, which already exists as a tag."
                   exit 1
@@ -500,7 +509,7 @@ jobs:
           # Skip if the tag already exists (duplicate push guard). The listing is
           # captured before it is tested: piped into grep under pipefail, a
           # failing ls-remote read as "tag free" and planned a release.
-          taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")
+          taken=$(bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$tag")
           if [ -n "$taken" ]; then
               echo "::notice::Tag '$tag' already exists: CI profile, no release."
               emit release false
@@ -509,7 +518,7 @@ jobs:
           fi
 
           version="${tag#v}"
-          channel="$(node tools/build/release-channel.cjs "$tag")"
+          channel="$(node ${{ env.P_TOOLS_BUILD }}/release-channel.cjs "$tag")"
           emit release true
           emit tag "$tag"
           emit version "$version"
@@ -550,7 +559,7 @@ jobs:
           CI_LANE_WINDOWS: ${{ steps.lanes.outputs.lane_windows }}
           CI_LANE_MACOS: ${{ steps.lanes.outputs.lane_macos }}
           CI_LANE_LINUX: ${{ steps.lanes.outputs.lane_linux }}
-        run: node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"
+        run: node ${{ env.P_TOOLS_CI }}/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"
 
       - name: Persist the exact validated publication plan
         env:
@@ -577,7 +586,7 @@ jobs:
           CI_PLAN_COMMON_SITE: ${{ steps.scope.outputs.common_site }}
           CI_PLAN_SITE_SOURCE_RUN: ${{ steps.scope.outputs.site_source_run }}
           CI_PLAN_SITE_SOURCE_SHA: ${{ steps.scope.outputs.site_source_sha }}
-        run: node tools/ci/release/publication-plan.cjs create ci-publication-plan.json
+        run: node ${{ env.P_TOOLS_CI }}/release/publication-plan.cjs create ci-publication-plan.json
 
       - name: Retain the plan for failed-job reruns
         uses: actions/upload-artifact@v4
@@ -729,9 +738,12 @@ jobs:
       - name: Test the iOS keyboard
         run: npm run test:ios
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # The computers' engine answers the same questions on the interpreters of macOS and Linux.
       - name: Install Lua 5.4 and LuaJIT
-        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 luajit
+        run: sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 luajit
 
       # Elsewhere the replay goes without Swift: here every engine answers the same questions.
       - name: Hold the Swift and Lua engines to the Android one

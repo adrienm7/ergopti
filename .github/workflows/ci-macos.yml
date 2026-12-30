@@ -8,7 +8,7 @@
 # inside E2E, the clean managed Ollama builds run first, in the e2e-ollama-build job
 # that the E2E job needs.
 # Lua unit and stubbed engine E2E tests run on Ubuntu. Every macOS cell names
-# its macOS version (tools/ci/verdicts/macos-stage-roles.cjs HOSTS owns the runner
+# its macOS version ({tools.ci}/verdicts/macos-stage-roles.cjs HOSTS owns the runner
 # labels and versions, and each cell's admission refuses a runner of another
 # version): the E2E cells, the cold cell and most launch lots run on macOS 15
 # (Apple silicon macos-15, Intel macos-15-intel); the E2E launcher cell and the
@@ -97,7 +97,7 @@ env:
   MACOS_STAGE_COMPLETE: ${{ inputs.complete }}
 
 jobs:
-  # One row per domain group of apps/ergoptia/src/macos/tests/support/
+  # One row per domain group of {ergoptia.macos}/tests/support/
   # module_groups.lua (run.lua --module=<group>); the groups partition the
   # suite, so the rows together run every test module exactly once. The list
   # below must equal those groups, in order, except the integration group,
@@ -122,11 +122,14 @@ jobs:
         with:
           fetch-depth: 25
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the authored unit lot
         id: stage-selection
-        run: node tools/ci/verdicts/macos-stage-roles.cjs select unit
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs select unit
 
-      # On a narrowed run the change impact plan (tools/ci/scope/unit-scope.cjs) may
+      # On a narrowed run the change impact plan ({tools.ci}/scope/unit-scope.cjs) may
       # scope the lots: a lot holding the changed features' tests runs them
       # alone (run.lua --files), any other lot runs none and says why.
       - name: Select this lot's tests from the change impact plan
@@ -134,11 +137,11 @@ jobs:
         env:
           UNIT_SCOPE: ${{ inputs.unit_scope }}
           MACOS_UNIT_GROUP: ${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}
-        run: node tools/ci/scope/unit-scope.cjs row macos "$MACOS_UNIT_GROUP" "$RUNNER_TEMP/macos-unit-files.txt" >> "$GITHUB_OUTPUT"
+        run: node ${{ env.P_TOOLS_CI }}/scope/unit-scope.cjs row macos "$MACOS_UNIT_GROUP" "$RUNNER_TEMP/macos-unit-files.txt" >> "$GITHUB_OUTPUT"
 
       - name: Install Lua 5.4 + luarocks
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
           lua5.4 -e 'local uv = require("luv"); local a = uv.hrtime(); local b = uv.hrtime(); assert(type(a) == "number" and a >= 0 and b >= a, "native Lua wall clock is mandatory")'
 
       - name: Install luafilesystem
@@ -158,12 +161,12 @@ jobs:
         # Surface warnings without failing — pre-existing style issues
         # must not block the test step.
         run: |
-          luacheck apps/ergoptia/src/macos/tests apps/ergoptia/src/macos/updater/engine \
-            apps/ergoptia/src/macos/updater/engine || true
+          luacheck ${{ env.P_ERGOPTIA_MACOS }}/tests ${{ env.P_ERGOPTIA_MACOS }}/updater/engine \
+            ${{ env.P_ERGOPTIA_MACOS }}/updater/engine || true
 
       - name: Run unit + meta tests
         if: steps.unit-scope.outputs.run == 'true'
-        working-directory: apps/ergoptia/src/macos
+        working-directory: ${{ env.P_ERGOPTIA_MACOS }}
         # The focused-runner regression tests spawn child interpreters; pin
         # the same binary as this job so runner-image defaults (which may
         # resolve bare `lua` to an interpreter without package.searchpath)
@@ -192,7 +195,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ steps.stage-selection.outputs.cell }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record unit - "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -229,22 +232,25 @@ jobs:
         with:
           pattern: macos-stage-unit-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit complete successful predecessor stage
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs admit integration "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
 
       - name: Install Lua 5.4 + luarocks
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 liblua5.4-dev luarocks lua-luv
           lua5.4 -e 'local uv = require("luv"); local a = uv.hrtime(); local b = uv.hrtime(); assert(type(a) == "number" and a >= 0 and b >= a, "native Lua wall clock is mandatory")'
 
       - name: Install luafilesystem
         run: sudo luarocks --lua-version 5.4 install luafilesystem
 
       - name: Run integration tests
-        working-directory: apps/ergoptia/src/macos
+        working-directory: ${{ env.P_ERGOPTIA_MACOS }}
         env:
           LUA: lua5.4
         run: node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=integration
@@ -261,13 +267,13 @@ jobs:
 
       - name: Resolve exact E2E stage roles
         id: stage-plan
-        run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs plan e2e
       - name: Record actual stage role outcome
         if: always()
         env:
           MACOS_STAGE_CELL: '{"role":"lua-integration","runner":"ubuntu-latest","architecture":"stubbed","timeout_minutes":20,"scenario":"integration"}'
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record integration "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -285,7 +291,7 @@ jobs:
     # cell that receives a build starts after it was sealed instead of
     # polling for an artifact whose producer may still be queued behind the
     # account's five macOS runners. Its cells keep the E2E stage, receipts and
-    # visible names; tools/ci/verdicts/macos-stage-roles.cjs STAGE_JOBS owns the split.
+    # visible names; {tools.ci}/verdicts/macos-stage-roles.cjs STAGE_JOBS owns the split.
     # It reads no run listing, so it keeps the workflow's read-only token.
     needs:
       - integration-hs
@@ -309,17 +315,20 @@ jobs:
         with:
           pattern: macos-stage-integration-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit complete successful predecessor stage
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: managed-ollama-build
       # The clean native source build of the receiving managed-ollama-native
       # cell runs here, in the job the E2E job needs, from a fresh Go cache as
       # before. It seals its exact outputs; the receiving cell, which starts
       # only after this job, admits them only for this commit, run,
-      # architecture and bridge sources (tools/ci/release/managed-ollama-handoff.cjs).
+      # architecture and bridge sources ({tools.ci}/release/managed-ollama-handoff.cjs).
       # The build itself is the shared build-managed-ollama action, which
       # prerelease-fast.yml runs too; this cell adds the admission above and
       # the seal, handoff and evidence below.
@@ -347,7 +356,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/ci/release/managed-ollama-handoff.cjs seal "$RUNNER_TEMP/managed-ollama-handoff"
+          node ${{ env.P_TOOLS_CI }}/release/managed-ollama-handoff.cjs seal "$RUNNER_TEMP/managed-ollama-handoff"
         timeout-minutes: 3
       - name: Hand the clean native source build to its receiving cell
         env:
@@ -389,7 +398,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -432,17 +441,20 @@ jobs:
         with:
           pattern: macos-stage-integration-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit complete successful predecessor stage
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: e2e-hs
 
       - name: Install the E2E interpreter
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-filesystem
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 lua-filesystem
 
       # Hammerspoon virtual-keyboard harness (stubbed, NOT real macOS/HS).
       # This step runs on ubuntu-latest against the same in-memory
@@ -461,7 +473,7 @@ jobs:
         # Exercises Registry + Expander via the stub layer against
         # hardcoded scenarios and all corpus vectors.
         # Exit 0 = all pass, 1 = at least one failure.
-        working-directory: apps/ergoptia/src/macos
+        working-directory: ${{ env.P_ERGOPTIA_MACOS }}
         run: |
           set -euo pipefail
           lua5.4 tests/e2e/run_e2e.lua
@@ -484,12 +496,12 @@ jobs:
           python3 -m pip install Pillow==13.0.0
           brew install lua@5.4
           export PATH="$(brew --prefix lua@5.4)/bin:$PATH"
-          node tools/test/run-macos-tooltip-canvas-tests.cjs
+          node ${{ env.P_TOOLS_TEST }}/run-macos-tooltip-canvas-tests.cjs
       - name: Acquire the pinned official Hammerspoon runtime
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' }}
         run: |
           set -euo pipefail
-          version=$(sed -nE 's/^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$/\1/p' tools/build/build_macos_app.sh)
+          version=$(sed -nE 's/^HAMMERSPOON_VERSION="\$\{HAMMERSPOON_VERSION:-([^}]+)\}"$/\1/p' ${{ env.P_TOOLS_BUILD }}/build_macos_app.sh)
           test "$version" = 1.1.1
           url="https://github.com/Hammerspoon/hammerspoon/releases/download/$version/Hammerspoon-$version.zip"
           archive="$RUNNER_TEMP/tooltip-provisioning/Hammerspoon-$version.zip"
@@ -510,7 +522,7 @@ jobs:
         run: |
           set -euo pipefail
           git rev-parse HEAD > "$RUNNER_TEMP/tooltip-provisioning/tested-sha.txt"
-          python3 tools/diagnostics/macos_tooltip_canvas.py \
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_tooltip_canvas.py \
             --repo "$PWD" \
             --app "$RUNNER_TEMP/tooltip-hammerspoon/Hammerspoon.app" \
             --output "$RUNNER_TEMP/tooltip-canvas-evidence"
@@ -531,8 +543,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -m 700 "$RUNNER_TEMP/pty-process-group-evidence"
-          python3 tools/diagnostics/macos_pty_process_group_native.py \
-            --source packages/services/ai/src/macos/engine/bootstrap/pty_process_group.lua \
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_pty_process_group_native.py \
+            --source ${{ env.P_AI_PACKAGE }}/src/macos/engine/bootstrap/pty_process_group.lua \
             --output-dir "$RUNNER_TEMP/pty-process-group-evidence"
         timeout-minutes: 3
       - name: Retain the PTY wrapper receipt
@@ -618,7 +630,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/diagnostics/macos_release_stage_native_receiving.cjs \
+          node ${{ env.P_TOOLS }}/diagnostics/macos_release_stage_native_receiving.cjs \
             --output "$RUNNER_TEMP/native-selected-release-$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE"
 
       - name: Retain selected-release native ownership receiving
@@ -657,8 +669,8 @@ jobs:
           import re
           import tempfile
           from pathlib import Path
-          contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
-          official = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())
+          contract = json.loads(Path('${{ env.P_AI }}/data/managed_ollama_runtime.json').read_text())
+          official = json.loads(Path('${{ env.P_AI }}/data/ollama_release.json').read_text())
           architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
           assert platform.system() == 'Darwin'
           assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
@@ -706,10 +718,10 @@ jobs:
         run: |
           set -euo pipefail
           # The Sparkle clone failed once on a hosted runner; only the resolve is retried (bounded).
-          bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
-          swift build -c release --product ErgoptiPlus --package-path apps/ergoptia/src/macos/launcher \
+          bash ${{ env.P_TOOLS_CI }}/runner/swiftpm-resolve.sh ${{ env.P_ERGOPTIA_MACOS }}/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"
+          swift build -c release --product ErgoptiPlus --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" 2>&1 | tee "$RUNNER_TEMP/managed-ollama-launcher-build.log"
-          launcher_bin="$(swift build -c release --show-bin-path --package-path apps/ergoptia/src/macos/launcher --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift")"
+          launcher_bin="$(swift build -c release --show-bin-path --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift")"
           test -x "$launcher_bin/ErgoptiPlus"
           echo "ERGOPTI_OLLAMA_LAUNCHER=$launcher_bin/ErgoptiPlus" >> "$GITHUB_ENV"
           test -d "$launcher_bin/Sparkle.framework"
@@ -744,7 +756,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients"
-          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/src/macos/uv.lock > "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
+          python3 ${{ env.P_TOOLS_TEST }}/export-macos-managed-http-test-deps.py ${{ env.P_ERGOPTIA_MACOS }}/uv.lock > "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
           "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients.requirements"
           echo "ERGOPTI_NATIVE_HTTP_PYTHON=$ERGOPTI_OLLAMA_BUILD_ROOT/native-clients/bin/python" >> "$GITHUB_ENV"
       - name: Receive actual private-session and numeric TLS peer controls
@@ -784,11 +796,11 @@ jobs:
           assert not re.search(r'skipped|expected failure|unexpected success|^FAILED', transcript, re.MULTILINE)
           PY
           }
-          receive_controls tools/diagnostics/macos_owned_private_session_test.py 5 "$ERGOPTI_OLLAMA_BUILD_ROOT/private-session-controls.log"
-          receive_controls tools/test/macos_bootstrap_tls_numeric_binding_test.py 8 "$ERGOPTI_OLLAMA_BUILD_ROOT/numeric-tls-controls.log"
+          receive_controls ${{ env.P_TOOLS }}/diagnostics/macos_owned_private_session_test.py 5 "$ERGOPTI_OLLAMA_BUILD_ROOT/private-session-controls.log"
+          receive_controls ${{ env.P_TOOLS_TEST }}/macos_bootstrap_tls_numeric_binding_test.py 8 "$ERGOPTI_OLLAMA_BUILD_ROOT/numeric-tls-controls.log"
           # Portable process peers; actual native listener qualification is separate.
-          receive_controls tools/test/macos_native_ollama_api_test.py 28 "$ERGOPTI_OLLAMA_BUILD_ROOT/api-wire-controls.log"
-          receive_controls tools/diagnostics/macos_managed_ollama_serve_test.py 50 "$ERGOPTI_OLLAMA_BUILD_ROOT/serve-lifecycle-controls.log"
+          receive_controls ${{ env.P_TOOLS_TEST }}/macos_native_ollama_api_test.py 28 "$ERGOPTI_OLLAMA_BUILD_ROOT/api-wire-controls.log"
+          receive_controls ${{ env.P_TOOLS }}/diagnostics/macos_managed_ollama_serve_test.py 50 "$ERGOPTI_OLLAMA_BUILD_ROOT/serve-lifecycle-controls.log"
         timeout-minutes: 5
       - name: Retain actual private-session and numeric TLS peer diagnostics
         env:
@@ -813,7 +825,7 @@ jobs:
       # Trial (run 40498535042): the Intel XCTest cell spent 215 s on one cold
       # SwiftPM debug build, its tests 48 s. Only this cell caches the build
       # tree. The key names every input the build reads (the launcher package
-      # with its resolved pins, the .github/ci policies Package.swift reads, the
+      # with its resolved pins, the {github}/ci policies Package.swift reads, the
       # release context, the runner image and the Swift toolchain) and there is
       # no fallback key, so a partial match never restores a stale tree.
       # test-ci-pipeline-wiring refuses this cache in every other cell and job.
@@ -832,7 +844,7 @@ jobs:
           set -euo pipefail
           test -n "$ImageOS" && test -n "$ImageVersion"
           inputs="$(
-            git ls-files -s apps/ergoptia/src/macos/launcher .github/ci
+            git ls-files -s ${{ env.P_ERGOPTIA_MACOS }}/launcher ${{ env.P_GITHUB }}/ci
             printf 'image %s %s %s\n' "$ImageOS" "$ImageVersion" "$(uname -m)"
             swift --version 2>&1
             printf 'release %s %s %s %s %s\n' "$ERGOPTI_DEV_RELEASE_RELEASE" "$ERGOPTI_DEV_RELEASE_PRERELEASE" \
@@ -888,7 +900,7 @@ jobs:
           set -euo pipefail
           transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/listener-xctest.log"
           set +e
-          swift test --package-path apps/ergoptia/src/macos/launcher \
+          swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter 'ManagedOllamaAPIWorkerTests|ManagedPTYWorkerTests|ManagedImageAliasTests|OwnedSuspendedImageTests|ManagedListenerPathIdentityTests|ManagedNetworkBootstrapTests' 2>&1 | tee "$transcript"
           statuses=("${PIPESTATUS[@]}")
@@ -915,27 +927,27 @@ jobs:
           # Independent logging cohort; historical52 above supplies no seven-case credit.
           log_transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/daily-log-native-xctest.log"
           log_source="$ERGOPTI_OLLAMA_BUILD_ROOT/daily-log-native-source.json"
-          node tools/diagnostics/native_daemon_log_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$log_source"
+          node ${{ env.P_TOOLS }}/diagnostics/native_daemon_log_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$log_source"
           set +e
-          swift test --package-path apps/ergoptia/src/macos/launcher \
+          swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])SuspendedImageLogCaptureTests([/.]|$)' 2>&1 | tee "$log_transcript"
           log_statuses=("${PIPESTATUS[@]}")
           set -e
           test "${#log_statuses[@]}" -eq 2
-          node tools/diagnostics/native_daemon_log_xctest_evidence.cjs judge "$log_transcript" "${log_statuses[0]}" "${log_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$log_source" "$ERGOPTI_OLLAMA_BUILD_ROOT/daily-log-native-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/native_daemon_log_xctest_evidence.cjs judge "$log_transcript" "${log_statuses[0]}" "${log_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$log_source" "$ERGOPTI_OLLAMA_BUILD_ROOT/daily-log-native-verdict.json"
           # Unchanged original logger29+directory13; neither SDK52 nor daily-log7 supplies this credit.
           logger_transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/logger-original-42-xctest.log"
           logger_source="$ERGOPTI_OLLAMA_BUILD_ROOT/logger-original-42-source.json"
-          node tools/diagnostics/native_logger_regression_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$logger_source"
+          node ${{ env.P_TOOLS }}/diagnostics/native_logger_regression_xctest_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$logger_source"
           set +e
-          swift test --package-path apps/ergoptia/src/macos/launcher \
+          swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])(LoggerDatagramWorkerTests|OwnedLogDirectoryTests)([/.]|$)' 2>&1 | tee "$logger_transcript"
           logger_statuses=("${PIPESTATUS[@]}")
           set -e
           test "${#logger_statuses[@]}" -eq 2
-          node tools/diagnostics/native_logger_regression_xctest_evidence.cjs judge "$logger_transcript" "${logger_statuses[0]}" "${logger_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$logger_source" "$ERGOPTI_OLLAMA_BUILD_ROOT/logger-original-42-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/native_logger_regression_xctest_evidence.cjs judge "$logger_transcript" "${logger_statuses[0]}" "${logger_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$logger_source" "$ERGOPTI_OLLAMA_BUILD_ROOT/logger-original-42-verdict.json"
         timeout-minutes: 10
       - name: Qualify numeric logger boundary XCTest controls
         env:
@@ -948,7 +960,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_SCENARIO != 'runtime') }}
         shell: bash
         run: |
-          bash tools/diagnostics/run_logger_numeric_native.sh "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$ERGOPTI_OLLAMA_BUILD_ROOT"
+          bash ${{ env.P_TOOLS }}/diagnostics/run_logger_numeric_native.sh "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$ERGOPTI_OLLAMA_BUILD_ROOT"
         timeout-minutes: 5
       - name: Qualify owned virtual-HID daemon-report XCTest controls
         env:
@@ -961,7 +973,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_SCENARIO != 'runtime') }}
         shell: bash
         run: |
-          bash tools/diagnostics/run_daemon_report_native.sh "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$ERGOPTI_OLLAMA_BUILD_ROOT"
+          bash ${{ env.P_TOOLS }}/diagnostics/run_daemon_report_native.sh "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$ERGOPTI_OLLAMA_BUILD_ROOT"
         timeout-minutes: 5
       - name: Retain independent native SDK XCTest diagnostics
         env:
@@ -1004,8 +1016,8 @@ jobs:
           evidence="$RUNNER_TEMP/number-row-source-evidence"
           mkdir "$evidence"
           transcript="$evidence/number-row-xctest.log"
-          source="apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
-          producer="apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
+          source="${{ env.P_ERGOPTIA_MACOS }}/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift"
+          producer="${{ env.P_ERGOPTIA_MACOS }}/launcher/Sources/ErgoptiPlus/NumberRowSourceProbe.swift"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git show "$GITHUB_SHA:$source" | cmp - "$source"
           git show "$GITHUB_SHA:$producer" | cmp - "$producer"
@@ -1016,26 +1028,26 @@ jobs:
           export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
           # The text-input agents bracket the selecting cohort so a refused
           # selection receipt names whether com.apple.tsm.uiserver's owner ran.
-          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before
+          bash ${{ env.P_TOOLS }}/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
+          script -q /dev/null swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])NumberRowSourceProbeTests([/.]|$)' 2>&1 | tee "$transcript"
           number_row_statuses=("${PIPESTATUS[@]}")
           set -e
-          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after
+          bash ${{ env.P_TOOLS }}/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after
           # Names the text-input state and selection timeline of a refusal; never the verdict.
-          python3 tools/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_tsm_refusal.py --log "$transcript" --agents "$evidence/text-input-agents.txt" --receipt "$evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"
           test "${#number_row_statuses[@]}" -eq 2
           set +e
-          python3 tools/diagnostics/keyboard_geometry_xctest_receipt.py \
+          python3 ${{ env.P_TOOLS }}/diagnostics/keyboard_geometry_xctest_receipt.py \
             --class NumberRowSourceProbeTests --source "$evidence/NumberRowSourceProbeTests.swift" \
             --log "$transcript" --receipt "$evidence/number-row-verdict.json" \
             --test-exit "${number_row_statuses[0]}" --capture-exit "${number_row_statuses[1]}"
           number_row_receipt_status=$?
           node - "$evidence/number-row-verdict.json" "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION" <<'NODE'
           const fs = require('node:fs');
-          const transport = require('./tools/diagnostics/tis_evidence_transport.cjs');
+          const transport = require('./${{ env.P_TOOLS }}/diagnostics/tis_evidence_transport.cjs');
           const receipt = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
           if (!receipt.passed || receipt.scope !== 'NumberRowSourceProbeTests' || receipt.expected_count !== 12 || receipt.received_count !== 12) throw new Error('exact twelve-case number-row receiving refused');
           const session = transport.validate(process.argv[3], process.argv[4]);
@@ -1126,7 +1138,7 @@ jobs:
           set -euo pipefail
           evidence="$RUNNER_TEMP/native-input-source-launcher-evidence"
           mkdir "$evidence"
-          driver="apps/ergoptia/src/macos"
+          driver="${{ env.P_ERGOPTIA_MACOS }}"
           sources=(
             "$driver/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift"
             "$driver/launcher/Tests/ErgoptiPlusTests/InputSourceSelectionWorkerTests.swift"
@@ -1140,8 +1152,8 @@ jobs:
             "$driver/launcher/Sources/ErgoptiPlus/main.swift"
             "$driver/layouts/adapters/input_source_selector.lua"
             "$driver/layouts/engine/input_sources.lua"
-            "tools/diagnostics/input_source_xctest_isolation.py"
-            "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
+            "${{ env.P_TOOLS }}/diagnostics/input_source_xctest_isolation.py"
+            "${{ env.P_TOOLS }}/diagnostics/keyboard_geometry_xctest_receipt.py"
           )
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           for source in "${sources[@]}"; do
@@ -1170,7 +1182,7 @@ jobs:
             set -e
             test "${#input_source_statuses[@]}" -eq 2
             set +e
-            python3 tools/diagnostics/keyboard_geometry_xctest_receipt.py \
+            python3 ${{ env.P_TOOLS }}/diagnostics/keyboard_geometry_xctest_receipt.py \
               --class "$classname" --source "$evidence/$classname.swift" \
               --log "$transcript" --receipt "$receipt" \
               --test-exit "${input_source_statuses[0]}" --capture-exit "${input_source_statuses[1]}"
@@ -1186,7 +1198,7 @@ jobs:
             if [ "$receipt_status" -ne 0 ] || [ "$census_status" -ne 0 ]; then overall_status=1; fi
           done
           for phase in forward reverse; do
-            if ! python3 tools/diagnostics/input_source_xctest_isolation.py \
+            if ! python3 ${{ env.P_TOOLS }}/diagnostics/input_source_xctest_isolation.py \
               --evidence "$evidence" --package-path "$driver/launcher" \
               --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" --phase "$phase"; then
               overall_status=1
@@ -1228,15 +1240,15 @@ jobs:
           test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"
           transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"
           source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"
-          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"
+          node ${{ env.P_TOOLS }}/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"
           set +e
-          swift test --package-path apps/ergoptia/src/macos/launcher \
+          swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter '(^|[.])ManagedPACSourceTests([/.]|$)' 2>&1 | tee "$transcript"
           source_statuses=("${PIPESTATUS[@]}")
           set -e
           test "${#source_statuses[@]}" -eq 2
-          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"
         timeout-minutes: 10
       - name: Qualify actual native PAC and WPAD XCTest controls
         env:
@@ -1255,12 +1267,12 @@ jobs:
           test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"
           transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-xctest.log"
           set +e
-          swift test --package-path apps/ergoptia/src/macos/launcher \
+          swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \
             --filter 'ManagedHTTPWorkerTests|ManagedHTTPWireTests|ManagedHTTPWPADWireTests' 2>&1 | tee "$transcript"
           pac_statuses=("${PIPESTATUS[@]}")
           set -e
-          node tools/diagnostics/managed_http_pac_xctest_evidence.cjs "$transcript" "${pac_statuses[0]}" "${pac_statuses[1]}" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/managed_http_pac_xctest_evidence.cjs "$transcript" "${pac_statuses[0]}" "${pac_statuses[1]}" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-verdict.json"
         timeout-minutes: 10
 
       - name: Retain independent native PAC XCTest diagnostics
@@ -1303,21 +1315,21 @@ jobs:
           mkdir -m 700 "$clock_root" "$clock_root/private-cache"
           clock_status=0
           set +e
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_TOOLS }}/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"
           owned_status=("${PIPESTATUS[@]}")
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_ERGOPTIA_MACOS }}/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
           public_status=("${PIPESTATUS[@]}")
           set -e
-          node tools/ci/verdicts/native_http_clock_evidence.cjs begin "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/source-before.json" || clock_status=1
+          node ${{ env.P_TOOLS_CI }}/verdicts/native_http_clock_evidence.cjs begin "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/source-before.json" || clock_status=1
           set +e
-          ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"
+          ERGOPTI_NATIVE_CLOCK_EVIDENCE="$clock_root/payload" "$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" ${{ env.P_ERGOPTIA_MACOS }}/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"
           client_status=("${PIPESTATUS[@]}")
           set -e
           for code in "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}"; do
               if [ "$code" -ne 0 ]; then status=1; fi
           done
           node -e '    const fs = require('"'"'node:fs'"'"');'$'\n''    const args = process.argv.slice(2);'$'\n''    if (args.length !== 7 || args.slice(1).some(value => !/^(?:0|[1-9][0-9]{0,2})$/.test(value) || Number(value) > 255)) process.exit(1);'$'\n''    fs.writeFileSync(args[0], JSON.stringify({schema:1, owned_process:{command:Number(args[1]),capture:Number(args[2])},public_native:{command:Number(args[3]),capture:Number(args[4])},independent_client:{command:Number(args[5]),capture:Number(args[6])}}) + '"'"'\n'"'"', {flag:'"'"'wx'"'"',mode:0o600});'$'\n' - "$clock_root/native-statuses.json" "${owned_status[@]}" "${public_status[@]}" "${client_status[@]}" || clock_status=1
-          node tools/ci/verdicts/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1
+          node ${{ env.P_TOOLS_CI }}/verdicts/native_http_clock_evidence.cjs judge "$clock_root/source-before.json" "$clock_root/payload" "$clock_root/native-statuses.json" "${{ github.sha }}" "${{ github.run_id }}" "${{ github.run_attempt }}" "${{ env.MACOS_STAGE_ARCHITECTURE }}" "$clock_root/clock-verdict.json" || clock_status=1
           if [ "$clock_status" -ne 0 ]; then status=1; fi
           exit "$status"
         timeout-minutes: 5
@@ -1347,7 +1359,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/test/macos_managed_ollama_explicit_stream_test.py
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_TOOLS_TEST }}/macos_managed_ollama_explicit_stream_test.py
         timeout-minutes: 2
       # The clean source build ran in the "Managed Ollama build" cell of this
       # architecture, in the job this one needs, so the artifact is already
@@ -1367,7 +1379,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/ci/release/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"
+          node ${{ env.P_TOOLS_CI }}/release/managed-ollama-handoff.cjs receive "$RUNNER_TEMP/managed-ollama-handoff"
         timeout-minutes: 50
       - name: Receive actual native model create, pull, inference and retirement
         env:
@@ -1382,10 +1394,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -f tools/diagnostics/macos_managed_ollama_receiving.py
+          test -f ${{ env.P_TOOLS }}/diagnostics/macos_managed_ollama_receiving.py
           mkdir "$ERGOPTI_OLLAMA_BUILD_ROOT/receiving"
           for profile in pac-inline pac-url explicit-proxy; do
-            "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_managed_ollama_receiving.py \
+            "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_TOOLS }}/diagnostics/macos_managed_ollama_receiving.py \
               --archive "$ERGOPTI_OLLAMA_ASSET" --catalogue "$ERGOPTI_OLLAMA_CATALOGUE" \
               --launcher "$ERGOPTI_OLLAMA_LAUNCHER" --framework "$ERGOPTI_OLLAMA_FRAMEWORK" \
               --output "$ERGOPTI_OLLAMA_BUILD_ROOT/receiving/$profile" --profile "$profile"
@@ -1403,7 +1415,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PYTHONPATH=tools/diagnostics python3 - "$ERGOPTI_OLLAMA_BUILD_ROOT/security-observation" <<'PY'
+          PYTHONPATH=${{ env.P_TOOLS }}/diagnostics python3 - "$ERGOPTI_OLLAMA_BUILD_ROOT/security-observation" <<'PY'
           import sys
           from macos_launch_gate import collect_security_logs
           collect_security_logs(sys.argv[1])
@@ -1477,7 +1489,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          diagnostic="tools/diagnostics/apple_shortcuts_installed_target"
+          diagnostic="${{ env.P_TOOLS }}/diagnostics/apple_shortcuts_installed_target"
           evidence="$RUNNER_TEMP/group3-shortcuts-installed-target-${{ env.MACOS_STAGE_ARCHITECTURE }}"
           mkdir -m 700 "$evidence"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -1498,7 +1510,7 @@ jobs:
           if any(not hasattr(os, name) for name in names):
               raise RuntimeError("Native nonreaping API unavailable")
           PYTHON
-          node tools/test/test-apple-shortcuts-installed-target.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-apple-shortcuts-installed-target.cjs
           sdk="$(xcrun --sdk macosx --show-sdk-path)"
           compiler="$(xcrun --find swiftc)"
           xcodebuild -version > "$evidence/xcode-version.txt"
@@ -1558,7 +1570,7 @@ jobs:
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_ARCHITECTURE == 'arm64' && github.event_name != 'pull_request' && success()) }}
         id: reusable-inputs
-        run: node tools/ci/release/managed-ollama-reuse.cjs qualified-name
+        run: node ${{ env.P_TOOLS_CI }}/release/managed-ollama-reuse.cjs qualified-name
       - name: Keep the qualified Apple silicon inputs for later runs
         env:
           GOTOOLCHAIN: 'local'
@@ -1590,7 +1602,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/diagnostics/apple_shortcuts_probe/run_probe.py \
+          python3 ${{ env.P_TOOLS }}/diagnostics/apple_shortcuts_probe/run_probe.py \
             --source-root "$GITHUB_WORKSPACE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/group3-apple-shortcuts-probe-independent-${{ env.MACOS_STAGE_ARCHITECTURE }}"
@@ -1627,7 +1639,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}
         run: |
           npm ci --ignore-scripts
-          node tools/test/test-macos-native-selectors.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-macos-native-selectors.cjs
       - uses: actions/setup-python@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}
         with:
@@ -1660,7 +1672,7 @@ jobs:
             ${{ runner.temp }}/swift-launcher-ci/artifacts
             ${{ runner.temp }}/swift-launcher-ci/checkouts
             ${{ runner.temp }}/swift-launcher-ci/repositories
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/launcher/Package.swift', env.P_ERGOPTIA_MACOS)) }}
           restore-keys: |
             swiftpm-${{ runner.os }}-${{ runner.arch }}-
       - name: Install scoped Sparkle signing tool
@@ -1686,14 +1698,14 @@ jobs:
           export ERGOPTI_ARCHIVE_EVIDENCE_DIR="$(mktemp -d "$evidence/archive-session.XXXXXX")"
           transcript="$evidence/item36-xctest.log"
           source_receipt="$evidence/item36-source.json"
-          node tools/diagnostics/item36_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
+          node ${{ env.P_TOOLS }}/diagnostics/item36_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
+          script -q /dev/null swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \
             --filter 'ReleaseArchiveStagingTests|SparkleArchiveUpdateAcceptanceTests|HomebrewArchiveAcceptanceTests' 2>&1 | tee "$transcript"
           item36_statuses=("${PIPESTATUS[@]}")
           set -e
-          node tools/diagnostics/item36_xctest_evidence.cjs judge "$transcript" "${item36_statuses[0]}" "${item36_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/item36-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/item36_xctest_evidence.cjs judge "$transcript" "${item36_statuses[0]}" "${item36_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/item36-verdict.json"
         timeout-minutes: 20
       - name: Observe the actual no-prompt SDK permission API independently
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) && (!cancelled()) }}
@@ -1702,18 +1714,18 @@ jobs:
           SWIFT_BACKTRACE: enable=yes
         run: |
           set -euo pipefail
-          node tools/test/test-macos-swift-launcher-ci.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-macos-swift-launcher-ci.cjs
           evidence="$RUNNER_TEMP/swift-launcher-evidence"
           transcript="$evidence/sdk-permission-xctest.log"
           source_receipt="$evidence/sdk-permission-source.json"
-          node tools/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
+          node ${{ env.P_TOOLS }}/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher \
+          script -q /dev/null swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher \
             --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \
             --filter 'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata' 2>&1 | tee "$transcript"
           sdk_statuses=("${PIPESTATUS[@]}")
           set -e
-          node tools/diagnostics/sdk_permission_xctest_evidence.cjs judge "$transcript" "${sdk_statuses[0]}" "${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/sdk_permission_xctest_evidence.cjs judge "$transcript" "${sdk_statuses[0]}" "${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"
         timeout-minutes: 3
       - name: Retain scoped item 36 native diagnostics
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'item36-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) && (always()) }}
@@ -1739,11 +1751,11 @@ jobs:
           node-version-file: '.node-version'
       - name: Receive closed lease silence transcript controls
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}
-        run: node tools/test/test-lease-silence-xctest-evidence.cjs
+        run: node ${{ env.P_TOOLS_TEST }}/test-lease-silence-xctest-evidence.cjs
       - name: Execute the actual paired native silence control
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) }}
         shell: bash
-        run: bash tools/diagnostics/run_lease_silence_native.sh '${{ env.MACOS_STAGE_ARCHITECTURE }}'
+        run: bash ${{ env.P_TOOLS }}/diagnostics/run_lease_silence_native.sh '${{ env.MACOS_STAGE_ARCHITECTURE }}'
       - name: Retain exact paired-process native receiving
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'lease-silence-native' && (github.event_name == 'workflow_dispatch' && !inputs.release) && (always()) }}
         uses: actions/upload-artifact@v4
@@ -1771,11 +1783,11 @@ jobs:
 
       - name: Run reporter lifecycle self-tests
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: node tools/test/test-report.cjs
+        run: node ${{ env.P_TOOLS_TEST }}/test-report.cjs
 
       - name: Run owned program XCTest notice constructed-policy controls
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: node tools/test/test-owned-program-xctest-notice.cjs
+        run: node ${{ env.P_TOOLS_TEST }}/test-owned-program-xctest-notice.cjs
 
       # CPython intentionally omitted Darwin os.waitid until Python 3.13.
       - name: Prepare Python for native nonreaping waits
@@ -1805,7 +1817,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/managed-http-native-clients"
-          python3 tools/test/export-macos-managed-http-test-deps.py apps/ergoptia/src/macos/uv.lock > "$RUNNER_TEMP/managed-http-native-clients.requirements"
+          python3 ${{ env.P_TOOLS_TEST }}/export-macos-managed-http-test-deps.py ${{ env.P_ERGOPTIA_MACOS }}/uv.lock > "$RUNNER_TEMP/managed-http-native-clients.requirements"
           "$RUNNER_TEMP/managed-http-native-clients/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/managed-http-native-clients.requirements"
           echo "ERGOPTI_NATIVE_HTTP_PYTHON=$RUNNER_TEMP/managed-http-native-clients/bin/python" >> "$GITHUB_ENV"
 
@@ -1817,7 +1829,7 @@ jobs:
             ${{ runner.temp }}/swift-launcher-ci/artifacts
             ${{ runner.temp }}/swift-launcher-ci/checkouts
             ${{ runner.temp }}/swift-launcher-ci/repositories
-          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/ergoptia/src/macos/launcher/Package.swift') }}
+          key: swiftpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/launcher/Package.swift', env.P_ERGOPTIA_MACOS)) }}
           restore-keys: |
             swiftpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -1831,15 +1843,15 @@ jobs:
       - name: Resolve SwiftPM dependencies
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         shell: bash
-        run: bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+        run: bash ${{ env.P_TOOLS_CI }}/runner/swiftpm-resolve.sh ${{ env.P_ERGOPTIA_MACOS }}/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
       - name: Lint remap guardian LaunchAgent
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: plutil -lint apps/ergoptia/src/macos/launcher/fr.ergopti.ergoptia.remap-guardian.plist
+        run: plutil -lint ${{ env.P_ERGOPTIA_MACOS }}/launcher/fr.ergopti.ergoptia.remap-guardian.plist
 
       - name: Run portable Brew ownership and refusal controls
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: python3 -m unittest discover -s tools/diagnostics -p macos_brew_archive_acceptance_test.py -v
+        run: python3 -m unittest discover -s ${{ env.P_TOOLS }}/diagnostics -p macos_brew_archive_acceptance_test.py -v
 
       # The native archive fixture uses disposable file keys on every run.
       - name: Install the Sparkle tool for the native archive fixture
@@ -1862,9 +1874,9 @@ jobs:
         run: |
           set -euo pipefail
           status=0
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
-          "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_TOOLS }}/diagnostics/macos_owned_process_native_test.py || status=1
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_ERGOPTIA_MACOS }}/tests/support/core/native_http_receiving_test.py --client-only || status=1
+          "$ERGOPTI_NATIVE_HTTP_PYTHON" ${{ env.P_ERGOPTIA_MACOS }}/tests/support/core/native_http_wire_client_receiving.py || status=1
           exit "$status"
         timeout-minutes: 5
 
@@ -1909,20 +1921,20 @@ jobs:
           export ERGOPTI_TIS_EVIDENCE_SESSION="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
           # The full suite selects input sources too; bracket it like the number-row step so a
           # refusal here carries the text-input agents' state and a named receipt.
-          bash tools/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" before
+          bash ${{ env.P_TOOLS }}/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" before
           set +e
-          script -q /dev/null swift test --package-path apps/ergoptia/src/macos/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"
+          script -q /dev/null swift test --package-path ${{ env.P_ERGOPTIA_MACOS }}/launcher --scratch-path "$RUNNER_TEMP/swift-launcher-ci" 2>&1 | tee "$xctest_log"
           swift_pipeline_status=("${PIPESTATUS[@]}")
-          node tools/diagnostics/swift_xctest_evidence.cjs "$xctest_log" "${swift_pipeline_status[0]}" "${swift_pipeline_status[1]}" "$RUNNER_TEMP/swift-launcher-evidence/verdict.json"
+          node ${{ env.P_TOOLS }}/diagnostics/swift_xctest_evidence.cjs "$xctest_log" "${swift_pipeline_status[0]}" "${swift_pipeline_status[1]}" "$RUNNER_TEMP/swift-launcher-evidence/verdict.json"
           xctest_evidence_status=$?
-          node tools/diagnostics/owned_program_xctest_notice.cjs "$RUNNER_TEMP/swift-launcher-evidence/verdict.json" "$xctest_log" "$(git rev-parse HEAD)"
+          node ${{ env.P_TOOLS }}/diagnostics/owned_program_xctest_notice.cjs "$RUNNER_TEMP/swift-launcher-evidence/verdict.json" "$xctest_log" "$(git rev-parse HEAD)"
           owned_program_evidence_status=$?
-          node tools/diagnostics/tis_evidence_transport.cjs "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION"
+          node ${{ env.P_TOOLS }}/diagnostics/tis_evidence_transport.cjs "$ERGOPTI_TIS_EVIDENCE_DIR" "$ERGOPTI_TIS_EVIDENCE_SESSION"
           tis_evidence_status=$?
           set -e
-          bash tools/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" after
+          bash ${{ env.P_TOOLS }}/diagnostics/macos_text_input_agents.sh "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" after
           # Names the text-input state and selection timeline of a refusal; never the verdict.
-          python3 tools/diagnostics/macos_tsm_refusal.py --log "$xctest_log" --agents "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" --receipt "$RUNNER_TEMP/swift-launcher-evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_tsm_refusal.py --log "$xctest_log" --agents "$RUNNER_TEMP/swift-launcher-evidence/text-input-agents.txt" --receipt "$RUNNER_TEMP/swift-launcher-evidence/tsm-refusal.json" --tis-session "$ERGOPTI_TIS_EVIDENCE_DIR"
           if [ "$xctest_evidence_status" -ne 0 ]; then exit "$xctest_evidence_status"; fi
           if [ "$tis_evidence_status" -ne 0 ]; then exit "$tis_evidence_status"; fi
           if [ "$owned_program_evidence_status" -ne 0 ]; then exit "$owned_program_evidence_status"; fi
@@ -1971,8 +1983,8 @@ jobs:
         env:
           ERGOPTI_NATIVE_HS_METADATA_TOKEN: ${{ github.token }}
         run: |
-          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s tools/diagnostics/native_hs_program_providers -p test_receipt.py -v
-          python3 tools/diagnostics/native_hs_program_providers/run_native.py \
+          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s ${{ env.P_TOOLS }}/diagnostics/native_hs_program_providers -p test_receipt.py -v
+          python3 ${{ env.P_TOOLS }}/diagnostics/native_hs_program_providers/run_native.py \
             --source-root "$GITHUB_WORKSPACE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/native-hs-program-providers" \
@@ -1998,8 +2010,8 @@ jobs:
         env:
           ERGOPTI_NATIVE_HS_METADATA_TOKEN: ${{ github.token }}
         run: |
-          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s tools/diagnostics/native_notification_constructors -p test_receipt.py -v
-          python3 tools/diagnostics/native_notification_constructors/run_native.py \
+          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s ${{ env.P_TOOLS }}/diagnostics/native_notification_constructors -p test_receipt.py -v
+          python3 ${{ env.P_TOOLS }}/diagnostics/native_notification_constructors/run_native.py \
             --source-root "$GITHUB_WORKSPACE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/native-notification-constructors" \
@@ -2027,12 +2039,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s tools/diagnostics/native_global_switcher -p 'test_*.py' -v
+          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 -m unittest discover -s ${{ env.P_TOOLS }}/diagnostics/native_global_switcher -p 'test_*.py' -v
           env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN brew install lua@5.4
           global_switcher_lua54="$(env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN brew --prefix lua@5.4)/bin/lua"
           test -x "$global_switcher_lua54"
-          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 tools/diagnostics/native_global_switcher/run_owner_controls.py --lua "$global_switcher_lua54"
-          python3 tools/diagnostics/native_global_switcher/run_ci_probe.py \
+          env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN python3 ${{ env.P_TOOLS }}/diagnostics/native_global_switcher/run_owner_controls.py --lua "$global_switcher_lua54"
+          python3 ${{ env.P_TOOLS }}/diagnostics/native_global_switcher/run_ci_probe.py \
             --source-root "$GITHUB_WORKSPACE" \
             --output "$RUNNER_TEMP/native-global-switcher" \
             2>&1 | env -u ERGOPTI_NATIVE_HS_METADATA_TOKEN tee "$RUNNER_TEMP/native-global-switcher-ci.log"
@@ -2054,9 +2066,9 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}
         run: |
           set -euo pipefail
-          python3 -m unittest discover -s tools/diagnostics/apple_shortcuts_probe -p test_probe.py -v
-          node tools/diagnostics/apple_shortcuts_probe/test_probe.cjs
-          python3 tools/diagnostics/apple_shortcuts_probe/run_probe.py \
+          python3 -m unittest discover -s ${{ env.P_TOOLS }}/diagnostics/apple_shortcuts_probe -p test_probe.py -v
+          node ${{ env.P_TOOLS }}/diagnostics/apple_shortcuts_probe/test_probe.cjs
+          python3 ${{ env.P_TOOLS }}/diagnostics/apple_shortcuts_probe/run_probe.py \
             --source-root "$GITHUB_WORKSPACE" \
             --source-sha "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/group3-apple-shortcuts-probe"
@@ -2080,7 +2092,7 @@ jobs:
         run: |
           set -euo pipefail
           npm ci --ignore-scripts --no-audit --no-fund
-          node tools/test/macos-layout-bundle-native.cjs --native "$RUNNER_TEMP/layout-bundle-native"
+          node ${{ env.P_TOOLS_TEST }}/macos-layout-bundle-native.cjs --native "$RUNNER_TEMP/layout-bundle-native"
         timeout-minutes: 5
 
       - name: Retain the generated layout bundle receipt
@@ -2104,7 +2116,7 @@ jobs:
           diagnostic_luajit="$(brew --prefix luajit)/bin/luajit"
           test -x "$diagnostic_lua54"
           test -x "$diagnostic_luajit"
-          ERGOPTI_DIAGNOSTIC_LUA54="$diagnostic_lua54" ERGOPTI_DIAGNOSTIC_LUAJIT="$diagnostic_luajit" python3 tools/diagnostics/macos_launch_gate_test.py
+          ERGOPTI_DIAGNOSTIC_LUA54="$diagnostic_lua54" ERGOPTI_DIAGNOSTIC_LUAJIT="$diagnostic_luajit" python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_gate_test.py
 
       # The build no longer downloads Karabiner-Elements: onboarding fetches the
       # pinned DMG on a user's first run. Validating the pin here makes a bad
@@ -2118,11 +2130,11 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
         shell: bash
         timeout-minutes: 3
-        run: python3 tools/diagnostics/macos_release_launch_test.py
+        run: python3 ${{ env.P_TOOLS }}/diagnostics/macos_release_launch_test.py
 
       - name: Validate the Karabiner-Elements pin onboarding downloads
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}
-        run: python3 -m unittest discover -s tools/build -p 'karabiner_manifest_test.py'
+        run: python3 -m unittest discover -s ${{ env.P_TOOLS_BUILD }} -p 'karabiner_manifest_test.py'
 
       # Native producer and receiving run independently of the Brew/package branch.
       # Both advertised architectures are mandatory even for unpublished manual CI.
@@ -2131,7 +2143,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record e2e "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: always()
         uses: actions/upload-artifact@v4
@@ -2182,11 +2194,14 @@ jobs:
         with:
           pattern: macos-stage-e2e-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit complete successful predecessor stage
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs admit build "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs admit build "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # A depth-1 clone: the build reads tracked files and HEAD, never history.
       - uses: actions/checkout@v4
         if: ${{ steps.stage-admission.outcome == 'success' }}
@@ -2212,7 +2227,7 @@ jobs:
         id: profile
         env:
           PROFILE: ${{ inputs.release && 'release' || 'ci' }}
-        run: python3 tools/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"
+        run: python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"
 
       # The Intel "Managed Ollama" cells already succeeded, so their qualified
       # inputs are there. The Apple silicon ones come from the cells beside the
@@ -2223,7 +2238,7 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/release/managed-ollama-reuse.cjs await-qualified
+        run: node ${{ env.P_TOOLS_CI }}/release/managed-ollama-reuse.cjs await-qualified
         timeout-minutes: 40
       - name: Receive both source-qualified native producer inputs
         if: ${{ steps.stage-admission.outcome == 'success' && steps.qualified-inputs.outputs.pattern != '' }}
@@ -2256,19 +2271,19 @@ jobs:
       # 4) Packaged application launch over real user states
       # ─────────────────────────────────────────────────
       # Launches the archive package-macos uploaded over one user state per leg.
-      # See tools/diagnostics/macos_launch_gate.py for the scenarios, the two
+      # See {tools}/diagnostics/macos_launch_gate.py for the scenarios, the two
       # profiles and each scenario verdict. The final aggregate checks completeness.
       - name: Resolve exact test-build stage roles
         id: stage-plan
         env:
           MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs plan testbuild
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs plan testbuild
       - name: Record actual stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         env:
           MACOS_STAGE_CELL: '{"role":"package-macos","runner":"macos-26-intel","architecture":"host_amd64","timeout_minutes":45,"scenario":""}'
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record build "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
@@ -2304,11 +2319,14 @@ jobs:
         with:
           pattern: macos-stage-build-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit complete successful predecessor stage
         id: stage-admission
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs admit testbuild "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs admit testbuild "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"
       # Retained original role: launch
       - uses: actions/checkout@v4
         env:
@@ -2331,7 +2349,7 @@ jobs:
           ERGOPTI_DEV_RELEASE_TAG: '${{ inputs.tag }}'
           ERGOPTI_DEV_RELEASE_VERSION: '${{ inputs.version }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' }}
-        run: bash tools/ci/runner/retry-network.sh git fetch --no-tags --depth=1 origin "+refs/tags/$SEED_TAG:refs/tags/$SEED_TAG"
+        run: bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git fetch --no-tags --depth=1 origin "+refs/tags/$SEED_TAG:refs/tags/$SEED_TAG"
 
       - name: Download the package built by this run
         env:
@@ -2379,8 +2397,8 @@ jobs:
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' }}
         run: |
           set -euo pipefail
-          python3 tools/diagnostics/macos_launch_reset_test.py
-          python3 tools/diagnostics/macos_launch_reset.py snapshot "$RUNNER_TEMP/launch-fresh-runner.json"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_reset_test.py
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_reset.py snapshot "$RUNNER_TEMP/launch-fresh-runner.json"
 
       # Reproduce a browser download: the archive and everything unpacked from
       # it carry com.apple.quarantine until the user runs the documented xattr
@@ -2405,7 +2423,7 @@ jobs:
             local output="$RUNNER_TEMP/launch-gate/$scenario"
             test ! -e /Applications/Ergoptia.app
             stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
-            node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
+            node ${{ env.P_TOOLS_BUILD }}/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
                 > "$RUNNER_TEMP/package-install-$scenario.json"
             node - "$RUNNER_TEMP/package-install-$scenario.json" > "$RUNNER_TEMP/package-install-$scenario.env" <<'NODE'
           const fs = require('node:fs');
@@ -2426,9 +2444,9 @@ jobs:
             lipo -archs /Applications/Ergoptia.app/Contents/MacOS/Ergoptia
             lipo /Applications/Ergoptia.app/Contents/MacOS/Ergoptia -verify_arch arm64 x86_64
             echo "runner machine: $(uname -m)"
-            python3 tools/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app \
+            python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app \
                 "$output" "$scenario" --seed-tag "$SEED_TAG"
-            node tools/test/desktop-ci-evidence.cjs record-macos \
+            node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs record-macos \
                 "$output/result.json" \
                 "$MACOS_INSTALL_ARCHIVE" \
                 "$output/evidence.json"
@@ -2447,7 +2465,7 @@ jobs:
                 echo "::error::Installed app: $scenario failed with status $scenario_status"
                 lot_status=1
             fi
-            python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
+            python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
           done
           exit "$lot_status"
 
@@ -2467,17 +2485,17 @@ jobs:
           mkdir -p "$output"
           test ! -e /Applications/Ergoptia.app
           stamp="0083;$(printf '%x' "$(date +%s)");Safari;$(uuidgen)"
-          node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
+          node ${{ env.P_TOOLS_BUILD }}/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications "$stamp" \
               > "$output/package-install.json"
           xattr -r -w com.apple.quarantine "$stamp" /Applications/Ergoptia.app
           xattr -dr com.apple.quarantine /Applications/Ergoptia.app
           set +e
-          python3 tools/diagnostics/macos_helper_registration.py /Applications/Ergoptia.app "$output/receipt.json"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_helper_registration.py /Applications/Ergoptia.app "$output/receipt.json"
           collector_status=$?
           set -e
-          python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
           test "$collector_status" -eq 0
-          node tools/test/desktop-ci-evidence.cjs record-guardian-macos \
+          node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs record-guardian-macos \
               "$output/receipt.json" "$MACOS_STAGE_SCENARIO" "$output/guardian-evidence.json"
         timeout-minutes: 5
 
@@ -2489,14 +2507,14 @@ jobs:
         run: |
           set -euo pipefail
           # It refuses an application already there.
-          node tools/build/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications \
+          node ${{ env.P_TOOLS_BUILD }}/macos-release-archives.cjs --ci-install "$RUNNER_TEMP/package" /Applications \
               > "$RUNNER_TEMP/release-install.json"
           app="$(basename "$RUNNER_TEMP"/package/*.app.ci-receipt.json .ci-receipt.json)"
           set +e
-          python3 tools/diagnostics/macos-release-launch.py "/Applications/$app" "$RUNNER_TEMP/release-launch"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos-release-launch.py "/Applications/$app" "$RUNNER_TEMP/release-launch"
           launch_status=$?
           set -e
-          python3 tools/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"
           exit "$launch_status"
         timeout-minutes: 5
 
@@ -2563,7 +2581,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./${{ env.P_AI }}/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}
@@ -2602,7 +2620,7 @@ jobs:
           # A real ad-hoc signature suffices for native receiving. The fresh
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
-          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          bash ${{ env.P_TOOLS_BUILD }}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
           codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap on macOS 26
@@ -2611,10 +2629,10 @@ jobs:
         timeout-minutes: 35
         run: |
           set -euo pipefail
-          python3 tools/diagnostics/macos_cold_bootstrap.py \
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_cold_bootstrap.py \
             --app "$PWD/build/macos/Ergoptia.app" \
             --output "$RUNNER_TEMP/native-cold-bootstrap"
-          node tools/test/desktop-ci-evidence.cjs record-cold-macos \
+          node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs record-cold-macos \
             "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \
             "$RUNNER_TEMP/native-cold-bootstrap/cold-bootstrap-evidence.json"
 
@@ -2661,7 +2679,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./${{ env.P_AI }}/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}
@@ -2699,7 +2717,7 @@ jobs:
           # A real ad-hoc signature suffices for native receiving. The fresh
           # Sparkle key is used only in this unpublished test application.
           export SPARKLE_PUBLIC_KEY="$(python3 -c 'import base64,secrets;print(base64.b64encode(secrets.token_bytes(32)).decode())')"
-          bash tools/build/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
+          bash ${{ env.P_TOOLS_BUILD }}/build_macos_app.sh 2>&1 | tee "$RUNNER_TEMP/cold-bootstrap-application-build.log"
           codesign --verify --deep --strict build/macos/Ergoptia.app 2>&1 | tee -a "$RUNNER_TEMP/cold-bootstrap-application-build.log"
 
       - name: Receive actual isolated cold native MLX bootstrap
@@ -2708,10 +2726,10 @@ jobs:
         timeout-minutes: 35
         run: |
           set -euo pipefail
-          python3 tools/diagnostics/macos_cold_bootstrap.py \
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_cold_bootstrap.py \
             --app "$PWD/build/macos/Ergoptia.app" \
             --output "$RUNNER_TEMP/native-cold-bootstrap"
-          node tools/test/desktop-ci-evidence.cjs record-cold-macos \
+          node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs record-cold-macos \
             "$RUNNER_TEMP/native-cold-bootstrap/receipt.json" \
             "$RUNNER_TEMP/native-cold-bootstrap/cold-bootstrap-evidence.json"
 
@@ -2736,7 +2754,7 @@ jobs:
         env:
           MACOS_STAGE_CELL: ${{ env.MACOS_STAGE_CELL }}
           MACOS_STAGE_RESULT: ${{ job.status }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs record testbuild "$RUNNER_TEMP/macos-stage-prior.json" "$RUNNER_TEMP/macos-stage-output/receipt.json"
       - name: Retain exact stage role outcome
         if: ${{ always() && steps.stage-admission.outputs.proven != 'false' }}
         uses: actions/upload-artifact@v4
@@ -2845,11 +2863,14 @@ jobs:
         with:
           pattern: macos-stage-testbuild-*-${{ github.run_id }}
           path: ${{ runner.temp }}/macos-stage-inputs
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Require the complete source-bound stage chain
         id: stage-verdict
         env:
           MACOS_STAGE_NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/macos-stage-roles.cjs verdict "$RUNNER_TEMP/macos-stage-inputs"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-stage-roles.cjs verdict "$RUNNER_TEMP/macos-stage-inputs"
       - name: Download launch evidence
         uses: actions/download-artifact@v4
         with:
@@ -2868,7 +2889,7 @@ jobs:
         env:
           NEEDS: ${{ steps.stage-verdict.outputs.needs }}
           RELEASE: ${{ inputs.release }}
-        run: node tools/test/desktop-ci-evidence.cjs verify macos "$RUNNER_TEMP/launch-evidence"
+        run: node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs verify macos "$RUNNER_TEMP/launch-evidence"
 
   # The Apple silicon cells: red when one ran and failed. One GitHub never started is
   # « not proven »: the job after this one shows it in red beside a run it does not
@@ -2920,11 +2941,14 @@ jobs:
           pattern: cold-bootstrap-native-${{ inputs.release && 'release' || 'ci' }}-*
           path: ${{ runner.temp }}/launch-evidence/cold-bootstrap-native
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Judge every Apple silicon cell
         id: judge
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node tools/ci/verdicts/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/macos-apple-verdict.cjs "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/launch-evidence"
 
   apple-unproven:
     name: Verdict (Not proven on Apple silicon)
@@ -2962,7 +2986,10 @@ jobs:
           name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
           path: publication-plan
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Require the Unit stage the plan decided
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/unit-verdict.cjs macos publication-plan/ci-publication-plan.json
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/unit-verdict.cjs macos publication-plan/ci-publication-plan.json

@@ -68,30 +68,33 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     - name: Build and test native navigation event owner
       shell: pwsh
-      run: ./tools/build/build_windows_nav_owner.ps1
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_nav_owner.ps1
 
     # The screen vision worker loads this assembly; nothing compiles C# at
-    # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
+    # run time ({tools.ci}/security/windows-exe-av-surface.json). The AHK suites and the
     # static bundle both need it, and it is not tracked.
     - name: Build the screen vision assembly
       shell: pwsh
-      run: ./tools/build/build_windows_screen_vision.ps1
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_screen_vision.ps1
 
     # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
     # Ollama assemblies), built here instead of compiled by Add-Type at run time
-    # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
+    # ({ergoptia.windows}/platform/script_native/script_assemblies/assemblies.json).
     - name: Build the script assemblies
       shell: pwsh
-      run: ./tools/build/build_windows_script_assemblies.ps1
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_script_assemblies.ps1
 
     # The Lua and AutoHotkey ports replay the shared auto-click corpus in their
     # suites; this replays it through the compiled C# matcher the worker
     # loads, in Windows PowerShell 5.1, the worker's own host.
     - name: Replay the auto-click corpus through the C# matcher
       shell: powershell
-      run: ./tools/test/test_screen_vision_matcher_replay.ps1
+      run: ./${{ env.P_TOOLS_TEST }}/test_screen_vision_matcher_replay.ps1
 
     # The stand-alone layout package every release publishes (release_asset
     # of common/layouts/data/windows_system_layout.json), uploaded with
@@ -100,11 +103,11 @@ runs:
     # installer, and its tray row opens this asset's download instead.
     - name: Build the Ergopti keyboard layout DLLs
       shell: pwsh
-      run: ./tools/build/build_windows_keyboard_layout.ps1 -PackagePath apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_keyboard_layout.ps1 -PackagePath ${{ env.P_ERGOPTIA_WINDOWS }}/build/Ergopti_windows_layout.zip
 
     - name: Install and probe the Ergopti keyboard layout
       shell: pwsh
-      run: ./tools/test/test-windows-keyboard-layout.ps1
+      run: ./${{ env.P_TOOLS_TEST }}/test-windows-keyboard-layout.ps1
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -113,7 +116,7 @@ runs:
 
     - name: Build and test native full-URL PAC evaluator
       shell: pwsh
-      run: ./tools/build/build_windows_network_pac.ps1 -Publish
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_network_pac.ps1 -Publish
 
     # The layout editor window's export step host (windows/platform/script_native/ergopti_lua_export.c)
     # and the words host (words_host.c, which answers the shared word cases here)
@@ -122,7 +125,7 @@ runs:
     # through the same path as the PAC evaluator's.
     - name: Build and self-test the Lua hosts
       shell: pwsh
-      run: ./tools/build/build_windows_lua_export.ps1
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_lua_export.ps1
 
     - name: Retain the Lua hosts and their source identities
       uses: actions/upload-artifact@v4
@@ -130,8 +133,8 @@ runs:
         name: windows-lua-export-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         if-no-files-found: error
         path: |
-          apps/ergoptia/src/windows/build/native/lua_export/*.exe
-          apps/ergoptia/src/windows/build/native/lua_export/*.json
+          ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/lua_export/*.exe
+          ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/lua_export/*.json
 
     # The committed relay must be exactly what its sources build under the pin.
     - name: Read the pinned Go toolchain
@@ -139,7 +142,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./${{ env.P_AI }}/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
@@ -150,7 +153,7 @@ runs:
 
     - name: Prove the bundled proxy relay reproduces from its sources
       shell: pwsh
-      run: ./tools/build/build_windows_proxy_relay.ps1 -Verify
+      run: ./${{ env.P_TOOLS_BUILD }}/build_windows_proxy_relay.ps1 -Verify
 
     - name: Install Node dependencies
       run: npm ci
@@ -161,7 +164,7 @@ runs:
       shell: bash
 
     - name: Build static asset bundle
-      run: python tools/build/build_static_bundle.py
+      run: python ${{ env.P_TOOLS_BUILD }}/build_static_bundle.py
       shell: bash
 
     # The shipped Ergopti pack's suffixes, magic-key replacement, rolls and
@@ -169,13 +172,13 @@ runs:
     # one missing, so the exe would boot without them. The same check as the
     # macOS and Linux builds, on the archive the exe embeds.
     - name: Verify the layout extension hotstring payload
-      run: python tools/build/check_layout_extension_payload.py packages/layout/layouts/catalog/common "apps/ergoptia/src/windows/build/static_bundle.zip::packages/layout/layouts/catalog/common"
+      run: python ${{ env.P_TOOLS_BUILD }}/check_layout_extension_payload.py ${{ env.P_LAYOUTS_REGISTRY }} "${{ env.P_ERGOPTIA_WINDOWS }}/build/static_bundle.zip::${{ env.P_LAYOUTS_REGISTRY }}"
       shell: bash
 
     # The exe stores the archive as it is: a better deflate of the same members is
     # 0.8 MB less to download and extracts with the same System32 tar.exe.
     - name: Recompress the static bundle
-      run: python tools/build/recompress_zip.py
+      run: python ${{ env.P_TOOLS_BUILD }}/recompress_zip.py
       shell: bash
 
     - name: Stamp BUNDLE_VERSION, BUNDLE_RELEASE_URL, BUNDLE_CHANNEL
@@ -208,11 +211,11 @@ runs:
 
     # The exe's copyright notice ends at the year of the commit checked out
     # (_generated/exe_version_info.ahk reads it through an Ahk2Exe directive).
-    # tools/lib/product/app-metadata.cjs owns that year for the three package builds.
+    # {tools.lib}/product/app-metadata.cjs owns that year for the three package builds.
     - name: Stamp BUNDLE_BUILD_YEAR
       shell: pwsh
       run: |
-        $year = node tools/lib/product/app-metadata.cjs build-year
+        $year = node ${{ env.P_TOOLS_LIB }}/product/app-metadata.cjs build-year
         if ($LASTEXITCODE -ne 0 -or $year -notmatch '^[0-9]{4}$') {
             throw "The build year could not be derived: '$year'."
         }
@@ -304,7 +307,7 @@ runs:
         }
         Write-Host "Compiled: $out ($('{0:N0}' -f (Get-Item -LiteralPath $out).Length) bytes)"
 
-    # The identity fields are owned by tools/lib/product/app-metadata.cjs through the
+    # The identity fields are owned by {tools.lib}/product/app-metadata.cjs through the
     # generated _generated/exe_version_info.ahk, the version by the
     # BUNDLE_VERSION stamp and the copyright's end by BUNDLE_BUILD_YEAR; a
     # compiler that drops them would ship the bare AutoHotkey defaults again.
@@ -315,7 +318,7 @@ runs:
       run: |
         $out = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $version = "${{ inputs.version || '0.0.0-dev' }}"
-        $expected = node tools/ci/windows/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
+        $expected = node ${{ env.P_TOOLS_CI }}/windows/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
         $actual = (Get-Item -LiteralPath $out).VersionInfo
         foreach ($field in $expected.PSObject.Properties) {
@@ -328,7 +331,7 @@ runs:
 
     # Proxies and antivirus engines read the plain-text compiled script: v1.0.4
     # was blocked after an inline PowerShell P/Invoke stage reached it. The
-    # policy (tools/ci/security/windows-exe-av-surface.json) forbids such stages and
+    # policy ({tools.ci}/security/windows-exe-av-surface.json) forbids such stages and
     # holds the remaining PowerShell launch patterns at their measured counts.
     - name: Check the Ergoptia.exe antivirus surface
       shell: pwsh
@@ -338,7 +341,7 @@ runs:
         # printed in the job summary: the hash is what a false-positive
         # submission and a VirusTotal lookup need.
         $record = Join-Path $env:RUNNER_TEMP "ergoptia-av-surface.json"
-        node tools/ci/security/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\src\windows" --record $record "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
+        node ${{ env.P_TOOLS_CI }}/security/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\src\windows" --record $record "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $gateExit = $LASTEXITCODE
         if (Test-Path -LiteralPath $record) {
             $counts = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
@@ -373,7 +376,7 @@ runs:
         name: ergoptia-exe-unsigned
         retention-days: 1
         if-no-files-found: error
-        path: apps/ergoptia/src/windows/Ergoptia.exe
+        path: ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe
 
     # Pinned to the commit of tag v3.0: this third-party action receives the
     # SignPath API token.
@@ -469,7 +472,7 @@ runs:
             }
             $env:ERGOPTI_WINDOWS_AUTHENTICODE_STATUS = 'NotSigned'
             $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-            $receipt = & node tools/ci/release/windows-stable-signing.cjs --receipt
+            $receipt = & node ${{ env.P_TOOLS_CI }}/release/windows-stable-signing.cjs --receipt
             if ($LASTEXITCODE -ne 0) { throw "Stable Windows releases require every signing secret." }
             [IO.File]::WriteAllText("${{ github.workspace }}\apps\ergoptia\src\windows\windows-signing-qualification.json",
                 ($receipt -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
@@ -527,35 +530,35 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        cp apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
-        cmp apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
+        cp ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe ${{ env.P_ERGOPTIA_WINDOWS }}/ErgoptiPlus.exe
+        cmp ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe ${{ env.P_ERGOPTIA_WINDOWS }}/ErgoptiPlus.exe
 
     - name: Sign the update asset (detached signature)
       # PAR-30: the updaters verify <asset>.sig against the key in
       # common/updater/data/asset_signing.json. release-sign owns the
-      # decision (tested in tools/test/test-update-asset-signature.cjs): once
+      # decision (tested in {tools.test}/test-update-asset-signature.cjs): once
       # the policy names a key or requires signatures, a missing or mismatched
       # UPDATE_SIGNING_KEY fails this step; before the maintainer provisions
-      # the key (docs/tooling/update-signing.md) it only warns.
+      # the key ({docs.tooling}/update-signing.md) it only warns.
       if: inputs.release == 'true'
       shell: bash
       env:
         UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
       run: |
         set -euo pipefail
-        node tools/build/update-asset-signature.cjs release-sign apps/ergoptia/src/windows/Ergoptia.exe apps/ergoptia/src/windows/ErgoptiPlus.exe
+        node ${{ env.P_TOOLS_BUILD }}/update-asset-signature.cjs release-sign ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe ${{ env.P_ERGOPTIA_WINDOWS }}/ErgoptiPlus.exe
 
     - name: Rename the keyboard layout for upload
       shell: bash
       run: |
         set -euo pipefail
-        latest_kbd=$(ls packages/layout/layouts/catalog/platforms/windows/Ergopti_v*.exe | sort -V | tail -1)
-        cp "$latest_kbd" packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe
+        latest_kbd=$(ls ${{ env.P_LAYOUTS_WINDOWS_INSTALLERS }}/Ergopti_v*.exe | sort -V | tail -1)
+        cp "$latest_kbd" ${{ env.P_LAYOUTS_WINDOWS_INSTALLERS }}/Ergopti_windows.exe
 
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package size
       shell: bash
-      run: node tools/ci/publishing/check-package-sizes.cjs windows
+      run: node ${{ env.P_TOOLS_CI }}/publishing/check-package-sizes.cjs windows
 
     - name: Upload the application and layout
       uses: actions/upload-artifact@v4
@@ -565,10 +568,10 @@ runs:
         retention-days: 7
         if-no-files-found: error
         path: |
-          apps/ergoptia/src/windows/Ergoptia.exe
-          apps/ergoptia/src/windows/Ergoptia.exe.sig
-          apps/ergoptia/src/windows/ErgoptiPlus.exe
-          apps/ergoptia/src/windows/ErgoptiPlus.exe.sig
-          apps/ergoptia/src/windows/windows-signing-qualification.json
-          apps/ergoptia/src/windows/build/Ergopti_windows_layout.zip
-          packages/layout/layouts/catalog/platforms/windows/Ergopti_windows.exe
+          ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe
+          ${{ env.P_ERGOPTIA_WINDOWS }}/Ergoptia.exe.sig
+          ${{ env.P_ERGOPTIA_WINDOWS }}/ErgoptiPlus.exe
+          ${{ env.P_ERGOPTIA_WINDOWS }}/ErgoptiPlus.exe.sig
+          ${{ env.P_ERGOPTIA_WINDOWS }}/windows-signing-qualification.json
+          ${{ env.P_ERGOPTIA_WINDOWS }}/build/Ergopti_windows_layout.zip
+          ${{ env.P_LAYOUTS_WINDOWS_INSTALLERS }}/Ergopti_windows.exe

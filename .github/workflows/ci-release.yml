@@ -83,12 +83,15 @@ jobs:
         with:
           node-version-file: '.node-version'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # Every lane has finished here, so the run's per-step elapsed times are
       # known; written before the verdict so a red verdict keeps them too.
       - name: Summarize where the run's time went
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/verdicts/run-timing.cjs --step-summary
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/run-timing.cjs --step-summary
 
       - name: Download the original validated plan
         uses: actions/download-artifact@v4
@@ -102,7 +105,7 @@ jobs:
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
           CI_SCOPE: ${{ inputs.scope }}
           CI_JOB_RESULTS: ${{ inputs.lane_results }}
-        run: node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json
+        run: node ${{ env.P_TOOLS_CI }}/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json
 
   # ============================================================
   # ============================================================
@@ -124,13 +127,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
           cache: npm
           cache-dependency-path: |
             package-lock.json
-            apps/video/package-lock.json
+            ${{ env.P_VIDEO }}/package-lock.json
 
       # The film's name comes from manifest/paths.json release_media, and the
       # browser cache follows the exactly pinned Remotion version.
@@ -138,24 +144,24 @@ jobs:
         id: film
         run: |
           set -euo pipefail
-          echo "asset=$(node tools/ci/release/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
-          echo "remotion=$(node -p "require('./apps/video/package.json').dependencies.remotion")" >> "$GITHUB_OUTPUT"
+          echo "asset=$(node ${{ env.P_TOOLS_CI }}/release/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
+          echo "remotion=$(node -p "require('./${{ env.P_VIDEO }}/package.json').dependencies.remotion")" >> "$GITHUB_OUTPUT"
 
       - name: Install the repository and the video app
         run: |
           npm ci
-          npm ci --prefix apps/video
+          npm ci --prefix ${{ env.P_VIDEO }}
 
       # Remotion downloads its own Chrome Headless Shell on first use; it
       # depends only on the Remotion version.
       - name: Cache Remotion's browser
         uses: actions/cache@v4
         with:
-          path: apps/video/node_modules/.remotion
-          key: remotion-browser-${{ runner.os }}-${{ steps.film.outputs.remotion }}-${{ hashFiles('apps/video/package-lock.json') }}
+          path: ${{ env.P_VIDEO }}/node_modules/.remotion
+          key: remotion-browser-${{ runner.os }}-${{ steps.film.outputs.remotion }}-${{ hashFiles(format('{0}/package-lock.json', env.P_VIDEO)) }}
 
       - name: Render the film and check it for flicker
-        working-directory: apps/video
+        working-directory: ${{ env.P_VIDEO }}
         run: npm run render -- --out "$RUNNER_TEMP/promo-film"
 
       - name: Upload the film as a release asset

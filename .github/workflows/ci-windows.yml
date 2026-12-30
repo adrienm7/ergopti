@@ -104,7 +104,7 @@ jobs:
     #   layout-matrix: every feature under every class of OS keyboard layout
     #     (AZERTY, QWERTY, US-International, QWERTZ, BEPO, both Ergopti builds)
     #   core: adapters, platform services, shared infrastructure and the runner
-    # The rows come from the change impact plan (tools/ci/scope/unit-scope.cjs), which
+    # The rows come from the change impact plan ({tools.ci}/scope/unit-scope.cjs), which
     # reads TEST_MODULE_GROUPS: every category, or, on a narrowed run whose
     # change is made of feature sources and tests, only the categories holding
     # those features' tests, each running the listed files alone (--files).
@@ -116,23 +116,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Build and test native navigation event owner
         shell: pwsh
-        run: ./tools/build/build_windows_nav_owner.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_nav_owner.ps1
 
       # The screen vision worker loads this assembly; nothing compiles C# at
-      # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
+      # run time ({tools.ci}/security/windows-exe-av-surface.json). The AHK suites and the
       # static bundle both need it, and it is not tracked.
       - name: Build the screen vision assembly
         shell: pwsh
-        run: ./tools/build/build_windows_screen_vision.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_screen_vision.ps1
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
+      # ({ergoptia.windows}/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
-        run: ./tools/build/build_windows_script_assemblies.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_script_assemblies.ps1
 
       - name: Prepare native PAC source generator
         uses: actions/setup-python@v5
@@ -160,27 +163,27 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/common/core/network/native/**', 'apps/ergoptia/src/common/core/network/data/pac_helpers.js', 'apps/ergoptia/src/common/core/network/data/proxy_policy.json', 'apps/ergoptia/src/common/updater/data/defaults.json', 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json') }}
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.exe
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.LICENSE.txt
+            ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles(format('{0}/build_windows_network_pac.ps1', env.P_TOOLS_BUILD), format('{0}/prepare_network_pac_sources.py', env.P_TOOLS_BUILD), format('{0}/build_windows_nav_owner.ps1', env.P_TOOLS_BUILD), format('{0}/platform/script_native/**', env.P_ERGOPTIA_WINDOWS), format('{0}/core/network/native/**', env.P_ERGOPTIA_SHARED), format('{0}/core/network/data/pac_helpers.js', env.P_ERGOPTIA_SHARED), format('{0}/core/network/data/proxy_policy.json', env.P_ERGOPTIA_SHARED), format('{0}/data/defaults.json', env.P_UPDATER), format('{0}/core/network/data/linux_native_runtime.json', env.P_ERGOPTIA_SHARED)) }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
         shell: pwsh
-        run: ./tools/build/build_windows_network_pac.ps1 -Publish
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_network_pac.ps1 -Publish
 
       - name: Save the native PAC evaluator for identical unit runs
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: |
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.exe
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.LICENSE.txt
+            ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/network_pac/artifact_receipt.json
           key: ${{ steps.native-pac-cache.outputs.cache-primary-key }}
 
       - name: Retain native PAC artifact and source identity
@@ -190,10 +193,10 @@ jobs:
           name: windows-native-pac-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.module }}
           if-no-files-found: error
           path: |
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.exe
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.LICENSE.txt
+            ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/network_pac/artifact_receipt.json
 
       # The suites run on the interpreter the release exe ships with: its
       # version, archive and digest come from the one release contract, so a
@@ -223,7 +226,7 @@ jobs:
 
       - name: Run reporter lifecycle self-tests
         shell: pwsh
-        run: node tools/test/test-report.cjs
+        run: node ${{ env.P_TOOLS_TEST }}/test-report.cjs
 
       - run: npm ci
         shell: pwsh
@@ -238,7 +241,7 @@ jobs:
         if: matrix.module == 'meta'
         shell: pwsh
         timeout-minutes: 3
-        run: node tools/test/test-desktop-ci-evidence.cjs
+        run: node ${{ env.P_TOOLS_TEST }}/test-desktop-ci-evidence.cjs
 
       - name: Download AutoHotkey v2 runtime
         if: steps.cache-ahk.outputs.cache-hit != 'true'
@@ -299,7 +302,7 @@ jobs:
       - name: Install the shipped Kana layout for real probes
         shell: pwsh
         timeout-minutes: 3
-        run: ./tools/test/install-ci-kana-layout.ps1
+        run: ./${{ env.P_TOOLS_TEST }}/install-ci-kana-layout.ps1
 
       # The layout matrix also runs the repository's AltGr-based Ergopti build
       # (class ergopti_altgr of common/tests/fixtures/os_layout_classes.json).
@@ -315,7 +318,7 @@ jobs:
         env:
           UNIT_SCOPE: ${{ inputs.unit_scope }}
         run: |
-          node tools/ci/scope/unit-scope.cjs row windows "${{ matrix.module }}" "$env:RUNNER_TEMP\ahk-unit-files.txt" >> $env:GITHUB_OUTPUT
+          node ${{ env.P_TOOLS_CI }}/scope/unit-scope.cjs row windows "${{ matrix.module }}" "$env:RUNNER_TEMP\ahk-unit-files.txt" >> $env:GITHUB_OUTPUT
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run AHK test suite
@@ -417,7 +420,7 @@ jobs:
       # collide with the shared harness, which is why they were written as
       # separate runners in the first place. They were then referenced by
       # nothing, so their ten tests had never run and one of them had rotted out
-      # of the code it stubs. tools/test/test-ahk-runners-are-invoked.cjs now
+      # of the code it stubs. {tools.test}/test-ahk-runners-are-invoked.cjs now
       # fails if a runner under tests/ is referenced by nothing at all.
       - name: Run isolated AHK LLM suites
         shell: pwsh
@@ -437,7 +440,7 @@ jobs:
               $env:ERGOPTI_AHK_RESULTS_FILE = Join-Path $env:RUNNER_TEMP "windows-ahk-isolated-$name.txt"
               # Start-Process, not the call operator: AutoHotkey is a GUI-subsystem
               # binary, so a direct invocation returns neither the exit code nor
-              # stderr (docs/memory, feedback_ahk_ui_syntax_validation).
+              # stderr ({docs.memory}, feedback_ahk_ui_syntax_validation).
               $proc = Start-Process -FilePath $ahk -ArgumentList @("/ErrorStdOut", $runner) `
                   -Wait -PassThru -NoNewWindow -RedirectStandardOutput $out -RedirectStandardError $err
               Write-Host "--- $name (exit $($proc.ExitCode)) ---"
@@ -535,23 +538,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Build and test native navigation event owner
         shell: pwsh
-        run: ./tools/build/build_windows_nav_owner.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_nav_owner.ps1
 
       # The screen vision worker loads this assembly; nothing compiles C# at
-      # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
+      # run time ({tools.ci}/security/windows-exe-av-surface.json). The AHK suites and the
       # static bundle both need it, and it is not tracked.
       - name: Build the screen vision assembly
         shell: pwsh
-        run: ./tools/build/build_windows_screen_vision.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_screen_vision.ps1
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
+      # ({ergoptia.windows}/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
-        run: ./tools/build/build_windows_script_assemblies.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_script_assemblies.ps1
 
       - name: Prepare native PAC source generator
         uses: actions/setup-python@v5
@@ -574,16 +580,16 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.exe
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
-            apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
-            apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/common/core/network/native/**', 'apps/ergoptia/src/common/core/network/data/pac_helpers.js', 'apps/ergoptia/src/common/core/network/data/proxy_policy.json', 'apps/ergoptia/src/common/updater/data/defaults.json', 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json') }}
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.exe
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.json
+            ${{ env.P_ERGOPTIA_WINDOWS }}/vendor/ergopti_network_pac.LICENSE.txt
+            ${{ env.P_ERGOPTIA_WINDOWS }}/build/native/network_pac/artifact_receipt.json
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles(format('{0}/build_windows_network_pac.ps1', env.P_TOOLS_BUILD), format('{0}/prepare_network_pac_sources.py', env.P_TOOLS_BUILD), format('{0}/build_windows_nav_owner.ps1', env.P_TOOLS_BUILD), format('{0}/platform/script_native/**', env.P_ERGOPTIA_WINDOWS), format('{0}/core/network/native/**', env.P_ERGOPTIA_SHARED), format('{0}/core/network/data/pac_helpers.js', env.P_ERGOPTIA_SHARED), format('{0}/core/network/data/proxy_policy.json', env.P_ERGOPTIA_SHARED), format('{0}/data/defaults.json', env.P_UPDATER), format('{0}/core/network/data/linux_native_runtime.json', env.P_ERGOPTIA_SHARED)) }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
         shell: pwsh
-        run: ./tools/build/build_windows_network_pac.ps1 -Publish
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_network_pac.ps1 -Publish
 
       - name: Read AutoHotkey runtime contract
         id: ahk-contract
@@ -642,7 +648,7 @@ jobs:
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
         timeout-minutes: 3
-        run: ./tools/test/install-ci-kana-layout.ps1
+        run: ./${{ env.P_TOOLS_TEST }}/install-ci-kana-layout.ps1
 
       - name: Receive managed Ollama file component
         if: matrix.lot == 'Native cohorts and contracts'
@@ -655,7 +661,7 @@ jobs:
           $root = '${{ github.workspace }}'
           $modelsOut = Join-Path $evidence 'models.stdout'
           $modelsErr = Join-Path $evidence 'models.stderr'
-          node "$root/tools/test/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr
+          node "$root/${{ env.P_TOOLS_TEST }}/test-managed-ollama-protocol.cjs" --windows-file-port 1> $modelsOut 2> $modelsErr
           $modelsExit = $LASTEXITCODE
           Get-Content -LiteralPath $modelsOut
           # The failing assertion is on stderr; print it so the job log names the cause.
@@ -667,7 +673,7 @@ jobs:
               $env:PSModulePath = (Join-Path $windowsPowerShellDirectory 'Modules') + ';' + $oldModulePath
               $out = Join-Path $evidence 'native.stdout'
               $err = Join-Path $evidence 'native.stderr'
-              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err
+              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/${{ env.P_ERGOPTIA_WINDOWS }}/tests/unit/ai/servers/test_ollama_install_files.ps1" 1> $out 2> $err
               $nativeExit = $LASTEXITCODE
               $stdout = [IO.File]::ReadAllText($out)
               $stderr = [IO.File]::ReadAllText($err)
@@ -693,7 +699,7 @@ jobs:
               # retirement cases; it runs on the same pinned portable archive.
               $bootstrapOut = Join-Path $evidence 'bootstrap.stdout'
               $bootstrapErr = Join-Path $evidence 'bootstrap.stderr'
-              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/apps/ergoptia/src/windows/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr
+              & "$windowsPowerShellDirectory/powershell.exe" -NoLogo -NoProfile -NonInteractive -File "$root/${{ env.P_ERGOPTIA_WINDOWS }}/tests/unit/ai/servers/test_ollama_managed_bootstrap.ps1" 1> $bootstrapOut 2> $bootstrapErr
               $bootstrapExit = $LASTEXITCODE
               $bootstrapStdout = [IO.File]::ReadAllText($bootstrapOut)
               $bootstrapStderr = [IO.File]::ReadAllText($bootstrapErr)
@@ -744,7 +750,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./${{ env.P_AI }}/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - name: Install the pinned Go toolchain
         if: matrix.lot == 'Native cohorts and contracts'
@@ -763,11 +769,11 @@ jobs:
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { throw "AutoHotkey64.exe not found." }
           $env:ERGOPTI_AHK_EXE = $ahk
-          node tools/test/test-windows-proxy-relay-e2e.cjs --required
+          node ${{ env.P_TOOLS_TEST }}/test-windows-proxy-relay-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/test/test-windows-proxy-override-e2e.cjs --required
+          node ${{ env.P_TOOLS_TEST }}/test-windows-proxy-override-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/test/test-perplexity-agent-e2e.cjs --required
+          node ${{ env.P_TOOLS_TEST }}/test-perplexity-agent-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The receipt and evidence owners stay adjacent and run even on failure.
@@ -775,7 +781,7 @@ jobs:
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
         timeout-minutes: 25
-        run: ./tools/test/run-windows-native-desktop.ps1
+        run: ./${{ env.P_TOOLS_TEST }}/run-windows-native-desktop.ps1
 
       - name: Publish native desktop AHK evidence
         if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
@@ -796,7 +802,7 @@ jobs:
         if: matrix.lot == 'Native cohorts and contracts'
         shell: powershell
         timeout-minutes: 20
-        run: ./tools/test/run-windows-receiving-scenarios.ps1
+        run: ./${{ env.P_TOOLS_TEST }}/run-windows-receiving-scenarios.ps1
 
       - name: Retain the receiving scenario evidence
         if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
@@ -820,9 +826,9 @@ jobs:
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
           $env:ERGOPTI_AHK_EXE = $ahk
-          node tools/test/test-ahk-full-startup-smoke.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-ahk-full-startup-smoke.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/test/test-ahk-tray-rows-read-as-text.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-ahk-tray-rows-read-as-text.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Test fresh Git clone bootstrap and warm startup
@@ -834,7 +840,7 @@ jobs:
               Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { throw "AutoHotkey64.exe not found." }
           $env:ERGOPTI_AHK_EXE = $ahk
-          node tools/test/test-ahk-fresh-clone-startup.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-ahk-fresh-clone-startup.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Publish startup diagnostics
@@ -957,10 +963,13 @@ jobs:
               exit 2
           }
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Validate complete native E2E corpus execution
         shell: pwsh
         run: |
-          node tools/test/validate-ahk-e2e-manifest.cjs --input "$env:GITHUB_WORKSPACE/apps/ergoptia/src/windows/tests/e2e/test_results.txt"
+          node ${{ env.P_TOOLS_TEST }}/validate-ahk-e2e-manifest.cjs --input "$env:GITHUB_WORKSPACE/${{ env.P_ERGOPTIA_WINDOWS }}/tests/e2e/test_results.txt"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain E2E native streams
@@ -1477,11 +1486,14 @@ jobs:
               Stop-LaunchedApp $proc
           }
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Qualify compiled prior-release upgrade and installed full save
         shell: pwsh
         timeout-minutes: 10
         run: |
-          ./tools/test/run-compiled-save-upgrade.ps1 `
+          ./${{ env.P_TOOLS_TEST }}/run-compiled-save-upgrade.ps1 `
             -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -StartupEvidence "$env:RUNNER_TEMP/evidence.json" `
@@ -1505,7 +1517,7 @@ jobs:
           ERGOPTI_PROBE_BUNDLE_ROOT: ${{ steps.compiled-startup.outputs.bundle_root }}
           ERGOPTI_PROBE_LOCAL_APP_DATA: ${{ steps.compiled-startup.outputs.local_app_data }}
         run: |
-          ./tools/test/run-compiled-user-hotstrings.ps1 `
+          ./${{ env.P_TOOLS_TEST }}/run-compiled-user-hotstrings.ps1 `
             -Executable "$env:RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" `
             -Checkout "$env:GITHUB_WORKSPACE" `
             -BundleRoot "$env:ERGOPTI_PROBE_BUNDLE_ROOT" `
@@ -1547,7 +1559,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           # The steps above started the application on this runner.
-          python -B tools/diagnostics/windows_update_proof.py run --disposable \
+          python -B ${{ env.P_TOOLS }}/diagnostics/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
   windows-ok:
@@ -1571,6 +1583,9 @@ jobs:
       - name: Install locked evidence validation dependencies
         run: npm ci --ignore-scripts
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Verify mandatory jobs and launch scenarios
         env:
           NEEDS: ${{ toJSON(needs) }}
@@ -1578,9 +1593,9 @@ jobs:
           RELEASE: ${{ inputs.release }}
         run: |
           set -euo pipefail
-          NEEDS="$(node tools/ci/verdicts/ci-stage-status.cjs complete windows)"
+          NEEDS="$(node ${{ env.P_TOOLS_CI }}/verdicts/ci-stage-status.cjs complete windows)"
           export NEEDS
-          node tools/test/desktop-ci-evidence.cjs verify windows "$RUNNER_TEMP/launch-evidence"
+          node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs verify windows "$RUNNER_TEMP/launch-evidence"
 
   # The verdict of a run whose changes reach this lane's unit tests alone: the
   # persisted plan must leave the later stages out, and the Unit stage pass. It
@@ -1603,7 +1618,10 @@ jobs:
           name: ci-publication-plan-${{ github.sha }}-${{ github.run_id }}
           path: publication-plan
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Require the Unit stage the plan decided
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: node tools/ci/verdicts/unit-verdict.cjs windows publication-plan/ci-publication-plan.json
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/unit-verdict.cjs windows publication-plan/ci-publication-plan.json

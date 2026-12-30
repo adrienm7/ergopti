@@ -44,11 +44,14 @@ jobs:
           path: ${{ env.ANDROID_LIBRARIES }}
           key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Install the build tools and the packages
         run: |
           set -euo pipefail
-          read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
-          sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
+          read -r -a packages <<< "$(node ${{ env.P_TOOLS_LIB }}/android-app.cjs packages)"
+          sudo python3 ${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
           npm ci --ignore-scripts
 
       - name: Build both with one key of their own

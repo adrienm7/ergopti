@@ -87,12 +87,15 @@ jobs:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: npm run ci:package-api-release -- "$PACKAGE_DIR"
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # The same tarball the gate test-package-tarballs.cjs installs and runs.
       - name: Publish with provenance
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          TARBALL="$(node tools/ci/publishing/pack-package.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/packages")"
+          TARBALL="$(node ${{ env.P_TOOLS_CI }}/publishing/pack-package.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/packages")"
           npm publish "$TARBALL" --provenance --access public
 
   pypi:
@@ -122,12 +125,15 @@ jobs:
       - name: Install the pinned tools
         run: npm ci --ignore-scripts
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # The same source tree the gate test-package-python.cjs runs.
       - name: Build the distribution
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          node tools/ci/publishing/pack-python.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/python"
+          node ${{ env.P_TOOLS_CI }}/publishing/pack-python.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/python"
           python -m pip install --upgrade build
           python -m build "$RUNNER_TEMP/python" --outdir dist
 

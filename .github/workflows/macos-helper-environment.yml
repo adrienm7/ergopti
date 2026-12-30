@@ -26,11 +26,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Build the native helper and record its identity
         run: |
           set -euo pipefail
-          bash tools/build/build_macos_app.sh --native-helper-only
-          python3 tools/diagnostics/macos_native_helper.py \
+          bash ${{ env.P_TOOLS_BUILD }}/build_macos_app.sh --native-helper-only
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_native_helper.py \
             build/macos-native-helper/*.app build/macos-native-helper/native-helper.json
       - name: Acquire the pinned official Hammerspoon runtime
         run: |
@@ -43,7 +46,7 @@ jobs:
       - name: Run the helper from production Hammerspoon tasks
         run: |
           set -euo pipefail
-          python3 tools/diagnostics/hs274_helper_environment.py build/macos-native-helper \
+          python3 ${{ env.P_TOOLS }}/diagnostics/hs274_helper_environment.py build/macos-native-helper \
             "$RUNNER_TEMP/helper-hammerspoon/Hammerspoon.app" "$RUNNER_TEMP/helper-environment"
       - name: Retain the helper environment receipt and launch log
         if: ${{ always() }}

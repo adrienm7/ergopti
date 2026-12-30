@@ -39,8 +39,11 @@ jobs:
         with:
           node-version-file: '.node-version'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Verify replay receipt validation
-        run: node tools/ci/windows/windows-test-replay.cjs --self-test
+        run: node ${{ env.P_TOOLS_CI }}/windows/windows-test-replay.cjs --self-test
 
       - uses: actions/setup-python@v5
         id: python
@@ -55,26 +58,26 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          node tools/test/test-compact-data-sql.cjs
+          node ${{ env.P_TOOLS_TEST }}/test-compact-data-sql.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The C# the shipped PowerShell workers load, built instead of compiled at run time.
       - name: Build the script assemblies
         id: script_assemblies
         shell: pwsh
-        run: ./tools/build/build_windows_script_assemblies.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_script_assemblies.ps1
 
       - name: Receive native Windows model environment controls
         shell: pwsh
         run: |
-          node tools/test/test-managed-ollama-protocol.cjs --windows-model-port
+          node ${{ env.P_TOOLS_TEST }}/test-managed-ollama-protocol.cjs --windows-model-port
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Install the authenticated AutoHotkey runtime
         id: runtime
         shell: pwsh
         run: |
-          $contract = Get-Content -Raw apps/ergoptia/src/common/updater/data/windows_release_toolchain.json | ConvertFrom-Json
+          $contract = Get-Content -Raw ${{ env.P_UPDATER }}/data/windows_release_toolchain.json | ConvertFrom-Json
           $archive = Join-Path $env:RUNNER_TEMP 'ahk-replay-runtime.zip'
           Invoke-WebRequest -Uri $contract.runtime.url -OutFile $archive
           $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -88,14 +91,14 @@ jobs:
       - name: Build the native navigation prerequisite
         id: navigation
         shell: pwsh
-        run: ./tools/build/build_windows_nav_owner.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_nav_owner.ps1
 
       # The static bundle requires the screen vision assembly, which is built,
-      # not tracked (tools/build/windows_bundle_manifest.json built_by).
+      # not tracked ({tools.build}/windows_bundle_manifest.json built_by).
       - name: Build the screen vision assembly
         id: screen_vision
         shell: pwsh
-        run: ./tools/build/build_windows_screen_vision.ps1
+        run: ./${{ env.P_TOOLS_BUILD }}/build_windows_screen_vision.ps1
 
       - name: Prepare the production entry and E2E inputs
         id: entry_inputs
@@ -106,7 +109,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Node dependency preparation failed.' }
           npm run build:manifest
           if ($LASTEXITCODE -ne 0) { throw 'Features manifest preparation failed.' }
-          python tools/build/build_static_bundle.py
+          python ${{ env.P_TOOLS_BUILD }}/build_static_bundle.py
           if ($LASTEXITCODE -ne 0) { throw 'The production FileInstall bundle is unavailable.' }
 
       - name: Authenticate the production-entry compiler
@@ -119,7 +122,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $evidence | Out-Null
           $sourceSha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cne $env:GITHUB_SHA) { throw 'The full-entry source SHA differs from the workflow.' }
-          $contractPath = 'apps/ergoptia/src/common/updater/data/windows_release_toolchain.json'
+          $contractPath = '${{ env.P_UPDATER }}/data/windows_release_toolchain.json'
           $contract = Get-Content -Raw -LiteralPath $contractPath | ConvertFrom-Json
           $runtimeArchive = Join-Path $env:RUNNER_TEMP 'ahk-replay-runtime.zip'
           $compilerArchive = Join-Path $env:RUNNER_TEMP $contract.compiler.asset
@@ -158,7 +161,7 @@ jobs:
           $stderr = Join-Path $evidence 'parse.stderr.log'
           $receipt = [ordered]@{ source_sha = $env:GITHUB_SHA; scope = 'production-entry-parse'; status = 'failed'; native_exit_code = $null; positive_graph_receipt = $false; skip_detected = $false; started_at = [DateTime]::UtcNow.ToString('o'); ended_at = $null; full_suite_qualified = $false }
           try {
-              node tools/test/test-ahk-parse-coverage.cjs 1> $stdout 2> $stderr
+              node ${{ env.P_TOOLS_TEST }}/test-ahk-parse-coverage.cjs 1> $stdout 2> $stderr
               $receipt.native_exit_code = $LASTEXITCODE
               $text = Get-Content -LiteralPath $stdout -Raw
               Get-Content -LiteralPath $stdout | ForEach-Object { Write-Host $_ }
@@ -178,7 +181,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 5
         env:
-          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || '.github/ci/ahk-replay/windows-audit-20261104.json' }}
+          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || format('{0}/ci/ahk-replay/windows-audit-20261104.json', env.P_GITHUB) }}
         run: |
           $evidence = Join-Path $env:RUNNER_TEMP 'windows-full-entry-evidence'
           New-Item -ItemType Directory -Force -Path $evidence | Out-Null
@@ -190,7 +193,7 @@ jobs:
               Write-Host 'Native hotstring E2E is outside this declared replay selection.'
               return
           }
-          $runner = Join-Path $env:GITHUB_WORKSPACE 'apps/ergoptia/src/windows/tests/e2e/run_e2e.ahk'
+          $runner = Join-Path $env:GITHUB_WORKSPACE '${{ env.P_ERGOPTIA_WINDOWS }}/tests/e2e/run_e2e.ahk'
           $plan = Join-Path $evidence 'e2e.plan.tsv'
           $discoveryTap = Join-Path $evidence 'e2e-discovery.tap.txt'
           $discoveryManifest = Join-Path $evidence 'e2e.discovery.json'
@@ -204,9 +207,9 @@ jobs:
               $receipt.runner_sha256 = $runnerHash
               Remove-Item -LiteralPath $plan, $tap, $discoveryTap, $manifest, $discoveryManifest -Force -ErrorAction SilentlyContinue
               foreach ($file in @($plan, $tap, $discoveryTap, $manifest, $discoveryManifest)) { if (Test-Path -LiteralPath $file) { throw 'A prior E2E artifact could not be retired.' } }
-              node tools/test/test-ahk-runner-arguments.cjs
+              node ${{ env.P_TOOLS_TEST }}/test-ahk-runner-arguments.cjs
               if ($LASTEXITCODE -ne 0) { throw 'The native runner argument controls failed.' }
-              . ./tools/ci/windows/ahk-tap-follower.ps1
+              . ./${{ env.P_TOOLS_CI }}/windows/ahk-tap-follower.ps1
               foreach ($phase in @('discovery', 'execution')) {
                   if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or (Get-FileHash -LiteralPath $runner -Algorithm SHA256).Hash -cne $runnerHash) { throw 'The native E2E runner changed after admission.' }
                   $phaseTap = if ($phase -ceq 'discovery') { $discoveryTap } else { $tap }
@@ -242,7 +245,7 @@ jobs:
                       $phaseReceipt.ended_at = [DateTime]::UtcNow.ToString('o')
                   }
                   if ($phase -ceq 'discovery') {
-                      node tools/test/validate-ahk-e2e-manifest.cjs --plan $plan --discovery $discoveryTap --json $discoveryManifest
+                      node ${{ env.P_TOOLS_TEST }}/validate-ahk-e2e-manifest.cjs --plan $plan --discovery $discoveryTap --json $discoveryManifest
                       if ($LASTEXITCODE -ne 0) { throw 'The fresh native E2E plan is incomplete.' }
                       $receipt.expected_count = (Get-Content -Raw -LiteralPath $discoveryManifest | ConvertFrom-Json).expected_count
                       $receipt.plan_sha256 = (Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash
@@ -250,7 +253,7 @@ jobs:
                       $receipt.pid = $phaseReceipt.pid
                       $receipt.native_exit_code = $phaseReceipt.native_exit_code
                       if ((Get-FileHash -LiteralPath $plan -Algorithm SHA256).Hash -cne $receipt.plan_sha256) { throw 'The native discovery plan changed during execution.' }
-                      node tools/test/validate-ahk-e2e-manifest.cjs --input $tap --plan $plan --discovery $discoveryTap --json $manifest
+                      node ${{ env.P_TOOLS_TEST }}/validate-ahk-e2e-manifest.cjs --input $tap --plan $plan --discovery $discoveryTap --json $manifest
                       if ($LASTEXITCODE -ne 0) { throw 'The native E2E execution differs from its fresh discovery plan.' }
                   }
               }
@@ -266,7 +269,7 @@ jobs:
         shell: pwsh
         timeout-minutes: 12
         env:
-          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || '.github/ci/ahk-replay/windows-audit-20261104.json' }}
+          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || format('{0}/ci/ahk-replay/windows-audit-20261104.json', env.P_GITHUB) }}
         run: |
           $selection = Get-Content -LiteralPath $env:ERGOPTI_REPLAY_SELECTION -Raw | ConvertFrom-Json
           $httpSelection = $selection.PSObject.Properties['native_http_client_e2e']
@@ -276,7 +279,7 @@ jobs:
               return
           }
           $env:ERGOPTI_AHK_EXE = $env:ERGOPTI_REPLAY_AHK
-          $proxyOutput = & node tools/test/test-windows-proxy-override-e2e.cjs --required '--only=http_client:' 2>&1
+          $proxyOutput = & node ${{ env.P_TOOLS_TEST }}/test-windows-proxy-override-e2e.cjs --required '--only=http_client:' 2>&1
           $proxyExit = $LASTEXITCODE
           $proxyOutput | ForEach-Object { Write-Host $_ }
           if ($proxyExit -ne 0) { exit $proxyExit }
@@ -287,7 +290,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.entry_inputs.outcome == 'success' }}
         shell: pwsh
         env:
-          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || '.github/ci/ahk-replay/windows-audit-20261104.json' }}
+          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || format('{0}/ci/ahk-replay/windows-audit-20261104.json', env.P_GITHUB) }}
         run: |
           $selection = Get-Content -LiteralPath $env:ERGOPTI_REPLAY_SELECTION -Raw | ConvertFrom-Json
           $option = $selection.PSObject.Properties['native_proxy_relay_owner_e2e']
@@ -295,7 +298,7 @@ jobs:
           $selected = $null -ne $option -and $option.Value
           "selected=$($selected.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
           if ($selected) {
-              $contract = Get-Content -Raw apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json | ConvertFrom-Json
+              $contract = Get-Content -Raw ${{ env.P_AI }}/data/managed_ollama_runtime.json | ConvertFrom-Json
               if ($contract.go_version -notmatch '^go\d+\.\d+\.\d+$') { throw 'The managed Go version is invalid.' }
               "go_version=$($contract.go_version.Substring(2))" >> $env:GITHUB_OUTPUT
           }
@@ -319,10 +322,10 @@ jobs:
           try {
               if ('${{ steps.relay_owner_selection.outputs.selected }}' -ne 'true') { return }
               $receipt.status = 'failed'
-              & ./tools/build/build_windows_proxy_relay.ps1 -Publish
+              & ./${{ env.P_TOOLS_BUILD }}/build_windows_proxy_relay.ps1 -Publish
               if (-not $?) { throw 'The pinned proxy relay build failed.' }
               $env:ERGOPTI_AHK_EXE = $env:ERGOPTI_REPLAY_AHK
-              $output = & node tools/test/test-windows-proxy-relay-e2e.cjs --required '--only=regression c378cbe402: the real owner admits the real launcher receipt' 2>&1
+              $output = & node ${{ env.P_TOOLS_TEST }}/test-windows-proxy-relay-e2e.cjs --required '--only=regression c378cbe402: the real owner admits the real launcher receipt' 2>&1
               $receipt.native_exit_code = $LASTEXITCODE
               $output | ForEach-Object { Write-Host $_ }
               $output | Set-Content -LiteralPath $log -Encoding utf8
@@ -340,11 +343,11 @@ jobs:
         env:
           ERGOPTI_MANAGED_FIXTURE_ROOT_SCOPE: LocalMachine
           ERGOPTI_REPLAY_CHILD_TIMEOUT_MS: "${{ inputs.child_timeout_ms || '120000' }}"
-          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || '.github/ci/ahk-replay/windows-audit-20261104.json' }}
+          ERGOPTI_REPLAY_SELECTION: ${{ inputs.selection || format('{0}/ci/ahk-replay/windows-audit-20261104.json', env.P_GITHUB) }}
         run: |
           $output = Join-Path $env:RUNNER_TEMP 'ahk-replay-evidence'
           Write-Host "Replay child timeout (ms): $env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS"
-          node tools/ci/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"
+          node ${{ env.P_TOOLS_CI }}/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain exact native execution evidence

@@ -66,11 +66,14 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Install the interpreters of the driver suites
         timeout-minutes: 10
         run: |
           # The JS checks build the Windows layout files too, as in ci-common.yml.
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 zstd clang lld llvm nsis p7zip-full
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 zstd clang lld llvm nsis p7zip-full
           sudo ln -sf "$(command -v lua5.4)" /usr/local/bin/lua
 
       # The stress runs once in Turkish, where I and i are not the same letter. Without
@@ -99,7 +102,7 @@ jobs:
           SEED: ${{ inputs.seed || github.run_number }}
         run: |
           set -o pipefail
-          node tools/test/stress-tests.cjs --suite="$SUITE" --rounds="$ROUNDS" --seed="$SEED" \
+          node ${{ env.P_TOOLS_TEST }}/stress-tests.cjs --suite="$SUITE" --rounds="$ROUNDS" --seed="$SEED" \
             --report="$RUNNER_TEMP/unstable-$SUITE.json" 2>&1 | tee "$RUNNER_TEMP/unstable-$SUITE.log"
 
       - name: Name the unstable tests
@@ -152,9 +155,12 @@ jobs:
       - name: Install the authenticated AutoHotkey runtime
         uses: ./.github/actions/install-autohotkey
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Reload 50 times while typing, with slow keys
         shell: pwsh
         run: |
           $options = @('--reloads=50', '--every=120', '--slow-keys', '--trace', '--no-loss')
           if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
-          node tools/dev/ahk/bench-ahk-reload.cjs @options
+          node ${{ env.P_TOOLS }}/dev/ahk/bench-ahk-reload.cjs @options

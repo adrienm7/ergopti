@@ -2,7 +2,7 @@
 #
 # Updates published macOS applications to the one of this checkout, on a real
 # Mac: the published launcher and its own Sparkle check, download, install and
-# relaunch (tools/diagnostics/macos_update_proof.py). An installed copy updates
+# relaunch ({tools}/diagnostics/macos_update_proof.py). An installed copy updates
 # with the code it already has, so no test of the new code alone can show that
 # it still can. One Mac builds the application, then one Mac per published
 # release starts from it: the oldest supported one, the last stable one and
@@ -61,19 +61,22 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # The application bundles the proxy sign-in relay, built with Go; the
       # module's go.mod names the floor, the runner never downloads a module.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: apps/ergoptia/src/common/core/network/native/go/native_http/go.mod
+          go-version-file: ${{ env.P_ERGOPTIA_SHARED }}/core/network/native/go/native_http/go.mod
           check-latest: false
           cache: false
 
       - name: Check the proof's own decisions
-        run: python3 tools/diagnostics/macos_update_proof_test.py
+        run: python3 ${{ env.P_TOOLS }}/diagnostics/macos_update_proof_test.py
 
       - name: Check that the pinned remap runtime accepts this application's engine
-        run: python3 tools/build/remap_runtime_engine_folders.py --pinned
+        run: python3 ${{ env.P_TOOLS_BUILD }}/remap_runtime_engine_folders.py --pinned
 
       - name: Choose the published releases to update from
         id: releases
@@ -82,12 +85,12 @@ jobs:
           PUBLISHING_TAG: ${{ inputs.publishing_tag }}
         run: |
           set -euo pipefail
-          releases="$(python3 tools/diagnostics/macos_update_proof.py releases --except "$PUBLISHING_TAG")"
+          releases="$(python3 ${{ env.P_TOOLS }}/diagnostics/macos_update_proof.py releases --except "$PUBLISHING_TAG")"
           echo "$releases"
           echo "releases=$releases" >> "$GITHUB_OUTPUT"
 
       - name: Build the application with a throwaway identity
-        run: python3 tools/diagnostics/macos_update_proof.py build "$RUNNER_TEMP/proof"
+        run: python3 ${{ env.P_TOOLS }}/diagnostics/macos_update_proof.py build "$RUNNER_TEMP/proof"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -122,6 +125,9 @@ jobs:
           name: macos-update-proof-input
           path: ${{ runner.temp }}/proof
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # The archive installed below is the published one, byte for byte, and
       # carries the key and the certificate the release build is held to.
       - name: Download the published application and check its identity
@@ -134,9 +140,9 @@ jobs:
           published="$RUNNER_TEMP/published"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
               --pattern "$ARCHIVE" --pattern "_$ARCHIVE.sig" --dir "$published"
-          node tools/build/macos-update-identity.cjs archives "$published"
+          node ${{ env.P_TOOLS_BUILD }}/macos-update-identity.cjs archives "$published"
           ditto -x -k "$published/$ARCHIVE" "$RUNNER_TEMP/unpacked"
-          node tools/build/macos-update-identity.cjs app "$RUNNER_TEMP/unpacked/${ARCHIVE%.zip}"
+          node ${{ env.P_TOOLS_BUILD }}/macos-update-identity.cjs app "$RUNNER_TEMP/unpacked/${ARCHIVE%.zip}"
 
       - name: Install the Sparkle signing tool
         env:
@@ -154,7 +160,7 @@ jobs:
         run: |
           set -euo pipefail
           ditto -x -k "$RUNNER_TEMP/proof/Ergoptia.app.zip" "$RUNNER_TEMP/new"
-          python3 tools/diagnostics/macos_update_proof.py run \
+          python3 ${{ env.P_TOOLS }}/diagnostics/macos_update_proof.py run \
               "$RUNNER_TEMP/published/$ARCHIVE" "$RUNNER_TEMP/new/Ergoptia.app" \
               "$RUNNER_TEMP/proof/identity" "$RUNNER_TEMP/sparkle/bin/sign_update" \
               "$RUNNER_TEMP/evidence"

@@ -45,6 +45,9 @@ runs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.13'
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     - name: Admit the canonical native toolchain and public inputs for the clean build
       env:
         GOTOOLCHAIN: 'local'
@@ -61,8 +64,8 @@ runs:
         import re
         import tempfile
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
-        official = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())
+        contract = json.loads(Path('${{ env.P_AI }}/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('${{ env.P_AI }}/data/ollama_release.json').read_text())
         architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
         assert platform.system() == 'Darwin'
         assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
@@ -108,7 +111,7 @@ runs:
         test ! -e "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE"
         git init "$ERGOPTI_OLLAMA_SOURCE"
         git -C "$ERGOPTI_OLLAMA_SOURCE" remote add origin https://github.com/ollama/ollama.git
-        bash tools/ci/runner/retry-network.sh git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
+        bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         git -C "$ERGOPTI_OLLAMA_SOURCE" checkout --detach FETCH_HEAD
         test "$(git -C "$ERGOPTI_OLLAMA_SOURCE" rev-parse HEAD)" = "$ERGOPTI_OLLAMA_SOURCE_COMMIT"
         test -z "$(git -C "$ERGOPTI_OLLAMA_SOURCE" status --porcelain --untracked-files=all)"
@@ -119,8 +122,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
-        identity = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        contract = json.loads(Path('${{ env.P_AI }}/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('${{ env.P_AI }}/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
         archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
         assert archive.stat().st_size == identity['bytes']
         with archive.open('rb') as stream:
@@ -143,15 +146,15 @@ runs:
         set -euo pipefail
         {
           ollama_native_go="$(command -v go)"
-          python3 tools/build/build-macos-managed-ollama.py \
+          python3 ${{ env.P_TOOLS_BUILD }}/build-macos-managed-ollama.py \
             --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
             --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --go "$ollama_native_go" --output "$ERGOPTI_OLLAMA_BUILD_ROOT/assets"
-          python3 tools/test/macos_managed_ollama_catalogue_test.py --native \
+          python3 ${{ env.P_TOOLS_TEST }}/macos_managed_ollama_catalogue_test.py --native \
             --source "$ERGOPTI_OLLAMA_SOURCE" --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \
             --archive "$ERGOPTI_OLLAMA_ASSET" --go "$ollama_native_go"
-          python3 tools/build/stage-macos-managed-ollama-catalogue.py \
+          python3 ${{ env.P_TOOLS_BUILD }}/stage-macos-managed-ollama-catalogue.py \
             --repository "$GITHUB_WORKSPACE" --source "$ERGOPTI_OLLAMA_SOURCE" \
             --official-archive "$ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE" \
             --producer-receipt "$ERGOPTI_OLLAMA_ASSET.provenance.json" \

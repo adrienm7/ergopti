@@ -85,20 +85,23 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the complete Common lot map
         id: common-lot
-        run: node tools/ci/scope/js-feature-matrix.cjs select unit
+        run: node ${{ env.P_TOOLS_CI }}/scope/js-feature-matrix.cjs select unit
 
       - name: Install native validation tools
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit clang lld llvm nsis p7zip-full
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit clang lld llvm nsis p7zip-full
 
       - name: Check hotstring TOML files are sorted and formatted
         id: hotstrings-format
         if: ${{ !cancelled() && steps.common-lot.outputs.suite == 'hotstrings-format' }}
-        run: python tools/format_toml.py --hotstrings --all --check
+        run: python ${{ env.P_TOOLS }}/format_toml.py --hotstrings --all --check
 
       - name: Run shared validation suite
         env:
@@ -139,7 +142,7 @@ jobs:
   # generator pipelines with their drift guards, the three drivers' manifest
   # projections compared, the Linux install and uninstall sandboxes, the
   # bundlers and the boot smokes. Their features carry the integration- prefix
-  # (tools/ci/scope/js-feature-matrix.cjs), so the plan lists them here and never in
+  # ({tools.ci}/scope/js-feature-matrix.cjs), so the plan lists them here and never in
   # a Unit lot; E2E admits the union of both stages, every check exactly once.
   common-integration:
     name: 'Integration tests'
@@ -166,15 +169,18 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the complete Common integration lot map
         id: common-lot
-        run: node tools/ci/scope/js-feature-matrix.cjs select integration
+        run: node ${{ env.P_TOOLS_CI }}/scope/js-feature-matrix.cjs select integration
 
       - name: Install native integration tools
         if: steps.common-lot.outputs.suite != 'left-out'
         timeout-minutes: 10
         run: |
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y lua5.4 lua-luv libxml2-utils luajit sqlite3 nsis
 
       - name: Run shared integration suite
         env:
@@ -195,7 +201,7 @@ jobs:
       # generators and the cross-driver parity.
       - name: Verify native cross-driver histogram multiplicity
         if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
-        run: python3 tools/test/test-metrics-histogram-native.py
+        run: python3 ${{ env.P_TOOLS_TEST }}/test-metrics-histogram-native.py
 
       # Restructure plan section 1.8: moves every movable root to a throwaway
       # name in a scratch copy, the ones a file still spells with their literals
@@ -203,7 +209,7 @@ jobs:
       - name: Rename drill (move every derived root, build the site)
         if: steps.common-lot.outputs.feature == 'integration-generators-and-parity' && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.checks == ''
         timeout-minutes: 15
-        run: node tools/ci/drills/rename-drill.cjs
+        run: node ${{ env.P_TOOLS_CI }}/drills/rename-drill.cjs
 
       - name: Retain shared integration timings, including interrupted runs
         if: always()
@@ -232,7 +238,7 @@ jobs:
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
-    # 26.04 (tools/test/test-ubuntu-ci-acquisition.cjs reads its host check).
+    # 26.04 ({tools.test}/test-ubuntu-ci-acquisition.cjs reads its host check).
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -252,7 +258,7 @@ jobs:
       # the slow Azure mirror three runs in a row (2026-11-05). Like the Linux
       # rows, this job keeps the archives it fetched, completed ones included
       # when the install stops, and reuses a file only when it matches the
-      # signed index (tools/ci/runner/ubuntu_apt.py).
+      # signed index ({tools.ci}/runner/ubuntu_apt.py).
       - name: Create the Ubuntu archive cache directory
         run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /var/cache/ergopti-ubuntu-apt-debs
 
@@ -273,12 +279,15 @@ jobs:
           mkdir "$cache/used"
           echo "restored archives: $(find "$cache/restored" -maxdepth 1 -name '*.deb' | wc -l)"
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # Usually 3 minutes. The native download and the browser download each
       # retry three times with a 10-minute deadline per attempt, resuming what
       # the previous attempt fetched; this bound ends a run that never recovers.
       - name: Install shared UI browsers
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium webkit
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium webkit
 
       # Saved even when the install failed, so the next run resumes the download
       - name: Name the used Ubuntu archive set
@@ -432,7 +441,7 @@ jobs:
     name: 'E2E tests (Studio layout editor)'
     if: inputs.site
     # Pinned like the shared UI job: the locked Playwright (1.58.2) supports
-    # Ubuntu up to 24.04 (tools/test/test-ubuntu-ci-acquisition.cjs).
+    # Ubuntu up to 24.04 ({tools.test}/test-ubuntu-ci-acquisition.cjs).
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -445,12 +454,15 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # Usually under a minute. The browser download retries three times with
       # a 10-minute deadline per attempt; this bound ends a run that never
       # recovers.
       - name: Install the layout editor browser
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium
 
       - name: Test shared layout editor page
         run: npm run test:browser:layout-editor
@@ -475,9 +487,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Plan both production site targets
         id: site-plan
-        run: node tools/ci/scope/site-matrix.cjs plan
+        run: node ${{ env.P_TOOLS_CI }}/scope/site-matrix.cjs plan
 
   common-build:
     name: 'Build'
@@ -510,9 +525,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/scope/site-matrix.cjs admit
+        run: node ${{ env.P_TOOLS_CI }}/scope/site-matrix.cjs admit
 
       - name: Build and seal production site — ${{ matrix.lot }}
         run: |
@@ -520,9 +538,9 @@ jobs:
           bundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"
           mkdir "$bundle"
           npm run build
-          cmp -- apps/site/src/web/static/CNAME build/CNAME
+          cmp -- ${{ env.P_SITE_CNAME }} build/CNAME
           mv build "$bundle/site"
-          node tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
+          node ${{ env.P_TOOLS_CI }}/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"
 
       - name: Retain exact production site
         uses: actions/upload-artifact@v4
@@ -536,7 +554,7 @@ jobs:
       - name: Check the search engine rules of the production site — ${{ matrix.lot }}
         run: |
           set -euo pipefail
-          node tools/build/build-site-seo.cjs --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"
+          node ${{ env.P_TOOLS_BUILD }}/build-site-seo.cjs --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"
 
   # The accessibility scan of the received site, split into shards
   # (planShards in site-accessibility.playwright.cjs): the
@@ -570,13 +588,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/scope/site-matrix.cjs admit
+        run: node ${{ env.P_TOOLS_CI }}/scope/site-matrix.cjs admit
 
       - name: Install the accessibility scan browser
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium
 
       - name: Receive exact production site to scan
         uses: actions/download-artifact@v4
@@ -588,7 +609,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/site-a11y"
-          node tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"
+          node ${{ env.P_TOOLS_TEST }}/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"
 
       - name: Retain accessibility shard results
         uses: actions/upload-artifact@v4
@@ -606,15 +627,15 @@ jobs:
     # Pinned: the locked Playwright (1.58.2) supports Ubuntu up to 24.04, and
     # ubuntu-latest moved to 26.04 (2026-11), where its browser install refuses
     # the host. Return to ubuntu-latest with the Playwright upgrade that supports
-    # 26.04 (tools/test/test-ubuntu-ci-acquisition.cjs reads its host check).
+    # 26.04 ({tools.test}/test-ubuntu-ci-acquisition.cjs reads its host check).
     runs-on: ubuntu-24.04
     # The browser tests take about 17 minutes. The browser install usually
     # takes 3 but took 13 on a slow mirror (2026-11-23), which cancelled the
     # stable lot on its last page under the former 30-minute budget, then was
     # still downloading when a 15-minute bound stopped it (run 45271461283).
     # The install keeps its own 30-minute bound below, inside which its
-    # downloads retry and resume (tools/ci/runner/ubuntu_apt.py,
-    # tools/ci/runner/install-playwright.cjs).
+    # downloads retry and resume ({tools.ci}/runner/ubuntu_apt.py,
+    # {tools.ci}/runner/install-playwright.cjs).
     timeout-minutes: 55
     strategy:
       fail-fast: false
@@ -635,13 +656,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit the complete production site map
         id: site-plan
-        run: node tools/ci/scope/site-matrix.cjs admit
+        run: node ${{ env.P_TOOLS_CI }}/scope/site-matrix.cjs admit
 
       - name: Install production site browsers
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium webkit
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium webkit
 
       - name: Receive exact production site
         uses: actions/download-artifact@v4
@@ -652,11 +676,11 @@ jobs:
       - name: Test received production site — ${{ matrix.lot }}
         run: |
           set -euo pipefail
-          node tools/test/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"
-          node tools/test/browser/site-overflow.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
-          node tools/test/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
-          node tools/test/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
-          node tools/test/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node ${{ env.P_TOOLS_TEST }}/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"
+          node ${{ env.P_TOOLS_TEST }}/browser/site-overflow.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node ${{ env.P_TOOLS_TEST }}/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node ${{ env.P_TOOLS_TEST }}/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
+          node ${{ env.P_TOOLS_TEST }}/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"
           mkdir "$RUNNER_TEMP/site-proof"
           cp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"
           cp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"
@@ -696,9 +720,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Install the visual geometry browser
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium
 
       - name: Receive the stable production site to measure
         uses: actions/download-artifact@v4
@@ -707,7 +734,7 @@ jobs:
           path: ${{ runner.temp }}/received-site
 
       - name: Measure the visual geometry of the site
-        run: node tools/test/browser/visual-geometry.playwright.cjs site "$RUNNER_TEMP/received-site/site" "" --language="$SITE_GEOMETRY_LANGUAGE"
+        run: node ${{ env.P_TOOLS_TEST }}/browser/visual-geometry.playwright.cjs site "$RUNNER_TEMP/received-site/site" "" --language="$SITE_GEOMETRY_LANGUAGE"
 
   # Judges every accessibility shard of both targets together, once the shards
   # and the browser tests have passed; the site deployment admission requires
@@ -750,11 +777,14 @@ jobs:
           path: ${{ runner.temp }}/site-a11y/dev
           merge-multiple: true
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Judge every accessibility shard of both sites
         run: |
           set -euo pipefail
-          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" ''
-          node tools/test/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev
+          node ${{ env.P_TOOLS_TEST }}/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/main" ''
+          node ${{ env.P_TOOLS_TEST }}/browser/site-accessibility.playwright.cjs judge "$RUNNER_TEMP/site-a11y/dev" /dev
 
   # The verdict requires every JS check the plan selected exactly once (every
   # declared one outside a narrowed run), then the site chain as the persisted plan decided it:
@@ -800,8 +830,11 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Require every declared check exactly once
-        run: node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/validate-js-feature-results.cjs feature-timings
 
       - name: Download the original validated plan
         uses: actions/download-artifact@v4
@@ -813,7 +846,7 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           CI_SITE: ${{ inputs.site }}
-        run: node tools/ci/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json
 
       - name: Receive stable production browser proof
         if: inputs.site
@@ -831,4 +864,4 @@ jobs:
 
       - name: Require both exact Build and browser receipts
         if: inputs.site
-        run: node tools/ci/verdicts/site-verdict.cjs verify site-proof
+        run: node ${{ env.P_TOOLS_CI }}/verdicts/site-verdict.cjs verify site-proof

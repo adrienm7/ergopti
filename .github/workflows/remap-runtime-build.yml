@@ -15,7 +15,7 @@
 # (remap_runtime_build.py --package-owned), because the launcher stages that
 # helper from the verified download for the administrator install. The job
 # uploads the artifact and its pin, and the maintainer publishes that exact
-# file as the release asset the pin names (tools/build/remap_runtime_publish.py
+# file as the release asset the pin names ({tools.build}/remap_runtime_publish.py
 # apply writes the pin).
 
 name: Remap runtime build
@@ -314,7 +314,7 @@ jobs:
           if [ -n "${RUNTIME_SIGNING_KEYCHAIN:-}" ]; then security delete-keychain "$RUNTIME_SIGNING_KEYCHAIN"; fi
 
   # WP8 hosted acceptance: the first install of the signed artifact, with sudo
-  # in place of the administrator prompt (tools/build/owned_runtime_install_acceptance.sh).
+  # in place of the administrator prompt ({tools.build}/owned_runtime_install_acceptance.sh).
   # It proves the helper's transaction (files, Core and VirtualHIDDevice jobs,
   # pqrs' package, stage retired) on each hosted macOS; a hosted runner cannot
   # approve the DriverKit extension, so typing stays the real-Mac acceptance.

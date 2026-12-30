@@ -64,14 +64,17 @@ runs:
         # The Java the budgets were counted with (tests/budgets.json): bench.cjs refuses another.
         java-version: '21'
 
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     # The three steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
     - name: Install the Android build tools
       shell: bash
       run: |
         set -euo pipefail
-        read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+        read -r -a packages <<< "$(node ${{ env.P_TOOLS_LIB }}/android-app.cjs packages)"
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
 
     - name: Keep the libraries between runs
       uses: actions/cache@v4
@@ -86,7 +89,7 @@ runs:
       run: |
         set -euo pipefail
         npm ci --ignore-scripts
-        node tools/build/android.cjs libraries
+        node ${{ env.P_TOOLS_BUILD }}/android.cjs libraries
 
     - name: Build the app and run its tests
       env:
@@ -119,7 +122,7 @@ runs:
         export ANDROID_KEYSTORE="$RUNNER_TEMP/android.keystore"
         trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
         base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
-        node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-apk.log"
+        node ${{ env.P_TOOLS_BUILD }}/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-apk.log"
         printf '## Android\n\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload the APK as a release asset

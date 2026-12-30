@@ -77,11 +77,14 @@ jobs:
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           gh run download "$PRODUCER_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "ci-publication-plan-$sha-$PRODUCER_RUN_ID" --dir "$RUNNER_TEMP/producer-plan"
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Admit exact completed producer
         id: admit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"
+        run: node ${{ env.P_TOOLS_CI }}/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"
 
       - name: Checkout exact producer source
         if: steps.admit.outputs.superseded == 'false'
@@ -115,7 +118,7 @@ jobs:
         if: steps.admit.outputs.superseded == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
+        run: node ${{ env.P_TOOLS_CI }}/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
 
       - name: Retain admitted producer identity
         if: steps.admit.outputs.superseded == 'false'
@@ -182,10 +185,13 @@ jobs:
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/received-testbuild
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Verify tested bytes and source again
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/admission/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
+        run: node ${{ env.P_TOOLS_CI }}/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/admission/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
 
       - name: Deploy to GitHub Pages
         env:
@@ -200,7 +206,7 @@ jobs:
               *) exit 1 ;;
           esac
           SITE="$RUNNER_TEMP/received-site/site"
-          cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"
+          cmp -- ${{ env.P_SITE_CNAME }} "$SITE/CNAME"
           if [[ "$SITE_TARGET" == main ]]; then
               test ! -e "$SITE/dev"
           fi
@@ -209,9 +215,9 @@ jobs:
           GHP="$RUNNER_TEMP/gh-pages"
           test ! -e "$GHP"
           # An unreachable host is no missing branch: only an empty answer starts a new one.
-          head=$(bash "$GITHUB_WORKSPACE/tools/ci/runner/retry-network.sh" git ls-remote origin refs/heads/gh-pages)
+          head=$(bash "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/retry-network.sh" git ls-remote origin refs/heads/gh-pages)
           if [ -n "$head" ]; then
-              bash "$GITHUB_WORKSPACE/tools/ci/runner/retry-network.sh" git fetch --depth=1 origin gh-pages
+              bash "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/retry-network.sh" git fetch --depth=1 origin gh-pages
               git worktree add -b gh-pages "$GHP" FETCH_HEAD
           else
               git worktree add --orphan -b gh-pages "$GHP"
@@ -227,7 +233,7 @@ jobs:
               mkdir -p "$GHP/$DEPLOY_DIR"
               cp -r "$SITE"/. "$GHP/$DEPLOY_DIR/"
           fi
-          cmp -- apps/site/src/web/static/CNAME "$GHP/$DEPLOY_DIR/CNAME"
+          cmp -- ${{ env.P_SITE_CNAME }} "$GHP/$DEPLOY_DIR/CNAME"
           touch "$GHP/.nojekyll"
           git -C "$GHP" add -A
           if git -C "$GHP" diff --cached --quiet; then
@@ -235,6 +241,6 @@ jobs:
               exit 0
           fi
           git -C "$GHP" commit -m "deploy: ${LABEL} from ${SITE_SOURCE_SHA} (${SITE_TARGET})"
-          node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"
+          node "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"
           git -C "$GHP" push origin gh-pages
           echo "Deployed to ${LABEL}"

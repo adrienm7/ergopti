@@ -10,7 +10,7 @@
 # first Tab stops with their name, role and state, and each live region a
 # fixture state changes. NVDA also hears the Windows driver's own native
 # live region (the hotstring preview notice). New problems fail against
-# tools/test/screen-reader/baseline.json.
+# {tools.test}/screen-reader/baseline.json.
 #
 # One reader hears every target in about seven hours (148 targets, December
 # 2026), so eight machines share its walk (run.cjs --part). A complete run of CI
@@ -43,14 +43,17 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Install Chromium
         timeout-minutes: 30
-        run: node tools/ci/runner/install-playwright.cjs chromium
+        run: node ${{ env.P_TOOLS_CI }}/runner/install-playwright.cjs chromium
 
       # The walk itself, read from the accessibility tree: proves the targets
       # open and the expectations hold before the readers spend their time.
       - name: Walk every target with the tree reader
-        run: node tools/test/screen-reader/run.cjs --reader=dry --report="$RUNNER_TEMP/screen-reader-dry.json"
+        run: node ${{ env.P_TOOLS_TEST }}/screen-reader/run.cjs --reader=dry --report="$RUNNER_TEMP/screen-reader-dry.json"
 
       - name: Retain the walk report
         if: ${{ !cancelled() }}
@@ -115,11 +118,14 @@ jobs:
 
       - run: npm ci
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Read AutoHotkey runtime contract
         id: ahk-contract
         shell: pwsh
         run: |
-          $contract = Get-Content -LiteralPath "apps/ergoptia/src/common/updater/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
+          $contract = Get-Content -LiteralPath "${{ env.P_UPDATER }}/data/windows_release_toolchain.json" -Raw | ConvertFrom-Json
           "version=$($contract.runtime.version)" >> $env:GITHUB_OUTPUT
           "url=$($contract.runtime.url)" >> $env:GITHUB_OUTPUT
           "sha256=$($contract.runtime.sha256)" >> $env:GITHUB_OUTPUT
@@ -169,7 +175,7 @@ jobs:
         run: |
           $ahk = Get-ChildItem "C:\AutoHotkey" -Filter "AutoHotkey64.exe" -Recurse | Select-Object -First 1 -ExpandProperty FullName
           if (-not $ahk) { Write-Error "AutoHotkey64.exe not found."; exit 2 }
-          node tools/test/screen-reader/run.cjs --reader=nvda --site=build --part=${{ matrix.part }}/8 --ahk="$ahk" --report="$env:RUNNER_TEMP\screen-reader-nvda.json"
+          node ${{ env.P_TOOLS_TEST }}/screen-reader/run.cjs --reader=nvda --site=build --part=${{ matrix.part }}/8 --ahk="$ahk" --report="$env:RUNNER_TEMP\screen-reader-nvda.json"
 
       - name: Retain the NVDA report
         # A walk its time limit stops keeps what it heard.
@@ -207,8 +213,11 @@ jobs:
           path: ~/Library/Caches/guidepup
           key: guidepup-voiceover-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Set up VoiceOver
-        run: bash tools/ci/runner/setup-voiceover.sh
+        run: bash ${{ env.P_TOOLS_CI }}/runner/setup-voiceover.sh
 
       # macOS opens Quick Note when the pointer, which VoiceOver moves, reaches the
       # bottom right corner: its dialog then took the end of a window's walk.
@@ -228,7 +237,7 @@ jobs:
           path: build
 
       - name: Walk with VoiceOver
-        run: node tools/test/screen-reader/run.cjs --reader=voiceover --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-voiceover.json"
+        run: node ${{ env.P_TOOLS_TEST }}/screen-reader/run.cjs --reader=voiceover --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-voiceover.json"
 
       - name: Retain the VoiceOver report
         # A walk its time limit stops keeps what it heard.
@@ -268,9 +277,12 @@ jobs:
           path: ~/.cache/guidepup
           key: guidepup-orca-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       # Guidepup's own setup installs the same packages with a bare apt-get;
       # here they come through the signed archive owner the Linux lane uses
-      # (tools/ci/runner/ubuntu_apt.py), with the libraries the locked Playwright's
+      # ({tools.ci}/runner/ubuntu_apt.py), with the libraries the locked Playwright's
       # Firefox build lists. That Playwright knows Ubuntu up to 24.04: its
       # 24.04 Firefox build runs here once those libraries are installed.
       - name: Install Orca and Firefox
@@ -283,7 +295,7 @@ jobs:
           for package in $wanted; do
             if apt-cache show "$package" >/dev/null 2>&1; then firefox_packages+=("$package"); else echo "not in this release: $package"; fi
           done
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
+          sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
           npx --no-install guidepup install orca
           # Guidepup's Orca build ships its Python uncompiled: compiled on its
           # first start, it missed Guidepup's 10 s wait for its D-Bus service.
@@ -297,7 +309,7 @@ jobs:
           path: build
 
       - name: Walk with Orca
-        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node tools/test/screen-reader/run.cjs --reader=orca --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-orca.json"
+        run: xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- node ${{ env.P_TOOLS_TEST }}/screen-reader/run.cjs --reader=orca --site=build --part=${{ matrix.part }}/8 --report="$RUNNER_TEMP/screen-reader-orca.json"
 
       - name: Retain the Orca report
         # A walk its time limit stops keeps what it heard.

@@ -45,13 +45,16 @@ runs:
             exit 1
         fi
 
+    - name: Read the repository paths
+      uses: ./.github/actions/repo-paths
+
     - name: Install LuaJIT
       # The assembly smoke below boots the driver with it and the tarball
       # smoke runs the installed tree with it. The AppImage bundles the
       # luajit of its own build container instead, see the next step.
       shell: bash
       run: |
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config libdeflate-tools \
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y luajit lua-luv curl binutils pkg-config libdeflate-tools \
           libglib2.0-dev glib-networking dconf-gsettings-backend \
           gsettings-desktop-schemas
 
@@ -62,7 +65,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+        node -e "const v=require('./${{ env.P_AI }}/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
     - name: Install the pinned Go toolchain
       uses: actions/setup-go@v5
       with:
@@ -74,7 +77,7 @@ runs:
       shell: bash
       env:
         ERGOPTI_BUILD_COMMIT: ${{ inputs.source_sha }}
-      run: bash tools/build/build-linux-driver.sh
+      run: bash ${{ env.P_TOOLS_BUILD }}/build-linux-driver.sh
 
     - name: Build the native files and the AppImage on the oldest supported LTS
       # In an ubuntu:22.04 container, the release the AppImage catalogue tests
@@ -83,7 +86,7 @@ runs:
       # driver's archive backend in the bundle, before every package below
       # is made from it. check-elf-glibc-ceiling.cjs refuses a newer need.
       shell: bash
-      run: bash tools/build/appimage-oldest-lts.sh build
+      run: bash ${{ env.P_TOOLS_BUILD }}/appimage-oldest-lts.sh build
 
     - name: Package latest XKB files
       shell: bash
@@ -107,39 +110,39 @@ runs:
       shell: bash
       # The tarball carries the private runtime the container staged, inside
       # linux/, so install.sh runs the same pinned programs as every package.
-      run: bash tools/build/build-linux-bundle-archive.sh "$LINUX_BUNDLE_ASSET"
+      run: bash ${{ env.P_TOOLS_BUILD }}/build-linux-bundle-archive.sh "$LINUX_BUNDLE_ASSET"
 
     # The Arch recipe the release attaches: a repack of the tarball above,
     # pinned by its SHA-256 and named after its stamped version.
     - name: Render the Arch recipe for the installable bundle
       shell: bash
-      run: node tools/build/render-arch-pkgbuild.cjs "build/linux/$LINUX_BUNDLE_ASSET" build/linux
+      run: node ${{ env.P_TOOLS_BUILD }}/render-arch-pkgbuild.cjs "build/linux/$LINUX_BUNDLE_ASSET" build/linux
 
     # Installed 1.1.x builds update from the bundle under its Ergopti+ name
     # (ergopti-plus-linux.tar.gz) and accept only a checksum record and a
     # signature that name it: the alias carries its own of both
-    # (tools/build/linux-release-aliases.cjs, until the alias window closes).
+    # ({tools.build}/linux-release-aliases.cjs, until the alias window closes).
     - name: Publish the bundle under its former name too
       shell: bash
       run: |
         set -euo pipefail
-        node tools/build/linux-release-aliases.cjs make build/linux "$LINUX_BUNDLE_ASSET"
+        node ${{ env.P_TOOLS_BUILD }}/linux-release-aliases.cjs make build/linux "$LINUX_BUNDLE_ASSET"
 
     - name: Sign the update asset (detached signature)
       # PAR-30: the updaters verify <asset>.sig against the key in
       # common/updater/data/asset_signing.json. release-sign owns the
-      # decision (tested in tools/test/test-update-asset-signature.cjs): once
+      # decision (tested in {tools.test}/test-update-asset-signature.cjs): once
       # the policy names a key or requires signatures, a missing or mismatched
       # UPDATE_SIGNING_KEY fails this step; before the maintainer provisions
-      # the key (docs/tooling/update-signing.md) it only warns.
+      # the key ({docs.tooling}/update-signing.md) it only warns.
       if: inputs.release == 'true'
       shell: bash
       env:
         UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
       run: |
         set -euo pipefail
-        node tools/build/update-asset-signature.cjs release-sign "build/linux/$LINUX_BUNDLE_ASSET"
-        node tools/build/update-asset-signature.cjs release-sign build/linux/ergopti-plus-linux.tar.gz
+        node ${{ env.P_TOOLS_BUILD }}/update-asset-signature.cjs release-sign "build/linux/$LINUX_BUNDLE_ASSET"
+        node ${{ env.P_TOOLS_BUILD }}/update-asset-signature.cjs release-sign build/linux/ergopti-plus-linux.tar.gz
 
     - name: Install the packaging toolchains
       # rpmbuild is not on the runner image. appimagetool, and the toolchain
@@ -148,7 +151,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y rpm
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y rpm
         rpmbuild --version
 
     - name: Build the .deb and the .rpm
@@ -163,9 +166,9 @@ runs:
         set -euo pipefail
         logs="$RUNNER_TEMP/linux-packagers"
         mkdir -p "$logs"
-        bash tools/build/build-linux-deb.sh > "$logs/deb.log" 2>&1 & deb=$!
+        bash ${{ env.P_TOOLS_BUILD }}/build-linux-deb.sh > "$logs/deb.log" 2>&1 & deb=$!
         # Both carry the private runtime the oldest-LTS container staged.
-        bash tools/build/build-linux-rpm.sh > "$logs/rpm.log" 2>&1 & rpm=$!
+        bash ${{ env.P_TOOLS_BUILD }}/build-linux-rpm.sh > "$logs/rpm.log" 2>&1 & rpm=$!
         failed=0
         for name in deb rpm; do
           status=0
@@ -208,7 +211,7 @@ runs:
         rename_one "$(find build/linux/rpm/RPMS -name '*.rpm' -type f 2>/dev/null | head -1)" \
             build/linux/Ergoptia-linux-x86_64.rpm ".rpm"
         # The AppImage is built under its release name together with its .zsync
-        # (tools/build/build-linux-appimage.sh checks both before it returns).
+        # ({tools.build}/build-linux-appimage.sh checks both before it returns).
         for produced in build/linux/Ergoptia-x86_64.AppImage build/linux/Ergoptia-x86_64.AppImage.zsync; do
             if [ ! -s "$produced" ]; then
                 echo "::error::the AppImage packager produced no $produced — nothing to attach."
@@ -217,7 +220,7 @@ runs:
         done
         # The same packages under their Ergopti+ names, for 1.1.x AppImages
         # (their updater and the .zsync glob they embed) and old links.
-        node tools/build/linux-release-aliases.cjs make build/linux \
+        node ${{ env.P_TOOLS_BUILD }}/linux-release-aliases.cjs make build/linux \
             Ergoptia-linux-amd64.deb Ergoptia-linux-x86_64.rpm Ergoptia-x86_64.AppImage
 
     - name: Checksum and sign the AppImage (its own update asset)
@@ -233,7 +236,7 @@ runs:
         set -euo pipefail
         (cd build/linux && sha256sum -- Ergoptia-x86_64.AppImage > Ergoptia-x86_64.AppImage.sha256 \
             && sha256sum --check -- Ergoptia-x86_64.AppImage.sha256)
-        node tools/build/update-asset-signature.cjs release-sign build/linux/Ergoptia-x86_64.AppImage build/linux/ErgoptiPlus-x86_64.AppImage
+        node ${{ env.P_TOOLS_BUILD }}/update-asset-signature.cjs release-sign build/linux/Ergoptia-x86_64.AppImage build/linux/ErgoptiPlus-x86_64.AppImage
 
     - name: Log the package metadata
       # dpkg-deb --info, rpm -qip and rpm -qlp put the metadata and the file
@@ -258,7 +261,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        version="$(sed -n "s/^runtime-version: '\([0-9][0-9.]*\)'$/\1/p" tools/build/build-linux-flatpak.sh)"
+        version="$(sed -n "s/^runtime-version: '\([0-9][0-9.]*\)'$/\1/p" ${{ env.P_TOOLS_BUILD }}/build-linux-flatpak.sh)"
         test -n "$version"
         test "$(printf '%s\n' "$version" | wc -l)" = 1
         echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -291,7 +294,7 @@ runs:
         # flatpak could read the rest of the script as their input.
         script="$RUNNER_TEMP/install-flatpak-toolchain.sh"
         cat > "$script" << 'SCRIPT'
-        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y flatpak flatpak-builder libarchive-tools
+        sudo python3 "$GITHUB_WORKSPACE/${{ env.P_TOOLS_CI }}/runner/ubuntu_apt.py" -y flatpak flatpak-builder libarchive-tools
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 ||
             echo "::notice::no apparmor_restrict_unprivileged_userns knob here — continuing"
         flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -328,14 +331,14 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: build/linux-flatpak-builder
-        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/build/build-linux-flatpak.sh', 'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json', 'tools/codegen/network/codegen-linux-native-runtime.cjs') }}
+        key: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/build-linux-flatpak.sh', env.P_TOOLS_BUILD), format('{0}/core/network/data/linux_native_runtime.json', env.P_ERGOPTIA_SHARED), format('{0}/network/codegen-linux-native-runtime.cjs', env.P_TOOLS_CODEGEN)) }}
         restore-keys: flatpak-builder-state-${{ steps.flatpak-runtime.outputs.version }}-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Build the Flatpak
       # No --skip-flatpak: that flag returns before flatpak-builder. The
       # Flatpak compiles its own luajit inside the sandbox.
       shell: bash
-      run: bash tools/build/build-linux-flatpak.sh
+      run: bash ${{ env.P_TOOLS_BUILD }}/build-linux-flatpak.sh
 
     - name: Save the Flatpak module cache
       if: steps.flatpak-builder-cache.outputs.cache-hit != 'true'
@@ -387,12 +390,12 @@ runs:
         fi
         mv "$found" build/linux/Ergoptia-linux-x86_64.flatpak
         echo "  Flatpak -> build/linux/Ergoptia-linux-x86_64.flatpak ($(du -h build/linux/Ergoptia-linux-x86_64.flatpak | cut -f1))"
-        node tools/build/linux-release-aliases.cjs make build/linux Ergoptia-linux-x86_64.flatpak
+        node ${{ env.P_TOOLS_BUILD }}/linux-release-aliases.cjs make build/linux Ergoptia-linux-x86_64.flatpak
 
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package sizes
       shell: bash
-      run: node tools/ci/publishing/check-package-sizes.cjs linux
+      run: node ${{ env.P_TOOLS_CI }}/publishing/check-package-sizes.cjs linux
 
     - name: Upload packages
       # The one Linux artifact of the run: the smoke jobs below install from

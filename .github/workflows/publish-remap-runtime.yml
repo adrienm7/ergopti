@@ -5,8 +5,8 @@
 # hand. The prerelease remap-runtime-v<version> gets the exact file of that
 # run, after these checks:
 #   - the run is a runtime-artifact build of this repository whose required jobs,
-#     each read by name, succeeded (tools/ci/release/remap-runtime-run-admission.cjs);
-#   - its runtime-pin.json names the version tools/build/remap_runtime_publish.py
+#     each read by name, succeeded ({tools.ci}/release/remap-runtime-run-admission.cjs);
+#   - its runtime-pin.json names the version {tools.build}/remap_runtime_publish.py
 #     declares at the checked-out ref, and the release URL that version gets;
 #   - the file has the pin's size and SHA-256, and the tag does not exist;
 #   - the asset downloaded back from the release has the same SHA-256.
@@ -15,7 +15,7 @@
 #
 # A dispatch names the run. GitHub dispatches only workflows the default
 # branch already holds, so a push to dev or main that changes
-# .github/ci/remap-runtime-publication.json ({"run_id": "<id>"}) requests the
+# {github}/ci/remap-runtime-publication.json ({"run_id": "<id>"}) requests the
 # same publication.
 #
 # Only the repository owner can run it. The release is a prerelease that is
@@ -53,6 +53,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Read the requested run
         id: request
         env:
@@ -62,8 +65,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
               run_id="$DISPATCHED"
           else
-              run_id=$(jq -er '.run_id | strings' .github/ci/remap-runtime-publication.json) \
-                  || { echo "::error::.github/ci/remap-runtime-publication.json names no run_id string."; exit 1; }
+              run_id=$(jq -er '.run_id | strings' ${{ env.P_GITHUB }}/ci/remap-runtime-publication.json) \
+                  || { echo "::error::${{ env.P_GITHUB }}/ci/remap-runtime-publication.json names no run_id string."; exit 1; }
           fi
           echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
 
@@ -74,7 +77,7 @@ jobs:
           RUN_ID: ${{ steps.request.outputs.run_id }}
         run: |
           set -euo pipefail
-          head_sha=$(node tools/ci/release/remap-runtime-run-admission.cjs)
+          head_sha=$(node ${{ env.P_TOOLS_CI }}/release/remap-runtime-run-admission.cjs)
           echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
           echo "Run $RUN_ID proved the runtime built from $head_sha."
 
@@ -89,7 +92,7 @@ jobs:
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n owned-remap-runtime -D "$work"
           python3 - "$work" <<'PY' >> "$GITHUB_OUTPUT"
           import hashlib, json, os, sys
-          sys.path.insert(0, "tools/build")
+          sys.path.insert(0, "${{ env.P_TOOLS_BUILD }}")
           import remap_runtime_publish as publish
 
           work = sys.argv[1]
@@ -128,7 +131,7 @@ jobs:
           set -euo pipefail
           [ -n "$GH_TOKEN" ] || { echo "::error::PAT_ERGOPTI is not set: the tag cannot be created."; exit 1; }
           # Captured, never piped: a failing ls-remote must fail the step, not read as "tag free".
-          taken=$(bash tools/ci/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$TAG")
+          taken=$(bash ${{ env.P_TOOLS_CI }}/runner/retry-network.sh git ls-remote --tags origin "refs/tags/$TAG")
           [ -z "$taken" ] || { echo "::error::$TAG already exists; bump RUNTIME_VERSION for a new artifact."; exit 1; }
           gh release create "$TAG" "$FILE" --repo "$GITHUB_REPOSITORY" --target "$TARGET" \
               --title "Remap runtime $VERSION" --prerelease --latest=false \
