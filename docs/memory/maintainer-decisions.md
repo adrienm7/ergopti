@@ -5149,6 +5149,16 @@ rights, naming that person is clearer. Action: write a French text of the site b
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
 word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
+## Learn is one collection of articles, and shows no date (2026-12-29)
+
+The blog of the site (34 texts with a publication date) and its articles (45 without) are one collection, listed by
+subject on `/learn`: the maintainer found the difference useless, and most of these texts need no regular update. No page
+of Learn shows a date, « updated on » included, nor gives one in its structured data or its social tags. The dates of a
+review and of a source stay in the files. The former addresses forward (`FORMER_POSTS` in `siteNavigation.js`).
+
+Action: add no second collection and no date there; a text that depends on its time names it (« in December 2026 »).
+`test-site-learn-one-collection.cjs`, the content check and the SEO gate (`article-date`) refuse the rest.
+
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
