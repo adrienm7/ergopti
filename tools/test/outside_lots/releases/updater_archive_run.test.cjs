@@ -23,6 +23,7 @@ const {
 	ROOT,
 	copyInputs,
 	inWorld,
+	movedPlaces,
 	program,
 	sha256
 } = require('../support/native_run_world.cjs');
@@ -298,6 +299,7 @@ test(
 				[VERSION, HEAD, undefined]
 			);
 			assert.equal(archive.env.ERGOPTI_BUILD_VERSION, undefined, 'only the build is told');
+			assert.equal('LUA_CPATH' in head.env, false);
 
 			const source = {
 				source_head: HEAD,
@@ -343,7 +345,13 @@ test(
 				)}\n`
 			);
 			// What is kept is ours alone, and both copies of the source are gone.
-			const modes = { '': 0o700, bin: 0o700, 'bin/curl': 0o700, 'key.pem': 0o600 };
+			const modes = {
+				'': 0o700,
+				bin: 0o700,
+				'owner/tools/test': 0o700,
+				'bin/curl': 0o700,
+				'key.pem': 0o600
+			};
 			for (const name of ['BUILD-ADMISSION.json', 'QUALIFICATION.json', 'owner/package.json'])
 				modes[name] = 0o600;
 			for (const [name, mode] of Object.entries(modes))
@@ -690,5 +698,290 @@ test('the inventory of a payload names every file, its rights and its content', 
 		assert.throws(() => payloadInventory(folder, () => {}), refusal);
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+/** Runs a case while a file of the repository is answered by another one. */
+async function moving(file, act) {
+	const place = path.join(ROOT, file);
+	const other = {};
+	const back = movedPlaces((name) => (name === place && other.file ? other.file : name));
+	try {
+		await act(other);
+	} finally {
+		back();
+	}
+}
+
+linux('a link never stands for a file of the run', async () => {
+	/** Replaces a file by a link to the same bytes. */
+	const linked = (file) => {
+		fs.renameSync(file, `${file}-real`);
+		fs.symlinkSync(`${file}-real`, file);
+	};
+	const inWork = (step, ...names) => ({
+		changes: { [step]: (_phase, world) => void linked(path.join(world.work(), ...names)) }
+	});
+	const inClone = (step, file) => inWork(step, 'repository', file);
+	await refuses('working-tree-snapshot', inClone('snapshot', 'tools/__init__.py'));
+	await refuses('canonical-build', inClone('curl', 'package.json'));
+	await refuses('canonical-build', inClone('build', 'build/linux/_shared/build_stamp.txt'));
+	for (const name of ['certificate.pem', 'key.pem'])
+		await refuses('certificate', inWork('certificate', name));
+	for (const name of [...FIXTURES, GUARDIAN])
+		await refuses('archive', inClone('certificate', `${HARDWARE}/${name}`));
+	await refuses('certificate', {
+		changes: {
+			certificate(_phase, world) {
+				const file = path.join(world.work(), 'certificate.pem');
+				fs.rmSync(file);
+				fs.mkdirSync(file);
+			}
+		}
+	});
+	// Another interpreter of the path is taken when the first is a link.
+	const { status } = await qualify(
+		{
+			prepare(world) {
+				const first = path.join(world.temporary, 'first');
+				linked(program(first, 'luajit'));
+				world.environment.PATH = `${first}:${world.tools}`;
+			}
+		},
+		({ started, tools }) => assert.ok(started.at(-1).args.includes(path.join(tools, 'luajit')))
+	);
+	assert.equal(status, 0);
+	for (const [file, step, phase] of [
+		['tools/__init__.py', undefined, 'prerequisites'],
+		['tools/lib/host/git-bash.cjs', 'snapshot', 'working-tree-snapshot'],
+		['package.json', 'curl', 'canonical-build']
+	])
+		await moving(file, async (other) => {
+			const link = (world) => {
+				const place = path.join(world.temporary, 'link');
+				fs.symlinkSync(path.join(ROOT, file), place);
+				other.file = place;
+			};
+			await refuses(
+				phase,
+				step ? { changes: { [step]: (_phase, world) => void link(world) } } : { prepare: link }
+			);
+		});
+});
+
+linux('a source that moves in the repository stops the run before its next program', async () => {
+	const altered = (file, world) => {
+		const place = path.join(world.temporary, 'altered');
+		fs.writeFileSync(place, `${fs.readFileSync(path.join(ROOT, file), 'utf8')}\n`);
+		return place;
+	};
+	for (const [file, step, phase] of [
+		['tools/lib/host/git-bash.cjs', 'snapshot', 'working-tree-snapshot'],
+		['tools/lib/host/git-bash.cjs', 'certificate', 'archive'],
+		['tools/lib/host/git-bash.cjs', 'archive', 'archive'],
+		['package.json', 'certificate', 'archive'],
+		['package.json', 'archive', 'archive']
+	])
+		await moving(file, (other) =>
+			refuses(phase, {
+				changes: { [step]: (_phase, world) => void (other.file = altered(file, world)) },
+				act: ({ started }) => assert.equal(stepOf(started.at(-1)), step)
+			})
+		);
+	// It moves while it is copied: read once as it was, then otherwise.
+	const { readFileSync } = fs;
+	const wanted = path.join(ROOT, 'tools/__init__.py');
+	let reads = 0;
+	fs.readFileSync = (place, ...rest) =>
+		place === wanted && ++reads > 1 ? Buffer.from('other') : readFileSync(place, ...rest);
+	try {
+		await refuses('prerequisites', { act: ({ started }) => assert.equal(started.length, 0) });
+	} finally {
+		fs.readFileSync = readFileSync;
+	}
+});
+
+linux('the run is the one of its own repository, by default', async () => {
+	const { status } = await qualify({ options: { root: undefined } }, ({ started }) =>
+		assert.equal(started[0].args[1], ROOT)
+	);
+	assert.equal(status, 0);
+	const other = {};
+	await refuses('working-tree-snapshot', {
+		prepare(world) {
+			other.root = path.join(world.temporary, 'other');
+			copyInputs(world.runner.OWNER_INPUTS, other.root);
+		},
+		options: {
+			get root() {
+				return other.root;
+			}
+		}
+	});
+});
+
+linux('the shell of the build is a program found by an absolute path', async () => {
+	const host = require('../../../lib/host/git-bash.cjs');
+	const real = host.bashExecutable;
+	const shells = {
+		none: () => undefined,
+		bare: () => 'bash',
+		link(folder) {
+			fs.symlinkSync(BASH, path.join(folder, 'link'));
+			return path.join(folder, 'link');
+		},
+		text(folder) {
+			fs.writeFileSync(path.join(folder, 'text'), '#!/bin/sh', { mode: 0o755 });
+			return path.join(folder, 'text');
+		},
+		still(folder) {
+			const file = program(folder, 'still');
+			fs.chmodSync(file, 0o644);
+			return file;
+		}
+	};
+	try {
+		for (const [name, shell] of Object.entries(shells))
+			await refuses(
+				'working-tree-snapshot',
+				{ prepare: ({ temporary }) => (host.bashExecutable = () => shell(temporary)) },
+				name === 'still' ? /^EACCES/ : undefined
+			);
+	} finally {
+		host.bashExecutable = real;
+	}
+});
+
+linux('the pinned curl keeps its name, and says both versions on its first line', async () => {
+	await refuses('actual-curl', {
+		prepare(world) {
+			const file = `${world.curl}-other`;
+			fs.renameSync(world.curl, file);
+			world.environment.ERGOPTI_MANAGED_NATIVE_MODERN_CURL = file;
+		}
+	});
+	const split = { stdout: 'curl 8.14.1 (x)\nmore libcurl/8.14.1\n' };
+	await refuses('actual-curl', { changes: { curl: () => split } });
+	await qualify({ environment: { PATH: '' } }, ({ started, work }) =>
+		assert.equal(started[4].env.PATH, `${path.join(work(), 'bin')}:/usr/bin:/bin`)
+	);
+});
+
+linux('a package file has a size that is read whole', async () => {
+	const size = 1048576;
+	for (const [bytes, passes] of [
+		[size, true],
+		[size + 1, false]
+	])
+		await moving('package.json', async (other) => {
+			const given = {
+				prepare(world) {
+					other.file = path.join(world.temporary, 'package.json');
+					fs.writeFileSync(other.file, JSON.stringify({ version: '1.2.3' }).padEnd(bytes));
+				},
+				changes: {
+					clone: ({ args }) =>
+						void fs.copyFileSync(other.file, path.join(args.at(-1), 'package.json'))
+				}
+			};
+			if (passes) assert.equal((await qualify(given)).status, 0);
+			else await refuses('canonical-build', given);
+		});
+});
+
+linux('proofs already there are not the ones of the run', async () => {
+	for (const [step, name, phase] of [
+		['build', 'BUILD-ADMISSION.json', 'canonical-build'],
+		['archive', 'QUALIFICATION.json', 'archive']
+	])
+		await refuses(
+			phase,
+			{
+				changes: {
+					[step]: (_phase, world) => void fs.writeFileSync(path.join(world.work(), name), '')
+				}
+			},
+			/^EEXIST/
+		);
+});
+
+linux('the time of the run ends at its very last instant', async () => {
+	const { bigint } = process.hrtime;
+	process.hrtime.bigint = () => 0n;
+	try {
+		await refuses('prerequisites', {
+			changes: { head: () => void (process.hrtime.bigint = () => 1800000000000n) }
+		});
+	} finally {
+		process.hrtime.bigint = bigint;
+	}
+});
+
+test('only the fifteen checks of the three cases, all closed, give credit', () => {
+	const { pipelineReceipt } = require(RUNNER);
+	const told = (stdout, more) =>
+		pipelineReceipt({ status: 0, signal: null, error: null, stdout, stderr: '', ...more });
+	const good = transcript();
+	assert.equal(told(good), true);
+	const lines = good.split('\n');
+	const first = lines.findIndex((line) => line.startsWith('Native subreaper: '));
+	const without = (...indexes) => lines.filter((_, index) => !indexes.includes(index)).join('\n');
+	const swapped = [lines[1], lines[0], ...lines.slice(2)].join('\n');
+	const closure = lines[first + 1];
+	for (const stdout of [
+		swapped,
+		without(0),
+		`${lines[0]}\n${good}`,
+		without(first),
+		without(first + 1),
+		without(first, first + 1),
+		good.replace('physically reaped', 'reaped'),
+		good.replace('"pending":0', '"pending":1'),
+		good.replace('"rescue":0', '"rescue":1'),
+		good.replace('"rescue":0', '"rescue":0,"more":0'),
+		good.replace('"adopted":2', '"adopted":3'),
+		good.replace(closure, closure.replace('2', '"2"')),
+		good.replace('{"adopted"', '{adopted'),
+		good.trimEnd()
+	])
+		assert.equal(told(stdout), false, stdout.slice(0, 300));
+	assert.equal(told(good, { stderr: 'x' }), false);
+});
+
+test('a payload has bounds: its bytes, its files', () => {
+	const { payloadInventory } = require(RUNNER);
+	const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'ergopti-bounds-'));
+	const { readdirSync, lstatSync, readFileSync } = fs;
+	const refusal = { message: 'Native archive admission or physical closure refused.' };
+	const megabytes = 1024 * 1024;
+	/** Inventories a folder that would hold files of these sizes. */
+	const inventory = (sizes) => {
+		fs.readdirSync = () => sizes.map((_, index) => String(index).padStart(6, '0'));
+		fs.lstatSync = (place) => {
+			if (place === folder) return lstatSync(place);
+			const size = sizes[Number(path.basename(place))];
+			return {
+				isSymbolicLink: () => false,
+				isDirectory: () => false,
+				isFile: () => true,
+				mode: 0o644,
+				size
+			};
+		};
+		fs.readFileSync = () => Buffer.alloc(0);
+		try {
+			return payloadInventory(folder, () => {});
+		} finally {
+			Object.assign(fs, { readdirSync, lstatSync, readFileSync });
+		}
+	};
+	try {
+		const full = Array(8).fill(32 * megabytes);
+		assert.match(inventory(full), /^[0-9a-f]{64}$/);
+		assert.throws(() => inventory([...full, 1]), refusal);
+		assert.match(inventory(Array(20000).fill(0)), /^[0-9a-f]{64}$/);
+		assert.throws(() => inventory(Array(20001).fill(0)), refusal);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
 	}
 });
