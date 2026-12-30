@@ -1800,6 +1800,558 @@
 			"original": "hsBootstrapReady = false",
 			"replacement": "",
 			"reason": "The engine was not ready here: when it was, this same exit returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard let text = value as? String, !text.isEmpty, text.first != \"0\",",
+			"original": "!text.isEmpty",
+			"replacement": "true",
+			"reason": "An empty text is no number: the last condition of this guard refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "text.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }), UInt64(text) != nil else { return false }",
+			"original": "57",
+			"replacement": "58",
+			"reason": "The one more character is the colon, which is in no number: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard !line.isEmpty, let object = try? JSONSerialization.jsonObject(with: Data(line)),",
+			"original": "!line.isEmpty",
+			"replacement": "true",
+			"reason": "An empty line is no JSON: the next condition refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var descriptors: [Int32] = [-1, -1]",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The system writes both numbers before anything reads them, and nothing does when it fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "peer.current(), image.current(), let console = system.console(peer) else {",
+			"original": "peer.current()",
+			"replacement": "true",
+			"reason": "The look at the program, right after on the same line, begins with this same look at its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard peer.current(), image.current() else { return settleImage() ? 77 : 70 }",
+			"original": "peer.current()",
+			"replacement": "true",
+			"reason": "The look at the program, right after on the same line, begins with this same look at its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard lease.current() else { return ESTALE }",
+			"original": "lease.current()",
+			"replacement": "true",
+			"reason": "The next call begins with this same look, and its refusal starts no program either: the bridge answers the same."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var readsClosed = false, refusalParked = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every way out marks it itself or parks the pipes: the closing at the end then skips them, and the parked list of numbers is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var readsClosed = false, refusalParked = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every way out after this line has closed the three pipes and marked them, or has parked them: the closing at the end finds nothing to do."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !refusalParked {",
+			"original": "!refusalParked",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed the three pipes and marked them, or has parked them: the closing at the end finds nothing to do."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "true",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": ">=",
+			"replacement": "<",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor) }",
+			"original": "closePipe(inputDescriptor)",
+			"replacement": "",
+			"reason": "Every way out after this line has closed this pipe and written a negative number, or has parked it: a pipe is never open here, and what a close of a negative number answers is no longer read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "!readsClosed",
+			"replacement": "false",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "closePipe(output[0])",
+			"replacement": "",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "closePipe(errors[0])",
+			"replacement": "",
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if !readsClosed { closePipe(output[0]); closePipe(errors[0]) }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every way out after this line has closed the two pipes and marked them, or has parked them: this part never runs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "inputDescriptor >= 0",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number is that of the pipe's second end, still open and at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Any negative number says that the pipe is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "return settleImage() ? (prepared == 0 ? 70 : 77) : 70",
+			"original": "prepared == 0",
+			"replacement": "false",
+			"reason": "The program is made without an owner only with an error, so the number is never zero here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "return settleImage() ? (prepared == 0 ? 70 : 77) : 70",
+			"original": "70",
+			"replacement": "71",
+			"occurrence": 1,
+			"reason": "The program is made without an owner only with an error, so the number is never zero here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "readsClosed",
+			"replacement": "true",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "readsClosed",
+			"replacement": "false",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": ">=",
+			"replacement": "<",
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "let descriptors = ([inputDescriptor] + (readsClosed ? [] : [output[0], errors[0]])).filter { $0 >= 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The parked list of numbers is only kept with the rest, never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cooperativeStop = false, cooperativeSent = false, terminalForwarded = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, and the same turn of the loop has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cancelled = prepared != 0 || !peer.current() || !image.current()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The next line asks the same of the program before it lets it run: what this one misses, it refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var cancelled = prepared != 0 || !peer.current() || !image.current()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The next line asks the same of the program before it lets it run: what this one misses, it refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var activated = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only while nothing is canceled, and the start of the program has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "activated = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The start of a program either says that it runs, not canceled and without error, or says an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "activated = receipt.active && !receipt.cancelled && receipt.error_code == 0",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The start of a program either says that it runs, not canceled and without error, or says an error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var block = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The read writes the bytes before they are taken, and only those are."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Zero returned just above."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and no signal can interrupt the call: this role ignores or restarts after all those it catches."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "EAGAIN and EWOULDBLOCK are one number, and no signal can interrupt the call: this role ignores or restarts after all those it catches."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "EAGAIN and EWOULDBLOCK are one number on macOS and on Linux."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if count < 0 { return errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": "count > 0",
+			"replacement": "true",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A write of at least one byte to a pipe, a terminal, a socket or a plain file answers at least one, or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 && !transmit(inputDescriptor, from: &outbound) { cancelled = true }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 && !transmit(inputDescriptor, from: &outbound) { cancelled = true }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number is negative or that of the pipe's second end, at least one: the lowest free number went to its first end."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if inputDescriptor >= 0 { closePipe(inputDescriptor); inputDescriptor = -1 }",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Any negative number says that the pipe is closed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if terminal.retired && inbound.isEmpty { terminalForwarded = true }",
+			"original": "terminal.retired && inbound.isEmpty",
+			"replacement": "true",
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, which is when this line has said yes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "if terminal.retired && inbound.isEmpty { terminalForwarded = true }",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "It is read only once nothing is left to pass on and after the end was seen, which is when this line has said yes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "inbound.removeAll(keepingCapacity: true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "It only says whether the emptied list keeps its memory."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "receipt.status_valid",
+			"replacement": "true",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "receipt.error_code == 0",
+			"replacement": "true",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "guard receipt.status_valid, receipt.error_code == 0 else { return parkOriginalDebt() }",
+			"original": "parkOriginalDebt()",
+			"replacement": "0",
+			"reason": "A program is retired only with its status read, which is an exit or a signal: the record then says so, without error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var events = [pollfd(fd: outputEOF ? -1 : output[0], events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: errorEOF ? -1 : errors[0], events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cooperativeStop || cancelled || inputEOF ? -1 : STDIN_FILENO, events: Int16(POLLIN), revents: 0),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cancelled || inbound.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The wait ignores every negative number alike."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "var events = [pollfd(fd: outputEOF ? -1 : output[0], events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: errorEOF ? -1 : errors[0], events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cooperativeStop || cancelled || inputEOF ? -1 : STDIN_FILENO, events: Int16(POLLIN), revents: 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait writes this field before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/InstalledPhysicalSourceBridge.swift",
+			"source": "pollfd(fd: cancelled || inbound.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The wait writes this field before it returns, and nothing reads it."
 		}
 	]
 }
