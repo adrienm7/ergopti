@@ -131,6 +131,22 @@ end
 
 helpers.describe("xkb_capture native: dead keys", dead_keys)
 
+helpers.describe("xkb_capture native: a key without a symbol", function()
+	-- A user's Compose file may start a sequence on any keysym, but not on none.
+	helpers.it("gives Compose no keysym", function()
+		Native.with_keymap(function(capture, state)
+			local fed = {}
+			state.override.xkb_compose_state_feed = function(real, compose, sym)
+				fed[#fed + 1] = tonumber(sym)
+				return real.xkb_compose_state_feed(compose, sym)
+			end
+			tap(capture, CODE.beyond - 1)
+			tap(capture, CODE.a)
+			helpers.assert_eq(fed, { 0, 0x61 })
+		end)
+	end)
+end)
+
 
 
 

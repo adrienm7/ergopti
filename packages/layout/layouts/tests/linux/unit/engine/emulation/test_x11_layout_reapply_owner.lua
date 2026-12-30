@@ -219,6 +219,22 @@ local function worker_lines()
 	end)
 end
 
+local function lost_timer()
+	helpers.it("cancels a settle timer once, even when the next one could not start", function()
+		local cancels = 0
+		local starts = 0
+		local stage = watching({ after = function()
+			starts = starts + 1
+			if starts == 2 then error("no timer left", 0) end
+			return function() cancels = cancels + 1 end
+		end })
+		stage.feed("keymap\n")
+		helpers.assert_true(not pcall(stage.feed, "keymap\n"))
+		stage.owner.shutdown()
+		helpers.assert_eq({ starts, cancels }, { 2, 1 })
+	end)
+end
+
 local function reads()
 	helpers.it("restarts the settle timer on each event and reads the keymap once", function()
 		local stage = watching()
@@ -438,6 +454,7 @@ end
 helpers.describe("X11 layout re-apply: keymaps", keymaps)
 helpers.describe("X11 layout re-apply: collaborators", collaborators)
 helpers.describe("X11 layout re-apply: worker lines", worker_lines)
+helpers.describe("X11 layout re-apply: a lost timer", lost_timer)
 helpers.describe("X11 layout re-apply: reads", reads)
 helpers.describe("X11 layout re-apply: re-applies", reapplies)
 helpers.describe("X11 layout re-apply: production", production)
