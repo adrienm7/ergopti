@@ -71,11 +71,9 @@ if (require.main === module) {
 	const reports = fs
 		.readdirSync(folder)
 		.filter((name) => name.endsWith('.json'))
-		.map((name) => JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')));
+		.map((name) => JSON.parse(fs.readFileSync(path.join(folder, name))));
 	if (reports.length === 0) throw new Error(`no report in ${folder}`);
-	const list = JSON.parse(
-		fs.readFileSync(path.join(__dirname, 'ui-pages.equivalents.json'), 'utf8')
-	);
+	const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'ui-pages.equivalents.json')));
 	const { unlisted, stale } = judge(reports, list);
 	for (const entry of unlisted) console.error(`SURVIVED ${key(entry)}`);
 	for (const entry of stale) console.error(`STALE ${key(entry)}`);
