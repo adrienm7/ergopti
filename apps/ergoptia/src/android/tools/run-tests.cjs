@@ -11,9 +11,9 @@
  * (lint-app.cjs) reads the sources first.
  *
  * FEATURES & RATIONALE:
- * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
- *    branches, of the whole and of each class, and --raise raises it to what was
- *    measured. It also says why some lines cannot run.
+ * 1. Coverage only rises: tests/coverage.json holds how many lines and branches of each
+ *    file no test runs, tests/coverage-reasons.json why some never do, and --raise lowers
+ *    the counts to what was measured (tools/coverage/phones/gate.cjs).
  * 2. No network once the libraries are kept: Robolectric runs offline.
  * 3. The keyboard keeps the budgets of tests/budgets.json (bench.cjs), lowered by --raise.
  * 4. A download the network refused has its own exit code (libraries.cjs).
@@ -21,9 +21,12 @@
  *    fails the run, since a change to that file would test nothing.
  * 6. One worker per core takes the suites one after the other from a shared queue
  *    (Suites.java), the longest file first; a suite nobody finished fails the run.
- * 7. --classes prints what is left to test in each class, the least tested first.
+ * 7. --classes prints what is left to test in each class, the least tested first, and
+ *    --places each line of it.
+ * 8. The questions every word engine answers count as tests of ours: test-word-context.cjs
+ *    compares each answer, and this run only sees what they reach.
  *
- * USAGE:  npm run test:android [-- --raise | --classes]
+ * USAGE:  npm run test:android [-- --raise | --classes | --places]
  * ==============================================================================
  */
 
@@ -39,6 +42,11 @@ const libraries = require('./libraries.cjs');
 const { lint } = require('./lint-app.cjs');
 const { OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
+const jacoco = require(repoPaths.abs('tools', 'coverage', 'phones', 'jacoco.cjs'));
+const { judge } = require(repoPaths.abs('tools', 'coverage', 'phones', 'gate.cjs'));
+const { CATALOG, inParts, languageNames, wordLines } = require(
+	repoPaths.abs('tools.test', 'lib', 'word-lines.cjs')
+);
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
@@ -49,7 +57,12 @@ const PICTURES = Object.freeze(
 		.readdirSync(path.join(ANDROID, 'tests', 'pictures'))
 		.map((file) => path.join('tests', 'pictures', file))
 );
-const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
+const REPLAYS = [
+	['unit', 'ReplayLearnedCases'],
+	['unit', 'ReplayContextCases'],
+	// It says where the files of a language are.
+	['integration', 'Measure']
+].map(([kind, name]) => path.join(DICTIONARY, 'tests', 'android', kind, `${name}.java`));
 /** Tells a test where the build wrote the files of the languages. */
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
 /** Tells a test where the cases of typing are, which the iPhone replays too. */
@@ -64,13 +77,7 @@ const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
 const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
-const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
-/** Coverage moves by a branch or two with the time of day and the order of the suites. */
-const SLACK = 0.2;
 const PERCENT = 100;
-const KEYS = ['lines', 'branches'];
-/** The lines or branches of one class that may run or not from one run to the next. */
-const VARYING = 2;
 /** The packages of the app: the keyboard, and the engines of the dictionary and tap-hold modules. */
 const OURS = 'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*';
 /**
@@ -209,50 +216,20 @@ function printClasses(csv) {
 		console.log(`${name.padEnd(16)}${cell(lines)}${cell(branches)}`);
 }
 
-/**
- * What fell under its floor: the whole, then each class, so that none loses its tests while others gain some.
- * @param {string} csv JaCoCo's table.
- * @param {{lines: number, branches: number, classes: Object<string, {lines: number, branches: number}>}} floor
- * @returns {string[]} One line for each fall.
- */
-function fallen(csv, floor) {
-	const whole = measured(csv);
-	const falls = KEYS.filter((key) => whole[key] < floor[key] - SLACK).map(
-		(key) => `${key}: ${whole[key]} %, at least ${floor[key]} % before`
+/** Our sources by file name: what the build writes holds data, and nothing of it decides. */
+function sourceTexts() {
+	const folders = [
+		path.join(ANDROID, 'src', 'keyboard'),
+		path.join(DICTIONARY, 'src', 'android', 'engine'),
+		repoPaths.abs('tap_hold.package', 'src', 'android', 'engine')
+	];
+	const files = folders.flatMap((folder) =>
+		fs
+			.readdirSync(folder)
+			.filter((name) => name.endsWith('.java'))
+			.map((name) => [name, fs.readFileSync(path.join(folder, name), 'utf8')])
 	);
-	for (const { name, ...now } of byClass(csv))
-		for (const key of KEYS) {
-			const least = floor.classes[name]?.[key];
-			// A small class falls by several percent for one branch that hung on the time of day.
-			if (least !== undefined && now[key].covered + VARYING < (least * now[key].all) / PERCENT)
-				falls.push(`${name} ${key}: ${now[key].share} %, at least ${least} % before`);
-		}
-	return falls;
-}
-
-/** The floor with everything that rose; a class that is gone leaves it. */
-function raised(csv, floor) {
-	const higher = (now, before) =>
-		Object.fromEntries(KEYS.map((key) => [key, Math.max(before?.[key] ?? 0, now[key])]));
-	const classes = byClass(csv).map(({ name, lines, branches }) => [
-		name,
-		higher({ lines: lines.share, branches: branches.share }, floor.classes[name])
-	]);
-	classes.sort(([a], [b]) => a.localeCompare(b));
-	return { ...floor, ...higher(measured(csv), floor), classes: Object.fromEntries(classes) };
-}
-
-/** Holds the coverage to its floor, or raises the floor. */
-function judge(csv, raise) {
-	const floor = JSON.parse(fs.readFileSync(FLOOR, 'utf8'));
-	const { lines, branches } = measured(csv);
-	console.log(`Coverage: ${lines} % of the lines, ${branches} % of the branches.`);
-	const falls = fallen(csv, floor);
-	if (falls.length > 0)
-		throw new Error(
-			`Fewer tested than before: add tests for what this change adds\n${falls.join('\n')}`
-		);
-	if (raise) fs.writeFileSync(FLOOR, `${JSON.stringify(raised(csv, floor), null, '\t')}\n`);
+	return Object.fromEntries(files);
 }
 
 /**
@@ -273,13 +250,17 @@ function ending(name, status, signal) {
  * Runs a Java program beside the others and prints what it said once it ends.
  * @param {string} name What it is, for its errors.
  * @param {string[]} args Its arguments.
+ * @param {string} [input] What it reads; its answers are then left aside.
  * @returns {Promise<string>} The reason it failed, or an empty text.
  */
-function beside(name, args) {
+function beside(name, args, input) {
 	return new Promise((resolve, reject) => {
 		const child = spawn('java', args, { cwd: ANDROID, env: { ...POOLS, ...process.env } });
 		const said = [];
-		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
+		const heard = input === undefined ? [child.stdout, child.stderr] : [child.stderr];
+		for (const stream of heard) stream.on('data', (part) => said.push(part));
+		if (input !== undefined) child.stdout.resume();
+		child.stdin.end(input);
 		child.on('error', reject);
 		child.on('close', (status, signal) => {
 			process.stdout.write(Buffer.concat(said));
@@ -335,7 +316,38 @@ function readQueue(queue, names) {
  */
 function dropRecords(folder) {
 	for (const name of fs.readdirSync(folder))
-		if (/^coverage-(?:engine|suites-\d+)\.exec$/.test(name)) fs.rmSync(path.join(folder, name));
+		if (/^coverage-(?:engine|(?:suites|words)-\d+)\.exec$/.test(name))
+			fs.rmSync(path.join(folder, name));
+}
+
+/** What records the coverage of a program, in a file of its own. */
+function watching(agent, name) {
+	const record = path.join(OUT, `coverage-${name}.exec`);
+	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
+	return {
+		record,
+		agent: `-javaagent:${agent}=destfile=${record},includes=${OURS},inclnolocationclasses=true`
+	};
+}
+
+/** Asks the word engine what every system answers, in as many parts as there are cores, and returns the records. */
+async function askWords(agent, classes) {
+	const parts = inParts(wordLines(), os.availableParallelism());
+	const watched = parts.map((_, part) => watching(agent, `words-${part + 1}`));
+	const failures = await Promise.all(
+		parts.map((input, part) =>
+			beside(
+				`Words ${part + 1}`,
+				[
+					...[watched[part].agent, ...LEAN, '-Dfile.encoding=UTF-8', '-cp', classes],
+					...['ergopti.dictionary.ReplayContextCases', CATALOG, ...languageNames()]
+				],
+				input
+			)
+		)
+	);
+	if (failures.some(Boolean)) throw new Error(failures.filter(Boolean).join('\n'));
+	return watched.map(({ record }) => record);
 }
 
 /** Runs every suite, as many at a time as there are cores, and returns their records. */
@@ -345,10 +357,10 @@ async function runSuites(agent, engine, screens) {
 	fs.mkdirSync(queue);
 	dropRecords(OUT);
 	const records = [];
-	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
 	const watch = (name) => {
-		records.push(path.join(OUT, `coverage-${name}.exec`));
-		return `-javaagent:${agent}=destfile=${records.at(-1)},includes=${OURS},inclnolocationclasses=true`;
+		const watched = watching(agent, name);
+		records.push(watched.record);
+		return watched.agent;
 	};
 	const names = suiteNames();
 	const sdk = sdkFolder();
@@ -385,8 +397,8 @@ async function runSuites(agent, engine, screens) {
 
 async function main() {
 	const [option, ...rest] = process.argv.slice(2);
-	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
-		throw new Error('usage: run-tests.cjs [--raise | --classes]');
+	if (rest.length > 0 || !['--raise', '--classes', '--places', undefined].includes(option))
+		throw new Error('usage: run-tests.cjs [--raise | --classes | --places]');
 	wordFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
@@ -403,26 +415,46 @@ async function main() {
 		...suites.map((file) => path.join('tests', 'unit', file)),
 		// Never run here: compiled, so that the pictures of the site follow the source they draw.
 		...PICTURES,
-		REPLAY
+		...REPLAYS
 	]);
-	const records = await runSuites(
-		agent,
-		classpath(api, CLASSES, TESTS),
-		classpath(TESTS, CLASSES, needed, api)
-	);
+	const records = [
+		...(await runSuites(
+			agent,
+			classpath(api, CLASSES, TESTS),
+			classpath(TESTS, CLASSES, needed, api)
+		)),
+		...(await askWords(agent, classpath(CLASSES, TESTS)))
+	];
 	const table = path.join(OUT, 'coverage.csv');
+	const lines = path.join(OUT, 'coverage.xml');
 	const report = spawnSync(
 		'java',
 		[
-			...['-jar', reporter, 'report', ...records, '--classfiles', CLASSES, '--csv', table],
+			...[
+				'-jar',
+				reporter,
+				'report',
+				...records,
+				'--classfiles',
+				CLASSES,
+				'--csv',
+				table,
+				'--xml',
+				lines
+			],
 			...['--sourcefiles', path.join(ANDROID, 'src'), '--html', REPORT]
 		],
 		{ encoding: 'utf8' }
 	);
 	if (report.status !== 0) throw new Error(`JaCoCo failed: ${report.stderr}`);
 	const csv = fs.readFileSync(table, 'utf8');
+	const { lines: ran, branches } = measured(csv);
+	console.log(`Coverage: ${ran} % of the lines, ${branches} % of the branches.`);
 	if (option === '--classes') printClasses(csv);
-	judge(csv, option === '--raise');
+	judge(jacoco.read(fs.readFileSync(lines, 'utf8'), sourceTexts()), path.join(ANDROID, 'tests'), {
+		raise: option === '--raise',
+		places: option === '--places'
+	});
 	const bench = option === '--raise' ? '--tighten' : '--check';
 	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', bench]);
 }
@@ -440,9 +472,7 @@ module.exports = Object.freeze({
 	describeApp,
 	dropRecords,
 	ending,
-	fallen,
 	measured,
-	raised,
 	readQueue,
 	sdkFolder
 });

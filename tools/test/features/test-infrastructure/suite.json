@@ -2345,6 +2345,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
+		},
+		{
+			"id": "js-phone-coverage",
+			"ordinal": 1473,
+			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-coverage.cjs"],
+			"repro": "npm run test:phone-coverage"
 		}
 	]
 }

@@ -1,0 +1,662 @@
+{
+	"_comment": "The places of the Android keyboard that no test runs, each with its reason (tools/coverage/phones/ledger.cjs). A reason names its place by its text, the lines of a block joined; one that names nothing any more is refused.",
+	"reasons": {
+		"shipped": {
+			"kind": "unreachable",
+			"why": "It reads a file of the application itself, or a text the application wrote: they are whole on every phone, and the error is there to stop at once in development."
+		},
+		"platform": {
+			"kind": "unreachable",
+			"why": "Java makes every caller foresee that UTF-8, SHA-256 or the XML parser is missing; every Android has them."
+		},
+		"interrupted": {
+			"kind": "unreachable",
+			"why": "Nothing interrupts the threads that wait here, and what they wait for handles its own errors; Java makes every wait foresee both."
+		},
+		"refused-write": {
+			"kind": "unreachable",
+			"why": "The folder of the application refuses a deletion, a rename or a new folder: no test here can lock one file of it, and what is done is a line in the log or the message of any other failure."
+		},
+		"asked-by-android": {
+			"kind": "unreachable",
+			"why": "The interface asks for a method that has nothing to do here."
+		},
+		"closed-list": {
+			"kind": "unreachable",
+			"why": "Every name asked for is in this closed list: the search never comes to its end, and the last case stops a later version that would forget one."
+		},
+		"own-folder": {
+			"kind": "unreachable",
+			"why": "Android answers nothing for a folder that is no folder: this one is the application's own, which is always there."
+		},
+		"shipped-data": {
+			"kind": "unreachable",
+			"why": "The lists the application is built with hold no such line, word or name; the condition stands for another list."
+		},
+		"android-answer": {
+			"kind": "device",
+			"why": "Android itself answers here, and the machine that runs the tests gives one answer only: a window, a key map, a font, a network or a spell checker of a real phone gives the other."
+		},
+		"race": {
+			"kind": "timing",
+			"why": "Another thread must change the same thing within a few instructions; the condition is there for that."
+		},
+		"only-static": {
+			"kind": "unreachable",
+			"why": "The class holds functions only: nobody makes one."
+		},
+		"application-field": {
+			"kind": "device",
+			"why": "The tests put their own field in the place of the one Android gives, and a test has no window for Android to show."
+		},
+		"moving-picture": {
+			"kind": "device",
+			"why": "The machine that runs the tests draws no moving GIF, gives no size to a film and writes neither HEIC nor AVIF."
+		},
+		"sound": {
+			"kind": "device",
+			"why": "The machine that runs the tests plays no sound: Android tells the end of one only where it was heard."
+		},
+		"pipe": {
+			"kind": "device",
+			"why": "The pipe breaks when the application that receives the picture goes away while it reads."
+		}
+	},
+	"files": {
+		"Board.java": [
+			{
+				"at": "for (Key k : keys)",
+				"missed": 1,
+				"why": "closed-list"
+			}
+		],
+		"Bottom.java": [
+			{
+				"at": "final class Bottom {",
+				"why": "only-static"
+			},
+			{
+				"at": "} catch (java.io.UnsupportedEncodingException e) { throw new IllegalStateException(\"UTF-8\", e);",
+				"why": "platform"
+			},
+			{
+				"at": "for (int i = 0; i < KINDS.length; i++) if (KINDS[i] == kind) return NAMES[i];",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "throw new IllegalArgumentException(\"kind \" + kind);",
+				"why": "closed-list"
+			}
+		],
+		"Changes.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings \" + key, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "for (Mode m : Mode.values()) if (key.endsWith(m.key)) return Hotstrings.lower(m.title);",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "throw new IllegalArgumentException(\"mode of \" + key);",
+				"why": "closed-list"
+			}
+		],
+		"Chooser.java": [
+			{
+				"at": "if (filtered == BOTH && !(scores.writes(t.id, \"fr\") && scores.writes(t.id, \"en\"))) continue;",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"Clavier.java": [
+			{
+				"at": "return Math.max(bar, Math.max(id == 0 ? 0 : getResources().getDimensionPixelSize(id), Math.round(SIGNS * dp)));",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "if (c != null) c.setSystemBarsAppearance(dark ? light : 0, light);",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "if (c == null) return;",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "public void onViewDetachedFromWindow(View v) {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "return super.getCurrentInputConnection();",
+				"why": "application-field"
+			},
+			{
+				"at": "public void edit(String code) {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "return super.onEvaluateInputViewShown() || (attached && barOnly());",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "return super.onShowInputRequested(flags, configured) || (attached && barOnly());",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "return (writes() && physical.key(edge, e)) || super.onKeyDown(code, e);",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "return (writes() && physical.key(Event.Type.UP, e)) || super.onKeyUp(code, e);",
+				"missed": 1,
+				"why": "android-answer"
+			}
+		],
+		"ClipCell.java": [
+			{
+				"at": "if (clip == k) picture.setImageBitmap(b);",
+				"missed": 1,
+				"why": "race"
+			}
+		],
+		"ClipLinks.java": [
+			{
+				"at": "} catch (UnsupportedEncodingException e) { throw new IllegalStateException(\"UTF-8\", e);",
+				"why": "platform"
+			}
+		],
+		"ClipPictures.java": [
+			{
+				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", \"part of a picture not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
+		"ClipSafe.java": [
+			{
+				"at": "return \"\"; return false; return false; return false;",
+				"why": "asked-by-android"
+			}
+		],
+		"Clips.java": [
+			{
+				"at": "if (sensitive || of == text) words = known;",
+				"missed": 1,
+				"why": "race"
+			},
+			{
+				"at": "} catch (InterruptedException e) { Thread.currentThread().interrupt(); } catch (ExecutionException e) { throw new IllegalStateException(\"clipboard history\", e);",
+				"why": "interrupted"
+			},
+			{
+				"at": "if (!picture(k).delete()) Log.w(\"Clavier\", \"screenshot not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
+		"Dates.java": [
+			{
+				"at": "if (!tail.endsWith(t) || (best != null && best.length() >= t.length())) continue;",
+				"missed": 3,
+				"why": "shipped-data"
+			}
+		],
+		"Dialogues.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"own key\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "public void onStartTrackingTouch(SeekBar z) {} public void onStopTrackingTouch(SeekBar z) {}",
+				"why": "asked-by-android"
+			}
+		],
+		"Downloads.java": [
+			{
+				"at": "} catch (NoSuchAlgorithmException e) { throw new IllegalStateException(\"SHA-256\", e);",
+				"why": "platform"
+			}
+		],
+		"Drawn.java": [
+			{
+				"at": "if (to < 0) to = text.length();",
+				"missed": 1,
+				"why": "shipped-data"
+			},
+			{
+				"at": "char first = to > from ? text.charAt(from) : '#';",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"Emoji.java": [
+			{
+				"at": "if (lines.length != all.size()) throw new IllegalArgumentException(",
+				"missed": 1,
+				"why": "shipped"
+			},
+			{
+				"at": "lines.length + \" lines of words for \" + all.size() + \" emojis\"",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(file, e);",
+				"why": "shipped"
+			}
+		],
+		"EmojiStyle.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"emoji styles\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "if (all == null) return;",
+				"missed": 1,
+				"why": "own-folder"
+			},
+			{
+				"at": "if (all != null) for (File f : all) {",
+				"missed": 1,
+				"why": "own-folder"
+			},
+			{
+				"at": "if (!colored(part) || opened(part) == null) throw new IOException(",
+				"missed": 1,
+				"why": "android-answer"
+			}
+		],
+		"EmojiStyles.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(file, e);",
+				"why": "shipped"
+			}
+		],
+		"Emojis.java": [
+			{
+				"at": "public void onScrollStateChanged(AbsListView l, int state) {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "if (catalog.groups.size() != GROUPS.length) throw new IllegalStateException(catalog.groups.size() + \" groups\");",
+				"missed": 1,
+				"why": "shipped"
+			},
+			{
+				"at": "if (!g.name.equals(GROUPS[i][0])) throw new IllegalStateException(\"group \" + g.name);",
+				"missed": 1,
+				"why": "shipped"
+			}
+		],
+		"Fond.java": [
+			{
+				"at": "} catch (IllegalStateException e) { Log.w(\"Clavier\", \"background video\", e);",
+				"why": "moving-picture"
+			},
+			{
+				"at": "if (player == null || video == null || player.getVideoWidth() == 0 || getWidth() == 0) return;",
+				"missed": 1,
+				"why": "moving-picture"
+			}
+		],
+		"Gifs.java": [
+			{
+				"at": "if (d instanceof Animatable && android.animation.ValueAnimator.areAnimatorsEnabled()) (",
+				"missed": 3,
+				"why": "moving-picture"
+			},
+			{
+				"at": ").start();",
+				"why": "moving-picture"
+			}
+		],
+		"Glide.java": [
+			{
+				"at": "if (deep == LONGEST) return;",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"Held.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(name, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(KEYS, e);",
+				"why": "shipped"
+			}
+		],
+		"HomeKeys.java": [
+			{
+				"at": "for (String s : TapHoldData.HOME_ORDERS)",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "if (s.startsWith(name + \" \")) return s.substring(name.length() + 1).split(\" \");",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "throw new IllegalArgumentException(\"home row order \" + name);",
+				"why": "closed-list"
+			}
+		],
+		"Icons.java": [
+			{
+				"at": "switch (op) {",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "throw new IllegalArgumentException(\"icon: \" + op);",
+				"why": "closed-list"
+			}
+		],
+		"KeyboardView.java": [
+			{
+				"at": "default void raise() {} default void value(String v) {} default void touched(String v, float x, float y) {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "default void hide() {}",
+				"why": "asked-by-android"
+			},
+			{
+				"at": "switch (k) {",
+				"missed": 1,
+				"why": "closed-list"
+			},
+			{
+				"at": "throw new IllegalArgumentException(\"key \" + k);",
+				"why": "closed-list"
+			},
+			{
+				"at": "switch (f.key.kind) {",
+				"missed": 1,
+				"why": "closed-list"
+			}
+		],
+		"Keylayout.java": [
+			{
+				"at": "} catch (ParserConfigurationException e) { throw new IllegalStateException(e);",
+				"why": "platform"
+			}
+		],
+		"Languages.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"downloads\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "if (all != null) for (File f : all) if (f.getName().startsWith(name(code)) && f.getName().endsWith(end)) r.add(f);",
+				"missed": 1,
+				"why": "own-folder"
+			}
+		],
+		"Learned.java": [
+			{
+				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"learned words\", e); } catch (ExecutionException e) { throw new IllegalStateException(\"learned words\", e);",
+				"why": "interrupted"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"learned words\", e);",
+				"why": "shipped"
+			}
+		],
+		"Lecture.java": [
+			{
+				"at": "if (now != null && now.isNetworkConnectionRequired() && all != null) {",
+				"missed": 2,
+				"why": "android-answer"
+			}
+		],
+		"Memes.java": [
+			{
+				"at": "if (end.equals(\"heic\") || end.equals(\"avif\")) {",
+				"missed": 2,
+				"why": "moving-picture"
+			},
+			{
+				"at": "Bitmap large = ClipPictures.small(part, SENT); OutputStream out = new FileOutputStream(part); large.compress(Bitmap.CompressFormat.JPEG, QUALITY, out); out.close(); end = \"jpg\";",
+				"why": "moving-picture"
+			},
+			{
+				"at": "if (!part.renameTo(file(c, m))) throw new IOException(\"image non enregistrée\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", \"part of a picture not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "else if (!file(c, m).delete() | !small(c, m).delete()) Log.w(\"Clavier\", \"picture not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
+		"Modifiers.java": [
+			{
+				"at": "if (all != null) for (KeyEvent e : all) {",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "if (e.getAction() != KeyEvent.ACTION_DOWN || KeyEvent.isModifierKey(e.getKeyCode())) continue;",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "if (found != null || e.getKeyCode() == KeyEvent.KEYCODE_UNKNOWN) return null;",
+				"missed": 1,
+				"why": "android-answer"
+			}
+		],
+		"Navigation.java": [
+			{
+				"at": "if (f[0].equals(Roles.NAV)) LAYER.put(f[1], f[2]);",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"Offline.java": [
+			{
+				"at": "if (Build.VERSION.SDK_INT >= 33) check(a, language, state, value[0]);",
+				"missed": 1,
+				"why": "android-answer"
+			}
+		],
+		"Packs.java": [
+			{
+				"at": "} catch (JSONException e) { throw new IOException(\"layout \" + id, e);",
+				"why": "shipped"
+			}
+		],
+		"Page.java": [
+			{
+				"at": "if (!live || l == null) return;",
+				"missed": 1,
+				"why": "android-answer"
+			}
+		],
+		"Pen.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(FILE, e);",
+				"why": "shipped"
+			}
+		],
+		"Predictor.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"words\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "if (part.exists() && !part.delete()) Log.w(\"Clavier\", part + \" not deleted\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "} catch (InterruptedException e) { Thread.currentThread().interrupt();",
+				"why": "interrupted"
+			},
+			{
+				"at": "if (!line.isEmpty() && line.charAt(0) != '#') words.add(line);",
+				"missed": 1,
+				"why": "shipped-data"
+			}
+		],
+		"Reglages.java": [
+			{
+				"at": "if (all != null) chosen = Speller.chosen(all.getCurrentSpellCheckerInfo(), getPackageName());",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "} catch (PackageManager.NameNotFoundException x) { throw new IllegalStateException(\"own package\", x);",
+				"why": "shipped"
+			}
+		],
+		"Scores.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"scores\", e);",
+				"why": "shipped"
+			}
+		],
+		"Sealed.java": [
+			{
+				"at": "} catch (IOException e) { throw new FileNotFoundException(\"no pipe\");",
+				"why": "pipe"
+			},
+			{
+				"at": "} catch (IOException e) { Log.w(\"Clavier\", \"nobody reads the picture any more\");",
+				"why": "pipe"
+			}
+		],
+		"SharedPages.java": [
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"settings\", e); } catch (JSONException e) { throw new IllegalStateException(\"settings\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"settings\", e);",
+				"why": "shipped"
+			}
+		],
+		"Sounds.java": [
+			{
+				"at": "if (now != pool) return;",
+				"missed": 1,
+				"why": "race"
+			},
+			{
+				"at": "if (a.getState() != AudioTrack.STATE_INITIALIZED) {",
+				"missed": 1,
+				"why": "sound"
+			},
+			{
+				"at": "a.setNotificationMarkerPosition(s.length - 1); a.setPlaybackPositionUpdateListener( new AudioTrack.OnPlaybackPositionUpdateListener() { a.release(); } public void onPeriodicNotification(AudioTrack a) {} a.play(); }",
+				"why": "sound"
+			},
+			{
+				"at": "if (!part.renameTo(f)) throw new IOException(\"cannot name \" + f);",
+				"missed": 1,
+				"why": "refused-write"
+			}
+		],
+		"Stage.java": [
+			{
+				"at": "if (window != null) window",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "if (window != null && floats && android.os.Build.VERSION.SDK_INT < 30) window",
+				"missed": 1,
+				"why": "android-answer"
+			},
+			{
+				"at": "void run() {}",
+				"why": "asked-by-android"
+			}
+		],
+		"Store.java": [
+			{
+				"at": "final class Store {",
+				"why": "only-static"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"board \" + id, e); } catch (JSONException e) { throw new IllegalStateException(\"board \" + id, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"letters\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "if (!d.isDirectory() && !d.mkdirs()) throw new IllegalStateException(\"layouts folder\");",
+				"missed": 1,
+				"why": "refused-write"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"layout \" + id, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (JSONException e) { throw new IllegalStateException(\"own keys of \" + id, e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"index\", e); } catch (JSONException e) { throw new IllegalStateException(\"index\", e);",
+				"why": "shipped"
+			},
+			{
+				"at": "} catch (InterruptedException e) { throw new IllegalStateException(\"reading\", e); } catch (ExecutionException e) { throw new IllegalStateException(\"reading\", e);",
+				"why": "interrupted"
+			},
+			{
+				"at": "} catch (IOException e) { throw new IllegalStateException(\"hotstrings\", e);",
+				"why": "shipped"
+			}
+		],
+		"SystemLayouts.java": [
+			{
+				"at": "public void onReceive(Context c, Intent i) {}",
+				"why": "asked-by-android"
+			}
+		],
+		"ThemeTile.java": [
+			{
+				"at": "public void setAlpha(int alpha) {} public void setColorFilter(ColorFilter f) {}",
+				"why": "asked-by-android"
+			}
+		],
+		"Ui.java": [
+			{
+				"at": "public void onStartTrackingTouch(SeekBar x) {} public void onStopTrackingTouch(SeekBar x) {}",
+				"why": "asked-by-android"
+			}
+		],
+		"Walk.java": [
+			{
+				"at": "public void onAccuracyChanged(Sensor s, int accuracy) {}",
+				"why": "asked-by-android"
+			}
+		],
+		"Worn.java": [
+			{
+				"at": "public void registerOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener l) {} public void unregisterOnSharedPreferenceChangeListener(OnSharedPreferenceChangeListener l) {}",
+				"why": "asked-by-android"
+			}
+		]
+	}
+}
