@@ -698,8 +698,12 @@ helpers.describe("Linux parameterized assignment transaction", function()
 				if #notices > 0 then helpers.assert_eq(notices[1], { key = "tap_3", slot = "tap_3" }) end
 				helpers.assert_eq(controls.publications - before, 1, "one conditional publication contains both fields")
 				local document = Codec.decode(Sandbox.read_bytes(path))
-				local assignment = document
-				for part in spec.section:gmatch("[^.]+") do assignment = assignment[part] end
+				local assignment, depth = document, 0
+				for part in spec.section:gmatch("[^.]+") do
+					assignment = assignment[part]
+					depth = depth + 1
+				end
+				helpers.assert_true(depth > 0, "the assignment is read in its own section")
 				helpers.assert_eq(assignment[spec.slot], "send_text")
 				helpers.assert_eq(document.gesture_parameters[spec.binding .. "__send_text"], candidate)
 				helpers.assert_eq(gestures.get_action_parameter(spec.binding, "send_text"), candidate)

@@ -838,17 +838,19 @@ helpers.describe("A Mac that cannot run MLX is told so and offered Ollama (mlx-b
 		local handle = assert(io.open(lock_path, "r"))
 		local lock = handle:read("*a")
 		handle:close()
-		local oldest = nil
+		local oldest, wheels = nil, 0
 		-- One block per package; wheel arrays hold no blank line.
 		for block in (lock .. "\n\n"):gmatch("%[%[package%]%]\n(.-)\n\n") do
 			local name = block:match('^name = "([^"]+)"')
 			if name == "mlx" or name == "mlx-metal" then
 				for major in block:gmatch("macosx_(%d+)_%d+_arm64") do
+					wheels = wheels + 1
 					major = tonumber(major)
 					if oldest == nil or major < oldest then oldest = major end
 				end
 			end
 		end
+		helpers.assert_true(wheels > 0, "uv.lock must name the wheels of mlx")
 		helpers.assert_eq(oldest, 14, "uv.lock must pin macOS-tagged mlx wheels")
 		helpers.with_stub_scope({ "ai.engine.api.backend_detector" }, function()
 			local Detector = helpers.load_with_stubs("ai.engine.api.backend_detector")

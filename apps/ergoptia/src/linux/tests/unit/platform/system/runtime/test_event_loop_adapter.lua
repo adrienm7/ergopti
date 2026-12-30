@@ -234,8 +234,8 @@ helpers.describe("event_loop adapter", function()
       helpers.assert_eq(el.isRunning(), false, "and must report itself stopped")
 
       -- Double stop is also safe.
-      ok = pcall(function() el.stop() end)
-      helpers.assert_true(ok, "double stop() does not crash")
+      el.stop()
+      helpers.assert_eq(el.isRunning(), false, "a second stop leaves the loop stopped")
     end)
 
     helpers.it("callback exceptions are caught and do not crash the loop", function()

@@ -205,9 +205,12 @@ helpers.describe("sqlite_command — a typed token cannot close the script", fun
 		local token = token_of(cmd)
 		local body = cmd:match("<<'[^']+'\n(.*)\n" .. token .. "\n$")
 		helpers.assert_not_nil(body, "the command must end with the terminator on its own line")
+		local lines = 0
 		for line in (body .. "\n"):gmatch("([^\n]*)\n") do
+			lines = lines + 1
 			helpers.assert_true(line ~= token, "no body line may equal the chosen terminator")
 		end
+		helpers.assert_true(lines >= 4, "every line of the statement is read")
 	end)
 
 	helpers.it("does NOT extend for a near-miss that cannot terminate anything", function()

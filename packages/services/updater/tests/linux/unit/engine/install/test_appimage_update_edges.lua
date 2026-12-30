@@ -343,7 +343,12 @@ helpers.describe("AppImage target and staged file", function()
 		handle:close()
 		for reason, key in pairs(Fake.Module.REFUSAL_KEYS) do
 			local node = texts
-			for part in key:gmatch("[^.]+") do node = type(node) == "table" and node[part] or nil end
+			local parts = 0
+			for part in key:gmatch("[^.]+") do
+				parts = parts + 1
+				node = type(node) == "table" and node[part] or nil
+			end
+			helpers.assert_true(parts > 0, reason .. " has a key")
 			node = node or texts[key]
 			helpers.assert_true(type(node) == "string" and node ~= "", reason .. " " .. key)
 		end
