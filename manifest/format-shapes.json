@@ -3718,6 +3718,7 @@
 		"keyboard-gif-sites": {
 			"version": 1,
 			"shape": {
+				"answered": ["number"],
 				"comment": ["string"],
 				"defaults": ["table"],
 				"defaults.on": ["boolean"],
@@ -3730,6 +3731,7 @@
 				"limits.bytes.search": ["number"],
 				"limits.timeout_ms": ["number"],
 				"picture_name": ["string"],
+				"picture_scheme": ["string"],
 				"sites": ["list"],
 				"sites[]": ["table"],
 				"sites[].credit": ["string"],

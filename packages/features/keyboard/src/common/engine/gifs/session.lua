@@ -24,7 +24,6 @@ local Logger = require("core.logger.engine.shim")
 local Utils = require("core.text.engine.utils_core")
 
 local LOG = "keyboard.gifs"
-local HTTP_OK = 200
 
 M.APP_ID = "gif_search"
 M.BRIDGE_NAME = "gif_search_bridge"
@@ -46,6 +45,14 @@ Session.__index = Session
 -- ======= 1/ Pictures ===============
 -- ===================================
 -- ===================================
+
+--- Whether a page names one whole address of the scheme.
+--- @param address any
+--- @param scheme string
+--- @return boolean
+local function is_whole_address(address, scheme)
+	return type(address) == "string" and address:sub(1, #scheme) == scheme and address:match("^%S+$", #scheme + 1) ~= nil
+end
 
 --- What a picture is, by its first bytes: a site may answer with a page instead.
 --- @param bytes string
@@ -209,7 +216,7 @@ end
 function Session:fetch(purpose, address, done)
 	self.ports.fetch(purpose, address, function(status, body)
 		if self.closed then return end
-		local whole = status == HTTP_OK and type(body) == "string" and #body <= self.ports.catalog.limits.bytes[purpose]
+		local whole = status == self.ports.catalog.answered and type(body) == "string" and #body <= self.ports.catalog.limits.bytes[purpose]
 		done(status, whole and body or "")
 	end)
 end
@@ -225,7 +232,7 @@ function Session:search(site, words, number)
 			return self:tell({ session = self.token, answer = { number = number, status = 0, body = "", key_lost = true } })
 		end
 		self:fetch("search", self:address(site, key, words), function(status, body)
-			if status ~= HTTP_OK then Logger.info(LOG, "%s answered a search with HTTP %d.", site.name, status) end
+			if status ~= self.ports.catalog.answered then Logger.info(LOG, "%s answered a search with HTTP %d.", site.name, status) end
 			self:tell({ session = self.token, answer = { number = number, status = status, body = body } })
 		end)
 	end)
@@ -279,7 +286,7 @@ local ACTIONS = {
 		end
 	end,
 	take = function(self, message)
-		if self.choices.on and type(message.address) == "string" and message.address:match("^https://%S+$") then
+		if self.choices.on and is_whole_address(message.address, self.ports.catalog.picture_scheme) then
 			self:take(message.address, message.number)
 		end
 	end,

@@ -117,9 +117,9 @@ helpers.describe("what this session cannot measure", function()
 	helpers.it("is named, with the platform's reason", function()
 		World.ready({}, function(world)
 			helpers.assert_true(world.logged("warn",
-				"pointer distance is not measured in this session (no X11 cursor position; Wayland exposes none to a client)."))
+				"pointer distance is not measured (no X11 cursor position, Wayland exposes none)."))
 			helpers.assert_true(world.logged("warn",
-				"window topology is not measured in this session (no X11 window geometry; Wayland exposes none to a client)."))
+				"window topology is not measured (no X11 window geometry, Wayland exposes none)."))
 		end)
 	end)
 

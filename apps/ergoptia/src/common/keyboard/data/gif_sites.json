@@ -1,8 +1,10 @@
 {
-	"comment": "The sites the search of GIFs and memes may ask, for the three computers. An address is filled by the session (keyboard/engine/gifs/session.lua and window.ahk): {key} is the user's own, {words} what is searched, {rating} the site's word for « safe » or « open ». A key is kept in the key store of the system under key_entry and the site's own name; the picture copied waits in a file named picture_name. The limits and the sites are Android's (Web.java).",
+	"comment": "The sites the search of GIFs and memes may ask, for the three computers. An address is filled by the session (keyboard/engine/gifs/session.lua and window.ahk): {key} is the user's own, {words} what is searched, {rating} the site's word for « safe » or « open ». A key is kept in the key store of the system under key_entry and the site's own name; the picture copied waits in a file named picture_name. An answer counts when its HTTP status is answered; a picture is only taken from an address that starts with picture_scheme. The limits and the sites are Android's (Web.java).",
 	"file": "gif_search.json",
 	"key_entry": "gifs-",
 	"picture_name": "ergopti-picture",
+	"answered": 200,
+	"picture_scheme": "https://",
 	"defaults": { "on": false, "safe": true },
 	"limits": {
 		"timeout_ms": 8000,

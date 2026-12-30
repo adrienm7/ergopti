@@ -230,8 +230,9 @@ function M.new(options)
 						assert(flat ~= nil, "CapsWord scope row has no settings owner: " .. row.key)
 						desired[flat] = value
 					elseif row.section == CLIPBOARD_SECTION then
-						desired[assert(ClipboardHistory.STATE_KEYS[row.section .. "." .. row.key],
-							"clipboard scope row has no settings owner: " .. row.key)] = value
+						local field = ClipboardHistory.STATE_KEYS[row.section .. "." .. row.key]
+						assert(field ~= nil, "clipboard scope row has no settings owner: " .. row.key)
+						desired[field] = value
 					else error("shortcut scope has no runtime owner: " .. row.section .. "." .. row.key) end
 				end
 			end
