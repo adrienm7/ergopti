@@ -143,7 +143,8 @@ it only shrinks.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
       key to letter and memory in a release build, with a picture behind the keys too.
 
-Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
+Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core. So does the drawing of the areas
+learned from the touches, as Android shows them (`AimsPicture`): iOS has only the button that forgets them.
 
 ## Site and user documentation
 
