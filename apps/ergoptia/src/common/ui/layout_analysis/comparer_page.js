@@ -1349,6 +1349,8 @@
 				showStatus(t('layout_analysis.status.corpus_failed'));
 				return;
 			}
+			// Preparing the tables and scoring the first layouts are two tasks.
+			await TURN.nextTask();
 			if (mine !== generation) return;
 			state.tables = tables;
 			state.rawTables = raw;
@@ -1426,6 +1428,8 @@
 				await TURN.nextTask();
 				if (mine !== generation) return;
 			}
+			await TURN.nextTask();
+			if (mine !== generation) return;
 			state.results = E.rank(scored);
 			setBusy(false);
 			showShortcuts();
@@ -7790,8 +7794,9 @@
 					{ type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight },
 					'*'
 				);
-			post();
+			// The observer tells the first height too, once the page is laid out.
 			if (typeof ResizeObserver === 'function') new ResizeObserver(post).observe(document.body);
+			else post();
 		}
 
 		// ==========================

@@ -751,6 +751,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				showError(t('layout_analysis.status.corpus_failed'));
 				return;
 			}
+			await TURN.nextTask();
 			if (mine !== state.generation) return;
 			const prepared = tablesOf(layout);
 			const settings = comparerSettings(state.keyboard);
@@ -767,6 +768,8 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 				// One layout: every key's worst pairs, for the heatmap's tooltips.
 				keyGroups: true
 			});
+			await TURN.nextTask();
+			if (mine !== state.generation) return;
 			tellHeat(heatOf(result, layout, settings));
 			note.textContent = settings.profile
 				? `${t('layout_analysis.panel.weights_note')} ${t('layout_analysis.fingering.custom')}`

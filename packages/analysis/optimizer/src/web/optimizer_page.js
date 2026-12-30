@@ -2936,8 +2936,9 @@
 					{ type: HEIGHT_MESSAGE, height: document.documentElement.scrollHeight },
 					location.origin
 				);
-			post();
+			// The observer tells the first height too, once the page is laid out.
 			if (typeof ResizeObserver === 'function') new ResizeObserver(post).observe(document.body);
+			else post();
 		}
 		/**
 		 * Adds or replaces a corpus the host provides (the app's keystats), listed

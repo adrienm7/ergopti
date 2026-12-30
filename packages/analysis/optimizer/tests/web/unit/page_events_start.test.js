@@ -106,10 +106,12 @@ test('the page of the site starts in its own element and tells its frame how hig
 	page.document.documentElement.scrollHeight = 700;
 	page.document.dispatchEvent({ type: 'DOMContentLoaded' });
 	assert.equal(main.querySelector('#lo-start').value, 'azerty');
+	// A browser calls an observer once at first, when the page is laid out.
+	const observer = page.observers.find(({ node }) => node === page.document.body);
+	observer.callback();
 	assert.deepEqual(heights(page), [700]);
 
 	page.document.documentElement.scrollHeight = 900;
-	const observer = page.observers.find(({ node }) => node === page.document.body);
 	observer.callback();
 	assert.deepEqual(heights(page), [700, 900]);
 });

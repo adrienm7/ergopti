@@ -840,6 +840,14 @@
 			"args": ["tools/test/test-prior-release-retry.cjs"],
 			"repro": "npm run test:prior-release-retry",
 			"requires": ["pwsh"]
+		},
+		{
+			"id": "site-page-bundles",
+			"ordinal": 1473,
+			"name": "a Lab page the site publishes loads every script once and in order from a few files, and the registry's index holds its layouts",
+			"cmd": "node",
+			"args": ["tools/test/test-site-page-bundles.cjs"],
+			"repro": "npm run test:site-page-bundles"
 		}
 	]
 }
