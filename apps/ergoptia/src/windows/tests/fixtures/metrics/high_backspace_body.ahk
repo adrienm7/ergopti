@@ -28,7 +28,7 @@ _KSB_SendBackspace(UpOnly := false) {
 }
 _KSB_Exercise() {
 	global _KID, _KSD, _KSB
-	_KID.Window := Gui(, "Ergopti owned incomplete-unit Backspace")
+	_KID.Window := Gui(, "App-owned incomplete-unit Backspace")
 	_KID.Edit := _KID.Window.AddEdit("w340 r4 Multi WantReturn WantTab", "")
 	Hook := 0, PreviousLevel := A_SendLevel
 	Units := _KID.Mode == "high" ? [0x41, 0xD83D] : [0x41]

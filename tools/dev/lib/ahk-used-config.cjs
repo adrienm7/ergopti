@@ -5,8 +5,9 @@
  * MODULE: Configuration Of A Used Windows Driver
  * DESCRIPTION:
  * What the benchmarks boot the driver on: the shipped configuration with every
- * hotstring family and the metrics on, and three personal hotstring files. The
- * shipped one alone leaves almost everything off, so it measures an idle driver.
+ * hotstring family, the French packs and the metrics on, and three personal
+ * hotstring files. The shipped one alone leaves almost everything off, so it
+ * measures an idle driver.
  * ==============================================================================
  */
 
@@ -20,6 +21,20 @@ const { realisticPersonalHotstrings } = require('../../test/lib/ahk-startup-fixt
 const CATEGORIES = ConfigKeys.KEY.CATEGORY_ENABLED;
 const USED_SECTIONS = new RegExp(`^(${CATEGORIES}|hotstrings|metrics)(\\.|$)`);
 const PERSONAL_FILES = 3;
+/** The language whose packs a used driver has on: with them, most of its hotstrings. */
+const LANGUAGE = 'french';
+const PACK_SECTION = new RegExp(`^\\[hotstrings\\.(${LANGUAGE}_\\w+)\\.`, 'gm');
+
+/**
+ * The gates of the language's packs. The template names each pack by its sections
+ * but leaves its gate out, which means off.
+ * @param {string} template The text of the template.
+ * @returns {string[]} One line per pack.
+ */
+function packGates(template) {
+	const packs = new Set([...template.matchAll(PACK_SECTION)].map(([, pack]) => pack));
+	return [...packs].map((pack) => `${pack} = true`);
+}
 
 /**
  * The shipped configuration with every switch a keystroke crosses turned on.
@@ -28,12 +43,14 @@ const PERSONAL_FILES = 3;
  */
 function usedConfiguration(template) {
 	let section = '';
+	const gates = packGates(template);
 	return template
 		.replace(/^\uFEFF/, '')
 		.split('\n')
-		.map((line) => {
+		.flatMap((line) => {
 			const header = /^\[([^\]]+)\]/.exec(line);
 			if (header) section = header[1];
+			if (header && section === CATEGORIES) return [line, ...gates];
 			const isSwitch = section === CATEGORIES ? /^\w+ = false/ : /^(enabled|\w+_enabled) = false/;
 			return USED_SECTIONS.test(section) && isSwitch.test(line)
 				? line.replace('= false', '= true')

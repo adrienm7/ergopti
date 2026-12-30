@@ -47,17 +47,23 @@ local function physical_j()
 	return event
 end
 
+--- The expander's window helpers, on a desktop without a window to ignore.
+--- @return table
+local function window_free_utils()
+	return setmetatable({
+		is_ignored_window = function() return false, 0 end,
+		window_mode_admits = function() return false end,
+		is_secure_field = function() return false end,
+		start_ignored_win_tracking = function() return 1 end,
+	}, { __index = function() return function() return true end end })
+end
+
 helpers.describe("Shipped Ergopti menu without a physical replacement", function()
 	helpers.it("(ergopti-extension-selection) persists the actual repeat gate, reloads it and rolls back refusals", function()
 		helpers.with_stub_scope({ "hotstrings.engine.expander", "hotstrings.engine.expander.init", "hotstrings.engine.expander.state",
 			"hotstrings.engine.expander.utils", "hotstrings.engine.expander.expander", "ai.engine.bridge",
 			"hotstrings.engine.catalogue.extension_packs", "settings.engine.preferences.preferences", "core.i18n.engine.i18n", "core.fs.adapters.storage", "core.fs.adapters.file_system" }, function()
-			package.loaded["hotstrings.engine.expander.utils"] = setmetatable({
-				is_ignored_window = function() return false, 0 end,
-				window_mode_admits = function() return false end,
-				is_secure_field = function() return false end,
-				start_ignored_win_tracking = function() return 1 end,
-			}, { __index = function() return function() return true end end })
+			package.loaded["hotstrings.engine.expander.utils"] = window_free_utils()
 			local native = require("tests.stubs.hs").eventtap
 			local eventtap, taps = {}, {}
 			for key, value in pairs(native) do eventtap[key] = value end
@@ -198,6 +204,71 @@ helpers.describe("Shipped Ergopti menu without a physical replacement", function
 				helpers.assert_eq(saves, before)
 			end)
 			os.remove(prefs_file)
+			Packs._reset()
+			if not ok then error(err, 0) end
+		end)
+	end)
+
+	-- A category read by one owner and unknown to another is offered for deletion:
+	-- the switch of a language pack was lost that way on Windows.
+	helpers.it("knows every language pack switched on at the next start", function()
+		-- The AI and hotstring owners keep the state of the first keymap they served.
+		local owners = { "settings.engine.preferences.preferences", "settings.engine.migration.outdated",
+			"core.fs.adapters.storage", "core.fs.adapters.file_system" }
+		for name in pairs(package.loaded) do
+			if name:match("^ai%.") or name:match("^hotstrings%.") then owners[#owners + 1] = name end
+		end
+		helpers.with_stub_scope(owners, function()
+			package.loaded["hotstrings.engine.expander.utils"] = window_free_utils()
+			local Keymap = helpers.load_with_stubs("hotstrings.engine.expander", {})
+			local FixtureFiles = require("tests.support.file_system_write_stub")
+			package.loaded["core.fs.adapters.file_system"] = setmetatable({
+				read = function(path) return FixtureFiles.read_with_status(path) end,
+			}, { __index = FixtureFiles })
+			local Languages = require("hotstrings.engine.languages")
+			local Boot = require("hotstrings.engine.common_hotstrings_boot")
+			local Packs = require("hotstrings.engine.catalogue.extension_packs")
+			Packs._reset()
+			Packs.discover({ { pack = helpers.driver_root() .. require("core.text.engine.repo_root").id_from_tree("layouts.registry") .. "/ergopti" } }, scanner_io())
+			local index = scanner_io().read_file(helpers.shared("hotstrings/data/catalogue/_index.toml"))
+			local groups, paths, build_sections, carried, choices = {}, {}, {}, {}, {}
+			local function load_group(id, path, sections)
+				helpers.assert_true(Boot.load(Keymap, id, path, sections, groups, paths).committed, id .. " loads")
+				carried[id], choices[id] = true, true
+			end
+			for _, pack in ipairs(Languages.packs(require("core.text.engine.toml_codec").decode(index))) do
+				for _, stem in ipairs(pack.categories) do
+					local id = Languages.group_id(pack.id, stem)
+					local own = helpers.shared("hotstrings/data/catalogue/" .. pack.id .. "/" .. stem .. ".toml")
+					local path, sections = Packs.route(id, own)
+					load_group(id, path, sections)
+					build_sections[id] = path == own and sections == nil
+				end
+				-- And the category a layout extension alone carries.
+				for _, route in ipairs(Packs.unbundled_routes(carried)) do
+					if route.path and route.category:sub(1, #pack.id + 1) == pack.id .. "_" then
+						load_group(route.category, route.path, route.section_sources)
+					end
+				end
+			end
+			helpers.assert_true(choices.french_distancesreduction, "the extension's own category is among them")
+			local path = os.tmpname()
+			local ok, err = pcall(function()
+				local file = assert(io.open(path, "wb"))
+				assert(file:write("[hotstrings.groups]\nremoved_category = true\n")); assert(file:close())
+				local Preferences = require("settings.engine.preferences.preferences")
+				helpers.assert_true(Preferences.save(path, { hotstrings = choices, keymap = true, delays = {} }, groups, { keymap = Keymap }))
+				local Catalogue = require("hotstrings.engine.matcher.choice_catalogue")
+				helpers.assert_true(Catalogue.publish(Catalogue.loaded(Keymap.get_sections, build_sections, function() return false end)))
+				local state = Preferences.load(path)
+				for _, id in ipairs(groups) do helpers.assert_eq(state.hotstrings[id], true, id .. " is still on") end
+				local offered = {}
+				for _, key in ipairs(require("settings.ui.menu.unused_keys_cleanup").find(path).keys) do
+					offered[#offered + 1] = table.concat(key.path, ".")
+				end
+				helpers.assert_eq(offered, { "hotstrings.groups.removed_category" }, "only what no owner knows is offered")
+			end)
+			os.remove(path)
 			Packs._reset()
 			if not ok then error(err, 0) end
 		end)

@@ -209,7 +209,7 @@
 	"release_media": {
 		"promo_film": "{app.asset_stem}-promo.mp4"
 	},
-	"movable": ["site", "ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
+	"movable": ["ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
 	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
 		{
@@ -267,6 +267,19 @@
 		{
 			"to": "{lab.ui}/keyviz.css",
 			"from": ["{keyviz}/src/web/keyviz.css"]
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/emoji_catalogue.js",
+			"from": ["{packages}/features/touch-keyboard/src/common/emoji_catalogue.js"]
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/_generated/emoji_data.js",
+			"from": ["{packages}/features/touch-keyboard/_generated/web/emoji_data.js"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/locales",
+			"from": ["{packages}/features/touch-keyboard/catalog/common/emoji/names"]
 		},
 		{
 			"to": "{ergoptia.shared}/hotstrings/engine",
@@ -1102,6 +1115,10 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
 			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/emoji_picker",
+			"from": ["{keyboard.package}/tests/common/unit/emoji_picker"]
 		},
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",

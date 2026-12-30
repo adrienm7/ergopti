@@ -634,7 +634,7 @@ To do on the PC:
    `STEP_IDS` only (`test-network-field-check-parity.cjs`), so adding it is your
    choice; the label `field_check.step.proxy_relay` exists.
 5. Physical checks on a corporate network: a model pull behind an NTLM-only and
-   a Negotiate proxy; Debug > Test network; quitting Ergopti during a pull leaves
+   a Negotiate proxy; Debug > Test network; quitting Ergoptia during a pull leaves
    no relay and no daemon behind.
 
 ## Relay built and proven on the PC (31 October)

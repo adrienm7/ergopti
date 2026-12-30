@@ -145,7 +145,7 @@ helpers.it("reads status 1 as the user's cancel and any other failure as an erro
 	end
 end)
 
-helpers.it("runs Ergopti's own dialog host by default", function()
+helpers.it("runs the app's own dialog host by default", function()
 	local seen
 	local previous = package.loaded["core.ui.ui.native_dialog"]
 	package.loaded["core.ui.ui.native_dialog"] = { EXIT_CANCELLED = 1, command = function() return "OWNED" end }

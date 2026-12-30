@@ -1,7 +1,7 @@
 // apps/ergoptia/src/ios/src/core/Casing.swift
 
-/// Changes of case that never change the length of a text, so that a position
-/// before the change is the same after it. The rule of the other engines.
+/// Changes of case. `lower`, `upper` and `title` never change the length of a text, so that a position before the change
+/// is the same after it: the rule of the hotstring engines. `next` is what Shift does, with the complete rules of Unicode.
 enum Casing {
 	private static func map(_ text: String, _ change: (Unicode.Scalar.Properties) -> String) -> String {
 		var out = String.UnicodeScalarView()
@@ -23,19 +23,52 @@ enum Casing {
 		return upper(String(first)) + String(text.unicodeScalars.dropFirst())
 	}
 
-	/// The next case of a text: small letters, then a capital to each word, then capitals alone, and small again.
-	static func next(_ text: String) -> String {
-		let small = lower(text)
-		let large = upper(text)
+	/// Capitals with the complete rules of Unicode: « straße » gives « STRASSE ».
+	static func capitals(_ text: String) -> String {
+		text.unicodeScalars.map(\.properties.uppercaseMapping).joined()
+	}
+
+	private static let sigma: Unicode.Scalar = "Σ"
+	private static let lastSigma = "ς"
+
+	/// Small letters with the complete rules of Unicode: the sigma that ends a word is « ς ».
+	static func small(_ text: String) -> String {
+		let scalars = Array(text.unicodeScalars)
+		return scalars.indices.map { place in
+			let isLast = scalars[place] == sigma && isCased(scalars[..<place].reversed()) && !isCased(scalars[(place + 1)...])
+			return isLast ? lastSigma : scalars[place].properties.lowercaseMapping
+		}.joined()
+	}
+
+	/// Whether the first of these that counts is a letter with a case: marks and apostrophes stand between two letters.
+	private static func isCased(_ scalars: some Sequence<Unicode.Scalar>) -> Bool {
+		scalars.first { !$0.properties.isCaseIgnorable }?.properties.isCased ?? false
+	}
+
+	/// A capital to each word, small letters after it. A word begins the text and follows a space or a dash; the signs before
+	/// it leave it its capital, and an apostrophe inside it begins no other: « d’abord » has one capital, « jean-pierre » two.
+	static func titled(_ text: String) -> String {
 		var titled = ""
-		var isInside = false
-		for scalar in small.unicodeScalars {
-			titled += isInside ? String(scalar) : upper(String(scalar))
-			// « d’abord » has one capital, « jean-pierre » two.
-			isInside = scalar.isLetterOrDigit || scalar == "'" || scalar == "’"
+		var waits = true
+		for scalar in small(text).unicodeScalars {
+			let opens = scalar.isWhitespace || scalar.properties.generalCategory == .dashPunctuation
+			let isCapital = waits && !opens && !scalar.isPunctuation
+			titled += isCapital ? scalar.properties.titlecaseMapping : String(scalar)
+			waits = opens || (waits && !isCapital)
 		}
-		if text.isSame(as: small) { return titled }
-		return text.isSame(as: titled) && !titled.isSame(as: large) ? large : small
+		return titled
+	}
+
+	/// The next case of a text: small letters, then a capital to each word, then capitals alone, and small again.
+	static func next(_ text: String) -> String { change(for: text)(text) }
+
+	/// The change that gives a text its next case. Applied to what stands before the cursor, it tells where the cursor goes:
+	/// the text may get longer.
+	static func change(for text: String) -> (String) -> String {
+		let title = titled(text)
+		if text.isSame(as: small(text)) { return titled }
+		if text.isSame(as: title), !title.isSame(as: capitals(text)) { return capitals }
+		return small
 	}
 }
 
@@ -43,6 +76,14 @@ extension Unicode.Scalar {
 	var isLetter: Bool {
 		switch properties.generalCategory {
 		case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: return true
+		default: return false
+		}
+	}
+
+	var isPunctuation: Bool {
+		switch properties.generalCategory {
+		case .connectorPunctuation, .openPunctuation, .closePunctuation, .initialPunctuation, .finalPunctuation, .otherPunctuation:
+			return true
 		default: return false
 		}
 	}

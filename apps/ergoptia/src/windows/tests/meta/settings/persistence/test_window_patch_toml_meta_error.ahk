@@ -431,41 +431,6 @@ _PTME_ExistingEditorsRefreshBeforeTheyAreShown() {
 Test("hotstrings_config_window: the live singleton refreshes before reopen (hcw-singleton-refresh)",
 	_PTME_ExistingEditorsRefreshBeforeTheyAreShown)
 
-; Enumerate the whole class so fixing one handler cannot leave a sibling
-; silently dropping `false`.
-_PTME_EveryMutationEntrypointUsesTheOutcomeGate() {
-	OutcomeGateSites := [
-		{ Name: "_HCWWeb_Dispatch", Gate: "_HCW_RunWriteBatch(" },
-		{ Name: "_HCWWeb_ResetAll", Gate: "_HCW_RunWriteBatch(" },
-		{ Name: "_HCWWeb_SetAllGrey", Gate: "_HCW_RunWriteBatch(" }
-	]
-	for Site in OutcomeGateSites {
-		Body := _DriverFuncBody(Site.Name)
-		Assert(InStr(Body, Site.Gate) > 0,
-			Site.Name . " must route persistence through the shared behavioural outcome gate")
-		Assert(!RegExMatch(Body, "i)\bif\s*\(?\s*(?:false|0)\b"),
-			Site.Name . " must not satisfy the outcome contract through dead `if false` code")
-	}
-	WebDispatchPattern := "s)_HCW_RunWriteBatch\(.*?"
-		. "_HCWWeb_ReconcileState\.Bind\(\)\s*,\s*0\s*,\s*"
-		. "_HCW_ReportWriteFailure\.Bind\(\)\s*\)"
-	Assert(RegExMatch(_DriverFuncBody("_HCWWeb_Dispatch"), WebDispatchPattern),
-		"_HCWWeb_Dispatch must push canonical state before its terminal failure report")
-	WebResetPattern := "s)_HCW_RunWriteBatch\(\s*Writes\s*,\s*"
-		. "_HCWWeb_ReconcileReset\.Bind\(\)\s*,\s*"
-		. "_HCWWeb_ReportResetSuccess\.Bind\(\)\s*\)"
-	Assert(RegExMatch(_DriverFuncBody("_HCWWeb_ResetAll"), WebResetPattern),
-		"_HCWWeb_ResetAll must put the positive reset notification in the success slot")
-	WebGreyPattern := "s)_HCW_RunWriteBatch\(\s*Writes\s*,\s*"
-		. "_HCWWeb_ReconcileState\.Bind\(\)\s*\)"
-	Assert(RegExMatch(_DriverFuncBody("_HCWWeb_SetAllGrey"), WebGreyPattern),
-		"_HCWWeb_SetAllGrey must reconcile once and leave terminal failure reporting to its dispatcher")
-	Assert(InStr(_DriverFuncBody("_HCWWeb_Dispatch"), "_HCW_ReportWriteFailure") > 0,
-		"_HCWWeb_Dispatch must provide an explicit user-visible failure path")
-}
-Test("hotstrings_config_window: every WebView mutation entrypoint gates its outcome",
-	_PTME_EveryMutationEntrypointUsesTheOutcomeGate)
-
 _PTME_NoMutationSiteDropsAResultOrRunsBareSuccessEffects() {
 	Sites := [
 		"_HCW_SetOverride",

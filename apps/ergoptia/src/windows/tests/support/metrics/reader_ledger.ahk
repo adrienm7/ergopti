@@ -23,7 +23,7 @@ ReaderLedger_Batch(Day, Statements*) {
 ReaderLedger_Keys(Text, Delay := 100) {
 	Json := ""
 	for Character in StrSplit(Text)
-		Json .= (A_Index > 1 ? "," : "") . '["' . Character . '",' . Delay . ',{"kc":65}]'
+		Json .= (A_Index > 1 ? "," : "") . '["' . Character . '",' . Delay . ',{"kc":65,"sk":30}]'
 	return "[" . Json . "]"
 }
 

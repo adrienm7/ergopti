@@ -7,7 +7,7 @@
 ; count, consumes the current declared order and refuses an effect-bearing
 ; boundary. Each slot row
 ; is grayed out, with the head of its reason after the label, unless the
-; Windows touchpad settings send Ergopti's shortcut for it (assigned / not
+; Windows touchpad settings send the app's shortcut for it (assigned / not
 ; assigned / key missing / unreadable). The retired status submenu stays
 ; absent, and the « Infos… » row opens the Windows reason, then the whole
 ; reason of the grayed slots, in a native message box.

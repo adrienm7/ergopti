@@ -43,7 +43,7 @@ helpers.describe("ai.engine.bridge", function()
       helpers.assert_eq(url, "http://127.0.0.1:11435")
     end)
 
-    -- A daemon on the stock port is the user's own Ollama: never Ergopti's origin.
+    -- A daemon on the stock port is the user's own Ollama: never the app's origin.
     helpers.it("(linux-owned-ollama) refuses the stock Ollama port, even floored", function()
       helpers.assert_eq(LB.resolve_base_url(11434), "")
       helpers.assert_eq(LB.resolve_base_url(11434.9), "")

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Every External Command Is Named by Its Absolute Path
  * DESCRIPTION:
- * A user's shell aliases and PATH must never change what Ergopti runs. A field
+ * A user's shell aliases and PATH must never change what the app runs. A field
  * report (macOS, 2026-12-20) came from a maintainer whose `ls` is an eza-style
  * replacement and whose PATH can hold Homebrew coreutils named `ls`, `rm` or
  * `find`: a child started by a bare name runs whatever that PATH finds first,

@@ -148,10 +148,15 @@ helpers.describe("canvas badge: geometry", function()
 			helpers.assert_eq(badge.layout(200, true, 58, 260),
 				{ canvas_w = 220, pill_w = 74, pill_h = 34, pill_x = 71, text_x = 71, text_w = 74, placed_from = 260 })
 			helpers.assert_eq(f.take(), {})
+			-- The estimate gives 114, too narrow for that place: 260 / 2 - 22 + 74 / 2 = 145.
 			helpers.assert_eq(badge.layout(100, true, 58, 260),
-				{ canvas_w = 114, pill_w = 74, pill_h = 34, pill_x = 40, text_x = 40, text_w = 74, placed_from = 260 })
+				{ canvas_w = 145, pill_w = 74, pill_h = 34, pill_x = 71, text_x = 71, text_w = 74, placed_from = 260 })
+			helpers.assert_eq(f.take(), {})
+			-- A menu narrower than its own pill is a wrong measurement.
+			helpers.assert_eq(badge.layout(100, true, 58, 100),
+				{ canvas_w = 114, pill_w = 74, pill_h = 34, pill_x = 0, text_x = 0, text_w = 74, placed_from = 100 })
 			helpers.assert_eq(f.take(), {
-				"error " .. LOG .. "The pill's image is too narrow to reach the middle of a 260.0-point menu." })
+				"error " .. LOG .. "The measured 100.0-point menu is too narrow for its own pill." })
 			helpers.assert_eq(badge.layout(100, true, 58, -1),
 				{ canvas_w = 114, pill_w = 74, pill_h = 34, pill_x = 21.5, text_x = 21.5, text_w = 74 })
 			helpers.assert_eq(f.take(), { "error " .. LOG

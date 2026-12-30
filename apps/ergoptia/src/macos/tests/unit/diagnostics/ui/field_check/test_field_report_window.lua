@@ -6,7 +6,7 @@
 --- The macOS host of the field report progress window
 --- (diagnostics/ui/field_check/field_report_window.lua) over a stubbed factory:
 --- 1. it opens the shared page under its manifest id, geometry and bridge, with
----    the close owner of every Ergopti window;
+---    the close owner of every app window;
 --- 2. the page's ready and actions reach the controller, and its pushes go to
 ---    window.receiveFieldReport in that exact window only;
 --- 3. its close box tells the controller once; a second window replaces the
@@ -100,7 +100,7 @@ helpers.describe("field report window: the macOS host", function()
 			helpers.assert_eq(world.geometry_id, "field_report")
 			helpers.assert_eq(world.bridge, "field_report")
 			helpers.assert_eq(opts.frame.w, 560)
-			helpers.assert_true(opts.delete_on_close == true, "the close owner of every Ergopti window")
+			helpers.assert_true(opts.delete_on_close == true, "the close owner of every app window")
 			helpers.assert_contains(opts.assets_dir, "ui/field_report/")
 			helpers.assert_true(Host.is_open())
 		end)

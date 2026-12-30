@@ -92,7 +92,10 @@ function M.new_world()
 			loaded = function(label, callback)
 				local value = world.jobs[label]
 				if world.launchd_unreadable then value = nil end
-				deliver(callback, value)
+				-- A real print tells the state of a loaded job only.
+				local running = nil
+				if value == true then running = not (world.stopped or {})[label] end
+				deliver(callback, value, running)
 			end,
 		},
 		system_extensions = {

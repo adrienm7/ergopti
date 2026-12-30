@@ -36,6 +36,8 @@ abstract class Downloads {
 	/** How long a failure waits for the next try, in minutes; the network coming back shortens it. */
 	private static final int[] WAITS = { 1, 5, 30 };
 	private static final long MINUTE = 60000L;
+	/** In milliseconds: a slow phone has drawn its keyboard by then, and a file that is missing is asked for without waiting. */
+	static final long LISTENS_AFTER = Shared.Tuning.DOWNLOADS_LISTENS_AFTER;
 	/** How the address of a file the app carries begins. */
 	static final String CARRIED = "asset:";
 	static final ExecutorService ONE = Executors.newSingleThreadExecutor();
@@ -154,10 +156,21 @@ abstract class Downloads {
 		);
 	}
 
-	/** Tries again as soon as a network comes. */
+	/** Tries again as soon as a network comes; asks Android for it once the keyboard that starts has been drawn. */
 	private void watch(final Context c) {
 		if (watched.get() == c) return;
 		watched = new WeakReference<Context>(c);
+		MAIN.postDelayed(
+			new Runnable() {
+				public void run() {
+					listen(c);
+				}
+			},
+			LISTENS_AFTER
+		);
+	}
+
+	private void listen(final Context c) {
 		((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)).registerDefaultNetworkCallback(
 			new ConnectivityManager.NetworkCallback() {
 				@Override

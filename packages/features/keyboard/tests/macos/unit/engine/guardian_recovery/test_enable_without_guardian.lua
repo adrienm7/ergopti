@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Enabling The Remap While The Guardian Is Not Ready
 --- DESCRIPTION:
---- Turning « Ergopti uses Karabiner » on queued the enable regeneration behind
+--- Turning « The app uses Karabiner » on queued the enable regeneration behind
 --- the guardian readiness wait, which polls without a deadline while the helper
 --- is unapproved or unregistered. The enable transaction never settled: the
 --- switch stayed off yet could not be turned off again, every Tap-Hold edit and

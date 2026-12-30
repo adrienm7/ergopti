@@ -231,6 +231,28 @@ helpers.describe("owned runtime owner: admission", function()
 		helpers.assert_eq(reason, "runtime_job_not_loaded")
 		helpers.assert_contains(explanation, "fr.ergopti.ergoptia.runtime.core")
 	end)
+
+	-- Issue 122: after a Mac restart launchd holds the Core's job again and
+	-- starts nothing; the driver asked for a capture no Core could serve.
+	helpers.it("issue-122: names a Core launchd loaded and never started, and offers its repair", function()
+		local owner, world = Fixture.load_owner(), Fixture.new_world()
+		local KePaths = require("keyboard.adapters.karabiner.ke_paths")
+		world.stopped = { [KePaths.OWNED.CORE_LABEL] = true }
+		owner.init(world.ports)
+		local ok, reason, explanation = admit(owner)
+		helpers.assert_eq(ok, false)
+		helpers.assert_eq(reason, "runtime_job_not_loaded")
+		helpers.assert_eq(explanation, "The service repair brings back the launchd job "
+			.. KePaths.OWNED.CORE_LABEL .. " (stopped).")
+	end)
+
+	helpers.it("leaves a VirtualHIDDevice job launchd is restarting to launchd", function()
+		local owner, world = Fixture.load_owner(), Fixture.new_world()
+		local KePaths = require("keyboard.adapters.karabiner.ke_paths")
+		world.stopped = { [KePaths.OWNED.VIRTUAL_HID_LABEL] = true }
+		owner.init(world.ports)
+		helpers.assert_eq((admit(owner)), true)
+	end)
 end)
 
 

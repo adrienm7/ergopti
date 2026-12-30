@@ -206,7 +206,7 @@ helpers.describe("karabiner wake callback lifecycle", function()
 		helpers.assert_true(disabled_calls.fire_latest_timer())
 		helpers.assert_eq(disabled_calls.resolve, 1)
 		helpers.assert_eq(disabled_calls.rebind, 1,
-			"disabling Ergopti Karabiner must not disable Hammerspoon layout maintenance")
+			"disabling the app's Karabiner must not disable Hammerspoon layout maintenance")
 		helpers.assert_eq(disabled_calls.build, 0)
 		helpers.assert_eq(disabled_calls.deploy, 0)
 

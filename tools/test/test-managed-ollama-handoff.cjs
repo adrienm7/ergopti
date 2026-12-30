@@ -581,9 +581,9 @@ const refusedUpload = checkToolchainPaths(producerTree, withScratch, CONTEXT).th
 });
 
 // A run listing is read one page of API_PAGE_SIZE at a time: GitHub answered
-// 502 for every jobs page of 70 or more jobs of a three-OS dispatch.
+// 502 for heavier jobs pages of a three-OS dispatch.
 const paging = (async () => {
-	assert.equal(API_PAGE_SIZE, 50, 'GitHub answers 502 for heavier jobs pages');
+	assert.equal(API_PAGE_SIZE, 30, 'GitHub answers 502 for heavier jobs pages');
 	const rows = Array.from({ length: 2 * API_PAGE_SIZE + 1 }, (_, id) => ({ id }));
 	const routes = [];
 	const read = async (route) => {
@@ -597,7 +597,7 @@ const paging = (async () => {
 	assert.deepEqual(await Handoff.listAll('/runs/1/jobs?filter=latest', 'jobs', read), rows);
 	assert.deepEqual(
 		routes,
-		[1, 2, 3].map((page) => '/runs/1/jobs?filter=latest&per_page=50&page=' + page)
+		[1, 2, 3].map((page) => '/runs/1/jobs?filter=latest&per_page=30&page=' + page)
 	);
 	controls++;
 	// A record created between two page reads pushes the last record of page 1

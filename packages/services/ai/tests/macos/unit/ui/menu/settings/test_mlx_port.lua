@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: settings_manager — MLX server port configuration
 --- DESCRIPTION:
---- Locks down the menu handler that lets the user move Ergopti's MLX server off the
+--- Locks down the menu handler that lets the user move the app's MLX server off the
 --- dedicated default port. set_mlx_port() prompts, validates against api_mlx's port
 --- bounds, lets on_applied join the exact server-stop transaction, then applies via
 --- api_mlx.set_port (which persists to hs.settings + rebuilds the server URL).

@@ -102,7 +102,7 @@ function unrecordedModules({ scans }, sources, addedModules) {
 			.flatMap((scan) => addedModules(expand(scan)))
 	);
 	for (const file of added) for (const module of addedModules(file)) added.add(module);
-	return [...added].filter((file) => held.ownersOf(file) === null && !isNamed(file));
+	return [...added].filter((file) => !held.covers(file) && !isNamed(file));
 }
 
 /**
@@ -133,12 +133,17 @@ function addedBeside(base = baseOf()) {
 function unrecordedNeighbours({ scans }, beside) {
 	const held = new Coverage();
 	for (const scan of scans) held.add(scan);
-	const isHeld = (file) => held.ownersOf(file) !== null;
+	const isHeld = (file) => held.covers(file);
+	// Files added to one folder have the same others. Counted for each of them, a branch
+	// far from dev spent four minutes of every push here (2026-12-29).
+	const mostlyHeld = new Map();
+	const holdsMost = (others) => {
+		if (!mostlyHeld.has(others))
+			mostlyHeld.set(others, 2 * others.filter(isHeld).length >= others.length);
+		return mostlyHeld.get(others);
+	};
 	return [...beside]
-		.filter(
-			([file, others]) =>
-				others.length > 0 && !isHeld(file) && 2 * others.filter(isHeld).length >= others.length
-		)
+		.filter(([file, others]) => others.length > 0 && !isHeld(file) && holdsMost(others))
 		.map(([file]) => file);
 }
 

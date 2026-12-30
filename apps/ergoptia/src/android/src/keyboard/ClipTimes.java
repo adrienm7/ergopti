@@ -9,7 +9,23 @@ final class ClipTimes {
 
 	private static final String HOUR = "HH:mm";
 
+	/** Tells the moment, in milliseconds since 1970; a test gives its own, as the limits of the copies are days. */
+	interface Clock {
+		long now();
+	}
+
+	static Clock clock = new Clock() {
+		public long now() {
+			return System.currentTimeMillis();
+		}
+	};
+
 	private ClipTimes() {}
+
+	/** The moment every copy is dated by, and leaves by. */
+	static long now() {
+		return clock.now();
+	}
 
 	private static String format(String how, long at) {
 		return new SimpleDateFormat(how, Locale.FRANCE).format(new Date(at));
@@ -21,7 +37,7 @@ final class ClipTimes {
 
 	/** « Aujourd’hui », « Hier », then the date, with its year when it is not this one. */
 	static String day(long at) {
-		long now = System.currentTimeMillis(),
+		long now = now(),
 			day = ClipFilter.midnight(at, 0);
 		if (day == ClipFilter.midnight(now, 0)) return "Aujourd’hui";
 		if (day == ClipFilter.midnight(now, -1)) return "Hier";
@@ -32,7 +48,7 @@ final class ClipTimes {
 
 	/** The hour alone today, with the day before that. */
 	static String moment(long at) {
-		long now = System.currentTimeMillis();
+		long now = now();
 		if (at >= ClipFilter.midnight(now, 0)) return hour(at);
 		if (at >= ClipFilter.midnight(now, -1)) return "Hier " + hour(at);
 		return format("d MMM " + HOUR, at);

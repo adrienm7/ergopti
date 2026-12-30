@@ -123,6 +123,46 @@ public abstract class BigBench extends Bench {
 		throw new AssertionError(letter);
 	}
 
+	/** What several fingers do at once: the place of each, then its number. */
+	void fingers(int action, List<float[]> where) {
+		int n = where.size();
+		MotionEvent.PointerProperties[] who = new MotionEvent.PointerProperties[n];
+		MotionEvent.PointerCoords[] at = new MotionEvent.PointerCoords[n];
+		for (int i = 0; i < n; i++) {
+			who[i] = new MotionEvent.PointerProperties();
+			who[i].id = (int) where.get(i)[2];
+			at[i] = new MotionEvent.PointerCoords();
+			at[i].x = where.get(i)[0];
+			at[i].y = where.get(i)[1];
+		}
+		long t = android.os.SystemClock.uptimeMillis();
+		MotionEvent e = MotionEvent.obtain(t, t, action, n, who, at, 0, 0, 1, 1, 0, 0, 0, 0);
+		v.dispatchTouchEvent(e);
+		e.recycle();
+	}
+
+	/** Where a finger draws a letter. */
+	Board.Key penArea() throws Exception {
+		for (Board.Key q : keys()) if (q.kind == Board.CHAR && Pen.draws(layout().at(q.code, 0))) return q;
+		throw new AssertionError();
+	}
+
+	/** Draws one stroke of a letter, told as the build tells the shapes. */
+	void stroke(String points) throws Exception {
+		float[] at = middle(penArea());
+		String[] p = points.split(" ");
+		for (int i = 0; i < p.length; i += 2) ev(
+			i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_MOVE,
+			at[0] - 100 + 2 * Float.parseFloat(p[i]),
+			at[1] - 110 + 2 * Float.parseFloat(p[i + 1])
+		);
+		ev(
+			MotionEvent.ACTION_UP,
+			at[0] - 100 + 2 * Float.parseFloat(p[p.length - 2]),
+			at[1] - 110 + 2 * Float.parseFloat(p[p.length - 1])
+		);
+	}
+
 	/** Touches the group of each letter. */
 	void touches(String text) throws Exception {
 		Layout l = layout();

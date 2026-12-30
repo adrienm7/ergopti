@@ -109,4 +109,8 @@ function M.outdated(path, file, detail)
 		.. "); the config cleanup only covers config.toml, so fix or delete it in that file."
 end
 
+--- The line naming the one retired key of tap_hold.toml the cleanup removes.
+M.RETIRED_SWITCH = "warn config_outdated Outdated entry 'karabiner.enabled' in '" .. M.TAP_HOLD
+	.. "' ignored (the retired integration key is ignored; integration_enabled owns consent); it is offered for cleanup."
+
 return M

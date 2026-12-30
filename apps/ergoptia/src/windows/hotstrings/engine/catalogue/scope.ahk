@@ -401,27 +401,13 @@ _HotstringsScopeCatalogue() {
 	return Entries
 }
 
-; Every hotstring category gate the boot seeds (HotstringsSeedLanguageCategoryGates):
-; the menu's native groups, then the language packs. A native group without a
-; static manifest row is a dynamic identity the restore writes only when listed
-; here; the language packs alone were, so « Réduction des distances » of the
-; French plus-layer hotstrings (category_enabled.french_distancesreduction) kept
-; its gate off after « Restaurer les valeurs conseillées » (hotstrings-restore-ticks).
-; A gate the manifest declares as a static row is planned from that row.
+; A gate without a static manifest row is a dynamic identity the restore writes
+; only when listed here (hotstrings-restore-ticks). A gate the manifest declares
+; is planned from its row.
 _HotstringsScopeCategoryGatePaths() {
 	Paths := []
-	Groups := MenuManifest_LoadHotstringGroups(), CategoryGroups := _MG_LoadSubCategories()
-	for Categories in [Groups.standard, Groups.ergopti] {
-		for Category in Categories {
-			Path := "category_enabled." . CategoryGroups[Category]
-			if !ManifestFindEntryByPath(Path)
-				Paths.Push(Path)
-		}
-	}
-	for Pack in HotstringsLanguageCategories() {
-		for Category in Pack["categories"]
-			Paths.Push("category_enabled." . Category["v2"])
-	}
+	for Gate in HotstringsUndeclaredCategoryGates()
+		Paths.Push("category_enabled." . Gate)
 	return Paths
 }
 

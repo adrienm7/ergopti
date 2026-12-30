@@ -953,6 +953,12 @@
 			"not_testable": "An intermittent AutoHotkey crash seen once in seven reloads; only a day of real reloads can show it again."
 		},
 		{
+			"id": "start_under_typing",
+			"title": "A key struck while the driver starts",
+			"checks": [],
+			"not_testable": "It takes a thousand reloads under injected keys and the Windows event log, not a field run step."
+		},
+		{
 			"id": "release_quiet_pc",
 			"title": "Release gates on a quiet PC",
 			"checks": [],
@@ -1005,6 +1011,48 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
+		},
+		{
+			"id": "paste_keeps_formatting",
+			"title": "Plain paste, then a normal paste keeps the formatting",
+			"checks": [],
+			"not_testable": "Needs a formatting application on a real desktop and its paste judged by eye; the order of the two clipboard writes is unit-tested (test_plain_paste)."
+		},
+		{
+			"id": "long_expansion_clipboard",
+			"title": "Clipboard intact after a long hotstring",
+			"checks": [],
+			"not_testable": "Needs a real Notepad reading the clipboard while the driver restores it; the restore is unit-tested on the fake clipboard."
+		},
+		{
+			"id": "pause_with_held_modifier",
+			"title": "Pause and resume while a modifier is held",
+			"checks": [],
+			"not_testable": "Needs a finger on a physical AltGr across the pause; the release of each held key is unit-tested."
+		},
+		{
+			"id": "distance_family_kept",
+			"title": "The distance reduction family survives a restart",
+			"checks": [],
+			"not_testable": "Needs a restart of the installed app and its tray and windows read by a person; the kept settings are unit-tested (test_unused_keys)."
+		},
+		{
+			"id": "first_expansion_speed",
+			"title": "First expansion after a start",
+			"checks": [],
+			"not_testable": "A person judges whether the first key feels held on their own PC; the index is built before it in the unit tests (test_longer_match_keys)."
+		},
+		{
+			"id": "circumflex_rule_text",
+			"title": "The dead-key circumflex rule reads only typed text",
+			"checks": [],
+			"not_testable": "Needs the real layout of the person without emulation and their typing; the rule is unit-tested (test_personal_and_dead_keys)."
+		},
+		{
+			"id": "smaller_exe_texts",
+			"title": "First install and update of the smaller exe",
+			"checks": [],
+			"not_testable": "Needs the published exe installed on a PC that never had it, then updated; the restored files are unit-tested (test_bundle_template) and verified by the inventory at each start."
 		}
 	]
 }

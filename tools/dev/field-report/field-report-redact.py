@@ -52,13 +52,20 @@ EMAIL = re.compile(
     r"\.(?!(?:swift|lua|ahk|py|js|cjs|mjs|ts|json|sh|ps1|txt|log|md|toml|plist)\b)[A-Za-z]{2,}\b"
 )
 # Someone's home folder on any OS, whoever's it is; placeholders and the
-# shared folders are not a person.
+# shared folders are not a person. A folder name may hold spaces ("Jean Dupont"):
+# as in the diagnostics of the app (redaction.json), it is that long only when
+# this makes it end where a name does, so the sentence after a path stays.
+NAME_MAX_WORDS = 3
+_NAME_WORD = r"[^\\/\s'\":;|=,+*?<>\[\]]+"
+_MORE_WORDS = r"(?: " + _NAME_WORD + r"){1," + str(NAME_MAX_WORDS - 1) + r"}"
+_NAME_SPACES = r"(?:(?<![,;])" + _MORE_WORDS + r"(?=[\\/'\":)]|[\r\n]|\Z))?"
 HOME_PATHS = (
-    (re.compile(r"(/Users/)(?!Shared\b|<)[^/\s'\"\\:]+"), r"\1<user>"),
-    (re.compile(r"(/home/)(?!<)[^/\s'\"\\:]+"), r"\1<user>"),
+    (re.compile(r"(/Users/)(?!Shared\b|<)[^/\s'\"\\:]+" + _NAME_SPACES), r"\1<user>"),
+    (re.compile(r"(/home/)(?!<)[^/\s'\"\\:]+" + _NAME_SPACES), r"\1<user>"),
     (
         re.compile(
             r"([A-Za-z]:(?:\\\\|\\|/)Users(?:\\\\|\\|/))(?!Public\b|Default\b|<)[^\\/\s'\"]+"
+            + _NAME_SPACES
         ),
         r"\1<user>",
     ),
@@ -70,6 +77,8 @@ PLACEHOLDER_HOME = "~"
 # ends there, at a separator, a space, a quote or the end).
 HOME_BEFORE = r"(?<![A-Za-z0-9_./-])"
 HOME_AFTER = r"(?![A-Za-z0-9_.-])"
+# Beside the profile of "jean", "/Users/Jean Dupont/" is someone else's.
+OTHER_PROFILE_AFTER = r"(?!" + _MORE_WORDS + r"[\\/])"
 # A network hardware address (Wi-Fi, Ethernet, a Bluetooth keyboard): it names
 # the device for life, so no report keeps one, whoever's it is.
 MAC_ADDRESS = re.compile(
@@ -85,6 +94,8 @@ LABELLED_SERIAL = re.compile(
     re.IGNORECASE,
 )
 PLACEHOLDER_SERIAL = "<serial>"
+# Every placeholder: a machine named "mac" must not rewrite "<mac>".
+PLACEHOLDER = r"<(?:user|email|domain|host|name|mac|serial)>"
 # A placeholder still followed by a domain: a redaction that ran out of order.
 LEFTOVER_DOMAIN = re.compile(r"<(?:user|email)>@[A-Za-z0-9.-]+")
 # A hunk header of `git diff`, with the number of lines it adds (1 when unsaid).
@@ -302,6 +313,8 @@ def replacements(ident):
             # A home only where a path starts and its last name ends: root's
             # /root otherwise matches the /Root of the video app's Root.tsx component.
             pattern = HOME_BEFORE + re.escape(spelling) + HOME_AFTER
+            if any(rule.fullmatch(spelling) for rule, _ in HOME_PATHS):
+                pattern += OTHER_PROFILE_AFTER
             pairs.append((re.compile(pattern, re.IGNORECASE), PLACEHOLDER_HOME))
     tokens = [(v, "<user>") for v in ident["logins"]]
     tokens += [(v, "<domain>") for v in ident["domains"]]
@@ -311,12 +324,14 @@ def replacements(ident):
     for value, placeholder in sorted(tokens, key=lambda pair: len(pair[0]), reverse=True):
         # Bounded by non-word characters: the login `ana` leaves `banana`.
         pattern = r"(?<![A-Za-z0-9])" + re.escape(value) + r"(?![A-Za-z0-9])"
+        if re.fullmatch(PLACEHOLDER, f"<{value}>", re.IGNORECASE):
+            pattern = r"(?!(?<=<)" + re.escape(value) + r">)" + pattern
         pairs.append((re.compile(pattern, re.IGNORECASE), placeholder))
     return pairs
 
 
-def redact_text(text, pairs):
-    """Returns text without the identity, the e-mail addresses or home paths.
+def _redact_once(text, pairs):
+    """Applies every rule once, in order.
 
     Args:
         text: The text to rewrite.
@@ -330,10 +345,32 @@ def redact_text(text, pairs):
     text = EMAIL.sub(PLACEHOLDER_EMAIL, text)
     text = LABELLED_SERIAL.sub(lambda m: m.group("label") + PLACEHOLDER_SERIAL, text)
     text = MAC_ADDRESS.sub(PLACEHOLDER_MAC, text)
-    for pattern, placeholder in pairs:
+    # The other profiles before the tokens: a login or a name inside a folder
+    # name would cut it, and leave the rest of it.
+    homes = [pair for pair in pairs if pair[1] == PLACEHOLDER_HOME]
+    tokens = [pair for pair in pairs if pair[1] != PLACEHOLDER_HOME]
+    for pattern, placeholder in (*homes, *HOME_PATHS, *tokens):
         text = pattern.sub(placeholder, text)
-    for pattern, placeholder in HOME_PATHS:
-        text = pattern.sub(placeholder, text)
+    return text
+
+
+def redact_text(text, pairs):
+    """Returns text without the identity, the e-mail addresses or home paths.
+
+    The rules run until none finds anything: one replacement can uncover what
+    another one looks for (an address glued to a MAC address), and a second run
+    over a report must change nothing. No rule matches a placeholder, so each
+    round leaves less to replace.
+
+    Args:
+        text: The text to rewrite.
+        pairs: The replacements() list.
+
+    Returns:
+        The rewritten text.
+    """
+    while (clean := _redact_once(text, pairs)) != text:
+        text = clean
     return text
 
 

@@ -943,7 +943,7 @@ local function _build_llm(ctx)
 			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		end) == true
 	end
-	-- The lifecycle of Ergopti's Ollama (llm_ollama_runtime_rows, OLL-11). Each
+	-- The lifecycle of the app's Ollama (llm_ollama_runtime_rows, OLL-11). Each
 	-- row runs the owner that already did it: the AI enable installs, starts
 	-- and repairs (runtime_repair reinstalls a tree that fails its seal), the
 	-- page's delete removes the selected model, and the shared sequence

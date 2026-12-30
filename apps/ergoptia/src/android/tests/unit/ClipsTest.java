@@ -206,16 +206,6 @@ public class ClipsTest extends Bench {
 		Assert.assertFalse(bar().contains("capture"));
 	}
 
-	/** The copied texts in sight, in order. */
-	List<ClipCell> clipCells(View w) {
-		List<ClipCell> l = new ArrayList<>();
-		if (w instanceof ClipCell && w.getVisibility() == View.VISIBLE) l.add((ClipCell) w);
-		else if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) l.addAll(
-			clipCells(((ViewGroup) w).getChildAt(i))
-		);
-		return l;
-	}
-
 	/** Some days of use, the last copy first. */
 	Clips history() throws Exception {
 		org.robolectric.Shadows.shadowOf(k.getPackageManager()).installPackage(courier());
@@ -246,12 +236,6 @@ public class ClipsTest extends Bench {
 		p.applicationInfo.packageName = "org.mail";
 		p.applicationInfo.nonLocalizedLabel = "Courrier";
 		return p;
-	}
-
-	ClipPage clipPage() {
-		k.clips();
-		settle();
-		return (ClipPage) fr.getChildAt(2);
 	}
 
 	void clipStyles(String where) throws Exception {

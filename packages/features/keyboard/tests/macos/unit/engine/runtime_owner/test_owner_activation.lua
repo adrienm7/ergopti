@@ -108,7 +108,7 @@ helpers.describe("owned runtime activation: what each owner state calls for", fu
 		end)
 	end
 
-	Scope.it("wants the runtime only while Ergopti says it runs", function()
+	Scope.it("wants the runtime only while the app says it runs", function()
 		local Activation = load()
 		helpers.assert_eq({ Activation.wanted({ running = "yes" }), Activation.wanted("running"), Activation.wanted({}) },
 			{ false, false, false })
@@ -164,7 +164,7 @@ helpers.describe("owned runtime activation: giving the user's Karabiner back", f
 		helpers.assert_eq(logs.count("error"), 0)
 		world.restores[1](true)
 		helpers.assert_eq({ #answers, world.cleared }, { 2, 1 }, "a second answer changes nothing")
-		helpers.assert_eq(#world.starts, 0, "nobody asked for Ergopti's own runtime")
+		helpers.assert_eq(#world.starts, 0, "nobody asked for the app's own runtime")
 	end)
 
 	Scope.it("has nothing to restore without a record", function(logs)

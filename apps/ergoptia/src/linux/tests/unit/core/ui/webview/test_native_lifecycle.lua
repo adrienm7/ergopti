@@ -238,7 +238,7 @@ local run_contract = function(helpers,load_manager)
     helpers.assert_eq(m.shutdown(),true)
    end)
   end)
-  -- Arch field report, 2026-11-25: the restart Ergopti asked for logged « WebKit
+  -- Arch field report, 2026-11-25: the restart the app asked for logged « WebKit
   -- process for 'layout_manager' terminated » as an ERROR, systemd having
   -- stopped the web process with the daemon's whole unit.
   helpers.it('(webview-own-stop) a renderer ending with our own restart is no error, a crash still is',function()

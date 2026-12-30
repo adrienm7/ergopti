@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; alternatives asks for the other words the one at the cursor could be, its other accents first, then its other forms, then the words a mistake away; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. A coarse step of a story gives the coarse words of each language, which are neither offered nor written by a correction; each story starts with none. language_of answers the one language the last words are in, nothing when they do not tell. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -2590,7 +2590,7 @@
 			"strength": "normal",
 			"before": "elles sont parti",
 			"next": "hier",
-			"answer": []
+			"answer": ["edit", "parties"]
 		},
 		{
 			"languages": ["fr"],
@@ -2662,7 +2662,7 @@
 			"strength": "normal",
 			"before": "wir habe",
 			"next": "keine",
-			"answer": ["edit", "haben"]
+			"answer": ["grammar", "haben"]
 		},
 		{
 			"languages": ["de"],
@@ -2670,7 +2670,7 @@
 			"strength": "normal",
 			"before": "ich haben",
 			"next": "keine",
-			"answer": ["edit", "habe"]
+			"answer": ["grammar", "habe"]
 		},
 		{
 			"languages": ["de"],
@@ -2694,7 +2694,7 @@
 			"strength": "normal",
 			"before": "eles come",
 			"next": "muito",
-			"answer": ["edit", "comem"]
+			"answer": ["grammar", "comem"]
 		},
 		{
 			"languages": ["fr"],
@@ -3078,7 +3078,7 @@
 			"strength": "normal",
 			"before": "elle est mort",
 			"next": "en",
-			"answer": []
+			"answer": ["edit", "morte"]
 		},
 		{
 			"languages": ["fr"],
@@ -3532,6 +3532,1174 @@
 			"strength": "normal",
 			"before": "I will see u",
 			"answer": ["edit", "you"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il faut que je voie",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les choses que nous avons faites",
+			"next": "ensemble",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "parce qu’on a faites",
+			"next": "les",
+			"answer": ["edit", "fait"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la lettre que j’ai écrite",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il faut que tu fais",
+			"next": "la",
+			"answer": ["grammar", "fasses"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il faut que je peut",
+			"next": "partir",
+			"answer": ["grammar", "puisse"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je veux que tu viens",
+			"next": "avec",
+			"answer": ["grammar", "viennes"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il faut que nous allons",
+			"next": "là",
+			"answer": ["grammar", "allions"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "pour que tu sois",
+			"next": "là",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je sais que tu a",
+			"next": "raison",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je pense qu’il est",
+			"next": "là",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bien que je n’aie",
+			"next": "rien",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nous mangez",
+			"next": "une",
+			"answer": ["grammar", "mangeons"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nous avont",
+			"next": "gagné",
+			"answer": ["edit", "avons"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous manger",
+			"next": "une",
+			"answer": ["grammar", "mangez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous mangé",
+			"next": "une",
+			"answer": ["grammar", "mangez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "quand vous arriver",
+			"next": "chez",
+			"answer": ["grammar", "arrivez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mais vous aver",
+			"next": "raison",
+			"answer": ["edit", "avez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il nous a",
+			"next": "dit",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ce que nous dit",
+			"next": "notre",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "que vous inspire",
+			"next": "cela",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "comme… nous avait",
+			"next": "demandé",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j’ont",
+			"next": "pas",
+			"answer": ["grammar", "ai"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je sommes",
+			"next": "sûr",
+			"answer": ["grammar", "suis"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il ont",
+			"next": "aussi",
+			"answer": ["grammar", "a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "on nous ont",
+			"next": "dit",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je les",
+			"next": "invite",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je pourrions",
+			"next": "leur",
+			"answer": ["grammar", "pourrais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la voiture vont",
+			"next": "vite",
+			"answer": ["grammar", "va"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les enfants joue",
+			"next": "dehors",
+			"answer": ["grammar", "jouent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les gars en joue",
+			"next": "juste",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les gens se parle",
+			"next": "souvent",
+			"answer": ["grammar", "parlent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mon père vont",
+			"next": "bien",
+			"answer": ["grammar", "va"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la mère des enfants est",
+			"next": "venue",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la plupart sont",
+			"next": "là",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la porte est ouvert",
+			"next": "^",
+			"answer": ["edit", "ouverte"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle n’est pas parti",
+			"next": "hier",
+			"answer": ["edit", "partie"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "nous avons bien manger",
+			"next": "^",
+			"answer": ["edit", "mangé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j’ai vue",
+			"next": "un",
+			"answer": ["edit", "vu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les photos que j’ai prises",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle a continue",
+			"next": "à",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est fort",
+			"next": "jolie",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est ensuite",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est seul",
+			"next": "de",
+			"answer": ["edit", "seule"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle s’est trompé",
+			"next": "de",
+			"answer": ["edit", "trompée"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle s’est fait",
+			"next": "mal",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est arrivés",
+			"next": "hier",
+			"answer": ["edit", "arrivé"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "c’est géniale",
+			"next": "^",
+			"answer": ["edit", "génial"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "c’est créer",
+			"next": "un",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la boîte est vide",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les voitures rouge",
+			"next": "sont",
+			"answer": ["edit", "rouges"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "des sacs plastique",
+			"next": "qui",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "vous faisez",
+			"next": "la",
+			"answer": ["edit", "faites"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "quand la voiture est arrivé",
+			"next": "^",
+			"answer": ["edit", "arrivée"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "que je voie",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "s’il vois",
+			"next": "plaît",
+			"answer": ["edit", "vous"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Yo los vi",
+			"next": "ayer",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "con ella vivo",
+			"next": "en",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ella no puedo",
+			"next": "ir",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ellos habla",
+			"next": "español",
+			"answer": ["grammar", "hablan"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "las casa",
+			"next": "son",
+			"answer": ["edit", "casas"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "las profesor",
+			"next": "de",
+			"answer": ["edit", "profesores"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "los niños",
+			"next": "juegan",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "los veo",
+			"next": "en",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nosotros vamos",
+			"next": "a",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tú tiene",
+			"next": "razón",
+			"answer": ["grammar", "tienes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tú y yo somos",
+			"next": "amigos",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "un problema",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una nuevo",
+			"next": "casa",
+			"answer": ["edit", "nueva"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "usted tienes",
+			"next": "razón",
+			"answer": ["grammar", "tiene"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "yo misma",
+			"next": "lo",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "yo no tiene",
+			"next": "tiempo",
+			"answer": ["grammar", "tengo"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "él hablo",
+			"next": "con",
+			"answer": ["accent", "habló"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una mano",
+			"next": "de",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "as canção",
+			"next": "que",
+			"answer": ["edit", "canções"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ele vai está",
+			"next": "aqui",
+			"answer": ["edit", "estar"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eles é",
+			"next": "muito",
+			"answer": ["grammar", "são"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eu não sabe",
+			"next": "nada",
+			"answer": ["grammar", "sei"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eu tem",
+			"next": "que",
+			"answer": ["grammar", "tenho"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "nós vai",
+			"next": "para",
+			"answer": ["grammar", "vamos"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "para eu ver",
+			"next": "isso",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "pode faze",
+			"next": "isso",
+			"answer": ["edit", "fazer"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tu tem",
+			"next": "razão",
+			"answer": ["grammar", "tens"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "um homem",
+			"next": "que",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "você não quero",
+			"next": "ir",
+			"answer": ["grammar", "quer"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "você são",
+			"next": "muito",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "vou fala",
+			"next": "com",
+			"answer": ["edit", "falar"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "os usar",
+			"next": "muito",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "che tu sia",
+			"next": "qui",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "delle casa",
+			"next": "sono",
+			"answer": ["edit", "case"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "di lui sono",
+			"next": "le",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i pro",
+			"next": "e",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i ragazzo",
+			"next": "sono",
+			"answer": ["edit", "ragazzi"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "il problema",
+			"next": "è",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io ha",
+			"next": "fame",
+			"answer": ["grammar", "ho"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io mangia",
+			"next": "la",
+			"answer": ["grammar", "mangio"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io non vuole",
+			"next": "andare",
+			"answer": ["grammar", "voglio"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "loro casa",
+			"next": "è",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "loro è",
+			"next": "qui",
+			"answer": ["grammar", "sono"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "lui parlano",
+			"next": "molto",
+			"answer": ["grammar", "parla"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "noi due",
+			"next": "siamo",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "noi ho",
+			"next": "fatto",
+			"answer": ["grammar", "abbiamo"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tu sono",
+			"next": "qui",
+			"answer": ["grammar", "sei"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una mano",
+			"next": "di",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una nuovo",
+			"next": "casa",
+			"answer": ["edit", "nuova"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io è",
+			"next": "lui",
+			"answer": ["edit", "e"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I don’t know",
+			"next": "what",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "another things",
+			"next": "that",
+			"answer": ["edit", "thing"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he doesn’t knows",
+			"next": "what",
+			"answer": ["edit", "know"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "it doesn’t matters",
+			"next": "to",
+			"answer": ["edit", "matter"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "she can plays",
+			"next": "the",
+			"answer": ["edit", "play"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "dem kleine",
+			"next": "mann",
+			"answer": ["edit", "kleinen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "dem verstehen",
+			"next": "der",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "den alter",
+			"next": "mann",
+			"answer": ["edit", "alten"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du gehst",
+			"next": "nach",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du habe",
+			"next": "recht",
+			"answer": ["grammar", "hast"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine gute",
+			"next": "idee",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine neuer",
+			"next": "idee",
+			"answer": ["edit", "neue"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er habe",
+			"next": "keine",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er machen",
+			"next": "das",
+			"answer": ["grammar", "macht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er sind",
+			"next": "hier",
+			"answer": ["grammar", "ist"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er und ich sind",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich hast",
+			"next": "keine",
+			"answer": ["grammar", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich kauft",
+			"next": "ein",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich kommt",
+			"next": "aus",
+			"answer": ["grammar", "komme"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "im nächste",
+			"next": "jahr",
+			"answer": ["edit", "nächsten"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "mit einem neue",
+			"next": "auto",
+			"answer": ["edit", "neuen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wenn ich gehen",
+			"next": "muss",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wir kommt",
+			"next": "morgen",
+			"answer": ["grammar", "kommen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du musste",
+			"next": "es",
+			"answer": ["edit", "musst"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "als ik werken",
+			"next": "moet",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "het is gebeurt",
+			"next": "^",
+			"answer": ["edit", "gebeurd"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij hebben",
+			"next": "een",
+			"answer": ["grammar", "heeft"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij heeft gewerkd",
+			"next": "in",
+			"answer": ["edit", "gewerkt"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij werk",
+			"next": "niet",
+			"answer": ["grammar", "werkt"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik heb het gehoort",
+			"next": "^",
+			"answer": ["edit", "gehoord"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik heeft",
+			"next": "een",
+			"answer": ["grammar", "heb"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik loopt",
+			"next": "naar",
+			"answer": ["grammar", "loop"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je bent",
+			"next": "niet",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je werk",
+			"next": "is",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "jij is",
+			"next": "niet",
+			"answer": ["grammar", "bent"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "twee huizen",
+			"next": "in",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "wij gaat",
+			"next": "naar",
+			"answer": ["grammar", "gaan"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hoe ik zijn",
+			"next": "woorden",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Tom jullie kan",
+			"next": "helpen",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "dat jullie kan",
+			"next": "helpen",
+			"answer": ["grammar", "kunnen"]
 		}
 	],
 	"join": [
@@ -4059,6 +5227,242 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "a coarse word is neither offered nor written by a correction; typed, it stays",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["putain", "bonjour"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putain",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh pu",
+						"count": 20,
+						"answer": ["purée", "puis", "puisque"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putai",
+						"count": 20,
+						"answer": []
+					}
+				},
+				{
+					"alternatives": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"count": 6,
+						"answer": []
+					}
+				},
+				{
+					"join": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "bon jour",
+						"answer": []
+					}
+				},
+				{
+					"coarse": {}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				}
+			]
+		},
+		{
+			"name": "a letter held too long still writes a coarse word, any other mistake does not",
+			"steps": [
+				{
+					"coarse": {
+						"fr": ["putain"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh puttain",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh xputain",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putaxin",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putainx",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh ppputai",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putainnx",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh puutainx",
+						"next": "il",
+						"answer": []
+					}
+				}
+			]
+		},
+		{
+			"name": "a letter mistyped as a sign writes no coarse word",
+			"steps": [
+				{
+					"mend": {
+						"languages": ["fr"],
+						"keyboard": "ergopti",
+						"strength": "normal",
+						"before": "to.jours",
+						"answer": ["edit", "toujours"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["toujours"]
+					}
+				},
+				{
+					"mend": {
+						"languages": ["fr"],
+						"keyboard": "ergopti",
+						"strength": "normal",
+						"before": "to.jours",
+						"answer": []
+					}
+				}
+			]
+		},
+		{
+			"name": "a coarse word that another language uses more is offered there",
+			"steps": [
+				{
+					"coarse": {
+						"fr": ["table"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr", "en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "the tabl",
+						"count": 20,
+						"answer": ["table"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["table"],
+						"en": ["table"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr", "en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "the tabl",
+						"count": 20,
+						"answer": []
+					}
+				}
+			]
 		}
 	],
 	"next_letters": [
@@ -4183,6 +5587,88 @@
 			"language": "de",
 			"words": ["haus", "straße", "strasse"],
 			"answer": ["many", "haus 58", "straße 53", "strasse null"]
+		}
+	],
+	"alternatives": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la voiture",
+			"count": 6,
+			"answer": ["voitures"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle mange",
+			"count": 6,
+			"answer": ["mangé", "manger", "mangent", "manges", "mangez", "mangeons"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est petit",
+			"count": 6,
+			"answer": ["petite", "petits", "petites"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu vas",
+			"count": 6,
+			"answer": ["va", "vais", "allez", "allons", "vont", "aille"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les chevaux",
+			"count": 6,
+			"answer": ["cheval", "cheveux"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "une premier",
+			"count": 6,
+			"answer": ["première", "premiers", "premières"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la porte",
+			"count": 6,
+			"answer": ["porté", "porter", "portes", "port", "portent", "portez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis",
+			"count": 6,
+			"answer": ["est", "es", "sont", "êtes", "soit", "sommes"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Petit",
+			"count": 6,
+			"answer": ["Petite", "Petits", "Petites"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "des maisonn",
+			"count": 6,
+			"answer": ["maison"]
 		}
 	],
 	"mend": [
@@ -4398,6 +5884,71 @@
 			"before": "mo,",
 			"next": "ami",
 			"answer": []
+		}
+	],
+	"language_of": [
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je pense que nous allons ",
+			"answer": ["fr"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I think that we will ",
+			"answer": ["en"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I think that we wi",
+			"answer": ["en"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "zzz ",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "zzz ",
+			"answer": ["fr"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en", "de"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "das ist nicht meine Schuld ",
+			"answer": ["de"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je crois que I would like to go ",
+			"answer": ["en"]
 		}
 	]
 }

@@ -55,7 +55,7 @@ M.TEMPLATE = [[
 --- ==============================================================================
 --- MODULE: Personal Shortcuts (User)
 --- DESCRIPTION:
---- Your own Lua code, run once by the Ergopti Linux daemon at each start,
+--- Your own Lua code, run once by the app's Linux daemon at each start,
 --- after its modules are ready. The file lives in your configuration folder,
 --- so updates never replace it. An error here is written to the log and the
 --- daemon keeps starting.

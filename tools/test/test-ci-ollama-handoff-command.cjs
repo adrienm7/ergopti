@@ -248,14 +248,14 @@ async function aListingIsReadWhole() {
 	const pages = (rows) => async (route) => {
 		routes.push(route);
 		const page = Number(route.match(/&?page=(\d+)$/)[1]);
-		return { jobs: rows.slice((page - 1) * 50, page * 50) };
+		return { jobs: rows.slice((page - 1) * 30, page * 30) };
 	};
-	const rows = Array.from({ length: 51 }, (_, id) => ({ id }));
-	assert.equal((await Handoff.listAll('/r', 'jobs', pages(rows))).length, 51);
-	assert.deepEqual(routes, ['/r?per_page=50&page=1', '/r?per_page=50&page=2']);
+	const rows = Array.from({ length: 31 }, (_, id) => ({ id }));
+	assert.equal((await Handoff.listAll('/r', 'jobs', pages(rows))).length, 31);
+	assert.deepEqual(routes, ['/r?per_page=30&page=1', '/r?per_page=30&page=2']);
 	routes.length = 0;
 	await Handoff.listAll('/r?filter=latest', 'jobs', pages([]));
-	assert.deepEqual(routes, ['/r?filter=latest&per_page=50&page=1']);
+	assert.deepEqual(routes, ['/r?filter=latest&per_page=30&page=1']);
 	routes.length = 0;
 	await assert.rejects(
 		Handoff.listAll('/r', 'jobs', pages([{ id: 1 }, { id: 1 }])),
@@ -354,8 +354,8 @@ function theReceiverDownloadsAndInstalls() {
 	const fetched = done.calls.filter(([kind]) => kind === 'fetch').map(([, url]) => url);
 	const run = 'https://api.invalid/repos/o/r/actions/runs/42';
 	assert.deepEqual(fetched.slice(0, 2), [
-		`${run}/jobs?filter=latest&per_page=50&page=1`,
-		`${run}/artifacts?per_page=50&page=1`
+		`${run}/jobs?filter=latest&per_page=30&page=1`,
+		`${run}/artifacts?per_page=30&page=1`
 	]);
 	assert.deepEqual(
 		done.calls.filter(([kind]) => kind === 'pause'),

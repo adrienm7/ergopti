@@ -1,7 +1,7 @@
 # vendor/ergopti_updater_swap.ps1
 
 # ==============================================================================
-# MODULE: Ergopti Updater Swap Worker
+# MODULE: The app's Updater Swap Worker
 # DESCRIPTION:
 # Replaces the running Ergoptia.exe with the verified staged executable and
 # starts it. The staging worker copies this file next to the staged executable;

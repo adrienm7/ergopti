@@ -50,7 +50,7 @@ _TAPD_Top(F) {
 	AssertTrue(Data["parameterStrings"].Has("prompts"))
 	AssertEqual(LLM_Menu_PromptChoices().Length, Data["promptChoices"].Length)
 	AssertEqual(LLM_Vision_BackendChoices().Length, Data["visionChoices"].Length)
-	AssertEqual(LLM_Translate_ShippedChoices().Length, Data["languageChoices"].Length)
+	AssertFalse(Data.Has("languageChoices"), "the InputBox asks for a language, the page lists none")
 }
 Test("action picker data: the title, texts and flags of the page (action-picker-ui-data)",
 	(*) => TAPW_With(TAPW_Scope(), _TAPD_Top))

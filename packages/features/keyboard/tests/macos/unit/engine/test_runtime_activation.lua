@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Pins keyboard/adapters/runtime/activation.lua, the maintainer's rule of
 --- 2026-10-31 for a Mac that may already run its own Karabiner-Elements: while
---- Ergopti runs and is not paused, Ergopti's runtime is active and theirs is
---- closed; paused or quit, Ergopti's stops and theirs comes back if Ergopti
+--- the app runs and is not paused, the app's runtime is active and theirs is
+--- closed; paused or quit, the app's stops and theirs comes back if the app
 --- closed it, and only then. No menu switch takes part.
 ---
 --- ROOT CAUSES ENCODED: (a) a restore without a record of the close would
@@ -98,8 +98,8 @@ end)
 -- =================================
 -- =================================
 
-helpers.describe("owned runtime activation: Ergopti runs", function()
-	helpers.it("starts Ergopti's runtime with the user's consent to close theirs", function()
+helpers.describe("owned runtime activation: the app runs", function()
+	helpers.it("starts the app's runtime with the user's consent to close theirs", function()
 		local activation, world = fake()
 		local admitted = 0
 		helpers.assert_eq(activation.reconcile(true, function() admitted = admitted + 1 end), "start")
@@ -147,8 +147,8 @@ end)
 -- ============================================
 -- ============================================
 
-helpers.describe("owned runtime activation: Ergopti paused", function()
-	helpers.it("stops Ergopti's runtime and gives back the Karabiner it closed", function()
+helpers.describe("owned runtime activation: the app paused", function()
+	helpers.it("stops the app's runtime and gives back the Karabiner it closed", function()
 		local activation, world = fake("ready")
 		world.marker = true
 		helpers.assert_eq(activation.reconcile(false), "stop")
@@ -157,7 +157,7 @@ helpers.describe("owned runtime activation: Ergopti paused", function()
 		helpers.assert_eq(world.marker, false)
 	end)
 
-	helpers.it("never starts or restores anything when Ergopti closed nothing", function()
+	helpers.it("never starts or restores anything when the app closed nothing", function()
 		local activation, world = fake("ready")
 		activation.reconcile(false)
 		helpers.assert_eq(world.restores, 0)
@@ -202,7 +202,7 @@ end)
 -- =============================================
 -- =============================================
 
-helpers.describe("owned runtime activation: Ergopti resumes", function()
+helpers.describe("owned runtime activation: the app resumes", function()
 	helpers.it("waits for an in-flight restore before resuming (owned-resume-during-restore)", function()
 		local activation, world = fake()
 		world.marker, world.defer_restore = true, true

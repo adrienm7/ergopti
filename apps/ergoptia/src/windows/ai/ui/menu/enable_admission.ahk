@@ -118,7 +118,7 @@ LLM_Menu_RequestEnableAdmission(Port := 0, CancelPending := true) {
 	return true
 }
 
-/** Only Ergopti's live daemon can admit an enable; otherwise it starts first. */
+/** Only the app's live daemon can admit an enable; otherwise it starts first. */
 _LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {
 	if HasMethod(OwnedFn, "Call") ? OwnedFn.Call() : LLM_OllamaManagedOriginRequired() {
 		Probe := HasMethod(ProbeFn, "Call") ? ProbeFn : LLM_OllamaIsRunning_Async

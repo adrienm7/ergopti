@@ -12,7 +12,7 @@
  * 1. The GPU libraries are most of the 1.4 GB and no test inference needs them, so
  *    only they are left out; every test run republishes this folder through the
  *    real archive admission, which then stays quick and small.
- * 2. It touches no PATH, no user Ollama and no Ergopti data: the folder is
+ * 2. It touches no PATH, no user Ollama and no app data: the folder is
  *    %LOCALAPPDATA%\Programs\ergopti-ollama-e2e-<version>.
  *
  * USAGE:

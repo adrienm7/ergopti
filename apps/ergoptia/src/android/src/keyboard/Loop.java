@@ -8,7 +8,7 @@ final class Loop {
 
 	/** The radius of the circle, in percent of half the area. */
 	static final String REST = "loopRest";
-	static final int REST_USUAL = 30;
+	static final int REST_USUAL = Shared.Tuning.LOOPS_REST_USUAL;
 	/** No loop: the finger rests, or turned farther than any letter. */
 	static final int NONE = -1;
 	static final int SIDES = Shared.Loops.SIDES,

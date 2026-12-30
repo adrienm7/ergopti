@@ -67,16 +67,30 @@ function theNewestProofAndTheRedBeforeIt() {
 		2: [job('App unit', 'timed_out'), job('Web unit', 'failure')],
 		1: [job('App ok'), job('Web ok')]
 	};
-	const red = { run: '3', job: 'App unit', conclusion: 'failure' };
+	const red = { run: '3', sha: sha(3), job: 'App unit', jobs: ['App unit'], conclusion: 'failure' };
 	assert.deepEqual(ledger([run(3), run(2), run(1)], jobs).ledger, {
 		app: proof(1, red),
 		web: proof(3)
 	});
 	// A red in the run that proves another job of the part stays.
 	assert.deepEqual(ledger([run(5)], { 5: [job('App ok'), job('App e2e', 'cancelled')] }).ledger, {
-		app: proof(5, { run: '5', job: 'App e2e', conclusion: 'cancelled' }),
+		app: proof(5, {
+			run: '5',
+			sha: sha(5),
+			job: 'App e2e',
+			jobs: ['App e2e'],
+			conclusion: 'cancelled'
+		}),
 		web: none
 	});
+}
+
+/** A branch looks for its own red among those of dev, so each one is named. */
+function everyRedJobOfAPartIsNamed() {
+	const jobs = { 2: [job('App a', 'failure'), job('App b'), job('App c', 'timed_out')] };
+	const { red } = ledger([run(2)], jobs).ledger.app;
+	assert.deepEqual(red.jobs, ['App a', 'App c']);
+	assert.deepEqual([red.job, red.conclusion], ['App a', 'failure']);
 }
 
 function eachRedConclusionCountsAndNoOther() {
@@ -170,6 +184,7 @@ function aMalformedAnswerIsRefused() {
 }
 
 theNewestProofAndTheRedBeforeIt();
+everyRedJobOfAPartIsNamed();
 eachRedConclusionCountsAndNoOther();
 onlyProvingRunsCount();
 runsAreReadTenAtATimeAndOnlyWhileAPartIsOpen();

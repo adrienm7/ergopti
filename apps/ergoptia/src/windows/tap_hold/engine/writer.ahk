@@ -1882,7 +1882,7 @@ TapHoldPresetEntersLayer(Defaults, KeyIds, LayerId) {
 	return false
 }
 
-; The image that brings Ergopti's recommended layer into a configuration
+; The image that brings the app's recommended layer into a configuration
 ; folder, in TOML_BuildUpdatedContent's shape: the preset's bytes over an
 ; absent layers.toml. An existing layers.toml is the user's: its image is
 ; unchanged (content equals source), so no transition writes it.
@@ -1937,7 +1937,7 @@ TapHoldSetHold(KeyId, HoldOpt, LayersConfigDir, WriteFn := WriteTapHoldHold) {
 	return false
 }
 
-; Creates the configuration folder's layers.toml from Ergopti's recommended
+; Creates the configuration folder's layers.toml from the app's recommended
 ; layer when a hold option enters that layer and the folder has none. An
 ; existing file is the user's and is kept as it is; a hold that does not enter
 ; that layer, or no folder, brings nothing.

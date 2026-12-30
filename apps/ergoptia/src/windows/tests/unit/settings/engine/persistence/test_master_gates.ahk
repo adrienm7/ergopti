@@ -570,6 +570,41 @@ _MG_VariantProjectionCase() {
 Test("master gates: internal helper variant uses typed projection and retains desired source intent (todo96-helper-variant)",
 	_MG_VariantProjectionCase)
 
+; A key pressed while a switch is published must never read half of it: every
+; reference changes in one uninterruptible step. A map that notes who writes it
+; is the only witness this single-threaded suite has.
+class _MG_WriteWitness extends Map {
+	Seen := []
+
+	__Item[Key] {
+		get => super[Key]
+		set {
+			this.Seen.Push(A_IsCritical ? "uninterruptible" : "interruptible")
+			super[Key] := Value
+		}
+	}
+}
+
+_MG_PublicationIsUninterruptible() {
+	global CategoryEnabled, TapHold
+	OldCategories := CategoryEnabled, OldTapHold := TapHold
+	Witness := _MG_WriteWitness()
+	Categories := Map("Gestures", false), TapHoldState := Map("space", Map())
+	try {
+		_ConfigPublishDesiredState(MasterGateState()["features"],
+			[{ target: Witness, key: "enabled", value: false }, { target: Witness, key: "delay", value: 200 }],
+			Categories, TapHoldState)
+		AssertEqual(2, Witness.Seen.Length, "both values were published")
+		for Order in Witness.Seen
+			AssertEqual("uninterruptible", Order)
+		AssertFalse(A_IsCritical, "and the caller's own state is given back")
+		AssertTrue(CategoryEnabled == Categories && TapHold == TapHoldState, "with the switches and the tap-hold keys")
+	} finally
+		CategoryEnabled := OldCategories, TapHold := OldTapHold
+}
+Test("master gates: a switch is published in one uninterruptible step (live-toggle-critical-window-too-narrow)",
+	_MG_PublicationIsUninterruptible)
+
 ; « Combinaisons de touches » switches live: its hotkeys are static and read the
 ; published gate at each press, so the switch never reloads (menu-live-apply-2026-12-04).
 _A1_KeyCombinationsGateIsLive() {

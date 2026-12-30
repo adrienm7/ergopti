@@ -29,7 +29,7 @@ const path = require('node:path');
 const repoPaths = require('#paths');
 const systemLayouts = require('./make-system-layouts.cjs');
 const Phone = require('./phone.cjs');
-const { ask, look, start } = require('./type-on-systems.cjs');
+const { SETTLE_MS, ask, look, start } = require('./type-on-systems.cjs');
 const { OUT, adb, shell, sleep, until } = Phone;
 
 const FOLDER = path.join(OUT, 'keyboard');
@@ -297,12 +297,19 @@ const groups = (api) => [
 	}
 ];
 
+/**
+ * What a field just emptied takes before its first letter: its page gives it a new connection, and a letter struck at
+ * once goes to the former one, « jrr » for « bonjour » once. A keyboard that is plugged comes long after that.
+ */
+const emptied = (api) => (api >= PLUGGED_SINCE ? 0 : SETTLE_MS);
+
 /** Types one line, again when it is wrong, and says what the field held each time. */
 function play(api, { name, strokes, wanted }) {
 	const wrong = [];
 	let ok = false;
 	for (let i = 0; i < ATTEMPTS && !ok; i++) {
 		ask('FIELD', 'clear');
+		sleep(emptied(api));
 		strike(api, strokes);
 		const text = settled(wanted);
 		ok = text === wanted;
@@ -364,4 +371,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ groups, roles, typed, uinput });
+module.exports = Object.freeze({ emptied, groups, roles, typed, uinput });

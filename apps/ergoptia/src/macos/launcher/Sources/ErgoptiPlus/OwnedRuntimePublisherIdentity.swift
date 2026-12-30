@@ -112,7 +112,7 @@ enum OwnedRuntimePublisherSignature {
 	static func currentLeaf(_ principal: SecCode, role: Role) -> Data? { try? inspectCurrent(principal, role: role).get() }
 }
 
-/// The exact guard that refused the running launcher (or staged helper) as Ergopti's publisher. Field report
+/// The exact guard that refused the running launcher (or staged helper) as the app's publisher. Field report
 /// 2026-12-20: a dozen independent guards all answered `launcher_unsigned`, which was false for a CI-signed app,
 /// so the install, the log and the progress window could not say what to fix.
 enum OwnedRuntimePublisherRefusal: Error, Equatable {
@@ -178,12 +178,12 @@ enum OwnedRuntimePublisherRefusal: Error, Equatable {
 	var explanation: String {
 		switch self {
 		case .processIdentity: return "the launcher runs as root or with differing real and effective users"
-		case .identifierMismatch: return "the running bundle's identifier is not Ergopti's launcher identifier"
+		case .identifierMismatch: return "the running bundle's identifier is not the app's launcher identifier"
 		case .notApplicationBundle: return "the running code is not an .app bundle with its executable"
 		case .translocated: return "macOS runs a translocated read-only copy of the app, whose path changes on every launch"
 		case .stageLocation: return "the installer helper does not run from its administrator stage"
 		case .codeUnavailable(let status): return "Security gave no static code for the running launcher (OSStatus \(status))"
-		case .unsigned: return "this launcher is ad hoc signed or unsigned: it carries no stable Ergopti certificate"
+		case .unsigned: return "this launcher is ad hoc signed or unsigned: it carries no stable app certificate"
 		case .signatureInvalid(let status): return "the launcher's strict signature check failed with OSStatus \(status): a file of the app changed after signing"
 		case .requirementMismatch: return "the launcher's signature names another identifier or certificate leaf"
 		case .requirementUnavailable: return "the launcher's code requirement could not be compiled"

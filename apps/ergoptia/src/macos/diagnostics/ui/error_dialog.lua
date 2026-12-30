@@ -19,7 +19,7 @@
 ---    session, at most max_dialogs per window_sec, errors logged while a
 ---    window is open are counted in it, nothing while the Debug menu's "Show a
 ---    window for every error" is unticked.
---- 3. The window is presented like every Ergopti window (ui_builder.force_focus):
+--- 3. The window is presented like every app window (ui_builder.force_focus):
 ---    raised and focused when it opens, never given a level (maintainer rule,
 ---    2026-09-29). AppKit keeps a window of the inactive Hammerspoon app behind
 ---    the user's key window, so show() alone left the error invisible. It

@@ -3,7 +3,7 @@
 	"title_rule": "Title case lowercases the text, then gives the first character of each word its Unicode title-case form. A word starts at the beginning of the text and after whitespace or a dash (Unicode Pd, e.g. the hyphen of jean-pierre). Other punctuation placed before a word (quotes, brackets, guillemets) is kept and does not consume the capital. An apostrophe inside a word does not start a new word, so l'ete stays L'ete and don't stays Don't. A digit or symbol that starts a word is kept and ends the word start, so 3e stays 3e.",
 	"toggle_rule": "toggle_upper returns the uppercase text when the text contains a character with an uppercase mapping, the lowercase text otherwise. toggle_title returns the lowercase text when the text is already in title case, the title-case text otherwise.",
 	"next_rule": "next is the next case of Shift held on a word or a selection on the phones: a text in small letters gets the title case, a text in title case that is not also all capitals gets the capitals, any other text gets the small letters. The title case is the one of title_rule, with the complete Unicode mappings, so straße gives STRASSE and not STRAßE.",
-	"phones_rule": "The Android and iPhone keyboards replay upper, lower and next (they have no title or toggle action of their own). Their casing changes a character only when its mapping keeps the length, so a position before the change stays right after it, and their title step gives the plain capital of a word's first letter after anything that is no letter, digit or apostrophe. phone_differences lists, vector by vector, each field where that gives another result than the shared rule, with what the phones give today; it only shrinks, as the phones move to the shared core. Android also types a selection's next case in the tip strip with Selected.turned, a third rule (an apostrophe starts a word, the device language, the title-case form): it is to be replaced by the shared one.",
+	"phones_rule": "The Android and iPhone keyboards replay upper, lower and next (they have no title or toggle action of their own): Shift held on a word, tapped on a selection, and the case the bar of a selection offers all take next. A change may make the text longer (straße gives STRASSE), so the keyboard places the cursor by what stands before it once changed. Their hotstrings compare and write with another casing, which keeps the length of every character so that a position stays right; it is no casing action and is not replayed here. phone_differences lists, vector by vector, each field where a phone still gives another result than the shared rule, with what it gives today; it only shrinks, and it is empty.",
 	"drivers_rule": "A vector without a drivers list applies to hs, linux and ahk. The Windows driver uses the operating system's simple case mappings (StrUpper / StrLower), which do not expand ß to SS and do not apply the Greek final sigma, so those vectors are limited to the two Lua drivers, which read the complete generated Unicode table. Title case on Windows takes the generated title forms (windows/_generated/unicode_title.ahk), so the title-case digraph applies to every driver.",
 	"vectors": [
 		{
@@ -224,56 +224,5 @@
 			"next": "ǅungla"
 		}
 	],
-	"phone_differences": [
-		{
-			"id": "german_sharp_s_expands",
-			"field": "upper",
-			"today": "STRAßE"
-		},
-		{
-			"id": "final_sigma_after_cased_ordinal",
-			"field": "lower",
-			"today": "ªσ"
-		},
-		{
-			"id": "final_sigma_after_cased_ordinal",
-			"field": "next",
-			"today": "ªσ"
-		},
-		{
-			"id": "final_sigma_after_cased_ordinal_and_ignorable_mark",
-			"field": "lower",
-			"today": "ª́σ"
-		},
-		{
-			"id": "final_sigma_after_cased_ordinal_and_ignorable_mark",
-			"field": "next",
-			"today": "ª́σ"
-		},
-		{
-			"id": "greek_final_sigma",
-			"field": "lower",
-			"today": "οδοσ και οσα"
-		},
-		{
-			"id": "greek_final_sigma",
-			"field": "next",
-			"today": "οδοσ και οσα"
-		},
-		{
-			"id": "greek_sigma_after_cased_without_mapping",
-			"field": "lower",
-			"today": "ªσ ºσ"
-		},
-		{
-			"id": "greek_sigma_after_cased_without_mapping",
-			"field": "next",
-			"today": "ªσ ºσ"
-		},
-		{
-			"id": "title_case_digraph",
-			"field": "next",
-			"today": "Ǆungla"
-		}
-	]
+	"phone_differences": []
 }
