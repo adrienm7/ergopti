@@ -75,6 +75,23 @@ final class LanguagesTests: XCTestCase {
 			XCTAssertFalse(try Fixtures.hotstrings([family.id]).count == 0, family.id)
 		}
 		XCTAssertThrowsError(try Hotstrings.families("no tab"))
+		XCTAssertThrowsError(try Hotstrings.families("\tno name"))
+		XCTAssertEqual(try Hotstrings.families("a\t1\na\t2\nb\té\n\na\t3\t\n"), ["a": "1\n2\n3\t\n", "b": "é\n"], "in the order of the file")
+	}
+
+	/// The keyboard splits them each time it opens. Read by characters, two languages delayed it by 16 ms: a tenth of an opening.
+	func testSplittingTheFamiliesCostsLessThanReadingThemByCharacters() throws {
+		let file = try String(decoding: Data(contentsOf: Fixtures.part("hotstrings.fr", "families")), as: UTF8.self)
+		func fastest(_ work: () throws -> Int) rethrows -> TimeInterval {
+			try (0..<20).map { _ in
+				let start = ProcessInfo.processInfo.systemUptime
+				XCTAssertGreaterThan(try work(), 0)
+				return ProcessInfo.processInfo.systemUptime - start
+			}.min()!
+		}
+		let (split, walked) = (try fastest { try Hotstrings.families(file).count }, fastest { file.split(separator: "\n").count })
+		print("families split in \(split * 1000) ms, lines found by characters in \(walked * 1000) ms")
+		XCTAssertLessThan(split, walked)
 	}
 
 	func testWhatThePagesSay() throws {

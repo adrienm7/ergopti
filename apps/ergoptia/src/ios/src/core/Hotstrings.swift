@@ -48,6 +48,9 @@ public final class Hotstrings {
 	public static let ownPriority = 1000
 	private static let ends = Set(" \t\n\r★,;.!?:".unicodeScalars.map(String.init))
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
+	/// What the files put between two lines, and between two fields. They are read as bytes: the keyboard reads thousands of
+	/// lines each time it opens, and characters cost several times more.
+	private static let (newLine, tab) = (UInt8(ascii: "\n"), UInt8(ascii: "\t"))
 	/// The fewest letters that call for suggestions.
 	private static let shortest = 2
 
@@ -62,10 +65,10 @@ public final class Hotstrings {
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
-		for line in lines.split(separator: "\n") {
-			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(Hotstrings.unescape)
+		for line in lines.utf8.split(separator: Hotstrings.newLine) {
+			let fields = line.split(separator: Hotstrings.tab, omittingEmptySubsequences: false).map { Hotstrings.unescape(Substring($0)) }
 			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
-				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
+				throw KeyboardDataError("hotstrings: malformed line « \(Substring(line)) »")
 			}
 			add(fields[0], fields[1], Flags(rawValue: flags), priority: priority)
 		}
@@ -74,15 +77,25 @@ public final class Hotstrings {
 	/// The families of a file that came with a language, each as `add(lines:)` reads it: a line there starts with its family.
 	public static func families(_ file: String) throws -> [String: String] {
 		var families: [String: String] = [:]
-		for line in file.split(separator: "\n") {
-			guard let tab = line.firstIndex(of: "\t") else { throw KeyboardDataError("hotstrings: no family in « \(line) »") }
-			families[String(line[..<tab]), default: ""] += line[line.index(after: tab)...] + "\n"
+		// Its lines follow each other: a family is copied at once.
+		var (name, lines) = (Substring(), "")
+		for line in file.utf8.split(separator: newLine) {
+			guard let tab = line.firstIndex(of: tab), tab > line.startIndex else { throw KeyboardDataError("hotstrings: no family in « \(Substring(line)) »") }
+			if !line[..<tab].elementsEqual(name.utf8) {
+				if !name.isEmpty { families[String(name), default: ""] += lines }
+				(name, lines) = (Substring(line[..<tab]), "")
+			}
+			lines += Substring(line[line.index(after: tab)...])
+			lines += "\n"
 		}
+		if !name.isEmpty { families[String(name), default: ""] += lines }
 		return families
 	}
 
 	static func unescape(_ field: Substring) -> String {
-		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
+		// Few have one, and looking for it among bytes costs far less than among characters.
+		guard field.utf8.contains(UInt8(ascii: "\\")) else { return String(field) }
+		return String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}
 
 	public func add(_ trigger: String, _ output: String, _ flags: Flags, priority: Int) {
