@@ -31,7 +31,7 @@ const {
 	windowsStartup
 } = require('../../support/evidence_records.cjs');
 
-const TOOL = repoPaths.abs('tools', 'test', 'desktop-ci-evidence.cjs');
+const TOOL = repoPaths.abs('tools.test', 'desktop-ci-evidence.cjs');
 
 /** Runs the command from the root of the repository, as the workflows do. */
 function command(words, variables = {}) {
@@ -158,7 +158,7 @@ test('the macOS lane is judged on the scenarios of its profile', () => {
 	);
 	/** The scenarios the launch gate names for a profile. */
 	const scenariosOf = (profile) => {
-		const gate = repoPaths.abs('tools', 'diagnostics', 'macos_launch_gate.py');
+		const gate = repoPaths.abs('tools', 'diagnostics/macos_launch_gate.py');
 		const { stdout } = spawnSync('python3', ['-B', gate, '--print-matrix', profile], {
 			encoding: 'utf8'
 		});

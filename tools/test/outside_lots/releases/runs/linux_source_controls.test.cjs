@@ -23,31 +23,34 @@ const {
 	inWorld,
 	movedPlaces,
 	program,
-	sha256
+	sha256,
+	linux,
+	repo
 } = require('../../support/native_run_world.cjs');
 const host = require('../../../../lib/host/git-bash.cjs');
+const { elsewhere } = require('../../support/updater_run_cases.cjs');
 
 const RUNNER = require.resolve('../../../run-linux-archive-source-controls.cjs');
 const { receipt } = require(RUNNER);
-const OWNER = 'tools/build/stage-linux-network-runtime.py';
-const WORKER = 'tools/test/run-linux-managed-http-phase.py';
-const FIXTURES = 'tools/test/fixtures';
+const OWNER = repo('{tools.build}/stage-linux-network-runtime.py');
+const WORKER = repo('{tools.test}/run-linux-managed-http-phase.py');
+const FIXTURES = repo('{tools.test}/fixtures');
 const GROUPS = {
 	crypto: [`${FIXTURES}/linux-explicit-crypto-staging.py`, OWNER],
-	parents: [`${FIXTURES}/linux-native-bin-parents.py`, 'apps/ergoptia/src/linux/install.sh'],
+	parents: [`${FIXTURES}/linux-native-bin-parents.py`, repo('{ergoptia.linux}/install.sh')],
 	snapshot: [
-		'tools/test/test-linux-updater-archive-snapshot.py',
-		'tools/test/prepare-linux-updater-archive-snapshot.py'
+		repo('{tools.test}/test-linux-updater-archive-snapshot.py'),
+		repo('{tools.test}/prepare-linux-updater-archive-snapshot.py')
 	],
 	connect: [
 		`${FIXTURES}/linux-connect-terminal-protocol.py`,
-		'apps/ergoptia/src/linux/tests/hardware/core/run_managed_http_native.py'
+		repo('{ergoptia.linux}/tests/hardware/core/run_managed_http_native.py')
 	]
 };
 const INPUTS = [
 	...new Set([
-		'tools/lib/host/git_bash.py',
-		'tools/__init__.py',
+		repo('{tools.lib}/host/git_bash.py'),
+		repo('{tools}/__init__.py'),
 		WORKER,
 		...Object.values(GROUPS).flat()
 	])
@@ -83,7 +86,6 @@ const SAID = [
 	'[OK] Linux CONNECT terminal protocol: 9 controls passed; 0 skipped; modeled socket/select only.'
 ];
 const REFUSED = '[FAIL] Archive source controls refused; private source/phase evidence retained.';
-const linux = (name, act) => test(name, { skip: process.platform !== 'linux' }, act);
 
 /** Runs the controls in their world; `changes` replaces what a group does. */
 async function control(given = {}, act = () => {}) {
@@ -329,15 +331,10 @@ linux('a stop, a late end or a held program gives no credit', async () => {
 });
 
 test('another system defers the controls', async () => {
-	const { platform } = process;
-	const said = [];
-	Object.defineProperty(process, 'platform', { value: 'darwin' });
-	try {
-		assert.equal(await require(RUNNER).run({ log: (line) => said.push(line) }), 0);
-	} finally {
-		Object.defineProperty(process, 'platform', { value: platform });
-	}
-	assert.deepEqual(said, ['[DEFERRED] Archive source controls require Linux.']);
+	assert.deepEqual(await elsewhere(RUNNER), {
+		status: 0,
+		said: ['[DEFERRED] Archive source controls require Linux.']
+	});
 });
 
 linux('the command ends as its run does', () => {

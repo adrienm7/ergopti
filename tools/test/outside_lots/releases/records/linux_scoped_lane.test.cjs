@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
+const products = require('../../../../lib/product/products.cjs');
 const repoPaths = require('../../../../lib/repo-paths.cjs');
 const { create } = require('../../../../ci/release/publication-plan.cjs');
 const { loadPlan, lotsOfRun } = require('../../../../ci/scope/linux-install-matrix.cjs');
@@ -43,7 +44,7 @@ const plan = (rows) =>
 		CI_OS_SELECTION: 'all',
 		CI_PLAN_RELEASE: 'false',
 		CI_PLAN_CHANNEL: 'dev',
-		CI_PLAN_LINUX_BUNDLE: 'ErgoptiPlus-linux.tar.gz',
+		CI_PLAN_LINUX_BUNDLE: `${products.name('app', 'asset_stem')}-linux.tar.gz`,
 		CI_PLAN_LANE_WINDOWS: 'false',
 		CI_PLAN_LANE_MACOS: 'false',
 		CI_PLAN_LANE_LINUX: 'true',
@@ -191,7 +192,7 @@ test('the command reads the kept plan, and says which rows it left out', () => {
 		const answer = spawnSync(
 			process.execPath,
 			[
-				repoPaths.abs('tools', 'test', 'linux-ci-evidence.cjs'),
+				repoPaths.abs('tools.test', 'linux-ci-evidence.cjs'),
 				'verify',
 				...['--manifest', at('manifest.json'), '--needs', JSON.stringify(needs)],
 				...['--evidence-dir', at('records'), '--sha', SHA, '--plan', at('plan.json')]

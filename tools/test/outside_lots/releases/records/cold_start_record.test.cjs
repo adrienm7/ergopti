@@ -63,7 +63,9 @@ const SOURCES = [
 	'macos/pyproject.toml',
 	'macos/uv.lock'
 ];
-const DIAGNOSTICS = ['lua', 'py'].map((kind) => `tools/diagnostics/macos_cold_bootstrap.${kind}`);
+const DIAGNOSTICS = ['lua', 'py'].map((kind) =>
+	repoPaths.expand(`{tools}/diagnostics/macos_cold_bootstrap.${kind}`)
+);
 const NONCE = '01234567-89ab-cdef-0123-456789abcdef';
 
 /** The sandbox profile that hides these programs. */
@@ -87,7 +89,7 @@ const denial = (name = '/usr/bin/python3') => ({
 /** The receipt of a cold start that installed the runtime by itself. */
 function receipt() {
 	const sources = Object.fromEntries(
-		SOURCES.map((name) => [name, digestOf(`${repoPaths.rel('ergoptia', 'src')}/${name}`)])
+		SOURCES.map((name) => [name, digestOf(repoPaths.expand(`{ergoptia}/src/${name}`))])
 	);
 	return {
 		version: 1,

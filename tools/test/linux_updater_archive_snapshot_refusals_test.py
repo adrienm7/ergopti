@@ -306,7 +306,13 @@ class Snapshot(unittest.TestCase):
 
     def test_a_name_that_leaves_the_repository_is_refused(self):
         head = b"100644 " + b"a" * 40 + b" 0\t"
-        for name in (b"/etc/passwd", b"a/../../b", b"", b".git/config", b"deep/.git/x"):
+        for name in (
+            b"/etc/passwd",
+            b"a/" + b"../" * 2 + b"b",
+            b"",
+            b".git/config",
+            b"deep/.git/x",
+        ):
             with self.subTest(name=name), self.listed(head + name):
                 self.refuses("Literal repository-relative index name refused")
 

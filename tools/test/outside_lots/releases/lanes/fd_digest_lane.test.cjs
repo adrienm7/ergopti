@@ -19,11 +19,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, sha256 } = require('../../support/native_run_world.cjs');
+const { ROOT, sha256, linux, repo } = require('../../support/native_run_world.cjs');
 
 const RUNNER = require.resolve('../../../run-linux-fd-sha256-native.cjs');
-const HARDWARE = 'apps/ergoptia/src/linux/tests/hardware';
-const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
+const HARDWARE = repo('{ergoptia.linux}/tests/hardware');
+const DRIVER = path.join(ROOT, repo('{ergoptia.linux}'));
 const PASSED = [
 	...[1, 2].flatMap((vector) =>
 		[
@@ -43,7 +43,6 @@ const PASSED = [
 const SUBJECT = 'PASS native retained FD SHA-256: 12 checks; 0 failed; 0 skipped.\n';
 const PATHS =
 	'PASS native retained FD SHA-256 standalone path controls: 3 paths; 0 failed; 0 skipped.\n';
-const linux = (name, act) => test(name, { skip: process.platform !== 'linux' }, act);
 
 /**
  * Runs the command with a small program in place of Python: it notes how it was
@@ -97,6 +96,33 @@ const pass = () => process.stdout.write(fs.readFileSync(${JSON.stringify(at('pas
 	}
 }
 
+/** What one folder kept: what its program printed, and the copy of each source. */
+function keepsItsCopies({ inventory, private_directory: kept, root: from }) {
+	assert.equal(fs.readFileSync(path.join(kept, 'stdout.private'), 'utf8'), PASSED);
+	assert.equal(fs.readFileSync(path.join(kept, 'stderr.private'), 'utf8'), '');
+	assert.equal(fs.statSync(kept).mode & 0o777, 0o700);
+	for (const name of ['stdout.private', 'stderr.private'])
+		assert.equal(fs.statSync(path.join(kept, name)).mode & 0o777, 0o600);
+	const names = inventory.map((one) => one.path);
+	assert.equal(new Set(names).size, names.length);
+	assert.ok(names.includes(`${HARDWARE}/run_fd_sha256_native.lua`));
+	assert.ok(names.includes(repo('{ergoptia.linux}/tests/runner_root.lua')));
+	assert.ok(names.includes(repo('{ergoptia.linux}/core/network/engine/openssl_digest.lua')));
+	assert.ok(
+		names.every((name) => name.endsWith('.lua') || name.endsWith('run_native_subreaper.py'))
+	);
+	for (const one of [inventory[0], inventory.at(-1), inventory.at(-3)]) {
+		const [source, copy] = [ROOT, from].map((base) => path.join(base, one.path));
+		const bytes = fs.readFileSync(source);
+		const mode = fs.statSync(source).mode & 0o7777;
+		assert.deepEqual(fs.readFileSync(copy), bytes);
+		assert.equal(fs.statSync(copy).mode & 0o7777, mode);
+		assert.deepEqual(one, { path: one.path, mode, bytes: bytes.length, sha256: sha256(bytes) });
+		const folder = (base) => fs.statSync(path.dirname(path.join(base, one.path))).mode & 0o777;
+		if (one === inventory[0]) assert.equal(folder(from), folder(ROOT));
+	}
+}
+
 linux('the digest is proved from three odd folders, then from the repository', () => {
 	const act = ({ at, started, made }) => {
 		assert.equal(started.length, 4);
@@ -145,31 +171,7 @@ linux('the digest is proved from three odd folders, then from the repository', (
 				sinks_closed: true
 			}))
 		);
-		for (const { inventory, private_directory: kept, root: from } of controls) {
-			assert.equal(fs.readFileSync(path.join(kept, 'stdout.private'), 'utf8'), PASSED);
-			assert.equal(fs.readFileSync(path.join(kept, 'stderr.private'), 'utf8'), '');
-			assert.equal(fs.statSync(kept).mode & 0o777, 0o700);
-			for (const name of ['stdout.private', 'stderr.private'])
-				assert.equal(fs.statSync(path.join(kept, name)).mode & 0o777, 0o600);
-			const names = inventory.map((one) => one.path);
-			assert.equal(new Set(names).size, names.length);
-			assert.ok(names.includes(`${HARDWARE}/run_fd_sha256_native.lua`));
-			assert.ok(names.includes('apps/ergoptia/src/linux/tests/runner_root.lua'));
-			assert.ok(names.includes('apps/ergoptia/src/linux/core/network/engine/openssl_digest.lua'));
-			assert.ok(
-				names.every((name) => name.endsWith('.lua') || name.endsWith('run_native_subreaper.py'))
-			);
-			for (const one of [inventory[0], inventory.at(-1), inventory.at(-3)]) {
-				const [source, copy] = [ROOT, from].map((base) => path.join(base, one.path));
-				const bytes = fs.readFileSync(source);
-				const mode = fs.statSync(source).mode & 0o7777;
-				assert.deepEqual(fs.readFileSync(copy), bytes);
-				assert.equal(fs.statSync(copy).mode & 0o7777, mode);
-				assert.deepEqual(one, { path: one.path, mode, bytes: bytes.length, sha256: sha256(bytes) });
-				const folder = (base) => fs.statSync(path.dirname(path.join(base, one.path))).mode & 0o777;
-				if (one === inventory[0]) assert.equal(folder(from), folder(ROOT));
-			}
-		}
+		controls.forEach(keepsItsCopies);
 		for (const name of ['', 'cwd', ...folders])
 			assert.equal(fs.statSync(path.join(root, name)).mode & 0o777, 0o700, name);
 		assert.equal(fs.statSync(file).mode & 0o777, 0o600);

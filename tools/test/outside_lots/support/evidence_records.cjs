@@ -18,13 +18,17 @@ const path = require('node:path');
 const timerContract = require('../../../diagnostics/hs_delayed_timer_contract.json');
 const karabinerContract = require('../../../diagnostics/hs_karabiner_config_contract.json');
 const prior = require('../../fixtures/windows-upgrade-prior.json');
+const products = require('../../../lib/product/products.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { INSTALLED_ENGINE } = require('../../lib/installed-macos-engine.cjs');
 
 const SHA = 'a'.repeat(40);
 const PACKAGE = 'b'.repeat(64);
 const NONCE = 'c'.repeat(32);
-const EXECUTABLE = 'C:\\private\\Ergoptia.exe';
+/** The program of the application, by the name it has and by the one before. */
+const APP_EXE = `${products.name('app', 'file_stem')}.exe`;
+const FORMER_EXE = `${products.manifest.products.app.former.find((one) => !one.folder_only).file_stem}.exe`;
+const EXECUTABLE = `C:\\private\\${APP_EXE}`;
 /** A field taken out of the record. */
 const ABSENT = Symbol('absent');
 
@@ -94,7 +98,7 @@ function upgrade(schema) {
 			commit: prior.commit,
 			bundle_identity: `${prior.version}\n${prior.commit}`,
 			pid: 20,
-			executable: 'C:\\private\\prior\\ErgoptiPlus.exe',
+			executable: `C:\\private\\prior\\${FORMER_EXE}`,
 			created_utc: '2026-10-07T12:00:00.0000000Z',
 			exit_code: 0,
 			tree_closed: true,
@@ -220,6 +224,8 @@ function refusesEach(admit, healthy, cases) {
 }
 
 module.exports = {
+	APP_EXE,
+	FORMER_EXE,
 	ABSENT,
 	EXECUTABLE,
 	NONCE,

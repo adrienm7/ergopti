@@ -16,12 +16,18 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { test } = require('node:test');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { sha256 } = require('./evidence_records.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
+/** A path of the repository, its folders named by the manifest: `{tools.test}/x`. */
+const repo = repoPaths.expand;
 const ELF = Buffer.from([127, 69, 76, 70]);
 const PHASES = require.resolve('../../run-linux-managed-http-native.cjs');
+
+/** A test of what only Linux has. */
+const linux = (name, act) => test(name, { skip: process.platform !== 'linux' }, act);
 
 /** A program of this name that only looks like one. */
 function program(folder, name, content = 'x') {
@@ -192,8 +198,10 @@ module.exports = {
 	copyInputs,
 	inWorld,
 	linked,
+	linux,
 	movedPlaces,
 	moving,
 	program,
+	repo,
 	sha256
 };

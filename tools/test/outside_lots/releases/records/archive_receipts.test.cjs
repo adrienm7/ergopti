@@ -26,7 +26,7 @@ const {
 	readSourceCounts
 } = require('../../../linux-updater-archive-evidence.cjs');
 
-const TOOL = repoPaths.abs('tools', 'test', 'linux-updater-archive-evidence.cjs');
+const TOOL = repoPaths.abs('tools.test', 'linux-updater-archive-evidence.cjs');
 const ARCHIVE =
 	'[OK] Linux updater archive pipeline: 3 actual native cases; 15 checks; 0 skipped; closure complete.\n';
 const CRYPTO =

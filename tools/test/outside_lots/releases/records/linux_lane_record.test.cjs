@@ -26,7 +26,7 @@ const {
 } = require('../../../linux-ci-evidence.cjs');
 const { ABSENT, SHA, changed } = require('../../support/evidence_records.cjs');
 
-const TOOL = repoPaths.abs('tools', 'test', 'linux-ci-evidence.cjs');
+const TOOL = repoPaths.abs('tools.test', 'linux-ci-evidence.cjs');
 
 /** A lane of three jobs: one alone, one in two rows, one that may be missing. */
 const manifest = () => ({

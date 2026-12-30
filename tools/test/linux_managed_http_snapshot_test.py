@@ -17,16 +17,19 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from types import SimpleNamespace
 from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 TOOL = Path(__file__).with_name("prepare-linux-managed-http-snapshot.py")
 _spec = importlib.util.spec_from_file_location("managed_http_snapshot", TOOL)
 tool = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tool)
 
-SOURCE = "apps/ergoptia/src"
+SOURCE = str(PurePosixPath(rel("ergoptia.shared")).parent)
 CLIENT = f"{SOURCE}/linux/core/network/adapters/curl_http_client.lua"
 SHARED = f"{SOURCE}/common/a.lua"
 FILES = {SHARED: b"return 1\n", CLIENT: b"return {}\n"}
@@ -196,7 +199,7 @@ class Snapshot(unittest.TestCase):
         self.refuses("Symlink or special source refused")
 
     def test_a_driver_folder_that_is_a_link_is_refused(self):
-        for name in (SOURCE, "apps/ergoptia"):
+        for name in (SOURCE, str(PurePosixPath(SOURCE).parent)):
             with self.subTest(name=name):
                 real = self.root / name
                 moved = self.work / "moved"

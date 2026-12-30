@@ -18,14 +18,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, program, sha256 } = require('../../support/native_run_world.cjs');
+const { ROOT, program, sha256, linux, repo } = require('../../support/native_run_world.cjs');
 
 const TOOL = require.resolve('../../../linux-managed-http-evidence.cjs');
 const Evidence = require(TOOL);
 const REFUSED = { message: 'Managed HTTP evidence refused.' };
 const HEAD = 'a'.repeat(40);
 const digestOf = (file) => sha256(fs.readFileSync(file));
-const linux = (name, act) => test(name, { skip: process.platform !== 'linux' }, act);
 
 /** Gives a case a folder of admitted tools, and the receipt that admits them. */
 function withTools(act) {
@@ -377,7 +376,7 @@ linux('the command answers one question at a time', () =>
 			return [answer.status, answer.stdout, answer.stderr];
 		};
 		const refused = [1, '', '[FAIL] Managed HTTP evidence admission refused.\n'];
-		const client = 'apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua';
+		const client = repo('{ergoptia.linux}/core/network/adapters/curl_http_client.lua');
 		const log = world.at('native.log');
 		fs.writeFileSync(log, counts(digestOf(path.join(ROOT, client))));
 		assert.deepEqual(command('--count', 'output', log, HEAD), [0, '18\n', '']);

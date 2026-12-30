@@ -22,6 +22,8 @@ const {
 const { verifyWindowsStartup } = require('../../../desktop-ci-evidence.cjs');
 const {
 	ABSENT,
+	APP_EXE,
+	FORMER_EXE,
 	PACKAGE,
 	SHA,
 	changed,
@@ -56,7 +58,7 @@ test('the released program was installed, ran and ended', () => {
 		install('pid', -1),
 		install('pid', '20'),
 		install('executable', 7),
-		install('executable', 'ErgoptiPlus.exe'),
+		install('executable', FORMER_EXE),
 		install('executable', 'C:\\private\\Other.exe'),
 		install('created_utc', '26-10-07T12:00'),
 		install('created_utc', 'at 2026-10-07T12:00'),
@@ -177,7 +179,7 @@ test('a full save is the acknowledgment of this very start', () => {
 		['settled', 1, 'Full save is unsettled']
 	]);
 	for (const [key, value] of [
-		['executable', 'c:/PRIVATE/x/../ergoptia.EXE'],
+		['executable', `c:/PRIVATE/x/../${APP_EXE.toLowerCase().replace('exe', 'EXE')}`],
 		['requested', 1],
 		['committed', 3],
 		['settled', 3]
