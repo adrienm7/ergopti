@@ -18,7 +18,7 @@
 
 const assert = require('node:assert/strict');
 const Impact = require('../ci/scope/change-impact.cjs');
-const { carriedNames } = require('../ci/scope/change-impact.cjs');
+const { carriedNames } = require('../ci/scope/plan-summary.cjs');
 const UnitScope = require('../ci/scope/unit-scope.cjs');
 const CommonScope = require('../ci/scope/common-scope.cjs');
 const { sharedRel } = require('../lib/paths.cjs');

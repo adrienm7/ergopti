@@ -154,9 +154,8 @@ function parseChangedPaths(output, status) {
  */
 function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	// Following every include of the runner takes seconds, and only AHK moves the answer.
-	if (!files.some((file) => /\.ahk$/i.test(file))) return [];
 	const runner = path.join(repoRoot, repoExpand('{ergoptia.windows}/tests/run_all.ahk'));
-	if (!fs.existsSync(runner)) return [];
+	if (!files.some((file) => /\.ahk$/i.test(file)) || !fs.existsSync(runner)) return [];
 	const closure = [...includeClosure(runner)];
 	const reachable = new Set(closure.map((file) => file.toLowerCase()));
 	// A startup/ harness runs as a child process of a reachable test, never as an
@@ -164,14 +163,13 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	// line of that test naming startup\<file> registers it, a comment does not.
 	let launchLines = null;
 	const launched = (relative) => {
-		if (!launchLines)
-			launchLines = closure.flatMap((file) =>
-				fs
-					.readFileSync(file, 'utf8')
-					.split('\n')
-					.filter((line) => !/^\s*;/.test(line))
-					.map((line) => line.replace(/\\/g, '/').toLowerCase())
-			);
+		launchLines ??= closure.flatMap((file) =>
+			fs
+				.readFileSync(file, 'utf8')
+				.split('\n')
+				.filter((line) => !/^\s*;/.test(line))
+				.map((line) => line.replace(/\\/g, '/').toLowerCase())
+		);
 		const needle = relative.toLowerCase();
 		return launchLines.some((line) => line.includes(needle));
 	};
