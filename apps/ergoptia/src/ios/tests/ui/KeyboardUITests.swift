@@ -10,6 +10,10 @@ final class KeyboardUITests: XCTestCase {
 	private static let slower = ProcessInfo.processInfo.environment["SLOWER"].flatMap(Double.init) ?? 1
 	private static let patience = 20.0 * slower
 	private static let taps = 3
+	/// How many times a field may be opened. A loaded Intel Mac made ours ready after 3.5 s, when iOS had given up waiting: it
+	/// then keeps its own keyboard until the field is left, however long a test waits. Apple silicon, as fast as a phone,
+	/// has one try, and each opening lost is told by the run (ios-openings.cjs).
+	private static let openings = slower > 1 ? 3 : 1
 	private static let focusTime = 5.0 * slower
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
@@ -75,6 +79,19 @@ final class KeyboardUITests: XCTestCase {
 	/// Opens a field, and waits for our keyboard rather than the one of iOS.
 	private func open(_ field: String) -> XCUIElement {
 		let field = app.descendants(matching: .any).matching(identifier: field).firstMatch
+		for _ in 1..<KeyboardUITests.openings {
+			touch(field)
+			if key("back").waitForExistence(timeout: KeyboardUITests.patience / Double(KeyboardUITests.openings)) { return field }
+			picture("late-keyboard")
+			// Started again, with the same settings: the process of our keyboard is there now.
+			app.launch()
+		}
+		touch(field)
+		waitForTheKeys()
+		return field
+	}
+
+	private func touch(_ field: XCUIElement) {
 		XCTAssertTrue(field.waitForExistence(timeout: KeyboardUITests.patience))
 		// A busy Mac loses a tap now and then: the field, not the keyboard, says whether it came.
 		for _ in 0..<KeyboardUITests.taps {
@@ -82,8 +99,6 @@ final class KeyboardUITests: XCTestCase {
 			let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
 			if XCTWaiter().wait(for: [focus], timeout: KeyboardUITests.focusTime) == .completed { break }
 		}
-		waitForTheKeys()
-		return field
 	}
 
 	/// Every field touched waits for them, even one that needs no key: a test that ends while iOS starts our keyboard takes

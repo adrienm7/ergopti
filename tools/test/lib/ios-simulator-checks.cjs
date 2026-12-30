@@ -86,6 +86,7 @@ function checkParts() {
 		repoPaths.abs('ergoptia.ios', 'tests', 'ui', 'KeyboardUITests.swift'),
 		'utf8'
 	);
+	assert.match(source, /openings = slower > 1 \? 3 : 1$/m, 'Apple silicon opens a field once');
 	const tests = testsOf(source);
 	assert.equal(tests.length, source.match(/\bfunc test/g).length, 'each test is read');
 	for (const names of [apple, intel]) {

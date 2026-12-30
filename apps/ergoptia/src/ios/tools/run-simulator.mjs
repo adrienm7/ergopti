@@ -244,10 +244,14 @@ function diagnose(name, device, since) {
 	crashes(name);
 	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
 	const lost = lostOf(openings);
-	console.log(
-		[`${name}: ${openings.length} openings, ${lost.length} lost`, ...lost.map(verdictOf)].join('\n')
-	);
+	const told = [
+		`${name}: ${openings.length} openings, ${lost.length} lost`,
+		...lost.map(verdictOf)
+	];
+	console.log(told.join('\n'));
 	if (lost.length === 0) return;
+	// Seen even when the tests passed: an Intel Mac opens the field again.
+	summary(`- ${told.join('\n  - ')}\n`);
 	const began = lost[0].touched ?? lost[0].asked;
 	// The log writes the hour of the Mac, and takes it back the same way.
 	const at = (time) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
@@ -259,6 +263,11 @@ function diagnose(name, device, since) {
 			...['--start', at(began - AROUND.before), '--end', at(began + AROUND.after)]
 		)
 	);
+}
+
+/** Adds to what GitHub shows on the page of the run. */
+function summary(text) {
+	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
 }
 
 /** Keeps the crash reports of the app and of its keyboard. */
@@ -399,7 +408,7 @@ async function measureRelease(device) {
 	fs.writeFileSync(path.join(RESULTS, 'figures.json'), `${JSON.stringify(figures, null, '\t')}\n`);
 	const table = tableOf(figures);
 	console.log(table);
-	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
+	summary(table);
 	if (fault) throw fault;
 }
 
