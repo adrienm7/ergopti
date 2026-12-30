@@ -2882,22 +2882,6 @@
 			"reason": "Count only makes binding ids distinct; numbering from 2 keeps them distinct."
 		},
 		{
-			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
-			"source": "return { X: Floor(Area.X + Max(0, Area.W - Width) / 2), Y: Floor(Area.Y + Max(0, Area.H - Height) / 2),",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Max(1, d) and Max(0, d) differ only for d <= 0, where the margin becomes 0.5 instead of 0, and Floor(X + 0.5) is X for the integer X of a work area. Tried: every integer edge from -3000 to 3000 with every margin from -500 to 500 gives the same column either way."
-		},
-		{
-			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
-			"source": "return { X: Floor(Area.X + Max(0, Area.W - Width) / 2), Y: Floor(Area.Y + Max(0, Area.H - Height) / 2),",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The same as the column, for the row: Floor(Y + 0.5) is Y for an integer Y, so a window as tall as or taller than the screen keeps its top edge. Tried with the same integer sweep."
-		},
-		{
 			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
 			"source": "State := { Workflow: Workflow, Token: 0, Driving: false, Again: false, CancelTimer: 0, Effect: 0 }",
 			"original": "false",
