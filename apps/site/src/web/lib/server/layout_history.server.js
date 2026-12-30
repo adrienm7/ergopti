@@ -293,25 +293,79 @@ function drawingsOf({ id, board, keys }, changes) {
 			keys: custom,
 			hands
 		});
-		return lighter(pictureOf(renderSvg(view, { keyRole: 'img', id: `${id}-${half}` })));
+		return pictureOf(lighter(renderSvg(view, { keyRole: 'img', id: `${id}-${half}` })));
 	});
 }
 
 /** What a letter's drawing repeats on every key, said once on the drawing instead. */
 const COMMON = 'font-size="26.4" text-anchor="middle" dominant-baseline="central"';
+/** A straight key of keyviz: its classes, its place, its outline and its legend of one character. */
+const STRAIGHT =
+	/^<g class="([^"]*)"[^>]* transform="translate\(([-\d.]+) ([-\d.]+)\)"><rect class="keyviz-cap" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)"\/>(?:<text class="keyviz-legend" x="([\d.]+)" y="([\d.]+)">(.|&[a-z]+;)<\/text>)?<\/g>$/u;
+const END = '</svg>';
+const place = (value) => String(Number(value.toFixed(2)));
 
-/** A drawing with one shape and one legend per key: a page of ninety keyboards cannot carry more. */
-const lighter = (svg) =>
-	svg
+/** The outline of a key as a piece of a path. */
+function outline(x, y, width, height, radius) {
+	const corner = (dx, dy) => `a${radius} ${radius} 0 0 1 ${dx} ${dy}`;
+	const [across, down] = [place(width - 2 * radius), place(height - 2 * radius)];
+	return (
+		`M${place(x + radius)} ${place(y)}h${across}${corner(radius, radius)}v${down}` +
+		`${corner(-radius, radius)}h-${across}${corner(-radius, -radius)}v-${down}${corner(radius, -radius)}z`
+	);
+}
+
+/** One key of keyviz without its shadow, its rim and what COMMON says for it. */
+const lighterKey = (key) =>
+	key
 		.replace(/<(?:rect|path) class="keyviz-(?:shadow|top)"[^>]*\/>/g, '')
-		.replace(/<g class="keyviz-button">(.*?)<\/g><g class="keyviz-legends">(.*?)<\/g>/g, '$1$2')
-		.replace(/ keyviz-(?:slot|kind|size|fn)-[a-z_]+/g, '')
 		.replace(
-			/(<text [^>]*?) font-size="26\.4" text-anchor="middle" dominant-baseline="central"/g,
-			'$1'
+			/<g class="keyviz-button"[^>]*>(.*?)<\/g><g class="keyviz-legends"[^>]*>(.*?)<\/g>/,
+			'$1$2'
 		)
-		.replace(/ text-anchor="middle" dominant-baseline="central"/g, '')
-		.replace('<svg ', `<svg ${COMMON} `);
+		.replace(/ keyviz-(?:slot|kind|size|fn)-[a-z_]+/g, '')
+		// The disc of a badge is the dot itself: at this size its sign only blurs.
+		.replace(
+			/<g class="keyviz-badge"[^>]*>(<circle )(.*?\/>)<text.*?<\/text><\/g>/,
+			'$1class="keyviz-badge" $2'
+		)
+		.replace(` ${COMMON}`, '')
+		.replace(/ text-anchor="middle" dominant-baseline="central"/g, '');
+
+/**
+ * A drawing whose unmarked keys of one finger share an outline and a text, each character
+ * at its own place: ninety keyboards of three elements a key weigh on a slow computer.
+ * @param {string} svg The drawing, from renderSvg.
+ * @returns {string} SVG that looks the same.
+ */
+function lighter(svg) {
+	const [open, ...keys] = svg.replace(END, '').split(/(?=<g class="keyviz-key )/);
+	const shared = new Map();
+	const apart = [];
+	for (const key of keys.map(lighterKey)) {
+		const [, classes, ...rest] = STRAIGHT.exec(key) ?? [];
+		if (classes === undefined || classes.split(' ').some((name) => name.startsWith('changed'))) {
+			apart.push(key);
+			continue;
+		}
+		const [x, y, width, height, radius, textX, textY] = rest.slice(0, 7).map(Number);
+		if (!shared.has(classes)) shared.set(classes, { path: '', xs: [], ys: [], text: '' });
+		const group = shared.get(classes);
+		group.path += outline(x, y, width, height, radius);
+		if (rest[7] === undefined) continue;
+		group.xs.push(place(x + textX));
+		group.ys.push(place(y + textY));
+		group.text += rest[7];
+	}
+	const groups = [...shared].map(
+		([classes, { path, xs, ys, text }]) =>
+			`<g class="${classes}"><path class="keyviz-cap" d="${path}"/>` +
+			(text &&
+				`<text class="keyviz-legend" x="${xs.join(' ')}" y="${ys.join(' ')}">${text}</text>`) +
+			'</g>'
+	);
+	return open.replace('<svg ', `<svg ${COMMON} `) + groups.join('') + apart.join('') + END;
+}
 
 /** Every step, once for both languages. */
 const steps = (async () => {

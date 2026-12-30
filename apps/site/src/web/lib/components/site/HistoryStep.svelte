@@ -174,13 +174,9 @@ text all that the drawing marks.
 			stroke-dasharray: none;
 		}
 
-		.board :global(.keyviz-badge circle) {
+		.board :global(.keyviz-badge) {
 			fill: var(--accent);
 			stroke: var(--raised);
-		}
-
-		.board :global(.keyviz-badge text) {
-			fill: var(--raised);
 		}
 
 		details {
