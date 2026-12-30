@@ -60,6 +60,10 @@ test('a workflow text is read with the paths its steps get', () => {
 		expandEnvironment(text),
 		`run: node ${repoPaths.rel('tools.test')}/x.cjs \${{ env.OTHER }} "$P_TOOLS"`
 	);
+	assert.equal(
+		expandEnvironment("hashFiles(format('{0}/a', env.P_TOOLS), format('{0}/b', env.OTHER))"),
+		`hashFiles('${repoPaths.rel('tools')}/a', format('{0}/b', env.OTHER))`
+	);
 	assert.throws(() => expandEnvironment('${{ env.P_GONE }}'), /P_GONE names no path id/);
 });
 

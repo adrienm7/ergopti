@@ -27,6 +27,11 @@ const BUILD = repoPaths.rel('tools.build');
 for (const [language, source, shown] of [
 	['shell', 'cp "${SRC}/${P_TOOLS_BUILD}/x" "${P_OWN}"', `cp "\${SRC}/${BUILD}/x" "\${P_OWN}"`],
 	['a workflow', 'run: node ${{ env.P_TOOLS_BUILD }}/x', `run: node ${BUILD}/x`],
+	[
+		'an expression',
+		"key: a-${{ hashFiles(format('{0}/x/**', env.P_TOOLS_BUILD), 'y') }}",
+		`key: a-\${{ hashFiles('${BUILD}/x/**', 'y') }}`
+	],
 	['PowerShell', "F (Get-RepoRel -Id 'tools.build' -Child 'x/y')", `F '${BUILD}/x/y'`],
 	['PowerShell, a folder', "F (Get-RepoRel -Id 'tools.build')", `F '${BUILD}'`],
 	['Python', 'f(rel("tools.build", "x"), rel(name))', `f("${BUILD}/x", rel(name))`],

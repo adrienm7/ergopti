@@ -32,12 +32,19 @@ function environmentLines(paths, naming) {
 	return `${lines.join('\n')}\n`;
 }
 
-/** A text with each variable a form finds replaced by its folder; an unknown one is refused. */
-function expandForm(text, form, paths) {
+/**
+ * A text with each variable a form finds replaced by its folder; an unknown one is refused.
+ * @param {string} text The text.
+ * @param {RegExp} form Finds a variable, its name in the first group.
+ * @param {Record<string, string>} paths Each path id and its folder.
+ * @param {(folder: string, ...groups: string[]) => string} [spell] What stands in its place.
+ * @returns {string}
+ */
+function expandForm(text, form, paths, spell = (folder) => folder) {
 	const values = new Map(Object.entries(paths).map(([id, value]) => [`P_${upperName(id)}`, value]));
-	return text.replace(form, (_, name) => {
+	return text.replace(form, (_, name, ...groups) => {
 		if (!values.has(name)) throw new Error(`${name} names no path id`);
-		return values.get(name);
+		return spell(values.get(name), ...groups);
 	});
 }
 
@@ -50,6 +57,9 @@ function expandForm(text, form, paths) {
  */
 const expandShell = (text, paths = ids) => expandForm(text, /\$\{(P_[A-Z0-9_]+)\}/g, paths);
 
+/** A folder at the start of a text inside an expression, as the codemod writes it. */
+const IN_EXPRESSION = /format\('\{0\}(?=[^']*', env\.(P_[A-Z0-9_]+)\))([^'{}]*)', env\.\1\)/g;
+
 /**
  * A workflow text with its path expressions read, as GitHub reads them before a
  * step runs: what a check of the commands of a workflow compares.
@@ -58,7 +68,11 @@ const expandShell = (text, paths = ids) => expandForm(text, /\$\{(P_[A-Z0-9_]+)\
  * @returns {string}
  */
 const expandEnvironment = (text, paths = ids) =>
-	expandForm(text, /\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g, paths);
+	expandForm(
+		expandForm(text, IN_EXPRESSION, paths, (folder, rest) => `'${folder}${rest}'`),
+		/\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g,
+		paths
+	);
 
 // The one step that gives a job its paths, as the codemod writes it.
 const PATHS_STEP = new RegExp(

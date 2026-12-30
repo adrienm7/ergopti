@@ -14,7 +14,9 @@
  *    working directory all take the same expression.
  * 2. Only steps after the action read it. Triggers, job keys and the checkout
  *    itself are evaluated before any step and are left with that reason.
- * 3. GitHub refuses a value with an expression past 21,000 characters: a script
+ * 3. An expression cannot hold another: a text it starts with a folder, such as the
+ *    pattern of a hashFiles, becomes format('{0}/rest', env.P_<ID>).
+ * 4. GitHub refuses a value with an expression past 21,000 characters: a script
  *    near that size is left.
  * ==============================================================================
  */
@@ -46,10 +48,18 @@ function scalars(node) {
 	return found;
 }
 
-/** Whether a place stands inside an expression GitHub evaluates. */
-function inExpression(text, index) {
+/** Whether a place stands inside an expression GitHub evaluates: the whole of an `if`. */
+function inExpression(text, index, scalar) {
+	if (/(?:^|[\s-])if:\s*$/.test(text.slice(0, scalar.range[0]).slice(-80))) return true;
 	const open = text.lastIndexOf('${{', index);
 	return open >= 0 && text.indexOf('}}', open) > index;
+}
+
+/** The rest of a text that starts with a folder inside an expression, or null. */
+function restInExpression(text, hit) {
+	const from = hit.index + hit.match.length;
+	const [rest] = /^\/[^'{}\n]*(?=')/.exec(text.slice(from)) ?? [];
+	return text[hit.index - 1] === "'" && text[hit.index - 2] !== "'" && rest ? rest : null;
 }
 
 /** The step the list needs before its first reading step, and where it goes. */
@@ -72,10 +82,11 @@ function readerStep(text, steps, first, action) {
 }
 
 /** Why one hit of a step cannot be read from the environment. */
-function stepReason(text, hit) {
+function stepReason(text, hit, scalar) {
 	if (!hit.id) return 'a former path or a climb';
 	if (!isWritten(hit)) return 'a Windows spelling';
-	if (inExpression(text, hit.index)) return 'inside an expression';
+	if (inExpression(text, hit.index, scalar) && !restInExpression(text, hit))
+		return 'inside an expression';
 	return null;
 }
 
@@ -97,18 +108,23 @@ function readSteps(steps, hits, text, context) {
 				.map((hit) => ({
 					hit,
 					index,
-					reason: valueReason(scalar, index, context) ?? stepReason(text, hit)
+					scalar,
+					reason: valueReason(scalar, index, context) ?? stepReason(text, hit, scalar)
 				}))
 		)
 	);
 }
 
 /** The edit of one hit. */
-const environmentEdit = ({ hit }) => ({
-	start: hit.index,
-	end: hit.index + hit.match.length,
-	text: `\${{ env.P_${upperName(hit.id)} }}`
-});
+function environmentEdit(text, { hit, scalar }) {
+	const variable = `env.P_${upperName(hit.id)}`;
+	const end = hit.index + hit.match.length;
+	if (!inExpression(text, hit.index, scalar))
+		return { start: hit.index, end, text: `\${{ ${variable} }}` };
+	const rest = restInExpression(text, hit);
+	const read = `format('{0}${rest}', ${variable})`;
+	return { start: hit.index - 1, end: end + rest.length + 1, text: read };
+}
 
 /**
  * Plans the edits of one file.
@@ -134,7 +150,7 @@ function planCode({ text, action }, hits) {
 		});
 		for (const { hit, reason } of read) reasons.set(hit, reason);
 		const taken = read.filter(({ reason }) => !reason);
-		edits.push(...taken.map(environmentEdit));
+		edits.push(...taken.map((each) => environmentEdit(text, each)));
 		if (taken.length && reader < 0)
 			edits.push(readerStep(text, steps, Math.min(...taken.map(({ index }) => index)), action));
 	}

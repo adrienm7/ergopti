@@ -324,6 +324,9 @@ test('a workflow gets the action after its checkout, and its steps read the envi
 		text.includes('node ${{ env.P_TOOLS_TEST }}/x.cjs "$GITHUB_WORKSPACE/${{ env.P_TOOLS }}/y"')
 	);
 	assert.ok(text.includes('working-directory: ${{ env.P_APP_MAC }}\n'));
+	const inExpression = "format('{0}/z', env.P_TOOLS_TEST)";
+	assert.ok(text.includes(`if: hashFiles(${inExpression}) != ''`), 'an if is an expression');
+	assert.ok(text.includes(`run: \${{ format(${inExpression}) }}`));
 	assert.equal(text.match(/repo-paths/g).length, 1);
 	assert.equal(reasons.filter((reason) => /before any step/.test(reason)).length, 2);
 });

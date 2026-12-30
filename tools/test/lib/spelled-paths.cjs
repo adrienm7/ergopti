@@ -61,6 +61,10 @@ const SPELLINGS = [
 		(whole, id) => (Object.hasOwn(repoPaths.ids, id) ? `path.join('${repoPaths.rel(id)}', ` : whole)
 	],
 	[/\\\(RepoPaths\.(\w+)\)/g, (whole, name) => CONSTANTS.get(name) ?? whole],
+	[
+		/format\('\{0\}([^'{}]*)', env\.(P_[A-Z0-9_]+)\)/g,
+		(whole, rest, name) => (VARIABLES.has(name) ? `'${VARIABLES.get(name)}${rest}'` : whole)
+	],
 	[/\$\{(?:\{ env\.)?(P_[A-Z0-9_]+)(?: \})?\}/g, (whole, name) => VARIABLES.get(name) ?? whole]
 ];
 
