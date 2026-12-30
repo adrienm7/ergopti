@@ -163,6 +163,9 @@ batches):
   `privacy/roi_policy_core.lua`, `view/studio_ngrams_contract.lua` and the app
   category aliases (JSON, and `web/` for the dashboards' script), written by
   `npm run gen`.
+- `_generated/web/metrics_typing/keycode_data.js`: the finger, hand and home row of each key,
+  written by `npm run codegen:keycode-data:js` from `azerty.json` of the layouts package. The page and the
+  macOS aggregator read that one table: correct a layout there.
 
 ## Tests
 

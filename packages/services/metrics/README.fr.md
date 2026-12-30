@@ -109,6 +109,9 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 - `_generated/` : `queries.lua`, `privacy/tokens_data.lua`, `privacy/roi_case.lua`, `privacy/roi_policy_core.lua`,
   `view/studio_ngrams_contract.lua` et les alias de catégories d’applications (en JSON, et dans `web/` pour le script
   des tableaux de bord), écrits par `npm run gen`.
+- `_generated/web/metrics_typing/keycode_data.js` : le doigt, la main et la rangée de repos de chaque touche, écrits
+  par `npm run codegen:keycode-data:js` depuis `azerty.json` du paquet des dispositions. La page et l’agrégateur de
+  macOS lisent cette seule table : c’est là qu’une disposition se corrige.
 
 ## Tests
 
