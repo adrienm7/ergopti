@@ -260,35 +260,21 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		node.id = 'la-live-panel';
 		node.open = saved.open !== false;
 		const summary = el('summary', 'la-panel-title');
-		const corpusSelect = el('select');
-		corpusSelect.id = 'la-panel-corpus';
-		const keyboardSelect = el('select');
-		keyboardSelect.id = 'la-panel-keyboard';
-		const corpusLabel = el('label');
-		corpusLabel.htmlFor = corpusSelect.id;
-		const keyboardLabel = el('label');
-		keyboardLabel.htmlFor = keyboardSelect.id;
-		const heatSelect = el('select');
-		heatSelect.id = 'la-panel-heat';
-		const heatLabel = el('label');
-		heatLabel.htmlFor = heatSelect.id;
-		const rankSelect = el('select');
-		rankSelect.id = 'la-panel-rank';
-		const rankLabel = el('label');
-		rankLabel.htmlFor = rankSelect.id;
 		// The panel's settings: labelled selects and the hand-off buttons. A block,
 		// not a form: nothing is submitted, each control applies at once.
 		const controls = el('div', 'la-panel-controls');
-		controls.append(
-			corpusLabel,
-			corpusSelect,
-			keyboardLabel,
-			keyboardSelect,
-			heatLabel,
-			heatSelect,
-			rankLabel,
-			rankSelect
-		);
+		const setting = (id) => {
+			const select = el('select');
+			select.id = id;
+			const label = el('label');
+			label.htmlFor = id;
+			controls.append(label, select);
+			return [label, select];
+		};
+		const [corpusLabel, corpusSelect] = setting('la-panel-corpus');
+		const [keyboardLabel, keyboardSelect] = setting('la-panel-keyboard');
+		const [heatLabel, heatSelect] = setting('la-panel-heat');
+		const [rankLabel, rankSelect] = setting('la-panel-rank');
 		/**
 		 * A button that hands the edited layout (library shape) to another tab of
 		 * the Studio; a layout the page cannot read, or a tab storage that refuses
@@ -325,6 +311,9 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		const compareButton = onCompare ? handOffButton('la-panel-compare', onCompare) : null;
 		// « Optimize this layout »: the optimiser starts from the edited layout.
 		const optimizeButton = onOptimize ? handOffButton('la-panel-optimize', onOptimize) : null;
+		// What the lightest and the darkest key of the board stand for.
+		const heatLegend = el('p', 'la-panel-heat-legend subject-blue');
+		heatLegend.hidden = true;
 		const headline = el('p', 'la-panel-score');
 		headline.setAttribute('role', 'status');
 		const rankNote = el('p', 'la-panel-note');
@@ -375,7 +364,16 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		// panel spans the editor's width: the settings and score, the finger load
 		// and analysers, then the fingering board.
 		const scoreColumn = el('div', 'la-panel-column');
-		scoreColumn.append(controls, headline, incompleteNote, rankNote, note, metrics, typing);
+		scoreColumn.append(
+			controls,
+			heatLegend,
+			headline,
+			incompleteNote,
+			rankNote,
+			note,
+			metrics,
+			typing
+		);
 		const ngramsBox = el('section', 'la-panel-ngrams-box');
 		ngramsBox.setAttribute('aria-labelledby', ngramsTitle.id);
 		ngramsBox.append(ngramsTitle, ngramsNote, ngrams);
@@ -1145,7 +1143,30 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 		}
 
 		function tellHeat(heat) {
+			showHeatLegend(heat);
 			for (const listener of heatListeners) listener(heat);
+		}
+
+		/** The scale of the key colors: its two ends in words around its drawn ramp. */
+		function showHeatLegend(heat) {
+			// Without a value, as in an empty layout, there is no scale to read.
+			heatLegend.hidden = heat === null || heat.max === 0;
+			if (heatLegend.hidden) return;
+			const ramp = el('span', 'la-panel-heat-ramp');
+			ramp.setAttribute('aria-hidden', 'true');
+			heatLegend.replaceChildren(
+				heatText(0),
+				ramp,
+				heatText(heat.max),
+				el('small', '', t('layout_analysis.heat.scale', { metric: heatName(heat.metric) }))
+			);
+		}
+
+		/** A value of the key colors, in the unit of what they show. */
+		function heatText(value) {
+			if (state.heat === HEAT_SCORE)
+				return t('layout_analysis.panel.heat.points', { points: format(value, HEAT_DIGITS) });
+			return measure(value, HEAT_DIGITS, state.heat === HEAT_PRESSES ? '%' : unitText(state.heat));
 		}
 
 		function tellHighlight(codes) {
@@ -1196,14 +1217,14 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 						.map(
 							([id, part]) => `${t(`layout_analysis.metric.${id}`)} ${format(part, HEAT_DIGITS)}`
 						);
-					title = t('layout_analysis.panel.heat.points', { points: format(value, HEAT_DIGITS) });
+					title = heatText(value);
 					if (parts.length) title += ` (${parts.join(' · ')})`;
 				} else if (state.heat === HEAT_PRESSES) {
 					value = key.presses;
-					title = `${heatName(HEAT_PRESSES)}: ${measure(value, HEAT_DIGITS, '%')}`;
+					title = `${heatName(HEAT_PRESSES)}: ${heatText(value)}`;
 				} else {
 					value = key.cost[state.heat];
-					title = `${heatName(state.heat)}: ${measure(value, HEAT_DIGITS, unitText(state.heat))}`;
+					title = `${heatName(state.heat)}: ${heatText(value)}`;
 					const worst = key.worst[state.heat] ? groups(code, state.heat) : '';
 					if (worst) title += ` — ${t('layout_analysis.panel.heat.worst', { groups: worst })}`;
 				}
