@@ -88,7 +88,7 @@ function M.run(ports, done)
 		if outcome == M.OUTCOMES.failed then
 			ports.log("warn", "OCR capture failed: reason=%s.", tostring(reason))
 		elseif outcome == M.OUTCOMES.cancelled then
-			ports.log("info", "OCR capture cancelled.")
+			ports.log("info", "OCR capture canceled.")
 		end
 		if done then done(outcome, reason) end
 	end

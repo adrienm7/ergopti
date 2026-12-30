@@ -91,7 +91,7 @@ _OcrCaptureFinish(Ports, Done, Outcome, Reason := "", Lines := "") {
 	if (Outcome == "failed")
 		Ports["log"].Call("warn", "OCR capture failed: reason={1}.", Reason)
 	else if (Outcome == "cancelled")
-		Ports["log"].Call("info", "OCR capture cancelled.")
+		Ports["log"].Call("info", "OCR capture canceled.")
 	if HasMethod(Done)
 		Done.Call(Outcome, Reason)
 }

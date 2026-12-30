@@ -79,7 +79,7 @@ helpers.describe("OCR capture outcomes (shared Lua)", function()
 		{ name = "engine silence", outcome = "failed", reason = "ocr_failed",
 			notice = { "ocr_capture.failed", "error" }, log = "warn OCR capture failed: reason=ocr_failed." },
 		{ name = "Escape", no_path = true, select_reason = "cancelled", outcome = "cancelled",
-			reason = "cancelled", log = "info OCR capture cancelled." },
+			reason = "cancelled", log = "info OCR capture canceled." },
 		{ name = "no tool", no_path = true, select_reason = "capture_tool_missing", outcome = "failed",
 			reason = "capture_tool_missing", notice = { "ocr_capture.failed", "error" },
 			log = "warn OCR capture failed: reason=capture_tool_missing." },
