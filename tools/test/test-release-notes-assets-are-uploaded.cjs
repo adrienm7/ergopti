@@ -357,7 +357,10 @@ const optional = [...release.body.matchAll(/^\s*if \[ -s release-assets\/(\S+) \
 		)
 	)
 	.flatMap((name) => [name, `${name}.sha256`]);
-if (optional.length > 2)
+const androidPackages = require(
+	repoPaths.abs('ergoptia.android', 'tools/carried-files.cjs')
+).VARIANTS.map(require(repoPaths.abs('ergoptia.android', 'tools/build-apk.cjs')).apkOf);
+if (optional.some((name) => !androidPackages.includes(name.replace(/\.sha256$/, ''))))
 	errors.push(`the Android app alone is optional in a release, not ${optional.join(', ')}`);
 if (required.length < linked.size - optional.length + UNLINKED_REQUIRED.length) {
 	errors.push(

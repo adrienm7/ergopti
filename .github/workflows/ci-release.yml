@@ -176,7 +176,7 @@ jobs:
           node-version-file: '.node-version'
           cache: npm
 
-      - name: Test the Android keyboard and sign its two APKs
+      - name: Test the Android keyboard and sign its APK
         # The other systems of a release do not wait for this app to be right.
         continue-on-error: true
         timeout-minutes: 20

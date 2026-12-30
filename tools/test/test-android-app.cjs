@@ -204,19 +204,27 @@ function checkAction() {
 	const [, light, offline] = keyed;
 	assert.equal(light.env.PHONE_DATA, undefined, 'the one of the stores comes first');
 	assert.equal(offline.env.PHONE_DATA, 'offline');
-	assert.equal(offline['continue-on-error'], true, 'the light one is published all the same');
+	assert.ok(
+		steps.every((step) => step['continue-on-error'] === undefined),
+		'a failure is seen'
+	);
 	assert.equal(offline.env.UPDATE_SIGNING_KEY, undefined, 'it carries what is published already');
-	const upload = steps.find((step) => step.with?.name === 'assets-android');
-	assert.equal(upload.if, "inputs.release == 'true'");
 	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
-	assert.deepEqual(upload.with.path.trim().split('\n'), [
-		`\${{ runner.temp }}/android-apk/*${suffix}`,
-		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`,
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-offline.apk')}`,
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-offline.apk')}.sha256`,
-		// The words the computers download: the publication attaches every file it receives.
-		`\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', '-words-*.gz')}`
-	]);
+	const uploaded = (artifact, ...endings) => {
+		const upload = steps.find((step) => step.with?.name === artifact);
+		assert.equal(upload.if, "inputs.release == 'true'");
+		assert.equal(upload.with['if-no-files-found'], 'error');
+		assert.deepEqual(
+			upload.with.path.trim().split('\n'),
+			endings.map((ending) => `\${{ runner.temp }}/android-apk/*${suffix.replace('.apk', ending)}`)
+		);
+		return steps.indexOf(upload);
+	};
+	// The words the computers download: the publication attaches every file it receives.
+	const kept = uploaded('assets-android', '.apk', '.apk.sha256', '-words-*.gz');
+	assert.ok(kept < steps.indexOf(offline), 'the light one is kept before the offline one can fail');
+	const last = uploaded('assets-android-offline', '-offline.apk', '-offline.apk.sha256');
+	assert.ok(last > steps.indexOf(offline));
 }
 
 /** The step of a job that runs the action. */

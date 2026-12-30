@@ -4,15 +4,15 @@
 # without a phone (the engine against the web engine, every layout on every
 # board, the keyboard itself under Robolectric), with their coverage held to a
 # floor. For a release it then signs two APKs with the one key of the app, the light
-# one, then the offline one that carries the files of its languages, and uploads them
-# with their checksums, and the words the computers download, as assets-android.
+# one, uploaded with its checksum and the words the computers download as assets-android,
+# then the offline one that carries the files of its languages, as assets-android-offline.
 # The App Bundle of the same build, signed with the same key, stays with the run
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
 # ci-release.yml and prerelease-fast.yml run it for a release.
 # The caller checks out the source and sets Node up. A caller that releases
 # lets its step continue on error: a missing key, a refused download or a red test
-# leaves the release without an APK, and the run says why. An APK signed with
+# leaves the release without the APKs that were still to come, and the run says why. An APK signed with
 # another key is never uploaded: Android would then refuse every later update.
 # A composite action reads no secrets context, so the key arrives as inputs, and
 # every input is a string: release is compared with 'true'.
@@ -118,13 +118,33 @@ runs:
         node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-apk.log"
         printf '## Android\n\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
+    - name: Upload the APK as a release asset
+      id: light
+      if: inputs.release == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-android
+        path: |
+          ${{ runner.temp }}/android-apk/*-android.apk
+          ${{ runner.temp }}/android-apk/*-android.apk.sha256
+          ${{ runner.temp }}/android-apk/*-android-words-*.gz
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Keep the App Bundle for Google Play
+      if: inputs.release == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-app-bundle
+        path: ${{ runner.temp }}/android-apk/*-android.aab
+        if-no-files-found: error
+        retention-days: 90
+
     # The same app with the files of every language inside. It is made of the published files
-    # (publish-language-files.yml): until they exist, or when they cannot be downloaded, the
-    # release goes on with the light one, which every phone can use.
+    # (publish-language-files.yml): until they exist, or when they cannot be downloaded, this
+    # fails. It comes last for that: the light one, which every phone can use, is already kept.
     - name: Sign the offline APK of the release
       if: inputs.release == 'true'
-      id: offline
-      continue-on-error: true
       env:
         PHONE_DATA: offline
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
@@ -140,41 +160,25 @@ runs:
         node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-offline-apk.log"
         printf '\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-offline-apk.log")" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Say that the release has no offline APK
-      if: inputs.release == 'true' && steps.offline.outcome == 'failure'
-      shell: bash
-      run: |
-        text='This release carries no offline Android APK: its step failed, see above. The light one is there.'
-        echo "::warning title=No offline Android APK::$text"
-        printf '\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
-
-    - name: Upload the APKs as release assets
+    - name: Upload the offline APK as a release asset
       if: inputs.release == 'true'
       uses: actions/upload-artifact@v4
       with:
-        name: assets-android
+        name: assets-android-offline
         path: |
-          ${{ runner.temp }}/android-apk/*-android.apk
-          ${{ runner.temp }}/android-apk/*-android.apk.sha256
           ${{ runner.temp }}/android-apk/*-android-offline.apk
           ${{ runner.temp }}/android-apk/*-android-offline.apk.sha256
-          ${{ runner.temp }}/android-apk/*-android-words-*.gz
         if-no-files-found: error
         retention-days: 7
 
-    - name: Keep the App Bundle for Google Play
-      if: inputs.release == 'true'
-      uses: actions/upload-artifact@v4
-      with:
-        name: android-app-bundle
-        path: ${{ runner.temp }}/android-apk/*-android.aab
-        if-no-files-found: error
-        retention-days: 90
-
     - name: Say that the release goes on without the APK
       if: failure() && inputs.release == 'true' && steps.key.outcome == 'success'
+      env:
+        LIGHT: ${{ steps.light.outcome }}
       shell: bash
       run: |
-        text='This release carries no Android APK: a step of its job failed, see above.'
-        echo "::warning title=No Android APK::$text"
+        missing='Android APK'
+        if [ "$LIGHT" = 'success' ]; then missing='offline Android APK'; fi
+        text="This release carries no $missing: a step of its job failed, see above."
+        echo "::warning title=No $missing::$text"
         printf '## Android\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

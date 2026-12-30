@@ -218,12 +218,14 @@ runs:
             done
         fi
         # The two APKs are the only optional assets, but never without their checksum.
-        for apk in Ergoptia-android.apk Ergoptia-android-offline.apk; do
-            if [ -e "release-assets/$apk" ] && [ ! -s "release-assets/$apk.sha256" ]; then
-                echo "::error::release-assets/$apk came without its checksum."
-                missing=$((missing + 1))
-            fi
-        done
+        if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-android-offline.apk ] && [ ! -s release-assets/Ergoptia-android-offline.apk.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-android-offline.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
         if [ "$missing" -gt 0 ]; then
             echo "::error::$missing release asset(s) missing; nothing was published."
             exit 1
