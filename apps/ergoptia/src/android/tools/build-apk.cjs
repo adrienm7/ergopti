@@ -33,7 +33,7 @@ const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
-const { sharedClass } = require('./make-data.cjs');
+const { sharedClass, withoutScalars } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
 const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
@@ -82,6 +82,25 @@ function refuseLambdas(classes) {
 		throw new Error(
 			`no phone runs a lambda, write an anonymous class instead: ${wrong.sort().join(', ')}`
 		);
+}
+
+/**
+ * Makes the Android classes, of the Java ones without the scalars of the shared data: 8 KiB of names that no phone reads.
+ * The Java ones stay whole, for the suites compiled against them.
+ */
+function dex() {
+	const lean = path.join(OUT, 'lean');
+	fs.rmSync(lean, { recursive: true, force: true });
+	fs.cpSync(path.join(OUT, 'classes'), lean, { recursive: true });
+	const source = path.join(OUT, 'gen', 'Shared.java');
+	fs.writeFileSync(source, withoutScalars(sharedClass()));
+	run('javac', [
+		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
+		...['-d', lean, source]
+	]);
+	run('dalvik-exchange', [
+		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/lean']
+	]);
 }
 
 /** The manifest and the strings, with the names and the version of the manifests. */
@@ -216,9 +235,7 @@ function main() {
 		...sources
 	]);
 	refuseLambdas(path.join(OUT, 'classes'));
-	run('dalvik-exchange', [
-		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
-	]);
+	dex();
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
 	run('zipalign', ['-f', ...(option ? [] : ['-z']), '-p', '4', 'raw.apk', 'aligned.apk'], OUT);

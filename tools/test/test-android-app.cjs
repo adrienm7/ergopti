@@ -54,9 +54,43 @@ function checkBudgets() {
 	];
 	assert.deepEqual(Bench.over(rows(1100, 3), budgets), []);
 	assert.equal(Bench.over(rows(1101, 3), budgets).length, 1, 'more than the slack');
+	const [said] = Bench.over([{ name: 'memory', unit: 'B', median: 204800 }], {
+		slack: 10,
+		most: { memory: 102400 }
+	});
+	assert.match(
+		said,
+		/for 112\.6 KiB at most|for 110(?:\.0)? KiB at most/,
+		'the limit that is held, with its slack'
+	);
 	assert.equal(Bench.over(rows(1000, 4), budgets).length, 1, 'one question more');
 	assert.equal(Bench.over(rows(1000, 3).slice(1), budgets).length, 1, 'nothing measured it');
 	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
+}
+
+/**
+ * What a phone never reads stays out of the app: the names of the constants, whose values Java
+ * copies where they are used. A list is read from its field, and a computed value too.
+ */
+function checkLeanData() {
+	const { sharedClass, withoutScalars } = require(path.join(TOOLS, 'make-data.cjs'));
+	const field = (type, name, value) => `\t\tstatic final ${type} ${name} = ${value};\n`;
+	const read =
+		field('String[]', 'LIST', '{ "a" }') + field('String', 'JOINED', 'String.join("", LIST)');
+	const copied =
+		field('int', 'NUMBER', '-3') +
+		field('double', 'PART', '0.4') +
+		field('boolean', 'ON', 'true') +
+		field('String', 'TEXT', String.raw`"a \"; b"`);
+	assert.equal(
+		withoutScalars(`\tstatic final class A {\n${copied}${read}\t}\n`),
+		`\tstatic final class A {\n${read}\t}\n`
+	);
+	const whole = sharedClass();
+	const lean = withoutScalars(whole);
+	const names = (java, kind) => [...java.matchAll(kind)].length;
+	assert.equal(names(lean, /static final \w+\[\]/g), names(whole, /static final \w+\[\]/g));
+	assert.ok(names(whole, /static final \w+ \w+ =/g) - names(lean, /static final \w+ \w+ =/g) > 500);
 }
 
 /**
@@ -330,6 +364,7 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
+checkLeanData();
 checkJava();
 /** The figures of the coverage: an inner class counts with its file, and R is not ours. */
 function checkCoverage() {
