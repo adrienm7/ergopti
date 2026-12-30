@@ -235,7 +235,7 @@ final class SharedCasesTests: XCTestCase {
 			let words = try Fixtures.words()
 			if item.again == true { words.keep(item.word) }
 			let typist = Typist(
-				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: words, target: Field())
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: words, target: Field())
 			typist.options.learns = item.learns
 			let isTyped = item.offered == "typed"
 			let tip = Tip(label: isTyped ? "« \(item.word) »" : item.word, kind: isTyped ? .keep : .word, removed: item.word)

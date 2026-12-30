@@ -387,7 +387,7 @@ public final class KeyboardModel {
 		func without(_ signs: String, _ text: Substring) -> Substring {
 			text.prefix(text.count - text.reversed().prefix(while: signs.contains).count)
 		}
-		let opened = without("\"'([{", before[...])
+		let opened = without("\"'([{", Substring(before))
 		let left = without(" \t\u{00A0}\u{202F}", opened)
 		guard let last = left.last, last != "\n" else { return true }
 		return left.count < opened.count && without("\"')]}", left).last.map(".!?…".contains) ?? false

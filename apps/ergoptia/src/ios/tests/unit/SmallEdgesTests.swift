@@ -175,7 +175,7 @@ final class SmallEdgesTests: XCTestCase {
 		let (field, hotstrings) = (Field(), Hotstrings())
 		hotstrings.add("btw", "by the way", [], priority: 0)
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), words: nil, target: field)
+			layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: nil, target: field)
 		for letter in "btw." { typist.type(String(letter)) }
 		XCTAssertEqual(field.before, "by the way.")
 		typist.type("c")

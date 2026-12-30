@@ -356,7 +356,7 @@ public final class WordService {
 		else { return nil }
 		let both = String(start + " " + end)
 		if isHyphened(start.lowercased(), end.lowercased()) { return ("\(start)-\(end.lowercased())", both) }
-		guard let one = letters.toLower(WordService.units(WordService.apart(String(start) + end))), one.count >= Tuning.Predictor.wholeLeast,
+		guard let one = letters.toLower(WordService.units(String(start) + end)), one.count >= Tuning.Predictor.wholeLeast,
 			engine.isListed(one)
 		else { return nil }
 		let shape = letters.shape(WordService.units(start))
@@ -386,7 +386,7 @@ public final class WordService {
 	}
 
 	/// How likely a word is without its sentence, 0 when it does not exist.
-	func likely(_ word: String) -> Int { letters.toLower(WordService.units(WordService.apart(word))).map(engine.likely) ?? 0 }
+	func likely(_ word: String) -> Int { letters.toLower(WordService.units(word)).map(engine.likely) ?? 0 }
 
 	/// Whether two words differ by their accents alone.
 	func isSameButAccents(_ a: String, _ b: String) -> Bool {
