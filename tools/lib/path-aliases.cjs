@@ -14,10 +14,16 @@
 
 const repoPaths = require('./repo-paths.cjs');
 
-/** @type {{find: RegExp, replacement: string}[]} One entry of `resolve.alias` per id. */
-const PATH_ALIASES = Object.entries(repoPaths.ids).map(([id, folder]) => ({
-	find: new RegExp(`^\\{${id.replaceAll('.', '\\.')}\\}(?=/)`),
-	replacement: `${repoPaths.REPO_ROOT.replaceAll('\\', '/')}/${folder}`
-}));
+/**
+ * One entry of `resolve.alias` per path id.
+ * @param {string} [root] The checkout the ids are read in.
+ * @returns {{find: RegExp, replacement: string}[]}
+ */
+function pathAliases(root = repoPaths.REPO_ROOT) {
+	return Object.entries(repoPaths.ids).map(([id, folder]) => ({
+		find: new RegExp(`^\\{${id.replaceAll('.', '\\.')}\\}(?=/)`),
+		replacement: `${root.replaceAll('\\', '/')}/${folder}`
+	}));
+}
 
-module.exports = { PATH_ALIASES };
+module.exports = { pathAliases };

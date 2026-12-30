@@ -62,6 +62,7 @@ async function assertDownloadAssetGlobs() {
 	const assert = require('node:assert/strict');
 	const os = require('node:os');
 	const { build } = await import('vite');
+	const { pathAliases } = require('../lib/path-aliases.cjs');
 	const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-version-assets-'));
 	try {
 		const source = fs.readFileSync(
@@ -100,6 +101,8 @@ async function assertDownloadAssetGlobs() {
 			root: fixture,
 			configFile: false,
 			publicDir: false,
+			// The one part of the site's configuration these globs need.
+			resolve: { alias: pathAliases(fixture) },
 			base: '/dev/',
 			logLevel: 'silent',
 			assetsInclude: ['**/*.toml', '**/*.keylayout', '**/*.kbe', '**/*.exe', '**/*.ahk'],

@@ -58,7 +58,7 @@ test('each name lists its own folder', () => {
 
 test('every pattern starts with an id the site build resolves to a folder', () => {
 	for (const [pattern] of Object.values(PATTERNS)) {
-		const alias = aliases.PATH_ALIASES.filter(({ find }) => find.test(pattern));
+		const alias = aliases.pathAliases().filter(({ find }) => find.test(pattern));
 		assert.equal(alias.length, 1, pattern);
 		const folder = path.dirname(pattern.replace(alias[0].find, alias[0].replacement));
 		assert.ok(folder.startsWith(repoPaths.REPO_ROOT.replaceAll('\\', '/')), folder);

@@ -5,7 +5,7 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import adapter from '@sveltejs/adapter-static';
 import repoPaths from '#paths';
 
-const { PATH_ALIASES } = createRequire(import.meta.url)(
+const { pathAliases } = createRequire(import.meta.url)(
 	repoPaths.abs('tools.lib', 'path-aliases.cjs')
 );
 
@@ -18,7 +18,7 @@ const legal = JSON.parse(readFileSync(repoPaths.abs('site', 'content/legal/facts
 const UNPUBLISHED = legal.reviewed ? [] : ['/(site)/[[lang=language]]/legal/[page]'];
 
 const config = {
-	resolve: { alias: PATH_ALIASES },
+	resolve: { alias: pathAliases() },
 	plugins: [
 		enhancedImages(), // must come before the SvelteKit plugin
 		sveltekit({

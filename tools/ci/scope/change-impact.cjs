@@ -46,7 +46,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { manifest, rel, expand } = require('#paths');
+const { manifest, rel, expand, ids: PATHS } = require('#paths');
 const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
@@ -882,7 +882,8 @@ function siteStringReads(read, file) {
  * Builds the site read port: one git grep over the web sources, the shared
  * tree, the packages, the site build configuration and the code the site jobs
  * run, for every quoted string that starts with the top folder of a guarded
- * changed file, and for the quoted manifest ids of its folders.
+ * changed file or with a path id between braces, and for the quoted manifest
+ * ids of its folders.
  * @param {string[]} files Changed files the guard applies to.
  * @param {Set<string>} siteClosure Tools files the site jobs run.
  * @returns {(file: string) => boolean}
@@ -907,7 +908,8 @@ function siteReadPort(files, siteClosure) {
 	const quote = '["\'`]';
 	const patterns = [
 		...tops.map((top) => quote + '(\\.?/)?' + escape(top) + '(/[^"\'`]*)?' + quote),
-		...[...new Set(files.flatMap(idsOf))].map((id) => quote + escape(id) + quote)
+		...[...new Set(files.flatMap(idsOf))].map((id) => quote + escape(id) + quote),
+		quote + '\\{[a-z0-9_.]+\\}/[^"\'`]*' + quote
 	];
 	// Code a browser or the site build runs; the shared tree's Lua and
 	// AutoHotkey, corpus texts and package manifests (whose paths are their
@@ -956,6 +958,7 @@ function siteReadPort(files, siteClosure) {
 				.split('\n')
 				.filter((line) => line.length > 2)
 				.map((line) => line.slice(1, -1))
+				.map((read) => read.replace(/^\{([^{}]+)\}/, (whole, id) => PATHS[id] ?? whole))
 		)
 	];
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
