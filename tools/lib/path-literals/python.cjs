@@ -187,7 +187,7 @@ function stringText(text, regions, index, hits, rel) {
 
 /** The edit of a `parents[N]` that reaches the repository. */
 function parentsEdit(text, hit, rel, name) {
-	const before = /Path\(__file__\)\.resolve\(\)$/.exec(
+	const before = /Path\(__file__\)(?:\.resolve\(\))?$/.exec(
 		text.slice(Math.max(0, hit.index - 60), hit.index)
 	);
 	const pathlib = /pathlib\.$/.test(text.slice(0, hit.index - (before?.[0].length ?? 0)));

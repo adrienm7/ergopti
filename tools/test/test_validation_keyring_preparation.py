@@ -85,7 +85,7 @@ for name, path, replacement in (
     ("foreign artifact URL", ("package", "url"), "https://foreign.invalid/keyring.deb"),
     ("mismatched package version", ("package", "version"), "2025.1"),
     ("Boolean package size", ("package", "size"), True),
-    ("foreign aggregate path", ("aggregate", "path"), "../../host-keyring"),
+    ("foreign aggregate path", ("aggregate", "path"), "../../host-keyring"),  # move-folder: history
     ("malformed aggregate hash", ("aggregate", "sha256"), "secret"),
 ):
     value = copy.deepcopy(PINS)
