@@ -393,6 +393,25 @@ class Snapshot(unittest.TestCase):
         with mock.patch.object(tool, "time", steady):
             self.capture()
 
+    def test_past_its_time_the_next_file_of_a_folder_is_not_read(self):
+        self.write(str(Path(CLIENT).with_name("a_first")), b"one")
+        state = {"now": 1000.0}
+        reads = []
+        real = Path.read_bytes
+
+        def read(path):
+            reads.append(path.name)
+            state["now"] = 1120.0
+            return real(path)
+
+        with (
+            mock.patch.object(tool, "time", SimpleNamespace(monotonic=lambda: state["now"])),
+            mock.patch.object(Path, "read_bytes", read),
+            self.assertRaisesRegex(RuntimeError, "Snapshot deadline expired"),
+        ):
+            tool.inventory(self.root, 1120.0)
+        self.assertEqual(reads, ["a_first"])
+
     def test_git_has_half_a_minute_for_each_answer(self):
         seen = []
         real = subprocess.check_output
