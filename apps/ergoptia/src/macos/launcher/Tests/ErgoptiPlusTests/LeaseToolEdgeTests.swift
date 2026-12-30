@@ -171,6 +171,20 @@ final class LeaseToolEdgeTests: XCTestCase {
 
 	// ===== The process that holds the session =====
 
+	/// Its caller tells the driver the error of the system: closing what was never opened must not replace it.
+	func testASocketThatCannotBeMadeLeavesTheErrorOfTheSystem() {
+		var limit = rlimit()
+		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &limit), 0)
+		var none = limit
+		none.rlim_cur = 0
+		XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &none), 0)
+		errno = 0
+		let made = makeReservedLeaseSocketEndpoints() != nil, error = errno
+		XCTAssertEqual(setrlimit(RLIMIT_NOFILE, &limit), 0)
+		XCTAssertFalse(made)
+		XCTAssertEqual(error, EMFILE)
+	}
+
 	/// Its number and its group belong to anyone once it was collected.
 	func testAGroupWhoseLeaderWasCollectedIsLeftAlone() throws {
 		let inner = try stage.inner("sleep 30 & echo $! > child")
