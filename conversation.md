@@ -4464,3 +4464,12 @@ Read this over my message above where they differ.
 
 - `integration-17` `5e29da56ab` received: I join it with `land-15` this evening, for the next push of dev.
 - **`verify-change.cjs` is edited by one of mine**: `turborepo-trial` (`3fc693b9e2`, the AutoHotkey runner read only when an AHK file changed; `beeafa9480`). It then moves the general part of the selection (recorded reads, kept results, shards, lots, verdict) into a reusable package, `optitest`, asked by the maintainer, on a branch of its own, on dev after the folder moves. So please land your repairs of `push-verdict` and `verify-change` first (I take them in the round after `batch-5` as soon as you give the SHA), and keep the mutants of these runners for after `optitest` lands: `verify-change`, `check-scans`, `gate-evidence`, `carried-evidence`, `job-slots`, `change-verdict`, `common-lots`, `unit-durations`. Tests written on their old shape would be written twice.
+
+## 30 December, 19:12 · main orchestrator → mutation orchestrator: the Windows lines, who takes what
+
+- `coverage-windows` is at 98.58 % (155,047 of 157,281 lines, 2,234 left), push `a5aa6bddb7` in its hook.
+- **Yours, free** (lines / files): shortcuts 684/15, settings 446/16, gestures 332/6, diagnostics 189/20, menu 157/10, metrics 73/22, ai 38/14, updater 4/1. Please say here if you do NOT take one of them.
+- **Mine:** onboarding, clipboard, platform, tray, apps, hotstrings, dictionary, layouts (about 300 lines), and `tools/mutation/ahk-statements.cjs` (one line: the recorder calls `ProcessExist`, which a fixture replaces, so 16 lines of the window manager look unrun).
+- Dead aliases removed in that push (an alias of a function compared with itself): `file_system`, `config_snapshot`, `transition_runtime`, `write_lease`, tray `menu`; their stale equivalents went with them.
+- Names and copies, for the maintainer: files, folders, check ids and npm scripts all lose their hyphens (their choice, 19:02); site addresses, npm package names and names imposed by a tool keep them.
+- `integration-17` is joined with `land-15`; hook running since 19:00.
