@@ -21,6 +21,8 @@ const open = () => planWorld(moves.TOOL_TEXT, { files: { 'mm/root.json': '' } })
 const JS = '{tools}/zz/x.cjs';
 // The folder whose files the site serves as they are.
 const STATIC = 'static';
+// The folder of the trees, escaped for a regular expression.
+const TREES = at('').replaceAll('/', '\\/');
 const LUA = '~/linux/still/s.lua';
 
 table(test, open, [
@@ -103,13 +105,13 @@ table(test, open, [
 		'a path from the repository root',
 		JS,
 		`/${at('linux/oo/a.lua').replaceAll('/', '\\/').replaceAll('.', '\\.')}/`,
-		'path-regex: apps\\/ergoptia\\/src\\/linux\\/oo\\/a\\.lua => apps\\/ergoptia\\/src\\/linux\\/nn\\/a\\.lua (repo; ~/linux/oo/a.lua; now ~/linux/nn/a.lua)'
+		`path-regex: ${TREES}linux\\/oo\\/a\\.lua => ${TREES}linux\\/nn\\/a\\.lua (repo; ~/linux/oo/a.lua; now ~/linux/nn/a.lua)`
 	],
 	[
 		'behind a variable',
 		JS,
 		`/\\$ROOT\\/${at('linux/oo/a.lua').replaceAll('/', '\\/').replaceAll('.', '\\.')}/`,
-		'path-regex: apps\\/ergoptia\\/src\\/linux\\/oo\\/a\\.lua => apps\\/ergoptia\\/src\\/linux\\/nn\\/a\\.lua (repo; ~/linux/oo/a.lua; now ~/linux/nn/a.lua)'
+		`path-regex: ${TREES}linux\\/oo\\/a\\.lua => ${TREES}linux\\/nn\\/a\\.lua (repo; ~/linux/oo/a.lua; now ~/linux/nn/a.lua)`
 	],
 	[
 		'a path from its tree',
@@ -150,7 +152,7 @@ table(test, open, [
 		'from the repository root',
 		JS,
 		`/${at('_shared/mm/ids').replaceAll('/', '\\/')}\\.(py|sh)/`,
-		'path-regex: apps\\/ergoptia\\/src\\/_shared\\/mm\\/ids => apps\\/ergoptia\\/src\\/_shared\\/aa\\/ids (~/_shared/mm/ids; now ~/_shared/aa/ids)'
+		`path-regex: ${TREES}_shared\\/mm\\/ids => ${TREES}_shared\\/aa\\/ids (~/_shared/mm/ids; now ~/_shared/aa/ids)`
 	],
 	['several endings that part', JS, '/_shared\\/mm\\/apart\\.(py|sh)/'],
 	['one of them nobody has', JS, '/_shared\\/mm\\/ids\\.(py|js)/'],
