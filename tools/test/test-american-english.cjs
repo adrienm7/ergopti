@@ -96,6 +96,9 @@ assert.equal(
 	'The page analyzes\nagain, up to the period.'
 );
 
+// A text without a listed word is not parsed: a script nobody can read is no error.
+assert.deepEqual(britishOf('a.js', 'let = = ;\n'), []);
+
 // What is not an English sentence stays: a name, a state, a key, a path, an
 // address, another language, a quotation in another language, a typed word.
 const KEPT = {
@@ -137,6 +140,11 @@ assert.deepEqual(
 	['colour']
 );
 assert.equal(britishOf('a.md', '\nThe colour of it.')[0].line, 2);
+// A phrase may stand on two lines, whatever else its text holds.
+assert.equal(
+	corrected('a.md', 'It is ten per\ncent of the keys.'),
+	'It is ten percent of the keys.'
+);
 assert.equal(pathPattern('a.md').test('axmd'), false, 'a dot is a dot');
 
 // A merge adds the lines neither side holds: those the merged branch wrote are its own.
