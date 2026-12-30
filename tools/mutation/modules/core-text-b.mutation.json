@@ -491,17 +491,10 @@
 		},
 		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end",
-			"original": "value_depth > 0 or value_quote ~= nil",
-			"replacement": "true",
-			"reason": "Every assignment is then read twice. The test only spares that work: a value that opened nothing opens nothing when its line is read again."
-		},
-		{
-			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
-			"source": "if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end",
+			"source": "if (value_depth > 0 or value_quote ~= nil) and not in_code(line) then value_depth, value_quote = 0, nil end",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "A depth is never negative, so every assignment is then read twice. The test only spares that work: a value that opened nothing opens nothing when its line is read again."
+			"reason": "A depth is never negative, so this one always holds. The test only spares the work: a value that opened nothing already holds the depth 0 and the nil quote the line sets."
 		}
 	]
 }
