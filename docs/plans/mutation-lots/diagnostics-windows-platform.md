@@ -15,37 +15,56 @@ node tools/mutation/run.cjs tools/mutation/modules/diagnostics-windows-platform.
 
 ## State
 
-**Under way: the final measure of the 26 files has not finished.** The figures below
-are the last complete measure of each file, most of them older than the tests and
-the equivalents written since. They are not the final score.
+**100 % on each of the 26 files: 10,692 mutants, none open.** Each file was measured on
+its own, over the list of the repaired lister (`6ff898be1f`). The table adds these runs
+up; no single run covered the 26 files, and verdicts whose source and test had not
+changed were kept from earlier runs. `input/text_sender`, `system/time_zone` and
+`system/locale` ran with the command above; the 23 others ran with `--quick` added.
 
-| File                                                                                                                                                     | Last complete measure                       | Open then                                    |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
-| `system/raw_input`, `input/key_names`, `system/app_identity`, `input/probe_native`, `input/recording_field`, `system/locale`, `system/session_end_watch` | 740 mutants, every one killed or equivalent | 0                                            |
-| `system/screen_capture`                                                                                                                                  | 356 killed                                  | 5, recorded since                            |
-| `system/vision/screen_vision`                                                                                                                            | 512 killed                                  | 12 cut by the budget: tests or entries since |
-| `input/hook_dispatcher`                                                                                                                                  | 491 killed                                  | 31                                           |
-| `input/keyboard_hook_guard`                                                                                                                              | 675 killed, 1 timed out                     | 22                                           |
-| `input/key_state`                                                                                                                                        | 943 killed, 2 timed out                     | 47                                           |
-| `input/text_sender`                                                                                                                                      | 1,009 killed                                | 49                                           |
-| `input/hotkey_registrar`                                                                                                                                 | 1,470 killed                                | 167                                          |
-| `focus/window_info`                                                                                                                                      | 570 killed                                  | 37                                           |
-| `focus/secure_field_detector`                                                                                                                            | 752 killed, 2 timed out                     | 25                                           |
-| `focus/window_manager`                                                                                                                                   | 291 killed, 1 timed out                     | 4                                            |
-| `input/keyboard_hook`                                                                                                                                    | 312 killed                                  | 27                                           |
-| `system/control`                                                                                                                                         | 899 killed, 6 timed out                     | 9                                            |
-| `system/second_launch`                                                                                                                                   | 278 killed                                  | 24                                           |
-| `system/accessibility`                                                                                                                                   | 186 killed                                  | 16                                           |
-| `system/vision/region_select`                                                                                                                            | 145 killed                                  | 12                                           |
-| `system/notifier`                                                                                                                                        | 131 killed                                  | 9                                            |
-| `system/game_chat_ports`                                                                                                                                 | 119 killed                                  | 15                                           |
-| `system/raw_input_hub`                                                                                                                                   | 88 killed                                   | 6                                            |
-| `system/time_zone`                                                                                                                                       | 78 killed                                   | 4                                            |
+| File                          | Mutants | Killed | Timed out | Invalid | Equivalent |
+| ----------------------------- | ------- | ------ | --------- | ------- | ---------- |
+| `input/hotkey_registrar`      | 1,645   | 1,492  | 0         | 0       | 153        |
+| `input/text_sender`           | 1,079   | 1,041  | 0         | 1       | 37         |
+| `input/key_state`             | 995     | 961    | 3         | 1       | 30         |
+| `system/control`              | 939     | 901    | 6         | 0       | 32         |
+| `focus/secure_field_detector` | 794     | 763    | 2         | 1       | 28         |
+| `input/keyboard_hook_guard`   | 703     | 682    | 1         | 1       | 19         |
+| `focus/window_info`           | 610     | 584    | 0         | 0       | 26         |
+| `system/vision/screen_vision` | 528     | 523    | 1         | 0       | 4          |
+| `input/hook_dispatcher`       | 527     | 518    | 0         | 1       | 8          |
+| `system/screen_capture`       | 361     | 350    | 5         | 1       | 5          |
+| `input/keyboard_hook`         | 358     | 337    | 0         | 0       | 21         |
+| `system/raw_input`            | 317     | 309    | 0         | 0       | 8          |
+| `focus/window_manager`        | 300     | 293    | 1         | 0       | 6          |
+| `system/second_launch`        | 300     | 291    | 0         | 0       | 9          |
+| `input/key_names`             | 221     | 221    | 0         | 0       | 0          |
+| `system/accessibility`        | 200     | 196    | 0         | 0       | 4          |
+| `system/vision/region_select` | 157     | 157    | 0         | 0       | 0          |
+| `system/notifier`             | 143     | 136    | 0         | 0       | 7          |
+| `system/game_chat_ports`      | 134     | 132    | 0         | 0       | 2          |
+| `system/raw_input_hub`        | 95      | 90     | 0         | 0       | 5          |
+| `system/time_zone`            | 82      | 78     | 0         | 0       | 4          |
+| `system/app_identity`         | 75      | 74     | 0         | 0       | 1          |
+| `input/probe_native`          | 50      | 50     | 0         | 0       | 0          |
+| `input/recording_field`       | 44      | 43     | 0         | 0       | 1          |
+| `system/locale`               | 26      | 25     | 0         | 0       | 1          |
+| `system/session_end_watch`    | 9       | 9      | 0         | 0       | 0          |
+| Total                         | 10,692  | 10,256 | 19        | 6       | 411        |
 
-- "Open then" counts what survived, was not covered or was cut by the mutant budget.
-  Each one was read and given a test, a simpler source or a recorded equivalent
-  afterwards; the final measure is what will confirm it.
-- 417 equivalents are recorded, each naming one mutant.
+- 411 equivalents are recorded, each naming one mutant with its own reason.
+- **80 of them were not run against the whole suite.** They are defaults of globals and
+  entries of static tables, which `--quick` judges with the tests that enter their file
+  and not with the 11,000 or so others. The full run costs about one suite for each,
+  more than 100 hours. The other 331 met every test
+  that can reach them and passes here without a mutant.
+  - 59 sit in names that no other file spells (`hotkey_registrar` 44, `keyboard_hook` 12,
+    `control` 2, `raw_input_hub` 1).
+  - The other 21 are named elsewhere. They were put in place by hand and the 51 test files
+    that name them, or launch a fixture that does, gave the same results as on the
+    clean source (678 passed).
+  - They are in `hotkey_registrar` 44, `keyboard_hook` 14, `secure_field_detector` 11,
+    `window_info` 6, `control` 2, `keyboard_hook_guard`, `notifier` and `raw_input_hub` 1 each.
+- Nothing is open, so the lot has no survivors file.
 - Tests that need the packaged screen vision worker are red in the sandbox of the
   tool, so its child fixtures judge that file there.
 
@@ -68,10 +87,6 @@ the equivalents written since. They are not the final score.
 
 ## Seen, not fixed (another lot's file)
 
-- `hotstrings/engine/expander/typed_sum.ahk` holds unguarded module-level state
-  that no ledger names: `meta/suite/test_require_state_pattern.ahk` is red on
-  `dev` too (base `acfc93334a`).
-
 - `platform/system/vision/screen_vision.lua` of the macOS driver, lines 173 and 200,
   still spells "initialized" the British way in its two messages.
 
@@ -91,6 +106,9 @@ refuted 45, which now have a test or lost their code, and corrected the reason
 of 30 others.
 A fourth agent read the 70 entries added after that: it refuted 3 (two have a
 test, the third was the region selection bug above) and corrected 3 reasons.
+A fifth agent read the last two, both in the secure field detector, and refuted
+both. The same argument undid four older entries: all six now have a test.
+No entry was added after that reading.
 
 ## Pitfalls
 
@@ -100,3 +118,9 @@ test, the third was the region selection bug above) and corrected 3 reasons.
 - Interrupt a split write between its last two steps, not at each of them.
 - A chord bound for real in one test leaves an inert native variant that another
   test finds taken: give each its own function key.
+- A file at the root of a drive is shared by every process of the run: record the
+  write in the process instead of looking for the file.
+- The error callback of an uncaught error runs before `finally`: put a replaced
+  `FileAppend` back before the checks of a child scenario.
+- The repaired lister renumbers the occurrences of a statement: check that each
+  recorded equivalent still names the mutant its reason describes.
