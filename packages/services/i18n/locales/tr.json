@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "AI motoru yükleniyor (MLX)",
 	"mlx.launcher_failed": "MLX başlatma başarısız",
 	"mlx.launcher_failed_body": "Başlatıcı başarısız oldu (kod %d).",
+	"mlx.delete_fail_title": "MLX silme başarısız",
 	"mlx.model_deleted": "Silindi (MLX)",
 	"mlx.model_incompatible": "%s modeli mlx-lm ile uyumlu değil. Lütfen başka bir model seçin.",
 	"mlx.model_incompatible_title": "Uyumsuz MLX modeli",

@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "Instalowanie silnika AI (MLX)",
 	"mlx.launcher_failed": "Uruchomienie MLX nieudane",
 	"mlx.launcher_failed_body": "Uruchamiacz nie powiódł się (kod %d).",
+	"mlx.delete_fail_title": "Usuwanie MLX nie powiodło się",
 	"mlx.model_deleted": "Usunięty (MLX)",
 	"mlx.model_incompatible": "Model %s nie jest kompatybilny z mlx-lm. Wybierz inny model.",
 	"mlx.model_incompatible_title": "Niezgodny model MLX",

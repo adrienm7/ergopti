@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "Instalando motor de IA (MLX)",
 	"mlx.launcher_failed": "Falha ao iniciar MLX",
 	"mlx.launcher_failed_body": "O launcher falhou (código %d).",
+	"mlx.delete_fail_title": "Falha ao eliminar MLX",
 	"mlx.model_deleted": "Eliminado (MLX)",
 	"mlx.model_incompatible": "O modelo %s não é compatível com mlx-lm. Escolha outro modelo.",
 	"mlx.model_incompatible_title": "Modelo MLX incompatível",

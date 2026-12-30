@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "KI-Engine wird installiert (MLX)",
 	"mlx.launcher_failed": "MLX-Start fehlgeschlagen",
 	"mlx.launcher_failed_body": "Der Launcher ist fehlgeschlagen (Code %d).",
+	"mlx.delete_fail_title": "MLX-Löschung fehlgeschlagen",
 	"mlx.model_deleted": "Gelöscht (MLX)",
 	"mlx.model_incompatible": "Modell %s ist nicht mit mlx-lm kompatibel. Bitte wählen Sie ein anderes Modell.",
 	"mlx.model_incompatible_title": "Inkompatibles MLX-Modell",

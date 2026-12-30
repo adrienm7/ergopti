@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "Installerer AI-motor (MLX)",
 	"mlx.launcher_failed": "MLX-lancering mislykkedes",
 	"mlx.launcher_failed_body": "Launcheren mislykkedes (kode %d).",
+	"mlx.delete_fail_title": "MLX-sletning mislykkedes",
 	"mlx.model_deleted": "Slettet (MLX)",
 	"mlx.model_incompatible": "Model %s er ikke kompatibel med mlx-lm. Vælg venligst en anden model.",
 	"mlx.model_incompatible_title": "Inkompatibel MLX-model",

@@ -4177,6 +4177,7 @@
 	"mlx.install_title": "מתקין מנוע AI (MLX)",
 	"mlx.launcher_failed": "הפעלת MLX נכשלה",
 	"mlx.launcher_failed_body": "ה-launcher נכשל (קוד %d).",
+	"mlx.delete_fail_title": "מחיקת MLX נכשלה",
 	"mlx.model_deleted": "נמחק (MLX)",
 	"mlx.model_incompatible": "המודל %s אינו תואם ל-mlx-lm. אנא בחר מודל אחר.",
 	"mlx.model_incompatible_title": "מודל MLX לא תואם",
