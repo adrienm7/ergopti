@@ -193,6 +193,30 @@ helpers.describe("navigation layer proof whose functions change for a moment", f
 		helpers.assert_eq(visit(false), true, "nothing was replaced")
 		helpers.assert_eq(visit(true), false, "the decoder was replaced while a file was read")
 	end)
+	helpers.it("notices a function put back just as the read starts", function()
+		local function visit(loader, during)
+			return load_with_a_visit(function(doubles, swap, restore)
+				local writer, layers = doubles[Sources.PORTS.writer], doubles[Sources.PORTS.layers]
+				local read, load = writer.read_classified, layers[loader]
+				writer.read_classified = function(path)
+					restore()
+					return read(path)
+				end
+				layers[loader] = function(opts)
+					local read_file = opts.read_file
+					opts.read_file = function(path)
+						if during then swap() end
+						return read_file(path)
+					end
+					return load(opts)
+				end
+			end)
+		end
+		for _, loader in ipairs({ "load_context", "load_user_file" }) do
+			helpers.assert_eq(visit(loader, false), true, loader .. ": nothing was replaced")
+			helpers.assert_eq(visit(loader, true), false, loader .. ": the decoder was replaced when the read was asked")
+		end
+	end)
 	helpers.it("notices a function replaced once the layer is compiled", function()
 		local function visit(late)
 			return load_with_a_visit(function(doubles, swap)
