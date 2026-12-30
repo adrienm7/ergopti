@@ -18,22 +18,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { ASSET, ROOT, aliased } from './paths.mjs';
+import { walk } from './tree.mjs';
 
 const require = createRequire(import.meta.url);
 
 /** The mutant switches inside instrumented source. */
 const MUTANT_SWITCH = /stryMutAct_\w+\("(\d+)"\)/g;
-
-/** Every node of a Babel tree, parents first. */
-function* walk(node) {
-	if (Array.isArray(node)) {
-		for (const child of node) yield* walk(child);
-	} else if (node && typeof node.type === 'string') {
-		yield node;
-		for (const [key, child] of Object.entries(node))
-			if (child && typeof child === 'object' && key !== 'loc') yield* walk(child);
-	}
-}
 
 /** Whether a node is `import.meta.glob(...)`. */
 function isGlobCall(node) {
@@ -52,10 +42,10 @@ function isGlobCall(node) {
  * @returns {unknown[]} The arguments.
  */
 function argumentsUnder(source, active) {
-	const suffix = /stryMutAct_(\w+)/.exec(source)?.[1] ?? 'none';
-	return new Function(`stryMutAct_${suffix}`, `stryCov_${suffix}`, `return [${source}\n];`)(
+	const suffix = /stryMutAct_(\w+)/.exec(source)?.[1];
+	return new Function(`stryMutAct_${suffix}`, `stryCov_${suffix}`, `return [${source}];`)(
 		(id) => id === active,
-		() => true
+		() => {}
 	);
 }
 
@@ -101,20 +91,13 @@ function matches(globs, importer) {
 	);
 	return [...files]
 		.filter((file) => fs.statSync(file).isFile())
-		.filter(
-			(file) =>
-				!path
-					.relative(ROOT, file)
-					.split(path.sep)
-					.some((part) => part[0] === '.')
-		)
 		.filter((file) => !excluded.some((expression) => expression.test(file)))
 		.sort()
 		.map((file) => {
 			const from = relative ? path.dirname(importer) : ROOT;
 			const address = path.relative(from, file).split(path.sep).join('/');
 			if (!relative) return { key: `/${address}`, file };
-			return { key: address.startsWith('.') ? address : `./${address}`, file };
+			return { key: address.startsWith('../') ? address : `./${address}`, file };
 		});
 }
 
@@ -162,14 +145,14 @@ export function expandGlobs(code, importer) {
 		return `({ ${entries.join(', ')} })`;
 	};
 	// From the last call to the first, so the earlier positions stay right.
-	for (const { start, end, arguments: args } of calls.reverse()) {
-		const source = args.length ? code.slice(args[0].start, args.at(-1).end) : '';
+	for (const { start, end, callee } of calls.reverse()) {
+		// All that stands between the parentheses: a comment there keeps the end of its line.
+		const source = code.slice(code.indexOf('(', callee.end) + 1, end - 1);
 		const mutants = [...source.matchAll(MUTANT_SWITCH)].map((match) => match[1]);
 		const table = new Map();
 		for (const active of [undefined, ...mutants]) {
 			const values = argumentsUnder(source, active);
 			const id = JSON.stringify(values);
-			if (table.has(id)) continue;
 			let value;
 			try {
 				value = valueOf(values);
@@ -180,7 +163,7 @@ export function expandGlobs(code, importer) {
 			}
 			table.set(id, `${JSON.stringify(id)}: () => ${value}`);
 		}
-		const call = `({ ${[...table.values()].join(', ')} })[JSON.stringify([${source}\n])]()`;
+		const call = `({ ${[...table.values()].join(', ')} })[JSON.stringify([${source}])]()`;
 		result = result.slice(0, start) + call + result.slice(end);
 	}
 	return { code: `${imports.join('\n')}\n${result}`, files: [...files].sort() };

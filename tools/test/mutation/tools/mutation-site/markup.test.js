@@ -46,6 +46,8 @@ test('an element that closes itself holds nothing of what follows', () => {
 	const [image, last] = elements('<i src="a" /><i>b</i>', 'i');
 	assert.deepEqual(image, { attributes: { src: 'a' }, inner: '', text: '' });
 	assert.equal(last.inner, 'b');
+	const nested = elements('<i>a<i/>b</i>', 'i').map(({ inner }) => inner);
+	assert.deepEqual(nested, ['a<i/>b', '']);
 });
 
 test('the text is what is read: no tag, no comment, single blanks', () => {

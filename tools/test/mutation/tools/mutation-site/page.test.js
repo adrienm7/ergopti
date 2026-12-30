@@ -10,6 +10,8 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import {
@@ -19,8 +21,15 @@ import {
 	snippet,
 	svelteStub
 } from '../../../../mutation/modules/svelte-site/index.mjs';
+import { HARNESS } from '../../../../mutation/modules/svelte-site/paths.mjs';
 import { skip } from './lib/browser-here.js';
+import { ranInPage } from './lib/page-coverage.js';
 import { rootFolder } from './lib/root-folder.js';
+
+if (!skip)
+	ranInPage(
+		fs.readdirSync(path.join(HARNESS, 'app')).map((name) => path.join(HARNESS, 'app', name))
+	);
 
 /** Gives some work a view, closed once it is done. */
 async function withView(opening, work) {
@@ -279,6 +288,37 @@ test('a page is set up before its scripts: clock, globals and browser', { skip }
 	)
 );
 
+test('a page has nothing the test did not give it', { skip }, () =>
+	withView(openSite().open(), async (view) => {
+		assert.match(await view.html(), /^<script type="module"/);
+		await view.close();
+		assert.ok(view.page.isClosed());
+	})
+);
+
+test('a stub of Svelte is for the site, never for what opens the page', { skip }, () => {
+	const stubs = { svelte: { onMount: () => 'stubbed' } };
+	const source = '<script>import { onMount } from "svelte";</script>{onMount()}';
+	return withView(openSite({ stubs }).mount({ source }), async (view) => {
+		assert.equal(await view.html(), 'stubbed');
+	});
+});
+
+test('a file only a build writes may be stubbed by its place', { skip }, () => {
+	const site = openSite({
+		stubs: {
+			'lib/_generated/none.js': { default: 'code' },
+			'lib/_generated/none.txt?raw': { default: 'text' },
+			'./facts.json': { default: 'facts' }
+		}
+	});
+	const source =
+		'<script>import a from "./lib/_generated/none.js"; import b from "./lib/_generated/none.txt?raw"; import c from "./facts.json";</script>{a} {b} {c}';
+	return withView(site.mount({ source }), async (view) => {
+		assert.equal(await view.html(), 'code text facts');
+	});
+});
+
 test('a page is English and at the hour of Greenwich unless the test says so', { skip }, () =>
 	withView(openSite().open(), async (view) => {
 		const here = () => [
@@ -293,11 +333,12 @@ test('a page is English and at the hour of Greenwich unless the test says so', {
 
 test('a style of the site reaches the page, with the files it names', { skip }, () => {
 	const folder = rootFolder({
-		'a.css': 'p { color: rgb(1, 2, 3); background: url(./big.svg) }',
+		'a.css': 'p { color: rgb(1, 2, 3); background: url(./big.svg), url(./big.json) }',
 		'a.js':
 			'import "./a.css"; import "./b.css"; import picture from "./b.png"; export default picture;',
 		'b.css': '',
 		'b.png': 'x',
+		'big.json': JSON.stringify('x'.repeat(9000)),
 		'big.svg': `<svg xmlns="http://www.w3.org/2000/svg">${'<g/>'.repeat(3000)}</svg>`
 	});
 	const modules = [`${folder}/a.js`];
@@ -307,6 +348,26 @@ test('a style of the site reaches the page, with the files it names', { skip }, 
 			modules[0]
 		);
 		assert.match(picture, /^\/@site\/reports\/site-harness-[^/]+\/b\.png$/);
+		assert.equal(
+			await view.page.evaluate(() => getComputedStyle(document.querySelector('p')).color),
+			'rgb(1, 2, 3)'
+		);
+		const served = await view.page.evaluate(async () => {
+			const names = performance.getEntriesByType('resource').map(({ name }) => name);
+			const answers = await Promise.all(names.map((name) => fetch(name)));
+			return answers.map(({ status, headers, url }) => [
+				url.replace(/-[^-]*\./, '.').replace(/.*\//, ''),
+				status,
+				headers.get('content-type')
+			]);
+		});
+		assert.deepEqual(served.sort(), [
+			['big.json', 200, 'application/json'],
+			['big.svg', 200, 'image/svg+xml'],
+
+			['entry.js', 200, 'text/javascript'],
+			['style.css', 200, 'text/css']
+		]);
 	});
 });
 

@@ -60,6 +60,7 @@ test('without a mutant every test runs, in order, and all have to pass', () =>
 		assert.deepEqual(run.asked[1].args, [path.join(base, TESTS, 'server/b.test.mjs')]);
 		assert.deepEqual(run.asked[1].options, { cwd: base, stdio: 'inherit', killSignal: 'SIGKILL' });
 		assert.ok(!fs.existsSync(path.join(base, '.stryker-tmp')), 'nothing to plan');
+		assert.ok(run.asked.every(({ told }) => told === undefined));
 		const red = planned({ ...all(), 'b.test.mjs': [{ status: 3 }] });
 		assert.equal(red.status, 1);
 		assert.equal(red.stderr, `[FAIL] ${path.join(TESTS, 'server/b.test.mjs')} ended with 3.\n`);
@@ -132,7 +133,10 @@ test('a mutant meets the tests that used its file, the quickest first, for a tim
 		const alive = planned(all(), mutant('2'));
 		assert.deepEqual([alive.status, alive.stdout, alive.stderr], [0, '', '']);
 		assert.deepEqual(
-			alive.asked.map(({ options, told }) => [options.timeout, told]),
+			alive.asked.map(({ options, node }) => [
+				options.timeout,
+				node?.includes('trace.mjs') || undefined
+			]),
 			[
 				[15503, undefined],
 				[16000, undefined],
@@ -149,6 +153,21 @@ test('a mutant meets the tests that used its file, the quickest first, for a tim
 		assert.deepEqual(names(newer), ['new.test.mjs', 'a.test.mjs', 'c.test.cjs']);
 		assert.equal(newer.asked[0].options.timeout, undefined);
 	}));
+
+test('one mutant is enough to plan, and a new test comes before the quickest', () => {
+	const quick = { ...TRACED, 'a.test.mjs': [{ ms: 0.5, reached: '[]' }] };
+	return inTree(
+		RUNNER,
+		{ ...FILES, 'site/one.js': 'stryMutAct_9fa48("1")' },
+		({ base, planned }) => {
+			assert.equal(planned(quick).status, 0);
+			assert.ok(fs.existsSync(path.join(base, PLAN)));
+			fs.writeFileSync(path.join(base, TESTS, 'static/new.test.mjs'), '');
+			const met = planned({ ...all(), 'new.test.mjs': [{}] }, mutant('1'));
+			assert.deepEqual(names(met), ['new.test.mjs', 'a.test.mjs', 'b.test.mjs', 'c.test.cjs']);
+		}
+	);
+});
 
 test('without a plan a mutant meets every test', () =>
 	inTree(RUNNER, FILES, ({ planned }) => {

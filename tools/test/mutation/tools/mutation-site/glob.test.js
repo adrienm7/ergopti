@@ -30,7 +30,9 @@ const FOLDER = rootFolder({
 	'lib/deep/er/folder.js/e.js': module('e'),
 	'lib/note.md': 'a note',
 	'other/f.js': module('f'),
-	'other/a+b.js': module('a+b')
+	'other/a+b.js': module('a+b'),
+	'other/a-b.js': module('a-b'),
+	'lib/.deep/g.js': module('g')
 });
 const FROM_ROOT = `/${path.relative(ROOT, FOLDER).split(path.sep).join('/')}`;
 const IMPORTER = path.join(FOLDER, 'lib', 'x.js');
@@ -70,12 +72,17 @@ test('the files of a pattern are named from the module that asks, in order', asy
 		'./deep/er/d.js',
 		'./deep/er/folder.js/e.js'
 	]);
-	assert.deepEqual(await keys("'../other/*.js'"), ['../other/a+b.js', '../other/f.js']);
+	assert.deepEqual(await keys("'../other/*.js'"), [
+		'../other/a+b.js',
+		'../other/a-b.js',
+		'../other/f.js'
+	]);
 	assert.deepEqual(await keys("['../other/f.js', './a.js', './*a.js']"), [
 		'./a.js',
 		'../other/f.js'
 	]);
 	assert.deepEqual(await keys("'./none/*.js'"), []);
+	assert.deepEqual(await keys("'./.hidden.js'"), ['./.hidden.js'], 'a hidden file is named whole');
 });
 
 test('as soon as one is not, they are all named from the root', async () => {
@@ -113,7 +120,10 @@ test('a pattern that excludes takes its files away, and nothing else', async () 
 	assert.deepEqual(await without('./**/d.js'), but('d'));
 	assert.deepEqual(await without('./deep/**/c.js'), but('c'));
 	assert.deepEqual(await without('./bxtest.js', './b.test', './.js'), all, 'a dot is a dot');
-	assert.deepEqual(await keys("['../other/*.js', '!../other/a+b.js']"), ['../other/f.js']);
+	assert.deepEqual(await keys("['../other/*.js', '!../other/a+b.js']"), [
+		'../other/a-b.js',
+		'../other/f.js'
+	]);
 });
 
 test('a file is loaded on demand or at once, whole or by one of its names', async () => {
@@ -188,7 +198,8 @@ test('each mutant of the arguments has its own table, and fails only as it runs'
 		eager: ${switched(2, 'false', 'true')}, // at once
 		import: ${switched(3, '""', '"word"')}
 		// the end
-	})`;
+	} // and this
+	)`;
 	const under = async (active) => {
 		const { made } = await run(`export const made = () => ${call};`, {
 			stryMutAct_9fa48: (id) => id === active,

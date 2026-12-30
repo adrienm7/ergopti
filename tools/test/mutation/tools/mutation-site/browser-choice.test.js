@@ -70,6 +70,25 @@ test('the one of Playwright is left to Playwright, then one it shares, then the 
 	assert.deepEqual(started(['chromium_headless_shell', OWN])[0], { executablePath: OWN });
 });
 
+test('a page is English, at the hour of Greenwich, and waits five seconds', () => {
+	const script = `import { chromium } from 'playwright';
+const said = {};
+chromium.launch = async () => ({
+	newContext: async (options) => ({
+		setDefaultTimeout: (ms) => console.log(JSON.stringify([options, ms])),
+		route: () => process.exit()
+	})
+});
+const { openPage } = await import(${JSON.stringify(BROWSER)});
+await openPage({ stubs: new Map(), base: '', env: {}, page: { url: '/' } }, {});`;
+	const { stdout } = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+		cwd: import.meta.dirname,
+		env: { ...process.env, CHROMIUM_EXECUTABLE: '/named' },
+		encoding: 'utf8'
+	});
+	assert.deepEqual(JSON.parse(stdout), [{ locale: 'en-US', timezoneId: 'UTC' }, 5000]);
+});
+
 test('a machine without a browser says how to have one', () => {
 	assert.deepEqual(started([]), [
 		[

@@ -10,6 +10,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -53,7 +54,39 @@ test('a cached result is kept by all that it depends on, and is whole once it is
 	assert.equal(fs.readFileSync(own, 'utf8'), 'second');
 	assert.deepEqual(fs.readdirSync(path.dirname(own)), ['kept'], 'no draft is left');
 	assert.equal(sha('a'), 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb');
-	assert.ok(CACHE.startsWith(path.join(ROOT, 'node_modules') + path.sep));
+	assert.equal(
+		path.relative(ROOT, CACHE),
+		path.join('node_modules', '.cache', 'svelte-site-mutation')
+	);
+});
+
+test('no result is kept from another harness, nor from other compilers', () => {
+	const module = new URL('../../../../mutation/modules/svelte-site/compile.mjs', import.meta.url);
+	/** The name of a cached result once a file whose path ends so is another one. */
+	const nameWith = (changed) => {
+		const script = `import fs from 'node:fs';
+const { readFileSync } = fs;
+fs.readFileSync = (file, ...rest) => {
+	const read = readFileSync(file, ...rest);
+	return String(file).endsWith(${JSON.stringify(changed)}) ? read + ' ' : read;
+};
+const { cacheFile } = await import(${JSON.stringify(module.href)});
+console.log(cacheFile('a'));`;
+		const { stdout } = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+			encoding: 'utf8'
+		});
+		return stdout.trim();
+	};
+	const names = [
+		'nothing',
+		path.join('svelte-site', 'glob.mjs'),
+		path.join('app', 'host.js'),
+		...['svelte', 'typescript', 'vite'].map((name) =>
+			path.join('node_modules', name, 'package.json')
+		)
+	].map(nameWith);
+	assert.equal(names[0], cacheFile('a'));
+	assert.equal(new Set(names).size, names.length);
 });
 
 test('a text, an address or a style is a default export', async () => {
@@ -120,6 +153,17 @@ test('a component is compiled for the side that asks, its style with it in a pag
 		assert.deepEqual([...new Set(code.match(SCOPE_CLASS))], [`svelte-${sha(name).slice(0, 8)}`]);
 		assert.doesNotMatch(code, /add_locations|FILENAME/, 'nothing of a development build');
 	}
+});
+
+test('a component is compiled once, whoever asks', () => {
+	const text = '<p>once</p>';
+	const own = compiled('Once.svelte', text).code;
+	const name = path.relative(ROOT, at('Once.svelte')).split(path.sep).join('/');
+	const kept = cacheFile('server', name, text);
+	assert.equal(fs.readFileSync(kept, 'utf8'), own);
+	fs.writeFileSync(kept, 'export const kept = 1;');
+	assert.equal(compiled('Once.svelte', text).code, 'export const kept = 1;');
+	fs.rmSync(kept);
 });
 
 test('a module of runes is compiled too, a plain one only for its globs', () => {

@@ -65,7 +65,9 @@ test('what is missing is said by the name the file gave', async () => {
 	await assert.rejects(imported('no-such-package'), { code: 'ERR_MODULE_NOT_FOUND' });
 	const inside = imported('one/hidden/none', { from: 'package' });
 	await assert.rejects(inside, { code: 'ERR_MODULE_NOT_FOUND' });
-	await assert.rejects(imported('#nothing'), { code: 'ERR_PACKAGE_IMPORT_NOT_DEFINED' });
+	await assert.rejects(imported('#hotstrings-catalogue/index.json'), {
+		code: 'ERR_PACKAGE_IMPORT_NOT_DEFINED'
+	});
 });
 
 test('a text, a table, a style or an image is a module', async () => {
@@ -94,13 +96,10 @@ test('the files of the site are told to who notes them, no other', async () => {
 	globalThis.__siteTrace = (file) => told.push(file);
 	try {
 		const link = path.join(SITE, 'lib', 'js', 'comparerLink.js');
-		await imported(link);
+		assert.equal(typeof (await imported(link, { names: '{ comparerSrc as own }' })), 'function');
 		await imported('./plain.js');
 		assert.ok(told.includes(link));
 		assert.ok(told.every((file) => file.startsWith(SITE + path.sep)));
-	} catch (error) {
-		if (!(error instanceof SyntaxError)) throw error;
-		assert.ok(told.length > 0, 'it was read before its missing default was seen');
 	} finally {
 		delete globalThis.__siteTrace;
 	}

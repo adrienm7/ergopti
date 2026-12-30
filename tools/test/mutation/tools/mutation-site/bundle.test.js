@@ -17,7 +17,7 @@ import test from 'node:test';
 
 import { bundle } from '../../../../mutation/modules/svelte-site/bundle.mjs';
 import { cacheFile } from '../../../../mutation/modules/svelte-site/compile.mjs';
-import { SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
+import { ROOT, SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
 import { namedStubs } from '../../../../mutation/modules/svelte-site/stubs.mjs';
 import { writeFiles } from '../mutation-ahk/lib/suite.js';
 import { rootFolder } from './lib/root-folder.js';
@@ -55,7 +55,7 @@ async function builds(work) {
 test('a page is built once for all that ask the same, again after any edit', async () => {
 	const first = await built();
 	assert.equal(first['entry.js'].encoding, 'utf8');
-	assert.match(first['entry.js'].content, /first b/);
+	assert.match(first['entry.js'].content, /window\.b = "first b"/, 'as it is read');
 	const next = async (change) => {
 		change();
 		let files;
@@ -75,7 +75,15 @@ test('a page is built once for all that ask the same, again after any edit', asy
 	assert.doesNotMatch(left[1], /parts\/two\.js/);
 	assert.equal((await next(() => {}))[0], 0);
 	fs.rmSync(path.join(FOLDER, 'b.js'));
-	await assert.rejects(built(), /b\.js/);
+	const { error } = console;
+	const said = [];
+	console.error = (line) => said.push(line);
+	try {
+		await assert.rejects(built(), /b\.js/);
+	} finally {
+		console.error = error;
+	}
+	assert.match(said.join(), /Build failed/);
 	writeFiles(FOLDER, { 'b.js': 'window.b = "first b";' });
 	assert.equal((await next(() => {}))[0], 1);
 });
@@ -131,6 +139,28 @@ test('a script is text, any other file is kept byte for byte', async () => {
 			assert.deepEqual(Buffer.from(content, 'base64').subarray(0, 4), bytes);
 		}
 	}
+});
+
+test('a file that is refused is said by the name of what refused it', async () => {
+	writeFiles(FOLDER, { 'wrong.js': 'import.meta.glob("nowhere/*.js");' });
+	await assert.rejects(built({ modules: ['wrong.js'] }), ({ message }) => {
+		assert.match(message, /svelte-site-mutation/);
+		assert.match(message, /Invalid glob: "nowhere/);
+		return true;
+	});
+});
+
+test('a part loaded later has no style of its own, and no file is written', async () => {
+	writeFiles(FOLDER, {
+		'later.js': 'import "./plain.css"; export const later = () => import("./part.js");',
+		'part.js': 'import "./styled.css"; export default 1;'
+	});
+	const written = path.join(ROOT, 'dist');
+	const stamp = () => (fs.existsSync(written) ? fs.statSync(written).mtimeMs : null);
+	const before = stamp();
+	const files = await built({ modules: ['later.js'] });
+	assert.equal(stamp(), before);
+	assert.equal(Object.keys(files).filter((name) => name.endsWith('.css')).length, 1);
 });
 
 test('the files of the site a page is made of are told, built or kept', async () => {

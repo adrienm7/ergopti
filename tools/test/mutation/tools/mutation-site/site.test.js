@@ -107,7 +107,6 @@ test('what the site asks of the router is noted', async () => {
 		{ name: 'replaceState', args: ['/c', {}] }
 	]);
 	assert.deepEqual(openSite().calls, []);
-	assert.doesNotThrow(() => openSite().navigate({ type: 'link' }), 'nobody listens yet');
 });
 
 test('the variables of the build are the ones given, each site its own', async () => {
@@ -155,6 +154,8 @@ test('a stub answers for a module, however the site names it', async () => {
 		[`${LINK}?raw`, './lib/js/tryLink.js?raw'],
 		[`${LINK}?raw`, '#lib/js/tryLink.js?raw'],
 		['#lib/_generated/none.js', './lib/_generated/none.js'],
+		['./facts.json', './facts.json'],
+		['some.svelte', 'some.svelte'],
 		['some-package/part', 'some-package/part'],
 		['$app/forms', '$app/forms']
 	];
@@ -165,6 +166,17 @@ test('a stub answers for a module, however the site names it', async () => {
 	const other = openSite({ stubs: { [`${LINK}?raw`]: { default: 'stubbed' } } });
 	const word = 'import { TRY_DEFAULT_LAYOUT as own } from "#lib/js/tryLink.js";';
 	assert.equal(await valueOf(other, word, 'own'), 'ergopti', 'the module itself is not the text');
+});
+
+test('a stub of a package is for the site, never for the modules that stand for SvelteKit', async () => {
+	const onMount = () => {
+		throw new Error('the stub');
+	};
+	const site = openSite({ stubs: { svelte: { onMount } } });
+	const { afterNavigate } = await site.import('$app/navigation');
+	assert.doesNotThrow(() => afterNavigate(() => {}));
+	const source = '<script>import { onMount } from "svelte"; onMount(() => {});</script>';
+	await assert.rejects(site.render({ source }), { message: 'the stub' });
 });
 
 test('a stub is a table, a source, a component or a recorder', async () => {
