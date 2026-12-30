@@ -1416,6 +1416,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/apps/test_categories.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_deferred_pause.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_deleted_source.ahk"] := true
+		Names["unit/metrics/engine/apps/test_category_edges.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_edit_contract.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_life.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_projection.ahk"] := true
@@ -3466,6 +3467,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_categories.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_deferred_pause.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_deleted_source.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_edit_contract.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_life.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_projection.ahk
