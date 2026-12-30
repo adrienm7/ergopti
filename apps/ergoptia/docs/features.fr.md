@@ -428,7 +428,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée. Leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -438,7 +438,7 @@ Réglages : Apprendre mes mots · Proposer un mot après · Proposer aussi le mo
 
 ### Les mots de passe copiés, pendant une heure
 
-Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.
+Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application. Dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.
 
 - Windows, macOS, Linux : Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé.
 - iOS : Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure.
@@ -622,7 +622,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 
 ### Fautes de frappe corrigées hors ligne
 
-Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots. Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés, jamais un mot de passe, sauf si ce réglage est coupé.
+Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots. Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant et sépare deux mots collés. Il apprend ceux qui sont tapés, jamais un mot de passe, sauf si ce réglage est coupé.
 
 Par exemple : bonjuor devient « bonjour ».
 
