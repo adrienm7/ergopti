@@ -293,7 +293,7 @@ final class VHIDReportMainQueryTests: XCTestCase {
 		}
 	}
 
-	/// The pipe the helper was given is no longer the launcher's own: it never runs, and it is still owed.
+	/// The pipe the helper was given is no longer the launcher's own: it never runs and is ended at once, and the pipe is still owed.
 	func testAPipeReplacedBeforeTheHelperIsMadeIsOwed() throws {
 		try desk.fixture.writeHelper("echo > '\(mark)'; echo '\(Fixture.reply)'")
 		let (_, writer) = Desk.pipe()
@@ -304,8 +304,7 @@ final class VHIDReportMainQueryTests: XCTestCase {
 		}
 		try desk.begin()
 		XCTAssertFalse(steps.contains("guest"))
-		let child = try XCTUnwrap(desk.asked)
-		defer { kill(child, SIGKILL); var status: Int32 = 0; waitpid(child, &status, 0) }
+		XCTAssertNil(desk.asked, "it is collected")
 		try assertNoPrompt("replaced", owed: true)
 		XCTAssertFalse(desk.retire())
 		XCTAssertFalse(desk.exists(mark))

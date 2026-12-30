@@ -68,6 +68,28 @@ final class OwnedRuntimeFaultProofTests: XCTestCase {
 		}
 	}
 
+	/// The launcher cannot close its own end of the pipe just after it made the helper: the helper, which never ran, is not left there.
+	func testAHelperThatIsNotStartedIsNotLeftSuspended() throws {
+		let before = openDescriptors(), desk = try Desk(), foreign = Desk.pipe().writer
+		defer { VHIDReportFixture.close(since: before) }
+		var times = 0, made: pid_t?
+		let clock = desk.fixture.system.report.clock
+		desk.fixture.system.report.clock = {
+			times += 1
+			if made == nil, desk.operation != nil { made = desk.asked }
+			let pipes: [OwnedVHDReportDescriptor] = desk.operation.flatMap { Desk.part($0, "queryDescriptors") } ?? []
+			if times == 2 { XCTAssertEqual(pipes.count, 6); if pipes.count == 6 { Desk.replace(pipes[1].number, by: foreign) } }
+			return clock()
+		}
+		try desk.begin()
+		// It is still held only when it was left there.
+		let child = try XCTUnwrap(made ?? desk.asked, "it was made")
+		_ = desk.retire()
+		XCTAssertTrue(ends(child), "the helper is still there, suspended")
+		collect(child)
+		try desk.remove()
+	}
+
 	/// Whether this process is gone, or only waits to be collected, within some seconds.
 	private func ends(_ child: pid_t) -> Bool {
 		let limit = Date(timeIntervalSinceNow: 5)

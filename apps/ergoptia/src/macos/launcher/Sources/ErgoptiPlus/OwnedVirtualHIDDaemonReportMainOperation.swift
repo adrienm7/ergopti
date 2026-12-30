@@ -194,9 +194,11 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			if prepared != 0 { queryNativeClosed = true; _ = closeQueryDescriptors() }
 			return false
 		}
-		guard output.1.close(), errors.1.close(), let owned = queryOwner else { return false }
+		guard let owned = queryOwner else { return false }
+		// A pipe end that does not close refuses the answer, but the suspended helper still has to be ended below.
+		let outputClosed = output.1.close(), errorsClosed = errors.1.close()
 		let original = ergopti_owned_program_prepared_identity(owned)
-		var cancelled = prepared != 0 || !inputsCurrent() || !childCurrent(original)
+		var cancelled = prepared != 0 || !outputClosed || !errorsClosed || !inputsCurrent() || !childCurrent(original)
 		if !cancelled {
 			let activated = ergopti_owned_program_activate(owned)
 			cancelled = !activated.active || activated.cancelled || activated.error_code != 0
