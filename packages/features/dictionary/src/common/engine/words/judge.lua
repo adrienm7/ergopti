@@ -139,7 +139,8 @@ function M:alike(vocabulary, group, context, typed)
 	return homophones:after(context, group, vocabulary, typed).list
 end
 
-local function compare_all(self, place, typed, words, are_forms, contest)
+--- Adds words to a contest, but one that only lacks the accents of the typed one.
+function M:compare_all(place, typed, words, are_forms, contest)
 	local plain = self.letters:fold(typed)
 	local vocabulary = place.vocabulary
 	for _, other in ipairs(words) do
@@ -199,6 +200,7 @@ local function itself_and_rivals(self, places, typed, touches)
 end
 
 --- The best word of one group of words written one for another, where it has the proof its group needs, or nil.
+--- @param asked table { strength, is_late, is_kept = whether the rules find the word right, so its other forms need more }
 local function alike_answer(self, places, context, typed, group, own, own_form, asked)
 	local alike = Contest.contest()
 	local are_forms = group ~= MIXED_GROUP and group ~= ELIDED
@@ -208,8 +210,9 @@ local function alike_answer(self, places, context, typed, group, own, own_form, 
 		local found = Contest.contest()
 		local vocabulary = place.vocabulary
 		if group == ELIDED then self:compare_elided(place, context, typed, found) end
-		compare_all(self, place, typed, self:alike(vocabulary, group, context, typed), are_forms, found)
+		self:compare_all(place, typed, self:alike(vocabulary, group, context, typed), are_forms, found)
 		local needed = self:margin(vocabulary, group, asked.strength) + late(self, vocabulary, asked.is_late, asked.strength)
+			+ (are_forms and asked.is_kept and self:margin(vocabulary, "kept", asked.strength) or 0)
 		if found.kind ~= nil and found.score - against >= needed then
 			local score = found.score
 			if are_forms then score = place:score(vocabulary:place_of(found.word)) end
@@ -220,7 +223,8 @@ local function alike_answer(self, places, context, typed, group, own, own_form, 
 end
 
 --- The groups of words written one for another, by how much proof they need; then those that grammar leaves out.
-local ALIKE_GROUPS = { MIXED_GROUP, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }
+local ALIKE_GROUPS = { MIXED_GROUP, ELIDED, Homophones.TOLD, Homophones.BOUND, Homophones.AGREED, Homophones.GROUPED,
+	HOMOPHONE, CHOSEN }
 local UNBOUND_GROUPS = { MIXED_GROUP, ELIDED, HOMOPHONE, CHOSEN }
 
 --- The word a short one written alone always stands for, with its capital at the start of a sentence: « u » is
@@ -239,18 +243,56 @@ function M:shorthand(context, typed, shape)
 	return nil
 end
 
+--- Whether the rules find a word right where it stands: « que je voie » asks for more proof than « voie » alone.
+local function is_kept(self, places, context, typed, next_word)
+	if not self.grammar then return false end
+	for _, place in ipairs(places) do
+		if self.conjugations:agrees(place.vocabulary, context, typed, next_word) then
+			return true
+		end
+	end
+	return false
+end
+
+--- Whether the rules alone tell that a word is right, however seldom it is written: « il faut que je voie ».
+local function is_right_there(self, places, context, typed, next_word)
+	if not self.grammar then return false end
+	for _, place in ipairs(places) do
+		if self.conjugations:is_settled(place.vocabulary, context, typed, next_word)
+			or self.homophones:agrees_with_object(place.vocabulary, context, typed) then
+			return true
+		end
+	end
+	return false
+end
+
+--- The word the hand writes for this one, of the first group that has its proof, or nil.
+local function alike_for(self, places, context, typed, own, own_form, least, asked)
+	-- « elle a continue » lacks an accent: it is not « continu ».
+	local accented = Contest.contest()
+	for _, place in ipairs(places) do self:compare_accents(place, typed, self.letters:fold(typed), accented) end
+	-- Without grammar, no word before tells which ending is the only one allowed.
+	for _, group in ipairs(self.grammar and ALIKE_GROUPS or UNBOUND_GROUPS) do
+		local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
+		-- What a subject and its verb leave alone need not be likelier than the word typed: « elle est parti ».
+		local is_likely = alike.score >= least
+		if group == Homophones.TOLD then is_likely = accented.word == nil end
+		if alike.kind ~= nil and is_likely then return { text = alike.shown, kind = alike.kind, is_alike = true } end
+	end
+	return nil
+end
+
 --- A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
 function M:out_of_place(places, context, typed, next_word, is_late, touches, strength)
+	if is_right_there(self, places, context, typed, next_word) then return nil end
 	local own, own_form, contest = itself_and_rivals(self, places, typed, touches)
 	if own == nil then return nil end
 	local least = own
 	if contest.score ~= NEVER then least = max(own, contest.score - self.homophone_ahead) end
-	local asked = { strength = strength, is_late = is_late }
-	-- Without grammar, no word before tells which ending is the only one allowed.
-	for _, group in ipairs(self.grammar and ALIKE_GROUPS or UNBOUND_GROUPS) do
-		local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
-		if alike.kind ~= nil and alike.score >= least then return { text = alike.shown, kind = alike.kind } end
-	end
+	local asked = { strength = strength, is_late = is_late,
+		is_kept = is_kept(self, places, context, typed, next_word) }
+	local alike = alike_for(self, places, context, typed, own, own_form, least, asked)
+	if alike ~= nil then return alike end
 	-- « tu es à » is a sentence cut short more often than « tu es là ».
 	if length(typed) == 1 and next_word == START then return nil end
 	if contest.kind == nil then return nil end

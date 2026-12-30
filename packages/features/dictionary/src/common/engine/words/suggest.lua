@@ -285,10 +285,6 @@ function M:next_letters(context)
 	return shares
 end
 
-
-
-
-
 --- A lower-case word as the languages write it: « paris » is « Paris ».
 function M:shown(word)
 	for _, vocabulary in ipairs(self.languages) do
@@ -296,6 +292,55 @@ function M:shown(word)
 		if place >= 0 then return vocabulary:shown_of(place) end
 	end
 	return word
+end
+
+
+
+
+-- ===================================
+-- ===================================
+-- ======= 3/ Alternatives ===========
+-- ===================================
+-- ===================================
+
+--- Compares the other accents, the other forms and the mistakes of a word in one language.
+local function compare_others(self, place, context, typed, shape, found)
+	local vocabulary, plain = place.vocabulary, self.letters:fold(typed)
+	self:compare_same_letters(place, plain, found.accents)
+	self:compare_accents(place, typed, plain, found.accents)
+	if vocabulary:place_of(typed) >= 0 then
+		self:compare_all(place, typed, self.homophones:others_of(vocabulary, typed).list, false, found.forms)
+		self:compare_all(place, typed, self.conjugations:others_of(vocabulary, typed), false, found.forms)
+	end
+	if length(typed) < self.min_word_length then return end
+	self:compare_edits(place, typed, shape ~= Letters.LOWER, nil, found.mistakes)
+	if not self:is_right(typed, shape) then self:compare_splits(place, context, typed, true, found.mistakes) end
+end
+
+--- What a word already written could have been, best first: its other accents, then its other forms (« voiture »
+--- and « voitures », « mange » and « mangent »), then the words a mistake away.
+--- Unlike a correction, it answers for a right word too: the user asked.
+--- @return table The texts.
+function M:alternatives(context, count)
+	if count < 1 then error("alternatives wanted: " .. count, 2) end
+	local letters = self.letters
+	local chosen = {}
+	local typed = letters:to_lower(context.typed)
+	local shape = letters:shape(context.typed)
+	if typed == nil or typed == "" or shape == Letters.MIXED then return chosen end
+	local learned_after = self.user:after(context.second)
+	local found = { accents = Contest.listing(), forms = Contest.listing(), mistakes = Contest.listing() }
+	for _, vocabulary in ipairs(self.languages) do
+		compare_others(self, Place.at(self, vocabulary, context, learned_after), context, typed, shape, found)
+	end
+	for _, listing in ipairs({ found.accents, found.forms, found.mistakes }) do
+		for _, entry in ipairs(Contest.ranked(listing.offers)) do
+			local text = letters:write(entry.text, shape)
+			if #chosen == count or (listing == found.mistakes and entry.score < self.min_score) then break end
+			if self:is_one_more(chosen, text, context.typed) then chosen[#chosen + 1] = text end
+		end
+	end
+	return chosen
 end
 
 return M

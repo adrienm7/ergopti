@@ -10,6 +10,7 @@ public struct Context: Sendable {
 	private static let sentenceEnds = Set(".!?…:;\n".utf16)
 	private static let breaks = Set(",()«»\"“”–—".utf16)
 	private static let dot: UInt16 = 0x2E
+	private static let ellipsis: UInt16 = 0x2026
 	private static let straightApostrophe: UInt16 = 0x27
 
 	/// The word before the first one, in lower case; empty when unknown.
@@ -22,13 +23,36 @@ public struct Context: Sendable {
 	public let typed: Units
 	/// The words of the text before, in lower case, the last one last: they tell the language.
 	public let earlier: [Units]
+	/// How many of these stand before the current stretch of words, and the mark that opened it.
+	private let cut: Int
+	private let opening: Units
 
-	init(_ first: Units, _ second: Units, _ typed: Units, _ earlier: [Units] = [], third: Units = []) {
+	init(_ first: Units, _ second: Units, _ typed: Units, _ read: Earlier? = nil, third: Units = []) {
 		self.third = third
 		self.first = first
 		self.second = second
 		self.typed = typed
-		self.earlier = earlier
+		earlier = read?.words ?? []
+		cut = read?.cut ?? 0
+		opening = read?.opening ?? second
+	}
+
+	/// The words read so far, and where the current stretch of them begins.
+	struct Earlier {
+		var words: [Units] = []
+		private(set) var cut = 0
+		private(set) var opening = Context.start
+
+		/// Opens a stretch of words after a mark.
+		mutating func open(after mark: Units) { (cut, opening) = (words.count, mark) }
+	}
+
+	/// A word before the typed one, 0 for the previous one: `start` or `break` where the stretch of words begins, empty
+	/// beyond it.
+	func back(_ at: Int) -> Units {
+		if earlier.isEmpty { return at == 0 ? second : at == 1 ? first : at == 2 ? third : [] }
+		let place = earlier.count - 1 - at
+		return place >= cut ? earlier[place] : place == cut - 1 ? opening : []
 	}
 
 	/// What the languages written say about the signs inside a text.
@@ -53,7 +77,7 @@ public struct Context: Sendable {
 	///   - signs: How the languages written use an apostrophe and a dot (`Rules.signs`).
 	public init(before: String, signs: Signs, letters: Letters) {
 		let text = Units(before.utf16)
-		var earlier: [Units] = []
+		var earlier = Earlier()
 		var oldest = Units()
 		var older = Units()
 		var previous = Context.start
@@ -70,7 +94,7 @@ public struct Context: Sendable {
 					oldest = older
 					older = previous
 					previous = head + [Letters.apostrophe]
-					earlier.append(previous)
+					earlier.words.append(previous)
 					word = Units(word[(mark + 1)...])
 				}
 				if end == text.count {
@@ -82,15 +106,19 @@ public struct Context: Sendable {
 				oldest = older
 				older = previous
 				previous = lower ?? Context.break
-				if let lower { earlier.append(lower) }
+				if let lower { earlier.words.append(lower) } else { earlier.open(after: Context.break) }
 				continue
 			}
 			if Context.sentenceEnds.contains(c) {
 				older = []
 				previous = c == Context.dot && signs.isShortened(text, at: i) ? Context.break : Context.start
+				// « comme… nous a dit »: what follows an ellipsis may go on with the sentence.
+				let isEllipsis = c == Context.ellipsis || (i > 0 && text[i - 1] == Context.dot)
+				earlier.open(after: isEllipsis ? Context.break : previous)
 			} else if Context.isDigit(c) || Context.breaks.contains(c) {
 				older = []
 				previous = Context.break
+				earlier.open(after: previous)
 			}
 			i += 1
 		}
@@ -98,7 +126,7 @@ public struct Context: Sendable {
 	}
 
 	/// The place read in a text, where an older word counts only beside a known one.
-	private init(_ oldest: Units, _ older: Units, _ previous: Units, _ typed: Units, _ earlier: [Units]) {
+	private init(_ oldest: Units, _ older: Units, _ previous: Units, _ typed: Units, _ earlier: Earlier) {
 		let first = Context.known(older, previous)
 		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first))
 	}

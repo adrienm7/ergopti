@@ -219,9 +219,24 @@ local function corrected(self, engine, before, context, strength, told)
 	return nil
 end
 
---- The word before the last one made to agree with its subject, now that the last one is known, and the last one as
---- it becomes: « tu a fait » is « tu as fait ». Nil when that word stays, or when the last one took it in (a join).
-local function agreed_before(self, engine, before, context, made, strength)
+--- What the word that ends a text becomes beside the next one, when the words around alone tell it, or nil.
+local function agreed_beside(engine, previous, next_word, strength)
+	if previous.typed == "" or not engine:could_agree(previous, next_word) then return nil end
+	local agreed = engine:correct(previous, next_word, nil, strength, nil, {})
+	return agreed and (agreed.kind == Engine.GRAMMAR or agreed.is_alike) and agreed or nil
+end
+
+--- The last word as it becomes once the one before it changed, which tells more of it: « les voitures son rouge » is
+--- « les voitures sont rouges ». The phones ask the same (Clavier.onward).
+--- @param text string The text up to that word, the change made.
+local function agreed_onward(self, engine, text, typed, strength, told)
+	local again = corrected(self, engine, text, self:context_of(text), strength, told)
+	return again and again.word == typed and again.text or typed
+end
+
+--- The word before the last one made to agree with the words around it, now that the last one is known, and the last
+--- one as it becomes: « tu a fait » is « tu as fait ». Nil when that word stays, or when the last one took it in (a join).
+local function agreed_before(self, engine, before, context, made, strength, told)
 	if made and made.kind == Engine.JOIN then return nil end
 	local word = made and made.word or context.typed
 	local last = made and made.text or context.typed
@@ -232,9 +247,12 @@ local function agreed_before(self, engine, before, context, made, strength)
 	local next_word = self.letters:to_lower(last)
 	if next_word == nil or not engine:knows(next_word) then return nil end
 	local previous = self:context_of(left)
-	if previous.typed == "" or not engine:could_agree(previous, next_word) then return nil end
-	local agreed = engine:correct(previous, next_word, nil, strength, nil, {})
-	if agreed == nil or agreed.kind ~= Engine.GRAMMAR then return nil end
+	local agreed = agreed_beside(engine, previous, next_word, strength)
+	if agreed == nil then return nil end
+	if made == nil then
+		local start = left:sub(1, #left - #previous.typed)
+		last = agreed_onward(self, engine, start .. agreed.text .. " " .. word, word, strength, told)
+	end
 	local both = previous.typed .. " " .. word
 	return { text = agreed.text .. " " .. last, erase = Text.length(both), kind = agreed.kind, word = both }
 end
@@ -271,7 +289,7 @@ function Service:correct(before, strength, ended_by)
 		return { text = missed.text, erase = Text.length(stood), kind = missed.kind, word = stood }
 	end
 	local made = corrected(self, engine, text, context, strength, told)
-	made = agreed_before(self, engine, text, context, made, strength) or made
+	made = agreed_before(self, engine, text, context, made, strength, told) or made
 	if made == nil or signs == "" then return made end
 	return { text = made.text .. signs, erase = made.erase + #signs, kind = made.kind, word = made.word .. signs }
 end
