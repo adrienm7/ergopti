@@ -12,6 +12,10 @@ local KarabinerModel = require("tests.support.karabiner_model")
 local SourceFile     = require("tests.support.source_file")
 local LeaseContract  = require("keyboard.adapters.karabiner.lease_contract")
 
+local Json           = require("core.text.engine.json")
+local Layers         = require("layouts.engine.layers.layers")
+local Toml           = require("core.text.engine.toml_codec")
+
 local TOKEN    = "0123456789abcdef0123456789abcdef"
 local DATA_DIR = helpers.driver_root() .. "keyboard/data/"
 
@@ -19,6 +23,8 @@ local M = {}
 
 --- The variable that says CapsWord runs.
 M.CAPSWORD = assert(LeaseContract.runtime_variable_name("capsword", TOKEN))
+--- The variable that says the navigation layer is on.
+M.LAYER = assert(LeaseContract.runtime_variable_name("layer_active", TOKEN))
 
 -- The catalogues are JSON and the shared defaults use the pure-Lua reader; the
 -- native TOML codec is absent from the headless runner.
@@ -45,8 +51,9 @@ local STUBS = {
 --- Builds the rules the recommended settings deploy, changed as asked.
 --- @param change function fn(state) changes the settings before the build.
 --- @param use function|nil fn(rules, Generator) runs while the real modules are loaded.
+--- @param actions table|nil Actions a test adds to the shipped ones, or puts in place of the one it names.
 --- @return table rules, table legacy What an older release's block is proven with.
-function M.rules(change, use)
+function M.rules(change, use, actions)
 	local names, rules, legacy = {}, nil, nil
 	for name in pairs(STUBS) do names[#names + 1] = name end
 	helpers.with_fresh_modules(names, function()
@@ -59,14 +66,44 @@ function M.rules(change, use)
 		local combos = assert(Config.load_mod_combos(DATA_DIR .. "mod_combos.json"))
 		local state  = Config.build_recommended_state(keys, combos)
 		change(state)
-		local config, err, legacy_rules = Generator.build_karabiner_json(state,
-			assert(Config.load_available_actions(DATA_DIR .. "actions.json")), keys, combos,
+		local known = assert(Config.load_available_actions(DATA_DIR .. "actions.json"))
+		for _, action in ipairs(actions or {}) do
+			local place = #known + 1
+			for index, shipped in ipairs(known) do if shipped.id == action.id then place = index end end
+			known[place] = action
+		end
+		local config, err, legacy_rules = Generator.build_karabiner_json(state, known, keys, combos,
 			Config.compute_non_canonical_combos(combos), DATA_DIR, TOKEN)
 		assert(config, "generation failed: " .. tostring(err))
 		rules, legacy = config.profiles[1].complex_modifications.rules, legacy_rules
 		if use then use(rules, Generator) end
 	end)
 	return rules, legacy
+end
+
+--- The recommended navigation layer, as its loader hands it to the generator.
+--- @return table layer { bindings, registry }
+local function recommended_layer()
+	local shared_root = helpers.driver_root() .. "../common"
+	local ctx = Layers.load_context({ shared_root = shared_root, json_decode = Json.decode, toml_decode = Toml.decode,
+		read_file = SourceFile.read })
+	local preset = Layers.load(SourceFile.read(shared_root .. "/layouts/data/layers.recommended.toml"), "macos", ctx, Toml.decode)
+	assert(preset.ok, "the recommended navigation layer must load without errors")
+	return { bindings = preset.layers.nav, registry = ctx.registry }
+end
+
+--- The whole rule file a user of every recommended setting has: the tap-holds,
+--- their tap dances, the key pairs, CapsWord, the script chords and the layer.
+--- @param change function fn(state) lays the case under test on it.
+--- @param actions table|nil As M.rules's.
+--- @return function start fn() -> engine, a new model of that one file.
+function M.whole_file(change, actions)
+	local rules, active
+	M.rules(function(state)
+		state.nav_layer = recommended_layer()
+		change(state)
+	end, function(built, Generator) rules, active = built, Generator.mode_variable_name(TOKEN) end, actions)
+	return function() return KarabinerModel.new(rules, { variables = { [active] = 1 } }) end
 end
 
 --- A model of the rules the recommended settings deploy, changed as asked.
