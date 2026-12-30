@@ -937,7 +937,7 @@
 		},
 		{
 			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
-			"source": "return M.configuration_candidate(TomlCodec.decode(bytes or \"\"))",
+			"source": "return M.configuration_candidate((TomlCodec.decode(bytes or \"\")))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the TOML decoder answers an empty table for nil, \"mutated\" and \"\" alike (tried), so an absent file reads the same"
@@ -1166,7 +1166,7 @@
 		},
 		{
 			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
-			"source": "local ok, expected = pcall(function() return M.configuration_candidate(Codec.decode(bytes or \"\")) end)",
+			"source": "local ok, expected = pcall(function() return M.configuration_candidate((Codec.decode(bytes or \"\"))) end)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
@@ -1345,7 +1345,7 @@
 		},
 		{
 			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
-			"source": "local expected = M.configuration_candidate(Codec.decode(bytes or \"\"))",
+			"source": "local expected = M.configuration_candidate((Codec.decode(bytes or \"\")))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
@@ -1381,7 +1381,7 @@
 		},
 		{
 			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
-			"source": "return M.configuration_candidate(TomlCodec.decode(bytes or \"\")).assignments",
+			"source": "return M.configuration_candidate((TomlCodec.decode(bytes or \"\"))).assignments",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
@@ -1486,7 +1486,7 @@
 		},
 		{
 			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
-			"source": "local expected = M.configuration_candidate(TomlCodec.decode(bytes or \"\")).assignments",
+			"source": "local expected = M.configuration_candidate((TomlCodec.decode(bytes or \"\"))).assignments",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
