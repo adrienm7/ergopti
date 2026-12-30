@@ -2411,6 +2411,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-source-identities.cjs"],
 			"repro": "npm run test:source-identities"
+		},
+		{
+			"id": "ci-local",
+			"ordinal": 1487,
+			"name": "ci:local reads the jobs of the workflows as GitHub does, and is never green with one left out",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-local.cjs"],
+			"repro": "npm run test:ci-local"
 		}
 	]
 }
