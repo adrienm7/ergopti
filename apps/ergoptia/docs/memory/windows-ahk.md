@@ -772,6 +772,25 @@ the trace wrote a file there and the send had no segment, so which one waited is
 known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
 Windows held the send; not named, look outside the key's path.
 
+### project-ahk-test-races-the-drivers-own-timers
+
+A test that takes each step itself still shares the process with the timers the driver
+armed: the retry of a refused handle (50 ms), the poll of the swap handshake (50 ms) and
+the retry of a refused exit (100 ms). On a busy host they came due between two checks.
+Two of them left through a real `ExitApp(0)`, which ended the whole run with no red test
+named. A closed handle's value also goes to the next object any thread opens, so
+« this handle is open » compares the object (`CompareObjectHandles`), never the value.
+Action: double the function that arms the timer; `ERGOPTI_TEST_PACE_MS=70` shows such a
+race every time.
+
+### project-ahk-paste-delay-starts-after-the-chord
+
+`SendInstant` arms the clipboard's return before the Ctrl+V, so that a failure cannot
+keep the text there. The delay then also ran during the wait for clipboard readers
+(up to 100 ms) and the injection: the application had what was left of 200 ms, and past
+it pasted the user's old clipboard. Action: the timer is started again once the chord is
+sent; keep both. The gesture's plain paste and macOS and Linux start theirs after it.
+
 ### project-ahk-key-before-the-first-statement
 
 AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
@@ -781,7 +800,12 @@ null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine 
 the fault and the count stays one too high: the driver boots, serves keys until its boot
 ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
 reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
-its reloads before the deadline: 5 of 6 ». On a real Windows it is not measured. Nothing
+its reloads before the deadline: 5 of 6 ». On 2026-12-29, 3 of about 300 boots
+on a loaded host had it, each with its fault in the trace. The count named can be any, 0
+included: the first boot has it too, where no previous driver could help. The host's
+slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still took a
+quarter of the deadline.
+On a real Windows it is not measured. Nothing
 the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
 static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
 see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
@@ -797,7 +821,9 @@ an object still in use: a property that always exists goes missing, then « Inva
 read/write », anywhere. Seen in the published v1.1.5, whose update stopped when clicked
 during a slow start; that the ceiling caused that one is likely, not proven. Action: raise
 the ceiling with `#MaxThreads` only, and create every callback that counts references, or
-answers without running user code, with `F`.
+answers without running user code, with `F`. A key callback is dropped the same way: with
+callbacks of 60 ms and 10 threads, an InputHook gave 8 letters of 25. The test runners
+declare the driver's ceiling too, or they fail on what the driver does not lose.
 
 ### project-webview-must-end-before-the-script-does
 

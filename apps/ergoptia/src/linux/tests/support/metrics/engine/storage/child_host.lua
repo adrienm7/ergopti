@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local OwnChild = require("tests.support.core.own_child")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local CHILD = "metrics.engine.journal.sqlite_child"
@@ -43,22 +44,6 @@ local function alive(pid)
 	return state ~= "Z" and state ~= "X"
 end
 
---- Whether the process is gone altogether: a zombie has not been waited for.
-local function reaped(pid)
-	return require("luv").fs_stat("/proc/" .. pid) == nil
-end
-
-local function descriptors()
-	local uv, count = require("luv"), 0
-	-- A long run holds files and handles of earlier cases until they are collected.
-	collectgarbage("collect")
-	collectgarbage("collect")
-	uv.run("nowait")
-	local scan = assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
-end
-
 local function seconds(body)
 	local uv = require("luv")
 	local started = uv.hrtime()
@@ -66,4 +51,4 @@ local function seconds(body)
 	return (uv.hrtime() - started) / 1e9
 end
 
-return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = reaped, descriptors = descriptors, seconds = seconds }
+return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = OwnChild.reaped, seconds = seconds }

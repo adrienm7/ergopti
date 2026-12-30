@@ -178,6 +178,13 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "updated_at", "s"],
 			["literal", ") ON CONFLICT(device_id) DO UPDATE SET name = excluded.name, os = excluded.os, os_version = excluded.os_version, host_signature = excluded.host_signature, updated_at = excluded.updated_at`;"]
 		],
+		"devices.recorded_for_host", [
+			["literal", "SELECT device_id FROM devices WHERE os="],
+			["slot", "os", "s"],
+			["literal", " AND host_signature="],
+			["slot", "host_signature", "s"],
+			["literal", " ORDER BY created_at, device_id LIMIT 1`;"]
+		],
 		"devices.import_watermark", [
 			["literal", "UPDATE devices SET imported_data_sql_size="],
 			["slot", "size", "i"],
@@ -186,6 +193,28 @@ KeystatsQuery(Name, Params := Map()) {
 			["literal", ", updated_at="],
 			["slot", "updated_at", "s"],
 			["literal", " WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", "`;"]
+		],
+		"ledger.event_tables", [
+			["literal", "SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name`;"]
+		],
+		"ledger.forget_rows", [
+			["literal", "DELETE FROM "],
+			["param", "table"],
+			["literal", " WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", "`;"]
+		],
+		"ledger.forget_system_rows", [
+			["literal", "DELETE FROM events_system WHERE device_id="],
+			["slot", "device_id", "s"],
+			["literal", " AND action<>"],
+			["slot", "kept_action", "s"],
+			["literal", "`;"]
+		],
+		"ledger.renumber_purges", [
+			["literal", "UPDATE events_system SET id=-rowid WHERE device_id="],
 			["slot", "device_id", "s"],
 			["literal", "`;"]
 		],

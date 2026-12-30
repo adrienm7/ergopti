@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 
 
 
@@ -950,8 +952,7 @@ _PNL_RealTimer(World) {
 	Never := () => Fired.Push(2)
 	try {
 		AssertTrue(Panel._RepairTimer(Once, -20))
-		AssertTrue(Panel._RepairTimer(Never, -20))
-		AssertTrue(Panel._RepairTimer(Never, 0))
+		TestTimersHeld(() => (AssertTrue(Panel._RepairTimer(Never, -20)), AssertTrue(Panel._RepairTimer(Never, 0))))
 		; host-bound: a real SetTimer is watched past ten periods to prove it never repeats
 		Sleep(200)
 	} finally {

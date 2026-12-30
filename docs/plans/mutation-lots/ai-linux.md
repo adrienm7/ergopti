@@ -20,6 +20,24 @@ Every equivalent names one mutant by its occurrence and carries its own reason, 
 out of a broad entry was read a second time by an agent told to refute it; the refuted ones are
 killed by a test.
 
+## Last pass (30 December)
+
+Until 29 December the tool did not list the statements that share a line in Lua. Only those
+new mutants were judged here ([statement-hole.md](statement-hole.md)); every other verdict of
+this page is kept. « Killed before » includes the few that ran out of time. No configuration below holds a broad equivalent.
+
+| Configuration      | New | Killed before | Killed by a new test | Equivalent |
+| ------------------ | --- | ------------- | -------------------- | ---------- |
+| `ai-linux`         | 69  | 66            | 3                    | 0          |
+| `ai-linux-servers` | 69  | 66            | 3                    | 0          |
+
+The list gives `ai-linux` 138 rows: 69 of them are files `ai-linux-servers` judges.
+
+The new tests hold: a server added since the last reading is seen at the first question asked;
+a port scan withdrawn as it starts is canceled; a probe canceled while its transport starts is
+stopped; a timer that came back unarmed is stopped by the scheduler that gave it; the staging
+file of the agent's learning is closed when nothing could be encoded.
+
 ## Measuring
 
 One configuration at a time, from a worktree of its own, never beside a push:

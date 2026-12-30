@@ -258,6 +258,8 @@ local function session_cases(helpers)
 		Fixture.assert_raises(helpers, switches, Emulation.configure, live, Fixture.settings({ alt_gr = "on" }))
 		Fixture.assert_raises(helpers, "The accented shortcut choices are a table of letters.", Emulation.configure, live,
 			Fixture.settings({ accented = "s" }))
+		Fixture.assert_raises(helpers, "The shortcuts of another layout are a table of characters.", Emulation.configure, live,
+			Fixture.settings({ shortcut_cells = "azerty" }))
 	end)
 end
 

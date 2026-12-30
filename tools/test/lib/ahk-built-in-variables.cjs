@@ -5,11 +5,15 @@
  * MODULE: AutoHotkey v2 Built-In Variables
  * DESCRIPTION:
  * Tells an assignment of a built-in variable from one of an invented `A_` name,
- * which AutoHotkey accepts as an ordinary variable without a word.
+ * which AutoHotkey accepts as an ordinary variable without a word, and reads the thread
+ * ceiling no variable sets.
  * ==============================================================================
  */
 
 'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
 
 // The built-in variables a script may assign (AutoHotkey v2.0, « Variables and Expressions »).
 const ASSIGNABLE = new Set(
@@ -45,4 +49,23 @@ function threadCeiling(source) {
 	return Number(/^#MaxThreads (\d+)$/m.exec(source)?.[1] ?? 10);
 }
 
-module.exports = { inventedBuiltIns, threadCeiling };
+/**
+ * What is wrong with the thread ceilings of the driver and of its test runners.
+ * @param {string} entry The driver's entry point.
+ * @param {string[]} runners The runners, below the entry point's folder.
+ * @returns {string[]}
+ */
+function ceilingErrors(entry, runners) {
+	const read = (file) => threadCeiling(fs.readFileSync(file, 'utf8'));
+	const driver = read(entry);
+	const raised = driver > threadCeiling('');
+	return [
+		...(raised ? [] : [`${path.basename(entry)}: the driver raises its ceiling with #MaxThreads`]),
+		// A suite with fewer threads drops the letters the driver keeps (thread-ceiling).
+		...runners
+			.filter((runner) => read(path.join(path.dirname(entry), runner)) !== driver)
+			.map((runner) => `${runner}: #MaxThreads differs from the driver's ${driver}`)
+	];
+}
+
+module.exports = { ceilingErrors, inventedBuiltIns };

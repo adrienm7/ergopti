@@ -5,6 +5,7 @@
 ; DESCRIPTION:
 ; A modifier held while the driver is paused, as by the pause shortcut itself,
 ; is released while nothing is watched: the first tap after the resume counts.
+; A sequence that waits when the pause comes ends there.
 ; Also holds the started runtime the other runtime tests drive: the real start,
 ; with the keystrokes, the held modifiers and the notices recorded.
 ; ==============================================================================
@@ -148,3 +149,85 @@ _SQWP_Silent() {
 	}
 }
 Test("shortcut sequences: a paused driver counts no lone modifier (sequences-pause-modifier)", _SQWP_Silent)
+
+
+
+
+
+; =================================================
+; =================================================
+; ======= 3/ A waiting sequence and a pause =======
+; =================================================
+; =================================================
+
+; Starts Ctrl+K, S and runs Body(World, Runtime, Capture) once the sequence waits, its list shown.
+_SQWP_Waiting(Body) {
+	_SQRW_With(Map("seq-primary_k-s", "none_such"), Map("next_key_timeout_ms", 60000, "hint_delay_ms", 60000), Run)
+	Run(World) {
+		Runtime := World["runtime"]
+		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("primary_k", A_TickCount))
+		_ShortcutSequencesShowHints(Runtime)
+		AssertTrue(Runtime["capture"].InProgress, "the next key is kept for the sequence")
+		AssertTrue(Runtime["hints_shown"], "its list is shown")
+		Body.Call(World, Runtime, Runtime["capture"])
+	}
+}
+
+; The keyboard is the applications' again: nothing captures it, lists or waits.
+_SQWP_AssertGivenBack(Runtime, Capture, When) {
+	AssertFalse(Capture.InProgress, When . ": no key is kept from the applications any more")
+	AssertEqual("", Runtime["capture"], When)
+	AssertFalse(Runtime["engine"].Waiting(), When . ": nothing waits for the resume")
+	AssertFalse(Runtime["hints_shown"], When . ": no list stays on the screen")
+}
+
+_SQWP_TimerWhilePaused() {
+	_SQWP_Waiting(Body)
+	Body(World, Runtime, Capture) {
+		; The wait has not expired: a pause ends it whatever is left of it.
+		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Runtime["generation"]))
+		_SQWP_AssertGivenBack(Runtime, Capture, "the timer")
+	}
+}
+Test("shortcut sequences: a wait that ends during a pause gives the keyboard back (sequences-pause-capture)",
+	_SQWP_TimerWhilePaused)
+
+_SQWP_KeyWhilePaused() {
+	_SQWP_Waiting(Body)
+	Body(World, Runtime, Capture) {
+		Log := UpdaterLog_Of(() => _SQRW_Paused(() => _ShortcutSequencesOnCaptureDown(Capture, 0x53, 0x1F)))
+		AssertEqual(0, _SQRW_Fired(Log, "none_such"), "a paused driver runs nothing")
+		AssertEqual(1, World["sent"].Length, "the key typed is given back once")
+		_SQWP_AssertGivenBack(Runtime, Capture, "the first key")
+	}
+}
+Test("shortcut sequences: a key typed during a pause ends the wait (sequences-pause-capture)", _SQWP_KeyWhilePaused)
+
+; The last key of a capture can arrive once the sequences are stopped and the driver paused.
+_SQWP_KeyAfterStop() {
+	_SQWP_Waiting(Body)
+	Body(World, Runtime, Capture) {
+		ShortcutSequencesStop()
+		World["sent"].Length := 0
+		_SQRW_Paused(() => _ShortcutSequencesOnCaptureDown(Capture, 0x53, 0x1F))
+		AssertEqual(1, World["sent"].Length, "the key typed is given back once")
+	}
+}
+Test("shortcut sequences: a key typed after the end and during a pause is given back (sequences-pause-capture)",
+	_SQWP_KeyAfterStop)
+
+; A swallowed first tap is not typed later, once the driver runs again.
+_SQWP_TapWhilePaused() {
+	_SQRW_With(Map("double-primary_k", Map("action", "none_such", "swallow", true)), Map("double_tap_window_ms", 60000), Body)
+	Body(World) {
+		Runtime := World["runtime"]
+		_ShortcutSequencesApply(Runtime, Runtime["engine"].Press("primary_k", A_TickCount))
+		AssertTrue(Runtime["engine"].NextDeadline() != "", "the first tap is held back for a second")
+		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Runtime["generation"]))
+		AssertEqual("", Runtime["engine"].NextDeadline(), "the pause ends the run of taps")
+		_SQRW_Tap("LShift")
+		AssertEqual(0, World["sent"].Length, "and nothing is typed for it after the resume")
+	}
+}
+Test("shortcut sequences: a tap held back when the pause comes is not typed later (sequences-pause-capture)",
+	_SQWP_TapWhilePaused)

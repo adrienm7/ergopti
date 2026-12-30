@@ -26,43 +26,43 @@ local helpers, EV_KEY, ev =
 -- KEY_J is pressed; the consumer holds KEY_E (18) in its place.
 local KEY_J, KEY_E = 36, 18
 
-helpers.describe("keyboard hook: a consumed press held on the wire", function()
-	local function drive(stream, receipt_of)
-		local previous = package.loaded["hotstrings.engine.device_finder"]
-		local state = { wire = {}, repeats = 0 }
-		package.loaded["hotstrings.engine.device_finder"] = {
-			physical_sources = function(paths)
-				return { { path = paths[1], sysfs = "/sys/probe/keyboard", name = "fixture keyboard", physical = true } }
+local function drive(stream, receipt_of)
+	local previous = package.loaded["hotstrings.engine.device_finder"]
+	local state = { wire = {}, repeats = 0 }
+	package.loaded["hotstrings.engine.device_finder"] = {
+		physical_sources = function(paths)
+			return { { path = paths[1], sysfs = "/sys/probe/keyboard", name = "fixture keyboard", physical = true } }
+		end,
+	}
+	local ok, err = pcall(function()
+		local hook = helpers.load_module("platform.input.keyboard_hook")
+		local primed = false
+		hook._test_drive(stream, {
+			captureEvent = function(_, value)
+				if not primed then hook.physical_source_receipt(); primed = true end
+				if value ~= 0 then return "j", "j" end
 			end,
-		}
-		local ok, err = pcall(function()
-			local hook = helpers.load_module("platform.input.keyboard_hook")
-			local primed = false
-			hook._test_drive(stream, {
-				captureEvent = function(_, value)
-					if not primed then hook.physical_source_receipt(); primed = true end
-					if value ~= 0 then return "j", "j" end
-				end,
-				onConsume = function(detail)
-					return receipt_of(state, detail)
-				end,
-				onEmitRaw = function(code, value)
-					state.wire[#state.wire + 1] = code .. ":" .. value
-					return true
-				end,
-			}, true)
-		end)
-		package.loaded["hotstrings.engine.device_finder"] = previous
-		if not ok then error(err, 0) end
-		return state
-	end
+			onConsume = function(detail)
+				return receipt_of(state, detail)
+			end,
+			onEmitRaw = function(code, value)
+				state.wire[#state.wire + 1] = code .. ":" .. value
+				return state.wire_answer ~= false
+			end,
+		}, true)
+	end)
+	package.loaded["hotstrings.engine.device_finder"] = previous
+	if not ok then error(err, 0) end
+	return state
+end
 
-	local function held(state)
-		return { consume = true, hold_code = KEY_E,
-			repeat_callback = function() state.repeats = state.repeats + 1; return true end,
-			after_hold = function() state.wire[#state.wire + 1] = "after" end }
-	end
+local function held(state)
+	return { consume = true, hold_code = KEY_E,
+		repeat_callback = function() state.repeats = state.repeats + 1; return true end,
+		after_hold = function() state.wire[#state.wire + 1] = "after" end }
+end
 
+helpers.describe("keyboard hook: a consumed press held on the wire", function()
 	helpers.it("writes the held key's down on the press and its up on the release (game-keys-held)", function()
 		local state = drive({ ev(EV_KEY, KEY_J, 1), ev(EV_KEY, KEY_J, 0) }, held)
 		helpers.assert_eq(state.wire, { "18:1", "after", "18:0" },
@@ -98,5 +98,15 @@ helpers.describe("keyboard hook: a consumed press held on the wire", function()
 		end)
 		helpers.assert_eq(state.wire, {}, "a receipt without hold_code writes nothing")
 		helpers.assert_eq(state.repeats, 1)
+	end)
+end)
+
+helpers.describe("keyboard hook: a held key the wire refuses", function()
+	helpers.it("owes no release for a held key the wire refused (game-keys-held)", function()
+		local state = drive({ ev(EV_KEY, KEY_J, 1), ev(EV_KEY, KEY_J, 0) }, function(observed)
+			observed.wire_answer = false
+			return held(observed)
+		end)
+		helpers.assert_eq(state.wire, { "18:1" }, "nothing follows the down that never reached the application")
 	end)
 end)

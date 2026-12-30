@@ -621,17 +621,18 @@ function M.migrate_legacy_delays()
 	if _override_source.status ~= "ok" then return end
 	local previous = _overrides
 	local candidate = copy_overrides(previous)
-	local global = DelayResolver.take_legacy_global(candidate)
+	local global, refused = DelayResolver.take_legacy_global(candidate), nil
 	if global ~= nil then
 		local stored, reason = Preferences.set(BASE_DELAY_PATH, global)
 		if stored ~= true then
 			Logger.error(LOG, "The default delay of the override file could not move to config.toml (%s); it stays "
 				.. "in the override file and the move is retried at the next start.", tostring(reason))
-			candidate[DelayResolver.LEGACY_GLOBAL_CATEGORY] = previous[DelayResolver.LEGACY_GLOBAL_CATEGORY]
-			global = nil
+			global, refused = nil, previous[DelayResolver.LEGACY_GLOBAL_CATEGORY]
 		end
 	end
 	local changed = DelayResolver.adopt_legacy_delays(candidate, base_delay())
+	-- Back only now: adopted as an offset, it would be written and told as moved.
+	candidate[DelayResolver.LEGACY_GLOBAL_CATEGORY] = refused
 	if global == nil and not changed then return end
 	if not save_overrides(candidate, previous) then
 		Logger.error(LOG, "The delay overrides could not be rewritten as offsets of the base expansion delay; "
@@ -902,6 +903,11 @@ function M.set_override(category, section, field, value)
 	end
 	if field == "delay" and value ~= nil and not Overrides.is_delay(value) then
 		Logger.error(LOG, "set_override(): delay '%s' is refused by its shared declaration.", tostring(value))
+		return false
+	end
+	-- Any other value would be written as bytes that refuse every later change.
+	if field == "show_tooltip" and value ~= nil and type(value) ~= "boolean" then
+		Logger.error(LOG, "set_override(): show_tooltip must be true or false.")
 		return false
 	end
 
@@ -1230,17 +1236,18 @@ local function sections_without(list, set)
 end
 
 --- The bound sections a user's copy of a category declares itself.
---- An unreadable copy declares none: the loader reports the file, and the
---- extension keeps supplying its sections.
+--- A damaged line costs only itself; a copy nothing can be read from declares
+--- none: the loader reports the file, and the extension keeps its sections.
 --- @param path string The user's file.
 --- @param sections table Section names an extension binds in that category.
 --- @return table Set of the sections the file declares.
 local function carried_sections(path, sections)
 	local carried = {}
 	local ok, data, committed = pcall(TomlReader.parse, path)
-	if not ok or committed ~= true or type(data) ~= "table" or type(data.sections) ~= "table" then
-		return carried
-	end
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	data = readable
+	if type(data) ~= "table" or type(data.sections) ~= "table" then return carried end
 	for _, name in ipairs(sections) do
 		if data.sections[name] ~= nil then carried[name] = true end
 	end

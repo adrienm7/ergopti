@@ -391,8 +391,8 @@ ReloadTerminalHandoffPending() {
 ; Whether a reload hand-off exists, from its authorization to its terminal. A
 ; successor may then be loading: no detached worker starts meanwhile, because
 ; one would share the driver's window title with it (LifecycleRetireWorkers).
-; A record whose claim could not be rearmed stays published for good and has
-; no successor, so it does not count.
+; A published record whose claim could not be rearmed stays there for good and
+; has no successor, so it does not count; a retired record always does.
 ReloadTerminalHandoffActive() {
 	global _ReloadTerminalHandoff, _ReloadTerminalRetirements
 	PreviousCritical := Critical("On")

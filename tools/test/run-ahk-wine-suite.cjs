@@ -50,8 +50,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { MODULE_TESTS, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
-const { batchesOf } = require('./lib/wine-batches.cjs');
+const { batchesOf, replayArguments } = require('./lib/wine-batches.cjs');
 const { bootDriver } = require('./lib/wine-boot.cjs');
+const { OWNER_VARIABLE, ownerOf, removeLeftRunners } = require('./lib/private-runners.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const {
 	E2E_RUNNER,
@@ -198,6 +199,7 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	const alone = files[0] === E2E_RUNNER;
+	removeLeftRunners(tests);
 	fs.writeFileSync(at('files.txt'), `${files.join('\n')}\n`);
 	if (only) fs.writeFileSync(at('names.txt'), `${only.map(({ test }) => test).join('\n')}\n`);
 	const result = await runAhk(
@@ -213,12 +215,16 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
 		],
 		{
 			cwd: tests,
-			env: { ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap')) },
+			env: {
+				ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap')),
+				[OWNER_VARIABLE]: ownerOf(desktop)
+			},
 			watch: at('results.tap'),
 			stallMs: STALL_MS,
 			deadline
 		}
 	);
+	removeLeftRunners(tests, desktop);
 	const read = (name) => (fs.existsSync(at(name)) ? fs.readFileSync(at(name), 'utf8') : '');
 	const tap = read('results.tap');
 	const joined = joinResults(read('plan.tsv'), tap);
@@ -234,8 +240,8 @@ async function runFiles(session, desktop, tests, files, only, deadline, shuffle)
  * @param {number} deadline Epoch milliseconds after which no test runs.
  * @param {{isolate?: boolean, shuffle?: number}} [order] Whether each file gets its
  *   own process, and the seed of the order of the tests.
- * @returns {Promise<{tests: object[], notRun: string[]}>} One entry per test, and
- *   the files the budget left out.
+ * @returns {Promise<{tests: object[], notRun: string[], processes: string[][]}>} One entry
+ *   per test, the files the budget left out, and the files each process ran.
  */
 async function runSuite(session, driver, files, deadline, { isolate, shuffle } = {}) {
 	const testsDir = path.join(driver, 'tests');
@@ -244,10 +250,12 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 	const queue = batchesOf(files, size).map((batch) => ({ files: batch, only: null }));
 	const tests = [];
 	const notRun = [];
+	const processes = [];
 	let done = 0;
 	const accept = ({ files: batch }, result) => {
 		const { complete, lost, culprit, reason } = sortBatch(batch, result);
 		tests.push(...complete);
+		if (complete.length > 0) processes.push(batch);
 		if (lost.length === 0) return;
 		if (result.stopped === 'budget') {
 			notRun.push(...lost);
@@ -283,7 +291,7 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
 			}
 		})
 	);
-	return { tests, notRun };
+	return { tests, notRun, processes };
 }
 
 /**
@@ -324,6 +332,13 @@ function allFiles(driver) {
 // ======= 4/ Entry point ===========================
 // ==================================================
 // ==================================================
+
+/** The search of an earlier test that turned one red. */
+const CULPRIT = `node ${path.relative(repoPaths.REPO_ROOT, path.join(__dirname, 'find-order-culprit.cjs'))}`;
+
+/** A command with its arguments quoted for a POSIX shell. */
+const asCommand = (command, words) =>
+	[command, ...words.map((word) => `'${word.replaceAll("'", `'\\''`)}'`)].join(' ');
 
 /** Reads the command line. */
 function parseArguments(argv) {
@@ -399,7 +414,7 @@ async function main() {
 			return failures.length > 0 ? 1 : 0;
 		}
 		const files = selectedFiles(options, driver);
-		const { tests, notRun } = await runSuite(
+		const { tests, notRun, processes } = await runSuite(
 			session,
 			driver,
 			files,
@@ -408,7 +423,10 @@ async function main() {
 		);
 		const verdict = ledger.judge(tests, ledger.read(), wine.wineVersion());
 		report({ tests, notRun, ...verdict });
-		return ledger.print(tests, notRun, verdict, (Date.now() - started) / 1000);
+		const code = ledger.print(tests, notRun, verdict, (Date.now() - started) / 1000);
+		for (const words of replayArguments(verdict.unlisted, processes, options.shuffle))
+			console.log(`  Green alone? What ran before it:\n    ${asCommand(CULPRIT, words)}`);
+		return code;
 	} finally {
 		session.dispose();
 	}

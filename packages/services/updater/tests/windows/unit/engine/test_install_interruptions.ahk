@@ -17,9 +17,8 @@
 ; Runs Fn, and Action once in the first gap between two critical sections where
 ; When() holds, as a waiting thread would.
 _TIIN_Between(When, Action, Fn) {
-	Native := Func.Prototype.Call
 	Done := false
-	Leave(This, Asked) {
+	Leave(Native, This, Asked) {
 		Before := Native.Call(This, Asked)
 		if Asked != "On" && !Done && When.Call() {
 			Done := true
@@ -27,9 +26,7 @@ _TIIN_Between(When, Action, Fn) {
 		}
 		return Before
 	}
-	Critical.DefineProp("Call", {Call: Leave})
-	try Fn.Call()
-	finally Critical.DeleteProp("Call")
+	CriticalDouble_During(Leave, Fn)
 	AssertTrue(Done, "the gap was never met")
 }
 

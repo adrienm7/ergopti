@@ -12,6 +12,9 @@
  *    test written a minute ago counts before it is committed.
  * 2. A package source and its generated mounts hold the same bytes; a mutant is
  *    written to all of them, whichever one the tests load.
+ * 3. A run has a folder of its own for its temporary files. Tests give theirs a
+ *    fixed name, or one made from the time: in a shared folder two workers remove
+ *    each other's, and that failure would count as a killed mutant.
  * ==============================================================================
  */
 
@@ -28,15 +31,11 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 // The packages folder is linked into each copy, never copied.
 const MODULES = 'node_modules';
 
-/** Every file of the working tree Git tracks or would track, present on disk. */
-function treeFiles() {
-	return gitPaths(REPO_ROOT, [
-		'ls-files',
-		'-z',
-		'--cached',
-		'--others',
-		'--exclude-standard'
-	]).filter((file) => fs.existsSync(path.join(REPO_ROOT, file)));
+/** Every file of a working tree Git tracks or would track, present on disk. */
+function treeFiles(root = REPO_ROOT) {
+	return gitPaths(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).filter(
+		(file) => fs.existsSync(path.join(root, file))
+	);
 }
 
 /** Gives the owner back every folder under one, itself included; links are not followed. */
@@ -59,13 +58,52 @@ function removeTree(folder, options = {}) {
 	}
 }
 
-/** Removes the copies. A child still writing there must not cost the report of a whole run. */
-function removeSandboxes(base) {
+/** Removes a folder a child may still write in: that must not cost the report of a whole run. */
+function removeOrTell(folder, what) {
 	try {
-		removeTree(base, { maxRetries: 5, retryDelay: 1000 });
+		removeTree(folder, { maxRetries: 5, retryDelay: 1000 });
 	} catch (error) {
-		console.warn(`The sandboxes stay in ${base}: ${error.message}`);
+		console.warn(`${what} stay in ${folder}: ${error.message}`);
 	}
+}
+
+/** The variables that name the folder of the temporary files, on any system. */
+const temporaryFolder = (folder) => ({ TMPDIR: folder, TMP: folder, TEMP: folder });
+
+/**
+ * Gives one run an empty folder for its temporary files, removed however it ends.
+ * @param {string} base The folder it is made in, itself removed with the lane.
+ * @param {(variables: Record<string, string>) => Promise<T>} work
+ * @returns {Promise<T>}
+ * @template T
+ */
+async function withTemporary(base, work) {
+	const folder = fs.mkdtempSync(path.join(base, 'tmp-'));
+	try {
+		return await work(temporaryFolder(folder));
+	} finally {
+		removeOrTell(folder, 'The temporary files of a run');
+	}
+}
+
+/** Copies the listed files of the working tree into a new folder. */
+function copyTree(list, root) {
+	fs.mkdirSync(root);
+	const copy = spawnSync(
+		bashExecutable(),
+		[
+			'-c',
+			'set -o pipefail; tar -C "$1" --null -T "$2" -cf - | tar -C "$3" -xf -',
+			'copy',
+			REPO_ROOT,
+			list,
+			root
+		],
+		{ encoding: 'utf8' }
+	);
+	if (copy.status !== 0) throw new Error(`the sandbox copy failed: ${copy.stderr}`);
+	const modules = path.join(REPO_ROOT, MODULES);
+	if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, MODULES));
 }
 
 /**
@@ -76,49 +114,45 @@ function removeSandboxes(base) {
  */
 function openSandboxes(count, files) {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-'));
+	const dispose = () => removeOrTell(base, 'The sandboxes');
+	const roots = Array.from({ length: count }, (_, index) => path.join(base, `w${index}`));
 	const list = path.join(base, 'files');
-	// A checkout sharing its packages through a link lists that link as a file.
-	fs.writeFileSync(list, files.filter((file) => file !== MODULES).join('\0'));
-	const roots = [];
-	for (let index = 0; index < count; index += 1) {
-		const root = path.join(base, `w${index}`);
-		fs.mkdirSync(root);
-		const copy = spawnSync(
-			bashExecutable(),
-			[
-				'-c',
-				'set -o pipefail; tar -C "$1" --null -T "$2" -cf - | tar -C "$3" -xf -',
-				'copy',
-				REPO_ROOT,
-				list,
-				root
-			],
-			{ encoding: 'utf8' }
-		);
-		if (copy.status !== 0) throw new Error(`the sandbox copy failed: ${copy.stderr}`);
-		const modules = path.join(REPO_ROOT, MODULES);
-		if (fs.existsSync(modules)) fs.symlinkSync(modules, path.join(root, MODULES));
-		roots.push(root);
+	try {
+		// A checkout sharing its packages through a link lists that link as a file.
+		fs.writeFileSync(list, files.filter((file) => file !== MODULES).join('\0'));
+		for (const root of roots) copyTree(list, root);
+	} catch (error) {
+		dispose();
+		throw error;
 	}
-	return { roots, dispose: () => removeSandboxes(base) };
+	return { roots, dispose };
 }
 
 /**
  * The files holding the same bytes under the same name: a source and its mounts.
  * @param {string} file Repository-relative path.
  * @param {string[]} files Every file of the tree.
+ * @param {string} [root] The tree.
  * @returns {string[]} The file itself first.
  */
-function twins(file, files) {
-	const bytes = fs.readFileSync(path.join(REPO_ROOT, file));
+function twins(file, files, root = REPO_ROOT) {
+	const bytes = fs.readFileSync(path.join(root, file));
 	const name = path.posix.basename(file);
 	const same = files.filter(
 		(other) =>
 			other !== file &&
 			path.posix.basename(other) === name &&
-			bytes.equals(fs.readFileSync(path.join(REPO_ROOT, other)))
+			bytes.equals(fs.readFileSync(path.join(root, other)))
 	);
 	return [file, ...same];
 }
 
-module.exports = { treeFiles, openSandboxes, openFolders, removeTree, twins };
+module.exports = {
+	treeFiles,
+	openSandboxes,
+	openFolders,
+	removeTree,
+	temporaryFolder,
+	withTemporary,
+	twins
+};

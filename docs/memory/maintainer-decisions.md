@@ -2205,6 +2205,11 @@ complete local build approval (all 145 inputs) was not part of the decision
 and is not issued. Rejected: keeping the in-process selection and accepting
 its rare stale restores.
 
+Renewed by the maintainer on 2026-12-30: the shared tree's new name changed one
+line of the suite, the corpus path (`_shared/tests/…` became `common/tests/…`,
+056f3b2160). `CURRENT_TEST_BLOB` is 157fee6c27, `CURRENT_TEST_SHA`
+844bdfae...7c9bd2; assertions, methods and the causal line are unchanged.
+
 ## The agent's open choices up to 2026-11-21 are validated as built (2026-11-21)
 
 Decided by the maintainer on 2026-11-21, with no code change: each choice below

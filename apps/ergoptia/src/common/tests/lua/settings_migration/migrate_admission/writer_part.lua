@@ -33,6 +33,17 @@ local function register_writer_construction(fx)
 		end
 	end)
 
+	helpers.it("keeps no writer alive that everybody else dropped", function()
+		local held = setmetatable({}, { __mode = "k" })
+		do
+			local origin = {}
+			held[origin] = true
+			helpers.assert_eq((call_from(canonical, false, origin, quiet)), true)
+		end
+		collectgarbage("collect"); collectgarbage("collect")
+		helpers.assert_eq(next(held), nil)
+	end)
+
 	helpers.it("refuses any other caller or shape", function()
 		for _, case in ipairs({ { "@/elsewhere/writer.lua", false, {}, quiet }, { canonical, true, {}, quiet },
 			{ canonical, false, "text", quiet }, { canonical, false, {}, "text" } }) do

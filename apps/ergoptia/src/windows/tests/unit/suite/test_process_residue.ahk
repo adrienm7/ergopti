@@ -65,6 +65,8 @@ _TPR_UnownedStateIsPutBack() {
 	global _LLM_NavEventOwnerStarted, _LLM_NavEventOwnerPort, _HSE_TerminalOwner, _LLM_Ollama_WarmupRetryFn
 	global _LLM_AcceptInProgress, _Stub_LlmTooltipText, _PrefixModifierIsDown
 	global _PrefixBuffer, _PrefixWatcherSuppressed, HSE_Buffer, HSE_Suppressed, _I18nCacheLoaded
+	global _MenuDispatchCallbacks
+	static DEAD_ROW := 0xFFFFFF
 	Path := A_Temp . "\ergopti_residue_" . A_ScriptHwnd . ".toml"
 	TOML_RefuseWrites(Path, "residue fixture")
 	_TomlReadFailures[Path] := true, _TomlUnreadableFiles[Path] := true, _ConfigBootReadFailed := true
@@ -84,7 +86,18 @@ _TPR_UnownedStateIsPutBack() {
 	_PrefixBuffer := "residue", HSE_Buffer := "residue", _PrefixWatcherSuppressed := 1, HSE_Suppressed := 1
 	KLErgo.pinky_run := 3, KLErgo.pinky_vk := 0x41, KLErgo.bs_run := 2, KLErgo.bs_burst_app := "residue"
 	_I18nCacheLoaded := false
+	Keystats.buffer_events := [["x", 0, Map()]], Keystats.buffer_text := "x", Keystats.rich_chunks := ["x"]
+	Keystats.session_clicks := 1, Keystats.session_scrolls := 1, Keystats.mouse_distance := 1
+	Keystats._pending_entries := ["x"], Keystats._retry_snapshots := ["x"]
+	Kept := Menu(), RegisterMenuItem(Kept, "kept", (*) => 0), Rows := _MenuDispatchCallbacks.Count
+	_MenuDispatchCallbacks[DEAD_ROW] := (*) => 0
 	ProcessStatePutBack()
+	AssertFalse(_MenuDispatchCallbacks.Has(DEAD_ROW), "the row of a menu that is gone")
+	AssertTrue(_MenuDispatchCallbacks.Count > 0 && _MenuDispatchCallbacks.Count <= Rows, "a menu still held keeps its own")
+	Kept.Delete()
+	AssertEqual(0, Keystats.buffer_events.Length + Keystats.rich_chunks.Length + Keystats._pending_entries.Length
+		+ Keystats._retry_snapshots.Length + StrLen(Keystats.buffer_text), "no key waits to be saved")
+	AssertEqual(0, Keystats.session_clicks + Keystats.session_scrolls + Keystats.mouse_distance, "and no click")
 	AssertEqual("", _PrefixBuffer . HSE_Buffer, "no text of an earlier test is before the caret")
 	AssertEqual(0, _PrefixWatcherSuppressed + HSE_Suppressed, "and the next keys are heard")
 	AssertEqual(0, KLErgo.pinky_run + KLErgo.pinky_vk + KLErgo.bs_run, "no run of keys goes on")
@@ -114,6 +127,37 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; The loader of the emulated layout knows which one it loaded: tables put back by hand
+; are not its own, and no keyboard owner starts on them.
+_TPR_EmulatedLayoutIsPutBack() {
+	global KLE_Model, KLE_Id, KLE_KeyCodes, KLE_LevelIndex, KLE_State, KLE_Compositions
+	Saved := [KLE_Model, KLE_Id, KLE_KeyCodes, KLE_LevelIndex, KLE_State, KLE_Compositions]
+	_LNTR_LoadFixture("a")
+	KLE_Model := Saved[1], KLE_Id := Saved[2], KLE_KeyCodes := Saved[3]
+	KLE_LevelIndex := Saved[4], KLE_State := Saved[5], KLE_Compositions := Saved[6]
+	AssertThrows(KeylayoutEmulation_CaptureCanonicalSource, "setup: the loader refuses tables it did not load")
+	ProcessStatePutBack()
+	AssertFalse(KeylayoutEmulation_CaptureCanonicalSource()["active"], "no layout is emulated, and the loader agrees")
+}
+Test("process residue: no layout of an earlier test is being emulated (process-residue)", _TPR_EmulatedLayoutIsPutBack)
+
+; What a test asked for « in a moment » is over before the next one starts.
+_TPR_LaterWorkIsOver() {
+	static TOKEN := 901
+	Restored := 0
+	AssertTrue(LLM_NavEventOwner_BeginTerminalCapture(TOKEN), "setup: the driver's own keyboard owner takes the keys of an expansion")
+	ProcessStatePutBack()
+	AssertTrue(LLM_NavEventOwner_Stop(false, true), "it has given them back and stopped before the next test")
+	UpdaterDoubles_With([[_TextSendRestoreClipboard, (*) => Restored += 1], [_TextSenderSendBatch, (*) => true]], Paste)
+	Paste() {
+		_TextSendClipboard("residue", ClipboardAll())
+		AssertEqual(0, Restored, "setup: the paste keeps the clipboard for a while")
+		ProcessStatePutBack()
+		AssertEqual(1, Restored, "a borrowed clipboard is given back before the next test")
+	}
+}
+Test("process residue: what a test asked for a moment later is over before the next one (process-residue)", _TPR_LaterWorkIsOver)
+
 _TPR_ErrorWindow(Shown) {
 	global _ED_Busy
 	return _ED_Busy := Shown
@@ -132,8 +176,38 @@ _TPR_OnlyTheLeaverIsRed() {
 	}
 	AssertContains(Tap, "`nok 1 - residue fixture gives back")
 	AssertContains(Tap, "`nnot ok 2 - residue fixture keeps — Test LEFT process state behind (second owner)")
-	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure")
+	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure | said on a second line")
 	AssertContains(Tap, "Test LEFT process state behind (third owner)", "a failed test answers for what it kept too")
 	AssertContains(Tap, "`nok 4 - residue fixture innocent", "the test after it is not blamed")
 }
 Test("process residue: the test that keeps an owner is red, and the next is not (process-residue)", _TPR_OnlyTheLeaverIsRed)
+
+; The AI switch asks for its menus to be recorded 1.5 s later, in another test by then.
+_TPR_MenuRecordIsNotLeft() {
+	Ran := 0
+	UpdaterDoubles_With([[_AiOffVariant_RefreshTimer, (*) => Ran += 1]], Body)
+	Body() {
+		SetTimer(_AiOffVariant_RefreshTimer, -20)
+		ProcessStatePutBack()
+		TestTimersDue(40)
+	}
+	AssertEqual(0, Ran)
+}
+Test("process residue: no menu of an earlier test is recorded in the next one (process-residue)", _TPR_MenuRecordIsNotLeft)
+
+; A slow step lets a timer of another module come due in its middle: its line is not
+; the answer of the step, which waits for no timer.
+_TPR_LogOfOneCall() {
+	static STEP_MS := 60
+	Foreign := (*) => LoggerWarn("Foreign", "A line of another module.")
+	Slow() {
+		Started := A_TickCount
+		while A_TickCount - Started < STEP_MS
+			continue
+		LoggerWarn("Updater", "The step's own line.")
+	}
+	SetTimer(Foreign, -1)
+	AssertEqual("[WARNING] [Updater] The step's own line.`n", UpdaterLog_Of(Slow))
+	TestTimersDue(20)
+}
+Test("process residue: the log of one call holds no line of another module's timer (process-residue)", _TPR_LogOfOneCall)

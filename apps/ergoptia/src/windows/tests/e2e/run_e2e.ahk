@@ -40,6 +40,8 @@
 ; ==============================================================================
 
 #Requires Autohotkey v2.0+
+; The driver's own ceiling, as in run_all.ahk.
+#MaxThreads 64
 SetWorkingDir(A_ScriptDir)
 #Warn All, StdOut
 #Warn VarUnset, Off

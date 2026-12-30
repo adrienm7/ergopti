@@ -155,3 +155,23 @@ helpers.describe("Owned port scan children", function()
 		end)
 	end)
 end)
+
+helpers.describe("Owned port scan withdrawals", function()
+	helpers.it("ports-report: one refusal as the /proc walk starts cancels the scan", function()
+		scanning(function(Ports, world)
+			local refused, reads = false, 0
+			local scope = Ports.scan_owned({}, function() end, function()
+				if refused then return true end
+				refused = true
+				return false
+			end)
+			Ports._list_proc = function() return { "1" } end
+			Ports._read_cmdline = function() reads = reads + 1 end
+			world.ports.list_processes(World.JAN_PATTERN, function() end)
+			helpers.assert_eq(refused, true)
+			helpers.assert_eq(reads, 0)
+			helpers.assert_eq(scope:is_cancelled(), true, "a scan left waiting would never settle")
+			helpers.assert_eq(scope:is_settled(), true)
+		end)
+	end)
+end)

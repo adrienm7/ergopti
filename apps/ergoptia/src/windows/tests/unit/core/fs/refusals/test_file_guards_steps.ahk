@@ -322,6 +322,7 @@ _FileGuards_Held() {
 		"held source", "1 held #1 | CreateFileW(s'C:\a',u0x80000000,u1,p0,u3,u0,p0):p",
 		"held source without CreateFileW1", "OSError (5) at source open |",
 		"child folder that is a link", "Error a folder of the path is a link held #1 | NtCreateFile(p&0,u0x1000A7,p[48],p[16],p0,u16,u3,u3,u0x200021,p0,u0):u{p#1 sub 6/6 size30 flags40 p0} GetFileInformationByHandleEx(p#2,i0,p[40],u40):i CloseHandle(p#2):i",
+		"child folder that is read-only", "1 held #1 #2 | NtCreateFile(p&0,u0x1000A7,p[48],p[16],p0,u16,u3,u3,u0x200021,p0,u0):u{p#1 sub 6/6 size30 flags40 p0} GetFileInformationByHandleEx(p#2,i0,p[40],u40):i",
 		"metadata", "40 held #1 | GetFileInformationByHandleEx(p#1,i0,p[40],u40):i",
 		"metadata without GetFileInformationByHandleEx1", "OSError (5) at file metadata read held #1 |",
 		"rewind", "'' held #1 | SetFilePointerEx(p#1,l0,p0,u0):i",

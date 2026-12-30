@@ -143,6 +143,15 @@ helpers.describe("magic key space steps: the setting", function()
 		end)
 	end)
 
+	helpers.it("records through the keymap that the driver's space is before the caret", function()
+		with_module({}, function(module)
+			local keymap, state = {}, {}
+			module.install(keymap, state)
+			keymap.note_magic_key_space()
+			helpers.assert_eq(state.undoable, { space_only = true, magic_key_space = true })
+		end)
+	end)
+
 	helpers.it("names the shared file that is not JSON", function()
 		with_module({ read = function() return "{ not json" end }, function(module)
 			local ok, err = pcall(module.after, { magic_key_space_enabled = true }, "Facebook")

@@ -128,6 +128,24 @@
 			"sql": "INSERT INTO devices (device_id, name, os, os_version, host_signature, created_at, updated_at) VALUES ('dev''1', 'Mac'||char(13)||'', 'darwin', '', 'sig', '2026-10-01T00:00:00Z', '2026-10-02T00:00:00Z') ON CONFLICT(device_id) DO UPDATE SET name = excluded.name, os = excluded.os, os_version = excluded.os_version, host_signature = excluded.host_signature, updated_at = excluded.updated_at;"
 		},
 		{
+			"name": "devices.recorded_for_host",
+			"dialect": "native",
+			"values": {
+				"os": "linux",
+				"host_signature": "ab'cd"
+			},
+			"sql": "SELECT device_id FROM devices WHERE os='linux' AND host_signature='ab''cd' ORDER BY created_at, device_id LIMIT 1;"
+		},
+		{
+			"name": "devices.recorded_for_host",
+			"dialect": "cli_json",
+			"values": {
+				"os": "linux",
+				"host_signature": "ab'cd"
+			},
+			"sql": "SELECT device_id FROM devices WHERE os='linux' AND host_signature='ab''cd' ORDER BY created_at, device_id LIMIT 1;"
+		},
+		{
 			"name": "devices.import_watermark",
 			"dialect": "native",
 			"values": {
@@ -1283,6 +1301,58 @@
 				"page_rows": 200
 			},
 			"sql": "SELECT rowid AS position, json_quote(trigger) AS trigger_json, h_type, net_saved_chars FROM events_hotstring WHERE date >= '2026-01-01' AND app IN ('it''s','Unknown') AND kind='fired' AND rowid>400 ORDER BY rowid LIMIT 200;"
+		},
+		{
+			"name": "ledger.forget_rows",
+			"dialect": "native",
+			"values": {
+				"table": "events_typing",
+				"device_id": "Mac d'été"
+			},
+			"sql": "DELETE FROM events_typing WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.forget_rows",
+			"dialect": "cli_json",
+			"values": {
+				"table": "events_typing",
+				"device_id": "Mac d'été"
+			},
+			"sql": "DELETE FROM events_typing WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.forget_system_rows",
+			"dialect": "native",
+			"values": {
+				"device_id": "Mac d'été",
+				"kept_action": "metrics_purge"
+			},
+			"sql": "DELETE FROM events_system WHERE device_id='Mac d''été' AND action<>'metrics_purge';"
+		},
+		{
+			"name": "ledger.forget_system_rows",
+			"dialect": "cli_json",
+			"values": {
+				"device_id": "Mac d'été",
+				"kept_action": "metrics_purge"
+			},
+			"sql": "DELETE FROM events_system WHERE device_id='Mac d''été' AND action<>'metrics_purge';"
+		},
+		{
+			"name": "ledger.renumber_purges",
+			"dialect": "native",
+			"values": {
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_system SET id=-rowid WHERE device_id='Mac d''été';"
+		},
+		{
+			"name": "ledger.renumber_purges",
+			"dialect": "cli_json",
+			"values": {
+				"device_id": "Mac d'été"
+			},
+			"sql": "UPDATE events_system SET id=-rowid WHERE device_id='Mac d''été';"
 		}
 	]
 }

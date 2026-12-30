@@ -773,12 +773,13 @@ SFD_IsSecureAppWindow(Hwnd) {
 		Root := Hwnd
 	Pid := 0
 	DllCall("GetWindowThreadProcessId", "ptr", Root, "uint*", &Pid)
-	if Pid && SFD_SECURE_APP_ROOT["hwnd"] == Root && SFD_SECURE_APP_ROOT["pid"] == Pid
-		return SFD_SECURE_APP_ROOT["secure"]
+	Known := SFD_SECURE_APP_ROOT
+	if Pid && Known["hwnd"] == Root && Known["pid"] == Pid
+		return Known["secure"]
 	Secure := SFD_IsSecureApp(SFD_ProcessNameOf(Root))
-	SFD_SECURE_APP_ROOT["hwnd"] := Root
-	SFD_SECURE_APP_ROOT["pid"] := Pid
-	SFD_SECURE_APP_ROOT["secure"] := Secure
+	; Published at once: a key or a timer that came between the window and its verdict
+	; read the verdict of the window before, and a password manager passed for a plain one.
+	SFD_SECURE_APP_ROOT := Map("hwnd", Root, "pid", Pid, "secure", Secure)
 	return Secure
 }
 

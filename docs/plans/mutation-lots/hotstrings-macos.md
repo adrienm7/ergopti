@@ -5,9 +5,56 @@ Branch `mutation/hotstrings-macos-end`. Scope: `{hotstrings}/src/macos` and
 `tools/mutation/modules/hotstrings-macos.mutation.json`, which now also selects the
 package tests.
 
+## Last pass (30 December, branch `mutation/last-hotstrings-lua-fin`)
+
+- **The statements the tool used to miss:** 70 new mutants of `hotstrings-macos`, all killed: 65 by the tests of before,
+  5 by new ones (the last word left behind by a final expansion, the word a Backspace gives back to the dictionary, the
+  prediction context after a protected word, the space of a dynamic hotstring, the trace of a choice list closed empty).
+- **No broad equivalent** is left in `hotstrings-macos` nor in `hotstrings-common`.
+- **`hotstrings-common` was blind:** its tests had moved to the package and the configuration selected none of them, on
+  either lane. The selection is repaired. Its 18 new mutants are killed. Its 65 broad entries stood for 177 mutants: 82 were
+  killed as soon as those tests ran, 7 by new tests, 88 are equivalent, each with its own reason and a second reader.
+- **`shared-dictionary`:** its 11 new mutants are killed by one contract both Lua drivers run
+  (`words_transaction_contract.lua`).
+- The whole configuration was not measured again: the score below is that of 29 December.
+
+## Repairs (29 December, branch `mutation/hotstrings-macos-fin`)
+
+**Take this part first.** It starts from the finished measure below (`c744da2964`) and nothing was measured again.
+
+- **A damaged personal file, decided by the maintainer:** on the three systems, in every hotstring file of the user's
+  own, each readable line works and one notice names the file and the lines left out. A shipped file stays strict.
+  - Linux kept the readable lines of `personal_hotstrings.toml` alone; an additional file, the user's copy of a shipped
+    category and an extension cost the whole file, and every hotstring at the start.
+  - macOS registered them, yet the shared admission of additional files switched a damaged one off without a word.
+  - Windows refused a damaged additional file whole, and never told which line was left out in any file.
+  - A line dropped in silence by the Lua reader (« "abc" = » cut short, « = = = », a text without its quotes) is told too.
+  - A file cut short gives its readable lines. When not one is left, Linux keeps the last healthy version, else the
+    shipped category; Windows and macOS load what is left.
+  - The editors of macOS and Linux name the damaged line instead of saying that another program holds the file; no save
+    is made over a line missing from the page. Windows already did both.
+- **Bugs of « Seen, not fixed », each confirmed by a test seen red first:**
+  - `set_override` wrote a `show_tooltip` that is no truth value, on macOS and Linux (Windows checked it).
+  - A refused `init` could leave the common autocorrection admitted.
+  - The editor gave up in silence when reading its file raised.
+  - An override header followed by a comment refused every change to its category (macOS alone).
+  - The codec accepts a line without `=`: the scanner no longer waits for its bracket to close, so later changes pass.
+  - The clipboard suspicion was right, by another path: when the second paste of one programmable output is refused at its
+    last look, a cancellation left the pasted text on the clipboard and lost the user's copy.
+- **No failing test possible, dead code removed:** the repeat fallback after an ordinary key, and the second `M.is_open`.
+- **Left as they are, with the reason:**
+  - The fail-closed policy of `personal_info_fields.lua` never validates, and masks the separators too: the Linux tests
+    state that everything is hidden, separators included, which is the safe side when the declaration is lost.
+  - `menu/custom.lua` still handles `personal_ext_` groups: the loader, the counters and the priorities still use that name.
+- **Section names TOML refuses bare,** such as « [[Équipe d'été]] »: an additional personal file holding one was refused
+  whole on Windows. It is read as the personal file is; macOS and Linux already did, now with a test on the same file.
+- **To try on real machines:** the notice of a damaged file (balloon on Windows, notification on macOS and Linux) at the
+  start and at a reload, with a damaged line in the personal file and in an additional one.
+- **The equivalents of the files changed here** were not read again: the next measure says which are stale.
+
 ## Finished (29 December)
 
-**Take this part first**; « State on 27 December » below is the history of the lot.
+« State on 27 December » below is the history of the lot.
 
 - **Final run** on `ff80c2c6a9` (it holds `mutation/hotstrings-windows-end` `befae7840a` and dev `dba566d396`), whole
   configuration, `--check-equivalents`, no budget, tool of `dc04c85e66` (`tools/mutation` restored uncommitted):
@@ -38,7 +85,7 @@ package tests.
   `extension_packs.lua` 407 (`table.sort(names)` deleted) and `registry_groups.lua` 519 (its name guard). Their
   killers depend on the order of a Lua table walk or of the tests; each needs a test that fixes that order
   before its verdict counts.
-- **Seen, not fixed (shipped code):**
+- **Seen, not fixed then (see « Repairs » above):**
   - `set_override` does not check that `show_tooltip` is a boolean: a value whose text holds `[` or a line
     break writes unclosed bytes, and the next change is refused.
   - The editor gives up in silence when reading its file raises (`ensure_file`); a read that only answers an

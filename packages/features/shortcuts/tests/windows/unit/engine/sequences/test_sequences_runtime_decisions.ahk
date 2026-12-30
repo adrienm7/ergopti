@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 ; Presses the first chord a hotkey of this label runs.
 _SQRD_Press(World, Chord) {
 	global HOTKEY_REGISTRAR_BINDINGS
@@ -144,10 +146,10 @@ _SQRD_Hints() {
 	Body(World) {
 		Runtime := World["runtime"]
 		Runtime["options"]["groups"]["seq-primary_k-f"] := "Files"
-		_SQRD_Press(World, "Ctrl+K")
-		AssertEqual("", _SQRD_Sent(World), "the first chord of a sequence is swallowed")
-		AssertTrue(Runtime["capture"].InProgress, "the next keys are captured")
-		AssertFalse(Runtime["hints_shown"], "no list before the delay")
+		TestTimersHeld(() => (_SQRD_Press(World, "Ctrl+K"),
+			AssertEqual("", _SQRD_Sent(World), "the first chord of a sequence is swallowed"),
+			AssertTrue(Runtime["capture"].InProgress, "the next keys are captured"),
+			AssertFalse(Runtime["hints_shown"], "no list before the delay")))
 		AssertTrue(_SQRD_Until(() => Runtime["hints_shown"]), "the list appears after the delay")
 		_ShortcutSequencesShowHints(Runtime)
 		Text := _SQRD_Tooltip()
@@ -199,8 +201,8 @@ _SQRD_Stale() {
 		Runtime["engine"].Deadline := A_TickCount - 1
 		_ShortcutSequencesOnTimer(Generation - 1)
 		AssertTrue(Runtime["engine"].Waiting(), "a stale deadline changes nothing")
-		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Generation))
-		AssertTrue(Runtime["engine"].Waiting(), "nor does one that arrives while paused")
+		_SQRW_Paused(() => _ShortcutSequencesOnTimer(Generation - 1))
+		AssertTrue(Runtime["engine"].Waiting(), "even while paused")
 		_ShortcutSequencesOnHintTimer(Generation)
 		AssertTrue(Runtime["hints_shown"])
 		_ShortcutSequencesOnTimer(Generation)
@@ -212,7 +214,7 @@ _SQRD_Stale() {
 		_ShortcutSequencesOnHintTimer(Generation)
 	}
 }
-Test("shortcut sequences: a void or paused timer does nothing (sequences-hints)", _SQRD_Stale)
+Test("shortcut sequences: a void timer does nothing, nor does a paused list (sequences-hints)", _SQRD_Stale)
 
 _SQRD_Unknown() {
 	for Mode in ["report", "pass"]

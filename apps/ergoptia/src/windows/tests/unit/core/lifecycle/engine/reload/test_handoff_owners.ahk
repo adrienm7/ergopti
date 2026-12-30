@@ -38,7 +38,8 @@ class HandoffOwnerPiece {
 ; What happens between two steps.
 _HandoffOwner_Between() {
 	P := HandoffOwnerPiece
-	return ["accepted", "invoke=1 watch=1 claim=record commit=1 finish=1 | finished armed 1 owned 00 | authorize launch now" . P.Wait . " / / claimed! <claimed>! now" . P.Asked . " / <committing>! commit <committed>! / <finishing>! teardown <finished> success /",
+	return ["a driver that has just started", "held by 0, first record 1 | authorize",
+		"accepted", "invoke=1 watch=1 claim=record commit=1 finish=1 | finished armed 1 owned 00 | authorize launch now" . P.Wait . " / / claimed! <claimed>! now" . P.Asked . " / <committing>! commit <committed>! / <finishing>! teardown <finished> success /",
 		"finished from the claim", "invoke=1 watch=1 claim=record finish=1 | finished armed 1 owned 00 | authorize launch now" . P.Wait . " / / claimed! <claimed>! now" . P.Asked . " / <committing>! commit <committed>! <finishing>! teardown <finished> success /",
 		"commit refused", "invoke=1 watch=1 claim=record commit=0 finish=0 | commit_failed armed 1 owned 10 | authorize launch now" . P.Wait . " / / claimed! <claimed>! now" . P.Asked . " / <committing>! commit <commit_failed>! / /",
 		"finished from the claim, commit refused", "invoke=1 claim=record finish=0 | commit_failed armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit /",
