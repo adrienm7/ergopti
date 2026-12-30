@@ -425,11 +425,6 @@
 				"reason": "Unreachable: every lineage is created with its serial."
 			},
 			{
-				"source": "function M.open_gui() KeLifecycle.open_gui() end",
-				"kind": "unreachable",
-				"reason": "No shipped code opens the Karabiner window; test_karabiner_stock_process_isolation.lua keeps this the one place that could."
-			},
-			{
 				"source": "return false",
 				"kind": "unreachable",
 				"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and the call answers true."
