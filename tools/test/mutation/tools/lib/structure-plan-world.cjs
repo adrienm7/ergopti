@@ -150,6 +150,8 @@ function runPlan(files, args, tables) {
 	process.stdout.write = (text) => seen.printed.push(text);
 	fs.mkdirSync = (folder, options) => options.recursive && folders.add(folder);
 	fs.writeFileSync = (file, text, encoding) => {
+		// The hook of a mutation run keeps its own log, outside the checkout.
+		if (named(file).startsWith('..')) return kept.save(file, text, encoding);
 		assert.ok(folders.has(path.dirname(file)), `the folder of ${file} exists`);
 		assert.equal(encoding, 'utf8');
 		seen.written[named(file)] = text;
