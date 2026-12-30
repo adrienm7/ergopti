@@ -25,8 +25,8 @@ _IPC_Expect(Scenario, Lines) {
 	PlatformChildExpect("input_probe.ahk", Scenario, StrSplit(Lines, "`n")*)
 }
 
-Test("input probe calls: the send comparison, act by act (input-probe-calls)", () => _IPC_Expect("send", "
-	(LTrim
+global _IPC_SEND := "
+(LTrim
 	start InputProbe Send comparison started (1 repetition(s) per scenario).
 	gui <input_probe.title>
 	text w560 [field_check.scratch.instruction]
@@ -178,10 +178,11 @@ Test("input probe calls: the send comparison, act by act (input-probe-calls)", (
 	destroy
 	done::1 rows 3 of 1, rival sent 1
 	adapters.input_probe_send_estimate_ms
-	)"))
+)"
+Test("input probe calls: the send comparison, act by act (input-probe-calls)", _IPC_Expect.Bind("send", _IPC_SEND))
 
-Test("input probe calls: the hook check, act by act (input-probe-calls)", () => _IPC_Expect("hook", "
-	(LTrim
+global _IPC_HOOK := "
+(LTrim
 	start InputProbe Hook order check started.
 	gui <input_probe.title>
 	text w560 [field_check.scratch.instruction]
@@ -282,7 +283,8 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 	adapters.input_probe_settle_ms
 	adapters.input_probe_settle_ms
 	adapters.input_probe_settle_ms
-	)"))
+)"
+Test("input probe calls: the hook check, act by act (input-probe-calls)", _IPC_Expect.Bind("hook", _IPC_HOOK))
 
 
 
@@ -295,17 +297,18 @@ Test("input probe calls: the hook check, act by act (input-probe-calls)", () => 
 ; =================================
 
 ; Each line: how the check ends, what it still does, and after which acts.
-Test("input probe calls: a driver paused while its window opens types nothing (input-probe-calls)", () => _IPC_Expect("open_pause", "
-	(LTrim
+global _IPC_OPEN_PAUSE := "
+(LTrim
 	[0]: build, closed < build
 	[0]: closed < build, show w600, present, wait 3, focus, focus?
 	[open]: on Click 0, destroy < on Close 0
 	[open]: destroy < on Click 0
 	[open]:  < destroy
-	)"))
+)"
+Test("input probe calls: a driver paused while its window opens types nothing (input-probe-calls)", _IPC_Expect.Bind("open_pause", _IPC_OPEN_PAUSE))
 
-Test("input probe calls: a window that never gets the focus is given up (input-probe-calls)", () => _IPC_Expect("open_unfocus", "
-	(LTrim
+global _IPC_OPEN_UNFOCUS := "
+(LTrim
 	[0]: build, show w600, present, wait 3, focus, focus?, closed < build
 	[0]: show w600, present, wait 3, focus, focus?, closed < build
 	[0]: present, wait 3, focus, focus?, closed < show w600
@@ -316,20 +319,22 @@ Test("input probe calls: a window that never gets the focus is given up (input-p
 	[open]: on Click 0, destroy < on Close 0
 	[open]: destroy < on Click 0
 	[open]:  < destroy
-	)"))
+)"
+Test("input probe calls: a window that never gets the focus is given up (input-probe-calls)", _IPC_Expect.Bind("open_unfocus", _IPC_OPEN_UNFOCUS))
 
-Test("input probe calls: a window closed while it opens is given up (input-probe-calls)", () => _IPC_Expect("open_close", "
-	(LTrim
+global _IPC_OPEN_CLOSE := "
+(LTrim
 	[open]: build, show w600, present, wait 3, focus, focus?, closed < build
 	[0]: hide, build, closed < build
 	[0]: hide, closed < build, show w600, present, wait 3, focus, focus?
 	[open]: on Click 0, destroy < on Close 0
 	[open]: destroy < on Click 0
 	[open]:  < destroy
-	)"))
+)"
+Test("input probe calls: a window closed while it opens is given up (input-probe-calls)", _IPC_Expect.Bind("open_close", _IPC_OPEN_CLOSE))
 
-Test("input probe calls: a send comparison paused anywhere stops, and gives everything back (input-probe-calls)", () => _IPC_Expect("send_pause", "
-	(LTrim
+global _IPC_SEND_PAUSE := "
+(LTrim
 	aborted:paused:0: log < log
 	aborted:paused:0: build, closed, log < build
 	aborted:paused:0: closed, log < build, show w600, present, wait 3, focus, focus?
@@ -365,10 +370,11 @@ Test("input probe calls: a send comparison paused anywhere stops, and gives ever
 	aborted:paused:0: level, clock, timer 0, log, closed < type Input, focus?, type Event
 	aborted:paused:0: clock, timer 0, log, closed < level, read
 	done::1:  < timer 0, status, log, on Close 0, on Click 0, destroy
-	)"))
+)"
+Test("input probe calls: a send comparison paused anywhere stops, and gives everything back (input-probe-calls)", _IPC_Expect.Bind("send_pause", _IPC_SEND_PAUSE))
 
-Test("input probe calls: a hook check paused anywhere stops, and gives everything back (input-probe-calls)", () => _IPC_Expect("hook_pause", "
-	(LTrim
+global _IPC_HOOK_PAUSE := "
+(LTrim
 	aborted:paused:0:  < log
 	aborted:paused:0: build, closed, log < build
 	aborted:paused:0: closed, log < build, show w600, present, wait 3, focus, focus?
@@ -382,7 +388,8 @@ Test("input probe calls: a hook check paused anywhere stops, and gives everythin
 	aborted:paused:0: clock, hook off 50, free 40, hotkey off, closed < level, clock
 	aborted:paused:0: log, hook off 50, free 40, hotkey off, closed < status
 	done::1:  < hook off 50, free 40, hotkey off, on Close 0, on Click 0, destroy
-	)"))
+)"
+Test("input probe calls: a hook check paused anywhere stops, and gives everything back (input-probe-calls)", _IPC_Expect.Bind("hook_pause", _IPC_HOOK_PAUSE))
 
 
 
@@ -394,39 +401,44 @@ Test("input probe calls: a hook check paused anywhere stops, and gives everythin
 ; ===========================
 ; ===========================
 
-Test("input probe calls: a window that cannot be made is the failure told (input-probe-calls)", () => _IPC_Expect("no_window", "
-	(LTrim
+global _IPC_NO_WINDOW := "
+(LTrim
 	gui: no window left: start InputProbe Send comparison started (1 repetition(s) per scenario)., gui <input_probe.title>
 	gui: no window left: start InputProbe Hook order check started., gui <input_probe.title>
-	)"))
+)"
+Test("input probe calls: a window that cannot be made is the failure told (input-probe-calls)", _IPC_Expect.Bind("no_window", _IPC_NO_WINDOW))
 
-Test("input probe calls: no focus, no key (input-probe-calls)", () => _IPC_Expect("no_focus", "
-	(LTrim
+global _IPC_NO_FOCUS := "
+(LTrim
 	focus: aborted:foreground:0: present, wait 3, on Close 0, on Click 0, destroy, warn InputProbe Send comparison aborted: the check window could not take the focus.
 	focus: aborted:foreground:0: present, wait 3, on Close 0, on Click 0, destroy, warn InputProbe Hook order check aborted: the check window could not take the focus.
-	)"))
+)"
+Test("input probe calls: no focus, no key (input-probe-calls)", _IPC_Expect.Bind("no_focus", _IPC_NO_FOCUS))
 
-Test("input probe calls: a hook that stays keeps its callback (input-probe-calls)", () => _IPC_Expect("removal", "
-	(LTrim
+global _IPC_REMOVAL := "
+(LTrim
 	removal: done::1: evidence InputProbe send_compare scenario=rival mode=Event n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000, status, success InputProbe Send comparison finished (pass=1)., on Close 0, on Click 0, destroy
 	removal: Input probe hook removal failed; callback retained: hook off 50, error InputProbe Hook removal failed; retaining its callback: still in use., hotkey off, on Close 0, on Click 0, destroy
-	)"))
+)"
+Test("input probe calls: a hook that stays keeps its callback (input-probe-calls)", _IPC_Expect.Bind("removal", _IPC_REMOVAL))
 
-Test("input probe calls: a hotkey that never fires proves nothing (input-probe-calls)", () => _IPC_Expect("silent", "
-	(LTrim
+global _IPC_SILENT := "
+(LTrim
 	silent: done::1: focus?, timer 0, status, evidence InputProbe send_compare scenario=rival mode=Event n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=10000 settle_med_us=30000 settle_p95_us=30000 settle_max_us=30000, status, success InputProbe Send comparison finished (pass=1)., on Close 0, on Click 0, destroy
 	silent: done::0: focus?, success InputProbe Hook order check finished (conclusive=0)., focus?, hook off 50, free 40, hotkey off, on Close 0, on Click 0, destroy
-	)"))
+)"
+Test("input probe calls: a hotkey that never fires proves nothing (input-probe-calls)", _IPC_Expect.Bind("silent", _IPC_SILENT))
 
-Test("input probe calls: a second check is refused as busy (input-probe-calls)", () => _IPC_Expect("busy", "
-	(LTrim
+global _IPC_BUSY := "
+(LTrim
 	busy: aborted:busy:0 still busy: warn InputProbe Send comparison not run: busy.
 	busy: aborted:busy:0 still busy: warn InputProbe Hook order check not run: busy.
 	Map []
-	)"))
+)"
+Test("input probe calls: a second check is refused as busy (input-probe-calls)", _IPC_Expect.Bind("busy", _IPC_BUSY))
 
-Test("input probe calls: a held key refuses both checks (input-probe-calls)", () => _IPC_Expect("keys", "
-	(LTrim
+global _IPC_KEYS := "
+(LTrim
 	Ctrl: aborted:keys_held:0: warn InputProbe Send comparison not run: keys_held.
 	Ctrl: aborted:keys_held:0: warn InputProbe Hook order check not run: keys_held.
 	Alt: aborted:keys_held:0: warn InputProbe Send comparison not run: keys_held.
@@ -441,16 +453,18 @@ Test("input probe calls: a held key refuses both checks (input-probe-calls)", ()
 	SC138: aborted:keys_held:0: warn InputProbe Hook order check not run: keys_held.
 	caps: aborted:keys_held:0: warn InputProbe Send comparison not run: keys_held.
 	caps: aborted:keys_held:0: warn InputProbe Hook order check not run: keys_held.
-	)"))
+)"
+Test("input probe calls: a held key refuses both checks (input-probe-calls)", _IPC_Expect.Bind("keys", _IPC_KEYS))
 
-Test("input probe calls: a burst that never lands and one that lands at once (input-probe-calls)", () => _IPC_Expect("settling", "
-	(LTrim
+global _IPC_SETTLING := "
+(LTrim
 	send_compare scenario=paste mode=Input n=1 exact=0 lost=33 interleaved=0 garbled=0 timeout=1 return_med_us=10000 settle_med_us=0 settle_p95_us=0 settle_max_us=0
 	send_compare scenario=paste mode=Input n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=0 settle_med_us=0 settle_p95_us=0 settle_max_us=0
-	)"))
+)"
+Test("input probe calls: a burst that never lands and one that lands at once (input-probe-calls)", _IPC_Expect.Bind("settling", _IPC_SETTLING))
 
-Test("input probe calls: the two menu rows ask, then tell (input-probe-calls)", () => _IPC_Expect("commands", "
-	(LTrim
+global _IPC_COMMANDS := "
+(LTrim
 	No
 	box input_probe.confirm | input_probe.title | YesNo Icon?
 	Yes
@@ -467,4 +481,5 @@ Test("input probe calls: the two menu rows ask, then tell (input-probe-calls)", 
 	focus
 	box input_probe.confirm | input_probe.title | YesNo Icon?
 	box input_probe.aborted | input_probe.title | Icon!
-	)"))
+)"
+Test("input probe calls: the two menu rows ask, then tell (input-probe-calls)", _IPC_Expect.Bind("commands", _IPC_COMMANDS))
