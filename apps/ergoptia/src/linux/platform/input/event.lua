@@ -333,4 +333,21 @@ function M.decode(data, size)
 	}
 end
 
+--- Whether one source's event comes before another's: by the kernel's own time,
+--- then keyboards before mice, then by path.
+--- @param left_event table Decoded event.
+--- @param left_source table { priority, path }.
+--- @param right_event table Decoded event.
+--- @param right_source table { priority, path }.
+--- @return boolean
+function M.precedes(left_event, left_source, right_event, right_source)
+	local left_time = type(left_event.timestamp_us) == "number" and left_event.timestamp_us or 0
+	local right_time = type(right_event.timestamp_us) == "number" and right_event.timestamp_us or 0
+	if left_time ~= right_time then return left_time < right_time end
+	if left_source.priority ~= right_source.priority then
+		return left_source.priority < right_source.priority
+	end
+	return left_source.path < right_source.path
+end
+
 return M

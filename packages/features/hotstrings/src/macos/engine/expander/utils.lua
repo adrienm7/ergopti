@@ -558,6 +558,7 @@ local function perform_paste(value, handoff)
 		end
 	end
 
+	local earlier_lease = _paste_publication_lease
 	if transaction and transaction.publication then
 		local lease = { debt = _paste_debt_transaction, producer = transaction,
 			count = guarded_count, timers = {}, observers = {}, observer_refused = false, mutated = false }
@@ -565,7 +566,12 @@ local function perform_paste(value, handoff)
 		_publication_clipboards[transaction] = lease
 	end
 	if guarded_count ~= nil and clipboard_change_count() ~= guarded_count then
-		if not _paste_owns_clipboard and release_paste_debt() == true then
+		if _paste_owns_clipboard then
+			-- An earlier paste of this output still holds the user's copy: a cancellation
+			-- must find its lease, not this one, which never wrote anything.
+			_paste_publication_lease = earlier_lease
+			_publication_clipboards[transaction] = earlier_lease
+		elseif release_paste_debt() == true then
 			_paste_saved_original = nil
 			_paste_publication_lease = nil
 		end

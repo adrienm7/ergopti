@@ -2698,6 +2698,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/steps/test_toml_editing_steps.ahk
 #Include unit/core/text/toml/steps/test_toml_exact_reading.ahk
 #Include unit/core/text/toml/steps/test_toml_reading_steps.ahk
+#Include unit/core/text/toml/steps/test_toml_reader_alone.ahk
 #Include unit/core/ui/pages/test_page_look_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_steps.ahk
@@ -2736,6 +2737,21 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_layered_window_receipts.ahk
 #Include unit/core/ui/windows/steps/test_new_frame_pixels.ahk
 #Include unit/core/text/toml/steps/test_config_guards.ahk
+#Include unit/core/text/toml/edges/test_unreadable_names_and_lines.ahk
+#Include unit/core/text/toml/edges/test_document_edges.ahk
+#Include unit/core/text/toml/edges/test_setting_owner_edges.ahk
+#Include unit/core/text/toml/edges/test_snapshot_edges.ahk
+#Include unit/core/text/toml/edges/test_one_line_texts.ahk
+#Include unit/core/text/toml/edges/test_hotstring_file_edges.ahk
+#Include unit/core/text/toml/edges/test_flat_file_edges.ahk
+#Include unit/core/text/toml/edges/test_odd_texts.ahk
+#Include unit/core/text/toml/edges/test_saved_rows.ahk
+#Include unit/core/text/toml/edges/test_kept_source_edges.ahk
+#Include unit/core/text/edges/test_json_member_runs.ahk
+#Include unit/core/fs/edges/test_write_receipt_size.ahk
+#Include unit/core/fs/edges/test_app_folder_places.ahk
+#Include unit/core/fs/edges/test_kept_stage_times.ahk
+#Include unit/core/fs/edges/test_same_texts_and_flushes.ahk
 #Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
 ; The tests the modules of packages/ keep in their own folder.

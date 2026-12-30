@@ -8,6 +8,8 @@ PersonalFileDefaultEnabled() => true
 PersonalFilePriorityTier() => "package"
 PersonalFileDefaultDelay() => 0
 PersonalFileScanMaxDepth() => 16
+/** A file damaged throughout is told by its first line numbers only. */
+PersonalFileDamagedLinesTold() => 20
 
 /**
  * Recognizes the copies configuration writers leave beside their source
