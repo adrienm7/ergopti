@@ -1,86 +1,140 @@
 # Mutation lot ai-macos-models: handover
 
-Branch `mutation/ai-macos-models`. Scope: `apps/ergoptia/src/macos/ai/ui/menu/models`
-(12 Lua files). Lane `macos`, configuration
-`tools/mutation/modules/ai-macos-models.mutation.json`.
+Branch `mutation/ai-macos-models-fin`. Scope: every equivalent of three lists,
+each judged alone.
+
+| Configuration       | Lane         | Sources                                                        |
+| ------------------- | ------------ | -------------------------------------------------------------- |
+| `ai-macos-models`   | macos        | `apps/ergoptia/src/macos/ai/ui/menu/models` (12 Lua files)     |
+| `ai-common-policy`  | macos, linux | shared agent, policy, prediction, request plan, settings       |
+| `ai-common-servers` | macos, linux | shared API, local servers, Ollama, bootstrap, runtimes sources |
 
 ## Command
 
 ```
-node tools/mutation/run.cjs tools/mutation/modules/ai-macos-models.mutation.json --workers=3 --report=<report.json>
+node tools/mutation/run.cjs tools/mutation/modules/<configuration>.mutation.json --check-equivalents --workers=4 --report=<report.json>
 ```
-
-Add `--file=apps/ergoptia/src/macos/ai/ui/menu/models/<name>.lua` for one file. A
-`--file` run is partial: it does not report stale equivalences.
 
 ## State
 
-- 11 of 12 files at 100 % on the full-lot run at `e167276ae`. Since then only
-  download tests and download equivalences were added.
-- `manager_mlx_download.lua`: 99.98 % on a `--file` run at `ac71a3b7f`, one
-  mutant reported alive. It is not a gap in the tests (see Traps).
-- No file was left unmeasured. Stale equivalences were last checked by a full
-  run at `e167276ae`; run the whole lot once to check the entries added after it.
-- `dev` was last merged at `94b0bf23e`.
+- No list holds a broad entry: `node tools/mutation/broad-equivalents.cjs
+--entries` prints nothing for the three. Every split or new entry was read by
+  two readers.
+- Full runs with `--check-equivalents` on 2026-12-29, no survivor and no stale
+  entry:
 
-## Scores
+| Configuration       | Mutants | Killed | Timeout | Equivalent | Score |
+| ------------------- | ------- | ------ | ------- | ---------- | ----- |
+| `ai-macos-models`   | 18,230  | 17,018 | 6       | 1,206      | 100 % |
+| `ai-common-policy`  | 5,970   | 5,860  | 9       | 101        | 100 % |
+| `ai-common-servers` | 9,424   | 9,110  | 69      | 244        | 100 % |
 
-| File                       | Mutants | Killed | Timeout | Equivalent | Survivors | Measured at         |
-| -------------------------- | ------- | ------ | ------- | ---------- | --------- | ------------------- |
-| `custom_models.lua`        | 180     | 174    | 0       | 6          | 0         | e167276ae           |
-| `manager.lua`              | 1324    | 1257   | 0       | 67         | 0         | e167276ae           |
-| `manager_mlx.lua`          | 818     | 759    | 0       | 59         | 0         | e167276ae           |
-| `manager_mlx_download.lua` | 4512    | 4065   | 0       | 446        | 1         | ac71a3b7f, `--file` |
-| `manager_mlx_hf.lua`       | 1685    | 1461   | 4       | 220        | 0         | e167276ae           |
-| `manager_mlx_repo.lua`     | 43      | 38     | 0       | 5          | 0         | e167276ae           |
-| `manager_mlx_server.lua`   | 1945    | 1842   | 2       | 101        | 0         | e167276ae           |
-| `manager_ollama.lua`       | 3919    | 3543   | 0       | 376        | 0         | e167276ae           |
-| `mlx_repair_offer.lua`     | 551     | 536    | 0       | 15         | 0         | e167276ae           |
-| `ollama_enable_probe.lua`  | 95      | 87     | 0       | 8          | 0         | e167276ae           |
-| `selector_page.lua`        | 1298    | 1291   | 0       | 7          | 0         | e167276ae           |
-| `switcher.lua`             | 1846    | 1703   | 0       | 143        | 0         | e167276ae           |
+- The runs read copies of the three lists kept outside the checkout, identical
+  to the committed ones, in a tree with the same sources and the same Lua tests:
+  a change to any JSON, TOML or TSV file of the tree throws its verdicts away.
 
-## The one survivor
+## Scores of the models
 
-`manager_mlx_download.lua` line 2337, the `or` of the two-line condition in
-`owner.on_release` (`or` to `and`). Applied by hand, the download tests fail (31
-cases). The tool only runs the tests whose coverage executed the mutated line,
-and the second operand is evaluated only when the first is false, where the two
-forms agree. `test_releases_reattached.lua` has a case that reaches the second
-operand, and the tool still reports the mutant. To settle it: join the condition
-on one line in a `refactor` commit, then measure again.
+| File                       | Killed | Timeout | Equivalent |
+| -------------------------- | ------ | ------- | ---------- |
+| `custom_models.lua`        | 174    | 0       | 6          |
+| `manager.lua`              | 1,270  | 0       | 54         |
+| `manager_mlx.lua`          | 760    | 0       | 58         |
+| `manager_mlx_download.lua` | 4,185  | 0       | 331        |
+| `manager_mlx_hf.lua`       | 1,503  | 4       | 178        |
+| `manager_mlx_repo.lua`     | 38     | 0       | 5          |
+| `manager_mlx_server.lua`   | 1,854  | 2       | 89         |
+| `manager_ollama.lua`       | 3,592  | 0       | 327        |
+| `mlx_repair_offer.lua`     | 536    | 0       | 15         |
+| `ollama_enable_probe.lua`  | 88     | 0       | 7          |
+| `selector_page.lua`        | 1,291  | 0       | 7          |
+| `switcher.lua`             | 1,727  | 0       | 129        |
+
+## What the broad entries hid
+
+| Configuration       | Broad entries | Mutants they excused | Killed by existing tests | Equivalent in the end |
+| ------------------- | ------------- | -------------------- | ------------------------ | --------------------- |
+| `ai-macos-models`   | 383           | 1,838                | 1,008                    | about 590             |
+| `ai-common-servers` | 46            | 118                  | 55                       | 51                    |
+| `ai-common-policy`  | 12            | 26                   | 11                       | 12                    |
+
+The rest is killed by new tests.
+
+`ai-common-servers` had measured nothing of the package tests since they moved
+into `packages/services/ai/tests` (`81fe9e72e9`): its `tests` patterns still named
+the driver trees. They now name the package, and the 51 further survivors this
+showed are settled (44 killed, 7 equivalent).
+
+## Bugs fixed
+
+All are macOS only: MLX has no other driver.
+
+- `8cb00d4cb1`: a restart of the local server started while an older one was
+  canceled was overwritten by it.
+- `96fde5fa1c`: a download whose end could not be read was announced as canceled
+  by the user.
+- `06dbcd4bf5`: « Retry » pressed before the process was known was lost.
+- `cf80630fe4`: a download canceled before its process was known went on out of
+  reach when the launcher named that process in its last output only.
+
+## Bugs seen, not fixed
+
+- `manager_mlx.lua`: a deletion that fails is announced under the title
+  `mlx.model_deleted` (« Deleted »). It needs a title of its own in 21 locales.
+- `reattach_download` parked before its poll is armed: a later resume answers
+  true with no timer and no tail, and the download slot stays busy (rare).
+- `manager_mlx_server.lua`: a server that ends inside the cancellation of the
+  previous stop has its next stop answered `cleanup_refused`
+  (`test_stop_reentrancy.lua`).
+- Only when a port calls back synchronously: `handle_download_done` revokes the
+  shared owner when a retry replaces the attempt during the exit file read,
+  `start_tail_monitor` can drop a buffered completion, `schedule_owner_timer`
+  cancels whatever holds the slot after it refused a dead timer, and
+  `server_lifecycle.lua` leaves its grace timer armed, loses the cancellation of
+  its ready timer or indexes a missing handle.
+- `open_hf_prompt`: `tostring(error)` escapes when the `__tostring` of the error
+  raises; `ErrorDescription.describe` does not.
+- `app_identity.lua`: `exclusion_contains` takes `tool.exe.exe` and `tool` for
+  the same application, `matches` does not.
+
+## To try on a real machine
+
+Never tried: this host has no Mac.
+
+- [ ] macOS, MLX: press « Retry » in the progress window as soon as it opens. The
+      download starts again and one download process is left.
+- [ ] macOS, MLX: press « Cancel » as soon as the window opens. After a few
+      seconds no `hs_mlx_dl_*.py` process is left.
+- [ ] macOS, MLX: reload during a download whose `.exit` file cannot be read. The
+      notice says the download failed, not that it was canceled.
+- [ ] macOS, MLX: change the server port several times in a row. The last port
+      wins and the menu does not stay on « restarting ».
 
 ## Decisions taken
 
 - No download, checksum or cancellation guard is removed because no test reaches
   it. A guard may leave only when an invariant inside the same function makes its
-  state impossible (parent's rule). Guards removed against that rule were
-  restored in `bfc54fe89`.
-- What did leave: the unused return value of `cancel_owner_timers`, and two
-  unused selector-page locals (`ui_sizes`, `m_table`).
-- Shipped fix found outside the scope, on the parent's request: `c20fa71da`, the
-  AI switch ran the disarming function when the arming one was missing
-  (`ai/ui/menu/init.lua`), and the reverse.
+  state impossible.
+- An entry whose mutant dies in a test is removed, even when only a synchronous
+  port can tell the two apart.
 
 ## Traps
 
-- Coverage selects the tests: a mutant that only differs where the line is not
-  executed is reported alive although tests kill it.
+- The tool runs the test files whose coverage holds the mutated line. The `or` of
+  a condition on two lines is only reached when the first operand is false: one
+  test file must hold both sides (`reattached/test_edges.lua`, the shared slot).
+- A `tests` pattern that matches nothing is silent: check it after a move.
 - Timers are settled and armed in `pairs` order in places, which changes between
   processes. The sequence runner sorts timer cancel and observe lines only; run a
   new story many times before committing it.
 - The download stories are data: operations, then a fault at a named effect
-  (`tests/support/ai/models_mutation/downloads/mlx_download_sequences.lua`). Most late
-  kills came from this, with faults found by a random search kept outside the
-  repository.
-- A fault at an effect that happens twice needs its occurrence number.
-- A throwaway test file left in the tree fails the header lint at commit and
-  changes the generated test counts.
+  (`tests/support/ai/models_mutation/downloads/mlx_download_sequences.lua`). A
+  fault at an effect that happens twice needs its occurrence number.
+- A `describe` over 80 lines or a test file over 500 lines fails the quality
+  ratchet, and so does a line added to one of two mirrored tests only.
 - After adding tests, run `npm run gen` and `npm run record:check-scans` and
   commit what changes, or the push is refused.
-- A push runs about 45 minutes of gates on this host; native macOS checks stay
-  deferred.
 
-## Product work left
+## What is left
 
-None proven. No bug is open from this lot.
+Nothing in this lot.

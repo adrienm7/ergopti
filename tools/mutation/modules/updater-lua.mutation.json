@@ -585,8 +585,8 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "if terminal or cancel\u006ced or _release_fetch_cancel ~= cancel then return false end",
-			"original": "terminal or cancel\u006ced or _release_fetch_cancel ~= cancel",
+			"source": "if terminal or cancelled or _release_fetch_cancel ~= cancel then return false end",
+			"original": "terminal or cancelled or _release_fetch_cancel ~= cancel",
 			"replacement": "false",
 			"reason": "The first call runs before anything can cancel, and accept_page has just tested cancellation and currency with nothing in between; its caller there ignores the result."
 		},
@@ -719,20 +719,6 @@
 			"replacement": "and",
 			"occurrence": 3,
 			"reason": "record.done is only set together with native_transfer = nil, so the first term already refuses whenever done is true."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "elseif type(record.pause) == \"function\" then",
-			"original": "type(record.pause) == \"function\"",
-			"replacement": "true",
-			"reason": "With pause nil, pcall(nil) fails and inspected is false: the same refusal as the else branch."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "and _channel == record.channel and (record.execution ~= nil or _is_paused == record.pause)",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "_is_paused only changes in init, which refuses while a transfer is held, and a finished record fails native_transfer == record first: the last operand is always true."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
@@ -1539,13 +1525,6 @@
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "The function's preceding command already leaves status 0 on this path (an if whose condition was false)."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/release_installer.lua",
-			"source": "'# Occupied destination admission ends',",
-			"original": "'# Occupied destination admission ends'",
-			"replacement": "\"\"",
-			"reason": "The emptied table element is a shell comment line of SWAP_SCRIPT: the shell runs the same commands with a blank line in its place."
 		},
 		{
 			"file": "{updater.package}/src/macos/engine/release_installer.lua",
@@ -5177,6 +5156,1511 @@
 			"original": "page_epoch ~= nil",
 			"replacement": "true",
 			"reason": "page_epoch is non-nil here: a nil one returned on the line above."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "if active ~= run then return end",
+			"original": "active ~= run",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "finish, the only thing fail does, begins with the same test."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/appimage_update.lua",
+			"source": "if not alive() then return end",
+			"original": "not alive()",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "download, which both branches call, begins with the same test."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/archive_output.lua",
+			"source": "if not delay then return false end",
+			"original": "not delay",
+			"replacement": "false",
+			"reason": "Without a delay the addition inside the guarded call below raises, so the function answers false all the same."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
+			"source": "fail(failure(\"file_read\"))",
+			"original": "\"file_read\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "drain_unknown, set on the line above, stops every later delivery, so no caller ever receives this receipt."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
+			"source": "fail(failure(\"file_read\"))",
+			"original": "\"file_read\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The descriptor stays uncertain-close, so the reader never counts as settled and this receipt is never delivered."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/channels.lua",
+			"source": "and not value:find(\"..\", 1, true) and value:sub(-1) ~= \".\"",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The match above requires a letter first, so two dots never start at the first character."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Only equality is read: a step of two still gives each check a new number."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Only equality is read and the counter still only grows, so after a retirement it differs from the number of every check already started, a start still running included."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_parser.lua",
+			"source": "if depth == 0 and start > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The scan starts at the second character, so an object never starts before it: start is 0 or at least 2."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_sources.lua",
+			"source": "status = tonumber(status) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number is only compared with 403 and 429."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The suffix starts with a dash, tested just above, so the separator can only be found later."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The three bytes searched hold no character that a Lua pattern treats specially."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The suffix starts with a dash, tested just above, so the separator can only be found later."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "or suffix:find(\"\\226\\128\\168\", 1, true) or suffix:find(\"\\226\\128\\169\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The three bytes searched hold no character that a Lua pattern treats specially."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/version_core.lua",
+			"source": "if pre:sub(1, 1) == \".\" or pre:sub(-1) == \".\" or pre:find(\"..\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "Two dots at the very start are already refused by the test of the first character."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "local _wv_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "open() reads it only with a live view, and building one sets it to false first (on_webview_created)."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "local _ready    = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "build_window sets it to false before a view exists, and eval returns without a current session until then."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "M._deps = nil",
+			"original": "M._deps = nil",
+			"replacement": "do end",
+			"reason": "The module table is new, so the field is nil without the assignment."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller uses the answer: flush_queue ignores it, and what eval passes on reaches only the install session's report port, whose result is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "local admitted, settled, failed, early_completion = false, false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "failed is only read by the last return of submit_publication, whose answer no caller uses."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if WebviewResult.is_error(script_error) then failed = true; report(\"execution failed\"); return end",
+			"original": "failed = true",
+			"replacement": "do end",
+			"reason": "failed is only read by the last return of submit_publication, whose answer no caller uses; the report itself stays."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if WebviewResult.is_error(script_error) then failed = true; report(\"execution failed\"); return end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "failed is only read by the last return of submit_publication, whose answer no caller uses; the report itself stays."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "admitted is still false on this path and never becomes true, so a late completion stops at the admitted test."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "admitted is still false on this path and never becomes true, so a late completion stops at the admitted test."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "No caller uses the answer of submit_publication: flush_queue ignores it and the report port's result is dropped."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return not failed and current()",
+			"original": "not failed and current()",
+			"replacement": "nil",
+			"reason": "No caller uses the answer of submit_publication, and current() has no effect of its own."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return not failed and current()",
+			"original": "not",
+			"replacement": "",
+			"reason": "No caller uses the answer of submit_publication, and current() has no effect of its own."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return not failed and current()",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No caller uses the answer of submit_publication, and current() has no effect of its own."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if private_owner ~= nil and not install_owner_retained(private_owner) then return false end",
+			"original": "private_owner ~= nil and not install_owner_retained(private_owner)",
+			"replacement": "false",
+			"reason": "Every caller that passes an owner has tested install_owner_retained, with only pure string work (string.format or the JSON encoding of the answer) in between, so the condition is already false."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if private_owner ~= nil and not install_owner_retained(private_owner) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller that passes an owner has tested install_owner_retained, with only pure string work in between, so this return is never taken, and no caller uses its value."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if private_owner ~= nil then owner, view, controller = private_owner.owner, private_owner.view, private_owner.controller end",
+			"original": "private_owner ~= nil",
+			"replacement": "false",
+			"reason": "A retained owner holds exactly the current owner, view and controller (session_is_current), the values the locals already have."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if private_owner ~= nil then owner, view, controller = private_owner.owner, private_owner.view, private_owner.controller end",
+			"original": "owner, view, controller = private_owner.owner, private_owner.view, private_owner.controller",
+			"replacement": "do end",
+			"reason": "A retained owner holds exactly the current owner, view and controller (session_is_current), the values the locals already have."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if type(data) ~= \"table\" then return false end",
+			"original": "type(data) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The only caller has already refused an answer that did not decode to a table."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if type(data) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller has already refused an answer that did not decode to a table, so this return is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "local source = body:gsub(\"^\\239\\187\\191\", \"\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern is anchored to the start of the text, so it can match only once."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or type(release) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A number below 1 or with a fraction is an index outside 1..count, so one of 1..count is missing and the last loop refuses the list all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not _last_list then return nil, ReleaseInstall.REASON.unknown_release end",
+			"original": "not _last_list",
+			"replacement": "false",
+			"reason": "The session refuses an owner without a list (install_owner_current) right before it calls find_release, so there is always one here."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not _last_list then return nil, ReleaseInstall.REASON.unknown_release end",
+			"original": "nil, ReleaseInstall.REASON.unknown_release",
+			"replacement": "nil",
+			"reason": "The session reports unknown_release when no reason comes with a missing release, and logs the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not registry or not registry.channel_for_tag(tag) then return nil, ReleaseInstall.REASON.unknown_release end",
+			"original": "nil, ReleaseInstall.REASON.unknown_release",
+			"replacement": "nil",
+			"reason": "The session reports unknown_release when no reason comes with a missing release, and logs the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return nil, ReleaseInstall.REASON.unknown_release",
+			"original": "nil, ReleaseInstall.REASON.unknown_release",
+			"replacement": "nil",
+			"reason": "The session reports unknown_release when no reason comes with a missing release, and logs the same line."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not install_owner_retained(recipient) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The install session calls its report port through pcall and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not encoded or not install_owner_retained(recipient) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The install session calls its report port through pcall and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not session_is_current(owner, view, controller) then return end",
+			"original": "not session_is_current(owner, view, controller)",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The three callers have just established the current session: the bridge callback, the navigation flush and the page question (waiting)."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "return committed",
+			"original": "committed",
+			"replacement": "nil",
+			"reason": "The bridge callback, its only caller, ignores the answer; the page was told by the call above."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _focus_owner ~= focus_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "open() makes the same comparison after build_window and cleans up all the same; a replaced owner never comes back."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready  = false",
+			"original": "_ready  = false",
+			"replacement": "do end",
+			"reason": "Every way a window ends sets it back to false, and only a current session can set it to true."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_queued = {}",
+			"original": "_queued = {}",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every way a window ends empties the queue, and eval adds to it only for a current session."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _focus_owner ~= focus_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "open() makes the same comparison after build_window and cleans up all the same; a replaced owner never comes back."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if not _ready then flush_queue() end",
+			"original": "not _ready",
+			"replacement": "true",
+			"reason": "A page already ready has an empty queue: eval sends directly then, so a second flush sends nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "closed = true",
+			"original": "closed = true",
+			"replacement": "do end",
+			"reason": "candidate_is_owned is false without this flag: either the lines below clear this window's view and owner, or the next line returns because the view is no longer the candidate, whose owner was then already cleared for good."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "candidate_is_owned is false without this flag: either the lines below clear this window's view and owner, or the next line returns because the view is no longer the candidate, whose owner was then already cleared for good."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "next_fetch_generation()",
+			"original": "next_fetch_generation()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every answer of this window also needs its owner, cleared below, and the next opening takes a new generation; the number in a log line only orders requests."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "_wv_committed = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The owner is cleared just above: open() closes a view kept without an owner whatever this says, every other reader also needs this window's owner, and the next window sets it to false first."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The owner is cleared just above: open() closes a view kept without an owner whatever this says, every other reader also needs this window's owner, and the next window sets it to false first."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "_ready = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Its readers (eval, the navigation flush and the page question) all test the current window first, and build_window sets it to false for the next one."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Its readers (eval, the navigation flush and the page question) all test the current window first, and build_window sets it to false for the next one."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_queued = {}",
+			"original": "_queued = {}",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Without a current session nothing reads the queue, and build_window empties it for the next window."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "_wv_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "It is already false: the previous window's end set it back, and only a completed construction sets it to true."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "During the construction open() refuses to run again, and a construction that fails goes through close(), which sets it to false; one that succeeds sets it to true."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _wv then",
+			"original": "_wv",
+			"replacement": "true",
+			"reason": "Without a view the line above has left no bridge either, so close() only retires the install session again, as the end of the previous window did, and returns true, and the opening goes on."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _wv_committed ~= true or _focus_owner == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Outside a construction both hold together: a window that is not committed has lost its owner, and the reverse."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "and _wv == view and _ucc == controller and _wv_committed == true",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The owner test before it and the three terms after it are true together: the owner is current exactly while this committed window is open with its view and bridge."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "and _wv == view and _ucc == controller and _wv_committed == true",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The terms before it (owner, view) and after it (controller, committed) are true exactly while this very window is open, and false once it ends."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_focus_owner = nil",
+			"original": "_focus_owner = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "close() on the next line clears it when a view or a bridge is left; without a view no session is current, whoever the owner is."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "next_fetch_generation()",
+			"original": "next_fetch_generation()",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The owner is cleared two lines above and every answer needs it; the next opening takes a new generation, and the number in a log line only orders requests."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "_ready = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The owner is already nil, so nothing reads it before build_window sets it to false for the next window."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The owner is already nil, so nothing reads it before build_window sets it to false for the next window."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_queued = {}",
+			"original": "_queued = {}",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The owner is already nil, so nothing reads the queue before build_window empties it for the next window."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "_wv_committed = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The owner is already nil: open() closes a view without an owner whatever this says, and a new window sets it to false."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The owner is already nil: open() closes a view without an owner whatever this says, and a new window sets it to false."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _wv == owned then",
+			"original": "_wv == owned",
+			"replacement": "true",
+			"reason": "open() refuses while closing, so the only other value is nil, left by on_close, which has made the same assignments."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "next_fetch_generation()",
+			"original": "next_fetch_generation()",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The generation already moved above and no owner is left; the next opening moves it again, and the number in a log line only orders requests."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "_wv_committed = false",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Set to false a few lines above; only a construction, refused while closing, sets it to true."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_wv_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "No view is left, so open() does not read it, and the next construction sets it to false."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "_ready = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Set to false a few lines above; only flush_queue sets it to true, and it needs a current session."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_ready = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "No session is current, and build_window sets it to false for the next window."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "_queued = {}",
+			"original": "_queued = {}",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "Emptied a few lines above; eval adds to the queue only for a current session."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if controller then",
+			"original": "controller",
+			"replacement": "true",
+			"reason": "A window always has its bridge: ensure_ucc precedes the view, and close(), refused while it already runs, is the only place that clears it, after the view."
+		},
+		{
+			"file": "{ergoptia.macos}/updater/ui/changelog/init.lua",
+			"source": "if _ucc == controller then _ucc = nil end",
+			"original": "_ucc == controller",
+			"replacement": "true",
+			"reason": "open() and close() refuse while closing, so nothing replaces the bridge while its handler is released."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "'# Successor boot-ready receiving ends',",
+			"original": "'# Successor boot-ready receiving ends'",
+			"replacement": "\"\"",
+			"reason": "The emptied table element is a shell comment line of SWAP_SCRIPT: the shell runs the same commands with a blank line in its place."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "'\t# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the',",
+			"original": "'\t# A build carrying its boot reporter is checked; an older one is only opened. Every build keeps it at the'",
+			"replacement": "\"\"",
+			"reason": "The emptied table element is a shell comment line of SWAP_SCRIPT: the shell runs the same commands with a blank line in its place."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "'\t# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one',",
+			"original": "'\t# first path (add-macos-published-update-probes.sh); v1.0.10 to v1.1.5 had the second one'",
+			"replacement": "\"\"",
+			"reason": "The emptied table element is a shell comment line of SWAP_SCRIPT: the shell runs the same commands with a blank line in its place."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "'\t# Only the latest build that did not start is kept for diagnosis; earlier ones are superseded downloads.',",
+			"original": "'\t# Only the latest build that did not start is kept for diagnosis; earlier ones are superseded downloads.'",
+			"replacement": "\"\"",
+			"reason": "The emptied table element is a shell comment line of SWAP_SCRIPT: the shell runs the same commands with a blank line in its place."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "'\t\t[ -n \"$kept\" ] && return 1',",
+			"original": "'\t\t[ -n \"$kept\" ] && return 1'",
+			"replacement": "\"\"",
+			"reason": "The next line returns 1 as well, and the caller tests kept before it reads the failure text that line sets."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "\"\\textra=\",",
+			"original": "\"\\textra=\"",
+			"replacement": "\"\"",
+			"reason": "read empties extra itself when it meets the end of the input, so the test below reads the same empty text."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "assert(M.SWAP_WAIT_TICKS, \"The release swap script names no launcher wait\")",
+			"original": "assert(M.SWAP_WAIT_TICKS, \"The release swap script names no launcher wait\")",
+			"replacement": "do end",
+			"reason": "M.SWAP_WAIT_TICKS is read from the SWAP_SCRIPT literal of the same file, so the assert cannot fail; no test can replace that literal."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "assert(M.SWAP_WAIT_TICKS, \"The release swap script names no launcher wait\")",
+			"original": "\"The release swap script names no launcher wait\"",
+			"replacement": "\"\"",
+			"reason": "M.SWAP_WAIT_TICKS is read from the SWAP_SCRIPT literal of the same file, so this message is never raised."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "assert(published and reporter, \"The release swap script names no boot-ready capability\")",
+			"original": "assert(published and reporter, \"The release swap script names no boot-ready capability\")",
+			"replacement": "do end",
+			"reason": "Both texts are read from the SWAP_SCRIPT literal of the same file, so the assert cannot fail; no test can replace that literal."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "assert(published and reporter, \"The release swap script names no boot-ready capability\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Both texts are read from the SWAP_SCRIPT literal of the same file and are always there, so either operator is true."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "assert(published and reporter, \"The release swap script names no boot-ready capability\")",
+			"original": "\"The release swap script names no boot-ready capability\"",
+			"replacement": "\"\"",
+			"reason": "Both texts are read from the SWAP_SCRIPT literal of the same file, so this message is never raised."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "if not app or type(parent) ~= \"string\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An app path starts with a slash, so its parent is always a text, and without an app there is no parent: both terms are always equal."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "local constructing, admitted, settled, early = true, false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "admitted is given its value before constructing is lowered, and completed() reads it only afterwards."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "if not admitted then return end",
+			"original": "not admitted",
+			"replacement": "false",
+			"reason": "A refused request raises settled below, which already stops every later completion, and an earlier one is only kept aside."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "if type(FileSystem.classify_no_follow) == \"function\" then",
+			"original": "type(FileSystem.classify_no_follow) == \"function\"",
+			"replacement": "true",
+			"reason": "Without the function the guarded call below fails, checked is false, and the same general refusal is told."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "admitted stays false after a refused request, which stops every later completion on its own."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/release_installer.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "admitted stays false after a refused request, which stops every later completion on its own."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{owner}/{repo}\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A template that starts with \"{owner}/{repo}\" is refused by the address test on the next line; at any later place both starts find it."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{owner}/{repo}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text holds no character that a Lua pattern treats specially, so the plain and the pattern search find the same place."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "local _schedule_generation = 0    -- logical publication owner; independent of timer cleanup",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with values read from it, never shown."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "local native_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with values read from it, never shown."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if raw == nil then return nil, nil end",
+			"original": "raw == nil",
+			"replacement": "false",
+			"reason": "CHANNELS.resolve(nil) answers nil, so the last line returns the same two nils and marks nothing."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if content == nil then return nil end",
+			"original": "content == nil",
+			"replacement": "false",
+			"reason": "TomlCodec.decode(nil) answers a table without the section, so the channel is nil all the same and nothing is logged."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if content == nil then return DEFAULT_INTERVAL_SEC end",
+			"original": "content == nil",
+			"replacement": "false",
+			"reason": "Without a text the decoder gives no section, and every line below then returns the same default interval."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if _storage_set(CHECK_STATE_KEY, state) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what _save_check_state answers."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "No caller reads what _save_check_state answers."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "parts[#parts + 1] = key .. \"\\0\" .. entry.validator .. \"\\0\" .. entry.effective_url",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Only the copies under request keys change in memory, and those read <channel id>-page-<number>-size-<page size>, with no dash in a channel id: none is the beginning of another, so no key followed by its validator can read as another pair."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if copy then entries[key] = copy end",
+			"original": "copy",
+			"replacement": "true",
+			"reason": "Assigning nil to a field that is absent leaves the table as it is."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not count or count < 1 or count % RELEASE_PAGE_SIZE ~= 0 then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A count of 1 is refused by the last test as well: 1 is no multiple of the page size."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not count or count < 1 or count % RELEASE_PAGE_SIZE ~= 0 then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A count of 1 is refused by the last test as well: 1 is no multiple of the page size."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The next lines release this read's cancel, and every test of terminal also asks whether that cancel is still the current one."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or _release_fetch_cancel ~= cancel then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "This function is only reached through _release_fetch_cancel, which finish() clears: both terms are false whenever it runs."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) or work.delivered then work.publishing = false; return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "publishing is held during the probe, so delivered cannot turn true; a page that is no longer current is then marked uncertain, which nothing reads any more, or handed to finish or accept_page, which both refuse it."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) or work.delivered then work.publishing = false; return end",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"reason": "A page that is no longer current never becomes current again, and publish_page stops at that test before reading the flag."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) or work.delivered then work.publishing = false; return end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A page that is no longer current never becomes current again, and publish_page stops at that test before reading the flag."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.uncertain = true; work.publishing = false; return",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "uncertain, set just before and never cleared, already stops every later publication of this page."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.uncertain = true; work.publishing = false; return",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "uncertain, set just before and never cleared, already stops every later publication of this page."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.delivered = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "publishing is held until the read has ended, moved to its next page or been replaced (and stays held if the reading raises); in the first three cases this page is no longer current, so every later test stops before delivered matters."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.publishing = false",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The page has been delivered: publish_page stops at the current-page or delivered test whatever this flag says."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.publishing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The page has been delivered: publish_page stops at the current-page or delivered test whatever this flag says."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or cancelled or _release_fetch_cancel ~= cancel then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "fetch_page is called right after the read is installed, or right after accept_page tested the same facts: all three terms are false."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or cancelled or _release_fetch_cancel ~= cancel then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "fetch_page is called right after the read is installed, or right after accept_page tested the same facts: all three terms are false."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or cancelled or _release_fetch_cancel ~= cancel then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "fetch_page is called right after the read is installed, or right after accept_page tested the same facts, so this return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) then work.constructing = false; return false end",
+			"original": "work.constructing = false",
+			"replacement": "do end",
+			"reason": "The flag is only read for the current page, which this one is no more."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) then work.constructing = false; return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The flag is only read for the current page, which this one is no more."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.constructing = false",
+			"original": "work.constructing = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "finish on the next line ends the read, so this page is no longer current and its flag is not read again."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.constructing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "finish on the next line ends the read, so this page is no longer current and its flag is not read again."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "work.uncertain = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Without its methods work.methods stays nil, which stops publish_page by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Without its methods work.methods stays nil, which stops publish_page by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "work.uncertain = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Without an operation work.methods stays nil, which stops publish_page by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Without an operation work.methods stays nil, which stops publish_page by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) then return sent == true end",
+			"original": "not page_current(work)",
+			"replacement": "false",
+			"reason": "The signal and the publication below test the current page themselves, and the last line then answers sent == true as well."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not page_current(work) then return end",
+			"original": "not page_current(work)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "publish_page, the only caller, has just tested the current page and nothing runs in between."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "finish only runs from publish, after delivered was set, and with the cancel released: every later test stops on one of those two."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or work.delivered or not called or settled ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "publishing is held during the probe, so neither terminal nor delivered can be true here."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or work.delivered then work.publishing = false; return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "publishing is held during the probe, so neither terminal nor delivered can be true here."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or work.delivered then work.publishing = false; return end",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"reason": "publishing is held during the probe, so neither term can be true and this branch is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or work.delivered then work.publishing = false; return end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "publishing is held during the probe, so neither term can be true and this branch is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.uncertain = true; work.publishing = false; return",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "uncertain, set just before and never cleared, already stops every later publication of this feed."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.uncertain = true; work.publishing = false; return",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "uncertain, set just before and never cleared, already stops every later publication of this feed."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.publishing = false",
+			"original": "work.publishing = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "delivered, set above and never cleared, already stops every later publication of this feed."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "work.publishing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "delivered, set above and never cleared, already stops every later publication of this feed."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal or _release_fetch_cancel ~= cancel then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "This function is only reached through _release_fetch_cancel, which finish() clears: both terms are false whenever it runs."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "work.uncertain = true",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Without its methods work.methods stays nil, which stops publish by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Without its methods work.methods stays nil, which stops publish by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "work.uncertain = true",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Without an operation work.methods stays nil, which stops publish by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "else work.uncertain = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Without an operation work.methods stays nil, which stops publish by itself."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal then return sent == true end",
+			"original": "sent == true",
+			"replacement": "nil",
+			"reason": "Nothing is published while the request is being built, so terminal is still false here and this return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal then return sent == true end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Nothing is published while the request is being built, so terminal is still false here and this return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if terminal then return sent == true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing is published while the request is being built, so terminal is still false here and this return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if type(text) ~= \"string\" then return nil, \"bad_policy\" end",
+			"original": "nil, \"bad_policy\"",
+			"replacement": "nil",
+			"reason": "The gate gives the reason bad_policy itself when none comes with a missing policy."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not decoded_ok or type(decoded) ~= \"table\" then return nil, \"bad_policy\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Malformed JSON makes the decoder answer nil without raising, which the gate itself reports as bad_policy, and any other value that is no table, the message of a raised error included, is refused by the verifier with the same reason."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if not decoded_ok or type(decoded) ~= \"table\" then return nil, \"bad_policy\" end",
+			"original": "nil, \"bad_policy\"",
+			"replacement": "nil",
+			"reason": "The gate gives the reason bad_policy itself when none comes with a missing policy."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "_schedule_generation = _schedule_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only compared for equality with values read from it, and it still changes at every stop."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "_schedule_generation = _schedule_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality with values read from it, and it still changes at every stop."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/manager.lua",
+			"source": "if Version.normalize_tag(release.tag) == Version.normalize_tag(state.last_notified_tag or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The two texts only stand for « no release notified yet »: a release is offered only with a version number as its tag, equal to neither."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "['last_notified_tag', 'tag']",
+			"original": "'tag'",
+			"replacement": "''",
+			"reason": "The word only names the fallback kind: any spelling but time, count and seed takes the same last branch of sanitizeState."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "if (span <= 0) return 0;",
+			"original": "span <= 0",
+			"replacement": "false",
+			"reason": "A span of 0 gives the remainder by 1, which is 0 as well, and the span is never negative: validateTiming refuses negative jitter settings and nextDue, the only caller, passes a positive interval."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "if (span <= 0) return 0;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A span of 0 gives the remainder by 1, which is 0 as well."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "else if (now >= lastSuccessAt)",
+			"original": "now >= lastSuccessAt",
+			"replacement": "true",
+			"reason": "With a last success in the future the difference is negative, below the stale period plus the interval: the first is positive (validateTiming) and an interval is never negative."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "else if (now >= lastSuccessAt)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "With both times equal the difference is 0, below the stale period (positive by validateTiming) plus the interval, which is never negative."
+		},
+		{
+			"file": "{updater.package}/src/common/data/version.js",
+			"source": "return left.length > right.length ? 1 : -1;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both lengths differ here, so the two comparisons agree."
+		},
+		{
+			"file": "{updater.package}/src/common/data/version.js",
+			"source": "return left > right ? 1 : -1;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Equal texts returned on the line above, so the two comparisons agree."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
+			"source": "or path:sub(1, 1) == \"/\" or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "Two slashes at the very start are already refused by the test of the first character, so the search may start one later."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not operation or running ~= operation or last_operation ~= operation then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every caller passes its own operation, and only its own path ends a running one: none of the three terms is ever true."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not operation or running ~= operation or last_operation ~= operation then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every caller passes its own operation, and only its own path ends a running one: none of the three terms is ever true."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not publication_current() then return end",
+			"original": "not publication_current()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "report refuses a retired or replaced operation itself, and the only thing that sets running again without replacing the operation is complete_restart, for a held install, which never failed."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running == current then running = nil end",
+			"original": "running == current",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running == current then running = nil end",
+			"original": "running == current",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running == current then running = nil end",
+			"original": "running == current",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running == current then running = nil end",
+			"original": "running == current",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not retired and last_operation == current and running == nil then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "report refuses a retired or replaced operation itself, so sending it this message anyway tells the page nothing."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not retired and last_operation == current and running == nil then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "report refuses a retired or replaced operation itself, so sending it this message anyway tells the page nothing."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running ~= current or last_operation ~= current or retired then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. Only the retirement can hold, which this change still tests."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. This return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. This return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. This return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. This return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here. This return is never taken."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if settled or not execution_current() then return end",
+			"original": "settled or not execution_current()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "done passes one answer at most, before anything else can settle the download, and the operation is still the current one."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if settled or not execution_current() then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "done passes one answer at most, before anything else can settle the download, and the operation is still the current one: both terms are false."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "A running operation refuses every other install, and only its own path ends it, so it is still the current one here."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local constructing, admitted, seen, early = true, false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "admitted is given its value before constructing is lowered, and completed reads it only afterwards."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local constructing, admitted, seen, early = true, false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "admitted is given its value before constructing is lowered, and done reads it only afterwards."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The refused request leaves admitted false, which stops a late answer, and fail on the next line ends the operation, which stops the progress."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The refused request leaves admitted false, which stops a late answer, and fail on the next line ends the operation, which stops the progress."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/restarter.lua",
+			"source": "local flatpak_attempts = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the marker names of two dispatches differ; nothing parses it or compares its value, and every start keeps them distinct."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/restarter.lua",
+			"source": "flatpak_attempts = flatpak_attempts + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number only makes the marker names of two dispatches differ; counting down gives each dispatch its own quoted name just as well."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/restarter.lua",
+			"source": "flatpak_attempts = flatpak_attempts + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only makes the marker names of two dispatches differ; a step of two gives each dispatch its own name just as well."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/restarter.lua",
+			"source": "local abandoned = ShellRunner.quote(cancel_path .. \".\" .. flatpak_attempts)",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "cancel_path ends with a boot identifier of fixed length, so the path followed by the number still differs from the plain marker and from the one of every other dispatch."
 		}
 	]
 }

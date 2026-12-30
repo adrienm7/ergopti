@@ -338,7 +338,8 @@ _HomeRowArmTimers() {
 	if State["timer"]
 		TimerCancel(State["timer"])
 	State["timer"] := Due == "" ? 0 : TimerAfter(Max(1, Due - _HomeRowTickNow.Call()) / 1000, _HomeRowOnTimer.Bind("timer", "tick"))
-	Holding := Machine != "" && Machine.Holds.Length > 0
+	; A key let go at a lock is still followed: its release may never come.
+	Holding := Machine != "" && (Machine.Holds.Length > 0 || Machine.Role.Count > 0)
 	if (Holding && !State["watch"])
 		State["watch"] := TimerAfter(TimingsGetSec("tap_hold", "home_row_watch_ms"), _HomeRowOnTimer.Bind("watch", "watch"))
 }
@@ -367,6 +368,16 @@ HomeRowReleaseAll() {
 	Fresh := HomeRowMachine(Machine.Set, HomeRowHost)
 	Fresh.Down := Machine.Down, Fresh.Role := Machine.Role
 	State["machine"] := Fresh
+}
+
+; A lock or a sleep (SessionEnd_Watch): the modifiers held go up, or they would act
+; on what is typed next, the password first. The lock screen keeps the releases to
+; itself, so the watch then ends the keys the ledger no longer holds.
+HomeRowOnSessionEnd() {
+	if (_HomeRowState()["machine"] == "" || A_IsSuspended)
+		return
+	HomeRowReleaseAll()
+	_HomeRowPost("watch")
 }
 
 

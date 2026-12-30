@@ -148,6 +148,7 @@ helpers.describe("daemon lifecycle publication (engine-daemon-lifecycle)", funct
 		helpers.assert_eq(f.handle.onSettled("no"), false)
 		helpers.assert_eq(f.handle.onSettled(function() settled = settled + 1; error("probe") end), true)
 		f.handle.onSettled(function() settled = settled + 1 end)
+		helpers.assert_eq(settled, 0, "nobody is told before the daemon settled")
 		f.ready()
 		f.settled = true
 		helpers.assert_eq(f.handle.complete(0, f.line("RETIRED 0")), true)

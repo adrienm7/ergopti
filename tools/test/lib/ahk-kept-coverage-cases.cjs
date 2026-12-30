@@ -18,7 +18,12 @@ const { Coverage } = require('../../mutation/ahk-coverage.cjs');
 const SOURCES = new Map(
 	['a.ahk', 'b.ahk'].map((file, index) => [
 		file,
-		{ source: `${file}() {\n}\n`, functions: [{}], ids: [index + 1], paths: [] }
+		{
+			source: `${file}() {\n}\n`,
+			functions: [{ name: 'whole', start: 0, end: 0 }],
+			ids: [index + 1],
+			paths: []
+		}
 	])
 );
 const FILES = ['one.ahk', 'two.ahk'];
@@ -60,6 +65,19 @@ async function checkKeptCoverage() {
 	assert.deepEqual(changed.measured, ['two.ahk'], 'a changed test');
 	const rewritten = await run(kept, ['a.ahk'], { text: { 'a.ahk': 'a.ahk() {\n\tb\n}\n' } });
 	assert.deepEqual(rewritten.measured, FILES, 'a changed source they enter');
+
+	// The earlier tool made some tests red by itself: a file it kept a red test of is asked again.
+	const earlier = new Map();
+	await run(earlier, ['a.ahk']);
+	const reds = new Map(
+		[...earlier].map(([key, value]) => {
+			const { told: _told, ...pair } = value;
+			if (key.endsWith(':failing')) return [key, key.includes('two.ahk') ? ['red'] : []];
+			return [key, value.told ? pair : value];
+		})
+	);
+	assert.deepEqual((await run(reds, ['a.ahk'])).measured, ['two.ahk']);
+	assert.deepEqual((await run(reds, ['a.ahk'])).measured, [], 'once');
 
 	// The caches of the earlier tool kept it under the whole state.
 	const old = new Map(

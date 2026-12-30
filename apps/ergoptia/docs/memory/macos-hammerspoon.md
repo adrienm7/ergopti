@@ -784,6 +784,14 @@ sources cache unarmed on every Mac (2026-12-08), while table fakes passed. Check
 for a callable `stop` on userdata or table, and give a test a userdata fake
 (`debug.setmetatable` on a closed `io.tmpfile()`).
 
+### A resume inside the pause of one action owner was never reproduced (2026-12-27)
+
+`rollback_resume` (`actions.lua` of `packages/features/actions/src/macos/engine`) could leave paused an owner whose own
+`pause` ran a whole resume, then closed. No owner does: a resume was forced at each call made inside the `pause` of the
+seven real ones, and each stays open once it has set its pause flag. Only a double that closes last shows it.
+
+Action: an owner sets its pause flag before any native call; one that sets it after would bring the fault.
+
 ## Keyboard and OS integration
 
 ### project-hs-synthetic-injection-choke-point

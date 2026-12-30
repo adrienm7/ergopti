@@ -2199,7 +2199,7 @@
 				"caption": "Après « jesuis », la touche Espace écrit « je suis »."
 			},
 			"themes": {
-				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches. Dessous, le style des emojis, les couleurs d’accent et le bouton rond qui montre le clavier.",
+				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches. Dessous, des thèmes clairs tout prêts, un champ pour essayer le clavier et le bouton rond qui le montre.",
 				"caption": "Les thèmes"
 			},
 			"list": {
@@ -2237,6 +2237,26 @@
 			"drawn": {
 				"alt": "Le clavier pendant qu’un doigt trace « merci » : une ligne va de la lettre m à la lettre i, en passant sur chaque lettre du mot.",
 				"caption": "« merci » tracé d’un doigt"
+			},
+			"nine": {
+				"alt": "Le clavier à neuf grandes touches, avec trois ou quatre lettres sur chacune. Sa barre montre « bonjour ».",
+				"caption": "Neuf grandes touches : les mots disent quelle lettre chaque appui voulait."
+			},
+			"morse": {
+				"alt": "Le clavier morse : une touche pour le point, une pour le trait. Sa barre montre trois points et la lettre s.",
+				"caption": "Trois points : la barre lit « s »."
+			},
+			"braille": {
+				"alt": "Le clavier braille : six grandes touches numérotées de 1 à 6. Les touches 1 et 2 sont enfoncées.",
+				"caption": "Les points 1 et 2 ensemble : « b », ou le mot « bien » en braille abrégé."
+			},
+			"pen": {
+				"alt": "Une grande zone où la lettre e est dessinée. La barre montre la lettre lue.",
+				"caption": "Une lettre dessinée au doigt"
+			},
+			"scan": {
+				"alt": "Le clavier à un seul bouton. Sa première rangée de touches est allumée.",
+				"caption": "Les rangées s’allument l’une après l’autre : un seul bouton choisit."
 			}
 		},
 		"layouts": {

@@ -167,6 +167,13 @@ class AhkLane {
 		return [[...near], loads ? this.coverage.all.filter((test) => !near.has(test)) : []];
 	}
 
+	/** The tests whose process computes a static value entering a mutant's function: no batch asks them. */
+	once(mutant) {
+		const { functions, ids } = this.sources.get(mutant.file);
+		const around = functionAt(functions, mutant.start);
+		return [...((around && this.coverage.once.get(ids[functions.indexOf(around)])) || [])];
+	}
+
 	select(_paths, mutant) {
 		const tests = this.reaching(mutant).flat();
 		return [...new Set(tests.map(({ file }) => file))].sort();
@@ -233,8 +240,9 @@ class AhkLane {
 		const [near, beside] = this.reaching(mutant);
 		if (!this.quick) return { stages: [near, beside].flatMap(stagesOf), left: 0 };
 		if (!this.batches.met.has(mutant)) return { stages: stagesOf(near), left: beside.length };
-		const doubts = this.batches.doubts(mutant);
-		this.batches.fitness.count(mutant, doubts);
+		const doubted = this.batches.doubts(mutant);
+		this.batches.fitness.count(mutant, doubted);
+		const doubts = [...new Set([...doubted, ...this.once(mutant)])];
 		// A test that fails alone without any mutant is not asked again.
 		const useful = doubts.filter((test) => !this.told.has(test));
 		const stages = [this.batches.likeliest(mutant), ...stagesOf(useful)];

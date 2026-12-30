@@ -218,6 +218,17 @@ helpers.describe("magic key: hotstrings that wait for an end character", functio
 		helpers.assert_eq(#calls.tails, 0)
 	end)
 
+	-- Only the empty buffer is refused: any typed word, however spelled, is read.
+	helpers.it("ends a hotstring on any typed word", function()
+		for _, word in ipairs({ "mutated", "x" }) do
+			local tail = word:sub(-1)
+			local engine = engine_of({ magic = ";", tail = { [tail] = { map("t" .. tail) } } })
+			local result = Magic.resolve(engine, word)
+			helpers.assert_true(result ~= nil, "the key must end a hotstring after " .. word)
+			helpers.assert_eq(result.winner.mapping.trigger, "t" .. tail)
+		end
+	end)
+
 	helpers.it("tries a longer or higher-ranked one before the immediate one, a tie after it", function()
 		local function order(end_fields)
 			local engine = engine_of({ star = { star("au", { tlen = 3, priority = 5 }) },

@@ -498,6 +498,10 @@ public abstract class Bench {
 				Palette.contrast(ink, behind) >= Palette.SIGN
 			);
 		}
+		if (w instanceof EmojiRows.Cell) Assert.assertTrue(
+			where + " " + ((EmojiRows.Cell) w).written(),
+			Palette.contrast(((EmojiRows.Cell) w).color(), behind) >= Palette.SIGN
+		);
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) reads(
 			((ViewGroup) w).getChildAt(i),
 			behind,
@@ -599,7 +603,7 @@ public abstract class Bench {
 				}
 			}
 		);
-		l.words(Store.asset(k, "emoji-words.txt"));
+		l.words(Store.bytes(k, "emoji-names.bin"));
 		return l;
 	}
 
@@ -636,6 +640,22 @@ public abstract class Bench {
 		Assert.assertNotNull(text, t);
 		t.performClick();
 		settle();
+	}
+
+	/** The copied texts in sight, in order. */
+	List<ClipCell> clipCells(View w) {
+		List<ClipCell> l = new ArrayList<>();
+		if (w instanceof ClipCell && w.getVisibility() == View.VISIBLE) l.add((ClipCell) w);
+		else if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) l.addAll(
+			clipCells(((ViewGroup) w).getChildAt(i))
+		);
+		return l;
+	}
+
+	ClipPage clipPage() {
+		k.clips();
+		settle();
+		return (ClipPage) fr.getChildAt(2);
 	}
 
 	/** Something copied `days` days ago at this hour, in this application. */

@@ -27,9 +27,11 @@ local _contract = nil
 -- (UPD-02: an app update canceled read « Ollama download cancelled »)
 -- An install kind lays the page out as a step line, a detail line and a bar
 -- (no log, no buttons), so its text and outcome go to those lines.
+-- A pause holds the buttons of every kind but an update of the app, which the
+-- user may ask for, retry and cancel meanwhile (maintainer, 2026-12-29).
 local KINDS = {
 	ollama_model   = { cancelled = "ollama.download_cancelled" },
-	app_update     = { cancelled = "updater.download_cancelled" },
+	app_update     = { cancelled = "updater.download_cancelled", through_pause = true },
 	ollama_install = { cancelled = "ollama.install_error.cancelled", install = true },
 	python_install = { cancelled = "mlx.download_cancelled", install = true },
 }
@@ -141,16 +143,24 @@ local function admits(callback)
 	return ok and allowed == true
 end
 
+--- Asks a pause probe whether the session's buttons may act now.
+--- @param session table
+--- @param probe function The captured pause probe.
+--- @return boolean
+local function pause_admits(session, probe)
+	if KINDS[session.kind].through_pause then return true end
+	local ok, paused = pcall(probe)
+	return ok and paused == false
+end
+
 local function owner_current(session)
 	if _session ~= session or session.retired or session.cancelled then return false end
 	if not document_current(session) or not session.pause_owner or type(session.pause_owner.is_paused) ~= "function"
 		or session.pause_owner.is_paused ~= session.pause_probe then return false end
-	local ok, paused = pcall(session.pause_probe)
-	if not ok or paused ~= false then return false end
+	if not pause_admits(session, session.pause_probe) then return false end
 	local allowed = session.is_current == nil or admits(session.is_current)
 	if not allowed or not document_current(session) then return false end
-	ok, paused = pcall(session.pause_probe)
-	return ok and paused == false and _session == session and not session.retired and not session.cancelled
+	return pause_admits(session, session.pause_probe) and _session == session and not session.retired and not session.cancelled
 		and session.pause_owner.is_paused == session.pause_probe
 		and type(session.host.document_owner_retained) == "function"
 		and session.host.document_owner_retained(session.document_owner) == true
@@ -165,10 +175,8 @@ local function cleanup_current(session, document_owner, pause_owner, pause_probe
 		or type(pause_owner) ~= "table" or type(pause_probe) ~= "function"
 		or pause_owner.is_paused ~= pause_probe then return false end
 	if not presentation_current(session, document_owner) then return false end
-	local ok, paused = pcall(pause_probe)
-	if not ok or paused ~= false or not presentation_current(session, document_owner) then return false end
-	ok, paused = pcall(pause_probe)
-	return ok and paused == false and _session == session and not session.retired
+	if not pause_admits(session, pause_probe) or not presentation_current(session, document_owner) then return false end
+	return pause_admits(session, pause_probe) and _session == session and not session.retired
 		and not session.terminal and not session.cancelled and session.on_cancel == callback
 		and session.presentation_owner == document_owner
 		and session.presentation_pause_owner == pause_owner and session.presentation_pause_probe == pause_probe

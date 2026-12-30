@@ -124,6 +124,13 @@ helpers.describe("keymap paste: the restore, continued", function()
 			Fixture.tick(world)
 			helpers.assert_true(held(world))
 			helpers.assert_true(Fixture.logged(world, "error: ", case.message))
+			-- The unproven receipt is forgotten, so the retry cannot take the user's
+			-- later copy for a newer owner and give the snapshot up.
+			local calls = #world.calls
+			Fixture.tick(world)
+			helpers.assert_true(held(world), "the retry still keeps ownership")
+			helpers.assert_eq(#world.calls, calls, "the retry writes nothing")
+			helpers.assert_true(Fixture.logged(world, "error: ", "builtin clipboard ownership unproven"))
 		end)
 	end
 

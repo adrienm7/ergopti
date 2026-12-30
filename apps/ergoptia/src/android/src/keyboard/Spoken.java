@@ -47,9 +47,10 @@ final class Spoken extends AccessibilityNodeProvider {
 	private final android.content.SharedPreferences prefs;
 	/** A finger that explores and stays this long on a key opens what a long press does: longer than a name takes. */
 	static final int STAY_MS = 1200;
-	/** The accents of a key as actions of its menu: Android keeps the smaller numbers. */
+	/** The accents of a key as actions of its menu: Android keeps the smaller numbers, and Android 8 refuses them. */
 	static final int MORE = 0x1000000;
-	private static final int DOES = MORE - 0x100;
+	/** What a key does instead of writing: after every accent a key may have. */
+	static final int DOES = MORE + 0x100;
 	/** Between two keys, the nearest one is under the finger, as for any touch; in dp. */
 	private static final int NEAR = 10;
 	private int focus = NOTHING,
@@ -148,9 +149,9 @@ final class Spoken extends AccessibilityNodeProvider {
 			p.hold.run();
 			return true;
 		}
-		if (action >= DOES) {
-			List<Part> l = action < MORE ? p.does : p.more;
-			int i = action - (action < MORE ? DOES : MORE);
+		if (action >= MORE) {
+			List<Part> l = action < DOES ? p.more : p.does;
+			int i = action - (action < DOES ? MORE : DOES);
 			if (i >= l.size()) return false;
 			l.get(i).press.run();
 			return true;

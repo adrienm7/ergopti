@@ -30,7 +30,7 @@ seules les applications les lisent.
 
 ## Données
 
-<!-- translates: ade3e1c642b4 -->
+<!-- translates: b1c539492870 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -51,7 +51,7 @@ seules les applications les lisent.
 - `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).
   `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont
   dans `board-designs.cjs`.
-- `morse.json`, `braille.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux
+- `morse.json`, `braille*.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux
   ([comment](docs/ways.md)).
 - `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.
 - `practice.json` : les mots de l’entraînement sur ces claviers.

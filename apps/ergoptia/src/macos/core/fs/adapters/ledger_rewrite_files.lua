@@ -18,11 +18,8 @@
 
 local M = {}
 
-local Logger = require("core.logger.engine.logger")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local ShellRunner = require("core.process.adapters.shell_runner")
-
-local LOG = "core.fs.adapters.ledger_rewrite_files"
 
 --- Suffix of the stage, the one the Windows rewrite uses.
 M.STAGE_SUFFIX = ".migrating"

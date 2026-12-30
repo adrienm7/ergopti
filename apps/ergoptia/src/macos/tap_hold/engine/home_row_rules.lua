@@ -248,7 +248,9 @@ local function one_shot(ctx, key)
 	manipulator.to = {
 		when(set("cancels", 0), is(armed, 0)),
 		when(set("cancels", 1), is(armed, 1)),
-		when(add("nested", -key.bit), is(armed, 1)),
+		-- A roll across the layer may have forgotten the number: below zero, it would
+		-- take the next letters.
+		when(add("nested", -key.bit), is(armed, 1), is_not("nested", 0)),
 		when(set(armed, 0), is(armed, 1)),
 		{ key_code = key.modifier_key },
 	}

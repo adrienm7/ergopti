@@ -31,7 +31,8 @@
 			"source": "for i = #body, 1, -1 do if body:sub(i, i) == \"]\" then last = i break end end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "It only misses a \"]\" in the first position, which no \"[\" can precede, so the answer is unreadable either way."
+			"occurrence": 1,
+			"reason": "Stopping one position earlier only misses a closing bracket in the first position, and no opening bracket can stand before it, so the answer of the model is unreadable either way."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/agent/agent.lua",
@@ -251,13 +252,6 @@
 			"reason": "When only one side is not text the two values differ, which the last term already refuses."
 		},
 		{
-			"file": "{ai.package}/src/common/engine/settings/profile_selector.lua",
-			"source": "local src = debug.getinfo(1, \"S\").source",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Every caller of this local function is in the same file, so the source is the same one level up."
-		},
-		{
 			"file": "{ai.package}/src/common/engine/benchmark_core.lua",
 			"source": "if type(template) ~= \"string\" or not template:find(\"{context}\", 1, true) then",
 			"original": "true",
@@ -311,7 +305,16 @@
 			"source": "if system:find(\"PREFIX\", 1, true) and system:find(\"TAIL\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The two words hold no pattern character, so plain and pattern searches agree."
+			"occurrence": 1,
+			"reason": "The word PREFIX holds no pattern character, so the plain search and the pattern search find the same place."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/prediction/prompt_builder_core.lua",
+			"source": "if system:find(\"PREFIX\", 1, true) and system:find(\"TAIL\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The word TAIL holds no pattern character, so the plain search and the pattern search find the same place."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/prediction/rewrite.lua",
@@ -332,14 +335,16 @@
 			"source": "while index >= 1 and is_spacing(chars[index]) do index = index - 1 end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "It matters only on the first character, where the skip of leading spacing below gives the same start."
+			"occurrence": 1,
+			"reason": "Stopping one character earlier matters only for a text made of spacing alone, and the skip of leading spacing further down then passes its whole length, so the span is empty either way."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/prediction/rewrite.lua",
 			"source": "for i = index, 1, -1 do",
 			"original": "1",
 			"replacement": "2",
-			"reason": "It matters only on the first character, where the skip of leading spacing below gives the same start."
+			"occurrence": 1,
+			"reason": "The first character skipped by the scan can only be a line break, which the skip of leading spacing below passes as well; a space there needs a character before it."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/prediction/rewrite.lua",
@@ -374,7 +379,8 @@
 			"source": "return target < 1 and #M.LADDER or 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Reached only by a target under 1 or over 4, which both forms tell apart alike."
+			"occurrence": 1,
+			"reason": "step returned already for a target inside the ladder, so the target here is below one or above the four levels, and both comparisons send it to the same end."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/prediction/tone.lua",
@@ -417,20 +423,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "At position 2 one character precedes the tag, never the two of a bold marker."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/policy/app_identity.lua",
-			"source": "if not first:find(\"[\\128-\\255]\") and not second:find(\"[\\128-\\255]\") then return false end",
-			"original": "not first:find(\"[\\128-\\255]\") and not second:find(\"[\\128-\\255]\")",
-			"replacement": "false",
-			"reason": "Only skips the Unicode comparison of two ASCII keys, which finds different ASCII keys different as well."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/policy/app_identity.lua",
-			"source": "if not first:find(\"[\\128-\\255]\") and not second:find(\"[\\128-\\255]\") then return false end",
-			"original": "\"[\\128-\\255]\"",
-			"replacement": "\"\"",
-			"reason": "Only skips the Unicode comparison of two ASCII keys, which finds different ASCII keys different as well."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/app_identity.lua",
@@ -483,13 +475,6 @@
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
-			"source": "if mark == \"\" then return text, \"\" end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty mark is a prefix of every text, so the next branch gives the same pair."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
 			"source": "if text:sub(1, #mark) == mark then return text:sub(#mark + 1), mark end",
 			"original": "text:sub(1, #mark) == mark",
 			"replacement": "false",
@@ -500,14 +485,15 @@
 			"source": "if text:sub(1, #mark) == mark then return text:sub(#mark + 1), mark end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The common-prefix loop below splits valid UTF-8 text at the same place."
+			"occurrence": 1,
+			"reason": "The first bytes taken from the second one are one byte shorter than the mark, so they never equal it; the common-prefix loop of after_private then ends right after the mark, and no step back follows because the macOS context, its only caller, keeps marks that end on a whole character of its valid text."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
 			"source": "while common < limit and text:byte(common + 1) == mark:byte(common + 1) do common = common + 1 end",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The common-prefix loop below splits valid UTF-8 text at the same place."
+			"reason": "Past the shorter of the two texts one byte is missing, which ends the loop, and two texts of one length that agree throughout were answered by the prefix test above."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
@@ -522,6 +508,20 @@
 			"original": "removed == count",
 			"replacement": "false",
 			"reason": "When everything is removed the next branch cuts at the first character, which gives the same empty text and count."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
+			"source": "elseif removed > 0 then",
+			"original": "removed > 0",
+			"replacement": "true",
+			"reason": "Only a zero count to erase tells them apart. An empty text was answered by the branch above, and cutting a text that is not empty after its last character keeps the whole text and its count."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
+			"source": "elseif removed > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a zero count to erase tells them apart. An empty text was answered by the branch above, and cutting a text that is not empty after its last character keeps the whole text and its count."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/failure_class.lua",
@@ -549,14 +549,24 @@
 			"source": "if settled or cancelled or owners[owner] ~= operation then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Settling always frees the slot and a cancelled request is refused by the admission below, so the later checks answer the same."
+			"occurrence": 1,
+			"reason": "A settled request has always given its slot back, which the slot test refuses, and a canceled one is refused by the admission check on the next line before it asks its source."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/policy/process_port.lua",
+			"source": "if settled or cancelled or owners[owner] ~= operation then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The slot only changes hands when the request settles, which the first term sees, and a canceled request is refused by the admission check on the next line before it asks its source."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/process_port.lua",
 			"source": "if not operation:is_current() or not facade or facade.acquiring or facade.unknown_debt then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "While the child is being acquired or cannot be held there is no native operation, and the next check refuses on that."
+			"occurrence": 3,
+			"reason": "A child still being acquired, or whose handle was unusable, never has a native operation, and the next check refuses a request without one."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/process_port.lua",
@@ -570,7 +580,8 @@
 			"source": "or (cwd ~= nil and (type(cwd) ~= \"string\" or cwd:sub(1, 1) ~= \"/\" or cwd:find(\"\\0\", 1, true))) then",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The first byte was just required to be \"/\", so a search from the second finds the same NUL."
+			"occurrence": 3,
+			"reason": "The first character of the folder was just required to be a slash, so a NUL byte is found from the second one as well."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/process_port.lua",
@@ -612,7 +623,8 @@
 			"source": "handle.dispatched, handle.acquiring = true, true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "While the child is being acquired or cannot be held there is no native operation, and the next check refuses on that."
+			"occurrence": 2,
+			"reason": "While the native start runs there is no native operation yet, and both readers of the acquiring flag, isSettled and is_running, refuse on that alone."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/process_port.lua",

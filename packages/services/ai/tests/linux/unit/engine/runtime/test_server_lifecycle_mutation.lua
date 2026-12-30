@@ -413,6 +413,22 @@ helpers.describe("server_lifecycle — bounded stop", function()
 	end)
 end)
 
+helpers.describe("server_lifecycle — a process gone as soon as it is signaled", function()
+	helpers.it("cancels the grace timer when stop is asked again", function()
+		local w
+		w = world(nil, { handle = { terminate = function() w.exit(0) return true end, kill = function() end } })
+		w.start()
+		local stopped = 0
+		local function on_stopped() stopped = stopped + 1 end
+		w.server.stop(on_stopped)
+		helpers.assert_eq(w.server.state(), "stopped")
+		helpers.assert_eq(stopped, 1)
+		w.server.stop(on_stopped)
+		helpers.assert_eq(stopped, 2)
+		helpers.assert_eq(w.timers[2].cancels, 1)
+	end)
+end)
+
 helpers.describe("server_lifecycle — throwing termination ports", function()
 	helpers.it("keeps the grace period when terminate or kill throws", function()
 		local killed = 0

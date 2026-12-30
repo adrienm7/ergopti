@@ -104,7 +104,7 @@ final class KeyboardView extends View {
 			value(v);
 		}
 
-		/** A finger fell near the edge of Shift or Backspace, in key widths: it may have been for the letter beside. */
+		/** A finger fell near the edge of Shift, Backspace, Enter or ★, in key widths: it may have been for the letter beside. */
 		default void beside(int kind, float x, float y) {}
 
 		void enter();
@@ -172,6 +172,9 @@ final class KeyboardView extends View {
 		Board.Key key;
 		float x, y;
 		boolean done, moved, inside;
+		/** Whether it came from ?123 to a sign; whether it selects while it slides on Space, and when it last stepped. */
+		boolean signs, selects;
+		long step;
 		float sx, sy;
 		long at0, end;
 		int typed, swipe;
@@ -778,7 +781,7 @@ final class KeyboardView extends View {
 					: ", active";
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
-		if (other != null) return Gestes.name(other);
+		if (other != null) return Gestes.name(getContext(), other);
 		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		return hidden() ? HIDDEN : named(value(k, level()));
@@ -1021,7 +1024,11 @@ final class KeyboardView extends View {
 						? " "
 						: k.kind == Board.TEXT && k.label == null
 							? k.code
-							: null;
+							: k.kind == Board.STAR
+								? Hotstrings.MAGIC
+								: k.kind == Board.ENTER
+									? Predictor.BREAK
+									: null;
 			float[] m = aims.shift(k);
 			if (v == null || v.length() != 1) continue;
 			// « ; » after its space, on the key of « , ».
@@ -2737,6 +2744,7 @@ final class KeyboardView extends View {
 		if (f.hold != null) hand.removeCallbacks(f.hold);
 		if (repeat != null) hand.removeCallbacks(repeat);
 		repeat = null;
+		if (f.signs && sym) turn();
 		if (f.inside) {
 			// The layer it held is that of before.
 			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
@@ -2749,6 +2757,8 @@ final class KeyboardView extends View {
 
 	void stop() {
 		release(false);
+		// Asked only on the page of the signs: a field that closes makes no object for it.
+		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
 		swept = Float.NaN;
 		group.clear();
 		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
@@ -3206,14 +3216,74 @@ final class KeyboardView extends View {
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
-		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", true)) {
-			int n = (int) ((x - f.x) / (11 * dp));
-			if (n != 0 && (f.moved || Math.abs(x - f.x) > 22 * dp)) {
-				f.moved = true;
-				f.x += n * 11 * dp;
-				host.move(n);
-			}
+		} else if (f.key.kind == Board.SPACE && prefs().getBoolean("glide", true)) glide(f, x, y);
+		else if (f.signs || f.key.kind == Board.PAGE) signs(f, x, y);
+	}
+
+	/** Whether a slide on Space also changes of line, selects with Shift and follows the speed of the finger. */
+	static final String GLIDE_FAR = "glideFar";
+	/** How far the finger slides on Space for one letter, for the first one, and for one line, in dp. */
+	private static final int LETTER_DP = 11,
+		FIRST_DP = 22,
+		LINE_DP = 28;
+	/** The speed under which each step is one letter, what adds one more to it, in dp by millisecond, and the most of them. */
+	private static final float CALM = .5f,
+		HURRIED = .25f;
+	private static final int MOST_LETTERS = 5;
+
+	/** A finger slides on Space: the cursor follows it, letter by letter, then line by line. */
+	private void glide(Finger f, float x, float y) {
+		boolean far = prefs().getBoolean(GLIDE_FAR, true);
+		int letters = f.moved || Math.abs(x - f.x) > FIRST_DP * dp ? (int) ((x - f.x) / (LETTER_DP * dp)) : 0,
+			lines = far && letters == 0 ? (int) ((y - f.y) / (LINE_DP * dp)) : 0;
+		if (letters == 0 && lines == 0) return;
+		if (!f.moved) {
+			f.moved = true;
+			f.selects = far && held();
+			f.step = f.at0;
 		}
+		// What the finger drifts on one side is forgotten as soon as it goes on along the other.
+		f.x = lines == 0 ? f.x + letters * LETTER_DP * dp : x;
+		f.y = lines == 0 ? y : f.y + lines * LINE_DP * dp;
+		long now = SystemClock.uptimeMillis();
+		int by = far ? letters * hurried(Math.abs(letters) * LETTER_DP, now - f.step) : letters;
+		f.step = now;
+		if (!f.selects) {
+			if (by != 0) host.move(by);
+			for (int i = Math.abs(lines); i > 0; i--) host.act(lines < 0 ? "lineup" : "linedown");
+			return;
+		}
+		String way = lines == 0 ? (by < 0 ? "selectleft" : "selectright") : lines < 0 ? "selectup" : "selectdown";
+		for (int i = Math.abs(by) + Math.abs(lines); i > 0; i--) host.act(way);
+	}
+
+	/** How many letters one step is worth, for a finger that went so many dp in so many milliseconds. */
+	static int hurried(int far, long ms) {
+		if (ms <= 0) return 1;
+		return Math.min(MOST_LETTERS, 1 + (int) (Math.max(0, (float) far / ms - CALM) / HURRIED));
+	}
+
+	/** Whether a finger may slide from ?123 to a sign. */
+	static final String SIGN_SLIDE = "signSlide";
+
+	/** A finger slides from ?123: the signs show at once, and the one it lifts from is written. */
+	private void signs(Finger f, float x, float y) {
+		if (!f.signs) {
+			if (f.done || sym || padded() || fingers.size() > 1 || !prefs().getBoolean(SIGN_SLIDE, true)) return;
+			RectF r = new RectF();
+			box(f.key, r);
+			if (r.contains(x, y)) return;
+			f.signs = true;
+			turn();
+			feel.at(Feel.Touch.STEP);
+		}
+		Board.Key k = find(x, y);
+		// Between the keys, the last one stays: the finger only leaves it for another.
+		if (k == null || k == f.key) return;
+		f.key = k;
+		f.sx = x;
+		f.sy = y;
+		invalidate();
 	}
 
 	/** A finger slides from Backspace: one word more or less at each step, and no more letters by themselves. */
@@ -3445,7 +3515,7 @@ final class KeyboardView extends View {
 
 	private void beside(Finger f) {
 		Board.Key k = f.key;
-		if (k.kind != Board.SHIFT && k.kind != Board.BACK) return;
+		if (k.kind != Board.SHIFT && k.kind != Board.BACK && k.kind != Board.ENTER && k.kind != Board.STAR) return;
 		float x = (f.sx - side) / unit,
 			y = (f.sy - keysTop) / rowH;
 		if (Math.abs(x - k.x - k.w / 2) <= AIMED * k.w && Math.abs(y - k.y - k.h / 2) <= AIMED * k.h) return;
@@ -3463,6 +3533,20 @@ final class KeyboardView extends View {
 			gives(f.key, v);
 			return;
 		}
+		if (f.signs) {
+			// Back on its key, it was a tap: the signs stay. On a key that writes nothing, only the letters come back.
+			if (f.key.kind == Board.PAGE) return;
+			if (f.key.kind != Board.CHAR && f.key.kind != Board.TEXT) {
+				turn();
+				return;
+			}
+		}
+		press(f);
+		if (f.signs && sym) turn();
+	}
+
+	/** Does what a key is for, once its finger lifts. */
+	private void press(Finger f) {
 		long t = SystemClock.uptimeMillis();
 		if (f.inside) {
 			// Held as a layer: leaving it. Not used: an ordinary tap.
@@ -3513,7 +3597,7 @@ final class KeyboardView extends View {
 					if (v != null) host.value(v);
 					break;
 				}
-				if (v != null && f.swipe == 0 && dead == null && level() < 2) {
+				if (v != null && f.swipe == 0 && !f.signs && dead == null && level() < 2) {
 					float ax = (f.sx - side) / unit,
 						ay = (f.sy - keysTop) / rowH;
 					aims.touch(f.key.code, v, ax, ay, ax - f.key.x - f.key.w / 2, ay - f.key.y - f.key.h / 2);
@@ -3527,9 +3611,10 @@ final class KeyboardView extends View {
 					String v = level() > 1 ? layout.at("Space", level()) : null;
 					host.value(v == null ? " " : v);
 					letters();
-				}
+				} else if (f.selects) used();
 				break;
 			case Board.STAR:
+				beside(f);
 				host.value(Hotstrings.MAGIC);
 				break;
 			case Board.SHIFT:
@@ -3548,6 +3633,7 @@ final class KeyboardView extends View {
 				turn();
 				break;
 			case Board.ENTER:
+				beside(f);
 				host.enter();
 				break;
 			case Board.TAB:

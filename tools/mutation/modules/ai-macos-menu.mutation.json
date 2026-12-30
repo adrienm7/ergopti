@@ -108,7 +108,8 @@
 			"source": "if id == nil then return false end",
 			"original": "id == nil",
 			"replacement": "false",
-			"reason": "A nil id falls through to acquire, which refuses it the same way."
+			"occurrence": 2,
+			"reason": "No lease is kept under nil, so the next line hands nil to acquire, whose first line gives the same refusal."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/prediction_lock_registry.lua",
@@ -136,7 +137,8 @@
 			"source": "if canonical == nil then return nil end",
 			"original": "canonical == nil",
 			"replacement": "false",
-			"reason": "current_boolean is only called after canonical == nil was ruled out."
+			"occurrence": 1,
+			"reason": "The three calls of current_boolean stand after « canonical == nil or » in the same expression, so it is never called without a canonical view."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/unreachable_backend_offer.lua",
@@ -164,7 +166,16 @@
 			"source": "paused = true, blocked = true }",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Success overwrites both flags and a failure leaves the snapshot blocked either way."
+			"occurrence": 1,
+			"reason": "A snapshot that could not be read is blocked, which alone makes the row not ready and its click refused; the pause of a snapshot that could be read is overwritten."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "paused = true, blocked = true }",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The closure below overwrites this mark when it ends, and the refusal after it sets it to true when it raises: the first value is never read."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
@@ -358,16 +369,18 @@
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
 			"source": "_llm_health_generation = _llm_health_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A probe keeps the number it was sent under and only tests it for equality; an invalidation that steps by two is still above every probe sent before it."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
 			"source": "_llm_health_generation = _llm_health_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Generations are only compared for equality, so any starting value or changing step works."
+			"occurrence": 2,
+			"reason": "The probe copies the number on the next line and only tests it for equality: one sent two steps up retires the same earlier probes."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
@@ -395,7 +408,80 @@
 			"source": "return {}",
 			"original": "{}",
 			"replacement": "nil",
-			"reason": "M.create turns any non-table answer into the same empty table."
+			"occurrence": 1,
+			"reason": "No dependency table: create_menu is only called by M.create, which turns an answer that is no table into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "Refusal for a missing backend getter: the only caller, M.create, turns an answer that is no table into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 3,
+			"reason": "Refusal for an unreadable backend identity: the only caller, M.create, turns an answer that is no table into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 4,
+			"reason": "Refusal for an uncommitted backend, after its rollback: the only caller, M.create, turns an answer that is no table into the same empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 5,
+			"reason": "Refusal for a missing model getter, after the backend is put back: M.create, the only caller, answers the same empty table for nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 6,
+			"reason": "Refusal for an unreadable model identity, after the backend is put back: M.create, the only caller, answers the same empty table for nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 7,
+			"reason": "Refusal for a missing model setter, after the backend is put back: M.create, the only caller, answers the same empty table for nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 8,
+			"reason": "Refusal for an uncommitted model, after its rollback and its log line: M.create, the only caller, answers the same empty table for nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 9,
+			"reason": "Refusal for a missing « No Model » setter, after the backend is put back: M.create, the only caller, answers the same empty table for nil."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 10,
+			"reason": "Refusal for uncommitted profiles, after the model and backend are put back: M.create, the only caller, answers the same empty table for nil."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
@@ -416,7 +502,16 @@
 			"source": "local startup_ok, startup_settled = false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The two answers are only used together, so flipping one initial value leaves them refused."
+			"occurrence": 1,
+			"reason": "Without a startup owner the second answer stays false, and the switch is only reported complete when both are true; with one, both are overwritten."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "local startup_ok, startup_settled = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Without a startup owner the first answer stays false, and the switch is only reported complete when both are true; with one, both are overwritten."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
@@ -458,7 +553,8 @@
 			"source": "return resume_attempt(token, false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The bootstrap phase does not read whether it was resumed from a pause."
+			"occurrence": 1,
+			"reason": "The flag is only read in the requirements phase. The runtime choice settles once, in the bootstrap phase, and nothing leaves that phase before this answer."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
@@ -507,7 +603,8 @@
 			"source": "child_group_for(\"llm_navigation\", ManifestMenu.render_rows(nav_rows, \"llm_navigation\"), MenuLayout.row_disabled(\"llm_navigation\", is_disabled, paused))",
 			"original": "\"llm_navigation\"",
 			"replacement": "\"\"",
-			"reason": "The renderer only names this value in its log lines; the rows it draws are the same."
+			"occurrence": 2,
+			"reason": "The renderer only names this id in warnings about a row without a label, of an unknown shape or nested too deep, and the two rows built just above are none of these."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
@@ -563,7 +660,24 @@
 			"source": "return false, false",
 			"original": "false, false",
 			"replacement": "nil",
-			"reason": "The pause owner only compares both answers with true, so nil reads as false; only the refusal log prints the value."
+			"occurrence": 4,
+			"reason": "The two answers of run() are only compared with true by sync_ai_runtime, which then logs a fixed line: a missing answer is as refused as false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "sync_ai_runtime reports a complete switch only when both answers of run() are true, and the second one stays false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "sync_ai_runtime reports a complete switch only when both answers of run() are true, and the first one stays false."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
@@ -577,35 +691,64 @@
 			"source": "if not my_add_gen then return false end",
 			"original": "not my_add_gen",
 			"replacement": "false",
-			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+			"occurrence": 1,
+			"reason": "begin_mutation refuses only while another change holds the entries, and add.admit has just answered that none does: the number is always granted."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "not my_add_gen",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "begin_mutation refuses only while another change holds the entries, and add_commands_ready has just answered that none does: the number is always granted."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if not my_add_gen then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+			"occurrence": 1,
+			"reason": "This refusal cannot be reached: add.admit has just answered that no other change holds the entries, the only case begin_mutation refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This refusal cannot be reached: add_commands_ready has just answered that no other change holds the entries, the only case begin_mutation refuses."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if _mutation_owner ~= nil then return false end",
 			"original": "_mutation_owner ~= nil",
 			"replacement": "false",
-			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+			"occurrence": 3,
+			"reason": "The row runs this action only after its declared readiness, which refuses a change in progress, was read again at the click, with nothing in between."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
 			"source": "if _mutation_owner ~= nil then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+			"occurrence": 3,
+			"reason": "This refusal cannot be reached: at the click the row first reads its declared readiness again, which refuses while a change is in progress."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
 			"source": "if restored ~= true then",
 			"original": "restored ~= true",
 			"replacement": "false",
-			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+			"occurrence": 1,
+			"reason": "restore_table refuses only a target or a snapshot that is no table, and activate_candidate builds the debt with two tables: this test never succeeds."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "if restored ~= true then",
+			"original": "restored ~= true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "restore_table refuses only a target or a snapshot that is no table, and replace_profile builds the debt with two tables: this test never succeeds."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
@@ -619,7 +762,24 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+			"occurrence": 20,
+			"reason": "This refusal cannot be reached: restore_table refuses only a value that is no table, and activate_candidate builds the debt with two tables."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 21,
+			"reason": "This second refusal cannot be reached: the debt still holds the two tables activate_candidate gave it, the only thing restore_table asks for."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 30,
+			"reason": "This refusal cannot be reached: restore_table refuses only a value that is no table, and replace_profile builds the debt with two tables."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",

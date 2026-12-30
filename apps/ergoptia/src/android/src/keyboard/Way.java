@@ -25,6 +25,22 @@ abstract class Way {
 		void refused();
 	}
 
+	/** The words of the phone. */
+	interface Known {
+		/** Whether they are read yet. */
+		boolean ready();
+		/** How likely a word in small letters is, 0 when it does not exist. */
+		int likely(String word);
+	}
+
+	/** The text itself, for a way whose signals change what they wrote before. */
+	interface Line extends Known {
+		String before();
+		void write(int remove, String text);
+		/** 1 when a capital comes next, 2 when all of them are, else 0. */
+		int shift();
+	}
+
 	final Host host;
 
 	Way(Host host) {
@@ -33,11 +49,12 @@ abstract class Way {
 
 	/**
 	 * @param likely The letters likely to come, kept up to date by the application.
+	 * @param line The text, or null where only letters are written: a password, an address, the training.
 	 */
-	static Way of(String id, Context c, Map<Character, Float> likely, Host host) {
+	static Way of(String id, Context c, Map<Character, Float> likely, Line line, Host host) {
 		SharedPreferences p = Store.prefs(c);
 		if (id.equals(Morse.ID)) return new Morse(p, host);
-		if (id.equals(Braille.ID)) return new Braille(p, host);
+		if (id.equals(Braille.ID)) return new Braille(p, BrailleCode.chosen(c), line, host);
 		if (id.equals(Chords.ID)) return new Chords(host);
 		if (id.equals(Loops.ID)) return new Loops(p, host);
 		if (id.equals(Pen.ID)) return new Pen(p, c.getAssets(), likely, host);
