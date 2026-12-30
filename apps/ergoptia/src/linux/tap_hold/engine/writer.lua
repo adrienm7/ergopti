@@ -326,7 +326,7 @@ local function save_and_reload(what, mutate, prepare, guard)
 	if not written then return false, false end
 	Logger.info(LOG, "Tap-hold change saved: %s.", what)
 	local called, reloaded = pcall(reload)
-	if not called or reloaded ~= true then return false, not RefusedChange.put_back(what, path, published, before) end
+	if not called or reloaded ~= true then return false, not RefusedChange.put_back(TomlWriter, what, path, published, before) end
 	return true, true
 end
 
@@ -693,7 +693,7 @@ local function commit_setting(what, row, guard)
 	local published = TomlWriter.read_classified(config)
 	local reloaded_called, reloaded = pcall(reload)
 	if not reloaded_called or reloaded ~= true then
-		RefusedChange.put_back(what, config, published, { status = status, content = content })
+		RefusedChange.put_back(TomlWriter, what, config, published, { status = status, content = content })
 		return false
 	end
 	return true
