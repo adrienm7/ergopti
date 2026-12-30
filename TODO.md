@@ -233,6 +233,7 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 
 - [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
       rule file in the simulator is owed.
+- [ ] **One shared table to replay:** `tap_hold/key_pairs/owner_vectors.json` on Windows.
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
