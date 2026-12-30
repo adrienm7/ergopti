@@ -23,48 +23,6 @@
 			"lane": "shell",
 			"mutate": ["{updater.package}/_generated/macos/adapters/release_stage.sh"],
 			"tests": ["{tools.test}/shipped_shell/release_stage_*.test.cjs"]
-		},
-		{
-			"lane": "shell",
-			"mutate": [
-				"{ai.package}/src/macos/engine/ensure-managed-pyobjc.sh",
-				"{ai.package}/src/macos/engine/ensure-mlx-deps.sh",
-				"{ai.package}/src/macos/engine/ensure-mtplx-deps.sh",
-				"{ai.package}/src/macos/engine/ensure-ollama-deps.sh",
-				"{ai.package}/src/macos/engine/ensure-ollama-native-deps.sh",
-				"{ai.package}/src/macos/engine/native_python_bootstrap.sh",
-				"{ai.package}/src/macos/engine/uv-release.sh",
-				"{ai.package}/_generated/macos/engine/managed-python-release.sh"
-			],
-			"tests": ["{tools.test}/shipped_shell/ai_*.test.cjs"]
-		},
-		{
-			"lane": "shell",
-			"mutate": ["{ai.package}/_generated/macos/engine/network-retry.sh"],
-			"tests": [
-				"{tools.test}/shipped_shell/ai_*.test.cjs",
-				"{tools.test}/test-macos-proxy-relay-shell.cjs",
-				"{tools.test}/test-managed-proxy-route-contract.cjs",
-				"{tools.test}/test-macos-opaque-network-admission.cjs",
-				"{tools.test}/test-managed-pyobjc.cjs",
-				"{tools.test}/test-mlx-deps-lock-fingerprint.cjs"
-			]
-		},
-		{
-			"lane": "shell",
-			"mutate": [
-				"{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_icon.sh",
-				"{apps.package}/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
-				"{apps.package}/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh",
-				"{apps.package}/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh",
-				"{apps.package}/src/macos/Encryptor.app/Contents/Resources/make_icon.sh"
-			],
-			"tests": ["{tools.test}/shipped_shell/apps_*.test.cjs"]
-		},
-		{
-			"lane": "shell",
-			"mutate": ["{apps.package}/src/macos/App Cloner.app/Contents/Resources/clone_app.sh"],
-			"tests": ["{tools.test}/shipped_shell/cloner_*.test.cjs"]
 		}
 	],
 	"equivalents": []

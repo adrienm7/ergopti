@@ -5,16 +5,15 @@ Branch `mutation/outside_lots_shell`, from `origin/dev` at d7adde559a. Lane `she
 
 ## Scope
 
-| Script                                                                 | Mutants |
-| ---------------------------------------------------------------------- | ------: |
-| `install.sh` (Linux)                                                   |    1427 |
-| `uninstall.sh` (Linux)                                                 |     716 |
-| `xkb_installation/install.sh`, `detect_installation_method.sh`         |     867 |
-| `release_stage.sh` (macOS updater)                                     |     286 |
-| The nine scripts of the macOS AI installers                            |    1360 |
-| `clone_app.sh`, and the five other scripts of App Cloner and Encryptor |     729 |
+| Script                                                         | Mutants |
+| -------------------------------------------------------------- | ------: |
+| `install.sh` (Linux)                                           |    1427 |
+| `uninstall.sh` (Linux)                                         |     716 |
+| `xkb_installation/install.sh`, `detect_installation_method.sh` |     867 |
+| `release_stage.sh` (macOS updater)                             |     286 |
 
-Left out: `identifiers.sh` and `launch_timings.sh` are generated data, `common_folder.sh` holds two constants, and
+The macOS scripts of the AI installers, App Cloner and Encryptor are measured by the lot
+`outside_lots_shell_macos`; their tests are here. Left out: `identifiers.sh` and `launch_timings.sh` are generated data, `common_folder.sh` holds two constants, and
 `linux-install` keeps the scripts it already had. Equal copies are judged once.
 
 ## How the tests work
