@@ -585,7 +585,7 @@ _KeyCombinationPressAssignmentCurrent(Second) {
 }
 
 ; The reason a pair's tap is canceled when its first key came up before its second.
-global KEY_COMBINATION_CANCEL_BY_FIRST_KEY := "first key up during hold"
+global KEY_COMBINATION_CANCEL_BY_FIRST_KEY := "early release"
 
 ; What is used under a pair's hold makes the press a hold, never the pair's tap:
 ; another key or the pointer, and the first key let go before the second, as the
