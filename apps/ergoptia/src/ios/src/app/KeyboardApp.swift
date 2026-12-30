@@ -64,7 +64,7 @@ final class AppModel: ObservableObject {
 			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
 			#if DEBUG
-				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
+				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
@@ -79,6 +79,7 @@ final class AppModel: ObservableObject {
 
 	#if DEBUG
 		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
+		/// They replace those of before as an import does, so that what a test chose over the keys ends with it.
 		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
 			guard let at = arguments.firstIndex(of: "-settings"), at + 1 < arguments.count else { return nil }
 			return try Settings(catalog, json: Data(arguments[at + 1].utf8))
