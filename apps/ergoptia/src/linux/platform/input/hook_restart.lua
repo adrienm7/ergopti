@@ -32,14 +32,14 @@ function M.of(ports)
 	local hook, options = ports.hook, ports.start_options
 	return function()
 		if ports.reopen_output and ports.reopen_output() ~= true then
-			return false, "the uinput output channel could not be reopened"
+			return false, "output_not_reopened"
 		end
 		options.outputBroker = ports.output_broker()
-		if hook.start(options) ~= true or not hook.isRunning() then return false, "start refused" end
+		if hook.start(options) ~= true or not hook.isRunning() then return false, "start_refused" end
 		local called, published = pcall(ports.publish)
 		if not called or published ~= true then
-			hook.emergency_stop("capture publication refused after a restart")
-			return false, called and "capture publication refused" or "capture publication raised: " .. tostring(published)
+			hook.emergency_stop("capture_not_published")
+			return false, called and "capture_not_published" or "capture_raised: " .. tostring(published)
 		end
 		-- Keys typed while the hook was down reached the desktop unseen.
 		local forgotten, why = pcall(options.onDesync)

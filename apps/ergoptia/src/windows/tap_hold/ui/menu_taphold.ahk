@@ -287,9 +287,10 @@ _TH_KeyRows(Hand) {
 ; Tells the user that a change of tap_hold.toml was not saved, with the message a
 ; refused write of config.toml shows (ConfigCommitUpdates): the menu keeps the
 ; former value, and without a word the click seemed to do nothing.
-; @param Change {String} What was asked, for the log.
+; @param Change {String} What was asked, a short code for the log.
+; @param KeyId {String} The key it was asked for, none for a change of them all.
 ; @returns {Boolean} False, the refused command's answer.
-_TH_Unsaved(Change) => ConfigReportPersistenceFailure("the tap-hold " . Change)
+_TH_Unsaved(Change, KeyId := "") => ConfigReportPersistenceFailure("tap_hold." . Change . (KeyId == "" ? "" : ":" . KeyId))
 
 ; ---- Global tap-hold actions --------------------------------------------------
 
@@ -453,7 +454,7 @@ class _TH_DisableFnObj {
 		}
 		try LoggerInfo("TapHoldMenu", "Menu disable action requested for key '{1}' (pid={2}).", this.KeyId, DriverPid)
 		if !WriteTapHoldNative(this.KeyId)
-			return _TH_Unsaved("clear of key '" . this.KeyId . "'")
+			return _TH_Unsaved("clear", this.KeyId)
 		return _TH_FollowTapHoldMenu("key_disable", this.KeyId)
 	}
 }
@@ -494,7 +495,7 @@ class _TH_DancePickerFnObj {
 ; Writes one tap-dance slot and follows it live.
 _TH_ApplyDanceSlot(KeyId, Field, ActionId) {
 	if !WriteTapDanceSlot(KeyId, Field, ActionId == "none" ? "" : ActionId)
-		return _TH_Unsaved("tap dance of key '" . KeyId . "'")
+		return _TH_Unsaved("tap_dance", KeyId)
 	return _TH_FollowTapHoldMenu("tap_set", KeyId)
 }
 
@@ -578,7 +579,7 @@ _TH_CommitHoldPick(KeyId, SetHoldFn, PickId) {
 		KeyId, HoldOpt["kind"], HoldOpt["id"], DriverPid)
 	Written := HasMethod(SetHoldFn, "Call") ? SetHoldFn.Call(KeyId, HoldOpt, _ConfigDir)
 		: TapHoldSetHold(KeyId, HoldOpt, _ConfigDir)
-	return ((Written is Integer) && Written == 1) ? 1 : _TH_Unsaved("hold of key '" . KeyId . "'")
+	return ((Written is Integer) && Written == 1) ? 1 : _TH_Unsaved("hold", KeyId)
 }
 
 ; Follow live once the hold picker has closed on a written hold.
@@ -734,7 +735,7 @@ _TH_PromptGlobalDelay(PromptFn := 0, SetterFn := 0, ReloadFn := 0) {
 		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return _TH_Unsaved("global delay")
+		return _TH_Unsaved("global_delay")
 	try Reloaded := HasMethod(ReloadFn, "Call") ? ReloadFn.Call("global_delay_set", "")
 		: _TH_FollowTapHoldMenu("global_delay_set", "")
 	catch as Err {
@@ -769,7 +770,7 @@ _TH_ResetKeyDelay(KeyId, SetterFn := 0, ReloadFn := 0) {
 		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return _TH_Unsaved("delay reset of key '" . KeyId . "'")
+		return _TH_Unsaved("delay_reset", KeyId)
 	try Reloaded := HasMethod(ReloadFn, "Call") ? ReloadFn.Call("delay_reset", KeyId)
 		: _TH_FollowTapHoldMenu("delay_reset", KeyId)
 	catch as Err {
@@ -840,7 +841,7 @@ _TH_PromptKeyDelay(KeyId, PromptFn := 0, SetterFn := 0, ReloadFn := 0, ResetFn :
 	}
 	if !_TH_DurationSourceMatches(SourceWitness, _TH_TapHoldConfigPath()) {
 		try LoggerWarn("TapHoldMenu", "The per-key delay source changed while its prompt was open.")
-		return _TH_Unsaved("delay of key '" . KeyId . "'")
+		return _TH_Unsaved("delay", KeyId)
 	}
 	try Published := HasMethod(SetterFn, "Call") ? SetterFn.Call(KeyId, Seconds, SourceWitness)
 		: WriteTapHoldDuration(KeyId, Seconds, 0, 0, 0, 0, SourceWitness)
@@ -849,7 +850,7 @@ _TH_PromptKeyDelay(KeyId, PromptFn := 0, SetterFn := 0, ReloadFn := 0, ResetFn :
 		Published := false
 	}
 	if !(Published is Integer) || Published != 1
-		return _TH_Unsaved("delay of key '" . KeyId . "'")
+		return _TH_Unsaved("delay", KeyId)
 	; A persistence callback cannot acknowledge a different key or parent and
 	; then send Reload to that successor configuration.
 	if !_TH_DurationReceiptMatches(SourceWitness, _TH_TapHoldConfigPath(), KeyId, Seconds)
@@ -880,7 +881,7 @@ _TH_ApplyTap(KeyId, ActionId) {
 	if !GestureEnsureActionParameter(GestureBindingId("tap_hold", KeyId), ActionId)
 		return false
 	if !WriteTapHoldTap(KeyId, ActionId)
-		return _TH_Unsaved("tap of key '" . KeyId . "'")
+		return _TH_Unsaved("tap", KeyId)
 	return _TH_FollowTapHoldMenu("tap_set", KeyId)
 }
 

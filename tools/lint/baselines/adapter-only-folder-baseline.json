@@ -2,10 +2,10 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2190,
-		"total": 21605,
+		"total": 21597,
 		"number_constant": 2798,
 		"word_list": 1044,
-		"text": 16101,
+		"text": 16093,
 		"regex": 1662
 	},
 	"files": {
@@ -1213,7 +1213,7 @@
 		},
 		"apps/ergoptia/src/linux/ergopti_hotstrings.lua": {
 			"number_constant": 2,
-			"text": 84,
+			"text": 81,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/gestures/adapters/pointer_actions.lua": {
@@ -2496,7 +2496,7 @@
 		},
 		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/gestures/engine/session_actions.lua": {
@@ -3961,7 +3961,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/transition.ahk": {
 			"text": 1,
@@ -5784,7 +5784,7 @@
 		},
 		"packages/features/gestures/src/macos/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {

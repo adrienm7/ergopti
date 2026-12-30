@@ -50,7 +50,7 @@ local function fetch(timeout_ms)
 		if not registered or accepted ~= true then
 			-- Told as a failure: unanswered, it kept every other language waiting.
 			pcall(operation.cancel, operation)
-			done(false, "its end could not be followed")
+			done(false, "end_not_followed")
 			return
 		end
 		settled()
