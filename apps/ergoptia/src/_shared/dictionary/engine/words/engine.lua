@@ -199,15 +199,6 @@ function Engine:knows(word)
 	return self.user:knows(word) or self.names[word] == true or self:is_listed(word)
 end
 
---- A lower-case word as the languages write it: « paris » is « Paris ».
-function Engine:shown(word)
-	for _, vocabulary in ipairs(self.languages) do
-		local place = vocabulary:place_of(word)
-		if place >= 0 then return vocabulary:shown_of(place) end
-	end
-	return word
-end
-
 --- Whether the user alone writes a lower-case word, often enough to be one.
 function Engine:is_own(word)
 	return self.user:knows(word) and not self:is_listed(word)

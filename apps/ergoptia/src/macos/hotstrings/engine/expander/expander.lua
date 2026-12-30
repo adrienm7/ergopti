@@ -48,6 +48,7 @@ local TextSender = require("platform.input.text_sender")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
+local LastWord = require("hotstrings.engine.expander.last_word")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
@@ -1648,13 +1649,18 @@ function M.try_repeat_feature(chars, is_ignored)
 	return true
 end
 
---- The modifiers held with a key, as the key press names them.
-local function held_modifiers(flags)
-	local held = {}
-	for _, name in ipairs({ "cmd", "ctrl", "shift", "alt" }) do
-		if flags ~= nil and flags[name] then held[#held + 1] = name end
+--- Lets the Backspace after a dictionary correction bring the word back, when the field still holds it.
+local function remember_correction(key, correction, written, replayed, before, boundary)
+	if key.leaves then
+		_state.undoable = nil
+		if not key.sends then TypedWordOwner.empty(_state, "elsewhere", true) end
+		return
 	end
-	return held
+	-- Return is not typed again with the word: it may send what the field holds.
+	remember_undo(true, correction.word, written, not key.sends and replayed or nil, false, true, before, boundary)
+	if correction.words and _state.undoable then
+		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(correction.word) end
+	end
 end
 
 --- Sends a dictionary correction (dictionary/engine/dictionary_layer.lua) as an
@@ -1671,10 +1677,8 @@ end
 function M.try_dictionary_correction(correction, chars, char_len, flags)
 	if not require_state("try_dictionary_correction") then return false end
 	local word = correction.word
-	local sends = chars == "\r" or chars == "\n"
-	-- The shortcut that sends (Cmd or Ctrl and Return) types nothing: the buffer ends with the word alone.
-	local chord = sends and flags ~= nil and (flags.cmd or flags.ctrl) and true or false
-	local buffer = _state.buffer .. (chord and chars or "")
+	local key = LastWord.key_of(chars, flags) -- A chord types nothing: the buffer ends with the word alone.
+	local buffer = _state.buffer .. (key.chord and chars or "")
 	local start_byte = #buffer - #chars - #word + 1
 	if start_byte < 1 or buffer:sub(start_byte) ~= word .. chars then
 		Logger.error(LOG, "Dictionary correction refused: the buffer no longer ends with the corrected word.")
@@ -1685,10 +1689,9 @@ function M.try_dictionary_correction(correction, chars, char_len, flags)
 		event_on_screen = false, nbsp_stripped = false, replacement = correction.output,
 		terminator = chars, consume_terminator = false, final_result = false,
 	})
-	local buffer_before = buffer:sub(1, start_byte - 1)
-	local boundary_before = _state.start_is_word_boundary
+	local buffer_before, boundary_before = buffer:sub(1, start_byte - 1), _state.start_is_word_boundary
 	local replayed = injection.tail
-	if sends then injection.replay.mods = held_modifiers(flags) end
+	if key.sends then injection.replay.mods = key.mods end
 	local replacement_ok = M.perform_text_replacement(
 		injection.erase,
 		function()
@@ -1710,19 +1713,7 @@ function M.try_dictionary_correction(correction, chars, char_len, flags)
 		end,
 		false, false, "hotstring", correction.section, false, injection.replay)
 	if not replacement_ok then return false end
-	if chord or chars == "\t" then
-		-- What a shortcut leaves in the field is unknown, and Tab moves to another one: no Backspace takes it back.
-		_state.undoable = nil
-		if chars == "\t" then TypedWordOwner.empty(_state, "elsewhere", true) end
-	else
-		-- Return is not typed again with the word: it may send what the field holds.
-		remember_undo(true, word, injection.text .. (replayed or ""), not sends and replayed or nil, false, true,
-			buffer_before, boundary_before)
-	end
-	-- A correction of the word engine shared with the phones taken back keeps the word typed.
-	if correction.words and _state.undoable then
-		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(word) end
-	end
+	remember_correction(key, correction, injection.text .. (replayed or ""), replayed, buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
 end

@@ -38,10 +38,7 @@ local Dictionary = require("dictionary.engine")
 local Codec = require("core.text.engine.toml_codec.codec")
 local Conflicts = require("hotstrings.engine.language_conflicts")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
-local ConfigKeys = require("settings.engine.keys")
-local ConfigOutdated = require("settings.engine.migration.outdated")
-local Manifest = require("menu.engine.manifest_reader")
-local ValueCheck = require("settings.engine.value_check")
+local Settings = require("dictionary.engine.dictionary_settings")
 local Logger = require("core.logger.engine.logger")
 
 local M = {}
@@ -49,22 +46,8 @@ local M = {}
 local LOG = "dictionary.layer"
 local PLATFORM = "macos"
 
---- The setting paths of the layer.
-M.SETTING = Choices.PATH
-
---- The menu-state field of a setting (settings/engine/preferences/preferences.lua).
---- @param name string A key of M.SETTING.
---- @return string
-function M.field(name) return "dictionary_" .. name end
-
---- The settings a menu state holds, by name; nil for one left at its manifest default.
---- @param state table
---- @return table
-function M.of_state(state)
-	local leaves = {}
-	for name in pairs(M.SETTING) do leaves[name] = state[M.field(name)] end
-	return leaves
-end
+--- The setting paths of the layer, their menu-state fields and what a menu state holds of them (dictionary_settings.lua).
+M.SETTING, M.field, M.of_state = Settings.PATH, Settings.field, Settings.of_state
 
 
 
@@ -87,55 +70,9 @@ local _front = { known = false, bundle_id = nil, name = nil }
 local _constants = nil     -- constants.toml, once loaded: the ledger section names what is typed.
 local _words = nil         -- The word engine shared with the phones, once started on the load turn.
 
---- The manifest default of one setting.
-local function default_of(key)
-	return Manifest.default_for(M.SETTING[key])
-end
-
---- Checks a list of strings and returns it as a set too.
---- @return table list, table set
-local function string_list(value, label)
-	if type(value) ~= "table" then error("dictionary settings: " .. label .. " must be a list", 3) end
-	local list, set = {}, {}
-	for index, item in ipairs(value) do
-		if type(item) ~= "string" or item == "" then
-			error(string.format("dictionary settings: %s[%d] is not a non-empty string", label, index), 3)
-		end
-		list[#list + 1] = item
-		set[item] = true
-	end
-	return list, set
-end
-
---- Normalises published settings, the manifest default standing for an absent value.
---- @param raw table One value by key of M.SETTING.
---- @return table
-local function normalised(raw)
-	if type(raw) ~= "table" then error("dictionary settings must be a table", 2) end
-	local out = {}
-	for key, path in pairs(M.SETTING) do
-		local entry = assert(Manifest.find_entry_by_path(path), "the feature manifest does not declare " .. path)
-		local value = raw[key]
-		if value == nil then value = default_of(key) end
-		if entry.type == "array" then
-			local set
-			value, set = string_list(value, key)
-			if key == ConfigKeys.LEAF.DISABLED_APPS then out.disabled_set = set end
-		else
-			local number = entry.type == "number"
-				and function(checked) return ValueCheck.check_value(ValueCheck.declaration(path), checked).ok end or nil
-			if not ConfigOutdated.manifest_value_fits(entry, value, "hs", number) then
-				error("dictionary settings: " .. key .. " refuses this value", 2)
-			end
-		end
-		out[key] = value
-	end
-	return out
-end
-
 --- The settings in force.
 local function settings()
-	if _settings == nil then _settings = normalised({}) end
+	if _settings == nil then _settings = Settings.normalized({}) end
 	return _settings
 end
 
@@ -311,7 +248,7 @@ end
 --- @param raw table One value by key of M.SETTING; nil fields are the defaults.
 --- @return boolean committed
 function M.configure(raw)
-	_settings = normalised(raw)
+	_settings = Settings.normalized(raw)
 	Logger.debug(LOG, "Settings: correct %s, completion %s, languages %s, %d disabled application(s).",
 		_settings.correct, tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)

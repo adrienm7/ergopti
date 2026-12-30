@@ -1550,8 +1550,7 @@ local _tc_complex_mult = 1
 local _tc_window_mode  = false
 -- Whether the space of a magic-key expansion is right before the character.
 local _tc_after_space  = false
--- The modifiers held with the character: a held-back Shift+Return is pressed again as such.
-local _tc_flags        = nil
+local _tc_flags        = nil -- The modifiers held with it: a held-back Shift+Return is pressed again as such.
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1571,18 +1570,8 @@ local function mapping_fires(m)
 	return allowed
 end
 
---- Corrects the last word before the shortcut that sends (Cmd or Ctrl and Return) reaches the application, as the
---- end-character path does for Return alone.
---- @param flags table The modifiers held.
---- @return boolean corrected The key is held back, and pressed once the word is corrected.
-local function correct_before_sending(flags)
-	if flags.alt or LLMBridge.is_hotstring_preview_visible() then return false end
-	-- A trigger is typed as meant, though the shortcut fires no hotstring.
-	local word = CoreState.buffer:match("[^%s]+$")
-	if word ~= nil and Registry.is_known_trigger(word) then return false end
-	local correction = DictionaryLayer.correction_for(CoreState.buffer, CoreState.start_is_word_boundary, "\r")
-	return correction ~= nil and Expander.try_dictionary_correction(correction, "\r", 1, flags)
-end
+local LastWord = require("hotstrings.engine.expander.last_word").new({ state = CoreState, registry = Registry,
+	expander = Expander, bridge = LLMBridge, layer = DictionaryLayer })
 
 --- The typed path's delay gate, asked of a mapping once it won: an expired
 --- winner fires nothing, and no shorter or lower rule fires in its place, as on
@@ -1677,17 +1666,9 @@ local function run_trigger_checks()
 	end
 
 	-- The dictionary layer comes last: only an end character no hotstring took,
-	-- not even an expired one, and never under a hotstring preview the user
-	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
-	if reason == nil and not cased_magic and not _tc_window_mode
-		and Registry.is_terminator(chars) and not star_validated
-		and not LLMBridge.is_hotstring_preview_visible() then
-		local correction = DictionaryLayer.correction_for(
-			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
-		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len, _tc_flags) then
-			return true
-		end
-	end
+	-- not even an expired one ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
+	if reason == nil and not cased_magic and not _tc_window_mode and not star_validated
+		and LastWord.after_character(chars, _tc_char_len, _tc_flags) then return true end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
 	return TypographyLayer.is_on()
@@ -2111,7 +2092,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		-- The application's own undo brings an erased text back: the user keeps it.
 		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
 		local sent = (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not window_mode
-			and not suppress_triggers and correct_before_sending(flags)
+			and not suppress_triggers and LastWord.before_sending(flags)
 		local resets = CoreState.shortcut_resets_word == true
 		if from_tap_hold then resets = CoreState.tap_hold_resets_word == true end
 		if keyCode == Keycodes.BACKSPACE or UNOBSERVED_JUMP_KEYCODES[keyCode] then

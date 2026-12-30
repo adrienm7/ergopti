@@ -37,9 +37,13 @@ local function daemon_double()
 	local daemon = { deferred = {} }
 	daemon.engine, daemon.overlay, daemon.prediction = { name = "engine" }, { name = "overlay" }, { name = "prediction" }
 	daemon.dry_run = true
-	daemon.inject = function() end
-	daemon.record_completion = function() end
-	daemon.caret_steps = function() end
+	daemon.injected, daemon.recorded = {}, {}
+	daemon.injector = { caret_steps = function() end,
+		inject = function(...) daemon.injected = { n = select("#", ...), ... }; return "delivery" end }
+	daemon.keystats = { record_hotstring = function(...) daemon.recorded = { n = select("#", ...), ... } end }
+	daemon.app_id = function() return daemon.app end
+	daemon.is_terminator = function(ch) return ch == " " end
+	daemon.preview_showing = function() return daemon.preview == true end
 	daemon.defer = function(fn) daemon.deferred[#daemon.deferred + 1] = fn end
 	daemon.focus_guard = {
 		capture_text_owner = function() return daemon.owner end,
@@ -61,6 +65,8 @@ local function started(language_settings, body)
 		[I18N] = { get = function(key) return "text of " .. key end },
 		[LAYER] = {
 			init = function(given) events[#events + 1] = "init"; ports = given; return true end,
+			before_key = function(detail, read_field) daemon.key = { detail, read_field() }; return true end,
+			take_back = function(given) daemon.undo = given; return true end,
 			apply_settings = function(reason) events[#events + 1] = "apply " .. reason; return "off" end,
 		},
 	}, function()
@@ -81,8 +87,8 @@ helpers.describe("dictionary layer start (Linux)", function()
 			for name, owner in pairs({
 				dictionary = require("dictionary.engine"), settings = require(SETTINGS),
 				decode_toml = require("core.text.engine.toml_codec.codec").decode,
-				defer = daemon.defer, overlay = daemon.overlay, prediction = daemon.prediction, inject = daemon.inject,
-				record_completion = daemon.record_completion, caret_steps = daemon.caret_steps, engine = daemon.engine,
+				defer = daemon.defer, overlay = daemon.overlay, prediction = daemon.prediction,
+				caret_steps = daemon.injector.caret_steps, engine = daemon.engine,
 			}) do
 				helpers.assert_true(rawequal(ports[name], owner), name .. " must be its owner's")
 			end
@@ -162,6 +168,71 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			helpers.assert_eq(given.learned_path:match("dictionary/learned_words%.txt$"), "dictionary/learned_words.txt")
 			helpers.assert_eq(type(given.files), "function")
 			helpers.assert_eq(type(given.keyboard), "function")
+		end)
+	end)
+end)
+
+helpers.describe("dictionary layer start (Linux): the daemon at each key", function()
+	helpers.it("answers nothing before the layer started", function()
+		Recorder.with_modules({ [START] = false }, function()
+			helpers.assert_eq(require(START).before_key({ code = 28 }), false)
+			helpers.assert_eq(require(START).take_back(), false)
+		end)
+	end)
+
+	helpers.it("dictionary start types and records through the daemon's own injector and ledger", function()
+		started({ languages = {}, apps = {} }, function(ports, daemon)
+			helpers.assert_eq(ports.inject(4, "suis", "field"), "delivery")
+			helpers.assert_eq(daemon.injected, { n = 5, 4, "suis", false, nil, "field" })
+			for _, app in ipairs({ false, "gedit" }) do
+				daemon.app = app or nil
+				ports.record_completion("sius", "suis", 4, "words")
+				local use = daemon.recorded
+				helpers.assert_eq({ use[1], use[2], use[3], use[5], use[6], use[7] },
+					{ app or "Unknown", "sius", "suis", "words", 4, false })
+				helpers.assert_eq(use[4], math.floor(use[4]), "a whole number of milliseconds")
+			end
+		end)
+	end)
+
+	helpers.it("tells the layer what the daemon knows of the field at the key", function()
+		started({ languages = {}, apps = {} }, function(_, daemon)
+			daemon.app, daemon.preview, daemon.blocks = "gedit", true, false
+			local detail = { code = 28, mods = {} }
+			helpers.assert_eq(require(START).before_key(detail), true)
+			helpers.assert_true(rawequal(daemon.key[1], detail))
+			local field = daemon.key[2]
+			helpers.assert_eq({ field.app_id, field.preview_showing, field.blocked }, { "gedit", true, false })
+			helpers.assert_true(rawequal(field.is_terminator, daemon.is_terminator))
+		end)
+	end)
+
+	helpers.it("lets a hotstring keep its word: a trigger, or a dynamic one that is on", function()
+		started({ languages = {}, apps = {} }, function(_, daemon)
+			daemon.engine.is_known_trigger = function(_, word) return word == "btw" end
+			daemon.engine.current_buffer = function() return "sum 1+1" end
+			daemon.engine.buffer_starts_at_word_boundary = function() return true end
+			local function claimed(word)
+				require(START).before_key({ code = 28 })
+				return daemon.key[2].claimed(word)
+			end
+			helpers.assert_eq({ claimed("btw"), claimed("1+1") }, { true, false })
+			local on, asked = true, nil
+			daemon.dyn_hotstrings = { is_enabled = function() return on end,
+				claims = function(...) asked = { ... }; return true end }
+			helpers.assert_eq(claimed("1+1"), true)
+			helpers.assert_eq(asked, { "sum 1+1", true })
+			on = false
+			helpers.assert_eq(claimed("1+1"), false)
+		end)
+	end)
+
+	helpers.it("gives the Backspace after Enter the user's own undo settings", function()
+		started({ languages = {}, apps = {} }, function(_, daemon)
+			local WordReset = require("hotstrings.engine.word_reset")
+			helpers.assert_eq(require(START).take_back(), true)
+			helpers.assert_eq(daemon.undo, { enabled = WordReset.backspace_restore_enabled(),
+				window_ms = WordReset.backspace_restore_window_ms() })
 		end)
 	end)
 end)

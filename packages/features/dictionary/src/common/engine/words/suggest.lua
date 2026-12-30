@@ -289,4 +289,13 @@ end
 
 
 
+--- A lower-case word as the languages write it: « paris » is « Paris ».
+function M:shown(word)
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then return vocabulary:shown_of(place) end
+	end
+	return word
+end
+
 return M

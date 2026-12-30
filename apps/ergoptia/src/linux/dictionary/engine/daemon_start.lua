@@ -13,6 +13,9 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "dictionary.start"
 
+-- The daemon's side, once the layer took its ports.
+local _daemon = nil
+
 --- The languages of every application, one list each.
 local function typed_language_lists(typed)
 	local lists = { typed.languages }
@@ -80,25 +83,58 @@ local function start_layer(daemon)
 		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,
 		capture_text_owner = function() return guard.capture_text_owner() end,
 		blocks_text = function() return guard.blocks_text() == true end,
-		inject = daemon.inject,
-		caret_steps = daemon.caret_steps,
-		record_completion = daemon.record_completion,
+		inject = function(erase, text, destination) return daemon.injector.inject(erase, text, false, nil, destination) end,
+		caret_steps = daemon.injector.caret_steps,
+		-- An accepted completion and a last word corrected join the typing ledger as the corrections do.
+		record_completion = function(typed, output, erase, category)
+			daemon.keystats.record_hotstring(daemon.app_id() or "Unknown", typed, output,
+				math.floor(require("core.logger.engine.monotonic").now_ms()), category, erase, false)
+		end,
 		engine = daemon.engine,
 		dry_run = daemon.dry_run,
 		words = start_words(data_dir, daemon.defer),
 	})
+	_daemon = daemon
 	Layer.apply_settings("startup")
 end
 
 --- Starts the layer later; a refusal is logged and leaves it off.
---- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run,
----   inject = function(erase, text, destination), caret_steps = function(text), record_completion =
----   function(typed, output, erase, category) }.
+--- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run, injector, keystats,
+---   is_terminator = function(ch) -> boolean, dyn_hotstrings = the dynamic hotstrings or nil,
+---   app_id = function() -> the application in front or nil, preview_showing = function() -> boolean }.
 function M.start(daemon)
 	daemon.defer(function()
 		local started, failure = pcall(start_layer, daemon)
 		if not started then Logger.error(LOG, "The dictionary layer was not started: %s.", tostring(failure)) end
 	end)
+end
+
+--- What the daemon knows of the field as a key that leaves the line is pressed.
+local function read_field()
+	local daemon = _daemon
+	return { app_id = daemon.app_id(), is_terminator = daemon.is_terminator, preview_showing = daemon.preview_showing(),
+		blocked = daemon.focus_guard.blocks_text(),
+		claimed = function(word)
+			local engine, dynamic = daemon.engine, daemon.dyn_hotstrings
+			return engine:is_known_trigger(word) or (dynamic ~= nil and dynamic.is_enabled()
+				and dynamic.claims(engine:current_buffer(), engine:buffer_starts_at_word_boundary()))
+		end }
+end
+
+--- Enter, Tab and the shortcut that sends correct the last word before they reach the application.
+--- @param detail table The key press { code, mods }.
+--- @return boolean corrected
+function M.before_key(detail)
+	return _daemon ~= nil and require("dictionary.engine.dictionary_layer").before_key(detail, read_field)
+end
+
+--- Right after Enter, a Backspace gives back the word it corrected.
+--- @return boolean restored True when the word buffer already follows it.
+function M.take_back()
+	if _daemon == nil then return false end
+	local WordReset = require("hotstrings.engine.word_reset")
+	return require("dictionary.engine.dictionary_layer").take_back({ enabled = WordReset.backspace_restore_enabled(),
+		window_ms = WordReset.backspace_restore_window_ms() })
 end
 
 return M

@@ -27,12 +27,12 @@ local function typed(text, adjust)
 	return layer, state
 end
 
---- What the daemon says of the field at the key.
+--- What the daemon answers of the field at the key.
 local function field(changes)
 	local ctx = { app_id = "gedit", is_terminator = Fixture.is_end, preview_showing = false, blocked = false,
 		claimed = function() return false end }
 	for name, value in pairs(changes or {}) do ctx[name] = value end
-	return ctx
+	return function() return ctx end
 end
 
 local UNDO = { enabled = true, window_ms = 1000 }

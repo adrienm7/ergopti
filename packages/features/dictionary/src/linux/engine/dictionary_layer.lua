@@ -37,15 +37,14 @@ local Monotonic = require("core.logger.engine.monotonic")
 local Choices = require("dictionary.engine.choices")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
+local HotstringResult = require("dictionary.engine.hotstring_result")
+local LastWord = require("dictionary.engine.last_word")
+local TypedWord = require("dictionary.engine.typed_word")
 local LEAF = require("settings.engine.keys").LEAF
 
 local LOG = "dictionary.layer"
 
--- The keys that leave the line or send it, and the end of word each one is.
-local SENDING_KEYS = { [EvdevCodes.KEY_ENTER] = "\n", [EvdevCodes.KEY_TAB] = "\t" }
-
--- One UTF-8 code point.
-local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
+local codepoints = TypedWord.count
 
 local _ports = nil
 local _available = nil
@@ -60,9 +59,6 @@ local _loaded = {}
 local _pending = nil
 -- The completion on screen: { candidates, completion }.
 local _offer = nil
--- The correction made just before Enter reached the application, that the Backspace after it takes back:
--- { typed, text, kept, ended_by, destination, committed_ms, before, at_boundary }.
-local _sent = nil
 
 
 
@@ -248,29 +244,8 @@ end
 -- ===================================
 -- ===================================
 
---- The letters typed since the last end character, when their start was seen.
---- @param buffer string The hotstring engine's buffer.
---- @param at_boundary boolean Whether that buffer began at a word start.
---- @param is_terminator function(ch) -> boolean
---- @param ends_with_terminator boolean True when the buffer's last character is the end character just typed.
---- @return string|nil word, string|nil reason
-function M.word_before(buffer, at_boundary, is_terminator, ends_with_terminator)
-	local cps = {}
-	for cp in buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
-	local last = ends_with_terminator and #cps - 1 or #cps
-	local first = last
-	while first >= 1 and not is_terminator(cps[first]) do first = first - 1 end
-	if first == 0 and not at_boundary then return nil, "word_start_unseen" end
-	if first == last then return nil, "empty" end
-	return table.concat(cps, "", first + 1, last)
-end
-
---- Counts code points.
-local function codepoints(text)
-	local count = 0
-	for _ in text:gmatch(CODEPOINT) do count = count + 1 end
-	return count
-end
+--- The letters typed since the last end character (typed_word.lua).
+M.word_before = TypedWord.before
 
 --- Why the application in front refuses the layer, or nil.
 local function app_refusal(settings, app_id)
@@ -304,41 +279,18 @@ local function reading_refusal(settings, ctx)
 	return app_refusal(settings, ctx.app_id)
 end
 
---- A correction as a hotstring match result: the word and the end character after it are erased, the end
---- character typed again after the correction.
-local function correction_result(ctx, typed, output, erase, category, section, dictionary)
-	return {
-		trigger            = typed,
-		typed_trigger      = typed,
-		replacement        = output,
-		backspace_count    = erase + codepoints(ctx.terminator),
-		terminator         = ctx.terminator,
-		end_char           = true,
-		consume_terminator = false,
-		replay_terminator  = ctx.terminator,
-		final_result       = false,
-		-- The category and section of _shared/dictionary/data/constants.toml [ledger].
-		group              = category,
-		section            = section,
-		is_private         = false,
-		dictionary         = dictionary,
-	}
-end
-
 --- The correction of the word engine shared with the phones, which reads the text before the cursor; a word it
 --- leaves is learned.
 --- @param refusal string|nil Why nothing may be corrected here: the word is then only learned.
 local function words_correction(ctx, settings, refusal)
-	local cps = {}
-	for cp in ctx.buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
-	local before = table.concat(cps, "", 1, #cps - codepoints(ctx.terminator))
+	local before = TypedWord.without_last(ctx.buffer, codepoints(ctx.terminator))
 	local made = not refusal and _ports.words.correct(before, settings.words_bold, ctx.terminator)
 	if not made then
 		_ports.words.learn(before, ctx.terminator)
 		return nil, refusal or "no_correction"
 	end
 	Logger.debug(LOG, "Correction (%s, words in context): %d char(s) replaced.", made.kind, made.erase)
-	return correction_result(ctx, made.word, made.text, made.erase, _constants.ledger.category,
+	return HotstringResult.of(ctx, made.word, made.text, made.erase, _constants.ledger.category,
 		_constants.ledger.correction_section, { kind = made.kind, word = made.word })
 end
 
@@ -347,19 +299,6 @@ end
 local function shipped_correction(settings, word, app_id)
 	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
 	return _engine:correct(word, active_for(settings, app_id))
-end
-
---- The correction of the word before a key that leaves the line, by the engine that answers.
---- @return table|nil { word, text, erase, kind, category }
-local function correction_before(settings, before, word, ended_by, app_id)
-	if words_ready() then
-		local made = _ports.words.correct(before, settings.words_bold, ended_by)
-		return made and { word = made.word, text = made.text, erase = made.erase, kind = made.kind,
-			category = _constants.ledger.category } or nil
-	end
-	local correction = shipped_correction(settings, word, app_id)
-	return correction and { word = word, text = correction.output, erase = correction.erase, kind = correction.kind,
-		category = correction.category } or nil
 end
 
 --- The autocorrection of the word an end character just finished, as a
@@ -387,94 +326,27 @@ function M.correction(ctx)
 	local correction, unknown = shipped_correction(settings, word, ctx.app_id)
 	if not correction then return nil, unknown end
 	Logger.debug(LOG, "Correction (%s, %s): %d char(s) replaced.", correction.kind, correction.language, correction.erase)
-	return correction_result(ctx, word, correction.output, correction.erase, correction.category, correction.section,
+	return HotstringResult.of(ctx, word, correction.output, correction.erase, correction.category, correction.section,
 		{ kind = correction.kind, language = correction.language })
 end
 
---- The end of word a key about to reach the application is: Enter, alone or in the shortcut that sends, or Tab.
---- @param detail table The key press { code, mods }.
---- @return string|nil ended_by, boolean|nil chord Whether a shortcut sends rather than the key itself.
-local function sending(detail)
-	local ended_by = SENDING_KEYS[detail.code]
-	if ended_by == nil then return nil end
-	local mods = type(detail.mods) == "table" and detail.mods or {}
-	if mods.alt or mods.altgr then return nil end
-	local chord = (mods.ctrl or mods.meta) and true or false
-	if ended_by == "\t" and (chord or mods.shift) then return nil end
-	return ended_by, chord
-end
+-- The correction of the last word before a key that leaves the line.
+local last_word = LastWord.new({ ports = function() return _ports end, ledger = function() return _constants.ledger end,
+	is_ready = M.is_ready, words_ready = words_ready, refusal = reading_refusal, shipped = shipped_correction })
 
---- Corrects the word before the cursor as Enter, Tab or the shortcut that sends is about to reach the application.
+--- Corrects the word before the cursor as a key that leaves the line is about to reach the application.
 --- @param detail table The key press { code, mods }.
---- @param ctx table { app_id, is_terminator, preview_showing, blocked, claimed = function(word) -> whether a hotstring
----   takes that word at this key }
+--- @param read_field function What the daemon knows of the field (last_word.lua), asked only at such a key.
 --- @return boolean corrected
-function M.before_key(detail, ctx)
-	if type(detail) ~= "table" then return false end
-	-- Only the very next key takes the last correction back, and only when it is Backspace (take_back).
-	if detail.code ~= EvdevCodes.KEY_BACKSPACE then _sent = nil end
-	if not M.is_ready() or _ports.dry_run then return false end
-	local ended_by, chord = sending(detail)
-	if ended_by == nil then return false end
-	local settings = _ports.settings.current()
-	if Choices.correction_refusal(settings, ended_by) or reading_refusal(settings, ctx) then return false end
-	local before, at_boundary = _ports.engine:current_buffer(), _ports.engine:buffer_starts_at_word_boundary()
-	-- A word a space already ended was judged there: nothing is left to judge.
-	local word = M.word_before(words_ready() and Choices.judged(before) or before, at_boundary, ctx.is_terminator, false)
-	if not word or ctx.claimed(word) then return false end
-	local made = correction_before(settings, before, word, ended_by, ctx.app_id)
-	if not made then
-		if chord and words_ready() then _ports.words.learn(before, ended_by) end
-		return false
-	end
-	local destination = _ports.capture_text_owner()
-	if not destination then return false end
-	local called, delivery = pcall(_ports.inject, made.erase, made.text, destination)
-	if not called or type(delivery) ~= "table" or delivery.ok ~= true then
-		_ports.engine:reset(false, nil, nil, "gone")
-		Logger.error(LOG, "The last word was not corrected; the word buffer is reset: %s.",
-			tostring(called and type(delivery) == "table" and delivery.error or delivery))
-		return false
-	end
-	_ports.engine:apply_expansion({ backspace_count = made.erase, replacement = made.text })
-	_ports.record_completion(made.word, made.text, made.erase, made.category)
-	Logger.debug(LOG, "Last word corrected before it is sent (%s): %d char(s) replaced.", made.kind, made.erase)
-	-- What a shortcut leaves in the field is unknown and Tab moves elsewhere: only after Enter does the field still
-	-- hold the word, when it holds anything.
-	if ended_by == "\n" and not chord then
-		local cps = {}
-		for cp in before:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
-		_sent = { typed = made.word, text = made.text, ended_by = ended_by, destination = destination,
-			committed_ms = Monotonic.now_ms(), before = table.concat(cps, "", 1, #cps - made.erase),
-			at_boundary = at_boundary }
-	end
-	return true
+function M.before_key(detail, read_field)
+	return type(detail) == "table" and last_word:before_key(detail, read_field)
 end
 
---- A Backspace that reached the application: right after Enter, it gives back the word it corrected. Enter
---- is not typed again, since it may send what the field holds.
+--- A Backspace that reached the application: right after Enter, it gives back the word it corrected.
 --- @param ctx table { enabled = whether a Backspace undoes at all, window_ms = for how long }
 --- @return boolean restored True when the word buffer already follows it.
 function M.take_back(ctx)
-	local sent = _sent
-	_sent = nil
-	if sent == nil or not ctx.enabled then return false end
-	if Monotonic.now_ms() - sent.committed_ms > ctx.window_ms then return false end
-	local buffer, expected = _ports.engine:current_buffer(), sent.text .. sent.ended_by
-	if buffer:sub(-#expected) ~= expected then return false end
-	-- Another field, or one nobody can answer for: nothing is written there.
-	if type(sent.destination.current) == "function" and sent.destination.current() ~= true then return false end
-	if words_ready() then _ports.words.keep(sent.typed) end
-	local called, delivery = pcall(_ports.inject, _ports.caret_steps(sent.text), sent.typed, sent.destination)
-	if called and type(delivery) == "table" and delivery.ok == true then
-		_ports.engine:restore(sent.before .. sent.typed, sent.at_boundary, math.floor(Monotonic.now_ms()))
-		Logger.debug(LOG, "The last word is back as typed (%d char(s)).", codepoints(sent.typed))
-		return true
-	end
-	_ports.engine:reset(false, nil, nil, "gone")
-	Logger.error(LOG, "The last word was not given back: %s.",
-		tostring(called and type(delivery) == "table" and delivery.error or delivery))
-	return true
+	return last_word:take_back(ctx)
 end
 
 --- A letter is about to leave the word buffer, erased by the user: one erased twice and typed again is meant.
@@ -618,7 +490,8 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _available, _excluded, _constants = nil, nil, nil, nil
-	_engine, _loaded_key, _loaded, _pending, _offer, _sent = nil, nil, {}, nil, nil, nil
+	_engine, _loaded_key, _loaded, _pending, _offer = nil, nil, {}, nil, nil
+	last_word:forget()
 end
 
 return M

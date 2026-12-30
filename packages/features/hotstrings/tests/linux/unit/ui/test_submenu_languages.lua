@@ -280,26 +280,26 @@ helpers.describe("disabled entry and application ports (linux)", function()
 	end
 end)
 
-helpers.describe("dictionary group and ports (linux)", function()
-	local GROUP = "menu.hotstrings.dictionary"
-	local reader = require("menu.engine.manifest_reader")
+local GROUP = "menu.hotstrings.dictionary"
+local reader = require("menu.engine.manifest_reader")
 
-	--- The dictionary group's rows.
-	local function group(world) return at(world.rows(), GROUP).menu end
+--- The dictionary group's rows.
+local function group(world) return at(world.rows(), GROUP).menu end
 
-	--- The caption a dictionary switch declares.
-	local function caption(name)
-		return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
+--- The caption a dictionary switch declares.
+local function caption(name)
+	return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
+end
+
+--- The row of a group whose title is, or starts with, a setting's caption.
+local function row(world, name)
+	for _, candidate in ipairs(group(world)) do
+		if candidate.title ~= nil and candidate.title:sub(1, #caption(name)) == caption(name) then return candidate end
 	end
+	error("no row for " .. name)
+end
 
-	--- The row of a group whose title is, or starts with, a setting's caption.
-	local function row(world, name)
-		for _, candidate in ipairs(group(world)) do
-			if candidate.title ~= nil and candidate.title:sub(1, #caption(name)) == caption(name) then return candidate end
-		end
-		error("no row for " .. name)
-	end
-
+helpers.describe("dictionary group (linux)", function()
 	helpers.it("shows the settings of the words in order, then the languages", function()
 		World.run(function(world)
 			world.dictionary.correct_send, world.dictionary.completion = true, "yes"
@@ -344,7 +344,9 @@ helpers.describe("dictionary group and ports (linux)", function()
 			helpers.assert_eq(world.errors, { FAILURE })
 		end)
 	end)
+end)
 
+helpers.describe("dictionary languages and context rows (linux)", function()
 	helpers.it("hands the languages rows the dictionaries and the application in front", function()
 		World.run(function(world) world.dictionary.disabled_apps = { "x" } end, function(world)
 			local given = ports(world, "dictionary_languages")

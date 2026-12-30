@@ -93,23 +93,37 @@ local function offers_of(listed, version)
 	return out
 end
 
---- The requests, by name; each answers the fields after its name.
-local function requests(read_data, read_words)
-	local state = {}
-	local function must(name, read)
+--- « on » or « off » as a boolean.
+local function switch(name, value)
+	if value ~= "on" and value ~= "off" then error(name .. " is on or off: " .. tostring(value), 0) end
+	return value == "on"
+end
+
+--- What a request finds: the service once it is open, and the files it names.
+local function host_of(read_data, read_words)
+	local host = { service = nil, replay = nil, read_data = read_data }
+	--- The text of a file, of the data unless `read` says otherwise; raises why there is none.
+	function host.must(name, read)
 		local text, why = (read or read_data)(name)
 		if not text then error(why, 0) end
 		return text
 	end
-	local function service()
-		if not state.service then error("no open request yet", 0) end
-		return state.service
+	function host.packed(name) return host.must(name, read_words) end
+	function host.opened()
+		if not host.service then error("no open request yet", 0) end
+		return host.service
 	end
+	return host
+end
+
+--- The requests that open the service and give it its words.
+local function word_requests(host)
+	local service, must = host.opened, host.must
 	return {
 		-- open, the keys of the layout, the words the user's typing taught, the files of the letters and of the rules:
 		-- the service, without a language yet.
 		open = function(f)
-			state.service = Service.new({ charset = must(f[4]), rules = must(f[5]), keys = keys_of(f[2]), saved = f[3] })
+			host.service = Service.new({ charset = must(f[4]), rules = must(f[5]), keys = keys_of(f[2]), saved = f[3] })
 			return answer()
 		end,
 		load = function(f)
@@ -118,7 +132,7 @@ local function requests(read_data, read_words)
 		end,
 		-- The file a driver downloaded and checked, by its name in the folder of the words (Packed.packed_name).
 		["load-packed"] = function(f)
-			service():add_packed(f[2], Inflate.gunzip(must(f[3], read_words), Packed.UNPACKED_MOST))
+			service():add_packed(f[2], Inflate.gunzip(host.packed(f[3]), Packed.UNPACKED_MOST))
 			return answer()
 		end,
 		offers = function(f) return answer_list(offers_of(Json.decode(must(f[3])), f[2])) end,
@@ -130,14 +144,20 @@ local function requests(read_data, read_words)
 			service():set_languages(list(f[2]), list(f[3] or ""))
 			return answer()
 		end,
+	}
+end
+
+--- The requests that set the keys and what the user chose.
+local function choice_requests(host)
+	local service, must = host.opened, host.must
+	return {
 		keys = function(f)
 			service():set_keys(keys_of(f[2]))
 			return answer()
 		end,
 		-- « on » or « off »: whether the words are made to agree with each other, a setting of the user.
 		grammar = function(f)
-			if f[2] ~= "on" and f[2] ~= "off" then error("grammar is on or off: " .. tostring(f[2]), 0) end
-			service():set_grammar(f[2] == "on")
+			service():set_grammar(switch("grammar", f[2]))
 			return answer()
 		end,
 		-- The keys of a computer layout by its id: none for a layout whose keys are not known.
@@ -156,6 +176,23 @@ local function requests(read_data, read_words)
 			service():set_keys(Keys.of_board(Json.decode(must(f[2])).board, typed))
 			return answer()
 		end,
+		-- « on » and the file of the coarse words that nothing writes, or « off ».
+		coarse = function(f)
+			service():set_coarse(switch("coarse", f[2]) and Json.decode(must(f[3])).languages or {})
+			return answer()
+		end,
+		-- How many times a word is typed before it is offered.
+		times = function(f)
+			service():set_learn_times(tonumber(f[2]) or error("times is a number: " .. tostring(f[2]), 0))
+			return answer()
+		end,
+	}
+end
+
+--- The requests about what is typed, and about what the user's typing taught.
+local function typing_requests(host)
+	local service = host.opened
+	return {
 		correct = function(f)
 			return made_answer(service():correct(f[3], f[2], f[4]))
 		end,
@@ -170,17 +207,6 @@ local function requests(read_data, read_words)
 		-- A letter is erased from the text before the cursor.
 		erased = function(f)
 			service():erased(f[2])
-			return answer()
-		end,
-		-- « on » and the file of the coarse words that nothing writes, or « off ».
-		coarse = function(f)
-			if f[2] ~= "on" and f[2] ~= "off" then error("coarse is on or off: " .. tostring(f[2]), 0) end
-			service():set_coarse(f[2] == "on" and Json.decode(must(f[3])).languages or {})
-			return answer()
-		end,
-		-- How many times a word is typed before it is offered.
-		times = function(f)
-			service():set_learn_times(tonumber(f[2]) or error("times is a number: " .. tostring(f[2]), 0))
 			return answer()
 		end,
 		suggest = function(f)
@@ -200,16 +226,30 @@ local function requests(read_data, read_words)
 		end,
 		learned = function() return answer_list(service():learned()) end,
 		save = function() return answer(service():save()) end,
-		-- The shared questions of test-word-context.cjs, read from the catalog the host is given as its data.
+	}
+end
+
+--- The shared questions of test-word-context.cjs, read from the catalog the host is given as its data.
+local function replay_requests(host)
+	return {
 		["replay-open"] = function(f)
-			state.replay = Replay.new(function(name) return read_data(name) end, list(f[2]))
+			host.replay = Replay.new(function(name) return host.read_data(name) end, list(f[2]))
 			return answer()
 		end,
 		replay = function(f, line)
-			if not state.replay then error("no replay-open yet", 0) end
-			return state.replay(line:sub(#"replay\t" + 1))
+			if not host.replay then error("no replay-open yet", 0) end
+			return host.replay(line:sub(#"replay\t" + 1))
 		end,
 	}
+end
+
+--- The requests, by name; each answers the fields after its name.
+local function requests(read_data, read_words)
+	local host, named = host_of(read_data, read_words), {}
+	for _, group in ipairs({ word_requests, choice_requests, typing_requests, replay_requests }) do
+		for name, request in pairs(group(host)) do named[name] = request end
+	end
+	return named
 end
 
 --- The handler of one host: request line in, answer line out.

@@ -111,6 +111,7 @@ local function new_layer()
 	}
 	local layer = Recorder.with_modules({
 		[LAYER] = false,
+		["dictionary.engine.dictionary_settings"] = false,
 		["core.logger.engine.logger"] = logger,
 		["dictionary.engine"] = {
 			available_languages = function(...) record(calls, "available_languages", ...); return { "en", "fr" } end,

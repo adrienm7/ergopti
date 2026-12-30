@@ -234,7 +234,7 @@ end
 
 --- Ports whose calls are recorded and otherwise answer nothing.
 local RECORDED = {
-	["dictionary.engine.daemon_start"] = { "start" },
+	["dictionary.engine.daemon_start"] = { "start", "before_key", "take_back" },
 	["hotstrings.engine.dynamic.typography.layer"] = { "hold", "undone" },
 	["hotstrings.engine.dynamic.typography.typography_settings"] = { "refresh", "start_or_report" },
 	["shortcuts.engine.workflows"] = { "on_escape" },

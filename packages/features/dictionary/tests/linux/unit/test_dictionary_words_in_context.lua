@@ -71,7 +71,9 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		layer.undone(nil)
 		helpers.assert_eq(state.words.calls, { { n = 2, "keep", "sius" } })
 	end)
+end)
 
+helpers.describe("the bubble with the word engine shared with the phones", function()
 	helpers.it("offers the best ending of the word typed, and Tab types its missing letters", function()
 		local layer, state = words_ready(function(s) s.words.endings.pe = "peux" end)
 		helpers.assert_eq(Fixture.results(layer.on_key(Fixture.typing("je pe"))), { n = 1, true })
@@ -112,7 +114,9 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		helpers.assert_eq(Fixture.results(layer.on_key(Fixture.typing("tu ", { is_terminator = true }))),
 			{ n = 2, false, "no_completion" })
 	end)
+end)
 
+helpers.describe("what the word engine shared with the phones is told", function()
 	helpers.it("tells the word engine each letter erased, once it answers", function()
 		local layer, state = words_ready(function(s) s.buffer = "je siu" end)
 		layer.erased()

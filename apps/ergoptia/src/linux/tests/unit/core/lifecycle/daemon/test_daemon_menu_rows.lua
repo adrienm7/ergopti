@@ -211,13 +211,11 @@ helpers.describe("the services started once (2)", function()
 			local options = world.called("daemon_start.start")[1][1]
 			helpers.assert_true(options.engine == world.engine)
 			helpers.assert_eq(options.dry_run, false)
-			options.inject(1, "x", "field")
-			helpers.assert_eq({ world.injected[1].erase, world.injected[1].text, world.injected[1].private,
-				world.injected[1].destination }, { 1, "x", false, "field" })
-			options.record_completion("wor", "word", 3, "completion")
-			local use = world.called("keys.record_hotstring")[1]
-			helpers.assert_eq({ use[1], use[2], use[3], use[4], use[5], use[6], use[7] },
-				{ "Unknown", "wor", "word", world.now, "completion", 3, false })
+			helpers.assert_true(rawequal(options.injector, package.loaded["hotstrings.engine.injector"]))
+			helpers.assert_true(rawequal(options.keystats, package.loaded["metrics.engine.keystats"]))
+			helpers.assert_eq(options.app_id(), nil)
+			helpers.assert_eq(type(options.preview_showing()), "boolean")
+			helpers.assert_eq(options.is_terminator(" "), true)
 			local reminder = world.called("reminder.start")[1][1]
 			helpers.assert_true(reminder.engine == world.engine)
 			helpers.assert_eq(reminder.notifier, package.loaded["platform.focus.application_notifier"])
