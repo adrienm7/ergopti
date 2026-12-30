@@ -193,26 +193,6 @@ function M:suggest(context, strength, count)
 	return chosen
 end
 
---- Some words from the likeliest to the least here, for keys that each write several letters. The kinds of the words
---- before count as they do for the ends of a word being typed.
---- @param candidates table In lower case; those no language offers are left out.
-function M:rank(context, candidates, count)
-	local offers = Contest.offers()
-	local learned_after = self.user:after(context.second)
-	for _, vocabulary in ipairs(self.languages) do
-		local place = Place.typed(self, vocabulary, context, learned_after, self.ending)
-		for _, word in ipairs(candidates) do
-			local known = vocabulary:place_of(word)
-			if known >= 0 then Contest.add(offers, word, vocabulary:shown_of(known), place:score(known)) end
-		end
-	end
-	local found = {}
-	for _, entry in ipairs(Contest.ranked(offers)) do
-		if #found < count then found[#found + 1] = { text = entry.text, score = entry.score } end
-	end
-	return found
-end
-
 
 
 -- ===================================

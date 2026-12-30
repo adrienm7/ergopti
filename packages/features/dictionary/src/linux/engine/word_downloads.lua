@@ -19,6 +19,9 @@ local WordFiles = require("dictionary.engine.word_files")
 local LOG = "dictionary.word_downloads"
 local OWNER = "dictionary.word_files"
 
+--- The kind of a failure that no computer without a network can avoid (managed_network.json).
+local OFFLINE = "offline"
+
 --- Calls done once, whichever of its callers comes first.
 local function once(done)
 	local called = false
@@ -29,15 +32,28 @@ local function once(done)
 	end
 end
 
---- Downloads a file through the managed HTTP client and tells done(ok, why) once its transfer is settled.
+--- Why the client took no download: the refusal its operation settled with.
+local function refusal_of(operation)
+	local read, result = pcall(function() return operation:settled_result() end)
+	return tostring(read and type(result) == "table" and result.error or "no reason given")
+end
+
+--- Downloads a file through the managed HTTP client and tells done(ok, why, offline) once its transfer is settled.
 local function fetch(timeout_ms)
 	local HttpClient = require("core.network.adapters.http_client")
+	local NetworkFailure = require("core.network.engine.failure")
+	local contract = NetworkFailure.canonical_loader(function(rel) return require("core.fs.engine.paths").shared(rel) end,
+		FileSystem.read)
+	local function is_offline(receipt)
+		local report = NetworkFailure.report(contract, receipt, Logger, LOG, "word files")
+		return report ~= nil and report.kind == OFFLINE
+	end
 	return function(url, path, bytes, done)
 		done = once(done)
 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
 			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
 		if not called or started ~= true or type(operation) ~= "table" then
-			done(false, "the download was not admitted: " .. tostring(called and started or started))
+			done(false, "the download was not admitted: " .. (called and refusal_of(operation) or tostring(started)))
 			return
 		end
 		-- The boolean alone does not prove the transfer released its file: its settled receipt does.
@@ -46,11 +62,15 @@ local function fetch(timeout_ms)
 			if not observed or closed ~= true then return end
 			local read, result = pcall(operation.settled_result, operation)
 			if read and type(result) == "table" and result.ok == true and result.status == 200 then done(true)
-			else done(false, read and type(result) == "table" and tostring(result.error or result.status) or "no result") end
+			elseif read and type(result) == "table" then
+				done(false, tostring(result.error or result.status), is_offline(result.failure_receipt))
+			else done(false, "no result") end
 		end
 		local registered, accepted = pcall(operation.on_settled, operation, settled)
 		if not registered or accepted ~= true then
-			Logger.error(LOG, "A word download settlement could not be followed; its file is left.")
+			-- Its end will not be told: it is given up, so that the other languages still come and this one is asked again.
+			pcall(operation.cancel, operation)
+			done(false, "the end of the download could not be followed")
 			return
 		end
 		settled()

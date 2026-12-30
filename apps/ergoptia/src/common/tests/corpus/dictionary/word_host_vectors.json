@@ -8,6 +8,10 @@
 			"answer": "refused\tunknown request nothing"
 		},
 		{
+			"ask": "keep\tmot\\q",
+			"answer": "refused\tan unknown escape in a request: \\\\q"
+		},
+		{
 			"ask": "suggest\tnormal\t3\tje",
 			"answer": "refused\tno open request yet"
 		},

@@ -192,7 +192,13 @@ local OFFER = { code = "fr", url = "https://example.org/v1.2.3/words-fr.gz", byt
 local function files_over(names)
 	local state = { names = names, events = {}, arrived = {}, size = 10, digest = OFFER.sha256 }
 	local function event(...) state.events[#state.events + 1] = table.concat({ ... }, " ") end
-	local logger = Recorder.logger()
+	local logger, lines = Recorder.logger()
+	--- How each line was logged, in order.
+	function state.levels()
+		local levels = {}
+		for i, line in ipairs(lines) do levels[i] = line:match("^%a+") end
+		return levels
+	end
 	local Files = Recorder.with_modules({ [WORD_FILES] = false, [LOGGER] = logger }, function()
 		return require(WORD_FILES)
 	end)
@@ -277,5 +283,66 @@ helpers.describe("word files (Linux)", function()
 		state.files:sync({})
 		helpers.assert_eq(state.events, { "delete " .. DIR .. "/" .. OFFER.name })
 		helpers.assert_eq(state.files:stored("fr"), nil)
+	end)
+
+	helpers.it("says calmly that the computer has no network, once, and asks again later", function()
+		local state = files_over({})
+		state.files:sync({ "fr" })
+		state.fetched(false, "no network", true)
+		state.retry()
+		state.fetched(false, "no network", true)
+		state.retry()
+		state.fetched(false, "HTTP 404")
+		helpers.assert_eq(state.levels(), { "start", "info", "start", "debug", "start", "error" })
+	end)
+end)
+
+
+
+
+
+-- ==================================
+-- ==================================
+-- ======= 3/ The downloads =========
+-- ==================================
+-- ==================================
+
+--- The effect that downloads, over an operation a case describes, and what it told.
+local function fetched_with(operation, started)
+	local told, cancelled = {}, 0
+	operation.cancel = function() cancelled = cancelled + 1 end
+	local deps = Recorder.with_modules({
+		["dictionary.engine.word_downloads"] = false,
+		[WORD_FILES] = { new = function(deps) return deps end },
+		["core.network.adapters.http_client"] = { download = function() return started, operation end },
+	}, function()
+		return require("dictionary.engine.word_downloads").files({ languages = {} }, nil, print, print, print)
+	end)
+	deps.fetch(OFFER.url, DIR .. "/x", OFFER.bytes, function(...) told[#told + 1] = { ... } end)
+	return told, cancelled
+end
+
+helpers.describe("the download of a word file (Linux)", function()
+	helpers.it("says why the client took none", function()
+		local told = fetched_with({ settled_result = function() return { ok = false, error = "HTTP client stopped" } end }, false)
+		helpers.assert_eq(told, { { false, "the download was not admitted: HTTP client stopped" } })
+	end)
+
+	helpers.it("gives up a download whose end cannot be followed, so that the other languages come", function()
+		local told, cancelled = fetched_with({ on_settled = function() return false end }, true)
+		helpers.assert_eq(told, { { false, "the end of the download could not be followed" } })
+		helpers.assert_eq(cancelled, 1)
+	end)
+
+	helpers.it("tells a computer without a network from a refusal", function()
+		for _, case in ipairs({ { { backend = "native_socket", stage = "connect", failure_provenance = "verified",
+			native_errno_domain = "posix", native_errno = "ENETUNREACH" }, true }, { {}, false } }) do
+			local told = fetched_with({
+				is_settled = function() return true end,
+				on_settled = function() return true end,
+				settled_result = function() return { ok = false, status = 0, error = "failed", failure_receipt = case[1] } end,
+			}, true)
+			helpers.assert_eq(told, { { false, "failed", case[2] } })
+		end
 	end)
 end)

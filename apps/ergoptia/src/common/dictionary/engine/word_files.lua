@@ -41,7 +41,7 @@ local PART = ".part"
 local PACKED = ".gz"
 
 --- @param deps table { dir, offers = Packed.offers(), list(dir) -> names|nil, ensure_dir(dir) -> boolean,
----   fetch(url, path, bytes, done(ok, why)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
+---   fetch(url, path, bytes, done(ok, why, offline)), size(path) -> bytes|nil, sha256(path, done(digest, why)),
 ---   read(path) -> bytes|nil, write(path, bytes) -> boolean, defer(fn) runs fn on a later loop turn,
 ---   later(fn) runs fn once, when a failed download may be asked for again,
 ---   rename(from, to) -> ok, why,
@@ -112,7 +112,8 @@ function Files:clear(code, but)
 end
 
 --- Ends the download in progress and starts the next one.
-function Files:finish(offer, ok, why)
+--- @param offline boolean|nil Whether the computer has no network, which is no fault.
+function Files:finish(offer, ok, why, offline)
 	local part = self.deps.dir .. "/" .. offer.name .. PART
 	-- What is left of a failed download; neither exists after a success.
 	self.deps.delete(part .. PACKED)
@@ -123,8 +124,9 @@ function Files:finish(offer, ok, why)
 		self.refused[offer.code] = nil
 		self.deps.arrived(offer.code)
 	else
-		-- A computer that stays without a network says so once, not at each retry.
-		local report = self.refused[offer.code] == tostring(why) and Logger.debug or Logger.error
+		-- Without a network there is nothing to fix, and a failure already told is not told at each retry.
+		local told = self.refused[offer.code] == tostring(why)
+		local report = told and Logger.debug or offline and Logger.info or Logger.error
 		self.refused[offer.code] = tostring(why)
 		report(LOG, "The words of %s were not downloaded: %s.", offer.code, tostring(why))
 		self:retry()
@@ -177,8 +179,8 @@ function Files:next()
 	end
 	local coming = self.deps.dir .. "/" .. offer.name .. PART .. PACKED
 	Logger.start(LOG, "Downloading the words of %s (%d bytes)…", offer.code, offer.bytes)
-	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why)
-		if not ok then self:finish(offer, false, why) return end
+	self.deps.fetch(offer.url, coming, offer.bytes, function(ok, why, offline)
+		if not ok then self:finish(offer, false, why, offline) return end
 		self:check(offer, coming)
 	end)
 end
