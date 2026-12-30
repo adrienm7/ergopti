@@ -103,13 +103,14 @@ function runsInNode(rel, ast) {
 /**
  * How a file reads the manifest already, and what it must import to do so.
  * @param {object} context The file: text, tree, how it names the paths module.
- * @returns {{expand: () => string, abs: () => string, root: () => string, edits: () => object[]}}
+ * @returns {{expand: () => string, abs: () => string, root: () => string,
+ *   edits: (uses: object[]) => object[]}} `edits` loads the module above the given uses.
  */
 function makeReader({ text, ast, specifier }) {
 	const esm = ast.program.sourceType === 'module';
 	const used = new Set(text.match(/[\w$]+/g));
 	const isPaths = (value) => value === PATHS_IMPORT || value.endsWith('/repo-paths.cjs');
-	const bindings = { object: null, names: {}, pattern: null };
+	const bindings = { object: null, names: {}, pattern: null, statement: null };
 	for (const node of ast.program.body) {
 		if (node.type === 'ImportDeclaration' && isPaths(node.source.value))
 			bindings.object ??= node.specifiers.find(
@@ -118,6 +119,7 @@ function makeReader({ text, ast, specifier }) {
 		if (node.type !== 'VariableDeclaration') continue;
 		for (const { id, init } of node.declarations) {
 			if (!isRequire(init) || !isPaths(String(init.arguments[0].value))) continue;
+			if (node.declarations.length === 1) bindings.statement ??= node;
 			if (id.type === 'Identifier') bindings.object ??= id.name;
 			else {
 				bindings.pattern ??= id;
@@ -140,8 +142,18 @@ function makeReader({ text, ast, specifier }) {
 		}
 		return wanted.get(member);
 	};
-	const edits = () => {
-		if (!wanted.size) return [];
+	/** The load of the paths module, moved above a use that would now come before it. */
+	const raised = (uses) => {
+		const { statement } = bindings;
+		if (!statement || !uses.some(({ start }) => start < statement.start)) return [];
+		const end = text.indexOf('\n', statement.end) + 1;
+		return [
+			importEdit(ast, text, text.slice(statement.start, end)),
+			{ start: statement.start, end, text: '' }
+		];
+	};
+	const edits = (uses) => {
+		if (!wanted.size) return raised(uses);
 		if (esm) return [importEdit(ast, text, `import repoPaths from '${specifier}';\n`)];
 		const members = [...wanted].map(([member, local]) => `${member}: ${local}`).join(', ');
 		if (bindings.pattern) {
@@ -339,7 +351,7 @@ function planCode({ rel, text, specifier }, hits, templateOf) {
 			done += group.length;
 		}
 	}
-	return { edits: [...reader.edits(), ...edits], left, done };
+	return { edits: [...reader.edits(edits), ...edits], left, done };
 }
 
 /** The `path.join(__dirname, '..', …)` whose literal part holds a hit. */

@@ -20,7 +20,8 @@ local function historical_child_scope(source)
 end
 local function composition_child()
 	local root = assert(arg[3])
-	local original = root .. "/packages/services/metrics/tests/macos/unit/engine/physical/test_history_persistence.lua"
+	local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+	local original = root .. "/" .. path_ids["metrics"] .. "/tests/macos/unit/engine/physical/test_history_persistence.lua"
 	local file = assert(io.open(original, "r")); local source = file:read("*a"); file:close()
 	local media_suffix
 	source, media_suffix = historical_child_scope(source)

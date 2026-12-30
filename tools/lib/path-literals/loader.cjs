@@ -110,6 +110,19 @@ function placeOf(text, lines, start) {
 	return isOpen && isWhole(lines[at], lines[at + 1]) ? at : -1;
 }
 
+/** Whether a stretch of Lua ends a block it did not open. */
+function closesBlock(source) {
+	const code = source
+		.replace(/--\[(=*)\[[\s\S]*?\]\1\]|\[(=*)\[[\s\S]*?\]\2\]/g, '""')
+		.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|--.*$/gm, '""');
+	let depth = 0;
+	for (const [word] of code.matchAll(/(?<![\w.])(?:function|do|if|repeat|end|until)\b/g)) {
+		depth += word === 'end' || word === 'until' ? -1 : 1;
+		if (depth < 0) return true;
+	}
+	return false;
+}
+
 /** Whether the ids are loaded above a string, in a block that is still open there. */
 function hasLuaTable(text, start) {
 	if (!text.includes(LUA_TABLE)) return false;
@@ -117,7 +130,10 @@ function hasLuaTable(text, start) {
 	let open = Infinity;
 	for (let at = lineOf(text, start) - 1; at >= 0; at--) {
 		const indent = indentOf(lines[at]);
-		if (indent <= open && lines[at].includes(LUA_TABLE)) return true;
+		if (indent <= open && lines[at].includes(LUA_TABLE)) {
+			const below = lines.slice(0, at + 1).join('\n').length;
+			return !closesBlock(text.slice(below, start));
+		}
 		open = Math.min(open, indent);
 	}
 	return false;

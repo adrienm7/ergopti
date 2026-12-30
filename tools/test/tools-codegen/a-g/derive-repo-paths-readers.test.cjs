@@ -61,6 +61,30 @@ test('a Lua script gets the ids beside the manifest, where it knows its root', (
 	);
 });
 
+test('the ids a function loaded are not read below it, however its body is indented', () => {
+	const body = (name) =>
+		`local function ${name}()\nlocal root = arg[1]\nif root then g("end") end -- end\nf(root .. "/kit/test/x")\nend\n`;
+	const { text, left } = run('kit/a.lua', body('a') + body('b'));
+	assert.equal(text.match(/local path_ids = dofile\(root/g).length, 2);
+	assert.deepEqual(left, []);
+});
+
+test('a JavaScript source loads its paths above the first use it is given', () => {
+	const late =
+		"const ROOT = path.resolve(__dirname, '..', '..');\nconst P = require('#paths');\nf(P);";
+	const raised = "'use strict';\n\nconst P = require('#paths');\n";
+	assert.equal(
+		run('kit/test/a.cjs', `'use strict';\n${late}`).text,
+		`${raised}const ROOT = P.REPO_ROOT;\nf(P);`
+	);
+	const early = `${raised}f('kit/x');\n`;
+	assert.equal(
+		run('kit/test/a.cjs', early).text,
+		`${raised}f(P.expand('{tools}/x'));\n`,
+		'a load that comes first stays where it is'
+	);
+});
+
 test('a Lua text in long brackets is split where it is a plain operand', () => {
 	const id = 'require("core.text.engine.repo_paths").ids["tools.test"]';
 	const lua = (text) => run('prog/app/mac/tests/a.lua', text);
