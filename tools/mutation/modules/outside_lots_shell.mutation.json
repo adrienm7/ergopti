@@ -1,0 +1,71 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/uninstall.sh"],
+			"tests": ["{tools.test}/shipped_shell/uninstall_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/install.sh"],
+			"tests": ["{tools.test}/shipped_shell/install_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": [
+				"{ergopti.linux.xkb_installation}/install.sh",
+				"{ergopti.linux.xkb_installation}/detect_installation_method.sh"
+			],
+			"tests": ["{tools.test}/shipped_shell/xkb_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["packages/services/updater/_generated/macos/adapters/release_stage.sh"],
+			"tests": ["{tools.test}/shipped_shell/release_stage_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": [
+				"packages/services/ai/src/macos/engine/ensure-managed-pyobjc.sh",
+				"packages/services/ai/src/macos/engine/ensure-mlx-deps.sh",
+				"packages/services/ai/src/macos/engine/ensure-mtplx-deps.sh",
+				"packages/services/ai/src/macos/engine/ensure-ollama-deps.sh",
+				"packages/services/ai/src/macos/engine/ensure-ollama-native-deps.sh",
+				"packages/services/ai/src/macos/engine/native_python_bootstrap.sh",
+				"packages/services/ai/src/macos/engine/uv-release.sh",
+				"packages/services/ai/_generated/macos/engine/managed-python-release.sh"
+			],
+			"tests": ["{tools.test}/shipped_shell/ai_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["packages/services/ai/_generated/macos/engine/network-retry.sh"],
+			"tests": [
+				"{tools.test}/shipped_shell/ai_*.test.cjs",
+				"{tools.test}/test-macos-proxy-relay-shell.cjs",
+				"{tools.test}/test-managed-proxy-route-contract.cjs",
+				"{tools.test}/test-macos-opaque-network-admission.cjs",
+				"{tools.test}/test-managed-pyobjc.cjs",
+				"{tools.test}/test-mlx-deps-lock-fingerprint.cjs"
+			]
+		},
+		{
+			"lane": "shell",
+			"mutate": [
+				"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/make_icon.sh",
+				"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/make_shortcut.sh",
+				"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh",
+				"packages/features/apps/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh",
+				"packages/features/apps/src/macos/Encryptor.app/Contents/Resources/make_icon.sh"
+			],
+			"tests": ["{tools.test}/shipped_shell/apps_*.test.cjs"]
+		},
+		{
+			"lane": "shell",
+			"mutate": ["packages/features/apps/src/macos/App Cloner.app/Contents/Resources/clone_app.sh"],
+			"tests": ["{tools.test}/shipped_shell/cloner_*.test.cjs"]
+		}
+	],
+	"equivalents": []
+}
