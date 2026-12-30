@@ -169,3 +169,37 @@ _TSUC_PlainPasteWaitsForItsWindow() {
 	}
 }
 Test("plain paste: nothing is sent to another window or while a program reads", _TSUC_PlainPasteWaitsForItsWindow)
+
+; The paste without formatting puts plain text on the clipboard first. When the
+; keys are refused, or Windows raises an error, the user's formatted copy must
+; come back at once: no later step would do it.
+_TSUC_PlainPasteGivesTheCopyBack() {
+	_TSUC_PlainPaste("the keys were sent", (*) => true, "plain text")
+	_TSUC_PlainPaste("the keys were refused", (*) => false, "formatted copy")
+	_TSUC_PlainPaste("Windows raised an error", _TSUC_Refuse, "formatted copy")
+}
+
+; Runs the action with Send for its keys. Now is what the clipboard holds right
+; after it; the restore that waits runs next.
+_TSUC_PlainPaste(What, Send, Now) {
+	Clip := { Text: "formatted copy" }, Ends := [], Later := []
+	; These two write in their caller's variable: only the call itself can be replaced.
+	CB_SavePlainSnapshot.DefineProp("Call", { Call: Save }), CB_WritePlainSnapshot.DefineProp("Call", { Call: Write })
+	try _HUI_With([[_SendInstantCaptureAdmittedTarget, (*) => Map()], [_SendInstantTargetCurrent, (*) => true], [WinActive, (*) => 0],
+		[CB_TryBeginPasteTransaction, (*) => 7], [CB_HasRestoreDebtForOwner, (*) => false], [CB_EndOwnedTransaction, (Token) => Ends.Push(Token)],
+		[CB_Read, (*) => "plain text"], [CB_RestorePlainSnapshotEventually, Restore],
+		[SetTimer, (Fn, *) => Later.Push(Fn)], [_GesturePastePlainSend, Send]], GesturePastePlain)
+	finally CB_SavePlainSnapshot.DeleteProp("Call"), CB_WritePlainSnapshot.DeleteProp("Call")
+	AssertEqual(Now, Clip.Text, What)
+	AssertEqual(Later.Length ? 0 : 1, Ends.Length, What . ": the clipboard is free for the next paste")
+	CB_RestorePlainSnapshotEventually.DefineProp("Call", { Call: (Self, Args*) => Restore(Args*) })
+	try {
+		for Fn in Later
+			Fn.Call()
+	} finally CB_RestorePlainSnapshotEventually.DeleteProp("Call")
+	AssertEqual("formatted copy", Clip.Text, What . ": in the end")
+	Save(Self, Token, &Capture) => (Capture := Map("saved", Clip.Text), true)
+	Write(Self, Captured, Text, &Sequence) => (Clip.Text := Text, Sequence := 42, true)
+	Restore(Saved, Sequence, Token, *) => (Sequence == 42 && Token == 7 ? Clip.Text := Saved : 0, true)
+}
+Test("plain paste: the user's formatted copy always comes back", _TSUC_PlainPasteGivesTheCopyBack)
