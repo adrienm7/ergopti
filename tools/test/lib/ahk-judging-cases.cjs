@@ -177,7 +177,7 @@ async function checkRounds() {
 		.map((mutant) => ({ ...mutant, source, file: 'f.ahk' }));
 	const tests = [
 		{ file: 'quick.ahk', test: 'quick', ms: 10 },
-		{ file: 'slow.ahk', test: 'slow', ms: 90000 }
+		{ file: 'slow.ahk', test: 'slow', ms: 9000 }
 	];
 	const batches = new BatchJudge(parts(tests, ''));
 	const ran = [];

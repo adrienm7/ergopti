@@ -15,10 +15,12 @@
  *    ends there and the mutants left get another one.
  * 3. A mutant no test kills here keeps a doubt, since a value remembered from
  *    before can hide it. The lane gives it a process of its own.
- * 4. The script tries each test without any mutant before it asks it the first time, and names it
+ * 4. A mutant whose tests take long gets its own process at once: beside the others
+ *    it would wait for one core, then be judged a second time alone.
+ * 5. The script tries each test without any mutant before it asks it the first time, and names it
  *    first, as it names each slow test it asks. The patience of the judge covers one
  *    test and not all of them, and one that never ends is left out by its name.
- * 5. A test that fails there without any mutant is left out of the next batches
+ * 6. A test that fails there without any mutant is left out of the next batches
  *    of that source (ahk-fitness.cjs), and a mutant only meets the tests that
  *    evaluate its place (ahk-judge.cjs). Every script notes all the places of its
  *    source, whichever mutants it holds, so the next processes need no other try.
@@ -58,6 +60,9 @@ const LONG_MS = 3000;
 const STUCK = 2;
 // The test time a mutant may take in the first round.
 const BATCH_TEST_MS = 2000;
+// The test time beyond which a mutant is judged alone at once. One that lives through a batch
+// is judged alone anyway, and a batch runs on one core: hours, for hundreds of slow mutants.
+const ALONE_MS = 15000;
 
 /**
  * Judges some mutants in one process.
@@ -223,11 +228,17 @@ class BatchJudge {
 		await this.probeAll([...this.met]);
 	}
 
-	/** Judges some mutants once, with the tests chosen for each. */
+	/** Whether the tests chosen for a mutant are too long to run on the one core of a batch. */
+	isLong(tests) {
+		const ms = tests.reduce((total, test) => total + test.ms, 0);
+		return Math.min(ms, this.budget || Infinity) > ALONE_MS;
+	}
+
+	/** Judges some mutants once, with the tests chosen for each; a long one is left to its own process. */
 	async round(jobs, choose, record, deadline) {
 		const files = new Map();
 		for (const job of jobs)
-			if (this.reaching(job.mutant)[0].length > 0)
+			if (this.reaching(job.mutant)[0].length > 0 && !this.isLong(choose(job.mutant)))
 				files.set(job.mutant.file, [...(files.get(job.mutant.file) || []), job]);
 		const batches = [...files.values()].flatMap((list) => {
 			const [{ mutant: any }] = list;

@@ -107,13 +107,37 @@ test('no process opens for a mutant no test enters', async () => {
 });
 
 test('without a budget the runs of a known test fill a process', async () => {
-	const tests = [named('long', 200000)];
-	const known = judge(tests, [(plan) => ({ states: all(plan, 'killed') })]);
-	known.batches.fitness.learn(MUTANTS[0], tests[0], 'any');
-	assert.deepEqual((await settled(known, 2)).runs, ['long 0', 'long 0']);
-	const bounded = judge(tests, [(plan) => ({ states: all(plan, 'killed') })], { budget: 1000 });
-	bounded.batches.fitness.learn(MUTANTS[0], tests[0], 'any');
-	assert.deepEqual((await settled(bounded, 2)).runs, ['long 0']);
+	const tests = Array.from({ length: 30 }, (_, index) => named(`t${index}`, 500));
+	const run = async (budget) => {
+		const known = judge(tests, [(plan) => ({ states: all(plan, 'survived') })], { budget });
+		tests.forEach((test) => known.batches.fitness.learn(MUTANTS[0], test, 'any'));
+		const jobs = Array.from({ length: 21 }, () => jobsOf(1)[0]);
+		await known.batches.round(
+			jobs,
+			() => tests,
+			() => {},
+			null
+		);
+		return known.plans.map(({ plan }) => plan.length);
+	};
+	assert.deepEqual(await run(0), [20, 1], 'fifteen seconds each, five minutes for a process');
+	assert.deepEqual(await run(1000), [21]);
+});
+
+test('a mutant whose tests take long is left to its own process at once', async () => {
+	const runs = async (tests, options) => {
+		const slow = judge(tests, [(plan) => ({ states: all(plan, 'survived') })], options);
+		const { runs: seen, told } = await settled(slow, 2);
+		return [seen.length, told];
+	};
+	const far = named('far', 14000);
+	assert.deepEqual(await runs([named('one', 15001)]), [0, []], 'a single test can be too long');
+	// The quick tests judge both, and the long ones of the survivors wait for no batch.
+	assert.deepEqual(await runs([named('quick', 1), far, named('further', 1000)]), [1, []]);
+	assert.equal((await runs([named('quick', 1), far, named('further', 999)]))[0], 2);
+	// A mutant pays no more than its budget.
+	assert.equal((await runs([named('one', 15001)], { budget: 15000 }))[0], 1);
+	assert.equal((await runs([named('one', 15002)], { budget: 15001 }))[0], 0);
 });
 
 test('no process opens after the deadline', () =>
