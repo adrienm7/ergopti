@@ -8743,6 +8743,10 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": false,
 					"reason": "A browser page may neither press keys in another application nor read the screen."
@@ -8764,6 +8768,14 @@
 					"path": "src/windows/engine/interpreter.ahk"
 				},
 				{
+					"task": "Change which steps a phone runs, or why not",
+					"path": "catalog/common/phone.json"
+				},
+				{
+					"task": "Change how a workflow runs on Android",
+					"path": "src/android/engine/Run.java"
+				},
+				{
 					"task": "Add a workflow case every driver must replay",
 					"path": "tests/common/unit"
 				}
@@ -8774,7 +8786,7 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "A workflow is a named list of steps, run like any other action: from a shortcut,\na gesture, a held key or a hotstring. Steps can depend on a condition, repeat, and\nkeep a value for a later step. This package checks a workflow, runs it step by\nstep, stops it when a step takes too long, and asks before an imported one runs a\ncommand.\n\nThe three systems share one model and one interpreter: macOS and Linux run the\nLua code, Windows an AutoHotkey port of it, and the same cases check both. The\neditor window stays in the application.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
+						"markdown": "A workflow is a named list of steps, run like any other action: from a shortcut,\na gesture, a held key or a hotstring. Steps can depend on a condition, repeat, and\nkeep a value for a later step. This package checks a workflow, runs it step by\nstep, stops it when a step takes too long, and asks before an imported one runs a\ncommand.\n\nThe three systems share one model and one interpreter: macOS and Linux run the\nLua code, Windows an AutoHotkey port of it, and the same cases check both. The\neditor window stays in the application.\n\nAndroid runs a Java port, `src/android/engine/`, which replays the same cases.\n`catalog/common/phone.json` names the steps a phone does and says why the others\ndo not run there; a workflow with one of these is refused before it starts. The\nkeyboard keeps the same file as the computers and runs one workflow at a time,\nnever in a password field. iOS runs none yet.\n\nThe drivers still load these files from the app tree, under `shortcuts/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical, so\nthe Lua module names, the AutoHotkey includes and the bundles are unchanged. Edit\nthe files here, never a mount; `npm run gen` and the pre-commit hook rewrite it."
 					},
 					{
 						"heading": "Public API",
@@ -8790,7 +8802,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A kind of step: declare it in `catalog/common/steps.json`, give it its effect in\n  `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case\n  to `tests/common/unit/interpreter_vectors.json`."
+						"markdown": "- A kind of step: declare it in `catalog/common/steps.json`, give it its effect in\n  `src/common/engine/interpreter.lua` and in the AutoHotkey port, then add a case\n  to `tests/common/unit/interpreter_vectors.json`. Say in\n  `catalog/common/phone.json` whether a phone does it, or why not."
 					},
 					{
 						"heading": "Competitors",
@@ -8811,7 +8823,7 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Un workflow est une liste d’étapes qui porte un nom. Il se lance comme toute autre action : par un raccourci, un geste,\nune touche maintenue ou un hotstring. Une étape peut dépendre d’une condition, se répéter, ou garder une valeur pour\nune étape suivante. Ce paquet vérifie un workflow, l’exécute étape par étape et l’arrête quand une étape dure trop\nlongtemps. Il demande aussi l’accord de l’utilisateur avant qu’un workflow importé lance une commande.\n\nLes trois systèmes partagent un seul modèle et un seul interpréteur. macOS et Linux exécutent le code Lua, et Windows\nson portage AutoHotkey ; les mêmes cas vérifient les deux. La fenêtre d’édition reste dans l’application.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
+							"markdown": "Un workflow est une liste d’étapes qui porte un nom. Il se lance comme toute autre action : par un raccourci, un geste,\nune touche maintenue ou un hotstring. Une étape peut dépendre d’une condition, se répéter, ou garder une valeur pour\nune étape suivante. Ce paquet vérifie un workflow, l’exécute étape par étape et l’arrête quand une étape dure trop\nlongtemps. Il demande aussi l’accord de l’utilisateur avant qu’un workflow importé lance une commande.\n\nLes trois systèmes partagent un seul modèle et un seul interpréteur. macOS et Linux exécutent le code Lua, et Windows\nson portage AutoHotkey ; les mêmes cas vérifient les deux. La fenêtre d’édition reste dans l’application.\n\nAndroid exécute un portage Java, `src/android/engine/`, qui rejoue les mêmes cas. `catalog/common/phone.json` nomme les\nétapes qu’un téléphone sait faire et dit pourquoi les autres n’y fonctionnent pas. Un workflow qui contient l’une\nd’elles est refusé avant de commencer. Le clavier garde le même fichier que les ordinateurs. Il lance un seul workflow\nà la fois, et aucun dans un champ de mot de passe. iOS n’en exécute pas encore.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `shortcuts/` de la\npartie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent."
 						},
 						{
 							"heading": "API publique",
@@ -8827,7 +8839,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Un type d’étape : le déclarer dans `catalog/common/steps.json`, puis lui donner son effet dans\n  `src/common/engine/interpreter.lua` et dans le portage AutoHotkey. Ajouter enfin un cas à\n  `tests/common/unit/interpreter_vectors.json`."
+							"markdown": "- Un type d’étape : le déclarer dans `catalog/common/steps.json`, puis lui donner son effet dans\n  `src/common/engine/interpreter.lua` et dans le portage AutoHotkey. Ajouter enfin un cas à\n  `tests/common/unit/interpreter_vectors.json`, et dire dans `catalog/common/phone.json` si un téléphone sait la\n  faire, ou pourquoi il ne peut pas."
 						},
 						{
 							"heading": "Concurrents",

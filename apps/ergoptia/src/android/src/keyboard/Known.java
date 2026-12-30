@@ -49,7 +49,10 @@ final class Known {
 		ACTION = new Rule() {
 			boolean takes(Object v) {
 				return (
-					v instanceof String && (Arrays.asList(Gestes.IDS).contains(v) || ((String) v).startsWith(Bottom.TEXT + "="))
+					v instanceof String &&
+					(Arrays.asList(Gestes.IDS).contains(v) ||
+						((String) v).startsWith(Bottom.TEXT + "=") ||
+						Workflows.is((String) v))
 				);
 			}
 		},
@@ -245,6 +248,7 @@ final class Known {
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
 		BEGINNINGS.put(Turns.KEY, TURNED);
+		put(TEXT, Workflows.KEY);
 		BEGINNINGS.put(Held.KEYS, NAMED);
 		put(one(Roles.TAPS), names(false));
 		put(one(Roles.HOLDS), names(true));

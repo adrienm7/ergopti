@@ -922,7 +922,8 @@ Réglages : Touches de jeu · Touches de jeu par application · Touches qui ouvr
 | [Déplacer, sélectionner et changer du texte](#text-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Captures, et texte lu à l’écran](#screenshots) | Oui | Oui | Oui | Impossible | Impossible |
 | [Ouvrir, chercher et commander l’ordinateur](#system-actions) | Oui | Oui | Oui | Impossible | Impossible |
-| [Suites d’actions](#workflows) | Oui | Oui | Oui | Impossible | Impossible |
+| [Plusieurs étapes en un seul geste](#phone-workflows) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
+| [Suites d’actions](#workflows) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Son, musique et luminosité](#media-actions) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Doubles appuis et suites de touches](#shortcut-sequences) | Oui | Oui | Oui | Sous une autre forme | Impossible |
 | [Garder l’ordinateur éveillé](#keep-awake) | Oui | Oui | Oui | Impossible | Impossible |
@@ -987,13 +988,23 @@ Des actions ouvrent un programme, un dossier ou un site, cherchent sur le Web, v
 
 Réglages : Adresse de l’assistant en ligne · Moteur de recherche · Adresse d’une recherche · Un fichier de notes par jour · Dossier des notes
 
+<a id="phone-workflows"></a>
+
+### Plusieurs étapes en un seul geste
+
+Écrire, attendre, copier, ouvrir un site, répéter : les étapes s’enchaînent par un geste, une touche ou un raccourci. Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.
+
+Par exemple : Un glissé sur une touche écrit un bonjour, le nom copié et une signature.
+
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+
 <a id="workflows"></a>
 
 ### Suites d’actions
 
 Plusieurs étapes s’enchaînent avec une seule touche. Taper, cliquer, attendre, ouvrir, lire l’écran, répéter : les étapes s’assemblent dans une fenêtre, sans code. Échap arrête tout, et une suite importée demande avant de lancer une commande.
 
-- Android, iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
+- iOS : Un téléphone ne laisse aucun clavier agir sur ses autres applications.
 
 <a id="media-actions"></a>
 
@@ -1574,7 +1585,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Plusieurs étapes en un seul geste](#phone-workflows), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Des raccourcis personnels, sur téléphone aussi](#phone-physical-shortcuts), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

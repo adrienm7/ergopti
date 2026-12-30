@@ -149,8 +149,8 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Several pictures chosen together** in the history of copies: `ClipPage.choose` takes texts only.
 - [ ] **Dates in words beyond French and English** (`parts` of `clipboard.json`, five languages).
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Actions with a parameter:** open an application or a link, run a workflow, wrap in parentheses, select a line,
-      Page Up and Down, Ctrl F, moves by paragraph.
+- [ ] **Actions with a parameter:** open an application or a link, wrap in parentheses, select a line, Page Up and
+      Down, Ctrl F, moves by paragraph.
 - [ ] **Keys of several letters:** order the words with the sentence before (`Guess.java`, `WordEngine.rank`), kept
       only if `MeasureKeys.java` finds more first words than today (93.2 % French and 94.6 % English on nine keys).
 - [ ] **Drawn letters:** measure `Pen.java` with the words of the phone; only two letters of context were (94.2 % in
@@ -179,6 +179,7 @@ learned words and picture copies are done.
       after a picked word, by the language of the sentence.
 - [ ] **Correction by language,** each on or off (`wordsFix_`), and the spelling of the country (`wordsEnglish`,
       `wordsFrench`, `wordsGerman`).
+- [ ] **Workflows:** none runs on iOS yet; `phone.json` of the workflows says what Android does.
 - [ ] **Drawn words:** what is elided and its word in one move (« c’est »), and a drawn word taken back whatever the
       time, as on Android: `drawn.json`, and `elided` in `glide_vectors.json`.
 - [ ] **Coarse words** (`wordsMild`): carry `never_suggested.txt`, hold a word back by language as Java's `setCoarse`

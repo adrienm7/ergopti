@@ -42,8 +42,11 @@ const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 /** The engines of the packages: the words, the tap-hold keys and the shortcuts, each with its generated part. */
-const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts'].flatMap((id) =>
-	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
+const ENGINES = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].flatMap((id) =>
+	['src', '_generated']
+		.map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
+		// An engine whose tables are read, not written.
+		.filter((folder) => fs.existsSync(folder))
 );
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';

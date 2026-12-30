@@ -356,9 +356,11 @@ function checkCoverage() {
 	]);
 	checkFloor(csv);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
-	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
-	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
-	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+	const watched = /OURS =\s*'([^']+)'/.exec(runner)[1].split(':');
+	const engines = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].map((id) =>
+		repoPaths.abs(id, 'src', 'android', 'engine')
+	);
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), ...engines])
 		for (const file of fs.readdirSync(folder)) {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
 			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);

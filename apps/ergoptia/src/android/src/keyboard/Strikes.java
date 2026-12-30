@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.KeyEvent;
 import ergopti.shortcuts.SequenceData;
@@ -209,17 +210,17 @@ final class Strikes {
 	}
 
 	/** What a screen reader says while a shortcut waits for its next key. */
-	static String hint(Sequences s) {
+	static String hint(Context c, Sequences s) {
 		StringBuilder b = new StringBuilder(Shared.Sequences.WAITING.replace("{keys}", path(s.path())));
-		for (Sequences.Hint h : s.hints(null)) b.append('\n').append(hint(h));
+		for (Sequences.Hint h : s.hints(null)) b.append('\n').append(hint(c, h));
 		return b.toString();
 	}
 
 	/** One key that may follow, and what it does. */
-	static String hint(Sequences.Hint h) {
+	static String hint(Context c, Sequences.Hint h) {
 		return Shared.Sequences.HINT.replace("{key}", step(h.step)).replace(
 			"{label}",
-			h.runs == null ? Shared.Sequences.MORE : Gestes.name(h.runs.action)
+			h.runs == null ? Shared.Sequences.MORE : Gestes.name(c, h.runs.action)
 		);
 	}
 }

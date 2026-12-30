@@ -10,7 +10,8 @@
  * vectors through its key-combination parser, holds steps.json to the timing
  * registry it names, and checks that the macOS and Linux suites replay the
  * shared Lua contracts of the same corpus and that the Windows suite replays
- * both corpora through its AutoHotkey port.
+ * both corpora through its AutoHotkey port and the Android suite all three through
+ * its Java one. Holds phone.json, which says what a phone does, to steps.json.
  *
  * ROOT CAUSE ENCODED:
  * User workflows had no model: the editor, an imported file and the three
@@ -26,6 +27,7 @@ const path = require('path');
 const vm = require('vm');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const repoPaths = require('#paths');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -180,6 +182,51 @@ for (const [corpusName, test] of [
 	check(text.includes(corpusName), `the Windows suite does not replay ${corpusName}`);
 	check(ahkRunAll.includes(`#Include ${relative}`), `run_all.ahk does not include ${relative}`);
 }
+
+// Android compiles its engine without the drivers' suites: its own test replays
+// every file, run and key combination.
+const androidTest = fs.readFileSync(
+	testPath('android', 'tests/unit/WorkflowEngineTest.java'),
+	'utf8'
+);
+for (const name of [
+	'validation_vectors.json',
+	'interpreter_vectors.json',
+	'send_input_vectors.json'
+])
+	check(androidTest.includes(name), `the Android suite does not replay ${name}`);
+
+// ==========================================
+// ==========================================
+// ======= 6/ What a phone does =============
+// ==========================================
+// ==========================================
+
+const phone = JSON.parse(
+	fs.readFileSync(repoPaths.abs('workflows', 'catalog/common/phone.json'), 'utf8')
+);
+const sorted = (names) => [...names].sort().join(' ');
+/** Every name of the catalogue is decided for a phone, and every reason given is told and used. */
+for (const [part, names] of [
+	['steps', Object.keys(catalogue.kinds)],
+	['conditions', Object.keys(catalogue.conditions)],
+	['opens', catalogue.kinds.open.fields.target_kind.values]
+])
+	check(
+		sorted(Object.keys(phone[part])) === sorted(names),
+		`phone.json ${part} is not the list of steps.json`
+	);
+const given = new Set(
+	[phone.steps, phone.conditions, phone.opens]
+		.flatMap((part) => Object.values(part))
+		.filter(Boolean)
+);
+// The engine gives this one itself, for an action the phone keyboard does not have.
+given.add('action');
+check(
+	sorted(given) === sorted(Object.keys(phone.reasons)),
+	'phone.json gives a reason it does not tell, or tells one it never gives'
+);
 
 if (errors.length > 0) {
 	for (const message of errors) console.error(`FAIL ${message}`);

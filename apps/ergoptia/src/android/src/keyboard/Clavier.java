@@ -178,6 +178,7 @@ public class Clavier
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
+		stopped();
 		captures.close();
 		clips.stop();
 		typed.stop();
@@ -837,6 +838,7 @@ public class Clavier
 			if (view != null) view.listening = false;
 		}
 		if (!restarting || secret) history.clear();
+		if (secret) stopped();
 	}
 
 	@Override
@@ -1776,6 +1778,15 @@ public class Clavier
 	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
 	public void act(String a) {
+		if (Workflows.is(a)) {
+			try {
+				if (suites == null) suites = new Workflows(this);
+			} catch (org.json.JSONException e) {
+				throw new IllegalStateException(e);
+			}
+			suites.start(a, secret);
+			return;
+		}
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		if (a.equals("capsword")) {
@@ -2063,7 +2074,7 @@ public class Clavier
 		done();
 	}
 
-	private void go(int key, int meta) {
+	void go(int key, int meta) {
 		last = null;
 		view.mods.send(getCurrentInputConnection(), key, meta);
 	}
@@ -2107,7 +2118,15 @@ public class Clavier
 		read = null;
 	}
 
-	/** What may follow in a shortcut of the physical keyboard changed; `said`, for a screen reader, is empty once none may. */
+	/** The workflows, once one was asked for. */
+	private Workflows suites;
+
+	/** Stops the workflow that runs; whether there was one. */
+	boolean stopped() {
+		return suites != null && suites.stop();
+	}
+
+	/** What may follow in a shortcut of the physical keyboard, or the workflow that runs, changed; `said`, for a screen reader, is empty once none may. */
 	void follows(String said) {
 		tips();
 		view.invalidate();
@@ -2122,6 +2141,7 @@ public class Clavier
 			selected.ask(l);
 			return;
 		}
+		if (suites != null) suites.offers(l);
 		if (physical.offers(l)) return;
 		if (!notice.isEmpty()) {
 			l.add(

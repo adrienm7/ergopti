@@ -79,7 +79,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 	private final Runnable hint = new Runnable() {
 		public void run() {
 			hinted = true;
-			k.follows(Strikes.hint(strikes.engine()));
+			k.follows(Strikes.hint(k, strikes.engine()));
 		}
 	};
 	private boolean hinted;
@@ -175,6 +175,10 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 		String name = Places.name(e.getScanCode());
 		if (name == null) return false;
 		if (edge == Event.Type.UP && engine == null) return given.remove(name) == To.HERE;
+		if (edge == Event.Type.DOWN && e.getKeyCode() == KeyEvent.KEYCODE_ESCAPE && k.stopped()) {
+			given.put(name, To.HERE);
+			return true;
+		}
 		use(e);
 		k.lay();
 		told(name, e);
@@ -450,7 +454,7 @@ final class Physical implements Host, HomeRow.Host, Session.Host {
 	boolean offers(List<Tip> bar) {
 		if (!hinted) return false;
 		for (final Sequences.Hint h : strikes.engine().hints(null)) {
-			Tip t = new Tip("", Strikes.hint(h), null) {
+			Tip t = new Tip("", Strikes.hint(k, h), null) {
 				public void run() {
 					strikes.press(h.step, now(SystemClock.uptimeMillis()), null, false);
 					wake();

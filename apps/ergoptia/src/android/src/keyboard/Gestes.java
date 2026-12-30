@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.Context;
 import android.content.SharedPreferences;
 import java.util.Arrays;
 
@@ -44,7 +45,8 @@ final class Gestes {
 		);
 	}
 
-	static String name(String action) {
+	static String name(Context c, String action) {
+		if (Workflows.is(action)) return Workflows.name(c, action);
 		return action.startsWith(Bottom.TEXT + "=")
 			? "« " + action.substring(Bottom.TEXT.length() + 1) + " »"
 			: NAMES[Math.max(0, Arrays.asList(IDS).indexOf(action))];

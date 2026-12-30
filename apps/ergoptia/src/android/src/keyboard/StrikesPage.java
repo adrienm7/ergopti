@@ -48,7 +48,7 @@ final class StrikesPage {
 
 	private void line(String name, String key) {
 		String now = ui.prefs.getString(key, Gestes.NONE);
-		page.action(name, Gestes.name(now), actions(), now, key);
+		page.action(name, Gestes.name(ui.a, now), actions(), now, key);
 	}
 
 	/** What to do with the line that was chosen. */

@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
 const { sequences } = require('./sequence-texts.cjs');
+const { texts: workflows } = require('./workflow-texts.cjs');
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
@@ -214,6 +215,7 @@ function sharedClass() {
 		Settings: settingsTable(settingsPages()),
 		WrapSymbols: wrapSymbols(),
 		Sequences: sequences(),
+		Workflows: workflows(),
 		Defaults: defaultsTable(settingsPages())
 	});
 }

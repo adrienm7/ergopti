@@ -956,7 +956,7 @@ android = { status = "could", reason = "The selection or the field could be kept
 ios = { status = "could", reason = "The text before the caret could be kept as a dated note in the app group." }
 
 [rules."sg_actions.run_workflow"]
-android = { status = "could", reason = "A workflow made of the keyboard's own actions (text, keys, case changes) could run from a key." }
+android = { status = "partial", evidence = "android/Workflows.java#RUN = \"run_workflow=\"", reason = "Keys, text, waits, the clipboard, a site, conditions, repeats and variables run; no step reads the screen, clicks, changes application or runs a command." }
 ios = { status = "could", reason = "A workflow made of the keyboard's own actions could run from a key." }
 
 [rules."sg_actions.run_apple_shortcut"]

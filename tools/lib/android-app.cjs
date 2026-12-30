@@ -93,6 +93,11 @@ const INPUTS = Object.freeze(
 		'{shortcuts}/src/android/engine/',
 		'{shortcuts}/tests/common/unit/shortcuts/',
 		'{packages}/features/keyboard/tests/common/unit/keyboard/multi_tap_vectors.json',
+		'{workflows}/catalog/common/',
+		'{workflows}/src/android/engine/',
+		'{workflows}/tests/common/unit/',
+		'{actions}/catalog/common/send_keys.json',
+		'{ergoptia.shared}/tests/corpus/action_parameters/send_input_vectors.json',
 		'{i18n.package}/locales/fr.json',
 		'{ergoptia.shared}/core/timing/data/constants.toml',
 		'{ergoptia.shared}/layouts/data/keycodes/key_names.json',
@@ -104,7 +109,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
 		'{tap_hold.package}/tests/web/unit/engine_cases.js',
 		'{tap_hold.package}/tests/web/unit/fixture.js',
-		'{packages}/features/touch-keyboard/tests/android/unit/'
+		'{packages}/features/touch-keyboard/tests/android/unit/',
+		'{packages}/features/touch-keyboard/tests/common/unit/'
 	].map(expand)
 );
 

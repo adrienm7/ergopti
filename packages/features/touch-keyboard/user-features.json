@@ -2744,6 +2744,45 @@
 			}
 		},
 		{
+			"id": "phone-workflows",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "workflows"
+				},
+				"macos": {
+					"see": "workflows"
+				},
+				"linux": {
+					"see": "workflows"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Several steps in one gesture",
+					"summary": "Write, wait, copy, open a site, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
+					"example": "One slide on a key writes a greeting, the copied name and a signature.",
+					"keywords": ["automation", "macro", "steps", "workflow"]
+				},
+				"fr": {
+					"name": "Plusieurs étapes en un seul geste",
+					"summary": "Écrire, attendre, copier, ouvrir un site, répéter : les étapes s’enchaînent par un geste, une touche ou un raccourci.",
+					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
+					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
+					"keywords": ["automatisation", "macro", "étapes", "suite"]
+				}
+			}
+		},
+		{
 			"id": "phone-two-role-keys",
 			"category": "hands",
 			"importance": 3,

@@ -372,4 +372,6 @@ Runs the sequences of steps a user builds: keys, text, clicks, waits, screen che
 - Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
 - Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
 - Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Change which steps a phone runs, or why not: [`packages/features/workflows/catalog/common/phone.json`](../packages/features/workflows/catalog/common/phone.json)
+- Change how a workflow runs on Android: [`packages/features/workflows/src/android/engine/Run.java`](../packages/features/workflows/src/android/engine/Run.java)
 - Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

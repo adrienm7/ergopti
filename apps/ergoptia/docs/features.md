@@ -922,7 +922,8 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
 | [Open, search and control the computer](#system-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Workflows](#workflows) | Yes | Yes | Yes | Not possible | Not possible |
+| [Several steps in one gesture](#phone-workflows) | In another form | In another form | In another form | Yes | Not possible |
+| [Workflows](#workflows) | Yes | Yes | Yes | In another form | Not possible |
 | [Sound, music and brightness](#media-actions) | Yes | Yes | Yes | In another form | Not possible |
 | [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | In another form | Not possible |
 | [Keep the computer awake](#keep-awake) | Yes | Yes | Yes | Not possible | Not possible |
@@ -987,13 +988,23 @@ Actions open a program, a folder or a site, search the web, lock the screen or r
 
 Settings: Address of the online assistant · Search engine · Address of a search · One note file per day · Folder of the notes
 
+<a id="phone-workflows"></a>
+
+### Several steps in one gesture
+
+Write, wait, copy, open a site, repeat: the steps follow one another from a gesture, a key or a shortcut. The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.
+
+For example: One slide on a key writes a greeting, the copied name and a signature.
+
+- iOS: A phone lets no keyboard act on its other applications.
+
 <a id="workflows"></a>
 
 ### Workflows
 
 Several steps run one after the other from a single key. Type, click, wait, open, read the screen, repeat: the steps are put together in a window, without code. Escape stops a run, and an imported one asks before it runs a command.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 <a id="media-actions"></a>
 
@@ -1574,7 +1585,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Several steps in one gesture](#phone-workflows), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Shortcuts of your own, on a phone too](#phone-physical-shortcuts), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

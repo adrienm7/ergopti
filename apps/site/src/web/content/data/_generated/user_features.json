@@ -9603,6 +9603,92 @@
 			}
 		},
 		{
+			"id": "phone-workflows",
+			"module": "packages/features/touch-keyboard",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "A phone lets no keyboard act on its other applications.",
+						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Several steps in one gesture",
+					"summary": "Write, wait, copy, open a site, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
+					"example": "One slide on a key writes a greeting, the copied name and a signature.",
+					"keywords": [
+						"automation",
+						"macro",
+						"steps",
+						"workflow"
+					]
+				},
+				"fr": {
+					"name": "Plusieurs étapes en un seul geste",
+					"summary": "Écrire, attendre, copier, ouvrir un site, répéter : les étapes s’enchaînent par un geste, une touche ou un raccourci.",
+					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
+					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
+					"keywords": [
+						"automatisation",
+						"macro",
+						"étapes",
+						"suite"
+					]
+				}
+			}
+		},
+		{
 			"id": "workflows",
 			"module": "packages/features/workflows",
 			"category": "control",
@@ -9633,12 +9719,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-workflows",
 					"note": null
 				},
 				"ios": {
@@ -16242,6 +16325,7 @@
 						"unbroken-spaces",
 						"coarse-words",
 						"words-of-a-country",
+						"phone-workflows",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-physical-shortcuts",
