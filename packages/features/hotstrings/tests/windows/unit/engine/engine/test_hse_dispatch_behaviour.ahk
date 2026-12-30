@@ -116,9 +116,18 @@ _HDB_AssertPlan(Effect, Ok, Bs, Ins, Message) {
 	AssertEqual(Ins, Effect.Ins, Message . ": insertion")
 }
 
+; What a real key leaves behind it: the ring of sent characters and the engine's text.
+_HDB_Typed(Chars) {
+	global HSE_Buffer
+	_LSCResetFrom(Chars)
+	HSE_Buffer := ""
+	for Char in Chars
+		HSE_Buffer .= Char
+}
+
 _HDB_RawCallbackCase(Name, Seed, Invoke, Bs, Ins, Burst) {
 	global _AHK04_SendCalls
-	_LSCResetFrom(Seed)
+	_HDB_Typed(Seed)
 	_AHK04_SetSendVerdict(true)
 	Prepared := Invoke(true)
 	_HDB_AssertPlan(Prepared, true, Bs, Ins, Name . " preparation")
@@ -129,7 +138,7 @@ _HDB_RawCallbackCase(Name, Seed, Invoke, Bs, Ins, Burst) {
 	_HDB_AssertPlan(Invoke(false), false, 0, "", Name . " after a refused send")
 	AssertEqual(1, _AHK04_SendCalls.Length, Name . " must attempt one burst")
 
-	_LSCResetFrom(Seed)
+	_HDB_Typed(Seed)
 	_AHK04_SetSendVerdict(true)
 	_HDB_AssertPlan(Invoke(false), true, Bs, Ins, Name . " after a successful send")
 	AssertEqual(1, _AHK04_SendCalls.Length, Name . " must remain one burst")
@@ -146,7 +155,7 @@ _HDB_RawCallbacksImpl() {
 		(PrepareOnly) => ShouldActivateDeadkey("êx", "★", 60, PrepareOnly), 2, "★", "{BackSpace 2}{Text}★")
 
 	; The guards refuse in the wrong context without any output.
-	_LSCResetFrom(["[", ".", ".", "."])
+	_HDB_Typed(["[", ".", ".", "."])
 	_AHK04_SetSendVerdict(true)
 	Declined := _RCF_DotsAfterALetter("", false)
 	_HDB_AssertPlan(Declined, false, 0, "", "ellipsis after a non-letter")
