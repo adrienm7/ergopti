@@ -83,7 +83,6 @@ runs:
       run: |
         set -euo pipefail
         npm ci --ignore-scripts --no-audit --no-fund
-        . tools/lib/_generated/paths.env
         node tools/build/compact-bundle-sources.cjs linux --tree build/linux/_shared
 
     - name: Build the native files and the AppImage on the oldest supported LTS
