@@ -77,6 +77,8 @@ final class ManagedPACCallbackTests: XCTestCase {
 	private func complete(_ owner: Owner, _ error: Error?) {
 		let ending = URLSession(configuration: .ephemeral)
 		owner.urlSession(ending, task: ending.dataTask(with: url(address)), didCompleteWithError: error)
+		// Its task never starts: without this the session would wait for it, its pipes open, until the process ends.
+		ending.invalidateAndCancel()
 	}
 
 	private func urlError(_ code: Int, domain: String = NSURLErrorDomain) -> NSError { NSError(domain: domain, code: code) }
