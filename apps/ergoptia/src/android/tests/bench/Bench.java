@@ -41,6 +41,7 @@ public class Bench {
 	private static final int WARM = 6,
 		ROUNDS = 6,
 		SHOWS = 60,
+		MEMORY_ROUNDS = 5,
 		COLD = 5;
 	private static final long LOAD_MS = 30000;
 	private static final double MILLION = 1e6;
@@ -534,12 +535,17 @@ public class Bench {
 		java.util.concurrent.Future<Learned> learned = Learned.reading(service);
 		Store.waited(learned);
 		used();
+		final Predictor[] p = { null };
+		// Alone, one reading moved by 90 KiB with what another thread held, and passed or failed by it.
+		for (int i = 0; i < MEMORY_ROUNDS; i++) {
+			p[0] = null;
+			long before = used();
+			p[0] = new Predictor(service);
+			p[0].load(learned, () -> {});
+			while (!p[0].ready()) Thread.sleep(5);
+			add("memory: dictionaries", "B", used() - before);
+		}
 		long before = used();
-		final Predictor[] p = { new Predictor(service) };
-		p[0].load(learned, () -> {});
-		while (!p[0].ready()) Thread.sleep(5);
-		add("memory: dictionaries", "B", used() - before);
-		before = used();
 		Hotstrings[] h = { Store.hotstrings(service) };
 		add("memory: hotstrings", "B", used() - before);
 		if (p[0] == null || h[0] == null) throw new IllegalStateException();
