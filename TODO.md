@@ -448,9 +448,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
         stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
   - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
-        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
-        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
-        that ends with a backslash and spaces.
+        `core/fs` alone): one run with every test.
   - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
         preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
         of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
