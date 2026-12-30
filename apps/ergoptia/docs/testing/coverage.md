@@ -28,6 +28,10 @@ A measure is too long for a push, so no push makes one. The check `coverage-meas
 only holds the floor to its own totals and to the sources that exist. A source that
 lost its tests is seen by the next measure with `--check`, not before.
 
+A source another branch brought with something left is a rise as well: test it. One
+exception was made, on 2026-12-30: the eight files of `tools/mutation/in-memory` entered
+the floor as they came, because an open mutation lot was writing their tests.
+
 A few places are seen by one run and not by the next, so `--check` can name a file for
 one branch no change explains. Measure the check that runs it again before looking
 further (`--only=<check>`).

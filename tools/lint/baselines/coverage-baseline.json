@@ -1,11 +1,11 @@
 {
 	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
 	"totals": {
-		"files": 264,
-		"total": 4741,
-		"branches": 2307,
-		"functions": 465,
-		"lines": 1969
+		"files": 215,
+		"total": 2783,
+		"branches": 1498,
+		"functions": 195,
+		"lines": 1090
 	},
 	"files": {
 		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
@@ -114,12 +114,10 @@
 			"branches": 2
 		},
 		"apps/ergoptia/src/common/ui/home_row/model.js": {
-			"branches": 5,
-			"lines": 1
+			"branches": 3
 		},
 		"apps/ergoptia/src/common/ui/home_row/script.js": {
-			"branches": 9,
-			"functions": 2
+			"functions": 1
 		},
 		"apps/ergoptia/src/common/ui/hotstring_editor/editor_store.js": {
 			"branches": 1
@@ -186,37 +184,20 @@
 			"branches": 7
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/board.js": {
-			"branches": 7,
-			"functions": 4,
-			"lines": 4
-		},
-		"apps/ergoptia/src/common/ui/keyboard_map/list.js": {
-			"branches": 8,
-			"functions": 2,
-			"lines": 3
-		},
-		"apps/ergoptia/src/common/ui/keyboard_map/marks.js": {
-			"branches": 3
+			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/model.js": {
 			"branches": 11,
 			"lines": 1
 		},
-		"apps/ergoptia/src/common/ui/keyboard_map/routes.js": {
-			"branches": 1,
-			"functions": 1,
-			"lines": 1
-		},
 		"apps/ergoptia/src/common/ui/keyboard_map/script.js": {
-			"branches": 28,
-			"functions": 5,
-			"lines": 13
+			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/view.js": {
 			"branches": 1
 		},
 		"apps/ergoptia/src/common/ui/keyboard_map/words.js": {
-			"branches": 13
+			"branches": 2
 		},
 		"apps/ergoptia/src/common/ui/keyboards_editor/script.js": {
 			"functions": 1
@@ -269,25 +250,11 @@
 			"lines": 2
 		},
 		"apps/lab/src/common/layout_try/typing.js": {
-			"branches": 10,
+			"branches": 9,
 			"lines": 5
 		},
-		"apps/lab/src/web/layout_editor/board_keys.js": {
-			"branches": 3
-		},
 		"apps/lab/src/web/layout_editor/editor_page.js": {
-			"branches": 320,
-			"functions": 87,
-			"lines": 206
-		},
-		"apps/lab/src/web/layout_editor/standalone.js": {
-			"branches": 8,
-			"functions": 5,
-			"lines": 6
-		},
-		"apps/lab/src/web/layout_try/try_page.js": {
-			"branches": 15,
-			"lines": 7
+			"branches": 38
 		},
 		"apps/site/src/web/lib/islands/playground/Playground.svelte": {
 			"functions": 1,
@@ -508,13 +475,12 @@
 			"branches": 2
 		},
 		"tools/ci/verdicts/macos-stage-roles.cjs": {
-			"branches": 4,
-			"lines": 2
+			"branches": 1
 		},
 		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
-			"branches": 51,
-			"functions": 13,
-			"lines": 130
+			"branches": 2,
+			"functions": 1,
+			"lines": 2
 		},
 		"tools/ci/windows/windows-test-replay.cjs": {
 			"functions": 1
@@ -539,9 +505,6 @@
 		"tools/codegen/layouts/codegen-key-names.cjs": {
 			"branches": 1
 		},
-		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
-			"branches": 4
-		},
 		"tools/codegen/settings/codegen-config-keys.cjs": {
 			"branches": 1
 		},
@@ -551,9 +514,6 @@
 		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
 			"branches": 3,
 			"lines": 2
-		},
-		"tools/codegen/touch-keyboard/board-designs.cjs": {
-			"branches": 1
 		},
 		"tools/compact_data_sql.py": {
 			"branches": 1,
@@ -626,9 +586,8 @@
 			"branches": 1
 		},
 		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
-			"branches": 35,
-			"functions": 1,
-			"lines": 8
+			"branches": 24,
+			"lines": 4
 		},
 		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
 			"branches": 6
@@ -659,9 +618,9 @@
 			"branches": 1
 		},
 		"tools/maintainer/check-competitor-links.cjs": {
-			"branches": 37,
+			"branches": 32,
 			"functions": 8,
-			"lines": 45
+			"lines": 43
 		},
 		"tools/maintainer/new-action.cjs": {
 			"branches": 14,
@@ -684,7 +643,7 @@
 			"lines": 8
 		},
 		"tools/maintainer/new-module.cjs": {
-			"branches": 4,
+			"branches": 3,
 			"functions": 1,
 			"lines": 10
 		},
@@ -694,7 +653,7 @@
 			"lines": 71
 		},
 		"tools/maintainer/scaffold-lib.cjs": {
-			"branches": 13,
+			"branches": 12,
 			"functions": 4,
 			"lines": 25
 		},
@@ -707,234 +666,65 @@
 			"branches": 1
 		},
 		"tools/mutation/ahk-batch.cjs": {
-			"branches": 20,
-			"functions": 13,
-			"lines": 44
-		},
-		"tools/mutation/ahk-compose.cjs": {
-			"branches": 1
-		},
-		"tools/mutation/ahk-confirm.cjs": {
-			"branches": 5,
-			"lines": 2
-		},
-		"tools/mutation/ahk-coverage.cjs": {
-			"branches": 17,
-			"functions": 13,
-			"lines": 15
-		},
-		"tools/mutation/ahk-fitness.cjs": {
+			"branches": 1,
 			"functions": 1
-		},
-		"tools/mutation/ahk-includes.cjs": {
-			"branches": 1
-		},
-		"tools/mutation/ahk-kill-state.cjs": {
-			"branches": 7,
-			"functions": 2,
-			"lines": 1
-		},
-		"tools/mutation/ahk-lane.cjs": {
-			"branches": 17,
-			"functions": 28,
-			"lines": 57
 		},
 		"tools/mutation/ahk-once.cjs": {
-			"branches": 9,
-			"functions": 1,
-			"lines": 1
+			"branches": 2
 		},
 		"tools/mutation/ahk-process.cjs": {
-			"branches": 26,
-			"functions": 16,
-			"lines": 55
-		},
-		"tools/mutation/ahk-recorder.cjs": {
 			"branches": 1
-		},
-		"tools/mutation/ahk-red.cjs": {
-			"branches": 3
-		},
-		"tools/mutation/ahk-runner.cjs": {
-			"branches": 7,
-			"functions": 1
-		},
-		"tools/mutation/ahk-steps.cjs": {
-			"branches": 4,
-			"lines": 3
-		},
-		"tools/mutation/ahk-tree.cjs": {
-			"branches": 1
-		},
-		"tools/mutation/ahk-weave.cjs": {
-			"branches": 13,
-			"functions": 1,
-			"lines": 1
-		},
-		"tools/mutation/broad-equivalents.cjs": {
-			"branches": 3,
-			"functions": 3,
-			"lines": 3
 		},
 		"tools/mutation/go-lane.cjs": {
-			"branches": 5,
+			"branches": 1
+		},
+		"tools/mutation/in-memory/fresh.cjs": {
+			"functions": 1,
+			"lines": 2
+		},
+		"tools/mutation/in-memory/hook.cjs": {
+			"branches": 4
+		},
+		"tools/mutation/in-memory/judge.cjs": {
+			"branches": 9,
+			"functions": 2,
+			"lines": 3
+		},
+		"tools/mutation/in-memory/measure.cjs": {
+			"branches": 7,
 			"functions": 1
 		},
-		"tools/mutation/modules/analyzer-comparer.stryker.cjs": {
-			"branches": 13,
-			"functions": 11,
-			"lines": 36
-		},
-		"tools/mutation/modules/analyzer-formats.stryker.mjs": {
-			"branches": 5,
-			"lines": 8
-		},
-		"tools/mutation/modules/analyzer-formats.targets.cjs": {
-			"functions": 1,
-			"lines": 3
-		},
-		"tools/mutation/modules/analyzer-scores.harness.cjs": {
-			"branches": 3,
-			"functions": 2
-		},
-		"tools/mutation/modules/analyzer-scores.stryker.mjs": {
-			"branches": 9,
-			"lines": 5
-		},
-		"tools/mutation/modules/editor.stryker.mjs": {
+		"tools/mutation/in-memory/pool.cjs": {
+			"branches": 1,
+			"functions": 3,
 			"lines": 2
 		},
-		"tools/mutation/modules/generator.harness.cjs": {
+		"tools/mutation/in-memory/rank.cjs": {
+			"branches": 4
+		},
+		"tools/mutation/in-memory/store.cjs": {
 			"branches": 1
 		},
-		"tools/mutation/modules/generator.stryker.cjs": {
-			"branches": 6,
-			"lines": 8
-		},
-		"tools/mutation/modules/optimizer.harness.cjs": {
-			"branches": 24,
-			"functions": 7,
-			"lines": 34
-		},
-		"tools/mutation/modules/optimizer.preload.cjs": {
-			"branches": 24,
-			"functions": 12,
-			"lines": 41
-		},
-		"tools/mutation/modules/optimizer.stryker.mjs": {
-			"lines": 2
-		},
-		"tools/mutation/modules/svelte-site.stryker.mjs": {
-			"functions": 1,
-			"lines": 4
-		},
-		"tools/mutation/modules/svelte-site/app/environment.js": {
-			"lines": 4
-		},
-		"tools/mutation/modules/svelte-site/app/host.js": {
-			"branches": 1
-		},
-		"tools/mutation/modules/svelte-site/app/navigation.js": {
-			"functions": 5,
-			"lines": 14
+		"tools/mutation/in-memory/worker.cjs": {
+			"branches": 17,
+			"functions": 9,
+			"lines": 26
 		},
 		"tools/mutation/modules/svelte-site/app/page.svelte.js": {
-			"branches": 10,
-			"functions": 13,
-			"lines": 23
-		},
-		"tools/mutation/modules/svelte-site/app/paths.js": {
-			"branches": 2
+			"branches": 4,
+			"functions": 9,
+			"lines": 15
 		},
 		"tools/mutation/modules/svelte-site/app/state.svelte.js": {
-			"functions": 10,
-			"lines": 12
-		},
-		"tools/mutation/modules/svelte-site/browser.mjs": {
-			"branches": 22,
-			"functions": 5,
-			"lines": 10
+			"functions": 7,
+			"lines": 11
 		},
 		"tools/mutation/modules/svelte-site/bundle.mjs": {
-			"branches": 9,
-			"lines": 3
-		},
-		"tools/mutation/modules/svelte-site/compile.mjs": {
-			"branches": 7,
-			"functions": 1,
-			"lines": 7
-		},
-		"tools/mutation/modules/svelte-site/glob.mjs": {
-			"branches": 13
-		},
-		"tools/mutation/modules/svelte-site/hooks.mjs": {
-			"branches": 6,
-			"lines": 5
-		},
-		"tools/mutation/modules/svelte-site/index.mjs": {
-			"branches": 7,
-			"functions": 3,
-			"lines": 4
-		},
-		"tools/mutation/modules/svelte-site/instrumenter.mjs": {
-			"branches": 3,
-			"functions": 4,
-			"lines": 8
-		},
-		"tools/mutation/modules/svelte-site/markup.mjs": {
-			"branches": 2
-		},
-		"tools/mutation/modules/svelte-site/paths.mjs": {
-			"branches": 2,
-			"lines": 1
-		},
-		"tools/mutation/modules/svelte-site/run-tests.mjs": {
-			"branches": 42,
-			"functions": 12,
-			"lines": 71
-		},
-		"tools/mutation/modules/svelte-site/stubs.mjs": {
-			"branches": 4,
-			"functions": 1,
-			"lines": 3
-		},
-		"tools/mutation/modules/svelte-site/trace.mjs": {
-			"branches": 9,
-			"functions": 4,
-			"lines": 19
-		},
-		"tools/mutation/modules/svelte-site/values.mjs": {
-			"branches": 6,
-			"functions": 4,
-			"lines": 9
-		},
-		"tools/mutation/modules/ui-pages.stryker.mjs": {
-			"branches": 6,
-			"functions": 3,
-			"lines": 12
-		},
-		"tools/mutation/modules/video-presentation-ignorer.mjs": {
-			"branches": 28,
-			"functions": 3,
-			"lines": 20
-		},
-		"tools/mutation/modules/video.stryker.mjs": {
-			"branches": 1,
-			"functions": 2,
-			"lines": 6
+			"branches": 1
 		},
 		"tools/mutation/node-lane.cjs": {
 			"branches": 1,
 			"functions": 1
-		},
-		"tools/mutation/python_server.py": {
-			"branches": 1,
-			"lines": 2
-		},
-		"tools/mutation/run.cjs": {
-			"branches": 3,
-			"functions": 1,
-			"lines": 3
 		},
 		"tools/mutation/shell-lane.cjs": {
 			"functions": 1
@@ -948,12 +738,6 @@
 			"branches": 51,
 			"functions": 10,
 			"lines": 69
-		},
-		"tools/site-seo/lib/html.js": {
-			"branches": 1
-		},
-		"tools/site-seo/lib/site-pages.js": {
-			"branches": 1
 		}
 	}
 }
