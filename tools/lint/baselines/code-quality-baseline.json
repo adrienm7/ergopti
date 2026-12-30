@@ -1016,36 +1016,6 @@
 			"long_file": 3,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/common/ui/metrics_apps/charts.js": {
-			"long_file": 4
-		},
-		"apps/ergoptia/src/common/ui/metrics_apps/state.js": {
-			"complex_function": 1,
-			"long_file": 2,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/common/ui/metrics_typing/charts.js": {
-			"duplicate_block": 4,
-			"long_file": 6
-		},
-		"apps/ergoptia/src/common/ui/metrics_typing/data.js": {
-			"complex_function": 11,
-			"duplicate_block": 2,
-			"long_file": 33,
-			"long_function": 13
-		},
-		"apps/ergoptia/src/common/ui/metrics_typing/main.js": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
-			"long_file": 3
-		},
-		"apps/ergoptia/src/common/ui/metrics_typing/table.js": {
-			"complex_function": 6,
-			"duplicate_block": 2,
-			"long_file": 15,
-			"long_function": 8
-		},
 		"apps/ergoptia/src/common/ui/model_browser/script.js": {
 			"complex_function": 3,
 			"long_file": 9,
@@ -1525,29 +1495,6 @@
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/flush_bridge.lua": {
-			"complex_function": 2,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/metrics/ui/menu/metrics.lua": {
-			"complex_function": 1,
-			"duplicate_block": 2,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/metrics_apps/bridge.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua": {
-			"complex_function": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/widget.lua": {
-			"complex_function": 1,
-			"long_file": 2
 		},
 		"apps/ergoptia/src/linux/onboarding/ui/bridge.lua": {
 			"complex_function": 3,
@@ -3954,39 +3901,6 @@
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/metrics.lua": {
-			"complex_function": 3,
-			"long_file": 3,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/scope.lua": {
-			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua": {
-			"complex_function": 1,
-			"long_file": 8,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua": {
-			"complex_function": 3,
-			"long_file": 6,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/projection.lua": {
-			"complex_function": 1,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/snapshot.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/menubar.lua": {
-			"complex_function": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
-			"complex_function": 3,
-			"long_file": 5,
-			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/onboarding/adapters/privacy_settings_probe.lua": {
 			"import_cycle": 1
@@ -11604,6 +11518,29 @@
 			"long_file": 2,
 			"long_function": 1
 		},
+		"packages/services/metrics/src/linux/ui/flush_bridge.lua": {
+			"complex_function": 2,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/linux/ui/menu/metrics.lua": {
+			"complex_function": 1,
+			"duplicate_block": 2,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_apps/bridge.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_typing/bridge.lua": {
+			"complex_function": 1,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/linux/ui/wpm/widget.lua": {
+			"complex_function": 1,
+			"long_file": 2
+		},
 		"packages/services/metrics/src/macos/adapters/kc_bridge.lua": {
 			"long_file": 3
 		},
@@ -11706,11 +11643,74 @@
 			"long_file": 5,
 			"long_function": 3
 		},
+		"packages/services/metrics/src/macos/ui/menu/metrics.lua": {
+			"complex_function": 3,
+			"long_file": 3,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/menu/scope.lua": {
+			"import_cycle": 1
+		},
+		"packages/services/metrics/src/macos/ui/metrics_apps/init.lua": {
+			"complex_function": 1,
+			"long_file": 8,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
+			"complex_function": 3,
+			"long_file": 6,
+			"long_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/projection.lua": {
+			"complex_function": 1,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/snapshot.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/menubar.lua": {
+			"complex_function": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
+			"complex_function": 3,
+			"long_file": 5,
+			"long_function": 2
+		},
 		"packages/services/metrics/src/web/metrics_freshness.js": {
 			"duplicate_block": 1
 		},
 		"packages/services/metrics/src/web/metrics_rebuild_banner.js": {
 			"duplicate_block": 1
+		},
+		"packages/services/metrics/src/web/pages/metrics_apps/charts.js": {
+			"long_file": 4
+		},
+		"packages/services/metrics/src/web/pages/metrics_apps/state.js": {
+			"complex_function": 1,
+			"long_file": 2,
+			"long_function": 2
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/charts.js": {
+			"duplicate_block": 4,
+			"long_file": 6
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/data.js": {
+			"complex_function": 11,
+			"duplicate_block": 2,
+			"long_file": 33,
+			"long_function": 13
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/main.js": {
+			"long_function": 1
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
+			"long_file": 3
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/table.js": {
+			"complex_function": 6,
+			"duplicate_block": 2,
+			"long_file": 15,
+			"long_function": 8
 		},
 		"packages/services/metrics/tests/linux/unit/engine/aggregation/test_aggregate_walker_ngram_nine_families.lua": {
 			"duplicate_block": 1,

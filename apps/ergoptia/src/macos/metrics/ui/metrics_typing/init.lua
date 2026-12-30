@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Instant first paint: the last complete publication is persisted by
 ---    `ui.metrics_typing.snapshot` and painted as soon as the page is ready,
----    labelled with its date, before any aggregation has run.
+---    labeled with its date, before any aggregation has run.
 --- 2. Paced refresh: every projection (open, live update, filter request)
 ---    runs as an `infra.paced_job` in bounded main-thread slices, one job at a
 ---    time, and updates the page in place when it completes. Nothing reads

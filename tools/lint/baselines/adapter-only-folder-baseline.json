@@ -1069,17 +1069,6 @@
 			"text": 4,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/metrics/ui/flush_bridge.lua": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua": {
-			"number_constant": 2,
-			"text": 4
-		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua": {
-			"number_constant": 1
-		},
 		"apps/ergoptia/src/linux/onboarding/ui/bridge.lua": {
 			"text": 3
 		},
@@ -1988,32 +1977,6 @@
 		"apps/ergoptia/src/macos/menu/ui/transactions/uninstall.lua": {
 			"text": 2
 		},
-		"apps/ergoptia/src/macos/metrics/ui/menu/metrics.lua": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_apps/init.lua": {
-			"number_constant": 8,
-			"text": 22
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua": {
-			"number_constant": 1,
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/projection.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/snapshot.lua": {
-			"number_constant": 1,
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/menubar.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
-			"number_constant": 1,
-			"text": 1
-		},
 		"apps/ergoptia/src/macos/onboarding/adapters/accessibility_copies.lua": {
 			"text": 12,
 			"word_list": 1
@@ -2805,38 +2768,6 @@
 		"apps/ergoptia/src/windows/menu/ui/tray_menu.ahk": {
 			"text": 1,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/menu/actions.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/metrics/ui/menu/vault.ahk": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/category_color.ahk": {
-			"regex": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/config.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/display.ahk": {
-			"number_constant": 43,
-			"regex": 2,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/edit.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/gdiplus_ownership.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk": {
-			"number_constant": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/widget.ahk": {
-			"regex": 1,
-			"text": 22
 		},
 		"apps/ergoptia/src/windows/onboarding/engine/start_at_login.ahk": {
 			"regex": 9,
@@ -5117,6 +5048,17 @@
 		"packages/services/metrics/src/linux/engine/typed_input_withheld.lua": {
 			"text": 1
 		},
+		"packages/services/metrics/src/linux/ui/flush_bridge.lua": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/metrics/src/linux/ui/metrics_typing/bridge.lua": {
+			"number_constant": 2,
+			"text": 4
+		},
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
+			"number_constant": 1
+		},
 		"packages/services/metrics/src/macos/adapters/cache_meta.lua": {
 			"text": 3
 		},
@@ -5251,6 +5193,32 @@
 		"packages/services/metrics/src/macos/engine/system/watchers.lua": {
 			"number_constant": 1,
 			"text": 8
+		},
+		"packages/services/metrics/src/macos/ui/menu/metrics.lua": {
+			"text": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_apps/init.lua": {
+			"number_constant": 8,
+			"text": 22
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
+			"number_constant": 1,
+			"text": 13
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/projection.lua": {
+			"number_constant": 1,
+			"text": 4
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/snapshot.lua": {
+			"number_constant": 1,
+			"text": 4
+		},
+		"packages/services/metrics/src/macos/ui/wpm/menubar.lua": {
+			"text": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
+			"number_constant": 1,
+			"text": 1
 		},
 		"packages/services/metrics/src/windows/adapters/left_files.ahk": {
 			"number_constant": 1
@@ -5461,6 +5429,38 @@
 		"packages/services/metrics/src/windows/engine/walker/walker_core.ahk": {
 			"number_constant": 13,
 			"regex": 2
+		},
+		"packages/services/metrics/src/windows/ui/menu/actions.ahk": {
+			"text": 3
+		},
+		"packages/services/metrics/src/windows/ui/menu/vault.ahk": {
+			"text": 1,
+			"word_list": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/category_color.ahk": {
+			"regex": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/config.ahk": {
+			"text": 4
+		},
+		"packages/services/metrics/src/windows/ui/wpm/display.ahk": {
+			"number_constant": 43,
+			"regex": 2,
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/edit.ahk": {
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/gdiplus_ownership.ahk": {
+			"text": 1
+		},
+		"packages/services/metrics/src/windows/ui/wpm/tray_readout.ahk": {
+			"number_constant": 1,
+			"text": 2
+		},
+		"packages/services/metrics/src/windows/ui/wpm/widget.ahk": {
+			"regex": 1,
+			"text": 22
 		},
 		"packages/services/updater/src/linux/engine/appimage_update.lua": {
 			"number_constant": 3,

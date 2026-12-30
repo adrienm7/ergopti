@@ -469,9 +469,6 @@
 		"apps/ergoptia/src/common/ui/layout_editor_window/style.css": {
 			"lab": 2
 		},
-		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
-			"app": 1
-		},
 		"apps/ergoptia/src/common/ui/onboarding/index.html": {
 			"app": 1
 		},
@@ -611,9 +608,6 @@
 		},
 		"apps/ergoptia/src/linux/menu/ui/ergopti_studio.lua": {
 			"lab": 5
-		},
-		"apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua": {
-			"app": 2
 		},
 		"apps/ergoptia/src/linux/platform/desktop_focus/gnome/extension.js": {
 			"reverse_dns": 4
@@ -1437,12 +1431,6 @@
 		"apps/ergoptia/src/macos/menu/ui/init.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/metrics/ui/metrics_typing/init.lua": {
-			"lab": 1
-		},
-		"apps/ergoptia/src/macos/metrics/ui/wpm/widget.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/onboarding/adapters/accessibility_permission.lua": {
 			"app": 4,
 			"reverse_dns": 1
@@ -2122,9 +2110,6 @@
 			"lab": 2
 		},
 		"apps/ergoptia/src/windows/menu/ui/tray_menu.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/onboarding/ui/finish.ahk": {
@@ -3639,6 +3624,9 @@
 		"packages/services/metrics/src/linux/engine/studio_snapshot.lua": {
 			"lab": 4
 		},
+		"packages/services/metrics/src/linux/ui/wpm/tray_readout.lua": {
+			"app": 2
+		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"app": 1,
 			"lab": 1
@@ -3651,6 +3639,15 @@
 		},
 		"packages/services/metrics/src/macos/engine/studio_snapshot.lua": {
 			"lab": 2
+		},
+		"packages/services/metrics/src/macos/ui/metrics_typing/init.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/src/macos/ui/wpm/widget.lua": {
+			"app": 1
+		},
+		"packages/services/metrics/src/web/pages/metrics_typing/state.js": {
+			"app": 1
 		},
 		"packages/services/metrics/src/windows/engine/capture/hook.ahk": {
 			"app": 1
@@ -3676,6 +3673,9 @@
 		},
 		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
 			"lab": 2
+		},
+		"packages/services/metrics/src/windows/ui/wpm/tray_readout.ahk": {
+			"app": 1
 		},
 		"packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json": {
 			"lab": 1

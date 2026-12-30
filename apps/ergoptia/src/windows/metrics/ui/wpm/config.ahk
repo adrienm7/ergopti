@@ -222,7 +222,7 @@ WPMWidget_LoadSharedConst() {
 		WPMWidgetConst.GRAPH_FILL_ALPHA   := Float(_WPMWidget_Need(wpm_c, "graph", "fill_alpha", Missing))
 		WPMWidgetConst.GRAPH_TEXT         := _hex(_WPMWidget_Need(wpm_c, "graph", "text_color", Missing))
 
-		; [colors] — without the leading '#', as AHK Gui colours take them
+		; [colors] — without the leading '#', as AHK Gui colors take them
 		WPMWidgetConst.COLOR_BG_MANUAL  := _hex(_WPMWidget_Need(wpm_c, "colors", "bg_manual", Missing))
 		WPMWidgetConst.COLOR_BG_AI      := _hex(_WPMWidget_Need(wpm_c, "colors", "bg_ai", Missing))
 		WPMWidgetConst.COLOR_BG_IDLE    := _hex(_WPMWidget_Need(wpm_c, "colors", "bg_idle", Missing))
@@ -252,7 +252,7 @@ WPMWidget_LoadSharedConst() {
 		WPMWidgetConst.EDIT_BAR_H      := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_height", Missing))
 		WPMWidgetConst.EDIT_BAR_MIN_W  := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_min_width", Missing))
 		WPMWidgetConst.EDIT_BAR_FONT   := Integer(_WPMWidget_Need(wpm_c, "edit", "bar_font_size", Missing))
-		; The edit bar brings no colour of its own: wpm_widget_model.edit_style.
+		; The edit bar brings no color of its own: wpm_widget_model.edit_style.
 		WPMWidgetConst.EDIT_BAR_BG     := _hex(_WPMWidget_Need(wpm_c, "graph", "background", Missing))
 		WPMWidgetConst.EDIT_BUTTON_BG  := _hex(_WPMWidget_Need(wpm_c, "colors", "bg_manual", Missing))
 		WPMWidgetConst.EDIT_TEXT       := _hex(_WPMWidget_Need(wpm_c, "colors", "text_active", Missing))
@@ -388,7 +388,7 @@ WPMWidget_LoadConfig(Cache, WorkAreas := unset, StoreFn := 0) {
 				SurfaceH := (ShowGraph ? WPMWidgetConst.GRAPH_H : WPMWidgetConst.H) * Scale
 				; Saved coordinates may belong to a monitor that was disconnected.
 				; Validate the actual mode-specific surface against every current work
-				; area. Requiring its centre to remain on-screen leaves a substantial,
+				; area. Requiring its center to remain on-screen leaves a substantial,
 				; draggable portion visible without rejecting legitimate negative
 				; coordinates on monitors placed left or above the primary display.
 				CurrentAreas := IsSet(WorkAreas)

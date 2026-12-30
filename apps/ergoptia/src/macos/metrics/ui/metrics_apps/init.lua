@@ -454,7 +454,7 @@ local MAX_ICON_LOOKUPS_PER_OPEN = 30
 local function categories_file()
 	return ConfigPaths.get_config_dir() .. CategoryStore.FILE_NAME
 end
---- Fallback category assigned to an uncategorised app on first edit.
+--- Fallback category assigned to an uncategorized app on first edit.
 ---
 --- A FUNCTION rather than a module-level constant, and it reads the same i18n key
 --- list_existing_categories() reads. Collapsing the two duplicated literals into a
@@ -464,7 +464,7 @@ end
 --- current-selection tick matched nothing, and every unclassified app was stored
 --- under a name no locale displays. A constant cannot fix it either - this module is
 --- required before the locale is settled, so the value has to resolve at call time.
---- @return string The localised default category name.
+--- @return string The localized default category name.
 local function default_app_category()
 	return i18n.get("metrics_apps.general_category")
 end

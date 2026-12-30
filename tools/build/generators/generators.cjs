@@ -249,7 +249,7 @@ const GENERATORS = [
 	},
 	{
 		script: 'codegen/layouts/codegen-keycode-data-js.cjs',
-		outputs: ['{ergoptia.shared}/ui/metrics_typing/_generated/keycode_data.js']
+		outputs: ['{metrics}/_generated/web/metrics_typing/keycode_data.js']
 	},
 	{
 		script: 'codegen/layouts/codegen-studio-ngrams-contract.cjs',

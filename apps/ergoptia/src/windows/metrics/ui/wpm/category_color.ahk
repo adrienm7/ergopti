@@ -1,9 +1,9 @@
 ﻿; metrics/ui/wpm/category_color.ahk
 
 ; ==============================================================================
-; MODULE: WPM Widget — Category Colour Source
+; MODULE: WPM Widget — Category Color Source
 ; DESCRIPTION:
-; Answers which colour a hotstring category paints the WPM widget. Apart from
+; Answers which color a hotstring category paints the WPM widget. Apart from
 ; display.ahk so its cache can be run alone: that file owns the keystroke
 ; pipeline, which the unit suite replaces with a recording stub.
 ; ==============================================================================
@@ -34,12 +34,12 @@ _WPMWidget_ReadTomlColor(CategoryName) {
     ; that fell through to the fallback (resolver not yet available during early
     ; init — the exact window the fallback exists for) cached its answer, often
     ; the empty string, and every later call short-circuited on it. The resolver
-    ; was then skipped permanently for that category: a colour changed in the
+    ; was then skipped permanently for that category: a color changed in the
     ; config window repainted the tooltip and left the widget on the manual blue
     ; until restart, which is the very staleness the resolver was added to fix.
     ; Its result is deliberately NOT memoized — HotstringsResolve owns a
     ; generation-invalidated cache of its own (_HSResolveCache /
-    ; HotstringsResolveBumpGen), and a second copy here could only desynchronise
+    ; HotstringsResolveBumpGen), and a second copy here could only desynchronize
     ; from it.
     if (CategoryName != "" and IsSet(HotstringsResolve)) {
         try {

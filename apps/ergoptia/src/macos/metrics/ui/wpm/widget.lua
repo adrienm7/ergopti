@@ -38,7 +38,7 @@ local SystemA11y = require("core.ui.adapters.system_accessibility")
 local TimerScheduler = require("core.events.timer_scheduler")
 local Timings = require("core.timing.engine.timings")
 local TomlCodec = require("core.text.engine.toml_codec")
--- What the readouts decide — colours, frames, the graph, the default place —
+-- What the readouts decide — colors, frames, the graph, the default place —
 -- shared with the Linux driver.
 local WPMModel = require("metrics.engine.wpm_widget_model")
 local DockFrame = require("metrics.adapters.dock_frame")
@@ -46,7 +46,7 @@ local DockFrame = require("metrics.adapters.dock_frame")
 local LOG = "wpm_widget"
 
 -- An AppKit text line is about 1.25 em high: hs.canvas text has no vertical
--- centring, so the done label is centred in its button from that height.
+-- centering, so the done label is centered in its button from that height.
 local TEXT_LINE_EM = 1.25
 
 --- Returns true when the given path exists and is a readable file.

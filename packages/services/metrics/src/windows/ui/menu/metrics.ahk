@@ -1,0 +1,109 @@
+﻿; metrics/ui/menu/metrics.ahk
+
+; ==============================================================================
+; MODULE: Tray Menu / Metrics Submenu
+; DESCRIPTION:
+; Builds the Metrics category submenu: typing/app tracking entries, privacy filters, app exclusion and the WPM widget options.
+;
+; Split out of menu/ui/tray_menu.ahk (the module split). tray_menu.ahk remains the module
+; index: it declares the shared menu globals and #Include-s this file. Every
+; function here is hoisted into the global namespace, so load order across the
+; menu/*.ahk files is irrelevant.
+; ==============================================================================
+
+#Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
+
+
+
+
+; Canonical state-key getters for the ``disabled_when`` resolver (MG-1) —
+; maps the manifest's driver-neutral keys to the concrete AHK state reads
+; they proxy. Shared by every dynamic handler below so the dependency graph
+; (which item grays out on which toggle) lives once in menu_manifest.json
+; instead of being re-derived per handler.
+global _MET_STATE_GETTERS := Map(
+	"keystats_enabled",       () => MetricsShortcuts.enabled,
+	; The notification-area readout (wpm_tray_readout.ahk), the macOS menu bar
+	; and Linux tray readout's counterpart.
+	"metrics_menubar_wpm",     () => WPMTrayReadout.running,
+	"metrics_menubar_colors",  () => WPMTrayReadout.use_colors,
+	ConfigLeaf.WPM_MENUBAR_VISIBLE,     () => WPMTrayReadout.running,
+	ConfigLeaf.WPM_WIDGET_VISIBLE,      () => WPMWidget.visible,
+	"metrics_widget_colors",   () => WPMWidget.use_colors,
+	"metrics_widget_graph",    () => WPMWidget.show_graph,
+	; Ticked while the widget is being placed by hand (edit.ahk).
+	"wpm_widget_editing",      () => WPMWidget.editing,
+	; Read by the manifest's checked_when predicates, so the checkmark state is
+	; declared beside the row rather than restated in each handler.
+	"metrics_filter_private",  () => MetricsFilters.private_browsing,
+	"metrics_filter_secure",   () => MetricsFilters.secure_field,
+	"metrics_filter_sysauth",  () => MetricsFilters.system_auth,
+)
+
+; Build the « 📊 Métriques » submenu. The caller publishes the completed tree
+; to the tray, so expensive renderer work never runs after the live root has
+; been cleared. Its first row is the category switch for the global keystats
+; feature: ticked from MetricsShortcuts.enabled, and clicking it runs
+; ToggleMetricsEnabled() with a confirmation dialog before turning ON. The
+; parent entry carries the same tick but cannot be clicked: a Win32 item that
+; opens a submenu sends no command.
+;
+; When the feature is OFF, the sub-items remain visible (so the user can
+; still see what the menu looks like) but are disabled — no dashboard can
+; open, no shortcut binding takes effect.
+BuildMetricsMenu() {
+	global A_TrayMenu, _MET_STATE_GETTERS
+
+	; The shared declaration owns labels, checks and disabled predicates.
+	; This driver supplies native state reads and committed click effects.
+	DynHandlers := Map()
+	Commands := _MET_ScopeCommands()
+	for Id, Handler in Map(
+		MenuCommand.METRICS_TOGGLE,  (*) => ToggleMetricsEnabled(),
+		MenuCommand.WPM_MENUBAR,     (*) => _ToggleWpmTrayReadout(),
+		MenuCommand.MENUBAR_COLORS,  (*) => _ToggleWpmTrayReadoutColors(),
+		MenuCommand.WPM_WIDGET,      (*) => _ToggleWpmWidget(),
+		MenuCommand.WIDGET_COLORS,   (*) => _ToggleWpmWidgetColors(),
+		MenuCommand.INCLUDE_REALTIME, (*) => _ToggleWpmWidgetGraph(),
+		MenuCommand.FILTER_PRIVATE,  ToggleFilterPrivate,
+		MenuCommand.FILTER_SECURE,   ToggleFilterSecureField,
+		MenuCommand.FILTER_SYSAUTH,  ToggleFilterSystemAuth,
+		MenuCommand.VAULT_SHOW_CODE, KL_VaultMenu_ShowNewCode,
+		MenuCommand.VAULT_TRANSFER, KL_VaultMenu_Transfer,
+		MenuCommand.VAULT_IMPORT,   KL_VaultMenu_Import,
+		MenuCommand.METRICS_BACKUP, KL_VaultMenu_Backup,
+		MenuCommand.EDIT_WPM_WIDGET, (*) => _ToggleWpmWidgetEdit(),
+		MenuCommand.RESET_WPM_POSITION, (*) => WPMWidget_ResetPosition(),
+		MenuCommand.SHOW_TYPING,     KLUI_ToggleTyping,
+		MenuCommand.SHOW_APPS,       KLUI_ToggleApps,
+	)
+		Commands[Id] := Handler
+
+	; Rows whose label, or whose presence, is computed.
+	ListProviders := Map(
+		"exclude_apps", (*) => _MET_ExcludeAppsRows(_MET_STATE_GETTERS),
+		MenuCommand.VAULT_NOTICE, (*) => KL_VaultMenu_NoticeRows()
+	)
+
+	return MenuRenderer_Build("metrics_menu", "Metrics", DynHandlers, "", ListProviders, Commands, _MET_STATE_GETTERS)
+}
+
+; List provider: App exclusion — label reflects current count.
+_MET_ExcludeAppsRows(Getters) {
+	n := MF_DisabledCount()
+	return [Map(
+		"label", (n > 0)
+			? StrReplace(StrReplace(t("menu.metrics.disabled_in_label"), "%d", n), "%s", (n > 1 ? "s" : ""))
+			: t("menu.metrics.exclude_apps"),
+		"disabled", MenuRenderer_ResolveDisabledWhen("metrics_menu", "exclude_apps", Getters),
+		"action",   OpenMetricsAppPicker)]
+}
+
+; Consent is excluded from recommendations by the shared scope declaration.
+; The restore alone: the maintainer retired the Metrics clear on 2026-09-30.
+; The Configuration clear still composes the metrics settings.
+_MET_ScopeCommands(Options := unset) {
+	Commands := ConfigScopeMenuCommands("metrics", Map(), IsSet(Options) ? Options : Map())
+	Commands.Delete(MenuCommand.SCOPE_CLEAR)
+	return Commands
+}
