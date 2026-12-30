@@ -137,6 +137,7 @@ $Names = $Identifiers.field_report
 foreach ($Key in 'branch_prefix', 'folder', 'base_config_key') {
 	if (-not $Names.PSObject.Properties[$Key] -or -not $Names.$Key) { Fail "identifiers.json names no field_report.$Key." }
 }
+$Names.folder = Expand-RepoPath -Path $Names.folder
 $AppDirsToml = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 	[IO.Path]::Combine($SharedRoot, 'core', 'fs', 'data', 'paths', 'app_dirs.toml'))
 $Utf8 = New-Object System.Text.UTF8Encoding $false
@@ -523,7 +524,7 @@ function Invoke-FieldRun {
 	$Protocol = Get-Content -Raw -Encoding UTF8 -LiteralPath (
 		[IO.Path]::Combine($SharedRoot, 'diagnostics', 'data', 'field_run_protocol.json')) | ConvertFrom-Json
 	$Declared = Get-Content -Raw -Encoding UTF8 -LiteralPath (
-		Join-Path $RepoRoot $Protocol.steps_file.windows) | ConvertFrom-Json
+		Get-RepoPath -Id 'ergoptia.windows' -Child $Protocol.steps_file.windows) | ConvertFrom-Json
 	$Files = $Protocol.files
 	$Folder = Join-Path $RepoRoot $Protocol.folder.clone
 	$Checks = Join-Path $script:Out 'field_run_checks.txt'
@@ -534,7 +535,7 @@ function Invoke-FieldRun {
 		catch { $DriverPid = 0 }
 	}
 	if ($DriverPid -le 0 -or -not (Get-Process -Id $DriverPid -ErrorAction SilentlyContinue)) {
-		Log 'No developer driver of this clone is ready (tools/dev/run-app/run-windows-dev.ps1 starts one); the field run is skipped.'
+		Log "No developer driver of this clone is ready ($(Get-RepoRel -Id 'tools')/dev/run-app/run-windows-dev.ps1 starts one); the field run is skipped."
 		Write-Text $Checks "check=field_run verdict=skip codes=no_ready_driver`n"
 		return
 	}

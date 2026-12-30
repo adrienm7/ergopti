@@ -74,6 +74,15 @@ class DeclarationTests(unittest.TestCase):
             MODULE.fill_products("{@nope}")
         self.assertEqual(str(caught.exception), "unknown product placeholder {@nope}")
 
+    def test_path_placeholders(self) -> None:
+        folder = MODULE.rel("tools.test")
+        self.assertEqual(
+            MODULE.fill_products(["run {tools.test}/a.cjs, {tools.test}/b.cjs", "{tools.test}"]),
+            [f"run {folder}/a.cjs, {folder}/b.cjs", "{tools.test}"],
+        )
+        with self.assertRaises(KeyError):
+            MODULE.fill_products("{no.such.folder}/a.cjs")
+
     def test_specs_give_collector_steps_a_kind(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             one = Path(temporary) / "a.json"

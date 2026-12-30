@@ -45,15 +45,27 @@ import sys
 import time
 import urllib.parse
 
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib", "_generated")
+)
+from repo_paths import rel  # noqa: E402  (the generated path projection)
+
 MODES = ("probe", "observe", "attest")
 ANSWERS = {"y": "pass", "n": "fail"}
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 COMMAND_SECONDS = 10
+# A gesture names a folder of the repository by its id of the paths manifest.
+PATH_ID = re.compile(r"\{([a-z][\w.]*)\}(?=/)")
 
 
 def log(text):
     """Prints one collector line."""
     print(f"[field-report] {text}", flush=True)
+
+
+def spelled(gesture):
+    """Returns a gesture with each {path.id}/ as the folder to type."""
+    return PATH_ID.sub(lambda found: rel(found[1]), gesture)
 
 
 # =================================
@@ -233,7 +245,7 @@ def run_probe_step(step, sources):
 def announce(step, seconds):
     """Prints a guided step's gesture once and rings."""
     sys.stdout.write("\a")
-    log(f"  👉 GUIDED {step['id']} (up to {seconds} s): {step['gesture']}")
+    log(f"  👉 GUIDED {step['id']} (up to {seconds} s): {spelled(step['gesture'])}")
     if step["mode"] == "attest":
         log("     Then type y (it worked), n (it did not) or s (skip), and Enter.")
     else:

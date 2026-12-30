@@ -96,6 +96,7 @@ const ANALYSER_SOURCES = JSON.parse(
 const BUNDLED_SAMPLE = repoPath('{ergoptia.hotstrings_catalogue}/french/autocorrection.toml');
 
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_JSON), 'utf8')).field_report;
+names.folder = repoPath(names.folder);
 const collector = readSpelled(path.join(ROOT, SCRIPT));
 const helper = readSpelled(path.join(ROOT, FIELD_GIT));
 const appDirs = readSpelled(path.join(ROOT, APP_DIRS));

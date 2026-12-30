@@ -56,10 +56,13 @@ PRODUCT_NAMES = runpy.run_path(
     os.path.join(REPO_ROOT, rel(_SHARED_IDS[0], "core/text/data/identifiers.py"))
 )["PRODUCT_NAMES"]
 _PLACEHOLDER = re.compile(r"\{@([a-z][a-z0-9_]*)\}")
+# A folder of the repository is written with its id of the paths manifest.
+_PATH = re.compile(r"\{([a-z][\w.]*)\}(?=/)")
 
 
 def fill_products(value):
-    """Every {@name} of a loaded declaration, filled with its product name.
+    """Every {@name} of a loaded declaration, filled with its product name, and
+    every {path.id}/ with its folder.
 
     An unknown placeholder raises: a typo must not reach a report unfilled.
     """
@@ -70,7 +73,7 @@ def fill_products(value):
                 raise SystemExit(f"unknown product placeholder {match.group(0)}")
             return PRODUCT_NAMES[match.group(1)]
 
-        return _PLACEHOLDER.sub(name, value)
+        return _PATH.sub(lambda found: rel(found[1]), _PLACEHOLDER.sub(name, value))
     if isinstance(value, list):
         return [fill_products(item) for item in value]
     if isinstance(value, dict):

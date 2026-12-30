@@ -107,7 +107,8 @@ _FRG_DeveloperStart() {
 		catch ValueError
 			Refused := "refused"
 		AssertEqual("refused", Refused, "no clone, no developer field run")
-		Steps := Root . "\" . StrReplace(Spec["steps_file"]["windows"], "/", "\")
+		Steps := Root . "\" . StrReplace(RepoPaths.Ids["ergoptia.windows"] . "/"
+			. Spec["steps_file"]["windows"], "/", "\")
 		SplitPath(Steps, , &StepsDir)
 		DirCreate(StepsDir)
 		FileCopy(_DriverDir . "\diagnostics\data\field_run_steps.json", Steps)

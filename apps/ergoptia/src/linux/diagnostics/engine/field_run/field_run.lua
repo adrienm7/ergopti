@@ -231,17 +231,6 @@ function M.declaration(protocol, linux)
 	return spec
 end
 
---- The Linux steps file, relative to the driver root.
---- @param steps_file any The shared declaration's steps_file.linux, relative to the clone root.
---- @return string relative
-function M.steps_relative(steps_file)
-	local prefix = require("core.lifecycle.engine.dev_source").DRIVER_SUBPATH:sub(2) .. "/"
-	if type(steps_file) ~= "string" or steps_file:sub(1, #prefix) ~= prefix then
-		error("field run: steps_file.linux is not inside " .. prefix, 2)
-	end
-	return steps_file:sub(#prefix + 1)
-end
-
 --- Reads and decodes one JSON declaration; an unreadable or broken file raises.
 --- The in-app field report (diagnostics/ui/field_check/field_report.lua) reads
 --- the coverage file through it too.
@@ -268,7 +257,8 @@ function M.load(shared_root, driver_root)
 	local decode = M.read_declaration
 	local protocol = decode(shared_root .. "/" .. M.PROTOCOL_PATH)
 	local steps_file = type(protocol) == "table" and type(protocol.steps_file) == "table" and protocol.steps_file.linux
-	return M.declaration(protocol, decode(driver_root .. "/" .. M.steps_relative(steps_file)))
+	if type(steps_file) ~= "string" then error("field run: steps_file.linux is missing", 2) end
+	return M.declaration(protocol, decode(driver_root .. "/" .. steps_file))
 end
 
 --- The run folder: the clone's developer folder, else this user's installed one.

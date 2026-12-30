@@ -75,6 +75,7 @@ const code = source
 	.filter((line) => !/^\s*#/.test(line))
 	.join('\n');
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS), 'utf8')).field_report;
+names.folder = repoPaths.expand(names.folder);
 const appDirs = readSpelled(path.join(ROOT, APP_DIRS));
 /** A report file wherever field-report-tidy.py sorted it (0_main, 1_logs, 2_digests, 3_system), else at the root. */
 function reportFile(folder, name) {
@@ -108,7 +109,7 @@ check('the field report names come from identifiers.json, never a second literal
 	for (const value of Object.values(names))
 		assert(!code.includes(value), `the collector spells ${value} instead of $Names`);
 	assert.match(code, /\$Names\.branch_prefix/);
-	assert.match(code, /\$Names\.folder/);
+	assert.match(code, /^\$Names\.folder = Expand-RepoPath -Path \$Names\.folder$/m);
 	assert.match(code, /\$\(\$Names\.base_config_key\)/);
 });
 

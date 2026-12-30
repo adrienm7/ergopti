@@ -26,13 +26,14 @@
 
 local Identifiers = require("core.text.engine.identifiers")
 local DevSourceRoot = require("core.lifecycle.engine.dev_source_root")
+local RepoPaths = require("core.text.engine.repo_paths")
 
 local M = {}
 
 --- Environment variable naming the clone root, set only by a developer launcher.
 M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone or a bundle's Resources.
-M.DRIVER_SUBPATH = "/apps/ergoptia/src/macos"
+M.DRIVER_SUBPATH = "/" .. RepoPaths.ids["ergoptia.macos"]
 
 -- The embedded runtime lives at <app>/Contents/Frameworks/<app.engine_bundle>.
 local EMBEDDED_RUNTIME_SUFFIX = "/Contents/Frameworks/" .. Identifiers.app.engine_bundle

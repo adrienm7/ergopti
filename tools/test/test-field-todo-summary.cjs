@@ -164,7 +164,7 @@ check('a point no run can test says why, in the summary and the terminal', () =>
 	const { byId, stdout } = summarize(report([]));
 	for (const point of untestable) {
 		assert.equal(byId[point.id].verdict, 'not_testable');
-		assert.equal(byId[point.id].not_testable, point.not_testable);
+		assert.equal(byId[point.id].not_testable, repoPath(point.not_testable));
 		assert(point.not_testable.length > 20, `${point.id} gives no reason`);
 		assert.match(stdout, new RegExp(`not_testable +${point.id} +\\(not field-testable: `));
 	}

@@ -150,7 +150,7 @@ helpers.describe("Linux field run (linux-field-run)", function()
 		for _, verdict in ipairs(shared.verdicts) do helpers.assert_true(spec.verdict_set[verdict], verdict) end
 		for _, reason in ipairs(shared.reasons) do helpers.assert_true(spec.reason_set[reason], reason) end
 		helpers.assert_eq(spec.max_request_bytes, shared.max_request_bytes)
-		helpers.assert_eq(FieldRun.steps_relative(shared.steps_file.linux), "diagnostics/data/field_run_steps.json")
+		helpers.assert_eq(shared.steps_file.linux, "diagnostics/data/field_run_steps.json")
 		-- The installed folder's application segment is the one every Linux folder uses.
 		helpers.assert_eq(shared.folder.linux.segments[1], APP_FOLDER)
 		for key in pairs(linux_steps()) do

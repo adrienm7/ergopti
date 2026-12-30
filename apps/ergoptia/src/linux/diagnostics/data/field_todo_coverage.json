@@ -422,7 +422,7 @@
 			"id": "app_metadata",
 			"title": "Software centers and menus show the package metadata",
 			"checks": [],
-			"not_testable": "Needs a person to install the release packages and read the software center's page: the field report runs from a checkout and installs no package; tools/test/test-app-metadata.cjs pins the fields every packager writes."
+			"not_testable": "Needs a person to install the release packages and read the software center's page: the field report runs from a checkout and installs no package; {tools.test}/test-app-metadata.cjs pins the fields every packager writes."
 		},
 		{
 			"id": "bug_report_link",

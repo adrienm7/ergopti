@@ -31,7 +31,9 @@ const path = require('path');
 const products = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
+const repoPaths = require('../../lib/repo-paths.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
 const SOURCE = appPath('common/core/text/data/identifiers.json');
 const OUTPUT = appPath('common/core/text/engine/identifiers.lua');
 const OUTPUT_JS = appPath('common/ui/_generated/identifiers.js');
@@ -167,6 +169,9 @@ function fail(message) {
 }
 
 const source = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+// The report folder is a folder of the repository: written with its path id.
+if (source.field_report?.folder)
+	source.field_report.folder = repoPaths.expand(source.field_report.folder);
 // The product name the user reads is declared once, in the products manifest:
 // every report heading and notification title reads it from here.
 if (source.app?.display_name !== undefined)

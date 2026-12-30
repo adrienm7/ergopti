@@ -3,7 +3,7 @@
 	"version": "1.0.0",
 	"categories": {
 		"secure_field": "Keystrokes typed into a password/secure field — nothing must reach today.log or data.sql.",
-		"normal_field": "Keystrokes typed in a normal field — only statistical metadata (n-grams, WPM, keycodes, delays) may be persisted. Plaintext in the 'text' column is an accepted design trade-off documented in docs/security/keystats_privacy.md.",
+		"normal_field": "Keystrokes typed in a normal field — only statistical metadata (n-grams, WPM, keycodes, delays) may be persisted. Plaintext in the 'text' column is an accepted design trade-off documented in {docs}/security/keystats_privacy.md.",
 		"system_auth": "Keystrokes typed into an OS-level authentication dialog — must be dropped unconditionally.",
 		"private_browsing": "Keystrokes typed while a private/incognito browser window is focused — must be dropped."
 	},

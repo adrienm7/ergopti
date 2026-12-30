@@ -878,7 +878,8 @@ FieldRun_Start(CloneRoot, ReloadFn) {
 	LoggerStart(FIELD_RUN_TAG, "Starting the developer field run…")
 	Spec := FieldRun_LoadProtocol(_SharedDir . "\diagnostics\data\field_run_protocol.json")
 	Runners := FieldRun_Runners()
-	Steps := FieldRun_LoadSteps(CloneRoot . "\" . StrReplace(Spec["steps_file"]["windows"], "/", "\"), Spec, Runners)
+	Steps := FieldRun_LoadSteps(CloneRoot . "\" . StrReplace(RepoPaths.Ids["ergoptia.windows"] . "/"
+		. Spec["steps_file"]["windows"], "/", "\"), Spec, Runners)
 	Folder := CloneRoot . "\" . StrReplace(Spec["folder"]["clone"], "/", "\")
 	Session := FieldRunSession(Spec, Steps, Folder, ProcessExist(),
 		Map("poll_ms", TimingsGet("ui", "field_run_poll_ms"), "runners", Runners, "reload", ReloadFn,
