@@ -30,6 +30,7 @@ const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { parseMap, planSplit } = require('../lib/modules/path-moves.cjs');
 const {
 	applyEdits,
+	carryDerivedPins,
 	resealPins,
 	restampTranslations,
 	snapshot
@@ -150,6 +151,7 @@ function replay(group, opts) {
 		key === 'under' ? repoPaths.expand(value) : value
 	);
 	const before = snapshot(ROOT, gitPaths(ROOT, ['ls-files', '-z']), projections);
+	const derived = derivedPins();
 	node(...command, '--apply');
 	stageAll();
 	node(repoPaths.abs('tools.lint', 'lint-conventions.js'), '--fix-banners');
@@ -165,12 +167,26 @@ function replay(group, opts) {
 	node(repoPaths.abs('tools', 'agents/sync-skills.cjs'), 'write');
 	restampTranslations(ROOT, before, target);
 	console.log(`Hash pins resealed: ${resealPins(ROOT, before, target)}`);
+	carryDerivedPins(ROOT, derived, derivedPins(), target);
+	console.log(`After the derived pins: ${resealPins(ROOT, before, target)}`);
 	if (opts.gen) {
 		node(generatorsOf());
 		console.log(`After the generators: ${resealPins(ROOT, before, target)}`);
 	}
 	stageAll();
 	if (opts.commit) run('git', ['commit', '-q', '-m', group.message]);
+}
+
+/**
+ * The pins computed from several files, such as the fingerprint of the sources of
+ * the Windows navigation DLL, read by the tools of the tree as it stands: in a
+ * process of its own, since a step also moves those tools.
+ * @returns {Object<string, string>} Each file that holds one, to its value.
+ */
+function derivedPins() {
+	const repin = repoPaths.abs('tools', 'audit/structure/repin.cjs');
+	const script = `process.stdout.write(JSON.stringify(require(process.argv[1]).deriveAll({})))`;
+	return JSON.parse(run(process.execPath, ['-e', script, repin], true));
 }
 
 /** The command that runs every generator, wherever a split put it. */

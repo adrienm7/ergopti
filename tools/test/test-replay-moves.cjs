@@ -21,7 +21,12 @@ const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { followNames } = require('../lib/modules/anchored-names.cjs');
-const { applyEdits, resealPins, snapshot } = require('../lib/modules/move-fixups.cjs');
+const {
+	applyEdits,
+	carryDerivedPins,
+	resealPins,
+	snapshot
+} = require('../lib/modules/move-fixups.cjs');
 const { parseMap } = require('../lib/modules/path-moves.cjs');
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
@@ -138,6 +143,16 @@ try {
 	resealPins(root, rows, (rel) => rel);
 	assert.equal(read('roster.py'), pins(read('live/head.hpp')));
 	assert.throws(() => snapshot(root, heads, [{ of: 'head.hpp', steps }]), /2 files are named/);
+
+	// A value computed over several files is renewed where its holder went.
+	write('new-seal.json', '{"seal":"AA11"}');
+	write('stale-seal.json', '{"seal":"CC33"}');
+	const went = (rel) => rel.replace(/^old-/, 'new-');
+	const sealed = { 'old-seal.json': 'AA11', 'stale-seal.json': 'DD44' };
+	carryDerivedPins(root, sealed, { 'new-seal.json': 'BB22', 'stale-seal.json': 'EE55' }, went);
+	assert.equal(read('new-seal.json'), '{"seal":"BB22"}');
+	assert.equal(read('stale-seal.json'), '{"seal":"CC33"}', 'a stale pin is left for its gate');
+	assert.throws(() => carryDerivedPins(root, sealed, {}, went), /no longer computed/);
 
 	write('text.txt', 'one two two');
 	applyEdits(root, [{ file: 'text.txt', old: 'one', new: '1' }]);

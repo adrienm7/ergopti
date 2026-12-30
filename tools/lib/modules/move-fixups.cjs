@@ -211,6 +211,27 @@ function resized(text, pin, sizes) {
 }
 
 /**
+ * Renews the pins no single file gives, such as a fingerprint computed over the
+ * paths and the text of every source of a tracked binary.
+ * @param {string} root The checkout.
+ * @param {Object<string, string>} before Each holder to its value before the move.
+ * @param {Object<string, string>} after The same, read on the moved tree.
+ * @param {(rel: string) => string} target Where a file stands after the move.
+ */
+function carryDerivedPins(root, before, after, target) {
+	for (const [rel, old] of Object.entries(before)) {
+		const holder = target(rel);
+		const now = after[holder];
+		if (!now) throw new Error(`${holder}: its derived pin is no longer computed.`);
+		if (now === old) continue;
+		const file = path.join(root, holder);
+		const text = fs.readFileSync(file, 'utf8');
+		// A value that was stale before the move is left for the gate that reads it.
+		if (text.includes(old)) fs.writeFileSync(file, text.replaceAll(old, now));
+	}
+}
+
+/**
  * Points every hash pin at its file as the move left it, chains included: a file
  * that holds a pin changes with it, and so does the pin of that file.
  * @param {string} root The checkout.
@@ -296,4 +317,4 @@ function restampTranslations(root, before, target) {
 	}
 }
 
-module.exports = { applyEdits, resealPins, restampTranslations, snapshot };
+module.exports = { applyEdits, carryDerivedPins, resealPins, restampTranslations, snapshot };
