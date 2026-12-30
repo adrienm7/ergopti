@@ -14,6 +14,7 @@
 const { expand: repoPath } = require('#paths');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { load } = require('../helpers/memory-sandbox.cjs');
 const { sandbox } = require('../helpers/script-tree-lua.cjs');
 
 const CATALOG = `${repoPath('{ai.package}')}/catalog/common`;
@@ -48,4 +49,11 @@ test('the emulation defaults are written from the shared ones', (t) => {
 	assert.equal(done.status, 0, done.stderr);
 	assert.equal(done.stdout, '[OK] Generated the emulation defaults of the Lua drivers.\n');
 	assert.match(box.read(EMULATION), /\nreturn \{ recent_count = 2 \}\n$/);
+});
+
+test('a module that loads either writes nothing', () => {
+	for (const script of ['codegen-ai-tables-lua.cjs', 'codegen-emulation-defaults-lua.cjs']) {
+		const { writes, logs } = load(script);
+		assert.deepEqual([writes.size, logs], [0, []], script);
+	}
 });

@@ -3489,11 +3489,69 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-module-tests.cjs",
+			"source": ".sort((left, right) => isTest(left) - isTest(right) || (left.name < right.name ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two modules never keep a test of one name: the name holds the module, and Git lists a file once."
+		},
+		{
+			"file": "{tools.codegen}/codegen-module-tests.cjs",
+			"source": ".sort((left, right) => isTest(left) - isTest(right) || (left.name < right.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A sort reads only the sign of the answer."
+		},
+		{
+			"file": "{tools.codegen}/codegen-module-tests.cjs",
+			"source": ".sort((left, right) => isTest(left) - isTest(right) || (left.name < right.name ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A sort reads only the sign of the answer."
+		},
+		{
 			"file": "{tools.codegen}/codegen-platform-stages.cjs",
 			"source": "if (!check) fs.writeFileSync(file, text, 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/dictionary/codegen-word-keyboards.cjs",
+			"source": "const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/dictionary/codegen-word-unicode.cjs",
+			"source": "const BMP = 0x10000;",
+			"original": "0x10000",
+			"replacement": "65537",
+			"reason": "String.fromCharCode wraps the unit after the last one to zero, a control no class holds."
+		},
+		{
+			"file": "{tools.codegen}/dictionary/codegen-word-unicode.cjs",
+			"source": "for (let unit = 0; unit < BMP; unit++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "String.fromCharCode wraps the unit after the last one to zero, a control no class holds."
+		},
+		{
+			"file": "{tools.codegen}/dictionary/codegen-word-unicode.cjs",
+			"source": "for (let unit = 0; unit < BMP; unit++) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first unit is a control no class holds."
+		},
+		{
+			"file": "{tools.codegen}/dictionary/codegen-word-unicode.cjs",
+			"source": "const committed = fs.existsSync(TARGET) ? fs.readFileSync(TARGET, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text is the module, so a file that is not there is stale either way."
 		},
 		{
 			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
@@ -3529,6 +3587,20 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "Neither text has the shape of an evidence, so a cell without one is refused with the same words."
+		},
+		{
+			"file": "{tools.codegen}/site/codegen-user-feature-lists.cjs",
+			"source": "if (start === -1 || end < start) throw new Error(`${file}: no place for the features (${BEGIN})`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two marks are different texts, so they never start at one place."
+		},
+		{
+			"file": "{tools.codegen}/site/codegen-user-feature-lists.cjs",
+			"source": "const now = fs.readFileSync(absolute(file), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, which finds, cuts and prints the same UTF-8 text."
 		}
 	]
 }
