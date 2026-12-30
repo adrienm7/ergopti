@@ -104,8 +104,10 @@ function readRange(range, tracked) {
 		tip
 	]);
 	const renames = [];
-	for (let at = 0; at < fields.length; at += 3)
-		renames.push({ from: fields[at + 1], to: fields[at + 2] });
+	while (fields.length > 0) {
+		const [, from, to] = fields.splice(0, 3);
+		renames.push({ from, to });
+	}
 	const known = new Set(gitPaths(ROOT, ['ls-tree', '-r', '--name-only', '-z', tip]));
 	const present = new Set(tracked);
 	// A file the branch deleted has no place to give.

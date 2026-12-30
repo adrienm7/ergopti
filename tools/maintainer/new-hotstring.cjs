@@ -73,7 +73,8 @@ function plan(texts, rule) {
 	const header = lines.indexOf(`[[${rule.section}]]`);
 	let end = header + 1;
 	while (end < lines.length && !lines[end].startsWith('[')) end++;
-	while (end > header + 1 && lines[end - 1].trim() === '') end--;
+	// The header itself is never blank.
+	while (lines[end - 1].trim() === '') end--;
 	lines.splice(end, 0, line);
 
 	const vectors = JSON.parse(texts[VECTORS_REL]);
