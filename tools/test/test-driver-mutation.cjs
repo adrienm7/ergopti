@@ -212,6 +212,17 @@ try {
 		() => read({ schema: 1, targets: [target], equivalents: [explained] }),
 		/counts from 1/
 	);
+	// A folder named after the product is left as a « * », which must still lead to one file.
+	const placed = (file) =>
+		read({
+			schema: 1,
+			targets: [target],
+			equivalents: [{ ...equivalent, file, reason: 'Nothing reads this value again.' }]
+		}).equivalents[0].file;
+	assert.equal(placed('{tools}/mut*/config.cjs'), `${rel('tools')}/mutation/config.cjs`);
+	assert.equal(placed('{tools}/gone.cjs'), `${rel('tools')}/gone.cjs`);
+	assert.throws(() => placed('{tools}/mutation/*.cjs'), /names \d+ files, not one/);
+	assert.throws(() => placed('{tools}/*/gone.cjs'), /names 0 files, not one/);
 } finally {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
@@ -305,7 +316,9 @@ function namesNothing({ targets, equivalents = [] }, files) {
 	};
 	return [
 		...patterns.filter((pattern) => !named(pattern)),
-		...equivalents.map(({ file }) => file).filter((file) => !files.includes(expand(file)))
+		...equivalents
+			.map(({ file }) => file)
+			.filter((file) => !(file.includes('*') ? named(file) : files.includes(expand(file))))
 	];
 }
 
@@ -313,11 +326,11 @@ assert.deepEqual(
 	namesNothing(
 		{
 			targets: [{ mutate: ['kept/**/*.lua', 'moved/*.lua'], tests: ['!kept/a.lua', '!gone.lua'] }],
-			equivalents: [{ file: 'kept/a.lua' }, { file: 'moved/a.lua' }]
+			equivalents: ['kept/a.lua', 'k*/a.lua', 'moved/a.lua', 'm*/a.lua'].map((file) => ({ file }))
 		},
 		['kept/a.lua', 'moved/deeper/a.lua']
 	),
-	['moved/*.lua', '!gone.lua', 'moved/a.lua']
+	['moved/*.lua', '!gone.lua', 'moved/a.lua', 'm*/a.lua']
 );
 
 const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));

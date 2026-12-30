@@ -17,7 +17,9 @@
  *    test that came later.
  * 3. Code left out of the measure is named with its reason too: a score never
  *    grows because a file silently left it.
- * 4. The files live together in the modules folder beside this one rather than at each
+ * 4. An equivalent's file may hold a « * » for a folder whose name a rename changes,
+ *    as the excluded files do: it must name exactly one file.
+ * 5. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
  * ==============================================================================
  */
@@ -63,6 +65,20 @@ function explained({ reason }, at) {
 }
 
 /**
+ * The one file an equivalent names; a « * » in it that leads to none or to several is refused.
+ * @param {string} file The path, with its `{id}` templates.
+ * @param {string} at Where it is written, for the refusal.
+ * @returns {string} The repository-relative path.
+ */
+function oneFile(file, at) {
+	const place = expand(file);
+	if (!place.includes('*')) return place;
+	const found = fs.globSync(place, { cwd: REPO_ROOT });
+	if (found.length !== 1) throw new Error(`${at}: "file" names ${found.length} files, not one`);
+	return found[0].split(path.sep).join(path.posix.sep);
+}
+
+/**
  * Reads one configuration.
  * @param {string} file Its path.
  * @returns {{file: string, targets: object[], excluded: ((file: string) => boolean)[], equivalents: object[]}}
@@ -101,7 +117,7 @@ function readConfig(file) {
 		if (!Number.isSafeInteger(occurrence) || occurrence < 1)
 			throw new Error(`${at}: "occurrence" counts from 1`);
 		explained(entry, at);
-		return { ...entry, file: expand(entry.file) };
+		return { ...entry, file: oneFile(entry.file, at) };
 	});
 	return { file: where, targets, excluded, equivalents };
 }
