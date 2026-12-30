@@ -95,6 +95,29 @@ const lineHook = (name, defines) => ({
 	args: () => ['{scratch}']
 });
 
+/** The host of the Lua exports: a Windows build runs the cases of its Windows code. */
+const luaExport = (name, fields) => ({
+	name,
+	test: `${WINDOWS_TESTS}/lua_export_host_test.c`,
+	sources: [],
+	includes: [CASES, LUA_HEADERS, SCRIPT_NATIVE],
+	defines: ['ERGOPTI_LUA_EXPORT_FINGERPRINT=test'],
+	...fields
+});
+const LUA_EXPORT_WINDOWS = ['a path of Windows', 'the streams of Windows'];
+
+/** The two halves of the PAC worker, each test holding the source it judges. */
+const pacWindows = (half, fields) => ({
+	name: `pac-${half}-windows`,
+	host: 'wine',
+	test: `${WINDOWS_TESTS}/pac_${half}_test.c`,
+	sources: [],
+	includes: [CASES, DUKTAPE, PAC, SCRIPT_NATIVE],
+	defines: ['_WIN32_WINNT=0x0602'],
+	libraries: ['ws2_32', 'iphlpapi'],
+	...fields
+});
+
 /** @type {Program[]} */
 const PROGRAMS = [
 	{
@@ -372,7 +395,44 @@ const PROGRAMS = [
 		sources: [],
 		includes: [CASES, NAVIGATION],
 		libraries: ['user32']
-	}
+	},
+	// The cases of the shipped navigation owner, compiled without its test seams.
+	...['decisions', 'capture', 'modifiers'].map((name) => ({
+		name: `navigation-${name}-edges`,
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_${name}_edges_test.c`,
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		defines: PORTABLE_DEFINES.filter((define) => !TESTING.includes(define))
+	})),
+	{
+		name: 'navigation-api-edges',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_api_edges_test.c`,
+		// The test holds nav_event_owner.c itself: Windows answers from there.
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		defines: PORTABLE_DEFINES
+	},
+	{
+		name: 'navigation-hook-thread',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/nav_hook_thread_test.c`,
+		sources: [...NAVIGATION_CORE, `${PORTABLE}/runtime.c`],
+		includes: [CASES, PORTABLE, NAVIGATION],
+		// Without its test seams: these are the branches that ship.
+		defines: PORTABLE_DEFINES.filter((name) => !TESTING.includes(name))
+	},
+	pacWindows('worker'),
+	pacWindows('platform', { forced: ABSENT }),
+	luaExport('lua-export-host', {
+		host: 'native',
+		elsewhere: 'it needs the headers of Lua 5.4',
+		libraries: ['lua5.4', 'm'],
+		without: LUA_EXPORT_WINDOWS,
+		args: (root) => [path.join(root, rel('ergoptia.shared')), '{scratch}']
+	}),
+	luaExport('lua-export-host-windows', { host: 'wine', only: LUA_EXPORT_WINDOWS })
 ];
 
 const WINDOWS = { target: MINGW };
