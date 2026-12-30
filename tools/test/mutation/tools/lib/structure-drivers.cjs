@@ -19,6 +19,8 @@ const { STRUCTURE, plantTools } = require('./structure-tree.cjs');
 
 const at = (treePath) => `${TREES_REL}/${treePath}`;
 
+// A page that names a file of a step.
+const NOTES = rel('docs', 'notes.md');
 const KEYS = at('linux/_generated/config_keys.lua');
 const FILES = {
 	[rel('tools.codegen', 'settings', 'codegen-config-keys.cjs')]: `const LUA_OUTPUT = '${KEYS}';\n`,
@@ -41,7 +43,7 @@ const FILES = {
 	[at('windows/infra/log_sink.ahk')]: 'x := 1\n',
 	[at('windows/vendor/lib.ahk')]: 'y := 1\n',
 	[at('windows/Main.ahk')]: '#Include infra/logger.ahk\n#Include infra/log_sink.ahk\n',
-	'docs/notes.md': `See ${at('linux/infra/logger.lua')}.\n`,
+	[NOTES]: `See ${at('linux/infra/logger.lua')}.\n`,
 	'.gitignore': 'build/\n'
 };
 
@@ -69,4 +71,4 @@ function plantDrivers(context, more = {}) {
 	return { ...repo, apply, call };
 }
 
-module.exports = { at, plantDrivers };
+module.exports = { NOTES, at, plantDrivers };

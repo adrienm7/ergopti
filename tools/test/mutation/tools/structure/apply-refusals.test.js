@@ -13,8 +13,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { at, plantDrivers } from '../lib/structure-drivers.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import { NOTES, at, plantDrivers } from '../lib/structure-drivers.cjs';
 import { STRUCTURE } from '../lib/structure-tree.cjs';
+
+const { rel } = repoPaths;
 
 /** Expects a step to be refused with nothing changed. */
 function refused(repo, args, message, phase = '2') {
@@ -38,7 +41,7 @@ test('a local change in a file of the step is named and refused, any other is no
 	const repo = plantDrivers(t);
 	repo.write(at('linux/infra/crypto.lua'), 'mine\n');
 	assert.doesNotMatch(repo.apply(['core/logger']).stdout, /local changes/);
-	repo.write('docs/notes.md', `${repo.read('docs/notes.md')}mine\n`);
+	repo.write(NOTES, `${repo.read(NOTES)}mine\n`);
 	const dry = repo.apply(['core/logger']);
 	assert.equal(dry.status, 0);
 	assert.match(
@@ -46,7 +49,7 @@ test('a local change in a file of the step is named and refused, any other is no
 		/\n {2}1 touched path\(s\) have local changes:\n {4} M docs\/notes\.md\n/
 	);
 	refused(repo, ['core/logger', '--apply'], /commit or set aside the local changes above first/);
-	repo.git('checkout', '-q', '--', 'docs/notes.md');
+	repo.git('checkout', '-q', '--', NOTES);
 	assert.equal(repo.apply(['core/logger', '--apply']).status, 0);
 });
 
@@ -96,8 +99,8 @@ test('the check counts what is renamed and what a reader has to look at', (t) =>
 	const files = ['metrics_store', 'raw_x', 'raw_y', 'deep/other'];
 	const repo = plantDrivers(t, {
 		...Object.fromEntries(files.map((name) => [at(`${module}/${name}.lua`), 'return 1\n'])),
-		'docs/more.md': `In ${at(module)} here.\n`,
-		'tools/x.cjs': `walk('${at(module)}');\n`
+		[rel('docs', 'more.md')]: `In ${at(module)} here.\n`,
+		[rel('tools', 'x.cjs')]: `walk('${at(module)}');\n`
 	});
 	// Two files change their name; the tool walks a folder that splits in two.
 	assert.match(repo.apply(['--check-all']).stdout, /^S04\tmetrics\t4\t2\t2\t1\t0$/m);
@@ -108,10 +111,13 @@ test('the check lists what would stop a step, twenty of a kind at most', (t) => 
 		Array.from({ length: 22 }, (_, i) => [at(`linux/zzz/f${i}.lua`), SITE])
 	);
 	const walks = Object.fromEntries(
-		Array.from({ length: 22 }, (_, i) => [`tools/w${i}.cjs`, `walk('${at('linux/infra')}');\n`])
+		Array.from({ length: 22 }, (_, i) => [
+			rel('tools', `w${i}.cjs`),
+			`walk('${at('linux/infra')}');\n`
+		])
 	);
 	const repo = plantDrivers(t, { ...sites, ...walks, [at('linux/infra/llm_x.lua')]: 'return 1\n' });
-	repo.write('docs/notes.md', `${repo.read('docs/notes.md')}mine\n`);
+	repo.write(NOTES, `${repo.read(NOTES)}mine\n`);
 	const run = repo.apply(['--check-all']);
 	assert.equal(run.status, 1);
 	const said = run.stderr.split('\n  - ');
@@ -122,7 +128,7 @@ test('the check lists what would stop a step, twenty of a kind at most', (t) => 
 	assert.equal(said.filter((line) => /^S\d\d \S+: 2 more refusal\(s\)$/.test(line)).length, 1);
 	const loose = said.filter((line) => /^no step: lua-prefix-split .*f\d+\.lua: infra\./.test(line));
 	assert.equal(loose.length, 20);
-	assert.equal(said[1], '1 touched file(s) have local changes: docs/notes.md');
+	assert.equal(said[1], `1 touched file(s) have local changes: ${NOTES}`);
 	assert.equal(said[0], `\n[REFUSED] ${said.length - 1} problem(s):`);
 	assert.doesNotMatch(run.stdout, /\[OK\]/);
 });

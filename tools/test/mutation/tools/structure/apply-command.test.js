@@ -14,7 +14,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 
-import { at, plantDrivers } from '../lib/structure-drivers.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import { NOTES, at, plantDrivers } from '../lib/structure-drivers.cjs';
+import { STRUCTURE } from '../lib/structure-tree.cjs';
+
+const { rel } = repoPaths;
 
 const lines = (run) => run.stdout.split('\n').filter(Boolean);
 
@@ -40,7 +44,7 @@ const REWRITES = [
 	[at('windows/Main.ahk'), 'infra/log_sink.ahk', 'core/logger/log_sink.ahk'],
 	[at('windows/infra/logger.ahk'), '../vendor/lib.ahk', '../../vendor/lib.ahk'],
 	[at('windows/infra/logger.ahk'), ...Array(2).fill('%A_LineFile%\\..\\log_sink.ahk')],
-	['docs/notes.md', at('linux/infra/logger.lua'), at('linux/core/logger/logger.lua')]
+	[NOTES, at('linux/infra/logger.lua'), at('linux/core/logger/logger.lua')]
 ];
 
 test('a dry run names each move and each rewrite, and changes nothing', (t) => {
@@ -65,7 +69,7 @@ test('a step moves its files with what names them, and stages exactly that', (t)
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(
 		lines(run).at(-1),
-		'applied and staged; run the step gates of docs/design/structure-plan.md before committing.'
+		`applied and staged; run the step gates of ${rel('docs', 'design', 'structure-plan.md')} before committing.`
 	);
 	for (const [from, to] of MOVES) assert.ok(!repo.has(from) && repo.has(to), to);
 	assert.equal(
@@ -88,7 +92,7 @@ test('a step moves its files with what names them, and stages exactly that', (t)
 		'#Include nowhere.ahk',
 		''
 	]);
-	assert.equal(repo.read('docs/notes.md'), `See ${at('linux/core/logger/logger.lua')}.\n`);
+	assert.equal(repo.read(NOTES), `See ${at('linux/core/logger/logger.lua')}.\n`);
 	assert.equal(repo.read('.git/moves'), `${JSON.stringify(MOVES, null, '\t')}\n`);
 	// Everything of the step is staged, the stray file is not.
 	assert.equal(repo.git('diff', '--name-only'), '');
@@ -137,7 +141,7 @@ test('a step that fills a platform domain describes it on the drivers without it
 	assert.equal(run.status, 0, run.stderr);
 	for (const driver of ['macos', 'windows']) {
 		const marker = `${driver}/platform/desktop_focus/README.md`;
-		assert.equal(repo.read(at(marker)), repo.read(`tools/audit/structure/markers/${marker}`));
+		assert.equal(repo.read(at(marker)), repo.read(`${STRUCTURE}/markers/${marker}`));
 		assert.match(repo.git('status', '--porcelain'), new RegExp(`^A  ${at(marker)}$`, 'm'));
 	}
 	const others = repo.apply(['core/logger', '--apply']);
@@ -204,11 +208,11 @@ test('the emptied folders are looked for below the drivers alone', (t) => {
 });
 
 test('a guard that quotes a rewritten reader quotes its new text', (t) => {
-	const guard = 'tools/test/test-payload.cjs';
+	const guard = rel('tools.test', 'test-payload.cjs');
 	const entry = (reader, needle) => `{ reader: '${reader}', needles: ['${needle}'] }`;
 	// A reader is written from the folder the bundle takes, or from the repository.
 	const staged = (treePath) => at(treePath).replace(/^apps\//, '');
-	const own = 'tools/lint/read.sh';
+	const own = rel('tools.lint', 'read.sh');
 	const repo = plantDrivers(t, {
 		[own]: `cd ${at('linux')} && lua -e 'require("infra.logger")'\n`,
 		[guard]: [
@@ -217,7 +221,7 @@ test('a guard that quotes a rewritten reader quotes its new text', (t) => {
 			entry(`repo:${own}`, 'infra.logger'),
 			entry('elsewhere.lua', 'infra.logger')
 		].join('\n'),
-		'tools/test/test-other.cjs': 'const needles = 1;\n'
+		[rel('tools.test', 'test-other.cjs')]: 'const needles = 1;\n'
 	});
 	const run = repo.apply(['core/logger', '--apply']);
 	assert.equal(run.status, 0, run.stderr);

@@ -15,6 +15,7 @@ import test from 'node:test';
 
 import { rewriteText } from '../../../../audit/structure/apply-step.cjs';
 import { TREES_REL } from '../../../../lib/paths.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const FILE = `${TREES_REL}/linux/user.lua`;
 const at = (treePath) => `${TREES_REL}/${treePath}`;
@@ -171,7 +172,7 @@ test('a name of one word is a module only where it is loaded', () => {
 });
 
 test('a listed tool names its modules in its own values', () => {
-	const tool = 'tools/lib/menu/linux-menu-parts.cjs';
+	const tool = repoPaths.rel('tools.lib', 'menu', 'linux-menu-parts.cjs');
 	const row = [['lua-module', 'a.b', 'c.d', { resolution: { listed: true } }]];
 	const text = `const X = ['a.b', "a.b"]; say 'a.b'`;
 	assert.equal(rewrite(text, row, tool), `const X = ['c.d', "a.b"]; say 'a.b'`);
@@ -201,7 +202,7 @@ test('a module key spelled as a field, escaped or inside a text has its own boun
 test('a Go module path and a published region keep what they name', () => {
 	const go = 'import "github.com/adrienm7/ergopti/linux/a/x.lua"';
 	assert.equal(rewrite(go, [['join', 'linux/a/x.lua', 'z']]), go);
-	const upgrade = 'tools/test/test-compiled-save-upgrade.cjs';
+	const upgrade = repoPaths.rel('tools.test', 'test-compiled-save-upgrade.cjs');
 	const text = 'extracted_assets: [\n\t\t"old"\n\t] old';
 	assert.equal(
 		rewrite(text, [['join', 'old', 'new']], upgrade),
