@@ -115,6 +115,24 @@ function M.assert_every_gated_menu(helpers, renderer, i18n, platform)
 	helpers.assert_eq(gated, 7, "every category but the layout is gated on " .. platform)
 end
 
+--- Asserts that a row its driver grayed because the category is off says why too.
+--- @param helpers table The driver's test helpers.
+--- @param i18n table The translation owner.
+--- @param manifest_rows table The manifest rows of the category's menu.
+--- @param parent table The built parent row.
+--- @param head string What the reason starts with.
+local function assert_driver_grayed(helpers, i18n, manifest_rows, parent, head)
+	for _, row in ipairs(manifest_rows) do
+		local prefix = row.disabled_when_off == true and i18n.get(row.i18n):match("^[^{%%]*") or ""
+		for _, drawn in ipairs(prefix ~= "" and parent.menu or {}) do
+			if tostring(drawn.title):sub(1, #prefix) == prefix then
+				local _, count = tostring(drawn.title):gsub(head:gsub("%p", "%%%0"), "")
+				helpers.assert_eq(count, 1, tostring(parent.title) .. ": says once why it is grayed: " .. drawn.title)
+			end
+		end
+	end
+end
+
 --- Asserts one built category against its posture.
 --- @param helpers table The driver's test helpers.
 --- @param i18n table The translation owner.
@@ -150,18 +168,7 @@ function M.assert_category(helpers, i18n, manifest_rows, parent, off)
 			end
 		end
 	end
-	if off then
-		-- A row its driver grayed because the category is off says why too.
-		for _, row in ipairs(manifest_rows) do
-			local prefix = row.disabled_when_off == true and i18n.get(row.i18n):match("^[^{%%]*") or ""
-			for _, drawn in ipairs(prefix ~= "" and parent.menu or {}) do
-				if tostring(drawn.title):sub(1, #prefix) == prefix then
-					local _, count = tostring(drawn.title):gsub(head:gsub("%p", "%%%0"), "")
-					helpers.assert_eq(count, 1, name .. ": says once why it is grayed: " .. drawn.title)
-				end
-			end
-		end
-	end
+	if off then assert_driver_grayed(helpers, i18n, manifest_rows, parent, head) end
 	helpers.assert_eq(live, shown, name .. ": the enable row and the reader rows are drawn live")
 	if not off then helpers.assert_true(others > 0, name .. ": the rows are back with the category on") end
 end
