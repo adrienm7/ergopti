@@ -121,7 +121,7 @@ _RegisterCategoryTriggers(Category, IndexTarget := unset, SetTarget := unset, Pa
 	; Whether the lines read belong to a section to index: never before the first.
 	Indexed := false
 	Count := 0
-	FileContent := HotstringsFileText(Path)
+	FileContent := HotstringsReadableText(Path)
 	loop parse, FileContent, "`n`r" {
 		Line := Trim(A_LoopField, " `t")
 		; Match the runtime loader: header comments cannot erase catalogue rows.
@@ -262,7 +262,7 @@ _RegisterExtPackTriggers(Path, Label, IndexTarget, SetTarget, SelectedSection :=
 
 	CurrentSection := ""
 	Count := 0
-	Content := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsFileText(Path)
+	Content := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsReadableText(Path)
 	MagicKey := _RegistryMagicKey()
 	loop parse, Content, "`n`r" {
 		Line := Trim(A_LoopField, " `t")

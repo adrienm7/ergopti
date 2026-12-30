@@ -5560,7 +5560,7 @@
 	"ui_typing.maintenance_purge": "מחיקה",
 	"ui_typing.maintenance_purge_title": "מחיקת כל המדדים בכל מכשיר שמסנכרן את תיקיית המדדים הזו",
 	"ui_typing.maintenance_confirm_export": "להעתיק את כל המדדים לתיקיית ההורדות?",
-	"ui_typing.maintenance_confirm_purge": "למחוק את כל המדדים בכל מכשיר? לא ניתן לבטל פעולה זו.",
+	"ui_typing.maintenance_confirm_purge": "למחוק את כל המדדים בכל מכשיר? קבצים שכבר יוצאו ועותקים שנותרו בתיקייה קודמת של עותק הגיבוי לא יימחקו. לא ניתן לבטל פעולה זו.",
 	"ui_typing.maintenance_confirm": "אישור",
 	"ui_typing.maintenance_cancel": "ביטול",
 	"ui_typing.maintenance_pending": "שומר קודם את המדדים האחרונים…",

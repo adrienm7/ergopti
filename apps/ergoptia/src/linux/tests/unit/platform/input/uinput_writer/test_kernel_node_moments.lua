@@ -68,6 +68,15 @@ helpers.describe("uinput_writer: node changes between two calls", function()
 		kernel.check()
 	end)
 
+	helpers.it("does not trust a node whose device had another name as the look began", function()
+		local session = Kernel.session()
+		local node = session.issuer.acquire_path(PATH)
+		session.kernel.forget()
+		session.kernel.sysname = "input8"
+		at_call(session.kernel, "statx", 1, function() session.kernel.sysname = "input7" end)
+		helpers.assert_eq(session.issuer.current(node), false)
+	end)
+
 	helpers.it("refuses a walk that raises, and walks again afterwards", function()
 		local session = Kernel.session()
 		at_call(session.kernel, "statx", 3, function() error("statx failed") end)

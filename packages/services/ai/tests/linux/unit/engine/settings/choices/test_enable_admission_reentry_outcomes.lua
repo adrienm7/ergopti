@@ -27,8 +27,9 @@ local function with_owner(body)
 	package.loaded[HTTP] = { get_owned = function(_, _, request, callback)
 		world.gets[#world.gets + 1] = { request = request, callback = callback }
 		if world.no_operation then return nil end
-		local op = { started = true, done = true }
-		function op.cancel() end
+		if world.on_start then world.on_start() end
+		local op = { started = true, done = true, cancels = 0 }
+		function op.cancel() op.cancels = op.cancels + 1 end
 		function op.is_settled()
 			if world.on_settled then
 				local hook = world.on_settled
@@ -89,6 +90,15 @@ helpers.describe("AI enable probe reentry", function()
 			world.on_settled = supersede(world)
 			helpers.assert_eq(world.owner.cancel(), false)
 			helpers.assert_eq(world.owner.pending(), true)
+		end)
+	end)
+
+	helpers.it("stops the probe canceled while its transport was starting", function()
+		with_owner(function(world)
+			world.on_start = function() helpers.assert_eq(world.owner.cancel(), false) end
+			helpers.assert_eq(world.owner.enable(), false)
+			helpers.assert_eq(world.ops[1].cancels, 1)
+			helpers.assert_eq(world.owner.pending(), false, "the next switch-on is not refused")
 		end)
 	end)
 

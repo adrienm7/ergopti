@@ -1189,7 +1189,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-fields",
-			"ordinal": 1207,
+			"ordinal": 1208,
 			"name": "behavior of the editor form fields",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-fields.cjs"],
@@ -1197,7 +1197,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-results",
-			"ordinal": 1210,
+			"ordinal": 1211,
 			"name": "behavior of the editor form results",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-results.cjs"],
@@ -1205,7 +1205,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-row",
-			"ordinal": 1214,
+			"ordinal": 1215,
 			"name": "behavior of the editor form row",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-row.cjs"],
@@ -1213,7 +1213,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-save",
-			"ordinal": 1217,
+			"ordinal": 1218,
 			"name": "behavior of the editor form save",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-save.cjs"],
@@ -1221,7 +1221,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-commands",
-			"ordinal": 1219,
+			"ordinal": 1220,
 			"name": "behavior of the editor page commands",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-commands.cjs"],
@@ -1229,7 +1229,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-escape",
-			"ordinal": 1222,
+			"ordinal": 1223,
 			"name": "behavior of the editor page escape",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-escape.cjs"],
@@ -1237,7 +1237,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-placeholder",
-			"ordinal": 1225,
+			"ordinal": 1226,
 			"name": "behavior of the editor page placeholder",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-placeholder.cjs"],
@@ -1245,7 +1245,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-typing",
-			"ordinal": 1227,
+			"ordinal": 1228,
 			"name": "behavior of the editor page typing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-typing.cjs"],
@@ -1253,7 +1253,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-backup",
-			"ordinal": 1230,
+			"ordinal": 1231,
 			"name": "behavior of the editor store backup",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-backup.cjs"],
@@ -1261,7 +1261,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-drafts",
-			"ordinal": 1233,
+			"ordinal": 1234,
 			"name": "behavior of the editor store drafts",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-drafts.cjs"],
@@ -1269,7 +1269,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-history",
-			"ordinal": 1235,
+			"ordinal": 1236,
 			"name": "behavior of the editor store history",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-history.cjs"],
@@ -1277,7 +1277,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-versions",
-			"ordinal": 1238,
+			"ordinal": 1239,
 			"name": "behavior of the editor store versions",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-versions.cjs"],
@@ -1285,7 +1285,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-clipboard",
-			"ordinal": 1241,
+			"ordinal": 1242,
 			"name": "behavior of the editor tools clipboard",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-clipboard.cjs"],
@@ -1293,7 +1293,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-list-keys",
-			"ordinal": 1243,
+			"ordinal": 1244,
 			"name": "behavior of the editor tools list keys",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-list-keys.cjs"],
@@ -1301,7 +1301,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-places-far-row",
-			"ordinal": 1246,
+			"ordinal": 1247,
 			"name": "behavior of the editor tools places far row",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-places-far-row.cjs"],
@@ -1309,7 +1309,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-places",
-			"ordinal": 1249,
+			"ordinal": 1250,
 			"name": "behavior of the editor tools places",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-places.cjs"],
@@ -1317,7 +1317,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-selection",
-			"ordinal": 1251,
+			"ordinal": 1252,
 			"name": "behavior of the editor tools selection",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-selection.cjs"],
@@ -1325,7 +1325,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-blocks",
-			"ordinal": 1254,
+			"ordinal": 1255,
 			"name": "behavior of the template engine blocks",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-blocks.cjs"],
@@ -1333,7 +1333,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-calc",
-			"ordinal": 1257,
+			"ordinal": 1258,
 			"name": "behavior of the template engine calc",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-calc.cjs"],
@@ -1341,7 +1341,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-parse",
-			"ordinal": 1259,
+			"ordinal": 1260,
 			"name": "behavior of the template engine parse",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-parse.cjs"],
@@ -1349,7 +1349,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-refusals",
-			"ordinal": 1262,
+			"ordinal": 1263,
 			"name": "behavior of the template engine refusals",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-refusals.cjs"],
@@ -1357,7 +1357,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-regex",
-			"ordinal": 1265,
+			"ordinal": 1266,
 			"name": "behavior of the template engine regex",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-regex.cjs"],
@@ -1365,7 +1365,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-conflicts",
-			"ordinal": 1267,
+			"ordinal": 1268,
 			"name": "behavior of the template parts conflicts",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-conflicts.cjs"],
@@ -1373,7 +1373,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-dates",
-			"ordinal": 1270,
+			"ordinal": 1271,
 			"name": "behavior of the template parts dates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-dates.cjs"],
@@ -1381,7 +1381,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-numbers",
-			"ordinal": 1273,
+			"ordinal": 1274,
 			"name": "behavior of the template parts numbers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-numbers.cjs"],
@@ -1389,7 +1389,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-picker",
-			"ordinal": 1275,
+			"ordinal": 1276,
 			"name": "behavior of the template parts picker",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-picker.cjs"],
@@ -1397,7 +1397,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-preview",
-			"ordinal": 1278,
+			"ordinal": 1279,
 			"name": "behavior of the template parts preview",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-preview.cjs"],
@@ -1405,7 +1405,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-results",
-			"ordinal": 1281,
+			"ordinal": 1282,
 			"name": "behavior of the template parts results",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-results.cjs"],
@@ -1413,7 +1413,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-text",
-			"ordinal": 1283,
+			"ordinal": 1284,
 			"name": "behavior of the template parts text",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-text.cjs"],
@@ -1421,7 +1421,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-names",
-			"ordinal": 1286,
+			"ordinal": 1287,
 			"name": "behavior of the editor page names",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-names.cjs"],
@@ -1429,7 +1429,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-options",
-			"ordinal": 1289,
+			"ordinal": 1290,
 			"name": "behavior of the editor page options",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-options.cjs"],
@@ -1437,7 +1437,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-insight",
-			"ordinal": 1291,
+			"ordinal": 1292,
 			"name": "behavior of the editor tools insight",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-insight.cjs"],
@@ -1445,7 +1445,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-space-marks",
-			"ordinal": 1294,
+			"ordinal": 1295,
 			"name": "behavior of the editor tools space marks",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-space-marks.cjs"],
@@ -1453,7 +1453,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-template",
-			"ordinal": 1297,
+			"ordinal": 1298,
 			"name": "behavior of the editor tools template",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-template.cjs"],
@@ -1461,7 +1461,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-test-zone",
-			"ordinal": 1299,
+			"ordinal": 1300,
 			"name": "behavior of the editor tools test zone",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-test-zone.cjs"],
@@ -1469,7 +1469,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-filters",
-			"ordinal": 1302,
+			"ordinal": 1303,
 			"name": "behavior of the template engine filters",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-filters.cjs"],
@@ -1477,7 +1477,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-preview",
-			"ordinal": 1305,
+			"ordinal": 1306,
 			"name": "behavior of the template engine preview",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-preview.cjs"],
@@ -1485,7 +1485,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-render",
-			"ordinal": 1307,
+			"ordinal": 1308,
 			"name": "behavior of the template engine render",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-render.cjs"],
@@ -1493,7 +1493,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-values",
-			"ordinal": 1310,
+			"ordinal": 1311,
 			"name": "behavior of the template engine values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-values.cjs"],
@@ -1501,7 +1501,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-dialogs",
-			"ordinal": 1313,
+			"ordinal": 1314,
 			"name": "behavior of the editor page dialogs",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-dialogs.cjs"],
@@ -1509,7 +1509,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-edges",
-			"ordinal": 1315,
+			"ordinal": 1316,
 			"name": "behavior of the editor page edges",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-edges.cjs"],
@@ -1517,7 +1517,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-entries",
-			"ordinal": 1317,
+			"ordinal": 1318,
 			"name": "behavior of the editor page entries",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-entries.cjs"],
@@ -1525,7 +1525,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-host",
-			"ordinal": 1319,
+			"ordinal": 1320,
 			"name": "behavior of the editor page host",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-host.cjs"],
@@ -1533,7 +1533,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-list",
-			"ordinal": 1322,
+			"ordinal": 1323,
 			"name": "behavior of the editor page list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-list.cjs"],
@@ -1541,7 +1541,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-markup",
-			"ordinal": 1324,
+			"ordinal": 1325,
 			"name": "behavior of the editor page markup",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-markup.cjs"],
@@ -1549,7 +1549,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-sections",
-			"ordinal": 1327,
+			"ordinal": 1328,
 			"name": "behavior of the editor page sections",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-sections.cjs"],
@@ -1557,7 +1557,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-templates",
-			"ordinal": 1330,
+			"ordinal": 1331,
 			"name": "behavior of the editor page templates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-templates.cjs"],
@@ -1565,7 +1565,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-config-messages",
-			"ordinal": 1332,
+			"ordinal": 1333,
 			"name": "behavior of the editor tools config messages",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-config-messages.cjs"],
@@ -1573,7 +1573,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-config-render",
-			"ordinal": 1334,
+			"ordinal": 1335,
 			"name": "behavior of the editor tools config render",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-config-render.cjs"],
@@ -1581,7 +1581,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-insight-names",
-			"ordinal": 1336,
+			"ordinal": 1337,
 			"name": "behavior of the editor tools insight names",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-insight-names.cjs"],
@@ -1589,7 +1589,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-gaps",
-			"ordinal": 1339,
+			"ordinal": 1340,
 			"name": "behavior of the editor tools gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-gaps.cjs"],
@@ -1597,7 +1597,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-gaps",
-			"ordinal": 1344,
+			"ordinal": 1345,
 			"name": "behavior of the template engine gaps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-gaps.cjs"],
@@ -1605,7 +1605,7 @@
 		},
 		{
 			"id": "js-mutation-editor-form-s4-answers",
-			"ordinal": 1347,
+			"ordinal": 1348,
 			"name": "behavior of the editor form s4 answers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-form-s4-answers.cjs"],
@@ -1613,7 +1613,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-caret",
-			"ordinal": 1354,
+			"ordinal": 1355,
 			"name": "behavior of the editor page s1 caret",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-caret.cjs"],
@@ -1621,7 +1621,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-dialogs",
-			"ordinal": 1363,
+			"ordinal": 1364,
 			"name": "behavior of the editor page s1 dialogs",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-dialogs.cjs"],
@@ -1629,7 +1629,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-labels",
-			"ordinal": 1365,
+			"ordinal": 1366,
 			"name": "behavior of the editor page s1 labels",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-labels.cjs"],
@@ -1637,7 +1637,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-list",
-			"ordinal": 1367,
+			"ordinal": 1368,
 			"name": "behavior of the editor page s1 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-list.cjs"],
@@ -1645,7 +1645,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-tokens",
-			"ordinal": 1368,
+			"ordinal": 1369,
 			"name": "behavior of the editor page s1 tokens",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-tokens.cjs"],
@@ -1653,7 +1653,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s1-values",
-			"ordinal": 1371,
+			"ordinal": 1372,
 			"name": "behavior of the editor page s1 values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s1-values.cjs"],
@@ -1661,7 +1661,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-list",
-			"ordinal": 1421,
+			"ordinal": 1422,
 			"name": "behavior of the editor page s2 list",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-list.cjs"],
@@ -1669,7 +1669,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-templates",
-			"ordinal": 1423,
+			"ordinal": 1424,
 			"name": "behavior of the editor page s2 templates",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-templates.cjs"],
@@ -1677,7 +1677,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-s2-typing",
-			"ordinal": 1442,
+			"ordinal": 1443,
 			"name": "behavior of the editor page s2 typing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-s2-typing.cjs"],
@@ -1685,7 +1685,7 @@
 		},
 		{
 			"id": "js-mutation-editor-store-s4-survivors",
-			"ordinal": 1443,
+			"ordinal": 1444,
 			"name": "behavior of the editor store s4 survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-store-s4-survivors.cjs"],
@@ -1693,7 +1693,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-config",
-			"ordinal": 1444,
+			"ordinal": 1445,
 			"name": "behavior of the editor tools s6 config",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-config.cjs"],
@@ -1701,7 +1701,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-form",
-			"ordinal": 1445,
+			"ordinal": 1446,
 			"name": "behavior of the editor tools s6 form",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-form.cjs"],
@@ -1709,7 +1709,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-s6-places",
-			"ordinal": 1446,
+			"ordinal": 1447,
 			"name": "behavior of the editor tools s6 places",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-s6-places.cjs"],
@@ -1717,7 +1717,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-stale-samples",
-			"ordinal": 1447,
+			"ordinal": 1448,
 			"name": "behavior of the editor tools stale samples",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-stale-samples.cjs"],
@@ -1725,7 +1725,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-s3-parse",
-			"ordinal": 1448,
+			"ordinal": 1449,
 			"name": "behavior of the template engine s3 parse",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-s3-parse.cjs"],
@@ -1733,7 +1733,7 @@
 		},
 		{
 			"id": "js-mutation-template-engine-s3-render",
-			"ordinal": 1449,
+			"ordinal": 1450,
 			"name": "behavior of the template engine s3 render",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-s3-render.cjs"],
@@ -1741,7 +1741,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s4-sigma",
-			"ordinal": 1450,
+			"ordinal": 1451,
 			"name": "behavior of the template parts s4 sigma",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s4-sigma.cjs"],
@@ -1749,7 +1749,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s4-text",
-			"ordinal": 1451,
+			"ordinal": 1452,
 			"name": "behavior of the template parts s4 text",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s4-text.cjs"],
@@ -1757,7 +1757,7 @@
 		},
 		{
 			"id": "js-mutation-template-parts-s5-values",
-			"ordinal": 1452,
+			"ordinal": 1453,
 			"name": "behavior of the template parts s5 values",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-parts-s5-values.cjs"],
@@ -1765,7 +1765,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-review-newline",
-			"ordinal": 1453,
+			"ordinal": 1454,
 			"name": "behavior of the editor page review newline",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-review-newline.cjs"],
@@ -1773,7 +1773,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-survivors",
-			"ordinal": 1454,
+			"ordinal": 1455,
 			"name": "behavior of the editor page survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-survivors.cjs"],
@@ -1781,7 +1781,7 @@
 		},
 		{
 			"id": "js-mutation-editor-page-last-survivors",
-			"ordinal": 1455,
+			"ordinal": 1456,
 			"name": "behavior of the editor page last survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-page-last-survivors.cjs"],
@@ -1789,7 +1789,7 @@
 		},
 		{
 			"id": "js-mutation-editor-tools-last-survivors",
-			"ordinal": 1456,
+			"ordinal": 1457,
 			"name": "behavior of the editor tools last survivors",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-last-survivors.cjs"],
@@ -1797,7 +1797,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-capsword",
-			"ordinal": 1457,
+			"ordinal": 1458,
 			"name": "behavior of the keyboard web capsword",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-capsword.cjs"],
@@ -1805,7 +1805,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-nav",
-			"ordinal": 1458,
+			"ordinal": 1459,
 			"name": "behavior of the keyboard web nav",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-nav.cjs"],
@@ -1813,7 +1813,7 @@
 		},
 		{
 			"id": "js-mutation-keyboard-web-session",
-			"ordinal": 1459,
+			"ordinal": 1460,
 			"name": "behavior of the keyboard web session",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-keyboard-web-session.cjs"],
@@ -1821,7 +1821,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1460,
+			"ordinal": 1461,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1829,7 +1829,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1461,
+			"ordinal": 1462,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1837,7 +1837,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1462,
+			"ordinal": 1463,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1845,7 +1845,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1463,
+			"ordinal": 1464,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1861,7 +1861,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1869,7 +1869,7 @@
 		},
 		{
 			"id": "word-grammar",
-			"ordinal": 1468,
+			"ordinal": 1469,
 			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],
@@ -1877,7 +1877,7 @@
 		},
 		{
 			"id": "word-engine-host",
-			"ordinal": 1469,
+			"ordinal": 1470,
 			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
 			"cmd": "node",
 			"args": ["tools/test/test-word-engine-host.cjs"],
@@ -1885,7 +1885,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1470,
+			"ordinal": 1471,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],

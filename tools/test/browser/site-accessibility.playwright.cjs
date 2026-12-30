@@ -50,12 +50,7 @@ const reading = require('./site-reading.cjs');
 const { checkLineCount } = require('./site-reading-check.cjs');
 const cognitive = require('../lib/cognitive-checks.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');
-const {
-	assertFrameLanguage,
-	frameLanguage,
-	settleRequests,
-	withSiteContext
-} = require('../lib/site-visit.cjs');
+const siteVisit = require('../lib/site-visit.cjs');
 const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 // WCAG 2.2 level AAA is the target: the tags axe runs (A, AA and AAA).
 const { WCAG_TAGS } = require('../lib/wcag-tags.cjs');
@@ -340,7 +335,7 @@ async function openRoute(page, address, inflight) {
 	assert.ok(response?.ok(), 'Page refused: ' + address);
 	await page.locator('main').first().waitFor({ state: 'visible' });
 	await smoke.settleFrames(page);
-	await settleRequests(page, inflight);
+	await siteVisit.settleRequests(page, inflight);
 }
 
 /** The navigation regions of a page of this language; null for a page of the other one. */
@@ -391,7 +386,7 @@ async function scanRoute(context, place, route, scheme, inflight, sources, local
 			await frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 				timeout: BUSY_TIMEOUT_MS
 			});
-			await assertFrameLanguage(frame);
+			await siteVisit.assertFrameLanguage(frame);
 			for (const violation of await scanFrame(frame, sources.axe))
 				findings.push({ locale, route, scheme, frame: name, ...violation });
 			// Contrast depends on the scheme: both schemes, like axe.
@@ -510,10 +505,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 	const root = (target) =>
 		target.evaluate(() => document.documentElement.getAttribute('data-a11y-contrast'));
 	try {
-		await page.goto(origin + basePath + '/lab', { waitUntil: 'load' });
-		await page.locator('main').first().waitFor({ state: 'visible' });
-		await smoke.settleFrames(page);
-		await settleRequests(page, inflight);
+		await openRoute(page, origin + basePath + '/lab', inflight);
 		await page.keyboard.press('Tab');
 		assert.equal(
 			await page.evaluate(() => document.activeElement.classList.contains('skip')),
@@ -532,7 +524,7 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 			() => document.documentElement.getAttribute('data-a11y-contrast') === 'high'
 		);
 		await page.reload({ waitUntil: 'load' });
-		await settleRequests(page, inflight);
+		await siteVisit.settleRequests(page, inflight);
 		assert.equal(await root(page), 'high', 'The setting is remembered');
 		await page.click('.settings-button');
 		await page.locator('.settings [type=reset]').click();
@@ -717,8 +709,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 	const page = await context.newPage();
 	try {
 		await page.setViewportSize(PHONE_VIEWPORT);
-		await page.goto(origin + basePath + '/fr/lab/comparer', { waitUntil: 'load' });
-		await settleRequests(page, inflight);
+		await openRoute(page, origin + basePath + '/fr/lab/comparer', inflight);
 		const comparer = await studioFrame(page, '/layout_analysis/');
 		assert.equal(await scrollsSideways(page), false, 'The Comparer page fits a phone');
 		assert.equal(await scrollsSideways(comparer), false, 'The Comparer fits a phone');
@@ -789,8 +780,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 		await undoBoth();
 
 		await page.setViewportSize({ ...VIEWPORT });
-		await page.goto(origin + basePath + '/fr/lab', { waitUntil: 'load' });
-		await settleRequests(page, inflight);
+		await openRoute(page, origin + basePath + '/fr/lab', inflight);
 		const editor = await studioFrame(page, '/layout_editor/');
 		await editor.locator('#le-board [data-code="KeyA"]').waitFor();
 		const names = await editor.evaluate(() =>
@@ -844,7 +834,7 @@ async function exerciseStudio(context, origin, basePath, inflight, axeSource, wa
 async function withContext(browser, origin, locale, options, visit) {
 	assert.ok(Object.hasOwn(SCAN_LOCALES, locale), 'Unknown scan locale ' + locale);
 	const settings = { locale: SCAN_LOCALES[locale], viewport: { ...VIEWPORT }, ...options };
-	return withSiteContext(browser, origin, settings, async (context, inflight) => {
+	return siteVisit.withSiteContext(browser, origin, settings, async (context, inflight) => {
 		// Records each notice a timer hides (lib/cognitive-checks.cjs), in the
 		// pages and their frames.
 		await context.addInitScript(cognitive.observeDismissals, {
@@ -876,7 +866,7 @@ async function scanReading(browser, place, routes, mode, locale) {
 		locale,
 		{ viewport: { ...settings.viewport }, deviceScaleFactor: settings.deviceScaleFactor },
 		async (context, inflight) => {
-			await frameLanguage(context, locale);
+			await siteVisit.frameLanguage(context, locale);
 			if (settings.preferences)
 				await context.addInitScript(
 					([key, value]) => window.localStorage.setItem(key, value),
@@ -934,7 +924,7 @@ async function scanReading(browser, place, routes, mode, locale) {
 						await frame.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, {
 							timeout: BUSY_TIMEOUT_MS
 						});
-						await assertFrameLanguage(frame);
+						await siteVisit.assertFrameLanguage(frame);
 						const inFrame = await frame.evaluate(reading.measureReading, {
 							...options,
 							checks: reading.frameChecks(mode),
@@ -1065,7 +1055,7 @@ function placeOf(site, origin, basePath) {
 /** Scans one page in a context of its own; what it found, in the raw result's shape. */
 function scanInContext(browser, place, { route, scheme, sources, locale }) {
 	return withContext(browser, place.origin, locale, {}, async (context, inflight) => {
-		await frameLanguage(context, locale);
+		await siteVisit.frameLanguage(context, locale);
 		const { navigation, ...scanned } = await scanRoute(
 			context,
 			place,

@@ -107,6 +107,20 @@ helpers.describe("owned program protocol: any other line", function()
 		end
 	end)
 
+	helpers.it("is refused before it is logged: a stop asked by the log finds no finished program", function()
+		World.with(function(f)
+			local handle, asked = f.started(), 0
+			require("core.logger.engine.logger").error = function()
+				asked = asked + 1
+				handle.terminate()
+			end
+			f.exit(0, "", "")
+			f.write("V1 RETIRED 0\nJUNK\n")
+			helpers.assert_eq(asked, 1)
+			helpers.assert_eq({ #f.results, handle.isSettled(), handle.hasCleanupDebt() }, { 0, false, true })
+		end)
+	end)
+
 	helpers.it("may be cut short for as long as a line can be", function()
 		World.with(function(f)
 			local handle = f.started()
