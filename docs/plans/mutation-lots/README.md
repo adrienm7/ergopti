@@ -40,7 +40,8 @@ The measuring tool missed some statements until 30 December; the mutants they ad
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
 `process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
-`hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows` and `keyboard-windows`.
+`hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows`, `keyboard-windows`, and the
+Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)).
 
 ## Lots to finish
 
