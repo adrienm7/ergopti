@@ -82,9 +82,9 @@ La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisi
 
 ## Ce que fait le clavier {app} pour iOS
 
-Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet : rien de ce qui est tapé n’est envoyé, et nous ne recevons rien.
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Il n’utilise pas Internet, et nous ne recevons rien de ce qui est tapé.
 
-Il garde ceci sur l’appareil seulement :
+Il garde ceci sur l’appareil :
 
 - **Les mots** tapés souvent, et ceux qui les suivent.
 - **Les adresses e-mail** tapées en dernier.
@@ -97,7 +97,14 @@ L’accès complet est un choix fait dans les réglages d’iOS. Il sert à lire
 
 Dans un champ de mot de passe, iOS met son propre clavier. L’option des noms des contacts, coupée au départ, garde ces noms en mémoire seulement : ils ne sont écrits nulle part.
 
-L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Rien ne va dans les sauvegardes d’iOS, et désinstaller l’application efface tout ce qu’elle a gardé.
+L’apprentissage des mots, des adresses et des appuis peut être coupé, comme les statistiques. Chacun a aussi son bouton pour tout oublier, sur la page de ses réglages : le clavier efface alors ces données à sa prochaine ouverture. Désinstaller l’application efface tout ce qu’elle a gardé sur l’appareil.
+
+Les sauvegardes d’iOS contiennent aussi ces données et les réglages, pour les retrouver sur un nouvel appareil. Les copies privées n’y sont jamais.
+
+- **Dans iCloud,** la sauvegarde est chiffrée, mais Apple en garde aussi les clés. Avec la « Protection avancée des données », à activer dans les réglages d’iOS, seuls les appareils de confiance les ont. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/102651).
+- **Sur un ordinateur,** la sauvegarde n’est pas chiffrée au départ : qui ouvre cet ordinateur peut la lire. Un mot de passe la chiffre. [Ce qu’en dit Apple](https://support.apple.com/fr-fr/108353).
+
+L’option « Inclure dans les sauvegardes d’iOS », dans « Profils et sauvegarde », peut être coupée. L’application demande alors à iOS de laisser toutes ces données hors des sauvegardes suivantes.
 
 ## Vos droits
 

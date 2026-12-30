@@ -39,6 +39,8 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
+const { CHOOSES, backupFaults } = require('../lib/ios-backups.cjs');
+const { testsOf } = require('../lib/ios-parts.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -380,6 +382,38 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
+/** iOS backs up what was asked of each folder, or the run on the simulators fails. */
+function checkBackups() {
+	const said = (folder, is, asked = is) =>
+		`Keyboard: [app:keyboard] backup.${folder}.${is}.${asked}`;
+	const whole = [
+		...[said('own', true), said('group', true), said('apart', false), 'a line of iOS'],
+		...[said('own', false), said('group', false), said('apart', false)]
+	];
+	const faults = (...lines) => backupFaults(lines.join('\n'));
+	assert.deepEqual(faults(...whole), []);
+	assert.equal(faults('').length, 5, 'a silent log proves nothing');
+	assert.deepEqual(faults(...whole.slice(0, 5), whole[6]), ['group: never asked false']);
+	assert.deepEqual(faults(...whole, said('apart', true, false)), [
+		'apart: taken is true, asked false'
+	]);
+	// A part of the tests that makes no choice proves none, and still refuses a wrong answer.
+	assert.deepEqual(backupFaults('', ['testOther']), []);
+	assert.deepEqual(backupFaults(said('own', false, true), ['testOther']), [
+		'own: taken is false, asked true'
+	]);
+	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	assert.ok(testsOf(read('tests', 'ui', 'KeyboardUITests.swift')).includes(CHOOSES), CHOOSES);
+	assert.match(
+		read('src', 'shared', 'Store.swift'),
+		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
+	);
+	assert.match(
+		read('src', 'core', 'SystemBackup.swift'),
+		/case own\n[^}]*case group\n[^}]*case apart\n/
+	);
+}
+
 /** The keyboard says what those figures read, and the package people receive says nothing. */
 function checkMeasured() {
 	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
@@ -420,6 +454,7 @@ function checkMeasured() {
 }
 
 checkFigures();
+checkBackups();
 checkMeasured();
 checkOpenings();
 checkParts();

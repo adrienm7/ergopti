@@ -41,6 +41,7 @@ import { promisify } from 'node:util';
 import repoPaths from '#paths';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
+const { backupFaults } = lib('ios-backups.cjs');
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
 const { lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
@@ -224,6 +225,7 @@ async function open(name, device) {
  * @param {string} name What the logs are called.
  * @param {string} device A simulator that is on.
  * @param {number} since When the tests began, in milliseconds.
+ * @returns {string} What the app and its keyboard logged.
  */
 function diagnose(name, device, since) {
 	const ask = (...args) => {
@@ -242,12 +244,13 @@ function diagnose(name, device, since) {
 		].join('\n\n')
 	);
 	crashes(name);
-	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
+	const log = keyboardLog(`${name}-keyboard`, device, since);
+	const openings = openingsOf(log);
 	const lost = lostOf(openings);
 	console.log(
 		[`${name}: ${openings.length} openings, ${lost.length} lost`, ...lost.map(verdictOf)].join('\n')
 	);
-	if (lost.length === 0) return;
+	if (lost.length === 0) return log;
 	const began = lost[0].touched ?? lost[0].asked;
 	// The log writes the hour of the Mac, and takes it back the same way.
 	const at = (time) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');
@@ -259,6 +262,7 @@ function diagnose(name, device, since) {
 			...['--start', at(began - AROUND.before), '--end', at(began + AROUND.after)]
 		)
 	);
+	return log;
 }
 
 /** Keeps the crash reports of the app and of its keyboard. */
@@ -467,7 +471,11 @@ async function runPart(part, app) {
 			checkRan(name, tests);
 		} finally {
 			const engines = measure(`${name}-tested`);
-			diagnose(name, device, since);
+			const faults = backupFaults(diagnose(name, device, since), tests);
+			if (faults.length > 0) {
+				process.exitCode = 1;
+				console.error(`${name}: backups of iOS:\n${faults.join('\n')}`);
+			}
 			if (fs.existsSync(result)) pictures(result);
 			if (engines > 1) {
 				process.exitCode = 1;

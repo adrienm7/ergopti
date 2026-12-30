@@ -82,9 +82,9 @@ Dictation and reading aloud use the speech engine you choose. That engine can be
 
 ## What the {app} keyboard for iOS does
 
-The keyboard has no account, no ads and no telemetry. It does not use the Internet: nothing that is typed is sent, and we receive nothing.
+The keyboard has no account, no ads and no telemetry. It does not use the Internet, and we receive nothing of what is typed.
 
-It keeps these on the device only:
+It keeps these on the device:
 
 - **Words** typed often, and those that follow them.
 - **Email addresses** typed last.
@@ -97,7 +97,14 @@ Full access is a choice made in the settings of iOS. It is used to read and keep
 
 In a password field, iOS shows its own keyboard. The option for the names of the contacts, off at first, keeps these names in memory only: they are written nowhere.
 
-The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Nothing goes into the backups of iOS, and uninstalling the app erases everything it kept.
+The learning of words, addresses and touches can be turned off, and so can the statistics. Each also has its button to forget everything, on the page of its settings: the keyboard then erases that data the next time it opens. Uninstalling the app erases everything it kept on the device.
+
+The backups of iOS also hold this data and the settings, so that they come back on a new device. Private copies are never in them.
+
+- **In iCloud,** the backup is encrypted, but Apple keeps the keys too. With “Advanced Data Protection”, to be turned on in the settings of iOS, only the trusted devices have them. [What Apple says](https://support.apple.com/en-us/102651).
+- **On a computer,** the backup is not encrypted at first: whoever opens that computer can read it. A password encrypts it. [What Apple says](https://support.apple.com/en-us/108353).
+
+The option “Include in the backups of iOS”, in “Profiles and backup”, can be turned off. The app then asks iOS to leave all this data out of the next backups.
 
 ## Your rights
 
