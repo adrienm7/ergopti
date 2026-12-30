@@ -13,8 +13,12 @@ import repoPaths from '../../../lib/repo-paths.cjs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import modules from '../../../lib/modules/modules.cjs';
+import en from '#lib/i18n/locales/en.json' with { type: 'json' };
+import fr from '#lib/i18n/locales/fr.json' with { type: 'json' };
 import { headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 
+const { PACKAGE_GROUPS } = modules;
 const REPO = 'https://github.com/adrienm7/ergopti';
 /** A source file and a note of a package, named from the package's folder. */
 const SOURCE = path.posix.join('src', 'a.js');
@@ -49,6 +53,7 @@ test('the packages are listed by group, with how many names each exports', async
 			{ id: 'layout', packages: [listed('a'), listed('c')] },
 			{ id: 'analysis', packages: [] },
 			{ id: 'features', packages: [] },
+			{ id: 'core', packages: [] },
 			{ id: 'services', packages: [listed('b')] }
 		]
 	});
@@ -56,6 +61,19 @@ test('the packages are listed by group, with how many names each exports', async
 		'#lib/server/packages.server.js': { packagesIn: () => [entry('z', 'other')] }
 	});
 	assert.throws(() => stray.load({ params: {} }), new Error('developers: z is in no listed group'));
+});
+
+test('every group a package may live in is listed and has its words', async () => {
+	const { load } = await loadRoute(`${PAGES}/developers/+page.server.js`, {
+		'#lib/server/packages.server.js': {
+			packagesIn: () => PACKAGE_GROUPS.map((group) => entry(group, group))
+		}
+	});
+	const shown = load({ params: { lang: 'en' } }).groups;
+	assert.deepEqual(shown.map(({ id }) => id).sort(), [...PACKAGE_GROUPS].sort());
+	for (const words of [en, fr])
+		for (const { id } of shown)
+			assert.deepEqual(Object.keys(words.developers.groups[id]), ['kicker', 'title'], id);
 });
 
 /** The page of one package over these. */

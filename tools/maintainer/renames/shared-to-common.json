@@ -2,6 +2,7 @@
 	"_comment": "The move of the app's shared folder _shared to common (restructure-final plan, section 5), for rename-folder.cjs. Every Linux package (tarball, .deb, .rpm, AppImage, Flatpak) installs the common tree as _shared: the installed 1.x updaters accept a tarball whose top level is exactly linux, _shared, bin and install.sh, move those three folders and probe _shared/build_stamp.txt (the Linux installer of the updater package). A package-tree file renames only the checkout path; a package-tests file also renames the sibling of a driver root. A rule that matches nothing stops the move.",
 	"anchor": "ergoptia.shared",
 	"to": "common",
+	"applied": "eec1a8a885329c863a8b2fb8e17929b9ac1ee441",
 	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
 	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
 	"_builds_comment": "Builders of committed products that record the size or sha256 of a rewritten file.",

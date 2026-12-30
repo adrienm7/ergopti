@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix="ergopti-xkb-switch-") as temporary:
             driver.mkdir(parents=True)
             for entry in root.iterdir():
                 (driver / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
-            (app / "_shared").symlink_to(root.parent / "common", target_is_directory=True)
+            (app / "common").symlink_to(root.parent / "common", target_is_directory=True)
             result = subprocess.run(
                 ["luajit", "tests/hardware/run_x11_input_source_switch.lua"],
                 cwd=driver,
