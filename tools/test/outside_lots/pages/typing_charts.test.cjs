@@ -343,7 +343,7 @@ test('the maps say what they show, and count the days that were typed in', () =>
 		[ago(1)]: { Mail: {}, Web: { chars: 0 } },
 		[today]: {
 			_sys: { chars: 0, hourly: { '09': { c: 99 } } },
-			Mail: { chars: 2, hourly: { '09': { c: 4 }, x: { c: 9 } } }
+			Mail: { chars: 2, hourly: { '09': { c: 4 }, x: { c: 9 }, y: null } }
 		}
 	};
 	context.__state = { today_live_data: null };

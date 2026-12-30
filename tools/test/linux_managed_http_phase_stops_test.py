@@ -239,7 +239,7 @@ class Phases(facts.Phases):
         self.assertIn("retained", self.receipts())
 
     STOP = "os.kill(os.getpid(), signal.SIGTERM)\n"
-    READ = "try:\n    {}(1, 'a')\nexcept KeyboardInterrupt:\n    tests.calls.append('stopped')\n"
+    READ = "try:\n    {}(1, 'a')\nexcept KeyboardInterrupt as stop:\n    tests.calls.append(str(stop))\n"
 
     def test_an_archive_guardian_is_stopped_until_it_gives_its_children_back(self):
         again = "".join(f"    {line}\n" for line in self.READ.format("reap_available").splitlines())
@@ -253,10 +253,27 @@ class Phases(facts.Phases):
             + again
         )
         self.run_archive(body, "guardian['main'](['one'])\nguardian['main']([])\n")
-        self.assertEqual(self.calls[1:], [("reap", 1, "a"), "stopped"])
+        self.assertEqual(self.calls[1:], [("reap", 1, "a"), "Owned archive phase cancelled"])
         # Its reading is stopped as well when the program asks for it by itself.
         self.run_archive("    pass\n", self.STOP + self.READ.format("guardian['reap_available']"))
-        self.assertEqual(self.calls, [("reap", 1, "a"), "stopped"])
+        self.assertEqual(self.calls, [("reap", 1, "a"), "Owned archive phase cancelled"])
+
+    def test_a_stopped_program_is_told_which_phase_was_cancelled(self):
+        guardian = (
+            self.GUARDIAN
+            + f"    {self.STOP}"
+            + "".join(f"    {line}\n" for line in self.READ.format("reap_available").splitlines())
+        )
+        self.calls = []
+        self.assertEqual(self.run_fixture("output18", guardian)[0], 1)
+        self.assertEqual(self.calls, [("reap", 1, "a"), "Owned output phase cancelled"])
+        self.empty()
+        late = self.STOP + (
+            "try:\n    guardian['main']([])\n"
+            "except KeyboardInterrupt as stop:\n    tests.calls.append(str(stop))\n"
+        )
+        self.run_archive("    pass\n", late)
+        self.assertEqual(self.calls, ["Owned archive cancelled before original child admission"])
 
     def test_a_stop_while_the_last_child_is_waited_for_is_said(self):
         for name in (signal.SIGTERM, signal.SIGINT):

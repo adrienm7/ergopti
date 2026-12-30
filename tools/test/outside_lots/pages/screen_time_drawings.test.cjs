@@ -391,6 +391,14 @@ test('the ribbon numbers its types by all their hours, and a long one numbers no
 	const used = { '01': { Play: 3 }, '02': { Work: 5 }, '03': { Play: 3 } };
 	context.renderRibbon(rich({ ribbon: { '2026-03-01': used } }));
 	assert.equal(note, '1 Play · 2 Work');
+	// The time away is taken off each hour, so the hours are no whole numbers.
+	const awake = 0.8060726274031126;
+	const near = Object.entries({ 1: 728, 2: 775, 3: 1037, 4: 2526, 5: 14 }).map(([hour, ms]) => [
+		`0${hour}`,
+		{ [Number(hour) < 4 ? 'Play' : 'Work']: ms * awake }
+	]);
+	context.renderRibbon(rich({ ribbon: { '2026-03-01': Object.fromEntries(near) } }));
+	assert.equal(note, '1 Work · 2 Play', 'the least time more is more');
 	const days = Array.from({ length: 32 }, (_, index) =>
 		new Date(Date.UTC(2026, 2, 1 + index)).toJSON().slice(0, 10)
 	);
