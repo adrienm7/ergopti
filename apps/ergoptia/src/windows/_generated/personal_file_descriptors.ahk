@@ -5,7 +5,6 @@
 
 /** Additional-file policy applies only after explicit native owner adoption. */
 PersonalFileDefaultEnabled() => true
-PersonalFilePriorityTier() => "package"
 PersonalFileDefaultDelay() => 0
 PersonalFileScanMaxDepth() => 16
 

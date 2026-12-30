@@ -191,7 +191,6 @@ return M
 
 /** Additional-file policy applies only after explicit native owner adoption. */
 PersonalFileDefaultEnabled() => @DEFAULT_ENABLED@
-PersonalFilePriorityTier() => @PRIORITY_TIER@
 PersonalFileDefaultDelay() => @DEFAULT_DELAY@
 PersonalFileScanMaxDepth() => @SCAN_DEPTH@
 

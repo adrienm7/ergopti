@@ -176,7 +176,6 @@ test('AHK receives the policy with its own literal escapes and no token left ove
 	const { lua, ahk } = codegen.render(POLICY);
 	for (const line of [
 		'PersonalFileDefaultEnabled() => true',
-		'PersonalFilePriorityTier() => "package"',
 		'PersonalFileDefaultDelay() => 0',
 		'PersonalFileScanMaxDepth() => 4',
 		'\tExtension := ".toml", Infix := ".save-"',
