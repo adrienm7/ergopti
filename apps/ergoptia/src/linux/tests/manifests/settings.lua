@@ -52,6 +52,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_settings_mutation",
 	"tests.unit.dictionary.test_dictionary_start_mutation",
 	"tests.unit.dictionary.test_dictionary_words_in_context",
+	"tests.unit.dictionary.test_word_downloads_fetch",
 	"tests.unit.onboarding.test_answers_mutation",
 	"tests.unit.onboarding.test_bridge_defaults_mutation",
 	"tests.unit.onboarding.test_bridge_callable_capabilities_mutation",

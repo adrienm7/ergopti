@@ -12,11 +12,9 @@
 local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
-local Logger = require("core.logger.engine.shim")
 local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
-local LOG = "dictionary.word_downloads"
 local OWNER = "dictionary.word_files"
 
 --- Calls done once, whichever of its callers comes first.
@@ -50,7 +48,9 @@ local function fetch(timeout_ms)
 		end
 		local registered, accepted = pcall(operation.on_settled, operation, settled)
 		if not registered or accepted ~= true then
-			Logger.error(LOG, "A word download settlement could not be followed; its file is left.")
+			-- Told as a failure: unanswered, it kept every other language waiting.
+			pcall(operation.cancel, operation)
+			done(false, "its end could not be followed")
 			return
 		end
 		settled()
