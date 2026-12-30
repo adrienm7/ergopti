@@ -1672,22 +1672,6 @@
 			"reason": "The keyboard layout entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
 		},
 		{
-			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
-			"source": "if not separator_facade_current() then return {} end",
-			"original": "not separator_facade_current()",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "The check between the header and the reading of the declared rows: the header has just been admitted, and only the table of the section builders is written in between."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
-			"source": "if not separator_facade_current() then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"occurrence": 1,
-			"reason": "The answer of a menu module withdrawn between the header and the reading of the declared rows: only the table of the section builders is written in between, so it is never given."
-		},
-		{
 			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
 			"source": "if pending_canvas == canvas then pending_canvas = nil end",
 			"original": "pending_canvas == canvas",
@@ -2691,7 +2675,7 @@
 			"original": "guarded, loaded = guard(saved)",
 			"replacement": "do end",
 			"occurrence": 4,
-			"reason": "The reading after the inverse publication was released: the same guard only reads again two lines below, before the next step."
+			"reason": "The reading after the inverse publication was released: the same guard only reads again two lines below. The release in between is of a removal, and a compensation never holds a publication and a removal together."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
