@@ -674,7 +674,7 @@ _LLM_MBW_Tool(Tools, Backend, Id, Text, Action) {
 }
 
 /**
- * Whether Ergopti's own Ollama runtime is published on this computer: a
+ * Whether the app's own Ollama runtime is published on this computer: a
  * directory lookup under the managed root (a version folder holding
  * ollama.exe), never a process launch. The bootstrap still verifies it.
  * @returns {Boolean}

@@ -202,6 +202,12 @@ phones' shared cases (`npm run test:word-context`, `test:word-engine-host`). Thi
 port is the computers' engine for 2.0; a Rust core that passes the same cases
 replaces the Lua, Java and Swift ones later.
 
+| Port  | Where                                                   | Who runs it         |
+| ----- | ------------------------------------------------------- | ------------------- |
+| Java  | `packages/features/dictionary/src/android/engine/`      | Android             |
+| Swift | `packages/features/dictionary/src/ios/engine/`          | iOS                 |
+| Lua   | `packages/features/dictionary/src/common/engine/words/` | the three computers |
+
 - **Words.** A release publishes one packed file per language
   (`word_downloads.json`). The driver downloads those of the languages offered
   and typed, checks size and SHA-256, and keeps them in its cache folder. A build

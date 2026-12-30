@@ -373,6 +373,7 @@ public class Bench {
 		}
 		memory();
 		carried();
+		counted(keys);
 		print();
 		followsTheApplication();
 		preparesAgain();
@@ -451,6 +452,37 @@ public class Bench {
 		StringBuilder all = new StringBuilder();
 		for (Tip t : view.tips) all.append(t.label).append(' ');
 		return all.toString();
+	}
+
+	/** What the typing statistics add to a key: the same text without them, then with them and their speed in the bar. */
+	private void counted(Map<String, float[]> keys) throws Exception {
+		create();
+		show(" (new view)");
+		words();
+		view = (KeyboardView) frame.getChildAt(1);
+		view.shift = 0;
+		// In turns: the processor and the memory change while the bench runs.
+		for (int i = 0; i < WARM + 2 * ROUNDS; i++) {
+			boolean on = i % 2 > 0;
+			Store.prefs(service).edit().putBoolean(Stats.ON, on).putBoolean(Stats.BAR, on).commit();
+			Shadows.shadowOf(Looper.getMainLooper()).idle();
+			String name = on ? "20 key, counted" : "20 key, not counted";
+			for (String letter : TEXT.split("")) {
+				float[] at = keys.get(letter);
+				long bytes = bytes(),
+					t = System.nanoTime();
+				touch(MotionEvent.ACTION_DOWN, at[0], at[1]);
+				touch(MotionEvent.ACTION_UP, at[0], at[1]);
+				told();
+				long end = System.nanoTime(),
+					made = bytes() - bytes;
+				draw.run();
+				if (i < WARM) continue;
+				add(name, "ms", (end - t) / MILLION);
+				add(name + ".bytes", "B", made);
+			}
+		}
+		if (Stats.sum(service, 1, System.currentTimeMillis()).keys == 0) throw new AssertionError("no key was counted");
 	}
 
 	/** One move of the finger that carries a floating keyboard: a phone has 8 ms for its frame, most of it not ours. */

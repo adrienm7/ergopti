@@ -45,10 +45,9 @@ local LOG = "llm.selection_translation"
 -- What the engine's shared answer seams log this flow as
 local LABEL = "Selection translation"
 
--- The decoded translate.json, locale_names.json and locale_order.json, read on first use
+-- The decoded translate.json and locale_names.json, read on first use
 local _config = nil
 local _names = nil
-local _order = nil
 
 -- Generation of the current translation; a callback of an older one is stale
 local _generation = 0
@@ -106,18 +105,6 @@ function M.locale_names()
 	end
 	_names = names
 	return _names
-end
-
---- Returns the decoded common/core/i18n/data/locale_order.json, read once.
---- @return table order
-local function locale_order()
-	if _order then return _order end
-	local order = read_shared_json(Paths.shared("core/i18n/data/locale_order.json"), "core/i18n/data/locale_order.json")
-	if type(order.order) ~= "table" then
-		error("selection_translation: locale_order.json holds no 'order' list")
-	end
-	_order = order
-	return _order
 end
 
 --- The interface locale code, the one "ui" follows.
@@ -281,20 +268,6 @@ function M.is_valid(value)
 	return Translate.is_valid(value, M.config(), M.locale_names())
 end
 
---- The target languages a binding may name: the interface language first
---- (labelled with its current native name), then every shipped locale in the
---- language menu's order.
---- @return table Array of { value, label }.
-function M.choices()
-	local names = M.locale_names()
-	local current = Translate.language_name(interface_locale(), names)
-	if not current then
-		error("selection_translation: the interface locale '" .. tostring(interface_locale())
-			.. "' has no native name in locale_names.json")
-	end
-	return Translate.choices(names, locale_order(), M.config(), i18n.format("llm.translate.ui_language", current))
-end
-
 --- Translates the selection and offers the translation in the prediction
 --- tooltip.
 --- @param value string The binding's parameter: "ui" or a locale code.
@@ -367,7 +340,7 @@ end
 --- fresh start.
 function M.reset()
 	_generation = _generation + 1
-	_config, _names, _order = nil, nil, nil
+	_config, _names = nil, nil
 	Logger.debug(LOG, "Translation generation advanced to %d.", _generation)
 end
 

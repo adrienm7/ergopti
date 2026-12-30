@@ -11,7 +11,7 @@ final class Stroke {
 		RETURN = 2,
 		CIRCLE = 3;
 	/** The sides, clockwise from the top. */
-	static final int SIDES = 8;
+	static final int SIDES = Shared.Tuning.STROKE_SIDES;
 	private static final double SIDE = (2 * Math.PI) / SIDES;
 	/** A finger back within this share of its farthest point has returned. */
 	private static final float BACK = .45f;

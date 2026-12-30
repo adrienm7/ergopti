@@ -77,6 +77,56 @@ function selfTest() {
 		'a file of the app that no mount writes still counts, even beside a copy'
 	);
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
+	assert.equal(
+		systemOf(`${FIXTURE}/src/macos/launcher/Tests/ATests.swift`),
+		null,
+		'the tests of a Swift package are not production code'
+	);
+	const swift = `${FIXTURE}/src/ios/engine/A.swift`;
+	assert.deepEqual(
+		count(swift, 'fatalError("no storyboard here")\nlet title = "Supprimer le mot suivant"'),
+		{ text: 1 },
+		'a stop of a Swift program is a developer message, the title beside it is a text'
+	);
+	assert.deepEqual(
+		count(swift, 'let time = "\\(minutes / 60) h \\(minutes % 60) min"'),
+		{},
+		'the code a Swift text interpolates is no word of it'
+	);
+	assert.deepEqual(
+		count(swift, 'let file = "words/never_\\(code).txt"'),
+		{},
+		'a name around an interpolation is no sentence'
+	);
+	assert.deepEqual(
+		count(swift, 'let note = "\\(isOne ? "Supprimer le mot suivant" : "") \\(count)"'),
+		{ text: 1 },
+		'a text inside an interpolation still counts, once'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'LoggerInfo("Picker", "Opening the emoji picker.")\nTitle := "Supprimer le mot suivant"'
+		),
+		{ text: 1 },
+		'a logger that carries its level in its name writes a developer message'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'Title := LoggerVolumeText("Supprimer le mot suivant")'
+		),
+		{ text: 1 },
+		'a function of the logger that writes no message hides no text'
+	);
+	assert.deepEqual(
+		count(
+			`${FIXTURE}/src/windows/engine/a.ahk`,
+			'Path := Folder . "\\data\\" . CurrentLocaleOfTheMenu() . ".txt"'
+		),
+		{},
+		'a backslash ends no text of AutoHotkey early: what follows is code'
+	);
 	assert.deepEqual(
 		count(
 			java,

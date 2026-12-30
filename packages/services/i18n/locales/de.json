@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Einstellung im Menü „Künstliche Intelligenz“ ({1})",
 	"dialog.action_picker.edit_current": "✎ Aktuelle Aktion bearbeiten",
 	"dialog.action_picker.vision_provider_label": "Bildanbieter",
-	"dialog.action_picker.language_label": "Übersetzen in",
 	"dialog.action_picker.menu_section": "Menü der Leiste",
 	"dialog.action_picker.workflows_section": "Eigene Workflows",
 	"dialog.action_picker.new_workflow": "Neuer Workflow…",

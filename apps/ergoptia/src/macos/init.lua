@@ -165,14 +165,14 @@ do
 			Logger.error("init", "Refused instance could not cancel its timers: %s.", tostring(timers_err))
 		end
 		if InstanceAdmission.may_exit_process(decision) then
-			Logger.warn("init", "Refusing a second Ergopti runtime started without the launcher (%s); "
+			Logger.warn("init", "Refusing a second app runtime started without the launcher (%s); "
 				.. "exiting before any module starts.", identity)
 			require("core.logger.adapters.boot_journal").append("WARNING",
-				"Stray Ergopti runtime refused before boot: " .. identity .. ".")
+				"Stray app runtime refused before boot: " .. identity .. ".")
 			os.exit(0)
 			return
 		end
-		Logger.warn("init", "Ergopti driver not started in this Hammerspoon (%s, launcher authority %s); "
+		Logger.warn("init", "The app's driver not started in this Hammerspoon (%s, launcher authority %s); "
 			.. "it keeps running without the driver.", identity, tostring(admission_mode))
 		if InstanceAdmission.shows_dialog(decision) then
 			local shown_ok, shown_err = pcall(function()
@@ -316,7 +316,7 @@ local BootFatal          = require("diagnostics.adapters.boot_fatal")
 
 -- Tell a reload apart from a real quit. The coordinator marks the sentinel only
 -- after the old exact Karabiner token is fenced and immediately before the real
--- reload. Shared Karabiner processes remain live; the old Ergopti lease does not.
+-- reload. Shared Karabiner processes remain live; the old app lease does not.
 -- Taken before the clear: a reload this boot follows is measured at its end.
 local _reload_started_epoch_ms = reload_guard.take_started()
 reload_guard.clear()
@@ -1201,13 +1201,13 @@ local function shutdown_all_resources()
 	end
 	local accepted = request_exact_lease_revoke(lease_reason, function(fenced, detail)
 		if fenced then
-			Logger.info(LOG, "Shutdown exact Ergopti lease fence completed: %s", tostring(detail))
+			Logger.info(LOG, "Shutdown exact app lease fence completed: %s", tostring(detail))
 		else
-			Logger.error(LOG, "Shutdown exact Ergopti lease fence failed: %s", tostring(detail))
+			Logger.error(LOG, "Shutdown exact app lease fence failed: %s", tostring(detail))
 		end
 	end)
 	if not accepted then
-		Logger.error(LOG, "Shutdown could not request the exact Ergopti lease fence; native EOF remains armed.")
+		Logger.error(LOG, "Shutdown could not request the exact app lease fence; native EOF remains armed.")
 	end
 	Logger.info(LOG, "Native shutdown handoff complete; local consumers stay live until process exit.")
 end
@@ -2402,18 +2402,11 @@ require("hotstrings.engine.catalogue.extension_live").init({
 if bundled_complete then
 	local PersonalHotstrings = require("hotstrings.engine.catalogue.personal_hotstrings")
 	local Extensions = require("hotstrings.engine.extensions")
-	local published = require("hotstrings.engine.matcher.choice_catalogue").publish(function(id)
-		if PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
-			or id == "dynamichotstrings" then
-			return { unjudged = true }
-		end
-		local sections = keymap.get_sections(id)
-		if sections == nil then return nil end
-		if not build_sections[id] then return { sections = nil } end
-		local names = {}
-		for _, section in ipairs(sections) do names[section.name] = true end
-		return { sections = names }
-	end)
+	local ChoiceCatalogue = require("hotstrings.engine.matcher.choice_catalogue")
+	local published = ChoiceCatalogue.publish(ChoiceCatalogue.loaded(keymap.get_sections, build_sections, function(id)
+		return PersonalHotstrings.is_personal_group(id) or Extensions.parse_category_key(id) ~= nil
+			or id == "dynamichotstrings"
+	end))
 	if published ~= true then error("the hotstring choice catalogue did not publish at boot") end
 else
 	Logger.warn(LOG, "A bundled hotstring source did not load; explicit category choices stay unjudged this session.")

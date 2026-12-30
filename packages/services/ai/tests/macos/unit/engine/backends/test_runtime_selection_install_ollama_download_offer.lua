@@ -7,7 +7,7 @@
 --- startup, when the AI is enabled with another backend, or after an update.
 --- These cases drive the real resolver, both dependency checkers and the menu's
 --- selection router against a fake filesystem and recorded native tasks:
---- 1. The resolver order (Ollama.app, ~/Applications, Homebrew, Ergopti's own
+--- 1. The resolver order (Ollama.app, ~/Applications, Homebrew, the app's own
 ---    Application Support copy, PATH) and the retired ERGOPTI_OLLAMA_BIN.
 --- 2. Boot checks and non-selection checks settle "missing" without a task.
 --- 3. The first selection installs exactly once; a re-selection reuses it.
@@ -87,10 +87,10 @@ helpers.describe("Ollama download offer (ai-runtime-offer)", function()
 		require("ai.engine.ollama.binary").pinned_version = function() return "0.40.6" end
 	end
 
-	-- Ergopti always installs and uses its own pinned Ollama (maintainer
+	-- The app always installs and uses its own pinned Ollama (maintainer
 	-- decision, issue #104); the official download offer and the reuse of a
 	-- user's own Ollama are gone.
-	helpers.it("accepting installs Ergopti's own pinned Ollama, never a download of the official one", scoped(function()
+	helpers.it("accepting installs the app's own pinned Ollama, never a download of the official one", scoped(function()
 		local record = new_record()
 		local checker = load_ollama_checker(record.state)
 		local Offer = load_offer("ollama.native_offer_install", record)
@@ -129,7 +129,7 @@ helpers.describe("Ollama download offer (ai-runtime-offer)", function()
 		local Offer = load_offer("ollama.native_offer_keep", record)
 		package.loaded["ai.engine.ollama.deps_checker"] = checker
 		record_native_installs(checker, record)
-		helpers.assert_eq(Offer.is_installed("ollama"), false, "a user's Ollama is not Ergopti's runtime")
+		helpers.assert_eq(Offer.is_installed("ollama"), false, "a user's Ollama is not the app's runtime")
 		helpers.assert_eq(Offer.select_ollama(), false)
 		helpers.assert_eq(#record.state.tasks, 0, "nothing is spawned for the user's Ollama")
 		helpers.assert_eq(record.state.daemon.calls, 0)
@@ -209,7 +209,7 @@ helpers.describe("Ollama download offer (ai-runtime-offer)", function()
 		helpers.assert_eq(record.dialogs, 0)
 		record.notices[1].on_click()
 		helpers.assert_eq(record.dialogs, 1, "the click opens the install offer, which asks first")
-		helpers.assert_eq(#record.native, 1, "accepting the offer installs Ergopti's own Ollama")
+		helpers.assert_eq(#record.native, 1, "accepting the offer installs the app's own Ollama")
 	end))
 end)
 

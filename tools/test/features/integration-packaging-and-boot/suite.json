@@ -4,7 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0099",
-			"ordinal": 111,
+			"ordinal": 110,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 1 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=1/4"],
@@ -13,7 +13,7 @@
 		},
 		{
 			"id": "js-0102",
-			"ordinal": 114,
+			"ordinal": 113,
 			"name": "Linux uninstall preserves personal data and rejects unrelated installations",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-uninstall-sandbox.cjs"],
@@ -22,7 +22,7 @@
 		},
 		{
 			"id": "js-0108",
-			"ordinal": 120,
+			"ordinal": 119,
 			"name": "every common resolver executes and lands on a real file (Linux + macOS, and the unset-HOME fallback)",
 			"cmd": "node",
 			"args": ["tools/test/test-shared-root-resolvers.cjs"],
@@ -30,7 +30,7 @@
 		},
 		{
 			"id": "js-0125",
-			"ordinal": 137,
+			"ordinal": 136,
 			"name": "full AHK startup smoke (real auto-execute to ready, isolated config)",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-full-startup-smoke.cjs"],
@@ -38,7 +38,7 @@
 		},
 		{
 			"id": "js-0177",
-			"ordinal": 189,
+			"ordinal": 188,
 			"name": "macOS bundle payload ships every path the runtime reads and no excluded group",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-bundle-payload.cjs"],
@@ -47,7 +47,7 @@
 		},
 		{
 			"id": "js-0184",
-			"ordinal": 195,
+			"ordinal": 194,
 			"name": "Linux bundle copies tracked bytes without per-file shell processes",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-tracked-copy.cjs"],
@@ -56,7 +56,7 @@
 		},
 		{
 			"id": "js-0198",
-			"ordinal": 209,
+			"ordinal": 208,
 			"name": "Linux standalone upgrades refresh intact canonical packs and preserve explicit overrides",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-canonical-pack-upgrade.cjs"],
@@ -64,7 +64,7 @@
 		},
 		{
 			"id": "js-0199",
-			"ordinal": 210,
+			"ordinal": 209,
 			"name": "Linux checkout installs ship the layout registry and its Ergopti extension hotstrings",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-layout-registry.cjs"],
@@ -72,7 +72,7 @@
 		},
 		{
 			"id": "js-0206",
-			"ordinal": 218,
+			"ordinal": 217,
 			"name": "Linux launcher starts where install.sh leaves a machine (no hard dep the installer skips; every exported shared path exists)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-launcher-deps.cjs"],
@@ -80,7 +80,7 @@
 		},
 		{
 			"id": "js-0217",
-			"ordinal": 229,
+			"ordinal": 228,
 			"name": "Windows exe bundle ships every file the driver and its pages read, and no test, Lua, doc or dev-only group",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-bundle-manifest.cjs"],
@@ -89,7 +89,7 @@
 		},
 		{
 			"id": "js-0263",
-			"ordinal": 277,
+			"ordinal": 276,
 			"name": "feature-state boot smoke (4 fixtures, real include graph, own process)",
 			"cmd": "node",
 			"args": ["tools/test/test-feature-state-boot-smoke.cjs"],
@@ -97,7 +97,7 @@
 		},
 		{
 			"id": "js-linux-arch-package-runtime",
-			"ordinal": 464,
+			"ordinal": 463,
 			"name": "Arch recipe stages native runtime and executes canonical package entry points",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-arch-package.cjs"],
@@ -107,7 +107,7 @@
 		},
 		{
 			"id": "js-linux-deb-package-owner",
-			"ordinal": 465,
+			"ordinal": 464,
 			"name": "Rootless DEB archives preserve public ownership and modes without changing private source state",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-deb-package-owner.cjs"],
@@ -117,7 +117,7 @@
 		},
 		{
 			"id": "js-linux-package-version",
-			"ordinal": 466,
+			"ordinal": 465,
 			"name": "Linux package metadata follows copied runtime releases and native prerelease ordering",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-package-version.cjs"],
@@ -127,7 +127,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-icon",
-			"ordinal": 467,
+			"ordinal": 466,
 			"name": "Flatpak exports the canonical desktop logo and refuses missing icon assets",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-icon.cjs"],
@@ -137,7 +137,7 @@
 		},
 		{
 			"id": "js-linux-package-options",
-			"ordinal": 468,
+			"ordinal": 467,
 			"name": "System package entry points refuse unknown arguments before staging side effects",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-package-options.cjs"],
@@ -147,7 +147,7 @@
 		},
 		{
 			"id": "js-linux-rpm-publish",
-			"ordinal": 469,
+			"ordinal": 468,
 			"name": "RPM publication admits one canonical runtime package and retains native debug outputs",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-rpm-publish.cjs"],
@@ -157,7 +157,7 @@
 		},
 		{
 			"id": "js-linux-distro-native-prerequisites",
-			"ordinal": 470,
+			"ordinal": 469,
 			"name": "Distribution unit preparation installs native GLib and SQLite before executing unchanged groups",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-distro-native-prerequisites.cjs"],
@@ -166,7 +166,7 @@
 		},
 		{
 			"id": "js-0506",
-			"ordinal": 565,
+			"ordinal": 564,
 			"name": "startup smoke owns no session input and ends on any error",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-smoke-input-quarantine.cjs"],
@@ -174,7 +174,7 @@
 		},
 		{
 			"id": "ahk-tray-rows-read-as-text",
-			"ordinal": 567,
+			"ordinal": 566,
 			"name": "the real Windows tray shows no raw id, key or placeholder in French and English",
 			"cmd": "node",
 			"args": ["tools/test/test-ahk-tray-rows-read-as-text.cjs"],
@@ -182,7 +182,7 @@
 		},
 		{
 			"id": "js-feature-family-rule",
-			"ordinal": 568,
+			"ordinal": 567,
 			"name": "every manifest row is a feature or a setting, follows its rule, and a restore reaches it",
 			"cmd": "node",
 			"args": ["tools/test/test-feature-family-rule.cjs"],
@@ -190,7 +190,7 @@
 		},
 		{
 			"id": "js-linux-flatpak-preflight",
-			"ordinal": 585,
+			"ordinal": 584,
 			"name": "Flatpak preflight preserves staging and published artifacts on failure",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-flatpak-preflight.cjs"],
@@ -199,7 +199,7 @@
 		},
 		{
 			"id": "js-linux-bundle-archive-publication",
-			"ordinal": 588,
+			"ordinal": 587,
 			"name": "Linux bundle publication preserves hardlinked user files",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-archive-publication.cjs"],
@@ -208,7 +208,7 @@
 		},
 		{
 			"id": "js-layout-extension-payload",
-			"ordinal": 608,
+			"ordinal": 607,
 			"name": "macOS and Linux packages carry every hotstring file the shipped layout extensions bind",
 			"cmd": "node",
 			"args": ["tools/test/test-layout-extension-payload.cjs"],
@@ -218,7 +218,7 @@
 		},
 		{
 			"id": "js-linux-legacy-update-probes",
-			"ordinal": 632,
+			"ordinal": 631,
 			"name": "Linux tarball stays installable by updaters released before the structure move",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-legacy-update-probes.cjs"],
@@ -227,7 +227,7 @@
 		},
 		{
 			"id": "js-linux-literal-shared-root",
-			"ordinal": 634,
+			"ordinal": 633,
 			"name": "Linux literal shared roots name the shared module root",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-literal-shared-root.cjs"],
@@ -236,7 +236,7 @@
 		},
 		{
 			"id": "native-missing-acl-is-empty",
-			"ordinal": 825,
+			"ordinal": 824,
 			"name": "every native owned-runtime ACL check reads a missing ACL as the empty ACL",
 			"cmd": "node",
 			"args": ["tools/test/test-native-missing-acl-is-empty.cjs"],
@@ -244,7 +244,7 @@
 		},
 		{
 			"id": "js-0567",
-			"ordinal": 830,
+			"ordinal": 829,
 			"name": "every macOS helper bundle the build produces or installs declares LSUIElement or LSBackgroundOnly",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-background-bundles.cjs"],
@@ -253,7 +253,7 @@
 		},
 		{
 			"id": "windows-app-identity",
-			"ordinal": 836,
+			"ordinal": 835,
 			"name": "the Windows entry sets the application's AppUserModelID before any window and registers its name and icon before any notification",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-app-identity.cjs"],
@@ -261,7 +261,7 @@
 		},
 		{
 			"id": "macos-engine-names",
-			"ordinal": 837,
+			"ordinal": 836,
 			"name": "the macOS build names the application, never Hammerspoon, in the embedded engine's names and permission prompts",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-names.cjs"],
@@ -269,7 +269,7 @@
 		},
 		{
 			"id": "remap-runtime-sdk-roster",
-			"ordinal": 843,
+			"ordinal": 842,
 			"name": "every pinned source of the owned remap runtime has the size and digest its hosted build requires",
 			"cmd": "node",
 			"args": ["tools/test/test-remap-runtime-sdk-roster.cjs"],
@@ -279,7 +279,7 @@
 		},
 		{
 			"id": "macos-engine-folder-native-copies",
-			"ordinal": 845,
+			"ordinal": 844,
 			"name": "the owned runtime admits the embedded engine under its current and former folders, and the capture module only under the app's own",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-engine-folder-native-copies.cjs"],
@@ -288,7 +288,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-2",
-			"ordinal": 893,
+			"ordinal": 892,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 2 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=2/4"],
@@ -296,7 +296,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-3",
-			"ordinal": 897,
+			"ordinal": 896,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 3 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=3/4"],
@@ -304,7 +304,7 @@
 		},
 		{
 			"id": "js-linux-install-sandbox-4",
-			"ordinal": 902,
+			"ordinal": 901,
 			"name": "Linux install.sh leaves a working first install (sandboxed real run, share 4 of 4)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-install-sandbox.cjs", "--part=4/4"],
@@ -312,7 +312,7 @@
 		},
 		{
 			"id": "js-linux-ownership-receipt",
-			"ordinal": 910,
+			"ordinal": 909,
 			"name": "the Linux ownership receipt lists a readable payload every time and refuses any other",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-ownership-receipt.cjs"],
@@ -320,7 +320,7 @@
 		},
 		{
 			"id": "js-linux-bundle-payload",
-			"ordinal": 919,
+			"ordinal": 918,
 			"name": "Linux bundle payload",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-bundle-payload.cjs"],
@@ -328,7 +328,7 @@
 		},
 		{
 			"id": "js-compact-lua-payload",
-			"ordinal": 920,
+			"ordinal": 919,
 			"name": "packaged Lua without comments compiles to the same chunks",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-lua-payload.cjs"],
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "js-recompress-zip",
-			"ordinal": 921,
+			"ordinal": 920,
 			"name": "the recompressed Windows bundle keeps every member and byte",
 			"cmd": "node",
 			"args": ["tools/test/test-recompress-zip.cjs"],
@@ -347,7 +347,7 @@
 		},
 		{
 			"id": "js-package-size-budgets",
-			"ordinal": 923,
+			"ordinal": 922,
 			"name": "each package is weighed against its size budget before upload",
 			"cmd": "node",
 			"args": ["tools/test/test-package-size-budgets.cjs"],
@@ -355,7 +355,7 @@
 		},
 		{
 			"id": "js-corpus-table-pack",
-			"ordinal": 924,
+			"ordinal": 923,
 			"name": "packed corpus tables read back unchanged and hold no scanned word",
 			"cmd": "node",
 			"args": ["tools/test/test-corpus-table-pack.cjs"],
@@ -363,7 +363,7 @@
 		},
 		{
 			"id": "macos-published-update-probes",
-			"ordinal": 958,
+			"ordinal": 957,
 			"name": "the swap scripts of the published macOS releases check, restore and retire around the application this checkout builds",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-published-update-probes.cjs"],
@@ -372,7 +372,7 @@
 		},
 		{
 			"id": "macos-update-identity",
-			"ordinal": 959,
+			"ordinal": 958,
 			"name": "a macOS release keeps the update key and the certificate of the published applications",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-identity.cjs"],
@@ -380,7 +380,7 @@
 		},
 		{
 			"id": "macos-update-proof",
-			"ordinal": 960,
+			"ordinal": 959,
 			"name": "a macOS release waits until the published applications have updated to it",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-update-proof.cjs"],
@@ -389,7 +389,7 @@
 		},
 		{
 			"id": "linux-update-proof",
-			"ordinal": 966,
+			"ordinal": 965,
 			"name": "the published Linux releases update themselves to the package of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-update-proof.cjs"],
@@ -398,7 +398,7 @@
 		},
 		{
 			"id": "windows-update-proof",
-			"ordinal": 967,
+			"ordinal": 966,
 			"name": "the published Windows applications update themselves to the application of the run",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-update-proof.cjs"],
@@ -407,7 +407,7 @@
 		},
 		{
 			"id": "js-compact-bundle-sources",
-			"ordinal": 1013,
+			"ordinal": 1012,
 			"name": "bundled scripts, styles and data without comments keep their code and lines",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-bundle-sources.cjs"],
@@ -416,7 +416,7 @@
 		},
 		{
 			"id": "linux-public-names",
-			"ordinal": 1016,
+			"ordinal": 1015,
 			"name": "a standalone Linux installation takes the application's command, unit and login entry, its start at login neither lost nor doubled",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-public-names.cjs"],
@@ -424,7 +424,7 @@
 		},
 		{
 			"id": "macos-applescripts",
-			"ordinal": 1018,
+			"ordinal": 1017,
 			"name": "the bundled macOS apps run AppleScript the build compiled from their source, and none is committed",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-applescripts.cjs"],
@@ -433,7 +433,7 @@
 		},
 		{
 			"id": "linux-native-module-admission",
-			"ordinal": 1142,
+			"ordinal": 1141,
 			"name": "Linux native modules are admitted or refused before the daemon starts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-module-admission.cjs"],
@@ -441,7 +441,7 @@
 		},
 		{
 			"id": "linux-install-helpers",
-			"ordinal": 1145,
+			"ordinal": 1144,
 			"name": "Linux install helpers resolve the config base, copy the registry, probe sources and stop sessions",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-install-helpers.cjs"],
@@ -449,7 +449,7 @@
 		},
 		{
 			"id": "linux-native-luv-build",
-			"ordinal": 1147,
+			"ordinal": 1146,
 			"name": "Linux native luv is published only after its pinned source is verified and probed",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-luv-build.cjs"],
@@ -457,7 +457,7 @@
 		},
 		{
 			"id": "linux-xkb-helpers",
-			"ordinal": 1149,
+			"ordinal": 1148,
 			"name": "Linux XKB helpers are staged whole and any failed step is reported",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-xkb-helpers.cjs"],
@@ -465,7 +465,7 @@
 		},
 		{
 			"id": "linux-canonical-pack-refusals",
-			"ordinal": 1151,
+			"ordinal": 1150,
 			"name": "Linux canonical pack migration refuses on doubt and records only what it finished",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-canonical-pack-refusals.cjs"],
@@ -473,7 +473,7 @@
 		},
 		{
 			"id": "linux-ownership-refusals",
-			"ordinal": 1153,
+			"ordinal": 1152,
 			"name": "Linux ownership receipt refuses a doubtful payload and leaves nothing behind",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-ownership-refusals.cjs"],
@@ -481,7 +481,7 @@
 		},
 		{
 			"id": "linux-start-at-login-refusals",
-			"ordinal": 1155,
+			"ordinal": 1154,
 			"name": "Linux login startup leaves what it did not write",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-start-at-login-refusals.cjs"],
@@ -489,7 +489,7 @@
 		},
 		{
 			"id": "linux-start-at-login-recovery",
-			"ordinal": 1157,
+			"ordinal": 1156,
 			"name": "Linux login startup restores a failed change and migrates the former entry",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-start-at-login-recovery.cjs"],
@@ -497,7 +497,7 @@
 		},
 		{
 			"id": "linux-public-names-refusals",
-			"ordinal": 1159,
+			"ordinal": 1158,
 			"name": "Linux public names migration changes nothing it cannot prove its own",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-public-names-refusals.cjs"],
@@ -505,7 +505,7 @@
 		},
 		{
 			"id": "linux-desktop-entry",
-			"ordinal": 1161,
+			"ordinal": 1160,
 			"name": "Linux desktop entries decode back to their path and are owned only without doubt",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-desktop-entry.cjs"],
@@ -513,7 +513,7 @@
 		},
 		{
 			"id": "linux-setup-permissions",
-			"ordinal": 1163,
+			"ordinal": 1162,
 			"name": "Linux permission setup enrolls desktop sessions only and keeps the administrator's files",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-setup-permissions.cjs"],
@@ -521,7 +521,7 @@
 		},
 		{
 			"id": "linux-launcher-start",
-			"ordinal": 1165,
+			"ordinal": 1164,
 			"name": "Linux launcher hands the bare tray request to the unit and takes the lock from no other application",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-launcher-start.cjs"],
@@ -529,7 +529,7 @@
 		},
 		{
 			"id": "linux-launcher-permissions",
-			"ordinal": 1167,
+			"ordinal": 1166,
 			"name": "Linux launcher asks for input groups once and tells the daemon what is missing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-launcher-permissions.cjs"],
@@ -537,7 +537,7 @@
 		},
 		{
 			"id": "linux-read-failures",
-			"ordinal": 1169,
+			"ordinal": 1168,
 			"name": "Linux shell read loops end when a read fails on an error",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-read-failures.cjs"],
@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "js-bundle-texts",
-			"ordinal": 1474,
+			"ordinal": 1476,
 			"name": "each package leaves out only the texts none of its files names",
 			"cmd": "node",
 			"args": ["tools/test/test-bundle-texts.cjs"],

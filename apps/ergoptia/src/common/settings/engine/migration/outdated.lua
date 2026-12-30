@@ -199,6 +199,9 @@ function M.partition(prefix, map, is_known, mark)
 	if type(is_known) ~= "function" then error("config_outdated.partition needs an is_known owner", 2) end
 	local kept, outdated = {}, {}
 	if M.settings_table(map, prefix) == nil then return kept, outdated end
+	-- A table its owner saves with nothing in it has no entry to mark: it is read
+	-- all the same, and offering it warned at each start about the driver's own save.
+	if mark and next(map) == nil then mark(unpack(prefix)) end
 	for id, value in pairs(map) do
 		local known, detail = false, "not a text key"
 		if type(id) == "string" and id ~= "" then known, detail = is_known(id, value) end

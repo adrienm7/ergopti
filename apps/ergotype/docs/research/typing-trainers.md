@@ -594,7 +594,7 @@ These items come from the edge cases in section 5.
 
 [^kb-layout]: Keybr layout list: https://github.com/aradzie/keybr.com/blob/master/packages/keybr-keyboard/lib/layout.ts (accessed 2026-12-21)
 
-[^kb-381]: Keybr PR #381 adding Ergopti: https://app.semanticdiff.com/gh/aradzie/keybr.com/pull/381/overview (accessed 2026-12-21)
+[^kb-381]: Keybr PR #381 adding Ergoptia: https://app.semanticdiff.com/gh/aradzie/keybr.com/pull/381/overview (accessed 2026-12-21)
 
 [^kb-premium]: Premium accounts exist (issue about premium page layout): https://github.com/aradzie/keybr.com/issues/45 (accessed 2026-12-21); price Unknown.
 

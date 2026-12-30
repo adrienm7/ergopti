@@ -12,15 +12,22 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.List;
 
 /** A picture in a form the field takes, when it does not take its own: a messenger refuses WebP and takes PNG, a form only JPEG. */
 final class Fit {
 
-	/** Told on the thread that draws. */
-	interface Then {
-		void fits(File f, String mime);
-		/** It could not be read. */
-		void lost();
+	/** A picture about to be given: its file, its type, and whether the field takes it in that form. */
+	static final class Ready {
+
+		File file;
+		String mime;
+		boolean taken;
+
+		Ready(File file, String mime) {
+			this.file = file;
+			this.mime = mime;
+		}
 	}
 
 	private static final String PNG = "image/png",
@@ -41,32 +48,48 @@ final class Fit {
 		return field.takes(first) ? first : field.takes(other) ? other : null;
 	}
 
-	/** Makes that copy on a thread of its own, where an application may read it. */
-	static void make(final Context c, final File from, final String mime, final Then then) {
+	/**
+	 * Turns those that need it, all of them before any is given: what the first does to the field must not stop the others.
+	 * One that cannot be read keeps its own form.
+	 *
+	 * @param then Told on the thread that draws; at once when every picture is ready as it is.
+	 */
+	static void ready(final Context c, ClipTips.To field, final List<Ready> all, final Runnable then) {
+		final String[] into = new String[all.size()];
+		boolean turns = false;
+		for (int i = 0; i < into.length; i++) {
+			Ready r = all.get(i);
+			r.taken = field.takes(r.mime);
+			into[i] = asked(field, r.mime);
+			turns |= into[i] != null;
+		}
+		if (!turns) {
+			then.run();
+			return;
+		}
 		final Handler hand = new Handler(Looper.getMainLooper());
 		new Thread("picture") {
 			@Override
 			public void run() {
-				File to = null;
-				try {
-					to = turned(c, from, mime);
-				} catch (IOException e) {
-					Log.w("Clavier", "picture", e);
-				}
-				final File made = to;
-				hand.post(
-					new Runnable() {
-						public void run() {
-							if (made == null) then.lost();
-							else then.fits(made, mime);
-						}
+				boolean first = true;
+				for (int i = 0; i < into.length; i++) {
+					if (into[i] == null) continue;
+					Ready r = all.get(i);
+					try {
+						r.file = turned(c, r.file, into[i], first);
+						r.mime = into[i];
+						r.taken = true;
+						first = false;
+					} catch (IOException e) {
+						Log.w("Clavier", "picture", e);
 					}
-				);
+				}
+				hand.post(then);
 			}
 		}.start();
 	}
 
-	private static File turned(Context c, File from, String mime) throws IOException {
+	private static File turned(Context c, File from, String mime, boolean alone) throws IOException {
 		boolean sealed = Sealed.is(from);
 		Bitmap b = sealed ? Sealed.small(Sealed.read(from), SIDE) : ClipPictures.small(from, SIDE);
 		if (b == null) throw new IOException("no picture");
@@ -84,11 +107,11 @@ final class Fit {
 		if (sealed) {
 			ByteArrayOutputStream clear = new ByteArrayOutputStream();
 			b.compress(how, QUALITY, clear);
-			File to = Partage.fresh(c, Sealed.GIVEN, end);
+			File to = Partage.fresh(c, Sealed.GIVEN, end, alone);
 			Sealed.write(to, clear.toByteArray());
 			return to;
 		}
-		File to = Partage.fresh(c, end);
+		File to = Partage.fresh(c, Partage.GIVEN, end, alone);
 		OutputStream out = new FileOutputStream(to);
 		try {
 			b.compress(how, QUALITY, out);

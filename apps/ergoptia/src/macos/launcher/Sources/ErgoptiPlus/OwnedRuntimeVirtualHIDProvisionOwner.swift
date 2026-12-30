@@ -46,7 +46,7 @@ enum OwnedRuntimeVirtualHIDProvisionOwner {
 	}
 
 	/// The owned job: the keys of pqrs' own daemon plist (Karabiner-DriverKit-VirtualHIDDevice v8.5.0,
-	/// files/LaunchDaemons) under Ergopti's label.
+	/// files/LaunchDaemons) under the app's label.
 	static func jobBytes() throws -> Data {
 		let fields: [String: Any] = [
 			"Label": Identifiers.ServiceLabels.macosVirtualHid,

@@ -800,7 +800,8 @@ public final class WordEngine {
 	}
 
 	/**
-	 * Some words from the likeliest to the least here, for keys that each write several letters.
+	 * Some words from the likeliest to the least here, for keys that each write several letters. The kinds of the words
+	 * before count as they do for the ends of a word being typed: the words before alone say no more than KeySearch knows.
 	 *
 	 * @param candidates In lower case; those no language offers are left out.
 	 * @param count The most wanted.
@@ -809,7 +810,7 @@ public final class WordEngine {
 		Offers offers = new Offers();
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		for (Vocabulary vocabulary : languages) {
-			Place place = new Place(vocabulary, context, learnedAfter);
+			Place place = new Place(vocabulary, context, learnedAfter, ending);
 			for (String word : candidates) {
 				int known = vocabulary.placeOf(word);
 				if (known >= 0) offers.add(word, vocabulary.shown(known), place.score(known));
@@ -963,6 +964,13 @@ public final class WordEngine {
 	/** Whether a lower-case word exists for this user. */
 	public boolean knows(String word) {
 		return user.knows(word) || names.contains(word) || isListed(word);
+	}
+
+	/** How likely a lower-case word is without its sentence, in zipf10; 1 when no text shows it, 0 when it does not exist. */
+	public int likely(String word) {
+		int most = knows(word) ? 1 : 0;
+		if (most > 0) for (Vocabulary vocabulary : languages) most = Math.max(most, aloneOf(vocabulary, word));
+		return most;
 	}
 
 	/** Whether the user alone writes a lower-case word, often enough to be one. */

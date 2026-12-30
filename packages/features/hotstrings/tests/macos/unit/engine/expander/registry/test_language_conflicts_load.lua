@@ -51,7 +51,7 @@ local function with_registry(hotstrings, callback)
 		local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 		-- After load_with_stubs, which drops a timings stub so the real registry
 		-- reloads; that registry reads constants.toml through the reader stubbed here.
-		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end }
+		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.01 end, count = function() return 1 end }
 		local Registry = require("hotstrings.engine.expander.registry")
 		local state = State.new({ trigger_char = "★", expansion_delay = 0.4 }, {})
 		helpers.assert_eq(Registry.init(state), true)

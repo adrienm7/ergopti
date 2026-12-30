@@ -91,8 +91,14 @@ const SHIFTED_SIGNS = new Map([
 ]);
 
 /**
- * The Title and UPPER forms of a lower-cased trigger with its signs shifted, each
- * with its output. `conform` answers for the signs typed as they are.
+ * The forms multiply with each sign: beyond this many, the signs of a trigger are
+ * taken as they are only (trig_upper).
+ */
+const MAX_SHIFTED_SIGNS = 4;
+
+/**
+ * The Title and UPPER forms of a lower-cased trigger with a sign shifted, each with
+ * its output. `conform` answers for the signs all typed as they are.
  */
 export function shiftedForms(output: string, lower: string): Map<string, string> {
 	const forms = new Map<string, string>();
@@ -100,12 +106,15 @@ export function shiftedForms(output: string, lower: string): Map<string, string>
 	const rest = points.slice(1).join('');
 	for (const sign of SHIFTED_SIGNS.get(points[0]!) ?? [])
 		forms.set(sign + rest, titleOutput(output));
-	if (!points.some((point) => SHIFTED_SIGNS.has(point))) return forms;
+	const signs = points.filter((point) => SHIFTED_SIGNS.has(point)).length;
+	if (signs === 0 || signs > MAX_SHIFTED_SIGNS) return forms;
 	let uppers = [''];
 	for (const point of points) {
-		const typed = SHIFTED_SIGNS.get(point) ?? [upperPoint(point)];
+		const typed = [...(SHIFTED_SIGNS.get(point) ?? []), upperPoint(point)];
 		uppers = uppers.flatMap((beginning) => typed.map((end) => beginning + end));
 	}
+	// The last form has every sign as it is.
+	uppers.pop();
 	const upper = upperOutput(output);
 	for (const form of uppers) if (!forms.has(form)) forms.set(form, upper);
 	return forms;

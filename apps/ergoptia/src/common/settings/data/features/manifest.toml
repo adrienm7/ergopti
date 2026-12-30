@@ -3822,7 +3822,7 @@ description_key = "menu.caps_word.pointer.other_buttons"
 #   three-finger swipes are off in a default macOS install.
 # - Windows: every slot is a system gesture, but the driver writes the touchpad
 #   registry itself (gestures/adapters/touchpad_registry.ahk, backed up first),
-#   so Windows runs only Ergopti's action: no double action.
+#   so Windows runs only the app's action: no double action.
 [[features.gestures]]
 id = "enabled"
 platforms = ["ahk", "hs", "linux"]
@@ -5493,7 +5493,7 @@ description_key = "menu.shortcuts.key_combinations"
 # ===== 3.9 ui =====
 # ==================
 
-# The macOS menubar icon: v1 is the simple glyph, v2 the detailed Ergopti logo.
+# The macOS menubar icon: v1 is the simple glyph, v2 the detailed app logo.
 # It lived in hs.settings (menubar_logo_variant) with its default written twice
 # in the driver; it is a config.toml setting like every other one now.
 [[features.network]]
@@ -6029,7 +6029,7 @@ description_key = "onboarding.page.keyboard_layout.description"
 master = { ahk = "category_enabled.layout" }
 checklist = "recommended"
 # The AltGr virtual-key compensation answers a custom layout detected at
-# runtime; it is not one of Ergopti's preferences to import. The emulated
+# runtime; it is not one of the app's preferences to import. The emulated
 # layout and the number-row ordering are the page's own controls (below), which
 # a Yes never prefills.
 exclude = ["script.alt_gr_is_kana_remap", "layout.ergopti_base", "layout.ergopti_variant", "layout.ergopti_alt_gr", "layout.direct_access_digits"]

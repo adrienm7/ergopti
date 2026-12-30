@@ -4,7 +4,7 @@
 --- MODULE: Covering Window For The Desktop Proofs
 --- DESCRIPTION:
 --- A plain GTK window with a text field, from another process, which the
---- desktop proofs open over an Ergopti page so the page is covered by a window
+--- desktop proofs open over an app page so the page is covered by a window
 --- the compositor focused and the user types in, as an editor would be. It
 --- presents itself once, writes "mapped" to the file named by its first
 --- argument when the compositor activates it, mirrors what its field receives
@@ -25,7 +25,7 @@ local function write(path, text)
 	file:close()
 end
 
-local window = Gtk.Window({ title = "Ergopti proof cover", default_width = 1200, default_height = 760 })
+local window = Gtk.Window({ title = "The app's proof cover", default_width = 1200, default_height = 760 })
 local entry = Gtk.Entry()
 window:add(entry)
 window.on_destroy = function() Gtk.main_quit() end

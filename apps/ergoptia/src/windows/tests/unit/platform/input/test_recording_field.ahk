@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Recording Field Claim Tests (Windows)
 ; DESCRIPTION:
-; Ergopti's own fields type like any other application, except a field that
+; The app's own fields type like any other application, except a field that
 ; records a trigger, a key or a shortcut (maintainer decision of 2026-11-25).
 ; Proves the per-field claim (platform/input/recording_field.ahk), that the
 ; hotstring editor's trigger field takes it from its window_focus message and

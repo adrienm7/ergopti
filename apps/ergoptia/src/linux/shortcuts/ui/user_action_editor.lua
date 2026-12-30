@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Asks the tray's native dialogs for the parameter of run_command (the
 --- command typed, then how it runs and what its output does), of open_path
---- (a file or folder chosen in Ergopti's own picker) and of run_workflow (one
+--- (a file or folder chosen in the app's own picker) and of run_workflow (one
 --- of the user's workflows, by name). Every binding editor of the driver (the
 --- shortcuts menu, the menu dialogs and the physical shortcuts window) calls
 --- ask() for these kinds.

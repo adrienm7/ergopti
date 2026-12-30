@@ -25,7 +25,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
     ) = sys.argv[2:12]
     if (
         receiver_path != "tools/diagnostics/number_row_native_causal.py"
-        or receiver_sha != "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab"
+        or receiver_sha != "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"
     ):
         raise SystemExit("exact reviewed composition receiver required")
     if (
@@ -37,7 +37,7 @@ if len(sys.argv) > 1 and sys.argv[1] in ("--composition", "--composition-control
         receiver_path: receiver_sha,
         recipe_path: "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-        "tools/diagnostics/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
+        "tools/diagnostics/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
         "tools/diagnostics/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
         "tools/diagnostics/fixtures/number-row-native-causal/fixture-manifest.json.raw": "282f28cb2a621d32090f2a410f7c529b198ab1323cb68392088aae4b7bd9513d",
     }
@@ -109,14 +109,14 @@ if subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() != h
     raise SystemExit("actual CI source commit refused")
 for path, expected in [
     (recipe_path, "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471"),
-    (receiver_path, "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab"),
+    (receiver_path, "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a"),
     (
         "tools/diagnostics/keyboard_geometry_xctest_receipt.py",
         "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
     ),
     (
         "tools/diagnostics/tis_evidence_transport.cjs",
-        "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
+        "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
     ),
     (
         "tools/diagnostics/test_number_row_native_causal.py",

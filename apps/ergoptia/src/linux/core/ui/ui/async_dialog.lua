@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Asynchronous Native Dialogs (Linux)
 --- DESCRIPTION:
---- Messages, questions and file choosers of Ergopti's own dialog host
+--- Messages, questions and file choosers of the app's own dialog host
 --- (core/ui/ui/native_dialog.lua) that never block the daemon: the loop watches
 --- the child, so the grabbed keyboard keeps typing in the dialog, with the
 --- emulation and the hotstrings. core/ui/ui/text_prompt.lua asks for a text.

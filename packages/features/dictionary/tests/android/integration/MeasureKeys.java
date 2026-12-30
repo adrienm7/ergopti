@@ -10,7 +10,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Measures the words found from keys of several letters (KeySearch), on sentences
+ * Measures the words found from keys of several letters (KeySearch), in the order the
+ * phone gives them (WordEngine.rank), on sentences
  * the word data never learned from: how often the word meant comes first, or among
  * three, and how long one key takes.
  * Arguments: catalog folder, sentences, letters of each key separated by commas,
@@ -20,6 +21,8 @@ public final class MeasureKeys {
 	private MeasureKeys() {}
 
 	private static final int AMONG = 3;
+	/** As many as the phone looks at (Guess.java). */
+	private static final int COUNT = 8;
 
 	public static void main(String[] args) throws Exception {
 		Path catalog = Paths.get(args[0]);
@@ -30,7 +33,9 @@ public final class MeasureKeys {
 		for (int i = 3; i < args.length; i += 2) all.add(new Vocabulary(
 			Files.readAllBytes(catalog.resolve("common/dictionaries/" + args[i] + ".txt")),
 			Files.readAllBytes(catalog.resolve("languages/" + args[i + 1] + "/context.txt")), letters));
-		KeySearch search = new KeySearch(letters, rules, all, new UserWords(letters, rules));
+		UserWords user = new UserWords(letters, rules);
+		KeySearch search = new KeySearch(letters, rules, all, user);
+		WordEngine engine = new WordEngine(letters, rules, all, all, new KeyNeighbours(Measure.keyboard(args[3])), user);
 		String[] elisions = rules.elisions(args[3]);
 		int words = 0;
 		int first = 0;
@@ -54,7 +59,7 @@ public final class MeasureKeys {
 					for (String group : groups) if (group.indexOf(c) >= 0) {
 						long start = System.nanoTime();
 						search.add(group);
-						found = search.words(context, 8);
+						found = search.words(context, COUNT, engine);
 						nanos.add(System.nanoTime() - start);
 					}
 				}

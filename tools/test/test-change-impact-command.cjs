@@ -156,12 +156,42 @@ function pullRequestRun() {
 	]);
 }
 
+/** « ci » on the manual run of a branch: its changes since it left its base. */
+function branchRun() {
+	const fork = git('rev-parse', 'HEAD');
+	git('update-ref', 'refs/remotes/origin/batch', fork);
+	const changed = `${APP}/linux/feature/init.lua`;
+	write(changed, '-- changed on a branch\n');
+	commit('a branch change');
+	const env = {
+		...LANES_ON,
+		CI_EVENT: 'workflow_dispatch',
+		CI_REF: 'refs/heads/work',
+		CI_SCOPE: 'changed',
+		CI_BASE_BRANCH: 'batch'
+	};
+	fs.rmSync(askedFile, { force: true });
+	const narrowed = cli(['ci'], env);
+	assert.equal(narrowed.status, 0, narrowed.stderr);
+	assert.match(narrowed.stdout, /^lane_windows=false\nlane_macos=false\nlane_linux=true\n/);
+	assert.ok(fs.readFileSync(askedFile, 'utf8').includes(`diff ${fork}..HEAD\n`));
+	for (const name of ['--all', 'a..b', '', '-x', 'a b'])
+		assert.equal(
+			cli(['ci'], { ...env, CI_BASE_BRANCH: name }).stderr,
+			`Invalid base branch: ${name}\n`
+		);
+	const unknown = cli(['ci'], { ...env, CI_BASE_BRANCH: 'gone' });
+	assert.equal(unknown.status, 1);
+	assert.equal(unknown.stdout, '');
+}
+
 try {
 	const base = plantCheckout();
 	writePreload();
 	planCommand(base);
 	pushRun();
 	pullRequestRun();
+	branchRun();
 } finally {
 	remove();
 }

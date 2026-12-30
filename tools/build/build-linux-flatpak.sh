@@ -158,7 +158,7 @@ default-branch: stable
 
 # Pinned deliberately: the runtime version decides which glib, GTK and libc the
 # daemon and its D-Bus tooling see, and a floating version turns an unrelated
-# runtime release into an Ergopti bug report.
+# runtime release into an app bug report.
 runtime: org.freedesktop.Platform
 runtime-version: '24.08'
 sdk: org.freedesktop.Sdk

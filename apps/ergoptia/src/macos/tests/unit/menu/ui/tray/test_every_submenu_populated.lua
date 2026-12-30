@@ -332,7 +332,7 @@ helpers.describe("the real macOS tray: every submenu reaches the menu bar popula
 	end)
 
 	helpers.it("names Karabiner in no row of the tray", function()
-		-- Ergopti runs its own remapping runtime (ADR 011), so the two Configuration
+		-- The app runs its own remapping runtime (ADR 011), so the two Configuration
 		-- rows that switched and removed it in the user's Karabiner-Elements are
 		-- gone, and the remap engine stays invisible everywhere.
 		local named = {}

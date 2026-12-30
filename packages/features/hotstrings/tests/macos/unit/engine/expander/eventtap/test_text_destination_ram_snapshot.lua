@@ -64,7 +64,7 @@ local function with_destination(callback, real_detector)
 			end },
 		}
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.1 end }
+		package.loaded["core.timing.engine.timings"] = { sec = function() return 0.1 end, count = function() return 1 end }
 		package.loaded["platform.input.synthetic_input"] = {}
 		package.loaded["platform.focus.secure_field_detector"] = {
 			isSecureApp = function() return false end,

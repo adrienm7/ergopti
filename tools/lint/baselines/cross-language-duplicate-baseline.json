@@ -21,20 +21,12 @@
 			"sample": "topwords=30",
 			"systems": ["android", "ios"]
 		},
-		"constant:28c6dd594dcde89d": {
-			"sample": "longest=40",
-			"systems": ["android", "ios"]
-		},
 		"constant:3ae8338d8abf4b02": {
 			"sample": "near=0.4",
 			"systems": ["android", "ios"]
 		},
 		"constant:480bac5a6d4e8696": {
 			"sample": "least=20",
-			"systems": ["android", "ios"]
-		},
-		"constant:4f06de6cebdacd1f": {
-			"sample": "likely=20",
 			"systems": ["android", "ios"]
 		},
 		"constant:599fbab9e80031db": {
@@ -45,20 +37,12 @@
 			"sample": "signalstatusbase=128",
 			"systems": ["linux", "macos"]
 		},
-		"constant:5d447ac8108817c9": {
-			"sample": "ahead=2",
-			"systems": ["android", "ios"]
-		},
 		"constant:5da0833d97503638": {
 			"sample": "doublinggain=2",
 			"systems": ["android", "ios"]
 		},
 		"constant:5e8f63eee021e904": {
 			"sample": "format=1",
-			"systems": ["android", "ios"]
-		},
-		"constant:846421170c18fa7d": {
-			"sample": "again=3",
 			"systems": ["android", "ios"]
 		},
 		"constant:8ce1eb54357fc806": {
@@ -77,10 +61,6 @@
 			"sample": "scanmaxdepth=16",
 			"systems": ["linux", "macos"]
 		},
-		"constant:9fd70307290a1770": {
-			"sample": "wide=580",
-			"systems": ["android", "ios"]
-		},
 		"constant:a21d5d21a43401e8": {
 			"sample": "slack=0.25",
 			"systems": ["android", "ios"]
@@ -93,24 +73,12 @@
 			"sample": "unknownclass=0",
 			"systems": ["android", "ios"]
 		},
-		"constant:a57e101177230600": {
-			"sample": "hand=5",
-			"systems": ["android", "ios"]
-		},
-		"constant:a5819da6f79ce9ff": {
-			"sample": "hidewidth=54",
-			"systems": ["android", "ios"]
-		},
 		"constant:a8a672682df19676": {
 			"sample": "maxheldclicks=8",
 			"systems": ["linux", "macos"]
 		},
 		"constant:ae0480012e280e8b": {
 			"sample": "maxdoublings=5",
-			"systems": ["android", "ios"]
-		},
-		"constant:ae60945a9a1d8c70": {
-			"sample": "mostnames=2",
 			"systems": ["android", "ios"]
 		},
 		"constant:af282abc37b341b6": {
@@ -232,10 +200,6 @@
 		"set:545b64531cbbfad4": {
 			"sample": "[\"alt\",\"ctrl\",\"shift\",\"super\"]",
 			"systems": ["linux", "windows"]
-		},
-		"set:5d24cb9a5e4e4ba1": {
-			"sample": "[\"Avec AltGr\",\"Avec AltGr et Majuscule\",\"Avec Majuscule\",\"Seule\"]",
-			"systems": ["android", "ios"]
 		},
 		"set:5ee7c2c5e647bad0": {
 			"sample": "[\"shortcuts.engine.tap_keys\",\"tap_key__\",\"tap_keys\"]",
@@ -397,14 +361,6 @@
 			"sample": "Écrivent tous les signes du français et de l’anglais",
 			"systems": ["android", "ios"]
 		},
-		"text:1c07d6dfc4df3fab": {
-			"sample": "Changer de clavier",
-			"systems": ["android", "ios"]
-		},
-		"text:1d613bb0e71b47c4": {
-			"sample": "Coller une partie",
-			"systems": ["android", "ios"]
-		},
 		"text:1e3240c68eae5540": {
 			"sample": " does not exist",
 			"systems": ["macos", "windows"]
@@ -455,10 +411,6 @@
 		},
 		"text:2b0d51eacdad50cc": {
 			"sample": "Ajouter une touche",
-			"systems": ["android", "ios"]
-		},
-		"text:2d6414b9f5b59946": {
-			"sample": "Ne plus épingler",
 			"systems": ["android", "ios"]
 		},
 		"text:2dd23a4932cebf8b": {
@@ -552,10 +504,6 @@
 		"text:6ae7a712eba2c7a8": {
 			"sample": " is not a positive integer",
 			"systems": ["linux", "macos"]
-		},
-		"text:6cfeec48abca5ff6": {
-			"sample": "Rechercher une copie",
-			"systems": ["android", "ios"]
 		},
 		"text:6e80c559376462c2": {
 			"sample": "the signing policy is off",
@@ -677,10 +625,6 @@
 			"sample": "# personal_info.toml — Personal information",
 			"systems": ["linux", "macos"]
 		},
-		"text:a9822a73836f8541": {
-			"sample": "Aucun mot reconnu",
-			"systems": ["android", "ios"]
-		},
 		"text:a9b58b411b7e87f3": {
 			"sample": "another layout operation is still running",
 			"systems": ["linux", "macos", "windows"]
@@ -719,10 +663,6 @@
 		},
 		"text:b3282e652fc6fde1": {
 			"sample": "Deux mains ou fusionné",
-			"systems": ["android", "ios"]
-		},
-		"text:b81663946070775d": {
-			"sample": "Remettre toutes les touches d’origine",
 			"systems": ["android", "ios"]
 		},
 		"text:bb89e5e5943cbf40": {
@@ -769,10 +709,6 @@
 			"sample": "the open applications",
 			"systems": ["macos", "windows"]
 		},
-		"text:c9788eff8d67a03a": {
-			"sample": "Avec AltGr et Majuscule",
-			"systems": ["android", "ios"]
-		},
 		"text:cab34c252ef94569": {
 			"sample": "Rechercher un emoji",
 			"systems": ["android", "ios"]
@@ -780,10 +716,6 @@
 		"text:ce45d364445d718e": {
 			"sample": "Update check failed on channel %s: %s",
 			"systems": ["linux", "macos"]
-		},
-		"text:dc2e2e0d8811fcf9": {
-			"sample": "Effacer un mot",
-			"systems": ["android", "ios"]
 		},
 		"text:dcf13ad2182e59ab": {
 			"sample": "no loaded hotstring category has this id",

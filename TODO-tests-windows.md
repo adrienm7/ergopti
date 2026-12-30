@@ -32,6 +32,23 @@ closes a point when it covers the whole of it; a run that covers a part only sho
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
    `backspace-restore-rules` and TIM-01 in `reload-command` are new.
 
+### After pulling dev on 2026-12-30
+
+- [ ] <!-- field-point: paste_keeps_formatting --> **Plain paste, then a normal paste:** copy formatted text, paste it
+      plain, then paste normally: the second paste keeps the formatting.
+- [ ] <!-- field-point: long_expansion_clipboard --> **Clipboard after a long hotstring:** copy a text, expand a long
+      hotstring in Notepad, then paste: the text copied before comes out.
+- [ ] <!-- field-point: pause_with_held_modifier --> **Pause while a modifier is held:** pause with AltGr held, then
+      with a one-shot Shift waiting, and resume: no key stays stuck.
+- [ ] <!-- field-point: distance_family_kept --> **« Réduction des distances » survives a restart:** in French, turn the
+      family on and restart: no « Unused settings » window, and the family is still on.
+- [ ] <!-- field-point: first_expansion_speed --> **First expansion after a start:** with the French packs on, it feels
+      immediate.
+- [ ] <!-- field-point: circumflex_rule_text --> **« ê » dead-key rule without an emulated layout:** with the rule on,
+      « même » stays right when it is typed after an expansion.
+- [ ] <!-- field-point: smaller_exe_texts --> **The smaller exe (interface keys written once):** install it on a PC that
+      never had it, then update from the previous version; the texts show in a language other than German.
+
 ### After pulling dev on 2026-12-21
 
 - [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** bind each from the
@@ -772,6 +789,15 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
       reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that
       offset is sent with the log.
+- [ ] <!-- field-point: start_under_typing --> **A key struck while the driver starts (maintainer decision, 2026-12-29:
+      measure here before any code changes):** AutoHotkey 2.0.26 can die on a key that comes before the first statement
+      (`apps/ergoptia/docs/memory/windows-ahk.md`, `project-ahk-key-before-the-first-statement`). Seen under Wine only.
+      (1) Event Viewer › Windows Logs › Application: count the « Application Error » events of Ergoptia or AutoHotkey, with
+      their exception code and fault offset; `0xc000041d` or `0xc0000005` at offset `0x5f01e` is this fault. (2) In a
+      session where nobody types, reload the driver 1,000 times while a script sends F24 every 15 ms. For each start
+      write whether a driver still runs 10 s later, not its exit code alone. (3) The same 1,000 reloads without the
+      keys. Report the dead starts of both, with the exit codes. No dead start with the keys: leave it for V3.
+      Some: the ~740 hotkeys are created from the script.
 - [ ] <!-- field-point: release_quiet_pc --> **[RELEASE] Before publishing, on a quiet PC with no resident driver:**
       the whole AHK suite, `npm run test:ahk-tray-rows-read-as-text`, every live check including
       `quit-over-a-log-flush`, the JS, macOS and Linux suites, and a Windows field report with a driver.

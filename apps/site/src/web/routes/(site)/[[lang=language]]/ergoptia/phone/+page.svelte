@@ -16,7 +16,7 @@
 	const { t, list, link } = pageTranslator();
 	const { count } = $derived(data);
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
-	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'images', 'touches', 'names'];
+	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'images', 'touches', 'names', 'stats'];
 	const LISTS = ['file', 'site', 'off'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];

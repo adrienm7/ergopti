@@ -10,7 +10,7 @@ import java.util.List;
 final class Ink {
 
 	/** A point nearer than this to the one before tells nothing, in dp. */
-	private static final float NEAR = 1.5f;
+	private static final float NEAR = Shared.Tuning.INK_NEAR;
 
 	private final float near;
 	private final List<StringBuilder> strokes = new ArrayList<StringBuilder>();

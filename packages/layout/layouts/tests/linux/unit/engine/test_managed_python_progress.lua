@@ -1,7 +1,7 @@
 --- tests/unit/layouts/engine/test_managed_python_progress.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Own Python, Transfer Ownership And Progress (Linux)
+--- MODULE: The app's Own Python, Transfer Ownership And Progress (Linux)
 --- DESCRIPTION:
 --- The download is owned until its process, pipes and destination are proved
 --- retired, and the window only watches: whatever a window or a size watch does,

@@ -52,8 +52,8 @@ downloaded or changed on the phone.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and
-`hotstrings.json`. The boards of big keys, their codes, the orders of the dictation and the rules of typing
-(`caps_word.json`, `dates.json`, `gestures.json`, `mail.json`, `typing.json`) stay here: only the applications read them.
+`hotstrings.json`. What only the
+applications read stays here: the boards of big keys, their codes, the dictation and the rules of typing.
 
 ## Data
 
@@ -62,9 +62,11 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
 - `emoji/names/`: one file for each language of the applications of the computers, one line for each emoji of the list:
-  its name as written, then `|` and its words when `words.txt` lacks that language.
+  its name as written, then `|` and the words `words.txt` lacks. A language of `words.txt` starts with `#` and the
+  place of its names there, and leaves a line empty when its name reads there as written.
 - `emoji/license.txt`: the license of these files, which each application carries.
 - `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
+- `tuning.json`, `texts.json`: the numbers and the texts, outside of the settings, that both keyboards share.
 - `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
 - `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.
 - `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs
@@ -76,9 +78,11 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
 - `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
 - `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
   (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
-- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
+- `morse.json`, `braille*.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
   ([how](docs/ways.md)).
 - `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
+- `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
+  of the computers.
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
@@ -86,6 +90,7 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
   number, and the words that a hyphen joins.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
+- `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
 
 ## Tests
 

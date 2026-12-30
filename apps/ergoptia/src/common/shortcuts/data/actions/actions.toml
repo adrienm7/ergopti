@@ -1296,7 +1296,7 @@ platform = "all"
 requires_linux = ["session:x11", "tool:xdotool", "tool:xprop", "tool:gdbus", "file_manager:folder"]
 
 # --- UI / Fenêtres de l'app ---
-# Every row of this group TOGGLES one Ergopti web-view window, so a single
+# Every row of this group TOGGLES one app web-view window, so a single
 # shortcut both shows and dismisses it (maintainer decision 2026-10-27):
 #   - closed or hidden            -> open it and give it the focus;
 #   - open but behind a window    -> bring it to the front (never close it:

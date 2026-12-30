@@ -226,6 +226,11 @@
 			"why": "Version-control placeholders and ignore files."
 		}
 	],
+	"key_template": {
+		"why": "The 21 files of interface texts hold the same 8,500 keys, and a zip member never shares anything with another: written once instead of 21 times, they are 1.2 MB less in the executable. The installation puts them back before it compares each file with its real bytes.",
+		"template": "**/common/core/i18n/data/locales/de.json",
+		"globs": ["**/common/core/i18n/data/locales/*.json"]
+	},
 	"compact": {
 		"why": "The one rule of the three computers: the macOS and Linux packages read it too. Comments were 0.8 MB of the compressed executable and no driver code nor page reads one. A copyright or license comment stays, and every line keeps its number. Third-party folders ship as published; so do the TOML files a user may meet as their own configuration (hotstrings, layouts, layers, tap-holds, extension packs).",
 		"globs": [

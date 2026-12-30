@@ -282,7 +282,7 @@ final class LauncherEnvironmentTests: XCTestCase {
 	}
 
 	/// The GUI launcher starts Hammerspoon at once and never registers the
-	/// guardian: the driver registers it only after reading « Ergopti uses
+	/// guardian: the driver registers it only after reading « The app uses
 	/// Karabiner » = on, so nothing is registered while that switch is off.
 	func testManagedHammerspoonStartsWithoutRegisteringTheGuardian() {
 		var childStartCount = 0

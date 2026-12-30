@@ -92,9 +92,13 @@ local function register_variants(helpers)
 			helpers.assert_eq(TextUtils.trig_upper(""), { "" })
 			helpers.assert_eq(TextUtils.trig_upper(42), { "" }, "no text has one empty variant")
 			helpers.assert_eq(TextUtils.trig_upper(".a'"), {
-				NNBSP .. ":A" .. NNBSP .. "?", NNBSP .. ":A" .. NBSP .. "?",
-				NBSP .. ":A" .. NNBSP .. "?", NBSP .. ":A" .. NBSP .. "?", ".A'",
-			}, "the signs as they are come last, never mixed with shifted ones")
+				NNBSP .. ":A" .. NNBSP .. "?", NNBSP .. ":A" .. NBSP .. "?", NNBSP .. ":A'",
+				NBSP .. ":A" .. NNBSP .. "?", NBSP .. ":A" .. NBSP .. "?", NBSP .. ":A'",
+				".A" .. NNBSP .. "?", ".A" .. NBSP .. "?", ".A'",
+			}, "each sign shifted or as it is, every sign shifted first")
+			helpers.assert_eq(#TextUtils.trig_upper(("'"):rep(4)), 81, "four signs take every form")
+			helpers.assert_eq(TextUtils.trig_upper(("a'"):rep(5)), { ("A'"):rep(5) },
+				"beyond four signs only the trigger as it is, or its forms would freeze the start")
 		end)
 
 		helpers.it("(trigger-malformed-bytes) trig_upper keeps the bytes that form no character", function()

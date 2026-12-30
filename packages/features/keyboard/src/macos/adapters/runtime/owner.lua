@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Karabiner Runtime Owner
 --- DESCRIPTION:
---- The one Lua owner of the Ergopti background Karabiner runtime (ADR 011,
+--- The one Lua owner of the app's background Karabiner runtime (ADR 011,
 --- HS-274): it decides whether the runtime may run on this Mac, requests the
 --- user side of the runtime after the owned configuration exists, restarts it
 --- only on explicit request, and stops it. Dormant: nothing requires this module
@@ -188,7 +188,7 @@ end
 ---     coexistence.close(fn(ok)) (optional) asks them to quit;
 ---   artifact.pinned() -> table { virtual_hid_version, capture = start options|nil } or nil, reason;
 ---   artifact.fetch(fn(ok, payload|reason, explanation)) (optional) downloads and verifies the
----     pinned artifact into Ergopti's own folder the first time, then reuses it;
+---     pinned artifact into the app's own folder the first time, then reuses it;
 ---   artifact.installed_matches(payload, fn(matches|nil)) (optional) compares the installed
 ---     runtime with that verified payload;
 ---   capture.start(options) -> boolean accepted; capture.stop(fn) -> settled boolean, fn(true)
@@ -352,9 +352,8 @@ local function check_jobs(attempt)
 			end
 			local stopped = running == false and labels[index] == KePaths.OWNED.CORE_LABEL
 			if loaded ~= true or stopped then
-				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The launchd job " .. labels[index]
-					.. (stopped and " is loaded but not running, as after a Mac restart; the service repair starts it."
-						or " is not loaded; the service repair loads it."))
+				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The service repair brings back the launchd job "
+					.. labels[index] .. (stopped and " (stopped)." or " (not loaded)."))
 			end
 			check(index + 1)
 		end)

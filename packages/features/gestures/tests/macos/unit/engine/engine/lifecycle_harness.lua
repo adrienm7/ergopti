@@ -52,7 +52,6 @@ M.ACTION_DELEGATES = {
 	send_vocabulary = "send_vocabulary", llm_prompt_choices = "llm_prompt_choices",
 	llm_prompt_default_count = "llm_prompt_default_count",
 	llm_vision_choices = "llm_vision_choices",
-	llm_language_choices = "llm_language_choices",
 	get_all_action_parameters = "get_all_action_parameters",
 	configure_program_admission = "configure_program_admission",
 	program_admission_available = "program_admission_available",

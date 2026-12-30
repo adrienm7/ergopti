@@ -581,7 +581,7 @@ def directory_identity(path):
 
 
 def earlier_owned_install(target, contract, host, expected_receipt):
-    """Admit the target as an intact runtime an earlier Ergopti install published.
+    """Admit the target as an intact runtime an earlier Ergoptia install published.
 
     A new catalogue (an upgrade, or a developer clone whose ad hoc signed
     rebuild has a new archive digest) binds another receipt, and install()

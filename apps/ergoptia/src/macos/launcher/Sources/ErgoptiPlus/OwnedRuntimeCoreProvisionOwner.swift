@@ -166,7 +166,7 @@ final class OwnedRuntimeCoreProvisionOwner {
 	}
 	/// Service repair of an already published Runtime (MRT-004): the same start as the first install's, from the
 	/// exact owned plist when it is already on disk. A loaded Core job is left as it is and answers nil. The
-	/// first-start fence is unchanged: the Core starts only while its system `core.json` is absent, which Ergopti
+	/// first-start fence is unchanged: the Core starts only while its system `core.json` is absent, which the app
 	/// never writes (it writes the console user's configuration), and a present one is never moved or removed.
 	func repairAndStartCore() throws -> OwnedRuntimeCoreServiceOwner? {
 		guard !Thread.isMainThread else { throw OwnedRuntimeInstallFailure.traced(.principal) }

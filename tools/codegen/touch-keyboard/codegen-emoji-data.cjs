@@ -11,7 +11,10 @@
  * FEATURES & RATIONALE:
  * 1. A window of the app has no server on macOS and Linux and reads no file:
  *    its data comes as a script, written from the files the phones ship.
- * 2. The texts stay as the files hold them, one string each: a string is read
+ * 2. What a page never reads stays out: the French names of the list, since the host
+ *    sends those of the user's language, and the order of the keywords, which sorted
+ *    make a smaller package.
+ * 3. The texts stay as the files hold them, one string each: a string is read
  *    faster than an object literal of two thousand entries, and
  *    emoji_catalogue.js splits it.
  *
@@ -33,12 +36,31 @@ const USUAL = [...PACKAGE, 'catalog', 'common', 'emoji.json'];
 const OUT = [...PACKAGE, '_generated', 'web', 'emoji_data.js'];
 
 /**
+ * The list without its names: the host sends those of the user's language.
+ * @param {string} list
+ * @returns {string}
+ */
+const nameless = (list) => list.replace(/^([^#\t][^\t]*|#[^\t ]+)\t[^\t\n]*/gm, '$1\t');
+
+/**
+ * The names and the keywords of each emoji, its keywords in the order of the alphabet.
+ * @param {string} words
+ * @returns {string}
+ */
+const sorted = (words) =>
+	words.replace(/\|(.*)$/gm, (_, keywords) => `|${keywords.split(' ').sort().join(' ')}`);
+
+/**
  * Builds the output in memory.
  * @returns {Record<string, string>} Absolute output path -> file text.
  */
 function build() {
 	const read = (file) => fs.readFileSync(repoPaths.abs(...file), 'utf8');
-	const data = { list: read(LIST), words: read(WORDS), usual: JSON.parse(read(USUAL)).usual };
+	const data = {
+		list: nameless(read(LIST)),
+		words: sorted(read(WORDS)),
+		usual: JSON.parse(read(USUAL)).usual
+	};
 	if (typeof data.usual !== 'string' || data.usual === '')
 		throw new Error(`${repoPaths.rel(...USUAL)} names no usual emoji`);
 	const text =

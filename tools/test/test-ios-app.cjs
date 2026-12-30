@@ -16,6 +16,8 @@
  *    which skips Swift where no toolchain is: only the job of this gate always has one.
  * 4. Android gave some layouts a last part (« ansi »), and the iOS build, which reads what
  *    Android writes, stopped: only the job with Swift had said so.
+ * 5. An app Xcode did not sign says nothing of the folder it shares: the tools that sign it
+ *    for a free account would ask for none, and the settings would never reach the keyboard.
  * ==============================================================================
  */
 
@@ -24,14 +26,17 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
@@ -120,9 +125,186 @@ function checkHost() {
 	assert.match(Ios.unavailable(''), /swift not installed/);
 }
 
+/** The package made for anyone to sign is built by hand, and alone. */
+function checkPackageJob() {
+	const { jobs, on } = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
+	);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
+	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
+	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
+	assert.ok(jobs.ipa.steps.some(({ run }) => run === 'npm run build:ios-ipa'));
+	const kept = jobs.ipa.steps.filter(({ uses }) => uses?.startsWith('actions/upload-artifact@'));
+	const [right, refused] = kept.map((step) => ({ name: step.with.name, if: step.if }));
+	assert.deepEqual(right, { name: 'ios-ipa', if: undefined });
+	assert.deepEqual(refused, { name: 'ios-ipa-REFUSED', if: 'failure()' });
+}
+
+/** Each run of the workflow gives the app a number of its own, which the check then asks for. */
+function checkBuildNumber() {
+	const names = pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', 'app-names.mjs')).href;
+	const code = `import { APP_BUILD } from ${JSON.stringify(names)}; process.stdout.write(APP_BUILD);`;
+	const build = (run) =>
+		execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+			cwd: repoPaths.REPO_ROOT,
+			encoding: 'utf8',
+			env: { ...process.env, GITHUB_RUN_NUMBER: run }
+		});
+	const alone = build('');
+	assert.match(alone, /^[1-9]\d*$/);
+	assert.equal(build('54'), `${alone}.54`);
+	const project = fs.readFileSync(repoPaths.abs('ergoptia.ios', 'project.yml'), 'utf8');
+	const { settings } = YAML.parse(project.replaceAll('${APP_BUILD}', '1.50'));
+	assert.equal(settings.base.CURRENT_PROJECT_VERSION, '1.50', 'A text, or the last zero goes');
+}
+
+const IPA_APP = 'Payload/App.app';
+const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
+const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
+/** What Apple's strip adds to a program that kept no local symbol. */
+const STRIPPED = { name: 'radr://5614542', type: 0x3c };
+const KEYBOARD_POINT = 'com.apple.keyboard-service';
+
+/** What the app says of its icon, and the keyboard of what it extends. */
+const iconNamed = (name) => ({
+	CFBundleIcons: { CFBundlePrimaryIcon: { CFBundleIconName: name } }
+});
+const extensionAt = (point) => ({ NSExtension: { NSExtensionPointIdentifier: point } });
+
+/** The files of a right package, and the makers of those a fault replaces. */
+function rightPackage(names, icon) {
+	const entitlements = { 'com.apple.security.application-groups': [names.APP_GROUP] };
+	const code = (over) => ({ data: program({ entitlements, ...over }), mode: 0o755 });
+	const info = (id, executable, over) => ({
+		data: Buffer.from(
+			list({
+				CFBundleIdentifier: id,
+				CFBundleExecutable: executable,
+				AppGroup: names.APP_GROUP,
+				CFBundleShortVersionString: names.APP_VERSION,
+				CFBundleVersion: names.APP_BUILD,
+				...over
+			})
+		)
+	});
+	const files = {
+		[`${IPA_APP}/App`]: code(),
+		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App', iconNamed(icon)),
+		[`${IPA_APP}/Assets.car`]: { data: Buffer.from('icon') },
+		[`${IPA_APP}/_CodeSignature/CodeResources`]: { data: Buffer.from('sums') },
+		[`${IPA_KEYBOARD}/Keyboard`]: code({
+			symbols: [
+				STRIPPED,
+				{ name: '__mh_execute_header', type: 0x0f },
+				{ name: '_malloc', type: 0x01 }
+			]
+		}),
+		[`${IPA_KEYBOARD}/Info.plist`]: info(
+			names.KEYBOARD_ID,
+			'Keyboard',
+			extensionAt(KEYBOARD_POINT)
+		),
+		[WORDS]: { data: Buffer.from('mots') }
+	};
+	return { files, code, info };
+}
+
+/** What replaces a file of the right package, null taking it away, and what the check then says. */
+function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
+	const app = (file) => ({ [`${IPA_APP}/App`]: file });
+	const { data } = files[`${IPA_APP}/App`];
+	const extension = (id, point) => ({
+		[`${IPA_KEYBOARD}/Info.plist`]: info(id, 'Keyboard', extensionAt(point))
+	});
+	const leftovers = ['embedded.mobileprovision', 'PlugIns/Tests.xctest/Tests', 'App.dSYM/App'];
+	return [
+		[{ [`${IPA_KEYBOARD}/Keyboard`]: null }, /no Keyboard$/],
+		[{ [`${IPA_APP}/Info.plist`]: null }, /no Info\.plist$/],
+		[app(code({ entitlements: undefined })), /its signature asks null$/],
+		[app(code({ entitlements: {} })), /its signature asks \{\}$/],
+		[app(code({ platform: 7 })), /not for a real device$/],
+		[app({ data }), /not executable$/],
+		[
+			app(code({ symbols: [{ name: '_$s8Keyboard', type: 0x0f }] })),
+			/1 symbols left: _\$s8Keyboard$/
+		],
+		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left: a\.swift$/],
+		[app(code({ symbols: [{ name: '', type: 0x4e }] })), /1 symbols left: $/],
+		// Neither its kind nor its name alone is that symbol.
+		[app(code({ symbols: [{ ...STRIPPED, name: 'gcc2_compiled.' }] })), /left: gcc2_compiled\.$/],
+		[app(code({ symbols: [{ ...STRIPPED, type: 0x64 }] })), /1 symbols left: radr:/],
+		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
+		[
+			{ [`${IPA_KEYBOARD}/Info.plist`]: info(KEYBOARD_ID, 'Keyboard', { CFBundleVersion: 'old' }) },
+			/CFBundleVersion is old, not /
+		],
+		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
+		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
+		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
+		[{ [WORDS]: null }, /fr\.words: missing$/],
+		[{ [WORDS]: { data: Buffer.from('old') } }, /: changed$/],
+		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
+	];
+}
+
+/** The check of the package accepts a right one and refuses each fault. */
+async function checkPackage() {
+	const tool = (name) => import(pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', name)));
+	const names = await tool('app-names.mjs');
+	const { faultsOf } = await tool('check-ipa.mjs');
+	const { ICON } = await tool('make-icon.mjs');
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
+	try {
+		const carried = path.join(folder, 'carried');
+		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
+		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
+		const right = rightPackage(names, ICON);
+		const faults = (change) => {
+			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
+			const file = path.join(folder, 'App.ipa');
+			fs.writeFileSync(file, pack(new Map(files)));
+			return faultsOf(file, carried);
+		};
+		assert.deepEqual(await faults({}), []);
+		for (const [change, fault] of brokenPackages(names, right)) {
+			const said = await faults(change);
+			const isSaid = said.some((line) => fault.test(line));
+			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+/** The icon is the logo, at the size Xcode asks for, and nothing shows through it. */
+async function checkIcon() {
+	const tool = repoPaths.abs('ergoptia.ios', 'tools', 'make-icon.mjs');
+	const { ICON_SIZE, writeIcon } = await import(pathToFileURL(tool));
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-icon-'));
+	try {
+		const picture = await writeIcon(path.join(folder, 'App.xcassets'));
+		const { data, info } = await sharp(picture).raw().toBuffer({ resolveWithObject: true });
+		assert.deepEqual([info.width, info.height, info.channels], [ICON_SIZE, ICON_SIZE, 3]);
+		const [listed] = JSON.parse(
+			fs.readFileSync(path.join(path.dirname(picture), 'Contents.json'), 'utf8')
+		).images;
+		assert.equal(listed.filename, path.basename(picture));
+		// The yellow and the green of the logo reach the corners: iOS cuts them itself.
+		const pixel = (at) => data.subarray(at * 3, at * 3 + 3).toString('hex');
+		assert.deepEqual([pixel(0), pixel(ICON_SIZE - 1)], ['f4c025', '14b830']);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 checkScope();
 checkPlan();
 checkJob();
+checkPackageJob();
+checkBuildNumber();
 checkSettings();
 checkHost();
-checkLayouts().then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));
+checkLayouts()
+	.then(checkPackage)
+	.then(checkIcon)
+	.then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));

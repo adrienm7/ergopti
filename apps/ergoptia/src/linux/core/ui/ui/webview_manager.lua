@@ -1465,11 +1465,11 @@ function M._create_gtk_window(app_name, html, handler, contextual_receipt)
 			webview.on_web_process_terminated = function()
 				-- Process death does not acknowledge view/signal/window cleanup.
 				native_part_ended(attempt, app_name, window_epoch)
-				-- Ergopti's own restart or shutdown ends the web processes with
+				-- The app's own restart or shutdown ends the web processes with
 				-- the daemon (systemd stops the unit's whole cgroup, often before
 				-- this process handles its own TERM): that is no renderer crash.
 				if own_stop_in_progress() then
-					Logger.info(LOG, "WebKit process for '%s' ended with Ergopti's own stop.", app_name)
+					Logger.info(LOG, "WebKit process for '%s' ended with the app's own stop.", app_name)
 				else
 					Logger.error(LOG, "WebKit process for '%s' terminated.", app_name)
 				end
@@ -1569,7 +1569,7 @@ end
 --- Presents a native window, the driver's one "present window" step for a
 --- window that opens or is requested again: maps it, then raises and focuses
 --- it with present() unless it must leave the keyboard where the user types.
---- It never sets keep-above or a floating type hint: an Ergopti window is
+--- It never sets keep-above or a floating type hint: an app window is
 --- focused, never kept above the windows the user opens afterwards.
 ---
 --- On Wayland a window already mapped is unmapped and mapped again first.

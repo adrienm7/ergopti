@@ -21,9 +21,8 @@ final class HeldPage {
 	void draw() {
 		final Layout l = Store.layout(ui.a);
 		ui.card(
-			"Touche par touche",
-			"Ce qu’un appui long propose sur la disposition " +
-				l.name +
+			Shared.Texts.HELD_TITLE,
+			Shared.Texts.HELD_INTRO.replace("{layout}", l.name) +
 				". Un appui sur une ligne, ou sur le dessin du clavier, le change."
 		);
 		int changed = 0;
@@ -60,7 +59,7 @@ final class HeldPage {
 			);
 		}
 		if (changed > 0) ui.button(
-			"Remettre toutes les touches d’origine",
+			Shared.Texts.KEYS_RESET,
 			false,
 			new Act() {
 				void run() {
@@ -101,10 +100,10 @@ final class HeldPage {
 		final EditText t = ui.field("Par exemple é è ê", false);
 		ui.into(column);
 		t.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-		t.setContentDescription("Signes de l’appui long");
+		t.setContentDescription(Shared.Texts.HELD_SIGNS);
 		t.setText(own != null ? own : written(Held.usual(l, code, now)));
 		new AlertDialog.Builder(ui.a)
-			.setTitle("Appui long sur « " + l.show(now) + " »")
+			.setTitle(Shared.Texts.HELD_OF.replace("{key}", l.show(now)))
 			.setView(v)
 			.setNegativeButton("Annuler", null)
 			.setNeutralButton(

@@ -14,7 +14,7 @@ final class ThemeText {
 	private static final String BEGINS = "theme-clavier:",
 		VERSION = "1";
 	/** Longer than any theme: what is pasted may be a whole page. */
-	private static final int LONGEST = 1000;
+	private static final int LONGEST = Shared.Tuning.THEME_TEXT_LONGEST;
 	private static final int HEX = 16,
 		DIGITS = 6;
 	/** The colors, by the name the text gives them and the setting that holds them. */

@@ -23,7 +23,7 @@
 ---    doing it, for the one-click field check.
 --- 5. Restore Is The Inverse: `restore` runs Karabiner's own
 ---    `register-core-agents`, the exact inverse of the required quit step, so
----    a Karabiner Ergopti closed comes back as the user had it. Only the
+---    a Karabiner the app closed comes back as the user had it. Only the
 ---    activation rule calls it, and only when Ergopti recorded the close.
 --- ==============================================================================
 
@@ -147,7 +147,7 @@ function M.new(dependencies)
 		run_steps(1, callback)
 	end
 
-	--- Gives the user's Karabiner back after Ergopti closed it.
+	--- Gives the user's Karabiner back after the app closed it.
 	--- @param callback function fn(ok).
 	function port.restore(callback)
 		if not exists(KePaths.NON_PRIVILEGED_AGENTS) then

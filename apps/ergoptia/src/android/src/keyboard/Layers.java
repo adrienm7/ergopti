@@ -52,7 +52,7 @@ final class Layers {
 	}
 
 	static boolean ends(String action) {
-		return WRITES.contains(action) || action.startsWith(Bottom.TEXT + "=");
+		return WRITES.contains(action) || Needs.id(action).equals(Bottom.TEXT);
 	}
 
 	static boolean repeats(String action) {

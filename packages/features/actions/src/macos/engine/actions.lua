@@ -2701,13 +2701,6 @@ function M.llm_vision_choices()
 	return choices
 end
 
---- The target languages a llm_language binding may name: the interface
---- language first, then every shipped locale in the language menu's order.
---- @return table Array of { value, label }.
-function M.llm_language_choices()
-	return require("ai.engine.prediction.selection_translation").choices()
-end
-
 function M.get_action_parameter(binding, action)
 	if binding == StepValue.BINDING then return StepValue.read(action) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__") then

@@ -188,7 +188,7 @@ _UNC_Up(Hook, Vk, Sc) {
 }
 
 _UNC_Packets(Units, Vk := 0) {
-	; Exact existing _LNTOC_PacketSerialize INPUT40 layout and marker. The
+	; The INPUT40 layout and the marker of the native owner. The
 	; prototype also selects genuine named Enter down/up without Unicode flags.
 	; No serializer/custody/backend is qualified.
 	Packets := Buffer(Units.Length * 2 * 40, 0)
@@ -206,6 +206,11 @@ _UNC_Packets(Units, Vk := 0) {
 		}
 	}
 	return Packets
+}
+
+; Hands the packets to Windows and answers how many it really inserted, which Send does not tell.
+_UNC_Insert(Packets) {
+	return DllCall("User32\SendInput", "UInt", Packets.Size // 40, "Ptr", Packets.Ptr, "Int", 40, "UInt")
 }
 
 _UNC_Inject() {
@@ -254,7 +259,7 @@ _UNC_Inject() {
 			if InStr(_UNC.Case, "one-shot-disabled-") == 1
 				OneShotShiftFix()
 			_UNC.Debt := true, _UNC.Injected := true, _UNC.Calls += 1
-			_UNC.Inserted := _LLM_TerminalOutputPacketNative(_UNC.Units.Length * 2, Packets, 40)
+			_UNC.Inserted := _UNC_Insert(Packets)
 			_UNC_Require(_UNC.Inserted == _UNC.Units.Length * 2, "The native primitive refused part of the exact INPUT40 vector.")
 		} finally Critical(PreviousCritical)
 	} catch as Err {

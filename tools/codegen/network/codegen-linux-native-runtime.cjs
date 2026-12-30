@@ -434,7 +434,7 @@ function projectRegion(source, label, body) {
 }
 
 /** Render complete output files; exported so tests exercise the real production projection. */
-/** The four Linux archives of Ergopti's own Python, by native architecture and C library. */
+/** The four Linux archives of the app's own Python, by native architecture and C library. */
 const MANAGED_PYTHON_ARCHIVES = {
 	'x86_64-gnu': 'x86_64-unknown-linux-gnu',
 	'aarch64-gnu': 'aarch64-unknown-linux-gnu',
