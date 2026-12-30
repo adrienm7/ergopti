@@ -121,6 +121,21 @@ function drivers() {
 	gives(SHARED + 'a.dat', 'shared', ALL, shared);
 }
 
+/** A phone keyboard builds apart: a computer lane runs only when its own source reads the app. */
+function phones() {
+	for (const [token, title] of [
+		['ergoptia.android', 'the Android app'],
+		['ergoptia.ios', 'the iOS keyboard']
+	]) {
+		const tree = rel(token);
+		const file = tree + '/src/a.txt';
+		gives(file, 'phone', [], title);
+		gives(file, 'phone', ['linux'], title, {}, ports({ linux: [tree + '/src'] }));
+		// The folders above the app are no read of it, nor is a source all lanes share.
+		gives(file, 'phone', [], title, {}, ports({ macos: [APP], shared: [file] }));
+	}
+}
+
 function tools() {
 	const file = TOOLS + 'codegen/a.cjs';
 	gives(file, 'tools', [], 'Common only');
@@ -193,6 +208,8 @@ function siteChain() {
 	for (const name of ['a.ahk', 'a.lua']) {
 		siteIfRead(SHARED + 'core/' + name, 'shared driver source no site page reads');
 	}
+	for (const token of ['ergoptia.android', 'ergoptia.ios'])
+		siteIfRead(rel(token) + '/src/a.html', 'phone source no site page reads');
 	siteSays(SHARED + 'ui/a.html', true, 'shared UI, data or locales');
 	const tool = TOOLS + 'codegen/a.cjs';
 	siteSays(tool, false, 'not run by the site jobs');
@@ -234,6 +251,21 @@ function plans() {
 		[both.full, both.site, both.siteReason],
 		[true, true, 'a-file (unclassified path)']
 	);
+}
+
+/** The first file that reaches each phone keyboard is its reason to run; none leaves it out. */
+function phonePlans() {
+	const given = { ...ports(), siteClosure: none(), siteRead: () => false };
+	const reached = (files) => {
+		const { android, ios } = Impact.planImpact(files, given);
+		return { android, ios };
+	};
+	const doc = rel('docs') + '/a.json';
+	const android = rel('ergoptia.android') + '/src/a.txt';
+	const ios = rel('ergoptia.ios') + '/src/a.txt';
+	assert.deepEqual(reached([doc]), { android: '', ios: '' });
+	assert.deepEqual(reached([doc, android, android + '2']), { android, ios: '' });
+	assert.deepEqual(reached([doc, ios, ios + '2']), { android: '', ios });
 }
 
 /** A folder whose name only starts like another follows none of that folder's rules. */
@@ -384,10 +416,12 @@ infrastructure();
 documents();
 site();
 drivers();
+phones();
 tools();
 packages();
 siteChain();
 plans();
+phonePlans();
 neighbours();
 helpers();
 textReads();

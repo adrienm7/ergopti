@@ -1900,6 +1900,13 @@
 			"original": "''",
 			"replacement": "'mutated'",
 			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const inside = namesOf(file).filter((name) => name.length >= phone.scope.APP.length);",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "APP ends with a slash and a name namesOf gives never does, and each is a start of the same path, so none is exactly as long as APP."
 		}
 	]
 }
