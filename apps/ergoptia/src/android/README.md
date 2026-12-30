@@ -212,7 +212,8 @@ Two applications come from the same code: `Ergoptia-android.apk`, which download
 added (`tools/carried-files.cjs`), and nothing else: a build that finds more stops. Each installs over the other.
 `PHONE_DATA=offline` asks for it, `PHONE_LANGUAGES=fr,en` for a smaller one: `ANDROID_KEYSTORE=… ANDROID_KEYSTORE_PASS=…
 PHONE_DATA=offline node tools/build/android.cjs release <folder>`. It takes the published files, so it stops until
-some are published. A trial build (`--test-key`) makes the files from this repository instead, signed by a key of its own.
+some are published; a build for a prerelease (`PHONE_FILES_RELEASE=<tag>`) takes those of that prerelease from
+`PHONE_FILES_FOLDER`, and `node tools/build/android.cjs read` has the application read them there first. A trial build (`--test-key`) makes the files from this repository instead, signed by a key of its own.
 The tests and the measures run on the light one, and weigh both.
 
 The texts are French only for now.

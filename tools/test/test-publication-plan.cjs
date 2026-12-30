@@ -408,7 +408,9 @@ function validateWorkflow(workflow) {
 	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['macos-update'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['computer-words'].needs, ['publication-plan']);
-	assert.equal(releaseJobs['computer-words'].if, releaseJobs.release.if);
+	assert.deepEqual(releaseJobs['phone-files'].needs, ['publication-plan']);
+	for (const id of ['computer-words', 'phone-files', 'phone-files-read'])
+		assert.equal(releaseJobs[id].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].if, releaseJobs.release.if);
 	assert.equal(releaseJobs['macos-update'].secrets, undefined);
 	assert.equal(releaseJobs['promo-film'].if, releaseJobs.release.if);

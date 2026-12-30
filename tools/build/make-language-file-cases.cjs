@@ -37,6 +37,7 @@ const {
 	stranger
 } = require('./language-file-fixtures.cjs');
 const { stories } = require('./language-file-stories.cjs');
+const { policyFor } = require('../lib/language-file-catalog.cjs');
 const Signature = require('./update-asset-signature.cjs');
 
 const TARGET = repoPaths.abs(
@@ -82,6 +83,14 @@ const catalogs = [
 	opened(
 		'signed_as_an_update',
 		sealedText(`${JSON.stringify(first)}\n`, Signature.loadPolicy().record_header),
+		'unsigned'
+	),
+	opened(
+		'signed_for_a_prerelease',
+		sealedText(
+			`${JSON.stringify(first)}\n`,
+			policyFor(policy, 'v2.0.0-dev.1').catalog.record_header
+		),
 		'unsigned'
 	),
 	opened('oversized', SIGNED.first, 'oversized', 0, { pad_to: policy.catalog.most_bytes + 1 }),

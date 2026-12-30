@@ -68,6 +68,9 @@ const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
 /** Coverage moves by a branch or two with the time of day and the order of the suites. */
 const SLACK = 0.2;
 const PERCENT = 100;
+/** Reads the files of PHONE_FILES_FOLDER as the application that will download them, and does nothing else. */
+const PUBLISHED = '--published';
+const PUBLISHED_SUITE = 'PublishedFilesTest';
 const KEYS = ['lines', 'branches'];
 /** The lines or branches of one class that may run or not from one run to the next. */
 const VARYING = 2;
@@ -338,8 +341,14 @@ function dropRecords(folder) {
 		if (/^coverage-(?:engine|suites-\d+)\.exec$/.test(name)) fs.rmSync(path.join(folder, name));
 }
 
-/** Runs every suite, as many at a time as there are cores, and returns their records. */
-async function runSuites(agent, engine, screens) {
+/**
+ * Runs suites, as many at a time as there are cores, and returns their records.
+ * @param {string} agent What records the coverage.
+ * @param {string} screens The class path of the suites.
+ * @param {string[]} names Those to run.
+ * @param {string} [engine] The class path of the engine alone, checked beside every suite.
+ */
+async function runSuites(agent, screens, names, engine) {
 	const queue = path.join(OUT, 'queue');
 	fs.rmSync(queue, { recursive: true, force: true });
 	fs.mkdirSync(queue);
@@ -350,7 +359,6 @@ async function runSuites(agent, engine, screens) {
 		records.push(path.join(OUT, `coverage-${name}.exec`));
 		return `-javaagent:${agent}=destfile=${records.at(-1)},includes=${OURS},inclnolocationclasses=true`;
 	};
-	const names = suiteNames();
 	const sdk = sdkFolder();
 	// The quick compiler alone: a worker ends before the slower one pays for itself (48 s against 64).
 	const workers = Array.from(
@@ -372,11 +380,14 @@ async function runSuites(agent, engine, screens) {
 				]
 			])
 	);
-	const engineRun = beside('EngineCheck', [
-		...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
-		repoPaths.abs('layouts.registry')
-	]);
-	const failures = (await Promise.all([engineRun, ...workers])).filter(Boolean);
+	if (engine)
+		workers.push(
+			beside('EngineCheck', [
+				...[watch('engine'), '-cp', engine, 'keyboard.EngineCheck'],
+				repoPaths.abs('layouts.registry')
+			])
+		);
+	const failures = (await Promise.all(workers)).filter(Boolean);
 	const { lines, problems } = readQueue(queue, names);
 	console.log(lines.join('\n'));
 	if (failures.length + problems.length > 0) throw new Error([...problems, ...failures].join('\n'));
@@ -385,13 +396,19 @@ async function runSuites(agent, engine, screens) {
 
 async function main() {
 	const [option, ...rest] = process.argv.slice(2);
-	if (rest.length > 0 || !['--raise', '--classes', undefined].includes(option))
-		throw new Error('usage: run-tests.cjs [--raise | --classes]');
+	if (rest.length > 0 || !['--raise', '--classes', PUBLISHED, undefined].includes(option))
+		throw new Error(`usage: run-tests.cjs [--raise | --classes | ${PUBLISHED}]`);
+	const isPublished = option === PUBLISHED;
+	if (isPublished && !process.env.PHONE_FILES_FOLDER)
+		throw new Error(`${PUBLISHED}: PHONE_FILES_FOLDER is not set, so there is nothing to read`);
 	carriedFiles.refuse();
 	const [api] = libraries.files('api');
 	const [agent, reporter] = libraries.files('coverage');
-	buildWatched();
-	lint();
+	if (isPublished) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
+	else {
+		buildWatched();
+		lint();
+	}
 	const needed = libraries.files('test').map(asJar);
 	fs.rmSync(TESTS, { recursive: true, force: true });
 	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
@@ -405,11 +422,12 @@ async function main() {
 		...PICTURES,
 		REPLAY
 	]);
-	const records = await runSuites(
-		agent,
-		classpath(api, CLASSES, TESTS),
-		classpath(TESTS, CLASSES, needed, api)
-	);
+	const screens = classpath(TESTS, CLASSES, needed, api);
+	if (isPublished) {
+		await runSuites(agent, screens, [PUBLISHED_SUITE]);
+		return;
+	}
+	const records = await runSuites(agent, screens, suiteNames(), classpath(api, CLASSES, TESTS));
 	const table = path.join(OUT, 'coverage.csv');
 	const report = spawnSync(
 		'java',

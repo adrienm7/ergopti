@@ -1,0 +1,70 @@
+# .github/actions/read-phone-files/action.yml
+#
+# Reads the files of the languages of a prerelease with the code of a phone, before
+# anything is published: the list under the key of the updates and for this tag, then
+# every file, downloaded, checked and opened as the keyboard opens it. It reads what
+# build-phone-files uploaded. The caller checks out the source and sets Node up, and
+# lets no error pass: the prerelease waits for both phones.
+# iOS needs no Mac for it: the image of Ubuntu comes with Swift.
+
+name: Read phone language files
+description: Reads the files of the languages of a prerelease as Android or iOS does.
+
+inputs:
+  tag:
+    description: Tag of the prerelease that will hold the files
+    required: true
+  phone:
+    description: The phone that reads them, android or ios
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Bring the files
+      uses: actions/download-artifact@v4
+      with:
+        name: assets-phone-files
+        path: ${{ runner.temp }}/phone-files
+
+    - name: Install the packages
+      shell: bash
+      run: npm ci --ignore-scripts
+
+    - name: Set up Java
+      if: inputs.phone == 'android'
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    - name: Install the Android build tools
+      if: inputs.phone == 'android'
+      shell: bash
+      run: |
+        set -euo pipefail
+        read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+
+    - name: Keep the libraries between runs
+      if: inputs.phone == 'android'
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/.android-libraries
+        key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
+
+    - name: Read the files as the application will
+      shell: bash
+      env:
+        PHONE: ${{ inputs.phone }}
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+        PHONE_FILES_FOLDER: ${{ runner.temp }}/phone-files
+        ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+      run: |
+        set -euo pipefail
+        case "$PHONE" in
+            android) node tools/build/android.cjs libraries ;;
+            ios) ;;
+            *) echo "::error::no phone is named $PHONE."; exit 1 ;;
+        esac
+        node "tools/build/$PHONE.cjs" read

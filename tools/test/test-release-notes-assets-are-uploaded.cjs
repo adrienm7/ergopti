@@ -51,6 +51,7 @@
 
 const fs = require('fs');
 const { NOTICES, noticeName } = require('../build/build-computer-words.cjs');
+const { LICENSES, licenseName } = require('../build/build-language-files.cjs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
@@ -377,6 +378,14 @@ if (
 )
 	errors.push(`"${PREFLIGHT}" no longer refuses the words of the computers without a license`);
 optional.push(...licenses);
+// The files of the languages of a prerelease, which its phones download, never come without theirs.
+const phoneLicenses = Object.keys(LICENSES).map(licenseName);
+if (
+	!preflight.includes(`for license in ${phoneLicenses.join(' ')}; do`) ||
+	!release.body.includes('if [ -s release-assets/language-files.txt ]; then')
+)
+	errors.push(`"${PREFLIGHT}" no longer refuses the files of the languages without a license`);
+optional.push(...phoneLicenses);
 if (required.length < linked.size - optional.length + UNLINKED_REQUIRED.length) {
 	errors.push(
 		`"${PREFLIGHT}" requires ${required.length} asset(s), fewer than the ${linked.size} linked plus ` +

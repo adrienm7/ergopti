@@ -42,7 +42,7 @@ const READY = path.join(TRIAL, 'ready');
 export const PACKAGED = path.join(OUT, Carried.FOLDER);
 const POLICY = path.join(OUT, 'carried', 'language_files.json');
 
-const policy = Catalog.loadPolicy();
+const policy = Catalog.buildPolicy();
 
 /** What the folder of a prepared file ends with, which its reader changes with what it makes. */
 const [, VERSION] = /static let version = (\d+)/.exec(

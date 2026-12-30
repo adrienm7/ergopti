@@ -8,8 +8,8 @@ words, hotstrings of a language, names of the emojis, all the layouts, and
 later the models that write.
 
 **State:** the format, the generator, the publication and the shared cases exist, and both
-keyboards read them. Nothing is published yet: until then a light application says
-that its words are not published.
+keyboards read them. Nothing is published yet. A prerelease brings its own files; a light application built
+without one says that its words are not published until the first stable release publishes them.
 
 ## Why the files do not follow the application
 
@@ -63,6 +63,26 @@ and before it is published, so that no application is ever released without its 
 with the catalog last published, signs, creates the release, reads its files back, and
 moves the catalog last. A run cut before that leaves the phones as they are; the next one
 takes another number. When nothing changed it publishes nothing.
+
+### A prerelease has its own
+
+The published files are those of the stable releases. A prerelease (`v2.0.0-dev.3`) holds, among its own
+files, a whole set made from its source and a list signed with the same key, so its testers have the words it was
+made with and try the real downloads. `PHONE_FILES_RELEASE`, the tag, says so to the generator and to both builds:
+
+- **Its applications ask their own release**: the address of the list is compiled in. A build without that
+  tag, or with a stable one, asks for the published list.
+- **Its list is worth nothing elsewhere.** The first line of the signed record ends with the tag, so a stable
+  application refuses the list of a prerelease, and a prerelease that of another.
+- **Its number says nothing to the others.** A phone checks the list it holds again at each start. One that goes from a
+  prerelease to a stable application, back, or to the next prerelease, so forgets it and takes the one of its application,
+  whatever their numbers. The words it has serve meanwhile, and only the files that differ come.
+- **Nothing is published without them.** `build-phone-files` makes, signs and checks the files, and
+  `read-phone-files` has each phone read them (`android.cjs read`, `ios.cjs read`): the whole way, from the list to what the
+  keyboard opens. Without the key, or with one red, « Publish » does not run. The offline applications take the files from the
+  run (`PHONE_FILES_FOLDER`), since nobody can download them yet.
+
+An application of a prerelease gets new words with the next prerelease only.
 
 ## The kinds
 
@@ -126,9 +146,10 @@ One build option, `PHONE_DATA`, gives two results of the same code, on both syst
   signature and the version are the same, so one installs over the other and keeps the
   settings and the learned words.
 - **What is inside** is a folder filled by `build-language-files.cjs carry`: the
-  published catalog, still signed, and its files, each checked. `PHONE_LANGUAGES` gives a list
+  catalog of its release, still signed, and its files, each checked. `PHONE_LANGUAGES` gives a list
   for a smaller one (« fr,en »). It is what is published and not what the build would make, so
-  nothing has to be published twice, and an offline build stops until a first publication exists.
+  nothing has to be published twice, and an offline build stops until a first publication exists. That of a
+  prerelease takes the files of that prerelease.
 - **One way in.** A carried file is copied, counted and checked like one from the network, into the
   same place. So the light application installed afterwards still has the words of the languages
   chosen.

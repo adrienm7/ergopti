@@ -239,7 +239,7 @@ function settingsTable(pages) {
  * @param {string} [key] Another key, for a build that nobody installs.
  */
 function languageFiles(key) {
-	const { kinds, usual_layouts: _usual, ...policy } = Catalog.loadPolicy();
+	const { kinds, usual_layouts: _usual, ...policy } = Catalog.buildPolicy();
 	const signing = readJson(
 		repoPaths.abs('updater.package', 'catalog', 'common', 'asset_signing.json')
 	);

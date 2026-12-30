@@ -191,6 +191,57 @@ jobs:
         with:
           required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
 
+  # A prerelease holds the files its own phone applications download, signed for it alone. No
+  # error passes, here or in the reading: such an application without its words is broken. A
+  # stable release goes through both without a step, since a skipped job would skip Publish;
+  # its files are published further down.
+  phone-files:
+    name: 'Language files of a prerelease'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Make and sign the files of the languages
+        if: needs.publication-plan.outputs.prerelease == 'true'
+        uses: ./.github/actions/build-phone-files
+        with:
+          tag: ${{ needs.publication-plan.outputs.tag }}
+          update_signing_key: ${{ secrets.UPDATE_SIGNING_KEY }}
+
+  phone-files-read:
+    name: 'Read them as ${{ matrix.phone }} does'
+    needs: [publication-plan, phone-files]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    # The Ubuntu whose build tools the Android app is tried with, and which comes with Swift.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        phone: [android, ios]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Read the files of the languages
+        if: needs.publication-plan.outputs.prerelease == 'true'
+        uses: ./.github/actions/read-phone-files
+        with:
+          tag: ${{ needs.publication-plan.outputs.tag }}
+          phone: ${{ matrix.phone }}
+
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
   # to it on a Mac, and Publish waits for the verdict.
@@ -214,7 +265,13 @@ jobs:
   # a skipped job would skip Publish.
   language-files:
     name: 'Language files of the phones'
-    needs: [publication-plan, promo-film, computer-words, macos-update]
+    needs:
+      - publication-plan
+      - promo-film
+      - computer-words
+      - phone-files
+      - phone-files-read
+      - macos-update
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-language-files.yml
     permissions:
@@ -227,7 +284,13 @@ jobs:
 
   emoji-fonts:
     name: 'Emoji fonts of the phones'
-    needs: [publication-plan, promo-film, computer-words, macos-update]
+    needs:
+      - publication-plan
+      - promo-film
+      - computer-words
+      - phone-files
+      - phone-files-read
+      - macos-update
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-emoji-fonts.yml
     with:
@@ -242,9 +305,8 @@ jobs:
   # ============================================================
 
   # After the files of the languages: the offline packages are made of the published
-  # ones. A red package holds a stable release back, like that of any system. A
-  # prerelease goes on without it and says so, since nothing publishes those files
-  # before the first stable release.
+  # ones, or of those of their prerelease. A red package holds a stable release back,
+  # like that of any system. A prerelease goes on without it and says so.
   android-apk:
     name: 'Android APK'
     needs: [publication-plan, language-files]
@@ -268,6 +330,7 @@ jobs:
           required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
           keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          prerelease_tag: ${{ needs.publication-plan.outputs.prerelease == 'true' && needs.publication-plan.outputs.tag || '' }}
 
   ios-packages:
     name: 'iOS packages'
@@ -290,6 +353,7 @@ jobs:
         uses: ./.github/actions/build-ios
         with:
           required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
+          prerelease_tag: ${{ needs.publication-plan.outputs.prerelease == 'true' && needs.publication-plan.outputs.tag || '' }}
 
   # ============================================================
   # ============================================================
@@ -307,6 +371,8 @@ jobs:
       - publication-plan
       - promo-film
       - computer-words
+      - phone-files
+      - phone-files-read
       - macos-update
       - language-files
       - emoji-fonts

@@ -1,0 +1,69 @@
+# .github/actions/build-phone-files/action.yml
+#
+# The files of the languages of a prerelease: its phone applications download them from
+# its own release, where a stable application reads the list of publish-language-files.yml.
+# They are all made anew from this source, then listed and signed for this tag alone, so no
+# other application takes the list (language-files.md of the touch keyboard).
+# ci-release.yml and prerelease-fast.yml run it; the publication attaches every
+# assets-* artifact. The caller checks out the source and sets Node up. It lets no error
+# pass: a prerelease whose files cannot be signed is not published.
+# A composite action reads no secrets context, so the key arrives as an input. It is
+# given to the one step that signs, and is written nowhere.
+
+name: Build phone language files
+description: Makes, signs, checks and uploads the files the phones of a prerelease download.
+
+inputs:
+  tag:
+    description: Tag of the prerelease that will hold the files
+    required: true
+  update_signing_key:
+    description: Signing key of the updates; without it the prerelease stops
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Require the signing key of the files
+      shell: bash
+      env:
+        UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
+      run: |
+        if [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo '::error title=No language files::This prerelease stops: the repository secret UPDATE_SIGNING_KEY is not set, and no phone takes a list without its signature.'
+            exit 1
+        fi
+
+    - name: Make the files and their list
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts
+        node tools/build/build-language-files.cjs make "$RUNNER_TEMP/made-files" none "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        node tools/build/build-language-files.cjs licenses "$RUNNER_TEMP/made-files"
+
+    - name: Sign their list
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+        UPDATE_SIGNING_KEY: ${{ inputs.update_signing_key }}
+      run: node tools/build/build-language-files.cjs sign "$RUNNER_TEMP/made-files"
+
+    - name: Check the signed list and its files
+      shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+      run: node tools/build/build-language-files.cjs check "$RUNNER_TEMP/made-files"
+
+    - name: Upload the files as release assets
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-phone-files
+        path: |
+          ${{ runner.temp }}/made-files/language-files.txt
+          ${{ runner.temp }}/made-files/*.gz
+          ${{ runner.temp }}/made-files/*-language-files-*.txt
+        if-no-files-found: error
+        retention-days: 7

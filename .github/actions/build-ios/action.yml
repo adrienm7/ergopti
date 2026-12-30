@@ -19,6 +19,10 @@ inputs:
   required:
     description: "'true' when the release cannot go out without both packages; the caller then lets no error pass"
     required: true
+  prerelease_tag:
+    description: Tag of the prerelease, whose applications read the files of the languages among its own; empty otherwise
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -33,10 +37,14 @@ runs:
 
     - name: Write the resources and the project
       shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
       run: npm run build:ios
 
     - name: Build, pack and check the light package
       shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
       run: |
         set -euo pipefail
         npm run build:ios-ipa
@@ -55,10 +63,22 @@ runs:
         if-no-files-found: error
         retention-days: 30
 
-    # It is made of the published files (publish-language-files.yml): until they exist, or when
-    # they cannot be downloaded, this fails. It comes last for that: the light one is already kept.
+    # Nobody can download them yet: the prerelease that will hold them is published last.
+    - name: Bring the files of the languages of a prerelease
+      if: inputs.prerelease_tag != ''
+      uses: actions/download-artifact@v4
+      with:
+        name: assets-phone-files
+        path: ${{ runner.temp }}/phone-files
+
+    # It is made of the files of its prerelease, or of the published ones (publish-language-files.yml):
+    # until these exist, or when they cannot be downloaded, this fails. It comes last for that: the
+    # light one is already kept.
     - name: Pack and check the offline package
       shell: bash
+      env:
+        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
+        PHONE_FILES_FOLDER: ${{ inputs.prerelease_tag != '' && format('{0}/phone-files', runner.temp) || '' }}
       run: |
         set -euo pipefail
         npm run build:ios-ipa -- offline

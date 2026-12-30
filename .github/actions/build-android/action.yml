@@ -37,6 +37,10 @@ inputs:
     description: Password of that keystore
     required: false
     default: ''
+  prerelease_tag:
+    description: Tag of the prerelease, whose applications read the files of the languages among its own; empty otherwise
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -134,6 +138,7 @@ runs:
     - name: Sign the APK of the release
       if: inputs.release == 'true'
       env:
+        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
@@ -168,13 +173,23 @@ runs:
         if-no-files-found: error
         retention-days: 90
 
-    # The same app with the files of every language inside. It is made of the published files
-    # (publish-language-files.yml): until they exist, or when they cannot be downloaded, this
+    # Nobody can download them yet: the prerelease that will hold them is published last.
+    - name: Bring the files of the languages of a prerelease
+      if: inputs.prerelease_tag != ''
+      uses: actions/download-artifact@v4
+      with:
+        name: assets-phone-files
+        path: ${{ runner.temp }}/phone-files
+
+    # The same app with the files of every language inside: those of its prerelease, or the published
+    # ones (publish-language-files.yml). Until these exist, or when they cannot be downloaded, this
     # fails. It comes last for that: the light one, which every phone can use, is already kept.
     - name: Sign the offline APK of the release
       if: inputs.release == 'true'
       env:
         PHONE_DATA: offline
+        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
+        PHONE_FILES_FOLDER: ${{ inputs.prerelease_tag != '' && format('{0}/phone-files', runner.temp) || '' }}
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}

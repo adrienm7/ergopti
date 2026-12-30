@@ -538,6 +538,41 @@ public class LanguagesTest extends Bench {
 		Assert.assertEquals("bonjour ", after("bonjuor "));
 	}
 
+	/**
+	 * A stable application over a prerelease, or the reverse: the list of the other is signed for it alone, so it is
+	 * forgotten whatever its number. The words serve meanwhile, and only what differs comes.
+	 */
+	@Test
+	public void anotherChannel() throws Exception {
+		begun();
+		List<String> before = held();
+		String header = site.header;
+		site.header = header + "/v2.0.0-dev.99";
+		site.number(99);
+		Files.write(new File(LanguageFiles.folder(c), CATALOG).toPath(), site.signed);
+		site.header = header;
+		site.number(1);
+		LanguageFiles.forget();
+		site.go = new CountDownLatch(1);
+		start(1170);
+		ready();
+		Assert.assertEquals("the words serve before anything is asked", "bonjour ", after("bonjuor "));
+		site.go.countDown();
+		site.asked.clear();
+		begun();
+		Assert.assertEquals("[" + CATALOG + "]", site.asked.toString());
+		Assert.assertEquals(before, held());
+		Assert.assertArrayEquals(
+			"the list of this application, though its number is lower",
+			site.signed,
+			Files.readAllBytes(new File(LanguageFiles.folder(c), CATALOG).toPath())
+		);
+		String newer = richer("quadrigelle");
+		LanguageFiles.look(c);
+		came();
+		Assert.assertEquals("and its next one is taken", newer, Languages.stored(c, "fr").getName());
+	}
+
 	/** A newer file that comes damaged leaves the older one at work. */
 	@Test
 	public void theOlderWordsServeMeanwhile() throws Exception {

@@ -10,6 +10,9 @@
  * USAGE:
  *   node {tools.build}/android.cjs libraries          downloads the locked libraries
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
+ *   PHONE_FILES_RELEASE=<tag> PHONE_FILES_FOLDER=<folder> node {tools.build}/android.cjs read
+ *                                                     reads the files of the languages of a release as
+ *                                                     the application that will download them
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
  *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
  *   node {tools.build}/android.cjs store              draws the pictures of the store page
@@ -72,6 +75,7 @@ function release(folder) {
 const [command, ...args] = process.argv.slice(2);
 if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
 else if (command === 'test') run('run-tests.cjs', args);
+else if (command === 'read' && args.length === 0) run('run-tests.cjs', ['--published']);
 else if (command === 'bench') run('bench.cjs', args);
 else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
 else if (command === 'store' && args.length === 0) run('store-pictures.cjs', []);
@@ -79,5 +83,5 @@ else if (command === 'check-key' && args.length === 0) run('signing-key.cjs', []
 else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
 else
 	throw new Error(
-		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | store | check-key | release <folder>'
+		'usage: android.cjs libraries | test [--raise] | read | bench [options] | pictures | store | check-key | release <folder>'
 	);

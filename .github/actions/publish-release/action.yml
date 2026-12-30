@@ -143,6 +143,7 @@ runs:
         TAG: ${{ inputs.tag }}
         CHANNEL: ${{ inputs.channel }}
         PLATFORMS: ${{ inputs.platforms }}
+        PRERELEASE: ${{ inputs.prerelease }}
         FAST: ${{ inputs.fast }}
         RELEASE_SHA: ${{ inputs.source_sha }}
         GH_TOKEN: ${{ github.token }}
@@ -222,6 +223,19 @@ runs:
             for license in Ergoptia-words-NOTICE.txt Ergoptia-words-en_agid_licence.txt; do
                 if [ ! -s "release-assets/$license" ]; then
                     echo "::error::the words of the computers came without $license."
+                    missing=$((missing + 1))
+                fi
+            done
+        fi
+        # The phone applications of a prerelease download their languages from it: each file is the one its signed list says.
+        if [ "$PRERELEASE" = 'true' ]; then
+            if ! PHONE_FILES_RELEASE="$TAG" node tools/build/build-language-files.cjs check release-assets; then
+                echo "::error::the phones would refuse the files of the languages of $TAG."
+                missing=$((missing + 1))
+            fi
+            for license in Ergoptia-language-files-NOTICE.txt Ergoptia-language-files-en_agid_licence.txt Ergoptia-language-files-emoji-license.txt; do
+                if [ ! -s "release-assets/$license" ]; then
+                    echo "::error::the files of the languages came without $license."
                     missing=$((missing + 1))
                 fi
             done
@@ -693,6 +707,13 @@ runs:
             cat >> "$body_file" << EOF
 
         The \`Ergoptia-android-words-*.gz\` files are for the application of the computers, which downloads them by itself. These words are under CC BY-SA 4.0: [their authors](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-NOTICE.txt), and [the notice](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-words-en_agid_licence.txt) one of them asks to keep.
+        EOF
+        fi
+        # Those of a prerelease only (build-phone-files); a stable application reads the published ones.
+        if [ -s release-assets/language-files.txt ]; then
+            cat >> "$body_file" << EOF
+
+        \`language-files.txt\` and the \`.gz\` files it lists are for the phone applications of this prerelease, which download them by themselves. The words are under CC BY-SA 4.0: [their authors](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-NOTICE.txt), and [the notice](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-en_agid_licence.txt) one of them asks to keep. The names of the emojis have [a license of their own](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-language-files-emoji-license.txt).
         EOF
         fi
         # One install guide per OS of the release, a rule between two of them.

@@ -67,6 +67,7 @@ const {
 	OFFLINE_APK,
 	OPTIONAL_ASSETS,
 	checkIosSection,
+	checkPhoneFiles,
 	checkWords
 } = require('./lib/release-package-sections.cjs');
 const crypto = require('node:crypto');
@@ -1056,6 +1057,7 @@ for (const [name, check] of [
 	['Android section', checkAndroidSection],
 	['iOS section', () => checkIosSection(downloadsOf, expect)],
 	['words of the computers', () => checkWords(downloadsOf, CI_ENV.TAG, expect)],
+	['files of the languages', () => checkPhoneFiles(downloadsOf, CI_ENV.TAG, expect)],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

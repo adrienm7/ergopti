@@ -7,6 +7,7 @@
  */
 const raw = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { RELEASE_ONLY_JOBS } = require('./lib/ci-release-jobs.cjs');
 // The shared lane's workflow, named from the manifest like every other path.
 const CI_COMMON = `${repoPaths.rel('github.workflows')}/ci-common.yml`;
 const assert = require('node:assert/strict');
@@ -60,46 +61,11 @@ const JOBS = [
 	...Object.entries(BESIDE).map((row) => [`${repoPaths.rel('github.workflows')}/ci.yml`, ...row]),
 	[`${repoPaths.rel('github.workflows')}/ci.yml`, 'publication', 'always() && !cancelled()'],
 	[`${repoPaths.rel('github.workflows')}/ci-release.yml`, 'publication-plan', null],
-	[
+	...RELEASE_ONLY_JOBS.map((job) => [
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'promo-film',
+		job,
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'computer-words',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'macos-update',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'language-files',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'emoji-fonts',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'android-apk',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'ios-packages',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'release',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
+	]),
 	[`${repoPaths.rel('github.workflows')}/macos-update-proof.yml`, 'build', null],
 	[`${repoPaths.rel('github.workflows')}/macos-update-proof.yml`, 'update', null],
 	[`${repoPaths.rel('github.workflows')}/publish-language-files.yml`, 'publish', null],

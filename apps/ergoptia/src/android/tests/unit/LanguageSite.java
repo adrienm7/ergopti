@@ -23,6 +23,8 @@ final class LanguageSite implements Web.Net {
 	final Map<String, byte[]> files = new HashMap<String, byte[]>();
 	private JSONObject catalog;
 	byte[] signed;
+	/** What the signature begins with: another application than this one has its own. */
+	String header = Shared.LanguageFiles.CATALOG_RECORD_HEADER;
 	/** What the site does instead of answering, for every address or for those that hold this text. */
 	IOException refusal;
 	String refused = "";
@@ -99,15 +101,7 @@ final class LanguageSite implements Web.Net {
 
 	private void sign() throws Exception {
 		byte[] text = catalog.toString().getBytes("UTF-8");
-		String record =
-			Shared.LanguageFiles.CATALOG_RECORD_HEADER +
-			"\n" +
-			CATALOG +
-			"\n" +
-			text.length +
-			"\n" +
-			FileCatalog.digest(text) +
-			"\n";
+		String record = header + "\n" + CATALOG + "\n" + text.length + "\n" + FileCatalog.digest(text) + "\n";
 		String pem = new String(Files.readAllBytes(MADE.resolveSibling("trial-key.pem")), "UTF-8");
 		byte[] key = Base64.getMimeDecoder().decode(pem.replaceAll("-----[A-Z ]+-----", ""));
 		Signature s = Signature.getInstance("SHA256withECDSA");

@@ -505,6 +505,8 @@ function sourceProblems(pkg, mac, rootCaller) {
 				'publication-plan',
 				'promo-film',
 				'computer-words',
+				'phone-files',
+				'phone-files-read',
 				'macos-update',
 				'language-files',
 				'emoji-fonts',

@@ -213,7 +213,7 @@ async function main() {
 		'--no-warnings',
 		path.join(__dirname, 'make-assets.mjs')
 	]);
-	const trialKey = option && carriedFiles.makeTrial(OUT, path.join(OUT, 'files'));
+	const trialKey = option && carriedFiles.forTests(OUT, path.join(OUT, 'files'));
 	for (const folder of ['classes', 'gen', 'res'])
 		fs.rmSync(path.join(OUT, folder), { recursive: true, force: true });
 	for (const folder of ['classes', 'gen']) fs.mkdirSync(path.join(OUT, folder));

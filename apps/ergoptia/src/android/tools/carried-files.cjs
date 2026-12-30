@@ -16,7 +16,11 @@
  * 3. A build for the tests makes its own files from this repository, and signs them
  *    with a key thrown away with it, whose public half it is compiled with: neither a
  *    network nor a secret is needed, and no other application accepts them.
- * 4. A carried file loses its « .gz »: aapt would unpack it and drop the ending, and
+ * 4. PHONE_FILES_RELEASE is the tag of a prerelease, whose application reads the list among
+ *    its own files, and PHONE_FILES_FOLDER where those files are before it is out. A build
+ *    of the tests given that folder takes them as they are, with the key that signed them:
+ *    its suite reads what the phones will download.
+ * 5. A carried file loses its « .gz »: aapt would unpack it and drop the ending, and
  *    its digest would no longer be the one of the list.
  * ==============================================================================
  */
@@ -31,7 +35,7 @@ const repoPaths = require('#paths');
 const Catalog = require(repoPaths.abs('tools.lib', 'language-file-catalog.cjs'));
 const { contents } = require(repoPaths.abs('tools.lib', 'language-file-contents.cjs'));
 const BUILDER = repoPaths.abs('tools.build', 'build-language-files.cjs');
-const { carried, next } = require(BUILDER);
+const { carried, next, readFrom } = require(BUILDER);
 
 /** Where the app finds them among its assets, and in out/ those made for a build of the tests. */
 const FOLDER = 'language-files';
@@ -77,7 +81,7 @@ function refuse(env = process.env) {
  * @returns {string} The public key of the application that accepts them.
  */
 function makeTrial(out, data) {
-	const policy = Catalog.loadPolicy();
+	const policy = Catalog.buildPolicy();
 	const pair = crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 	const secret = pair.privateKey.export({ type: 'pkcs8', format: 'pem' });
 	const { catalog, files } = next(policy, null, [], contents(policy, data), TRIAL_MOMENT);
@@ -90,11 +94,27 @@ function makeTrial(out, data) {
 	return pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 }
 
-/** The files of the tests an application carries, chosen as those of a published one. */
-function fromTrial(out, key, chosen) {
-	const read = (address) => fs.readFileSync(path.join(out, FOLDER, path.posix.basename(address)));
-	return carried(Catalog.loadPolicy(), key, chosen, async (address) => read(address));
+/**
+ * The files the suites of an application read: those of PHONE_FILES_FOLDER, or some made from this repository.
+ * @param {string} out The folder of the build; the files go to a folder of it.
+ * @param {string} data What make-assets.mjs prepared for them.
+ * @returns {string|undefined} The public key of the application that accepts them, when it is not the published one.
+ */
+function forTests(out, data, env = process.env) {
+	const from = env.PHONE_FILES_FOLDER;
+	if (!from) return makeTrial(out, data);
+	const { file } = Catalog.buildPolicy(env).catalog;
+	const folder = path.join(out, FOLDER);
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(folder, { recursive: true });
+	for (const name of fs.readdirSync(from).filter((one) => one === file || Catalog.readName(one)))
+		fs.copyFileSync(path.join(from, name), path.join(folder, name));
+	return undefined;
 }
+
+/** The files of the tests an application carries, chosen as those of a published one. */
+const fromTrial = (out, key, chosen) =>
+	carried(Catalog.buildPolicy(), key, chosen, readFrom(path.join(out, FOLDER)));
 
 /** The published files. */
 function published(out, chosen) {
@@ -175,5 +195,5 @@ function checkPacked(light, offline, files) {
 
 module.exports = Object.freeze({
 	...{ ENDINGS, FOLDER, OFFLINE, TRIAL_KEY, VARIANTS },
-	...{ carriedName, checkPacked, languages, makeTrial, prepare, refuse, taken, variant }
+	...{ carriedName, checkPacked, forTests, languages, makeTrial, prepare, refuse, taken, variant }
 });

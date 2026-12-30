@@ -11,6 +11,9 @@
  *   node {tools.build}/ios.cjs prepare [--test-key]
  *                                                 writes the resources, and on a Mac the project
  *   node {tools.build}/ios.cjs unit               writes the resources, runs the tests that need no screen
+ *   PHONE_FILES_RELEASE=<tag> PHONE_FILES_FOLDER=<folder> node {tools.build}/ios.cjs read
+ *                                                 reads the files of the languages of a release as the
+ *                                                 application that will download them
  *   node {tools.build}/ios.cjs ipa                builds the light app for a device, for anyone to sign (Mac only)
  *   node {tools.build}/ios.cjs ipa offline        makes the offline one of that same build
  *   node {tools.build}/ios.cjs check-ipa <file>   says what is wrong with such a package
@@ -41,18 +44,21 @@ const [command, ...args] = process.argv.slice(2);
 if (command === 'prepare' && args.every((arg) => arg === '--test-key') && args.length <= 1) {
 	tool('make-resources.mjs', args);
 	if (process.platform === 'darwin') tool('make-project.mjs');
-} else if (command === 'unit' && args.length === 0) {
-	tool('make-resources.mjs', ['--test-key']);
+} else if (['unit', 'read'].includes(command) && args.length === 0) {
+	const isRead = command === 'read';
+	if (isRead) tool('read-files.mjs');
+	else tool('make-resources.mjs', ['--test-key']);
 	const scratch = path.join(APP, 'out', 'core');
 	// Optimized: every layout and every hotstring case then take seconds, not minutes.
 	// A read past the end of the data ends the tests, as it ends the keyboard.
 	const checked = ['-Xswiftc', '-assert-config', '-Xswiftc', 'Debug'];
 	const optimized = ['-c', 'release', '-Xswiftc', '-enable-testing', ...checked];
-	run('swift', ['test', '--package-path', APP, '--scratch-path', scratch, ...optimized]);
+	const chosen = isRead ? ['--filter', 'PublishedFilesTests'] : [];
+	run('swift', ['test', '--package-path', APP, '--scratch-path', scratch, ...optimized, ...chosen]);
 } else if (command === 'ipa' && args.length <= 1) tool('make-ipa.mjs', args);
 else if (command === 'check-ipa' && args.length === 1) tool('check-ipa.mjs', args);
 else if (command === 'simulator') tool('run-simulator.mjs', args);
 else
 	throw new Error(
-		'usage: ios.cjs prepare [--test-key] | unit | ipa [variant] | check-ipa <file> | simulator [device type]…'
+		'usage: ios.cjs prepare [--test-key] | unit | read | ipa [variant] | check-ipa <file> | simulator [device type]…'
 	);

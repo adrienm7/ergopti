@@ -318,6 +318,33 @@ final class LanguageFolderTests: XCTestCase {
 		XCTAssertTrue(LanguageFiles.served([carried], try policy()).keys.contains("words.en"))
 	}
 
+	/// A stable application over a prerelease, or the reverse: the list of the other is signed for it alone, so it is
+	/// forgotten whatever its number. The words serve meanwhile, and only what differs comes.
+	func testAnotherChannel() async throws {
+		try publishFirst()
+		await (try files()).follow(choice(["en"]), .needed)
+		_ = site.asked
+		let before = try opened()
+		let ours = site.catalog
+		try site.publish(99, [])
+		let text = Data(try XCTUnwrap(site.file("language-files.txt")).drop { $0 != 10 })
+		// Signed, but not for this application: here a signature of ones is the only good one.
+		let theirs = Data(Data(repeating: 2, count: 64).base64EncodedString().utf8) + text
+		let list = folder.appendingPathComponent("language-files.txt")
+		try theirs.write(to: list)
+		site.change("language-files.txt", ours)
+		site.meanwhile = { name in XCTAssertEqual(name, "language-files.txt", "the words are there already") }
+		await (try files()).follow(choice(["en"]), .needed)
+		XCTAssertEqual(site.asked, ["language-files.txt"])
+		XCTAssertEqual(try opened(), before)
+		XCTAssertEqual(try Data(contentsOf: list), ours, "the list of this application, though its number is lower")
+		site.meanwhile = nil
+		let newer = try site.publish(2, [("words.en", "2027-01-05", words("en", "everyone"))])[0]
+		await (try files()).follow(choice(["en"]), .asked)
+		XCTAssertEqual(site.asked, ["language-files.txt", newer])
+		XCTAssertEqual(try offered("en", after: "ever"), ["everyone"])
+	}
+
 	private func publishedNames() throws -> [String] {
 		let json = site.catalog.drop { $0 != 10 }.dropFirst()
 		let list = try XCTUnwrap(JSONSerialization.jsonObject(with: json) as? [String: Any])

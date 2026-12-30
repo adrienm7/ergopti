@@ -19,6 +19,10 @@
  *    never pass for that of a catalog, nor the reverse, though the key is one.
  * 4. A kind or a format this version does not know is stepped over, never refused:
  *    a new kind of file must not stop the words of an application already installed.
+ * 5. A prerelease has a list of its own, among its own files. Its signature covers the
+ *    tag, so the list is worth nothing to a stable application, nor to another
+ *    prerelease. A phone that goes from one to the other checks the list it holds again
+ *    when it starts, so it forgets it: the number of one never blocks the words of the other.
  * ==============================================================================
  */
 
@@ -47,6 +51,43 @@ const POLICY = repoPaths.abs(
 
 /** What both keyboards and the generator share. */
 const loadPolicy = () => JSON.parse(fs.readFileSync(POLICY, 'utf8'));
+
+/** The tag of a prerelease, without the number it ends with, then that number. */
+const PRERELEASE = /^(v\d+\.\d+\.\d+-dev\.(?:\d+\.fast\.)?)([1-9]\d{0,8})$/;
+/** That of a stable release. */
+const STABLE = /^v\d+\.\d+\.\d+$/;
+
+/**
+ * What an application of this release holds to: the published list for a stable one, the
+ * list among its own files for a prerelease.
+ * @param {object} policy language_files.json.
+ * @param {string} [tag] The release; none for a build made outside of one, which reads the published list.
+ * @returns {object} The same policy, with where that list is and what signs it.
+ */
+function policyFor(policy, tag) {
+	if (!tag || STABLE.test(tag)) return policy;
+	const found = PRERELEASE.exec(tag);
+	if (!found) throw new Error(`« ${tag} » is the tag of no release`);
+	const { catalog } = policy;
+	return {
+		...policy,
+		catalog: {
+			...catalog,
+			record_header: `${catalog.record_header}/${tag}`,
+			address: repoPaths.manifest.release_download
+				.replace('{tag}', tag)
+				.replace('{asset}', catalog.file)
+		},
+		// Its number is that of its list, so the name of its release is made as every other.
+		release: found[1]
+	};
+}
+
+/** The number the list of a prerelease has, or 0 for the published one, whose number grows. */
+const sequenceOf = (tag) => Number(PRERELEASE.exec(tag ?? '')?.[2] ?? 0);
+
+/** What the build that runs holds to: PHONE_FILES_RELEASE is the tag it is for. */
+const buildPolicy = (env = process.env) => policyFor(loadPolicy(), env.PHONE_FILES_RELEASE);
 
 /** How many digits of its digest the name of a file keeps. */
 const { name_digits: NAME_DIGITS, first_line_most: FIRST_LINE_MOST, shapes } = loadPolicy();
@@ -207,6 +248,7 @@ function open(policy, bytes, key, known) {
 module.exports = {
 	ALL,
 	addressOf,
+	buildPolicy,
 	digestOf,
 	isKnown,
 	join,
@@ -214,8 +256,10 @@ module.exports = {
 	nameOf,
 	open,
 	pack,
+	policyFor,
 	readName,
 	seal,
+	sequenceOf,
 	slotOf,
 	split,
 	unpack

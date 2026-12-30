@@ -31,6 +31,8 @@ const RELEASE_NEEDS = Object.freeze([
 	'publication-plan',
 	'promo-film',
 	'computer-words',
+	'phone-files',
+	'phone-files-read',
 	'macos-update',
 	'language-files',
 	'emoji-fonts',
@@ -38,14 +40,17 @@ const RELEASE_NEEDS = Object.freeze([
 	'ios-packages'
 ]);
 
-/** The same as the workflow writes them. */
-const RELEASE_NEEDS_TEXT = `    needs:\n${RELEASE_NEEDS.map((id) => `      - ${id}\n`).join('')}`;
+/** What a job needs as the workflow writes it, one line each: these no longer fit on one. */
+const listed = (ids) => `    needs:\n${ids.map((id) => `      - ${id}\n`).join('')}`;
+const RELEASE_NEEDS_TEXT = listed(RELEASE_NEEDS);
 
 /** What the two publications for the phones wait for: every verdict of the computers. */
 const RELEASE_VERDICTS = Object.freeze([
 	'publication-plan',
 	'promo-film',
 	'computer-words',
+	'phone-files',
+	'phone-files-read',
 	'macos-update'
 ]);
 
@@ -57,6 +62,9 @@ const PACKAGE_RULES = Object.freeze({
 	goesOn: "${{ needs.publication-plan.outputs.prerelease == 'true' }}",
 	required: "${{ needs.publication-plan.outputs.prerelease != 'true' }}"
 });
+
+/** What makes and reads the files of a prerelease; a stable release publishes its own further down. */
+const PRERELEASE_ONLY = "needs.publication-plan.outputs.prerelease == 'true'";
 
 /** The steps that make them, each with when the release goes on without it. */
 const PACKAGE_STEPS = Object.freeze({
@@ -73,6 +81,8 @@ const RELEASE_JOB_NAMES = Object.freeze({
 	'publication-plan': 'Verify all lanes and original plan',
 	'promo-film': 'Render the promotional film',
 	'computer-words': 'Words of the computers',
+	'phone-files': 'Language files of a prerelease',
+	'phone-files-read': 'Read them as ${{ matrix.phone }} does',
 	'macos-update': 'Update the published applications',
 	'language-files': 'Language files of the phones',
 	'emoji-fonts': 'Emoji fonts of the phones',
@@ -128,6 +138,20 @@ function packageStepConditions(entry, release) {
 	);
 	return [
 		...android,
+		[release, 'phone-files', 'Make and sign the files of the languages', PRERELEASE_ONLY],
+		[release, 'phone-files-read', 'Read the files of the languages', PRERELEASE_ONLY],
+		...['Set up Java', 'Install the Android build tools', 'Keep the libraries between runs'].map(
+			(name) => [release, 'phone-files-read', name, "inputs.phone == 'android'"]
+		),
+		...[
+			[entry, 'android'],
+			[release, 'android-apk'],
+			[release, 'ios-packages']
+		].map((where) => [
+			...where,
+			'Bring the files of the languages of a prerelease',
+			"inputs.prerelease_tag != ''"
+		]),
 		[release, 'computer-words', 'Say that the word files are missing', 'failure()'],
 		[release, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],
 		[release, 'ios-packages', 'Say what the release misses', 'failure()']
@@ -156,7 +180,7 @@ function afterPreflight(id) {
 
 /** The start of a publication for the phones, which follows every verdict. */
 function afterVerdicts(id) {
-	return `    name: '${RELEASE_JOB_NAMES[id]}'\n    needs: [${RELEASE_VERDICTS.join(', ')}]\n`;
+	return `    name: '${RELEASE_JOB_NAMES[id]}'\n${listed(RELEASE_VERDICTS)}`;
 }
 
 /** The start of a job that makes the packages of a phone. */
@@ -176,6 +200,8 @@ function statusFunctionFixtures(releaseIf) {
 		release: RELEASE_NEEDS_TEXT,
 		'promo-film': afterPreflight('promo-film'),
 		'computer-words': afterPreflight('computer-words'),
+		'phone-files': afterPreflight('phone-files'),
+		'phone-files-read': `    name: '${RELEASE_JOB_NAMES['phone-files-read']}'\n    needs: [publication-plan, phone-files]\n`,
 		'macos-update': afterPreflight('macos-update'),
 		'language-files': afterVerdicts('language-files'),
 		'emoji-fonts': afterVerdicts('emoji-fonts'),

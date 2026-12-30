@@ -20,6 +20,12 @@
  *   node build-language-files.cjs carry <folder> [language...]
  *     Fills the folder an offline application carries: the published catalog and its files.
  *   node build-language-files.cjs address      prints where the phones read the catalog
+ *   node build-language-files.cjs licenses <folder>
+ *     Adds the licenses of these files, under names that say so beside an application.
+ *
+ *   PHONE_FILES_RELEASE=<tag> is the release the files are for. Those of a prerelease are all
+ *   made anew, « make <folder> none <moment> », and signed for it alone. PHONE_FILES_FOLDER is
+ *   the folder « carry » takes them from, since nobody can download them before the release is out.
  *
  * FEATURES & RATIONALE:
  * 1. Releases of this repository never change once published. So each publication
@@ -44,6 +50,19 @@ const { judge } = require('../lib/language-file-keeper.cjs');
 const { contents } = require('../lib/language-file-contents.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Signature = require('./update-asset-signature.cjs');
+const products = require('../lib/product/products.cjs');
+
+/** The license of each kind of file, by the name it takes in a release. */
+const LICENSES = Object.freeze({
+	'NOTICE.txt': ['dictionary.package', 'catalog', 'common', 'dictionaries', 'NOTICE.txt'],
+	'en_agid_licence.txt': [
+		...['dictionary.package', 'catalog', 'common', 'dictionaries', 'en_agid_licence.txt']
+	],
+	'emoji-license.txt': [
+		...['packages', 'features', 'touch-keyboard', 'catalog', 'common', 'emoji', 'license.txt']
+	]
+});
+const licenseName = (name) => `${products.name('app', 'asset_stem')}-language-files-${name}`;
 
 const UNSIGNED = 'catalog.json';
 /** Long enough for two megabytes on the slowest runner. */
@@ -167,6 +186,10 @@ async function downloaded(address) {
 	return Buffer.from(await answer.arrayBuffer());
 }
 
+/** The files of a folder, asked by the address they will have. */
+const readFrom = (folder) => async (address) =>
+	fs.readFileSync(path.join(folder, path.posix.basename(address)));
+
 /** Prepares what the Android build prepares, and gives its folder. */
 function prepared() {
 	execFileSync('node', [repoPaths.abs('ergoptia.android', 'tools', 'make-assets.mjs')], {
@@ -184,9 +207,21 @@ function written(folder, files) {
 /** Each command, given the policy, the public key, the environment, then its arguments. */
 const COMMANDS = {
 	address: ({ policy }) => Catalog.addressOf(policy),
-	make({ policy, key }, folder, last, published, ...tags) {
+	licenses(_, folder) {
+		const names = Object.entries(LICENSES).map(([name, from]) => {
+			fs.copyFileSync(repoPaths.abs(...from), path.join(folder, licenseName(name)));
+			return licenseName(name);
+		});
+		return names.join('\n');
+	},
+	make({ policy, key, env }, folder, last, published, ...tags) {
 		if (!published)
 			throw new Error('make: which catalog was published last, or none, and what time is it?');
+		const own = Catalog.sequenceOf(env.PHONE_FILES_RELEASE);
+		if (own > 0 && (last !== 'none' || tags.length > 0))
+			throw new Error('make: the list of a prerelease follows no other');
+		// The number after this one is that of the prerelease.
+		if (own > 0) tags.push(`${policy.release}${own - 1}`);
 		const before = last === 'none' ? null : accepted(policy, key, fs.readFileSync(last));
 		const made = next(policy, before, tags, contents(policy, prepared()), published);
 		if (!made) return 'unchanged';
@@ -203,8 +238,9 @@ const COMMANDS = {
 		return `signed ${policy.catalog.file}`;
 	},
 	check: ({ policy, key }, folder) => check(policy, key, folder).files.join('\n'),
-	async carry({ policy, key }, folder, ...languages) {
-		const files = await carried(policy, key, languages, downloaded);
+	async carry({ policy, key, env }, folder, ...languages) {
+		const from = env.PHONE_FILES_FOLDER;
+		const files = await carried(policy, key, languages, from ? readFrom(from) : downloaded);
 		written(folder, files);
 		return [...files.keys()].join('\n');
 	}
@@ -214,10 +250,10 @@ const COMMANDS = {
 async function main([command, ...rest], env) {
 	if (!Object.hasOwn(COMMANDS, command ?? '') || (command !== 'address' && !rest[0]))
 		throw new Error(
-			'usage: make <folder> <last catalog|none> <moment> [tag...] | sign <folder> | check <folder> | carry <folder> [language...] | address'
+			'usage: make <folder> <last catalog|none> <moment> [tag...] | sign <folder> | check <folder> | carry <folder> [language...] | licenses <folder> | address'
 		);
 	const key = Signature.loadPolicy().public_key_spki_base64;
-	return COMMANDS[command]({ policy: Catalog.loadPolicy(), key, env }, ...rest);
+	return COMMANDS[command]({ policy: Catalog.buildPolicy(env), key, env }, ...rest);
 }
 
 if (require.main === module)
@@ -229,4 +265,4 @@ if (require.main === module)
 		}
 	);
 
-module.exports = { carried, check, next };
+module.exports = { LICENSES, carried, check, licenseName, next, readFrom };

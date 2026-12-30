@@ -32,6 +32,7 @@ const Words = require('../lib/published-words.cjs');
 const products = require('../lib/product/products.cjs');
 const ComputerWords = require('../build/build-computer-words.cjs');
 const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
+const Prereleases = require('./lib/prerelease-file-checks.cjs');
 
 const TOUCH = repoPaths.abs('packages', 'features', 'touch-keyboard');
 const policy = Catalog.loadPolicy();
@@ -42,7 +43,7 @@ const cases = JSON.parse(
 /** Every list of cases is there, and no name serves twice. */
 function checkLists() {
 	for (const [list, least] of Object.entries({
-		catalogs: 35,
+		catalogs: 36,
 		plans: 14,
 		looks: 12,
 		networks: 6,
@@ -368,6 +369,7 @@ function checkOrder() {
 	// The offline applications are made of the published files, so they come after them.
 	for (const id of packages)
 		assert.deepEqual(jobs[id].needs, ['publication-plan', 'language-files'], id);
+	assert.ok(verdicts.includes('phone-files') && verdicts.includes('phone-files-read'));
 	for (const id of ours) {
 		assert.deepEqual(jobs[id].needs, verdicts, id);
 		assert.equal(jobs[id].if, jobs.release.if, `${id}: skipped, it would skip Publish`);
@@ -432,6 +434,8 @@ checkWorkflow();
 checkAdmission();
 checkOrder();
 checkComputerWords();
-checkCarried().then(() =>
+Prereleases.checkPolicy();
+Prereleases.checkWorkflows();
+Promise.all([checkCarried(), Prereleases.checkFiles()]).then(() =>
 	console.log('[PASS] language files: catalog, rules of a phone, publication, offline application')
 );
