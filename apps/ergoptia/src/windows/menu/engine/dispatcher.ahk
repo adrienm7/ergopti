@@ -471,7 +471,7 @@ RegisterMenuItem(MenuObj, ItemName, Callback, ReplayIdentity := "", CheckedFn :=
 		; To avoid the double-Add penalty (placeholder then replace), we use a
 		; mutable object to capture the ItemId AFTER the Add call, while the
 		; closure is already registered.
-		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch }
+		TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }
 		Wrapper    := (Args*) => _TrackedDispatch(TrackedObj, Args*)
 
 		; A new label appends exactly one native item. Record the count on both sides

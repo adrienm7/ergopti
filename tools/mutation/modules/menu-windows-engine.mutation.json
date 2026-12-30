@@ -1802,6 +1802,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "While its item is 0 a click runs the command before the token is read, and one uninterrupted block writes the item and the real token."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,",
 			"original": "0",
 			"replacement": "1",
