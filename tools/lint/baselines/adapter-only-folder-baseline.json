@@ -678,17 +678,6 @@
 			"text": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/apps/ui/bundled_apps.lua": {
-			"text": 6,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
-			"text": 10
-		},
-		"apps/ergoptia/src/linux/apps/ui/desktop_application_resolution.lua": {
-			"number_constant": 2,
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
 			"text": 2
 		},
@@ -1215,9 +1204,6 @@
 		},
 		"apps/ergoptia/src/linux/tray/host_check.lua": {
 			"text": 1
-		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"text": 3
 		},
 		"apps/ergoptia/src/macos/core/crypto/aes_cbc.lua": {
 			"number_constant": 2,
@@ -1945,9 +1931,6 @@
 			"number_constant": 3,
 			"regex": 1,
 			"text": 57
-		},
-		"apps/ergoptia/src/windows/apps/ui/menu/apps.ahk": {
-			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"number_constant": 3,
@@ -2766,10 +2749,24 @@
 			"text": 2,
 			"word_list": 1
 		},
+		"packages/features/apps/src/linux/ui/bundled_apps.lua": {
+			"text": 6,
+			"word_list": 1
+		},
+		"packages/features/apps/src/linux/ui/chooser.lua": {
+			"text": 10
+		},
+		"packages/features/apps/src/linux/ui/desktop_application_resolution.lua": {
+			"number_constant": 2,
+			"text": 1
+		},
 		"packages/features/apps/src/macos/engine/picker.lua": {
 			"number_constant": 1,
 			"text": 3,
 			"word_list": 1
+		},
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
+			"text": 3
 		},
 		"packages/features/apps/src/windows/adapters/bundled_apps_native.ahk": {
 			"number_constant": 2,
@@ -2795,6 +2792,9 @@
 		},
 		"packages/features/apps/src/windows/strings.ahk": {
 			"regex": 1
+		},
+		"packages/features/apps/src/windows/ui/menu/apps.ahk": {
+			"word_list": 1
 		},
 		"packages/features/dictionary/src/android/engine/Costs.java": {
 			"number_constant": 1

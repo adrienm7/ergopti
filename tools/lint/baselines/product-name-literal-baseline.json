@@ -1029,9 +1029,6 @@
 		"apps/ergoptia/src/linux/vendor/fetch_vendor.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"app": 1
 		},
@@ -2794,6 +2791,9 @@
 			"app": 1
 		},
 		"packages/features/apps/src/macos/adapters/launcher.lua": {
+			"app": 1
+		},
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
 			"app": 1
 		},
 		"packages/features/apps/src/windows/bundled_app_entry.ahk": {

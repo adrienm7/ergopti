@@ -433,7 +433,7 @@ function M.build(ctx)
 	-- with its reason rather than leaving the two to be compared by hand.
 	--
 	-- Emitted as provider rows above rather than translated here: the adapter
-	-- carried the label, the tick and the greying and dropped the `image`, so
+	-- carried the label, the tick and the graying and dropped the `image`, so
 	-- every application in this menu rendered without its icon. The renderer
 	-- carries the field now, the way the AutoHotkey one always has.
 	local rendered = ManifestMenu.build("apps_menu", "Apps", nil, nil, ctx, {

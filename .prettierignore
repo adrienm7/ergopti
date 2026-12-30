@@ -260,6 +260,9 @@ tools/data/check-scans.json
 **/macos/updater/ui/
 **/linux/updater/ui/
 **/windows/updater/ui/
+**/macos/apps/ui/
+**/linux/apps/ui/
+**/windows/apps/ui/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/common/shortcuts/data/actions/
 **/common/tests/corpus/hotstrings/

@@ -1057,10 +1057,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/apps/ui/chooser.lua": {
-			"complex_function": 1,
-			"import_cycle": 1
-		},
 		"apps/ergoptia/src/linux/core/events/input_activity.lua": {
 			"import_cycle": 1
 		},
@@ -3181,11 +3177,6 @@
 		},
 		"apps/ergoptia/src/linux/tray/adapters/status_notifier_host.lua": {
 			"duplicate_block": 2
-		},
-		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
-			"complex_function": 2,
-			"long_file": 1,
-			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/core/events/timer_scheduler.lua": {
 			"complex_function": 2,
@@ -6101,10 +6092,19 @@
 		"packages/features/apps/src/linux/encryptor_core.lua": {
 			"complex_function": 3
 		},
+		"packages/features/apps/src/linux/ui/chooser.lua": {
+			"complex_function": 1,
+			"import_cycle": 1
+		},
 		"packages/features/apps/src/macos/engine/picker.lua": {
 			"complex_function": 2,
 			"long_file": 2,
 			"long_function": 4
+		},
+		"packages/features/apps/src/macos/ui/menu/apps.lua": {
+			"complex_function": 2,
+			"long_file": 1,
+			"long_function": 1
 		},
 		"packages/features/apps/tests/linux/unit/test_bundled_apps_launcher.lua": {
 			"long_function": 1
