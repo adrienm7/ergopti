@@ -31,8 +31,8 @@ end
 
 --- What each key of the system's layout types, by its W3C code: the letters one hits by mistake are its neighbors.
 local function system_key_text(Json, FileSystem)
-	local keys = Json.decode(assert(FileSystem.read(
-		require("core.fs.engine.paths").shared("layouts/data/keycodes/physical_keys.json")), "physical_keys.json missing")).keys
+	local path = require("core.fs.engine.paths").shared("layouts/data/keycodes/physical_keys.json")
+	local keys = Json.decode(assert(FileSystem.read(path), "physical_keys.json missing")).keys
 	local KeyboardLayout = require("layouts.adapters.keyboard_layout")
 	return function(code)
 		local typed = KeyboardLayout.base_symbol(keys[code].evdev)

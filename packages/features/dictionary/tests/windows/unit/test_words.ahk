@@ -151,7 +151,7 @@ _WDT_Answer(Trial, Request, Kind := "ok", Fields := []) {
 _WDT_Offers(Trial) {
 	Out := []
 	for Offer in [Trial.English, Trial.French]
-		Out.Push(Offer.Code, Offer.Url, String(Offer.Bytes), Offer.Sha256, Offer.Name)
+		Out.Push(Offer.Code . "`t" . Offer.Url . "`t" . Offer.Bytes . "`t" . Offer.Sha256 . "`t" . Offer.Name)
 	return Out
 }
 
@@ -499,8 +499,11 @@ Test("words: a refusal is logged without the text (windows-words)", TestWords_AR
 
 TestVendorProgram_OnlyItsOwnBytes() {
 	Check(Dir) {
-		Ask() => VendorProgram_Verified(Dir, "tool.exe", "tool.json", "tool")
+		Ask() => VendorProgram_Verified(Dir, "tool.exe", "tool.json")
 		AssertContains(Ask(), "tool.json is absent")
+		FileAppend("{}", Dir . "\tool.json")
+		AssertContains(Ask(), "names no executable digest")
+		FileDelete(Dir . "\tool.json")
 		FileAppend("program", Dir . "\tool.exe", "UTF-8-RAW")
 		FileAppend('{"exe_sha256":"' . CryptoSha256Bytes(FSReadBytesStrict(Dir . "\tool.exe")) . '"}', Dir . "\tool.json")
 		AssertEqual(Dir . "\tool.exe", Ask()["exe"])

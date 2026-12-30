@@ -1,5 +1,5 @@
 {
-	"comment": "The learned words while typing, replayed by macOS and Linux (learned_owner.lua, learned_typing.lua) and by Windows (learned_words.ahk). \"left\" is a word nothing corrected, with the text before the cursor and the end of word typed; \"ending\" asks what finishes a word being typed.",
+	"comment": "The learned words while typing, replayed by macOS and Linux (learned_owner.lua, learned_typing.lua) and by Windows (learned_words.ahk). \"left\" is a word nothing corrected, with the text before the cursor and the end of word typed; \"ending\" asks what finishes a word being typed. \"judged\" is the text whose last word is judged at an end of word; \"digits\" and \"words_files\" say which words have a digit and which files hold words of a language.",
 	"day": 20000,
 	"contexts": [
 		{ "text": "", "before": "", "starts_sentence": true },
@@ -12,6 +12,34 @@
 		{ "text": "un été ", "before": "été", "starts_sentence": false },
 		{ "text": "a  ", "before": "", "starts_sentence": false },
 		{ "text": "one\n", "before": "", "starts_sentence": true }
+	],
+	"judged": [
+		["je sius.", "je sius"],
+		["je sius...", "je sius"],
+		["fait:", "fait"],
+		["été.:.", "été"],
+		["je sius", "je sius"],
+		["je .", "je ."],
+		["je\t.", "je\t."],
+		["example.org", "example.org"],
+		["...", "..."],
+		["", ""]
+	],
+	"digits": [
+		["ab1c", true],
+		["9", true],
+		["été", false],
+		["", false]
+	],
+	"words_files": [
+		["words-fr-0123456789abcdef.txt", "fr", ".txt", true],
+		["words-fr-0123456789ABCDEF.gz", "fr", ".gz", true],
+		["words-fr-0123456789abcdef.gz", "en", ".gz", false],
+		["words-fr-0123456789abcdef.gz.part", "fr", ".gz", false],
+		["words-fr-0123456789abcdef.txt", "fr", ".gz", false],
+		["words-fr-0123x56789.gz", "fr", ".gz", false],
+		["words-fr-.gz", "fr", ".gz", false],
+		["words-fr", "fr", ".gz", false]
 	],
 	"steps": [
 		{ "do": "left", "text": "the zorblax ", "word": "zorblax", "end": " " },

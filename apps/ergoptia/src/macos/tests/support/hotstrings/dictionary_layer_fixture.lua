@@ -60,6 +60,21 @@ function M.decoded(text)
 		completion = { min_prefix_length = 3, min_extra_letters = 2 } }
 end
 
+--- The clock the layer is given: its timers wait to be fired, and what it asks is recorded.
+local function clock_of(world)
+	local calls = world.calls
+	return {
+		after = function(delay, fn)
+			local handle = { delay = delay, fire = fn }
+			world.timers[#world.timers + 1] = handle
+			return handle, world.armed
+		end,
+		cancel = function(...) record(calls, "cancel", ...); return true end,
+		now_ns = function() return STARTED_NS end,
+		elapsed_ms = function(started) record(calls, "elapsed_ms", started); return 12.4 end,
+	}
+end
+
 --- Builds a private copy of the layer, its ports and what they record.
 --- @return table layer, table world
 local function new_layer()
@@ -88,14 +103,7 @@ local function new_layer()
 	world.deps = {
 		data_dir = DATA_DIR,
 		read_file = function(...) record(calls, "read_file", ...); return world.constants end,
-		after = function(delay, fn)
-			local handle = { delay = delay, fire = fn }
-			world.timers[#world.timers + 1] = handle
-			return handle, world.armed
-		end,
-		cancel = function(...) record(calls, "cancel", ...); return true end,
-		now_ns = function() return STARTED_NS end,
-		elapsed_ms = function(started) record(calls, "elapsed_ms", started); return 12.4 end,
+		clock = clock_of(world),
 		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
 		learnable = function() return world.learnable == true end,
 		front = {

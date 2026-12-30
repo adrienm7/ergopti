@@ -6,6 +6,7 @@ local helpers = require("tests.helpers")
 local Computer = require("tests.lua.dictionary.learned_computer")
 local Owner = require("dictionary.engine.learned_owner")
 local Typing = require("dictionary.engine.learned_typing")
+local Written = require("dictionary.engine.written")
 
 local CASES = {
 	{ "reads what comes before a word", function()
@@ -14,6 +15,17 @@ local CASES = {
 			local before, starts = Owner.context_of(case.text)
 			helpers.assert_eq(before, case.before, "before « " .. case.text .. " »")
 			helpers.assert_eq(starts, case.starts_sentence, "sentence « " .. case.text .. " »")
+		end
+	end },
+	{ "reads what is written as every system does", function()
+		for _, case in ipairs(Computer.VECTORS.judged) do
+			helpers.assert_eq(Written.judged(case[1]), case[2], "judged « " .. case[1] .. " »")
+		end
+		for _, case in ipairs(Computer.VECTORS.digits) do
+			helpers.assert_eq(Written.has_digit(case[1]), case[2], "a digit in « " .. case[1] .. " »")
+		end
+		for _, case in ipairs(Computer.VECTORS.words_files) do
+			helpers.assert_eq(Written.is_words_file(case[1], case[2], case[3]), case[4], "words of " .. case[2] .. ": " .. case[1])
 		end
 	end },
 	{ "answers the steps every system replays", function()

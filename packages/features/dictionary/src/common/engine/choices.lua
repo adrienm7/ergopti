@@ -25,6 +25,7 @@
 local ConfigKeys = require("settings.engine.keys")
 local Learned = require("dictionary.engine.learned_owner")
 local LearnedTyping = require("dictionary.engine.learned_typing")
+local Written = require("dictionary.engine.written")
 
 local M = {}
 
@@ -81,14 +82,6 @@ function M.engine_choices(settings)
 	return { grammar = settings.grammar, words_mild = settings.words_mild, learn_times = settings.learn_times }
 end
 
---- The text whose last word is judged at an end of word: the dots and colons that waited there are left out, since the
---- word before them is judged only now (service.lua correct()).
---- @param before string The text before the cursor, without that end of word.
---- @return string
-function M.judged(before)
-	return (before:gsub("([^%s.:])[.:]+$", "%1"))
-end
-
 --- A word left as typed teaches, when the settings let it: the word engine until the program stops, then the words kept.
 --- The caller answers for the field: an ordinary one, in no private window.
 --- @param settings table
@@ -100,7 +93,7 @@ function M.teach(settings, words, before, word, ended_by)
 	if not M.learns(settings) then return end
 	if words ~= nil then
 		if not words.learn(before, ended_by) then return end
-		before = M.judged(before)
+		before = Written.judged(before)
 	elseif JOINING[ended_by] then
 		return
 	end

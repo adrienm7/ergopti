@@ -19,6 +19,7 @@
 local M = {}
 
 local Choices = require("dictionary.engine.choices")
+local Written = require("dictionary.engine.written")
 local EvdevCodes = require("platform.input.evdev_codes")
 local Learned = require("dictionary.engine.learned_owner")
 local Logger = require("core.logger.engine.shim")
@@ -101,7 +102,7 @@ function LastWord:word_at(before, at_boundary, ended_by, read_field)
 	local field = read_field()
 	if self.layer.refusal(settings, field) then return nil end
 	-- A word a space already ended was judged there: nothing is left to judge.
-	local text = self.layer.words_ready() and Choices.judged(before) or before
+	local text = self.layer.words_ready() and Written.judged(before) or before
 	local word = TypedWord.before(text, at_boundary, field.is_terminator, false)
 	if not word or field.claimed(word) then return nil end
 	return word, settings, field

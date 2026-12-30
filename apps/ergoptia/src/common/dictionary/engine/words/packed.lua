@@ -12,7 +12,13 @@
 --- A file of an earlier version stays usable until the new one is in place.
 --- ==============================================================================
 
+local Written = require("dictionary.engine.written")
+
 local M = {}
+
+--- How an unpacked file is named, and a file kept as it came.
+M.UNPACKED = ".txt"
+local PACKED = ".gz"
 
 --- The most an unpacked file may hold, as on the phone (Languages.UNPACKED_MOST).
 M.UNPACKED_MOST = 16 * 1024 * 1024
@@ -27,19 +33,13 @@ local NAMED = 16
 function M.file_name(code, digest)
 	assert(code:match("^%l%l$"), "packed words: a language code is two letters")
 	assert(digest:match("^%x+$") and #digest >= NAMED, "packed words: a digest in hexadecimal")
-	return "words-" .. code .. "-" .. digest:sub(1, NAMED):lower() .. ".txt"
+	return Written.words_file_start(code) .. digest:sub(1, NAMED):lower() .. M.UNPACKED
 end
 
 --- What the packed file is named where it is kept as it came, unpacked each time it loads (Windows).
 --- @return string
 function M.packed_name(code, digest)
-	return (M.file_name(code, digest):gsub("%.txt$", ".gz"))
-end
-
---- The language of a file this module named, or nil for another file.
---- @return string|nil code, string|nil named digest
-function M.of_name(name)
-	return name:match("^words%-(%l%l)%-(%x+)%.txt$")
+	return M.file_name(code, digest):sub(1, -#M.UNPACKED - 1) .. PACKED
 end
 
 --- The files a release offers, for the version a computer runs.

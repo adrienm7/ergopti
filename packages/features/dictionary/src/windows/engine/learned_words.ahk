@@ -23,6 +23,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\learned_host.ahk
 #Include %A_LineFile%\..\learned.ahk
+#Include %A_LineFile%\..\written.ahk
 
 ; What ends a sentence, so that the next word takes a capital of its own.
 global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
@@ -353,7 +354,8 @@ _LearnedWords_ReadFile(Path, Purpose, &Status) {
 		return ""
 	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(Kept["content"], " `t`r`n")), Purpose)
 	if !(Plain is Buffer) {
-		Status := "Windows refused to open it"
+		; Data protection opens it for this account of this computer alone.
+		Status := "sealed"
 		return ""
 	}
 	return StrGet(Plain, Plain.Size, "UTF-8")

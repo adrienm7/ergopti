@@ -19,11 +19,13 @@ function M.production()
 	return {
 		data_dir = assert(Paths.shared("dictionary/data"), "the shared tree is unreachable"),
 		read_file = FileSystem.read,
-		after = TimerScheduler.after,
-		cancel = TimerScheduler.cancel,
-		now_ns = TimerScheduler.now_ns,
-		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
-		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
+		clock = {
+			after = TimerScheduler.after,
+			cancel = TimerScheduler.cancel,
+			now_ns = TimerScheduler.now_ns,
+			-- The same monotonic clock as now_ns, read in milliseconds by its owner.
+			elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
+		},
 		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
 		-- "field": an ordinary field, read for sure, in no private window nor password manager.
 		learnable = function()

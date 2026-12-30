@@ -46,13 +46,15 @@ Layer.init({
 		handle:close()
 		return text
 	end,
-	after = function(_, fn)
-		_pending[#_pending + 1] = fn
-		return {}, true
-	end,
-	cancel = function() return true end,
-	now_ns = function() return 0 end,
-	elapsed_ms = function() return 0 end,
+	clock = {
+		after = function(_, fn)
+			_pending[#_pending + 1] = fn
+			return {}, true
+		end,
+		cancel = function() return true end,
+		now_ns = function() return 0 end,
+		elapsed_ms = function() return 0 end,
+	},
 	start_words = function() return _words end,
 	learnable = function() return false end,
 	front = {

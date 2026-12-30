@@ -223,9 +223,9 @@ helpers.describe("dictionary layer production ports (macOS)", function()
 			helpers.assert_eq(asked, "dictionary/data")
 			helpers.assert_eq(deps.data_dir, tree)
 			for _, pair in ipairs({
-				{ "read_file", deps.read_file, files.read }, { "after", deps.after, scheduler.after },
-				{ "cancel", deps.cancel, scheduler.cancel }, { "now_ns", deps.now_ns, scheduler.now_ns },
-				{ "elapsed_ms", deps.elapsed_ms, profiler.elapsed_ms },
+				{ "read_file", deps.read_file, files.read }, { "clock.after", deps.clock.after, scheduler.after },
+				{ "clock.cancel", deps.clock.cancel, scheduler.cancel }, { "clock.now_ns", deps.clock.now_ns, scheduler.now_ns },
+				{ "clock.elapsed_ms", deps.clock.elapsed_ms, profiler.elapsed_ms },
 				{ "front.read", deps.front.read, front.frontmost_identity }, { "front.watch", deps.front.watch, front.watch },
 			}) do
 				helpers.assert_true(type(pair[2]) == "function" and rawequal(pair[2], pair[3]), pair[1])
