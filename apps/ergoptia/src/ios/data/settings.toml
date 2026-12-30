@@ -280,14 +280,14 @@ rows = [
 	{ id = "wordsWhole" },
 	{ id = "wordsMild" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
-	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
+	{ id = "learn", help = "Tout reste dans le clavier et dans les sauvegardes d’iOS" },
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
 	{ id = "learnTake", help = "La barre montre alors cette touche, et en gris la fin du mot : iOS ne laisse aucun clavier écrire en gris dans le texte d’une application. Effacer juste après rend ce qui était tapé" },
 	{ id = "slot:learned", label = "Mots appris" },
 	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "mail" },
-	{ id = "mailLearn", help = "Gardées dans le clavier seulement" },
+	{ id = "mailLearn", help = "Gardées dans le clavier et dans les sauvegardes d’iOS" },
 	{ id = "slot:addresses", label = "Adresses tapées" },
 	{ id = "slot:forgetAddresses", type = "action", forgets = "addresses", label = "Oublier les adresses tapées" },
 	{ id = "lowBattery", help = "Sous 15 % hors charge, ou en mode économie d’énergie : ni animation, ni mots devinés. Correction et hotstrings restent." },
@@ -298,7 +298,7 @@ id = "clipboard"
 title = "Presse-papiers"
 symbol = "doc.on.clipboard"
 rows = [
-	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier seulement. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
+	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier et dans les sauvegardes d’iOS. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
 	{ id = "clipMost" },
 	{ id = "copyDrops" },
 	{ id = "clipCodes" },
@@ -308,19 +308,19 @@ rows = [
 	{ id = "clipParts" },
 	{ id = "clipClean", help = "Retire d’un lien ce qui sert seulement à suivre, comme « utm_source » ou « fbclid »" },
 	{ id = "clipJoin", byKeys = true },
-	{ id = "clipPictures", help = "Celles que copient les autres applications, dans le clavier seulement. iOS ne laisse aucun clavier insérer une image : un appui la remet dans le presse-papiers, prête à coller" },
+	{ id = "clipPictures", help = "Celles que copient les autres applications. iOS ne laisse aucun clavier insérer une image : un appui la remet dans le presse-papiers, prête à coller" },
 	{ id = "clipPicturesMost" },
 	{ id = "clipPicturesDays" },
 	{ id = "clipPicturesEach" },
 	{ id = "clipPicturesTotal", help = "Les plus anciennes partent les premières" },
-	{ id = "clipSensitive", help = "Celles que les gestionnaires de mots de passe signalent comme privées. Chiffrées, elles partent à la fin de ce temps, à la prochaine ouverture du clavier" },
+	{ id = "clipSensitive", help = "Celles que les gestionnaires de mots de passe signalent comme privées. Chiffrées et absentes des sauvegardes d’iOS, elles partent à la fin de ce temps, à la prochaine ouverture du clavier" },
 	{ id = "clipSensitiveTips", help = "Juste après la copie. Dans un champ de mot de passe, iOS met son propre clavier" },
 	{ id = "clipSensitiveMask", help = "Des points à la place du texte ; le bouton à côté l’affiche" },
 	{ id = "slot:forgetCopies", type = "action", forgets = "copies", label = "Oublier les copies sensibles" },
 ]
 
 # Chosen elsewhere: in the list of layouts itself, in the app or over the keys, with the picture behind the keys, and in
-# the menu.
+# the menu, or among the backups.
 [[pages]]
 id = "lists"
 title = "Listes"
@@ -331,6 +331,7 @@ rows = [
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings" },
+	{ id = "systemBackup" },
 ]
 
 # What the shared pages have and these do not, each with its reason. The build

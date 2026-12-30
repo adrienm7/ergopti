@@ -579,6 +579,10 @@
 			"label": "Hotstrings in a chain",
 			"help": "The text a hotstring writes may trigger another one, as on a computer"
 		},
+		"systemBackup": {
+			"label": "Include in the backups of iOS",
+			"help": "Settings, learned words, addresses, statistics, touches and copies then come back on a new device, never the private copies. In iCloud, Apple keeps the keys of the backup too, except with Advanced Data Protection"
+		},
 		"lessons": {
 			"label": "Training",
 			"help": "After a word typed in full, the bar shows the hotstring that would have written it and the keys saved"

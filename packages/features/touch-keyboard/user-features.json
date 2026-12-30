@@ -2944,6 +2944,42 @@
 			}
 		},
 		{
+			"id": "phone-system-backup",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["systemBackup"]
+			},
+			"systems": {
+				"windows": {
+					"see": "own-windows"
+				},
+				"macos": {
+					"see": "own-windows"
+				},
+				"linux": {
+					"see": "own-windows"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "A new phone that already knows its user",
+					"summary": "The backups of the system bring back the settings and what was learned.",
+					"details": "The learned words, the addresses, the statistics, the touches and the copied texts come back with the settings. Copies marked as private are in no backup. An option keeps everything out of the backups.",
+					"keywords": ["backup", "iCloud", "new phone", "restore"]
+				},
+				"fr": {
+					"name": "Un nouveau téléphone qui connaît déjà ses habitudes",
+					"summary": "Les sauvegardes du système rendent les réglages et ce qui a été appris.",
+					"details": "Les mots appris, les adresses, les statistiques, les appuis et les textes copiés reviennent avec les réglages. Les copies privées ne sont dans aucune sauvegarde. Une option laisse tout hors des sauvegardes.",
+					"keywords": ["sauvegarde", "iCloud", "nouveau téléphone", "restauration"]
+				}
+			}
+		},
+		{
 			"id": "phone-settings-search",
 			"category": "comfort",
 			"importance": 3,

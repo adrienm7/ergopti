@@ -15701,6 +15701,99 @@
 			}
 		},
 		{
+			"id": "phone-system-backup",
+			"module": "packages/features/touch-keyboard",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "own-windows",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "own-windows",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "own-windows",
+					"note": null
+				},
+				"android": {
+					"state": "absent",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "systemBackup",
+					"name": {
+						"en": "Include in the backups of iOS",
+						"fr": "Inclure dans les sauvegardes d’iOS"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "A new phone that already knows its user",
+					"summary": "The backups of the system bring back the settings and what was learned.",
+					"details": "The learned words, the addresses, the statistics, the touches and the copied texts come back with the settings. Copies marked as private are in no backup. An option keeps everything out of the backups.",
+					"keywords": [
+						"backup",
+						"iCloud",
+						"new phone",
+						"restore"
+					]
+				},
+				"fr": {
+					"name": "Un nouveau téléphone qui connaît déjà ses habitudes",
+					"summary": "Les sauvegardes du système rendent les réglages et ce qui a été appris.",
+					"details": "Les mots appris, les adresses, les statistiques, les appuis et les textes copiés reviennent avec les réglages. Les copies privées ne sont dans aucune sauvegarde. Une option laisse tout hors des sauvegardes.",
+					"keywords": [
+						"sauvegarde",
+						"iCloud",
+						"nouveau téléphone",
+						"restauration"
+					]
+				}
+			}
+		},
+		{
 			"id": "phone-settings-search",
 			"module": "packages/features/touch-keyboard",
 			"category": "comfort",
@@ -16332,6 +16425,7 @@
 						"phone-home-row",
 						"phone-two-role-keys",
 						"spoken-keys",
+						"phone-system-backup",
 						"phone-settings-search"
 					]
 				},

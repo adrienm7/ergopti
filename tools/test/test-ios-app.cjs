@@ -36,7 +36,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
 const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
-const { savedFolders } = require('../lib/ios-backups.cjs');
+const { backupFaults } = require('../lib/ios-backups.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -371,22 +371,30 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
-/** iOS leaves both folders of the keyboard out of the backups, or the run on the simulators fails. */
+/** iOS backs up what was asked of each folder, or the run on the simulators fails. */
 function checkBackups() {
-	const said = (name, isLeftOut) =>
-		`Keyboard: [app:keyboard] backups leave out ${name}: ${isLeftOut}`;
-	const both = [said('own', true), 'a line of iOS', said('group', true)];
-	assert.deepEqual(savedFolders(both.join('\n')), []);
-	assert.deepEqual(savedFolders(''), ['own', 'group'], 'a silent log proves nothing');
-	assert.deepEqual(savedFolders(both[0]), ['group']);
-	assert.deepEqual(savedFolders([...both, said('own', false)].join('\n')), ['own']);
-	const store = fs.readFileSync(
-		repoPaths.abs('ergoptia.ios', 'src', 'shared', 'Store.swift'),
-		'utf8'
+	const said = (folder, is, asked = is) =>
+		`Keyboard: [app:keyboard] backup.${folder}.${is}.${asked}`;
+	const whole = [
+		...[said('own', true), said('group', true), said('apart', false), 'a line of iOS'],
+		...[said('own', false), said('group', false), said('apart', false)]
+	];
+	const faults = (...lines) => backupFaults(lines.join('\n'));
+	assert.deepEqual(faults(...whole), []);
+	assert.equal(faults('').length, 5, 'a silent log proves nothing');
+	assert.deepEqual(faults(...whole.slice(0, 5), whole[6]), ['group: never asked false']);
+	assert.deepEqual(faults(...whole, said('apart', true, false)), [
+		'apart: taken is true, asked false'
+	]);
+	const read = (...parts) => fs.readFileSync(repoPaths.abs('ergoptia.ios', ...parts), 'utf8');
+	assert.match(
+		read('src', 'shared', 'Store.swift'),
+		/#if DEBUG\n[^#]*"backup\.\\\(folder\.rawValue, privacy: \.public\)\.\\\(taken, [^)]*\)\.\\\(asked, /
 	);
-	assert.match(store, /#if DEBUG\n[^#]*backups leave out \\\(name, privacy: \.public\): /);
-	for (const name of ['own', 'group'])
-		assert.match(store, new RegExp(`outOfBackups\\(folder, "${name}"\\)`), name);
+	assert.match(
+		read('src', 'core', 'SystemBackup.swift'),
+		/case own\n[^}]*case group\n[^}]*case apart\n/
+	);
 }
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */

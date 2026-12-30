@@ -1414,6 +1414,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
 | [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
 | [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Yes |
+| [A new phone that already knows its user](#phone-system-backup) | In another form | In another form | In another form | No | Yes |
 | [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Yes |
 | [Updates when you say so](#updates) | Yes | Yes | Yes | Not yet | No |
 | [Its windows from any key](#own-windows) | Yes | Yes | Yes | No | No |
@@ -1493,6 +1494,14 @@ Settings: Write when the finger lifts · Say the changes · Say passwords withou
 
 The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked.
 
+<a id="phone-system-backup"></a>
+
+### A new phone that already knows its user
+
+The backups of the system bring back the settings and what was learned. The learned words, the addresses, the statistics, the touches and the copied texts come back with the settings. Copies marked as private are in no backup. An option keeps everything out of the backups.
+
+Settings: Include in the backups of iOS
+
 <a id="phone-settings-search"></a>
 
 ### Settings found by a word
@@ -1552,7 +1561,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [A new phone that already knows its user](#phone-system-backup), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

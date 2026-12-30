@@ -104,6 +104,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		Memory.log("at start")
 		do {
 			var settings = try Store.settings(Store.catalog())
+			Store.followBackups(settings)
 			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)

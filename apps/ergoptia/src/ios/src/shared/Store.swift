@@ -40,7 +40,7 @@ enum Store {
 			do { others += try SharedGroup.groups(profile: Data(contentsOf: profile)) } catch { log.error("no group read: \(error)") }
 		}
 		for name in SharedGroup.names(declared: declared, others: others) {
-			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return outOfBackups(folder, "group") }
+			if let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: name) { return folder }
 		}
 		log.error("no group among \(others): the keyboard keeps its first settings")
 		return nil
@@ -76,21 +76,15 @@ enum Store {
 	static let ownFolder: URL = {
 		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		return outOfBackups(folder, "own")
+		return folder
 	}()
 
-	/// What the user taught or chose stays on this device alone, as on Android: no backup takes the folder nor what it holds.
-	/// - Parameter name: What the run on the simulators calls it (ios-backups.cjs).
-	private static func outOfBackups(_ folder: URL, _ name: String) -> URL {
-		var (folder, values) = (folder, URLResourceValues())
-		values.isExcludedFromBackup = true
-		do { try folder.setResourceValues(values) } catch { log.error("a folder stays in the backups of iOS: \(error)") }
-		#if DEBUG
-			let left = try? URL(fileURLWithPath: folder.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
-			log.notice("backups leave out \(name, privacy: .public): \(left == true, privacy: .public)")
-		#endif
+	/// What no backup takes.
+	static let apartFolder: URL = {
+		let folder = ownFolder.appendingPathComponent("apart")
+		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		return folder
-	}
+	}()
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
@@ -126,7 +120,8 @@ enum Store {
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		// The keyboard leaves them to the app, which tells the user.
-		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
+		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) }
+			?? SystemBackup.first(catalog, noted: UserDefaults.standard.object(forKey: SystemBackup.row) as? Bool)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
@@ -136,7 +131,30 @@ enum Store {
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
 
-	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
+	static func save(_ settings: Settings) throws {
+		try settings.encoded().write(to: settingsFile, options: .atomic)
+		followBackups(settings)
+	}
+
+	/// Asks iOS to take in its backups what the user wants there, and nothing else. It is asked of the folders: a file loses
+	/// such a value each time it is written.
+	static func followBackups(_ settings: Settings) {
+		let isWanted = settings.flag(SystemBackup.row)
+		UserDefaults.standard.set(isWanted, forKey: SystemBackup.row)
+		var folders: [(SystemBackup.Folder, URL)] = [(.own, ownFolder), (.apart, apartFolder)]
+		// Without full access the keyboard may only read the folder of the app, which sees to it.
+		if !isKeyboard, let group { folders.append((.group, group)) }
+		for (folder, place) in folders {
+			var (place, values) = (place, URLResourceValues())
+			values.isExcludedFromBackup = !folder.isTaken(isWanted)
+			do { try place.setResourceValues(values) } catch { log.error("iOS was not told what to back up: \(error)") }
+			#if DEBUG
+				let read = try? URL(fileURLWithPath: place.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+				let (taken, asked) = (read != true, folder.isTaken(isWanted))
+				log.notice("backup.\(folder.rawValue, privacy: .public).\(taken, privacy: .public).\(asked, privacy: .public)")
+			#endif
+		}
+	}
 
 	/// Keeps the picture behind the keys, or removes it.
 	static func save(picture: Data?) throws {

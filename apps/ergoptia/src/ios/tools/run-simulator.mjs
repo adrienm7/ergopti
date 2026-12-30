@@ -38,7 +38,7 @@ import repoPaths from '#paths';
 
 const load = createRequire(import.meta.url);
 const { figuresOf, tableOf } = load(repoPaths.abs('tools.lib', 'ios-figures.cjs'));
-const { savedFolders } = load(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
+const { backupFaults } = load(repoPaths.abs('tools.lib', 'ios-backups.cjs'));
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
@@ -354,12 +354,15 @@ async function measureRelease(device) {
 	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
 }
 
-/** Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds. */
-function keyboardLog(name, device, since) {
+/**
+ * Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds.
+ * @param {string} [relation] How the names of the logs are compared; with BEGINSWITH and the app, those of both.
+ */
+function keyboardLog(name, device, since, relation = '==', writer = `${APP_ID}.keyboard`) {
 	const log = simctl(
 		...['spawn', device, 'log', 'show', '--style', 'compact'],
 		...['--start', `@${Math.floor(since / 1000)}`],
-		...['--predicate', `subsystem == "${APP_ID}.keyboard"`]
+		...['--predicate', `subsystem ${relation} "${writer}"`]
 	);
 	fs.writeFileSync(path.join(RESULTS, `${name}.log`), log);
 	return log;
@@ -410,10 +413,12 @@ for (const type of types) {
 				console.error(`${engines} closed keyboards are still in memory`);
 			}
 			diagnose(name, device);
-			const saved = savedFolders(keyboardLog(`${name}-backups`, device, started));
-			if (saved.length > 0) {
+			const faults = backupFaults(
+				keyboardLog(`${name}-backups`, device, started, 'BEGINSWITH', APP_ID)
+			);
+			if (faults.length > 0) {
 				failed += 1;
-				console.error(`iOS would save these folders of the keyboard: ${saved.join(', ')}`);
+				console.error(`backups of iOS:\n${faults.join('\n')}`);
 			}
 			if (type === MEASURED.type)
 				await measureRelease(device).catch((error) => {

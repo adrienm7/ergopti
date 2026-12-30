@@ -69,6 +69,14 @@ struct BackupView: View {
 					importées, jamais les textes copiés ni les mots appris. Ce qu’un téléphone n’a pas reste dans le fichier suivant.
 					""").aroundRows()
 			}
+			if let row = model.catalog.row(SystemBackup.row) {
+				Section {
+					Toggle(row.label, isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) }))
+						.accessibilityIdentifier(row.id)
+				} footer: {
+					Text(row.help ?? "").aroundRows()
+				}
+			}
 			Section { Button(Texts.Backup.reset, role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
 		}
 		.pageFrame()

@@ -15,16 +15,22 @@ enum ClipStore {
 	/// The count of the copies of iOS when it was read last: a copy is read once, since iOS tells the user each time.
 	private static let counted = "clipCount"
 
-	private static let folder: URL = {
-		let folder = Store.ownFolder.appendingPathComponent("pictures")
+	/// The pictures, and those marked as private, which no backup of iOS takes.
+	private static let (folder, privateFolder): (URL, URL) = (made(in: Store.ownFolder), made(in: Store.apartFolder))
+
+	private static func made(in place: URL) -> URL {
+		let folder = place.appendingPathComponent("pictures")
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		return folder
-	}()
+	}
 
 	private static var plainFile: URL { Store.ownFolder.appendingPathComponent("clips.json") }
-	private static var privateFile: URL { Store.ownFolder.appendingPathComponent("private.bin") }
+	private static var privateFile: URL { Store.apartFolder.appendingPathComponent("private.bin") }
 
-	static func file(_ picture: Clips.Picture) -> URL { folder.appendingPathComponent(picture.file) }
+	static func file(_ picture: Clips.Picture) -> URL {
+		let own = privateFolder.appendingPathComponent(picture.file)
+		return FileManager.default.fileExists(atPath: own.path) ? own : folder.appendingPathComponent(picture.file)
+	}
 
 	static func read(_ settings: Settings) throws -> Clips {
 		func list(_ data: Data) throws -> [Clips.Clip] { try JSONDecoder().decode([Clips.Clip].self, from: data) }
@@ -58,8 +64,10 @@ enum ClipStore {
 		}
 		// The pictures of a damaged list are not known: they stay with it.
 		if !UserFile.aside(plainFile).isEmpty { return }
-		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
-			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+		for folder in [folder, privateFolder] {
+			for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
+				try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+			}
 		}
 	}
 
@@ -90,7 +98,7 @@ enum ClipStore {
 		guard keepsPictures, board.hasImages, let source = board.itemProviders.first,
 			let type = source.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) ?? false })
 		else { return }
-		let folder = folder
+		let folder = isSensitive ? privateFolder : folder
 		source.loadFileRepresentation(forTypeIdentifier: type) { @Sendable file, _ in
 			guard let file else { return }
 			// The file of iOS goes with this call.

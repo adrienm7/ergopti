@@ -2786,6 +2786,21 @@
 				]
 			}
 		],
+		"backup": [
+			{
+				"title": "Sauvegardes du système",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "systemBackup",
+						"label": "Inclure dans les sauvegardes d’iOS",
+						"help": "Réglages, mots appris, adresses, statistiques, appuis et copies reviennent alors sur un nouvel appareil, jamais les copies privées. Dans iCloud, Apple garde aussi les clés de la sauvegarde, sauf avec la protection avancée des données",
+						"default": true,
+						"platforms": ["ios"]
+					}
+				]
+			}
+		],
 		"home": [
 			{
 				"title": "Cette application",

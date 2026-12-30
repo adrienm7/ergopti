@@ -72,7 +72,7 @@ extension AppModel {
 			line(.hotstrings, "hotstrings", "Mes hotstrings"), line(.layouts, Settings.layoutName, Place.layouts.title),
 			line(.backup, "backup", Place.backup.title, Texts.Backup.fileHint),
 			line(.backup, "reset", Texts.Backup.reset)
-		] + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }
+		] + [catalog.row(SystemBackup.row)].compactMap { $0 }.map { line(.backup, $0.id, $0.label, $0.help ?? "") } + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }
 		return SettingsFinder(catalog, others: others)
 	}
 }
