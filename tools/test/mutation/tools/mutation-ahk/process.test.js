@@ -89,8 +89,23 @@ test('a host without Wine says so', { skip }, () =>
 	})
 );
 
-/** Whether the desktop is stopped after a run beside which a program of that name lives. */
-const stops = (name, prefix) =>
+/** Shows a program as Linux does while it starts, for its first looks at each file. */
+function starting(t, pid, looks) {
+	const read = fs.readFileSync;
+	const left = { environ: looks, cmdline: looks };
+	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+		const name = Object.keys(left).find((one) => file === `/proc/${pid}/${one}`);
+		return name && left[name]-- > 0 ? '' : read(file, ...rest);
+	});
+}
+
+/**
+ * Whether the desktop is stopped after a run beside which a program of that name lives.
+ * @param {string} name
+ * @param {string} [prefix] The desktop of the program, that of the run by default.
+ * @param {(pid: number) => void} [look] Told of the program before the run.
+ */
+const stops = (name, prefix, look = () => {}) =>
 	withWine('', async (session, folder) => {
 		const program = path.join(folder, name);
 		fs.copyFileSync('/bin/sleep', program);
@@ -100,6 +115,7 @@ const stops = (name, prefix) =>
 		const left = spawn(program, ['60'], { env, stdio: 'ignore' });
 		try {
 			await new Promise((resolve) => left.once('spawn', resolve));
+			look(left.pid);
 			const options = { dir: session.root, env: {}, stop: never };
 			await runScript(session, desktop, path.join(folder, 'a.ahk'), options);
 			assert.ok(session.stopped.every((one) => one === desktop));
@@ -114,6 +130,10 @@ test('a program that outlives its run ends with the whole desktop', { skip }, as
 	assert.equal(await stops('services.exe'), false, 'Wine runs this one itself');
 	assert.equal(await stops('my-start.exe'), true, 'its name only ends like one of Wine');
 	assert.equal(await stops('notepad.exe', '/another/prefix-10'), false, 'of another desktop');
+});
+
+test("a program that is still starting is not taken for nobody's", { skip }, async (t) => {
+	assert.equal(await stops('notepad.exe', undefined, (pid) => starting(t, pid, 3)), true);
 });
 
 const PLAN = `fs.writeFileSync(given('--dump-plan'),
