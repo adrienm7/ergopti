@@ -1,0 +1,69 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{tools}/diagnostics/ahk-line-sampler.ahk",
+				"{tools}/diagnostics/notepad-callers.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_ahk_line_sampler.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_ahk_line_sampler_limits.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_notepad_callers.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_notepad_callers_receiving.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "SetTitleMatchMode(2)",
+			"original": "SetTitleMatchMode(2)",
+			"replacement": "",
+			"reason": "A title that contains the text is what AutoHotkey v2 matches by default: the call says so and changes nothing."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "Deadline := A_TickCount + Seconds * 1000",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "One millisecond more for each second asked is far less than the pause between two samples, and the report does not hold the duration."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "if Hwnd {",
+			"original": "Hwnd",
+			"replacement": "(true)",
+			"reason": "Without a window both calls that follow raise for the handle 0, each inside a try, before the sample is counted."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "try SendMessage(0x111, 65406, 0, , \"ahk_id \" . Hwnd, , , , 2000)",
+			"original": "2000",
+			"replacement": "2001",
+			"reason": "One millisecond more of patience for a window that does not answer: the report does not hold how long it waited."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "Lines := StrSplit(ControlGetText(\"Edit1\", \"ahk_id \" . Hwnd), \"`n\", \"`r\")",
+			"original": "\"`r\"",
+			"replacement": "\"\"",
+			"reason": "The two patterns that read a line stop before a carriage return: neither the line nor the file name ever holds one."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "Sleep(250)",
+			"original": "250",
+			"replacement": "251",
+			"reason": "One millisecond more between two samples: the interval belongs to the clock of the system, which is coarser than that."
+		},
+		{
+			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
+			"source": "ExitApp(0)",
+			"original": "ExitApp(0)",
+			"replacement": "",
+			"reason": "The last line of a script without a window, a hotkey or a timer: it ends there by itself, with the same exit code 0."
+		}
+	]
+}

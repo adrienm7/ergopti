@@ -2171,6 +2171,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/control/test_driver_control_cli.ahk
 #Include unit/diagnostics/tools/diagnostic_child.ahk
 #Include unit/diagnostics/tools/test_ahk_line_sampler.ahk
+#Include unit/diagnostics/tools/test_ahk_line_sampler_limits.ahk
 #Include unit/diagnostics/tools/test_notepad_callers.ahk
 #Include unit/diagnostics/tools/test_notepad_callers_receiving.ahk
 #Include ../diagnostics/ui/healthcheck/collection.ahk
