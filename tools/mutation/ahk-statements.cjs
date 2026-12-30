@@ -150,8 +150,12 @@ function listCriteria(tokens) {
 			else if ([')', ']', '}'].includes(other.text)) depth -= 1;
 			return false;
 		});
-		const { end } = tokens.at(next === -1 ? -1 : next - 1);
-		return [{ kind: 'criterion', start: first.start, end }];
+		const last = (next === -1 ? tokens.length : next) - 1;
+		// Written over several lines, the bracket stays alone on its own, as a script
+		// that reads the source finds it.
+		const [from, to] =
+			tokens[index + 3]?.line > first.line ? [index + 3, last - 1] : [index + 2, last];
+		return [{ kind: 'criterion', start: tokens[from].start, end: tokens[to].end }];
 	});
 }
 
@@ -163,7 +167,8 @@ function wrapping({ kind }, id) {
 	if (kind === 'criterion') return { before: `(${met}, (`, after: '))' };
 	if (kind === 'expression' || kind === 'arrow') return { before: ` (${met}, (`, after: '\n))' };
 	// A bare block after a line « Fn(A, B) » would make it the definition of a function.
-	return { before: `\nswitch 1 {\ncase 1:\n${met}\n`, after: '\n}\n' };
+	// Indented, since a script that reads the source takes a call at the margin for one too.
+	return { before: `\nswitch 1 {\ncase 1:\n${met}\n\t`, after: '\n}\n' };
 }
 
 /**

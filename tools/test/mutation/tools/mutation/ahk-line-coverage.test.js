@@ -106,7 +106,7 @@ test('a variable named Default hides nothing of what follows it', () => {
 test('a criterion ends with its line, or with the bracket it opens there', () => {
 	assert.deepEqual(
 		seen(source('#HotIf Ready()', '*SC001::return', '#HotIf (', '\tReady()', ')', 'a::b')),
-		['1 criterion Ready()', '3 criterion (\n\tReady()\n)']
+		['1 criterion Ready()', '4 criterion Ready()']
 	);
 });
 
@@ -162,13 +162,23 @@ test('the copy only adds: without what was inserted it is the source again', () 
 	places.forEach((_, index) => assert.ok(copy.includes(`ErgoptiCoverage.At(${7 + index})`)));
 	const bare = copy
 		.replace('\n#Include recorder.ahk\n', '')
-		.replace(/\nswitch 1 \{\ncase 1:\nErgoptiCoverage\.At\(\d+\)\n/g, '')
+		.replace(/\nswitch 1 \{\ncase 1:\nErgoptiCoverage\.At\(\d+\)\n\t/g, '')
 		.replaceAll('\n}\n', '\n}')
 		.replace(/ \(ErgoptiCoverage\.At\(\d+\), \(/g, '')
 		.replaceAll('\n))', '')
 		.replace(/\nErgoptiCoverage\.At\(\d+\)\n/g, '');
 	for (const line of ['F(List) {', 'SetTimer((*) => Late(List), -10)', 'return List'])
 		assert.ok(bare.includes(line), bare);
+});
+
+test('a script that reads the copy meets no call at the margin and finds each bracket line', () => {
+	const text = source('F() {', '\tTell()', '}', '#HotIf (', '\tReady()', ')', 'SC001:: Tell()');
+	const lines = recordPlaces(text, listPlaces(text), 1, '#Include recorder.ahk').split('\n');
+	assert.deepEqual(
+		lines.filter((line) => /^Tell\(/.test(line)),
+		[]
+	);
+	assert.ok(lines.includes('#HotIf (') && lines.includes(')'), lines.join('\n'));
 });
 
 test('a line counts as run only when everything that starts on it ran', () => {
