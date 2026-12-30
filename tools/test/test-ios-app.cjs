@@ -199,9 +199,10 @@ function checkReleases() {
 		const step = callOf(jobs[job]);
 		assert.equal(jobs[job]['continue-on-error'], undefined, `${file}: a red job stops Publish`);
 		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
-		const { prerelease_tag: tag, ...told } = step.with;
+		const { tag, prerelease, ...told } = step.with;
 		assert.deepEqual(told, { required });
 		assert.match(tag, /outputs\.tag/, `${file}: its applications read the files of their release`);
+		assert.match(prerelease, /^true$|outputs\.prerelease/, file);
 		assert.equal(jobs[job]['runs-on'], 'macos-26');
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for them`);
 	}

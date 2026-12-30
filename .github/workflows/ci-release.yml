@@ -330,7 +330,8 @@ jobs:
           required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
           keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          prerelease_tag: ${{ needs.publication-plan.outputs.prerelease == 'true' && needs.publication-plan.outputs.tag || '' }}
+          tag: ${{ needs.publication-plan.outputs.tag }}
+          prerelease: ${{ needs.publication-plan.outputs.prerelease }}
 
   ios-packages:
     name: 'iOS packages'
@@ -353,7 +354,8 @@ jobs:
         uses: ./.github/actions/build-ios
         with:
           required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
-          prerelease_tag: ${{ needs.publication-plan.outputs.prerelease == 'true' && needs.publication-plan.outputs.tag || '' }}
+          tag: ${{ needs.publication-plan.outputs.tag }}
+          prerelease: ${{ needs.publication-plan.outputs.prerelease }}
 
   # ============================================================
   # ============================================================

@@ -109,6 +109,7 @@ const LANGUAGE_CATALOG = `const POLICY = {
 };
 module.exports = {
 	loadPolicy: () => POLICY,
+	buildPolicy: () => POLICY,
 	addressOf: () => 'https://example.org/list.txt',
 	seal: (policy, catalog, secret) =>
 		Buffer.from('list of ' + catalog.of + (secret.includes('PRIVATE KEY') ? ', signed' : ''))
@@ -122,7 +123,8 @@ const taken = (list, languages) =>
 module.exports = {
 	next: () => ({ catalog: { of: 'this build' }, files: taken(Buffer.from(''), ['fr', 'en']) }),
 	carried: async (policy, key, languages, download) =>
-		taken(await download('https://example.org/list.txt'), languages.length ? languages : ['fr', 'en'])
+		taken(await download('https://example.org/list.txt'), languages.length ? languages : ['fr', 'en']),
+	readFrom: (folder) => async (address) => fs.readFileSync(path.join(folder, path.basename(address)))
 };
 if (require.main === module) {
 	const [command, folder, ...languages] = process.argv.slice(2);

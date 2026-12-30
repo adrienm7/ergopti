@@ -150,7 +150,7 @@ function packageStepConditions(entry, release) {
 		].map((where) => [
 			...where,
 			'Bring the files of the languages of a prerelease',
-			"inputs.prerelease_tag != ''"
+			"inputs.prerelease == 'true'"
 		]),
 		[release, 'computer-words', 'Say that the word files are missing', 'failure()'],
 		[release, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],

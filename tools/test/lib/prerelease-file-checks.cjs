@@ -188,7 +188,12 @@ function checkWorkflows() {
 		assert.deepEqual(jobs['phone-files-read'].strategy.matrix.phone, ['android', 'ios']);
 		for (const id of packages) {
 			const step = jobs[id].steps.find(({ with: given }) => given && 'required' in given);
-			assert.ok(step.with.prerelease_tag.includes(tag), `${file}: ${id} is told its release`);
+			assert.equal(step.with.tag, `\${{ ${tag} }}`, `${file}: ${id} is told its release`);
+			assert.equal(
+				step.with.prerelease,
+				when ? '${{ needs.publication-plan.outputs.prerelease }}' : 'true',
+				`${file}: ${id}`
+			);
 		}
 	}
 	const { jobs } = YAML.parse(read('github.workflows', 'prerelease-fast.yml'));

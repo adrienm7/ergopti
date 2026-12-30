@@ -330,7 +330,8 @@ jobs:
           required: 'false'
           keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          prerelease_tag: ${{ needs.plan.outputs.tag }}
+          tag: ${{ needs.plan.outputs.tag }}
+          prerelease: 'true'
 
   # The two packages to sign oneself, or a run that says why they are missing, like the APK.
   ios:
@@ -355,7 +356,8 @@ jobs:
         uses: ./.github/actions/build-ios
         with:
           required: 'false'
-          prerelease_tag: ${{ needs.plan.outputs.tag }}
+          tag: ${{ needs.plan.outputs.tag }}
+          prerelease: 'true'
 
   # The words the computers download from the release of their own version. Missing, they stop
   # a stable release; a prerelease goes on without them and says so.

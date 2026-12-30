@@ -63,7 +63,7 @@ runs:
         name: assets-phone-files
         path: |
           ${{ runner.temp }}/made-files/language-files.txt
-          ${{ runner.temp }}/made-files/*.gz
+          ${{ runner.temp }}/made-files/*.*.*.*.gz
           ${{ runner.temp }}/made-files/*-language-files-*.txt
         if-no-files-found: error
         retention-days: 7

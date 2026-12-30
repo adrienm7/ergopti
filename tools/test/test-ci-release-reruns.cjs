@@ -60,6 +60,8 @@ const { createHash } = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { loadPolicy } = require('../lib/language-file-catalog.cjs');
+const PhoneFiles = require('../build/build-language-files.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
@@ -1218,6 +1220,17 @@ function uploadedLayout(channel) {
 	return layout;
 }
 
+const PHONE_FILES = [
+	loadPolicy().catalog.file,
+	...Object.keys(PhoneFiles.LICENSES).map(PhoneFiles.licenseName)
+];
+/** Stands for the check of these files, for the release and the folder it must be asked about. */
+const PHONE_FILE_CHECK = `const [command, folder] = process.argv.slice(2);
+const list = folder + '/${PHONE_FILES[0]}';
+const asked = command === 'check' && process.env.PHONE_FILES_RELEASE === process.env.TAG;
+process.exit(asked && require('node:fs').existsSync(list) ? 0 : 1);
+`;
+
 /**
  * Runs the preflight in `cwd` for `tag`, with every asset but `missingAsset`
  * present and gh answering `ghMode`. With `uploaded`, the assets are laid out
@@ -1252,7 +1265,10 @@ function preflight(
 				`ErgoptiPlus-x86_64.AppImage.sig`
 			]
 		: [];
-	for (const name of [...requiredAssets(channel), ...signed]) {
+	const isPrerelease = tag.includes('-');
+	// What the phones of a prerelease download; a stable release publishes them elsewhere.
+	const phones = isPrerelease ? PHONE_FILES : [];
+	for (const name of [...requiredAssets(channel), ...signed, ...phones]) {
 		if (name === missingAsset) continue;
 		const target = path.join(assets, ...(layout.get(name) || name).split('/'));
 		fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -1285,6 +1301,8 @@ function preflight(
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), target);
 	}
+	// Whether the signed list is good is the matter of test-language-files.cjs: here, that it is asked and heard.
+	fs.writeFileSync(path.join(cwd, 'tools/build/build-language-files.cjs'), PHONE_FILE_CHECK);
 	const managed = spawnSync(
 		pythonExecutable(),
 		[
@@ -1337,6 +1355,7 @@ function preflight(
 			CHANNEL: channel,
 			// ci-release.yml's release names the three OSes.
 			PLATFORMS: 'windows,macos,linux',
+			PRERELEASE: String(isPrerelease),
 			// ci-release.yml's release is never fast, so it requires the film.
 			FAST: 'false',
 			LINUX_BUNDLE_ASSET: LINUX_BUNDLE,
@@ -1419,6 +1438,23 @@ check('a missing asset stops the release before anything is created', () => {
 	assert.match(result.stdout, /::error::release-assets\/Ergopti_macOS\.zip is missing or empty/);
 	assert.deepEqual(result.outputs, {});
 });
+
+check(
+	'a prerelease without the files its phones download stops, and a stable release has none',
+	() => {
+		for (const name of PHONE_FILES) {
+			const result = preflight('v0.0.0-dev.10', { missingAsset: name });
+			assert.equal(result.status, 1, name);
+			assert.match(
+				result.stdout,
+				/::error::the (phones would refuse the )?files of the languages /
+			);
+			assert.deepEqual(result.outputs, {});
+		}
+		const stable = preflight('v0.0.1', { channel: 'main' });
+		assert.equal(stable.status, 0, stable.stdout + stable.stderr);
+	}
+);
 
 check(
 	'a tag on a newer commit means this run was superseded: nothing to publish, no re-run',

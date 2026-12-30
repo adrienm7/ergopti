@@ -37,10 +37,14 @@ inputs:
     description: Password of that keystore
     required: false
     default: ''
-  prerelease_tag:
-    description: Tag of the prerelease, whose applications read the files of the languages among its own; empty otherwise
+  tag:
+    description: Tag of the release, or nothing; the applications of a prerelease read the files of the languages among its own
     required: false
     default: ''
+  prerelease:
+    description: "'true' when it is a prerelease, whose files this run made"
+    required: false
+    default: 'false'
 
 runs:
   using: composite
@@ -138,7 +142,7 @@ runs:
     - name: Sign the APK of the release
       if: inputs.release == 'true'
       env:
-        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
@@ -175,7 +179,7 @@ runs:
 
     # Nobody can download them yet: the prerelease that will hold them is published last.
     - name: Bring the files of the languages of a prerelease
-      if: inputs.prerelease_tag != ''
+      if: inputs.prerelease == 'true'
       uses: actions/download-artifact@v4
       with:
         name: assets-phone-files
@@ -188,8 +192,8 @@ runs:
       if: inputs.release == 'true'
       env:
         PHONE_DATA: offline
-        PHONE_FILES_RELEASE: ${{ inputs.prerelease_tag }}
-        PHONE_FILES_FOLDER: ${{ inputs.prerelease_tag != '' && format('{0}/phone-files', runner.temp) || '' }}
+        PHONE_FILES_RELEASE: ${{ inputs.tag }}
+        PHONE_FILES_FOLDER: ${{ inputs.prerelease == 'true' && format('{0}/phone-files', runner.temp) || '' }}
         ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
