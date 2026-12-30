@@ -425,184 +425,60 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	43	uncovered	string	"/Contents/Resources/apps/ergoptia/src/_shared/core/i18n/data/locales"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	71	survived	condition	text.contains("{@")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LauncherLocalization.swift	84	uncovered	return	CFPreferencesCopyAppValue( kDriverLocalePreferenceKey as CFString, kEmbeddedHammerspoonBundleId as CFString ) as? String	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	89	survived	number	0.25	1.25
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	92	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	97	survived	number	14	15
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	103	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	168	uncovered	statement	_ = ergoptiFlock(rollback.descriptor, LOCK_UN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	169	uncovered	statement	Darwin.close(rollback.descriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	172	survived	condition	directoryDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	172	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	172	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	168	survived	statement	_ = ergoptiFlock(rollback.descriptor, LOCK_UN)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	215	survived	condition	Darwin.fstat(descriptor, &attributes) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	216	uncovered	assignment	lastDirectoryFailure = LogDirectoryFailure( path: normalizedPath, refusal: .unavailable(errorCode: errno) )	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	220	uncovered	statement	closeOwnedDescriptor(descriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	221	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	226	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	226	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	227	survived	assignment	directoryDescriptor = -1	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	227	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	227	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	230	survived	condition	ownedCloseError == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	230	uncovered	statement	closeOwnedDescriptor(descriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	230	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	233	survived	assignment	self.directoryPath = normalizedPath	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	235	survived	assignment	pendingRecord = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	274	survived	condition	ownedCloseError == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	275	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	275	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	303	survived	condition	pendingRecord.topics == requested.topics	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	342	survived	condition	(held.st_mode & S_IFMT) == S_IFDIR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	342	survived	condition	(named.st_mode & S_IFMT) == S_IFDIR	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	343	survived	condition	held.st_uid == geteuid()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	343	survived	condition	held.st_dev == named.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	347	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	347	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	347	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	355	survived	condition	settlePendingWriteRollback()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	355	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	356	survived	assignment	pendingRecord = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	358	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	358	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	359	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	367	survived	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	367	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	375	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	406	survived	condition	inspected == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	407	survived	condition	(entryAttributes.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	408	survived	condition	entryAttributes.st_dev == kept.device	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	413	survived	statement	closeOpenFile(fileName)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	420	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	420	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	424	survived	condition	(attributes.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	425	survived	condition	attributes.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	426	survived	condition	attributes.st_nlink == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	452	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	454	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	456	survived	condition	!retainedForRollback	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	457	survived	condition	locked	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	458	survived	condition	!keepOpen	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	458	survived	statement	closeOpenFile(fileName)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	465	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	473	survived	condition	(lockedAttributes.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	474	survived	condition	lockedAttributes.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	475	survived	condition	lockedAttributes.st_nlink == 1	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	476	survived	condition	lockedAttributes.st_dev == file.device	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	477	survived	condition	lockedAttributes.st_ino == file.inode	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	478	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	480	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	504	survived	assignment	retainedForRollback = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	504	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	512	survived	condition	errno != EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	520	survived	condition	errno != EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	529	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	530	survived	condition	ergoptiFlock(rollback.descriptor, LOCK_UN) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	530	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	531	survived	assignment	pendingWriteRollback = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	532	survived	statement	closeOwnedDescriptor(rollback.descriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	survived	condition	lockError == EINTR || lockError == EAGAIN || lockError == EWOULDBLOCK	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	542	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	543	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	545	survived	condition	lockError != EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	545	survived	condition	lockError != EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	545	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	545	survived	statement	usleep(Self.lockRetryMicroseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	551	survived	condition	directoryDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	551	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	551	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	559	survived	condition	scanDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	559	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	559	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	condition	scanDescriptor >= 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	condition	scanDescriptor >= 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	comparison	>=	<
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	560	uncovered	statement	Darwin.close(scanDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	568	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	568	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	572	survived	condition	name != "."	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	572	survived	condition	name != ".."	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	572	survived	string	"."	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	572	survived	string	".."	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	584	survived	condition	inspected == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	586	survived	condition	attributes.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	612	survived	condition	name.hasPrefix(prefix)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	631	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	640	survived	condition	name.hasPrefix(kLogUnifiedPrefix)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	647	survived	condition	dateText.count == 10	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	649	survived	condition	pieces.count == 3	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	658	survived	number	12	13
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	665	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	665	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	665	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	670	survived	assignment	calendar.timeZone = .current	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	706	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	725	survived	number	1_000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	774	survived	condition	!data.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	969	survived	statement	records.reserveCapacity(requests.count)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1007	survived	condition	record.sequence == lastSequence + 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1133	survived	number	256	257
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1142	survived	string	"fr.ergopti.logger-datagram"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1154	survived	condition	socketDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1154	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1154	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1155	survived	condition	Darwin.fcntl(socketDescriptor, F_SETFD, FD_CLOEXEC) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1158	uncovered	statement	Darwin.close(socketDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1163	survived	assignment	address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1165	survived	assignment	address.sin_port = in_port_t(0).bigEndian	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1166	survived	assignment	address.sin_addr = in_addr(s_addr: INADDR_LOOPBACK.bigEndian)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1168	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1176	survived	condition	bound == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1177	uncovered	statement	Darwin.close(socketDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1184	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1188	survived	condition	resolved == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1189	uncovered	statement	Darwin.close(socketDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1200	survived	assignment	processor.slowOperationReporter = slowOperationReporter	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1210	survived	statement	stop()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1215	survived	condition	processor.hasConfiguredSession	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1215	survived	condition	processor.hasConfiguredSession	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1215	uncovered	statement	reportBootstrapReadyIfNeeded()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1224	survived	condition	!stopped	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1225	survived	assignment	stopped = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1225	survived	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1227	survived	assignment	readSource = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1232	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1232	survived	number	65_535	65536
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1237	survived	assignment	sourceAddress = sockaddr_storage()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1238	survived	assignment	sourceLength = socklen_t(MemoryLayout<sockaddr_storage>.size)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1241	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1246	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1254	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1254	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1255	survived	condition	receiveError == EINTR	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1255	survived	condition	receiveError == EINTR	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1255	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1256	survived	condition	receiveError == EAGAIN || receiveError == EWOULDBLOCK	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1256	survived	condition	receiveError == EAGAIN || receiveError == EWOULDBLOCK	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1256	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1256	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1256	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1261	survived	condition	count == 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1261	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1271	uncovered	statement	processor.performDeferredMaintenance()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1276	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1288	survived	condition	sent == response.count	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1288	survived	condition	processor.hasConfiguredSession	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1291	survived	statement	processor.performDeferredMaintenance()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1297	survived	condition	!bootstrapReadyReported	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1298	survived	assignment	bootstrapReadyReported = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1298	survived	boolean	true	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1309	survived	statement	precondition(maximumReads > 0)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1309	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1309	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1319	survived	return	reads	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1326	survived	condition	storage.ss_family == sa_family_t(AF_INET)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1326	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1329	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	73	uncovered	return	LoginStartupService( state: { loginStartupState(service.status) }, enable: { try service.register() }, disable: { try service.unregister() }, requestApproval: { SMAppService.openSystemSettingsLoginItems() } )	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	107	survived	statement	LauncherLog.write("login startup setting failed: \(error)")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	condition	String(cString: number.objCType) != "f"	true
@@ -913,244 +789,61 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	908	uncovered	return	refuse(reason: "unavailable", status: 78, stage: .routeEmpty, output: output)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	908	uncovered	string	"unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	908	uncovered	number	78	79
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	48	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	58	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	58	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	59	survived	assignment	marker = -1	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	59	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	59	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	70	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	79	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	79	survived	number	65_536	65537
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	81	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	81	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	81	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	81	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	85	survived	condition	before.st_dev == after.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	85	survived	condition	before.st_ino == after.st_ino	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	86	survived	condition	before.st_size == after.st_size	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	86	survived	condition	before.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	87	survived	condition	before.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	88	survived	condition	before.st_ctimespec.tv_sec == after.st_ctimespec.tv_sec	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	88	survived	condition	before.st_ctimespec.tv_nsec == after.st_ctimespec.tv_nsec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	100	survived	condition	error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	103	survived	assignment	value.owner = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	103	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	112	survived	condition	value.marker >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	112	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	112	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	116	survived	arithmetic	-	+
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	comparison	<	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	condition	count > 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	117	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	120	survived	condition	fsync(value.marker) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	135	survived	condition	error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	137	survived	condition	value.marker >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	138	survived	condition	(value.markerIdentity.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	138	survived	condition	value.markerIdentity.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	137	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	137	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	141	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	141	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	145	survived	assignment	value.markerWrittenBytes = value.markerBytes	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	156	survived	condition	!markerCloseDebt && error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	156	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	160	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	160	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	162	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	162	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift	164	survived	condition	named.st_dev == markerIdentity.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	24	survived	condition	!text.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	25	survived	number	57	58
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	65	survived	condition	(3...4).contains(pairs.count)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	65	survived	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	73	survived	condition	admitted.contains(pair[0].lowercased())	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	74	survived	condition	!pair[1].isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	74	survived	condition	pair[1].utf8.count <= 4096	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	condition	pair[1].utf8.allSatisfy({ $0 >= 32 && $0 <= 126 })	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	74	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	74	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	number	32	33
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	75	survived	number	126	127
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	95	survived	statement	lock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	96	survived	statement	lock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	115	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	116	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	117	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	117	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	118	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	123	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	124	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	124	survived	number	20	21
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	survived	condition	result < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	125	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	126	survived	condition	result >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	127	survived	condition	result > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	127	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	136	survived	condition	count < 0 && [EINTR, EAGAIN, EWOULDBLOCK].contains(errno)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	136	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	136	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	136	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	137	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	137	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	137	survived	condition	fd == nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	144	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	144	survived	number	16_384	16385
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	146	survived	condition	count < 0 && [EINTR, EAGAIN, EWOULDBLOCK].contains(errno)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	146	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	146	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	146	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	146	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	147	survived	condition	count >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	148	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	148	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	148	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	170	survived	condition	buffered.count <= limit	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	170	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	189	survived	condition	written == frame.count	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	192	survived	condition	!closed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	197	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	212	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	212	survived	number	131_072	131073
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	condition	!cancelled.cancelled	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	condition	getppid() == parent	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	condition	now - lastProgress < Double(idleMilliseconds) / 1000	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	215	survived	condition	milliseconds.map({ now - started < Double($0) / 1000 }) ?? true	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	arithmetic	/	*
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	214	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	215	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	215	survived	arithmetic	/	*
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	215	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	216	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	217	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	217	survived	number	20	21
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	survived	condition	ready < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	218	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	219	survived	condition	ready >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	219	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	219	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	221	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	223	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	224	survived	condition	count == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	225	survived	assignment	lastProgress = ProcessInfo.processInfo.systemUptime	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	233	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	233	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	234	survived	condition	idle > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	234	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	234	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	234	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	238	survived	condition	value > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	238	survived	condition	value <= Int(Int32.max)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	238	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	238	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	238	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	240	survived	statement	_ = Darwin.signal(SIGPIPE, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	244	survived	statement	_ = Darwin.signal(number, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	246	survived	statement	source.setEventHandler { cancellation.set() }	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	246	survived	statement	signals.append(source)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	248	survived	statement	signals.forEach { $0.cancel() }	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	251	survived	condition	request.milliseconds == budget	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	251	survived	condition	request.idleMilliseconds == idle	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	253	survived	condition	socket >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	253	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	253	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	253	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	253	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	254	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	256	survived	condition	!connection.closed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	256	survived	condition	!connection.closed	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	256	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	256	uncovered	statement	_ = connection.close()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	258	survived	string	"connect"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	265	survived	condition	fcntl(socket, F_SETFD, FD_CLOEXEC) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	265	survived	condition	ManagedPTYWorker.nonblocking(socket)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	266	survived	condition	ManagedPTYWorker.nonblocking(STDOUT_FILENO)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	268	survived	assignment	address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	269	survived	assignment	address.sin_addr = in_addr(s_addr: in_addr_t(INADDR_LOOPBACK).bigEndian)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	270	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	273	survived	condition	error != 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	273	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	274	survived	condition	errno == EINPROGRESS	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	275	survived	statement	try connection.ready(socket, Int16(POLLOUT))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	276	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	295	survived	statement	try? sourceAlias.closeBorrow()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	326	survived	condition	result == ETIMEDOUT	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	statement	_ = Darwin.poll(&wait, 1, 20)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	327	survived	number	20	21
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	329	survived	statement	_ = try connection.remaining()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	331	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	331	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	332	survived	statement	try sourceAlias.closeBorrow()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	survived	string	"version"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	survived	string	"reason"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	survived	string	"complete"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	340	uncovered	assignment	failure = "cancelled"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	340	uncovered	string	"cancelled"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	341	uncovered	assignment	failure = "unavailable"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	341	uncovered	string	"unavailable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	342	survived	assignment	failure = "connect"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	344	uncovered	assignment	failure = "protocol"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	344	uncovered	string	"protocol"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	345	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	345	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	347	survived	assignment	terminal["listener"] = identityFields(listener)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	347	survived	string	"listener"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	351	survived	condition	failure == "cancelled"	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	351	survived	string	"cancelled"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	351	uncovered	number	130	131
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	359	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	359	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	360	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	368	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	368	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	370	survived	arithmetic	+=	-=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	370	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	370	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	371	survived	condition	size < ManagedHTTPFrame.maximumPayload	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	371	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	374	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	375	survived	number	57	58
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	377	survived	condition	!value.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	377	survived	number	57	58
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	condition	!line.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	condition	line.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) })	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	number	57	58
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	number	65	66
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	number	70	71
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	391	survived	number	102	103
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	394	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	399	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	405	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	406	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	410	survived	condition	!connection.buffered.isEmpty	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	216	survived	condition	!cancelled.cancelled	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	216	survived	number	1000	1001
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	217	survived	number	1000	1001
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	219	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	225	survived	condition	count < 0 && errno == EINTR	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	226	survived	condition	count == 1	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	246	survived	statement	_ = Darwin.signal(number, SIG_IGN)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	248	survived	statement	source.setEventHandler { cancellation.set() }	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	248	survived	statement	signals.append(source)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	250	survived	statement	signals.forEach { $0.cancel() }	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	256	survived	number	1000	1001
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	270	survived	assignment	address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	271	survived	assignment	address.sin_addr = in_addr(s_addr: in_addr_t(INADDR_LOOPBACK).bigEndian)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	275	survived	condition	error != 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	275	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	276	survived	condition	errno == EINPROGRESS	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	297	survived	statement	try? sourceAlias.closeBorrow()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	328	survived	condition	result == ETIMEDOUT	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	329	survived	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	329	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	331	survived	statement	_ = try connection.remaining()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	uncovered	return	74	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	333	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	334	survived	statement	try sourceAlias.closeBorrow()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	343	uncovered	assignment	failure = "unavailable"	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	343	uncovered	string	"unavailable"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	346	uncovered	assignment	failure = "protocol"	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	346	uncovered	string	"protocol"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	347	uncovered	return	74	0
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	347	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	353	survived	condition	failure == "cancelled"	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	353	survived	string	"cancelled"	""
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	353	survived	number	130	131
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	156	survived	statement	state.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	162	survived	statement	state.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	171	survived	arithmetic	-	+
@@ -1173,81 +866,25 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	280	uncovered	statement	completionHandler(.cancelAuthenticationChallenge, nil)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	283	uncovered	statement	completionHandler(.useCredential, URLCredential(trust: trust))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	318	survived	statement	state.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	25	survived	condition	pairs.count <= 6	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	25	survived	number	6	7
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	50	survived	condition	resolved.hasPrefix("/")	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	48	uncovered	string	""	"mutated"
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	62	survived	statement	lock.lock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	63	survived	statement	lock.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	85	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	84	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	83	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	82	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	81	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	81	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	80	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	80	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	79	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	98	survived	condition	(named.st_mode & S_IFMT) == S_IFREG	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	98	survived	condition	named.st_nlink == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	99	survived	condition	Self.sameFile(held, identity)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	99	survived	condition	Self.sameFile(named, identity)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	102	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	102	survived	number	4096	4097
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	105	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	106	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	106	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	106	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	110	survived	condition	offset == identity.st_size	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	110	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	119	survived	condition	named.st_dev == identity.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	121	survived	condition	errno != ENOENT	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	121	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	143	survived	condition	(info.st_mode & S_IFMT) == S_IFDIR	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	143	survived	condition	info.st_uid == geteuid()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	157	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	159	survived	number	0o700	449
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	159	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	161	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	174	survived	condition	pid != getpid()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	174	survived	condition	errno == ESRCH	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	173	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	173	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	174	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	181	survived	condition	info.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	199	survived	condition	input >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	199	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	199	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	202	survived	condition	(initial.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	214	survived	condition	ownedPrivateFolder(directory, privateMode: true)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	214	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	216	survived	condition	output >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	216	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	216	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	218	uncovered	statement	Darwin.close(output)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	221	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	221	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	224	survived	assignment	copied = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	224	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	226	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	227	survived	assignment	copied = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	227	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	229	uncovered	assignment	copied = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	229	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	233	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	234	survived	condition	synced	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	235	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	238	survived	condition	Darwin.read(input, &tail, 1) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	239	survived	condition	initial.st_dev == final.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	239	survived	condition	initial.st_ino == final.st_ino	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	240	survived	condition	initial.st_size == final.st_size	true
@@ -1255,79 +892,18 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	241	survived	condition	initial.st_mtimespec.tv_nsec == final.st_mtimespec.tv_nsec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	242	survived	condition	initial.st_ctimespec.tv_sec == final.st_ctimespec.tv_sec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	244	survived	condition	source.st_dev == final.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	244	survived	condition	source.st_ino == final.st_ino	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	245	survived	condition	hash.finalize().map({ String(format: "%02x", $0) }).joined() == request.sourceSHA256	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	238	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	249	survived	condition	retained >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	249	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	249	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	251	survived	condition	identity.st_dev == written.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	252	survived	condition	identity.st_ino == written.st_ino	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	252	survived	condition	identity.st_nlink == 1	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	252	survived	condition	identity.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	253	survived	condition	identity.st_mode & 0o7777 == 0o400	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	253	survived	condition	identity.st_size == initial.st_size	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	257	survived	condition	snapshot.verified(sha256: request.sourceSHA256)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	257	uncovered	statement	Darwin.close(retained)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	270	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	270	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	270	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	274	survived	condition	identity.st_uid == geteuid()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	276	survived	condition	identity.st_dev == named.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	276	survived	condition	identity.st_ino == named.st_ino	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	277	survived	statement	Darwin.close(descriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	286	survived	condition	(named.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	287	survived	condition	named.st_dev == identity.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	288	survived	condition	bytes.count <= 4096	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	289	survived	condition	lseek(descriptor, 0, SEEK_SET) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	289	survived	condition	ftruncate(descriptor, 0) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	290	survived	condition	Darwin.fsync(descriptor) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	288	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	288	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	289	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	299	survived	number	20	21
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	332	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	333	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	334	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	334	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	334	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	342	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	342	survived	number	65_536	65537
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	343	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	343	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	344	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	345	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	survived	condition	ready < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	346	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	347	survived	condition	ready >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	347	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	347	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	349	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	351	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	352	survived	condition	count == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	360	survived	condition	milliseconds > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	361	survived	condition	milliseconds <= Int(Int32.max)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	360	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	360	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	361	survived	comparison	<=	<
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	370	survived	statement	_ = Darwin.signal(number, SIG_IGN)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	375	survived	statement	source.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	380	survived	statement	Darwin.close(receipt.descriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	387	survived	statement	prepareLeaseChildReaping()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	393	survived	condition	!controlClosed	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	396	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	396	uncovered	return	74	0
@@ -1337,112 +913,28 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	398	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	398	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	399	survived	statement	posix_spawnattr_destroy(&attributes)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	400	survived	condition	posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_START_SUSPENDED)) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	403	survived	condition	posix_spawn_file_actions_addopen(&actions, STDIN_FILENO, "/dev/null", O_RDWR, 0) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	404	survived	condition	posix_spawn_file_actions_addopen(&actions, STDERR_FILENO, "/dev/null", O_RDWR, 0) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	403	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	404	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	406	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	406	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	406	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	407	survived	statement	defer { for case let pointer? in argv { free(pointer) }; for case let pointer? in envp { free(pointer) } }	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	407	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	407	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	410	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	417	survived	condition	error == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	417	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	417	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	422	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	423	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	423	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	423	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	423	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	423	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	434	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	436	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	436	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	438	survived	assignment	cancelSent = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	438	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	439	uncovered	assignment	disconnected = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	439	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	441	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	442	survived	statement	_ = Darwin.poll(&event, 1, pollMilliseconds)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	442	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	443	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	443	survived	number	128	129
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	452	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	454	survived	condition	disconnected	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	457	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	survived	condition	waited < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	459	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	460	survived	condition	waited == guardian	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	463	survived	condition	["0", "1"].contains(terminal[3])	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	466	survived	condition	Darwin.close(control) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	466	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	466	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	467	survived	assignment	controlClosed = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	467	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	490	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	497	survived	condition	nonblocking(STDOUT_FILENO)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	497	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	497	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	498	survived	statement	prepareLeaseChildReaping()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	504	survived	condition	started.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	505	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	505	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	512	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	515	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	515	survived	number	128	129
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	518	survived	condition	!decoder.append(Data(bytes.prefix(count)))	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	518	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	519	survived	condition	line == Data("CANCEL".utf8)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	519	survived	condition	line == Data("CANCEL".utf8)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	519	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	519	survived	string	"CANCEL"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	survived	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	uncovered	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	520	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	521	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	521	survived	number	1000	1001
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	525	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	528	survived	statement	ManagedPTYSource.sweepStale(root: snapshotRoot)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	532	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	535	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	536	survived	condition	!snapshotRemoved	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	536	survived	condition	!snapshotRemoved	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	536	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	536	survived	statement	_ = snapshot.remove()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	538	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	538	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	539	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	539	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	condition	Darwin.close(source) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	condition	Darwin.close(source) == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	survived	condition	Darwin.close(source) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	541	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	return	write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor) ? 0 : 74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	condition	write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	condition	write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	string	"RETIRED 74 74 1 0 -1\n"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	542	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	545	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	545	uncovered	number	0	1
@@ -1454,8 +946,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	546	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	546	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	559	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	559	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	561	survived	string	"/bin/bash"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	563	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	563	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	564	uncovered	return	closed && write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor) ? 0 : 74	0
@@ -1465,20 +955,9 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	564	uncovered	string	"RETIRED 74 74 1 0 -1\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	564	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	564	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	566	survived	statement	defer { for case let pointer? in argv { free(pointer) }; for case let pointer? in envp { free(pointer) } }	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	566	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	566	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	577	survived	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	580	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	582	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	582	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	return	borrowedClosed && masterClosed && write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor) ? 0 : 74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	condition	borrowedClosed && masterClosed && write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	condition	borrowedClosed && masterClosed && write(Data("RETIRED 74 74 1 0 -1\n".utf8), to: controlDescriptor)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	string	"RETIRED 74 74 1 0 -1\n"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	583	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	585	survived	condition	error != 0 || !borrowedClosed || sourceRefused	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	585	survived	logic	||	&&
@@ -1491,76 +970,38 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	590	survived	logic	||	&&
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	590	uncovered	assignment	cancelled = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	590	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	599	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	605	survived	assignment	delivered = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	605	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	605	survived	statement	output.removeAll()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	610	survived	condition	retiredAt == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	612	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	612	survived	number	65_536	65537
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	613	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	613	survived	number	4096	4097
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	613	survived	arithmetic	-	+
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	613	survived	number	65_536	65537
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	615	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	615	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	617	survived	condition	delivered	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	621	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	621	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	621	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	condition	count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	survived	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	uncovered	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	uncovered	assignment	cancelled = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	622	uncovered	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	624	survived	condition	!output.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	626	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	626	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	condition	count < 0 && errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	627	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	628	survived	assignment	delivered = false	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	628	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	628	survived	statement	output.removeAll()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	631	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	632	survived	condition	eof	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	632	survived	condition	eof	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	632	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	632	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	632	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	633	survived	condition	output.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	633	survived	condition	output.isEmpty	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	633	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	633	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	633	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	634	survived	statement	_ = Darwin.poll(&events, nfds_t(events.count), pollMilliseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	636	survived	condition	retired.status_valid	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	636	survived	condition	retired.error_code == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	637	survived	condition	ergopti_owned_program_destroy(&owner)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	637	survived	condition	Darwin.close(master) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	637	survived	condition	borrowedClosed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	637	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	637	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	634	survived	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	635	survived	condition	output.isEmpty	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	638	survived	condition	retired.status_valid	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	638	survived	condition	retired.error_code == 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	639	survived	condition	ergopti_owned_program_destroy(&owner)	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	639	survived	condition	Darwin.close(master) == 0	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	639	survived	condition	borrowedClosed	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	639	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	639	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	641	survived	condition	sourceRefused	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	641	uncovered	number	64	65
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	644	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	644	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	644	uncovered	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	644	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	645	survived	condition	sourceRefused	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	645	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	643	survived	condition	sourceRefused	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	643	uncovered	number	64	65
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	survived	number	1000	1001
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	uncovered	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	uncovered	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	647	survived	condition	sourceRefused	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	647	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	62	survived	condition	budget.isFinite	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	62	survived	condition	budget > 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	63	survived	condition	number > 0	false
@@ -2133,40 +1574,11 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	206	survived	condition	resolveError == ENOENT	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	206	survived	condition	(attributes.st_mode & S_IFMT) == S_IFLNK	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift	214	survived	statement	free(resolved)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	16	survived	number	20	21
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	30	survived	condition	version.int64Value == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	75	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	75	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	condition	errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	79	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	87	survived	arithmetic	-	+
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	89	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	89	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	90	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	90	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	90	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	90	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	102	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	103	survived	statement	_ = Darwin.poll(&event, 1, ownedProgramPollMilliseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	103	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	116	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	116	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	116	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	120	survived	condition	initial.st_size >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	123	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	123	survived	number	4096	4097
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	128	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	133	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	134	survived	condition	Darwin.read(descriptor, &tail, 1) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	134	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	138	survived	condition	initial.st_dev == final.st_dev	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	138	survived	condition	initial.st_ino == final.st_ino	true
@@ -2175,86 +1587,35 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	141	survived	condition	initial.st_mtimespec.tv_nsec == final.st_mtimespec.tv_nsec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	142	survived	condition	initial.st_ctimespec.tv_sec == final.st_ctimespec.tv_sec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	144	survived	condition	pathname.st_dev == final.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	144	survived	condition	pathname.st_ino == final.st_ino	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	158	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	160	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	169	survived	condition	!disconnected	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	171	survived	assignment	disconnected = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	171	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	172	survived	assignment	inputClosed = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	172	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	173	survived	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	173	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	178	survived	assignment	cancelled = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	178	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	179	survived	statement	_ = ergopti_owned_program_cancel(owner)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	183	survived	condition	owner == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	183	survived	condition	!constructorRefused	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	183	uncovered	statement	cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	186	survived	assignment	inputClosed = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	186	survived	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	191	survived	condition	inputClosed	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	condition	owner == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	condition	owner == nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	statement	refuseBeforeChild(EMSGSIZE)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	statement	cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	assignment	inputClosed = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	195	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	206	survived	condition	line == Data("CANCEL".utf8)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	206	survived	string	"CANCEL"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	207	survived	condition	held	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	207	survived	condition	!cancelled	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	216	survived	assignment	inputClosed = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	216	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	217	survived	condition	owner == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	217	survived	condition	owner == nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	217	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	statement	refuseBeforeChild(errno == 0 ? EIO : errno)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	condition	errno == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	condition	errno == 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	224	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	226	survived	statement	prepareLeaseChildReaping()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	229	survived	condition	request == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	229	survived	condition	request == nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	229	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	229	survived	statement	ownedProgramWaitReadable(control)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	231	survived	condition	!cancelled	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	232	survived	condition	!constructorRefused	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	232	survived	condition	!constructorRefused	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	232	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	232	uncovered	statement	refuseBeforeChild(ECANCELED)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	236	uncovered	statement	send("V1 REFUSED \(ENOMEM)\n")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	236	uncovered	string	"V1 REFUSED \(ENOMEM)\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	236	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	238	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	240	uncovered	statement	send("V1 REFUSED \(ENOMEM)\n")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	240	uncovered	string	"V1 REFUSED \(ENOMEM)\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	240	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	243	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	252	survived	condition	prepareError == 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	252	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	253	survived	condition	prepareError == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	256	uncovered	statement	cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	262	survived	statement	self.consumeControl()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	267	survived	condition	receipt.active && !receipt.cancelled	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	267	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	268	uncovered	statement	cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	271	survived	condition	cancelled	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	271	survived	statement	_ = ergopti_owned_program_cancel(owner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	274	survived	condition	receipt.status_valid	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	274	survived	condition	receipt.error_code == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	275	survived	condition	ergopti_owned_program_destroy(&self.owner)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	275	uncovered	return	70	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	275	uncovered	number	70	71
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	279	survived	condition	(cancelled || receipt.error_code != 0) && !pendingSent	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	279	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	279	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	281	survived	statement	send("V1 PENDING \(receipt.error_code)\n")	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	281	survived	string	"V1 PENDING \(receipt.error_code)\n"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	283	survived	statement	ownedProgramWaitReadable(inputClosed ? -1 : control)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	283	survived	condition	inputClosed	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	283	survived	condition	inputClosed	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	283	survived	sign	-	
@@ -2262,15 +1623,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	285	uncovered	return	70	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	285	uncovered	number	70	71
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	condition	argumentLimit > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	condition	argumentLimit <= (Int.max - Int(PATH_MAX) * 6 - 512) / 6	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	arithmetic	*	/
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	number	6	7
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	number	512	513
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	309	survived	number	6	7
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	310	uncovered	condition	arguments[1] == ownedProgramGuardianFlag	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	310	uncovered	condition	arguments[1] == ownedProgramGuardianFlag	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	310	uncovered	comparison	==	!=
@@ -2281,19 +1633,7 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	311	uncovered	string	"V1 REFUSED \(EOVERFLOW)\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	311	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	311	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	number	6	7
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	arithmetic	*	/
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	number	6	7
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	315	survived	number	512	513
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	326	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	330	survived	statement	prepareLeaseChildReaping()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	uncovered	return	refuseBridgeBeforeGuardian(errno == 0 ? EIO : errno)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	uncovered	condition	errno == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	uncovered	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	uncovered	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	334	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	340	survived	condition	actionsError == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	340	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	340	uncovered	return	refuseBridgeBeforeGuardian(actionsError)	0
@@ -2302,11 +1642,9 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	344	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	344	uncovered	return	refuseBridgeBeforeGuardian(attributesError)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	345	survived	statement	posix_spawnattr_destroy(&attributes)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	347	survived	condition	flagsError == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	349	survived	condition	controlError == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	349	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	349	uncovered	return	refuseBridgeBeforeGuardian(controlError)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	351	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	352	survived	condition	nullError == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	352	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	352	uncovered	return	refuseBridgeBeforeGuardian(nullError)	0
@@ -2316,99 +1654,35 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	358	uncovered	statement	Darwin.close(inner)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	358	uncovered	return	refuseBridgeBeforeGuardian(ENOMEM)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	360	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	364	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	uncovered	return	retireHeldGuardian(guardian, refusal: errno == 0 ? EIO : errno, system)	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	uncovered	condition	errno == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	uncovered	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	384	survived	number	128	129
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	398	survived	condition	inputOpen	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	398	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	398	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	398	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	399	survived	condition	outboundOffset < outbound.count	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	378	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	399	survived	condition	outboundOffset < outbound.count	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	399	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	399	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	399	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	401	survived	statement	_ = Darwin.poll(&events, nfds_t(events.count), ownedProgramPollMilliseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	402	survived	condition	inputOpen	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	405	survived	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	405	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	405	survived	statement	outbound.removeAll()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	405	survived	assignment	outboundOffset = 0	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	405	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	409	survived	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	409	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	413	survived	assignment	inputOpen = false	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	413	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	415	survived	condition	outbound.count - outboundOffset + line.count + 1 <= maximumRequestBytes	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	415	survived	arithmetic	+	-
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	415	survived	arithmetic	+	-
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	415	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	statement	outbound.removeAll()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	assignment	outboundOffset = 0	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	uncovered	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	survived	condition	outboundOffset > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	survived	condition	outboundOffset > 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	survived	assignment	inputOpen = false	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	survived	boolean	false	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	survived	statement	outbound.removeAll()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	survived	assignment	outboundOffset = 0	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	416	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	survived	comparison	>	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	uncovered	statement	outbound.removeSubrange(..<outboundOffset)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	uncovered	assignment	outboundOffset = 0	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	418	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	423	survived	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	423	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	430	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	432	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	432	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	432	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	condition	count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	condition	count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	433	survived	comparison	!=	==
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	statement	outbound.removeAll()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	assignment	outboundOffset = 0	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	434	survived	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	438	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	439	survived	assignment	closeAfterFlush = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	439	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	443	survived	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	447	survived	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	452	survived	assignment	forwardingRefused = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	452	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	452	survived	assignment	verifiedTerminal = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	453	survived	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	453	survived	assignment	inputOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	453	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	457	survived	statement	_ = shutdown(control, SHUT_WR)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	457	survived	assignment	guardianOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	457	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	461	survived	assignment	verifiedTerminal = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	461	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	493	survived	arithmetic	*	/
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	493	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	498	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	survived	condition	waited == -1 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	500	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift	501	survived	condition	waited == guardian	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift	19	survived	condition	publication.authorizesBootstrapStageRetirement()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift	19	survived	condition	bundle.lastPathComponent == "Helper.app"	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift	22	survived	condition	stage.lastPathComponent.hasPrefix(".runtime-installer-")	true
@@ -7029,138 +6303,41 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	429	survived	logic	||	&&
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	429	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	432	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	39	survived	condition	present.intersection(requiredKeys) == requiredKeys	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	71	survived	condition	!String(cString: number.objCType).contains("d")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	72	survived	condition	NSNumber(value: number.int64Value).compare(number) == .orderedSame	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	71	survived	string	"d"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	79	survived	condition	value.hasPrefix("http://")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	79	survived	string	"http://"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	86	survived	condition	(1...5).contains(port.utf8.count)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	86	survived	number	5	6
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	86	survived	number	57	58
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	106	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	107	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	109	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	109	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	108	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	119	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	126	survived	condition	named.st_uid == geteuid() || named.st_uid == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	126	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	126	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	127	survived	number	0o111	74
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	130	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	157	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	158	uncovered	string	"relay_unavailable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	160	uncovered	statement	Darwin.close(stdinPipe[0])	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	160	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	160	uncovered	statement	Darwin.close(stdinPipe[1])	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	160	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	160	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	163	survived	condition	errorDescriptor >= 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	163	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	163	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	163	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	168	survived	condition	childEndsOpen	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	169	survived	assignment	childEndsOpen = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	169	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	171	survived	condition	nullDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	171	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	171	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	173	survived	statement	closeChildEnds()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	176	survived	condition	flags >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	176	survived	condition	fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	176	uncovered	string	"relay_unavailable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	179	survived	condition	readFlags >= 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	180	survived	condition	fcntl(input, F_SETNOSIGPIPE, 1) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	180	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	180	uncovered	string	"relay_unavailable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	181	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	181	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	182	survived	condition	stderrDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	182	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	182	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	182	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	184	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	185	survived	statement	posix_spawn_file_actions_destroy(&actions)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	188	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	190	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	191	survived	statement	posix_spawnattr_destroy(&attributes)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	193	survived	statement	sigemptyset(&defaults)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	195	survived	statement	sigemptyset(&mask)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	196	survived	condition	posix_spawnattr_setsigmask(&attributes, &mask) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	198	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	206	uncovered	string	"relay_unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	208	survived	statement	defer { for case let pointer? in argv { free(pointer) }; for case let pointer? in envp { free(pointer) } }	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	208	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	208	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	209	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	215	survived	statement	closeChildEnds()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	216	survived	condition	spawned == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	216	survived	condition	child > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	216	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	216	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	220	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	220	survived	number	256	257
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	222	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	228	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	228	survived	number	256	257
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	condition	count == 0 || (count < 0 && errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	231	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	232	survived	condition	reap(blocking: false)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	233	survived	statement	pause()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	248	survived	condition	pid > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	248	survived	condition	!reaped	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	248	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	248	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	248	uncovered	return	reaped	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	249	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	survived	condition	waited < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	251	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	254	survived	condition	(status & 0x7f) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	254	survived	number	0x7f	128
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	254	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	254	survived	number	128	129
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	254	survived	number	0x7f	128
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	255	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	264	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	264	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	265	uncovered	assignment	result = errno == 0 ? EIO : errno	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	265	uncovered	condition	errno == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	265	uncovered	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	265	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	265	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	266	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	268	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	270	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	274	survived	condition	result == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	277	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	277	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	assignment	result = errno == 0 ? EIO : errno	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	condition	errno == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	condition	errno == 0	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	278	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	279	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	281	survived	number	0	1
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	219	survived	assignment	exitStatus = -1	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	219	survived	sign	-	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	219	survived	number	1	2
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	233	survived	comparison	<	>=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	233	survived	comparison	!=	==
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	233	uncovered	comparison	!=	==
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	233	uncovered	comparison	!=	==
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	250	survived	condition	!reaped	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	250	uncovered	return	reaped	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	253	survived	condition	waited < 0 && errno == EINTR	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	253	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	280	survived	condition	errno == 0	false
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/SuspendedImageProxyRelay.swift	280	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	43	survived	string	".runtime-install-????????-????-????-????-????????????"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	45	survived	string	"install_busy"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/UninstallWorker.swift	113	survived	string	"; "	""

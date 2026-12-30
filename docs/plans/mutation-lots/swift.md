@@ -176,25 +176,25 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `RemapLeaseGuardian.swift`                        | 68.60 % of 1573 | 351      | 143           | 0       | this run |
 | `RemapLeaseWorker.swift`                          | 74.75 % of 1865 | 322      | 149           | 2       | this run |
 | `OwnedAutomationQueryWorker.swift`                | 65.23 % of 1346 | 236      | 232           | 4       | this run |
-| `ManagedPTYWorker.swift`                          | 71.72 % of 1372 | 291      | 97            | 3       | this run |
+| `ManagedPTYWorker.swift`                          | 89.43 % of 1287 | 80       | 56            | 3       | 30 Dec   |
 | `ManagedHTTPWorker.swift`                         | 74.45 % of 1049 | 73       | 195           | 6       | 30 Dec   |
 | `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 68.19 % of 1185 | 311      | 66            | 0       | this run |
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 58.64 % of 880  | 260      | 104           | 0       | this run |
 | `main.swift`                                      | 62.06 % of 788  | 132      | 167           | 6       | this run |
-| `OwnedProgramWorker.swift`                        | 66.34 % of 820  | 205      | 71            | 0       | this run |
+| `OwnedProgramWorker.swift`                        | 85.60 % of 757  | 66       | 43            | 0       | 30 Dec   |
 | `InstalledPhysicalSourceBridge.swift`             | 55.50 % of 618  | 152      | 123           | 0       | this run |
 | `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 69.32 % of 779  | 167      | 72            | 0       | this run |
 | `OwnedRuntimeInstallWorker.swift`                 | 67.99 % of 731  | 154      | 80            | 0       | this run |
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 61.09 % of 496  | 167      | 26            | 0       | this run |
-| `ManagedOllamaAPIWorker.swift`                    | 77.78 % of 837  | 169      | 17            | 0       | this run |
-| `LoggerDatagramWorker.swift`                      | 81.00 % of 937  | 146      | 32            | 0       | this run |
+| `ManagedOllamaAPIWorker.swift`                    | 95.03 % of 785  | 31       | 8             | 0       | 30 Dec   |
+| `LoggerDatagramWorker.swift`                      | 93.91 % of 887  | 32       | 22            | 0       | 30 Dec   |
 | `ManagedBootstrapDownload.swift`                  | 97.61 % of 1087 | 17       | 9             | 0       | 30 Dec   |
 | `OwnedRuntimeInstallJournal.swift`                | 79.20 % of 827  | 151      | 21            | 0       | this run |
 | `OwnedRuntimeCoreProvisionOwner.swift`            | 64.29 % of 462  | 123      | 42            | 0       | this run |
 | `OwnedRuntimeCoreServiceOwner.swift`              | 73.86 % of 612  | 108      | 52            | 0       | this run |
 | `OwnedRuntimeCorePlistCustody.swift`              | 70.25 % of 511  | 121      | 31            | 0       | this run |
 | `OwnedRuntimeUserConsoleOwner.swift`              | 69.23 % of 468  | 92       | 52            | 0       | this run |
-| `SuspendedImageProxyRelay.swift`                  | 75.87 % of 547  | 99       | 33            | 0       | this run |
+| `SuspendedImageProxyRelay.swift`                  | 93.01 % of 501  | 21       | 14            | 0       | 30 Dec   |
 | `OwnedRuntimeBootstrapStageOwner.swift`           | 56.81 % of 301  | 93       | 37            | 0       | this run |
 | `OwnedRuntimeCoreLaunchctl.swift`                 | 59.75 % of 323  | 92       | 38            | 0       | this run |
 | `OwnedRuntimeServiceLifecycleLock.swift`          | 64.46 % of 332  | 63       | 55            | 0       | this run |
@@ -204,7 +204,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedRuntimePublisherIdentity.swift`             | 83.85 % of 384  | 48       | 14            | 0       | this run |
 | `NumberRowSourceProbe.swift`                      | 65.12 % of 172  | 3        | 57            | 3       | this run |
 | `ManagedProxyRouteWorker.swift`                   | 82.61 % of 161  | 6        | 22            | 7       | 30 Dec   |
-| `ManagedImageAlias.swift`                         | 84.05 % of 326  | 51       | 1             | 0       | this run |
+| `ManagedImageAlias.swift`                         | 94.87 % of 312  | 16       | 0             | 0       | 30 Dec   |
 | `ScreenVisionMatcher.swift`                       | 89.96 % of 468  | 47       | 0             | 0       | this run |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 70.39 % of 152  | 34       | 11            | 0       | this run |
 | `OwnedRuntimeInstallOwner.swift`                  | 89.23 % of 390  | 27       | 15            | 0       | this run |
@@ -318,34 +318,60 @@ declared:
 - **`ManagedCertificateAuthorities`**: 50 and 53 (a file changed during its read),
   97 to 100 (Apple's trust).
 
+The six files of programs, relay and local AI are at 91.41 % (4,140 dead of 4,529 judged, 327
+declared equivalent). A first list of 351 lost 32 to the second reader, and 8 were added. What is
+left, by cause:
+
+- **A refusal of the system that no test can order** (about half): no memory while a program is
+  prepared, `openpty`, `fsync`, `close` or a socket option that fails, a read of the terminal
+  that fails in another way than its end. The calls are not passed in, and passing them in is a
+  source change: `ManagedPTYWorker` 393 to 407, 541 to 590, 622 to 647; `OwnedProgramWorker` 224
+  to 285 and 340 to 360; `SuspendedImageProxyRelay` 176 to 208 and 267 to 283;
+  `LoggerDatagramWorker` 1154 to 1189.
+- **A file replaced between two looks, or owned by somebody else**: the comparisons of device,
+  number, size, times and owner (`ManagedPTYWorker` 143 to 287, `OwnedProgramWorker` 138 to 144,
+  `ManagedImageAlias` 85 to 88, `LoggerDatagramWorker` 343, 408, 425, 474, 476 and 586). They are
+  kept as guards, not declared: only an attacker who wins the race sees one missing.
+- **Races and waits** of a thousandth of a second: the locks (`ManagedOllamaAPIWorker` 95 and 96,
+  `ManagedPTYWorker` 62 and 63), 1000 for 1001, and what the bridge keeps after it gave up
+  (`OwnedProgramWorker` 405 to 434).
+- **A test that waits for a Mac**: `ManagedOllamaAPIWorker` 246, 248 and 353
+  (`ManagedOllamaRoleTests/testEachStopSignalCancelsIt`); the listener's proof, 328 to 334, needs
+  the Mac's process list; `SuspendedImageProxyRelay` 163 and 180 need Apple's `posix_spawn` and
+  `F_SETNOSIGPIPE`.
+
+A mutant of a chain `a && b && c` is numbered from the outermost operator, the last in the text:
+read it that way before you judge an entry's `occurrence`.
+
 The name of the PAC queue (`ManagedPACSource`, 189) is only shown by a debugger; its two
 mutants stay open because an entry would quote the product's name.
 
 ### Survivors that need Apple's code (network files)
 
 Expected from reading, not measured: only a run on a Mac says which mutants die. "Exists" is a
-test of the branch that Linux leaves out (`needs-mac-tests.json`); "to write" is a new one.
+test of the branch that Linux leaves out (`needs-mac-tests.json`); "new" is one of
+`ManagedNetworkAppleAnswersTests`, written here and never run on a Mac yet.
 The diagnostic lines of `ManagedHTTPWorker` (`managedHTTPFixtureStage`, `fputs`) are compiled
 for tests only and are left out of the table.
 
-| File                            | Lines                          | Apple's API                                                  | XCTest that should kill them                                                                                                                                                             |
-| ------------------------------- | ------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ManagedHTTPWorker`             | 130 to 135, 372 to 385, 390    | `CFNetworkExecuteProxyAutoConfigurationScript`, run loop     | exists: `testActualCFNetworkPACPreservesHTTPPathAndOrderedNativeChoices` (the answer); to write: a script that throws, one that never answers in a short budget                          |
-| `ManagedHTTPWorker`             | 175, 183, 189 to 217, 223, 224 | `CFNetworkCopyProxiesForURL`                                 | exists: `testResolvedNativePACOwnsDiscoveryWithoutReadingForeignMetadata`, `testWPADUnresolvedNativeStateNeverFallsBackToInitialDirectOrFixedProxy`                                      |
-| `ManagedHTTPWorker`             | 184, 218, 309, 310             | the same                                                     | to write: as many choices as allowed pass, one more is refused, from the settings and from discovery                                                                                     |
-| `ManagedHTTPWorker`             | 228                            | the same, discovery                                          | exists: `testDHCPMetadataOwnsRealPACURLRoutesAndRefusesInvalidDiscoveryBeforeNetwork`                                                                                                    |
-| `ManagedHTTPWorker`             | 272 to 277                     | `SCDynamicStoreCopyDHCPInfo`, `SCDynamicStoreCopyValue`      | none: the answer is the network of the machine. A test would need the store to be passed in, a source change                                                                             |
-| `ManagedHTTPWorker`             | 587, 588, 705 to 718, 904      | `URLSession` through a proxy, `kCFErrorDomainCFNetwork`      | exists: `testRealNativeTLSFullURLPACOrderedFallbackAndOwnedClosure` (refused first proxy, then the second); to write: a proxy that closes after its answer must not lead to the next one |
-| `ManagedHTTPWorker`             | 699, 700, 713, 755             | proxy sign-in (407)                                          | exists: the same test, which asks only for a failure; to write: the reason said is `proxy`                                                                                               |
-| `ManagedHTTPWorker`             | 736 to 738                     | `URLSessionTaskMetrics`                                      | to write: through a real proxy, no second route once the first gave an answer or a body                                                                                                  |
-| `ManagedHTTPWorker`             | 745, 750, 757 to 774           | `SecTrust`, server certificate questions                     | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`                                                                                                                       |
-| `ManagedHTTPWorker`             | 893, 908                       | none                                                         | to write on any system if a route the policy refuses can be given; to be checked                                                                                                         |
-| `ManagedPACSource`              | 276 to 283                     | `SecTrust`                                                   | exists: `testRealPACSourceTrustAnchorsPreserveHostnameAndDowngradeRefusal`                                                                                                               |
-| `ManagedPACSource`              | 180                            | `URLSession` proxy settings                                  | to write: with a proxy in the system settings, the PAC is still fetched directly. It changes the settings of the Mac, so a hosted one only                                               |
-| `ManagedProxyRouteWorker`       | 62 to 83                       | `NWConnection`                                               | exists: `testNativeTcpProbeReachesListenerAndRetiresConnection`; to write: a closed port says no and does not wait for the whole budget                                                  |
-| `ManagedProxyRouteWorker`       | 127 to 135                     | `CFNetworkCopyProxiesForURL`                                 | to write: `run` with a static PAC prints `ROUTE direct` and gives 0                                                                                                                      |
-| `ManagedCertificateAuthorities` | 97 to 100                      | `SecTrustSetAnchorCertificates`, `SecTrustEvaluateWithError` | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`; to write: an empty list is refused, and an anchor of the system still counts beside an added one                     |
-| `ManagedBootstrapDownload`      | 55                             | `NSNumber.objCType`                                          | to write: `1.0` and a `Float` are refused as a size                                                                                                                                      |
+| File                            | Lines                          | Apple's API                                                  | XCTest that should kill them                                                                                                                                                                                                                      |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ManagedHTTPWorker`             | 130 to 135, 372 to 385, 390    | `CFNetworkExecuteProxyAutoConfigurationScript`, run loop     | exists: `testActualCFNetworkPACPreservesHTTPPathAndOrderedNativeChoices` (the answer); new: `testAScriptThatFailsNamesNoRoute`, `testAScriptIsNotAskedOnceItsTimeIsOver`. No test of a script that never ends: nothing says Apple's code stops it |
+| `ManagedHTTPWorker`             | 175, 183, 189 to 217, 223, 224 | `CFNetworkCopyProxiesForURL`                                 | exists: `testResolvedNativePACOwnsDiscoveryWithoutReadingForeignMetadata`, `testWPADUnresolvedNativeStateNeverFallsBackToInitialDirectOrFixedProxy`                                                                                               |
+| `ManagedHTTPWorker`             | 184, 218, 309, 310             | the same                                                     | new: `testTheProxiesOfAScriptAreCounted`, `testTheProxiesOfADiscoveredScriptAreCounted`                                                                                                                                                           |
+| `ManagedHTTPWorker`             | 228                            | the same, discovery                                          | exists: `testDHCPMetadataOwnsRealPACURLRoutesAndRefusesInvalidDiscoveryBeforeNetwork`                                                                                                                                                             |
+| `ManagedHTTPWorker`             | 272 to 277                     | `SCDynamicStoreCopyDHCPInfo`, `SCDynamicStoreCopyValue`      | none: the answer is the network of the machine. A test would need the store to be passed in, a source change                                                                                                                                      |
+| `ManagedHTTPWorker`             | 587, 588, 705 to 718, 904      | `URLSession` through a proxy, `kCFErrorDomainCFNetwork`      | exists: `testRealNativeTLSFullURLPACOrderedFallbackAndOwnedClosure` (refused first proxy, then the second); new: `testAProxyNobodyHoldsLeadsToTheNext`, `testAProxyThatStoppedInItsAnswerDoesNotLeadToTheNext`                                    |
+| `ManagedHTTPWorker`             | 699, 700, 713, 755             | proxy sign-in (407)                                          | exists: the same test, which asks only for a failure; new: `testAProxyThatWantsANameIsTheReasonTold`                                                                                                                                              |
+| `ManagedHTTPWorker`             | 736 to 738                     | `URLSessionTaskMetrics`                                      | new: `testAProxyThatStoppedInItsAnswerDoesNotLeadToTheNext`, `testAProxyThatLeftWithoutAWordDoesNotLeadToTheNext`                                                                                                                                 |
+| `ManagedHTTPWorker`             | 745, 750, 757 to 774           | `SecTrust`, server certificate questions                     | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`                                                                                                                                                                                |
+| `ManagedHTTPWorker`             | 893, 908                       | none                                                         | to write on any system if a route the policy refuses can be given; to be checked                                                                                                                                                                  |
+| `ManagedPACSource`              | 276 to 283                     | `SecTrust`                                                   | exists: `testRealPACSourceTrustAnchorsPreserveHostnameAndDowngradeRefusal`                                                                                                                                                                        |
+| `ManagedPACSource`              | 180                            | `URLSession` proxy settings                                  | not written: with a proxy in the system settings, the PAC is still fetched directly. It changes the settings of the Mac, so a hosted one only                                                                                                     |
+| `ManagedProxyRouteWorker`       | 62 to 83                       | `NWConnection`                                               | exists: `testNativeTcpProbeReachesListenerAndRetiresConnection`; new: `testAClosedPortIsKnownWithoutWaitingForTheWholeTime`                                                                                                                       |
+| `ManagedProxyRouteWorker`       | 127 to 135                     | `CFNetworkCopyProxiesForURL`                                 | exists: `testAPacThatSaysDirectIsExportedAsDirect`                                                                                                                                                                                                |
+| `ManagedCertificateAuthorities` | 97 to 100                      | `SecTrustSetAnchorCertificates`, `SecTrustEvaluateWithError` | exists: `testNativeCustomAnchorsPreserveHostnameAndDefaultRefusal`; new: `testTheCertificatesOfTheMacStillCountBesideAnAddedOne`, which also refuses an empty list                                                                                |
+| `ManagedBootstrapDownload`      | 55                             | `NSNumber.objCType`                                          | exists: `testAnIntegerIsNeitherADecimalNorABooleanNorNegative`                                                                                                                                                                                    |
 
 Left out, because no Apple answer decides them: races (PAC 156, 162, 213, 318), files changed
 between two looks (bootstrap 334 to 377, certificates 50 and 53).
