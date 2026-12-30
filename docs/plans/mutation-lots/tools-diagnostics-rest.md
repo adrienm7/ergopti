@@ -179,3 +179,36 @@ many the tests notice.
 | `tools/diagnostics/hs274-helper-environment.lua`                 |      84 |
 | `tools/diagnostics/hs274-context-probe.lua`                      |      83 |
 | `tools/diagnostics/macos_action_picker_pool_observer.lua`        |      82 |
+
+## Last pass (30 December)
+
+**Lua:** the tool lists 30 mutants more ([statement-hole.md](statement-hole.md)): all killed. One
+survived the tests that existed: the web view probe reads the native console twice, and nothing said
+that an error seen only the first time fails the run. No entry of the list is broad.
+
+**AutoHotkey:** `ahk-line-sampler.ahk` and `notepad-callers.ahk` have a configuration of their own,
+`tools-diagnostics-windows`. Under Wine, the last run with `--check-equivalents`, which keeps the kills of the runs before it:
+
+| File                   | Mutants | Killed | Timeout | Equivalent |
+| ---------------------- | ------: | -----: | ------: | ---------: |
+| `ahk-line-sampler.ahk` |     115 |     91 |      18 |          6 |
+| `notepad-callers.ahk`  |     628 |    602 |       4 |         22 |
+
+- 71 survived the tests that existed; a second reader refuted 15 of the entries first written.
+- No fault was found in either tool. What the tests say now: the sampler takes no script nobody
+  named and no ordinary window with the same title; the Notepad diagnostic refuses a document
+  switched between two looks, an editor that announces a text and writes none, and a worker never
+  asked while an earlier case left its success behind; it may only wait on the process it watches.
+- Command: `node tools/mutation/run.cjs tools/mutation/modules/tools-diagnostics-windows.mutation.json
+--check-equivalents --report=<report.json>`, about three hours from an empty cache on four cores:
+  the tests wait for real windows and timers.
+
+**A false green in the reader of the Wine suite, not fixed here** (`tools/test/lib/wine-batch-results.cjs`,
+another lot): `joinResults()` takes for a result any line that reads `ok 4 - …`, the ones a failure
+message quotes too, and never compares the name. A red test whose message holds such lines, as the
+transcripts of `notepad-callers.ahk` do, was counted as passed. The tests written here indent what they
+quote. Repair: accept a line only when its text starts with the name of the test of that number. The
+figures above were measured with that repair in a private copy.
+
+**To try on a real machine:** on Windows, `notepad-callers.ps1 -Interactive` against the real Notepad and
+the real native worker, and the sampler in front of a running test suite. Nobody tried either.
