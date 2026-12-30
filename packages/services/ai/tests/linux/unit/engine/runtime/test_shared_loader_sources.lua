@@ -145,8 +145,6 @@ for _, case in ipairs({
 		invoke = function(owner) return owner.data() end },
 	{ name = "translation names", module = "ai.engine.prediction.translation", path = "core/i18n/data/locale_names.json",
 		invoke = function(owner) return owner.data() end },
-	{ name = "translation order", module = "ai.engine.prediction.translation", path = "core/i18n/data/locale_order.json",
-		invoke = function(owner) return owner.data() end },
 }) do
 	helpers.it("shared config refuses FIFO in " .. case.name, function()
 		local uv, Paths = require("luv"), require("core.fs.engine.paths")

@@ -87,22 +87,6 @@ function M.language_name(code, names)
 	return type(entry) == "table" and entry.name or nil
 end
 
---- Returns the choices a binding may take, in display order: the interface
---- language first, then every shipped locale.
---- @param names table Decoded locale_names.json.
---- @param order table Decoded locale_order.json.
---- @param config table Decoded translate.json.
---- @param ui_label string Localized label of the interface-language choice.
---- @return table choices Array of { value, label }.
-function M.choices(names, order, config, ui_label)
-	local choices = { { value = config.ui_value, label = ui_label } }
-	for _, code in ipairs(order.order) do
-		local entry = names.locales[code]
-		choices[#choices + 1] = { value = code, label = entry.flag .. " " .. entry.name }
-	end
-	return choices
-end
-
 
 
 
