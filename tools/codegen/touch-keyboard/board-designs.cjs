@@ -36,18 +36,13 @@ const PAD_SIGNS = [
 ];
 
 /** A key that writes. */
-const letters = (x, y, more = {}) => ({ x, y, w: 1, h: 1, ...more });
+const letters = (x, y, more) => ({ x, y, w: 1, h: 1, ...more });
 /** A key that does something: the names are those of arrangements.json. */
 const doing = (does, x, y, w = 1, h = 1) => ({ does, x, y, w, h });
-/** The telephone's keys, from this column. */
-const pad = (from, numbers) =>
-	PAD.map((digit, i) =>
-		letters(
-			from + (i % 3),
-			Math.floor(i / 3),
-			numbers ? { numbers: { tap: digit, ...PAD_SIGNS[i] } } : {}
-		)
-	);
+/** The telephone's keys. */
+const PAD_KEYS = PAD.map((digit, i) =>
+	letters(i % 3, Math.floor(i / 3), { numbers: { tap: digit, ...PAD_SIGNS[i] } })
+);
 
 /**
  * The sides a slide goes to: four, each with a quarter of the circle at least. A thumb misses one slide in
@@ -105,24 +100,23 @@ const ONE_THUMB = {
 };
 
 /** The second hand has the signs only: its first hand has the digits. */
-const SECOND = PAD_SIGNS.map((_, i) => ({ tap: ['.', ',', '?', "'", ':', '!', '-', '/', '@'][i] }));
+const SECOND = ['.', ',', '?', "'", ':', '!', '-', '/', '@'];
 const TWO_THUMBS = {
 	columns: 8,
 	rows: 4,
 	row: 64,
 	most: 84,
 	split: 4,
-	thumbs: 2,
 	slides: WIDE,
 	keys: [
-		...pad(0, true),
+		...PAD_KEYS,
 		doing('shift', 3, 0),
 		doing('alt', 3, 1),
 		doing('undo', 3, 2),
 		doing('emoji', 0, 3),
 		doing('space', 1, 3, 2),
 		doing('star', 3, 3),
-		...SECOND.map((numbers, i) => letters(5 + (i % 3), Math.floor(i / 3), { numbers })),
+		...SECOND.map((tap, i) => letters(5 + (i % 3), Math.floor(i / 3), { numbers: { tap } })),
 		doing('back', 4, 0),
 		doing('word', 4, 1),
 		doing('clips', 4, 2),
@@ -254,11 +248,18 @@ const HOUR_MORE = [
 	{ n: '_', s: '=' },
 	{ n: '×', s: '÷' }
 ];
+/** The screen of a round board, and the keys around its circle. */
+const ROUND = { columns: 4.5, rows: 4.4, row: 66, most: 80 };
+const AROUND = [
+	doing('back', 3.5, 0, 1, 1.1),
+	doing('alt', 3.5, 1.1, 1, 1.1),
+	doing('shift', 3.5, 2.2, 1, 1.1),
+	doing('star', 0, WHEEL_SIZE),
+	doing('space', 1, WHEEL_SIZE, 2.5),
+	doing('enter', 3.5, 3.3, 1, 1.1)
+];
 const WHEEL = {
-	columns: 4.5,
-	rows: 4.4,
-	row: 66,
-	most: 80,
+	...ROUND,
 	thumbs: 1,
 	slides: WIDE,
 	keys: [
@@ -271,12 +272,7 @@ const WHEEL = {
 			{ tap: '*', n: '"' },
 			{ tap: ':', n: ';', s: '|' }
 		].map((numbers, i) => sector(i + 0.5, QUARTERS, 0, WHEEL_INNER, numbers)),
-		doing('back', 3.5, 0, 1, 1.1),
-		doing('alt', 3.5, 1.1, 1, 1.1),
-		doing('shift', 3.5, 2.2, 1, 1.1),
-		doing('star', 0, 3.4),
-		doing('space', 1, 3.4, 2.5),
-		doing('enter', 3.5, 3.3, 1, 1.1)
+		...AROUND
 	]
 };
 
@@ -289,7 +285,7 @@ const NINE = {
 	thumbs: 1,
 	guess: true,
 	keys: [
-		...pad(0, true),
+		...PAD_KEYS,
 		doing('back', 3, 0),
 		doing('alt', 3, 1),
 		doing('shift', 3, 2),
@@ -331,7 +327,6 @@ const waiting = (way, rows, keys) => ({
 	rows,
 	row: 64,
 	most: 104,
-	thumbs: 1,
 	way,
 	keys
 });
@@ -352,7 +347,6 @@ const PEN = {
 	rows: 4,
 	row: 64,
 	most: 130,
-	thumbs: 1,
 	way: 'pen',
 	keys: [
 		{ ...signal('~', 0, 0, 4, 2.3), other: '#' },
@@ -370,21 +364,9 @@ const PEN = {
  * as the wheel does, near where one thumb rests. After the key of the signs the loops write digits and signs.
  */
 const LOOPS = {
-	columns: 4.5,
-	rows: 4.4,
-	row: 66,
-	most: 80,
-	thumbs: 1,
+	...ROUND,
 	way: 'loops',
-	keys: [
-		{ ...signal('@', 0, 0, 3.5, 3.4), shape: 'disc', other: '%' },
-		doing('back', 3.5, 0, 1, 1.1),
-		doing('alt', 3.5, 1.1, 1, 1.1),
-		doing('shift', 3.5, 2.2, 1, 1.1),
-		doing('star', 0, 3.4),
-		doing('space', 1, 3.4, 2.5),
-		doing('enter', 3.5, 3.3, 1, 1.1)
-	],
+	keys: [{ ...signal('@', 0, 0, 3.5, WHEEL_SIZE), shape: 'disc', other: '%' }, ...AROUND],
 	/** What the loops write besides the characters of every board: with them no loop is empty. */
 	more: [...'ùôîâû'],
 	/** After the key of the signs, the shortest loops first. */
@@ -398,7 +380,6 @@ const BRAILLE = {
 	row: 64,
 	most: 130,
 	split: 2,
-	thumbs: 2,
 	way: 'braille',
 	keys: [
 		...['1', '2', '3'].map((dot, y) => signal(dot, 0, y, 2, 1)),
@@ -421,7 +402,6 @@ const SCAN = {
 	rows: 6,
 	row: 46,
 	most: 100,
-	thumbs: 1,
 	way: 'scan',
 	doing: { space: null, back: 1 / 30, shift: 1 / 25, star: 1 / 60, alt: 1 / 80, enter: 1 / 100 },
 	/** After the key of the signs, on the letters in the order the light meets them. */
@@ -435,7 +415,6 @@ const CHORDS = {
 	row: 64,
 	most: 100,
 	split: 4,
-	thumbs: 2,
 	way: 'chords',
 	keys: [
 		...[0.5, 0.15, 0, 0.25, 0.25, 0, 0.15, 0.5].map((y, x) => signal(String(x + 1), x, y, 1, 2.4)),
