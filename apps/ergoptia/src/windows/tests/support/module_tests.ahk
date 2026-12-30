@@ -1427,6 +1427,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/apps/test_categories.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_deferred_pause.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_deleted_source.ahk"] := true
+		Names["unit/metrics/engine/apps/test_category_edges.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_edit_contract.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_life.ahk"] := true
 		Names["unit/metrics/engine/apps/test_category_projection.ahk"] := true
@@ -1748,8 +1749,10 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/system/test_shutdown_lease.ahk"] := true
 		Names["unit/metrics/engine/system/test_shutdown_timers.ahk"] := true
 		Names["unit/metrics/engine/system/test_system_answers.ahk"] := true
+		Names["unit/metrics/engine/system/test_system_owner_boundaries.ahk"] := true
 		Names["unit/metrics/engine/system/test_topology_changes.ahk"] := true
 		Names["unit/metrics/engine/system/test_virtual_desktop.ahk"] := true
+		Names["unit/metrics/engine/system/test_watcher_limits.ahk"] := true
 		Names["unit/metrics/engine/system/test_window_topology.ahk"] := true
 		Names["unit/metrics/engine/test_accuracy_projection_contract.ahk"] := true
 		Names["unit/metrics/engine/test_app_pair_projection_contract.ahk"] := true
@@ -3513,6 +3516,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_categories.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_deferred_pause.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_deleted_source.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_edit_contract.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_life.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/apps/test_category_projection.ahk
@@ -3834,8 +3838,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_shutdown_lease.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_shutdown_timers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_system_answers.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_system_owner_boundaries.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_topology_changes.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_virtual_desktop.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_watcher_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/system/test_window_topology.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/test_accuracy_projection_contract.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/test_app_pair_projection_contract.ahk

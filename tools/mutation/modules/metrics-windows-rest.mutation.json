@@ -2991,6 +2991,48 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the number is only a suffix of the temporary name: starting at 2 shifts every name by one, keeps them unique, and the cleaner of stale files accepts both"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "until the store is taken only the finally block reads it, with IsObject: neither number is an object, so nothing is released"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_edits.ahk",
+			"source": "if IsObject(Owner)",
+			"original": "IsObject(Owner)",
+			"replacement": "(true)",
+			"reason": "without an owner the release compares 0 with the writer of the store: it is an object, which stays, or already 0, which 0 replaces"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "|| Document[\"version\"] != KLAppCatConst.STORE_VERSION",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the next line compares the text of the version with the only one accepted: whatever these two questions let through is refused there with the same error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "_KL_AppCat_RenderStore(Categories, Model := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked whether it is a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "Value := Model[\"categories\"].Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the next line only asks whether it is a Map, and neither text is one"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/apps/editor.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4058,6 +4100,36 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "SeenProperties[PropertyName] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read, with Has, never the value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "AdmissionError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked whether it is an object, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "if Owner.HasOwnProp(PropertyName)",
+			"original": "Owner.HasOwnProp(PropertyName)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "a rollback that finds the timer already gone gives unset to a missing property, which creates nothing and raises nothing: a test lets it go during the cancellation"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "if Owner.HasOwnProp(PropertyName)",
+			"original": "Owner.HasOwnProp(PropertyName)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "a stop that finds the timer already gone gives unset to a missing property, which creates nothing and raises nothing: a test lets it go during the cancellation"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4378,6 +4450,13 @@
 			"reason": "a stopped owner keeps nothing: going through the stop again finds an empty queue and answers the same"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/event_owner.ahk",
+			"source": "if !Accepted",
+			"original": "!Accepted",
+			"replacement": "(true)",
+			"reason": "the journal commits before it answers, so an accepted record already left the queue above, and the removal only takes the head when it is that very record"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/system/network.ahk",
 			"source": "signal_pct := sample.Get(\"signal_pct\", \"\")",
 			"original": "\"\"",
@@ -4397,6 +4476,13 @@
 			"original": "!transition[\"accepted\"]",
 			"replacement": "(false)",
 			"reason": "a refused sample carries the former state, which would be written over itself"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/network.ahk",
+			"source": "static NCSI_HOST := \"dns.msftncsi.com\"",
+			"original": "\"dns.msftncsi.com\"",
+			"replacement": "\"\"",
+			"reason": "no code of the Windows driver, nor any AutoHotkey test, reads it: the driver asks Windows for the state of the connection. Only checks outside this lane read its text: the Lua contract of the two other systems (network_transitions_contract.lua) and the inventory of shared literals (test-shared-literal-inventory.cjs)"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
@@ -4425,6 +4511,27 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the type is asked first, and neither text is a number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "KL_LogSession(kind, duration_ms := unset, PublishCommit := 0, FrozenClose := unset, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number has a Call method nor is the commit function of a frozen close: both write a plain record and both refuse a frozen one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "_KL_SessionCloseAuthorityReceipt(Authority := unset, Kind := \"\", Duration := -1,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no owner of a close holds an interval under either name, so a call that names none is refused both ways"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "_KL_SessionCloseAuthorityReceipt(Authority := unset, Kind := \"\", Duration := -1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a retained duration is never negative, so a call that gives none is refused with -1 as with -2"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
@@ -4588,6 +4695,140 @@
 			"original": "out := \"\"",
 			"replacement": "",
 			"reason": "the first piece is joined to nothing either way: a name without a value counts as an empty text there (tried: the same labels)"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x10, true,  ; VK_SHIFT",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x11, true,  ; VK_CONTROL",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x12, true,  ; VK_MENU (Alt)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA0, true, 0xA1, true,  ; VK_L/RSHIFT",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA0, true, 0xA1, true,  ; VK_L/RSHIFT",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA2, true, 0xA3, true,  ; VK_L/RCONTROL",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA2, true, 0xA3, true,  ; VK_L/RCONTROL",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA4, true, 0xA5, true,  ; VK_L/RMENU",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA4, true, 0xA5, true,  ; VK_L/RMENU",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x5B, true, 0x5C, true,  ; VK_L/RWIN",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Win is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x5B, true, 0x5C, true,  ; VK_L/RWIN",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Win is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x14, true,              ; VK_CAPITAL",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Caps Lock is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x90, true               ; VK_NUMLOCK",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Num Lock is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KLWatch.idle_close := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks IsObject or compares with the owner of a close, which is a Map: neither value is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "_KL_Watchers_EndIdle(EndTick := unset, AppendFn := 0, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_KL_Watchers_EndIdle only hands it to _KL_Watchers_Log, which asks HasMethod(AppendFn, \"Call\"): neither number can be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "_KL_Watchers_CloseSession(SessionEndTick := unset, IdleEndTick := unset, AppendFn := 0, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_KL_Watchers_CloseSession and _KL_Watchers_Log only ask HasMethod(AppendFn, \"Call\"): neither number can be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KLWatch.session_close := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks IsObject or \"is Map\", or compares with the owner of a close, which is a Map: neither value is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KL_Watchers_OnKeystroke(AppendFn := 0, Now := unset, GuardFn := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked HasMethod(AppendFn, \"Call\"), here and where it is handed on: neither number can be called"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/context_owner.ahk",
@@ -4990,6 +5231,85 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The default is only read by \"Existing is Map\" on the next line: for an application not in the store, 0 and 1 both give the unedited score."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: handed on to KL_AppCat_Load, which only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: handed on to KL_AppCat_Load, which only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: handed on to KL_AppCat_Load, which only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: handed on to KL_AppCat_Load, which only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: handed on to KL_AppCat_Load, which only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: handed on to KL_AppCat_Load, which only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: KL_AppCat_Load only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: KL_AppCat_Load only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: KL_AppCat_Load only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "loop n - 1 {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the passes more (two, or one for an empty list) compare nothing: their inner loop counts 0 or -1, and a loop of zero or less does not run"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/apps/editor.ahk",
