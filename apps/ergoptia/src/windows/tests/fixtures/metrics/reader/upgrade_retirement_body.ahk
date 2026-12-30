@@ -13,6 +13,10 @@
 #Include ../child_harness.ahk
 #Include ../../../../metrics/engine/reader/db.ahk
 
+; Named by a catch of the reader: without it the file does not load.
+class KLRLedgerSnapshotError extends Error {
+}
+
 class SQLiteConst {
 	static OK := 0
 }
