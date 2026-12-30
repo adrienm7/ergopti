@@ -187,7 +187,7 @@ the next word is known:
   « partis ».
 - A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
   where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
-  « una buena » and « entrevistada » is no mistake elsewhere. No language lists any yet.
+  « una buena » and « entrevistada » is no mistake elsewhere. The section below measures them.
 - What the rules find right is left alone, however seldom it is written: « il faut que je
   voie », « les photos que j’ai prises ».
 - The phones judge the last word again when an earlier one changed: « les voiture son
@@ -206,6 +206,54 @@ the next word is known:
   out of reach.
 - A correction takes under a millisecond 99 times out of 100 on a server's processor, two mistakes
   included; a phone is to be measured.
+
+## Agreement in the other languages
+
+The same lines of `context.toml` hold the rules of English, German, Spanish, Italian, Portuguese and Dutch; no rule
+stands in the code. They were tuned on some sentences the data never learned from and measured on others on
+2026-12-30: one form of a word is typed for another, and the next word is known. The forms come from tables, so
+this says what the rules reach, not how often people make such a slip. In percent, before and with the rules:
+
+|                                          | Tried  | Repaired    | Made another wrong word |
+| ---------------------------------------- | ------ | ----------- | ----------------------- |
+| Spanish, person of the verb              | 1,611  | 0.9 → 60.4  | 0.3 → 1.2               |
+| Spanish, number after an article         | 22,494 | 58.8 → 72.3 | 0.1 → 0.0               |
+| Portuguese, person of the verb           | 3,720  | 13.0 → 68.8 | 1.6 → 2.2               |
+| Portuguese, number after an article      | 4,438  | 65.8 → 74.4 | 0.3 → 0.2               |
+| Portuguese, verb after « vou », « pode » | 533    | 20.8 → 71.9 | 8.1 → 6.9               |
+| Italian, person of the verb              | 3,277  | 2.3 → 83.6  | 0.5 → 0.4               |
+| Italian, gender and number of the noun   | 10,355 | 34.4 → 48.6 | 0.7 → 1.6               |
+| English, verb after « doesn’t », « can » | 7,344  | 42.0 → 88.9 | 0.3 → 0.2               |
+| German, person of the verb               | 4,294  | 16.9 → 78.2 | 0.5 → 0.7               |
+| German, adjective after an article       | 3,413  | 13.5 → 38.1 | 0.4 → 0.5               |
+| Dutch, person of the verb                | 1,008  | 11.7 → 45.5 | 0.8 → 0.9               |
+| Dutch, plural after a number             | 857    | 6.9 → 7.5   | 0.7 → 0.7               |
+| Dutch, participle in « d » or « t »      | 104    | 79.8 → 85.6 | 0.0 → 1.0               |
+
+The right words of the same sentences that change:
+
+|         | Spanish   | Portuguese | Italian   | English   | German    | Dutch  |
+| ------- | --------- | ---------- | --------- | --------- | --------- | ------ |
+| Read    | 208,889   | 48,961     | 71,826    | 333,437   | 57,396    | 12,460 |
+| Changed | 425 → 432 | 173 → 174  | 138 → 138 | 903 → 904 | 114 → 112 | 5 → 5  |
+
+Most of the Spanish ones are mistakes of the texts (« nuestras diferencia »). The person of the verb, drawn from the
+short lists of `confused_words.txt` on the sentences kept in this repository, is repaired 0.8 → 75.4 % in Spanish,
+4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 53.7 in German (« sie » and « ihr » included) and
+22.4 → 77.9 in Dutch: `test:word-context` holds these floors.
+
+Rules tried and left out, since they changed right sentences:
+
+- Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
+  Portuguese « dois » and « três ». « você são » may be « vocês são ».
+- Italian « lo », « la », « le » and « gli »: « se le racconto ».
+- German « sie », « ihr », « es » and « man », and « der », « die », « das » and « ein »: several forms are right after
+  them. « ich kauft » may be « kaufe » or « kaufte ».
+- Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
+  Which of the two a noun takes needs a list of nouns.
+- English numbers, « this », « one », « both » and « few »: « a three-day event ».
+
+Known to be wrong: Spanish « nadie más que tú puede » becomes « puedes », German « von dem verstehe » becomes « verstehen ».
 
 ## German
 

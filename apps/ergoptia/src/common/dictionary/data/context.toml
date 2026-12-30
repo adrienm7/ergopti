@@ -394,8 +394,11 @@ triples = { min_context = 20, min_count = 4 }
 # Where another country writes some words its own way: the first code names the
 # list « written_… », the others follow it. « color colour » changes a word that
 # starts so and ends with one of the endings, « *ß ss » changes it anywhere.
-regions = ["gb ie au nz za in"]
+regions = ["gb ie au nz za in", "ca"]
 written_gb = ["color colour", "favor favour", "honor honour", "behavior behaviour", "neighbor neighbour", "labor labour", "harbor harbour", "humor humour", "flavor flavour", "rumor rumour", "odor odour", "vapor vapour", "vigor vigour", "armor armour", "savior saviour", "endeavor endeavour", "splendor splendour", "parlor parlour", "tumor tumour", "clamor clamour", "candor candour", "rigor rigour", "valor valour", "realiz realis", "organiz organis", "recogniz recognis", "apologiz apologis", "emphasiz emphasis", "criticiz criticis", "specializ specialis", "memoriz memoris", "minimiz minimis", "maximiz maximis", "optimiz optimis", "summariz summaris", "prioritiz prioritis", "categoriz categoris", "authoriz authoris", "finaliz finalis", "normaliz normalis", "visualiz visualis", "utiliz utilis", "sympathiz sympathis", "civiliz civilis", "moderniz modernis", "characteriz characteris", "customiz customis", "personaliz personalis", "analyz analys", "paralyz paralys", "centered centred", "centering centring", "center centre", "theater theatre", "liter litre", "fiber fibre", "kilometer kilometre", "centimeter centimetre", "millimeter millimetre", "traveled travelled", "traveling travelling", "traveler traveller", "canceled cancelled", "canceling cancelling", "modeled modelled", "modeling modelling", "labeled labelled", "labeling labelling", "fueled fuelled", "signaled signalled", "leveled levelled", "counselor counsellor", "marvelous marvellous", "jewelry jewellery", "defense defence", "offense offence", "catalog catalogue", "dialog dialogue", "gray grey", "mom mum", "pajamas pyjamas", "aluminum aluminium", "plow plough", "skeptic sceptic", "mold mould", "mustache moustache", "airplane aeroplane", "enrollment enrolment", "skillful skilful", "anesthetic anaesthetic", "pediatric paediatric", "leukemia leukaemia", "estrogen oestrogen", "diarrhea diarrhoea", "cozy cosy"]
+# Canada writes « colour », « centre » and « travelled » as Britain does, « realize »,
+# « analyze » and « aluminum » as the dictionary does.
+written_ca = ["color colour", "favor favour", "honor honour", "behavior behaviour", "neighbor neighbour", "labor labour", "harbor harbour", "humor humour", "flavor flavour", "rumor rumour", "odor odour", "vapor vapour", "vigor vigour", "armor armour", "savior saviour", "endeavor endeavour", "splendor splendour", "parlor parlour", "tumor tumour", "clamor clamour", "candor candour", "rigor rigour", "valor valour", "centered centred", "centering centring", "center centre", "theater theatre", "liter litre", "fiber fibre", "kilometer kilometre", "centimeter centimetre", "millimeter millimetre", "traveled travelled", "traveling travelling", "traveler traveller", "canceled cancelled", "canceling cancelling", "modeled modelled", "modeling modelling", "labeled labelled", "labeling labelling", "fueled fuelled", "signaled signalled", "leveled levelled", "counselor counsellor", "marvelous marvellous", "jewelry jewellery", "defense defence", "offense offence", "catalog catalogue", "dialog dialogue", "gray grey", "pajamas pyjamas", "mold mould", "mustache moustache", "enrollment enrolment", "skillful skilful", "paycheck paycheque"]
 written_endings = ["s", "ed", "ing", "er", "ers", "ite", "ites", "able", "ably", "ful", "fully", "less", "hood", "hoods", "ly", "al", "ally", "ism", "ist", "ists", "e", "es", "ation", "ations", "ational"]
 spellings = ["is iz", "ys yz", "our or", "lled led", "lling ling", "ller ler", "tre ter", "ogue og", "ence ense", "ae e"]
 # A word the dictionary forgot.
@@ -433,8 +436,11 @@ conjugation_endings = ["* ?y ?y ies ?y ?y", "~s|sh|ch|x|z|o ?- ?- es ?- ?-", "* 
 conjugation_kept = ["as", "so", "us", "if", "at", "in", "can", "could", "will", "would", "shall", "should", "may", "might", "must", "ought", "need", "dare", "better", "used", "and", "or", "but", "too", "alone", "himself", "herself", "itself", "who", "which", "that", "beat", "bet", "burst", "cast", "cost", "cut", "fit", "hit", "hurt", "let", "put", "quit", "read", "set", "shed", "shut", "split", "spread", "thrust"]
 conjugation_inverted = []
 conjugation_moods_after = []
-agreed_endings = ["s", "-"]
-agreed_by = ["these those many several", "a an every each"]
+agreed_endings = ["s", "-", "a b c e f g h i k l m n o p r t u v w x y z ss"]
+agreed_by = ["these those many several", "a an every each another", "don’t doesn’t didn’t can can’t could couldn’t will won’t would wouldn’t should shouldn’t must may might"]
+# After a helping verb the verb is bare: « he doesn’t likes », « she didn’t
+# wanted », « he doesn’t has ». Numbers are left out: « a three-day event ».
+agreed_forms = ["- s es", "- ed", "- d", "y ies", "y ied", "p pped", "t tted", "n nned", "g gged", "ve s", "y id"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
@@ -465,9 +471,37 @@ margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]
 # « ich haben » is « ich habe », but « ich hab » is only said so.
-agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß"]
-agreed_by = ["wir", "er", "ich"]
+# « ich haben » is « ich habe », but « ich hab » is only said so.
+agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß", "en a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger eher meiner deiner seiner dieser unserer ihrer eurer jener", "e a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener"]
+agreed_by = ["wir", "er", "ich", "dem den des einem einen eines keinem keinen meinem meinen deinem deinen seinem seinen ihrem ihren unserem unseren diesem diesen jedem jeden zum zur im am vom beim", "eine"]
 between = ["nicht", "auch", "noch", "schon", "immer", "nie", "mich", "dich", "sich", "uns", "euch"]
+# The endings an article leaves to the adjective after it: « mit dem kleine
+# Hund » is « kleinen », « eine kleinen Frage » is « kleine ». A word without one
+# of these may be an adverb and stays (« eine stark besuchte »), and so do
+# « weniger », « eher » and « meiner » (« den weniger guten », « einen meiner Freunde »). « der », « die », « das » and « ein » are left
+# out: they allow two endings, or are pronouns.
+agreed_forms = ["e en er es em"]
+# Conjugation, as for French. « sie » and « ihr » are left out: « sie kommt »,
+# « sie kommen », and so are « es » and « man »:
+# « es sind viele », « man habe Geduld ».
+conjugation_persons = ["ich", "du", "er", "wir"]
+conjugation_openers = []
+conjugation_not_after = ["und", "oder", "als", "wie", "außer", "sondern", "weder", "noch", "auch", "ich", "du", "er", "man", "wir", "sie", "ihr", "lass", "lasst", "lassen"]
+conjugation_between = ["mich", "dich", "sich", "uns", "euch", "mir", "dir", "ihm", "ihn", "ihnen", "es", "das", "nicht", "auch", "noch", "schon", "immer", "nie", "gern", "gerne", "nur", "jetzt", "heute"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["bin|sei bist ist|sei sind", "habe hast hat|habe haben", "werde wirst wird|werde werden", "kann|könne kannst kann|könne können", "muss|müsse musst muss|müsse müssen", "will|wolle willst will|wolle wollen", "soll|solle sollst soll|solle sollen", "darf|dürfe darfst darf|dürfe dürfen", "mag|möge magst mag|möge mögen", "weiß|wisse weißt weiß|wisse wissen", "war warst war waren", "hatte hattest hatte hatten", "wurde wurdest wurde wurden", "konnte konntest konnte konnten", "musste ?musstest musste mussten", "musste * ?musst *", "wollte wolltest wollte wollten", "sollte solltest sollte sollten", "durfte durftest durfte durften", "mochte mochtest mochte mochten", "möchte möchtest möchte möchten", "würde würdest würde würden", "hätte hättest hätte hätten", "wäre wärst|wärest wäre wären", "könnte könntest könnte könnten", "müsste müsstest müsste müssten", "dürfte dürftest dürfte dürften", "gebe gibst gibt|gebe geben", "nehme nimmst nimmt|nehme nehmen", "sehe siehst sieht|sehe sehen", "lese liest liest|lese lesen", "esse isst isst|esse essen", "spreche sprichst spricht|spreche sprechen", "verspreche versprichst verspricht|verspreche versprechen", "helfe hilfst hilft|helfe helfen", "treffe triffst trifft|treffe treffen", "vergesse vergisst vergisst|vergesse vergessen", "sterbe stirbst stirbt|sterbe sterben", "werfe wirfst wirft|werfe werfen", "breche brichst bricht|breche brechen", "verstehe verstehst versteht|verstehe verstehen", "fahre fährst fährt|fahre fahren", "schlafe schläfst schläft|schlafe schlafen", "laufe läufst läuft|laufe laufen", "trage trägst trägt|trage tragen", "halte hältst hält|halte halten", "lasse lässt lässt|lasse lassen", "falle fällst fällt|falle fallen", "schlage schlägst schlägt|schlage schlagen", "fange fängst fängt|fange fangen", "wasche wäschst wäscht|wasche waschen", "tue tust tut|tue tun", "ging gingst ging gingen", "kam kamst kam kamen", "bekam bekamst bekam bekamen", "sah sahst sah sahen", "gab gabst gab gaben", "fand fandest|fandst fand fanden", "stand standest|standst stand standen", "nahm nahmst nahm nahmen", "ließ ließt|ließest ließ ließen", "blieb bliebst blieb blieben", "schrieb schriebst schrieb schrieben", "sprach sprachst sprach sprachen", "wusste wusstest wusste wussten", "dachte dachtest dachte dachten", "brachte brachtest brachte brachten", "saß saßt|saßest saß saßen", "trank trankst trank tranken", "las last|lasest las lasen", "aß aßt|aßest aß aßen", "fuhr fuhrst fuhr fuhren", "lief liefst lief liefen", "rief riefst rief riefen", "tat tatest|tatst tat taten", "verlor verlorst verlor verloren", "begann begannst begann begannen", "hielt hieltst|hieltest hielt hielten", "schlief schliefst schlief schliefen", "kannte kanntest kannte kannten"]
+# « er habe » is right in reported speech. « ich kauft » is « kaufe » or « kaufte »:
+# left alone.
+conjugation_endings = ["en e st t|e en", "~t|d|chn|ffn|gn e est et|e en", "en te test te ten", "en te * ?t|te *", "~t|d|chn|ffn|gn ete etest ete eten", "~s|ß|z|x e t t|e en"]
+# After its subject and before one of these, a verb is an infinitive or a
+# participle: « wenn ich gehen muss », « die ich bekommen habe ».
+conjugation_inverted = ["bin", "bist", "ist", "sind", "seid", "sei", "solle", "wolle", "könne", "dürfe", "möge", "habe", "hast", "hat", "haben", "habt", "werde", "wirst", "wird", "werden", "werdet", "worden", "kann", "kannst", "können", "könnt", "könne", "muss", "musst", "müssen", "müsst", "müsse", "will", "willst", "wollen", "wollt", "soll", "sollst", "sollen", "sollt", "darf", "darfst", "dürfen", "dürft", "mag", "magst", "mögen", "war", "warst", "waren", "wart", "hatte", "hattest", "hatten", "hattet", "wurde", "wurdest", "wurden", "konnte", "konntest", "konnten", "musste", "musstest", "mussten", "wollte", "wolltest", "wollten", "sollte", "solltest", "sollten", "durfte", "durftest", "durften", "möchte", "möchtest", "möchten", "würde", "würdest", "würden", "hätte", "hättest", "hätten", "wäre", "wärst", "wären", "könnte", "könntest", "könnten", "müsste", "müsstest", "müssten", "dürfte", "dürften", "lasse", "lässt", "lassen", "ließ", "ließen", "gehe", "gehst", "geht", "gehen", "ging", "gingen", "sehe", "siehst", "sieht", "sah", "sahen", "höre", "hört", "hörte", "gelernt", "gegangen", "gehört", "gesehen", "gelassen", "brauche", "brauchst", "braucht", "brauchen", "brauchte", "helfe", "hilft", "half", "bleibe", "bleibt", "blieb"]
+conjugation_kept = ["einen", "keinen", "meinen", "deinen", "seinen", "ihren", "unseren", "diesen", "jeden", "allen", "vielen", "anderen", "alle", "viele", "beide", "eine", "keine", "seine", "meine", "deine", "selbst", "selbe", "erst", "sonst", "meist", "zuerst", "besten", "ersten", "letzten"]
+conjugation_moods_after = []
+margin_agreed = { quiet = 30, normal = 20, eager = 14 }
+margin_conjugated = { quiet = 16, normal = 10, eager = 6 }
+margin_opened = { quiet = 16, normal = 10, eager = 6 }
 sounds = ["f v", "f ph", "ei ai", "s ss", "d t", "ie i", "k ck", "z tz", "eu au", "v w", "b p", "g k", "ks x", "chs x", "e a", "i y", "t th", "k c"]
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
 
@@ -485,11 +519,30 @@ margin_homophone = { quiet = 91, normal = 70, eager = 52 }
 margin_real = { quiet = 68, normal = 50, eager = 38 }
 margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
+# « la nuevo casa » is « la nueva casa »: a gender the article tells.
 silent_endings = ["- s", "o ó", "e é", "- n"]
 # « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
-agreed_endings = ["s", "n", "o", "-"]
-agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo", "un una el este esta ese esa aquel aquella mi tu su cada"]
+# « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
+agreed_endings = ["s", "n", "-", "a", "as", "os"]
+agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas aquellos aquellas nuestros nuestras muchos muchas pocos pocas nosotros nosotras dos tres cuatro algunos algunas varios varias has", "ellos ellas ustedes", "un una el del este esta ese esa aquel aquella mi tu su cada nuestro nuestra otro otra", "una nuestra", "las unas estas esas aquellas nuestras muchas pocas algunas varias otras", "los unos estos esos aquellos nuestros muchos pocos algunos varios otros"]
 between = ["no", "me", "te", "se", "le", "les", "nos", "lo", "la", "ya", "también", "siempre", "nunca"]
+# What an article tells of the word after it, and nothing else does.
+agreed_forms = ["r res", "l les", "d des", "ón ones", "z ces", "y yes", "o a", "os as"]
+# Conjugation, as for French. « usted » takes the person of « él ».
+conjugation_persons = ["yo", "tú", "él ella usted", "nosotros nosotras", "ellos ellas ustedes"]
+conjugation_openers = []
+# « con ella », « tú y él son »: none of these is the subject.
+conjugation_not_after = ["a", "ante", "bajo", "con", "contra", "de", "desde", "en", "entre", "hacia", "hasta", "para", "por", "según", "sin", "sobre", "tras", "y", "e", "o", "u", "ni", "excepto", "salvo", "menos", "es", "era", "fue", "soy", "eres", "son", "sea", "fui", "fuiste", "hecho", "dicho"]
+conjugation_between = ["no", "me", "te", "se", "nos", "os", "lo", "la", "los", "las", "ya", "también", "tampoco", "siempre", "nunca", "aún", "todavía"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["soy eres es somos son", "estoy estás está estamos están", "he has ha hemos han", "tengo tienes tiene tenemos tienen", "voy vas va vamos van", "quiero quieres quiere queremos quieren", "puedo puedes puede podemos pueden", "sé sabes sabe sabemos saben", "hago haces hace hacemos hacen", "digo dices dice decimos dicen", "veo ves ve vemos ven", "vengo vienes viene venimos vienen", "doy das da damos dan", "pienso piensas piensa pensamos piensan", "salgo sales sale salimos salen", "pongo pones pone ponemos ponen", "conozco conoces conoce conocemos conocen", "entiendo entiendes entiende entendemos entienden", "siento sientes|sientas siente|sienta sentimos|sentamos sienten|sientan", "prefiero prefieres prefiere preferimos prefieren", "juego juegas juega jugamos juegan", "duermo duermes duerme dormimos duermen", "pido pides pide pedimos piden", "sigo sigues sigue seguimos siguen", "consigo consigues consigue conseguimos consiguen", "vuelvo vuelves vuelve volvemos vuelven", "encuentro encuentras encuentra encontramos encuentran", "recuerdo recuerdas recuerda recordamos recuerdan", "pierdo pierdes pierde perdemos pierden", "oigo oyes oye oímos oyen", "traigo traes trae traemos traen", "empiezo empiezas empieza empezamos empiezan", "comienzo comienzas comienza comenzamos comienzan", "cuento cuentas cuenta contamos cuentan", "muero mueres muere morimos mueren", "parezco pareces parece parecemos parecen", "suelo sueles suele solemos suelen", "sirvo sirves sirve servimos sirven", "caigo caes cae caemos caen", "cierro cierras cierra cerramos cierran", "muestro muestras muestra mostramos muestran", "río ríes ríe reímos ríen", "era eras era éramos eran", "fui fuiste fue fuimos fueron", "estuve estuviste estuvo estuvimos estuvieron", "tuve tuviste tuvo tuvimos tuvieron", "hice hiciste hizo hicimos hicieron", "pude pudiste pudo pudimos pudieron", "quise quisiste quiso quisimos quisieron", "dije dijiste dijo dijimos dijeron", "vine viniste vino vinimos vinieron", "puse pusiste puso pusimos pusieron", "supe supiste supo supimos supieron", "traje trajiste trajo trajimos trajeron", "di diste dio dimos dieron", "?vi viste vio vimos vieron", "iba ibas iba íbamos iban", "leí leíste leyó leímos leyeron", "creí creíste creyó creímos creyeron", "oí oíste oyó oímos oyeron", "caí caíste cayó caímos cayeron", "pedí pediste pidió pedimos pidieron", "sentí sentiste sintió sentimos sintieron", "seguí seguiste siguió seguimos siguieron", "conseguí conseguiste consiguió conseguimos consiguieron", "morí moriste murió morimos murieron", "dormí dormiste durmió dormimos durmieron", "llegué llegaste llegó|llego llegamos llegaron", "jugué jugaste jugó jugamos jugaron", "pagué pagaste pagó|pago pagamos pagaron", "busqué buscaste buscó|busco buscamos buscaron", "saqué sacaste sacó|saco sacamos sacaron", "toqué tocaste tocó|toco tocamos tocaron", "empecé empezaste empezó empezamos empezaron", "comencé comenzaste comenzó comenzamos comenzaron"]
+# The present, the past and the moods of the regular verbs. « ella hablo » is
+# « habla » or « habló »: both are right for that person, so it is left alone.
+conjugation_endings = ["ar o as a amos an", "er o es e emos en", "ir o es e imos en", "ar ?é aste ó|o amos aron", "er í iste ió|io imos ieron", "ir í iste ió|io imos ieron", "ar aba abas aba ábamos aban", "~r é ás á emos án", "* ía ías ía íamos ían", "ar e es e emos en", "er a as a amos an", "ir a as a amos an"]
+conjugation_kept = ["solo", "sola", "solos", "solas", "mismo", "misma", "mismos", "mismas"]
+conjugation_inverted = []
+conjugation_moods_after = []
 sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
 
@@ -504,6 +557,27 @@ elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell",
 shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "ad es", "pag", "ca"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
+# What an article tells of the word after it: « la casa », « le case ». A noun
+# keeps its own ending (« la mano », « il problema »), so the words around must
+# agree by far. « lo », « la », « le » and « gli » are left out: « se le racconto ».
+agreed_forms = ["o i", "a e", "e i", "co chi", "go ghi", "ca che", "ga ghe", "io i"]
+agreed_endings = ["i pro", "i e", "o a e enti ogli", "o e a"]
+agreed_by = ["i dei degli ai agli dai dagli nei negli sui sugli quei quegli questi miei tuoi suoi nostri vostri molti tanti pochi alcuni", "delle alle dalle nelle sulle quelle queste mie tue sue nostre vostre molte tante poche alcune due tre quattro cinque", "il un uno del dello al allo dal dallo nel nello sul sullo quel quello questo mio tuo suo nostro vostro ogni", "una della alla dalla nella sulla quella questa mia tua sua nostra vostra"]
+margin_agreed = { quiet = 34, normal = 24, eager = 17 }
+between = ["non", "mi", "ti", "si", "ci", "vi", "ne", "già", "anche", "sempre", "mai", "più"]
+# Conjugation, as for French. « loro casa », « voi due »: only the verbs below.
+conjugation_persons = ["io", "tu", "lui lei egli", "noi", "voi", "loro essi esse"]
+conjugation_openers = []
+conjugation_not_after = ["a", "ad", "con", "contro", "da", "di", "fra", "tra", "in", "per", "su", "senza", "verso", "dopo", "prima", "sopra", "sotto", "come", "e", "ed", "o", "né", "secondo", "eccetto", "tranne", "il", "la", "i", "le", "del", "della", "dei", "delle", "al", "alla", "ai", "alle", "nel", "nella", "nei", "nelle", "dal", "dalla", "dai", "dalle", "sul", "sulla", "sui", "sulle", "è", "era", "sono", "sei", "siamo", "siete", "sia", "sarà", "fu"]
+conjugation_between = ["non", "mi", "ti", "si", "ci", "vi", "lo", "la", "li", "l’", "m’", "t’", "s’", "c’", "ne", "già", "anche", "sempre", "mai", "me", "te", "se", "ce", "ve"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["sono sei è siamo siete sono", "ho hai ha abbiamo avete hanno", "vado vai va andiamo andate vanno", "faccio fai fa facciamo fate fanno", "do dai dà diamo date danno", "sto stai sta stiamo state stanno", "so sai sa sappiamo sapete sanno", "posso puoi può possiamo potete possono", "voglio vuoi vuole vogliamo volete vogliono", "devo devi deve dobbiamo dovete devono", "dico dici dice diciamo dite dicono", "vengo vieni viene veniamo venite vengono", "tengo tieni tiene teniamo tenete tengono", "esco esci esce usciamo uscite escono", "bevo bevi beve beviamo bevete bevono", "rimango rimani rimane rimaniamo rimanete rimangono", "scelgo scegli sceglie scegliamo scegliete scelgono", "capisco capisci capisce capiamo capite capiscono", "finisco finisci finisce finiamo finite finiscono", "preferisco preferisci preferisce preferiamo preferite preferiscono", "ero eri era eravamo eravate erano", "fui fosti fu fummo foste furono", "ebbi avesti ebbe avemmo aveste ebbero", "feci facesti fece facemmo faceste fecero", "dissi dicesti disse dicemmo diceste dissero", "facevo facevi faceva facevamo facevate facevano", "dicevo dicevi diceva dicevamo dicevate dicevano", "suono suoni suona suoniamo suonate suonano|suono", "sarò sarai sarà saremo sarete saranno", "avrò avrai avrà avremo avrete avranno", "farò farai farà faremo farete faranno", "andrò andrai andrà andremo andrete andranno", "potrò potrai potrà potremo potrete potranno", "dovrò dovrai dovrà dovremo dovrete dovranno", "verrò verrai verrà verremo verrete verranno", "vorrò vorrai vorrà vorremo vorrete vorranno", "vedrò vedrai vedrà vedremo vedrete vedranno", "saprò saprai saprà sapremo saprete sapranno", "cerco cerchi cerca cerchiamo cercate cercano", "gioco giochi gioca giochiamo giocate giocano", "pago paghi paga paghiamo pagate pagano", "mangio mangi mangia mangiamo mangiate mangiano", "lascio lasci lascia lasciamo lasciate lasciano", "studio studi studia studiamo studiate studiano", "comincio cominci comincia cominciamo cominciate cominciano"]
+conjugation_endings = ["are o i a|i iamo ate|iate ano|ino", "ere o i|a e|a iamo ete|iate ono|ano", "ire o i|a e|a iamo ite|iate ono|ano", "* avo avi ava avamo avate avano", "* evo evi eva evamo evate evano", "* ivo ivi iva ivamo ivate ivano", "~r ò|ai ai à emo ete anno", "~r ei esti ebbe emmo este ebbero"]
+conjugation_kept = ["due", "tre", "tutti", "tutte", "stessi", "stesso", "stessa", "stesse", "altri", "altre", "tutto", "tutta", "solo", "sola", "soli", "sole"]
+# « io è lui » is « io e lui ».
+conjugation_inverted = ["io", "tu", "lui", "lei", "noi", "voi", "loro"]
+conjugation_moods_after = ["che"]
 sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
 stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
 
@@ -521,10 +595,32 @@ shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", 
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
+# « as casa » is « as casas »: as for French.
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
-agreed_endings = ["s", "m", "-"]
-agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas", "um uma este esta esse essa meu minha teu tua seu sua cada"]
+agreed_endings = ["s", "s r z", "m", "-"]
+agreed_by = ["tu uns umas meus minhas teus tuas seus suas nossos nossas estes estas esses essas aqueles aquelas muitos muitas poucos poucas dos das nas aos pelos pelas alguns algumas vários várias nós", "os as", "eles elas", "um uma do da no na ao pelo pela este esta esse essa aquele aquela meu minha teu tua seu sua nosso nossa outro outra cada"]
 between = ["não", "me", "te", "se", "já", "também", "sempre", "nunca"]
+# What an article tells of the word after it, and nothing else does.
+agreed_forms = ["r res", "z zes", "m ns", "ão ões", "al ais", "ar a á", "er e ê", "ir i í"]
+# Conjugation, as for French. « você são » may be « vocês são »: a plural after
+# « você » is left alone, so it has a person of its own.
+conjugation_persons = ["eu", "tu", "ele ela", "você", "nós", "eles elas vocês"]
+conjugation_openers = []
+conjugation_not_after = ["a", "ante", "após", "até", "com", "contra", "de", "desde", "em", "entre", "para", "pra", "por", "perante", "sem", "sob", "sobre", "e", "ou", "nem", "exceto", "salvo", "menos", "é", "era", "foi", "sou", "és", "são", "seja", "fui"]
+conjugation_between = ["não", "me", "te", "se", "nos", "o", "a", "os", "as", "já", "também", "sempre", "nunca", "ainda", "só"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["sou és é é|são somos são", "estou estás está está|estão estamos estão", "tenho tens tem tem|têm|tem temos têm|tem", "hei hás há há|hão havemos hão", "vou vais vai vai|vão vamos vão", "quero queres quer quer|querem queremos querem", "posso podes pode pode|podem podemos podem", "sei sabes sabe sabe|sabem sabemos sabem", "faço fazes faz faz|fazem fazemos fazem", "digo dizes diz diz|dizem dizemos dizem", "vejo vês vê vê|veem|vêem vemos veem|vêem", "venho vens vem vem|vêm|vem vimos vêm|vem", "sorrio sorris sorri|sorriu sorri|sorriu|sorriem sorrimos sorriem", "rio ris ri|riu ri|riu|riem rimos riem", "traio trais trai|traiu trai|traiu|traem traímos traem", "atraio atrais atrai|atraiu atrai|atraiu|atraem atraímos atraem", "dou dás dá dá|dão damos dão", "ponho pões põe põe|põem pomos põem", "trago trazes traz traz|trazem trazemos trazem", "leio lês lê lê|leem|lêem lemos leem|lêem", "creio crês crê crê|creem|crêem cremos creem|crêem", "ouço ouves ouve ouve|ouvem ouvimos ouvem", "peço pedes pede pede|pedem pedimos pedem", "saio sais sai sai|saem saímos saem", "caio cais cai cai|caem caímos caem", "perco perdes perde perde|perdem perdemos perdem", "sinto sentes sente sente|sentem sentimos sentem", "durmo dormes dorme dorme|dormem dormimos dormem", "prefiro preferes prefere prefere|preferem preferimos preferem", "sigo segues segue segue|seguem seguimos seguem", "consigo consegues consegue consegue|conseguem conseguimos conseguem", "?subo sobes sobe sobe|sobem subimos sobem", "odeio odeias odeia odeia|odeiam odiamos odeiam", "conheço conheces conhece conhece|conhecem conhecemos conhecem", "pareço pareces parece parece|parecem parecemos parecem", "era eras era era|eram éramos eram", "fui foste foi foi|foram fomos foram", "estive estiveste esteve esteve|estiveram estivemos estiveram", "tive tiveste ?teve ?teve|tiveram tivemos tiveram", "tinha tinhas tinha tinha|tinham tínhamos tinham", "fiz fizeste ?fez ?fez|fizeram fizemos fizeram", "pude pudeste pôde pôde|puderam pudemos puderam", "quis quiseste quis quis|quiseram quisemos quiseram", "disse disseste disse disse|disseram dissemos disseram", "vim vieste veio veio|vieram viemos vieram", "pus puseste pôs pôs|puseram pusemos puseram", "soube soubeste soube soube|souberam soubemos souberam", "trouxe trouxeste trouxe trouxe|trouxeram trouxemos trouxeram", "dei deste deu deu|deram demos deram", "vi viste ?viu ?viu|viram vimos viram", "ia ias ia ia|iam íamos iam", "?cheguei|chegou chegaste chegou chegou|chegaram chegamos chegaram", "?fiquei|ficou ficaste ficou ficou|ficaram ficamos ficaram", "?joguei|jogou jogaste jogou jogou|jogaram jogamos jogaram", "?paguei|pagou pagaste pagou pagou|pagaram pagamos pagaram", "?busquei|buscou buscaste buscou buscou|buscaram buscamos buscaram", "?toquei|tocou tocaste tocou tocou|tocaram tocamos tocaram", "?comecei|começou começaste começou começou|começaram começamos começaram"]
+conjugation_endings = ["ar o|ou as a a|am amos|ámos am", "er o es e e|em emos em", "ir o es e e|em imos em", "ar ?ei|?ou aste ou|o ou|o|aram amos|ámos aram", "er i este eu eu|eram emos eram", "ir i iste iu iu|iram imos iram", "ar ava avas ava ava|avam ávamos avam", "* ia ias ia ia|iam íamos iam", "~r ei ás á á|ão emos ão", "ar e es e e|em emos em", "er a as a a|am amos am", "ir a as a a|am amos am"]
+margin_conjugated = { quiet = 14, normal = 9, eager = 5 }
+conjugation_kept = []
+conjugation_inverted = []
+conjugation_moods_after = []
+# « vou fala » is « vou falar », « ele vai está » is « ele vai estar ».
+bound_endings = ["r"]
+bound_by = ["vou vai vamos vão ia iam posso podes pode podemos podem podia poderia devo deve devem devemos deveria consigo consegue conseguem"]
+margin_bound = { quiet = 24, normal = 15, eager = 10 }
+margin_opened = { quiet = 14, normal = 9, eager = 5 }
 sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
 
@@ -543,5 +639,38 @@ margin_real = { quiet = 59, normal = 44, eager = 33 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["jou jouw", "hen hun", "zei zij", "wil wilt", "als dan", "vind vindt", "word wordt", "kan kun", "na naar", "dat die", "noch nog"]
 silent_endings = ["- t", "d dt", "- n", "- e"]
+# « drie boek » is « drie boeken ». « de » is left out: « de automatisch gemaakte
+# lijst » is right, and « de » or « het » takes a list of nouns.
+agreed_forms = ["- en", "d t"]
+agreed_endings = ["en s jaar uur keer euro maal man procent kilo meter liter miljoen miljard duizend honderd cent kwart maand"]
+agreed_by = ["twee drie vier vijf zes zeven acht negen tien enkele verschillende meerdere sommige"]
+# « het is gebeurt » is « gebeurd », « hij heeft gewerkd » is « gewerkt »: a « t »
+# stands only after the letters that harden it.
+bound_endings = ["d kt ct pt st ft cht at et ot ut a b c e f g h i j k l m n o p r s u v w x y z"]
+bound_by = ["heb hebt heeft hebben had hadden is ben bent zijn was waren wordt word worden werd werden"]
+margin_bound = { quiet = 20, normal = 12, eager = 8 }
+# Conjugation, as for French. « zij » and « ze » are left out: « ze werkt », « ze
+# werken ». « je » is a possessive too (« je werk »): only the verbs below are
+# corrected after it. « u » often follows a verb (« zal u helpen »). A pronoun
+# after another one is no subject: « dat ik je ».
+# An infinitive after « jij » or « je » stays: « liet je me niet weten ».
+conjugation_persons = ["ik", "jij", "je", "hij men", "we wij jullie"]
+# « dat Tom jullie kan helpen »: a subject only where a clause starts.
+conjugation_openers = ["jullie"]
+conjugation_opens_after = ["dat", "als", "of", "maar", "en", "want", "dus", "wat", "waar", "hoe", "waarom", "wanneer", "omdat", "toen"]
+conjugation_not_after = ["en", "of", "maar", "dan", "als", "van", "voor", "met", "aan", "bij", "op", "in", "over", "tegen", "tot", "uit", "naar", "naast", "tussen", "zonder", "door", "om", "onder", "achter", "ik", "jij", "je", "u", "hij", "men", "we", "wij", "jullie", "ze", "zij", "laat", "zoals", "behalve"]
+conjugation_between = ["me", "mij", "je", "jou", "zich", "ons", "hem", "haar", "hen", "hun", "ze", "het", "niet", "ook", "nog", "al", "altijd", "nooit", "er", "graag", "nu", "echt", "dat"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["ben bent|zijn bent|zijn is zijn", "heb hebt|heeft|hebben hebt|hebben heeft hebben", "word wordt|worden wordt|worden wordt worden", "kan kunt|kan|kun|kunnen kunt|kan|kun|kunnen kan kunnen", "zal zult|zal|zul|zullen zult|zal|zul|zullen zal zullen", "wil wilt|wil|willen wilt|wil|willen wil|wilt willen", "mag mag|mogen mag|mogen mag mogen", "ga gaat|gaan gaat|gaan gaat gaan", "sta staat|staan staat|staan staat staan", "doe doet|doen doet|doen doet doen", "zie ziet|zien ?ziet|zien ziet zien", "kom komt|komen komt|komen komt komen", "vind vindt|vinden vindt|vinden vindt vinden", "weet weet|weten weet|weten weet weten", "moet moet|moeten moet|moeten moet moeten", "was was|waren was|waren was waren", "had had|hadden had|hadden had hadden", "werd werd|werden werd|werden werd werden", "kon kon|konden kon|konden kon konden", "moest moest|moesten moest|moesten moest moesten", "wou|wilde wou|wilde|wilden wou|wilde|wilden wou|wilde wilden", "zou zou|zouden zou|zouden zou zouden", "ging ging|gingen ging|gingen ging gingen", "kwam kwam|kwamen kwam|kwamen kwam kwamen", "zag zag|zagen zag|zagen zag zagen", "gaf gaf|gaven gaf|gaven gaf gaven", "vond vond|vonden vond|vonden vond vonden", "nam nam|namen nam|namen nam namen", "deed deed|deden deed|deden deed deden", "zei zei|zeiden zei|zeiden zei zeiden", "wist wist|wisten wist|wisten wist wisten", "bleef bleef|bleven bleef|bleven bleef bleven", "dacht dacht|dachten dacht|dachten dacht dachten", "liet liet|lieten liet|lieten liet lieten", "geef geeft|geven geeft|geven geeft geven", "blijf blijft|blijven blijft|blijven blijft blijven", "schrijf schrijft|schrijven schrijft|schrijven schrijft schrijven", "lees leest|lezen leest|lezen leest lezen", "leef leeft|leven leeft|leven leeft leven", "geloof gelooft|geloven gelooft|geloven gelooft geloven", "hoef hoeft|hoeven hoeft|hoeven hoeft hoeven", "reis reist|reizen reist|reizen reist reizen", "slaap slaapt|slapen slaapt|slapen slaapt slapen", "loop loopt|lopen loopt|lopen loopt lopen", "koop koopt|kopen koopt|kopen koopt kopen", "eet eet|eten eet|eten eet eten", "laat laat|laten laat|laten laat laten", "zit zit|zitten zit|zitten zit zitten", "zeg zegt|zeggen zegt|zeggen zegt zeggen", "leg legt|leggen legt|leggen legt leggen", "lig ligt|liggen ligt|liggen ligt liggen", "heet heet|heten heet|heten heet heten"]
+conjugation_endings = ["en - t|en * t en", "~aa|ee|oo|uu k kt * kt *", "~aa|ee|oo|uu l lt * lt *", "~aa|ee|oo|uu m mt * mt *", "~aa|ee|oo|uu n nt * nt *", "~aa|ee|oo|uu r rt * rt *", "~aa|ee|oo|uu g gt * gt *", "~aa|ee|oo p pt * pt *", "en te te * te ten"]
+# After its subject and before one of these, a verb is an infinitive or a
+# participle: « als ik werken moet », « dat hij vermoord werd ».
+conjugation_inverted = ["ben", "bent", "is", "zijn", "heb", "hebt", "heeft", "hebben", "had", "hadden", "word", "wordt", "worden", "werd", "werden", "kan", "kunt", "kunnen", "zal", "zult", "zullen", "wil", "wilt", "willen", "mag", "mogen", "moet", "moeten", "ga", "gaat", "gaan", "ging", "gingen", "kon", "konden", "moest", "moesten", "wilde", "wilden", "zou", "zouden", "mocht", "mochten", "was", "waren", "laat", "laten", "liet", "kom", "komt", "blijf", "blijft"]
+# « hoe ik zijn woorden »: « zijn » is a possessive too.
+conjugation_kept = ["zijn", "weer", "maar", "meer", "voor", "met", "net", "het", "dat", "wat", "best", "echt", "zelf", "eer", "haar", "daar", "waar", "naar", "wel", "even", "samen", "alleen", "morgen", "gisteren", "eten", "leven", "zien", "zeker", "ten", "ver", "goed", "heel", "veel", "alle", "beide", "man", "af"]
+conjugation_moods_after = []
+margin_conjugated = { quiet = 14, normal = 8, eager = 4 }
+margin_opened = { quiet = 14, normal = 8, eager = 4 }
 sounds = ["ei ij", "au ou", "d t", "g ch", "f v", "s z", "c k", "ie i", "dt d", "dt t", "uw u", "k c", "e a", "sch s"]
 stock_names = ["boston", "john", "layla", "maria", "mary", "sami", "tom", "toms", "tatoeba", "yanni", "ziri"]
