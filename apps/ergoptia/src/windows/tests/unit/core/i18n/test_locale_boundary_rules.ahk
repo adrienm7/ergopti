@@ -34,6 +34,8 @@ _I18nBd_FirstMoments(Probe, Folder) {
 	_I18nIso_Write(Folder . "de.json", '{"own":"Eigen"}')
 	_I18nIso_Write(Folder . "en.json", '{"own":"Own","english":"English"}')
 	_I18nIso_Write(Folder . "fr.json", '{"own":"Propre","french":"Français"}')
+	DirCreate(_SharedDir . "\flags")
+	_I18nIso_Write(_SharedDir . "\flags\de.bmp", "a bitmap")
 	Report := Folder . "report.txt"
 	Run('"' . A_AhkPath . '" /ErrorStdOut "' . _DriverDir . '\tests\fixtures\core\locale_first_moments_body.ahk" "' . Report
 		. '" "' . _SharedDir . '"', , "Hide", &ChildPid)
@@ -43,6 +45,11 @@ _I18nBd_FirstMoments(Probe, Folder) {
 	}
 	; The caller keeps its key, and nothing is raised in a hotkey criterion.
 	Expected := "none: <> <> <own>`nmodule: <Eigen> <Eigen> <Eigen> <English> <> <English> <Français> <> <Français>`n"
+		. "without _I18nCache: <> <>`nwithout _I18nCacheLoaded: <> <>`n"
+		. "without _I18nCacheEn: <> <Eigen>`nwithout _I18nCacheEnLoaded: <> <Eigen>`n"
+		. "without _I18nCacheFr: <> <Eigen>`nwithout _I18nCacheFrLoaded: <> <Eigen>`n"
+		. "without _I18nFallbacksWarmed: <> <Eigen>`n"
+		. "flag: w20 h-1`n"
 		. "[i18n] Locale 'de' was saved, but the reload was refused before it started.`n"
 	AssertEqual(Expected, FileExist(Report) ? FileRead(Report, "UTF-8") : "no report")
 	AssertEqual("", _I18nBd_ChoiceAtStart, "no language is a choice before the configuration is read")

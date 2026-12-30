@@ -19,10 +19,51 @@ _LoggerPrivacyConfig()
 
 ; Before the start: no line, no count, no place for the errors.
 Story.One("counts before anything", () => LoggerVolumeText(LoggerVolume()) . " then " . Shown(LoggerVolumeInterval()))
+Story.One("state before anything", () => Shown(_LoggerShutdownRefusalSnapshot("start")))
 Story.One("lines before anything", () => Joined(LoggerRingBufferSnapshot()))
 Story.One("an error before the start", () => (LoggerSetTestSink((Line) => Story.Say("heard " . Told(SubStr(Line, 25)))), LoggerError("a", "mutated"), LoggerClearTestSink(), Joined(LoggerRingBufferSnapshot()) . Left()))
 Story.One("counts after an error", () => LoggerVolumeText(LoggerVolume()))
 Story.One("repeats closed before the start", () => (_LoggerFlushRepeats(true), _LoggerFlushRepeats(false), Left()))
+; The first start arms its timer, and removes no old file: how long they stay is not known yet.
+Story.One("the first start", () => (LoggerInit(), Left()))
+; The bounds the logger starts with: what waits for a file, what is kept for a report.
+Numbered(Count) {
+	Lines := []
+	loop Count
+		Lines.Push("n" . A_Index)
+	return Lines
+}
+Waiting() {
+	global _LOGGER_PENDING := [], _LOGGER_DROPPED_LINES := 0
+	_LoggerRequeue(Numbered(5002), [])
+	return _LOGGER_PENDING.Length . " from " . _LOGGER_PENDING[1] . " dropped " . _LOGGER_DROPPED_LINES
+}
+Story.One("more lines than may wait", Waiting)
+Reported() {
+	for Line in Numbered(205)
+		_LoggerPushRing(Line)
+	Kept := LoggerRingBufferSnapshot()
+	return Kept.Length . " from " . Kept[1] . " to " . Kept[Kept.Length]
+}
+Run("more lines than are kept", Reported)
+Streaks() {
+	_LoggerRepeatEnable()
+	for Line in Numbered(65)
+		LoggerInfo("t", Line)
+	Held := _LOGGER_REPEAT_STREAKS.Count
+	Fresh()
+	return Held
+}
+Run("more texts than are watched for repeats", Streaks)
+; A flush reads the time only for a repeat it may close: a line logged between that reading and the closing would lose its own.
+Quiet(Lines*) {
+	_LoggerRepeatEnable()
+	for Line in Lines
+		LoggerInfo("t", Line)
+	global _LOGGER_CLOCK_FN := () => (Story.Say("asked the time"), Now)
+	return _LoggerFlushRepeats(false)
+}
+Run("a flush without a repeat to close", Quiet), Run("a flush with a repeat it may close", Quiet.Bind("a"))
 
 Say(Voice, Tag, Text) => Voice(Tag, Text)
 Repeated(Work) => (_LoggerRepeatEnable(), LoggerSetTestSink((Line) => Story.Say("heard " . Told(SubStr(Line, 25)))), Work())
