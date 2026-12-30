@@ -129,3 +129,9 @@ of this branch keeps just them (`ERGOPTI_ONLY=<list of the 22> node -r <outside>
 
 One changed row of a table in a Windows test file can void the state of every kept kill. Do not let the run judge everything
 again: use `prove_kept_today.cjs` of this branch (its header gives the command) until the tool is repaired.
+
+## Two unstable Windows tests that give false kills (30 December)
+
+« failed recovery preserves the image and retries » (`test_klr_rebuild_publication.ahk`) and « empty shutdown repairs SQL
+compensation » (`test_sql_write_compensation.ahk`) were red by themselves and had « killed » mutants that `--prove-kept`
+then confirmed. In every lot, look at the kills one of them alone names and replay them several times.
