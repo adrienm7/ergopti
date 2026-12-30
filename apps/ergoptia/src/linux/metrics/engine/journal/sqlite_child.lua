@@ -58,7 +58,7 @@ local WNOHANG = 1
 -- The FFI bindings, resolved once; false when this runtime has none.
 local _native = nil
 
--- The live child: { pid, stdin, stdout, stderr, db_path }, or nil.
+-- The live child: { pid (nil once waited for), stdin, stdout, stderr, db_path }, or nil.
 local _child = nil
 
 
@@ -151,16 +151,16 @@ end
 --- @return number|nil exit_code
 local function reap(n, child)
 	close_pipes(n, child)
-	if _child == child and child.pid <= 0 then _child = nil end
-	-- Already reaped: waitpid(-1) would reap another of the daemon's children.
-	if child.pid <= 0 then return nil end
+	if _child == child then _child = nil end
+	-- Already waited for. Its pid is nil, never -1: a signal sent to -1 ends every
+	-- process of the user, and a wait on -1 takes another of the daemon's children.
+	if not child.pid then return nil end
 	n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL)
 	local status = n.ffi.new("int[1]")
 	local waited
 	repeat
 		waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, 0)
 	until waited ~= -1 or n.ffi.errno() ~= EINTR
-	if _child == child then _child = nil end
 	if waited ~= child.pid then return nil end
 	return exit_code_of(tonumber(status[0]))
 end
@@ -359,7 +359,7 @@ local function await_exit(n, child, budget_ms)
 	repeat
 		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
 		if waited == child.pid then
-			child.pid = -1
+			child.pid = nil
 			reap(n, child)
 			return true, exit_code_of(tonumber(status[0]))
 		end
@@ -417,7 +417,7 @@ function M.run(program, db_path, script, deadline_ms)
 		-- replaced before this script is sent, so it is not refused for nothing.
 		local status = n.ffi.new("int[1]")
 		if n.C.ergopti_sqlite_child_waitpid(_child.pid, status, WNOHANG) == _child.pid then
-			_child.pid = -1
+			_child.pid = nil
 			reap(n, _child)
 			Logger.warn(LOG, "The persistent sqlite3 child had ended (status %d); a new one starts.", tonumber(status[0]))
 		else

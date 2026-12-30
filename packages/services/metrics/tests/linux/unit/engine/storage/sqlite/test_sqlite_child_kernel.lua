@@ -131,6 +131,18 @@ helpers.describe("sqlite child: a call that fails for good", function()
 		end)
 	end)
 
+	helpers.it("signals nobody once the child was waited for", function()
+		local calls, signals = {}, {}
+		-- Recorded, never sent: a signal to pid -1 would end every process of the user.
+		calls.kill = function(_, ...) signals[#signals + 1] = { ... }; return 0 end
+		Kernel.with(calls, function(child, dir, db)
+			local program = Host.stand_in(dir, "quits", "exit 3")
+			helpers.assert_eq(child.run(program, db, "SELECT 1;", RUN).status, "refused")
+			helpers.assert_nil(child.pid())
+			helpers.assert_eq(signals, {})
+		end)
+	end)
+
 	helpers.it("kills at once, on closing, a child the kernel no longer lets it wait for", function()
 		local calls = {}
 		Kernel.with(calls, function(child, dir, db)
