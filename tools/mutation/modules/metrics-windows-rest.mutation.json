@@ -969,6 +969,20 @@
 			"reason": "an empty line or a remark matches none of the tests that follow"
 		},
 		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/category_color.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "An empty line or a remark is then read by the tests below, which want a line that begins with a bracket or with the color's name: it matches none, and the next line is read."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/category_color.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty line is then read by the tests below, which want a bracket or the color's name, and a line that is this very word matches none of them either: the next line is read."
+		},
+		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/produced_text.ahk",
 			"source": "Slot := Mod(Head - A_Index + Cap * 2, Cap) + 1",
 			"original": "2",
