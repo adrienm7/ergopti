@@ -23,8 +23,6 @@ const os = require('node:os');
 const path = require('node:path');
 const Gate = require('../ci/security/windows-exe-av-surface.cjs');
 const { pe, zip } = require('./fixtures/planted-pe.cjs');
-const { pythonExecutable } = require('../lib/host/python.cjs');
-const { restoreKeys } = require('../lib/product/bundle-key-template.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
 const SCRIPT = require.resolve('../ci/security/windows-exe-av-surface.cjs');
@@ -341,88 +339,6 @@ function aScanNeedsBothResourcesAndBothDocuments() {
 	assert.throws(() => Gate.scanExecutable(whole, policy, { schema: 2 }), /must declare schema 1/);
 }
 
-/**
- * The interface texts ship without the keys they share. The Windows build of
- * 2026-12-30 stopped on the first one, which is no JSON in the archive.
- */
-function textsShippedWithoutTheirKeysAreReadWhole(work) {
-	const repo = path.join(work, 'repo');
-	const write = (rel, content) => {
-		const at = path.join(repo, rel);
-		fs.mkdirSync(path.dirname(at), { recursive: true });
-		fs.writeFileSync(at, content);
-	};
-	const manifest = {
-		schema_version: 1,
-		include: [{ source: 'app', dest: 'shipped' }],
-		exclude: [],
-		not_shipped: [],
-		required: [],
-		key_template: { template: 'app/texts/de.json', globs: ['app/texts/*.json'], why: 'w' }
-	};
-	write('tools/build/windows_bundle_manifest.json', JSON.stringify(manifest));
-	const texts = {
-		'de.json': '{\n\t"send.keys": "Tasten",\n\t"b.c": "zwei: \\"x\\": y"\n}\n',
-		'en.json': '{\n\t"send.keys": "SendInput",\n\t"b.c": ""\n}\n',
-		'fr.json': '{\n\t"send.keys": "é 😀",\n\t"d": "trois",\n\t"e": "SendInput"\n}\n'
-	};
-	for (const [name, text] of Object.entries(texts)) write(`app/texts/${name}`, text);
-	const output = path.join(work, 'keyless.zip');
-	const builder = path.join(__dirname, '..', 'build', 'build_static_bundle.py');
-	const built = spawnSync(pythonExecutable(), [builder, '--repo-root', repo, '--output', output], {
-		encoding: 'utf8'
-	});
-	assert.equal(built.status, 0, built.stdout + built.stderr);
-	const archive = fs.readFileSync(output);
-	const members = Gate.readZip(archive);
-	const keyless = members.find(({ name }) => name === 'shipped/texts/fr.json');
-	assert.throws(() => JSON.parse(keyless.data.toString('utf8')), SyntaxError);
-	assert.deepEqual(
-		Object.fromEntries(
-			restoreKeys(members, manifest).map(({ name, data }) => [name, data.toString('utf8')])
-		),
-		Object.fromEntries(Object.entries(texts).map(([name, text]) => [`shipped/texts/${name}`, text]))
-	);
-
-	const policy = {
-		schema: 1,
-		script: {},
-		bundle: { ledgered: { api: 'SendInput' }, reported: { key: 'send\\.keys' } }
-	};
-	const reason = 'a word of the interface';
-	const ledger = {
-		schema: 1,
-		script: {},
-		bundle: {
-			api: {
-				'shipped/texts/en.json': { reason, sites: ['send.keys'] },
-				'shipped/texts/fr.json': { reason, sites: ['e'] }
-			}
-		}
-	};
-	const image = pe([
-		['BUILD\\STATIC_BUNDLE.ZIP', archive],
-		[1, Buffer.from('; code\n')]
-	]);
-	const scanned = Gate.scanExecutable(image, policy, ledger, manifest);
-	assert.deepEqual(scanned.errors, []);
-	assert.deepEqual(scanned.counts.bundle, { key: 3, api: 2 }, 'the keys count as installed');
-
-	const damaged = members.map((member) =>
-		member === keyless ? { name: member.name, data: Buffer.from('{\n"é",\n"b"\n') } : member
-	);
-	assert.throws(
-		() => restoreKeys(damaged, manifest),
-		/shipped\/texts\/fr\.json is not JSON once its keys are back/
-	);
-	assert.throws(
-		() => restoreKeys(members.slice(1), manifest),
-		/its keys are in one shipped template, not 0\./
-	);
-	const { key_template: _, ...plain } = manifest;
-	assert.equal(restoreKeys(members, plain), members, 'a manifest without the rule changes nothing');
-}
-
 /** The command on a planted image whose ledger names no site. */
 function theCommandReportsAndRecords(work) {
 	const exe = pe([
@@ -500,7 +416,6 @@ try {
 	everySectionIsRead();
 	theCountsSayWhereTheyStand();
 	aScanNeedsBothResourcesAndBothDocuments();
-	textsShippedWithoutTheirKeysAreReadWhole(work);
 	theCommandReportsAndRecords(work);
 	console.log('PASS executable surface: what it refuses, and what its command writes');
 } finally {

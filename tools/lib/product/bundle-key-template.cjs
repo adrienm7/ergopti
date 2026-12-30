@@ -10,7 +10,7 @@
  * FEATURES & RATIONALE:
  * 1. The rule is that of tools/build/bundle_key_template.py, which takes the
  *    keys out, and of bundle_template.ahk, which puts them back on the user's
- *    machine. test-ci-exe-av-limits.cjs holds this copy to the builder's
+ *    machine. bundle-key-template.test.js holds this copy to the builder's
  *    own archive.
  * 2. The manifest names the files by their place in the repository, so a
  *    member is first given that place back.
@@ -88,4 +88,4 @@ function restoreKeys(members, manifest) {
 	});
 }
 
-module.exports = { withKeys, restoreKeys };
+module.exports = { restoreKeys };

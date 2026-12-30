@@ -2048,8 +2048,7 @@
 			"name": "Executable surface refusals and command",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-exe-av-limits.cjs"],
-			"repro": "npm run test:ci-exe-av-limits",
-			"requires": ["python"]
+			"repro": "npm run test:ci-exe-av-limits"
 		},
 		{
 			"id": "tools-ci-ci-rename-drill-command",
