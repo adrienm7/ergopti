@@ -11,27 +11,27 @@
 #Requires AutoHotkey v2.0
 
 ; CF_HDROP: a list of files.
-global CB_PICTURE_FORMAT_FILES := 15
+global CB_PICTURE_FORMAT_FILES := 15 ; system-api: CF_HDROP
 ; GlobalAlloc's movable memory, filled with zeros, as the clipboard asks.
-global CB_PICTURE_MOVEABLE := 0x42
+global CB_PICTURE_MOVEABLE := 0x42 ; system-api: GHND
 
 /**
  * What a picture is, by its first bytes: a site may answer with a page instead.
  * @param {Buffer} Bytes The start of the file.
+ * @param {Array} Pictures The kinds known, each a Map of its kind and of the patterns of its start, in hexadecimal.
  * @returns {String} "gif", "webp", "png", "jpeg", or "" for anything else.
  */
-CB_PictureKind(Bytes) {
-	static LONGEST := 12
+CB_PictureKind(Bytes, Pictures) {
 	Start := ""
-	Loop Min(Bytes.Size, LONGEST)
+	Loop Bytes.Size
 		Start .= Format("{:02x}", NumGet(Bytes, A_Index - 1, "UChar"))
-	if RegExMatch(Start, "^47494638(37|39)61")
-		return "gif"
-	if RegExMatch(Start, "^52494646.{8}57454250")
-		return "webp"
-	if RegExMatch(Start, "^89504e470d0a1a0a")
-		return "png"
-	return RegExMatch(Start, "^ffd8ff") ? "jpeg" : ""
+	for Picture in Pictures {
+		for Known in Picture["starts"] {
+			if RegExMatch(Start, Known)
+				return Picture["kind"]
+		}
+	}
+	return ""
 }
 
 /**

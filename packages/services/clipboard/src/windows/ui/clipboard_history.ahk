@@ -73,13 +73,12 @@ class ClipboardHistorySession {
 	 *   send(Json), for an answer that comes later; cancel().
 	 */
 	__New(Ports) {
-		for Name in ["service", "rules", "partsUpTo", "clean", "locked", "paste", "copy", "send", "cancel"] {
-			if !(Ports is Map) || !Ports.Has(Name)
-				throw TypeError("The clipboard history needs its " . Name . " port.")
-		}
+		; A port left out throws here, not at the first message.
+		this.Ports := Map("service", Ports["service"], "rules", Ports["rules"], "partsUpTo", Ports["partsUpTo"],
+			"clean", Ports["clean"], "locked", Ports["locked"], "paste", Ports["paste"], "copy", Ports["copy"],
+			"send", Ports["send"], "cancel", Ports["cancel"])
 		ClipboardHistorySession.Sequence += 1
 		this.Token := "clipboard_history-" . ClipboardHistorySession.Sequence
-		this.Ports := Ports
 		this.Closed := false
 	}
 
@@ -451,7 +450,7 @@ ClipboardHistory_MenuStale() {
 ClipboardHistory_AskForget() {
 	Service := ClipboardHistoryRuntime.Service
 	if !Service || Ui_MsgBox(t("clipboard_history.forget_question"), t("clipboard_history.title"),
-			"YesNo Default2 Icon!") != "Yes"
+			"YesNo Default2 Icon!") != "Yes" ; system-api: MsgBox options
 		return false
 	ClipboardHistoryWindow.Close()
 	Service.Forget()

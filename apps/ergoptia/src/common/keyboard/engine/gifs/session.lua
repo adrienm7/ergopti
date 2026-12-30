@@ -56,12 +56,18 @@ end
 
 --- What a picture is, by its first bytes: a site may answer with a page instead.
 --- @param bytes string
+--- @param catalog table gif_sites.json.
 --- @return string|nil kind "gif", "webp", "png" or "jpeg".
-function M.kind_of(bytes)
-	if bytes:match("^GIF8[79]a") then return "gif" end
-	if bytes:sub(1, 4) == "RIFF" and bytes:sub(9, 12) == "WEBP" then return "webp" end
-	if bytes:sub(1, 8) == "\137PNG\r\n\26\n" then return "png" end
-	return bytes:sub(1, 3) == "\255\216\255" and "jpeg" or nil
+function M.kind_of(bytes, catalog)
+	local start = bytes:sub(1, catalog.picture_start_bytes):gsub(".", function(byte)
+		return string.format("%02x", byte:byte())
+	end)
+	for _, picture in ipairs(catalog.pictures) do
+		for _, known in ipairs(picture.starts) do
+			if start:find(known) then return picture.kind end
+		end
+	end
+	return nil
 end
 
 
@@ -243,7 +249,7 @@ end
 --- @param number number The page's number for this picture.
 function Session:take(address, number)
 	self:fetch("picture", address, function(status, body)
-		local kind = M.kind_of(body)
+		local kind = M.kind_of(body, self.ports.catalog)
 		local copied = kind ~= nil and self.ports.copy(body, kind)
 		if not copied then Logger.warn(LOG, "A picture did not reach the clipboard (HTTP %d, %s).", status, kind or "no picture") end
 		self:tell({ session = self.token, taken = { number = number, ok = copied } })

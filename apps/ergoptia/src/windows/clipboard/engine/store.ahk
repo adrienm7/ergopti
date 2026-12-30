@@ -23,7 +23,7 @@
 #Requires AutoHotkey v2.0
 
 ; The moment of 1970 in the unit of FILETIME (100 ns since 1601).
-global CLIPBOARD_STORE_EPOCH_100NS := 116444736000000000
+global CLIPBOARD_STORE_EPOCH_100NS := 116444736000000000 ; system-api: FILETIME
 
 
 
@@ -303,7 +303,7 @@ class ClipboardStore {
 		}
 		for Path in Paths {
 			SplitPath(Path, &Name)
-			if RegExMatch(Name, "^\d+$")
+			if IsDigit(Name)
 				Ids.Push(Integer(Name))
 			else if !this.Sealing.Count && !FSDelete(Path)
 				LoggerWarn("ClipboardHistory", "A file left in the pictures' folder could not be deleted.")

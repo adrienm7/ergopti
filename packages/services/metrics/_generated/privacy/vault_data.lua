@@ -12,6 +12,10 @@ return {
 		iv_bytes = 16,
 		mac_bytes = 32,
 	},
+	clipboard = {
+		encryption_context = "ergopti clipboard history encryption",
+		proof_context = "ergopti clipboard history proof",
+	},
 	recovery = {
 		bytes = 20,
 		alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ",
