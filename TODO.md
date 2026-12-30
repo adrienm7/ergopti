@@ -262,6 +262,12 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       tap-hold, clipboard, dictionary, keyboard, the statistics windows) and the tests of the drivers. Each move
       brings its gates and its locales beside the code that shows them, under a gate that refuses the same text in two
       folders.
+- [ ] **Move the tests of the drivers to `tests/<side>/`,** last, when every branch is on `dev`: 1,879 files shared by
+      the systems (193 written by a mount) and 7,618 of one system. Measured on 2026-12-30 for the shared ones: 2,447
+      files name the folder, 56 by its full path; about 2,100 Lua and AutoHotkey lines join it from pieces, and 1,353 Lua
+      files load `tests.lua.x`. `split:folder` follows 50 files and lists 3,144 names to read. So, in this order: count
+      again once the paths come from the manifest; make the test loader and the corpus helpers find a test wherever its
+      folder is; then move by a replayable group.
 - [ ] **Sort `tools/test` (1,658 files at its root) by area,** with `npm run replay:moves -- --group tools-test`, once
       the mutation campaign has ended. `test:tool-roots` refuses a new file that has no folder and no row. The build
       tools and the diagnostics are sorted; their builds on a real Mac and Windows were not run.
