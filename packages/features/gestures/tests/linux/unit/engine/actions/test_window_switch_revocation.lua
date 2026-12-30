@@ -184,7 +184,9 @@ helpers.describe("Window switch: debt and unexpected answers", function()
 			helpers.assert_eq(rig.results, { false })
 		end)
 	end)
+end)
 
+helpers.describe("Window switch: refused removals", function()
 	helpers.it("ends a switch whose windows cannot be read even when one removal is refused", function()
 		Rig.with(nil, function(rig)
 			local removals = 0

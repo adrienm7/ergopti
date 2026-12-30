@@ -155,21 +155,6 @@ helpers.describe("shortcut sequences: Linux adapter: chords and sequences", func
 		restore()
 	end)
 
-	helpers.it("(sequences-linux) a second key no sequence knows is reported, once asked for, with the keys typed", function()
-		-- X ends another sequence, so the adapter listens to it.
-		local Sequences, seen = fixture(
-			'[shortcuts.sequence_settings]\nunknown_continuation = "report"\n'
-			.. '[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n"seq-primary_j-x" = "select_line"\n')
-		Sequences.on_key(key("k", KEY_K, { ctrl = true }))
-		seen.advance(1200)
-		Sequences.on_key(key("x", KEY_X))
-		seen.advance(1201)
-		helpers.assert_eq(seen.executed, {})
-		helpers.assert_eq(seen.notices, { EN["menu.shortcuts.sequences"] .. "|"
-			.. (EN["shortcut_sequences.unknown"]:gsub("{keys}", "Ctrl + K, X")) })
-		restore()
-	end)
-
 	helpers.it("(sequences-linux) Ctrl+C twice runs the action and keeps the first copy", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-primary_c" = "select_line"\n')
 		helpers.assert_true(not Sequences.on_key(key("c", KEY_C, { ctrl = true })), "the first press copies")
@@ -199,6 +184,23 @@ helpers.describe("shortcut sequences: Linux adapter: chords and sequences", func
 		helpers.assert_true(not Sequences.on_key(key("c", KEY_C, { ctrl = true })))
 		seen.advance(1500)
 		helpers.assert_eq(seen.executed, {})
+		restore()
+	end)
+end)
+
+helpers.describe("shortcut sequences: Linux adapter: an unknown second key", function()
+	helpers.it("(sequences-linux) a second key no sequence knows is reported, once asked for, with the keys typed", function()
+		-- X ends another sequence, so the adapter listens to it.
+		local Sequences, seen = fixture(
+			'[shortcuts.sequence_settings]\nunknown_continuation = "report"\n'
+			.. '[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n"seq-primary_j-x" = "select_line"\n')
+		Sequences.on_key(key("k", KEY_K, { ctrl = true }))
+		seen.advance(1200)
+		Sequences.on_key(key("x", KEY_X))
+		seen.advance(1201)
+		helpers.assert_eq(seen.executed, {})
+		helpers.assert_eq(seen.notices, { EN["menu.shortcuts.sequences"] .. "|"
+			.. (EN["shortcut_sequences.unknown"]:gsub("{keys}", "Ctrl + K, X")) })
 		restore()
 	end)
 end)
