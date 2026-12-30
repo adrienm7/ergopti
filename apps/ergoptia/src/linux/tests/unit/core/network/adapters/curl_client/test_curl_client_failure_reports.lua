@@ -10,6 +10,7 @@
 
 package.loaded["tests.support.core.network.http_client_curl_fixture"] = nil
 local Fixture = require("tests.support.core.network.http_client_curl_fixture")
+local Ports = require("tests.support.core.network.curl_client_ports")
 local helpers = Fixture.helpers
 
 local LOGGER = "core.logger.engine.shim"
@@ -251,5 +252,42 @@ helpers.describe("curl client: raising callbacks", function()
 		helpers.assert_eq(levels.error, 2)
 		helpers.assert_eq(operation:on_settled(nil), false)
 		helpers.assert_eq(levels.error, 2)
+	end)
+end)
+
+helpers.describe("curl client: reports of the files it reads", function()
+	--- Counts the error lines of one dispatch whose file owners report a fault.
+	--- @param options table
+	--- @return number errors
+	local function reported(options)
+		local Identity = require("core.network.engine.curl_identity")
+		local create = Identity.new
+		Identity.new = function(native, report)
+			report("a file observer raised")
+			return create(native, report)
+		end
+		local ok, failure, state = pcall(function()
+			local client, state = Ports.client({ files = { ["/c/in"] = '"old"\n', ["/opt/curl"] = "curl" } })
+			local request = { method = "GET", buffered = true, timeout_ms = 1000 }
+			for key, value in pairs(options) do request[key] = value end
+			local admitted, reason, headers, view = client.preflight(URL, {}, nil, request)
+			helpers.assert_true(admitted, reason)
+			request.prepared_headers = headers
+			helpers.assert_true(client.dispatch_owned(URL, view, nil, request, nil, function() end).started)
+			return nil, state
+		end)
+		Identity.new = create
+		if not ok then error(failure, 0) end
+		return state.levels.error
+	end
+
+	helpers.it("curl-file-report: a fault of the validator's file is logged as an error", function()
+		helpers.assert_eq(reported({}), 0)
+		helpers.assert_eq(reported({ etag_compare = "/c/in", etag_save = "/c/out" }), 1)
+	end)
+
+	helpers.it("curl-file-report: a fault of the executable's file is logged as an error", function()
+		helpers.assert_eq(reported({ proxy_selection = { mode = "direct" }, curl_executable = "/opt/curl",
+			curl_executable_identity_exact = Fixture.ExactPorts.identity(), proxy_metrics_available = true }), 1)
 	end)
 end)
