@@ -244,7 +244,6 @@ _GestureScreenshotCleanupStage(Job) {
 			Job["cleanup_claimed"] := false
 			if Acknowledged && GestureScreenshotWorkerState.jobs.Has(Job["id"])
 					&& GestureScreenshotWorkerState.jobs[Job["id"]] == Job {
-				Job["cleanup_done"] := true
 				; The wrapper binds this Job. Drop its handle only once quiescent
 				; cleanup is acknowledged, breaking Job -> task -> capture -> Job.
 				Job["handle"] := 0
@@ -513,7 +512,6 @@ GestureScreenshotCancelWorker(WorkerId, Reason) {
 		if Reason == "shutdown"
 			Job["cleanup_shutdown"] := true
 		Job["cancel_requested"] := true
-		Job["cancel_reason"] := Reason
 		; A terminal or an earlier exact termination receipt already proves quiet.
 		Request := !Job["quiescent"] && !Job["terminate_requested"]
 		if Request
@@ -527,10 +525,8 @@ GestureScreenshotCancelWorker(WorkerId, Reason) {
 			LoggerError("gestures", "Screenshot worker termination threw ({1}, {2}): {3}.", Job["kind"], Reason, Err.Message)
 		if Requested is Integer && Requested == 1
 			Job["quiescent"] := true
-		else {
-			Job["termination_failed"] := true
+		else
 			LoggerError("gestures", "Screenshot worker termination request failed ({1}, {2}); publication remains fenced.", Job["kind"], Reason)
-		}
 	}
 	; Normal termination retains its completion callback. Shutdown has no such
 	; guarantee: attempt once only after a strict native quiescence receipt.
@@ -659,7 +655,6 @@ GestureCaptureRegion(X, Y, W, H, Mode, Path := "", OnComplete := "", MaxEdge := 
 			Capture, GestureDirectCaptureWorkerDone.Bind(Epoch))
 		if WorkerId {
 			_GestureDirectCaptures[Epoch] := Map(
-				"epoch", Epoch,
 				"worker_id", WorkerId,
 				"mode", Mode,
 				"path", Path,
