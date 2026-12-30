@@ -20,6 +20,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
+import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -185,9 +186,6 @@ function named(name) {
 	if (found === undefined) throw new Error(`settings.toml: the shared data has no ${name}`);
 	return found;
 }
-
-/** Put before a row of keys, it gives them one width, as both phones do until the user says otherwise. */
-const EVEN = 'even,';
 
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
@@ -395,14 +393,6 @@ function profiles(helps) {
 	}));
 }
 
-/** What an action may forget: the cases of the type that reads them, or the app would refuse its own pages. */
-const KEPT = new Set(
-	fs
-		.readFileSync(path.join(IOS, 'src', 'core', 'Settings.swift'), 'utf8')
-		.match(/enum Kept: String[^{]*\{\s*case ([^\n]+)/)[1]
-		.split(', ')
-);
-
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
 	const { pages, skipped } = OWN;
@@ -425,19 +415,7 @@ function checkedPages() {
 			throw new Error(`settings.toml: ${row.id} depends on ${cause.id}, which no page shows`);
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
-		const isSound = {
-			slot: () => row.id.startsWith('slot:'),
-			color: () => row.default === '',
-			switch: () => typeof row.default === 'boolean',
-			text: () => typeof row.default === 'string',
-			row: () => row.default.startsWith(EVEN),
-			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
-			action: () =>
-				row.default === undefined &&
-				(row.restores ? row.restores.every((id) => ids.has(id)) : KEPT.has(row.forgets)),
-			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
-		}[row.type];
-		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
+		if (!isSound(row, ids)) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
 	return pages;
 }
