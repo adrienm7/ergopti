@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { name: nameOf } = require('../../lib/product/products.cjs');
 const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 const { says, GREEN, run, RULE } = require('./support/suite_run.cjs');
 
@@ -201,7 +202,9 @@ test('--full adds the slow suites at the end', { skip: process.platform === 'win
 		checks: [GREEN],
 		env: { PATH: `${folder}:${process.env.PATH}` }
 	});
-	assert.ok(stdout.includes(`\nErgopti+ JS validation suite (full)\n${RULE}\n`));
+	assert.ok(
+		stdout.includes(`\n${nameOf('layout', 'display_plus')} JS validation suite (full)\n${RULE}\n`)
+	);
 	assert.deepEqual([journal[0].mode, journal[0].planned_count], ['full', 3]);
 	assert.deepEqual(
 		journal
