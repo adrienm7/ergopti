@@ -10,18 +10,14 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _CNOC_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
 }
 
-_CNOC_Wait(Root, Name) {
-	Started := DllCall("Kernel32\GetTickCount64", "UInt64")
-	while !FileExist(Root . "\" . Name) && DllCall("Kernel32\GetTickCount64", "UInt64") - Started < 3000
-		Sleep(10)
-	_CNOC_Require(FileExist(Root . "\" . Name), "The exact native role handshake must arrive: " . Name)
-	return FileRead(Root . "\" . Name, "UTF-8")
-}
+_CNOC_Wait(Root, Name) => TestAwaitReceipt(Root . "\" . Name, "The exact native role handshake must arrive: " . Name, 3000)
 
 _CNOC_Publish(Root, Name, Value) {
 	Temporary := Root . "\" . Name . ".pending"

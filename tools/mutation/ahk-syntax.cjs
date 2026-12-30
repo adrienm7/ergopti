@@ -17,48 +17,51 @@ const { tokenize } = require('./tokens.cjs');
 const NOT_FUNCTIONS = /^(?:if|while|for|switch|catch|return|loop|until|and|or|not|in|is)$/i;
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
 // A line starting or ending with one of these goes on.
+// The index of what is not there.
+const NONE = -1;
 const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||!==?|~=|(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
 
-/** The index of the token closing the bracket at an index, or -1. */
+/** Whether a token starting at an offset is the first of its line, at column 0. */
+const opensLine = (source, start) =>
+	/^\uFEFF?$/.test(source.slice(source.lastIndexOf('\n', start - 1) + 1, start));
+
+/** The index of the token closing the bracket at an index, that very one for any other token, or NONE. */
 function closing(tokens, open) {
 	let depth = 0;
 	for (let index = open; index < tokens.length; index += 1) {
 		if (CLOSERS[tokens[index].text]) depth += 1;
 		else if (Object.values(CLOSERS).includes(tokens[index].text)) depth -= 1;
-		if (depth === 0) return index;
+		if (depth <= 0) return index;
 	}
-	return -1;
+	return NONE;
 }
 
-/** The index of the last token of the expression starting at an index. */
+/** The index of the last token of the expression starting at an index, or NONE. */
 function expressionEnd(tokens, start) {
-	let index = start;
-	while (index < tokens.length) {
-		if (CLOSERS[tokens[index].text]) index = closing(tokens, index);
-		if (index === -1) return -1;
+	for (let index = start; ; index += 1) {
+		index = closing(tokens, index);
+		if (index === NONE) return NONE;
 		const next = tokens[index + 1];
 		const goesOn = next && (JOINS.test(next.text) || JOINS.test(tokens[index].text));
 		if (!next || [',', ')', ']', '}'].includes(next.text)) return index;
 		if (next.line > tokens[index].endLine && !goesOn) return index;
-		index += 1;
 	}
-	return -1;
 }
 
-/** The index where the body of the function named at an index opens, or -1. */
+/** The index where the body of the function named at an index opens, or undefined. */
 function bodyOpening(tokens, index) {
 	const { type, text, line } = tokens[index];
-	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return -1;
+	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return undefined;
 	const before = tokens[index - 1];
 	const starts = !before || before.endLine < line || /^(?:static|\{)$/i.test(before.text);
-	if (!starts) return -1;
+	if (!starts) return undefined;
 	const next = tokens[index + 1]?.text;
 	if (next === '(' || next === '[') {
 		const close = closing(tokens, index + 1);
-		return close === -1 ? -1 : close + 1;
+		return close === NONE ? undefined : close + 1;
 	}
 	// A property and its get and set have no parameters.
-	return next === '=>' || (/^(?:get|set)$/i.test(text) && next === '{') ? index + 1 : -1;
+	return next === '=>' || (/^(?:get|set)$/i.test(text) && next === '{') ? index + 1 : undefined;
 }
 
 /** The index of the token a report follows: a bare « global » must stay the first line. */
@@ -79,10 +82,10 @@ function listFunctions(source) {
 	tokens.forEach((token, index) => {
 		const open = bodyOpening(tokens, index);
 		const kind = tokens[open]?.text;
-		if (open === -1 || !['{', '=>'].includes(kind)) return;
+		if (!['{', '=>'].includes(kind)) return;
 		const arrow = kind === '=>';
 		const last = arrow ? expressionEnd(tokens, open + 1) : closing(tokens, open);
-		if (last === -1) return;
+		if (last === NONE) return;
 		const { start } = token;
 		const body = tokens[bodyStart(tokens, open)].end;
 		found.push({ name: token.text, start, end: tokens[last].end, body, arrow });
@@ -96,21 +99,30 @@ function functionAt(functions, offset) {
 	return around.at(-1) || null;
 }
 
-/** The index of the last token before the « { » opening a block, or of the condition's line. */
+/** The index of the last token before the « { » opening a block, or of the condition's line, or NONE. */
 function headEnd(tokens, start) {
 	let index = start;
 	while (index < tokens.length) {
 		const { text, line } = tokens[index];
 		const next = tokens[index + 1];
 		if (text === '{' && (!next || next.line > line)) return index - 1;
-		if ('([{'.includes(text)) index = closing(tokens, index);
-		if (index === -1) return -1;
+		index = closing(tokens, index);
+		if (index === NONE) return NONE;
 		const after = tokens[index + 1];
 		if (!after || after.text === '}') return index;
 		if (after.line > tokens[index].endLine && expressionEnd(tokens, index) === index) return index;
 		index += 1;
 	}
-	return -1;
+	return NONE;
 }
 
-module.exports = { CLOSERS, closing, expressionEnd, functionAt, headEnd, listFunctions };
+module.exports = {
+	CLOSERS,
+	closing,
+	expressionEnd,
+	functionAt,
+	headEnd,
+	listFunctions,
+	NONE,
+	opensLine
+};

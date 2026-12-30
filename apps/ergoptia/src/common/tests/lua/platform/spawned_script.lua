@@ -58,9 +58,18 @@ function M.tree(files)
 	return { root = root, remove = function() os.execute("rm -rf -- " .. quote(root)) end }
 end
 
+-- The path of this file without « /../ » nor a doubled slash: a test that ran before
+-- can have left a search path that reaches the shared tree through its driver.
+local function own_path()
+	local path = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("/+", "/")
+	local climbs
+	repeat path, climbs = path:gsub("/[^/]+/%.%./", "/", 1) until climbs == 0
+	return path
+end
+
 -- The line hook of the mutation tool, for a run that records coverage.
 local function coverage_hook()
-	local own = debug.getinfo(1, "S").source:gsub("^@", "")
+	local own = own_path()
 	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
 	local at = assert(own:find(shared, 1, true), "the harness lives in the shared tree")
 	local hook = own:sub(1, at) .. RepoPaths.ids.tools .. "/mutation/coverage.lua"

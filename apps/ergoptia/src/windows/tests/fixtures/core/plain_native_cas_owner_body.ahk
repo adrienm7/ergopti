@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _PNCO_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -24,23 +26,7 @@ _PNCO_Publish(Name, Value := "ack") {
 	FileMove(Path . ".pending", Path)
 }
 
-_PNCO_Wait(Name) {
-	global _PNCO
-	Started := A_TickCount
-	while !FileExist(_PNCO.Root . "\" . Name) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
-		Sleep(10)
-	_PNCO_Require(FileExist(_PNCO.Root . "\" . Name), "The actual owned role must acknowledge: " . Name)
-	; The name appears before its publisher has let the file go: a read at that
-	; instant is refused as shared. Only that refusal is asked again.
-	loop {
-		try return FileRead(_PNCO.Root . "\" . Name, "UTF-8")
-		catch OSError as Refused {
-			if Refused.Number != 32 || TickElapsed(Started) >= EnvGet("ERGOPTI_TEST_SETTLE_MS")
-				throw Refused
-		}
-		Sleep(10)
-	}
-}
+_PNCO_Wait(Name) => TestAwaitReceipt(_PNCO.Root . "\" . Name, "The actual owned role must acknowledge: " . Name)
 
 _PNCO_OnError(Failure, *) {
 	global _PNCO

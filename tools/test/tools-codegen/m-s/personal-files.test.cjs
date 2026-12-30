@@ -26,6 +26,10 @@ const POLICY = Object.freeze({
 	additional_priority_tier: 'package',
 	additional_default_delay_seconds: 0,
 	additional_scan_max_depth: 4,
+	damaged_lines_told_max: 7,
+	damaged_lines_log: 'Lines {1} "`; left $& out.',
+	readable_texts_kept: 3,
+	value_pattern: '^[\\x22;`]$&',
 	backup_infix: '.save-',
 	label_separator: ' "`;› '
 });
@@ -48,6 +52,10 @@ test('each rule of the identity policy is enforced', () => {
 		additional_priority_tier: ['user'],
 		additional_default_delay_seconds: [1, '0'],
 		additional_scan_max_depth: [0, -1, 1.5, '3', 2 ** 53],
+		damaged_lines_told_max: [0, -1, 1.5, '3', 2 ** 53, undefined],
+		damaged_lines_log: [undefined, 3, 'no place', '{1} 100 %', 'a\n{1}'],
+		readable_texts_kept: [0, -1, 1.5, '3', 2 ** 53, undefined],
+		value_pattern: [undefined, 3, '', 'a', '^', '^a\nb'],
 		backup_infix: ['backup-', '.backup', '.Backup-', '.-', 'x.backup-', '.backup-x', '.ba9-'],
 		label_separator: [undefined, 3, 'a\nb', '\0', '\x1f', '\x7f', '\ud800']
 	};
@@ -103,7 +111,7 @@ print(with("label", "a"), with("label", "b"), with("id", a), with("extra", 1), w
 	M.is_descriptor({ id = good.id, components = good.components, other = "a" }))
 print(pcall(M.copy, { id = a, components = { "a.toml" }, label = "a" }) == false)
 print(M.additional_default_enabled, M.additional_priority_tier, M.additional_default_delay_seconds,
-	M.additional_scan_max_depth)
+	M.additional_scan_max_depth, M.damaged_lines_told_max, M.damaged_lines_log)
 `;
 	const out = runLua(t, lua, probe).trimEnd().split('\n');
 	assert.deepEqual(out, [
@@ -115,7 +123,7 @@ print(M.additional_default_enabled, M.additional_priority_tier, M.additional_def
 		'nil '.repeat(12),
 		'true\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse\tfalse',
 		'true',
-		'true\tpackage\t0\t4'
+		'true\tpackage\t0\t4\t7\tLines %s "`; left $& out.'
 	]);
 });
 
@@ -178,6 +186,10 @@ test('AHK receives the policy with its own literal escapes and no token left ove
 		'PersonalFileDefaultEnabled() => true',
 		'PersonalFileDefaultDelay() => 0',
 		'PersonalFileScanMaxDepth() => 4',
+		'PersonalFileDamagedLinesTold() => 7',
+		'PersonalFileDamagedLinesLog() => "Lines {1} `"```; left $& out."',
+		'PersonalFileReadableTextsKept() => 3',
+		'PersonalFileValuePattern() => "^[\\x22`;``]$&"',
 		'\tExtension := ".toml", Infix := ".save-"',
 		'\tIdentity := "my-own_2:", Label := ""',
 		'\t\tIdentity .= (Position > 1 ? ":" : "") . Hex',

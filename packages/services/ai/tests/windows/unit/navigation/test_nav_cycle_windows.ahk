@@ -527,9 +527,7 @@ _LNCW_ForwardedCaretInput(Key, ShouldReset, Route) {
 				; thread. Receive its real timer before asserting physical release.
 				PreviousCritical := Critical("Off")
 				try {
-					StartedAt := A_TickCount
-					while !Request.Aborted && A_TickCount - StartedAt < TEST_NATIVE_SETTLE_TIMEOUT_MS
-						Sleep(10)
+					_LNEO_AwaitTimers(() => Request.Aborted)
 				} finally Critical(PreviousCritical)
 				AssertTrue(Request.Aborted, "the deferred native owner must abort the exact canceled request")
 			} else

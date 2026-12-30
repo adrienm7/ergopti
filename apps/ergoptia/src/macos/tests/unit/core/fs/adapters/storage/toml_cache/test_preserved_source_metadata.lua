@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 
 local OWNED = {
 	"core.fs.adapters.toml_cache", "core.logger.engine.logger", "lfs", "core.text.engine.toml_codec.reader", "core.text.engine.toml_codec.bom",
-	"core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner", "core.lifecycle.engine.compat.utf8",
+	"core.text.engine.toml_codec.basic_string", "core.text.engine.toml_codec.damaged_line", "core.text.engine.toml_codec.key_path", "core.text.engine.toml_codec.record_scanner", "core.lifecycle.engine.compat.utf8",
 }
 local OLD = '[[alpha]]\n"key" = { output = "OLD" }\n'
 local NEW = '[[alpha]]\n"key" = { output = "NEW" }\n'
