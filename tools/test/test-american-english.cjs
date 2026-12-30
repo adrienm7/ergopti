@@ -134,6 +134,21 @@ withScratchRepository(({ root, git, write, commit }) => {
 	assert.deepEqual([...addedLines('new/a.md', root)], [5], 'a moved line is not added');
 });
 
+// A quoted name keeps its form, and only it: the words before and after are read.
+assert.deepEqual(britishOf('a.md', 'The Notarise layout is one of them.'), []);
+assert.deepEqual(
+	britishOf('a.md', 'The colour of the Notarise layout.').map(({ british }) => british),
+	['colour']
+);
+assert.deepEqual(
+	britishOf('a.md', 'It logs [Updater] Cancelled colour of the page.').map(
+		({ british }) => british
+	),
+	['colour']
+);
+assert.equal(britishOf('a.md', '\nThe colour of it.')[0].line, 2);
+assert.equal(pathPattern('a.md').test('axmd'), false, 'a dot is a dot');
+
 // A merge adds the lines neither side holds: those the merged branch wrote are its own.
 withScratchRepository(({ root, git, write, commit }) => {
 	const plant = (...lines) => write('a.md', `${lines.join('\n')}\n`);

@@ -288,6 +288,7 @@ test('each written file is reported and the values are counted', (t) => {
 test('a missing, empty or unknown group is refused', async (t) => {
 	const cases = [
 		['missing', (s) => delete s.hosts, /"hosts" must be a non-empty object\./],
+		['the app missing', (s) => delete s.app, /"app" must be a non-empty object\./],
 		['empty', (s) => (s.hosts = {}), /"hosts" must be a non-empty object\./],
 		['a string', (s) => (s.hosts = 'x'), /"hosts" must be a non-empty object\./],
 		['unknown', (s) => (s.extra = { a: 'b' }), /unknown group "extra"\./]

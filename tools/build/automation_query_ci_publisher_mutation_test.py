@@ -143,7 +143,12 @@ class Command(unittest.TestCase):
     def test_each_operation_dispatches(self):
         root, directory = Path.cwd().resolve(), Path.cwd() / "d"
         base = ["--root", ".", "--directory", "d"]
-        self.assertEqual(self.run_main("compile", *base), [("compile_product", root, directory)])
+        # The floor itself is admitted.
+        for version in ((3, 13, 0), (3, 13)):
+            self.assertEqual(
+                self.run_main("compile", *base, version=version),
+                [("compile_product", root, directory)],
+            )
         for operation, function in (
             ("copied", "copied"),
             ("seal", "seal"),

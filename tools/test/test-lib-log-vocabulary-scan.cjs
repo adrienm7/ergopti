@@ -114,6 +114,9 @@ for (const [text, expected] of [
 	// The span holds 4000 characters: a literal that ends on the next is cut.
 	[`Logger.done(${'x'.repeat(3990)}"[TAG] y")`, ['log_tag:TAG@1']],
 	[`Logger.done(${'x'.repeat(3991)}"[TAG] y")`, []],
+	// A quote never closed is read to the end only when it opens inside the span.
+	[`Logger.done(${'x'.repeat(3998)}" '[TAG] y'`, ['log_tag:TAG@1']],
+	[`Logger.done(${'x'.repeat(3999)}" '[TAG] y'`, []],
 	['Logger.done(x, "[TAG] y"', ['log_tag:TAG@1']],
 	["\nrun('echo [TAG] x')", ['log_tag:TAG@2']],
 	['run("echo  \\"[TAG-2] x\\"")', ['log_tag:TAG-2@1']],

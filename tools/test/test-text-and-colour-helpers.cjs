@@ -222,6 +222,30 @@ assert.equal(ratio('#008000', '#ffffff'), 5.14);
 assert.equal(ratio('#0000ff', '#ffffff'), 8.59);
 assert.equal(ratio('#0a0a0a', '#000000'), 1.06);
 
+// ==================================
+// ======= String literals =======
+// ==================================
+
+const upper = (hex) => `<${hex.toUpperCase()}>`;
+assert.equal(escaping.rewriteJsonUnicodeEscapes('"\\u001b\\u00E9"', upper), '"<001B><00E9>"');
+assert.equal(
+	escaping.rewriteJsonUnicodeEscapes('"\\\\u0041 \\\\\\u0041"', upper),
+	'"\\\\u0041 \\\\<0041>"',
+	'a backslash of the text opens no escape'
+);
+for (const [text, literal] of [
+	['a "b" \\u0041', '"a \\"b\\" \\\\u0041"'],
+	['\u0001\u001b2', '"\\001\\02' + '72"'],
+	['\ud800', '"\ud800"']
+])
+	assert.equal(escaping.quoteLua(text), literal, JSON.stringify(text));
+for (const [text, literal] of [
+	['a "b"; `c', '"a `"b`"`; ``c"'],
+	['\t\r\n', '"`t`r`n"'],
+	['C:\\new', '"C:\\new"']
+])
+	assert.equal(escaping.quoteAhk(text), literal, JSON.stringify(text));
+
 // ==============================
 // ======= 5/ TOML values =======
 // ==============================

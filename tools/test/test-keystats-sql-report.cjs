@@ -181,6 +181,18 @@ planted(DRIVERS, (base) => {
 		'| `select z` | linux+shared / macos |',
 		''
 	]);
+	// Two statements of one shape may read other tables: the first one names and sorts the line.
+	const pairs = [
+		[row('linux', 'select z', 'one'), row('macos', 'select a', 'one')],
+		[row('linux', 'select m', 'two'), row('macos', 'select m', 'two')]
+	];
+	for (const order of [pairs, [...pairs].reverse()]) {
+		const named = Census.report(order.flat()).matchAll(/^\| `(select \w)` \| linux, macos \|/gm);
+		assert.deepEqual(
+			[...named].map(([, family]) => family),
+			['select m', 'select z']
+		);
+	}
 	// A folder that moved is not an empty driver.
 	fs.rmSync(path.join(base, 'macos'), { recursive: true });
 	assert.throws(() => Census.census({ base, names: NAMES }), /ENOENT/);

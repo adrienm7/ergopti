@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { siteProducts } = require('../lib/site/competitors/competitors-site.cjs');
+const { siteOurs, siteProducts } = require('../lib/site/competitors/competitors-site.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const PACKAGES = repoPaths.rel('packages');
 
@@ -84,4 +84,14 @@ assert.deepEqual(siteProducts(files), [
 		]
 	}
 ]);
+// Our own side, for the modules that describe it.
+const ours = { summary: 'Ours.', price: 'free' };
+const ergopti = [{ key: 'x', support: 'yes', note: 'kept out' }];
+assert.deepEqual(
+	siteOurs([
+		{ module: 'editor', file: { ours, ergopti } },
+		{ module: 'keyviz', file: { ergopti } }
+	]),
+	[{ module: 'editor', ...ours, features: [{ key: 'x', support: 'yes' }] }]
+);
 console.log('[OK] competitors site projection: each module speaks of its own products.');

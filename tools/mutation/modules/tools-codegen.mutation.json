@@ -147,7 +147,8 @@
 			"source": "const value = table ? table[key] : undefined;",
 			"original": "table",
 			"replacement": "true",
-			"reason": "Every requireSegments caller passes a table already guaranteed by requireTable or '|| fail', so table is always truthy."
+			"occurrence": 2,
+			"reason": "Every table a path is read from was checked by its caller just before, so none is missing here."
 		},
 		{
 			"file": "{tools.codegen}/app/codegen-app-dirs.cjs",
@@ -280,7 +281,16 @@
 			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+			"occurrence": 1,
+			"reason": "The answer for a name that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a name that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
@@ -315,7 +325,24 @@
 			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Map keys are distinct so equality never occurs, and V8's TimSort only tests comparator < 0, so any change between the non-negative results 0, 1 and 2 (or -1 and -2) sorts identically. Verified by applying the ternary mutants by hand."
+			"occurrence": 3,
+			"reason": "The first name of the second test is replaced by its value, which can only turn 1 into 0 or 0 into 1: sort() of V8 only asks whether an answer is negative, and this part of the comparison never gives a negative one."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The second name of the second test is replaced by its value, which can only turn 1 into 0 or 0 into 1: sort() of V8 only asks whether an answer is negative, and this part of the comparison never gives a negative one."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
+			"source": "return [...byName.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The answer for two equal names, which a Map never holds: sort() of V8 only asks whether an answer is negative, and this part of the comparison never gives a negative one."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-config-keys.cjs",
@@ -364,7 +391,8 @@
 			"source": "const [opening, ...fields] = splitTopLevel(declaration.slice(1, -1));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "OP_OPENING has a space after '{', so slicing from 2 only removes blank space that splitTopLevel trims."
+			"occurrence": 1,
+			"reason": "A declaration always opens with a brace and a space, the prefix it was found by, and the space is trimmed anyway."
 		},
 		{
 			"file": "{tools.codegen}/metrics/codegen-config-schema-metrics.cjs",
@@ -385,7 +413,8 @@
 			"source": "if (start < 0 || schemaText.indexOf(BLOCK_START, start + 1) >= 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "In the second comparison indexOf from start + 1 is -1 or at least 1; the first comparison's mutant is killed by the splice test."
+			"occurrence": 2,
+			"reason": "The second search starts one character past the first block, so it answers -1 or a position past 0: never 0 itself."
 		},
 		{
 			"file": "{tools.codegen}/metrics/codegen-config-schema-metrics.cjs",
@@ -455,7 +484,32 @@
 			"source": "lines.push('');",
 			"original": "lines.push('')",
 			"replacement": "void 0",
-			"reason": "The blank line precedes a heading or the end of the document, and the output goes through prettier, which writes the same blank lines and final newline either way."
+			"occurrence": 1,
+			"reason": "The blank line after the features of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
+			"source": "lines.push('');",
+			"original": "lines.push('')",
+			"replacement": "void 0",
+			"occurrence": 2,
+			"reason": "The blank line after the actions of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
+			"source": "lines.push('');",
+			"original": "lines.push('')",
+			"replacement": "void 0",
+			"occurrence": 3,
+			"reason": "The blank line after the menu entries of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
+			"source": "lines.push('');",
+			"original": "lines.push('')",
+			"replacement": "void 0",
+			"occurrence": 4,
+			"reason": "The blank line after the last table ends the document, which goes through Prettier: it leaves one line ending."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
@@ -476,7 +530,8 @@
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding returns a Buffer with the same bytes, which JSON.parse or the length-framed cache hash treat identically."
+			"occurrence": 2,
+			"reason": "The menu manifest is parsed as JSON, where the three files beside it are TOML: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-requirements.cjs",
@@ -549,6 +604,13 @@
 			"reason": "The label only appears in known()'s error, and every code passed to chatScan was already validated by known() or codeList."
 		},
 		{
+			"file": "{tools.codegen}/actions/codegen-game-keys.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions-hs.cjs",
 			"source": "fs.writeFileSync(OUT, lines.join('\\n'), 'utf8');",
 			"original": "'utf8'",
@@ -560,7 +622,8 @@
 			"source": "if (!entry || typeof entry !== 'object' || !entry.emit_hs_key) continue;",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "TOML has no null, and a non-table entry has no emit_hs_key, so the last clause skips every entry the first ones would."
+			"occurrence": 1,
+			"reason": "A falsy value of TOML is no table either, so the second test skips it as the first did; an entry that is no table has no emit_hs_key, which the last test asks for."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions-linux.cjs",
@@ -574,7 +637,8 @@
 			"source": "if (!entry || typeof entry !== 'object' || typeof entry.emit_linux !== 'string') continue;",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "TOML has no null, and a non-table entry has no string emit_linux, so the last clause skips every entry the first ones would."
+			"occurrence": 1,
+			"reason": "A falsy value of TOML is no table either, so the second test skips it as the first did; an entry that is no table has no emit_linux, which the last test asks for."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions.cjs",
@@ -588,7 +652,16 @@
 			"source": "if (/\\p{Cc}/u.test(id + (entry.emit_ahk_key || '') + (entry.emit_ahk || ''))) {",
 			"original": "''",
 			"replacement": "'mutated'",
-			"reason": "The fallback is only tested for control characters, and 'mutated' holds none, like the empty string."
+			"occurrence": 1,
+			"reason": "The stand-in of an absent emit_ahk_key is only searched for control characters, and neither text holds one."
+		},
+		{
+			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions.cjs",
+			"source": "if (/\\p{Cc}/u.test(id + (entry.emit_ahk_key || '') + (entry.emit_ahk || ''))) {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 2,
+			"reason": "The stand-in of an absent emit_ahk is only searched for control characters, and neither text holds one."
 		},
 		{
 			"file": "{tools.codegen}/repository/codegen-glossary.cjs",
@@ -735,7 +808,16 @@
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+			"occurrence": 1,
+			"reason": "The remap catalogue is written in utf8 either way: Node's default for an empty encoding name."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-hotstring-import-sources.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The words of the import advice are written in utf8 either way: Node's default for an empty encoding name."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-hotstring-template-registry.cjs",
@@ -917,7 +999,8 @@
 			"source": "else if ((ch === '-' && line[i + 1] === '-') || (ch === '/' && line[i + 1] === '*'))",
 			"original": "+",
 			"replacement": "-",
-			"reason": "A pair of hyphens read backwards is found one character later on the same line, and both report quote null and comment true."
+			"occurrence": 1,
+			"reason": "The pair of hyphens is then met on its second one, one character later on the same line: outside a text both times, with the same answer."
 		},
 		{
 			"file": "{tools.codegen}/metrics/codegen-keystats-roi-case.cjs",
@@ -966,7 +1049,8 @@
 			"source": "range[0] < 0 ||",
 			"original": "0",
 			"replacement": "1",
-			"reason": "range[1] < 0 adds nothing: previous starts at -1 and only grows, so range[0] <= previous already refuses negatives."
+			"occurrence": 1,
+			"reason": "The end of the range is then compared with zero; a range whose start is negative is refused by the next test, as the first start allowed is 0."
 		},
 		{
 			"file": "{tools.codegen}/metrics/codegen-keystats-tokens.cjs",
@@ -1064,7 +1148,24 @@
 			"source": "const boards = JSON.parse(fs.readFileSync(BOARDS_PATH, 'utf8')).boards;",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+			"occurrence": 1,
+			"reason": "The boards of the page: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const boards = JSON.parse(fs.readFileSync(BOARDS_PATH, 'utf8')).boards;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The boards the thumb keys are checked against: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const boards = JSON.parse(fs.readFileSync(BOARDS_PATH, 'utf8')).boards;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 3,
+			"reason": "The boards the board-only keys are checked against: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
@@ -1099,7 +1200,16 @@
 			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+			"occurrence": 1,
+			"reason": "The library the layouts are built from: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The library the whole data is built from: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
@@ -1120,7 +1230,32 @@
 			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+			"occurrence": 1,
+			"reason": "The physical keys the scan codes come from: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The physical keys the keyboard formats are checked against: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 3,
+			"reason": "The physical keys the thumb keys are checked against: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS_PATH, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 4,
+			"reason": "The physical keys the board-only keys are checked against: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
@@ -1169,7 +1304,16 @@
 			"source": "vm.runInContext(fs.readFileSync(ENGINE_PATH, 'utf8'), sandbox, { filename: ENGINE_PATH });",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "vm and Function coerce their source argument to a string, so the Buffer read with an empty encoding decodes to the same UTF-8 text."
+			"occurrence": 1,
+			"reason": "The engine is run by vm, which turns a buffer into the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "vm.runInContext(fs.readFileSync(ENGINE_PATH, 'utf8'), sandbox, { filename: ENGINE_PATH });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The engine under the analyzer scores is run by vm, which turns a buffer into the same text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
@@ -1225,7 +1369,8 @@
 			"source": "const format = corpus.format || 'text';",
 			"original": "'text'",
 			"replacement": "''",
-			"reason": "format is only compared with 'word_frequencies' and 'count_table', so '' and 'text' take the same branches."
+			"occurrence": 2,
+			"reason": "While counting, the format is only compared with the word list and the count table: any other text takes the branch of a plain text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
@@ -1519,14 +1664,16 @@
 			"source": "if (tokens[at] === ',') at++;",
 			"original": "tokens[at] === ','",
 			"replacement": "false",
-			"reason": "If the array comma is not skipped, the next read() consumes it as a scalar with no other effect."
+			"occurrence": 2,
+			"reason": "The comma between two values of a list is then read as one more value, which has no effect, and the list still ends on its bracket."
 		},
 		{
 			"file": "{tools.codegen}/network/codegen-managed-bootstrap.cjs",
 			"source": "if (tokens[at] === ',') at++;",
 			"original": "','",
 			"replacement": "''",
-			"reason": "No token equals '', so the comma is consumed by the next read() with no other effect."
+			"occurrence": 2,
+			"reason": "No token is empty, so the comma between two values of a list is read as one more value, which has no effect."
 		},
 		{
 			"file": "{tools.codegen}/network/codegen-managed-bootstrap.cjs",
@@ -1575,7 +1722,16 @@
 			"source": "version !== selections[0].version || entry.build !== selections[0].entry.build",
 			"original": "0",
 			"replacement": "1",
-			"reason": "There are exactly two selections: some entry differs from the second one exactly when some entry differs from the first."
+			"occurrence": 1,
+			"reason": "There are exactly two selections: one of them has another version than the second exactly when one has another version than the first."
+		},
+		{
+			"file": "{tools.codegen}/network/codegen-managed-python-release.cjs",
+			"source": "version !== selections[0].version || entry.build !== selections[0].entry.build",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "There are exactly two selections: one of them has another build than the second exactly when one has another build than the first."
 		},
 		{
 			"file": "{tools.codegen}/menu/codegen-menu-capabilities.cjs",
@@ -1596,7 +1752,16 @@
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+			"occurrence": 1,
+			"reason": "The Lua row order is written in utf8 either way: Node's default for an empty encoding name."
+		},
+		{
+			"file": "{tools.codegen}/menu/codegen-menu-row-order.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The AutoHotkey row order is written in utf8 either way: Node's default for an empty encoding name."
 		},
 		{
 			"file": "{tools.codegen}/menu/codegen-menu-section-header.cjs",
@@ -1610,7 +1775,16 @@
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+			"occurrence": 1,
+			"reason": "The Lua section header is written in utf8 either way: Node's default for an empty encoding name."
+		},
+		{
+			"file": "{tools.codegen}/menu/codegen-menu-section-header.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The AutoHotkey section header is written in utf8 either way: Node's default for an empty encoding name."
 		},
 		{
 			"file": "{tools.codegen}/metrics/codegen-metrics-vault.cjs",
@@ -1712,13 +1886,6 @@
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "if (candidate !== '' && typeof en[candidate] === 'string' && en[candidate] !== '') {",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "No candidate key is the empty string and no locale holds an empty key."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
 			"source": "if (dot <= 0) throw new Error(`${entryPath} is not a manifest path`);",
 			"original": "0",
 			"replacement": "1",
@@ -1764,7 +1931,8 @@
 			"source": "parent = dot > 0 ? parent.slice(0, dot) : '';",
 			"original": "0",
 			"replacement": "1",
-			"reason": "With the dot at index 1 the parent is one dotless character, which names no feature."
+			"occurrence": 1,
+			"reason": "Only a dot at index 1 is read otherwise: the parent it would leave is one character, and the manifest names no feature so."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
@@ -1918,14 +2086,16 @@
 			"source": "if (!Number.isSafeInteger(quitMs) || quitMs < 1 || quitMs > MAX_LAUNCHER_MS)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "For the first `||`: the EARLY_AHK_KEYS loop already proved the value a safe integer >= 1, so both forms reduce to value > MAX (the second `||` mutant is killed)."
+			"occurrence": 1,
+			"reason": "The value was checked above with the early keys: it is a safe integer from 1, so the first two tests are false and only the maximum decides."
 		},
 		{
 			"file": "{tools.codegen}/app/codegen-registry-constants.cjs",
 			"source": "if (!Number.isSafeInteger(marginMs) || marginMs < 1 || marginMs > MAX_LAUNCHER_MS)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "For the first `||`: the EARLY_AHK_KEYS loop already proved the value a safe integer >= 1, so both forms reduce to value > MAX (the second `||` mutant is killed)."
+			"occurrence": 1,
+			"reason": "The margin was checked above with the early keys: it is a safe integer from 1, so the first two tests are false and only the maximum decides."
 		},
 		{
 			"file": "{tools.codegen}/repository/codegen-repo-paths.cjs",
@@ -1953,7 +2123,8 @@
 			"source": "if (begin < 0 || end < begin)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "end can only equal begin when both are -1, which begin < 0 already catches: the two markers differ."
+			"occurrence": 2,
+			"reason": "The two markers differ, so they are never at the same place: only both absent are equal, and the first test already refuses that."
 		},
 		{
 			"file": "{tools.codegen}/app/codegen-second-launch.cjs",
@@ -2037,7 +2208,16 @@
 			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
 			"original": "1",
 			"replacement": "2",
-			"reason": "In the letter tiebreak only the sign of -1 or 1 is read by sort; the mutants of the count indices are killed by the ranking test."
+			"occurrence": 3,
+			"reason": "The answer for a letter that comes first at equal counts: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.codegen}/site/codegen-site-data-keys.cjs",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The answer for a letter that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.codegen}/site/codegen-site-history.cjs",
@@ -2149,14 +2329,16 @@
 			"source": "if (layer < 0 || end < 0)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "A JSON schema opens with a brace, so no property text is at index 0, and end is -1 or past the start offset, never 0."
+			"occurrence": 2,
+			"reason": "The second bound is searched past the first one, so it is absent or far past index 0, the one place read otherwise."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-tap-dance-schema.cjs",
 			"source": "if (layer < 0 || end < 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A JSON schema opens with a brace, so no property text is at index 0, and end is -1 or past the start offset, never 0."
+			"occurrence": 2,
+			"reason": "The second bound is searched past the first one, so it is never at index 0: below 1 is below 0."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-terminal-chords.cjs",
@@ -2212,14 +2394,24 @@
 			"source": "return value;",
 			"original": "value",
 			"replacement": "undefined",
-			"reason": "claim() is valueName's only caller and ignores its return value: it returns the name it was given."
+			"occurrence": 2,
+			"reason": "The one caller of the name check gives back the name it was given, not the answer of the check."
 		},
 		{
 			"file": "{tools.codegen}/menu/codegen-tray-paused-icons.cjs",
 			"source": "kind: 'png'",
 			"original": "'png'",
 			"replacement": "''",
-			"reason": "kind is only ever compared with 'ico', so any other value takes the PNG branch."
+			"occurrence": 1,
+			"reason": "The paused icon: its kind is only compared with « ico », and any other text writes a PNG."
+		},
+		{
+			"file": "{tools.codegen}/menu/codegen-tray-paused-icons.cjs",
+			"source": "kind: 'png'",
+			"original": "'png'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The black icon: its kind is only compared with « ico », and any other text writes a PNG."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
@@ -2289,56 +2481,120 @@
 			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "U+0000 and U+10FFFF have no case mapping and belong to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, U+0000 is skipped: it is no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, U+0000 is skipped: it has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "U+0000 and U+10FFFF have no case mapping and belong to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, U+10FFFF is skipped: it is no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "for (let codepoint = 0; codepoint <= 0x10ffff; codepoint++) {",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, U+10FFFF is skipped: it is no character, has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": "codepoint >= 0xd800 && codepoint <= 0xdfff",
 			"replacement": "false",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, the lone surrogates are read: none is a title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "codepoint >= 0xd800 && codepoint <= 0xdfff",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, the lone surrogates are read: none has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": ">=",
 			"replacement": ">",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, the first surrogate is read: it is no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, the first surrogate is read: it has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": "0xd800",
 			"replacement": "55297",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, the first surrogate is read, the range starting one later: it is no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "0xd800",
+			"replacement": "55297",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, the first surrogate is read, the range starting one later: it has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, the last surrogate is read: it is no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, the last surrogate is read: it has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": "<=",
 			"replacement": ">",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, every character after the surrogates is skipped: Unicode has no title-case letter there."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
 			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
 			"original": "0xdfff",
 			"replacement": "57344",
-			"reason": "A lone surrogate has no case mapping and belongs to none of the four classes."
+			"occurrence": 1,
+			"reason": "In the table of title cases, U+E000 is skipped: a private character, no title-case letter."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
+			"source": "if (codepoint >= 0xd800 && codepoint <= 0xdfff) continue;",
+			"original": "0xdfff",
+			"replacement": "57344",
+			"occurrence": 2,
+			"reason": "In the table of cases and classes, U+E000 is skipped: a private character has no other case and is in no class."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-case.cjs",
@@ -2576,7 +2832,16 @@
 			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Words are distinct Map keys and V8's sort only tests comparator < 0, so changes among non-negative results (or -1 to -2) order identically."
+			"occurrence": 1,
+			"reason": "The answer for a word that comes first at equal counts: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
+			"source": "(a, b) => frequency.get(b) - frequency.get(a) || (a < b ? -1 : a > b ? 1 : 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a word that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.codegen}/hotstrings/codegen-unicode-names.cjs",
@@ -2751,7 +3016,8 @@
 			"source": "header.writeUInt16LE(0, 0);",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Surviving occurrence is the offset: the zero written at offset 1 lands on bytes that are zero or overwritten by the next write (the value occurrence is killed)."
+			"occurrence": 2,
+			"reason": "The zero is then written one byte further, over a byte that is already zero and one the next line writes."
 		},
 		{
 			"file": "{tools.codegen}/app/codegen-windows-app-icons.cjs",
@@ -2807,7 +3073,16 @@
 			"source": "const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+			"occurrence": 1,
+			"reason": "The description of the layout, read to build its sources: JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-windows-keyboard-layout.cjs",
+			"source": "const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The description of the layout, read to list its files: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools.codegen}/layouts/codegen-windows-keyboard-layout.cjs",
@@ -2828,7 +3103,16 @@
 			"source": "maxBuffer: 64 * 1024 * 1024",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "Only the capture limit of the converter's JSON grows by 0.1 %; a keyboard layout's JSON is far below both limits."
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the converter's answer: 64 MiB of one layout would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-windows-keyboard-layout.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the converter's answer: 64 MiB of one layout would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools.codegen}/repository/codegen-workflow-path-filters.cjs",
@@ -2912,7 +3196,16 @@
 			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+			"occurrence": 1,
+			"reason": "The README of the driver is written in utf8 either way: Node's default for an empty encoding name."
+		},
+		{
+			"file": "{tools.codegen}/new-driver.js",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The README of its adapters is written in utf8 either way: Node's default for an empty encoding name."
 		},
 		{
 			"file": "{tools}/agents/audit-skills.cjs",
@@ -2968,7 +3261,16 @@
 			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "canonical and mirror are resolve(root, two fixed names), so their relative path is always a non-empty, downward, relative path and the guard can never fire."
+			"occurrence": 1,
+			"reason": "The two folders are fixed names under the root, so the path is never empty, never climbs and is never absolute: the first two tests are both false."
+		},
+		{
+			"file": "{tools}/agents/sync-skills.cjs",
+			"source": "if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The two folders are fixed names under the root, so the path never climbs and is never absolute: the last two tests are both false."
 		},
 		{
 			"file": "{tools}/agents/sync-skills.cjs",
@@ -3017,7 +3319,16 @@
 			"source": "fs.writeFileSync(output, source.write(document), { encoding: 'utf8', flag: 'wx' });",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+			"occurrence": 1,
+			"reason": "The layout imported from a keylayout is written in utf8 either way: Node's default for an empty encoding name."
+		},
+		{
+			"file": "{tools}/layout-source.cjs",
+			"source": "fs.writeFileSync(output, source.write(document), { encoding: 'utf8', flag: 'wx' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "The layout imported from structured data is written in utf8 either way: Node's default for an empty encoding name."
 		},
 		{
 			"file": "{tools}/layout-source.cjs",
@@ -3115,7 +3426,16 @@
 			"source": "Object.fromEntries(Object.entries(table).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A sort comparator is read by its sign only, which a larger magnitude keeps."
+			"occurrence": 3,
+			"reason": "The answer for an n-gram that comes first at equal counts: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.codegen}/layouts/codegen-layout-analysis-data-js.cjs",
+			"source": "Object.fromEntries(Object.entries(table).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The answer for an n-gram that comes after at equal counts: sort() reads the sign alone, and 2 has the sign of 1."
 		},
 		{
 			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
@@ -3139,6 +3459,50 @@
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		},
 		{
+			"file": "{tools.codegen}/codegen-ai-tables-lua.cjs",
+			"source": "const read = (name) => JSON.parse(fs.readFileSync(path.join(CATALOG, `${name}.json`), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-ai-tables-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(read), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-emulation-defaults-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(JSON.parse(fs.readFileSync(SOURCE, 'utf8'))), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-emulation-defaults-lua.cjs",
+			"source": "fs.writeFileSync(OUTPUT, render(JSON.parse(fs.readFileSync(SOURCE, 'utf8'))), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/codegen-platform-stages.cjs",
+			"source": "if (!check) fs.writeFileSync(file, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
+		},
+		{
+			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
+			"source": ").join('\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "The generator knows one optional library, so no separator is written between two."
+		},
+		{
 			"file": "{tools.codegen}/repository/gen-architecture-svg.cjs",
 			"source": "const right = b.x >= a.x;",
 			"original": ">=",
@@ -3151,6 +3515,20 @@
 			"original": "sameColumn",
 			"replacement": "false",
 			"reason": "Boxes of one column count as pointing right, so x1 is already the right edge this branch computes."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-phone-parity.cjs",
+			"source": "(!best || name.length > best.length)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two rules that own one path and are as long as each other are both that path's start of that length: the same rule."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-phone-parity.cjs",
+			"source": "const match = /^([a-z_]+)\\/([^#]+)#(.+)$/.exec(cell.evidence || '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text has the shape of an evidence, so a cell without one is refused with the same words."
 		}
 	]
 }

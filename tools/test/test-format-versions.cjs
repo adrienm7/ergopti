@@ -135,6 +135,97 @@ assert.equal(run(file(words(3)), keyed, dictionary), '');
 assert.match(run(file(words(3)), {}, recorded(words(20))), /words\.w10 is gone/);
 assert.deepEqual(Object.keys(Formats.shapeOf([{ keys: { 'a b': 1 } }])), ['keys', 'keys.*']);
 
+// The type of each field, as its reader tells it, in the order of the paths.
+assert.deepEqual(
+	Object.entries(Formats.shapeOf([{ b: null, a: new Date(0), c: [], d: {} }, { a: 'x' }])),
+	[
+		['a', ['date', 'string']],
+		['b', ['null']],
+		['c', ['list']],
+		['d', ['table']]
+	]
+);
+// A table recorded by its fields stays so, whatever its keys look like now.
+assert.deepEqual(
+	Formats.shapeOf([{ t: { 'a b': 1 } }], [], { t: ['table'], 't.name': ['string'] }),
+	{
+		t: ['table'],
+		't.a b': ['number']
+	}
+);
+
+// ----- What each refusal says, whole -----
+const said = (fields) => run(file(v1), fields, recorded(v1)).split('\n');
+const where = 'format « demo »: ';
+for (const [fields, problem] of [
+	[{ colour: 1, shape: 2 }, 'unknown field colour, shape'],
+	[{ files: [] }, 'files are expected'],
+	[{ files: 'a/*.json' }, 'files are expected']
+])
+	assert.ok(said(fields).includes(where + problem), problem);
+for (const id of ['Demo', 'a--b', 'a_b'])
+	assert.ok(said({ id }).includes(`format « ${id} »: id must be kebab-case`), id);
+assert.ok(said({ id: undefined }).includes('format « undefined »: id must be kebab-case'));
+const never = `${where}a migration names a version the format never had`;
+const told = (version) => ({ [version]: 'x'.repeat(20) });
+assert.ok(said({ version: 2, migrations: { ...told(2), ...told(3) } }).includes(never));
+assert.ok(said({ version: 2, migrations: { ...told(2), ...told(1) } }).includes(never));
+assert.deepEqual(said({ version: 2, migrations: told(2) }), [
+	`${where}its shape moved; run npm run formats:record`
+]);
+assert.match(
+	said({ version: 2, migrations: { 2: 'x'.repeat(19) } }).join(),
+	/must say what a reader/
+);
+// A faulty entry is judged no further: its files are not even claimed.
+assert.deepEqual(said({ version: 0 }), [
+	`${where}version must be a whole number from 1`,
+	'a/one.json: no format of manifest/formats.json covers this file'
+]);
+
+const many = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, i]));
+const advice = 'Raise the version and write its migration (recipe change-a-format.md)';
+const broken = (count) => run(file({ kept: 1 }), {}, recorded({ kept: 1, ...many(count) }));
+const lost = 'f0 is gone; f1 is gone; f2 is gone';
+assert.equal(broken(3), `${where}a reader of version 1 breaks (${lost}). ${advice}`);
+assert.equal(broken(4), `${where}a reader of version 1 breaks (${lost}; 1 more). ${advice}`);
+assert.equal(broken(5), `${where}a reader of version 1 breaks (${lost}; 2 more). ${advice}`);
+
+// ----- What is recorded, and what a refused change leaves as it was -----
+const kept = (document, fields, record) =>
+	Formats.check(...planted(file(document), fields), record).record.demo;
+const grown = { ...v1, note: '' };
+assert.deepEqual(kept(v1, {}, {}), recorded(v1).demo, 'a new format is recorded');
+assert.deepEqual(kept(grown, {}, recorded(v1)), recorded(grown).demo, 'and so is a new field');
+for (const [version, record] of [
+	[1, recorded(v1, 2)],
+	[2, recorded(v1)]
+])
+	assert.deepEqual(kept(grown, { version }, record), record.demo, `version ${version}`);
+
+// ----- The register as a whole -----
+{
+	const [register, tree] = planted(file(v1));
+	const problems = (more) =>
+		Formats.check({ ...register, ...more }, tree, recorded(v1)).problems.join('\n');
+	const reason = (length) => ({
+		formats: [],
+		unversioned: [{ files: ['a/*', 'z/*'], reason: 'x'.repeat(length) }]
+	});
+	assert.match(problems(reason(19)), /^unversioned a\/\*, z\/\*: a reason is expected$/m);
+	assert.doesNotMatch(problems(reason(20)), /a reason is expected/);
+	assert.match(problems(reason(20)), /^unversioned a\/\*, z\/\*: z\/\* matches no file$/m);
+	const twice = problems({ formats: [register.formats[0], register.formats[0]] });
+	assert.equal(twice, `${where}id must be unique`);
+	assert.match(
+		problems({ unversioned: [{ files: ['a/*'], reason: 'x'.repeat(20) }] }),
+		/^a\/one\.json: covered twice, by format « demo » and unversioned a\/\*$/m
+	);
+	const refused = 'schema 1 with formats and unversioned lists expected';
+	for (const more of [{ schema: 2 }, { formats: {} }, { unversioned: undefined }])
+		assert.equal(problems(more), refused);
+}
+
 // ----- The register -----
 const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'packages'], {
 	cwd: ROOT,

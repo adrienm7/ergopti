@@ -99,6 +99,12 @@ async function checkToolchainPaths(producerTree, withScratch, context) {
 			return true;
 		}
 	);
+	// A cell GitHub does not list, or lists without a failure, says so.
+	for (const cell of [undefined, {}, { steps: steps.slice(0, 1) }])
+		await assert.rejects(
+			requireToolchain(environment, async () => cell),
+			/did not run\. GitHub lists no failed step before this one\.$/
+		);
 	await requireToolchain(
 		{
 			ERGOPTI_OLLAMA_ASSET: 'a',
@@ -108,7 +114,7 @@ async function checkToolchainPaths(producerTree, withScratch, context) {
 		},
 		() => assert.fail('a cell that holds its paths asks GitHub nothing')
 	);
-	return 3;
+	return 4;
 }
 
 module.exports = { checkRetriedUploads, checkToolchainPaths };

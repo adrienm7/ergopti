@@ -147,6 +147,21 @@ class ImportPath(unittest.TestCase):
                 loaded = runpy.run_path(str(TOOL))
         self.assertEqual(loaded["RUNTIME_CONTRACT"], BUILDER.RUNTIME_CONTRACT)
 
+    def test_its_own_checkout_comes_before_a_package_of_the_same_name(self):
+        with tempfile.TemporaryDirectory() as folder:
+            package = TOOL.parents[1].name
+            put(Path(folder) / package, "__init__.py", "")
+            kept = {
+                name: module
+                for name, module in sys.modules.items()
+                if name.split(".")[0] != package
+            }
+            with (
+                mock.patch.dict(sys.modules, kept, clear=True),
+                mock.patch.object(sys, "path", [folder, *sys.path]),
+            ):
+                self.assertIn("RUNTIME_CONTRACT", runpy.run_path(str(TOOL)))
+
 
 if __name__ == "__main__":
     unittest.main()

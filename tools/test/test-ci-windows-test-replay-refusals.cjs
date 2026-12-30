@@ -38,6 +38,7 @@ const {
 	selectTests,
 	validateExecution
 } = require('../ci/windows/windows-test-replay.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
 const SCRIPT = require.resolve('../ci/windows/windows-test-replay.cjs');
@@ -301,6 +302,94 @@ async function aReplayRefusesWrongReceipts(directory) {
 	}
 }
 
+const ORDER = repoPaths.rel('github', 'ci/ahk-replay/windows-gesture-watcher-order.json');
+const ORDER_FILE = path.join(repoPaths.REPO_ROOT, ORDER);
+
+/** A runtime where the tests of `before` run first in the module of the red one. */
+function redAfter(directory, guilty, before, answered) {
+	const { order_culprit_module: module } = JSON.parse(fs.readFileSync(ORDER_FILE, 'utf8'));
+	return plantedRuntime(directory, {
+		answered,
+		tracked: ORDER,
+		plan: (rows) => [
+			...before.map((name) => `${module}\ta.ahk\t${name}`),
+			...rows.map((row) => row.replace(/^core/, module))
+		],
+		discovery: (listed) => listed.replace(/^1\.\.(\d+)$/m, (_, n) => `1..${+n + before.length}`),
+		receipt: (text, list) =>
+			list.includes(guilty)
+				? text.replace(`\nok ${list.length} - `, `\nnot ok ${list.length} - `)
+				: text
+	});
+}
+
+/** The search says each set it ran, in the order of the plan, and the ones still red. */
+async function theSearchOfACulpritIsFollowed(directory) {
+	const planted = redAfter(directory, 'one', ['one', 'two', 'three', 'four']);
+	const done = await replayed(directory, planted.file, ['--selection', ORDER]);
+	assert.equal(done.error, null, done.error?.stack);
+	assert.deepEqual(done.summary.order_culprit, ['one'], 'the first test of the module too');
+	assert.deepEqual(
+		done.lines.filter((line) => /^(?:order-\d|still red)/.test(line) && !/native/.test(line)),
+		[
+			'order-1: red after 4 test(s)',
+			'order-2: red after 2 test(s)',
+			'still red after 2 of the 4 tests before it',
+			'order-3: red after 1 test(s)',
+			'still red after 1 of the 4 tests before it'
+		]
+	);
+	const searches = planted.calls.map(({ args }) => args.slice(2)).slice(3);
+	assert.deepEqual(
+		searches.map(([list, ...more]) => [path.basename(list), ...more]),
+		[1, 2, 3].map((n) => [`order-${n}.list.txt`, '--list-order'])
+	);
+	const listed = fs.readFileSync(path.join(done.output, 'order-3.list.txt'), 'utf8');
+	assert.equal(listed, `one\n${planted.names[0]}\n`);
+	const green = redAfter(directory, 'nobody', ['one']);
+	const quiet = await replayed(directory, green.file, ['--selection', ORDER]);
+	assert.deepEqual(quiet.summary.order_culprit, []);
+	assert.ok(quiet.lines.includes('order-1: green after 1 test(s)'));
+}
+
+/** A list a test left under a name the replay is about to write is evidence: it stays. */
+async function aPlantedListIsNeverOverwritten(directory) {
+	const before = ['one', 'two'];
+	for (const [name, call, after] of [
+		['case-1.list.txt', 1, 1],
+		['reverse.list.txt', 2, 2],
+		['order-1.list.txt', 3, 3]
+	]) {
+		const planted = redAfter(directory, 'one', before, (count) => {
+			if (count !== call) return;
+			const [folder] = fs.readdirSync(directory).filter((one) => one.endsWith('-evidence'));
+			fs.writeFileSync(path.join(directory, folder, name), 'theirs');
+		});
+		const done = await replayed(directory, planted.file, ['--selection', ORDER]);
+		assert.match(done.error?.message ?? '', new RegExp(`EEXIST.*${name}`), name);
+		assert.equal(fs.readFileSync(path.join(done.output, name), 'utf8'), 'theirs');
+		assert.equal(planted.calls.length, after);
+		assert.equal(done.summary.status, 'failed');
+		fs.rmSync(done.output, { recursive: true });
+	}
+}
+
+/** A culprit is looked for one red test at a time. */
+async function twoRedTestsAreNotSearchedTogether(directory) {
+	const real = fs.readFileSync;
+	const two = JSON.parse(real(ORDER_FILE, 'utf8'));
+	two.expected_count = two.filters[0].expected_count = 2;
+	fs.readFileSync = (file, ...more) =>
+		String(file) === ORDER_FILE ? JSON.stringify(two) : real(file, ...more);
+	try {
+		const planted = redAfter(directory, 'one', ['one']);
+		const done = await replayed(directory, planted.file, ['--selection', ORDER]);
+		assert.equal(done.error?.message, 'an order culprit is looked for one test at a time');
+	} finally {
+		fs.readFileSync = real;
+	}
+}
+
 function theCommandLineSaysWhatItRefuses() {
 	const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 	for (const args of [['--nothing'], ['--self-test', 'x']]) {
@@ -327,6 +416,9 @@ process.exitCode = 1;
 		await anInvocationRecordsWhatItSaw(directory);
 		await aChildSaysHowItEnded(directory);
 		await aReplayRefusesWrongReceipts(directory);
+		await theSearchOfACulpritIsFollowed(directory);
+		await twoRedTestsAreNotSearchedTogether(directory);
+		await aPlantedListIsNeverOverwritten(fs.mkdtempSync(path.join(directory, 'planted-')));
 		console.log('PASS Windows test replay refusals: what each one says and writes');
 		process.exitCode = 0;
 	} finally {
