@@ -405,6 +405,9 @@ public final class WordService {
 		user.keep(WordService.units(word))
 	}
 
+	/// Whether a word may be learned: made of letters, and not too long.
+	func takes(_ word: String) -> Bool { user.takes(WordService.units(word)) }
+
 	public var words: [String] { user.all() }
 
 	/// What the app shows of them, and the words never offered.

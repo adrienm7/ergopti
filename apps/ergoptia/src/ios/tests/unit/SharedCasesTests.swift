@@ -45,6 +45,45 @@ final class SharedCasesTests: XCTestCase {
 		}
 	}
 
+	private struct Held: Decodable {
+		struct Case: Decodable {
+			let offered, word: String
+			let learns: Bool
+			let again: Bool?
+			let answers: [String]
+		}
+
+		let cases: [Case]
+	}
+
+	private static func name(_ answer: Typist.Answer) -> String {
+		switch answer {
+		case .learn: "learn"
+		case .forget: "forget"
+		case .keep: "keep"
+		}
+	}
+
+	func testAHeldWordIsLearnedOrForgotten() throws {
+		let all = try JSONDecoder().decode(Held.self, from: cases("held_word_vectors")).cases
+		XCTAssertGreaterThan(all.count, 5)
+		for item in all {
+			let words = try Fixtures.words()
+			if item.again == true { words.keep(item.word) }
+			let typist = Typist(
+				layout: try Fixtures.layout("ergopti"), hotstrings: Hotstrings(), spaces: try Fixtures.spaces(), words: words, target: Field())
+			typist.options.learns = item.learns
+			let isTyped = item.offered == "typed"
+			let tip = Tip(label: isTyped ? "« \(item.word) »" : item.word, kind: isTyped ? .keep : .word, removed: item.word)
+			let answers = typist.answers(tip)
+			XCTAssertEqual(answers.map(SharedCasesTests.name), item.answers, "\(item.offered) \(item.word)")
+			guard case .learn(let word)? = answers.first else { continue }
+			typist.answer(answers[0], tip)
+			XCTAssertTrue(words.knows(word), "\(word) is known from now on")
+			XCTAssertEqual(typist.answers(tip), [], "\(word) is learned once")
+		}
+	}
+
 	private struct Raised: Decodable {
 		struct Case: Decodable {
 			let before: String

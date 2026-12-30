@@ -99,6 +99,9 @@ public final class UserWords {
 		set(lower, use)
 	}
 
+	/// Whether a word may be learned: made of letters, and not too long.
+	public func takes(_ word: Units) -> Bool { learnable(word) != nil }
+
 	/// Whether the user took back the correction of this very spelling.
 	public func isKept(_ lower: Units) -> Bool { words[lower]?.kept ?? false }
 

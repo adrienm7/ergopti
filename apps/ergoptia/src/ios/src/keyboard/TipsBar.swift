@@ -48,10 +48,10 @@ final class TipsBar: UIView {
 		didSet { if isQuiet != oldValue { shown = nil } }
 	}
 	var onTip: ((Tip) -> Void)?
-	/// An offer was held: the bar asks whether to forget it.
-	var onForget: ((Tip) -> Void)?
-	/// Whether an offer may be forgotten.
-	var canForget: ((Tip) -> Bool)?
+	/// What a long press on an offer asks; nothing when it does nothing.
+	var answers: ((Tip) -> [Typist.Answer])?
+	/// An offer was held, and the user answered.
+	var onAnswer: ((Typist.Answer, Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
 	private let stack = UIStackView()
@@ -211,25 +211,36 @@ final class TipsBar: UIView {
 		fill([label])
 	}
 
-	/// Asks whether to forget an offer, in its place, until the next key.
-	private func ask(_ tip: Tip) {
+	private static func name(_ answer: Typist.Answer) -> String {
+		switch answer {
+		case .learn: "Apprendre"
+		case .forget: "Oublier"
+		case .keep: "Garder"
+		}
+	}
+
+	/// Asks whether to learn or to forget an offer, in its place, until the next key.
+	private func ask(_ tip: Tip, _ answers: [Typist.Answer]) {
 		shown = nil
-		func answer(_ text: String, _ id: String, _ isYes: Bool) -> UIButton {
+		func button(_ answer: Typist.Answer) -> UIButton {
+			let name = TipsBar.name(answer)
+			let (text, id) = switch answer {
+			case .learn(let word): ("\(name) « \(word) »", "tip-learn")
+			case .forget(let word): ("\(name) « \(word) »", "tip-forget")
+			case .keep: (name, "tip-keep")
+			}
 			var configuration = UIButton.Configuration.plain()
 			configuration.title = text
 			configuration.titleLineBreakMode = .byTruncatingMiddle
 			configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
 			let button = UIButton(
 				configuration: configuration,
-				primaryAction: UIAction { [weak self] _ in if isYes { self?.onForget?(tip) } else { self?.onKeep?() } })
+				primaryAction: UIAction { [weak self] _ in self?.onAnswer?(answer, tip) })
 			button.accessibilityIdentifier = id
 			return button
 		}
-		fill([answer("Oublier « \(tip.label) »", "tip-forget", true), answer("Garder", "tip-keep", false)])
+		fill(answers.map(button))
 	}
-
-	/// The offer that was held stays.
-	var onKeep: (() -> Void)?
 
 	/// The right end beside the offers: the way to the emojis, the buttons that stay, and the name of the layout last.
 	private func fillAlways(_ kinds: [KeyKind]) {
@@ -355,7 +366,8 @@ final class TipsBar: UIView {
 	private func offer(_ tip: Tip) -> UIView {
 		let offer = OfferView(tip: tip, look: look, choices: choices)
 		offer.addAction(UIAction { [weak self] _ in self?.onTip?(tip) }, for: .touchUpInside)
-		if canForget?(tip) == true { offer.onHold = { [weak self] in self?.ask(tip) } }
+		let answers = answers?(tip) ?? []
+		if let first = answers.first { offer.hold(TipsBar.name(first)) { [weak self] in self?.ask(tip, answers) } }
 		return offer
 	}
 }

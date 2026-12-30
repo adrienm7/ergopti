@@ -218,12 +218,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		bar.isBelow = model.settings.flag("barBelow")
 		keys.lentWidth = bar.lentWidth
 		bar.onTip = { [weak self] in self?.take($0) }
-		bar.canForget = { [weak self] in self?.model.typist.canForget($0) ?? false }
-		bar.onForget = { [weak self] tip in
-			self?.model.typist.forget(tip)
+		bar.answers = { [weak self] in self?.model.typist.answers($0) ?? [] }
+		bar.onAnswer = { [weak self] answer, tip in
+			self?.model.typist.answer(answer, tip)
 			self?.changed()
 		}
-		bar.onKeep = { [weak self] in self?.changed() }
 		bar.onButton = { [weak self] kind in self?.press(kind) }
 		view.backgroundColor = UIColor(look.palette.back)
 		ground.frame = view.bounds

@@ -23,18 +23,18 @@ final class OfferView: UIControl {
 
 	private static let space = "␣"
 
-	/// The offer was held.
-	var onHold: (() -> Void)? {
-		didSet {
-			guard onHold != nil, oldValue == nil else { return }
-			addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
-			accessibilityCustomActions = [
-				UIAccessibilityCustomAction(name: "Oublier") { [weak self] _ in
-					self?.onHold?()
-					return true
-				}
-			]
-		}
+	private var onHold: (() -> Void)?
+
+	/// Gives a long press something to do, under this name for VoiceOver.
+	func hold(_ name: String, _ action: @escaping () -> Void) {
+		onHold = action
+		addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
+		accessibilityCustomActions = [
+			UIAccessibilityCustomAction(name: name) { [weak self] _ in
+				self?.onHold?()
+				return true
+			}
+		]
 	}
 
 	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { onHold?() } }

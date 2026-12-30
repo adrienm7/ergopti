@@ -101,7 +101,6 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
 in the shared settings: its rows go in a last commit.
 
-- [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
 - [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
 - [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.

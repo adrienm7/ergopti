@@ -2652,7 +2652,7 @@ public class Clavier
 		final String typed = mended.get(whole);
 		if (n == 0 && (typed == null || a.isEmpty())) return false;
 		if (typed != null) l.add(
-			new Tip("", "« " + typed + " »", null) {
+			new AsTyped(typed) {
 				public void run() {
 					refuse(typed);
 					instead(head.length(), right, typed);
@@ -2684,22 +2684,59 @@ public class Clavier
 		done();
 	}
 
-	/** A word the bar offers: a long press asks whether to forget it for good. */
+	/** A word the bar offers: a long press asks whether to learn it, or to forget it for good. */
 	private abstract class Word extends Tip {
 
 		Word(final String s) {
 			super("", s, null);
 			held = new Runnable() {
 				public void run() {
-					forgetting(s);
+					held(s, true);
 				}
 			};
 		}
 	}
 
-	private void forgetting(final String s) {
+	/** The word just typed, between quotes beside its correction: a long press learns it, unless it is known. */
+	private abstract class AsTyped extends Tip {
+
+		AsTyped(final String s) {
+			super("", "« " + s + " »", null);
+			if (learnable(s)) held = new Runnable() {
+				public void run() {
+					held(s, false);
+				}
+			};
+		}
+	}
+
+	/** Whether a long press may learn a word: neither a language, the user nor the contacts have it, and the field agrees. */
+	private boolean learnable(String s) {
+		return (
+			studies() &&
+			usable(learnedWords) &&
+			learned().takes(s) &&
+			Learned.refusal(s) == null &&
+			!learned().owns(s) &&
+			!names().has(s) &&
+			!words.knows(s)
+		);
+	}
+
+	/** What a long press on a word offers, in the place of the words. */
+	private void held(final String s, boolean offered) {
 		List<Tip> l = new ArrayList<Tip>();
-		l.add(
+		if (learnable(s)) l.add(
+			new Tip("", "Apprendre « " + s + " »", null) {
+				public void run() {
+					learned().add(s, Learned.ADDED);
+					learned().save();
+					words.keep(s);
+					tips();
+				}
+			}
+		);
+		if (offered) l.add(
 			new Tip("", "Oublier « " + s + " »", null) {
 				public void run() {
 					learned().ban(s);
@@ -3287,7 +3324,7 @@ public class Clavier
 		t.sure = how.equals(CORRECTS[0]);
 		l.add(t);
 		if (t.sure) l.add(
-			new Tip("", "« " + w + " »", null) {
+			new AsTyped(w) {
 				public void run() {
 					refuse(w);
 					take(0, "");
