@@ -17,7 +17,9 @@
  *    test that came later.
  * 3. Code left out of the measure is named with its reason too: a score never
  *    grows because a file silently left it.
- * 4. The files live together in the modules folder beside this one rather than at each
+ * 4. The « file » of an equivalent may write « * » for a folder that bears the
+ *    product's name, as long as it still names exactly one file.
+ * 5. The files live together in the modules folder beside this one rather than at each
  *    module root: a driver folder is shipped to users as it stands.
  * ==============================================================================
  */
@@ -54,6 +56,15 @@ function matcher(globs, where) {
 	const included = anyOf(paths.filter((glob) => glob[0] !== '!'));
 	const excluded = anyOf(paths.filter((glob) => glob[0] === '!').map((glob) => glob.slice(1)));
 	return (file) => included(file) && !excluded(file);
+}
+
+/** The one file an entry names: « * » may stand for a folder whose name is the product's. */
+function oneFile(file, at) {
+	const place = expand(file);
+	if (!place.includes('*')) return place;
+	const found = fs.globSync(place, { cwd: REPO_ROOT }).map((name) => name.replaceAll('\\', '/'));
+	if (found.length !== 1) throw new Error(`${at}: "${file}" names ${found.length} files, not one`);
+	return found[0];
 }
 
 /** Refuses a reason too short to be one. */
@@ -101,7 +112,7 @@ function readConfig(file) {
 		if (!Number.isSafeInteger(occurrence) || occurrence < 1)
 			throw new Error(`${at}: "occurrence" counts from 1`);
 		explained(entry, at);
-		return { ...entry, file: expand(entry.file) };
+		return { ...entry, file: oneFile(entry.file, at) };
 	});
 	return { file: where, targets, excluded, equivalents };
 }

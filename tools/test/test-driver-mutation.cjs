@@ -212,6 +212,18 @@ try {
 		() => read({ schema: 1, targets: [target], equivalents: [explained] }),
 		/counts from 1/
 	);
+	// A folder named by « * » stands for one file: two would make the entry a broad one.
+	const placed = (place) =>
+		read({
+			schema: 1,
+			targets: [target],
+			equivalents: [{ ...explained, occurrence: 1, file: place }]
+		}).equivalents[0].file;
+	const here = path.relative(REPO_ROOT, __filename).split(path.sep).join('/');
+	const base = path.posix.basename(here);
+	assert.equal(placed(`{tools}/*/${base}`), here);
+	assert.throws(() => placed(`{tools}/*/no-${base}`), /names 0 files, not one/);
+	assert.throws(() => placed('{tools}/mutation/*.cjs'), /names \d+ files, not one/);
 } finally {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
@@ -303,9 +315,15 @@ function namesNothing({ targets, equivalents = [] }, files) {
 		const [stem] = glob.split(/[*?[{]/);
 		return files.some((file) => file.startsWith(stem) && path.posix.matchesGlob(file, glob));
 	};
+	// Hundreds of entries name a few files: each is looked for once.
+	const gone = new Set(
+		[...new Set(equivalents.map(({ file }) => file))].filter(
+			(file) => !files.includes(expand(file)) && !(file.includes('*') && named(file))
+		)
+	);
 	return [
 		...patterns.filter((pattern) => !named(pattern)),
-		...equivalents.map(({ file }) => file).filter((file) => !files.includes(expand(file)))
+		...equivalents.map(({ file }) => file).filter((file) => gone.has(file))
 	];
 }
 
@@ -313,11 +331,11 @@ assert.deepEqual(
 	namesNothing(
 		{
 			targets: [{ mutate: ['kept/**/*.lua', 'moved/*.lua'], tests: ['!kept/a.lua', '!gone.lua'] }],
-			equivalents: [{ file: 'kept/a.lua' }, { file: 'moved/a.lua' }]
+			equivalents: ['kept/a.lua', '*/a.lua', 'moved/a.lua', '*/b.lua'].map((file) => ({ file }))
 		},
 		['kept/a.lua', 'moved/deeper/a.lua']
 	),
-	['moved/*.lua', '!gone.lua', 'moved/a.lua']
+	['moved/*.lua', '!gone.lua', 'moved/a.lua', '*/b.lua']
 );
 
 const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));
