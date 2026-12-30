@@ -15,8 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { inFolder } from './lib/suite.js';
-import { judge, skip, writeShop } from './lib/wine-shop.js';
+import { inFolder, writeFiles } from './lib/suite.js';
+import { DRIVER, judge, skip, writeShop } from './lib/wine-shop.js';
 
 const SOURCE = [
 	'Label(Key) {',
@@ -86,5 +86,28 @@ test('a value the unchanged code remembered kills nothing', { skip }, () =>
 		assert.match(proved.said, /windows: \d+ kept kill\(s\) to prove, 1 did not hold/);
 		assert.equal(removed(proved, FORGETS), 'survived', proved.said);
 		assert.equal(removed(proved, LAST), 'killed', proved.said);
+	})
+);
+
+test('a verdict ends when a fixture its test reads changes', { skip }, () =>
+	inFolder((root) => {
+		const reads = [
+			'Cases() => FileRead(A_ScriptDir . "/fixtures/limits.txt")',
+			'Test("the limits", () => AssertEqual(Limit(Integer(Cases())), 1))'
+		];
+		writeShop(root, ['Limit(A) {', '\treturn A > 5 ? 1 : 0', '}'], { 'test_limits.ahk': reads });
+		const cases = `${DRIVER}/tests/fixtures/limits.txt`;
+		const state = () => {
+			const { mutants } = judge(root);
+			return [...mutants.killed, ...mutants.survivors].find(
+				({ original, replacement }) => original === '5' && replacement === '6'
+			).state;
+		};
+		writeFiles(root, { [cases]: '9' });
+		assert.equal(state(), 'survived');
+		writeFiles(root, { [cases]: '6' });
+		assert.equal(state(), 'killed', 'the sharper case was asked');
+		writeFiles(root, { [cases]: '9' });
+		assert.equal(state(), 'survived', 'the kill did not outlive its case');
 	})
 );

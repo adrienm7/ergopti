@@ -41,6 +41,7 @@ const { openRunner } = require('./ahk-runner.cjs');
 const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
 const { weave } = require('./ahk-weave.cjs');
 const { digest } = require('./digest.cjs');
+const { withFixtures } = require('./fixtures.cjs');
 const { memo } = require('./memo.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { twins } = require('./sandbox.cjs');
@@ -92,13 +93,15 @@ function numberFunctions(mutated, files) {
  */
 const withoutTestList = (text) => text.replace(/^#Include (?:unit|meta)\/\S+\r?\n/gm, '');
 
-/** The state of each test file with everything it runs beside. */
+/** The state of each test file with everything it runs beside, and the fixtures it names. */
 function hashFiles(suite, chosen, runner) {
+	const fixturesOf = runner.fixtures();
 	const textHash = memo((file) => digest(withoutTestList(read(path.posix.join(suite, file)))));
 	return new Map(
 		chosen.map((file) => {
-			const beside = runner.dependencies(path.posix.relative(suite, file));
-			return [file, digest(beside.map(textHash).join())];
+			const below = path.posix.relative(suite, file);
+			const beside = digest(runner.dependencies(below).map(textHash).join());
+			return [file, withFixtures(beside, fixturesOf(below))];
 		})
 	);
 }

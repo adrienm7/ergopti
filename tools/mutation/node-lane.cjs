@@ -31,6 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { parses } = require('./node-mutants.cjs');
 const { nodeChecks, reachingScripts } = require('./node-checks.cjs');
@@ -61,6 +62,7 @@ class NodeLane {
 		);
 		this.base = path.dirname(roots[0]);
 		this.hashes = new Map();
+		this.fixturesOf = fixturesNamedBy(source, files);
 		this.checks = new Map();
 		this.unrun = new Map();
 		this.passed = new Map();
@@ -77,16 +79,15 @@ class NodeLane {
 		return this.hashes.get(file);
 	}
 
-	/** The state of a check: its own script and every script it executes. */
+	/** The state of a check: its own script, every script it executes, and the fixtures they name. */
 	hashOf(name) {
 		const check = this.checks.get(name);
 		if (!check) return null;
-		check.hash ||= digest(
-			Object.keys(check.scripts)
-				.sort()
-				.map((file) => this.fileHash(file))
-				.join()
-		);
+		if (!check.hash) {
+			const scripts = Object.keys(check.scripts).sort();
+			const own = digest(scripts.map((file) => this.fileHash(file)).join());
+			check.hash = withFixtures(own, this.fixturesOf(scripts));
+		}
 		return check.hash;
 	}
 

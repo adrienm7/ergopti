@@ -23,6 +23,7 @@
 
 const { createHash } = require('node:crypto');
 const { opensLine } = require('./ahk-syntax.cjs');
+const { fixtureStates } = require('./fixtures.cjs');
 const { memo } = require('./memo.cjs');
 const { tokenize } = require('./tokens.cjs');
 
@@ -32,7 +33,6 @@ const REGISTERS = 'test';
 const GIVEN = new Set([':=', '.', '[']);
 // A comment, taken whole, names no file; else the name of one.
 const FILE_NAME = /^\s*;.*$|[\w-]+(?:\.[\w-]+)*\.(?:ahk|ps1|json|toml|tsv|txt|cs|js|html)\b/gim;
-const INCLUDED = /^\s*#Include (?:\*i )?["']?([^"'\s;]+)/gim;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const withoutIncludes = (text) => text.replace(/^#Include .*\r?\n?/gim, '');
 
@@ -45,25 +45,8 @@ function isMember(tokens, index) {
 	return previous?.text === '.' && previous.end === tokens[index].start;
 }
 
-/**
- * Reads the state of the fixtures a text names, and of those they include in turn.
- * @param {Map<string, string[]>} fixtures The texts of the fixtures of each file name, in lower case.
- * @returns {(text: string) => string} The state, empty for a text that names none.
- */
-function fixtureStates(fixtures) {
-	const known = (texts) =>
-		texts.map((name) => name.toLowerCase()).filter((name) => fixtures.has(name));
-	const namesOf = (text) => known(text.match(FILE_NAME) || []);
-	const included = (text) =>
-		known([...text.matchAll(INCLUDED)].map(([, target]) => target.split(/[\\/]/).at(-1)));
-	const inside = memo((name) => fixtures.get(name).flatMap(included));
-	const stateOf = memo((name) => digest(fixtures.get(name).join('\0')));
-	return (text) => {
-		const wanted = new Set(namesOf(text));
-		for (const name of wanted) for (const other of inside(name)) wanted.add(other);
-		return [...wanted].sort().map(stateOf).join();
-	};
-}
+/** The names of files a text of the suite holds. */
+const namesInTest = (text) => text.match(FILE_NAME) || [];
 
 /** The indexes of the tokens that open a statement at column 0, outside every block. */
 function openings(source, tokens) {
@@ -150,7 +133,7 @@ function splitStatements(source, fixturesOf = () => '') {
  */
 function killStates(texts, runner, always, fixtures) {
 	const isDriver = (file) => file.startsWith('../') && !isTest(file);
-	const fixturesOf = fixtureStates(fixtures);
+	const fixturesOf = fixtureStates(fixtures, namesInTest);
 	const files = new Map(
 		[...texts].map(([file, text]) => [
 			file,
@@ -185,4 +168,4 @@ function killStates(texts, runner, always, fixtures) {
 	});
 }
 
-module.exports = { isDefinition, isMember, isTest, killStates, splitStatements };
+module.exports = { isDefinition, isMember, isTest, killStates, namesInTest, splitStatements };

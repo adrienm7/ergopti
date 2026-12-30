@@ -180,3 +180,24 @@ test('a kill depends on the data of the fixtures and the support, however deep',
 		);
 	assert.equal(await over({ 'other/data.txt': 'one' }), await over({ 'other/data.txt': 'two' }));
 });
+
+test('a test file tells the fixtures it names, itself or through the one it brings', async () => {
+	const over = (files) =>
+		inSuite(suite({ [TEST]: 'Test("a", () => Read("data.txt"))\n', ...files }), (tests) =>
+			openRunner(tests).fixtures()(TEST)
+		);
+	const named = await over({ 'fixtures/data.txt': 'one' });
+	assert.notEqual(named, '');
+	assert.notEqual(await over({ 'fixtures/data.txt': 'two' }), named);
+	assert.equal(await over({ 'other/data.txt': 'one' }), '');
+	const brought = {
+		[TEST]: 'Test("a", () => Helper())\n',
+		'unit/test_helper.ahk': 'Helper() => Read("data.txt")\n',
+		'fixtures/data.txt': 'one'
+	};
+	const included = '#Include unit/test_helper.ahk';
+	const through = await inSuite(suite(brought, [included]), (tests) =>
+		openRunner(tests).fixtures()(TEST)
+	);
+	assert.equal(through, named);
+});

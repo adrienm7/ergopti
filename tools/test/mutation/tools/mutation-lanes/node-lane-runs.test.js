@@ -195,3 +195,13 @@ test('a check left out after it was accepted no longer judges', () =>
 		assert.equal(lane.checks.has('a.cjs'), false);
 		assert.deepEqual(lane.select([SCRIPT], subtraction()), []);
 	}));
+
+test('the state of a check changes with the fixture one of its scripts names', () => {
+	const files = { 'a.cjs': `// fixtures/cases.csv\n${LOAD}`, 'fixtures/cases.csv': '1' };
+	return withRepository(files, async ({ open, source }) => {
+		const before = (await open()).hashOf('a.cjs');
+		assert.equal((await open()).hashOf('a.cjs'), before);
+		write(source, { 'fixtures/cases.csv': '2' });
+		assert.notEqual((await open()).hashOf('a.cjs'), before);
+	});
+});

@@ -30,6 +30,7 @@ const readline = require('node:readline');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { Confirmations, FAILED_ONCE } = require('./confirm.cjs');
+const { fixturesNamedBy, withFixtures } = require('./fixtures.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { removeTree } = require('./sandbox.cjs');
 
@@ -118,6 +119,7 @@ class PythonLane {
 		this.digests = sourceDigests(files, tree);
 		this.sources = sha256(JSON.stringify([...this.digests]));
 		this.contents = new Map();
+		this.fixturesOf = fixturesNamedBy(tree, files);
 		this.coverage = new Map();
 		this.servers = new Map();
 		this.controls = new Map();
@@ -133,7 +135,8 @@ class PythonLane {
 	hashOf(file) {
 		const known = this.contents.get(file);
 		if (known) return known;
-		const hash = sha256(fs.readFileSync(path.join(this.tree, file))).slice(0, 16);
+		const own = sha256(fs.readFileSync(path.join(this.tree, file))).slice(0, 16);
+		const hash = withFixtures(own, this.fixturesOf([file]));
 		this.contents.set(file, hash);
 		return hash;
 	}

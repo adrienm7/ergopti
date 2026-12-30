@@ -22,7 +22,7 @@ import { write } from './lib/repository.js';
 async function withLane(body, options) {
 	const made = await lane(options);
 	try {
-		await body(made);
+		return await body(made);
 	} finally {
 		made.dispose();
 	}
@@ -182,3 +182,12 @@ test('a measure all green is stored for the next run', { skip }, () =>
 		assert.deepEqual(stored, [measured('fresh')]);
 	})
 );
+
+test('the state of a test changes with the fixture it names', { skip }, async () => {
+	const stateWith = (text) =>
+		withLane(({ made }) => made.hashOf('test_a.py'), {
+			files: { 'test_a.py': 'open("fixtures/cases.csv")\n', 'fixtures/cases.csv': text }
+		});
+	assert.equal(await stateWith('1'), await stateWith('1'));
+	assert.notEqual(await stateWith('1'), await stateWith('2'));
+});
