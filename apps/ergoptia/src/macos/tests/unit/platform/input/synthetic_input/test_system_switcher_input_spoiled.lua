@@ -25,6 +25,45 @@ helpers.describe("switcher input: an event it may not post (system-switcher-spoi
 		end)
 	end)
 
+	helpers.it("ends the switch at the first check that fails, even one that would hold again", function()
+		-- What answers false once: the source as the event is about to be built, the
+		-- source as it is about to be posted, and the tap as the poll begins.
+		local blinks = {
+			["before the event is built"] = function(world)
+				local asked = 0
+				world.on.admission = function() asked = asked + 1; return asked ~= 2 end
+			end,
+			["before the event is posted"] = function(world)
+				local tagged = false
+				world.on.tag = function() tagged = true; return 1001 end
+				world.on.admission = function()
+					local lost = tagged
+					tagged = false
+					return not lost
+				end
+			end,
+			["of the tap alone"] = function(world)
+				local asked = 0
+				world.on.tap_enabled = function(tap) asked = asked + 1; return asked ~= 2 and tap.enabled end
+			end,
+		}
+		for label, blink in pairs(blinks) do
+			World.run(function(world)
+				world.prepare()
+				world.owner.post(world.cap, 1)
+				world.turn(1)
+				blink(world)
+				world.turn(1)
+				world.on = {}
+				eq(world.posts, {}, label)
+				world.turn(4)
+				eq(world.posts, {}, label .. ": nothing is posted later")
+				eq(world.owner.post(world.cap, 2), false, label .. ": no edge is accepted")
+				eq(world.owner.retire(world.cap), true, label)
+			end)
+		end
+	end)
+
 	helpers.it("reads its tap no more once a key has outdated the release", function()
 		World.run(function(world)
 			world.prepare()

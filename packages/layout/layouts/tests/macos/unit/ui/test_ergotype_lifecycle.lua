@@ -292,6 +292,15 @@ helpers.describe("typing trainer window (macOS): corpus answers and refused push
 		end)
 	end)
 
+	helpers.it("writes a refused corpus request in the log", function()
+		with_world(function(window, world)
+			window.open()
+			local before = world.lines.warn
+			world.send({ action = "studio_corpus_text", request = 0, path = "fr/a.txt" })
+			helpers.assert_eq({ world.lines.warn - before, #world.deferred }, { 1, 0 })
+		end)
+	end)
+
 	helpers.it("reports a page that refuses a push or a corpus script", function()
 		with_world(function(window, world)
 			window.open()
