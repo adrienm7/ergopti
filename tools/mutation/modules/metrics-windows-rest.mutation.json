@@ -5459,23 +5459,9 @@
 		{
 			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
 			"source": "(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "On equal times the shortest is written again with the value it has."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
-			"source": "(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The value of this part of the comma expression is dropped: only its last part, the count, is tested."
-		},
-		{
-			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
-			"source": "(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "On equal times the longest is written again with the value it has."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
@@ -5521,6 +5507,20 @@
 			"reason": "HotPath_LogIfSlow takes this same shortcut before it calls Close, and a sub-step has no limit: in the driver only a rounding at exactly one millisecond comes here with a frame alone. The long way gives the same answer and the same depth. It also clears the time billed to the frame, which is 0 unless a segment that was never opened was closed inside it."
 		},
 		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs < Sample.MinMs) ? Sample.MinMs := ElapsedMs : 0,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "On equal times the shortest is written again with an equal number. Only its type can change (Integer 0 for Float 0.0), and the summary, its only reader in the driver, prints both the same."
+		},
+		{
+			"file": "{metrics}/src/windows/engine/perf/hotpath_profiler.ahk",
+			"source": "(ElapsedMs > Sample.MaxMs) ? Sample.MaxMs := ElapsedMs : 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "On equal times the longest is written again with an equal number. Only its type can change (Integer 0 for Float 0.0), and the summary, its only reader in the driver, prints both the same."
+		},
+		{
 			"file": "{metrics}/src/windows/engine/perf/phase_stats.ahk",
 			"source": "Names .= (Names == \"\" ? \"\" : \"`n\") . Family",
 			"original": "\"\"",
@@ -5554,7 +5554,7 @@
 			"source": "if (ElapsedMs > Phase.Max)",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "On equal times the longest is written again with the value it has."
+			"reason": "On equal times the longest is written again with an equal number. Only its type can change (Integer 0 for Float 0.0), and the summary, its only reader in the driver, prints both the same."
 		},
 		{
 			"file": "{metrics}/src/windows/engine/view/hotstring_usage.ahk",
