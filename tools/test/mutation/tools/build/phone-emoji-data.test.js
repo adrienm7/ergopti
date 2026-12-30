@@ -149,7 +149,7 @@ test('each emoji has its French name, its skin tones and the words of a search',
 	]);
 	assert.deepEqual(words, [
 		'coeur rouge;red heart|aime vif',
-		'waving hand|strasse curriculae',
+		'waving hand|curriculae strasse',
 		'red hair|',
 		`${LANGUAGES.map((language) => `flag ${language}`).join(';')}|`,
 		''
