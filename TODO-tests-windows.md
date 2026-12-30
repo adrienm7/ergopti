@@ -334,7 +334,9 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Ctrl+Enter in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
       typed again. (4) In a password field, in Windows Terminal and in a code editor: Enter leaves the text as typed.
       (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
-      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered.
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
+      languages, correction and completion on: type fast for a few minutes, no correction comes late, and
+      `words_host.exe` stays around 35 to 45 MB in the Task Manager.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line

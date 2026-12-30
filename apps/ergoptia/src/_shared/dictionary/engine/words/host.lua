@@ -12,6 +12,8 @@
 --- « refused TAB why » for a request it cannot answer. The files it reads are
 --- named by the request, in two folders the host is given: the data shipped
 --- with the driver, and the words this computer downloaded (packed.lua).
+--- Lua frees no memory during a question whose answer someone waits for: the
+--- driver asks « rest » once it has the answer, and a piece is freed then.
 --- ==============================================================================
 
 local Service = require("dictionary.engine.words.service")
@@ -25,6 +27,9 @@ local M = {}
 
 local UNESCAPED = { t = "\t", n = "\n", ["\\"] = "\\" }
 local ESCAPED = { ["\t"] = "\\t", ["\n"] = "\\n", ["\\"] = "\\\\" }
+
+--- The questions someone waits for the answer of.
+local AWAITED = { correct = true, offer = true, suggest = true, next = true }
 
 --- A text of a field, its signs written back.
 function M.unescape(text)
@@ -91,6 +96,15 @@ local function offers_of(listed, version)
 		end
 	end
 	return out
+end
+
+--- Frees a piece of the memory, between two questions: one step of the collector, a third of a millisecond in the
+--- middle. A whole collection inside a question would hold its answer for 10 to 30 ms, and one started late would
+--- double the memory of the process.
+--- @return string answer
+local function rest()
+	collectgarbage("step", 0)
+	return answer()
 end
 
 --- « on » or « off » as a boolean.
@@ -224,6 +238,7 @@ local function typing_requests(host)
 			service():forget(f[2])
 			return answer()
 		end,
+		rest = rest,
 		learned = function() return answer_list(service():learned()) end,
 		save = function() return answer(service():save()) end,
 	}
@@ -262,7 +277,9 @@ function M.new(read_data, read_words)
 		local name = line:match("^[^\t]*")
 		local request = named[name]
 		if not request then return "refused\tunknown request " .. name end
+		if AWAITED[name] then collectgarbage("stop") end
 		local ok, result = pcall(request, name == "replay" and {} or fields_of(line), line)
+		if AWAITED[name] then collectgarbage("restart") end
 		if not ok then return "refused\t" .. M.escape(tostring(result)) end
 		return result
 	end

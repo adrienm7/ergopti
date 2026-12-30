@@ -135,6 +135,12 @@ _WDT_Fields(Fields) {
 	return Out
 }
 
+; Answers a question, then the rest the engine is given once its answer was used.
+_WDT_AnswerQuestion(Trial, Request, Kind := "ok", Fields := []) {
+	_WDT_Answer(Trial, Request, Kind, Fields)
+	_WDT_Answer(Trial, "rest")
+}
+
 ; Answers the oldest request, which must be Request.
 _WDT_Answer(Trial, Request, Kind := "ok", Fields := []) {
 	Assert(Trial.Asked.Length > 0, "a request was expected: " . Request)
@@ -287,11 +293,11 @@ TestWords_LearnsUntilTheHostEnds() {
 		Judge(Before) => Trial.Owner.Correct(Before, "normal", " ", (Correction) => Made.Push(Correction),
 			() => Left.Push(Before))
 		Judge("il est tres")
-		_WDT_Answer(Trial, "correct|normal|il est tres| ", "ok", ["très", "4", "accent"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|il est tres| ", "ok", ["très", "4", "accent"])
 		AssertEqual("très 4 accent", Made[1].Text . " " . Made[1].Erase . " " . Made[1].Kind)
 		AssertEqual(0, Left.Length, "a word corrected is not left as typed")
 		Judge("mot")
-		_WDT_Answer(Trial, "correct|normal|mot| ", "none")
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot| ", "none")
 		AssertEqual("mot", _WDT_Lines(Left), "the caller is told that the word stays")
 		AssertEqual(1, Made.Length, "and nothing is corrected")
 		Learned := 0
@@ -311,7 +317,7 @@ TestWords_LearnsUntilTheHostEnds() {
 		Trial.Layout := "bepo"
 		Judge("mot")
 		_WDT_Answer(Trial, "keyboard|bepo|word_keyboards.json")
-		_WDT_Answer(Trial, "correct|normal|mot| ", "none")
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot| ", "none")
 		Trial.Owner.Release()
 		AssertEqual(1, Trial.Closed, "the layer turned off ends the host at once")
 		AssertFalse(Trial.Owner.IsReady())
@@ -331,13 +337,13 @@ TestWords_FollowsTheKeyboard() {
 		Trial.Layout := "", Trial.System := 7
 		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
 		_WDT_Answer(Trial, "typed-keys|word_keyboards.json|Space= |KeyA=q|KeyS=s")
-		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
 		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
-		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
 		Trial.System := 8
 		Trial.Owner.Correct("mot", "normal", " ", (*) => 0, () => 0)
 		_WDT_Answer(Trial, "typed-keys|word_keyboards.json|Space= |KeyA=a|KeyS=s")
-		_WDT_Answer(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot| ", "ok", ["mots", "3", "neighbor"])
 		AssertEqual(0, Trial.Asked.Length)
 	}
 	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
@@ -376,17 +382,17 @@ TestWords_AHeldKeyWaits() {
 	Check(Trial) {
 		_WDT_Ready(Trial)
 		Waits := []
-		Trial.OnWait := (Ms) => (Waits.Push(Ms), _WDT_Answer(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"]))
+		Trial.OnWait := (Ms) => (Waits.Push(Ms), _WDT_AnswerQuestion(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"]))
 		Left := 0, OnLeft := () => Left += 1
 		Made := Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft)
 		AssertEqual("très 4 accent", Made.Text . " " . Made.Erase . " " . Made.Kind)
 		AssertEqual("80", _DT_Text(Waits), "the wait is the caller's")
-		Trial.OnWait := (*) => _WDT_Answer(Trial, "correct|normal|mot|`n", "none")
+		Trial.OnWait := (*) => _WDT_AnswerQuestion(Trial, "correct|normal|mot|`n", "none")
 		AssertEqual(0, Trial.Owner.CorrectNow("mot", "normal", "`n", 80, OnLeft), "nothing to correct")
 		AssertEqual(1, Left, "the caller is told that the word stays")
 		Trial.OnWait := (*) => 0
 		AssertEqual(0, Trial.Owner.CorrectNow("tres", "normal", "`n", 80, OnLeft), "no answer in time: the key goes alone")
-		_WDT_Answer(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|tres|`n", "ok", ["très", "4", "accent"])
 		AssertEqual(0, Trial.Asked.Length, "an answer that comes later changes nothing")
 	}
 	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
@@ -399,13 +405,13 @@ TestWords_OffersAndNextWords() {
 		_WDT_Ready(Trial)
 		Heard := []
 		Trial.Owner.Offer("tres", "normal", (Made) => Heard.Push(IsObject(Made) ? Made.Text : "none"))
-		_WDT_Answer(Trial, "offer|normal|tres", "ok", ["très", "4", "accent"])
+		_WDT_AnswerQuestion(Trial, "offer|normal|tres", "ok", ["très", "4", "accent"])
 		Trial.Owner.Offer("mot", "normal", (Made) => Heard.Push(IsObject(Made) ? Made.Text : "none"))
-		_WDT_Answer(Trial, "offer|normal|mot", "none")
+		_WDT_AnswerQuestion(Trial, "offer|normal|mot", "none")
 		Trial.Owner.Next("bonne ", (Word) => Heard.Push(Word))
-		_WDT_Answer(Trial, "next|1|bonne ", "ok", ["journée"])
+		_WDT_AnswerQuestion(Trial, "next|1|bonne ", "ok", ["journée"])
 		Trial.Owner.Next("bonne ", (Word) => Heard.Push(Word == "" ? "none" : Word))
-		_WDT_Answer(Trial, "next|1|bonne ", "none")
+		_WDT_AnswerQuestion(Trial, "next|1|bonne ", "none")
 		AssertEqual("très,none,journée,none", _DT_Text(Heard))
 		Trial.Owner.Erased("tre")
 		_WDT_Answer(Trial, "erased|tre")
@@ -414,6 +420,24 @@ TestWords_OffersAndNextWords() {
 }
 Test("words: offers, next words and erased letters cross to the engine (words-computers-menus)",
 	TestWords_OffersAndNextWords)
+
+TestWords_TheEngineRestsBetweenQuestions() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Best := []
+		Trial.Owner.Suggest("je pe", "normal", (Word) => Best.Push(Word))
+		AssertEqual(1, Trial.Asked.Length, "nothing more is asked while someone waits for the answer")
+		_WDT_AnswerQuestion(Trial, "suggest|normal|1|je pe", "ok", ["peux"])
+		AssertEqual("peux", _WDT_Lines(Best))
+		Trial.Owner.Correct("il est tres", "normal", " ", (*) => Trial.Owner.Release(), () => 0)
+		_WDT_Answer(Trial, "correct|normal|il est tres| ", "ok", ["très", "4", "accent"])
+		AssertEqual(1, Trial.Closed)
+		AssertEqual(0, Trial.Asked.Length, "a host ended by the answer is asked nothing")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: the engine frees its memory after an answer, never while one is awaited (windows-words)",
+	TestWords_TheEngineRestsBetweenQuestions)
 
 TestWords_AHostThatStops() {
 	Check(Trial) {
@@ -462,7 +486,7 @@ TestWords_ARefusalNeverLogsTheText() {
 		Left := []
 		Refuse() {
 			Trial.Owner.Correct("secret", "normal", " ", (*) => 0, () => Left.Push("secret"))
-			_WDT_Answer(Trial, "correct|normal|secret| ", "refused", ["bad text: secret"])
+			_WDT_AnswerQuestion(Trial, "correct|normal|secret| ", "refused", ["bad text: secret"])
 		}
 		Log := _DCL_Log(Refuse)
 		AssertContains(Log, "refused « correct »")
