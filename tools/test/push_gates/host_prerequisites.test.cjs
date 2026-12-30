@@ -177,8 +177,16 @@ test('a packaged program is the first of its name on PATH, and a compiled one', 
 	onPath(t, { ...PACKAGED });
 	fs.rmSync(path.join(process.env.PATH, 'openssl'));
 	assert.match(probe('linux-packaging-host', { 'pkg-config': {} }).why, /program for openssl$/);
+	const here = process.cwd();
+	onPath(t, PACKAGED);
+	process.chdir(process.env.PATH);
+	t.after(() => process.chdir(here));
 	delete process.env.PATH;
-	assert.match(probe('linux-packaging-host', {}).why, /luajit, curl, sqlite3, openssl, zstd$/);
+	assert.match(
+		probe('linux-packaging-host', {}).why,
+		/luajit, curl, sqlite3, openssl, zstd$/,
+		'without PATH, the current folder is not one'
+	);
 });
 
 test('the managed curl is the file its variable names', (t) => {

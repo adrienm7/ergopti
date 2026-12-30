@@ -39,5 +39,34 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools.test}/lib/driver-test-readers.cjs",
+			"source": "testsExtracting(file, changed = '') {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The changed lines are searched for a function removed at the start of a line, « -Name( »: neither text holds one."
+		},
+		{
+			"file": "{tools.test}/lib/driver-test-readers.cjs",
+			"source": "const code = this.checkout.readTracked(test).replace(AHK_COMMENT_LINE, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "What stands for a comment line is alone on its line, and only identifiers between quotes of one line are searched for."
+		},
+		{
+			"file": "{tools.test}/record-check-scans.cjs",
+			"source": "const call = text.replace(/^<\\.\\.\\. \\w+ resumed>/, () => unfinished.get(pid) ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "What stands for the lost start of a call holds no flag and starts no program, and strace never repeats the name of a call after « resumed> »."
+		},
+		{
+			"file": "{tools.test}/record-check-scans.cjs",
+			"source": "programs.set(pid, program === 'git' && started[2].includes('\"grep\"') ? 'git grep' : program);",
+			"original": "'git grep'",
+			"replacement": "''",
+			"reason": "The name is only compared with the programs that copy or list files: neither text is one of them."
+		}
+	]
 }

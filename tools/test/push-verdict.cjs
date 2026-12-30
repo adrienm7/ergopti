@@ -49,11 +49,11 @@ const STORE_NAME = 'ergopti-push-verdicts.json';
 const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
- * The most output one git call may give. The patch of a branch can be larger:
- * on 2026-12-28 one commit of word data weighed 512 MB, and the planner stopped
- * every push of its branch with ENOBUFS. The patch goes through a file.
+ * The most output one git call may give: what Node can hold. The patch of a branch can
+ * pass it: on 2026-12-28 one commit of word data weighed 512 MB, and the planner stopped
+ * every push of its branch. The patch goes through a file.
  */
-const GIT_OUTPUT_MOST = 1 << 28;
+const GIT_OUTPUT_MOST = Number.POSITIVE_INFINITY;
 
 /** Runs git in a checkout and returns its output. */
 function git(cwd, args, most = GIT_OUTPUT_MOST) {
@@ -166,7 +166,7 @@ function patchIdentity(cwd, base, head, most = GIT_OUTPUT_MOST) {
 				.filter(Boolean)
 		)
 	].sort();
-	const key = crypto.createHash('sha256').update(patchIds.join('\n')).digest('hex');
+	const key = crypto.createHash('sha256').update(JSON.stringify(patchIds)).digest('hex');
 	return { key, patchIds, files };
 }
 
