@@ -57,6 +57,16 @@ public final class Aims {
 		places = try kept.map { try JSONDecoder().decode([String: Place].self, from: $0) } ?? [:]
 	}
 
+	/// What a file holds, when it is whole: a mean of no touch at all would move a key nowhere.
+	public static func checked(_ data: Data) throws -> Data {
+		let places = try JSONDecoder().decode([String: Place].self, from: data)
+		let isWhole = places.values.allSatisfy { place in
+			place.touches >= 0 && place.keys.values.allSatisfy { $0.count > 0 && abs($0.x) < 2 && abs($0.y) < 2 }
+		}
+		guard isWhole else { throw KeyboardDataError("touches out of range") }
+		return data
+	}
+
 	/// What to keep.
 	public func encoded() throws -> Data { try JSONEncoder().encode(places) }
 

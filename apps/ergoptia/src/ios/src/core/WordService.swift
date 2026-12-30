@@ -105,16 +105,6 @@ public final class WordService {
 		let rules = try Rules(rules)
 		user = try UserWords(letters, rules)
 		user.setMinTimes(learnedAfter)
-		let lines = learned.split(separator: "\n")
-		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
-		banned = Set(lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { String($0.dropFirst(WordService.bannedMark.count)) })
-		for line in lines where line.hasPrefix(WordService.dayMark) {
-			let fields = line.split(separator: "\t")
-			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
-			days[String(fields[2])] = day
-		}
-		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
-		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
 		let languages = every.filter { offered.contains($0.language) }
@@ -134,6 +124,25 @@ public final class WordService {
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
 		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		try remember(learned)
+	}
+
+	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	public func remember(_ learned: String) throws {
+		let lines = learned.split(separator: "\n")
+		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
+		var days: [String: Int] = [:]
+		for line in lines where line.hasPrefix(WordService.dayMark) {
+			let fields = line.split(separator: "\t")
+			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
+			days[String(fields[2])] = day
+		}
+		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
+		do { try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined()) } catch {
+			user.clear()
+			throw error
+		}
+		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
 	}
 
 	/// What the user's typing taught, to keep for the next time.

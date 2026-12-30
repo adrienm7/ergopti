@@ -47,7 +47,7 @@ final class Learned {
 
 	private final Context c;
 	private final Letters letters;
-	private final LearnedCore.Memory core = LearnedCore.create();
+	private LearnedCore.Memory core = LearnedCore.create();
 	/** The spellings whose correction was taken back. */
 	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
 	/** The words never offered again, in small letters. */
@@ -133,8 +133,11 @@ final class Learned {
 		} catch (IOException e) {
 			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
-			// The message of this error quotes the whole file.
-			Log.w("Clavier", "learned words unreadable");
+			// Nothing is half read, and the message of this error quotes the whole file.
+			core = LearnedCore.create();
+			kept.clear();
+			banned.clear();
+			Damaged.aside(file(c));
 		}
 	}
 
@@ -515,5 +518,6 @@ final class Learned {
 	static void clear(Context c) {
 		settle();
 		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
+		Damaged.forget(file(c));
 	}
 }

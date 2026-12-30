@@ -188,6 +188,12 @@ public class MemesTest extends Bench {
 		Assert.assertEquals(2, Memes.all(k).size());
 		Store.write(new File(k.getFilesDir(), "memes/words.json"), "{}");
 		Assert.assertEquals(2, Memes.all(k).size());
+		Assert.assertEquals("found again the next time", 2, Memes.all(k).size());
+		File aside = new File(k.getFilesDir(), "memes/words.json.damaged");
+		Assert.assertEquals("[[", Store.text(aside));
+		Assert.assertEquals("{}", Store.text(new File(aside.getPath() + "-2")));
+		for (Memes.Meme m : Memes.all(k)) Memes.remove(k, m.file);
+		Assert.assertFalse("gone with the last picture", aside.exists());
 		Assert.assertFalse("the file of the settings holds no picture", Backup.write(k).contains("\"memes\""));
 	}
 
