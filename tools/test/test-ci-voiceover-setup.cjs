@@ -34,6 +34,8 @@ const workflow = fs.readFileSync(
 const voiceover = workflow.slice(workflow.indexOf('\n  voiceover:'));
 assert.ok(voiceover.includes(`run: bash ${HELPER}\n`), 'the workflow prepares VoiceOver with it');
 assert.ok(!voiceover.includes('guidepup setup'), 'and with nothing beside it');
+// Eight Macs at once: Apple silicon ones never came on 2026-12-30, Intel ones did.
+assert.match(voiceover, /\n    runs-on: macos-15-intel\n/, 'the walk leaves Apple silicon alone');
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-voiceover-'));
 try {

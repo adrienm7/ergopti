@@ -140,7 +140,9 @@ jobs:
   macos:
     name: 'Rename drill (macOS)'
     needs: move
-    runs-on: macos-15
+    # The moved tree is what is proved, on any Mac. Apple silicon ones are the scarce
+    # ones: on 2026-12-30 GitHub gave this job none.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
