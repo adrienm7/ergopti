@@ -43,7 +43,6 @@ const { execFileSync } = require('node:child_process');
 // Verdicts kept per checkout; the oldest go first.
 const MAX_VERDICTS = 50;
 const STORE_NAME = 'ergopti-push-verdicts.json';
-const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
@@ -54,26 +53,18 @@ const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const GIT_OUTPUT_MOST = 1 << 28;
 
 /** Runs git in a checkout and returns its output. */
-function git(cwd, args, input, most = GIT_OUTPUT_MOST) {
+function git(cwd, args, most = GIT_OUTPUT_MOST) {
 	return execFileSync('git', args, {
 		cwd,
 		encoding: 'utf8',
-		input,
 		maxBuffer: most,
-		stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe']
+		stdio: 'pipe'
 	});
 }
 
 /** Resolves a revision to its full commit SHA, failing on anything else. */
 function commitOf(cwd, revision) {
-	const sha = git(cwd, [
-		'rev-parse',
-		'--verify',
-		'--end-of-options',
-		revision + '^{commit}'
-	]).trim();
-	if (!SHA_PATTERN.test(sha)) throw new Error('Not a commit: ' + revision);
-	return sha;
+	return git(cwd, ['rev-parse', '--verify', '--end-of-options', revision + '^{commit}']).trim();
 }
 
 /**
@@ -99,10 +90,9 @@ function filesBetween(cwd, from, to) {
 }
 
 /**
- * The stable patch-ids of a range's commits, as git patch-id lists
- * them, the patch written to a file in between. A merge counts for what it holds that
- * merging its parents does not give (--remerge-diff), so one that applied cleanly adds
- * nothing.
+ * The patch-ids of a range's commits, as git patch-id lists them, the patch
+ * written to a file in between. A merge counts for what it holds that merging its
+ * parents does not give (--remerge-diff), so one that applied cleanly adds nothing.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -124,7 +114,6 @@ function rangePatchIds(cwd, base, head, most) {
 				'--output=' + file,
 				base + '..' + head
 			],
-			undefined,
 			most
 		);
 		const patch = fs.openSync(file, 'r');
@@ -133,19 +122,19 @@ function rangePatchIds(cwd, base, head, most) {
 				cwd,
 				encoding: 'utf8',
 				maxBuffer: most,
-				stdio: [patch, 'pipe', 'pipe']
+				stdio: [patch]
 			});
 		} finally {
 			fs.closeSync(patch);
 		}
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 }
 
 /**
- * The patch identity of a pushed range: the sorted stable patch-ids of its
- * commits (rangePatchIds), the hash that keys the verdict, and the files they touch.
+ * The patch identity of a pushed range: the sorted patch-ids of its commits
+ * (rangePatchIds), the hash that keys the verdict, and the files they touch.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -188,7 +177,7 @@ function storePath(cwd) {
 function readStore(cwd) {
 	const file = storePath(cwd);
 	if (!fs.existsSync(file)) return { schema_version: 1, verdicts: [] };
-	const store = JSON.parse(fs.readFileSync(file, 'utf8'));
+	const store = JSON.parse(fs.readFileSync(file));
 	if (!store || store.schema_version !== 1 || !Array.isArray(store.verdicts))
 		throw new Error('Malformed push verdict store: ' + file);
 	return store;
@@ -197,8 +186,8 @@ function readStore(cwd) {
 /** Writes the store atomically. */
 function writeStore(cwd, store) {
 	const file = storePath(cwd);
-	const temporary = file + '.' + process.pid + '.tmp';
-	fs.writeFileSync(temporary, JSON.stringify(store, null, '\t') + '\n', 'utf8');
+	const temporary = `${file}.${process.pid}.tmp`;
+	fs.writeFileSync(temporary, JSON.stringify(store, null, '\t') + '\n');
 	fs.renameSync(temporary, file);
 }
 
@@ -229,7 +218,7 @@ function record(cwd, base, head, gates, now = () => new Date().toISOString()) {
 		patch_ids: identity.patchIds,
 		files: identity.files,
 		base: baseSha,
-		gates: gateList([...kept, ...gates]),
+		gates: gateList([...kept, ...gateList(gates)]),
 		recorded_at: now()
 	};
 	store.verdicts = [verdict, ...store.verdicts.filter((entry) => entry.key !== identity.key)].slice(
@@ -320,7 +309,7 @@ function main(argv, cwd, out) {
 				: result.decision + '\n'
 		);
 	} else if (command === 'record' && rest.length === 3) {
-		const { gates } = JSON.parse(fs.readFileSync(rest[2], 'utf8'));
+		const { gates } = JSON.parse(fs.readFileSync(rest[2]));
 		record(cwd, rest[0], rest[1], gates);
 	} else if (command === 'overlap' && rest.length === 4) {
 		out(overlap(cwd, ...rest).join('\n') + '\n');

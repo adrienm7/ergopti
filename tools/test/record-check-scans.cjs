@@ -75,7 +75,7 @@ function fromPlace(pattern) {
 	const place = Object.keys(repoPaths.ids)
 		.map((id) => [id, repoPaths.rel(id)])
 		.filter(([, folder]) => pattern.startsWith(`${folder}/`))
-		.sort((one, other) => other[1].length - one[1].length || (one[0] < other[0] ? -1 : 1))[0];
+		.sort((one, other) => other[1].length - one[1].length)[0];
 	return place ? `{${place[0]}}${pattern.slice(place[1].length)}` : pattern;
 }
 
@@ -210,7 +210,7 @@ async function filesRead(trace, roots = Guard.checkouts()) {
 		if (!text) continue;
 		// A call another process interrupts is printed in two lines.
 		const cut = text.indexOf(' <unfinished ...>');
-		if (cut >= 0) {
+		if (cut !== -1) {
 			unfinished.set(pid, text.slice(0, cut));
 			continue;
 		}
@@ -267,7 +267,7 @@ async function inFolder(body) {
 	try {
 		return await body(folder);
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 }
 
@@ -376,9 +376,7 @@ async function main() {
 		return { source, scans: withNames([...scans, ...missing], named) };
 	};
 	const checks = Object.fromEntries(
-		[...entries]
-			.map(([id, entry]) => [id, complete(id, entry)])
-			.sort(([one], [other]) => (one < other ? -1 : 1))
+		[...entries.keys()].sort().map((id) => [id, complete(id, entries.get(id))])
 	);
 	const description =
 		'Written by record-check-scans.cjs: the files and folders each JS check reads, observed by running it. Do not edit by hand.';

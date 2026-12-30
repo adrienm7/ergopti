@@ -24,19 +24,20 @@ const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 
 const FOLDER = process.env.ERGOPTI_READ_WATCH;
-const ROOTS = (process.env.ERGOPTI_READ_WATCH_ROOTS ?? '')
-	.split(path.delimiter)
-	.map((root) => root + path.sep);
+// Both variables come together (watchedEnvironment of read-guard.cjs).
+const ROOTS = FOLDER
+	? process.env.ERGOPTI_READ_WATCH_ROOTS.split(path.delimiter).map((root) => root + path.sep)
+	: [];
 const files = new Set();
 
 /** Notes a path given to a reading function. */
 function note(target) {
-	if (typeof target !== 'string' && !(target instanceof URL)) return;
 	let file;
 	try {
 		file = path.resolve(typeof target === 'string' ? target : fileURLToPath(target));
 	} catch {
-		// The real call refuses the same target with its own error.
+		// A descriptor or bytes, which name no path here, or an address the real call
+		// refuses with its own error.
 		return;
 	}
 	const root = ROOTS.find((folder) => file.startsWith(folder));
@@ -49,16 +50,17 @@ const reads = (flags) => flags === undefined || flags === 'r' || flags === fs.co
 /** Notes what a function reads before it runs. */
 function watch(owner, name, opens = false) {
 	const real = owner[name];
-	owner[name] = function (target, second, ...rest) {
-		if (!opens || typeof second === 'function' || reads(second)) note(target);
-		return Reflect.apply(real, this, arguments.length < 2 ? [target] : [target, second, ...rest]);
+	owner[name] = function (...args) {
+		const [target, flags] = args;
+		if (!opens || typeof flags === 'function' || reads(flags)) note(target);
+		return Reflect.apply(real, this, args);
 	};
-	Object.assign(owner[name], real);
 }
 
 if (FOLDER) {
 	const { chmodSync, renameSync, writeFileSync } = fs;
-	for (const name of ['readFileSync', 'readFile', 'createReadStream']) watch(fs, name);
+	// A stream opens its file with fs.open.
+	for (const name of ['readFileSync', 'readFile']) watch(fs, name);
 	for (const name of ['openSync', 'open']) watch(fs, name, true);
 	watch(fs.promises, 'readFile');
 	watch(fs.promises, 'open', true);

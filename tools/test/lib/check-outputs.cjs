@@ -95,9 +95,9 @@ function outputsOf(directory, root) {
 	for (const file of fs.readdirSync(directory, { recursive: true })) {
 		if (path.basename(file) !== 'receipt.json') continue;
 		const folder = path.dirname(path.join(directory, file));
-		const receipt = JSON.parse(fs.readFileSync(path.join(folder, 'receipt.json'), 'utf8'));
+		const receipt = JSON.parse(fs.readFileSync(path.join(folder, 'receipt.json')));
 		const said = ['stdout.txt', 'stderr.txt'].map((name) =>
-			fs.readFileSync(path.join(folder, name), 'utf8')
+			fs.readFileSync(path.join(folder, name))
 		);
 		outputs.set(receipt.check_id, {
 			lines: [`exit code ${receipt.exit_code}`, ...repeatable(said.join('\n'), root)],

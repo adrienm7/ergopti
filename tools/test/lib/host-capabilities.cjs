@@ -51,17 +51,16 @@ function canCreateSymlinks() {
 	if (symlinkProbe !== null) return symlinkProbe;
 	const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-symlink-probe-'));
 	try {
-		const target = path.join(directory, 'target');
-		fs.writeFileSync(target, '');
 		try {
-			fs.symlinkSync(target, path.join(directory, 'link'));
+			// A link to a file needs none to be there.
+			fs.symlinkSync(path.join(directory, 'target'), path.join(directory, 'link'));
 			symlinkProbe = true;
 		} catch (error) {
 			if (!(isLocalWindowsHost() && error.code === 'EPERM')) throw error;
 			symlinkProbe = false;
 		}
 	} finally {
-		fs.rmSync(directory, { recursive: true, force: true });
+		fs.rmSync(directory, { recursive: true });
 	}
 	return symlinkProbe;
 }

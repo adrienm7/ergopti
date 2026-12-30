@@ -52,8 +52,8 @@ function git(cwd, args) {
 		cwd,
 		env: isolatedGitEnv(),
 		encoding: 'utf8',
-		maxBuffer: 1 << 26,
-		stdio: ['ignore', 'pipe', 'pipe'],
+		maxBuffer: Number.POSITIVE_INFINITY,
+		stdio: 'pipe',
 		windowsHide: true
 	}).trim();
 }
@@ -110,7 +110,7 @@ function readRecord(file, key, now) {
 	const empty = { schema_version: SCHEMA_VERSION, key, recorded_at: now, units: {} };
 	let record;
 	try {
-		record = JSON.parse(fs.readFileSync(file, 'utf8'));
+		record = JSON.parse(fs.readFileSync(file));
 	} catch (error) {
 		if (error.code === 'ENOENT' || error instanceof SyntaxError) return empty;
 		throw error;
@@ -152,7 +152,7 @@ function writeRecord(file, record) {
 	const folder = path.dirname(file);
 	fs.mkdirSync(folder, { recursive: true });
 	const temporary = `${file}.${process.pid}.tmp`;
-	fs.writeFileSync(temporary, `${JSON.stringify(record)}\n`, 'utf8');
+	fs.writeFileSync(temporary, `${JSON.stringify(record)}\n`);
 	fs.renameSync(temporary, file);
 	const names = fs.readdirSync(folder).filter((name) => name.endsWith('.json'));
 	const age = (name) =>

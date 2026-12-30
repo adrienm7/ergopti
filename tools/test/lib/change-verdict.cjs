@@ -220,7 +220,7 @@ function describeVerdict(verdict) {
  *   outcome, and whether every runner reached its end.
  */
 function checksFromJournals(directory) {
-	const outcomes = new Map();
+	const [seen, passed, failed] = [new Set(), new Set(), new Set()];
 	const ended = [];
 	for (const entry of fs.existsSync(directory)
 		? fs.readdirSync(directory, { recursive: true, withFileTypes: true })
@@ -233,16 +233,15 @@ function checksFromJournals(directory) {
 			if (!line.trim()) continue;
 			const row = JSON.parse(line);
 			if (row.type === 'complete') ended[ended.length - 1] = true;
-			// A red outlives any other row of its check.
-			if (row.type === 'start' && !outcomes.has(row.check_id)) outcomes.set(row.check_id, 'open');
-			if (row.type === 'result' && outcomes.get(row.check_id) !== 'red')
-				outcomes.set(row.check_id, row.status === 'PASS' ? 'passed' : 'red');
+			if (row.check_id) seen.add(row.check_id);
+			if (row.type === 'result') (row.status === 'PASS' ? passed : failed).add(row.check_id);
 		}
 	}
-	const ids = [...outcomes.keys()];
+	// A red outlives any other row of its check.
+	const isGreen = (id) => passed.has(id) && !failed.has(id);
 	return {
-		red: ids.filter((id) => outcomes.get(id) !== 'passed'),
-		passed: ids.filter((id) => outcomes.get(id) === 'passed'),
+		red: [...seen].filter((id) => !isGreen(id)),
+		passed: [...seen].filter(isGreen),
 		complete: ended.length > 0 && !ended.includes(false)
 	};
 }

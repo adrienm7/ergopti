@@ -188,124 +188,30 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	return problems;
 }
 
+// A string, whose quote a backtick escapes, a line comment or a block comment. One that
+// never ends holds the rest of the source.
+const AHK_TEXT = /"(?:`[^]|[^"`])*"?|'(?:`[^]|[^'`])*'?|;[^\n]*|\/\*[^]*?(?:\*\/|$)/g;
+
 /**
  * Finds a braced AHK function definition without assuming that its parameter
- * list fits on one line. The scanner deliberately balances nested parentheses
- * and ignores strings/comments: defaults such as `Map("key", Value())` must not
- * truncate the signature, while a column-zero call site must not count as a
- * definition.
+ * list fits on one line. Strings and comments are blanked first, and the nested
+ * parentheses balanced: defaults such as `Map("key", Value())` must not truncate
+ * the signature, while a column-zero call site must not count as a definition.
  * @param {string} source - One or more AHK source files.
  * @param {string} name - Exact function name to find.
  * @returns {boolean} Whether a matching definition exists.
  */
 function hasAhkFunctionDefinition(source, name) {
-	const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const candidates = source.matchAll(new RegExp(`^[ \\t]*${escapedName}[ \\t]*\\(`, 'gm'));
-
-	for (const candidate of candidates) {
-		let lexicalIndex = 0;
-		let candidateStringQuote = '';
-		let candidateInLineComment = false;
-		let candidateInBlockComment = false;
-		while (lexicalIndex < candidate.index) {
-			const char = source[lexicalIndex];
-			const next = source[lexicalIndex + 1] || '';
-			if (candidateInLineComment) {
-				if (char === '\n') candidateInLineComment = false;
-			} else if (candidateInBlockComment) {
-				if (char === '*' && next === '/') {
-					candidateInBlockComment = false;
-					lexicalIndex += 1;
-				}
-			} else if (candidateStringQuote) {
-				if (char === '`') lexicalIndex += 1;
-				else if (char === candidateStringQuote) candidateStringQuote = '';
-			} else if (char === ';') candidateInLineComment = true;
-			else if (char === '/' && next === '*') {
-				candidateInBlockComment = true;
-				lexicalIndex += 1;
-			} else if (char === '"' || char === "'") candidateStringQuote = char;
-			lexicalIndex += 1;
-		}
-		if (candidateStringQuote || candidateInLineComment || candidateInBlockComment) continue;
-
-		let index = candidate.index + candidate[0].lastIndexOf('(');
-		let depth = 0;
-		let stringQuote = '';
-		let inLineComment = false;
-		let inBlockComment = false;
-		let closedAt = -1;
-
-		for (; index < source.length; index += 1) {
-			const char = source[index];
-			const next = source[index + 1] || '';
-
-			if (inLineComment) {
-				if (char === '\n') inLineComment = false;
-				continue;
-			}
-			if (inBlockComment) {
-				if (char === '*' && next === '/') {
-					inBlockComment = false;
-					index += 1;
-				}
-				continue;
-			}
-			if (stringQuote) {
-				if (char === '`') {
-					index += 1;
-					continue;
-				}
-				if (char === stringQuote) stringQuote = '';
-				continue;
-			}
-
-			if (char === ';') {
-				inLineComment = true;
-				continue;
-			}
-			if (char === '/' && next === '*') {
-				inBlockComment = true;
-				index += 1;
-				continue;
-			}
-			if (char === '"' || char === "'") {
-				stringQuote = char;
-				continue;
-			}
-			if (char === '(') depth += 1;
-			else if (char === ')') {
-				depth -= 1;
-				if (depth === 0) {
-					closedAt = index;
-					break;
-				}
-			}
-		}
-
-		if (closedAt < 0) continue;
-		index = closedAt + 1;
-		while (index < source.length) {
-			if (/\s/.test(source[index])) {
-				index += 1;
-				continue;
-			}
-			if (source[index] === ';') {
-				const newline = source.indexOf('\n', index + 1);
-				index = newline < 0 ? source.length : newline + 1;
-				continue;
-			}
-			if (source[index] === '/' && source[index + 1] === '*') {
-				const end = source.indexOf('*/', index + 2);
-				index = end < 0 ? source.length : end + 2;
-				continue;
-			}
-			break;
-		}
-		if (source[index] === '{') return true;
-	}
-
-	return false;
+	const code = source.replace(AHK_TEXT, (text) =>
+		text.replace(/[^\n]/g, /^["']/.test(text) ? '"' : ' ')
+	);
+	return [...code.matchAll(new RegExp(`^[ \\t]*${name}[ \\t]*\\(`, 'gm'))].some((candidate) => {
+		let depth = 1;
+		let index = candidate.index + candidate[0].length;
+		for (; depth > 0 && index < code.length; index += 1)
+			depth += { '(': 1, ')': -1 }[code[index]] ?? 0;
+		return depth === 0 && /^\s*\{/.test(code.slice(index));
+	});
 }
 
 /**
@@ -1813,8 +1719,12 @@ function classifyGateResult(gate, result, selectedByChange) {
 // ==================================================
 // ==================================================
 
-function main() {
-	const args = process.argv.slice(2);
+/**
+ * Plans the gates of a change and runs them.
+ * @param {string[]} args Command line options.
+ * @returns {number|Promise<number>} Process exit status.
+ */
+function main(args) {
 	const planOnly = args.includes('--plan');
 	// A plan executes nothing, so only a run must match the CI toolchain.
 	if (!planOnly) requireCiEquivalentHost('verify-change');
@@ -2377,13 +2287,15 @@ module.exports = {
 	wasInterrupted,
 	judgeRed,
 	judgeLuaRed,
+	main,
+	runGate,
 	basePath,
 	hasAhkFunctionDefinition,
 	checkTestsAreRegistered
 };
 
 if (require.main === module) {
-	const outcome = main();
+	const outcome = main(process.argv.slice(2));
 	if (outcome instanceof Promise)
 		outcome.then(
 			(code) => process.exit(code),
