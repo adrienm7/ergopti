@@ -204,7 +204,7 @@ check('a layout with levels of its own writes the names of its modifiers', () =>
 			{ id: 'capital', shift: true },
 			{ id: 'signs', hold: ['mod3'] },
 			{ id: 'greek', shift: true, hold: ['mod3'] },
-			{ id: 'maths', hold: ['mod3', 'mod4'] }
+			{ id: 'fifth', hold: ['mod3', 'mod4'] }
 		],
 		modifiers: { mod3: holding('Mod3', 'CapsLock'), mod4: holding('Mod4', 'AltRight') },
 		rows: { KeyA: ['a', 'A', '…', 'α', '∀'] },
@@ -214,8 +214,8 @@ check('a layout with levels of its own writes the names of its modifiers', () =>
 	assert.equal(keysOf(layout, 'KeyA capital'), 'Shift+a');
 	assert.equal(keysOf(layout, 'KeyA signs'), 'Mod3+a');
 	assert.equal(keysOf(layout, 'KeyA greek'), 'Shift+Mod3+a');
-	assert.equal(keysOf(layout, 'KeyA maths'), 'Mod3+Mod4+a');
-	assert.equal(keysOf(layout, 'KeyS maths'), 'Mod3+Mod4+↻²');
+	assert.equal(keysOf(layout, 'KeyA fifth'), 'Mod3+Mod4+a');
+	assert.equal(keysOf(layout, 'KeyS fifth'), 'Mod3+Mod4+↻²');
 });
 
 check('an analysis gives its rows', () => {
