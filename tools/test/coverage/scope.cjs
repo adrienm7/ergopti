@@ -44,7 +44,6 @@ const LEFT_OUT = [
 	[`${FROZEN_COPY}/**`, 'the copy older installations download, measured where it is written'],
 	['{hotstrings_web}/**', 'measured by hotstrings-web-package, which refuses anything under 100 %'],
 	['**/vendor/**', 'written elsewhere and kept word for word'],
-	['**/demo-files/**', 'the demo page an icon font was exported with, part of no build'],
 	['**/*.d.ts', 'types only: nothing runs'],
 	['**/*.min.js', 'written elsewhere and kept word for word']
 ];
