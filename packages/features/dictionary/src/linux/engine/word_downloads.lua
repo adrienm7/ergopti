@@ -12,11 +12,9 @@
 local M = {}
 
 local FileSystem = require("core.fs.adapters.file_system")
-local Logger = require("core.logger.engine.shim")
 local Packed = require("dictionary.engine.words.packed")
 local WordFiles = require("dictionary.engine.word_files")
 
-local LOG = "dictionary.word_downloads"
 local OWNER = "dictionary.word_files"
 
 --- Calls done once, whichever of its callers comes first.
@@ -50,7 +48,10 @@ local function fetch(timeout_ms)
 		end
 		local registered, accepted = pcall(operation.on_settled, operation, settled)
 		if not registered or accepted ~= true then
-			Logger.error(LOG, "A word download settlement could not be followed; its file is left.")
+			-- Nobody would hear its end: told now, or no other language would ever come. What it
+			-- still writes is a name no one else takes, checked against the release before any use.
+			pcall(operation.cancel, operation)
+			done(false, "its end could not be followed")
 			return
 		end
 		settled()
