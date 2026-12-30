@@ -187,7 +187,7 @@ function failures(Impact, base) {
 		}
 	};
 	const has = (flag) => (args) => args[0] === 'grep' && args.includes(flag);
-	failing(has('-o'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
+	failing(has('-l'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
 	const port = () => Impact.quotedReadPort(['notes/a/b']);
 	// One process searches the projections once: only a planner that has not yet can fail there.
 	const unread = () => planner().quotedReadPort(['notes/a/b']);

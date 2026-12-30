@@ -304,7 +304,7 @@ check('the build requires the system XKB installer where the Lua module looks fo
 	// installer's folder, both from the paths manifest.
 	assert.ok(
 		module.includes(
-			'RepoPaths.ids["ergoptia.linux"], RepoPaths.ids["ergopti.linux.xkb_installation"]'
+			`"${repoPaths.rel('ergoptia.linux')}", "${repoPaths.rel('ergopti.linux.xkb_installation')}"`
 		)
 	);
 	const driver = repoPaths.rel('ergoptia.linux');

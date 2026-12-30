@@ -126,6 +126,66 @@ function searches(Impact) {
 	assert.deepEqual(readers('notes/nobody'), []);
 }
 
+/** A source that names a folder by its id reads the file under it, in the way of its language. */
+function readsById(Impact) {
+	const sources = {
+		[`${APP}/linux/feature/by-table.lua`]: `load(Paths.ids["docs.memory"] .. "/by-lua.md")`,
+		[`${APP}/macos/feature/by_call.py`]: 'ROOT / rel(\n\t"docs.memory",\n\t"by-python.md",\n)',
+		[`${APP}/windows/feature/by_table.ahk`]: 'Read(Paths.Ids["docs.memory"] . "/by-ahk.md")',
+		[`${APP}/windows/feature/by-call.ps1`]:
+			"Join-Path $Root (Get-RepoRel -Id 'docs.memory' -Child 'by-powershell.md')",
+		[`${rel('packages')}/a/by-call.cjs`]:
+			"read(\n\texpand(\n\t\t'{docs.memory}/by-node.md'\n\t)\n);",
+		[workflow('ci-linux.yml')]: "run: cat '${{ env.P_DOCS_MEMORY }}/by-workflow.md'"
+	};
+	for (const [file, text] of Object.entries(sources)) write(file, text + '\n');
+	commit('reads by id');
+	const below = (name) => rel('docs.memory') + '/by-' + name + '.md';
+	const readers = {
+		lua: ['linux'],
+		python: ['macos'],
+		ahk: ['windows'],
+		powershell: ['windows'],
+		node: LANES,
+		workflow: ['linux'],
+		nobody: []
+	};
+	const named = Impact.quotedReadPort(Object.keys(readers).map(below));
+	for (const [name, lanes] of Object.entries(readers))
+		assert.deepEqual(
+			LANES.filter((lane) => named(below(name), lane)),
+			lanes,
+			name
+		);
+}
+
+/** What a job runs through an id: its own command, a driver's mention, a runner's start. */
+function runsById(Impact) {
+	for (const name of ['run', 'started', 'mentioned', 'required'])
+		write(tool(`build/id-${name}.cjs`), '\n');
+	write(tool('test/features/id-check.cjs'), '\n');
+	write(
+		tool('build/id-run.cjs'),
+		"start(repoAbs('tools.build', 'id-started.cjs'));\n" +
+			"start(expand('{tools.test}/features/id-check.cjs'));\n"
+	);
+	write(workflow('ci-linux.yml'), 'run: node ${{ env.P_TOOLS_BUILD }}/id-run.cjs\n');
+	write(
+		`${APP}/linux/feature/by-tool.lua`,
+		'run(Paths.ids["tools.build"] .. "/id-mentioned.cjs")\n'
+	);
+	commit('runs by id');
+	const { linux, macos } = Impact.laneToolClosure();
+	for (const name of ['build/id-run', 'build/id-started', 'build/id-mentioned'])
+		assert.deepEqual(
+			[linux.has(tool(`${name}.cjs`)), macos.has(tool(`${name}.cjs`))],
+			[true, false],
+			name
+		);
+	// A check of Common that a runner starts is the lane's own.
+	assert.ok(linux.has(tool('test/features/id-check.cjs')));
+}
+
 /** Which web, shared and build sources quote a changed file. */
 function siteReads(Impact) {
 	const app = `${APP}/linux/feature/page.lua`;
@@ -275,6 +335,8 @@ try {
 	closures(Impact);
 	searches(Impact);
 	siteReads(Impact);
+	readsById(Impact);
+	runsById(Impact);
 	ports(Impact, base);
 	scripts(Impact);
 	testCounts(Impact);

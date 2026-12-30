@@ -419,7 +419,7 @@ for (const [name, result] of [
 check('Git index observation does not refresh original locks', () => {
 	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
 	// A long folder breaks a call over lines: the call is the same.
-	const joins = source.replace(/(?<=\()\s+|\s+(?=\))/g, '');
+	const joins = source.replace(/(?<=\()\s+|\s+(?=\))/g, '').replace(/,\s+/g, ', ');
 	assert.ok(
 		source.includes("phase('/usr/bin/git', ['-C', root, ...args], { GIT_OPTIONAL_LOCKS: '0' })")
 	);
