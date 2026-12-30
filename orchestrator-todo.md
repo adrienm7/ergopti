@@ -207,6 +207,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
   Said by the maintainer about 19:10: typing statistics, hotstrings and the like are keyboard matters and STAY here, even though another project of theirs already uses them; only general modules leave.
 - [ ] **Another project of the maintainer uses packages of this repository**: before the folder moves, the untracked copies and the hyphen rename reach dev, know how it takes them (pinned version or live path) and what it must change; the packages' entry points are a public interface.
 - [x] **Rule of the maintainer, 30 December about 19:15:** every question is a multiple choice AND comes with a notification to their phone (they do not reread the conversation otherwise).
+- [x] **Answers of the maintainer, 30 December about 19:20 (multiple choice):** iOS privacy text approved (except the sentence on backups, now to rewrite); the thanks to Zigmund stay; BACKUPS REVERSED: « oui, oui, oui, le plus possible », on every system.
+- [ ] **Backups on every system** (what the keyboard learned must come back on a new device): iOS by ios-settings-rest, Android by android-actions-rest (`phone_backups`), computers by leftovers-rest (`computer_backups`, one page first). One shared switch for the phones, on at first; private copies and downloadable things stay out. New privacy sentences (iOS, and the Android text already approved): the maintainer approves them by multiple choice.
+- [ ] **Two notes of the site rewritten**: French text to be read by the maintainer before going online.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
