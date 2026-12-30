@@ -389,9 +389,28 @@ public class PagesLimitsTest extends Bench {
 		for (File f : folder.listFiles()) if (!f.getName().startsWith("meme-")) words = f;
 		Store.write(words, "{ broken");
 		Assert.assertEquals("", Memes.all(k).get(0).words);
-		Assert.assertTrue(words.delete());
-		VaultTest.stuck(words);
-		refused("words not saved");
+		// Damaged before, the words are set aside; what stands in their place meanwhile stops only what comes.
+		final File place = words;
+		try {
+			Memes.add(
+				k,
+				new ByteArrayInputStream(png()) {
+					@Override
+					public synchronized int read(byte[] b, int from, int n) {
+						if (!place.isDirectory()) try {
+							VaultTest.stuck(place);
+						} catch (IOException e) {
+							throw new AssertionError(e);
+						}
+						return super.read(b, from, n);
+					}
+				},
+				"chat"
+			);
+			Assert.fail("words not saved");
+		} catch (IOException e) {
+			Assert.assertEquals("words not saved", e.getMessage());
+		}
 		Assert.assertFalse(new File(folder, "coming.part").exists());
 	}
 

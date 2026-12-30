@@ -84,7 +84,7 @@ public class LateEdgesTest extends Options {
 	/** A layout chosen once: here, imported and gone, or of no pack. */
 	@Test
 	public void theLayoutsThatAreStillThere() {
-		assertTrue(Store.has(c, Store.LAYOUT));
+		assertTrue(Store.has(c, Shared.Defaults.LAYOUT));
 		assertFalse(Store.has(c, "own-parti"));
 		assertFalse(Store.has(c, "inconnue"));
 	}

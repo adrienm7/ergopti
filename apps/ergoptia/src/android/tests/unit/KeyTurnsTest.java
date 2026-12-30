@@ -253,8 +253,8 @@ public class KeyTurnsTest extends KeysBench {
 	/** A bare star is a key again under a finger. */
 	@Test
 	public void aStarUnderAFinger() throws Exception {
-		for (String how : Dress.STARS) {
-			set("rowFold", "star,space,back", Dress.STAR, how, KeyboardView.GLOW_WHEN, KeyboardView.GLOW_WHENS[0]);
+		for (String how : Shared.Look.STARS_ID) {
+			set("rowFold", "star,space,back", Dress.STAR, how, KeyboardView.GLOW_WHEN, Shared.Defaults.GLOW_WHEN);
 			Bitmap rest = anew();
 			float[] at = middle(key(Board.STAR, null));
 			ev(MotionEvent.ACTION_DOWN, at);
@@ -268,7 +268,7 @@ public class KeyTurnsTest extends KeysBench {
 	@Test
 	public void theWordSpaceWrites() throws Exception {
 		Set<Integer> seen = new HashSet<>();
-		for (String key : KeyboardView.TIP_KEYS)
+		for (String key : Shared.Choices.TIP_KEY_ID)
 			for (String theme : new String[] { "light", "dark" }) {
 				set(KeyboardView.TIP_KEY, key, "theme", theme);
 				v.colors = Palette.of(c, theme);
@@ -371,7 +371,7 @@ public class KeyTurnsTest extends KeysBench {
 	public void theStarInTheBar() throws Exception {
 		Set<Integer> seen = new HashSet<>();
 		for (String how : new String[] { "blue", "plain", "outline", "style" }) {
-			set("look", "bare", Dress.STAR, how, KeyboardView.TIP_KEY, KeyboardView.TIP_KEYS[0], "tipInput", false);
+			set("look", "bare", Dress.STAR, how, KeyboardView.TIP_KEY, Shared.Defaults.TIP_KEY, "tipInput", false);
 			Tip t = tip("maison");
 			t.left = Hotstrings.MAGIC;
 			v.tips = Arrays.asList(t);

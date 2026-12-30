@@ -385,15 +385,15 @@ public class ServiceLimitsTest extends Bench {
 	public void lastLayout() throws Exception {
 		open();
 		prefs().edit().putString("last", "").commit();
-		String was = prefs().getString("layout", Store.LAYOUT);
+		String was = prefs().getString("layout", Shared.Defaults.LAYOUT);
 		k.act("lastlayout");
-		Assert.assertEquals(was, prefs().getString("layout", Store.LAYOUT));
+		Assert.assertEquals(was, prefs().getString("layout", Shared.Defaults.LAYOUT));
 		prefs()
 			.edit()
 			.putString("last", was + ",azerty")
 			.commit();
 		k.act("lastlayout");
-		Assert.assertEquals("azerty", prefs().getString("layout", Store.LAYOUT));
+		Assert.assertEquals("azerty", prefs().getString("layout", Shared.Defaults.LAYOUT));
 	}
 
 	// ----- Messages -----
@@ -572,15 +572,15 @@ public class ServiceLimitsTest extends Bench {
 	public void aLearnedWordIsTaken() throws Exception {
 		open();
 		for (int n = 0; n < 4; n++) k.learned().typed("le zorgluque");
-		prefs().edit().putString(Learned.TAKE, Learned.TAKES[1]).commit();
-		for (String how : Learned.TAKES) {
+		prefs().edit().putString(Learned.TAKE, Shared.Choices.LEARN_TAKE_ID[1]).commit();
+		for (String how : Shared.Choices.LEARN_TAKE_ID) {
 			prefs().edit().putString(Learned.TAKE, how).commit();
 			k.f.e.clear();
 			write("le zorgl");
 			write(how.equals("star") ? "★" : " ");
 			Assert.assertEquals(
 				how,
-				how.equals("none") || how.equals(Learned.TAKES[0]) ? "le zorgl " : "le zorgluque ",
+				how.equals("none") || how.equals(Shared.Defaults.LEARN_TAKE) ? "le zorgl " : "le zorgluque ",
 				k.f.e.toString()
 			);
 		}

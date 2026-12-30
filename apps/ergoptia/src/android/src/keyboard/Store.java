@@ -276,7 +276,9 @@ final class Store {
 
 	/** The layouts used last, the newest first; those offered at first follow until enough are used. */
 	static List<String> recent(Context c) {
-		return Arrays.asList(prefs(c).getString("last", Shared.Defaults.LAST).split(","));
+		List<String> r = new ArrayList<String>();
+		for (String id : prefs(c).getString("last", Shared.Defaults.LAST).split(",")) if (!id.isEmpty()) r.add(id);
+		return r;
 	}
 
 	/** The same, or none before the user chose one. */

@@ -129,7 +129,7 @@ public abstract class KeysBench {
 			.putBoolean("deadFold", false)
 			.putBoolean("momentary", true)
 			.commit();
-		open(Store.LAYOUT);
+		open(Shared.Defaults.LAYOUT);
 	}
 
 	void lay() {

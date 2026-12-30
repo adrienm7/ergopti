@@ -110,6 +110,8 @@ public class OptionEdgesTest extends Options {
 		open(1170);
 		for (boolean on : new boolean[] { true, false }) {
 			p.edit().putBoolean("captures", on).commit();
+			if (on) Shadows.shadowOf(k.getApplication()).grantPermissions(Captures.PERMISSION);
+			else Shadows.shadowOf(k.getApplication()).denyPermissions(Captures.PERMISSION);
 			LinearLayout body = (LinearLayout) f("body");
 			body.removeAllViews();
 			((Ui) f("ui")).begin(body);

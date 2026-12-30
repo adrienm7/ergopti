@@ -159,7 +159,7 @@ public class KeyboardEdgesTest extends Bench {
 		assertEquals(true, of("late"));
 		List<Tip> l = new ArrayList<>();
 		text("probleme");
-		call("corrections", ClassParameter.from(List.class, l));
+		call("corrections", ClassParameter.from(List.class, l), ClassParameter.from(boolean.class, false));
 		assertEquals(0, l.size());
 		put("showing", false);
 		put("learnedWords", words);

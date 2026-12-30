@@ -5,6 +5,8 @@ import android.content.*;
 import android.view.View;
 import android.widget.*;
 import java.util.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.*;
 import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
@@ -76,15 +78,60 @@ public class WorkflowPagesTest extends Options {
 		Assert.fail("no line " + line + " in " + inWindow());
 	}
 
-	private Workflows.Workflow kept(String id, String... steps) {
-		Workflows.Workflow w = new Workflows.Workflow(id, "Nom " + id);
-		w.steps.addAll(Arrays.asList(steps));
-		Workflows.keep(p, w);
-		return w;
+	private static String step(String kind) {
+		return Workflows.named(Shared.Workflows.KINDS_ID, Shared.Workflows.KINDS_NAME, kind);
 	}
 
-	private List<String> steps(String id) {
-		return Workflows.get(p, id).steps;
+	/** Keeps workflows as the computers write them: an identity, whose name is « Nom » and it, then its steps. */
+	private void keep(String... idsAndSteps) throws Exception {
+		JSONArray all = new JSONArray();
+		for (int i = 0; i < idsAndSteps.length; i += 2) all.put(
+			new JSONObject()
+				.put("id", idsAndSteps[i])
+				.put("name", "Nom " + idsAndSteps[i])
+				.put("origin", "local")
+				.put("steps", new JSONArray(idsAndSteps[i + 1]))
+		);
+		Workflows.save(k, all);
+	}
+
+	private static String copies(int n) {
+		return "[" + String.join(",", Collections.nCopies(n, "{'kind':'run_action','action':'copy'}")) + "]";
+	}
+
+	/** What each step does, a word for each: its kind, and what it holds. */
+	private List<String> steps() throws Exception {
+		JSONArray steps = Workflows.all(k).getJSONObject(0).getJSONArray("steps");
+		List<String> all = new ArrayList<>();
+		for (int i = 0; i < steps.length(); i++) {
+			JSONObject s = steps.getJSONObject(i);
+			String held = s.has("text") ? s.getString("text") : s.has("value") ? s.getString("value") : s.optString("action");
+			all.add(s.getString("kind") + " " + (s.has("duration_ms") ? s.getString("duration_ms") : held));
+		}
+		return all;
+	}
+
+	/** The page of the workflows, or of one of them. */
+	private void see(String row) throws Exception {
+		press(Reglages.WORKFLOWS, row);
+	}
+
+	/** A line of the page in sight. */
+	private void row(String line) throws Exception {
+		for (View w : body())
+			if (words(w).startsWith(line)) {
+				w.performClick();
+				settle(a);
+				return;
+			}
+		Assert.fail("no line " + line);
+	}
+
+	private List<String> page(String start) throws Exception {
+		List<String> all = new ArrayList<>();
+		for (View w : body())
+			if (words(w).startsWith(start)) all.add(words(w).replace("null", "").trim().replaceAll("\\s+", " "));
+		return all;
 	}
 
 	private static String said() {
@@ -94,130 +141,159 @@ public class WorkflowPagesTest extends Options {
 	/** One that exists is chosen without making another, and each says how many steps it has. */
 	@Test
 	public void oneThatExistsIsChosen() throws Exception {
-		kept("vide");
-		kept("un", "copy");
-		kept("deux", "copy", "wait=5");
+		keep("vide", "[]", "un", copies(1), "deux", copies(2));
 		press(Reglages.GESTURES, GESTURE);
-		choose("Lancer un workflow…");
-		Assert.assertEquals(Arrays.asList("Nom vide", "Nom un", "Nom deux", "Nouveau workflow…"), lines());
+		choose(Shared.Texts.ACTIONS_WORKFLOW);
+		Assert.assertEquals(Arrays.asList("Nom vide", "Nom un", "Nom deux", Shared.Workflows.ADD + "…"), lines());
 		choose("Nom deux");
 		Assert.assertEquals("workflow=deux", Gestes.action(p, 2, Gestes.TAP));
-		Assert.assertEquals(3, Workflows.all(p).size());
-		a.show(Reglages.GESTURES);
+		Assert.assertEquals(3, Workflows.all(k).length());
+		a.show(Reglages.WORKFLOWS);
 		settle(a);
-		List<String> said = new ArrayList<>();
-		for (View w : body())
-			if (words(w).startsWith("Nom ")) said.add(words(w).replace("null", "").trim().replaceAll("\\s+", " "));
-		Assert.assertEquals(Arrays.asList("Nom vide Aucune étape", "Nom un 1 étape", "Nom deux 2 étapes"), said);
+		Assert.assertEquals(Arrays.asList("Nom vide 0 étapes", "Nom un 1 étape", "Nom deux 2 étapes"), page("Nom "));
 	}
 
-	/** Made from the page itself, no gesture runs it, and the page shows it once its window closes. */
+	/** Made from the page itself, no gesture runs it, and its own page opens; made for a gesture, the gesture runs it. */
 	@Test
 	public void thePageMakesOne() throws Exception {
 		String before = Gestes.action(p, 2, Gestes.TAP);
-		press(Reglages.GESTURES, "Nouveau workflow");
+		see(Shared.Workflows.ADD);
 		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "  Neuf ");
-		close();
 		Assert.assertNull(dialog());
-		Assert.assertEquals("Neuf", Workflows.all(p).get(0).name);
+		Assert.assertEquals("Neuf", Workflows.all(k).getJSONObject(0).getString("name"));
 		Assert.assertEquals(before, Gestes.action(p, 2, Gestes.TAP));
-		press(Reglages.GESTURES, "Neuf");
-		inWindow("Nom");
-		Assert.assertEquals("Neuf", box(Shared.Texts.WORKFLOWS_NAME_HINT).getText().toString());
-		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "Autre");
-		Assert.assertEquals("Autre", Workflows.all(p).get(0).name);
-		Assert.assertTrue("" + inWindow(), inWindow().toString().contains("Autre"));
+		row(Shared.Texts.WORKFLOWS_NAME);
+		Assert.assertEquals("Neuf", box(Shared.Texts.WORKFLOWS_NAME).getText().toString());
+		fill(Shared.Texts.WORKFLOWS_NAME, "Autre");
+		Assert.assertEquals("Autre", Workflows.all(k).getJSONObject(0).getString("name"));
+		press(Reglages.GESTURES, GESTURE);
+		choose(Shared.Texts.ACTIONS_WORKFLOW);
+		choose(Shared.Workflows.ADD + "…");
+		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "Second");
+		String made = Workflows.all(k).getJSONObject(1).getString("id");
+		Assert.assertEquals("workflow=" + made, Gestes.action(p, 2, Gestes.TAP));
 	}
 
-	/** A name that is empty or too long is said, and its window stays. */
+	/** A name that is too long is said, and its window stays. */
 	@Test
 	public void aWrongName() throws Exception {
-		press(Reglages.GESTURES, "Nouveau workflow");
-		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "  ");
-		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_NAME, said());
+		see(Shared.Workflows.ADD);
 		char[] long_ = new char[Shared.Workflows.NAME_BYTES];
 		Arrays.fill(long_, 'a');
 		// Its bytes count, not its letters.
 		long_[0] = 'é';
 		fill(Shared.Texts.WORKFLOWS_NAME_HINT, new String(long_));
 		Assert.assertEquals(Shared.Texts.WORKFLOWS_LONG_NAME, said());
-		Assert.assertTrue(Workflows.all(p).isEmpty());
+		// Its length is right, and it holds a sign no system takes in a name.
+		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "a\u007fb");
+		Assert.assertEquals(
+			Workflows.named(Shared.Workflows.REFUSALS_ID, Shared.Workflows.REFUSALS_NAME, "bad_text"),
+			said()
+		);
+		Assert.assertEquals(0, Workflows.all(k).length());
 		fill(Shared.Texts.WORKFLOWS_NAME_HINT, new String(long_).substring(1));
-		Assert.assertEquals(1, Workflows.all(p).size());
-	}
-
-	/** Deleted while it is made, a gesture keeps what it did. */
-	@Test
-	public void deletedFromItsOwnWindow() throws Exception {
-		String before = Gestes.action(p, 2, Gestes.TAP);
-		press(Reglages.GESTURES, GESTURE);
-		choose("Lancer un workflow…");
-		choose("Nouveau workflow…");
-		fill(Shared.Texts.WORKFLOWS_NAME_HINT, "Neuf");
-		inWindow(Shared.Texts.WORKFLOWS_DELETE);
-		Assert.assertTrue(Workflows.all(p).isEmpty());
-		Assert.assertEquals(before, Gestes.action(p, 2, Gestes.TAP));
+		Assert.assertEquals(1, Workflows.all(k).length());
 	}
 
 	@Test
 	public void asManyAsAllowed() throws Exception {
-		for (int i = 1; i < Shared.Workflows.WORKFLOWS_MAX; i++) kept("n" + i);
-		Assert.assertTrue(Workflows.room(p));
-		kept("dernier");
-		Assert.assertFalse(Workflows.room(p));
-		press(Reglages.GESTURES, "Nouveau workflow");
+		String[] most = new String[2 * Shared.Workflows.WORKFLOWS_MAX];
+		for (int i = 0; i < most.length; i += 2) {
+			most[i] = "n" + i;
+			most[i + 1] = "[]";
+		}
+		keep(most);
+		see(Shared.Workflows.ADD);
 		Assert.assertNull(dialog());
 		Assert.assertEquals(Shared.Texts.WORKFLOWS_TOO_MANY, said());
-		Assert.assertEquals(Shared.Workflows.WORKFLOWS_MAX, Workflows.all(p).size());
+		Assert.assertEquals(Shared.Workflows.WORKFLOWS_MAX, Workflows.all(k).length());
 	}
 
-	/** A step changes where it stands, moves by one place, and goes no further than the ends. */
+	/** A step moves by one place, and goes no further than the ends. */
+	@Test
+	public void theStepsMove() throws Exception {
+		keep(
+			"w",
+			"[{'kind':'type_text','text':'a'},{'kind':'wait','duration_ms':300},{'kind':'run_action','action':'copy'}]"
+		);
+		see("Nom w");
+		row("1 · ");
+		Assert.assertFalse(lines().contains(Shared.Workflows.UP));
+		choose(Shared.Workflows.DOWN);
+		Assert.assertEquals(Arrays.asList("wait 300", "type_text a", "run_action copy"), steps());
+		row("3 · ");
+		Assert.assertFalse(lines().contains(Shared.Workflows.DOWN));
+		choose(Shared.Workflows.UP);
+		Assert.assertEquals(Arrays.asList("wait 300", "run_action copy", "type_text a"), steps());
+	}
+
+	/** A step changes where it stands: its window shows what it holds, and says what is wrong with an answer. */
 	@Test
 	public void theStepsChange() throws Exception {
-		kept("w", "text=a", "wait=300", "copy");
-		press(Reglages.GESTURES, "Nom w");
-		inWindow("1. ");
-		choose("Monter");
-		inWindow("3. ");
-		choose("Descendre");
-		Assert.assertEquals(Arrays.asList("text=a", "wait=300", "copy"), steps("w"));
-		inWindow("1. ");
-		choose("Descendre");
-		Assert.assertEquals(Arrays.asList("wait=300", "text=a", "copy"), steps("w"));
-		inWindow("1. Attendre 300 ms");
-		choose("Changer");
-		choose("Attendre…");
+		keep(
+			"w",
+			"[{'kind':'wait','duration_ms':300},{'kind':'type_text','text':'a'},{'kind':'open','target_kind':'url','value':'a.fr'}]"
+		);
+		see("Nom w");
+		row("1 · ");
+		choose(Shared.Workflows.EDIT);
+		choose(Shared.Workflows.OTHER);
 		Assert.assertEquals("300", box(Shared.Texts.WORKFLOWS_DURATION).getText().toString());
+		for (String wrong : new String[] { "", "1234567890", "" + (Shared.Workflows.WAIT_MAX_MS + 1) }) {
+			fill(Shared.Texts.WORKFLOWS_DURATION, wrong);
+			Assert.assertEquals(wrong, Shared.Workflows.RANGE.replace("{most}", "" + Shared.Workflows.WAIT_MAX_MS), said());
+		}
 		fill(Shared.Texts.WORKFLOWS_DURATION, "20");
-		Assert.assertEquals(Arrays.asList("wait=20", "text=a", "copy"), steps("w"));
-		inWindow("2. ");
-		choose("Changer");
-		choose("Écrire un texte…");
-		Assert.assertEquals("a", box("Texte à écrire").getText().toString());
-		fill("Texte à écrire", "");
-		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_TEXT, said());
-		fill("Texte à écrire", "b");
-		Assert.assertEquals(Arrays.asList("wait=20", "text=b", "copy"), steps("w"));
-		inWindow("3. ");
-		choose("Changer");
-		choose("Ouvrir un lien…");
+		Assert.assertEquals(Arrays.asList("wait 20", "type_text a", "open a.fr"), steps());
+		row("2 · ");
+		choose(Shared.Workflows.EDIT);
+		Assert.assertEquals("a", box(step("type_text")).getText().toString());
+		fill(step("type_text"), "b");
+		Assert.assertEquals(Arrays.asList("wait 20", "type_text b", "open a.fr"), steps());
+		row("3 · ");
+		choose(Shared.Workflows.EDIT);
+		choose(Shared.Texts.ACTIONS_LINK);
+		Assert.assertEquals("a.fr", box("exemple.fr").getText().toString());
 		fill("exemple.fr", "");
 		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_ADDRESS, said());
 		fill("exemple.fr", "ergopti.fr");
-		Assert.assertEquals(Arrays.asList("wait=20", "text=b", "link=ergopti.fr"), steps("w"));
+		Assert.assertEquals(Arrays.asList("wait 20", "type_text b", "open ergopti.fr"), steps());
 	}
 
-	/** Full, a workflow no longer offers a step; one removed gives the place back. */
+	/** A step that runs an action becomes what the one chosen does, and asks for what it needs. */
+	@Test
+	public void anActionBecomesAnother() throws Exception {
+		keep("w", copies(1));
+		see("Nom w");
+		row("1 · ");
+		choose(Shared.Workflows.EDIT);
+		choose("Écrire un texte…");
+		fill("Texte à écrire", "");
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_NEEDS_TEXT, said());
+		fill("Texte à écrire", "b");
+		Assert.assertEquals(Arrays.asList("type_text b"), steps());
+	}
+
+	/** One step more than allowed is refused, and nothing is kept of it; one removed gives the place back. */
 	@Test
 	public void asManyStepsAsAllowed() throws Exception {
-		String[] steps = new String[Shared.Workflows.STEPS_MAX];
-		Arrays.fill(steps, "copy");
-		kept("w", steps);
-		press(Reglages.GESTURES, "Nom w");
-		Assert.assertFalse(inWindow().contains(Shared.Texts.WORKFLOWS_ADD_STEP));
-		inWindow("1. ");
-		choose("Retirer");
-		Assert.assertTrue(inWindow().contains(Shared.Texts.WORKFLOWS_ADD_STEP));
+		int most = Workflows.rules(k).getJSONObject("catalogue").getJSONObject("limits").getInt("steps_max");
+		keep("w", copies(most));
+		see("Nom w");
+		row(Shared.Texts.WORKFLOWS_ADD_STEP);
+		choose(step("wait"));
+		choose("500 ms");
+		Assert.assertEquals(
+			Workflows.named(Shared.Workflows.REFUSALS_ID, Shared.Workflows.REFUSALS_NAME, "too_many_steps"),
+			said()
+		);
+		Assert.assertEquals(most, steps().size());
+		row("1 · ");
+		choose(Shared.Workflows.REMOVE_STEP);
+		row(Shared.Texts.WORKFLOWS_ADD_STEP);
+		choose(step("wait"));
+		choose("500 ms");
+		Assert.assertEquals("wait 500", steps().get(most - 1));
 	}
 
 	/** Puts a window of this application on the phone, with an icon to open it. */
@@ -300,37 +376,34 @@ public class WorkflowPagesTest extends Options {
 	// ----- What is stored -----
 
 	@Test
-	public void theOthersStay() {
-		kept("un", "copy");
-		kept("deux", "copy");
-		Workflows.Workflow changed = new Workflows.Workflow("un", "Nouveau nom");
-		Workflows.keep(p, changed);
-		Assert.assertEquals("Nouveau nom", Workflows.all(p).get(0).name);
-		Assert.assertEquals("Nom deux", Workflows.get(p, "deux").name);
-		Assert.assertNull(Workflows.get(p, "trois"));
-		Workflows.remove(p, "un");
-		Assert.assertEquals(1, Workflows.all(p).size());
-		Assert.assertEquals("Nom deux", Workflows.all(p).get(0).name);
+	public void theOthersStay() throws Exception {
+		keep("un", copies(1), "deux", copies(1));
+		see("Nom un");
+		row(Shared.Texts.WORKFLOWS_DELETE);
+		Assert.assertEquals(1, Workflows.all(k).length());
+		Assert.assertEquals("Nom deux", Workflows.all(k).getJSONObject(0).getString("name"));
+		Assert.assertNull(Workflows.find(Workflows.all(k), "un"));
 	}
 
-	/** A workflow never runs another, nor nothing; and a stored text that cannot be read stops, it is never replaced. */
+	/** A text that is no list of workflows is not one of the settings; and an action that asks for something needs it. */
 	@Test
-	public void whatIsRefused() {
-		Assert.assertTrue(Workflows.takes("copy"));
-		Assert.assertTrue(Workflows.takes("wait=" + Shared.Workflows.WAIT_MAX_MS));
-		for (String bad : new String[] { Gestes.NONE, "workflow=w", "wait=" + (Shared.Workflows.WAIT_MAX_MS + 1), "rien" })
-			Assert.assertFalse(bad, Workflows.takes(bad));
+	public void whatIsRefused() throws Exception {
 		Assert.assertFalse(Known.takes(Workflows.KEY, 1));
+		Assert.assertFalse(Known.takes(Workflows.KEY, "{"));
 		String key = Roles.tapKey("caps_lock");
 		for (Object good : new Object[] { "text=a", "escape" }) Assert.assertTrue("" + good, Known.takes(key, good));
 		// One that asks for something is never stored without it.
 		for (Object bad : new Object[] { true, "text", "rien" }) Assert.assertFalse("" + bad, Known.takes(key, bad));
+	}
+
+	/** A file nothing can read is never replaced by the choice of a gesture: its page opens, and says it. */
+	@Test
+	public void aBrokenFileIsNotReplaced() throws Exception {
+		press(Reglages.GESTURES, GESTURE);
 		p.edit().putString(Workflows.KEY, "{").commit();
-		try {
-			Workflows.all(p);
-			Assert.fail();
-		} catch (IllegalStateException e) {
-			Assert.assertEquals(Workflows.KEY, e.getMessage());
-		}
+		choose(Shared.Texts.ACTIONS_WORKFLOW);
+		Assert.assertNull(dialog());
+		Assert.assertEquals(Arrays.asList(Shared.Workflows.DELETE), page(Shared.Workflows.DELETE));
+		Assert.assertEquals("{", p.getString(Workflows.KEY, ""));
 	}
 }

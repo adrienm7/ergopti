@@ -86,7 +86,7 @@ public class Pictures extends Bench {
 		draw("accents", look);
 		write(" ");
 		eq("Ma règle ");
-		Store.choose(k, Store.LAYOUT);
+		Store.choose(k, Shared.Defaults.LAYOUT);
 		settle();
 
 		typed("jesuis");
@@ -146,7 +146,7 @@ public class Pictures extends Bench {
 		k.onStartInputView(k.i, false);
 		Store.choose(k, COMMON);
 		drawn("merci", look);
-		Store.choose(k, Store.LAYOUT);
+		Store.choose(k, Shared.Defaults.LAYOUT);
 		settle();
 		typed("12,5 × 4 =");
 		offers("50");
