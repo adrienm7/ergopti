@@ -9,17 +9,19 @@ below is green.**
 ## To try on a real Mac
 
 On 30 December a GitHub Mac (macOS 15) compiled the launcher and its administrator
-helpers with Apple's SDK, without error. Its tests did not compile there (repaired
-since, see that day below): no test of this branch has run on a Mac yet, only on
-Linux with stand-ins. More than fifty launcher sources differ from dev, many run with
-administrator rights. Full Xcode is needed and the application must be quit.
+helpers with Apple's SDK, without error. The launcher tests then ran on macOS 26 for
+the first time: 1,371 passed, 46 failed and one crashed, which hid every test after
+it. All were read as wrong assumptions of the tests and repaired (see that day
+below); the repairs have run on Linux only, and the tests after the crash on no Mac.
+More than fifty launcher sources differ from dev, many run with administrator rights.
+Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `70e63cae0b54725381befba60389ac3c1c3e22b5`; the commit after
+The version to try is `52b734fe2fbff03355d5e36e08bc4f28d7b91954`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 70e63cae0b54725381befba60389ac3c1c3e22b5 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 52b734fe2fbff03355d5e36e08bc4f28d7b91954 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -100,6 +102,26 @@ survived; mutants no test reaches are not in that count.
   `NSObject`, whose `bind` hides the one of the sockets: write `Darwin.bind`, and the
   lane now refuses a bare one too. A long list built from `+` in one expression went
   past its time limit: build it in typed steps.
+
+## What the first Mac run taught (30 December)
+
+A Mac runs all tests in one process, in the order of their names; the lane gives each
+its own. The causes marked « deduced » come from reading the code: the next Mac run
+confirms them or not.
+
+| Difference of a Mac                                                                 | Consequence for a test                                                                  |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The temporary folder is below `/private/var`, and Foundation strips that `/private` | create fixtures with `OwnedRuntimeFixtureDirectory.create()`                            |
+| A bound port that does not listen drops connections instead of refusing them        | close the socket to get a refusal                                                       |
+| A half-close reports the hang-up together with the last words (deduced)             | the lease channel drops these words, as its comment says it must once the owner is gone |
+| A write past the file size limit writes what still fits (deduced)                   | set the limit to zero to get a refusal                                                  |
+| A role's ignored SIGTERM reaches the children it starts (deduced)                   | a script of a test ends its own children with SIGKILL                                   |
+| `xctest` is not the program named by the first argument (deduced)                   | ask the Security framework for the running program                                      |
+| A protection space may not keep a scheme in capitals (deduced)                      | the PAC test reads what the Mac kept                                                    |
+
+`OwnedRuntimeBuildValidationEntry` refuses every artifact below `/private/var` or
+`/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
+build puts one there, so nothing was changed.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
