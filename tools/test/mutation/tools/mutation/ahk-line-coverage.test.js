@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { coverageOf } from '../../../../mutation/ahk-line-coverage.cjs';
+import { coverageOf, includeCopies } from '../../../../mutation/ahk-line-coverage.cjs';
 import { listPlaces, recordPlaces } from '../../../../mutation/ahk-statements.cjs';
 
 const source = (...lines) => `${lines.join('\n')}\n`;
@@ -146,4 +146,22 @@ test('a line counts as run only when everything that starts on it ran', () => {
 		functions: 2,
 		missedFunctions: [{ name: 'G', line: 4 }]
 	});
+});
+
+test('the include lines name the copy beside each measured source, and no other script', () => {
+	const windows = 'apps/ergoptia/src/windows';
+	const copied = new Set([`${windows}/core/a.ahk`, `${windows}/core/b.ahk`]);
+	const from = (file, ...lines) => includeCopies(source(...lines), file, copied);
+	assert.equal(
+		from(`${windows}/tests/run_all.ahk`, '#Include ../core/a.ahk ; first', '#Include unit/t.ahk'),
+		source('#Include ../core/a.coverage.ahk ; first', '#Include unit/t.ahk')
+	);
+	assert.equal(
+		from(`${windows}/core/a.ahk`, '#Include %A_LineFile%\\..\\b.ahk', '#Include c.ahk'),
+		source('#Include %A_LineFile%\\..\\b.coverage.ahk', '#Include c.ahk')
+	);
+	assert.equal(
+		from(`${windows}/tests/unit/t.ahk`, '#Include %A_ScriptDir%/../core/b.ahk', 'F("a.ahk")'),
+		source('#Include %A_ScriptDir%/../core/b.coverage.ahk', 'F("a.ahk")')
+	);
 });

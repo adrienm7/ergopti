@@ -13,8 +13,10 @@
  *    second runner would measure something else than what the gates run.
  * 2. The copy is a sandbox of the mutation tool, so the checkout never holds a
  *    reporting source, and a package source and its mounts count as one file.
- * 3. A test that reads the text of a source is red on the copy: this run says
- *    what executes and never whether a test passes.
+ * 3. A test that reads the text of a source is red on the copy and stops early.
+ *    The files of the red tests run again with each source as it is and its
+ *    reporting copy beside it, which the « #Include » lines then name. The first
+ *    form is still needed: a child script a test writes includes the source itself.
  * 4. A line is covered when everything that starts on it ran.
  *
  * USAGE:
@@ -40,6 +42,8 @@ const { openSandboxes, treeFiles } = require('./sandbox.cjs');
 const RUNNER = path.join('tools', 'test', 'run-ahk-wine-suite.cjs');
 const RECORDER_FILE = 'coverage_recorder.ahk';
 const LOGS = 'coverage-logs';
+const BESIDE = '.coverage.ahk';
+const INCLUDE = /^([ \t]*#Include[ \t]+)([^\r\n;]+?\.ahk)(?=[ \t]*(?:;.*)?\r?$)/gim;
 const DEFAULT_BUDGET_S = 7200;
 
 /** Parses the command line. */
@@ -97,8 +101,46 @@ function writeCopies(root, sources) {
 		entry.places = listPlaces(entry.source);
 		entry.first = next;
 		next += entry.places.length;
-		const text = recordPlaces(entry.source, entry.places, entry.first, include);
-		for (const file of entry.paths) fs.writeFileSync(path.join(root, file), text);
+		entry.text = recordPlaces(entry.source, entry.places, entry.first, include);
+		for (const file of entry.paths) fs.writeFileSync(path.join(root, file), entry.text);
+	}
+}
+
+/**
+ * Makes the include lines of a script name the reporting copy that stands beside a source.
+ * @param {string} text The script.
+ * @param {string} file Its repository-relative path.
+ * @param {Set<string>} copied The sources that have a copy.
+ * @returns {string}
+ */
+function includeCopies(text, file, copied) {
+	const folder = path.posix.dirname(file);
+	const tests = `${rel('ergoptia.windows')}/tests`;
+	return text.replace(INCLUDE, (line, directive, target) => {
+		const written = target.replace(/\\/g, '/').replace(/^["']|["']$/g, '');
+		const named = /^%A_ScriptDir%\//i.test(written)
+			? path.posix.join(tests, written.replace(/^%A_ScriptDir%\//i, ''))
+			: path.posix.join(folder, written.replace(/^%A_LineFile%\/\.\.\//i, ''));
+		return copied.has(named) ? `${directive}${target.replace(/\.ahk$/i, BESIDE)}` : line;
+	});
+}
+
+/** Puts the sources back and their reporting copies beside them, for the tests that read them. */
+function standBeside(root, sources, files) {
+	const copied = new Set(sources.flatMap(({ paths }) => paths));
+	const write = (file, text) => fs.writeFileSync(path.join(root, file), text);
+	for (const { paths, source, text } of sources)
+		for (const file of paths) {
+			write(file, source);
+			write(file.replace(/\.ahk$/, BESIDE), includeCopies(text, file, copied));
+		}
+	const suite = `${rel('ergoptia.windows')}/tests/`;
+	for (const file of files) {
+		if (copied.has(file) || !file.endsWith('.ahk')) continue;
+		if (!file.startsWith(suite) && !file.includes('/tests/windows/')) continue;
+		const text = fs.readFileSync(path.join(root, file), 'utf8');
+		const named = includeCopies(text, file, copied);
+		if (named !== text) write(file, named);
 	}
 }
 
@@ -180,6 +222,13 @@ function main() {
 			? [`--files=${path.resolve(options.files)}`]
 			: ['--load-check', '--e2e', '--all'];
 		const runs = forms.map((form) => runSuite(root, options, form));
+		const red = [...new Set(runs.at(-1).red.map(({ file }) => file))];
+		if (red.length > 0) {
+			const list = path.join(root, 'red-files.txt');
+			fs.writeFileSync(list, `${red.join('\n')}\n`);
+			standBeside(root, measured, files);
+			runs.push(runSuite(root, options, `--files=${list}`));
+		}
 		const met = readLogs(root);
 		const result = { runs, sources: measured.map((entry) => coverageOf(entry, met)) };
 		fs.writeFileSync(options.report, `${JSON.stringify(result, null, '\t')}\n`);
@@ -192,7 +241,7 @@ function main() {
 	}
 }
 
-module.exports = { coverageOf, shippedSources };
+module.exports = { coverageOf, includeCopies, shippedSources, standBeside };
 
 if (require.main === module)
 	try {
