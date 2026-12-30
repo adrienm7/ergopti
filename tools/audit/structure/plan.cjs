@@ -94,8 +94,7 @@ function isCodeFolder(treeRelFolder) {
 	return (
 		!/^tests(\/|$)/.test(rel) &&
 		!/(^|\/)test(\/|$)/.test(rel) &&
-		Census.exemptionOf(treeRelFolder) === null &&
-		Census.exemptionOf(rel) === null
+		Census.exemptionOf(treeRelFolder) === null
 	);
 }
 
@@ -113,7 +112,9 @@ function isPlatformMarker(treeRel) {
 }
 
 function foldSingletons(map, existing) {
-	for (let pass = 0; pass < 8; pass++) {
+	// Every change shortens a path or retires a file, so the rounds end.
+	for (let changed = true; changed; ) {
+		changed = false;
 		const targets = [...map.values()].filter(Boolean);
 		const taken = new Set(targets);
 		const table = Census.folderTable(targets);
@@ -123,9 +124,9 @@ function foldSingletons(map, existing) {
 		for (const [folder, entries] of table) {
 			const [tree, ...rest] = folder.split('/');
 			const key = Census.counterpartKey(tree, rest.join('/'));
-			if (key) largest.set(key, Math.max(largest.get(key) || 0, entries.size));
+			// A folder of the table has one entry at least.
+			largest.set(key, Math.max(largest.get(key) ?? 1, entries.size));
 		}
-		let changed = false;
 		for (const [folder, entries] of table) {
 			if (entries.size !== 1 || folder.split('/').length < 2) continue;
 			// Only the driver trees and the _shared roots that mirror them fold:
@@ -134,8 +135,7 @@ function foldSingletons(map, existing) {
 			// Shared data keeps its folders: codegen and the drivers read them by
 			// path, and some by directory (db/migrations/).
 			if (/^_shared\/(.+\/)?data\//.test(`${folder}/`)) continue;
-			if (Census.exemptionOf(folder) || Census.exemptionOf(folder.split('/').slice(1).join('/')))
-				continue;
+			if (Census.exemptionOf(folder)) continue;
 			// Test runners discover suites by folder (module groups, stubs,
 			// startup smokes), so a test folder that is a singleton today is left
 			// to its suite; one the plan creates or empties down to one file folds.
@@ -160,7 +160,7 @@ function foldSingletons(map, existing) {
 			}
 			const [tree, ...rest] = folder.split('/');
 			const key = Census.counterpartKey(tree, rest.join('/'));
-			if (isCodeFolder(folder) && key && largest.get(key) >= Census.MIN_ENTRIES) continue;
+			if (isCodeFolder(folder) && largest.get(key) >= Census.MIN_ENTRIES) continue;
 			const child = `${folder}/${only}`;
 			if (table.has(child)) {
 				// A folder holding one folder, such as core/events/ holding only
@@ -177,11 +177,9 @@ function foldSingletons(map, existing) {
 			}
 			// A test fold stops at the feature (or core/<domain>) it covers: a test
 			// file never lands loose in tests/<kind>/ or tests/<kind>/core/.
-			if (!isCodeFolder(folder)) {
-				const p = folder.split('/');
-				const depth = ['core', 'platform'].includes(p[3]) ? 5 : 4;
-				if (p[0] !== '_shared' && p[1] === 'tests' && p.length - 1 < depth) continue;
-			}
+			const p = folder.split('/');
+			const depth = ['core', 'platform'].includes(p[3]) ? 5 : 4;
+			if (p[0] !== '_shared' && p[1] === 'tests' && p.length - 1 < depth) continue;
 			const parent = folder.split('/').slice(0, -1).join('/');
 			const dirName = folder.split('/').pop();
 			const ext = path.extname(only);
@@ -200,7 +198,6 @@ function foldSingletons(map, existing) {
 				}
 			}
 		}
-		if (!changed) return;
 	}
 }
 
@@ -228,8 +225,7 @@ function renamePrefixes(map) {
 	for (const t of proposals.values()) count.set(t, (count.get(t) || 0) + 1);
 	const original = new Set([...map.values()].filter(Boolean));
 	for (const [old, t] of proposals) {
-		if (t === map.get(old)) continue;
-		if (count.get(t) > 1 || original.has(t)) continue; // ambiguous: keep the name
+		if (count.get(t) > 1 || original.has(t)) continue; // unchanged or ambiguous: keep the name
 		map.set(old, t);
 	}
 }
@@ -3586,17 +3582,17 @@ function references(map) {
  * @returns {{driver: string, name: string, file: string}[]}
  */
 function luaCollisions(paths, target = true) {
-	const lib = (p) => !/\/tests?\//.test(`/${p}`);
+	const lib = (p) => !/\/tests?\//.test(p);
 	const shared = new Set(
 		paths
-			.filter((p) => p.startsWith(target ? '_shared/' : '_shared/lua/') && lib(p.slice(8)))
+			.filter((p) => p.startsWith('_shared/') && lib(p))
 			.map((p) => luaModuleName(p, target))
 			.filter(Boolean)
 	);
 	const out = [];
 	for (const d of ['macos', 'linux']) {
 		for (const p of paths) {
-			if (!p.startsWith(`${d}/`) || !lib(p.slice(d.length + 1))) continue;
+			if (!p.startsWith(`${d}/`) || !lib(p)) continue;
 			const name = luaModuleName(p);
 			if (name && shared.has(name)) out.push({ driver: d, name, file: p });
 		}
@@ -3612,24 +3608,13 @@ function luaCollisions(paths, target = true) {
  * @param {object[]} refs The rows of references().
  */
 function attributeSteps(plan, refs) {
-	const stepOfFile = new Map();
-	plan.forEach((s, index) => {
-		for (const [o] of s.moves) stepOfFile.set(PREFIX + o, { id: s.id, index });
-	});
 	const lastUnder = new Map();
-	for (const [file, step] of stepOfFile) {
-		const parts = file.split('/');
-		for (let i = 3; i < parts.length; i++) {
-			const dir = parts.slice(0, i).join('/');
-			const prev = lastUnder.get(dir);
-			if (!prev || prev.index < step.index) lastUnder.set(dir, step);
+	for (const { id, moves } of plan)
+		for (const [old] of moves) {
+			const parts = (PREFIX + old).split('/');
+			for (let i = 3; i <= parts.length; i++) lastUnder.set(parts.slice(0, i).join('/'), id);
 		}
-	}
-	for (const r of refs) {
-		const old = r.resolution && r.resolution.oldRepo;
-		const hit = old ? stepOfFile.get(old) || lastUnder.get(old) : null;
-		r.step = hit ? hit.id : 'unknown';
-	}
+	for (const r of refs) r.step = lastUnder.get(r.resolution?.oldRepo) ?? 'unknown';
 	return refs;
 }
 
