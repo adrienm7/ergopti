@@ -143,9 +143,10 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] A keyboard that did not come on iOS.** In run 52758717734, on a slow Mac, all 54 UI tests passed, then the
-      third opening of `testTypesForTheMeasures` left the field with the focus and without our keyboard for 20 s. The
-      picture, the log and the crash reports of such a moment are kept since: the next one says whether it is ours.
+- [ ] **[CI] A keyboard that did not come on iOS.** iOS shows its own when ours is ready too late: in run 52765549495, on
+      an Intel Mac with a load of 129, every opening ready within 2.8 s of the touch was shown, and none after 3.5 s. Our
+      share is what each opening reads again, 0.9 to 1.9 s there and 0.15 to 0.3 s on Apple silicon. Once, iOS did not ask
+      for ours at all. Each run now says how far a lost opening went: make our share smaller, then see what is left.
 - [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
       in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
       `tests/budgets.json` does for Android.

@@ -32,6 +32,9 @@ The word engine is the Swift target of the dictionary package.
 on a Mac with XcodeGen. `npm run test:ios` runs the tests without a screen, on
 Linux or a Mac. `npm run test:ios-simulator` builds the app, types with it on an
 iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
+Add `-- iphone-1-of-3` for one part of it: `tools/lib/ios-parts.cjs` has them, and
+`ios-keyboard.yml` gives each its own Mac. When ours was not shown for a field, the
+run says how far it went, and `out/results/<part>-lost.log` holds what iOS said then.
 
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
 device and packs it in `out/ipa`, for anyone to sign with their own account; no

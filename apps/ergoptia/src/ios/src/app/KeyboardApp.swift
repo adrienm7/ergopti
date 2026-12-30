@@ -53,6 +53,7 @@ final class AppModel: ObservableObject {
 	@Published private(set) var screen: Screen
 
 	init() {
+		KeyboardWatch.begin()
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()

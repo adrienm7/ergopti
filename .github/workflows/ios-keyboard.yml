@@ -2,7 +2,7 @@
 #
 # What the iOS keyboard needs beside the CI, whose job « iOS » runs its tests
 # without a screen for every change that reaches it. Building the app and typing
-# with it holds a scarce Mac for a quarter of an hour: it runs when the pushed
+# with it holds scarce Macs, one for each part: it runs when the pushed
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
 # does not follow, runs both. By hand too, and alone, it makes the package anyone
 # signs with their own free Apple account. No account and no secret is read.
@@ -56,12 +56,16 @@ jobs:
         run: npm run test:word-context
 
   simulator:
-    name: Build and type on a simulator
+    name: 'Build and type on a simulator (${{ matrix.part }})'
     if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
-    # On Apple silicon two devices take 50 minutes, and the figures, a release build and its openings, about 10 more. An
-    # Intel Mac may take three times as long.
-    timeout-minutes: ${{ inputs.machine == 'intel' && 270 || 90 }}
+    # The parts of tools/lib/ios-parts.cjs, which need nothing of each other: one Intel Mac took three hours for all.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.machine == 'intel' && '["iphone-1-of-3","iphone-2-of-3","iphone-3-of-3","ipad-1-of-3","ipad-2-of-3","ipad-3-of-3","figures"]' || '["iphone","ipad","figures"]') }}
+    # A part is meant to take under an hour. Past it, each step ends at its own limit first, and leaves its log.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -80,13 +84,15 @@ jobs:
         run: npm run build:ios
 
       - name: Build the app and type with it
-        run: npm run test:ios-simulator
+        run: npm run test:ios-simulator -- "$PART"
+        env:
+          PART: ${{ matrix.part }}
 
       - name: Keep the pictures and the logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-keyboard${{ inputs.machine == 'intel' && '-intel' || '' }}
+          name: ios-keyboard-${{ inputs.machine || 'apple' }}-${{ matrix.part }}
           path: |
             apps/*/src/ios/out/shots/
             apps/*/src/ios/out/results/*.log
