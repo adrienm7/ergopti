@@ -141,6 +141,12 @@ function checkPackageJob() {
 	assert.equal(trial.run, 'npm run build:ios -- --test-key');
 	assert.deepEqual(trial.env, { PHONE_DATA: 'offline' }, 'its tests type words');
 	assert.deepEqual(callOf(jobs.ipa).with, { required: 'false' });
+	const { machine } = on.workflow_dispatch.inputs;
+	assert.deepEqual([machine.default, machine.options], ['apple', ['apple', 'intel']]);
+	assert.equal(
+		jobs.simulator['runs-on'],
+		"${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}"
+	);
 }
 
 /** The step of a job that builds the packages. */
@@ -423,8 +429,9 @@ function checkFigures() {
 		],
 		...[...opened('again', 'picture', 900, [71680, 81920]), ...typed('2.5', '3.0')]
 	];
-	const figures = figuresOf(alone.join('\n'), tested.join('\n'));
-	assert.deepEqual(figures.color, {
+	const { mac, grounds } = figuresOf(alone.join('\n'), tested.join('\n'), 'Intel');
+	assert.equal(mac, 'Intel');
+	assert.deepEqual(grounds.color, {
 		first: { median: 400, slowest: 400, times: 1 },
 		again: { median: 80, slowest: 90, times: 3 },
 		key: { median: 3, slowest: 9.5, times: 15 },
@@ -432,8 +439,12 @@ function checkFigures() {
 		memory: { rest: 20, last: 21, most: 30 }
 	});
 	// What a keyboard says before it is drawn goes with its own opening, not with the one before.
-	assert.deepEqual(figures.picture.memory, { rest: 40, last: 40, most: 50 });
-	assert.match(tableOf(figures), /^\| Later openings \| 80 ms, at most 90 ms \(3\) \| 120 ms, /m);
+	assert.deepEqual(grounds.picture.memory, { rest: 40, last: 40, most: 50 });
+	assert.match(tableOf({ mac, grounds }), /^## iOS keyboard, .*, Intel Mac$/m);
+	assert.match(
+		tableOf({ mac, grounds }),
+		/^\| Later openings \| 80 ms, at most 90 ms \(3\) \| 120 ms, /m
+	);
 	for (const [word, missing] of [
 		['opening first over picture', /over a picture for: first$/],
 		['pace of drawing', /over a color for: drawing$/],
@@ -442,10 +453,11 @@ function checkFigures() {
 		const without = [alone, tested].map((log) =>
 			log.filter((line) => !line.includes(word)).join('\n')
 		);
-		assert.throws(() => figuresOf(...without), missing, word);
+		assert.throws(() => figuresOf(...without, mac), missing, word);
 	}
-	assert.throws(() => figuresOf('', ''), /no figure over a color/);
-	assert.throws(() => figuresOf('opening first over sand: 3 ms', ''), /unknown ground: sand/);
+	assert.throws(() => figuresOf('', '', mac), /no figure over a color/);
+	assert.throws(() => figuresOf('opening first over sand: 3 ms', '', mac), /unknown ground: sand/);
+	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
 }
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */

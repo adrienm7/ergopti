@@ -673,7 +673,7 @@
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
 			"text": 2,
-			"word_list": 2
+			"word_list": 1
 		},
 		"apps/ergoptia/src/linux/ai/engine/agent/connectors.lua": {
 			"number_constant": 4,
