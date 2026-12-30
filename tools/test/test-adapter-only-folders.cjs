@@ -16,6 +16,9 @@
  * own API (a virtual key, an Android flag) says so on its line:
  * `system-api: <reason>`.
  *
+ * The app holds a copy of each package file where its mount puts it. The package
+ * file is counted, the copy is not: moving a feature into its package adds nothing.
+ *
  * ROOT CAUSE GUARDED:
  * Each system typed its own copy of shared rules, lists and defaults, so the
  * same behavior drifted between five languages (the shared-core plan),
@@ -30,11 +33,23 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */
 const FIXTURE = `${repoPaths.rel('packages')}/features/x`;
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-baseline.json');
+
+/**
+ * The app files that repeat a package file this gate counts already.
+ * @param {{source: string, mount: string}[]} files Each mounted file and its source.
+ * @returns {Set<string>} Repository-relative paths.
+ */
+function countedCopies(files) {
+	return new Set(files.filter(({ source }) => systemOf(source)).map(({ mount }) => mount));
+}
+
+const COPIES = countedCopies(mountFiles());
 
 /**
  * Counts what a system-folder file holds that belongs in the shared module.
@@ -43,7 +58,7 @@ const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-
  * @returns {Record<string, number>}
  */
 function count(rel, text) {
-	if (!systemOf(rel)) return {};
+	if (!systemOf(rel) || COPIES.has(rel)) return {};
 	const found = findings(rel, text);
 	const counts = {
 		word_list: found.lists.filter((list) => list.length >= LIST_MIN).length,
@@ -54,7 +69,25 @@ function count(rel, text) {
 	return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
 }
 
+/** The planted cases of the files an application repeats. */
+function selfTestCopies() {
+	const java = `${FIXTURE}/src/android/engine/A.java`;
+	const copy = `${repoPaths.rel('ergoptia.android')}/A.java`;
+	const plain = `${FIXTURE}/catalog/common/A.java`;
+	assert.deepEqual(
+		[...countedCopies([{ source: java, mount: copy }])],
+		[copy],
+		'the copy of a counted package file is not counted again'
+	);
+	assert.equal(
+		countedCopies([{ source: plain, mount: copy }]).size,
+		0,
+		'a copy whose source no gate counts stays counted'
+	);
+}
+
 function selfTest() {
+	selfTestCopies();
 	const java = `${FIXTURE}/src/android/engine/A.java`;
 	assert.equal(systemOf(java), 'android');
 	assert.equal(

@@ -49,7 +49,8 @@ const RATCHETS = Object.freeze([
 	'test:repo-path-literals',
 	'test:product-name-literals',
 	'test:css-quality-ratchet',
-	'test:code-quality-ratchet'
+	'test:code-quality-ratchet',
+	'test:adapter-only-folders'
 ]);
 
 /**
