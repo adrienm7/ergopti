@@ -149,3 +149,14 @@ _FRX_StartLines(Folder) {
 }
 Test("field run start: only what was left over is told (field-run-resume-start)",
 	_LEX_Isolated.Bind(_FRX_InFolder.Bind(_FRX_StartLines)))
+
+_FRX_AskedWhileStarting(Folder) {
+	; A request taken while the session still starts may already ask for a reload.
+	Session := _FRI_Session(Folder)
+	Session.DefineProp("Publish", {Call: (Self, Target, Document) => FileAppend("kept", Self.Path("resume"), "UTF-8-RAW")})
+	Session.Start()
+	AssertTrue(FileExist(Session.Path("resume")) != "", "only the resume file that was read is consumed")
+	Session.Stop()
+}
+Test("field run start: a resume file it did not read is left (field-run-resume-unread)",
+	_FRX_InFolder.Bind(_FRX_AskedWhileStarting))
