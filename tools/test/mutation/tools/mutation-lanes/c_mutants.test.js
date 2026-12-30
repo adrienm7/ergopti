@@ -130,6 +130,29 @@ test('a macro keeps its own text; its arguments and what surrounds it do not', {
 	]);
 });
 
+test('what a function reads from a « #define » stands on no line that runs', { skip }, () => {
+	const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-c-')));
+	const source = [
+		'#define NAME "a"',
+		'int g(const char *);',
+		'#define ASK(x) g((x))',
+		'int f(void) { return ASK(NAME) + ASK("b"); }'
+	].join('\n');
+	try {
+		write(root, { 'a.c': source });
+		const texts = listCMutants(source, 'a.c', root, () => ({ unit: 'a.c', args: [] }));
+		assert.deepEqual(
+			texts.filter((m) => m.operator === 'string').map((m) => [m.line, m.original, m.global]),
+			[
+				[1, '"a"', true],
+				[4, '"b"', false]
+			]
+		);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+});
+
 test('a returned structure is emptied with its own type', { skip }, () => {
 	const found = listed({ 'a.c': 'typedef struct { int x; } P;\nP f(P p) { return p; }\n' });
 	assert.deepEqual(found, ['2 return: p => (P){0}']);
