@@ -75,12 +75,16 @@ _FRG_ResumeWaitsForTheBoot() {
 		; The boot is still running the first two times the duration is asked.
 		Second := _FRR_Session(Spec, Steps, Folder, 222, Runners, () => false,
 			() => (Asked.Push(1), Asked.Length < 3 ? -1 : 1234))
+		Began := A_TickCount
 		Second.Start()
 		Dir := Second.Path("results") . "\frg-boot"
 		Assert(_FRR_WaitFor(Dir . "\" . Spec["files"]["done"]))
 		Reload := JsonParse(FSReadUtf8Exact(Dir . "\02_driver_reload.json"))
 		AssertEqual("pass", Reload["verdict"], "the reload is judged once the boot is complete")
-		AssertEqual(1234, Reload["elapsed_ms"])
+		; The clock may tick between the step's start and its verdict: a hosted run read 1250.
+		Longest := 1234 + A_TickCount - Began
+		AssertTrue(Reload["elapsed_ms"] >= 1234 && Reload["elapsed_ms"] <= Longest,
+			"the boot's own duration, not " . Reload["elapsed_ms"])
 	} finally {
 		if IsObject(First)
 			try First.Stop()
