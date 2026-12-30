@@ -6563,46 +6563,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	2665	uncovered	condition	ensureLegacyRemapGuardianRegistered(executablePath: executablePath)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	2665	uncovered	condition	ensureLegacyRemapGuardianRegistered(executablePath: executablePath)	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift	2674	survived	return	remapGuardianRegistrationOutcome(executablePath: executablePath).status == .ready	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	122	survived	number	4_096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	123	survived	number	4_096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	161	survived	number	75	76
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	202	survived	condition	!path.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	264	survived	condition	!cliPath.utf8.contains(0)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	264	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	282	survived	condition	heartbeat.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	290	survived	condition	heartbeat.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	420	survived	return	LeaseWorkerExit.success.rawValue	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	448	survived	return	LeaseWorkerExit.success.rawValue	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	502	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	513	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	604	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	620	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	620	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	633	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	639	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	641	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	641	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	645	survived	condition	count == -1 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	645	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	645	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	645	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	671	survived	condition	flags >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	922	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	942	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	952	survived	statement	queuedCommands.removeAll(keepingCapacity: false)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	952	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	964	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	972	survived	statement	queuedCommands.removeAll(keepingCapacity: false)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	972	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	978	survived	statement	queuedCommands.removeAll(keepingCapacity: false)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	978	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1044	uncovered	return	"unexpected success"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1069	survived	condition	ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1069	survived	string	"XCTestConfigurationFilePath"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1080	survived	condition	ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1080	survived	string	"XCTestConfigurationFilePath"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1117	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1129	survived	logic	||	&&
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1142	survived	condition	flags >= 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1142	uncovered	return	Int32(errno)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1143	survived	condition	fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC) == 0	true
@@ -6617,17 +6577,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1285	survived	condition	flagStatus == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1292	survived	statement	posix_spawn_file_actions_destroy(&fileActions)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1295	survived	condition	nullDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1295	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1295	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1298	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1298	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1298	survived	number	2	3
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1306	survived	condition	diagnosticReadDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1306	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1306	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1307	survived	condition	diagnosticWriteDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1307	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1307	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1310	survived	condition	readCloseStatus == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1312	survived	condition	writeCloseStatus == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1314	survived	condition	nonblockingStatus == 0	true
@@ -6635,23 +6584,12 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1328	survived	condition	outputStatus == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1349	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1353	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1356	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1371	survived	assignment	diagnosticWriteDescriptor = -1	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1371	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1372	survived	condition	parentCloseStatus != 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1374	uncovered	statement	terminateAndReap(childPID: childPID)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1379	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1383	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1384	survived	condition	!reachedDiagnosticEOF	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1387	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1388	survived	assignment	madeDiagnosticProgress = count > 0	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1388	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1388	survived	comparison	>	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1388	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1391	survived	assignment	reachedDiagnosticEOF = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1391	survived	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1395	uncovered	statement	terminateAndReap(childPID: childPID)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1401	survived	condition	!reachedDiagnosticEOF	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1401	survived	condition	!reachedDiagnosticEOF	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1401	survived	negation	!	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1404	uncovered	assignment	sawDiagnosticOutput = sawDiagnosticOutput || count > 0	
@@ -6666,22 +6604,12 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1406	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1407	uncovered	assignment	reachedDiagnosticEOF = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1407	uncovered	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1425	survived	condition	errno == EINTR	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1426	survived	condition	errno == ECHILD	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1426	survived	condition	errno == ECHILD	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1426	survived	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1428	uncovered	statement	terminateAndReap(childPID: childPID)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1437	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1441	survived	condition	!madeDiagnosticProgress	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1441	survived	condition	!madeDiagnosticProgress	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1441	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1441	survived	statement	usleep(kChildPollMicroseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1451	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1452	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	condition	waited == childPID || (waited == -1 && errno == ECHILD)	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1454	uncovered	comparison	==	!=
@@ -6689,60 +6617,12 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1455	survived	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1455	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1455	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1456	survived	statement	usleep(kChildPollMicroseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1459	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1459	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1459	survived	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1459	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1459	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1503	survived	statement	precondition( maximumConsecutiveSpawnFailures > 0, "fence spawn-failure budget must be positive" )	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1504	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1505	uncovered	string	"fence spawn-failure budget must be positive"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1515	survived	condition	consecutiveSuccesses == 1	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1557	survived	assignment	firstSuccessTime = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1895	survived	assignment	transportedMode = actualMode	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1969	survived	condition	!stopping	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	1969	survived	condition	inFlight == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2008	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2008	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2014	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2014	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2026	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2027	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2028	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2031	survived	arithmetic	+=	-=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2031	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2039	uncovered	condition	interruptedRetries < kBoundaryPollMaximumEINTRRetries	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2039	uncovered	condition	interruptedRetries < kBoundaryPollMaximumEINTRRetries	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2039	uncovered	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2039	uncovered	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2040	uncovered	arithmetic	+=	-=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2040	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2042	survived	condition	remaining.count > kMaximumProtocolLinesPerRead	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2049	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2049	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2049	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2057	survived	condition	reaped	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2058	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2061	survived	condition	waited == processID || (waited == -1 && errno == ECHILD)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2061	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	condition	waited == -1 && errno == EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	condition	waited == -1 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2065	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2081	survived	condition	reaped	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2083	survived	statement	usleep(LauncherTimings.processTerminationGrace.microseconds)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2098	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2098	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2098	survived	sign	-	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2098	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2101	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2103	survived	condition	socketStatus == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2111	survived	condition	outerDescriptor >= kFirstReservedSocketDescriptor	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2121	survived	comparison	>=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2215	uncovered	statement	_ = Darwin.close(outerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2216	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2219	survived	statement	posix_spawnattr_destroy(&spawnAttributes)	
@@ -6753,8 +6633,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2235	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2238	survived	statement	posix_spawn_file_actions_destroy(&fileActions)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2241	survived	condition	nullDescriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2241	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2241	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2242	uncovered	statement	_ = Darwin.close(outerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2243	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2248	survived	condition	posix_spawn_file_actions_adddup2( &fileActions, nullDescriptor, descriptor ) == 0	true
@@ -6762,32 +6640,17 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2254	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2263	uncovered	statement	_ = Darwin.close(outerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2264	uncovered	statement	_ = Darwin.close(innerDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2270	survived	condition	outerDescriptor != kInnerControlDescriptor	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2270	survived	condition	outerDescriptor != kInnerControlDescriptor	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2270	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2271	survived	statement	childCloseDescriptors.append(outerDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2273	survived	condition	innerDescriptor != kInnerControlDescriptor	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2273	survived	condition	innerDescriptor != kInnerControlDescriptor	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2273	survived	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2274	survived	statement	childCloseDescriptors.append(innerDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2276	survived	condition	nullDescriptor > STDERR_FILENO && nullDescriptor != kInnerControlDescriptor	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2277	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2276	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2309	uncovered	statement	_ = Darwin.close(outerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2310	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2314	survived	statement	free(pointer)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2317	uncovered	statement	_ = Darwin.close(outerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2318	uncovered	statement	_ = Darwin.close(innerDescriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2321	survived	statement	free(pointer)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2324	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2348	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2349	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2349	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2349	survived	sign	-	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2349	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2349	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2354	uncovered	statement	_ = Darwin.kill(childPID, SIGKILL)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2355	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2356	uncovered	condition	waitpid(childPID, &status, 0) == -1 && errno == EINTR	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2356	uncovered	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2356	uncovered	comparison	==	!=
@@ -6796,80 +6659,9 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2356	uncovered	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2356	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2357	uncovered	statement	_ = Darwin.close(outerDescriptor)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2466	survived	return	LeaseWorkerExit.success.rawValue	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2489	uncovered	return	finishAfterRecovery(machine.innerLost(), reason: "no supervised inner remained")	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2489	uncovered	string	"no supervised inner remained"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2495	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2500	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2512	survived	condition	pollResult > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2512	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2517	uncovered	return	terminal	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2523	survived	condition	leasePollReportsTerminal(descriptors[1].revents)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2535	survived	assignment	descriptors[0].revents = 0	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2535	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2535	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2536	survived	assignment	descriptors[1].revents = 0	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2536	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2545	survived	condition	boundaryPollResult > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2545	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2547	survived	condition	leasePollReportsTerminal(descriptors[0].revents)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2548	uncovered	return	terminal	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2554	survived	condition	leasePollReportsTerminal(descriptors[1].revents)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2557	survived	return	terminal	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2564	survived	statement	commandDeadline.clear()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2596	survived	string	"MALFORMED"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2613	survived	string	"MALFORMED"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2637	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2646	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2650	uncovered	return	finishAfterRecovery( machine.innerLost(), reason: "the inner's closing private read was unreadable" )	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2652	uncovered	string	"the inner's closing private read was unreadable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2659	uncovered	return	consumeTerminalInnerLines(lines)	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2680	uncovered	return	finishAfterRecovery( machine.innerLost(), reason: "the inner's closing private read was unreadable" )	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2682	uncovered	string	"the inner's closing private read was unreadable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2701	survived	condition	machine.inFlight != previousCommand	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2736	survived	statement	commandDeadline.clear()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2740	survived	condition	!machine.stopping	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2740	survived	condition	fenceCount == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2742	survived	statement	commandDeadline.clear()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2767	survived	condition	!liveTransportGateHeld	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2778	uncovered	return	finishAfterRecovery( machine.innerLost(), reason: "\(command.line) could not be written to the inner" )	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2780	uncovered	string	"\(command.line) could not be written to the inner"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2791	survived	condition	!liveTransportGateHeld	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2801	survived	condition	liveTransportGateHeld	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2817	uncovered	return	terminal	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2822	survived	statement	commandDeadline.clear()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2829	survived	return	LeaseWorkerExit.innerFailed.rawValue	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2837	survived	statement	commandDeadline.clear()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2839	survived	statement	endLiveTransportIfNeeded()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2849	survived	condition	current.descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2849	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2849	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2849	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2853	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2857	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2893	survived	condition	!lossReported	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2898	survived	assignment	lossReported = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2898	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2913	survived	assignment	parentEOFReported = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2913	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2988	survived	assignment	inner = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	2996	survived	assignment	inner = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3012	uncovered	statement	retireCurrentAfterSupervisionLoss()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3054	survived	condition	uptime() >= deadline	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3054	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3058	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3060	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3062	survived	number	1_000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3066	survived	condition	result == -1	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3066	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3067	uncovered	condition	errno == EINTR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3067	uncovered	condition	errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3067	uncovered	comparison	==	!=
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3067	survived	condition	errno == EINTR	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3068	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3093	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3219	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3222	survived	statement	prepareLeaseChildReaping()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3223	survived	statement	_ = Darwin.signal(SIGPIPE, SIG_IGN)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3244	survived	condition	arguments[1] == kRegisterRemapGuardianFlag	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3251	survived	condition	arguments[1] == kUnregisterRemapGuardianFlag	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3258	survived	condition	arguments[1] == kRemapGuardianStatusFlag	false
@@ -6886,21 +6678,9 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3277	uncovered	string	"\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3279	uncovered	return	LeaseWorkerExit.innerFailed.rawValue	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3280	uncovered	return	LeaseWorkerExit.success.rawValue	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3282	survived	condition	arguments[1] == kKarabinerLeaseGuardianFlag	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3283	survived	condition	arguments.count == 2	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3286	uncovered	statement	_ = Darwin.signal(SIGHUP, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3287	uncovered	statement	_ = Darwin.signal(SIGINT, SIG_DFL)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3288	uncovered	statement	_ = Darwin.signal(SIGTERM, SIG_DFL)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3289	uncovered	return	RemapLeaseGuardianRuntime( terminateProcess: terminateRemapLeaseGuardianProcess ).run()	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3306	survived	condition	prepareInnerControlDescriptor(kInnerControlDescriptor)	true
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3288	survived	statement	_ = Darwin.signal(SIGTERM, SIG_DFL)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3317	survived	condition	detached	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3318	survived	condition	handles(arguments: arguments)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3321	survived	condition	executablePath.hasPrefix("/")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3329	survived	statement	_ = Darwin.signal(SIGHUP, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3330	survived	statement	_ = Darwin.signal(SIGINT, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3331	survived	statement	_ = Darwin.signal(SIGTERM, SIG_IGN)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3340	survived	condition	detached	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift	3340	survived	condition	detached	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	83	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	100	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ScreenVisionMatcher.swift	126	survived	number	0	1

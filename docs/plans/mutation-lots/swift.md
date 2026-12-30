@@ -19,10 +19,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `c71af68acd9c70e6778612c3dbc954812ad581d4`; the commit after
+The version to try is `5b554f510ed3404c91d9fcd698676e23d7717a12`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift c71af68acd9c70e6778612c3dbc954812ad581d4 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 5b554f510ed3404c91d9fcd698676e23d7717a12 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -162,10 +162,14 @@ guardian stayed. A test starts the real guardian twenty times and stops it at on
 24 times of 24 on a loaded Linux machine, none of 60 since the repair (`c71af68acd`,
 agreed by the maintainer on 30 December). On a Mac the loss was only read in the code.
 
-Three other roles listen in the former order and are unchanged. A stop sent on
-purpose at the instant each begins to ignore it, 200 times on a loaded Linux machine
-(the other runs missed the instant), then 30 times alone; a stop sent later was heard
-200 times of 200 in each:
+Three other roles listened in the former order. They already hold something then, or
+answer a stop with a status of their own, so a signal must not simply end them: a
+recorder keeps it until the listener is registered (`StopSignals.swift`; repairs
+`4cc91a6996`, `1f1c561116`, `5b554f510e`, agreed by the maintainer on 30 December).
+Each has a test seen red first, then green 85 times, 25 of them under load, on Linux only.
+Before the repair, a stop sent on purpose at the instant each began to ignore it,
+200 times on a loaded Linux machine (the other runs missed the instant), then 30 times
+alone:
 
 | Role                                      | Lost of 200 | Heard of 200 | Lost of 30, alone |
 | ----------------------------------------- | ----------- | ------------ | ----------------- |
@@ -204,11 +208,12 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | File                       | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
 | -------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
 | `RemapLeaseGuardian.swift` | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
-| `RemapLeaseWorker.swift`   | 81.87 % of 1936 | 1351   | 175       | 241      | 97            | 2       | `6647517ef4`, 30 December |
+| `RemapLeaseWorker.swift`   | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
 
 The guardian was at 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
-equivalents, which left the count, and the rest from new tests. This run did not judge
-the equivalents again: the final one needs `--check-equivalents`. The rows of these
+equivalents, which left the count, and the rest from new tests. The worker was at 81.87 %
+on `6647517ef4`; 126 equivalents left its count since. Neither run judged the
+equivalents again: the final one needs `--check-equivalents`. The rows of these
 two files in `swift.survivors.tsv` come from these runs; the others are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
@@ -307,7 +312,7 @@ counts the mutants that lead to a call only a Mac answers.
 
 Three parts that share no source file; each session writes its tests in new files
 named after its sources. The counts are the lines of `swift.survivors.tsv`
-when the split was made; the guardian has 149 left, the worker 338.
+when the split was made; the guardian has 149 left, the worker 118.
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
@@ -349,8 +354,8 @@ when the split was made; the guardian has 149 left, the worker 338.
   ones. `test-macos-owned-runtime-code-hash-rule.cjs` refuses a shipped line that
   gives one another answer.
 - Repeated looks before an administrator prompt are never merged to raise a score.
-- No more shipped change before the Mac result, but the guardian's lost stop
-  (`c71af68acd`), which the maintainer agreed to.
+- No more shipped change before the Mac result, but the repair of a proven fault,
+  one commit and one test each, as the maintainer agreed on 30 December.
 - Code compiled for tests only is out of the score, with its reason.
 
 ## Repairs in the branch, each with a test seen red
