@@ -133,6 +133,7 @@ _HCPS_Refresh(Page) {
 		return _CWL_Join(Log)
 	}
 	AssertEqual("", Run([HealthCheck_CancelProbes, (*) => _HCPS_Replace(Page, true)]), "replaced while its probes stop")
+	AssertFalse(Page.Session.Has("cleanup_history"), "nothing more is kept for the replaced one")
 	AssertEqual("", Run([_HC_ArchiveCleanupMetadata, (*) => _HCPS_Replace(Page)]), "while its history is kept")
 	Before := Page.Session["snapshot"]
 	Run([HealthCheck_Run, (*) => _HCPS_Replace(Page, Fresh())])

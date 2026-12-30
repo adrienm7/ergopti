@@ -124,6 +124,12 @@ _NCC_Fetch() {
 	AssertEqual("200|", _CWL_Join(Got), "an answer is given once")
 	AssertEqual("wait 0|wait 0|", Heard[5] . "|" . Heard[6] . "|")
 	AssertEqual(6, Heard.Length)
+	Got.Length := 0
+	_NetworkCheck_FetchPac("http://p", (Status, Bytes) => Got.Push(Status), () => _NCC_PacObject(Heard, []))
+	AssertTrue(_CRWT_WaitUntil(() => Got.Length > 0))
+	_NCC_Later()
+	AssertEqual("200|", _CWL_Join(Got), "so is one that was there at the first look")
+	AssertEqual(100, NETWORK_CHECK_POLL_MS)
 }
 Test("network calls: the script is asked for directly and waited for (network-calls-pac)", _NCC_Fetch)
 
