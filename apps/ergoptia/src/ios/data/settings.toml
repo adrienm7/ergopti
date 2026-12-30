@@ -15,7 +15,8 @@
 # the rows of what it names: the gestures, the layers; « row » is a row of keys, of
 # one width until the user says otherwise; « slot:name » is what only
 # code can draw. A row of type « action » is a button: restores = the settings it
-# puts back, forgets = what it makes the keyboard forget. asNarrow gives a wide
+# puts back, forgets = what it makes the keyboard forget. setBy = the row that
+# changes one of a hidden page, where the search leads. asNarrow gives a wide
 # screen the value of the narrow one until it has its own.
 
 # The texts are French only for now, like those of the Android keyboard.
@@ -313,7 +314,7 @@ title = "Listes"
 symbol = "list.bullet"
 isHidden = true
 rows = [
-	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond" },
+	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond", setBy = "slot:background" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
 	{ id = "allSettings", type = "switch", default = false, label = "Toujours tous les réglages", help = "Sinon, chaque page montre les plus utiles, puis « Plus de réglages »" },

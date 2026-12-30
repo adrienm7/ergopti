@@ -46,6 +46,8 @@ public struct SettingsFinder: Sendable {
 	public static let most = 40
 
 	private let lines: [Line]
+	/// The rows that change the settings of the hidden pages, by the ids of these.
+	private let setters: [String: String]
 
 	/// - Parameter others: The lines that no page of the catalog holds.
 	public init(_ catalog: SettingsCatalog, others: [Line] = []) {
@@ -56,12 +58,14 @@ public struct SettingsFinder: Sendable {
 					words: ($0.names ?? []) + ($0.alsoNames ?? []), condition: $0.when)
 			}
 		} + others
+		setters = Dictionary(uniqueKeysWithValues: catalog.pages.flatMap(\.rows).compactMap { row in row.setBy.map { (row.id, $0) } })
 	}
 
 	/// The setting that hides a line for now, or nil for one in sight.
 	public func behind(_ line: Line, _ settings: Settings) -> Line? {
 		guard let condition = line.condition, !settings.holds(condition) else { return nil }
-		return lines.first { $0.id == condition.id }.map { behind($0, settings) ?? $0 }
+		let cause = setters[condition.id] ?? condition.id
+		return lines.first { $0.id == cause }.map { behind($0, settings) ?? $0 }
 	}
 
 	/// Words without accents nor signs, one space between two.

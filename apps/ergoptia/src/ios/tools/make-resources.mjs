@@ -403,10 +403,17 @@ function checkedPages() {
 	const rows = pages.flatMap((page) => page.rows);
 	const ids = new Set(rows.map((row) => row.id));
 	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
+	const seen = new Set(
+		pages.filter((page) => !page.isHidden).flatMap((page) => page.rows.map((row) => row.id))
+	);
 	checkSkipped(shared, ids, skipped);
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
 		if (row.when && row.when.id !== LAYOUT && !ids.has(row.when.id)) delete row.when;
+		// The search names what hides a row, and leads there: it must stand on a page.
+		const cause = rows.find((one) => one.id === row.when?.id);
+		if (cause && !seen.has(cause.setBy ?? cause.id))
+			throw new Error(`settings.toml: ${row.id} depends on ${cause.id}, which no page shows`);
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {

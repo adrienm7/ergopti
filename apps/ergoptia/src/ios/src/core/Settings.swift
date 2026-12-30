@@ -91,6 +91,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let perScreen: Bool?
 		/// Whether it can also be changed over the keys.
 		let byKeys: Bool?
+		/// The row that changes it, for one of a hidden page.
+		let setBy: String?
 		/// What a wide screen has while the user chose for neither.
 		let wideDefault: Value?
 		/// The setting whose value this one has until the user changes it, that of the same mode when `followsMode`.
