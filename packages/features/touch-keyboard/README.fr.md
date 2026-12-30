@@ -33,23 +33,14 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: 1d3c7ec58647 -->
+<!-- translates: a0780bb8e558 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
-- `emoji/names/` : un fichier par langue des applications d’ordinateur, une ligne par emoji de la liste. Elle contient son
-  nom tel qu’il s’écrit, puis `|` et les mots absents de `words.txt`. Une langue de `words.txt` commence par `#` et la
-  place de ses noms dans ce fichier. Une ligne y reste vide quand le nom s’y lit déjà tel qu’il s’écrit.
 - `emoji/license.txt` : la licence de ces fichiers, que chaque application emporte.
 - `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.
-- `tuning.json` : les nombres qui règlent les deux claviers (distances, délais, limites) et quelques courtes listes.
-- `texts.json` : les textes que les deux claviers montrent hors des réglages ; le code remplit un mot entre accolades.
-  Android compile ces deux fichiers, et `codegen-phone-constants-swift.cjs` en fait des constantes de Swift.
-- `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».
-- `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule
-  ou AltGr.
 - `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
   Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
 - `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
@@ -57,24 +48,14 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 - `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.
-- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).
-  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont
-  dans `board-designs.cjs`.
-- `morse.json`, `braille*.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux
-  ([comment](docs/ways.md)).
-- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.
 - `statistics.json` : les périodes et les chiffres de la page des statistiques de frappe ; les durées qui décident d’une
   pause sont celles des ordinateurs.
-- `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
-- `language_files.json` : les fichiers des langues, que les téléphones téléchargent d’eux-mêmes, et tous les combien ils
-  en cherchent de plus récents ([comment](docs/language-files.md)) ; `fresh_words.json` : ce que les téléphones en disent.
-- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,
-  et les mots qu’un trait d’union joint.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
-- `settings/profiles.json` : les ensembles de réglages tout faits que les deux téléphones proposent comme point de départ.
+
+Les fichiers que npm ne reçoit pas ont [leur page](docs/data.md).
 
 ## Tests
 
