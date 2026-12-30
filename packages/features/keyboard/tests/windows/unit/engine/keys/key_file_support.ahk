@@ -113,7 +113,7 @@ KeyFileOnlyHotkeys(Source) {
 ; @param Cases {Array} Arrays holding a case's name, setup, presses and trace.
 ; @param Extra {String} Another file of fixtures/keyboard, for what only this key calls.
 ; @param Keep {Func} Keep(Source) gives the part of the file to run; the whole by default.
-KeyFileExpect(Symbol, Cases, Extra := "", Keep := (Source) => Source) {
+KeyFileExpect(Symbol, Cases, Extra := "", Keep := 0) {
 	Traces := KeyFileRun(Symbol, Cases, Extra, Keep)
 	Wrong := ""
 	for Index, Row in Cases
@@ -127,12 +127,14 @@ _KFS_Complete(State, Code, Output, ErrorText) {
 }
 
 ; @returns {Array} The trace of each case, in order.
-KeyFileRun(Symbol, Cases, Extra := "", Keep := (Source) => Source) {
+KeyFileRun(Symbol, Cases, Extra := "", Keep := 0) {
 	Owner := StrSplit(Symbol, "/")
 	KeyFile := _DriverProductionFileForSymbol(Owner[1])
 	if (Owner.Length > 1)
 		KeyFile .= "\..\" . Owner[2]
-	Source := Keep.Call(_KFS_Generated(FileRead(KeyFile, "UTF-8")))
+	Source := _KFS_Generated(FileRead(KeyFile, "UTF-8"))
+	if Keep
+		Source := Keep.Call(Source)
 	Directory := A_Temp . "\key_file_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	Lines := ""
 	for Row in Cases
