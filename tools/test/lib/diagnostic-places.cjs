@@ -18,15 +18,17 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 /**
  * The place of every diagnostic tool of a checkout.
  * @param {string} root The checkout.
- * @returns {Map<string, string>} File name to its path below the diagnostics folder.
+ * @returns {{names: string[], placeOf: (name: string) => string|undefined}} The file names,
+ *   and the path of each below the diagnostics folder.
  */
 function diagnosticPlaces(root) {
 	const files = fs.readdirSync(path.join(root, repoPaths.rel('tools'), 'diagnostics'), {
 		recursive: true
 	});
-	return new Map(
+	const places = new Map(
 		files.map((file) => [path.basename(file), file.split(path.sep).join(path.posix.sep)])
 	);
+	return { names: [...places.keys()], placeOf: (name) => places.get(name) };
 }
 
 module.exports = diagnosticPlaces;

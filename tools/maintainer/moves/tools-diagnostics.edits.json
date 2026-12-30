@@ -272,17 +272,17 @@
 	{
 		"file": "tools/test/test-ci-pipeline-wiring.cjs",
 		"old": "\tconst names = fs.readdirSync(path.join(root, 'tools/diagnostics'));",
-		"new": "\tconst places = require('./lib/diagnostic-places.cjs')(root);\n\tconst names = [...places.keys()];"
+		"new": "\tconst { names, placeOf } = require('./lib/diagnostic-places.cjs')(root);"
 	},
 	{
 		"file": "tools/test/test-ci-pipeline-wiring.cjs",
 		"old": "\t\t.map((name) => read(`tools/diagnostics/${name}`));",
-		"new": "\t\t.map((name) => read(`tools/diagnostics/${places.get(name)}`));"
+		"new": "\t\t.map((name) => read(`tools/diagnostics/${placeOf(name)}`));"
 	},
 	{
 		"file": "tools/test/test-ci-pipeline-wiring.cjs",
 		"old": "\t\t\t`tools/diagnostics/${name} is compiled by no lane (${rel}, the runner, a Python suite)`",
-		"new": "\t\t\t`tools/diagnostics/${places.get(name)} is compiled by no lane (${rel}, the runner, a Python suite)`"
+		"new": "\t\t\t`tools/diagnostics/${placeOf(name)} is compiled by no lane (${rel}, the runner, a Python suite)`"
 	},
 	{
 		"file": "tools/test/test-macos-managed-bootstrap-http.cjs",

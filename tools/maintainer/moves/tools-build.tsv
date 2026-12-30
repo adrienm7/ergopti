@@ -200,3 +200,5 @@ tools/build/tool_import_mutation_support.py	tools/build/tests/tool_import_mutati
 tools/build/validate_*.py	tools/build/tests/
 tools/build/bundle_key_template*.py	tools/build/release/
 tools/build/*-generators.cjs	tools/build/generators/
+tools/build/remap_runtime_engine_folders_mutation_test.py	tools/build/remap-runtime/artifact/tests/remap_runtime_engine_folders_mutation_test.py
+tools/build/train_next_word_reading_mutation_test.py	tools/build/tests/train_next_word_reading_mutation_test.py
