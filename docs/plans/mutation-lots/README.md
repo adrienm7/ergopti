@@ -37,6 +37,10 @@ verdict), [web-hotstring-editor](web-hotstring-editor.md),
 [web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
 `shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 
+The measuring tool missed some statements until 30 December; the mutants they add are in
+`statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
+`core-text-a`, `core-text-b`, `linux-process` and the eight `ai-*` configurations of Lua.
+
 ## Lots to finish
 
 Most of their mutants are killed; the page lists what is left.

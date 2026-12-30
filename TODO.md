@@ -426,6 +426,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
         a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
         the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
+        back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
   - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
         On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
         text must be typed. On a Mac, two web searches in a row by gesture.
