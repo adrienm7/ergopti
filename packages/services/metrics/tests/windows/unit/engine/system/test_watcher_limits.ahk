@@ -125,7 +125,7 @@ _KWL_KeyDuringRetry(Name, System) {
 	_Stub_AppendLogAccept := true
 	Held := _KWL_InterruptLook(Name, () => KL_Watchers_OnKeystroke(0, 70000))
 	try {
-		KL_Watchers_IdleTick(70001)
+		AssertTrue(KL_Watchers_IdleTick(70001), "nothing is left to write: the look reports no refusal")
 		AssertFalse(Held.Waiting, "the key came in during the look")
 		AssertFalse(IsObject(Held.Value), "the key wrote what was kept")
 	} finally KLWatch.DefineProp(Name, {Value: false})
