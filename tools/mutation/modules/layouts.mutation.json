@@ -341,13 +341,6 @@
 		{
 			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
 			"source": "local buffer = ffi.new(\"char[?]\", required + 1)",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
-		},
-		{
-			"file": "{layouts}/src/linux/adapters/xkb_capture.lua",
-			"source": "local buffer = ffi.new(\"char[?]\", required + 1)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The library writes required bytes and a terminator, and the size passed is at least that; the result length is taken from the return value."
@@ -667,14 +660,14 @@
 		},
 		{
 			"file": "{layouts}/src/linux/engine/emulation/number_row_preferences.lua",
-			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
+			"source": "return M.resolve((Codec.decode(bytes or \"\"))), { status = status, content = bytes }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A bare word is no TOML assignment: the codec decodes it to the same empty configuration as the empty text."
 		},
 		{
 			"file": "{layouts}/src/linux/engine/emulation/pause_layout_preferences.lua",
-			"source": "return M.resolve(Codec.decode(bytes or \"\")), { status = status, content = bytes }",
+			"source": "return M.resolve((Codec.decode(bytes or \"\"))), { status = status, content = bytes }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A bare word is no TOML assignment: the codec decodes it to the same empty configuration as the empty text."

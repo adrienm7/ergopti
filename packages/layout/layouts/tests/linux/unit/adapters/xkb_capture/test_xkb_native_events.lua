@@ -52,6 +52,19 @@ local function key_text()
 		end)
 	end
 
+	helpers.it("gives the library a buffer that holds the size it announces", function()
+		Native.with_keymap(function(capture, state)
+			local sizes = {}
+			state.override.xkb_state_key_get_utf8 = function(real, xkb, keycode, buffer, size)
+				sizes[#sizes + 1] = size
+				helpers.assert_true(require("ffi").sizeof(buffer) >= size)
+				return real.xkb_state_key_get_utf8(xkb, keycode, buffer, size)
+			end
+			helpers.assert_eq(#capture.peek_text(CODE.long), 180)
+			helpers.assert_eq(sizes, { 64, 181 })
+		end, { euros = 60, letters = 0 })
+	end)
+
 	helpers.it("returns no text when the library refuses to write it", function()
 		Native.with_keymap(function(capture, state)
 			for _, answers in ipairs({ { -1 }, { 0 }, { 70, 0 }, { 70, -1 } }) do
