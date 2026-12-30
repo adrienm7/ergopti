@@ -136,4 +136,20 @@ function judgeRounds(rounds) {
 	};
 }
 
-module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shuffled };
+/** Characters a report line keeps of each end of a failure. */
+const KEPT_END = 150;
+
+/**
+ * A failure on one line, its middle left out: a program says what failed at the
+ * start and, in a traceback, why at the end.
+ * @param {string} detail
+ * @returns {string}
+ */
+function shortened(detail) {
+	const line = detail.replace(/\s+/g, ' ').trim();
+	return line.length <= 2 * KEPT_END
+		? line
+		: `${line.slice(0, KEPT_END)} … ${line.slice(-KEPT_END)}`;
+}
+
+module.exports = { groupFiles, judgeRounds, partOf, planRounds, seeded, shortened, shuffled };

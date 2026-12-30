@@ -220,7 +220,9 @@ def run_fixture(lua, script, root, temporary, source_root=None, timeout=90):
         child.stdin.close()
         status = child.wait(timeout=max(0.1, deadline - time.monotonic()))
         if status != 0 or receipt is None:
-            raise AssertionError(child.stderr.read() or "Lua SQLite fixture did not finish")
+            raise AssertionError(
+                child.stderr.read() or f"Lua SQLite fixture did not finish: exit {status}"
+            )
         if bridge.connections or bridge.backups:
             raise AssertionError("Lua fixture retained SQLite connections or backups")
         return receipt

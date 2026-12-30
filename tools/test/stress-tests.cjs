@@ -37,7 +37,7 @@ const { hostJobs } = require('./lib/job-slots.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { allFiles } = require('./run-ahk-wine-suite.cjs');
 const { availableConditions, openConditions } = require('./lib/stress-conditions.cjs');
-const { groupFiles, judgeRounds, partOf, planRounds } = require('./lib/stress-plan.cjs');
+const { groupFiles, judgeRounds, partOf, planRounds, shortened } = require('./lib/stress-plan.cjs');
 
 const SUITES = ['linux', 'macos', 'windows', 'js'];
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -148,7 +148,7 @@ function detailOf(output, name) {
 		: lines
 				.slice(at, at + 4)
 				.join('\n')
-				.slice(0, 600);
+				.trim();
 }
 
 /** One round of the Windows suite under Wine. */
@@ -208,7 +208,7 @@ function describe(title, entries) {
 		console.log(`  ${reds.length}/${rounds} red  ${unit}`);
 		for (const red of reds.slice(0, 2))
 			console.log(
-				`      round ${red.round}, seed ${red.seed}, ${red.conditions.join(' + ') || 'order only'}: ${red.detail.replace(/\s+/g, ' ').slice(0, 300)}`
+				`      round ${red.round}, seed ${red.seed}, ${red.conditions.join(' + ') || 'order only'}: ${shortened(red.detail)}`
 			);
 	}
 }
@@ -255,7 +255,7 @@ async function main(argv) {
 			);
 			// Named at once: a long run is read before its last round.
 			for (const [unit, detail] of rounds.at(-1).red)
-				console.log(`  red ${unit}\n      ${detail.replace(/\s+/g, ' ').slice(0, 300)}`);
+				console.log(`  red ${unit}\n      ${shortened(detail)}`);
 		}
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });

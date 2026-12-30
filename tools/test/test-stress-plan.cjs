@@ -23,6 +23,7 @@ const {
 	partOf,
 	planRounds,
 	seeded,
+	shortened,
 	shuffled
 } = require('./lib/stress-plan.cjs');
 
@@ -111,5 +112,12 @@ assert.deepEqual(
 	['broken'],
 	'a test red in every round is a failure, not an unstable test'
 );
+
+// A Python traceback says its cause last, and it was the part cut off.
+const trace = `Traceback ${'frame '.repeat(200)}\nAssertionError: exit -9`;
+assert.ok(shortened(trace).startsWith('Traceback frame'));
+assert.ok(shortened(trace).endsWith('AssertionError: exit -9'));
+assert.ok(shortened(trace).length < 320);
+assert.equal(shortened('one\n  line'), 'one line');
 
 console.log('stress plan: seeded, complete and judged per test.');
