@@ -6571,6 +6571,70 @@
 			"replacement": "(true)",
 			"occurrence": 1,
 			"reason": "a hide or a pause has just returned above, so _WPMWidget_RebuildSurface answers true for a surface that is there, and the same surface is read again"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "if IsObject(KLMigration.readFh)",
+			"original": "IsObject(KLMigration.readFh)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a file the next line calls Close on an empty text, and its try swallows that error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "if IsObject(KLMigration.writeFh)",
+			"original": "IsObject(KLMigration.writeFh)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a file the next line calls Close on an empty text, and its try swallows that error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "Text := FSExists(_KL_Mig_CheckpointPath()) ? FSRead(_KL_Mig_CheckpointPath()) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the text of no file: the pattern of a resume point on the next line matches neither, so both start over"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "chunk := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the text is read only after a successful read, which has replaced it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "if IsObject(Stage)",
+			"original": "IsObject(Stage)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a stage the next line calls Close on an empty text, and its try swallows that error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "if IsObject(Stage)",
+			"original": "IsObject(Stage)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the file closes when its variable goes, at the return four lines below, before the caller opens the stage again"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "if (Keystats.device_id = \"\" || Keystats.data_sql_path = \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "with an empty path the function goes on to the next condition, FSExists of an empty path, which answers the same false"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/privacy/text_migration.ahk",
+			"source": "Stage := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "until the stage is open only IsObject reads it, and no text is an object"
 		}
 	]
 }
