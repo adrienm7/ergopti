@@ -766,6 +766,8 @@ jobs:
           $env:ERGOPTI_AHK_EXE = $ahk
           node tools/test/test-windows-proxy-relay-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/test/run-go-proxy-relay.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/test/test-windows-proxy-override-e2e.cjs --required
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/test/test-perplexity-agent-e2e.cjs --required
