@@ -238,8 +238,8 @@ final class ClipPictures {
 		return f.getName().endsWith(PART) && System.currentTimeMillis() - f.lastModified() < COMING_MS;
 	}
 
-	/** Copies a stream to a file, up to a weight; too heavy, it says so with these words. */
-	static void copy(InputStream in, File to, long heaviest, String refusal) throws IOException {
+	/** Copies a stream to a file, up to a weight; too heavy, it is refused. */
+	static void copy(InputStream in, File to, long heaviest) throws IOException {
 		try {
 			to.getParentFile().mkdirs();
 			OutputStream out = new FileOutputStream(to);
@@ -248,7 +248,7 @@ final class ClipPictures {
 				int n;
 				long all = 0;
 				while ((n = in.read(b)) > 0) {
-					if ((all += n) > heaviest) throw new IOException(refusal);
+					if ((all += n) > heaviest) throw new IOException("fichier de plus de " + (heaviest >> 20) + " Mo");
 					out.write(b, 0, n);
 				}
 			} finally {

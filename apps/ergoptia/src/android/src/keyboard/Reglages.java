@@ -2370,7 +2370,7 @@ public final class Reglages
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
 		try {
-			ClipPictures.copy(open(u), part, GROUND_MAX, "fichier de plus de 60 Mo");
+			ClipPictures.copy(open(u), part, GROUND_MAX);
 			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
 			// Refused halfway, a film would stay on the phone for nothing.
