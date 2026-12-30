@@ -230,6 +230,14 @@ for (const [script, platform, starts] of [
 		}
 	});
 
+test('each of these commands ends with the status of its child', () => {
+	for (const [name, platform] of [
+		['run-linux-xkb-source.cjs', 'linux'],
+		['run-macos-swift-launcher.cjs', 'darwin']
+	])
+		assert.equal(command(tool('test', name), { platform, answers: [{ status: 6 }] }).code, 6, name);
+});
+
 test('the Swift launcher is linted, built as released, then tested', () => {
 	const launcher = repoPaths.abs('ergoptia.macos', 'launcher');
 	const PLIST = fs.readdirSync(launcher).find((name) => name.endsWith('.remap-guardian.plist'));
@@ -293,14 +301,14 @@ const PORTABLE = {
 	}
 };
 for (const [script, wanted] of Object.entries(PORTABLE)) {
-	const built = (args, answer, { platform = 'linux', compile = () => {} } = {}) => {
+	const built = (args, answer, { platform = 'linux', compile = () => {}, main = true } = {}) => {
 		const made = [];
 		const calls = [];
 		const removed = [];
 		const process_ = fakeProcess({ argv: ['node', script, ...args], platform, arch: 'x64' });
 		const console_ = fakeConsole();
 		load(tool('test', script), {
-			main: true,
+			main,
 			process: process_,
 			console: console_,
 			fakes: {
@@ -347,6 +355,11 @@ for (const [script, wanted] of Object.entries(PORTABLE)) {
 		const sanitized = built(['--sanitize'], { status: 0, signal: null }, { platform: 'win32' });
 		assert.equal(sanitized.made[0].sanitize, true);
 		assert.equal(sanitized.made[0].binary, `${binary}.exe`);
+	});
+
+	test(`${script} runs nothing when it is only read`, () => {
+		const { made, calls } = built([], { status: 0, signal: null }, { main: false });
+		assert.deepEqual([made, calls], [[], []]);
 	});
 
 	test(`${script} is red whatever went wrong, and leaves no folder`, () => {
