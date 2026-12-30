@@ -58,7 +58,7 @@ function New-ErgoptiWinHttpAttemptEngine {
             $Result = @{ status = 0; headers = @{} }
             foreach ($Block in $Raw.Replace("`r`n", "`n").Split(@("`n`n"), [StringSplitOptions]::None)) {
                 $Lines = $Block.Split("`n")
-                if ($Lines.Count -eq 0 -or $Lines[0] -notmatch '^HTTP/\S+\s+([0-9]{3})(?:\s|$)') { continue }
+                if ($Lines[0] -notmatch '^HTTP/\S+\s+([0-9]{3})(?:\s|$)') { continue }
                 $Status = [int]$Matches[1]
                 $Headers = @{}
                 foreach ($Line in $Lines) {
@@ -128,18 +128,15 @@ function New-ErgoptiWinHttpAttemptEngine {
                 native_error = [int]$Native.NativeError; stage = [string]$Native.Stage
                 tls_status = [string]$Native.TlsStatus; revocation_relaxed = [bool]$Native.RevocationRelaxed
                 child_quiesced = [bool]$Native.Retired; diagnostic = [string]$Native.Diagnostic
-                headers = @{ status = 0; headers = @{} }
+                # A body cut half way has its headers too: they say which part of the file came.
+                headers = ConvertFrom-RawHeaders $Native.RawHeaders
             }
             if ($Native.Completed) {
-                $Metrics.headers = ConvertFrom-RawHeaders $Native.RawHeaders
                 [IO.File]::WriteAllText($InputValue.header_path, $Native.RawHeaders, [Text.UTF8Encoding]::new($false))
                 if ($Metrics.headers.status -ne $Metrics.status -or
                     $Metrics.delivered -ne ([IO.FileInfo]::new($InputValue.response_path)).Length) {
                     throw 'Native response accounting was refused.'
                 }
-            } elseif ($Native.RawHeaders -ne '') {
-                # A body cut half way: its headers say which part of the file came.
-                $Metrics.headers = ConvertFrom-RawHeaders $Native.RawHeaders
             }
             return $Metrics
         }
