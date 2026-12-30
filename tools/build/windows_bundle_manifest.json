@@ -228,6 +228,7 @@
 		"globs": [
 			"**/*.js",
 			"**/*.css",
+			"**/*.lua",
 			"**/common/core/**/*.toml",
 			"**/common/dictionary/**/*.toml",
 			"**/common/menu/**/*.toml",

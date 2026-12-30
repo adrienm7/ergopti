@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Removes the comments of the scripts, styles and TOML data the packages of the
  * three computers ship. They weighed 0.5 to 0.8 MB of each download once compressed,
- * and no driver code nor page reads them. The Lua payload compactor does the same
- * with the Lua of the macOS and Linux packages.
+ * and no driver code nor page reads them. The Lua goes through the Lua payload
+ * compactor, which the macOS and Linux packages run on their whole trees.
  *
  * FEATURES & RATIONALE:
  * 1. Every line keeps its number: a comment leaves its line breaks behind, so an
@@ -35,7 +35,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
 const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
-const { refuseTrackedTree } = require('./compact-lua-payload.cjs');
+const { compactLua, refuseTrackedTree } = require('./compact-lua-payload.cjs');
 
 const NOTICE = /copyright|licen[cs]e|spdx|©/i;
 
@@ -111,6 +111,7 @@ function compactToml(source) {
 const COMPACTORS = Object.freeze({
 	'.css': compactStyle,
 	'.js': compactScript,
+	'.lua': compactLua,
 	'.toml': compactToml
 });
 

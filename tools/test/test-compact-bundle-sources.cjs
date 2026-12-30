@@ -33,6 +33,7 @@ const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compactSource } = require('../build/compact-bundle-sources.cjs');
+const { compactLua } = require('../build/compact-lua-payload.cjs');
 
 const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');
 const MANIFEST_REL = repoPaths.rel('tools.build', 'windows_bundle_manifest.json');
@@ -84,7 +85,16 @@ function readToml(source) {
 	};
 }
 
-const READERS = { '.js': readScript, '.css': readStyle, '.toml': readToml };
+/**
+ * A Lua module; test-compact-lua-payload.cjs compares the chunks each one compiles to.
+ * @param {string} source
+ * @returns {{tokens: object, comments: string[]}} It, read.
+ */
+function readLua(source) {
+	return { tokens: { code: compactLua(source), lines: source.split('\n').length }, comments: [] };
+}
+
+const READERS = { '.js': readScript, '.css': readStyle, '.lua': readLua, '.toml': readToml };
 
 /**
  * What a compacted source lost beside its comments.
@@ -123,6 +133,7 @@ for (const [file, source, expected] of [
 	['a.css', 'a { b: c; /* note */ }', 'a { b: c;   }'],
 	['a.css', 'a::before { content: "/* kept */"; }', null],
 	['a.css', '/* SPDX-License-Identifier: OFL-1.1 */\na { b: c; }', null],
+	['a.lua', 'a() -- note\nb("-- kept")\n', 'a()\nb("-- kept")\n'],
 	['a.toml', '# note\na = 1 # kept\n', ' \na = 1 # kept\n'],
 	['a.toml', '# Licence CC BY\na = "# kept"\n', null]
 ]) {
