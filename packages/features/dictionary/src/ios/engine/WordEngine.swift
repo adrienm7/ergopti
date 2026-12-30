@@ -428,7 +428,8 @@ public final class WordEngine {
 		let text = place.vocabulary.word(word)
 		let anywhere = withoutContext(place, place.vocabulary.alone(word))
 		let before = max(0, seen(place, word, text) - anywhere) * shares.before
-		let kinds = place.weighing.map { place.agreement($0.around, word) } ?? 0
+		// A word is judged where the kinds of the words around are known: `judged` and `weighed` read them.
+		let kinds = place.agreement(place.weighing!.around, word)
 		let after = place.leadsOn(text) * shares.next + place.reachesOn(text, most: maxBeyond) * shares.beyond
 		let said = before + after + kinds * shares.grammar
 		return anywhere + WordEngine.rounded(Float(said) / WordEngine.percent)

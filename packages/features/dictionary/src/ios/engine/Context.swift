@@ -154,11 +154,12 @@ public struct Context: Sendable {
 		previous == start || previous == `break` ? [] : older
 	}
 
-	/// The context of the previous word, for another one in its place; what stood further away is forgotten.
-	var ofPrevious: Context { Context(third, first.isEmpty ? Context.break : first, []) }
+	/// The context of the previous word, for another one in its place; what stood further away is forgotten. Asked when
+	/// `followsWord`: something always stands before a word, if only the start of the text.
+	var ofPrevious: Context { Context(third, first, []) }
 
 	/// Whether a word stands before the one being typed, not a mark.
-	var followsWord: Bool { second.first.map(Context.isLetter) ?? false }
+	var followsWord: Bool { Context.isLetter(second[0]) }
 
 	/// Whether the next word starts a sentence.
 	public var startsSentence: Bool { second == Context.start }
