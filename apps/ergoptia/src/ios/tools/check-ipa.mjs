@@ -129,6 +129,18 @@ function filesOf(folder) {
 		);
 }
 
+/** Says which folder of data weighs more once packed than it may. */
+function heavyOf(entries, most) {
+	const weightOf = (data) =>
+		[...entries]
+			.filter(([name]) => name.startsWith(`${KEYBOARD}${data}/`))
+			.reduce((sum, [, { compressedSize }]) => sum + compressedSize, 0);
+	return Object.entries(most)
+		.map(([data, limit]) => ({ data, limit, weight: weightOf(data) }))
+		.filter(({ limit, weight }) => weight > limit)
+		.map(({ data, limit, weight }) => `${data}: ${weight} bytes once packed, more than ${limit}`);
+}
+
 /**
  * Says what is wrong with a package.
  * @param {string} file The .ipa.
@@ -194,12 +206,7 @@ export async function faultsOf(file, out, most = MOST) {
 	}
 
 	expect(filesOf(path.join(out, CARRIED)).length > 0, `${out}: no data to compare`);
-	for (const [data, limit] of Object.entries(most)) {
-		const weight = [...entries]
-			.filter(([name]) => name.startsWith(`${KEYBOARD}${data}/`))
-			.reduce((sum, [, { compressedSize }]) => sum + compressedSize, 0);
-		expect(weight <= limit, `${data}: ${weight} bytes once packed, more than ${limit}`);
-	}
+	faults.push(...heavyOf(entries, most));
 	for (const name of Object.keys(most).flatMap((folder) =>
 		filesOf(path.join(out, folder)).map((file) => `${folder}/${file}`)
 	)) {
