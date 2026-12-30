@@ -297,16 +297,21 @@ test('a test may be red once without any mutant, never twice', { skip }, async (
 	});
 	await play(async ({ open, ran, replan, folder }) => {
 		replan(({ tests }) => (tests.TestFast.red = [1, 2, 3]));
-		const left = () =>
-			fs
-				.readdirSync(path.dirname(folder))
-				.filter((name) => name.startsWith('ergopti-go-mutation-'));
-		const before = left();
-		await assert.rejects(open(), {
-			message: `red without any mutant: ${FAST}\nred at 2\n`
-		});
+		// A temporary folder of its own: the shared one also holds the lanes other tests open.
+		const temporary = path.join(folder, 'temporary');
+		fs.mkdirSync(temporary);
+		const before = process.env.TMPDIR;
+		process.env.TMPDIR = temporary;
+		try {
+			await assert.rejects(open(), {
+				message: `red without any mutant: ${FAST}\nred at 2\n`
+			});
+		} finally {
+			if (before === undefined) delete process.env.TMPDIR;
+			else process.env.TMPDIR = before;
+		}
 		assert.equal(ran().length, 2);
-		assert.deepEqual(left(), before, 'nothing is left of a lane that did not open');
+		assert.deepEqual(fs.readdirSync(temporary), [], 'nothing is left of a lane that did not open');
 	});
 });
 
