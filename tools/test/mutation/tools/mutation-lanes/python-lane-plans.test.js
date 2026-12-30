@@ -161,6 +161,7 @@ test('a test that passes at its second run with the mutant kills nothing', { ski
 			]);
 			const why = 'failed once with a mutant, then passed with the same one';
 			assert.deepEqual(said, [`  not believed, test_a.py: one: ${why}`]);
+			said.length = 0;
 			// A file that fails to load now and then is given up at the second time.
 			const broken = red('test_a.py', null);
 			const next = judges(python, [broken, green, broken, green, green]);
@@ -175,6 +176,7 @@ test('a test that passes at its second run with the mutant kills nothing', { ski
 					['test_b.py one']
 				]
 			);
+			assert.deepEqual(said, [`  not believed, test_a.py: the file: ${why}`]);
 		} finally {
 			console.log = log;
 		}
