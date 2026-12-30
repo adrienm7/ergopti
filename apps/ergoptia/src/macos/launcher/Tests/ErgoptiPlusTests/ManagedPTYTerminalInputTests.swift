@@ -30,4 +30,16 @@ final class ManagedPTYTerminalInputTests: XCTestCase {
 		XCTAssertEqual(ManagedPTYWorker.run(arguments: ["launcher", ManagedPTYWorker.flag, "20000"]), 64)
 		XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - began, 10)
 	}
+
+	/// The signals that stop an installer are heard, and none ends the worker itself.
+	func testTheWorkerItselfIsNotEndedByAStop() {
+		let numbers = [SIGTERM, SIGINT, SIGHUP], former = numbers.map { signal($0, SIG_DFL) }
+		_ = inProcessRole("x\n") {
+			let exit = ManagedPTYWorker.run(arguments: ["launcher", "--managed-pty-worker", "1000"])
+			// Linux's own watcher puts a handler in the place of an ignored signal, at a moment of its choice.
+			for number in numbers { XCTAssertNotEqual(unsafeBitCast(signal(number, SIG_DFL), to: Int.self), unsafeBitCast(SIG_DFL, to: Int.self), "\(number)") }
+			return exit
+		}
+		for (number, was) in zip(numbers, former) { _ = signal(number, was) }
+	}
 }
