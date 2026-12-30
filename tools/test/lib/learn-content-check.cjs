@@ -78,7 +78,8 @@ const VERSION = /^\d+\.\d+(?:\.\d+)?$/;
 function splitFrontMatter(text) {
 	const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
 	if (!match) throw new Error('no front-matter block between --- lines at the top');
-	const data = YAML.parse(match[1], { schema: 'core' });
+	// The core schema, YAML's own default, keeps a date a text.
+	const data = YAML.parse(match[1]);
 	if (!data || typeof data !== 'object' || Array.isArray(data)) {
 		throw new Error('the front-matter is not a mapping');
 	}
@@ -87,7 +88,7 @@ function splitFrontMatter(text) {
 
 /** True for a real calendar date written YYYY-MM-DD, not after today. */
 function isPastDate(value, today) {
-	if (typeof value !== 'string' || !DATE.test(value)) return false;
+	if (!DATE.test(value)) return false;
 	const date = new Date(`${value}T00:00:00Z`);
 	return (
 		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= today
@@ -283,6 +284,9 @@ function figureProblems(line, known) {
 	return same ? [] : [`figure ${name} takes ${options.join(', ')}`];
 }
 
+/** The links the body may hold: to a page of the site, to the web, or to its own headings. */
+const LINK = /^(?:(?:term|article|post|layout|page):|https:\/\/|#)/;
+
 /** Problems of the links, data keys, demo and figure lines of the body. */
 function bodyReferenceProblems(body, known) {
 	const problems = [];
@@ -293,6 +297,8 @@ function bodyReferenceProblems(body, known) {
 			scheme === 'page' ? known.pages.has(target) : linkable(known, SCHEME_KIND[scheme], target);
 		if (!exists) problems.push(`link ${scheme}:${target} does not exist`);
 	}
+	for (const [, target] of body.matchAll(/\]\(([^)\s]*)/g))
+		if (!LINK.test(target)) problems.push(`link ${target} has no scheme the site knows`);
 	for (const [, key] of body.matchAll(/\{\{data:([^}]*)\}\}/g))
 		if (!known.dataKeys.has(key)) problems.push(`data key ${key} is not in data-keys.json`);
 	for (const [line] of body.matchAll(/^::demo.*$/gm)) {

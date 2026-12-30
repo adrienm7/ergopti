@@ -94,12 +94,12 @@ const FRENCH_FAULTS = Object.freeze([
  * @returns {string} A short digest, the same as long as no word changes.
  */
 function printOf({ data, body }) {
-	const words = JSON.stringify([...READ_KEYS.map((key) => data[key] ?? null), body.trim()]);
+	const words = JSON.stringify([...READ_KEYS.map((key) => data[key]), body.trim()]);
 	return createHash('sha256').update(words).digest('hex').slice(0, PRINT_LENGTH);
 }
 
 /** The text of a page's words, one part per line. */
-const wordsOf = ({ data, body }) => [...READ_KEYS.map((key) => data[key] ?? ''), body].join('\n\n');
+const wordsOf = ({ data, body }) => [...READ_KEYS.map((key) => data[key]), body].join('\n\n');
 
 /** A body without what is written for machines, nor the originals of its quotations. */
 const proseOf = (text) =>
@@ -211,11 +211,16 @@ function frenchProblems(page) {
 	return [...faults, ...addressed, ...long];
 }
 
-/** The keys a translation writes and should not. */
-function keyProblems(data) {
-	return Object.keys(data)
-		.filter((key) => !WORD_KEYS.includes(key))
-		.map((key) => `${key} belongs to the English page, which gives it to every language`);
+/** The keys a translation writes and should not, and the words it leaves in English. */
+function keyProblems(english, data) {
+	return [
+		...Object.keys(data)
+			.filter((key) => !WORD_KEYS.includes(key))
+			.map((key) => `${key} belongs to the English page, which gives it to every language`),
+		...READ_KEYS.filter((key) => english[key] && !data[key]).map(
+			(key) => `${key} is not translated`
+		)
+	];
 }
 
 /**
@@ -228,7 +233,7 @@ function checkTranslation(english, translated) {
 	const print = printOf(english);
 	const current = String(translated.data.translates) === print;
 	return [
-		...keyProblems(translated.data),
+		...keyProblems(english.data, translated.data),
 		...(current
 			? []
 			: [`the English page has changed; read it again, then write translates: '${print}'`]),
