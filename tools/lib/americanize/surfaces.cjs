@@ -38,7 +38,7 @@ const isProduct = (file) =>
 /** Files kept as they are that tests compare with the code of today: they hold its names. */
 const COMPARED = patternsOf({
 	'{tools.test}/fixtures/**': 'planted',
-	'**/_shared/tests/corpus/**': 'vectors'
+	'apps/**/tests/corpus/**': 'vectors'
 });
 
 /**
