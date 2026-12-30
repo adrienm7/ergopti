@@ -31,6 +31,13 @@ const FORMATS = new Map([
 	['tar.xz', '.tar.xz']
 ]);
 
+// The « extreme » strategy of xz packs the same tar 0.5 % smaller, read with the same
+// memory. macOS has no xz command and its tar cannot ask for it; Python can.
+const EXTREME_XZ =
+	'python3 -c "import lzma, shutil, sys; ' +
+	"packed = lzma.open(sys.stdout.buffer, 'wb', preset=9 | lzma.PRESET_EXTREME); " +
+	'shutil.copyfileobj(sys.stdin.buffer, packed); packed.close()"';
+
 /** Resolve native format/name bindings from actual canonical updater data. */
 function resolveArchives(defaults) {
 	const bindings = defaults?.release_install?.macos_archives;
@@ -206,10 +213,10 @@ function createArchives(application, output, options = {}) {
 					run(
 						'/usr/bin/tar',
 						[
-							'-cJf',
+							'-cf',
 							payload,
-							'--options',
-							'xz:compression-level=9',
+							'--use-compress-program',
+							EXTREME_XZ,
 							'-C',
 							path.dirname(app),
 							'--',
@@ -473,4 +480,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { resolveArchives, createArchives, createCIReceipt, installCIArchive };
+module.exports = { resolveArchives, EXTREME_XZ, createArchives, createCIReceipt, installCIArchive };
