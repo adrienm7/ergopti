@@ -24,7 +24,7 @@ _LSWC_Cancel(World) {
 	World.Sweep()
 	Receipt := World.Native.Capture("alpha")
 	World.Native.Rescan()
-	World.Call("Cancel")
+	AssertEqual(true, World.Call("Cancel"), "a search whose requests all ended owes nothing")
 	_LSWC_AssertIdle(World)
 	AssertEqual(true, World.Native.Cancel(), "nothing is owed any more")
 	AssertEqual(2, World.Transport.Cancels.Length)
@@ -38,6 +38,16 @@ _LSWC_Cancel(World) {
 	_LSWC_AssertIdle(World)
 }
 Test("local server sweep contract: a cancellation stops the search and its rows", _LSWC_With.Bind(_LSWC_Cancel))
+
+; The pause of the driver counts a false answer as a step that failed.
+_LSWC_PauseWhileSearching(World) {
+	World.Native.Rescan()
+	AssertEqual(2, World.Transport.Records.Count, "setup: two requests are running")
+	AssertEqual(true, World.Native.Pause(), "a pause that ended them is complete")
+	_LSWC_AssertIdle(World)
+	AssertEqual(2, World.Transport.Cancels.Length, "each was ended once")
+}
+Test("local server sweep contract: a pause during a search is complete", _LSWC_With.Bind(_LSWC_PauseWhileSearching))
 
 _LSWC_CancelDebts(World) {
 	World.Transport.Records["other"] := Map("id", "other")
