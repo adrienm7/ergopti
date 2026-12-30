@@ -323,9 +323,8 @@ _ErrorDialog_Present(Record) {
 		PreviousCritical := A_IsCritical
 		Critical("On")
 		try {
-			if _ED_PendingRecord != Record
+			if !_ErrorDialog_TakePending(Record)
 				return
-			_ED_PendingRecord := 0
 			_ED_Busy := false
 			_ED_Folded := 0
 		} finally Critical(PreviousCritical)
@@ -335,6 +334,19 @@ _ErrorDialog_Present(Record) {
 	; Opening owns its failure cleanup; this frame must never free a successor.
 	_ErrorDialog_Open(Record)
 }
+
+; Claims the decided error, unless another one took its place. Called under Critical, so
+; the caller owns the request before a nested error can decide the next one.
+; @param Record {Map}
+; @returns {Boolean} claimed
+_ErrorDialog_TakePending(Record) {
+	global _ED_PendingRecord
+	if _ED_PendingRecord != Record
+		return false
+	_ED_PendingRecord := 0
+	return true
+}
+
 ; Keeps an error on screen when its window cannot open: a notification
 ; vanishes after a few seconds and the error would be lost. A modal box names
 ; the error and the errors file that holds it, until the user closes it.
@@ -362,25 +374,23 @@ _ErrorDialog_NewWindow() {
 _ErrorDialog_Open(Record) {
 	global _VendorDir, _SharedDir, _I18nLocale, ED_WIDTH, ED_HEIGHT, ED_VHOST, ED_HOST_ACCESS_ALLOW
 	global _ED_Gui, _ED_Controller, _ED_WebView, _ED_MsgSub, _ED_ResetDone, _ED_WindowEpoch, _ED_Session
-	global _ED_PendingRecord, _ED_OpeningHost
+	global _ED_OpeningHost
 	PreviousCritical := A_IsCritical
 	Critical("On")
 	try {
-		if _ED_PendingRecord != Record || !_ED_ResetDone
+		if !_ED_ResetDone || !_ErrorDialog_TakePending(Record)
 			return false
-		_ED_PendingRecord := 0
 		_ED_ResetDone := false
 		_ED_WindowEpoch += 1
 		Epoch := _ED_WindowEpoch
 	} finally Critical(PreviousCritical)
-	G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Primary := 0, Host := 0
+	G := 0, WVC := 0, WV := 0, Subscription := 0, Committed := false, Host := 0
 	try {
 		LoggerStart("ErrorDialog", "Opening the error window…")
 		if !_ErrorDialog_IsCurrent(Epoch)
 			return false
 		try Fields := _ErrorDialog_BuildReport(Record)
 		catch as Err {
-			Primary := Err
 			LoggerError("ErrorDialog", "The error report could not be built: {1}", Err.Message)
 			return false
 		}
@@ -397,7 +407,7 @@ _ErrorDialog_Open(Record) {
 		}
 		G := _ErrorDialog_NewWindow()
 		Host := {Window: G, Controller: 0, WebView: 0, Subscription: 0, Session: Fields,
-			Pending: 0, Building: true, Closing: false, Cancelled: false, Epoch: Epoch}
+			Building: true, Closing: false, Cancelled: false, Epoch: Epoch}
 		if !_ErrorDialog_IsCurrent(Epoch)
 			return false
 		WebView_DressWindow(G)
@@ -446,7 +456,6 @@ _ErrorDialog_Open(Record) {
 			return false
 		try WVC := WebView2.create(HostHwnd, , Environment)
 		catch as Err {
-			Primary := Err
 			LoggerError("ErrorDialog", "WebView2 could not be created for the error window: {1}", Err.Message)
 			; A window the user closed during the wait was answered: a message box
 			; would bring back the error they dismissed.
@@ -514,9 +523,6 @@ _ErrorDialog_Open(Record) {
 			return false
 		LoggerSuccess("ErrorDialog", "Error window opened.")
 		return _ErrorDialog_IsCurrent(Epoch, G, Fields)
-	} catch as Err {
-		Primary := Err
-		throw Err
 	} finally {
 		if !Committed
 			_ErrorDialog_ResetWindow(Epoch)
@@ -665,7 +671,7 @@ _ErrorDialog_ResetWindow(Epoch := unset, Window := 0) {
 				Controller: IsSet(_ED_Controller) ? _ED_Controller : 0,
 				WebView: IsSet(_ED_WebView) ? _ED_WebView : 0,
 				Subscription: IsSet(_ED_MsgSub) ? _ED_MsgSub : 0, Session: _ED_Session,
-				Pending: _ED_PendingRecord, Building: false, Closing: false, Cancelled: true, Epoch: _ED_WindowEpoch}
+				Building: false, Closing: false, Cancelled: true, Epoch: _ED_WindowEpoch}
 		_ErrorDialog_QueueHost(Retired)
 		_ED_ResetDone := true
 		_ED_WindowEpoch += 1

@@ -49,7 +49,7 @@ class _EDST_Part {
 ; window is still the current one. Stop closes it at that look.
 _EDST_Open(Stop := 0, Changes := Map()) {
 	global WebView2, _ED_PendingRecord
-	Steps := [], Looks := { Count: 0 }
+	Steps := [], Looks := { Count: 0, Held: "" }
 	Content := _EDST_Part(Steps, "content", Map("Hwnd", 7))
 	Window := _EDST_Part(Steps, "window", Map("Add", (*) => Content))
 	View := _EDST_Part(Steps, "view", Map("Settings", _EDST_Part(Steps, "settings"), "WebMessageReceived", (*) => {}))
@@ -60,6 +60,8 @@ _EDST_Open(Stop := 0, Changes := Map()) {
 	}
 	Look(Self, Args*) {
 		Steps.Push("?"), Looks.Count += 1
+		if A_IsCritical
+			Looks.Held .= Looks.Count . " "
 		if Looks.Count == Stop
 			_ErrorDialog_CloseWindow()
 		return Func.Prototype.Call.Call(Self, Args*)
@@ -86,7 +88,7 @@ _EDST_Open(Stop := 0, Changes := Map()) {
 		for Pair in Stubs
 			Pair[1].DeleteProp("Call")
 	}
-	return { Opened: Opened, Steps: Steps, Looks: Looks.Count, Window: Window, Record: Record }
+	return { Opened: Opened, Steps: Steps, Looks: Looks.Count, Held: Looks.Held, Window: Window, Record: Record }
 }
 
 _EDST_IsRelease(Step) {
@@ -124,6 +126,7 @@ _EDST_Order() {
 		AssertEqual(Step, InStr(Made.Steps[A_Index], "view.Navigate(") ? "view.Navigate" : Made.Steps[A_Index], "step " . A_Index)
 	AssertEqual(Expected.Length, Made.Steps.Length)
 	AssertTrue(_ED_Session["record"] == Made.Record && _ED_Gui == Made.Window, "the window is the current one")
+	AssertEqual("12 26 30 ", Made.Held, "what publishes or lets go of the window is not interrupted")
 	Logged := _EDX_Logged()
 	AssertContains(Logged, "Opening the error window…")
 	AssertContains(Logged, "Error window opened.")
@@ -200,3 +203,38 @@ _EDST_Refusals() {
 }
 Test("error window opening: a refusal keeps the error on screen (error-opening-refusals)",
 	_EDX_Isolated.Bind(_EDST_Refusals))
+
+_EDST_Taking() {
+	global _ED_PendingRecord, _DriverBootPhase, _DriverStartupSmokeDir, _ED_ResetDone, _ED_Busy
+	Held := [], Record := Map("module", "m")
+	Take(Answer) => _LXO_With(_ErrorDialog_TakePending, (Self, Given) => (Held.Push(!!A_IsCritical . (Given == Record)), Answer), () => (
+		_ErrorDialog_Present(Record), _ErrorDialog_Open(Record)))
+	_DriverBootPhase := "ready", _DriverStartupSmokeDir := "D:\smoke", _ED_PendingRecord := Record, _ED_Busy := true
+	Take(false)
+	AssertEqual("11|11|", _CWL_Join(Held), "the request is claimed without interruption")
+	AssertTrue(_ED_Busy && _ED_ResetDone, "one that was replaced is left to its successor")
+	AssertFalse(InStr(_EDX_Logged(), "m"), "and nothing is said of it")
+	AssertFalse(_ErrorDialog_TakePending(Map()), "another error's request")
+	AssertTrue(_ED_PendingRecord == Record)
+	AssertTrue(_ErrorDialog_TakePending(Record))
+	AssertFalse(_ErrorDialog_TakePending(Record), "claimed once")
+}
+Test("error window opening: one owner claims a decided error (error-opening-taking)", _EDX_Isolated.Bind(_EDST_Taking))
+
+_EDST_Retiring() {
+	global _ED_RetiredHosts, _ED_WindowEpoch, _ED_ResetDone
+	Held := []
+	Host := { Building: true, Window: 0, Controller: 0, WebView: 0, Subscription: 0, Session: 0 }
+	Host.DefineProp("Closing", { get: (*) => (Held.Push("read " . !!A_IsCritical), false),
+		set: (Self, Value) => Held.Push("closing " . Value . " " . !!A_IsCritical) })
+	Host.Building := false
+	_ED_RetiredHosts := [Host]
+	_ED_RetiredHosts.DefineProp("RemoveAt", { Call: (Self, Index) => (Held.Push("forgotten " . !!A_IsCritical), 0) })
+	AssertTrue(_ErrorDialog_RetireHosts())
+	AssertEqual("read 1|closing 1 1|forgotten 1|closing 0 0|", _CWL_Join(Held), "each host is let go by one owner")
+	Held := [], _ED_ResetDone := false, _ED_RetiredHosts := []
+	_LXO_With(_ErrorDialog_IsCurrent, (*) => (Held.Push(!!A_IsCritical), false), () => AssertEqual(0, _ErrorDialog_ResetWindow(_ED_WindowEpoch)))
+	AssertEqual("1|", _CWL_Join(Held))
+}
+Test("error window opening: a window is let go without interruption (error-opening-retiring)",
+	_EDX_Isolated.Bind(_EDST_Retiring))
