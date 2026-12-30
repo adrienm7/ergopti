@@ -26,6 +26,7 @@ node tools/mutation/run.cjs tools/mutation/modules/outside_lots_push_gates.mutat
 | `verify-change.cjs` | A JS run that died after its first red could be excused, its unstarted checks never named       |
 | `verify-change.cjs` | A verdict vouched for the gates the host could not run and for those whose red the base shared  |
 | `verify-change.cjs` | Three files a native Linux gate names had moved: a change of their successors did not run it    |
+| `verify-change.cjs` | A static gate the JS suite covers was removed though the scoped JS gate did not run its check   |
 | `push-verdict.cjs`  | Not a false green: a push was aborted after its gates when the base of its old verdict was gone |
 
 ## To know
