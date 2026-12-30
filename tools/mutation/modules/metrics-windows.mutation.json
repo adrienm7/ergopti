@@ -4480,6 +4480,20 @@
 			"reason": "only the presence of the key is asked, never its value"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0x31, true,   ; 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/ergonomics.ahk",
+			"source": "0xBF, true,   ; /",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the key is asked, never its value"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/filters.ahk",
 			"source": "_MF_BuildDisabledAppsPlan(Selected, Receipt := 0, DurableOutcome := 0) {",
 			"original": "0",
