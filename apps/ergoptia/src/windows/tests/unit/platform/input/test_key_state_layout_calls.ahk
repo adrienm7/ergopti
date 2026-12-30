@@ -257,7 +257,7 @@ _KSLC_DigitRow() {
 }
 Test("key state layouts: the digit row types these symbols (key-state-layout-calls)", _KSLC_DigitRow)
 
-; With Shift: 1 types « ! », 2 two characters, 3 nothing, 4 is a dead key, the others « é ».
+; With Shift: 1 types « ! », 2 two characters, 3 nothing, 4 is a dead key, 7 one that answers -2, the others « é ».
 _KSLC_Shifted(Name, Args) {
 	if (Name == "MapVirtualKeyExW")
 		return Args[4] == 3 ? (Args[2] == 9 ? 0 : 0x2F + Args[2]) : (Args[2] == 0x31 ? 0x20 : Args[2] == 0x32 ? 0x1F : 0x41)
@@ -268,6 +268,7 @@ _KSLC_Shifted(Name, Args) {
 		case 5: return _KSLC_Types(Args, "ˇz", -1)
 		case 6: return _KSLC_Types(Args, " ", 1)
 		case 7: return _KSLC_Types(Args, Chr(0x1F), 1)
+		case 8: return _KSLC_Types(Args, "ˇz", -2)
 		default: return _KSLC_Types(Args, "é", 1)
 	}
 }
@@ -279,8 +280,12 @@ _KSLC_ShiftedDigitRow() {
 	AssertEqual("éé", Row[3])
 	AssertFalse(Row.Has(4), "a key that types nothing is left out")
 	AssertEqual("ˇ", Row[5], "a dead key shows its accent")
+	AssertEqual("ˇ", Row[8], "any negative count is a dead key")
 	AssertEqual("é", Row[11])
 	AssertEqual(9, Row.Count)
+	; The keys 1 to 9 then 0, from the scan code 2.
+	for Index, Vk in [0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x30]
+		AssertContains(Done["calls"][Index], "ToUnicodeEx(UInt " . Vk . " UInt " . (Index + 1) . " ", "digit key " . Index)
 	AssertEqual("ToUnicodeEx(UInt 49 UInt 2 Ptr buf256,16=128,160=128 Ptr buf32 Int 16 UInt 4 Ptr 1 Int)", Done["calls"][1],
 		"Shift is down, on its left side")
 	Done := _KSLC_Over(_KSLC_Shifted, () => KS_LayoutDigitRowShiftedSymbols(0))
@@ -290,17 +295,17 @@ _KSLC_ShiftedDigitRow() {
 Test("key state layouts: Shift changes what the digit row types (key-state-layout-calls)", _KSLC_ShiftedDigitRow)
 
 _KSLC_BothLevels() {
-	Done := _KSLC_Over(_KSLC_Shifted, () => KS_LayoutKeyLevels(1, [2, 3, 4, 5, 6, 7, 9]))
+	Done := _KSLC_Over(_KSLC_Shifted, () => KS_LayoutKeyLevels(1, [2, 3, 4, 5, 6, 7, 8, 9]))
 	Levels := Done["answer"]
 	; [key, plain, with Shift]
-	for Row in [[2, " ", "!"], [3, "", "éé"], [4, "A", ""], [5, "A", "ˇ"], [6, "A", " "], [7, "A", ""], [9, "", ""]] {
+	for Row in [[2, " ", "!"], [3, "", "éé"], [4, "A", ""], [5, "A", "ˇ"], [6, "A", " "], [7, "A", ""], [8, "A", "ˇ"], [9, "", ""]] {
 		AssertEqual(Row[2], Levels[Row[1]]["plain"], "key " . Row[1])
 		AssertEqual(Row[3], Levels[Row[1]]["shift"], "key " . Row[1])
 	}
 	AssertEqual("MapVirtualKeyExW(UInt 2 UInt 3 Ptr 1 UInt)", Done["calls"][1])
 	AssertEqual("MapVirtualKeyExW(UInt 49 UInt 2 Ptr 1 UInt)", Done["calls"][2])
 	AssertEqual("ToUnicodeEx(UInt 49 UInt 2 Ptr buf256,16=128,160=128 Ptr buf32 Int 16 UInt 4 Ptr 1 Int)", Done["calls"][3])
-	AssertEqual(19, Done["calls"].Length, "a key without a virtual key is asked nothing more")
+	AssertEqual(22, Done["calls"].Length, "a key without a virtual key is asked nothing more")
 	; The virtual key 1 is asked like any other; without a layout nothing is.
 	One := (Name, Args) => Name == "ToUnicodeEx" ? 0 : (Args[4] == 3 ? 1 : 0x41)
 	AssertEqual("A", _KSLC_Over(One, () => KS_LayoutKeyLevels(1, [2]))["answer"][2]["plain"])
