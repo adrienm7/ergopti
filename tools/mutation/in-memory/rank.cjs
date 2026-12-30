@@ -67,6 +67,8 @@ class Ranking {
 
 	likeness(around, id) {
 		const mine = this.words.get(id);
+		// 0 / 0 is no number, and one in a comparison loses the whole order.
+		if (mine.size === 0) return 0;
 		let score = 0;
 		for (const word of around) if (mine.has(word)) score += this.rarity(word);
 		return score / Math.sqrt(mine.size);
