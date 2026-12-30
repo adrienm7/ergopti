@@ -86,11 +86,21 @@ test('each worker gets its own copy of the listed files, then none stays', () =>
 	assert.equal(fs.existsSync(base), false);
 });
 
-test('a file that cannot be copied stops the run', () => {
-	assert.throws(
-		() => openSandboxes(1, ['no-such-file']),
-		/the sandbox copy failed: .*no-such-file/s
-	);
+test('a file that cannot be copied stops the run, and nothing of it stays', () => {
+	inFolder((base) => {
+		const tmp = process.env.TMPDIR;
+		try {
+			process.env.TMPDIR = base;
+			assert.throws(
+				() => openSandboxes(1, ['no-such-file']),
+				/the sandbox copy failed: .*no-such-file/s
+			);
+		} finally {
+			if (tmp === undefined) delete process.env.TMPDIR;
+			else process.env.TMPDIR = tmp;
+		}
+		assert.deepEqual(fs.readdirSync(base), []);
+	});
 });
 
 test('a copy that cannot be removed is told, not thrown', { skip: posix }, () => {

@@ -15,7 +15,8 @@
 				"{ergoptia.linux}/tests/unit/platform/system/vision/**/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/input/keyboard_hook/dispatch/*.lua",
 				"{keyboard.package}/tests/linux/unit/tap_hold/*.lua",
-				"{ergoptia.linux}/tests/unit/core/ui/webview/test_keep_awake_*.lua"
+				"{ergoptia.linux}/tests/unit/core/ui/webview/test_keep_awake_*.lua",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/daemon/test_daemon_menu_rows.lua"
 			]
 		},
 		{
@@ -23,7 +24,9 @@
 			"mutate": ["{shortcuts}/src/common/engine/**/*.lua"],
 			"tests": [
 				"{shortcuts}/tests/macos/unit/**/*.lua",
-				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/watchers/test_awake_suppression.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_personal_shortcuts_section.lua"
 			]
 		}
 	],
