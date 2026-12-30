@@ -170,7 +170,7 @@ helpers.describe("the folder the daemon is started from", function()
 			installed(world, "pkg")
 			local report = run(world, gone, "../pkg/app/ergopti_hotstrings.lua", nil, "&& rmdir " .. quote(gone))
 			helpers.assert_true(report.exit ~= "0")
-			helpers.assert_contains(report.stderr, "cannot resolve the working folder; was it deleted?")
+			helpers.assert_contains(report.stderr, "Daemon boot failed: cannot resolve the working folder; was it deleted?")
 		end)
 	end)
 
