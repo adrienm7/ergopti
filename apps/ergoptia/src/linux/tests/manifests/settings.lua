@@ -44,6 +44,7 @@ return {
 	"tests.unit.core.text.test_record_list_last_table",
 	"tests.unit.dictionary.test_dictionary_engine_mutation",
 	"tests.unit.dictionary.test_dictionary_files_mutation",
+	"tests.unit.dictionary.test_dictionary_word_engine_edges",
 	"tests.unit.dictionary.test_dictionary_layer_completion_mutation",
 	"tests.unit.dictionary.test_dictionary_layer_mutation",
 	"tests.unit.dictionary.test_dictionary_layer_stale_load",
