@@ -18,5 +18,850 @@
 		"file": "{tools}/mutation/modules/tools-lib-a-l.mutation.json",
 		"old": "{tools.test}/test-lib-*.cjs",
 		"new": "{tools.test}/**/test-lib-*.cjs"
+	},
+	{
+		"file": "tools/audit/shared-literal-inventory.cjs",
+		"old": "\tfor (const name of fs.readdirSync(dir).sort()) {",
+		"new": "\tconst checks = fs\n\t\t.readdirSync(dir, { recursive: true })\n\t\t.map((file) => file.split(path.sep).join('/'))\n\t\t.sort((a, b) => (path.basename(a) < path.basename(b) ? -1 : 1));\n\tfor (const check of checks) {\n\t\tconst name = path.basename(check);"
+	},
+	{
+		"file": "tools/audit/shared-literal-inventory.cjs",
+		"old": "\t\tconst text = fs.readFileSync(path.join(dir, name), 'utf8');",
+		"new": "\t\tconst text = fs.readFileSync(path.join(dir, check), 'utf8');"
+	},
+	{
+		"file": "tools/audit/shared-literal-inventory.cjs",
+		"old": "\t\t\tconst file = [path.join(dir, b), path.join(root, 'tools/lint', b)].find((f) =>\n\t\t\t\tfs.existsSync(f)",
+		"new": "\t\t\tconst file = [path.join(dir, 'ledgers', b), path.join(root, 'tools/lint/baselines', b)].find(\n\t\t\t\t(f) => fs.existsSync(f)"
+	},
+	{
+		"file": "tools/audit/shared-literal-inventory.cjs",
+		"old": "\t\t\tin_ci: suites.includes(`tools/test/${name}`),\n\t\t\tin_package: pkg.includes(`tools/test/${name}`)",
+		"new": "\t\t\tin_ci: suites.includes(`tools/test/${check}`),\n\t\t\tin_package: pkg.includes(`tools/test/${check}`)"
+	},
+	{
+		"file": "tools/audit/structure/plan.cjs",
+		"old": "\t/^tools\\/test\\/test-structure-[\\w-]+\\.cjs$/,",
+		"new": "\t/^tools\\/test\\/(?:[\\w-]+\\/)*test-structure-[\\w-]+\\.cjs$/,"
+	},
+	{
+		"file": "tools/audit/workflow.cjs",
+		"old": "\t\t\t\t\t/^tools\\/test\\/(?!test-).+\\.c?js$/.test(file)",
+		"new": "\t\t\t\t\t/^tools\\/test\\/(?:[\\w-]+\\/)*(?!test-)[^/]+\\.c?js$/.test(file)"
+	},
+	{
+		"file": "tools/audit/workflow.cjs",
+		"old": "\t\t\t/^tools\\/test\\/test-.*\\.c?js$/.test(file)",
+		"new": "\t\t\t/^tools\\/test\\/(?:[\\w-]+\\/)*test-[^/]*\\.c?js$/.test(file)"
+	},
+	{
+		"file": "tools/mutation/modules/tools-lib-m-z-menu.mutation.json",
+		"old": "\t\t\t\"source\": \"const raw = fs.readFileSync(path.join(__dirname, '../test/test-ahk-loop-capture.cjs'), 'utf8');\",",
+		"new": "\t\t\t\"source\": \"'utf8'\","
+	},
+	{
+		"file": "tools/test/ai/managed-ollama/managed_native_python_test.lua",
+		"old": "local root = assert(source:match(\"^(.*)/tools/test/managed_native_python_test%.lua$\"))",
+		"new": "local root = assert(source:match(\"^(.*)/tools/test/ai/managed%-ollama/managed_native_python_test%.lua$\"))"
+	},
+	{
+		"file": "tools/test/ai/managed-ollama/managed_ollama_cleanup_receipt_test.lua",
+		"old": "local root = assert(source:match(\"^(.*)/tools/test/managed_ollama_cleanup_receipt_test%.lua$\"))",
+		"new": "local root = assert(source:match(\"^(.*)/tools/test/ai/managed%-ollama/managed_ollama_cleanup_receipt_test%.lua$\"))"
+	},
+	{
+		"file": "tools/test/ai/managed-ollama/managed_ollama_pull_adapter_test.lua",
+		"old": "local root = assert(source:match(\"^(.*)/tools/test/managed_ollama_pull_adapter_test%.lua$\"))",
+		"new": "local root = assert(source:match(\"^(.*)/tools/test/ai/managed%-ollama/managed_ollama_pull_adapter_test%.lua$\"))"
+	},
+	{
+		"file": "tools/test/ai/managed-ollama/managed_ollama_pull_receipt_test.lua",
+		"old": "local root = assert(source:match(\"^(.*)/tools/test/managed_ollama_pull_receipt_test%.lua$\"))",
+		"new": "local root = assert(source:match(\"^(.*)/tools/test/ai/managed%-ollama/managed_ollama_pull_receipt_test%.lua$\"))"
+	},
+	{
+		"file": "tools/test/ai/managed-ollama/native_python_probe_test.lua",
+		"old": "local root = assert(source:match(\"^(.*)/tools/test/native_python_probe_test%.lua$\"))",
+		"new": "local root = assert(source:match(\"^(.*)/tools/test/ai/managed%-ollama/native_python_probe_test%.lua$\"))"
+	},
+	{
+		"file": "tools/test/ci/repository/test-publication-plan.cjs",
+		"old": "const readWorkflow = (file) =>\n\tYAML.parse(\n\t\tfs.readFileSync(path.resolve(__dirname, '../../../../.github/workflows', file), 'utf8')\n\t);",
+		"new": "const WORKFLOWS = path.resolve(__dirname, '../../../../.github/workflows');\nconst readWorkflow = (file) => YAML.parse(fs.readFileSync(path.join(WORKFLOWS, file), 'utf8'));"
+	},
+	{
+		"file": "tools/test/ci/selection/test-change-impact-classify.cjs",
+		"old": "\tassert.deepEqual(named(\"path.resolve( __dirname, '..', '..', 'd.json')\"), [files[3]]);",
+		"new": "\tassert.deepEqual(named(\"path.resolve( __dirname , '..', 'test', 'd.json')\"), [files[3]]);"
+	},
+	{
+		"file": "tools/test/ci/selection/test-gate-scripts-are-wired.cjs",
+		"old": "\t.readdirSync(path.join(REPO_ROOT, 'tools/test'))\n\t.filter((f) => /^test-.*\\.(js|cjs|mjs)$/.test(f))",
+		"new": "\t.readdirSync(path.join(REPO_ROOT, 'tools/test'), { recursive: true })\n\t.map((f) => f.split(path.sep).join('/'))\n\t.filter((f) =>\n\t\t/^(?!.*(?:fixtures|mutation|node_modules)\\/)(?:.*\\/)?test-[^/]*\\.(js|cjs|mjs)$/.test(f)\n\t)"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t/\\btools\\/test\\/test-[\\w-]+\\.(?:py|cjs)\\b/,",
+		"new": "\t\t/\\btools\\/test\\/(?:[\\w-]+\\/)*test-[\\w-]+\\.(?:py|cjs)\\b/,"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\ttext: fs.readFileSync(path.resolve(__dirname, '../../../../.github/workflows/bench.yml'), 'utf8')",
+		"new": "\ttext: fs.readFileSync(repoPaths.abs('github', 'workflows/bench.yml'), 'utf8')"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "const DISTRO_UNIT_HELPER = fs.readFileSync(\n\tpath.join(__dirname, '../../linux/packaging/formats/prepare-linux-distro-unit.sh'),\n\t'utf8'\n);\nconst DISTRO_UNIT_RUNNER = fs.readFileSync(\n\tpath.join(__dirname, '../../linux/packaging/formats/run-linux-distro-unit.sh'),\n\t'utf8'\n);\nconst DISTRO_DIAGNOSTIC_PATH = path.join(\n\t__dirname,\n\t'../../linux/packaging/formats/linux_distro_suite_diagnostic.py'\n);",
+		"new": "/** The tools of a distribution row live with the package formats. */\nconst distroTool = (name) =>\n\trepoPaths.abs('tools.test', 'linux/packaging/formats', name).replaceAll('\\\\', '/');\nconst DISTRO_UNIT_HELPER = fs.readFileSync(distroTool('prepare-linux-distro-unit.sh'), 'utf8');\nconst DISTRO_UNIT_RUNNER = fs.readFileSync(distroTool('run-linux-distro-unit.sh'), 'utf8');\nconst DISTRO_DIAGNOSTIC_PATH = distroTool('linux_distro_suite_diagnostic.py');"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t'repo_root=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../../../..\" && pwd -P)\"',",
+		"new": "\t'repo_root=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/../../../../..\" && pwd -P)\"',"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t'\\t\\texec bash /src/tools/test/prepare-linux-distro-unit.sh \"$1\" /src \"$2\"\\' distro-unit \"$distro\" \"$suite\"'",
+		"new": "\t'\\t\\texec bash /src/tools/test/linux/packaging/formats/prepare-linux-distro-unit.sh \"$1\" /src \"$2\"\\' distro-unit \"$distro\" \"$suite\"'"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t\tpath\n\t\t\t\t.join(__dirname, '../../linux/packaging/formats/prepare-linux-distro-unit.sh')\n\t\t\t\t.replaceAll('\\\\', '/'),",
+		"new": "\t\t\tdistroTool('prepare-linux-distro-unit.sh'),"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t\t[\n\t\t\t\tpath\n\t\t\t\t\t.join(__dirname, '../../linux/packaging/formats/prepare-linux-distro-unit.sh')\n\t\t\t\t\t.replaceAll('\\\\', '/'),\n\t\t\t\t...args\n\t\t\t],",
+		"new": "\t\t\t[distroTool('prepare-linux-distro-unit.sh'), ...args],"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t[\n\t\t\tpath\n\t\t\t\t.join(__dirname, '../../linux/packaging/formats/run-linux-distro-unit.sh')\n\t\t\t\t.replaceAll('\\\\', '/'),\n\t\t\t'debian',\n\t\t\t'e2e'\n\t\t],",
+		"new": "\t\t[distroTool('run-linux-distro-unit.sh'), 'debian', 'e2e'],"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t\tbody.replace(\n\t\t\t\t'node tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs',\n\t\t\t\t'echo'\n\t\t\t),",
+		"new": "\t\t\tbody.replace(/node tools\\S+macos_release_stage_native_receiving\\.cjs/, 'echo'),"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\nfor (const [job, platform] of [",
+		"new": "\nconst OWNER = `node ${repoPaths.rel('tools.test', 'ci/workflows/desktop-ci-evidence.cjs')}`;\nfor (const [job, platform] of ["
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\tassert.ok(\n\t\tpipeline\n\t\t\t.job(job)\n\t\t\t.includes(\n\t\t\t\t`node ${repoPaths.rel('tools.test')}/ci/workflows/desktop-ci-evidence.cjs verify ${platform}`\n\t\t\t)\n\t);",
+		"new": "\tassert.ok(pipeline.job(job).includes(`${OWNER} verify ${platform}`));"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\tconst describe =\n\t\trequire('../../support/windows-launch-runtime.cjs').describeNativeIdentityFailure;",
+		"new": "\tconst runtime = require('../../support/windows-launch-runtime.cjs');\n\tconst describe = runtime.describeNativeIdentityFailure;"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\t\t\t\tif (name === '../ci-pipeline.cjs') return pipeline;",
+		"new": "\t\t\t\tif (name === '../ci/workflows/ci-pipeline.cjs') return pipeline;"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\trecords[0].receipt.diagnostics[\n\t\t`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`\n\t] = '0'.repeat(64);",
+		"new": "\tconst bootstrap = repoPaths.rel('tools', 'diagnostics/macos/launch/macos_cold_bootstrap.lua');\n\trecords[0].receipt.diagnostics[bootstrap] = '0'.repeat(64);"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-desktop-ci-evidence.cjs",
+		"old": "\tassert.match(receive, /node tools\\/test\\/desktop-ci-evidence.cjs record-cold-macos/);",
+		"new": "\tassert.ok(receive.includes(`${OWNER} record-cold-macos`));"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-js-native-qualification-ownership.cjs",
+		"old": "\t\tObject.entries(FILES).map(([name, rel]) => ['./' + path.basename(rel), name])",
+		"new": "\t\tObject.entries(FILES).map(([name, rel]) => [path.basename(rel), name])"
+	},
+	{
+		"file": "tools/test/ci/workflows/test-js-native-qualification-ownership.cjs",
+		"old": "\t\t\tassert(Object.hasOwn(paths, specifier), `unknown recording dependency ${specifier}`);\n\t\t\treturn load(paths[specifier]);",
+		"new": "\t\t\tconst dependency = path.basename(specifier);\n\t\t\tassert(Object.hasOwn(paths, dependency), `unknown recording dependency ${specifier}`);\n\t\t\treturn load(paths[dependency]);"
+	},
+	{
+		"file": "tools/test/contracts/platforms/test-driver-tree-parity-ledger.cjs",
+		"old": "\tfs.mkdirSync(path.join(fixture, 'tools/test'), { recursive: true });",
+		"new": "\tfor (const file of [GATE, LEDGER])\n\t\tfs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });"
+	},
+	{
+		"file": "tools/test/fixtures/macos-published-swap/README.md",
+		"old": "v1.0.10 looks for the same file as v1.1.5. Never edit them; `tools/test/test-macos-published-update-probes.cjs` runs",
+		"new": "v1.0.10 looks for the same file as v1.1.5. Never edit them; `tools/test/macos/release/test-macos-published-update-probes.cjs` runs"
+	},
+	{
+		"file": "tools/test/infrastructure/generation/test-bash-resolution.cjs",
+		"old": "const RESOLVER_TEST = `${path.posix.dirname(SELF)}/test-lib-git-bash.cjs`;",
+		"new": "const RESOLVER_TEST = SELF.replace(/infra.*/, 'libraries/repository/test-lib-git-bash.cjs');"
+	},
+	{
+		"file": "tools/test/infrastructure/generation/test-bash-resolution.cjs",
+		"old": "\t\t\tfs.mkdirSync(path.join(tools, 'test'), { recursive: true });\n\t\t\tfs.copyFileSync(",
+		"new": "\t\t\tfs.cpSync("
+	},
+	{
+		"file": "tools/test/infrastructure/generation/test-bash-resolution.cjs",
+		"old": "\t\t\t// gate before poisoning production commands.\n\t\t\tfs.copyFileSync(",
+		"new": "\t\t\t// gate before poisoning production commands.\n\t\t\tfs.cpSync("
+	},
+	{
+		"file": "tools/test/infrastructure/generation/test-repository-naming-readers.cjs",
+		"old": "assert.equal(path.join(REPO_ROOT, repoPaths.rel('tools.test')), __dirname);",
+		"new": "assert.equal(path.join(REPO_ROOT, repoPaths.rel('tools.test')), path.resolve(__dirname, '../..'));"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/find-unstable-tests.cjs",
+		"old": "const TOOL_TESTS = new RegExp(\n\t`^${rel('tools.test')}/(?:(?:lib|browser|support|fixtures)/)?[\\\\w.-]+$`\n);",
+		"new": "// The bundles of assertions, mutation cases and fixtures with a runner of their own are not read.\nconst BUNDLES =\n\t'analyzer-comparer|analyzer-formats|editor-package|mutation|screen-reader|svelte-site|tools-codegen|ui-pages';\nconst HELPERS = 'lib|browser|support|fixtures';\nconst TOOL_TESTS = new RegExp(`^${rel('tools.test')}/(?!(?:${BUNDLES}|(?:${HELPERS})/[^/]+)/)`);"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "const vm = require('node:vm');",
+		"new": "const vm = require('node:vm');\nconst { createRequire } = require('node:module');"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "const source = fs.readFileSync(path.join(__dirname, '../../run-js-suite.cjs'), 'utf8');",
+		"new": "const RUNNER = path.join(__dirname, '../../run-js-suite.cjs');\nconst RUNNER_DIR = path.dirname(RUNNER);\n// The runner's own modules resolve from its folder, not from this test's.\nconst requireRunner = createRequire(RUNNER);\nconst source = fs.readFileSync(RUNNER, 'utf8');"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "\t\t\t\t__dirname,",
+		"new": "\t\t\t\t__dirname: RUNNER_DIR,"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "\t\t\t\t\t\t\t'../../lib/js-feature-inventory.cjs',\n\t\t\t\t\t\t\t'../../lib/js-suite-spawn.cjs',\n\t\t\t\t\t\t\t'../../lib/host-capabilities.cjs',\n\t\t\t\t\t\t\t'../../lib/job-slots.cjs',\n\t\t\t\t\t\t\t'../../lib/unit-durations.cjs',\n\t\t\t\t\t\t\t'../../lib/bound-measurements.cjs',\n\t\t\t\t\t\t\t'../../lib/read-guard.cjs'",
+		"new": "\t\t\t\t\t\t\t'./lib/js-feature-inventory.cjs',\n\t\t\t\t\t\t\t'./lib/js-suite-spawn.cjs',\n\t\t\t\t\t\t\t'./lib/host-capabilities.cjs',\n\t\t\t\t\t\t\t'./lib/job-slots.cjs',\n\t\t\t\t\t\t\t'./lib/unit-durations.cjs',\n\t\t\t\t\t\t\t'./lib/bound-measurements.cjs',\n\t\t\t\t\t\t\t'./lib/read-guard.cjs'"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "\t\t\t\t\t\treturn require(name);",
+		"new": "\t\t\t\t\t\treturn requireRunner(name);"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "\t\t\t\t\tif (name === '../../lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };",
+		"new": "\t\t\t\t\tif (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-js-suite-failure-diagnostics.cjs",
+		"old": "\t\t\t\t\tif (name === '../../lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };",
+		"new": "\t\t\t\t\tif (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-features.cjs",
+		"old": "\t(file) =>\n\t\tpath.posix.dirname(file) === TOOLS_TEST && /^test-.+\\.cjs$/.test(path.posix.basename(file))",
+		"new": "\t(file) => file.startsWith(`${TOOLS_TEST}/`) && /^test-.+\\.cjs$/.test(path.posix.basename(file))"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\tif (name === '../../lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };",
+		"new": "\t\tif (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\tif (name === '../../lib/wine-gate.cjs')",
+		"new": "\t\tif (name === './lib/wine-gate.cjs')"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\tif (name === '../../lib/host-prerequisites.cjs')",
+		"new": "\t\tif (name === './lib/host-prerequisites.cjs')"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\tif (name === '../../../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };\n\t\tif (name === '../../lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };",
+		"new": "\t\tif (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };\n\t\tif (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\tif (name === '../../../lib/host/git-paths.cjs') return { gitPaths: () => [...files] };",
+		"new": "\t\tif (name === '../lib/host/git-paths.cjs') return { gitPaths: () => [...files] };"
+	},
+	{
+		"file": "tools/test/infrastructure/runner/test-verify-change-red-classification.cjs",
+		"old": "\t\t__dirname,",
+		"new": "\t\t__dirname: path.dirname(source),"
+	},
+	{
+		"file": "tools/test/ledgers/portable-control-inputs.json",
+		"old": "\t\t\"path\": \"validate-ahk-suite-manifest.cjs\",",
+		"new": "\t\t\"path\": \"../windows/ahk/suites/validate-ahk-suite-manifest.cjs\","
+	},
+	{
+		"file": "tools/test/lib/ahk-wine-ledger.cjs",
+		"old": "const LEDGER_FILE = path.join(__dirname, '..', LEDGER_NAME);",
+		"new": "const LEDGER_FILE = path.join(__dirname, '../ledgers', LEDGER_NAME);"
+	},
+	{
+		"file": "tools/test/lib/check-shares.cjs",
+		"old": "\t\t\t.checks.filter((check) => check.args[0] === rel('tools.test', path.basename(script)))",
+		"new": "\t\t\t.checks.filter(\n\t\t\t\t(check) => check.args[0] === path.relative(REPO_ROOT, script).split(path.sep).join('/')\n\t\t\t)"
+	},
+	{
+		"file": "tools/test/lint/format/test-code-quality-ratchet.cjs",
+		"old": "const SELF_REL = path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename));",
+		"new": "const SELF_REL = path.relative(repoPaths.REPO_ROOT, __filename).split(path.sep).join('/');"
+	},
+	{
+		"file": "tools/test/lint/literals/test-literal-inventory-report.cjs",
+		"old": "\trepo.write(`${test}/a-baseline.json`, '[1, 2]');",
+		"new": "\trepo.write(`${test}/ledgers/a-baseline.json`, '[1, 2]');"
+	},
+	{
+		"file": "tools/test/lint/literals/test-literal-inventory-report.cjs",
+		"old": "\t\t`${rel('tools.lint')}/b-ledger.json`,",
+		"new": "\t\t`${rel('tools.lint')}/baselines/b-ledger.json`,"
+	},
+	{
+		"file": "tools/test/lint/literals/test-literal-inventory-report.cjs",
+		"old": "\trepo.write(`${test}/e-baseline.json`, '[1]');",
+		"new": "\trepo.write(`${test}/ledgers/e-baseline.json`, '[1]');"
+	},
+	{
+		"file": "tools/test/lint/literals/test-literal-inventory-report.cjs",
+		"old": "\trepo.write(`${test}/f-baseline.json`, '[{\"entries\": [1, 2, 3]}, 4]');",
+		"new": "\trepo.write(`${test}/ledgers/f-baseline.json`, '[{\"entries\": [1, 2, 3]}, 4]');"
+	},
+	{
+		"file": "tools/test/lint/literals/test-untracked-driver-artifacts-do-not-affect-gates.cjs",
+		"old": "\t\tfs.mkdirSync(path.join(fixture, 'tools', 'test'), { recursive: true });",
+		"new": "\t\tfs.mkdirSync(path.dirname(path.join(fixture, PLATFORM_GATE)), { recursive: true });"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/run-linux-distro-unit.sh",
+		"old": "\t\texec bash /src/tools/test/prepare-linux-distro-unit.sh \"$1\" /src \"$2\"' distro-unit \"$distro\" \"$suite\"",
+		"new": "\t\texec bash /src/tools/test/linux/packaging/formats/prepare-linux-distro-unit.sh \"$1\" /src \"$2\"' distro-unit \"$distro\" \"$suite\""
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/run-linux-updater-archive-native.cjs",
+		"old": "\t\t.map((line) => line.match(/[\\\\/]tools[\\\\/]test[\\\\/]([\\w.-]+\\.cjs):(\\d+):\\d+\\)?$/))",
+		"new": "\t\t.map((line) =>\n\t\t\tline.match(/[\\\\/]tools[\\\\/]test[\\\\/](?:[\\w.-]+[\\\\/])*([\\w.-]+\\.cjs):(\\d+):\\d+\\)?$/)\n\t\t)"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-nix-native.cjs",
+		"old": "\tcheck('malformed or non-store output refusal', () => assert.throws(() => outputReceipt(value)));",
+		"new": "\tcheck('malformed or non-store output refusal', () => assert.throws(() => outputReceipt(value)));\nconst RUNNER = path.join(__dirname, 'run-linux-nix-native.cjs');"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-nix-native.cjs",
+		"old": "check('physical owner is reused and no alternate process supervisor', () => {\n\tconst source = fs.readFileSync(\n\t\tpath.join(root, 'tools/test/linux/packaging/formats/run-linux-nix-native.cjs'),\n\t\t'utf8'\n\t);",
+		"new": "check('physical owner is reused and no alternate process supervisor', () => {\n\tconst source = fs.readFileSync(RUNNER, 'utf8');"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-nix-native.cjs",
+		"old": "check('Git index observation does not refresh original locks', () => {\n\tconst source = fs.readFileSync(\n\t\tpath.join(root, 'tools/test/linux/packaging/formats/run-linux-nix-native.cjs'),\n\t\t'utf8'\n\t);",
+		"new": "check('Git index observation does not refresh original locks', () => {\n\tconst source = fs.readFileSync(RUNNER, 'utf8');"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-nix-native.cjs",
+		"old": "const diagnosticSource = fs.readFileSync(\n\tpath.join(root, 'tools/test/linux/packaging/formats/run-linux-nix-native.cjs'),\n\t'utf8'\n);",
+		"new": "const diagnosticSource = fs.readFileSync(RUNNER, 'utf8');"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-nix-native.cjs",
+		"old": "\tconst {\n\t\townPhase,\n\t\thasRetainedPhases\n\t} = require('../../../network/run-linux-managed-http-native.cjs');",
+		"new": "\tconst http = require('../../../network/run-linux-managed-http-native.cjs');\n\tconst { ownPhase, hasRetainedPhases } = http;"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-updater-archive-registration.cjs",
+		"old": "\t\tassert.equal(scripts[alias], 'node ./tools/test/' + file);",
+		"new": "\t\tassert.equal(scripts[alias], 'node ./tools/test/linux/packaging/formats/' + file);"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-updater-archive-registration.cjs",
+		"old": "\t\tassert.ok(ownsCheck(suite, 'tools/test/' + file));",
+		"new": "\t\tassert.ok(ownsCheck(suite, 'tools/test/linux/packaging/formats/' + file));"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-updater-archive-registration.cjs",
+		"old": "\t\tassert.ok(!suite.checks.some((check) => check.args.includes('tools/test/' + file)));",
+		"new": "\t\tassert.ok(\n\t\t\t!suite.checks.some((check) =>\n\t\t\t\tcheck.args.includes('tools/test/linux/packaging/formats/' + file)\n\t\t\t)\n\t\t);"
+	},
+	{
+		"file": "tools/test/linux/packaging/formats/test-linux-updater-archive-registration.cjs",
+		"old": "\t\t\t\t\t\tcheck.args[0] === 'tools/test/' + file ? { ...check, args: ['missing'] } : check",
+		"new": "\t\t\t\t\t\tcheck.args[0] === 'tools/test/linux/packaging/formats/' + file\n\t\t\t\t\t\t\t? { ...check, args: ['missing'] }\n\t\t\t\t\t\t\t: check"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "const {\n\townPhase,\n\trequestActiveCancellation\n} = require('../../../network/run-linux-managed-http-native.cjs');\nconst {\n\tpayloadInventory,\n\trefusalSite\n} = require('../formats/run-linux-updater-archive-native.cjs');",
+		"new": "const http = require('../../../network/run-linux-managed-http-native.cjs');\nconst archive = require('../formats/run-linux-updater-archive-native.cjs');\nconst { ownPhase, requestActiveCancellation } = http;"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "const ROOT = path.resolve(__dirname, '../../../../..');",
+		"new": "const ROOT = path.resolve(__dirname, '../../../../..');\nconst SNAPSHOT = 'tools/test/linux/packaging/formats/prepare-linux-updater-archive-snapshot.py';"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\t\t'tools/test/linux/packaging/formats/prepare-linux-updater-archive-snapshot.py',",
+		"new": "\t\t\tSNAPSHOT,"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\t\t'tools/test/linux/packaging/install/prepare-linux-lua54-native-provider.cjs',",
+		"new": "\t\t\tPROVIDER,"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\t\t\tpath.join(\n\t\t\t\t\townerRoot,\n\t\t\t\t\t'tools/test/linux/packaging/formats/prepare-linux-updater-archive-snapshot.py'\n\t\t\t\t),",
+		"new": "\t\t\t\tpath.join(ownerRoot, SNAPSHOT),"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\tconst driverInventory = payloadInventory(driver, current),\n\t\t\tsharedInventory = payloadInventory(shared, current);",
+		"new": "\t\tconst driverInventory = archive.payloadInventory(driver, current),\n\t\t\tsharedInventory = archive.payloadInventory(shared, current);"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\t\t\tpayloadInventory(driver, current) !== driverInventory ||\n\t\t\t\tpayloadInventory(shared, current) !== sharedInventory",
+		"new": "\t\t\t\tarchive.payloadInventory(driver, current) !== driverInventory ||\n\t\t\t\tarchive.payloadInventory(shared, current) !== sharedInventory"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\tconst providerHelper = path.join(\n\t\t\troot,\n\t\t\t'tools/test/linux/packaging/install/prepare-linux-lua54-native-provider.cjs'\n\t\t);",
+		"new": "\t\tconst providerHelper = path.join(root, PROVIDER);"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\t\t\t\trefusalSite(reason)",
+		"new": "\t\t\t\tarchive.refusalSite(reason)"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/run-linux-updater-temp-native.cjs",
+		"old": "\trefusedChildSummary,\n\trefusalSite",
+		"new": "\trefusedChildSummary,\n\trefusalSite: archive.refusalSite"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/test-linux-updater-temp-registration.cjs",
+		"old": "\t\tassert.equal(aliases[alias], 'node ./tools/test/' + file);",
+		"new": "\t\tassert.equal(aliases[alias], 'node ./tools/test/linux/packaging/install/' + file);"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/test-linux-updater-temp-registration.cjs",
+		"old": "\t\tassert.ok(ownsCheck(inventory, 'tools/test/' + file));",
+		"new": "\t\tassert.ok(ownsCheck(inventory, 'tools/test/linux/packaging/install/' + file));"
+	},
+	{
+		"file": "tools/test/linux/packaging/install/test-linux-updater-temp-registration.cjs",
+		"old": "\t\t\t\t\t\tcheck.args[0] === 'tools/test/' + file ? { ...check, args: ['missing'] } : check",
+		"new": "\t\t\t\t\t\tcheck.args[0] === 'tools/test/linux/packaging/install/' + file\n\t\t\t\t\t\t\t? { ...check, args: ['missing'] }\n\t\t\t\t\t\t\t: check"
+	},
+	{
+		"file": "tools/test/linux/runtime/desktop/test-linux-window-switch-registration.cjs",
+		"old": "\t\tif (name === '../../../lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };",
+		"new": "\t\tif (name === './lib/host-toolchain.cjs') return { requireCiEquivalentHost() {} };"
+	},
+	{
+		"file": "tools/test/linux/runtime/desktop/test-linux-window-switch-registration.cjs",
+		"old": "\t\tif (name === '../../../../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };\n\t\tif (name === '../../../lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };",
+		"new": "\t\tif (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };\n\t\tif (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };"
+	},
+	{
+		"file": "tools/test/linux/runtime/desktop/test-linux-window-switch-registration.cjs",
+		"old": "\t\tif (name === '../../../../lib/host/git-paths.cjs') return { gitPaths: () => [changed] };",
+		"new": "\t\tif (name === '../lib/host/git-paths.cjs') return { gitPaths: () => [changed] };"
+	},
+	{
+		"file": "tools/test/macos/release/test-automation-query-ci-publisher.cjs",
+		"old": "\t\t'tools.test.test_automation_query_ci_publisher.PublisherTests',\n\t\t'tools.test.test_automation_query_ci_publisher.CompilerCustodyTests'",
+		"new": "\t\t'tools.test.macos.release.test_automation_query_ci_publisher.PublisherTests',\n\t\t'tools.test.macos.release.test_automation_query_ci_publisher.CompilerCustodyTests'"
+	},
+	{
+		"file": "tools/test/macos/release/test-automation-query-ci-publisher.cjs",
+		"old": "\t\t'tools.test.test_automation_query_ci_publisher.PermissionPublisherEnrollmentTests',",
+		"new": "\t\t'tools.test.macos.release.test_automation_query_ci_publisher.PermissionPublisherEnrollmentTests',"
+	},
+	{
+		"file": "tools/test/macos/release/test-hs274-diagnostic-receipts.cjs",
+		"old": "const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');",
+		"new": "const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');\nconst { REPO_ROOT } = require('../../../lib/repo-paths.cjs');"
+	},
+	{
+		"file": "tools/test/macos/release/test-hs274-diagnostic-receipts.cjs",
+		"old": "\tconst tests = path.join(directory, 'tools/test');",
+		"new": "\tconst tests = path.join(directory, path.relative(REPO_ROOT, __dirname));"
+	},
+	{
+		"file": "tools/test/macos/release/test-macos-bundle-payload.cjs",
+		"old": "\t\t\t'HS_ROOT=\"$(cd \"$SCRIPT_DIR/../../../..\" && pwd)\"',",
+		"new": "\t\t\t'HS_ROOT=\"$(cd \"$SCRIPT_DIR/../..\" && pwd)\"',"
+	},
+	{
+		"file": "tools/test/macos/release/test-macos-stage-roles.cjs",
+		"old": "\t/\\btools\\/test\\/test-[\\w-]+\\.(?:cjs|py)\\b/,",
+		"new": "\t/\\btools\\/test\\/(?:[\\w-]+\\/)*test-[\\w-]+\\.(?:cjs|py)\\b/,"
+	},
+	{
+		"file": "tools/test/macos/release/test-remap-runtime-sdk-roster.cjs",
+		"old": "\tpath.dirname(__dirname),\n\t'build',",
+		"new": "\t__dirname,\n\t'../../../build',"
+	},
+	{
+		"file": "tools/test/macos/runtime/test-macos-engine-folder-native-copies.cjs",
+		"old": "const BUILD = path.join(path.dirname(__dirname), 'build');",
+		"new": "const BUILD = path.resolve(__dirname, '../../../build');"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "const REPO_ROOT = resolve(__dirname, '..', '..', '..', '..');",
+		"new": "const REPO_ROOT = resolve(__dirname, '..', '..', '..', '..');\nconst PARITY_CHECK = resolve(__dirname, '../rows/test-menu-parity.cjs');"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst graph = readSourceFile(resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\tconst graph = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst source = readSourceFile(resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\tconst source = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst text = readSourceFile(resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\tconst text = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\t}\n\tconst graphText = readSourceFile(resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\t}\n\tconst graphText = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\t\tassert.throws(() => wiring(mutate(native)));\n\tconst graphText = readSourceFile(resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\t\tassert.throws(() => wiring(mutate(native)));\n\tconst graphText = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst shared = path.resolve(__dirname, '../../../../apps/ergoptia/src/_shared');",
+		"new": "\tconst shared = SHARED;"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst graphSource = readSourceFile(path.resolve(__dirname, '../rows/test-menu-parity.cjs'));",
+		"new": "\tconst graphSource = readSourceFile(PARITY_CHECK);"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'debug'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'debug'),"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'configuration'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'configuration'),"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse(\n\t\treadSourceFile(path.join(base, '_shared/tests/corpus/menus/apps_parent.json'))",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse(\n\t\treadSourceFile(path.join(base, '_shared/tests/corpus/menus/apps_parent.json'))"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'metrics'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'metrics'),"
+	},
+	{
+		"file": "tools/test/menus/declarations/test-menu-manifest.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse(\n\t\treadSourceFile(path.join(base, '_shared/tests/corpus/menus/linux_about_parent.json'))",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse(\n\t\treadSourceFile(path.join(base, '_shared/tests/corpus/menus/linux_about_parent.json'))"
+	},
+	{
+		"file": "tools/test/menus/native/test-native-menu-census-admission.cjs",
+		"old": "\tconst entries = registry.filter((check) => check.args.includes('tools/test/' + name));",
+		"new": "\tconst entries = registry.filter((check) =>\n\t\tcheck.args.includes('tools/test/menus/native/' + name)\n\t);"
+	},
+	{
+		"file": "tools/test/menus/native/test-native-menu-census-admission.cjs",
+		"old": "\t\t['tools/test/' + name],",
+		"new": "\t\t['tools/test/menus/native/' + name],"
+	},
+	{
+		"file": "tools/test/menus/native/test-native-missing-acl-is-empty.cjs",
+		"old": "const BUILD = path.join(path.dirname(__dirname), 'build');",
+		"new": "const BUILD = path.resolve(__dirname, '../../../build');"
+	},
+	{
+		"file": "tools/test/menus/rows/test-menu-parity.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'debug'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'debug'),"
+	},
+	{
+		"file": "tools/test/menus/rows/test-menu-parity.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'configuration'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'configuration'),"
+	},
+	{
+		"file": "tools/test/menus/rows/test-menu-parity.cjs",
+		"old": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'metrics'),",
+		"new": "\tconst { scriptTokens } = require('../../../lib/drivers/script-source.cjs');\n\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tassert.deepEqual(\n\t\tmenu.top_level.filter((row) => row.id === 'metrics'),"
+	},
+	{
+		"file": "tools/test/menus/rows/test-menu-parity.cjs",
+		"old": "\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '..', '..', '..', '..', 'apps', 'ergoptia', 'src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse(",
+		"new": "\tconst fs = require('node:fs');\n\tconst path = require('node:path');\n\tconst base = path.resolve(__dirname, '../../../..', 'apps/ergoptia/src');\n\tconst menu = JSON.parse(readSourceFile(path.join(base, '_shared/menu/data/menu_manifest.json')));\n\tconst hand = JSON.parse("
+	},
+	{
+		"file": "tools/test/mutation/tools/build/build-lua-export-host.test.js",
+		"old": "\t\t\t['/fake/node', ['/repo/tools/test/test-layout-editor-target-exports.cjs']],",
+		"new": "\t\t\t['/fake/node', ['/repo/tools/test/layouts/files/test-layout-editor-target-exports.cjs']],"
+	},
+	{
+		"file": "tools/test/network/test-native-http-clock-evidence.cjs",
+		"old": "\t\t\"spawnSync(process.execPath,[path.join(__dirname, 'test-native-http-clock-evidence.cjs')])\",",
+		"new": "\t\t\"spawnSync(process.execPath,[path.join(__dirname, '../../network/test-native-http-clock-evidence.cjs')])\","
+	},
+	{
+		"file": "tools/test/network/test-native-http-clock-evidence.cjs",
+		"old": "\t\tconst original = fs.readFileSync(\n\t\t\tpath.join(repository, 'tools/test/ai/managed-ollama/test-managed-ollama-protocol.cjs'),\n\t\t\t'utf8'\n\t\t);",
+		"new": "\t\tconst original = fs\n\t\t\t.readFileSync(\n\t\t\t\tpath.join(repository, 'tools/test/ai/managed-ollama/test-managed-ollama-protocol.cjs'),\n\t\t\t\t'utf8'\n\t\t\t)\n\t\t\t.replace(/cases\\.push\\(\\[\\s*('[^']+'),\\s*(\\d+)\\s*\\]\\);/g, 'cases.push([$1, $2]);');"
+	},
+	{
+		"file": "tools/test/network/test-native-http-clock-evidence.cjs",
+		"old": "\t\t\t[\"'test-native-http-clock-evidence.cjs'\", \"'unregistered-clock.cjs'\"],",
+		"new": "\t\t\t[\"'../../network/test-native-http-clock-evidence.cjs'\", \"'unregistered-clock.cjs'\"],"
+	},
+	{
+		"file": "tools/test/page-mutation/test-mutation-targets.cjs",
+		"old": "\t\tconst harness = repoPaths.rel('tools.test', path.basename(__filename));",
+		"new": "\t\tconst harness = path.relative(root, __filename).split(path.sep).join('/');"
+	},
+	{
+		"file": "tools/test/pages/screens/test-error-dialog-page.cjs",
+		"old": "const ROOT = path.resolve(__dirname, '..', '..', '..', '..');",
+		"new": "const ROOT = path.resolve(__dirname, '../../../..');"
+	},
+	{
+		"file": "tools/test/pages/style/test-css-quality-ratchet.cjs",
+		"old": "\t\t\t`node ${path.posix.join(repoPaths.rel('tools.test'), path.basename(__filename))} --shrink and commit this file with it.`,",
+		"new": "\t\t\t`node ${path.relative(repoPaths.REPO_ROOT, __filename).split(path.sep).join('/')} --shrink and commit this file with it.`,"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "const path = require('node:path');",
+		"new": "const path = require('node:path');\nconst { createRequire } = require('node:module');"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t'../../lib/js-suite-spawn.cjs',\n\t'../../lib/host-capabilities.cjs',\n\t'../../lib/bound-measurements.cjs',\n\t'../../lib/job-slots.cjs',\n\t'../../lib/unit-durations.cjs',\n\t'../../lib/read-guard.cjs'",
+		"new": "\t'./lib/js-suite-spawn.cjs',\n\t'./lib/host-capabilities.cjs',\n\t'./lib/bound-measurements.cjs',\n\t'./lib/job-slots.cjs',\n\t'./lib/unit-durations.cjs',\n\t'./lib/read-guard.cjs'"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t(check) => check.args[0] === `tools/test/${leaf}` && check.feature === 'test-infrastructure'",
+		"new": "\t\t\t\t(check) =>\n\t\t\t\t\tcheck.args[0] === `tools/test/pages/style/${leaf}` &&\n\t\t\t\t\tcheck.feature === 'test-infrastructure'"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t\trequire,",
+		"new": "\t\t\t\t\trequire: createRequire(wineGuardPath),"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\tconst source = fs.readFileSync(path.join(__dirname, '../../run-js-suite.cjs'), 'utf8');",
+		"new": "\tconst runner = path.join(__dirname, '../../run-js-suite.cjs');\n\t// The runner's own modules resolve from its folder, not from this test's.\n\tconst requireRunner = createRequire(runner);\n\tconst source = fs.readFileSync(runner, 'utf8');"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t__dirname,",
+		"new": "\t\t\t\t__dirname: path.dirname(runner),"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t\tif (name === '../../lib/js-feature-inventory.cjs')",
+		"new": "\t\t\t\t\tif (name === './lib/js-feature-inventory.cjs')"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t\tif (name === '../../lib/host-toolchain.cjs')",
+		"new": "\t\t\t\t\tif (name === './lib/host-toolchain.cjs')"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t\tif (name === '../../lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };",
+		"new": "\t\t\t\t\tif (name === './lib/isolated-git-env.cjs') return { isolateProcessGitEnv: () => [] };"
+	},
+	{
+		"file": "tools/test/pages/style/test-js-feature-inventory.cjs",
+		"old": "\t\t\t\t\treturn require(name);",
+		"new": "\t\t\t\t\treturn requireRunner(name);"
+	},
+	{
+		"file": "tools/test/release/updates/test-prior-release-retry.cjs",
+		"old": "`.replaceAll('$PSScriptRoot', `'${__dirname}'`)",
+		"new": "`.replaceAll('$PSScriptRoot', `'${path.dirname(RUNNER)}'`)"
+	},
+	{
+		"file": "tools/test/release/updates/test-update-check-dialog.cjs",
+		"old": "const ROOT = path.resolve(__dirname, '..', '..', '..', '..');",
+		"new": "const ROOT = path.resolve(__dirname, '../../../..');"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "const scan = require('../../browser/site-accessibility.playwright.cjs');",
+		"new": "const SCAN_FILE = require.resolve('../../browser/site-accessibility.playwright.cjs');\nconst scan = require(SCAN_FILE);"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "\tassert.match(\n\t\tfs.readFileSync(\n\t\t\tpath.join(__dirname, '..', '..', 'browser', 'site-accessibility.playwright.cjs'),\n\t\t\t'utf8'\n\t\t),\n\t\t/frame\\.evaluate\\(targetSize\\.targetSizeProblems, targetSize\\.MINIMUM_PX\\)/,",
+		"new": "\tassert.match(\n\t\tfs.readFileSync(SCAN_FILE, 'utf8'),\n\t\t/frame\\.evaluate\\(targetSize\\.targetSizeProblems, targetSize\\.MINIMUM_PX\\)/,"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "\tassert.match(\n\t\tfs.readFileSync(\n\t\t\tpath.join(__dirname, '..', '..', 'browser', 'site-accessibility.playwright.cjs'),\n\t\t\t'utf8'\n\t\t),\n\t\t/htmlcs\\.scanHtmlcs\\(frame, sources\\.htmlcs\\)/,",
+		"new": "\tassert.match(\n\t\tfs.readFileSync(SCAN_FILE, 'utf8'),\n\t\t/htmlcs\\.scanHtmlcs\\(frame, sources\\.htmlcs\\)/,"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "\tassert.match(\n\t\tfs.readFileSync(\n\t\t\tpath.join(__dirname, '..', '..', 'browser', 'site-accessibility.playwright.cjs'),\n\t\t\t'utf8'\n\t\t),\n\t\t/add\\('pixel measure', \\(browser\\) => htmlcs\\.checkPixelMeasure\\(browser, sources\\.htmlcs\\)\\)/,",
+		"new": "\tassert.match(\n\t\tfs.readFileSync(SCAN_FILE, 'utf8'),\n\t\t/add\\('pixel measure', \\(browser\\) => htmlcs\\.checkPixelMeasure\\(browser, sources\\.htmlcs\\)\\)/,"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "\tassert.throws(() => scan.navigationFindings([], 'de'), /Unknown scan locale/);\n\tconst source = fs.readFileSync(\n\t\tpath.join(__dirname, '..', '..', 'browser', 'site-accessibility.playwright.cjs'),\n\t\t'utf8'\n\t);",
+		"new": "\tassert.throws(() => scan.navigationFindings([], 'de'), /Unknown scan locale/);\n\tconst source = fs.readFileSync(SCAN_FILE, 'utf8');"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-accessibility-ratchet.cjs",
+		"old": "\tassert.deepEqual(unscanned.axe.regressions, [], 'A language is judged only when scanned');\n\tconst source = fs.readFileSync(\n\t\tpath.join(__dirname, '..', '..', 'browser', 'site-accessibility.playwright.cjs'),\n\t\t'utf8'\n\t);",
+		"new": "\tassert.deepEqual(unscanned.axe.regressions, [], 'A language is judged only when scanned');\n\tconst source = fs.readFileSync(SCAN_FILE, 'utf8');"
+	},
+	{
+		"file": "tools/test/site/pages/test-site-downloads.cjs",
+		"old": "const GITHUB = path.resolve(__dirname, '..', '..', '..', '..', '.github');",
+		"new": "const GITHUB = repoPaths.abs('github');"
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\t\t\"const SHARED = resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'src', '_shared');\\n\" +",
+		"new": "\t\t\t\t\t\"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/src/_shared');\\n\" +"
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\"const { resolve } = require('path');\\n\" +\n\t\t\t\t\"const SHARED = resolve(__dirname, '..', '..', 'apps', 'ergoptia', 'src', '_shared');\\n\" +",
+		"new": "\t\t\t\"const { resolve } = require('path');\\n\" +\n\t\t\t\t\"const SHARED = resolve(__dirname, '..', 'apps/ergoptia/src/_shared');\\n\" +"
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t[\n\t\t\t\t\"const ROOT = path.resolve(__dirname, '..', '..', '..');\",\n\t\t\t\t'function main(root = ROOT) {',",
+		"new": "\t\t\t[\n\t\t\t\t\"const ROOT = path.resolve(__dirname, '..', '..');\",\n\t\t\t\t'function main(root = ROOT) {',"
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\t\"const F = path.join(__dirname, '..', '..', '..', 'apps', 'ergoptia', 'src', '_shared', 'zz_probe_mod', 'hotstrings', 'a.toml');\"",
+		"new": "\t\t\t\t\"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src', '_shared', 'zz_probe_mod', 'hotstrings', 'a.toml');\""
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\"const F = path.join(__dirname, '..', '..', '..', 'apps', 'ergoptia', 'src', '_shared', 'zz_probe_hs', 'data', 'a.toml');\",",
+		"new": "\t\t\t\"const F = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src', '_shared', 'zz_probe_hs', 'data', 'a.toml');\","
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\t\"const root = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/zz_probe_mod');\\nread(path.join(root, `hotstrings/${name}.toml`));\"",
+		"new": "\t\t\t\t\"const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/zz_probe_mod');\\nread(path.join(root, `hotstrings/${name}.toml`));\""
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t\"const root = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');\\nread(path.join(root, `zz_probe_hs/data/${name}.toml`));\"",
+		"new": "\t\t\t\"const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared');\\nread(path.join(root, `zz_probe_hs/data/${name}.toml`));\""
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\t[\n\t\t\t\t\"const ROOT = path.resolve(__dirname, '..', '..', '..');\",\n\t\t\t\t`const MOD = path.join(ROOT, ${mod});`,",
+		"new": "\t\t\t[\n\t\t\t\t\"const ROOT = path.resolve(__dirname, '..', '..');\",\n\t\t\t\t`const MOD = path.join(ROOT, ${mod});`,"
+	},
+	{
+		"file": "tools/test/structure/test-structure-path-forms.cjs",
+		"old": "\t\t\"const ROOT = path.resolve(__dirname, '..', '..', '..');\\nconst X = path.join(ROOT, '..', 'zz_nowhere', 'y.txt');\\n\",",
+		"new": "\t\t\"const ROOT = path.resolve(__dirname, '..', '..');\\nconst X = path.join(ROOT, '..', 'zz_nowhere', 'y.txt');\\n\","
+	},
+	{
+		"file": "tools/test/structure/test-structure-run-phase2.cjs",
+		"old": "\t\t/'tools\\/test\\/contracts\\/platforms\\/test-driver-tree-parity\\.cjs', '--update-baseline', '--allow-rise'/",
+		"new": "\t\t/'tools\\/test\\/contracts\\/platforms\\/test-driver-tree-parity\\.cjs',\\s*'--update-baseline',\\s*'--allow-rise'/"
+	},
+	{
+		"file": "tools/test/structure/test-structure-run-phase2.cjs",
+		"old": "\t\t/'tools\\/test\\/contracts\\/shared\\/test-shared-literal-inventory\\.cjs', '--update-baseline', '--allow-rise'/",
+		"new": "\t\t/'tools\\/test\\/contracts\\/shared\\/test-shared-literal-inventory\\.cjs',\\s*'--update-baseline',\\s*'--allow-rise'/"
+	},
+	{
+		"file": "tools/test/structure/test-structure-tool-lua-roots.cjs",
+		"old": "\tif (\n\t\tfs.existsSync(\n\t\t\tpath.resolve(\n\t\t\t\t__dirname,\n\t\t\t\t'..',\n\t\t\t\t'..',\n\t\t\t\t'..',\n\t\t\t\t'apps',\n\t\t\t\t'ergoptia',\n\t\t\t\t'src',\n\t\t\t\t'linux',\n\t\t\t\t'infra',\n\t\t\t\t'paths.lua'\n\t\t\t)\n\t\t)\n\t) {",
+		"new": "\tif (fs.existsSync(path.resolve(__dirname, '../../../apps/ergoptia/src/linux/infra/paths.lua'))) {"
+	},
+	{
+		"file": "tools/test/windows/ahk/suites/test-ahk-startup-smoke-readiness.cjs",
+		"old": "\t\t\t__dirname: path.join(root, 'tools/test'),",
+		"new": "\t\t\t__dirname: path.join(root, path.dirname(path.relative(ROOT, OWNER))),"
+	},
+	{
+		"file": "tools/test/windows/ahk/suites/test-ahk-startup-smoke-readiness.cjs",
+		"old": "\t\t.flatMap((dir, index) =>\n\t\t\t// The scripts of the last two are in folders; the checks are at one level.",
+		"new": "\t\t.flatMap((dir) =>"
+	},
+	{
+		"file": "tools/test/windows/ahk/suites/test-ahk-startup-smoke-readiness.cjs",
+		"old": "\t\t\t\t.readdirSync(path.join(root, dir), { recursive: index > 0 })",
+		"new": "\t\t\t\t.readdirSync(path.join(root, dir), { recursive: true })"
+	},
+	{
+		"file": "tools/test/windows/host/desktop/test-windows-stable-signing-retirement.cjs",
+		"old": "\tfor (const name of fs.readdirSync(tests).filter((entry) => entry.endsWith('.cjs'))) {",
+		"new": "\tfor (const name of fs\n\t\t.readdirSync(tests, { recursive: true })\n\t\t.filter((entry) => entry.endsWith('.cjs'))) {"
+	},
+	{
+		"file": "tools/test/windows/host/native/test-windows-key-combination-cohorts.cjs",
+		"old": "const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');",
+		"new": "const digest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');\n// The paths of the ledger start at its own folder.\nconst LEDGERS = path.join(__dirname, '../../../ledgers');"
+	},
+	{
+		"file": "tools/test/windows/host/native/test-windows-key-combination-cohorts.cjs",
+		"old": "\tfs.readFileSync(path.join(__dirname, '../../../ledgers/portable-control-inputs.json'), 'utf8')",
+		"new": "\tfs.readFileSync(path.join(LEDGERS, 'portable-control-inputs.json'), 'utf8')"
+	},
+	{
+		"file": "tools/test/windows/host/native/test-windows-key-combination-cohorts.cjs",
+		"old": "const helperBytes = fs.readFileSync(path.join(__dirname, pins.helper.path));\nconst validatorBytes = fs.readFileSync(path.join(__dirname, pins.validator.path));\nconst inputBytes = fs.readFileSync(path.join(__dirname, pins.inputs.path));",
+		"new": "const helperBytes = fs.readFileSync(path.join(LEDGERS, pins.helper.path));\nconst validatorBytes = fs.readFileSync(path.join(LEDGERS, pins.validator.path));\nconst inputBytes = fs.readFileSync(path.join(LEDGERS, pins.inputs.path));"
+	},
+	{
+		"file": "tools/test/windows/host/native/test-windows-key-combination-cohorts.cjs",
+		"old": "const helperDirectory = path.dirname(path.join(__dirname, pins.helper.path));\nconst validatorFile = path.join(__dirname, pins.validator.path);",
+		"new": "const helperDirectory = path.dirname(path.join(LEDGERS, pins.helper.path));\nconst validatorFile = path.join(LEDGERS, pins.validator.path);"
+	},
+	{
+		"file": "tools/test/windows/host/native/test_screen_vision_matcher_replay.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/test/windows/host/updates/run-compiled-save-upgrade.ps1",
+		"old": "    . (Join-Path $PSScriptRoot 'lib/windows-compiled-process.ps1')",
+		"new": "    . (Join-Path $PSScriptRoot '../../../lib/windows-compiled-process.ps1')"
+	},
+	{
+		"file": "tools/test/windows/host/updates/run-compiled-save-upgrade.ps1",
+		"old": "    $contract = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'fixtures/windows-upgrade-prior.json') -Raw -Encoding utf8 | ConvertFrom-Json",
+		"new": "    $contract = Get-Content -LiteralPath (Join-Path $PSScriptRoot '../../../fixtures/windows-upgrade-prior.json') -Raw -Encoding utf8 | ConvertFrom-Json"
+	},
+	{
+		"file": "tools/test/windows/host/updates/run-compiled-save-upgrade.ps1",
+		"old": "        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures/windows-upgrade-profile.toml') -Destination $configFile",
+		"new": "        Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../../../fixtures/windows-upgrade-profile.toml') -Destination $configFile"
+	},
+	{
+		"file": "tools/test/windows/host/updates/run-compiled-user-hotstrings.ps1",
+		"old": ". (Join-Path $PSScriptRoot 'lib/windows-compiled-process.ps1')",
+		"new": ". (Join-Path $PSScriptRoot '../../../lib/windows-compiled-process.ps1')"
 	}
 ]
