@@ -32,6 +32,23 @@ closes a point when it covers the whole of it; a run that covers a part only sho
    family, the terminator a Backspace gives back, a migration read before the boot's save) and were fixed;
    `backspace-restore-rules` and TIM-01 in `reload-command` are new.
 
+### After pulling dev on 2026-12-30
+
+- [ ] <!-- field-point: paste_keeps_formatting --> **Plain paste, then a normal paste:** copy formatted text, paste it
+      plain, then paste normally: the second paste keeps the formatting.
+- [ ] <!-- field-point: long_expansion_clipboard --> **Clipboard after a long hotstring:** copy a text, expand a long
+      hotstring in Notepad, then paste: the text copied before comes out.
+- [ ] <!-- field-point: pause_with_held_modifier --> **Pause while a modifier is held:** pause with AltGr held, then
+      with a one-shot Shift waiting, and resume: no key stays stuck.
+- [ ] <!-- field-point: distance_family_kept --> **« Réduction des distances » survives a restart:** in French, turn the
+      family on and restart: no « Unused settings » window, and the family is still on.
+- [ ] <!-- field-point: first_expansion_speed --> **First expansion after a start:** with the French packs on, it feels
+      immediate.
+- [ ] <!-- field-point: circumflex_rule_text --> **« ê » dead-key rule without an emulated layout:** with the rule on,
+      « même » stays right when it is typed after an expansion.
+- [ ] <!-- field-point: smaller_exe_texts --> **The smaller exe (interface keys written once):** install it on a PC that
+      never had it, then update from the previous version; the texts show in a language other than German.
+
 ### After pulling dev on 2026-12-21
 
 - [ ] <!-- field-point: new_catalogue_actions --> **New actions of the catalogue (2026-12-23):** bind each from the

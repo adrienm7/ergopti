@@ -218,9 +218,9 @@ Theme 6. Paths are those of before the rename.
       measure on a PC short of memory.
 - [ ] **A held Ctrl that is synthetic** (left Ctrl or Caps Lock as a tap-hold) is pressed only when its thread runs:
       the V of a firmware macro struck within that delay finds no Ctrl and types « v ».
-- [ ] **Tests that read source instead of behavior,** for 2.0.0 only those that guard lost settings, stuck keys and
-      wrong typed text; `tools/test/source-read-baseline.json` only shrinks. Guards that would send keys, paste or
-      move the cursor when broken need a seam first.
+- [ ] **Tests that read source instead of behavior:** the ones for lost settings, stuck keys and wrong text are
+      converted, except tap-hold and the guards listed in `tools/test/source-read-baseline.json`; the others are for
+      after 2.0.0. The file only shrinks.
 
 ### macOS
 
