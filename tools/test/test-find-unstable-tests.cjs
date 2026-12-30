@@ -13,6 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { rel } = require('../lib/repo-paths.cjs');
 const { SHAPES, countsIn, findingsOf } = require('./find-unstable-tests.cjs');
 
 const RECEIPT_WAIT = '	while !FileExist(Path) && TickElapsed(Started) < Bound\n		Sleep(10)\n';
@@ -176,10 +177,10 @@ assert.equal(findingsOf(`	; host-bound:\n${sample}`, 'ahk').length, 1, 'an empty
 
 // A test of the tools wrote folders in the checkout, unseen: it was a .js file, deeper
 // than the ones that were read.
-const DEEP = 'tools/test/mutation/tools/mutation-lanes/sandbox.test.js';
+const DEEP = rel('tools.test', 'mutation/tools/mutation-lanes/sandbox.test.js');
 assert.ok(countsIn(DEEP, 'checkout-write'), 'no test of the tools may write in the checkout');
 assert.equal(countsIn(DEEP, 'fixed-sleep'), false, 'the sleeps there are not counted');
-assert.ok(countsIn('tools/test/test-find-unstable-tests.cjs', 'fixed-sleep'));
-assert.ok(countsIn('packages/services/ai/tests/windows/unit/test_a.ahk', 'fixed-sleep'));
+assert.ok(countsIn(rel('tools.test', 'test-find-unstable-tests.cjs'), 'fixed-sleep'));
+assert.ok(countsIn(rel('packages', 'services/ai/tests/windows/unit/test_a.ahk'), 'fixed-sleep'));
 
 console.log('unstable test detector: every shape found, every replacement left alone.');
