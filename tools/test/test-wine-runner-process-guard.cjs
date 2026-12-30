@@ -15,6 +15,7 @@ const wine = require('./lib/wine-host.cjs');
 
 const OPENING_S = 10;
 const LOSS_S = 2;
+const TOGETHER_MS = 60000;
 
 assert.equal(process.platform, 'linux', 'The /proc Wine admission guard requires Linux.');
 const source = fs.readFileSync(path.join(__dirname, 'run-ahk-under-wine.sh'), 'utf8');
@@ -163,6 +164,22 @@ ExitApp()`
 		}).stdout;
 		assert.equal(foreground, '1 kept', 'a window keeps the foreground until another one takes it');
 		console.log('Wine desktop: a window keeps the foreground');
+
+		// Both a new desktop and one that was stopped take several programs at once.
+		const shown = path.join(session.root, 'shown.ahk');
+		fs.writeFileSync(
+			shown,
+			'#SingleInstance Off\nMain := Gui(), Main.Show("w120 h60 NA"), FileAppend("shown ", "*"), ExitApp()'
+		);
+		session.stop(desktop);
+		const together = `for n in 1 2 3; do wine '${session.ahk}' '${shown}' & done; wait`;
+		const said = spawnSync('/bin/sh', ['-c', together], {
+			env: desktop.env,
+			encoding: 'utf8',
+			timeout: TOGETHER_MS
+		}).stdout;
+		assert.equal(said, 'shown '.repeat(3), 'programs that start together all find their desktop');
+		console.log('Wine desktop: three programs start together');
 	} finally {
 		session.dispose();
 	}

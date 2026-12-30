@@ -213,6 +213,35 @@ function startDisplay() {
 	}
 }
 
+// Opens the desktop's own window and ends once the X server shows it. Explorer stays.
+const SHOW_DESKTOP = `import ctypes, signal, subprocess, sys
+SUBSTRUCTURE_NOTIFY, MAP_NOTIFY = 1 << 19, 19
+signal.alarm(int(sys.argv[1]))
+x = ctypes.CDLL("libX11.so.6")
+x.XOpenDisplay.restype = ctypes.c_void_p
+display = ctypes.c_void_p(x.XOpenDisplay(None))
+root = ctypes.c_ulong(x.XDefaultRootWindow(display))
+x.XSelectInput(display, root, ctypes.c_long(SUBSTRUCTURE_NOTIFY))
+x.XSync(display, 0)
+subprocess.Popen(["wine", "explorer.exe", sys.argv[2]], start_new_session=True,
+    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+event = (ctypes.c_long * 24)()
+while ctypes.cast(event, ctypes.POINTER(ctypes.c_int))[0] != MAP_NOTIFY:
+    x.XNextEvent(display, event)`;
+
+/**
+ * Shows a desktop before any program uses it. The first program opened it otherwise,
+ * and those that started with it died on a window that was not there yet, or hung.
+ * @param {{env: NodeJS.ProcessEnv}} desktop The desktop.
+ */
+function showDesktop({ env }) {
+	const seconds = String(DISPLAY_TIMEOUT_MS / 1000);
+	must('python3', ['-c', SHOW_DESKTOP, seconds, `/desktop=Default,${SCREEN}`], {
+		env,
+		timeout: WINEBOOT_TIMEOUT_MS
+	});
+}
+
 /**
  * Whether a variable of the host is passed on to the Wine desktops.
  * @param {string} name Variable name.
@@ -389,12 +418,16 @@ function openSession(count) {
 	const root = fs.mkdtempSync(path.join(sessions, `${process.pid}-`));
 	const servers = [];
 	const desktops = [];
-	const stop = (desktop) => {
+	const kill = (desktop) => {
 		// Exits 1 when the prefix has no server left, which is the wanted state.
 		spawnSync(wineServer(), ['--kill'], { env: desktop.env, stdio: 'ignore' });
 	};
+	const stop = (desktop) => {
+		kill(desktop);
+		showDesktop(desktop);
+	};
 	const dispose = () => {
-		for (const desktop of desktops) stop(desktop);
+		for (const desktop of desktops) kill(desktop);
 		for (const server of servers) server.kill();
 		// Some tests leave a folder nobody may list; only the copied profile is
 		// touched, never the system files hard-linked from the cached prefix.
@@ -414,6 +447,7 @@ function openSession(count) {
 			desktops.push({ index, env: desktopEnv(prefix, display) });
 			for (const value of OWN_DESKTOP) addRegistryValue(desktops[index], value);
 			desktops[index].temp = shortenTemp(desktops[index]);
+			showDesktop(desktops[index]);
 		}
 	} catch (error) {
 		dispose();
