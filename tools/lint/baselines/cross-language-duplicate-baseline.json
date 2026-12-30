@@ -1,0 +1,849 @@
+{
+	"_comment": "Rules written in the folders of two systems or more (same string set, constant, regex or text), by key. It may only shrink: write the rule once in the shared module or core, then npm run test:cross-language-duplicates -- --shrink. A new key fails.",
+	"keys": {
+		"constant:104a818fafe4acec": {
+			"sample": "levels=4",
+			"systems": ["android", "ios"]
+		},
+		"constant:1ea840a276df21e4": {
+			"sample": "mostrows=3",
+			"systems": ["android", "ios"]
+		},
+		"constant:244362650eb7faaa": {
+			"sample": "points=32",
+			"systems": ["android", "ios"]
+		},
+		"constant:258944fb5706abc2": {
+			"sample": "firsttone=127995",
+			"systems": ["android", "ios"]
+		},
+		"constant:27b6f50ebd9de46f": {
+			"sample": "topwords=30",
+			"systems": ["android", "ios"]
+		},
+		"constant:28c6dd594dcde89d": {
+			"sample": "longest=40",
+			"systems": ["android", "ios"]
+		},
+		"constant:3ae8338d8abf4b02": {
+			"sample": "near=0.4",
+			"systems": ["android", "ios"]
+		},
+		"constant:480bac5a6d4e8696": {
+			"sample": "least=20",
+			"systems": ["android", "ios"]
+		},
+		"constant:4f06de6cebdacd1f": {
+			"sample": "likely=20",
+			"systems": ["android", "ios"]
+		},
+		"constant:599fbab9e80031db": {
+			"sample": "shortest=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:5b109e1af31444ca": {
+			"sample": "signalstatusbase=128",
+			"systems": ["linux", "macos"]
+		},
+		"constant:5d447ac8108817c9": {
+			"sample": "ahead=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:5da0833d97503638": {
+			"sample": "doublinggain=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:5e8f63eee021e904": {
+			"sample": "format=1",
+			"systems": ["android", "ios"]
+		},
+		"constant:846421170c18fa7d": {
+			"sample": "again=3",
+			"systems": ["android", "ios"]
+		},
+		"constant:8ce1eb54357fc806": {
+			"sample": "certainscore=90",
+			"systems": ["android", "ios"]
+		},
+		"constant:93c5e947358e0444": {
+			"sample": "most=10",
+			"systems": ["android", "ios"]
+		},
+		"constant:9978b0416372850e": {
+			"sample": "margin=4",
+			"systems": ["android", "ios"]
+		},
+		"constant:9ca990424ba03616": {
+			"sample": "scanmaxdepth=16",
+			"systems": ["linux", "macos"]
+		},
+		"constant:9fd70307290a1770": {
+			"sample": "wide=580",
+			"systems": ["android", "ios"]
+		},
+		"constant:a21d5d21a43401e8": {
+			"sample": "slack=0.25",
+			"systems": ["android", "ios"]
+		},
+		"constant:a26c28ff3e3630d6": {
+			"sample": "maxreportfilenameattempts=1000",
+			"systems": ["linux", "macos"]
+		},
+		"constant:a2ef71d519f98ac5": {
+			"sample": "unknownclass=0",
+			"systems": ["android", "ios"]
+		},
+		"constant:a57e101177230600": {
+			"sample": "hand=5",
+			"systems": ["android", "ios"]
+		},
+		"constant:a5819da6f79ce9ff": {
+			"sample": "hidewidth=54",
+			"systems": ["android", "ios"]
+		},
+		"constant:a8a672682df19676": {
+			"sample": "maxheldclicks=8",
+			"systems": ["linux", "macos"]
+		},
+		"constant:ae0480012e280e8b": {
+			"sample": "maxdoublings=5",
+			"systems": ["android", "ios"]
+		},
+		"constant:ae60945a9a1d8c70": {
+			"sample": "mostnames=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:af282abc37b341b6": {
+			"sample": "digits=12",
+			"systems": ["android", "ios"]
+		},
+		"constant:b4e4b2270faa3f6d": {
+			"sample": "atall=5",
+			"systems": ["android", "ios"]
+		},
+		"constant:b6f18a1abc707886": {
+			"sample": "ingestbatchlines=5000",
+			"systems": ["macos", "windows"]
+		},
+		"constant:b7105acab33c9bee": {
+			"sample": "mspersec=1000",
+			"systems": ["linux", "macos"]
+		},
+		"constant:b78adaa135aa7e4c": {
+			"sample": "beam=8",
+			"systems": ["android", "ios"]
+		},
+		"constant:c21ee67e8b8efe2a": {
+			"sample": "positions=4",
+			"systems": ["android", "ios"]
+		},
+		"constant:c25c794f1a185633": {
+			"sample": "millisecondspersecond=1000",
+			"systems": ["linux", "macos"]
+		},
+		"constant:c5260643598d6d61": {
+			"sample": "breakclass=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:d13b80ca09f33faa": {
+			"sample": "startclass=1",
+			"systems": ["android", "ios"]
+		},
+		"constant:d38cf2e92fdd7765": {
+			"sample": "formatversion=1",
+			"systems": ["linux", "macos"]
+		},
+		"constant:d82a7c22a1c7a1f0": {
+			"sample": "maxservermessage=200",
+			"systems": ["linux", "macos"]
+		},
+		"constant:dd1f5303d66d3243": {
+			"sample": "slotsperword=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:e18f4c72636771bd": {
+			"sample": "keptstart=2",
+			"systems": ["android", "ios"]
+		},
+		"constant:e1a0cf5da5979245": {
+			"sample": "several=3",
+			"systems": ["android", "ios"]
+		},
+		"constant:e1ded5aa54089ef6": {
+			"sample": "beside=56",
+			"systems": ["android", "ios"]
+		},
+		"constant:e4f056fd4639e583": {
+			"sample": "version=1",
+			"systems": ["android", "linux", "macos"]
+		},
+		"constant:e959d391607a4d20": {
+			"sample": "rare=5",
+			"systems": ["android", "ios"]
+		},
+		"constant:eecd1767d6b395e3": {
+			"sample": "likeothers=-1",
+			"systems": ["android", "ios"]
+		},
+		"constant:f3c8408523ad9afa": {
+			"sample": "schema=1",
+			"systems": ["linux", "windows"]
+		},
+		"constant:f3ef8594b76a1799": {
+			"sample": "longest=32",
+			"systems": ["android", "ios"]
+		},
+		"constant:f511a43b17b7d58c": {
+			"sample": "percent=100",
+			"systems": ["android", "ios"]
+		},
+		"constant:fd6a99aa10fb586d": {
+			"sample": "deepest=32",
+			"systems": ["android", "ios"]
+		},
+		"constant:fdd077fc9455ea78": {
+			"sample": "noclass=3",
+			"systems": ["android", "ios"]
+		},
+		"set:128479153b2547f5": {
+			"sample": "[\"beep\",\"cursor\",\"key\",\"notify\",\"open\",\"paste\",\"text\",\"wait\",\"workflow\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:1d6962a06ef1627a": {
+			"sample": "[\"Friday\",\"Monday\",\"Saturday\",\"Sunday\",\"Thursday\",\"Tuesday\",\"Wednesday\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:2033c413ff1f450f": {
+			"sample": "[\"account_placeholder\",\"home_placeholder\",\"secret_placeholder\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:2b97a274e638c2fd": {
+			"sample": "[\"base_url\",\"model\",\"token\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:2f7c546edfb4031c": {
+			"sample": "[\"answer_tag\",\"image_mime\",\"read_prompt\",\"screen_tag\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:50350f7c6944e37a": {
+			"sample": "[\"bottom_row\",\"home_row\",\"number_row\",\"top_row\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:545b64531cbbfad4": {
+			"sample": "[\"alt\",\"ctrl\",\"shift\",\"super\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:5d24cb9a5e4e4ba1": {
+			"sample": "[\"Avec AltGr\",\"Avec AltGr et Majuscule\",\"Avec Majuscule\",\"Seule\"]",
+			"systems": ["android", "ios"]
+		},
+		"set:5ee7c2c5e647bad0": {
+			"sample": "[\"shortcuts.engine.tap_keys\",\"tap_key__\",\"tap_keys\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:6850904c18bd7f88": {
+			"sample": "[\"off\",\"on\",\"toggle\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:6b8bcb7fcc42b712": {
+			"sample": "[\"key\",\"layer\",\"section\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:6ddf5b21e5b1f1ff": {
+			"sample": "[\"action\",\"auto\",\"off\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:6f7ba2f917f0a101": {
+			"sample": "[\"accepted\",\"done\",\"ready\",\"refused\",\"request\",\"results\",\"resume\",\"running\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:79c963c2bce9c4a3": {
+			"sample": "[\"fire\",\"mode_of\",\"slot_of\",\"step_of\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:8257540c11edae97": {
+			"sample": "[\"prediction_prompt\",\"prompt\",\"tag\",\"ui_value\",\"user_prefix\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:89247f429515742f": {
+			"sample": "[\"none_registered\",\"personal_shortcut_parts\",\"personal_shortcuts_group\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:91b6e02f85801afd": {
+			"sample": "[\"menu.paths.window_title\",\"paths_editor.btn_browse\",\"paths_editor.btn_cancel\",\"",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:b481e16c26769938": {
+			"sample": "[\"audio_muted_ms\",\"awake_ms\",\"battery_count\",\"battery_max\",\"battery_min\",\"batter",
+			"systems": ["linux", "macos"]
+		},
+		"set:b9310e5f16ebb0f2": {
+			"sample": "[\"bg\",\"c\",\"hp\",\"hx\",\"kc\",\"pg\",\"qg\",\"sc\",\"sc_bg\",\"sc_kb\",\"tg\",\"w\",\"w_bg\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:baaad4c695a6a300": {
+			"sample": "[\"alt\",\"cmd\",\"ctrl\",\"fn\",\"shift\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:c43fbf6b3d0ecb1a": {
+			"sample": "[\"base_url\",\"default_model\",\"format\",\"label\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:c55d7f82aefe4044": {
+			"sample": "[\"above\",\"acute\",\"below\",\"breve\",\"caron\",\"cedilla\",\"circumflex\",\"currency\",\"diae",
+			"systems": ["android", "ios"]
+		},
+		"set:c9780fac80249e60": {
+			"sample": "[\"base_url\",\"entry_id\",\"id\",\"provider\",\"token\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:d263c175db035d29": {
+			"sample": "[\"fail\",\"needs_person\",\"needs_typing\",\"pass\",\"skip\",\"timeout\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:d3b5999d6198cfb7": {
+			"sample": "[\"hold_layer\",\"hold_modifier\",\"tap_action\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:d98df8521b978729": {
+			"sample": "[\"command\",\"selection\",\"typing\"]",
+			"systems": ["linux", "windows"]
+		},
+		"set:dd0f5467adbf6a46": {
+			"sample": "[\"auto_expand\",\"final_result\",\"is_case_sensitive\",\"is_case_sensitive_strict\",\"is",
+			"systems": ["linux", "macos"]
+		},
+		"set:e00aed34bbde0218": {
+			"sample": "[\"get_array\",\"get_root\",\"render_rows\",\"top_level_separator_receiver\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:e4f91645704beb0d": {
+			"sample": "[\"alt\",\"cmd\",\"ctrl\",\"shift\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:eb8cad677f1b2fba": {
+			"sample": "[\"keyboard\",\"keyboard__\",\"shortcuts.engine.keyboard_shortcuts\"]",
+			"systems": ["linux", "macos"]
+		},
+		"set:f300937044f8e417": {
+			"sample": "[\"answer_max_tokens\",\"max_image_edge\",\"read_max_tokens\"]",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"set:faec1aeac623632b": {
+			"sample": "[\"audio_muted_ms\",\"awake_ms\",\"battery_count\",\"battery_sum\",\"locked_ms\",\"night_wa",
+			"systems": ["linux", "windows"]
+		},
+		"set:fafe017694be3934": {
+			"sample": "[\"copy\",\"issue\",\"open_folder\"]",
+			"systems": ["macos", "windows"]
+		},
+		"set:fbe0242f541899db": {
+			"sample": "[\"catalog\",\"clipboard.json\",\"clipboard.package\",\"common\"]",
+			"systems": ["android", "ios"]
+		},
+		"text:00a61e9694891321": {
+			"sample": "the shared updater defaults are unreadable",
+			"systems": ["linux", "macos"]
+		},
+		"text:01f1662530956ecb": {
+			"sample": "out of memory",
+			"systems": ["linux", "windows"]
+		},
+		"text:022e8db766403565": {
+			"sample": "no tap-hold key has this field",
+			"systems": ["linux", "windows"]
+		},
+		"text:05595990e59a20b6": {
+			"sample": "a macOS hold action; the key keeps its tap and holds nothing here",
+			"systems": ["linux", "windows"]
+		},
+		"text:06184473d1c24522": {
+			"sample": "Tout afficher, les récentes d’abord",
+			"systems": ["android", "ios"]
+		},
+		"text:0c2e6203ac24f78d": {
+			"sample": "the signature could not be downloaded",
+			"systems": ["linux", "windows"]
+		},
+		"text:0ec9d1ea9a0cb72c": {
+			"sample": "shared updater defaults are not valid JSON",
+			"systems": ["linux", "macos"]
+		},
+		"text:10ffef4342b35b63": {
+			"sample": "its preview shows the default instead.",
+			"systems": ["linux", "macos"]
+		},
+		"text:11bf452992e5e9ae": {
+			"sample": "Clavier sur toute la largeur",
+			"systems": ["android", "ios"]
+		},
+		"text:153f3227eb44352a": {
+			"sample": "the value no longer fits its action's parameter",
+			"systems": ["linux", "macos"]
+		},
+		"text:15558fb6c7135a54": {
+			"sample": "the ErgoptiPlus version",
+			"systems": ["macos", "windows"]
+		},
+		"text:177366bea541e758": {
+			"sample": "source identity unavailable or changed",
+			"systems": ["linux", "macos"]
+		},
+		"text:17de343962ffbb22": {
+			"sample": "a file name without its folder cannot be located",
+			"systems": ["macos", "windows"]
+		},
+		"text:18c623a704680a78": {
+			"sample": "Écrivent tous les signes du français et de l’anglais",
+			"systems": ["android", "ios"]
+		},
+		"text:1c07d6dfc4df3fab": {
+			"sample": "Changer de clavier",
+			"systems": ["android", "ios"]
+		},
+		"text:1d613bb0e71b47c4": {
+			"sample": "Coller une partie",
+			"systems": ["android", "ios"]
+		},
+		"text:1e3240c68eae5540": {
+			"sample": " does not exist",
+			"systems": ["macos", "windows"]
+		},
+		"text:20ee386bafc1d912": {
+			"sample": "the signing policy requires a signature but holds no key",
+			"systems": ["linux", "windows"]
+		},
+		"text:22a296308dad91e2": {
+			"sample": "Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie p",
+			"systems": ["android", "ios"]
+		},
+		"text:2309ec4147ed6894": {
+			"sample": "Moins l’index s’écarte de sa colonne, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:24483c5447bc4ff2": {
+			"sample": "' was not installed here",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:25127fbbc26fe0c2": {
+			"sample": "HTTP 200 without a JSON release array",
+			"systems": ["linux", "windows"]
+		},
+		"text:2581c8e9bd8e121f": {
+			"sample": "no built-in delimiter has this key",
+			"systems": ["linux", "macos"]
+		},
+		"text:2702890e77974a71": {
+			"sample": "Abréviation, par exemple adr",
+			"systems": ["android", "ios"]
+		},
+		"text:2727c78d1cd2d96e": {
+			"sample": "the published signature is malformed",
+			"systems": ["linux", "windows"]
+		},
+		"text:27692c352f2ade73": {
+			"sample": "Un doigt, sur une lettre",
+			"systems": ["android", "ios"]
+		},
+		"text:2819bad95be2ccdb": {
+			"sample": "CREATE TEMP TABLE ",
+			"systems": ["macos", "windows"]
+		},
+		"text:28b5edd6ee693020": {
+			"sample": "file does not exist",
+			"systems": ["linux", "windows"]
+		},
+		"text:2b0d51eacdad50cc": {
+			"sample": "Ajouter une touche",
+			"systems": ["android", "ios"]
+		},
+		"text:2d6414b9f5b59946": {
+			"sample": "Ne plus épingler",
+			"systems": ["android", "ios"]
+		},
+		"text:2dd23a4932cebf8b": {
+			"sample": "Verrouiller les majuscules",
+			"systems": ["android", "ios"]
+		},
+		"text:2f2f652cb44f7b03": {
+			"sample": "home row window",
+			"systems": ["linux", "macos"]
+		},
+		"text:30759142e682fb23": {
+			"sample": "no file or folder exists at that path",
+			"systems": ["macos", "windows"]
+		},
+		"text:324c022bf23b87ad": {
+			"sample": "Passer le clavier à droite",
+			"systems": ["android", "ios"]
+		},
+		"text:3549899da1a8f157": {
+			"sample": "post-commit cleanup",
+			"systems": ["macos", "windows"]
+		},
+		"text:3aa6ac3ca97173c6": {
+			"sample": "unknown tap-hold key '",
+			"systems": ["linux", "macos"]
+		},
+		"text:3ad3892115bf0d52": {
+			"sample": "will be erased",
+			"systems": ["macos", "windows"]
+		},
+		"text:3d1fb20ed76b65b0": {
+			"sample": "an earlier rollback is still pending",
+			"systems": ["linux", "macos"]
+		},
+		"text:419b9364970eafb7": {
+			"sample": "the layout emulation did not reload the composed layout",
+			"systems": ["linux", "macos"]
+		},
+		"text:4596acb65edda5c4": {
+			"sample": "the shared updater defaults are not JSON",
+			"systems": ["linux", "macos"]
+		},
+		"text:47321281f34952a8": {
+			"sample": "Lire à voix haute",
+			"systems": ["android", "ios"]
+		},
+		"text:4905a5e52c517b4b": {
+			"sample": "Moins le même doigt tape deux fois de suite, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:4ad5a0df3b1c0f42": {
+			"sample": "unexpected target kind ",
+			"systems": ["macos", "windows"]
+		},
+		"text:4e0a72d80cf02ea8": {
+			"sample": "Content-Type: application/json",
+			"systems": ["macos", "windows"]
+		},
+		"text:520732b649aa86fc": {
+			"sample": "schema.sql is unreadable",
+			"systems": ["linux", "windows"]
+		},
+		"text:54ddc1c3c3cb0f74": {
+			"sample": "La dernière utilisée d’abord",
+			"systems": ["android", "ios"]
+		},
+		"text:5dda75d6e339ae5e": {
+			"sample": "shared updater defaults are unreadable",
+			"systems": ["linux", "macos"]
+		},
+		"text:5e6811a510ed3016": {
+			"sample": "%s=%.0fms(cpu %.0fms)",
+			"systems": ["linux", "macos"]
+		},
+		"text:6163dbc407b82466": {
+			"sample": "' is not in the registry index",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:61b962eee2f06c14": {
+			"sample": "Moins les doigts font de chemin, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:621e520952c318b1": {
+			"sample": "# Do not edit manually unless you know what you are doing.",
+			"systems": ["linux", "macos"]
+		},
+		"text:68465e03129c2ccf": {
+			"sample": "the layout scope request is still settling",
+			"systems": ["linux", "macos"]
+		},
+		"text:697472249bbbebe5": {
+			"sample": "no built-in or custom delimiter has this key",
+			"systems": ["linux", "macos"]
+		},
+		"text:6ae7a712eba2c7a8": {
+			"sample": " is not a positive integer",
+			"systems": ["linux", "macos"]
+		},
+		"text:6cfeec48abca5ff6": {
+			"sample": "Rechercher une copie",
+			"systems": ["android", "ios"]
+		},
+		"text:6e80c559376462c2": {
+			"sample": "the signing policy is off",
+			"systems": ["linux", "windows"]
+		},
+		"text:7098977db495f6b1": {
+			"sample": "a table of settings is expected here",
+			"systems": ["linux", "macos"]
+		},
+		"text:711b7e9b57a2a85a": {
+			"sample": "%s at %s answers as %s",
+			"systems": ["linux", "macos"]
+		},
+		"text:745eb2085633c64b": {
+			"sample": "' is not installed",
+			"systems": ["linux", "macos"]
+		},
+		"text:7b71aa2662763e7a": {
+			"sample": "no loaded hotstring section has this name",
+			"systems": ["linux", "macos"]
+		},
+		"text:7d2128eed2da685d": {
+			"sample": "Plus les deux mains tapent à tour de rôle, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:7d283f7c86c24a21": {
+			"sample": "the verification key of the signing policy is unusable",
+			"systems": ["linux", "windows"]
+		},
+		"text:7da07c95d3ddab8a": {
+			"sample": "Restored AI menu state activated with the AI off: its hotkeys and probes wait fo",
+			"systems": ["macos", "windows"]
+		},
+		"text:7ea2f34019caa424": {
+			"sample": "not an object",
+			"systems": ["macos", "windows"]
+		},
+		"text:7f193e2f7bb45f7d": {
+			"sample": "No PAC configured",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:80d1041f7eba620b": {
+			"sample": "Passer le clavier à gauche",
+			"systems": ["android", "ios"]
+		},
+		"text:820480309f460664": {
+			"sample": "the whole file",
+			"systems": ["macos", "windows"]
+		},
+		"text:87c661030e325637": {
+			"sample": "address set by the user",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:8831e49a8b9d14fa": {
+			"sample": "' could not be written",
+			"systems": ["linux", "windows"]
+		},
+		"text:884d34a77447c034": {
+			"sample": "Les plus utilisés",
+			"systems": ["android", "ios"]
+		},
+		"text:8a9d95a9a069ca3d": {
+			"sample": "source is not a regular file",
+			"systems": ["linux", "macos"]
+		},
+		"text:8c401bf20ae36eef": {
+			"sample": "the layer data could not be read: ",
+			"systems": ["linux", "macos"]
+		},
+		"text:8f5fdf02fa262aa7": {
+			"sample": "it must be a string; this tap-dance slot is ignored",
+			"systems": ["linux", "windows"]
+		},
+		"text:92a6e510ee57ad3f": {
+			"sample": "Pensées pour l’anglais",
+			"systems": ["android", "ios"]
+		},
+		"text:9314156fc4e4cf68": {
+			"sample": "' is imported twice",
+			"systems": ["linux", "macos"]
+		},
+		"text:935086636bc91ea1": {
+			"sample": "destination is not a regular file",
+			"systems": ["linux", "macos"]
+		},
+		"text:94dda2e5eabb05a6": {
+			"sample": "Fermer la recherche",
+			"systems": ["android", "ios"]
+		},
+		"text:97bf21d2cd5cbbf0": {
+			"sample": "the signing policy file is invalid",
+			"systems": ["linux", "windows"]
+		},
+		"text:9d3a2e1b346a228a": {
+			"sample": "' holds the user's own setting",
+			"systems": ["linux", "macos"]
+		},
+		"text:9f414485219e01a0": {
+			"sample": "DELETE FROM temp.",
+			"systems": ["macos", "windows"]
+		},
+		"text:a06c81750bcfec58": {
+			"sample": "# Auto-managed by the personal information editor.",
+			"systems": ["linux", "macos"]
+		},
+		"text:a0d17b7c36adf3a7": {
+			"sample": "HTTP header policy is unavailable",
+			"systems": ["linux", "macos"]
+		},
+		"text:a0fba0bfd630b7f7": {
+			"sample": "' is not a layout id",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:a402342ab5b71628": {
+			"sample": "the magic key",
+			"systems": ["linux", "windows"]
+		},
+		"text:a5c0cb709915a4ea": {
+			"sample": "no unused diagnostic report name",
+			"systems": ["linux", "macos"]
+		},
+		"text:a6289d0be3b96b6f": {
+			"sample": "# personal_info.toml — Personal information",
+			"systems": ["linux", "macos"]
+		},
+		"text:a9822a73836f8541": {
+			"sample": "Aucun mot reconnu",
+			"systems": ["android", "ios"]
+		},
+		"text:a9b58b411b7e87f3": {
+			"sample": "another layout operation is still running",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:a9eb01df700429b3": {
+			"sample": "Note de l’ensemble : plus elle est haute, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:abb6a748494c6dd5": {
+			"sample": "SELECT os FROM devices WHERE device_id=",
+			"systems": ["macos", "windows"]
+		},
+		"text:abfdc412b1da4880": {
+			"sample": "the signing policy holds no key, so a release read from the public feed cannot b",
+			"systems": ["linux", "windows"]
+		},
+		"text:ac64606894936bfd": {
+			"sample": "the entry has no account address: add it again from the provider list",
+			"systems": ["linux", "macos"]
+		},
+		"text:ad1fa3dd0ba270ba": {
+			"sample": "the layout emulation settings were not saved",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:b0d8e8791beea135": {
+			"sample": "Aucune disposition ne correspond.",
+			"systems": ["android", "ios"]
+		},
+		"text:b25b6e5480b51656": {
+			"sample": "DROP TRIGGER IF EXISTS ",
+			"systems": ["linux", "windows"]
+		},
+		"text:b3115124167d06b0": {
+			"sample": "the crash reports folder",
+			"systems": ["macos", "windows"]
+		},
+		"text:b3282e652fc6fde1": {
+			"sample": "Deux mains ou fusionné",
+			"systems": ["android", "ios"]
+		},
+		"text:b81663946070775d": {
+			"sample": "Remettre toutes les touches d’origine",
+			"systems": ["android", "ios"]
+		},
+		"text:bb89e5e5943cbf40": {
+			"sample": "Remettre la rangée d’origine",
+			"systems": ["android", "ios"]
+		},
+		"text:bd7a3f3a34c77f57": {
+			"sample": "Plus les doigts d’une main s’enchaînent, mieux c’est",
+			"systems": ["android", "ios"]
+		},
+		"text:bdb1872e7703f79f": {
+			"sample": "no reason given",
+			"systems": ["linux", "macos"]
+		},
+		"text:befe6dde44a530b0": {
+			"sample": "Réglages du clavier",
+			"systems": ["android", "ios"]
+		},
+		"text:bf1cafa460811272": {
+			"sample": "no discovery descriptor in local_servers.json",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:bf71636df23b32db": {
+			"sample": "Pensées pour le français",
+			"systems": ["android", "ios"]
+		},
+		"text:c3125af42b44af7a": {
+			"sample": "shortcut sequence editor",
+			"systems": ["linux", "macos"]
+		},
+		"text:c4d682f2d6ce9564": {
+			"sample": "no random source",
+			"systems": ["linux", "macos"]
+		},
+		"text:c61ddc11969af54b": {
+			"sample": "the workflow did not run",
+			"systems": ["linux", "windows"]
+		},
+		"text:c6d965a0fdfc16df": {
+			"sample": "%[ \"%$ready_ticks\" %-gt (%d+) %]",
+			"systems": ["linux", "macos"]
+		},
+		"text:c91c4733ebb00cb7": {
+			"sample": "the open applications",
+			"systems": ["macos", "windows"]
+		},
+		"text:c9788eff8d67a03a": {
+			"sample": "Avec AltGr et Majuscule",
+			"systems": ["android", "ios"]
+		},
+		"text:cab34c252ef94569": {
+			"sample": "Rechercher un emoji",
+			"systems": ["android", "ios"]
+		},
+		"text:ce45d364445d718e": {
+			"sample": "Update check failed on channel %s: %s",
+			"systems": ["linux", "macos"]
+		},
+		"text:dc2e2e0d8811fcf9": {
+			"sample": "Effacer un mot",
+			"systems": ["android", "ios"]
+		},
+		"text:dcf13ad2182e59ab": {
+			"sample": "no loaded hotstring category has this id",
+			"systems": ["linux", "macos"]
+		},
+		"text:e239d00a0036d928": {
+			"sample": "' is not a registry layout id",
+			"systems": ["linux", "macos", "windows"]
+		},
+		"text:e339807ab4f4d845": {
+			"sample": "the address could not be opened",
+			"systems": ["linux", "windows"]
+		},
+		"text:e90bff56d334eaf7": {
+			"sample": " could not start",
+			"systems": ["linux", "macos"]
+		},
+		"text:ea1f67bba55c132a": {
+			"sample": "Masquer l’aperçu du clavier",
+			"systems": ["android", "ios"]
+		},
+		"text:ea524b0d3defca63": {
+			"sample": "HTTP header contains a forbidden byte",
+			"systems": ["linux", "macos"]
+		},
+		"text:ef8390844ce7e53e": {
+			"sample": "the activation interval is not a finite non-negative number",
+			"systems": ["linux", "macos"]
+		},
+		"text:f34999c3b67f47dc": {
+			"sample": " WHERE device_id=",
+			"systems": ["macos", "windows"]
+		},
+		"text:f35d91fd9367600d": {
+			"sample": "HTTP header policy is invalid",
+			"systems": ["linux", "macos"]
+		},
+		"text:f3f616a62d02b878": {
+			"sample": "Boot timing started.",
+			"systems": ["macos", "windows"]
+		},
+		"text:f5748d6d9ca04094": {
+			"sample": "physical-key constructor ownership changed",
+			"systems": ["linux", "macos"]
+		},
+		"text:f85657d48db9d24c": {
+			"sample": "the value is not a boolean",
+			"systems": ["linux", "macos"]
+		},
+		"text:fcfa5a2c2258b0d0": {
+			"sample": "publication admission required",
+			"systems": ["linux", "windows"]
+		}
+	}
+}

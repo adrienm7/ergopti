@@ -11,6 +11,7 @@ local helpers = require("tests.helpers")
 local Installer = helpers.load_module("updater.engine.installer")
 local Errors = require("diagnostics.engine.adapter_errors")
 local PublicNames = require("updater.engine.public_names")
+local CommonFolder = require("core.fs.engine.common_folder")
 
 local SOURCE = "/home/u/.local/lib/ergopti/linux/updater/engine/manager.lua"
 local ROOT = "/home/u/.local/lib/ergopti"
@@ -109,7 +110,9 @@ helpers.describe("installation origin kinds", function()
 			helpers.assert_eq(refusal(resolve(source)), unsafe, source)
 		end
 		local absent = { "unmanaged", Errors.UPDATER_STANDALONE_FILES_ABSENT }
-		helpers.assert_eq(refusal(resolve(SOURCE, function(path) return not path:find("_shared", 1, true) end)), absent)
+		helpers.assert_eq(refusal(resolve(SOURCE, function(path)
+			return not path:find("/" .. CommonFolder.PACKAGE .. "/", 1, true) and not path:find("/" .. CommonFolder.CHECKOUT .. "/", 1, true)
+		end)), absent)
 		helpers.assert_eq(refusal(resolve(SOURCE, function(_, kind) return kind ~= "dir" end)), absent)
 		helpers.assert_eq(refusal(resolve(SOURCE, function(path) return path ~= WRAPPER and path ~= FORMER end)), absent)
 		helpers.assert_eq(resolve(SOURCE, function(path) return path ~= WRAPPER end).wrapper, FORMER)

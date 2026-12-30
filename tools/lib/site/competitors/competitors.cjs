@@ -76,6 +76,8 @@ const INTERNAL_MODULES = Object.freeze({
 	generator: 'The build step that emits driver layout files; the layouts module compares.',
 	clipboard: 'The clipboard access the functions of the app share; nothing to choose instead.',
 	i18n: 'The internal translation tables of every surface; nothing to choose instead.',
+	'ergopti-core':
+		'The one internal implementation of the engines every system calls; the modules that use it compare.',
 	'hotstrings-web': 'The browser adapter of the hotstrings engine; {hotstrings} compares.',
 	emulator:
 		'The website demo that joins the web adapters; the modules it emulates and the app compare.',
