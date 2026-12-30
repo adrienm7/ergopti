@@ -892,6 +892,8 @@ final class KeyboardView extends View {
 	}
 
 	void setLayout(Layout l) {
+		// A finger still down is on a key that is no more: a big one reads its stroke from a board that left.
+		stop();
 		layout = l;
 		stale = true;
 		sym = false;
@@ -1568,7 +1570,6 @@ final class KeyboardView extends View {
 	private Picture barDrawn;
 	private List<Tip> barTips;
 	private int barState;
-	private String barChord;
 
 	/** Everything else that changes what the bar shows without another list of suggestions. */
 	private int barState() {
@@ -1584,13 +1585,12 @@ final class KeyboardView extends View {
 		);
 	}
 
-	/** The bar, measured again only for other suggestions, for its buttons or for other settings. */
+	/** The bar, measured again only for other suggestions, for its buttons or for other settings; another chord makes everything again. */
 	private Picture bar() {
 		int now = barState();
-		if (barDrawn != null && barTips == tips && barState == now && chord.equals(barChord)) return barDrawn;
+		if (barDrawn != null && barTips == tips && barState == now) return barDrawn;
 		barTips = tips;
 		barState = now;
-		barChord = chord;
 		barDrawn = new Picture();
 		drawBar(barDrawn.beginRecording(getWidth(), getHeight()));
 		barDrawn.endRecording();
@@ -2116,8 +2116,8 @@ final class KeyboardView extends View {
 		) {
 			end(emojiBox, ICON * dp + 2 * across, top, bottom, false);
 			icon(c, Icons.EMOJI, emojiBox, colors.contrastOnBack());
-			// Who turned the GIF on wants them near: two words stay beside them.
-			if (!writing && Web.shown(prefs()) && restTo - restFrom >= spared - three / SHOWN) {
+			// Who turned the GIF on wants them near: where the emojis have room, two words stay beside both.
+			if (!writing && Web.shown(prefs())) {
 				end(gifBox, button, top, bottom, false);
 				icon(c, Icons.GIF, gifBox, colors.contrastOnBack());
 			}
@@ -3169,7 +3169,7 @@ final class KeyboardView extends View {
 	/** A finger lifted: it writes once those that landed before have. */
 	private void lineUp(Finger f) {
 		f.waits = true;
-		if (big() != null && Way.together(big().way)) {
+		if (Way.together(big().way)) {
 			chord();
 			return;
 		}

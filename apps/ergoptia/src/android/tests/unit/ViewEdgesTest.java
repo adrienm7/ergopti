@@ -312,4 +312,308 @@ public class ViewEdgesTest extends KeysBench {
 			ev(MotionEvent.ACTION_CANCEL, s);
 		}
 	}
+
+	/** The bar of a physical keyboard says which key takes a word; unfolded, the keys are made again. */
+	@Test
+	public void whatMakesTheBarAndTheKeysAgain() throws Exception {
+		tips("un", "deux");
+		v.alone("Ctrl");
+		lay();
+		draw();
+		v.alone("Alt");
+		lay();
+		draw();
+		boolean told = false;
+		for (Object o : (List<?>) ReflectionHelpers.callInstanceMethod(v, "parts"))
+			told |= ((Spoken.Part) o).name.endsWith("Alt1");
+		assertTrue("the key it tells of", told);
+		v.alone(null);
+		lay();
+		Board b = board();
+		v.onSizeChanged(v.getWidth(), 1, 0, 0);
+		assertSame(b, board());
+		ReflectionHelpers.setField(v, "unfolded", !((boolean) g("unfolded")));
+		v.onSizeChanged(v.getWidth(), 1, 0, 0);
+		assertNotSame(b, board());
+	}
+
+	/** The GIF needs room for two words beside it; whatever the width, no button lies over another. */
+	@Test
+	public void theGifInEachWidth() throws Exception {
+		set("bar", true, "barStay", false, "gifs", true, "gif", true);
+		Set<Boolean> seen = new HashSet<>();
+		for (int w = 700; w < 2000; w += 30) {
+			v.rebuild();
+			v.measure(
+				android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+				android.view.View.MeasureSpec.makeMeasureSpec(3000, android.view.View.MeasureSpec.AT_MOST)
+			);
+			v.layout(0, 0, w, v.getMeasuredHeight());
+			tips("un", "deux");
+			v.forgetDrawings();
+			draw();
+			seen.add(((RectF) g("gifBox")).isEmpty());
+			assertTrue(((RectF) g("emojiBox")).isEmpty() || !((RectF) g("emojiBox")).intersect((RectF) g("gifBox")));
+		}
+		assertTrue(seen.toString(), seen.contains(true));
+	}
+
+	/** Without words, the globe stands at the end of the tools, on the side of the hand. */
+	@Test
+	@Config(qualifiers = "w840dp-h900dp-xhdpi")
+	public void theGlobeOnEachSide() throws Exception {
+		v.signs = true;
+		v.tips = new ArrayList<>();
+		float[] at = new float[2];
+		for (int i = 0; i < 2; i++) {
+			set("bar", true);
+			v.stand(i == 0 ? Stand.FULL : Stand.LEFT, 1);
+			lay();
+			v.forgetDrawings();
+			draw();
+			RectF world = (RectF) g("worldBox");
+			assertFalse(world.isEmpty());
+			at[i] = world.centerX();
+		}
+		assertTrue(at[0] + " " + at[1], at[1] < at[0]);
+	}
+
+	/** The big keys under each theme and look: the letters around keep a color of their own. */
+	@Test
+	public void theLettersAroundABigKey() throws Exception {
+		Set<Integer> all = new HashSet<>();
+		for (String look : KeyboardView.LOOKS)
+			for (int back : new int[] { 0xff000000, 0xffffffff }) {
+				prefs()
+					.edit()
+					.putString("look", look)
+					.putString("theme", "own")
+					.putInt("cBack", back)
+					.putInt("cTop", back)
+					.putInt("cKey", 0xff888888)
+					.putInt("cText", 0xff102030)
+					.commit();
+				open("board-wheel");
+				Bitmap b = anew();
+				int[] p = new int[b.getWidth() * b.getHeight()];
+				b.getPixels(p, 0, b.getWidth(), 0, 0, b.getWidth(), b.getHeight());
+				all.add(Arrays.hashCode(p));
+			}
+		assertTrue("" + all.size(), all.size() >= KeyboardView.LOOKS.length);
+	}
+
+	/** A key that writes nothing on this layer shows no bubble. */
+	@Test
+	public void theBubbleOfAnEmptyKey() throws Exception {
+		set("bubble", true);
+		int empty = 0;
+		for (Store.Item t : Store.items(c)) {
+			if (empty > 3) break;
+			open(t.id);
+			if (layout().big != null) continue;
+			for (Board.Key k : board().keys) {
+				if (k.kind != Board.CHAR || layout().at(k.code, 2) != null) continue;
+				ReflectionHelpers.setField(v, "alt", 1);
+				ev(MotionEvent.ACTION_DOWN, middle(k));
+				draw();
+				ev(MotionEvent.ACTION_UP, middle(k));
+				assertFalse(t.id, asked.all.toString().contains("null"));
+				ReflectionHelpers.setField(v, "alt", 0);
+				empty++;
+				break;
+			}
+		}
+		assertTrue("" + empty, empty > 0);
+	}
+
+	/** Two fingers one after the other, on boards that write by touch, by signal or by chord: each lets go of its key. */
+	@Test
+	public void twoFingersOnEveryBoard() throws Exception {
+		for (String id : new String[] {
+			"board-thumb-fr",
+			"board-morse-one",
+			"board-morse-two",
+			"board-chords",
+			"board-braille",
+			"board-nine",
+			"board-wheel",
+			"board-pen",
+			Store.LAYOUT,
+		}) {
+			open(id);
+			List<Board.Key> l = new ArrayList<>();
+			for (Board.Key k : board().keys) if (k.kind == Board.CHAR) l.add(k);
+			if (l.size() < 2) continue;
+			float[] a = middle(l.get(0)),
+				b = middle(l.get(1));
+			asked.all.clear();
+			ev(MotionEvent.ACTION_DOWN, a);
+			ev(MotionEvent.ACTION_POINTER_DOWN | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), a[0], a[1], b[0], b[1]);
+			ev(MotionEvent.ACTION_POINTER_UP | (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), a[0], a[1], b[0], b[1]);
+			ev(MotionEvent.ACTION_UP, a);
+			pass(3000);
+			assertEquals(id, 0, ReflectionHelpers.<Map<?, ?>>getField(v, "fingers").size());
+			assertFalse(id, asked.all.isEmpty());
+		}
+	}
+
+	// ----- The big keys -----
+
+	private Object call(String name, ReflectionHelpers.ClassParameter<?>... with) {
+		return ReflectionHelpers.callInstanceMethod(v, name, with);
+	}
+
+	private Board.Key first() throws Exception {
+		for (Board.Key k : board().keys) if (k.kind == Board.CHAR) return k;
+		throw new AssertionError();
+	}
+
+	/** Before its layout is read, the keyboard has no board of big keys. */
+	@Test
+	public void noLayoutYet() {
+		KeyboardView x = new KeyboardView(c, v.host);
+		assertNull(ReflectionHelpers.getField(x, "layout"));
+		assertNull(ReflectionHelpers.callInstanceMethod(x, "big"));
+	}
+
+	/** The word engine is told the sign a Shift gives, and never a dead key nor a letter. */
+	@Test
+	public void theSignOfAShift() throws Exception {
+		open(Store.LAYOUT);
+		Board.Key k = first();
+		String[] row = layout().at(k.code, 0) == null ? new String[4] : layout().rows.get(k.code).clone();
+		String[] shifted = { "\u0001^", "A", ";", null };
+		String[] told = { "", "", ";", "§" };
+		for (int i = 0; i < shifted.length; i++) {
+			row[0] = "§";
+			row[1] = shifted[i];
+			layout().rows.put(k.code, row.clone());
+			Object near = null;
+			ReflectionHelpers.setField(v, "near", null);
+			for (Object o : v.neighbours()) if (ReflectionHelpers.getField(o, "letter").equals("§")) near = o;
+			assertNotNull(near);
+			String others = ReflectionHelpers.getField(near, "others");
+			assertEquals(shifted[i], told[i], others);
+		}
+	}
+
+	/** After a dead key, a big key shows what it would write. */
+	@Test
+	public void aDeadKeyOverTheBigKeys() throws Exception {
+		open("board-thumb-fr");
+		Map<String, String> after = new HashMap<>();
+		after.put("e", "ê");
+		layout().dead.put("^", after);
+		ReflectionHelpers.setField(v, "dead", "^");
+		assertEquals(
+			"ê",
+			call(
+				"shown",
+				ReflectionHelpers.ClassParameter.from(String.class, "e"),
+				ReflectionHelpers.ClassParameter.from(int.class, 0)
+			)
+		);
+		assertEquals(
+			"t",
+			call(
+				"shown",
+				ReflectionHelpers.ClassParameter.from(String.class, "t"),
+				ReflectionHelpers.ClassParameter.from(int.class, 0)
+			)
+		);
+	}
+
+	/** A key without anything on this layer draws nothing, shows no bubble and writes nothing, touched or pressed. */
+	@Test
+	public void aKeyThatWritesNothing() throws Exception {
+		set("bubble", true);
+		for (String id : new String[] { "board-thumb-fr", "board-pen", "board-loops", Store.LAYOUT }) {
+			open(id);
+			Board.Key k = first();
+			draw();
+			float[] at = middle(k);
+			asked.all.clear();
+			ev(MotionEvent.ACTION_DOWN, at);
+			layout().rows.put(k.code, new String[4]);
+			v.forgetDrawings();
+			draw();
+			ev(MotionEvent.ACTION_CANCEL, at);
+			ev(MotionEvent.ACTION_DOWN, at);
+			draw();
+			ev(MotionEvent.ACTION_UP, at);
+			call("press", ReflectionHelpers.ClassParameter.from(Board.Key.class, k));
+			draw();
+			pass(2000);
+			assertFalse(id + asked.all, asked.all.toString().contains("null"));
+		}
+	}
+
+	/** Another layout took the place of the big keys while a finger was still on one. */
+	@Test
+	public void theKeysChangeUnderAFinger() throws Exception {
+		for (String id : BigBench.BOARDS) {
+			open(id);
+			float[] at = middle(first());
+			ev(MotionEvent.ACTION_DOWN, at);
+			v.setLayout(Store.layout(c, Store.LAYOUT));
+			lay();
+			asked.all.clear();
+			draw();
+			ev(MotionEvent.ACTION_MOVE, at[0] + 50, at[1]);
+			draw();
+			ev(MotionEvent.ACTION_UP, at[0] + 50, at[1]);
+			pass(2000);
+			assertEquals(id, 0, ReflectionHelpers.<Map<?, ?>>getField(v, "fingers").size());
+			assertTrue("its key is no more: " + asked.all, asked.all.isEmpty());
+		}
+	}
+
+	/** The pen draws over its key: the letters come back once the ink is dry. */
+	@Test
+	public void theInkOverTheKey() throws Exception {
+		open("board-pen");
+		Bitmap rest = anew();
+		float[] at = middle(first());
+		ev(MotionEvent.ACTION_DOWN, at);
+		ev(MotionEvent.ACTION_MOVE, at[0] + 90, at[1] + 60);
+		Bitmap wet = draw();
+		assertFalse(rest.sameAs(wet));
+		ev(MotionEvent.ACTION_UP, at[0] + 90, at[1] + 60);
+		ReflectionHelpers.callInstanceMethod(v, "stop");
+		assertEquals(false, call("inked"));
+	}
+
+	/** A loop on a key that no longer draws a letter: only the line of the finger is seen. */
+	@Test
+	public void aLoopOnAnEmptyKey() throws Exception {
+		open("board-loops");
+		Board.Key key = first();
+		float[] at = middle(key);
+		ev(MotionEvent.ACTION_DOWN, at);
+		for (int i = 0; i <= 20; i++) ev(
+			MotionEvent.ACTION_MOVE,
+			at[0] + (float) Math.cos(i * .2) * 150,
+			at[1] + (float) Math.sin(i * .2) * 150
+		);
+		Bitmap full = draw();
+		String[] row = layout().rows.get(key.code);
+		String[] was = row.clone();
+		Arrays.fill(row, "a");
+		v.forgetDrawings();
+		assertFalse(full.sameAs(draw()));
+		System.arraycopy(was, 0, row, 0, row.length);
+		ev(MotionEvent.ACTION_CANCEL, at);
+	}
+
+	/** Over a picture of the user, a key without a ground writes in the color of what is around it. */
+	@Test
+	public void theLettersOverAPicture() throws Exception {
+		set("look", "bare");
+		open("board-wheel");
+		Bitmap plain = anew();
+		ReflectionHelpers.setField(v, "around", 0xffff0000);
+		v.forgetDrawings();
+		Bitmap red = draw();
+		assertFalse(plain.sameAs(red));
+	}
 }
