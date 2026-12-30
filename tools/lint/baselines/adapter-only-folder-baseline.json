@@ -494,7 +494,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/tools/phone.cjs": {
-			"number_constant": 6,
+			"number_constant": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
