@@ -182,13 +182,14 @@
 		{
 			"id": "offline",
 			"systems": ["ios"],
-			"en": "The keyboard never uses the Internet.",
-			"fr": "Le clavier n’utilise jamais Internet."
+			"en": "The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.",
+			"fr": "Le clavier lui-même n’utilise jamais Internet : l’application télécharge les fichiers des langues choisies, et en cherche de plus récents environ une fois par semaine, depuis GitHub."
 		}
 	],
 	"internet": {
 		"system": "android",
 		"doors": ["Web", "Downloads"],
+		"ios_door": "app/WebSite",
 		"sites": {
 			"github.com": "GitHub",
 			"githubusercontent.com": "GitHub",

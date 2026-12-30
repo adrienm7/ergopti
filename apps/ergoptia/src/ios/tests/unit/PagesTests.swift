@@ -11,7 +11,7 @@ final class PagesTests: XCTestCase {
 
 	// ======= Emojis =======
 
-	private func emojis() throws -> Emojis { try Emojis(list: Fixtures.text("emoji-list.txt"), words: data("emoji-words.txt")) }
+	private func emojis() throws -> Emojis { try Fixtures.emojis() }
 	private func texts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }
 
 	func testAnEmojiIsFoundInEachLanguage() throws {

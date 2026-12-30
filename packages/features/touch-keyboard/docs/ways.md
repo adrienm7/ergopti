@@ -2,7 +2,7 @@
 
 Boards whose keys are only a part of a letter. Each is chosen in the list of layouts; until then nothing of it is
 loaded. The board gives signals (`signal` in its file), and one class of the application makes letters of them
-(`Way.java`). What is written then goes through the hotstrings, the corrections and the suggestions as any letter.
+(`Way.java`, `Way.swift`). What is written then goes through the hotstrings, the corrections and the suggestions as any letter.
 
 ## Morse
 
@@ -99,8 +99,8 @@ The finger rests in a circle, leaves it by one of six sides, turns or not, and c
 ## One button
 
 For who can press one button only (`Scan.java`): the row of suggestions then each row of keys light up in turn, a press
-chooses the row, then the same goes on with its keys. The button is the whole keyboard on the screen, or any key of a
-switch or of a physical keyboard.
+chooses the row, then the same goes on with its keys. The button is all the keys on the screen. On Android it is also
+any key of a switch or of a physical keyboard, which iOS gives to no keyboard: there the Switch Control of iOS does it.
 
 - The most frequent keys are along the diagonals from the first corner, where the light comes first. A review of
   studies gives [1.27 words a minute](https://pmc.ncbi.nlm.nih.gov/articles/PMC5967995) with letters alone and 2.49 with
@@ -120,5 +120,8 @@ stenography are not there: one chord is one letter.
 - No one who writes Morse or braille every day, or with a switch, has tried them, and no finger drew letters or
   loops on a real phone yet.
 - TalkBack has a braille keyboard of its own. While it explores by touch it keeps the fingers for itself, so this
-  board is for who writes braille without it.
-- In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read.
+  board is for who writes braille without it. VoiceOver has one too; it is asked to leave the fingers to the keys that
+  need them (`allowsDirectInteraction`), which was not tried on a real iPhone. The other keys are elements it reads, each
+  side of a key included, and a group gives its letters as actions.
+- In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read. Contracted
+  braille and the English code are on Android alone.

@@ -303,8 +303,18 @@ refuses(
 );
 refuses(
 	'the Internet on iOS',
-	({ sources }) => sources.network.ios.set('Sync', 'let task = URLSession.shared'),
-	/Sync\.swift uses the Internet, and the iOS keyboard says it never does/
+	({ sources }) => sources.network.ios.set('app/Sync', 'let task = URLSession.shared'),
+	/app\/Sync\.swift uses the Internet, and the texts say that only app\/WebSite does/
+);
+refuses(
+	'the Internet in the keyboard of iOS, under the name of the door',
+	({ sources }) => sources.network.ios.set('keyboard/WebSite', 'let task = URLSession.shared'),
+	/keyboard\/WebSite\.swift uses the Internet, and the texts say that only app\/WebSite does/
+);
+refuses(
+	'a door of iOS that is gone',
+	({ sources }) => sources.network.ios.delete('app/WebSite'),
+	/still names app\/WebSite, which no longer uses the Internet/
 );
 
 /** The text once these uses of the registry are all in the code. */

@@ -1,14 +1,25 @@
 // apps/ergoptia/src/ios/src/app/KeyboardApp.swift
 
+import Combine
 import KeyboardCore
 import SwiftUI
 
 @main
 struct KeyboardApp: App {
 	@StateObject private var model = AppModel()
+	@Environment(\.scenePhase) private var phase
 
 	var body: some Scene {
-		WindowGroup { HomeView().environmentObject(model) }
+		WindowGroup { HomeView().environmentObject(model).environmentObject(model.downloads) }
+			.onChange(of: phase) { phase in
+				switch phase {
+				// Opening the app is enough to have what is missing, and newer words once a week.
+				case .active: model.downloads.look(.idle)
+				case .background: model.downloads.askToWake()
+				default: break
+				}
+			}
+			.backgroundTask(.appRefresh(LanguageDownloads.task)) { await model.downloads.woken() }
 	}
 }
 
@@ -16,21 +27,43 @@ struct KeyboardApp: App {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	@Published private(set) var layouts: [LayoutItem]
-	let scores: LayoutScores
+	@Published var layouts: [LayoutItem]
+	private(set) var scores: LayoutScores
 	let families: [SettingsCatalog.Family]
+	let finder: SettingsFinder
 	/// What the keyboard learned from the user, and when it said so.
 	private(set) var known: (known: Store.Known, date: Date)?
+	/// What the keyboard counted, and when it said so.
+	@Published var counted: (statistics: Statistics, date: Date)?
+	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
+			follow()
 		}
 	}
+	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
+	@Published var wishes: [String: Wish] {
+		didSet {
+			do { try Store.save(wishes) } catch { problem = "Demande non enregistrée : \(error.localizedDescription)" }
+		}
+	}
+	/// Which words may be added by hand.
+	let learnedRules: LearnedRules
 	@Published var problem: String?
+	/// The settings the user is asked about before they take the place of those in force.
+	@Published var replacement: Replacement?
+	/// Those before the last replacement, nil before the first one.
+	@Published var previous: Settings?
+	/// What was last asked of the learned words, to take it back.
+	@Published var done: Done?
 	/// What went well and is worth a word.
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
+	/// What brings the files of the languages.
+	let downloads: LanguageDownloads
+	private var arrivals: AnyCancellable?
 
 	init() {
 		do {
@@ -38,19 +71,39 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
+			finder = AppModel.finder(catalog, families)
 			known = try Store.known()
+			learnedRules = try Store.learnedRules()
+			// Those the keyboard has done are of no more use.
+			wishes = Wish.left(try Store.wishes(), since: known?.date, forgotten: nil)
+			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
+			downloads = try LanguageDownloads()
 			var settings = try Store.settings(catalog)
+			if !Store.hasSettings {
+				settings.start(catalog, phone: Locale.preferredLanguages)
+				try Store.save(settings)
+			}
 			#if DEBUG
 				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			previous = try Store.previous(catalog)
 			self.settings = settings
 			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
 			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}
+		// The rarer layouts come with their scores.
+		arrivals = downloads.$version.dropFirst().sink { [weak self] _ in self?.reread() }
+		follow()
+	}
+
+	private func follow() { downloads.follow(Store.choice(settings, catalog, families)) }
+
+	private func reread() {
+		do { (scores, layouts) = (try Store.scores(), try Store.layouts()) } catch { problem = "Dispositions non lues : \(error.localizedDescription)" }
 	}
 
 	#if DEBUG
@@ -103,19 +156,4 @@ final class AppModel: ObservableObject {
 	// ======= Backup =======
 
 	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
-
-	/// Replaces the settings by those of a file, read whole before anything is changed.
-	func restore(_ file: Data) {
-		do {
-			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
-			try Store.save(layouts: backup.layouts)
-			layouts = try Store.layouts()
-			settings = backup.settings
-			notice = backup.left == 0
-				? "Tous les réglages du fichier sont repris."
-				: "Réglages repris. \(backup.left) n’existent pas sur iOS : ils restent dans la prochaine sauvegarde."
-		} catch {
-			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
-		}
-	}
 }

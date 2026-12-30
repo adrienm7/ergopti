@@ -85,7 +85,11 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
 		'{ergoptia.shared}/tests/corpus/keylayout/edge_cases.json',
+		// The statistics count as the computers do: the same times, and the same cases.
+		'{ergoptia.shared}/core/timing/data/constants.toml',
+		'{ergoptia.shared}/tests/corpus/keystats/',
 		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		// How long a workflow may wait, and what one may hold.
 		'{ergoptia.shared}/core/timing/data/constants.toml',

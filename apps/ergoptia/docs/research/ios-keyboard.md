@@ -19,7 +19,7 @@ Sources: [creating a custom keyboard][create], [open access][open], [the interfa
 | Password fields     | The system keyboard replaces ours while the field is in use.                                                                                                                                            | [Apple][interface]                        |
 | Phone number fields | Same for the `phonePad` and `namePhonePad` types. The other number fields stay ours.                                                                                                                    | [Apple][interface]                        |
 | Apps that refuse    | An app may forbid every keyboard but the system's; many banks do.                                                                                                                                       | [Apple][interface]                        |
-| Network             | None without « full access ». We never ask the network anything.                                                                                                                                        | [Apple][open]                             |
+| Network             | None without « full access ». The keyboard never asks; the application does, for the files of the languages.                                                                                            | [Apple][open]                             |
 | Full access         | A switch in the system settings. Without it, the keyboard reads the container it shares with its app but cannot write there; it keeps its own private folder. The keyboard must stay useful without it. | [Apple][open], [Apple][review]            |
 | Clipboard           | Read and written with full access only, as developers report. Since iOS 14 the system announces a read of another app's text; since iOS 16 it may ask.                                                  | [Apple][clipboard]; to measure            |
 | Screenshots         | The photo library needs full access, then the user's permission. The keyboard inserts text only: a picture can at best be copied, then pasted by the user.                                              | [archived guide][guide]                   |
@@ -96,7 +96,7 @@ The word engine is 1,700 lines of Java, the hotstring engine 220. Three ways to 
 | Size added to the app                          | 0.3 MB of code; Swift itself is part of iOS     | the Java library linked in: several MB, to measure                              | 0.3 MB for each processor                                        |
 | Kept working by                                | the recorded cases, replayed by both engines    | Google; version 3.1 has no ready-made archive, it is built from source on a Mac | us, plus a Rust toolchain in the Android, iOS and desktop builds |
 
-The Swift figures come from the form of the data more than from the language. The app is built with an image of each
+The Swift figures come from the form of the data more than from the language. The app makes an image of each
 vocabulary, already numbered and sorted (3.6 MB in English, 5.8 MB in French), that the keyboard maps. Such pages belong
 to the file: the system does not count them as the keyboard's own memory and takes them back when it needs them. A
 translated Java engine reads, sorts and copies everything each time the keyboard's process starts.
@@ -172,6 +172,26 @@ What follows:
 - To measure on a real iPad: whether the extension can stay on the screen beside a keyboard, and which layouts Apple
   offers for French.
 
+## 7. Without a paid account
+
+Read on 29 December 2026, to let someone try the keyboard before any store: a free Apple account signs the app for
+its own devices, through SideStore, AltStore or Sideloadly. **Read** means in their public source, at the commit linked.
+
+| Question                          | Answer                                                                                                                                                                                        | Source                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| How long, how many?               | 7 days for a signature, 3 apps on a device, 3 devices, 10 App IDs that end after 7 days. The app and its keyboard take two App IDs.                                                           | [Apple][free]                                                             |
+| Do extensions count among the 3?  | AltStore and SideStore say the limit covers « active apps and app extensions », and offer to remove the extension, which here is the keyboard. Their own app counts too.                      | read, [AltStore][alt-extensions], [SideStore][side-extensions]            |
+| May a free account share a group? | Yes: App Groups is ticked in the column of accounts without a membership.                                                                                                                     | [Apple][capabilities]                                                     |
+| And hold a keyboard?              | No capability is named for it, so none is refused. To try on a real device.                                                                                                                   | absent from [Apple][capabilities]                                         |
+| Where are the rights read?        | In the signature of each program. A build without any would lose the group and nobody would be told: ours carries a signature without identity that holds them.                               | read, [AltStore][alt-group], [SideStore][side-group]                      |
+| What becomes of the group?        | The identifier of the team is added at its end, by both.                                                                                                                                      | read, [AltStore][alt-group], [SideStore][side-group]                      |
+| How does the app learn its name?  | AltStore writes `ALTAppGroups` in each Info.plist. SideStore, at this commit, does not. Its signer leaves `embedded.mobileprovision` in the app and in the extension, which names the groups. | read, [AltStore][alt-info], [SideStore][side-info], [its signer][altsign] |
+| What does Sideloadly do?          | Not known: its source is closed and its pages do not speak of groups. The profile, which iOS needs, should name them.                                                                         | [its questions][sideloadly]; to try                                       |
+| And without a group?              | iOS answers nil for a group the app has no right to. The keyboard then types with its first settings, and the app says that its settings do not reach it.                                     | [Apple][container]                                                        |
+
+`SharedGroup` chooses the group from these places. It refuses one without our name in it: other applications could read
+what the keyboard writes there. Nothing here was tried on a device yet.
+
 [create]: https://developer.apple.com/documentation/uikit/creating-a-custom-keyboard
 [open]: https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard
 [interface]: https://developer.apple.com/documentation/uikit/configuring-a-custom-keyboard-interface
@@ -190,3 +210,14 @@ What follows:
 [qmk-tap]: https://docs.qmk.fm/mod_tap
 [qmk-unicode]: https://docs.qmk.fm/features/unicode
 [zmk-tap]: https://zmk.dev/docs/keymaps/behaviors/hold-tap
+[free]: https://developer.apple.com/support/compare-memberships/
+[capabilities]: https://developer.apple.com/help/account/reference/supported-capabilities-ios
+[container]: https://developer.apple.com/documentation/foundation/filemanager/containerurl(forsecurityapplicationgroupidentifier:)
+[alt-extensions]: https://github.com/altstoreio/AltStore/blob/56854e66fef2eac32dad88dcbad1dc131d430e60/AltStore/My%20Apps/MyAppsViewController.swift#L1214-L1227
+[alt-group]: https://github.com/altstoreio/AltStore/blob/56854e66fef2eac32dad88dcbad1dc131d430e60/AltStore/Operations/FetchProvisioningProfilesOperation.swift#L385-L442
+[alt-info]: https://github.com/altstoreio/AltStore/blob/56854e66fef2eac32dad88dcbad1dc131d430e60/AltStore/Operations/ResignAppOperation.swift#L126-L128
+[side-extensions]: https://github.com/SideStore/SideStore/blob/a6cb0e7b5cbe8ab5feef2a357dc9a6bdd6ad5aa0/SideStore/Handlers/PipelineHandler.swift#L104-L121
+[side-group]: https://github.com/SideStore/SideStore/blob/a6cb0e7b5cbe8ab5feef2a357dc9a6bdd6ad5aa0/SideStore/Core/Operations/PipelineOperations/FetchProvisioningProfilesOperation.swift#L302-L454
+[side-info]: https://github.com/SideStore/SideStore/blob/a6cb0e7b5cbe8ab5feef2a357dc9a6bdd6ad5aa0/SideStore/Core/Operations/PipelineOperations/ResignAppOperation.swift#L120-L190
+[altsign]: https://github.com/SideStore/AltSign/blob/35b68f1aafaa038fd012b11d5acb71e6394c9c25/Sources/ALTSigner.swift#L101-L104
+[sideloadly]: https://sideloadly.io/faq.html

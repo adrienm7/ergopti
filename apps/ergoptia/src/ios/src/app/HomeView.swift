@@ -6,63 +6,106 @@ import SwiftUI
 /// The menu: how to turn the keyboard on, a place to try it, and the pages of settings.
 struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
+	@EnvironmentObject private var downloads: LanguageDownloads
 	@State private var tried = ""
 	@State private var number = ""
+	@State private var asked = ""
 	@FocusState private var isTrying: Bool
 	@Environment(\.openURL) private var openURL
 
 	var body: some View {
 		NavigationStack {
 			List {
-				Section {
-					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
-						.accessibilityIdentifier("try").focused($isTrying)
-					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
-				} header: {
-					Text("Essayer").aroundRows()
-				}
-				Section {
-					Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-				} header: {
-					Text("Activer le clavier").aroundRows()
-				} footer: {
-					Text("""
-						Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
-						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
-						""").aroundRows()
-				}
-				Section {
-					NavigationLink { LayoutsView() } label: { ValueRow(title: "Disposition utilisée", value: model.layoutName) }
-						.accessibilityIdentifier("layouts")
-				} header: {
-					Text("Disposition").aroundRows()
-				}
-				Section {
-					ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
-						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
-							.accessibilityIdentifier("page-\(page.id)")
-					}
-					NavigationLink { HotstringsView() } label: { Label("Hotstrings", systemImage: "star") }
-						.accessibilityIdentifier("page-hotstrings")
-				} header: {
-					Text("Réglages").aroundRows()
-				}
-				Section {
-					NavigationLink { BackupView() } label: { Label("Sauvegarde", systemImage: "square.and.arrow.up.on.square") }
-						.accessibilityIdentifier("page-backup")
-					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
-				}
+				if !asked.isEmpty { FoundRows(asked: asked) } else { menu }
 			}
 			.pageFrame()
+			.searchable(text: $asked, prompt: "Chercher un réglage")
 			.navigationTitle(Bundle.appName)
 			#if DEBUG
 				// The simulator job opens the keyboard so, without the tests.
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif
+			.sheet(item: $model.replacement) { ReplaceView(replacement: $0) }
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")
 			}
+		}
+	}
+
+	@ViewBuilder
+	private var menu: some View {
+		if !Store.isShared {
+			Section {
+				Text("""
+					iOS n’a donné aucun dossier commun à l’application et au clavier : les réglages choisis ici n’arrivent pas \
+					jusqu’au clavier, qui garde ceux d’origine.
+					""")
+				if !Store.isOffline(downloads.policy) {
+					Text("""
+						Les mots téléchargés n’y arrivent pas non plus : le clavier écrit, sans rien proposer. L’application hors ligne \
+						contient les mots de chaque langue, et son clavier les propose sans dossier commun.
+						""")
+				}
+			}
+		}
+		Section {
+			TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
+				.accessibilityIdentifier("try").focused($isTrying)
+			TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
+		} header: {
+			Text("Essayer").aroundRows()
+		}
+		Section {
+			Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+		} header: {
+			Text("Activer le clavier").aroundRows()
+		} footer: {
+			Text("""
+				Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers et pour voir les statistiques de frappe : \
+				sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
+				""").aroundRows()
+		}
+		Section {
+			NavigationLink { LayoutsView() } label: { ValueRow(title: Place.layouts.title, value: model.layoutName) }
+				.accessibilityIdentifier("layouts")
+		} header: {
+			Text("Disposition").aroundRows()
+		}
+		Section {
+			LanguageRows()
+		} header: {
+			Text("Langues que j’écris").aroundRows()
+		} footer: {
+			Text("""
+				L’application télécharge depuis GitHub les mots, les hotstrings, le nom des emojis et les autres dispositions. Elle n’envoie ni \
+				identifiant ni rien de ce qui est écrit ; GitHub voit l’adresse IP et le fichier demandé, donc la langue. Le clavier, lui, \
+				ne se connecte jamais.
+				""").aroundRows()
+		}
+		Section {
+			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
+				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
+					.accessibilityIdentifier("page-\(page.id)")
+			}
+			NavigationLink { HotstringsView() } label: { Label(Place.hotstrings.title, systemImage: "star") }
+				.accessibilityIdentifier("page-hotstrings")
+			if let row = model.catalog.row("allSettings") {
+				Toggle(isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) })) {
+					VStack(alignment: .leading) {
+						Text(row.label)
+						if let help = row.help { Text(help).font(.caption).foregroundStyle(Color.beside) }
+					}
+				}
+			}
+		} header: {
+			Text("Réglages").aroundRows()
+		}
+		Section {
+			NavigationLink { BackupView() } label: { Label(Place.backup.title, systemImage: "square.and.arrow.up.on.square") }
+				.accessibilityIdentifier("page-backup")
+		} footer: {
+			Text("Version \(Bundle.version)").aroundRows().textSelection(.enabled).accessibilityIdentifier("version")
 		}
 	}
 }
@@ -98,7 +141,8 @@ struct PreviewView: UIViewRepresentable {
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(mode.isWide)
 			let screen = UIScreen.main.bounds
-			let sizes = Sizes(settings, mode, isLying: screen.width > screen.height)
+			let sizes = Sizes(settings, mode, screen: (screen.width, screen.height))
+			model.setHand(isLeft: sizes.isLeft)
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {

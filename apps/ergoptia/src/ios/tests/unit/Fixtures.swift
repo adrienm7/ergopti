@@ -11,27 +11,69 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// The files of the languages as an offline application carries them: made here, and signed for the tests alone.
+	static let ready = out.appendingPathComponent("trial/ready")
+	/// What serves each need, by « words.fr ».
+	private static let served: [String: URL] = {
+		let policy = try! FilePolicy(json: Data(text("language_files.json").utf8))
+		return LanguageFiles.served([ready], policy)
+	}()
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus")
+
+	/// A file of the data both phones share.
+	static func touchKeyboard(_ path: String) -> URL {
+		(0..<5).reduce(out) { folder, _ in folder.deletingLastPathComponent() }
+			.appendingPathComponent("packages/features/touch-keyboard").appendingPathComponent(path)
+	}
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
 
+	/// A part of a file of the languages: « words.fr », « refused ».
+	static func part(_ slot: String, _ name: String) throws -> URL { try XCTUnwrap(served[slot], slot).appendingPathComponent(name) }
+
+	/// The layouts: those of the application, then every one of them, as they came.
+	private static func packs(_ id: String) throws -> [URL] {
+		[resources.appendingPathComponent("layouts/\(id.prefix(1)).txt"), try part("layouts.all", "packs")]
+	}
+
+	/// Every layout of the library.
+	static func layouts() throws -> [String] {
+		try JSONDecoder().decode([[String]].self, from: Data(contentsOf: part("layouts.all", "index"))).map { $0[0] }.sorted()
+	}
+
 	static func layout(_ id: String) throws -> Layout {
-		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json")))
+		for file in try packs(id) where FileManager.default.fileExists(atPath: file.path) {
+			if let layout = try Layout(id: id, among: Data(contentsOf: file, options: .alwaysMapped)) { return layout }
+		}
+		throw KeyboardDataError("no layout \(id)")
 	}
 
 	static func hotstrings(_ families: [String]) throws -> Hotstrings {
 		let hotstrings = Hotstrings()
-		for family in families { try hotstrings.add(lines: text("hotstrings/\(family).tsv")) }
+		for family in try self.families() where families.contains(family.id) {
+			guard let language = family.language else {
+				try hotstrings.add(lines: text("hotstrings/\(family.id).tsv"))
+				continue
+			}
+			let all = try Hotstrings.families(String(contentsOf: part("hotstrings.\(language)", "families"), encoding: .utf8))
+			try hotstrings.add(lines: XCTUnwrap(all[family.id], family.id))
+		}
 		return hotstrings
+	}
+
+	static func emojis() throws -> Emojis {
+		try Emojis(list: String(contentsOf: part("emoji-names.all", "list"), encoding: .utf8), names: Data(contentsOf: part("emoji-names.all", "names")))
 	}
 
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
 
 	/// A keyboard with its own settings, a few of them changed.
-	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
+	static func model(
+		_ field: Field, _ words: WordService?, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
+	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
@@ -39,7 +81,7 @@ enum Fixtures {
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(
-			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause)
 	}
 
 	static func families() throws -> [SettingsCatalog.Family] {
@@ -69,13 +111,29 @@ enum Fixtures {
 	/// The stories of learned words and addresses, which every system replays.
 	static func learnedCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/learned_vectors.json")) }
 
-	/// - Parameter drawn: The languages whose words may be drawn.
-	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {
+	static func settings() throws -> Settings { try Settings(SettingsCatalog(json: Data(text("settings.json").utf8))) }
+
+	/// - Parameters:
+	///   - drawn: The languages whose words may be drawn.
+	///   - phone: The languages of the phone.
+	///   - among: Those whose words are there.
+	///   - change: What the user changed in the settings of the words.
+	static func words(
+		learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = [], phone: [String] = [], among: [String] = ["fr", "en"],
+		_ change: (inout Settings) -> Void = { _ in }
+	) throws -> WordService {
+		var settings = try settings()
+		change(&settings)
+		let manners = try WordService.Manners(settings, languages: among, phone: phone, typing: text("typing.json")) { try String(contentsOf: part("words.\($0)", "refused"), encoding: .utf8) }
+		return try words(learned: learned, offered: offered, drawn: drawn, among: among, manners)
+	}
+
+	static func words(learned: String = "", offered: Set<String>, drawn: [String] = [], among: [String] = ["fr", "en"], _ manners: WordService.Manners) throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
-			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned)
+			images: among.map { try WordFile(path: part("words.\($0)", "words").path) },
+			trees: drawn.map { try WordFile(path: part("words.\($0)", "tree").path) },
+			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned, manners: manners)
 	}
 }
 

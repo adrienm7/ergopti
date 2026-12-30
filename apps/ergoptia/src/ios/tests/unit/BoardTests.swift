@@ -45,14 +45,15 @@ final class BoardTests: XCTestCase {
 
 	/// Every layout of the library, on every board and with every choice.
 	func testEveryLayoutFitsEveryBoard() throws {
-		let folder = Fixtures.resources.appendingPathComponent("layouts")
-		let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+		let layouts = try Fixtures.layouts()
 		let drawn = try JSONDecoder().decode([String: [String]].self, from: Data(Fixtures.text("boards.json").utf8))
 			.mapValues { try $0.map(Board.Column.init) }
 		let shapes = shapes()
 		var wrong: [String] = []
-		for id in files.map({ $0.replacingOccurrences(of: ".json", with: "") }).sorted() {
+		for id in layouts {
 			let layout = try Fixtures.layout(id)
+			// A layout with big keys comes with its own board, the only one it is ever shown on: BigKeysTests looks at it.
+			if layout.big != nil { continue }
 			let letters = layout.rows.keys.filter { $0 != "Space" && layout.isWanted($0) }
 			let digits = Set(["Backquote", "Minus", "Equal"]).union((0...9).map { "Digit\($0)" })
 			func check(_ board: Board, _ name: String, _ expected: [String]) {
@@ -71,7 +72,7 @@ final class BoardTests: XCTestCase {
 				for (name, columns) in drawn { check(Board.columns(layout, columns, shape), name, expected) }
 			}
 		}
-		XCTAssertGreaterThan(files.count, 700)
+		XCTAssertGreaterThan(layouts.count, 700)
 		XCTAssertEqual(wrong.count, 0, wrong.prefix(8).joined(separator: "\n"))
 	}
 
@@ -107,22 +108,21 @@ final class BoardTests: XCTestCase {
 
 	/// Before the 1 stands the key a computer has there, or the copied texts when it writes no new sign.
 	func testTheKeyBeforeTheOneBringsASign() throws {
-		let folder = Fixtures.resources.appendingPathComponent("layouts")
 		var own = 0, kept = 0
-		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
-			let layout = try Fixtures.layout(file.replacingOccurrences(of: ".json", with: ""))
+		for id in try Fixtures.layouts() {
+			let layout = try Fixtures.layout(id)
 			var shape = Board.Shape()
 			(shape.before, shape.hasDigits) = ("layout=Backquote,cut,copy,paste", true)
 			let board = Board.compact(layout, shape)
-			let first = try XCTUnwrap(board.keys.first { $0.x < 0.5 && $0.y < 0.5 }, file)
+			let first = try XCTUnwrap(board.keys.first { $0.x < 0.5 && $0.y < 0.5 }, id)
 			guard first.code == "Backquote" else {
-				XCTAssertEqual(first.kind, .clips, file)
+				XCTAssertEqual(first.kind, .clips, id)
 				kept += 1
 				continue
 			}
 			own += 1
 			let sign = layout.value("Backquote", [])
-			XCTAssertEqual(board.keys.filter { $0.text == sign || $0.code.flatMap { layout.value($0, []) } == sign }.count, 1, file)
+			XCTAssertEqual(board.keys.filter { $0.text == sign || $0.code.flatMap { layout.value($0, []) } == sign }.count, 1, id)
 		}
 		XCTAssertGreaterThan(own, 100)
 		XCTAssertGreaterThan(kept, 0)

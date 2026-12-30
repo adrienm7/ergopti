@@ -71,6 +71,16 @@ public final class Hotstrings {
 		}
 	}
 
+	/// The families of a file that came with a language, each as `add(lines:)` reads it: a line there starts with its family.
+	public static func families(_ file: String) throws -> [String: String] {
+		var families: [String: String] = [:]
+		for line in file.split(separator: "\n") {
+			guard let tab = line.firstIndex(of: "\t") else { throw KeyboardDataError("hotstrings: no family in « \(line) »") }
+			families[String(line[..<tab]), default: ""] += line[line.index(after: tab)...] + "\n"
+		}
+		return families
+	}
+
 	static func unescape(_ field: Substring) -> String {
 		String(field.replacing("\\n", with: "\n").replacing("\\t", with: "\t"))
 	}

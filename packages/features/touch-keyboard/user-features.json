@@ -63,9 +63,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "nine",
 			"text": {
@@ -106,9 +104,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "morse",
 			"text": {
@@ -149,16 +145,14 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack and VoiceOver have braille keyboards of their own. On iOS only the French code is there, letter by letter.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
@@ -173,7 +167,7 @@
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack et VoiceOver ont leur propre clavier braille. Sur iOS, seul le code français est là, lettre par lettre.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
@@ -200,9 +194,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "pen",
 			"text": {
@@ -243,23 +235,21 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"picture": "scan",
 			"text": {
 				"en": {
 					"name": "Writing with one button",
 					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
-					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"details": "The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
 					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
 					"keywords": ["switch", "scanning", "one button", "accessibility"]
 				},
 				"fr": {
 					"name": "Écrire avec un seul bouton",
 					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
-					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"details": "Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
 					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
 					"keywords": ["contacteur", "balayage", "un seul bouton", "accessibilité"]
 				}
@@ -283,9 +273,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -323,9 +311,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -719,7 +705,22 @@
 					"languageCue",
 					"wordsWhole"
 				],
-				"ios": ["word_fr", "word_en"]
+				"ios": [
+					"word_fr",
+					"wordsFix_fr",
+					"word_en",
+					"wordsFix_en",
+					"word_de",
+					"wordsFix_de",
+					"word_es",
+					"wordsFix_es",
+					"word_it",
+					"wordsFix_it",
+					"word_pt",
+					"wordsFix_pt",
+					"word_nl",
+					"wordsFix_nl"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -739,8 +740,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "French and English only.",
-						"fr": "En français et en anglais seulement."
+						"en": "In {n:word_languages} languages.",
+						"fr": "En {n:word_languages} langues."
 					}
 				}
 			},
@@ -819,7 +820,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -966,7 +967,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -1004,7 +1005,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -1350,8 +1357,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
-						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller."
+						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.",
+						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas."
 					}
 				}
 			},
@@ -1360,13 +1367,13 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
 				}
 			}
@@ -1656,7 +1663,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -1973,7 +1980,8 @@
 					"lines_open",
 					"barHeight_open",
 					"slot:resetUnfolded"
-				]
+				],
+				"ios": ["apart_openOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1986,7 +1994,13 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2026,7 +2040,19 @@
 					"slot:nightTheme",
 					"slot:shareTheme"
 				],
-				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
+				"ios": [
+					"theme",
+					"themeNight",
+					"style",
+					"cHot",
+					"cBack",
+					"cTop",
+					"cKey",
+					"cFn",
+					"cText",
+					"cEnter",
+					"back"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -2350,8 +2376,7 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["backSpeed", "backWords", "backSlide"],
-				"ios": ["slideBack"]
+				"phone": ["backSpeed", "backWords", "backSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2364,13 +2389,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"state": "done",
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2405,7 +2424,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2420,6 +2439,9 @@
 					"details": "Une page montre ce que donne chaque touche. Les signes les plus choisis peuvent passer en premier : c’est coupé au départ, car des places qui changent ralentissent la main.",
 					"keywords": ["appui long", "accents", "signes"]
 				}
+			},
+			"covers": {
+				"ios": ["slot:held"]
 			}
 		},
 		{
@@ -2443,7 +2465,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2963,7 +2991,7 @@
 					"see": "own-windows"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2978,6 +3006,9 @@
 					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
 					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
+			},
+			"covers": {
+				"ios": ["allSettings"]
 			}
 		}
 	]

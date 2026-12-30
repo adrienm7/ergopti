@@ -98,7 +98,8 @@ final class EmojiPage: PageView, UICollectionViewDataSource, UICollectionViewDel
 		if search != nil {
 			let found = asked.contains { !$0.isWhitespace } ? emojis.search(asked, uses: uses, usual: texts.usual) : most
 			sections = [("", found)]
-			grid.backgroundView = found.isEmpty ? notice("Aucun emoji pour « \(asked) »") : nil
+			let none = emojis.hasNames ? "Aucun emoji pour « \(asked) »" : "La recherche arrive avec les noms des emojis : ouvrir l’application \(Bundle.appName) les télécharge."
+			grid.backgroundView = found.isEmpty ? notice(none) : nil
 		} else {
 			sections = [("Les plus utilisés", most)] + emojis.groups.map { (texts.titles[$0.name] ?? $0.name, $0.emojis) }
 			grid.backgroundView = nil

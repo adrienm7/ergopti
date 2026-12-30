@@ -17,6 +17,8 @@ final class OfferView: UIControl {
 		static let capInset: CGFloat = 4
 		static let capCorner: CGFloat = 0.25
 		static let capShadow: CGFloat = 1
+		/// The ring of an offer the light is on.
+		static let lit: CGFloat = 3
 	}
 
 	private static let space = "␣"
@@ -70,6 +72,9 @@ final class OfferView: UIControl {
 
 	override var isHighlighted: Bool { didSet { alpha = isHighlighted ? 0.6 : 1 } }
 
+	/// Whether the light of the writing with one button is on it.
+	var isLit = false { didSet { if isLit != oldValue { setNeedsDisplay() } } }
+
 	/// The room of the key at the left of the text.
 	private func signWidth(_ height: CGFloat) -> CGFloat {
 		if isStar == nil { return 0 }
@@ -111,6 +116,13 @@ final class OfferView: UIControl {
 			line.lineWidth = look.edgeWidth
 			UIColor(edge).setStroke()
 			line.stroke()
+		}
+		if isLit {
+			let inset = Size.lit / 2
+			let ring = UIBezierPath(roundedRect: bounds.insetBy(dx: inset, dy: inset), cornerRadius: max(0, corner - inset))
+			ring.lineWidth = Size.lit
+			UIColor(palette.mark).setStroke()
+			ring.stroke()
 		}
 		let text = text(whole.ink)
 		let box = text.size()

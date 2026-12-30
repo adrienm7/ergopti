@@ -12,6 +12,8 @@ public struct Key: Sendable {
 	public var y: Float
 	public var width: Float
 	public var height: Float = 1
+	/// What is left empty before it: a touch there does nothing.
+	public var freed: Float = 0
 
 	init(kind: KeyKind, code: String?, text: String?, x: Float, y: Float, width: Float) {
 		(self.kind, self.code, self.text) = (kind, code, text)
@@ -24,6 +26,21 @@ public struct Key: Sendable {
 
 /// Where every key goes, as the Android keyboard places them.
 public struct Board: Sendable {
+	/// Two keys this near each other, in keys, stand side by side.
+	private static let touching: Float = 0.01
+
+	/// Leaves this much of a key empty before each Backspace that has a key at its left, never more than half of it.
+	mutating func free(_ gap: Float) {
+		if gap <= 0 { return }
+		for (at, back) in keys.enumerated() where back.kind == .back {
+			guard keys.contains(where: { $0.y == back.y && abs($0.x + $0.width - back.x) < Board.touching }) else { continue }
+			let freed = min(gap, back.width / 2)
+			keys[at].freed = freed
+			keys[at].x += freed
+			keys[at].width -= freed
+		}
+	}
+
 	/// What becomes of the rightmost column of letters, ^ and ¨ on many layouts.
 	public enum LastColumn: String, CaseIterable, Sendable {
 		case show, hide, third
@@ -131,6 +148,17 @@ public struct Board: Sendable {
 
 	private mutating func putLetter(_ code: String, _ x: Float, _ width: Float) {
 		put(.character, x, width, code: code)
+	}
+
+	// ======= Big keys =======
+
+	/// A board of big keys, which places its own.
+	/// - Parameter gap: The columns between the two hands.
+	static func big(_ big: BigBoard, gap: Float, isMirrored: Bool, needsGlobe: Bool) -> Board {
+		var board = Board()
+		board.keys = big.keys(gap: gap, isMirrored: isMirrored, needsGlobe: needsGlobe)
+		(board.width, board.height) = (big.columns + (big.isHalved ? gap : 0), big.rows)
+		return board
 	}
 
 	// ======= Letters only =======
@@ -430,6 +458,25 @@ public struct Board: Sendable {
 		board.putPart(ThumbRow(signsRow).parts[0], from: 0, signWidth, isEven: true, isCentered: true)
 		board.height += 1
 		return board
+	}
+
+	/// Puts the keys that a field asks for at both sides of Space, or of the two that a split keyboard has.
+	/// - Parameter first: What the one at the left writes.
+	mutating func putFieldKeys(_ first: String) {
+		let spaces = keys.indices.filter { keys[$0].kind == .space && keys[$0].width >= FieldKeys.least }.sorted { keys[$0].x < keys[$1].x }
+		guard let left = spaces.first, let right = spaces.last else { return }
+		let before = min(FieldKeys.width, keys[left].width * FieldKeys.share)
+		let after = min(FieldKeys.width, keys[right].width * FieldKeys.share)
+		func beside(_ space: Key, _ text: String, x: Float, width: Float) -> Key {
+			var key = Key(kind: .text, code: nil, text: text, x: x, y: space.y, width: width)
+			key.height = space.height
+			return key
+		}
+		let start = beside(keys[left], first, x: keys[left].x, width: before)
+		keys[left].x += before
+		keys[left].width -= before
+		keys[right].width -= after
+		keys += [start, beside(keys[right], FieldKeys.end, x: keys[right].x + keys[right].width, width: after)]
 	}
 
 	/// What stands beside the digits of a field of numbers: the tools at one side, what erases at the other.

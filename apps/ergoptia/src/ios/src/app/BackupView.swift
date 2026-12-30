@@ -4,7 +4,8 @@ import KeyboardCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The settings in one file, which the Android keyboard reads too.
+/// The ready-made profiles, the settings in one file, which the Android keyboard reads too, and the way back. Whatever
+/// replaces many settings at once first shows the keyboard it gives and what it changes, and what was there is kept.
 struct BackupView: View {
 	/// The name both phones give it.
 	private static let name = "reglages-clavier.json"
@@ -28,6 +29,27 @@ struct BackupView: View {
 
 	var body: some View {
 		List {
+			if let notice = model.notice { Section { Text(notice) } }
+			Section {
+				ForEach(model.catalog.profiles) { profile in
+					Button { model.ask(profile) } label: {
+						VStack(alignment: .leading) {
+							Text(profile.name)
+							Text(profile.help).font(.footnote).foregroundStyle(Color.beside)
+						}
+					}
+					.accessibilityIdentifier("profile-\(profile.id)")
+				}
+			} header: {
+				Text("Profils").aroundRows()
+			} footer: {
+				Text("Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.").aroundRows()
+			}
+			if model.previous != nil {
+				Section { Button("Revenir aux réglages d’avant") { model.goBack() }.accessibilityIdentifier("go-back") } footer: {
+					Text("Ceux d’avant le dernier profil, import ou retour à l’origine.").aroundRows()
+				}
+			}
 			Section {
 				Button("Enregistrer dans un fichier") {
 					do {
@@ -39,16 +61,18 @@ struct BackupView: View {
 				}
 				.accessibilityIdentifier("backup-write")
 				Button("Reprendre un fichier") { isImporting = true }.accessibilityIdentifier("backup-read")
+			} header: {
+				Text("Fichier").aroundRows()
 			} footer: {
 				Text("""
 					Le même fichier sert sur Android et sur iOS. Il contient les réglages, les hotstrings personnelles et les dispositions \
 					importées, jamais les textes copiés ni les mots appris. Ce qu’un téléphone n’a pas reste dans le fichier suivant.
 					""").aroundRows()
 			}
-			if let notice = model.notice { Section { Text(notice) } }
+			Section { Button("Tout remettre d’origine", role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
 		}
 		.pageFrame()
-		.navigationTitle("Sauvegarde")
+		.navigationTitle(Place.backup.title)
 		.fileExporter(isPresented: $isExporting, document: document, contentType: .json, defaultFilename: BackupView.name) { result in
 			switch result {
 			case .success: model.notice = "Sauvegarde enregistrée."
@@ -64,10 +88,7 @@ struct BackupView: View {
 		.onDisappear { model.notice = nil }
 	}
 
-	/// A file of another application is lent for the time of its reading.
 	private func read(_ file: URL) {
-		let isLent = file.startAccessingSecurityScopedResource()
-		defer { if isLent { file.stopAccessingSecurityScopedResource() } }
-		do { model.restore(try Data(contentsOf: file)) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
+		do { model.ask(try model.read(file)) } catch { model.problem = "Fichier non lu : \(error.localizedDescription)" }
 	}
 }

@@ -3,17 +3,21 @@ Ergoptia is a free and open keyboard for people who care about how they type.
 TYPING
 • Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
 • A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
+• Keyboards of big keys: Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.
+• Morse code: One key or two write in Morse code, and the bar shows the letter as it forms.
+• Braille with six dots: Six dots, three for each hand, are pressed together and write a letter in braille.
+• Writing with one button: The rows, then the keys, light up in turn: a single press chooses.
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
-• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. On iOS, only the slide does it.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
 • Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose. Without selecting everything, which iOS lets no keyboard do.
 
 WRITE FASTER
 • Abbreviations on the phone: A few letters and the ★ key write the whole word, and the bar shows it first.
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
-• What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
+• What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 • The result of a sum: After an equals sign, the result comes by itself.
 • A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it. iOS does not leave the text selected.
 • Words it learns: A word typed several times is offered from then on.
@@ -21,9 +25,14 @@ WRITE FASTER
 
 CORRECTIONS
 • French accents and hyphens: Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.
-• Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. French and English only.
+• Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. In seven languages.
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
+• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
+
+STATISTICS
+• Typing statistics: The speed and the mistakes are measured, on the device only.
+• Private moments left out: Passwords and private fields are not measured.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
@@ -42,6 +51,6 @@ PRIVATE BY DESIGN
 • No ads.
 • No subscription.
 • No tracking in the app, and no server of the project behind it.
-• The keyboard never uses the Internet.
+• The keyboard itself never uses the Internet: the app downloads the files of the languages you choose, and looks about once a week for newer ones, from GitHub.
 
 The menus of the keyboard are in French for now.

@@ -77,6 +77,11 @@ public class Clavier
 	private Captures captures;
 	private Clips clips;
 	private Typed typed;
+	private Stats stats;
+	/** Whether the keys of this field are counted, wherever they do not write in a page of ours; and shown in the bar. */
+	private boolean counted, gauged;
+	/** How many characters were written and removed since a key or a suggestion began its work. */
+	private int made, gone;
 	private volatile Future<Learned> learnedWords;
 	private Dictee dictee;
 	private Lecture lecture;
@@ -105,6 +110,7 @@ public class Clavier
 		Opening.begins(Opening.CLIPS);
 		clips = Clips.starting(this, this);
 		typed = new Typed(this);
+		stats = new Stats(this);
 		clips.then = new Runnable() {
 			public void run() {
 				captured();
@@ -182,6 +188,8 @@ public class Clavier
 		hand.removeCallbacks(unwanted);
 		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
+		hand.removeCallbacks(slowed);
+		stats.save();
 		captures.close();
 		clips.stop();
 		typed.stop();
@@ -218,6 +226,7 @@ public class Clavier
 				named.refresh(true);
 				drawing.disown();
 			}
+			if (key == null || key.equals(Stats.ON) || key.equals(Stats.BAR)) counting();
 			if (LEARNED.equals(key)) {
 				learnedWords = Learned.reading(this);
 				reread();
@@ -832,6 +841,7 @@ public class Clavier
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		secret = locked || password;
 		typed.enter(app, password && !locked && learns);
+		counting();
 		if (view != null) view.dead = null;
 		hearing = false;
 		speech.field(a);
@@ -874,6 +884,7 @@ public class Clavier
 		numbers = Pad.of(a.inputType) != null;
 		drawable();
 		others = null;
+		speed();
 		signs();
 		showing = true;
 		try {
@@ -917,6 +928,68 @@ public class Clavier
 		return learns && plain;
 	}
 
+	/** Whether this field is counted: never one of a password, on a locked screen, nor one the application says is private. */
+	private void counting() {
+		SharedPreferences p = Store.prefs(this);
+		counted = p.getBoolean(Stats.ON, true) && !secret && learns;
+		gauged = counted && p.getBoolean(Stats.BAR, false);
+		listens();
+	}
+
+	/** Whether a key is counted now: what is typed in our own pages is not. */
+	private boolean listens() {
+		stats.field(counted && typing == null);
+		return stats.listens();
+	}
+
+	/** A key that wrote nothing else than its character, or that erased. */
+	private void pressed(boolean erases) {
+		if (!listens()) return;
+		stats.key(erases, now());
+		speed();
+	}
+
+	/** Begins to note what a key or a suggestion writes; `counts` ends it. */
+	private void notes() {
+		made = gone = 0;
+	}
+
+	/**
+	 * Counts what was written since. A key counts for one character: what it wrote besides, and what that took the place of,
+	 * is the work of the keyboard.
+	 */
+	private void counts(boolean key) {
+		if (!listens()) return;
+		long now = now();
+		int own = key ? 1 : 0;
+		if (key) stats.key(false, now);
+		if (made != own || gone != 0) stats.wrote(made, gone + own, now);
+		speed();
+	}
+
+	/** The time of the statistics, whose days are those of the calendar. */
+	long now() {
+		return System.currentTimeMillis();
+	}
+
+	private static final int STOPPED_MS = 100;
+	/** Puts the speed back to 0 once the user stops. */
+	private final Runnable slowed = new Runnable() {
+		public void run() {
+			speed();
+		}
+	};
+
+	/** Tells the bar the speed of the moment, when the user wants it there. */
+	private void speed() {
+		if (view == null) return;
+		hand.removeCallbacks(slowed);
+		int now = gauged ? stats.speed(now()) : KeyboardView.NO_SPEED;
+		view.speed(now);
+		// A little after the silence: at its very end the speed still stands.
+		if (now > 0) hand.postDelayed(slowed, Shared.Statistics.TIMINGS_IDLE + STOPPED_MS);
+	}
+
 	/** Counts the word that `ch` ends. */
 	private void count(String before, String ch) {
 		if (!Character.isLetterOrDigit(ch.codePointAt(0))) view.aims.settle();
@@ -942,6 +1015,8 @@ public class Clavier
 		remember();
 		if (learnedWords.isDone()) learned().save();
 		if (view != null) view.aims.save();
+		hand.removeCallbacks(slowed);
+		stats.save();
 		clips.tidy();
 		captures.stop();
 		if (dictee.on()) dictee.stop();
@@ -1129,7 +1204,15 @@ public class Clavier
 		notice = "";
 	}
 
+	/** Writes a text of the keys or of the bar. */
 	private void put(int remove, CharSequence text) {
+		made += Character.codePointCount(text, 0, text.length());
+		gone += remove;
+		swap(remove, text);
+	}
+
+	/** Writes a text that is no typing: one copied or dictated, or what comes back. */
+	private void swap(int remove, CharSequence text) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		unhear(c);
@@ -1560,15 +1643,21 @@ public class Clavier
 			return;
 		}
 		if (guessing() && guess.takes(v, SystemClock.uptimeMillis())) {
+			pressed(false);
 			done();
 			return;
 		}
-		if (wraps(v)) return;
+		if (wraps(v)) {
+			pressed(false);
+			return;
+		}
+		notes();
 		for (int i = 0; i < v.length(); ) {
 			int n = Character.charCount(v.codePointAt(i));
 			type(v.substring(i, i + n));
 			i += n;
 		}
+		counts(true);
 		done();
 	}
 
@@ -1653,12 +1742,16 @@ public class Clavier
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		String line = before();
+		notes();
 		boolean fixed = ends(lines(a));
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
 		else if (multi) {
 			if (!fixed) put(0, LINE);
 		} else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+		// Sent, the key stands for the line it does not write.
+		if (act != 0 || !multi) made++;
+		counts(true);
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
@@ -1721,6 +1814,7 @@ public class Clavier
 
 	@Override
 	public void back() {
+		pressed(true);
 		float[] at = edge;
 		edge = null;
 		InputConnection c = hearing ? getCurrentInputConnection() : null;
@@ -1737,7 +1831,7 @@ public class Clavier
 		if (last != null && last == tracedAs && !Store.prefs(this).getBoolean(Extras.GLIDE, true)) last = null;
 		if (spaced()) {
 			// The space first; what the hotstring replaced comes back with the next one.
-			put(1, "");
+			swap(1, "");
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
@@ -1745,7 +1839,7 @@ public class Clavier
 			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
-			put(last.insert.length(), last.restore);
+			swap(last.insert.length(), last.restore);
 			if (last == corrected) refuse(undoing);
 			if (last == tracedAs) {
 				undrawn = traced;
@@ -1778,6 +1872,12 @@ public class Clavier
 
 	@Override
 	public void word() {
+		pressed(true);
+		unword();
+	}
+
+	/** Removes the word before the cursor, or what is selected. */
+	private void unword() {
 		last = null;
 		InputConnection c = getCurrentInputConnection();
 		CharSequence sel = c == null ? null : c.getSelectedText(0);
@@ -1789,7 +1889,7 @@ public class Clavier
 			done();
 			return;
 		}
-		put(i - Eraser.start(b, i), "");
+		swap(i - Eraser.start(b, i), "");
 		done();
 	}
 
@@ -1972,7 +2072,9 @@ public class Clavier
 			Needs.wrap(given).around(c);
 			done();
 		} else if (id.equals(Bottom.TEXT)) {
+			notes();
 			put(0, given);
+			counts(true);
 			done();
 		} else Actions.open(this, id, given);
 	}
@@ -2045,7 +2147,10 @@ public class Clavier
 		// In the middle of a text the next word keeps its distance.
 		e.insert = !after.trim().isEmpty() && Apart.wanted(b + word, after) ? word + " " : word;
 		e.restore = "";
+		// The finger went down once, as for a key.
+		notes();
 		put(0, e.insert);
+		counts(true);
 		last = e;
 		lastAt = SystemClock.uptimeMillis();
 		traced = all.get(0);
@@ -2185,6 +2290,7 @@ public class Clavier
 	public void tab() {
 		if (combined(null, Board.TAB)) return;
 		last = null;
+		pressed(false);
 		remember(History.SPACE);
 		sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB);
 		done();
@@ -2521,6 +2627,8 @@ public class Clavier
 		c.beginBatchEdit();
 		c.deleteSurroundingText(left, right);
 		c.commitText(text, 1);
+		made += text.codePointCount(0, text.length());
+		gone += left + right;
 		c.endBatchEdit();
 		done();
 	}
@@ -3149,7 +3257,7 @@ public class Clavier
 	@Override
 	public void instead(int letters, String text) {
 		last = null;
-		put(letters, text);
+		swap(letters, text);
 		done();
 	}
 
@@ -3349,6 +3457,9 @@ public class Clavier
 		super.onFinishInput();
 		// With a physical keyboard alone, the view that saves them never opens.
 		if (learnedWords.isDone()) learned().save();
+		stats.save();
+		counted = gauged = false;
+		listens();
 		// What is copied from now on comes from no field.
 		app = "";
 		typed.enter("", false);
@@ -3375,7 +3486,7 @@ public class Clavier
 	public void paste(String t) {
 		last = null;
 		closeList();
-		put(0, t);
+		swap(0, t);
 		done();
 	}
 
@@ -3412,10 +3523,10 @@ public class Clavier
 		Dictated.Order order = speech.order(t);
 		if (t.isEmpty()) c.finishComposingText();
 		else c.commitText(order == null ? speech.ends(t, following()) : "", 1);
-		if (order == Dictated.Order.WORD) word();
+		if (order == Dictated.Order.WORD) unword();
 		else if (order == Dictated.Order.UNDO) tool(0);
 		else if (order == Dictated.Order.STOP) dictee.stop();
-		else if (order == Dictated.Order.PHRASE) put(speech.takesBack(before()), "");
+		else if (order == Dictated.Order.PHRASE) swap(speech.takesBack(before()), "");
 		done();
 	}
 
@@ -3937,13 +4048,24 @@ public class Clavier
 		if (tip == null) return false;
 		if (again) return true;
 		typed();
-		tip.run();
+		takes(tip);
 		return true;
+	}
+
+	/** A suggestion is no key, but the text it writes counts. */
+	@Override
+	public void takes(Tip t) {
+		notes();
+		t.run();
+		counts(false);
 	}
 
 	/** Backspace: the page that is written in, or what a hotstring replaced. */
 	boolean erased() {
-		if (typing == null && last == null) return false;
+		if (typing == null && last == null) {
+			pressed(true);
+			return false;
+		}
 		back();
 		return true;
 	}
@@ -3953,7 +4075,12 @@ public class Clavier
 		if (typing == null && !selected.making()) {
 			// A message is corrected too, and the key still has to send it.
 			boolean line = lines(getCurrentInputEditorInfo());
-			return ends(line) && line;
+			notes();
+			boolean done = ends(line) && line;
+			// The application writes the line itself.
+			if (!done) made++;
+			counts(true);
+			return done;
 		}
 		enter();
 		return true;

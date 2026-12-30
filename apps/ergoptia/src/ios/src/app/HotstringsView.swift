@@ -6,6 +6,7 @@ import SwiftUI
 /// The hotstrings of the user, then the shipped families.
 struct HotstringsView: View {
 	@EnvironmentObject private var model: AppModel
+	@EnvironmentObject private var downloads: LanguageDownloads
 	@State private var trigger = ""
 	@State private var output = ""
 
@@ -38,6 +39,9 @@ struct HotstringsView: View {
 						VStack(alignment: .leading) {
 							Text(family.name)
 							Text(family.hint).font(.caption).foregroundStyle(Color.beside)
+							if model.settings.isOn(family), let status = family.language.flatMap({ downloads.status("hotstrings.\($0)") }) {
+								Text(status).font(.caption).foregroundStyle(Color.beside)
+							}
 						}
 					}
 				}
