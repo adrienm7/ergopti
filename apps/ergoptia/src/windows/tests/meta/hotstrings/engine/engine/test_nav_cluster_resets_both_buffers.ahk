@@ -118,8 +118,9 @@ _NCR_EngineResetsForEveryNavKey() {
 	Body := _DriverFuncBody("_OnPrefixKeyDown")
 	Assert(Body != "", "_OnPrefixKeyDown() must exist in the driver source")
 	Gate := InStr(Body, "else if KS_IsContextResetKey(VK)")
-	Pair := InStr(Body, "_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,", true, Gate)
-	Assert(Gate > 0 and Pair > Gate,
+	Leaves := InStr(Body, "_PrefixLeaveOnKey(VK, IsArrow)", true, Gate)
+	; That owner's paired transaction is asserted with the boundary each group promises, below.
+	Assert(Gate > 0 and Leaves > Gate,
 		"every key enumerated by ResetVKs must flow through the same paired engine+preview transaction; a second VK list is the N-of-M drift this test prevents")
 }
 
@@ -127,8 +128,8 @@ _NCR_EngineResetsForEveryNavKey() {
 ; permissive and an expansion fires where no word boundary exists; too strict
 ; and the first word after every arrow key stops expanding.
 _NCR_BoundaryPromiseMatchesTheContract() {
-	Body := _DriverFuncBody("_OnPrefixKeyDown")
-	Assert(Body != "", "_OnPrefixKeyDown() must exist")
+	Body := _DriverFuncBody("_PrefixLeaveOnKey")
+	Assert(Body != "", "_PrefixLeaveOnKey() must exist")
 
 	; Insert/Delete select boundary FALSE; all other ResetVKs keep TRUE.
 	Assert(InStr(Body, "KnownBoundary := !(VK == 0x2D or VK == 0x2E)") > 0,

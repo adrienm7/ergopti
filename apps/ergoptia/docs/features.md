@@ -627,10 +627,10 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
 | [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
-| [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
+| [The end of the sentence](#sentence-end) | Not yet | In another form | In another form | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
 | [Words that sound alike](#sound-alike-words) | Not yet | In another form | In another form | Yes | Yes |
-| [No coarse word by itself](#coarse-words) | No | No | No | Yes | Not yet |
+| [No coarse word by itself](#coarse-words) | Not yet | In another form | In another form | Yes | Not yet |
 | [The spelling of a country](#words-of-a-country) | No | No | No | Yes | Not yet |
 
 <a id="offline-dictionary"></a>
@@ -643,7 +643,7 @@ For example: bonjuor becomes “bonjour”.
 
 Off until it is turned on.
 
-Settings: Correct typos (offline dictionary) · Suggest word completions (Tab) · Dictionary languages · Applications without the dictionary
+Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 
 <a id="french-corrections"></a>
 
@@ -765,7 +765,7 @@ A period, a comma or another sign also helps to correct the word before it.
 
 For example: “j’ai manger.” becomes “j’ai mangé.”
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 <a id="earlier-words"></a>
 
@@ -793,7 +793,7 @@ For example: “elles on dit” becomes “elles ont dit”.
 
 No suggestion and no correction writes a coarse word, once this is turned on. A coarse word typed in full stays as it is.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 Settings: Hide coarse words
 

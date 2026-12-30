@@ -6,7 +6,8 @@
 --- The decisions of a correction: the accents left out, a word that exists but
 --- that its neighbors deny (« sa va », « il a manger »), a word that does not
 --- exist and what it could have been, and how much proof each needs, by
---- language and by strength (context.toml). Methods of the engine.
+--- language and by strength (context.toml), then the coarse words, never offered
+--- nor written by a correction. Methods of the engine.
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
@@ -31,7 +32,7 @@ local ELIDED = "elided"
 local HOMOPHONE = "homophone"
 local CHOSEN = "chosen"
 local length, idiv, wrap32 = Text.length, Text.idiv, Text.wrap32
-local min, max, index_of, slice = U.min, U.max, U.index_of, U.slice
+local min, max, index_of, slice, contains = U.min, U.max, U.index_of, U.slice, U.contains
 local chars = Text.chars
 
 
@@ -380,6 +381,99 @@ function M:lost_comma(typed, word, next_word)
 	local near = self.neighbors
 	if hit ~= before and not near:touching(hit, before) and near:touching(hit, COMMA) then return COMMA end
 	return ""
+end
+
+
+
+
+
+-- ===================================
+-- ===================================
+-- ======= 2/ Words held back ========
+-- ===================================
+-- ===================================
+
+--- The language the last words are in, or nil when they do not tell one from the others.
+--- @param context table Context.
+--- @return string|nil
+function M:language_of(context)
+	if #context.earlier == 0 then return nil end
+	local found = nil
+	for _, vocabulary in ipairs(self.languages) do
+		if Place.foreign(self, vocabulary, context) <= 0 then
+			if found ~= nil then return nil end
+			found = vocabulary.language
+		end
+	end
+	return found
+end
+
+--- Whether another language of the user has a coarse word too, uses it more, and does not hold it for coarse.
+local function is_usual_elsewhere(self, word, language, coarser)
+	local own, elsewhere = NEVER, NEVER
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then
+			if vocabulary.language == language then
+				own = vocabulary:alone_of(place)
+			elseif not contains(coarser[vocabulary.language] or {}, word) then
+				elsewhere = max(elsewhere, vocabulary:alone_of(place))
+			end
+		end
+	end
+	return elsewhere > own
+end
+
+--- The words that are never offered nor the result of a correction: those of never_suggested.txt, unless the user wants
+--- them like any other (then an empty table). Typed as they are, they stay: they are words. One that another language of
+--- the user has too, and uses more, is an everyday word there: « con » is « with » in Spanish.
+--- @param words table language → its words, in lower case.
+function M:set_coarse(words)
+	local held = {}
+	for language, list in pairs(words) do
+		for _, word in ipairs(list) do
+			if not is_usual_elsewhere(self, word, language, words) then held[word] = true end
+		end
+	end
+	self.coarse = held
+end
+
+--- Whether what was typed is this word with a letter held too long: nobody else's word, the user wrote it.
+local function is_repeating(typed, word)
+	local given, meant = chars(typed), chars(word)
+	if #given <= #meant then return false end
+	local at = 0
+	for i = 1, #given do
+		if given[i] == meant[at + 1] then
+			at = at + 1
+		elseif at == 0 or given[i] ~= meant[at] then
+			return false
+		end
+	end
+	return at == #meant
+end
+
+--- Whether a word may be offered or written by a correction of what was typed.
+function M:is_offered(shown, typed)
+	if next(self.coarse) == nil then return true end
+	local lower = self.letters:to_lower(shown)
+	if lower == nil or not self.coarse[lower] then return true end
+	local written = self.letters:to_lower(typed)
+	return written ~= nil and is_repeating(written, lower)
+end
+
+--- A correction, or nil when it writes a word that is never offered.
+--- @param made table|nil { text, kind }
+--- @param typed string What it corrects.
+function M:unless_held(made, typed)
+	if made == nil or not self:is_offered(made.text, typed) then return nil end
+	return made
+end
+
+--- Whether a word is one more to offer in place of what was typed.
+--- @param chosen table The words offered already.
+function M:is_one_more(chosen, text, typed)
+	return text ~= typed and not contains(chosen, text) and self:is_offered(text, typed)
 end
 
 return M

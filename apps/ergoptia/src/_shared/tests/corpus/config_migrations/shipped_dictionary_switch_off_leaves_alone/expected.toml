@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_dictionary_switch_off_leaves_alone/expected.toml
+
+[_meta]
+schema_version = 33
+
+[hotstrings.dictionary]
+correct = "off"
+disabled_apps = ["gimp"]

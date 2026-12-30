@@ -308,12 +308,12 @@ helpers.describe("menu state sync: text options", function()
 		Fixture.with_state(function(f)
 			World.keymap(f, { "set_language_settings", "set_dictionary_settings" })
 			for index, key in ipairs({ "typed_languages", "typed_languages_apps", "disabled_entries", "hotstrings_disabled_apps",
-				"hotstrings_personal_only_apps", "dictionary_autocorrect", "dictionary_completion", "dictionary_languages",
-				"dictionary_disabled_apps" }) do f.state[key] = index end
+				"hotstrings_personal_only_apps", "dictionary_correct", "dictionary_completion", "dictionary_languages",
+				"dictionary_disabled_apps", "dictionary_words_mild" }) do f.state[key] = index end
 			helpers.assert_eq(f.sync(), true)
 			helpers.assert_eq(f.lines(), {
 				"keymap.set_language_settings {disabled_apps=4 disabled_entries=3 personal_only_apps=5 typed_languages=1 typed_languages_apps=2}",
-				"keymap.set_dictionary_settings {autocorrect=6 completion=7 disabled_apps=9 languages=8}",
+				"keymap.set_dictionary_settings {completion=7 correct=6 disabled_apps=9 languages=8 words_mild=10}",
 			})
 		end)
 	end)

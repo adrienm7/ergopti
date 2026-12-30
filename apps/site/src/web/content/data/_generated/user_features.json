@@ -6120,10 +6120,34 @@
 			},
 			"settings": [
 				{
-					"id": "hotstrings.dictionary.autocorrect",
+					"id": "hotstrings.dictionary.correct",
 					"name": {
-						"en": "Correct typos (offline dictionary)",
-						"fr": "Corriger les fautes de frappe (dictionnaire hors ligne)"
+						"en": "Typos and accents",
+						"fr": "Fautes de frappe et accents"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.correct_send",
+					"name": {
+						"en": "Correct the last word before sending (Enter, Tab)",
+						"fr": "Corriger le dernier mot avant l’envoi (Entrée, Tab)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.grammar",
+					"name": {
+						"en": "Correct grammar and conjugation too",
+						"fr": "Corriger aussi la grammaire et la conjugaison"
 					},
 					"systems": [
 						"windows",
@@ -6136,6 +6160,54 @@
 					"name": {
 						"en": "Suggest word completions (Tab)",
 						"fr": "Proposer la fin des mots (Tab)"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.learn_times",
+					"name": {
+						"en": "Suggest a new word after typing it",
+						"fr": "Proposer un mot nouveau après l’avoir tapé"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.learn_next",
+					"name": {
+						"en": "Suggest the next word too",
+						"fr": "Proposer aussi le mot suivant"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.words_bold",
+					"name": {
+						"en": "Boldness",
+						"fr": "Audace"
+					},
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					]
+				},
+				{
+					"id": "hotstrings.dictionary.words_mild",
+					"name": {
+						"en": "Hide coarse words",
+						"fr": "Masquer les gros mots"
 					},
 					"systems": [
 						"windows",
@@ -7424,30 +7496,24 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
+					"state": "planned",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Not on Windows yet.",
+						"fr": "Pas encore sur Windows."
 					},
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"android": {
@@ -7684,30 +7750,24 @@
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
+					"state": "planned",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Not on Windows yet.",
+						"fr": "Pas encore sur Windows."
 					},
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "offline-dictionary",
 					"note": null
 				},
 				"android": {

@@ -1505,6 +1505,21 @@
 		},
 		{
 			"os": "windows",
+			"tool": "`words_host.exe`",
+			"programs": ["words_host.exe"],
+			"used_for": "The word engine shared with the phones, in Lua 5.4.6: correction, completion and learning (`windows/vendor/words_host.exe`, `windows/vendor/words_host.json`, `windows/dictionary/engine/words.ahk`)",
+			"today": "Built by the Windows CI from the pinned Lua archive beside `ergopti_lua_export.exe`; committed in windows/vendor with its identity once built from the current source (test-windows-words-host-identity.cjs)",
+			"current_class": "NA",
+			"version_needed": "pinned",
+			"if_missing": "The shipped dictionaries answer alone",
+			"pin_possible": "Yes",
+			"decision": "PIN",
+			"decision_text": "PIN",
+			"alternative": null,
+			"status": "follow_up"
+		},
+		{
+			"os": "windows",
 			"tool": "`ergopti-proxy-relay.exe`",
 			"programs": ["ergopti-proxy-relay.exe"],
 			"used_for": "Local NTLM/Negotiate sign-in for the managed Ollama (`windows/vendor/ergopti-proxy-relay.exe`, `windows/vendor/ergopti-proxy-relay.json`)",

@@ -1,0 +1,8 @@
+# _shared/tests/corpus/config_migrations/shipped_dictionary_switch_off_leaves_alone/case.toml
+
+[case]
+description = "v33 gives the dictionary three answers to a mistake: a switch turned off becomes « off »."
+drivers = ["ahk", "hs", "linux"]
+outcome = "migrated"
+from_version = 32
+to_version = 33

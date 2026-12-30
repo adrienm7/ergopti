@@ -48,6 +48,18 @@ const BUILT =
 		: [];
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
+/** The number a source gives the one constant a pattern names. */
+function constant(file, pattern) {
+	const found = pattern.exec(read(PACKAGE, 'src', file));
+	assert.ok(found, `${file} names how often it saves`);
+	return found[1];
+}
+assert.equal(
+	constant('windows/engine/words.ahk', /^global WORDS_LEARNED_SAVE_EVERY := (\d+)$/m),
+	constant('common/engine/word_owner.lua', /^local LEARNED_SAVE_EVERY = (\d+)$/m),
+	'the three computers write down the learned words as often'
+);
+
 /** Replays the recorded cases through the host and compares each answer with its record. */
 async function main() {
 	const at = process.argv.indexOf('--host');

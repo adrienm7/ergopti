@@ -280,44 +280,73 @@ helpers.describe("disabled entry and application ports (linux)", function()
 	end
 end)
 
-helpers.describe("dictionary group and ports (linux)", function()
-	local GROUP = "menu.hotstrings.dictionary"
-	local reader = require("menu.engine.manifest_reader")
+local GROUP = "menu.hotstrings.dictionary"
+local reader = require("menu.engine.manifest_reader")
 
-	--- The dictionary group's rows.
-	local function group(world) return at(world.rows(), GROUP).menu end
+--- The dictionary group's rows.
+local function group(world) return at(world.rows(), GROUP).menu end
 
-	--- The caption a dictionary switch declares.
-	local function caption(name)
-		return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
+--- The caption a dictionary switch declares.
+local function caption(name)
+	return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
+end
+
+--- The row of a group whose title is, or starts with, a setting's caption.
+local function row(world, name)
+	for _, candidate in ipairs(group(world)) do
+		if candidate.title ~= nil and candidate.title:sub(1, #caption(name)) == caption(name) then return candidate end
 	end
+	error("no row for " .. name)
+end
 
-	helpers.it("shows both switches from the settings, then the languages", function()
-		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes" end,
-			function(world)
-				local rows = group(world)
-				helpers.assert_eq(World.titles(rows),
-					{ caption("autocorrect"), caption("completion"), "-", "dictionary_languages row" })
-				helpers.assert_eq(rows[1].checked, true)
-				helpers.assert_eq(rows[2].checked, false)
-			end)
+helpers.describe("dictionary group (linux)", function()
+	helpers.it("shows the settings of the words in order, then the languages", function()
+		World.run(function(world)
+			world.dictionary.correct_send, world.dictionary.completion = true, "yes"
+			world.dictionary.correct, world.dictionary.learn_times, world.dictionary.words_bold = "offer", 3, "normal"
+		end, function(world)
+			local titles = World.titles(group(world))
+			local at_title = 0
+			for _, name in ipairs({ "correct", "correct_send", "grammar", "-", "completion", "learn_times", "learn_next", "-",
+				"words_bold", "words_mild", "-" }) do
+				at_title = at_title + 1
+				local expected = name == "-" and "-" or caption(name)
+				helpers.assert_eq(titles[at_title]:sub(1, #expected), expected, name)
+			end
+			helpers.assert_eq(titles[at_title + 1], "dictionary_languages row")
+			helpers.assert_eq(#titles, at_title + 1)
+			helpers.assert_eq(row(world, "correct_send").checked, true)
+			helpers.assert_eq(row(world, "completion").checked, false)
+			local checked = {}
+			for _, item in ipairs(row(world, "correct").menu) do checked[#checked + 1] = item.checked == true end
+			helpers.assert_eq(checked, { false, true, false }, "auto, offer, off")
+			local times = row(world, "learn_times").menu
+			helpers.assert_eq(#times, 4, "one, two, three and five times")
+			helpers.assert_eq(times[3].checked, true)
+		end)
 	end)
 
-	helpers.it("writes a switch and announces it", function()
-		World.run(function(world) world.dictionary.autocorrect = true end, function(world)
-			helpers.assert_eq(group(world)[1].fn(), true)
-			helpers.assert_eq(group(world)[2].fn(), true)
-			helpers.assert_eq(Owners.calls(world, "dictionary_set"), { { "autocorrect", false }, { "completion", true } })
-			helpers.assert_eq(world.features, { { caption("autocorrect"), false }, { caption("completion"), true } })
-			helpers.assert_eq(world.changes, 2)
+	helpers.it("writes a switch or a choice and announces it", function()
+		World.run(function(world) world.dictionary.correct_send = true end, function(world)
+			helpers.assert_eq(row(world, "correct_send").fn(), true)
+			helpers.assert_eq(row(world, "completion").fn(), true)
+			row(world, "correct").menu[1].fn()
+			row(world, "learn_times").menu[4].fn()
+			helpers.assert_eq(Owners.calls(world, "dictionary_set"), { { "correct_send", false }, { "completion", true },
+				{ "correct", "auto" }, { "learn_times", 5 } })
+			helpers.assert_eq({ world.features[1], world.features[2] },
+				{ { caption("correct_send"), false }, { caption("completion"), true } })
+			helpers.assert_eq(world.changes, 4)
 		end)
 		World.run(function(world) world.answers.dictionary_set = false end, function(world)
-			helpers.assert_eq(group(world)[1].fn(), false)
+			helpers.assert_eq(row(world, "completion").fn(), false)
 			helpers.assert_eq(world.features, {})
 			helpers.assert_eq(world.errors, { FAILURE })
 		end)
 	end)
+end)
 
+helpers.describe("dictionary languages and context rows (linux)", function()
 	helpers.it("hands the languages rows the dictionaries and the application in front", function()
 		World.run(function(world) world.dictionary.disabled_apps = { "x" } end, function(world)
 			local given = ports(world, "dictionary_languages")

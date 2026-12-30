@@ -316,7 +316,7 @@ function M.run(options)
 			return { current = function() record("typing.settings"); return {} end }
 		elseif name == "hotstrings.engine.expander.reminder" or name == "dictionary.engine.daemon_start" then
 			-- Their work is deferred past this slice.
-			return { start = noop }
+			return { start = noop, before_key = noop, take_back = noop }
 		elseif name == "onboarding.ui.startup" then
 			return { run = function(opts)
 				opts.open = function() return nil, "controlled missing config", 2 end

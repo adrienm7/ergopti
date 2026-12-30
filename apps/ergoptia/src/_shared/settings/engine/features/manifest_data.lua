@@ -454,10 +454,28 @@ M.features = {
 		path = "hotstrings.personal.test", id = "test", section = "hotstrings.personal", default = { enabled = false, time_activation_seconds = 0.75 }, type = "feature", description_key = "menu.hotstrings.personal.test", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.75 }, family = "feature",
 	},
 	{
-		path = "hotstrings.dictionary.autocorrect", id = "autocorrect", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.autocorrect", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+		path = "hotstrings.dictionary.correct", id = "correct", section = "hotstrings.dictionary", default = "off", type = "enum", description_key = "menu.hotstrings.dictionary.correct", platforms = { "ahk", "hs", "linux" }, recommended = "off", family = "setting", enum_values = { "auto", "offer", "off" },
+	},
+	{
+		path = "hotstrings.dictionary.grammar", id = "grammar", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.grammar", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.dictionary.correct_send", id = "correct_send", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.correct_send", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.dictionary.words_bold", id = "words_bold", section = "hotstrings.dictionary", default = "normal", type = "enum", description_key = "menu.hotstrings.dictionary.words_bold", platforms = { "ahk", "hs", "linux" }, recommended = "normal", family = "setting", enum_values = { "quiet", "normal", "eager" },
+	},
+	{
+		path = "hotstrings.dictionary.words_mild", id = "words_mild", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.words_mild", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
 		path = "hotstrings.dictionary.completion", id = "completion", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.completion", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+	},
+	{
+		path = "hotstrings.dictionary.learn_times", id = "learn_times", section = "hotstrings.dictionary", default = 2, type = "number", description_key = "menu.hotstrings.dictionary.learn_times", platforms = { "ahk", "hs", "linux" }, recommended = 2, family = "setting", preset_values = { 1, 2, 3, 5 },
+	},
+	{
+		path = "hotstrings.dictionary.learn_next", id = "learn_next", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn_next", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
 		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "en", "fr" },

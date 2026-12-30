@@ -37,7 +37,7 @@ end
 
 helpers.describe("dictionary layer application in front, exactly (macOS)", function()
 	helpers.it("follows the activations after one read", function()
-		local layer, world = loaded({ autocorrect = true, disabled_apps = { "com.example.Mail", "com.apple.Terminal" } })
+		local layer, world = loaded({ correct = "auto", disabled_apps = { "com.example.Mail", "com.apple.Terminal" } })
 		helpers.assert_eq(refusal(layer), nil)
 		world.activate("com.example.Mail", "Mail")
 		helpers.assert_eq(refusal(layer), "disabled_application")
@@ -48,7 +48,7 @@ helpers.describe("dictionary layer application in front, exactly (macOS)", funct
 	end)
 
 	helpers.it("stays silent until an activation when the first read fails", function()
-		local layer, world = prepared({ autocorrect = true }, function(world)
+		local layer, world = prepared({ correct = "auto" }, function(world)
 			world.front = { false, "NSWorkspace is gone" }
 		end)
 		layer.set_front("com.example.Old", "Old")
@@ -62,7 +62,7 @@ helpers.describe("dictionary layer application in front, exactly (macOS)", funct
 	end)
 
 	helpers.it("stays silent without an application watcher", function()
-		local layer, world = prepared({ autocorrect = true }, function(world) world.watcher_absent = true end)
+		local layer, world = prepared({ correct = "auto" }, function(world) world.watcher_absent = true end)
 		world.timers[1].fire()
 		helpers.assert_eq(world.lines[2], "error dictionary.layer No application watcher — the layer stays silent.")
 		helpers.assert_eq(refusal(layer), "unknown_application", "the application read at load may be gone")
@@ -72,9 +72,9 @@ helpers.describe("dictionary layer application in front, exactly (macOS)", funct
 	end)
 
 	helpers.it("reports a read that raises and trusts no earlier application", function()
-		local layer, world = loaded({ autocorrect = true })
+		local layer, world = loaded({ correct = "auto" })
 		layer.configure({})
-		layer.configure({ autocorrect = true })
+		layer.configure({ correct = "auto" })
 		world.front_error = "bridge failure"
 		forget(world)
 		world.timers[#world.timers].fire()
@@ -84,10 +84,10 @@ helpers.describe("dictionary layer application in front, exactly (macOS)", funct
 	end)
 
 	helpers.it("knows no application before the load nor after a reset", function()
-		local first, first_world = prepared({ autocorrect = true }, function(world) world.front_error = "bridge failure" end)
+		local first, first_world = prepared({ correct = "auto" }, function(world) world.front_error = "bridge failure" end)
 		first_world.timers[1].fire()
 		helpers.assert_eq(refusal(first), "unknown_application", "a layer that never read one")
-		local layer, world = loaded({ autocorrect = true })
+		local layer, world = loaded({ correct = "auto" })
 		layer._reset_for_tests()
 		helpers.assert_eq(layer.is_loaded(), false)
 		helpers.assert_eq(#calls_of(world, "stop"), 1)
@@ -95,7 +95,7 @@ helpers.describe("dictionary layer application in front, exactly (macOS)", funct
 		layer._reset_for_tests()
 		world.front_error = "bridge failure"
 		layer.init(world.deps)
-		layer.configure({ autocorrect = true })
+		layer.configure({ correct = "auto" })
 		layer.mark_ready()
 		world.timers[#world.timers].fire()
 		helpers.assert_eq(refusal(layer), "unknown_application")
@@ -129,7 +129,7 @@ helpers.describe("dictionary layer answers, exactly (macOS)", function()
 	end)
 
 	helpers.it("answers a correction with everything the keymap sends and records", function()
-		local layer, world = loaded({ autocorrect = true, languages = { "fr" } })
+		local layer, world = loaded({ correct = "auto", languages = { "fr" } })
 		helpers.assert_eq(results(layer.correction_for("il est tres", false, " ")), { n = 1,
 			{ word = "tres", output = "très", erase = 4, kind = "accent", language = "fr", section = "dictionary" } })
 		helpers.assert_eq(world.calls, {
@@ -140,18 +140,26 @@ helpers.describe("dictionary layer answers, exactly (macOS)", function()
 	end)
 
 	helpers.it("gives the first reason a correction is refused", function()
-		local layer, world = prepared({ autocorrect = false, completion = true })
+		local layer, world = prepared({ correct = "off", completion = true })
+		helpers.assert_eq(results(layer.correction_for("tres", true, " ")), { n = 2, nil, "not_loaded" })
+		world.timers[1].fire()
+		world.activate("com.apple.Terminal", "Terminal")
+		helpers.assert_eq(results(layer.correction_for("", true, " ")), { n = 2, nil, "excluded_application" })
+		world.activate("com.example.Notes", "Notes")
+		helpers.assert_eq(results(layer.correction_for("tres", true, " ")), { n = 2, nil, "off" })
+		layer.configure({ correct = "offer" })
+		helpers.assert_eq(results(layer.correction_for("tres", true, " ")), { n = 2, nil, "off" },
+			"an offered correction waits for its key")
+		layer.configure({ correct = "auto", correct_send = false })
 		for _, ending in ipairs({ "'", "\u{2019}", "\r", "\n", "\t" }) do
 			helpers.assert_eq(results(layer.correction_for("tres", true, ending)), { n = 2, nil, "not_a_word_end" },
 				string.format("%q", ending))
 		end
-		helpers.assert_eq(results(layer.correction_for("tres", true, " ")), { n = 2, nil, "not_loaded" })
-		world.timers[1].fire()
-		world.activate("com.apple.Terminal", "Terminal")
-		helpers.assert_eq(results(layer.correction_for("tres", true, " ")), { n = 2, nil, "off" })
-		layer.configure({ autocorrect = true })
-		helpers.assert_eq(results(layer.correction_for("", true, " ")), { n = 2, nil, "excluded_application" })
-		world.activate("com.example.Notes", "Notes")
+		layer.configure({ correct = "auto" })
+		for _, ending in ipairs({ "\r", "\n", "\t" }) do
+			helpers.assert_eq(layer.correction_for("tres", true, ending).output, "très", string.format("%q", ending))
+		end
+		helpers.assert_eq(results(layer.correction_for("tres", true, "\u{2019}")), { n = 2, nil, "not_a_word_end" })
 		helpers.assert_eq(results(layer.correction_for("tres", false, " ")), { n = 2, nil, "no_word" })
 		helpers.assert_eq(results(layer.correction_for("maison", true, " ")), { n = 2, nil, "no_candidate" })
 	end)
@@ -179,7 +187,7 @@ helpers.describe("dictionary layer answers, exactly (macOS)", function()
 		world.activate("com.example.Notes", "Notes")
 		helpers.assert_eq(results(layer.completion_for("pourq", false)), { n = 2, nil, "no_word" })
 		helpers.assert_eq(results(layer.completion_for("po", true)), { n = 2, nil, "too_short" })
-		layer.configure({ autocorrect = true, completion = false })
+		layer.configure({ correct = "auto", completion = false })
 		helpers.assert_eq(layer.completion_wanted(), false)
 		helpers.assert_eq(results(layer.completion_for("pourq", true)), { n = 2, nil, "off" })
 	end)

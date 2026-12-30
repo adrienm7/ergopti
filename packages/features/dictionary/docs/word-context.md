@@ -92,6 +92,11 @@ How to read it:
 - A question takes 0.01 to 0.08 ms in the middle, and under 0.5 ms 99 times out of
   100; loading a language takes about a quarter of a second. That is a
   server's processor: a phone is to be measured.
+- On the computers, a word of six letters or more with two mistakes, typed before the next word,
+  took 3.5 to 5.6 ms on average in Lua 5.4 and takes 0.5 to 0.8 ms; 99 times out of 100 it took
+  6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
+  macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
+  and 1.5 MB more.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

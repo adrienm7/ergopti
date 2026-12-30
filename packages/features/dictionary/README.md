@@ -69,6 +69,11 @@ the same vectors. `src/<os>/engine/` also holds each driver's layer, which
 decides when the engine is asked: after the hotstrings, outside the applications
 where the user wants nothing corrected.
 
+Once the words of the languages written are downloaded, the computers ask the
+phones' engine instead (`src/common/engine/words/`, held to Android's cases).
+macOS and Linux run it in their own Lua; Windows runs it in a small program of
+its own and asks it through a named pipe (`src/windows/engine/words_host.ahk`).
+
 `src/android/engine/` is the Android engine, in plain Java 8 with no Android call.
 `WordEngine` predicts the next word, completes and corrects from the words before the cursor;
 `UserWords` holds what the user's own typing teaches, on the device only. The caller never gives

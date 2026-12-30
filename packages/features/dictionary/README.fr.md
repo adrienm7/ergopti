@@ -25,13 +25,17 @@ dans l’application, avec le menu.
 
 ## API publique
 
-<!-- translates: 8ba65bf6ffcb -->
+<!-- translates: 367286d6cf7d -->
 
 Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les
 langues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est
 `src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque
 pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
 applications où l’utilisateur ne veut aucune correction.
+
+Une fois les mots des langues écrites téléchargés, les ordinateurs interrogent plutôt le moteur des téléphones.
+Il se trouve dans `src/common/engine/words/` et répond comme Android. macOS et Linux l’exécutent dans leur propre Lua. Windows
+l’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).
 
 `src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot
 suivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de

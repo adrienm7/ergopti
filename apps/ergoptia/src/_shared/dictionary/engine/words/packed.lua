@@ -30,6 +30,12 @@ function M.file_name(code, digest)
 	return "words-" .. code .. "-" .. digest:sub(1, NAMED):lower() .. ".txt"
 end
 
+--- What the packed file is named where it is kept as it came, unpacked each time it loads (Windows).
+--- @return string
+function M.packed_name(code, digest)
+	return (M.file_name(code, digest):gsub("%.txt$", ".gz"))
+end
+
 --- The language of a file this module named, or nil for another file.
 --- @return string|nil code, string|nil named digest
 function M.of_name(name)

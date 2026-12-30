@@ -16,9 +16,12 @@
 
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
 const zlib = require('node:zlib');
 
 const publishedWords = require('../../lib/published-words.cjs');
@@ -27,6 +30,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const PACKAGE = repoPaths.abs('dictionary.package');
 const SHARED = repoPaths.abs('ergoptia.shared');
 const CATALOG = path.join(PACKAGE, 'catalog');
+/** The data the drivers ship, beside the modules they borrow. */
+const SHIPPED = path.join(SHARED, 'dictionary', 'data');
 
 /** The Lua engine of macOS (Lua 5.4) and Linux (LuaJIT), with the names their interpreters go by. */
 const LUA_ENGINES = [
@@ -75,6 +80,67 @@ function startWith(command, args, input) {
 	});
 }
 
+/** How long a host may take to serve its pipe, and between two tries to reach it, in milliseconds. */
+const PIPE_WAIT_MS = 10000;
+const PIPE_TRY_MS = 20;
+
+/**
+ * Connects to a pipe once its host serves it.
+ * @param {string} name The pipe's name.
+ * @returns {Promise<net.Socket>} The connection.
+ */
+async function connectPipe(name) {
+	const until = Date.now() + PIPE_WAIT_MS;
+	for (;;) {
+		const socket = net.connect(`\\\\.\\pipe\\${name}`);
+		const failure = await new Promise((resolve) => {
+			socket.once('connect', () => resolve(null));
+			socket.once('error', resolve);
+		});
+		if (!failure) return socket;
+		if (Date.now() > until) throw failure;
+		await delay(PIPE_TRY_MS);
+	}
+}
+
+/**
+ * Asks a built host its requests on its named pipe, as the Windows driver does, and checks that it ends once the
+ * pipe closes.
+ * @param {string} host The host's executable.
+ * @param {string[]} folders Its three folders.
+ * @param {string} input The requests, a line each.
+ * @returns {Promise<string>} The answers.
+ */
+async function askPipe(host, folders, input) {
+	const name = `words-test-${crypto.randomUUID()}`;
+	const child = spawn(host, ['--pipe', name, String(process.pid), ...folders], {
+		stdio: ['ignore', 'ignore', 'pipe']
+	});
+	const err = [];
+	child.stderr.on('data', (chunk) => err.push(chunk));
+	const ended = new Promise((resolve, reject) => {
+		child.on('error', reject);
+		child.on('close', resolve);
+	});
+	const socket = await connectPipe(name);
+	const asked = input.split('\n').length - 1;
+	let answers = '';
+	await new Promise((resolve, reject) => {
+		socket.setEncoding('utf8');
+		socket.on('error', reject);
+		socket.on('close', resolve);
+		socket.on('data', (chunk) => {
+			answers += chunk;
+			if (answers.split('\n').length - 1 >= asked) resolve();
+		});
+		socket.write(input);
+	});
+	socket.destroy();
+	const code = await ended;
+	assert.equal(code, 0, `word engine host: ${Buffer.concat(err).toString('utf8')}`);
+	return answers;
+}
+
 /**
  * Replays the lines with the Lua engine of the computers, on each interpreter, and compares every answer with
  * Java's, recorded or not. CI has both interpreters; elsewhere a missing one is said and skipped.
@@ -121,7 +187,9 @@ async function askHost(host, lines, names) {
 		`replay-open\t${names.join(',')}`,
 		...lines.map(({ line }) => `replay\t${line}`)
 	].join('\n');
-	const [opened, ...answers] = (await startWith(host, [SHARED, CATALOG], `${input}\n`)).split('\n');
+	const [opened, ...answers] = (
+		await startWith(host, [SHARED, CATALOG, CATALOG], `${input}\n`)
+	).split('\n');
 	assert.equal(opened, 'ok', `word engine host: ${opened}`);
 	return answers;
 }
@@ -131,21 +199,28 @@ async function askHost(host, lines, names) {
  * answer with its record.
  * @param {{ask: string, answer: string}[]} steps The requests and their answers.
  * @param {string} data The data folder of the host.
+ * @param {string} words The folder of its downloaded words.
  * @param {string|null} host The host's executable, or null.
  * @returns {Promise<string[]>} Who answered.
  */
-async function askEveryone(steps, data, host) {
+async function askEveryone(steps, data, words, host) {
 	const input = `${steps.map(({ ask }) => ask).join('\n')}\n`;
 	const askers = LUA_ENGINES.map((engine) => ({ name: engine.name, command: luaCommand(engine) }))
 		.filter(({ command }) => command)
 		.map(({ name, command }) => ({
 			name,
-			run: () => startWith(command, [LUA_REPLAY, 'host', ...LUA_FOLDERS, SHARED, data], input)
+			run: () =>
+				startWith(command, [LUA_REPLAY, 'host', ...LUA_FOLDERS, SHARED, data, words], input)
 		}));
 	if (host)
 		askers.push({
 			name: 'the word engine host',
-			run: () => startWith(host, [SHARED, data], input)
+			run: () => startWith(host, [SHARED, data, words], input)
+		});
+	if (host && process.platform === 'win32')
+		askers.push({
+			name: 'the word engine host on its pipe',
+			run: () => askPipe(host, [SHARED, data, words], input)
 		});
 	// Windows runs the host, macOS and Linux the interpreters: CI has them where its drivers do.
 	const interpreters = askers.length;
@@ -175,44 +250,97 @@ function hostVectors() {
  * @returns {Promise<string[]>} Who answered.
  */
 function checkHostVectors(host) {
-	return askEveryone(hostVectors(), CATALOG, host);
+	return askEveryone(hostVectors(), CATALOG, CATALOG, host);
 }
 
 /**
- * Asks the same requests with French loaded from the file a release publishes, as a driver downloads and unpacks
- * it (published-words.cjs, packed.lua): every answer is the one of the catalog's files. A file cut short is refused.
+ * What the Windows driver asks over the data it ships: the requests of the vectors under the names of the shipped
+ * files, French loaded from the packed file of a release (published-words.cjs, packed.lua), then what it alone asks.
+ * @param {string} packedName The name of the packed file.
+ * @returns {{ask: string, answer: string}[]} The requests and their answers.
+ */
+function shippedSteps(packedName) {
+	const listed = JSON.parse(fs.readFileSync(path.join(SHIPPED, 'word_downloads.json'), 'utf8'));
+	const offered = listed.languages.flatMap(({ code, asset, bytes, sha256 }) => [
+		code,
+		listed.release_download.replace('{tag}', 'v1.2.3').replace('{asset}', asset),
+		String(bytes),
+		sha256,
+		`words-${code}-${sha256.slice(0, 16)}.gz`
+	]);
+	const steps = hostVectors().flatMap((step) => {
+		if (step.ask.startsWith('open\t'))
+			return [
+				{
+					ask: step.ask
+						.replace('common/charset.txt', 'charset.txt')
+						.replace('languages/context.toml', 'context.toml'),
+					answer: step.answer
+				}
+			];
+		if (!step.ask.startsWith('load\tfr\t')) return [step];
+		return [
+			{
+				ask: 'load-packed\tfr\twords-fr-cut.gz',
+				answer: 'refused\tthe words of fr are no words file: cut short'
+			},
+			{ ask: `load-packed\tfr\t${packedName}`, answer: step.answer }
+		];
+	});
+	assert.ok(
+		steps.some(({ ask }) => ask.startsWith('load-packed')) &&
+			steps.some(({ ask }) => ask.endsWith('\tcharset.txt\tcontext.toml')),
+		'the vectors open the service and load French'
+	);
+	return [
+		...steps,
+		{ ask: 'offers\t1.2.3\tword_downloads.json', answer: ['ok', ...offered].join('\t') },
+		{ ask: 'offers\t\tword_downloads.json', answer: 'ok' },
+		{ ask: `load-packed\tfr\t${packedName}`, answer: 'ok' },
+		{ ask: 'languages\tfr\t', answer: 'ok' },
+		// A letter beside the space bar is a space missed: only a layout whose keys are known tells which are.
+		{ ask: 'keyboard\tazerty\tword_keyboards.json', answer: 'ok' },
+		{ ask: 'correct\tnormal\tjevsuis', answer: 'ok\tje suis\t7\tsplit\tjevsuis' },
+		{ ask: 'keyboard\tnone-such\tword_keyboards.json', answer: 'ok' },
+		{ ask: 'correct\tnormal\tjevsuis', answer: 'none' },
+		// The system's own layout, from what its keys type: « v » beside the space bar again.
+		{ ask: 'typed-keys\tword_keyboards.json\tKeyV=v\tSpace= ', answer: 'ok' },
+		{ ask: 'correct\tnormal\tjevsuis', answer: 'ok\tje suis\t7\tsplit\tjevsuis' },
+		{ ask: 'typed-keys\tword_keyboards.json\tv', answer: 'refused\ta key that is no key: v' },
+		// The coarse words that nothing writes when the user hides them; typed, they stay, a letter held too long too.
+		{ ask: 'correct\tnormal\toh putian', answer: 'ok\tputain\t6\tedit\tputian' },
+		{ ask: 'coarse\ton\tcoarse_words.json', answer: 'ok' },
+		{ ask: 'correct\tnormal\toh putian', answer: 'none' },
+		{ ask: 'correct\tnormal\toh putain', answer: 'none' },
+		{ ask: 'correct\tnormal\toh puttain', answer: 'ok\tputain\t7\tedit\tputtain' },
+		...['xputain', 'putaxin', 'putainx', 'ppputai', 'putainnx', 'puutainx'].map((typed) => ({
+			ask: `correct\tnormal\toh ${typed}`,
+			answer: 'none'
+		})),
+		{ ask: 'offer\tnormal\toh putian', answer: 'none' },
+		{ ask: 'suggest\tnormal\t3\toh putai', answer: 'ok' },
+		{ ask: 'coarse\toff', answer: 'ok' },
+		{ ask: 'suggest\tnormal\t3\toh putai', answer: 'ok\tputain' }
+	];
+}
+
+/**
+ * Asks what the Windows driver does, over the data it ships and a folder of downloaded words of its own: every answer
+ * is the one of the catalog's files. A file cut short is refused.
  * @param {string|null} host The host's executable, or null.
  * @returns {Promise<string[]>} Who answered.
  */
 async function checkPackedVectors(host) {
-	const data = fs.mkdtempSync(path.join(os.tmpdir(), 'words-packed-'));
+	const words = fs.mkdtempSync(path.join(os.tmpdir(), 'words-packed-'));
 	try {
-		for (const file of ['common/charset.txt', 'languages/context.toml']) {
-			fs.mkdirSync(path.join(data, path.dirname(file)), { recursive: true });
-			fs.copyFileSync(path.join(CATALOG, file), path.join(data, file));
-		}
 		const packed = publishedWords.packedWords('fr');
-		const unpacked = zlib.gunzipSync(packed);
-		const name = `words-fr-${publishedWords.digestOf(packed).slice(0, 16)}.txt`;
-		fs.writeFileSync(path.join(data, name), unpacked);
-		fs.writeFileSync(path.join(data, 'words-fr-cut.txt'), unpacked.subarray(0, 4096));
-		const steps = hostVectors().flatMap((step) => {
-			if (!step.ask.startsWith('load\tfr\t')) return [step];
-			return [
-				{
-					ask: 'load-packed\tfr\twords-fr-cut.txt',
-					answer: 'refused\tthe words of fr are no words file: cut short'
-				},
-				{ ask: `load-packed\tfr\t${name}`, answer: step.answer }
-			];
-		});
-		assert.ok(
-			steps.some(({ ask }) => ask.startsWith('load-packed')),
-			'the vectors load French'
-		);
-		return await askEveryone(steps, data, host);
+		const name = `words-fr-${publishedWords.digestOf(packed).slice(0, 16)}.gz`;
+		fs.writeFileSync(path.join(words, name), packed);
+		const cut = zlib.gzipSync(zlib.gunzipSync(packed).subarray(0, 4096));
+		fs.writeFileSync(path.join(words, 'words-fr-cut.gz'), cut);
+		return await askEveryone(shippedSteps(name), SHIPPED, words, host);
 	} finally {
-		fs.rmSync(data, { recursive: true, force: true });
+		fs.rmSync(words, { recursive: true, force: true });
 	}
 }
 

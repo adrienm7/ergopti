@@ -65,9 +65,11 @@ local function likeliest(vocabulary, prefix)
 	return vocabulary:place_at_fold(best)
 end
 
+local function base_letters() return BASE_LETTERS end
+
 --- For each spelling a mistake away, the one word most likely to start so.
 local function keep_mistaken(self, vocabulary, named, plain, keep)
-	self:collect_edits(chars(plain), BASE_LETTERS, nil, function(word, cost)
+	self:collect_edits(chars(plain), base_letters, nil, function(word, cost)
 		if word == "" or word == plain then return end
 		local best = likeliest(vocabulary, word)
 		if best >= 0 then keep(best, cost) end
@@ -183,7 +185,10 @@ function M:suggest(context, strength, count)
 	local least = self.rules:number("suggestion.min_score", strength)
 	for _, entry in ipairs(Contest.ranked(offers)) do
 		if #chosen == count or entry.score < least then break end
-		chosen[#chosen + 1] = { text = letters:write(entry.text, shape), score = entry.score }
+		-- A coarse word leaves its place to the next one.
+		if self:is_offered(entry.text, context.typed) then
+			chosen[#chosen + 1] = { text = letters:write(entry.text, shape), score = entry.score }
+		end
 	end
 	return chosen
 end
@@ -280,9 +285,14 @@ function M:next_letters(context)
 	return shares
 end
 
-
-
-
+--- A lower-case word as the languages write it: « paris » is « Paris ».
+function M:shown(word)
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then return vocabulary:shown_of(place) end
+	end
+	return word
+end
 
 
 
@@ -327,7 +337,7 @@ function M:alternatives(context, count)
 		for _, entry in ipairs(Contest.ranked(listing.offers)) do
 			local text = letters:write(entry.text, shape)
 			if #chosen == count or (listing == found.mistakes and entry.score < self.min_score) then break end
-			if text ~= context.typed and not U.contains(chosen, text) then chosen[#chosen + 1] = text end
+			if self:is_one_more(chosen, text, context.typed) then chosen[#chosen + 1] = text end
 		end
 	end
 	return chosen

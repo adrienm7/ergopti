@@ -9,8 +9,7 @@
 --- engine on the drawn questions, on Lua 5.4 (macOS) and LuaJIT (Linux). One
 --- ranking serves the three: the score of a word in its context, minus what
 --- the mistakes between it and the typed letters cost. Places of words count
---- from 0, as in Java. Its parts are methods of one engine: suggest.lua,
---- edits.lua, splits.lua, judge.lua, mend.lua and grammar/agree.lua.
+--- from 0, as in Java. Its parts, listed below, are methods of one engine.
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
@@ -84,8 +83,8 @@ end
 --- @return table
 function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
-		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors,
-		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true,
+		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors, user = user,
+		names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -171,7 +170,6 @@ end
 -- ======= 2/ What a word is =========
 -- ===================================
 -- ===================================
-
 
 --- Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
 function Engine:is_listed(word)
@@ -372,7 +370,7 @@ end
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
 	local agreed = self:agreeing(context, next_word, beyond, strength)
-	return self:is_agreed(context.typed, alone, agreed) and agreed or alone
+	return self:unless_held(self:is_agreed(context.typed, alone, agreed) and agreed or alone, context.typed)
 end
 
 --- What the words around say of a word, before its verb is made to agree with its subject.
@@ -468,7 +466,7 @@ function Engine:join(context, next_word, strength)
 			end
 		end
 	end
-	return best
+	return self:unless_held(best, context.typed)
 end
 
 return M

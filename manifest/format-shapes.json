@@ -2364,7 +2364,7 @@
 			}
 		},
 		"dictionary-constants": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"build": ["table"],
 				"build.accent_margin_zipf10": ["number"],
@@ -2392,7 +2392,12 @@
 				"ledger.completion_section": ["string"],
 				"ledger.correction_section": ["string"],
 				"words": ["table"],
-				"words.strength": ["string"]
+				"words.files": ["table"],
+				"words.files.charset": ["string"],
+				"words.files.coarse": ["string"],
+				"words.files.downloads": ["string"],
+				"words.files.keyboards": ["string"],
+				"words.files.rules": ["string"]
 			}
 		},
 		"dictionary-context-rules": {

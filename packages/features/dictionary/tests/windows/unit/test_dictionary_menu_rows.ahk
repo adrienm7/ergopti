@@ -40,3 +40,26 @@ TestDictionaryMenu_Rows() {
 }
 Test("dictionary menu: the language checks and the per-application row (dictionary-autocorrect)",
 	TestDictionaryMenu_Rows)
+
+TestDictionaryMenu_Choices() {
+	Writes := []
+	Commands := DictionaryMenuCommands((Path, Value) => (Writes.Push(Path . "=" . Value), true))
+	AssertEqual(3, Commands.Count, "a command per choice row")
+	Commands[MenuCommand.DICTIONARY_CORRECT].Call("offer")
+	Commands[MenuCommand.DICTIONARY_LEARN_TIMES].Call(3)
+	Commands[MenuCommand.DICTIONARY_WORDS_BOLD].Call("quiet")
+	AssertEqual(ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT . "=offer," . ConfigKey.HOTSTRINGS_DICTIONARY_LEARN_TIMES . "=3,"
+		. ConfigKey.HOTSTRINGS_DICTIONARY_WORDS_BOLD . "=quiet", _DT_Text(Writes), "each writes its own setting")
+	Check(Dir) {
+		global Features
+		Features := _DCL_Features("offer")
+		Getters := DictionaryMenuGetters()
+		AssertEqual(3, Getters.Count)
+		AssertEqual("offer", Getters[ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT].Call(), "a row shows the setting in force")
+		AssertEqual(2, Getters[ConfigKey.HOTSTRINGS_DICTIONARY_LEARN_TIMES].Call())
+		AssertEqual("normal", Getters[ConfigKey.HOTSTRINGS_DICTIONARY_WORDS_BOLD].Call())
+	}
+	_DCL_With(Check)
+}
+Test("dictionary menu: the choice rows read and write their own setting (words-computers-menus)",
+	TestDictionaryMenu_Choices)

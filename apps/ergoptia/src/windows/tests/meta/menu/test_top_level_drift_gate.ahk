@@ -444,7 +444,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			')',
 			'_HotGroupBuilders := Map(',
 			'"hotstrings_params", (*) => MenuRenderer_Build("hotstrings_params_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, _HotParamCommands, _HotParamGetters),',
-			'"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),',
+			'"hotstrings_dictionary", (*) => MenuRenderer_Build("hotstrings_dictionary_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders, DictionaryMenuCommands(), DictionaryMenuGetters()),',
 			'"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),',
 			')',
 			'BootProfile_Mark("MENU/initMenu: pre-hotstrings render")',

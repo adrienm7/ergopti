@@ -305,7 +305,10 @@
 		{
 			"id": "dictionary-constants",
 			"files": ["{dictionary.package}/catalog/common/constants.toml"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "[words] strength is gone: how much the word engine dares is the setting hotstrings.dictionary.words_bold of the features manifest, whose default is the same value, normal. A reader ignores the field of a file of version 1."
+			}
 		},
 		{
 			"id": "dictionary-context-rules",

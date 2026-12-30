@@ -321,6 +321,32 @@ function cascadeMaxArrowsChoices(feature) {
 }
 
 /**
+ * Projects how many times a word is typed before it is offered: each number has its own text, since no language
+ * writes « once » and « 3 times » the same way.
+ */
+function learnTimesChoices(feature) {
+	const values = feature?.preset_values;
+	if (
+		feature?.type !== 'number' ||
+		!Array.isArray(values) ||
+		values.length < 2 ||
+		values.some(
+			(value, index) =>
+				!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])
+		) ||
+		!values.includes(feature.default) ||
+		!values.includes(feature.recommended)
+	)
+		throw new Error(
+			'hotstrings.dictionary.learn_times: presets need ascending whole numbers from 1 containing the defaults'
+		);
+	return values.map((value) => ({
+		value,
+		i18n: `menu.hotstrings.dictionary.learn_times.${value}`
+	}));
+}
+
+/**
  * Projects the Backspace undo windows (milliseconds) from their numeric
  * feature: ascending whole positive values containing the defaults, each
  * labelled with the shared millisecond unit. The free entry takes any other.
@@ -354,6 +380,10 @@ const CHOICE_REGISTRIES = {
 	[KEY.HOTSTRINGS_CASCADE_MAX_ARROWS]: {
 		path: KEY.HOTSTRINGS_CASCADE_MAX_ARROWS,
 		project: cascadeMaxArrowsChoices
+	},
+	[KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES]: {
+		path: KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
+		project: learnTimesChoices
 	},
 	'hotstrings.idle_reset': { path: KEY.HOTSTRINGS_IDLE_RESET_SECONDS, project: idleResetChoices },
 	'hotstrings.backspace_restore_window': {

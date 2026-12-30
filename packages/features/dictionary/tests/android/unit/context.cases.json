@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; alternatives asks for the other words the one at the cursor could be, its other accents first, then its other forms, then the words a mistake away; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; alternatives asks for the other words the one at the cursor could be, its other accents first, then its other forms, then the words a mistake away; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. A coarse step of a story gives the coarse words of each language, which are neither offered nor written by a correction; each story starts with none. language_of answers the one language the last words are in, nothing when they do not tell. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -4571,6 +4571,242 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "a coarse word is neither offered nor written by a correction; typed, it stays",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["putain", "bonjour"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putain",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh pu",
+						"count": 20,
+						"answer": ["purée", "puis", "puisque"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putai",
+						"count": 20,
+						"answer": []
+					}
+				},
+				{
+					"alternatives": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"count": 6,
+						"answer": []
+					}
+				},
+				{
+					"join": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "bon jour",
+						"answer": []
+					}
+				},
+				{
+					"coarse": {}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putian",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				}
+			]
+		},
+		{
+			"name": "a letter held too long still writes a coarse word, any other mistake does not",
+			"steps": [
+				{
+					"coarse": {
+						"fr": ["putain"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh puttain",
+						"next": "il",
+						"answer": ["edit", "putain"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh xputain",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putaxin",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putainx",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh ppputai",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh putainnx",
+						"next": "il",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "oh puutainx",
+						"next": "il",
+						"answer": []
+					}
+				}
+			]
+		},
+		{
+			"name": "a letter mistyped as a sign writes no coarse word",
+			"steps": [
+				{
+					"mend": {
+						"languages": ["fr"],
+						"keyboard": "ergopti",
+						"strength": "normal",
+						"before": "to.jours",
+						"answer": ["edit", "toujours"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["toujours"]
+					}
+				},
+				{
+					"mend": {
+						"languages": ["fr"],
+						"keyboard": "ergopti",
+						"strength": "normal",
+						"before": "to.jours",
+						"answer": []
+					}
+				}
+			]
+		},
+		{
+			"name": "a coarse word that another language uses more is offered there",
+			"steps": [
+				{
+					"coarse": {
+						"fr": ["table"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr", "en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "the tabl",
+						"count": 20,
+						"answer": ["table"]
+					}
+				},
+				{
+					"coarse": {
+						"fr": ["table"],
+						"en": ["table"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr", "en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "the tabl",
+						"count": 20,
+						"answer": []
+					}
+				}
+			]
 		}
 	],
 	"next_letters": [
@@ -4992,6 +5228,71 @@
 			"before": "mo,",
 			"next": "ami",
 			"answer": []
+		}
+	],
+	"language_of": [
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je pense que nous allons ",
+			"answer": ["fr"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I think that we will ",
+			"answer": ["en"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I think that we wi",
+			"answer": ["en"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "zzz ",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "zzz ",
+			"answer": ["fr"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en", "de"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "das ist nicht meine Schuld ",
+			"answer": ["de"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je crois que I would like to go ",
+			"answer": ["en"]
 		}
 	]
 }

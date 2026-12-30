@@ -2670,6 +2670,7 @@ local function main()
 			end
 		end
 		_undoable = after_space
+		if one_character and require("dictionary.engine.daemon_start").take_back() then return end
 
 		-- Backspace edits the buffer as it edited the text. An arrow and a
 		-- shortcut follow hotstrings.arrow_resets_word, shortcut_resets_word or,
@@ -2683,6 +2684,7 @@ local function main()
 			-- The typography layer keeps what it took from the buffer: it is told
 			-- which character went, or that the buffer had none left to give.
 			local erased = engine:current_buffer():match("[%z\1-\127\194-\244][\128-\191]*$")
+			require("dictionary.engine.dictionary_layer").erased()
 			engine:backspace()
 			require("hotstrings.engine.dynamic.typography.layer").erased(erased)
 		else
@@ -3131,6 +3133,8 @@ local function main()
 				function(destination) return injector.inject(1, "", false, nil, destination).ok == true end) then
 			_undoable = nil
 		end
+		-- Enter, Tab and the shortcut that sends correct the last word before they reach the application.
+		require("dictionary.engine.daemon_start").before_key(detail)
 		-- The layout emulation, after the actions the user bound on a key.
 		local emulated, emulated_repeat, emulated_release, emulated_hold = require("layouts.engine.registry.emulation").on_key(detail)
 		if emulated then
@@ -4345,13 +4349,9 @@ local function main()
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
 	require("dictionary.engine.daemon_start").start({
 		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
-		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true,
-		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
-		-- An accepted completion joins the typing ledger as the corrections do.
-		record_completion = function(typed, output, erase, category)
-			keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
-				category, erase, false)
-		end,
+		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true, injector = injector, keystats = keystats,
+		dyn_hotstrings = dyn_hotstrings, app_id = function() return _cached_app_id end,
+		preview_showing = function() return tooltip_preview ~= nil and tooltip_preview.is_offered() == true end,
 	})
 
 	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })

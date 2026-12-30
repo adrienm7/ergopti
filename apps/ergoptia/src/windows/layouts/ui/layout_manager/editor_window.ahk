@@ -636,29 +636,10 @@ _LayEdWin_PushRefusal(Deps, Code) {
  * @returns {Map|String} Map("exe", Path), or why the host is not offered.
  */
 LayoutEditorWindow_LuaExportHost(VendorDir) {
-	IdentityPath := VendorDir . "\" . Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY
 	; Until the Windows CI's executable is committed, this build has no host: the
 	; page then builds its downloads with fengari, as before.
-	if !FileExist(IdentityPath)
-		return "this build ships no export step host (" . Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY . " is absent)"
-	Text := FSRead(IdentityPath)
-	if !(Text is String)
-		return "the export step host identity cannot be read"
-	try Identity := JsonParse(Text)
-	catch as Err
-		return "the export step host identity is not JSON: " . Err.Message
-	Digest := Identity is Map ? Identity.Get("exe_sha256", "") : ""
-	if !(Digest is String) || !RegExMatch(Digest, "D)^[0-9a-f]{64}$")
-		return "the export step host identity names no executable digest"
-	ExePath := VendorDir . "\" . Identifiers.WindowsVendor.LUA_EXPORT_EXE
-	if !FileExist(ExePath)
-		return "the export step host executable is missing"
-	try Actual := CryptoSha256Bytes(FSReadBytesStrict(ExePath))
-	catch as Err
-		return "the export step host executable cannot be read: " . Err.Message
-	if (Actual !== Digest)
-		return "the export step host executable does not match its identity"
-	return Map("exe", ExePath)
+	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_EXPORT_EXE,
+		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY, "export step host")
 }
 
 /**
