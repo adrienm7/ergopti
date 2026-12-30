@@ -44,7 +44,7 @@ const PRESETS = [
 	['Video', 'Vidéo', 'video'],
 	['Music', 'Musique', 'music'],
 	['Medical', 'Médical', 'medical'],
-	['Health fitness', 'Santé & Forme', 'health'],
+	['Healthcare fitness', 'Santé & Forme', 'health'],
 	['Lifestyle', 'Style de vie', 'lifestyle'],
 	['News', 'Actualités', 'news'],
 	['Weather', 'Météo', 'weather'],
