@@ -43,4 +43,26 @@ Case_HiddenBeforePainting() {
 	}
 }
 
-Child_RunCases(Reset, Case_HiddenWhilePainted, Case_HiddenBeforePainting)
+; A resize that could not build the new surface leaves none: the tick that was under way
+; builds one and paints it, instead of failing on the one it had read.
+Case_LostBeforePainting() {
+	Reset(), Calls(), Logs()
+	WPMWidget._gui := Surface("pill", 11)
+	Reads := 0
+	Revision(*) {
+		Reads += 1
+		if Reads == 2
+			WPMWidget._gui := false
+		return 5
+	}
+	WPMWidget.DefineProp("_visibility_revision", {Get: Revision})
+	try WPMWidget_Tick()
+	finally WPMWidget.DefineProp("_visibility_revision", {Value: 5})
+	Text := Calls()
+	Same(true, Reads >= 2, "the surface is lost after it was read")
+	Same(true, InStr(Text, "build pill") > 0 && InStr(Text, "alpha 220 pill") > InStr(Text, "build pill"), Text)
+	Text := Logs()
+	Same(0, InStr(Text, "error "), Text)
+}
+
+Child_RunCases(Reset, Case_HiddenWhilePainted, Case_HiddenBeforePainting, Case_LostBeforePainting)

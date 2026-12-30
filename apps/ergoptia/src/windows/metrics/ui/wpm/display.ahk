@@ -908,11 +908,10 @@ WPMWidget_Tick() {
     ; Hidden or paused since this tick began: nothing is painted.
     if WPMWidget._visibility_revision != Revision || A_IsSuspended
         return
-    if !gui_ref {
-        if !_WPMWidget_RebuildSurface()
-            return
-        gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
-    }
+    ; The surface of this moment: a resize can have replaced or lost the one read above.
+    if !_WPMWidget_RebuildSurface()
+        return
+    gui_ref := WPMWidget.show_graph ? WPMWidget._graph_gui : WPMWidget._gui
 
     is_idle := false
     wpm_str := String(wpm)

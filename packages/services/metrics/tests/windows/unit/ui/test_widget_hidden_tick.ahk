@@ -11,4 +11,4 @@
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
 
 Test("Widget display: hidden in the middle of a tick, it stays hidden (widget-hidden-tick)",
-	ChildCases_Run.Bind("widget\display_hidden_body.ahk", 2))
+	ChildCases_Run.Bind("widget\display_hidden_body.ahk", 3))
