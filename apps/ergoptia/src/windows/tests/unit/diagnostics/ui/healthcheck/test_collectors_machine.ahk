@@ -68,8 +68,9 @@ Test("diagnostics machine: the locale name is read into its documented length (h
 
 _HCM_Limits() {
 	PlatformChildExpect("healthcheck.ahk", "smallest", "1 1")
-	PlatformChildExpect("healthcheck.ahk", "zero", "Recent issue limit 'max_entries' must be a positive integer in "
-		. "SHARED\diagnostics\data\recent_issues.json.")
+	for Scenario in ["zero", "uncounted"]
+		PlatformChildExpect("healthcheck.ahk", Scenario, "Recent issue limit 'max_entries' must be a positive integer in "
+			. "SHARED\diagnostics\data\recent_issues.json.")
 }
 Test("diagnostics machine: a recent-issue bound of one is accepted, zero is refused by name (healthcheck-machine-limits)",
 	_HCM_Limits)

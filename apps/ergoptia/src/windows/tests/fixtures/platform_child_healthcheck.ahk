@@ -209,6 +209,10 @@ ZeroLimit() {
 	_Limits('{"errors_tail_max_bytes": 1, "max_entries": 0}')
 }
 
+NoCount() {
+	_Limits('{"errors_tail_max_bytes": 1}')
+}
+
 ; What the error of a refused query names: the reader, the call and Windows' code.
 RefusedQueries() {
 	global Devices, Refused
@@ -226,5 +230,5 @@ RefusedQueries() {
 	}
 }
 
-ChildMain(Map("refused", RefusedQueries, "smallest", SmallestLimits, "zero", ZeroLimit, "peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
+ChildMain(Map("refused", RefusedQueries, "smallest", SmallestLimits, "zero", ZeroLimit, "uncounted", NoCount, "peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
 	"machine", Machine, "apps", Apps, "locale", Locale))

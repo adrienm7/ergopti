@@ -110,6 +110,7 @@ _HCC_Features() {
 		AssertEqual(0, Off["gestures"])
 		AssertFalse(Off.Has("llm"))
 		AssertFalse(Off.Has("metrics"))
+		AssertEqual(0, _HCC_Switches(() => _HCC_Owner(false), () => Map("enabled", 0))["metrics"], "turned off")
 		Features := Map("gestures", 1)
 		None := _HCC_Switches(() => _HCC_Owner(true, true), () => "x")
 		AssertFalse(None.Has("gestures"))
