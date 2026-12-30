@@ -447,7 +447,7 @@ function M.create(deps)
 	--- @param reason string Candidate failure reason.
 	--- @return boolean Always false for the rejected candidate.
 	local function reject_transaction(transaction, reason)
-		if transaction.settled or active_transaction ~= transaction then return false end
+		if active_transaction ~= transaction then return false end
 		transaction.failure_reason = tostring(reason or "candidate-refused")
 		transaction.phase = "rollback"
 		Logger.error(LOG, "Global %s transaction failed; exact compensation retained: %s.",
@@ -519,7 +519,6 @@ function M.create(deps)
 	--- @param detail any Terminal detail.
 	--- @return boolean committed_action
 	local function handle_candidate_terminal(transaction, committed, detail)
-		if transaction.settled or active_transaction ~= transaction then return false end
 		if committed ~= true then
 			transaction.completion_result = false
 			return reject_transaction(transaction, "Karabiner terminal refused: " .. tostring(detail))
@@ -638,10 +637,10 @@ function M.create(deps)
 			end
 			transaction.rollback_index = transaction.rollback_index - 1
 		end
-		transaction.settled = true
-		transaction.phase = "rolled-back"
-		if active_transaction == transaction then active_transaction = nil end
+		-- Written while this one still owns the place: a reset asked from it is refused.
 		Logger.info(LOG, "Global %s transaction rolled back exactly.", transaction.kind)
+		transaction.settled = true
+		active_transaction = nil
 		return finish(true)
 	end
 
