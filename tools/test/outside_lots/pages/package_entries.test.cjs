@@ -14,48 +14,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const repoPaths = require('../../../lib/repo-paths.cjs');
-
-// The folder of the sources, in every package.
-const SOURCES = 'src';
-const at = (...names) => repoPaths.abs('packages', ...names);
-
-/**
- * Loads an entry whose package holds these files and no other.
- * @param {string} folder The package, by its place among them.
- * @param {string} entry Its entry, below its sources.
- * @param {Record<string, any>} files Texts, or values written as JSON.
- * @param {(entry: object, reads: string[]) => void} act
- */
-function withFiles(folder, entry, files, act) {
-	const file = at(folder, SOURCES, entry);
-	const { readFileSync, existsSync } = fs;
-	const kept = require.cache[file];
-	const reads = [];
-	const own = (name) => {
-		const place = path.relative(at(folder), String(name)).split(path.sep).join('/');
-		return place.split('/')[0] === SOURCES || place.startsWith('..') ? null : place;
-	};
-	delete require.cache[file];
-	fs.existsSync = (name) => (own(name) === null ? existsSync(name) : own(name) in files);
-	fs.readFileSync = (name, ...rest) => {
-		const place = own(name);
-		if (place === null) return readFileSync(name, ...rest);
-		assert.ok(place in files, `${place} is read`);
-		reads.push(place);
-		return typeof files[place] === 'string' ? files[place] : JSON.stringify(files[place]);
-	};
-	try {
-		act(require(file), reads);
-	} finally {
-		Object.assign(fs, { readFileSync, existsSync });
-		delete require.cache[file];
-		if (kept) require.cache[file] = kept;
-	}
-}
+const { at, withFiles } = require('../support/package_files.cjs');
 
 const OWNED = '{dictionary.package}/';
 
@@ -217,6 +178,19 @@ test('a word is completed by the most frequent ones that may be offered', () =>
 		}
 	));
 
+test('the most frequent accents come first, and a comment refuses no word', () =>
+	dictionary(
+		{
+			'words_fr.txt': WORDS.replace('noël noel', 'noel noël').replace('ete x', 'ete x #tag'),
+			'refused.txt': '#tag\nx\n'
+		},
+		({ openDictionary }) => {
+			const fr = openDictionary('fr');
+			assert.deepEqual(fr.accents('noel'), ['noël', 'noel']);
+			assert.deepEqual([fr.complete('#t'), fr.complete('x')], [['#tag'], []]);
+		}
+	));
+
 test('the next word follows the two before, else the last, else the start', () =>
 	dictionary({}, ({ openDictionary }) => {
 		const fr = openDictionary('fr');
@@ -318,6 +292,28 @@ test('a letter of another script is folded the way it is typed', () =>
 		const found = (text) => searchEmoji(text).map((one) => one.emoji);
 		assert.deepEqual([found('Œil'), found('Straße'), found('chÂt')[0]], [['👍'], ['👍'], '🐱']);
 	}));
+
+test('the better an emoji answers, the sooner it comes, wherever the list has it', () => {
+	const found = (names, text) => {
+		const list = names.map((_, index) => `e${index}\tt`).join('\n');
+		let answer;
+		emoji(
+			{ [`${EMOJI}/list.txt`]: `v\n${list}\n`, [`${EMOJI}/words.txt`]: `${names.join('\n')}\n` },
+			({ searchEmoji }) => (answer = searchEmoji(text).map((one) => one.emoji))
+		);
+		return answer;
+	};
+	assert.deepEqual(found(['a|chaton', 'b|chat', 'chaton', 'grand chat', 'chat'], 'chat'), [
+		'e4',
+		'e3',
+		'e2',
+		'e1',
+		'e0'
+	]);
+	assert.deepEqual(found(['chat grand', 'grand chat'], 'grand chat'), ['e1', 'e0']);
+	assert.deepEqual(found(['grand chat', 'chat;grand'], 'chat grand'), ['e1', 'e0']);
+	assert.deepEqual(found(['chat', 'chien'], 'mutated'), []);
+});
 
 test('the tables are the open ones that are here', () =>
 	withFiles('analysis/corpus', 'node/index.js', TABLES, ({ listTables, readTable }) => {
@@ -460,5 +456,45 @@ test('the models are the ones a computer can hold', () => {
 		for (const [file, module] of Object.entries(kept))
 			if (module) require.cache[file] = module;
 			else delete require.cache[file];
+	}
+});
+
+test('the generator hands each layout to its part, with the keys beside it', () => {
+	const part = (name) => require(at('layout/generator/src/common/kbd-dll', `${name}.cjs`));
+	const doubles = [
+		[part('klc'), 'fromKlc', (klc) => ({ klc })],
+		[part('reader'), 'readDll', (dll, options) => ({ layout: { dll, options }, more: 1 })],
+		[part('pe-writer'), 'writeDlls', (x86) => ({ x86, wow64: 2, x64: 3, arm64: 4, more: 5 })],
+		[part('model'), 'check', (layout) => ({ checked: layout })],
+		[part('source'), 'fromSource', (source, more) => ({ model: { source, more }, omitted: ['o'] })],
+		[part('source'), 'toSource', (layout, more) => ({ layout, more })]
+	].map(([owner, name, double]) => {
+		const kept = owner[name];
+		owner[name] = double;
+		return () => (owner[name] = kept);
+	});
+	const physicalKeys = { KeyA: 1 };
+	try {
+		withFiles(
+			'layout/generator',
+			'node/index.js',
+			{ 'data/physical_keys.json': physicalKeys },
+			(entry) => {
+				assert.deepEqual(entry.readKlc('k'), { klc: 'k' });
+				assert.deepEqual(entry.readDll('d'), { dll: 'd', options: { foreign: true } });
+				assert.deepEqual(entry.buildDlls(1), { x86: 1, wow64: 2, x64: 3, arm64: 4 });
+				assert.deepEqual(entry.checkLayout('l'), { checked: 'l' });
+				assert.deepEqual(entry.fromSource('s'), {
+					layout: { source: 's', more: { physicalKeys } },
+					omitted: ['o']
+				});
+				assert.deepEqual(entry.toSource('l', { id: 'i', name: 'n', other: 1 }), {
+					layout: 'l',
+					more: { id: 'i', name: 'n', physicalKeys }
+				});
+			}
+		);
+	} finally {
+		for (const restore of doubles) restore();
 	}
 });

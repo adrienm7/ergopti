@@ -23,6 +23,11 @@ const { pageScripts, plain } = require('../support/page_scripts.cjs');
 // The folder of the sources, in every package.
 const SOURCES = 'src';
 const at = (...names) => repoPaths.abs('packages', ...names);
+// What reads the catalog is given text, as a reader of TOML asks for.
+const textParse = (text) => {
+	assert.equal(typeof text, 'string');
+	return JSON.parse(text);
+};
 const own = { license: 'MIT', credit: 'Ergopti', url: null };
 
 /** A catalog of hotstrings in a folder of its own, written as JSON. */
@@ -104,7 +109,7 @@ test('a catalog of hotstrings lists its sections and reads their rules', () =>
 	hotstrings(async ({ root, licenses }) => {
 		const file = at('features/hotstrings/src/node/catalog.js');
 		const { createCatalog } = await import(pathToFileURL(file).href);
-		holds(createCatalog({ root, parse: JSON.parse, licenses }));
+		holds(createCatalog({ root, parse: textParse, licenses }));
 	}));
 
 test('the installed package reads the catalog beside it', () =>

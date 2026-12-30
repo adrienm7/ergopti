@@ -62,6 +62,7 @@ test('a source is its files, or the ones of its only archive', () => {
 		'__MACOSX/b': [2],
 		'b/': [],
 		'a.tar.gz': [3],
+		'c.md': [6],
 		'.hidden': [4]
 	};
 	const parts = imports(['readers/files'], {
@@ -84,7 +85,8 @@ test('a source is its files, or the ones of its only archive', () => {
 		[
 			['.hidden', '.hidden', '', [4]],
 			['a.tar.gz', 'a.tar.gz', 'gz', [3]],
-			['b/one.TXT', 'one.TXT', 'txt', [1]]
+			['b/one.TXT', 'one.TXT', 'txt', [1]],
+			['c.md', 'c.md', 'md', [6]]
 		]
 	);
 	assert.equal(decoded, 0, 'nothing is read before it is asked for');

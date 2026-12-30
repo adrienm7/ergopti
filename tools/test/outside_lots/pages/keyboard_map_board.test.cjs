@@ -305,6 +305,18 @@ test('the shortcuts show their last key, their modifiers held', () => {
 		const found = KEYS.filter((each) => held[each].classes.includes('km-held'));
 		assert.deepEqual(found, [code], id);
 	}
+	// A key is colored by the shortcut, not by what else it does, and warns of nothing here.
+	const both = [
+		row('key', ['KeyA']),
+		shortcut('KeyA', 'ctrl'),
+		row('pair', ['Tab', 'KeyB']),
+		layer('KeyB', 'nav'),
+		opens('Tab', 'nav')
+	];
+	const colored = drawn(both, { view: 'shortcuts', modifiers: 'ctrl' });
+	assert.deepEqual(colored.KeyA.classes, ['km-marked', 'km-shortcut']);
+	assert.match(colored.KeyB.name, /conflict/);
+	assert.equal(asked.marked.given.warned.size, 0);
 	// Modifiers mean nothing in another view.
 	const presses = drawn(rows, { view: 'presses', modifiers: 'ctrl' });
 	assert.deepEqual(presses.ControlLeft.classes, ['km-quiet']);
@@ -319,7 +331,7 @@ test('the combinations are colored, numbered and linked', () => {
 	];
 	const keys = drawn(rows, { view: 'combinations' });
 	assert.deepEqual(keys.KeyA.classes, ['km-marked', 'km-combination']);
-	assert.equal(keys.KeyA.action, undefined);
+	for (const code of ['KeyA', 'KeyB']) assert.equal(keys[code].action, undefined, code);
 	assert.deepEqual(keys.AltLeft.classes, ['km-quiet']);
 	assert.deepEqual(Object.fromEntries(plain([...asked.marked.given.numbers])), {
 		KeyA: [1],

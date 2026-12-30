@@ -201,6 +201,7 @@ test('the palette draws what the search found, and names the active one', () => 
 	assert.equal(page.active, 1);
 	assert.deepEqual(nodes.results.children, ['0:a', '1:b']);
 	assert.equal(nodes.status.text, 'hotstring_palette.count=2');
+	assert.deepEqual([nodes.results.text, nodes.pills.text], ['', ''], 'emptied before it is drawn');
 	assert.deepEqual(into, { block: 'nearest' });
 	assert.deepEqual(nodes.results.attributes, { 'aria-activedescendant': 'result-1' });
 	assert.deepEqual(nodes.search.attributes, {}, 'the field points once it moved');
@@ -213,6 +214,7 @@ test('the palette draws what the search found, and names the active one', () => 
 	page.shown = [];
 	page.render();
 	assert.deepEqual([page.active, nodes.status.text], [0, 't:hotstring_palette.no_match']);
+	assert.ok(!('null' in nodes), 'no row is looked for when there is none');
 	assert.deepEqual([nodes.search.attributes, nodes.results.attributes], [{}, {}]);
 	page.query = 'pause 15';
 	page.render();
