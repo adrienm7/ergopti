@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4066,
-		"total": 17455,
+		"files": 4064,
+		"total": 17448,
 		"complex_function": 2991,
-		"dead_export": 378,
+		"dead_export": 371,
 		"long_function": 4868,
 		"duplicate_block": 3289,
 		"long_file": 5622,
@@ -13579,12 +13579,8 @@
 			"long_file": 2,
 			"long_function": 1
 		},
-		"tools/test/compiled-upgrade-contract.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/desktop-ci-evidence.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -13779,7 +13775,6 @@
 		},
 		"tools/test/linux-ci-evidence.cjs": {
 			"complex_function": 2,
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-feature-parity.cjs": {
@@ -13788,17 +13783,13 @@
 			"long_function": 1
 		},
 		"tools/test/linux-managed-http-evidence.cjs": {
-			"complex_function": 4,
-			"dead_export": 1
+			"complex_function": 4
 		},
 		"tools/test/linux-unit-failure-excerpt.cjs": {
 			"complex_function": 1
 		},
 		"tools/test/linux-updater-archive-evidence.cjs": {
 			"duplicate_block": 1
-		},
-		"tools/test/macos-layout-bundle-native.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/managed_ollama_cleanup_owner_test.lua": {
 			"long_file": 3,
