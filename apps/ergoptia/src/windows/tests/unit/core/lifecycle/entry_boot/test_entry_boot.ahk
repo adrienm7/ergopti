@@ -112,18 +112,39 @@ _EB_ReleasedEntry() {
 	Text := StrReplace(Text, "A_IsCompiled", "ENTRY_PROBE_COMPILED", true, &Asked)
 	Text := StrReplace(Text, "A_ScriptFullPath", "ENTRY_PROBE_EXE", true, &Paths)
 	Assert(Asked > 0 && Paths > 0, "the entry asks whether it is compiled, and for its path")
-	_EB_Write(_EB_Driver() . "\.ergopti_entry_released.ahk", Text)
-	return ".ergopti_entry_released.ahk"
+	_EB_Write(_EB_Driver() . "\.ergopti_entry_released.tmp", Text)
+	return ".ergopti_entry_released.tmp"
 }
 
-; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
+; What a driver running from this checkout chose for its next start: a boot under test
+; loads the whole AI graph.
+_EB_SetAsideVariant(Driver) {
+	Variant := Driver . "\_generated\ai_off", Aside := Variant . ".kept"
+	if !DirExist(Variant)
+		return () => 0
+	DirMove(Variant, Aside, "R")
+	return () => DirMove(Aside, Variant, "R")
+}
+
+; The names a start would read beside the driver.
+_EB_BesideDriver(Driver) {
+	Names := ""
+	for Folder in ["\*", "\_generated\*"]
+		Loop Files Driver . Folder, "FD"
+			Names .= A_LoopFileName . "`n"
+	return Sort(Names)
+}
+
+; Runs the wrapper beside the entry and returns its exit code. Neither it nor the copy
+; is named .ahk: other tests read every script of that folder as the driver's. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
 _EB_Run(Root, Scenario, Options, Extra) {
 	Driver := _EB_Driver()
-	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
+	Wrapper := Driver . "\.ergopti_entry_probe.tmp"
 	Released := Scenario == "released"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
+	Beside := _EB_BesideDriver(Driver)
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
@@ -137,6 +158,7 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
 		. "EntryProbe_Arm()`n#Include " . (Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
 	Restore := _EB_Environment(Root, Scenario, Extra)
+	PutBack := _EB_SetAsideVariant(Driver)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
 	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
@@ -144,18 +166,22 @@ _EB_Run(Root, Scenario, Options, Extra) {
 		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Wrapper . '" ' . Options, A_Temp, "Hide", &Pid)
 	finally {
 		SetTimer(Stop, 0)
-		Restore.Call()
+		Restore.Call(), PutBack.Call()
 		FileDelete(Wrapper)
 		if Released
-			FileDelete(Driver . "\.ergopti_entry_released.ahk")
+			FileDelete(Driver . "\.ergopti_entry_released.tmp")
 		if IsObject(Kept)
 			FileOpen(Stub, "w").RawWrite(Kept)
 		else
 			try FileDelete(Stub)
+		Left := _EB_BesideDriver(Driver)
 		Unlock.Call()
 	}
 	Assert(!TimedOut, "the boot did not end within " . ENTRY_BOOT_LIMIT_S . " s; its log ends: "
 		. SubStr(_EB_Logs(Root, false), -1500))
+	; ROOT CAUSE ENCODED: a boot followed past its smoke wrote the driver's choice for its
+	; next start into the checkout, and the next tests read another AI graph.
+	AssertEqual(Beside, Left, "a boot leaves the checkout as it was")
 	return Code
 }
 

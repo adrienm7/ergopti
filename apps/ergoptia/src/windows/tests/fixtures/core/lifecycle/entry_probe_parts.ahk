@@ -61,6 +61,8 @@ EntryProbe_ArmParts() {
 	EntryReplace(ConfigMigrateBootReadsClose, (Values*) => (EntryProbe_AsClone(), Close(Values*)))
 	if EntryProbe.Scenario == "other"
 		EntryReplace(LLM_Menu_ActivateRuntime, EntryProbe_NotYet)
+	; It writes which AI graph the next start of this checkout loads.
+	EntryReplace(AiOffVariant_ScheduleRefresh, (*) => 0)
 	; Under Wine the menu style logs an error, whose window needs a browser.
 	EntryReplace(_ErrorDialog_Present, (*) => 0)
 	EntryReplace(FieldReport_ShowInterruptedRun, EntryProbe_LeaveSmoke)
