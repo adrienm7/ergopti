@@ -915,6 +915,7 @@
 		"test:site-verdict": "node ./tools/test/test-site-verdict.cjs",
 		"test:site-artifact": "node ./tools/test/test-site-artifact.cjs",
 		"test:site-admission": "node ./tools/test/test-site-admission.cjs",
+		"test:optitest-stands-alone": "node ./tools/test/test-optitest-stands-alone.cjs",
 		"test:unit-durations-update": "node ./tools/test/test-unit-durations-update.cjs",
 		"test:unit-verdict": "node ./tools/test/test-unit-verdict.cjs",
 		"test:change-verdict": "node ./tools/test/test-change-verdict.cjs",

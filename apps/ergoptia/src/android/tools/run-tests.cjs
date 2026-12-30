@@ -35,6 +35,9 @@ const os = require('node:os');
 const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
+const { watchedEnvironment, watchedReads } = require(
+	repoPaths.abs('tools', 'optitest', 'src', 'watch.cjs')
+);
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
@@ -84,34 +87,25 @@ const QUICK = [
  */
 const LEAN = ['-Xmx1g', '-XX:+UseSerialGC'];
 const POOLS = { MALLOC_ARENA_MAX: '2' };
-/** Installed packages, how Node resolves a module, and the watch itself. */
-const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
+/** Installed packages, and how Node resolves a module. */
+const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)/;
 const classpath = (...entries) => entries.flat().join(path.delimiter);
 
 /** Builds the app and holds what it reads to the inputs its gates know. */
 function buildWatched() {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-reads-'));
 	const before = { ...process.env };
-	const watcher = repoPaths.abs('tools.test', 'lib', 'read-watch.cjs');
 	try {
-		Object.assign(process.env, {
-			NODE_OPTIONS: `${before.NODE_OPTIONS || ''} --require ${JSON.stringify(watcher)}`,
-			ERGOPTI_READ_WATCH: folder,
-			ERGOPTI_READ_WATCH_ROOTS: repoPaths.REPO_ROOT
-		});
+		Object.assign(process.env, watchedEnvironment(folder, [repoPaths.REPO_ROOT], before));
 		run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
-		const lists = fs.readdirSync(folder);
-		const read = new Set(
-			lists.flatMap((name) => JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')))
-		);
-		if (read.size < 10) throw new Error('The watch saw no read of the build: it proves nothing');
-		const unknown = [...read].filter((file) => !IGNORED.test(file) && !reaches(file));
+		const read = watchedReads(folder);
+		if (read.length < 10) throw new Error('The watch saw no read of the build: it proves nothing');
+		const unknown = read.filter((file) => !IGNORED.test(file) && !reaches(file));
 		if (unknown.length > 0)
 			throw new Error(`The build reads files android-app.cjs does not name: ${unknown.join(', ')}`);
 	} finally {
-		for (const name of ['NODE_OPTIONS', 'ERGOPTI_READ_WATCH', 'ERGOPTI_READ_WATCH_ROOTS'])
-			if (before[name] === undefined) delete process.env[name];
-			else process.env[name] = before[name];
+		for (const name of Object.keys(process.env)) if (!(name in before)) delete process.env[name];
+		Object.assign(process.env, before);
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
 }

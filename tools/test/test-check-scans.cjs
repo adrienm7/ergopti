@@ -28,6 +28,7 @@ const { spawnSync } = require('node:child_process');
 const Guard = require('./lib/read-guard.cjs');
 const Modules = require('./lib/module-reads.cjs');
 const Recorder = require('./record-check-scans.cjs');
+const { FOLDER_VARIABLE } = require('../optitest/src/watch.cjs');
 const { filesRead, knownPlaces, mayReadAdded, readEntries, census } = Recorder;
 
 const record = Scans.readRecord();
@@ -302,7 +303,7 @@ try {
 		encoding: 'utf8'
 	});
 	assert.equal(child.status, 0, child.stderr);
-	const seen = Guard.watchedReads(environment.ERGOPTI_READ_WATCH);
+	const seen = Guard.watchedReads(environment[FOLDER_VARIABLE]);
 	for (const name of ['TODO.md', 'AGENTS.md', 'README.md', MODULE])
 		assert.ok(seen.includes(name), `${name} was seen`);
 	assert.match(

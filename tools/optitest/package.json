@@ -1,0 +1,22 @@
+{
+	"name": "optitest",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Runs only the checks a change can break, and keeps what already passed.",
+	"license": "MIT",
+	"type": "commonjs",
+	"engines": {
+		"node": ">=22"
+	},
+	"exports": {
+		"./*": "./src/*.cjs"
+	},
+	"files": [
+		"src",
+		"README.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"test": "node --test \"tests/*.test.cjs\""
+	}
+}

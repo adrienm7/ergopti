@@ -2339,6 +2339,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-unit-durations-update.cjs"],
 			"repro": "npm run test:unit-durations-update"
+		},
+		{
+			"id": "optitest-stands-alone",
+			"ordinal": 1474,
+			"name": "the check runner passes its own tests from a copy outside the repository, and names nothing of it",
+			"cmd": "node",
+			"args": ["tools/test/test-optitest-stands-alone.cjs"],
+			"repro": "npm run test:optitest-stands-alone"
 		}
 	]
 }

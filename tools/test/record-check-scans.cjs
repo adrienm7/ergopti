@@ -13,7 +13,7 @@
  *    four of them, the highest such folder; every other file keeps its own path. A
  *    minimum of five files, until 2026-12-24, left whole small folders out.
  * 2. Under strace on Linux, which sees every program. Elsewhere, and for a check
- *    that fails under strace, Node's own reads (lib/read-watch.cjs) beside what the
+ *    that fails under strace, Node's own reads (optitest's read_watch.cjs) beside what the
  *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
@@ -42,33 +42,14 @@ const Guard = require('./lib/read-guard.cjs');
 const { loadInventory } = require('./lib/change-features.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
 const Modules = require('./lib/module-reads.cjs');
+const Entries = require('../optitest/src/record_entries.cjs');
+const Trace = require('../optitest/src/strace_reads.cjs');
 
-const { foldersAbove } = Scans;
+const { byName, census, recordText } = Entries;
 const ROOT = repoPaths.REPO_ROOT;
-// Programs that open files without looking at them for the check.
-const COPIES = new Set(['cp', 'tar', 'rsync', 'install', 'git']);
-// Measured over 863 checks: at 0.9 the record is twice as large for the same
-// selection, at 0.5 a push runs a sixth more seconds of checks.
-const MIN_SHARE = 0.75;
-// Fewer files of one name than this may share it by chance.
-const MIN_SAME_NAME = 3;
 // A check that runs longer is judged by its source beside what it read.
 // The installer sandboxes need ten minutes under strace.
 const TIMEOUT_MS = 20 * 60 * 1000;
-
-/** How many files of each extension each folder holds, itself and below. */
-function census(files) {
-	const counts = new Map();
-	for (const file of files) {
-		const extension = path.posix.extname(file);
-		if (!extension) continue;
-		for (const folder of foldersAbove(file)) {
-			const key = `${folder}/*${extension}`;
-			counts.set(key, (counts.get(key) ?? 0) + 1);
-		}
-	}
-	return counts;
-}
 
 /** A path from the manifest's most precise place, so that a moved tree keeps its entries. */
 function fromPlace(pattern) {
@@ -79,87 +60,13 @@ function fromPlace(pattern) {
 	return place ? `{${place[0]}}${pattern.slice(place[1].length)}` : pattern;
 }
 
-/**
- * What a check read, as briefly as it can be said: the highest folders it read
- * most of, then the files outside them.
- * @param {string[]} read Files a check read.
- * @param {Map<string, number>} all Census of the tracked files.
- * @returns {string[]} Patterns folder/*.extension and paths.
- */
-function readEntries(read, all) {
-	const whole = new Set();
-	for (const [pattern, count] of census(read))
-		if (count >= MIN_SHARE * all.get(pattern)) whole.add(pattern);
-	const isCovered = (folder, name) =>
-		foldersAbove(folder).some((above) => whole.has(`${above}/${name}`));
-	const folders = [...whole].filter(
-		(pattern) => !isCovered(path.posix.dirname(pattern), path.posix.basename(pattern))
-	);
-	const files = read.filter((file) => !isCovered(file, `*${path.posix.extname(file)}`));
-	return [...folders, ...files].map(fromPlace).sort();
-}
-
-/**
- * The same entries, with the files of one name said once when the check reads nearly
- * all there are. Each module.json was listed by its path: a new module left the entry
- * incomplete, and a push of 45 minutes was refused for it (2026-12-24).
- * @param {string[]} scans Entries of a check.
- * @param {Map<string, string[]>} named Tracked files by name.
- * @returns {string[]}
- */
-function withNames(scans, named) {
-	const held = new Scans.Coverage();
-	for (const scan of scans) held.add(scan);
-	const listed = new Map();
-	for (const scan of scans.filter((entry) => !Scans.isPattern(entry) && !Scans.isName(entry))) {
-		const name = path.posix.basename(scan);
-		listed.set(name, (listed.get(name) ?? 0) + 1);
-	}
-	const isWhole = (name) => {
-		const files = named.get(name) ?? [];
-		return files.filter((file) => held.ownersOf(file)).length >= MIN_SHARE * files.length;
-	};
-	const names = [...listed]
-		.filter(([name, count]) => count >= MIN_SAME_NAME && isWhole(name))
-		.map(([name]) => name);
-	const isSaid = (scan) => !Scans.isPattern(scan) && names.includes(path.posix.basename(scan));
-	return [...scans.filter((scan) => !isSaid(scan)), ...names.map(Scans.everywhere)].sort();
-}
-
-/** The files of each name. */
-function byName(files) {
-	const named = new Map();
-	for (const file of files) {
-		const name = path.posix.basename(file);
-		named.set(name, [...(named.get(name) ?? []), file]);
-	}
-	return named;
-}
-
-/**
- * The folders that hold tracked files, by extension.
- * @param {string[]} tracked Every tracked file.
- * @returns {string[]} Patterns; a file at the root has `./*.extension`.
- */
-const knownPlaces = (tracked) =>
-	[...new Set(tracked.filter((file) => path.posix.extname(file)).map(Scans.placeOf))]
-		.map(fromPlace)
-		.sort();
-
-/**
- * The places the last record did not know, without those a move made. split-folder.cjs
- * rewrites the paths of the record, and a folder of an entry covers what is below
- * it, so a check still reads the same files there: a split of one folder of
- * baselines had asked for 1,064 checks under strace.
- * @param {string[]} tracked Every tracked file.
- * @param {string[]} before Places of the last record.
- * @param {Set<string>} moved Files renamed since, by their present path.
- * @returns {string[]}
- */
-function addedPlaces(tracked, before, moved) {
-	const fresh = new Set(knownPlaces(tracked.filter((file) => !moved.has(file))));
-	return [...fresh].filter((place) => !before.includes(place));
-}
+/** The same functions, with the places of the manifest instead of whole paths. */
+const readEntries = (read, all) => Entries.readEntries(read, all, fromPlace);
+const withNames = (scans, named) => Entries.withNames(scans, named, repoPaths.expand);
+const knownPlaces = (tracked) => Entries.knownPlaces(tracked, fromPlace);
+const addedPlaces = (tracked, before, moved) =>
+	Entries.addedPlaces(tracked, before, moved, fromPlace);
+const filesRead = (trace, roots = Guard.checkouts()) => Trace.filesRead(trace, roots);
 
 /** The files renamed since a commit, by their present path. */
 function movedSince(commit) {
@@ -183,50 +90,6 @@ function mayReadAdded(sources, added, scans = []) {
 			held.ownersOf(repoPaths.expand(place)) === null &&
 			sources.some(({ source }) => Scans.mayScan(source, path.posix.extname(place)))
 	);
-}
-
-/** A path as strace prints it: each byte of an accented letter is an octal escape. */
-const unescaped = (text) =>
-	Buffer.from(
-		text.replace(/\\([0-7]{1,3})/g, (_, octal) => String.fromCharCode(parseInt(octal, 8))),
-		'latin1'
-	).toString('utf8');
-
-/**
- * The repository files a trace read. strace names the file behind each descriptor,
- * so a path relative to any folder is already complete. A program that only copies
- * or lists files says nothing of what the check looks at.
- * @param {Iterable<string>|AsyncIterable<string>} trace Lines of strace -f -y; one of
- *   them all can pass the longest string Node holds.
- * @param {string[]} [roots] Folders that hold the repository's files.
- * @returns {Promise<string[]>} Repository-relative paths.
- */
-async function filesRead(trace, roots = Guard.checkouts()) {
-	const programs = new Map();
-	const unfinished = new Map();
-	const files = new Set();
-	for await (const line of trace) {
-		const [, pid, text] = /^(\d+) +(.*)$/.exec(line) ?? [];
-		if (!text) continue;
-		// A call another process interrupts is printed in two lines.
-		const cut = text.indexOf(' <unfinished ...>');
-		if (cut >= 0) {
-			unfinished.set(pid, text.slice(0, cut));
-			continue;
-		}
-		const call = text.replace(/^<\.\.\. \w+ resumed>/, () => unfinished.get(pid) ?? '');
-		const started = /^execve\("([^"]+)", \[(.*?)\]/.exec(call);
-		if (started) {
-			const program = path.basename(started[1]);
-			programs.set(pid, program === 'git' && started[2].includes('"grep"') ? 'git grep' : program);
-			continue;
-		}
-		const opened = /O_RDONLY.*= \d+<([^>]+)>$/.exec(call);
-		if (!opened || call.includes('O_DIRECTORY') || COPIES.has(programs.get(pid))) continue;
-		const root = roots.find((folder) => opened[1].startsWith(`${folder}/`));
-		if (root) files.add(unescaped(opened[1].slice(root.length + 1)));
-	}
-	return [...files];
 }
 
 /** The program of a check: npm for one of its scripts, this Node for the others. */
@@ -309,25 +172,6 @@ async function entryOf(check, source, before, entriesOf) {
 	if (!passed) console.log(`  it did not pass here: ${check.id}`);
 	const scans = [...new Set([...entriesOf(files), ...before])].sort();
 	return { source: passed ? source : null, scans };
-}
-
-/** The record with one line for each check, so that two branches meet on a check alone. */
-function recordText({ description, known, checks }) {
-	const lines = (rows, open, close) =>
-		`${open}\n${rows.map((row) => `\t\t${row}`).join(',\n')}\n\t${close}`;
-	const text = (value) => JSON.stringify(value);
-	return [
-		'{',
-		`\t"description": ${text(description)},`,
-		`\t"known": ${lines(known.map(text), '[', ']')},`,
-		`\t"checks": ${lines(
-			Object.entries(checks).map(([id, entry]) => `${text(id)}: ${text(entry)}`),
-			'{',
-			'}'
-		)}`,
-		'}',
-		''
-	].join('\n');
 }
 
 async function main() {

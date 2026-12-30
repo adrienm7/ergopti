@@ -32,6 +32,9 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('#paths');
+const Entries = require('../../optitest/src/coverage.cjs');
+
+const { everywhere, foldersAbove, isName, isPattern, placeOf } = Entries;
 
 const RECORD = repoPaths.abs('tools', 'data', 'check-scans.json');
 // Calls that list a folder rather than open a known file.
@@ -65,57 +68,11 @@ function readRecord() {
 		: { checks: {}, known: [] };
 }
 
-/** Whether an entry of the record is a folder and an extension, not one file. */
-const isPattern = (entry) => path.posix.basename(entry).startsWith('*.');
-/** The entry of a check that reads the files of one name in every folder. */
-const everywhere = (name) => `**/${name}`;
-/** Whether an entry of the record is a file name, in any folder. */
-const isName = (entry) => entry.startsWith('**/');
-
-/**
- * What a list of files and folder patterns covers, with the owners of each entry.
- * `*.md` stands for the root alone; any other folder counts with all below it.
- */
-class Coverage {
-	#owners = new Map();
-
-	/**
-	 * Adds one entry of the record.
-	 * @param {string} entry A path or folder/*.extension, from a manifest place.
-	 * @param {string} [owner] The check that reads it.
-	 */
-	add(entry, owner) {
-		const key = repoPaths.expand(entry);
-		if (!this.#owners.has(key)) this.#owners.set(key, new Set());
-		this.#owners.get(key).add(owner);
+/** The files and folders of a record, whose entries start at a place of the manifest. */
+class Coverage extends Entries.Coverage {
+	constructor() {
+		super(repoPaths.expand);
 	}
-
-	/**
-	 * The owners of every entry that covers a file, or null when none does.
-	 * @param {string} file Repo-relative path.
-	 * @returns {Set<string>|null}
-	 */
-	ownersOf(file) {
-		const extension = path.posix.extname(file);
-		const keys = [file, everywhere(path.posix.basename(file))];
-		if (extension && !file.includes('/')) keys.push(`*${extension}`);
-		else if (extension)
-			for (const folder of foldersAbove(file)) keys.push(`${folder}/*${extension}`);
-		const found = keys.filter((key) => this.#owners.has(key));
-		if (found.length === 0) return null;
-		return new Set(found.flatMap((key) => [...this.#owners.get(key)]));
-	}
-}
-
-/**
- * Every folder above a file, the nearest first, the root left out.
- * @param {string} file Repo-relative path.
- * @returns {string[]}
- */
-function foldersAbove(file) {
-	const folders = [];
-	for (let at = path.posix.dirname(file); at !== '.'; at = path.posix.dirname(at)) folders.push(at);
-	return folders;
 }
 
 /** Whether an entry still says what its check reads. */
@@ -141,9 +98,6 @@ function isValid(entry, sources) {
  */
 const isRecorded = (check, sourcesOf, record = readRecord()) =>
 	isValid(record.checks[check.id], sourcesOf(check));
-
-/** A file's own folder and extension, as the record lists the folders it knew. */
-const placeOf = (file) => `${path.posix.dirname(file)}/*${path.posix.extname(file)}`;
 
 /** Every check of a record under the files and folders it reads. */
 function readersOf(record) {

@@ -159,6 +159,7 @@ function plantedCheckout() {
 	copy('tools.test', 'run-js-suite.cjs');
 	copy('tools.test', 'unit-durations.json');
 	copy('tools.test', 'lib');
+	copy('tools', 'optitest');
 	// The guard of the files a check reads: its paths, a repository, and a planner
 	// that would run nothing for any of them.
 	copy('tools.lib', 'repo-paths.cjs');

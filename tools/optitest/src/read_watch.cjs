@@ -1,4 +1,4 @@
-// tools/test/lib/read-watch.cjs
+// src/read_watch.cjs
 
 /**
  * ==============================================================================
@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Loaded into each Node process of a watched check (NODE_OPTIONS --require), notes
  * every repository file it opens for reading and writes the list as it ends, into
- * the folder lib/read-guard.cjs names.
+ * the folder watch.cjs names.
  *
  * FEATURES & RATIONALE:
  * 1. It changes no result: each call reaches the real function with its arguments,
@@ -22,12 +22,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
+const { variable } = require('./identity.cjs');
 
-const FOLDER = process.env.ERGOPTI_READ_WATCH;
-const ROOTS = (process.env.ERGOPTI_READ_WATCH_ROOTS ?? '')
+const FOLDER = process.env[variable('READ_WATCH')];
+const ROOTS = (process.env[variable('READ_WATCH_ROOTS')] ?? '')
 	.split(path.delimiter)
 	.map((root) => root + path.sep);
 const files = new Set();
+// The tool's own modules, loaded before the check, say nothing of it.
+const OWN = new Set(Object.keys(require.cache));
 
 /** Notes a path given to a reading function. */
 function note(target) {
@@ -63,7 +66,7 @@ if (FOLDER) {
 	watch(fs.promises, 'readFile');
 	watch(fs.promises, 'open', true);
 	process.on('exit', () => {
-		for (const file of Object.keys(require.cache)) if (file !== __filename) note(file);
+		for (const file of Object.keys(require.cache)) if (!OWN.has(file)) note(file);
 		try {
 			// Renamed once whole: a process that outlives the check is read while it writes.
 			const list = path.join(FOLDER, `${process.pid}-${Date.now()}`);
