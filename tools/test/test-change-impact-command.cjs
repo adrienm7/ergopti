@@ -41,11 +41,11 @@ const INVENTORY = `{
 const preload = path.join(root, '.git', 'preload.cjs');
 const askedFile = path.join(root, '.git', 'asked');
 
-/** The planted checkout in place of the real one, for a spawned command. */
-function writePreload() {
+/** A checkout in place of the real one, for a spawned command. */
+function writePreload(at = root) {
 	const real = (name) => JSON.stringify(require.resolve(name));
 	const patched = preloadPatch([
-		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(root)} }`],
+		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(at)} }`],
 		[require.resolve('./lib/js-feature-inventory.cjs'), INVENTORY]
 	]);
 	fs.writeFileSync(
@@ -224,6 +224,39 @@ function twiceForkedRun() {
 	}
 }
 
+/** « ci » in a clone without old file contents, as CI fetches: one download for all of them. */
+function partialCloneRun() {
+	const before = git('rev-parse', 'HEAD');
+	const changed = [0, 1, 2, 3].map((index) => `${APP}/linux/feature/old_${index}.lua`);
+	for (const file of changed) write(file, `-- ${file}, before\n`);
+	commit('files to change');
+	const base = git('rev-parse', 'HEAD');
+	assert.notEqual(base, before);
+	for (const file of changed) write(file, `-- ${file}, after\n`);
+	commit('all of them changed');
+	git('config', 'uploadpack.allowFilter', 'true');
+	git('config', 'uploadpack.allowAnySHA1InWant', 'true');
+	git('checkout', '-q', '-B', 'partial');
+	const clone = path.join(root, '.git', 'partial');
+	git('clone', '-q', '--filter=blob:none', '-b', 'partial', `file://${root}`, clone);
+	const inClone = (...args) => git('-C', clone, ...args);
+	const downloads = () =>
+		fs.readdirSync(path.join(clone, '.git/objects/pack')).filter((name) => name.endsWith('.pack'))
+			.length;
+	const cloned = downloads();
+	writePreload(clone);
+	const run = cli(['ci'], {
+		...LANES_ON,
+		CI_EVENT: 'pull_request',
+		CI_REF: 'refs/pull/1/merge',
+		CI_PR_BASE: base
+	});
+	assert.equal(run.status, 0, run.stderr);
+	for (const file of changed)
+		assert.match(inClone('diff', '-U0', `${base}..HEAD`, '--', file), /, before\n/);
+	assert.equal(downloads(), cloned + 1, 'the old files come in one request');
+}
+
 try {
 	const base = plantCheckout();
 	writePreload();
@@ -232,6 +265,7 @@ try {
 	pullRequestRun();
 	branchRun();
 	twiceForkedRun();
+	partialCloneRun();
 } finally {
 	remove();
 }
