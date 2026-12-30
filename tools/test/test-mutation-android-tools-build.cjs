@@ -310,12 +310,14 @@ fs.chmodSync(at('bin', 'javac'), 0o755);
 // ==================================
 
 const script = `const build = require(${JSON.stringify(toolSource('build-apk.cjs'))});
-build.run('aapt', ['one']);
-build.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
-build.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
-const { run, releaseKey, testKey, withFiles, apkOf, ...values } = build;
+const runner = require(${JSON.stringify(toolSource('run-tool.cjs'))});
+runner.run('aapt', ['one']);
+runner.run('aapt', ['two'], ${JSON.stringify(at('bin'))});
+runner.run(${JSON.stringify(at('bin', 'aapt'))}, ['three']);
+const { releaseKey, testKey, withFiles, apkOf, ...values } = build;
+const { run, ...folders } = runner;
 if ([releaseKey, testKey, withFiles].some((f) => typeof f !== 'function')) throw new Error('no key');
-console.log(JSON.stringify({ ...values, APK: apkOf('light'), frozen: Object.isFrozen(build) }));`;
+console.log(JSON.stringify({ ...values, ...folders, APK: apkOf('light'), frozen: Object.isFrozen(build) && Object.isFrozen(runner) }));`;
 fs.rmSync(at('calls.log'), { force: true });
 const required = box.node(['-e', script], {
 	PATH: at('bin'),
@@ -325,6 +327,7 @@ const required = box.node(['-e', script], {
 assert.equal(required.status, 0, required.stderr);
 assert.deepEqual(JSON.parse(required.stdout), {
 	APK,
+	ANDROID: inApp,
 	OUT,
 	UBUNTU_SDK: '/usr/lib/android-sdk',
 	TEST_APK: 'test.apk',

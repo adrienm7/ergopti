@@ -46,7 +46,8 @@ function run(name, args) {
 /** Signs the APK that PHONE_DATA asks for and puts it in a folder beside its checksum; gives the folder of the build. */
 function signed(folder) {
 	run('build-apk.cjs', []);
-	const { OUT, VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
+	const { VERSION_NAME, apkOf } = require(tool('build-apk.cjs'));
+	const { OUT } = require(tool('run-tool.cjs'));
 	const apk = apkOf(require(tool('carried-files.cjs')).variant());
 	fs.mkdirSync(folder, { recursive: true });
 	const bytes = fs.readFileSync(path.join(OUT, apk));

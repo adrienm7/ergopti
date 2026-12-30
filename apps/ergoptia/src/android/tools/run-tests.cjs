@@ -37,8 +37,8 @@ const repoPaths = require('#paths');
 const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
 const carriedFiles = require('./carried-files.cjs');
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
 const { lint } = require('./lint-app.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 /** The word engine's own folder: its data, and the stories every driver answers. */
