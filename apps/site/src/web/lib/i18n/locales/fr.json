@@ -253,8 +253,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas encore de fichier pour iOS",
-					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Une première version du clavier pour iOS est écrite, mais aucun fichier n’est publié pour l’instant."
+					"title": "Un clavier terminé pour iOS",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS n’est qu’une toute première version, jamais encore essayée sur un vrai appareil."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -402,7 +402,7 @@
 			"ios": {
 				"detail": "Un clavier tactile, dans un fichier IPA.",
 				"action": "Télécharger pour iOS",
-				"missing": "Pas encore de fichier publié",
+				"missing": "Pas encore de fichier : il vient avec la version 2.0",
 				"unknown": "Voir les fichiers publiés",
 				"note": "Pour iOS 16 et suivants. L’application n’est pas sur l’App Store : elle s’installe avec un outil gratuit.",
 				"steps": "Étape par étape"
@@ -1346,7 +1346,7 @@
 			"send": "M’envoyer le lien par e-mail",
 			"ios": "Voir {@app} pour iOS"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Pour iOS, aucun fichier n’est publié pour l’instant.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Pour iOS, une toute première version arrive à partir de la version 2.0.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -1463,10 +1463,10 @@
 				"title": "{@app} pour iOS : le clavier et son installation",
 				"description": "Le clavier {@app} pour iOS : où en est la première version, comment l’installer sans l’App Store avec un outil gratuit, et ce qu’il faut refaire chaque semaine.",
 				"heading": "{@app} pour iOS.",
-				"lead": "Un clavier tactile pour iOS 16 et les versions suivantes. C’est une toute première version, jamais encore essayée sur un vrai appareil. Son fichier viendra avec la version 2.0.",
+				"lead": "Un clavier tactile pour iOS 16 et les versions suivantes. C’est une toute première version, jamais encore essayée sur un vrai appareil.",
 				"steps": [
 					"Installer SideStore sur l’appareil. Cet outil gratuit demande un ordinateur, une seule fois, et un compte Apple gratuit.",
-					"Télécharger le fichier IPA, dès qu’il est publié, et l’ouvrir avec SideStore. Garder les extensions s’il propose de les retirer : le clavier en est une.",
+					"Télécharger le fichier IPA et l’ouvrir avec SideStore, qui le signe avec un compte Apple personnel. Garder les extensions s’il propose de les retirer : le clavier en est une.",
 					"Dans Réglages, Général, Clavier, Claviers, ajouter {@app}."
 				],
 				"after": {
@@ -2494,7 +2494,7 @@
 				},
 				"iphone": {
 					"question": "Existe-t-il une version pour iOS ?",
-					"answer": "Une première version est écrite, mais aucun fichier n’est publié pour l’instant : il viendra avec la version 2.0. La page de téléchargement pour iOS explique déjà comment l’installer."
+					"answer": "Oui, une toute première version. Chaque version publiée contient son fichier à partir de la 2.0. La page de téléchargement pour iOS le propose dès qu’il est là, et explique comment l’installer."
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",

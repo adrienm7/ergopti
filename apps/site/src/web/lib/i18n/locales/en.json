@@ -253,8 +253,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No file for iOS yet",
-					"text": "{@app} runs on Windows, macOS, Linux and Android. A first version of the iOS keyboard is written, but no file is published yet."
+					"title": "A finished keyboard for iOS",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is a very first version, not yet tried on a real device."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -402,7 +402,7 @@
 			"ios": {
 				"detail": "A touch keyboard, in an IPA file.",
 				"action": "Download for iOS",
-				"missing": "No file published yet",
+				"missing": "No file yet: it comes with version 2.0",
 				"unknown": "See the published files",
 				"note": "For iOS 16 and later. It is not on the App Store: you install it with a free tool.",
 				"steps": "Step by step"
@@ -1346,7 +1346,7 @@
 			"send": "Email myself the link",
 			"ios": "See {@app} for iOS"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. For iOS, no file is published yet.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. For iOS, a very first version comes from version 2.0 on.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -1463,10 +1463,10 @@
 				"title": "{@app} for iOS: the keyboard and how to install it",
 				"description": "The {@app} keyboard for iOS: where the first version stands, how to install it outside the App Store with a free tool, and what to renew every week.",
 				"heading": "{@app} for iOS.",
-				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device. Its file will come with version 2.0.",
+				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device.",
 				"steps": [
 					"Install SideStore on your device. This free tool needs a computer, once, and a free Apple account.",
-					"Download the IPA file once it is published, and open it with SideStore. Keep the extensions if it offers to remove them: the keyboard is one of them.",
+					"Download the IPA file and open it with SideStore, which signs it with your own Apple account. Keep the extensions if it offers to remove them: the keyboard is one of them.",
 					"In Settings, General, Keyboard, Keyboards, add {@app}."
 				],
 				"after": {
@@ -2494,7 +2494,7 @@
 				},
 				"iphone": {
 					"question": "Is there a version for iOS?",
-					"answer": "A first version is written, but no file is published yet: it will come with version 2.0. The download page for iOS already explains how to install it."
+					"answer": "Yes, a very first version. Every release holds its file from version 2.0 on. The download page for iOS offers it as soon as it is there, and explains how to install it."
 				},
 				"price": {
 					"question": "What does it cost?",
