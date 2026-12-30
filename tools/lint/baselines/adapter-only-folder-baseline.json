@@ -4353,7 +4353,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
 			"regex": 1,
-			"text": 12
+			"text": 10
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/transition.ahk": {
 			"text": 3,

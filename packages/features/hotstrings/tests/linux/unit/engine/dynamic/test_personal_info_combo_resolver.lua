@@ -149,6 +149,7 @@ helpers.describe("personal-info @-combo resolver", function()
 			helpers.assert_eq(dh.trailing_tag("@np"), "np", "the plain case")
 			helpers.assert_eq(dh.trailing_tag("bonjour @np"), "np",
 				"a tag mid-sentence is still a tag — the buffer holds everything since the last reset, so this is the ordinary case rather than the exception")
+			helpers.assert_eq(dh.trailing_tag("@mutated"), "mutated", "a tag may be any word")
 			helpers.assert_eq(dh.trailing_tag("@"), "", "'@' alone is not a tag yet")
 			helpers.assert_eq(dh.trailing_tag(""), "", "an empty buffer resolves to nothing")
 			helpers.assert_eq(dh.trailing_tag("np"), "", "no '@' at all is not a tag")

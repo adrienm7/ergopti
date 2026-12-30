@@ -16,7 +16,8 @@ local Native = require("tests.support.core.fs.native_doubles")
 local uv = require("luv")
 local real_ffi = require("ffi")
 local MODULE = "core.fs.engine.regular_file_writer"
-local luv_with, ffi_with, read, descriptors = Native.luv_with, Native.ffi_with, Native.read, Native.descriptors
+local luv_with, ffi_with, read = Native.luv_with, Native.ffi_with, Native.read
+local Held = require("tests.support.core.fs.held_descriptors")
 
 --- Runs a body over a fresh writer with native modules replaced.
 --- @param doubles table See Native.with.
@@ -214,12 +215,12 @@ for route, doubles in pairs(ROUTES) do
 	helpers.describe("diagnostic pin through " .. route, function()
 		helpers.it("keeps the created file held until its copy is verified", function()
 			with_writer(doubles, function(Writer, dir)
-				local path, before = dir .. "/report", descriptors()
+				local path, before = dir .. "/report", Held.take()
 				local stream, _, _, remove, image, same, release = Writer.open(path, "wx", true)
 				assert(stream:write("abc"))
 				helpers.assert_eq(read(path), "abc", "bytes reach the file as they are written")
 				assert(stream:close())
-				helpers.assert_eq(descriptors(), before + 1, "the pin outlives the stream")
+				helpers.assert_eq(#Held.since(before), 1, "the pin outlives the stream")
 				helpers.assert_eq({ image("abc"), image("abd"), same() }, { true, false, true })
 				-- The name is given to another file: the pin still shows the original one.
 				assert(os.rename(path, dir .. "/moved"))
@@ -228,7 +229,7 @@ for route, doubles in pairs(ROUTES) do
 				assert(other:close())
 				helpers.assert_eq({ image("abc"), image("other"), same(), remove() }, { true, false, false, false })
 				helpers.assert_eq({ release(), release() }, { true, false }, "a pin is released once")
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 				helpers.assert_eq(image("other"), true, "without a pin the name is read")
 				helpers.assert_eq(Writer.diagnostic_pin_close_pending(), false)
 			end)
@@ -237,11 +238,11 @@ for route, doubles in pairs(ROUTES) do
 		helpers.it("leaves no pin for an ordinary mode", function()
 			with_writer(doubles, function(Writer, dir)
 				for _, mode in ipairs({ "w", "a" }) do
-					local before = descriptors()
+					local before = Held.take()
 					local answer = { Writer.open(dir .. "/" .. mode, mode, true) }
 					helpers.assert_eq(table.maxn(answer), 1)
 					assert(answer[1]:close())
-					helpers.assert_eq(descriptors(), before)
+					helpers.assert_eq(Held.since(before), {})
 				end
 			end)
 		end)
@@ -291,11 +292,11 @@ helpers.describe("diagnostic pin: a stream or a descriptor that fails", function
 		}) do
 			local luv = luv_with({ fs_close = function(fd) uv.fs_close(fd); return case[3] or nil end })
 			with_writer({ luv = luv, open = case[1] }, function(Writer, dir)
-				local before = descriptors()
+				local before = Held.take()
 				local stream, _, errno = Writer.open(dir .. "/report", "wx", true)
 				helpers.assert_eq({ stream, errno }, { nil, case[2] }, name)
 				helpers.assert_not_nil(uv.fs_lstat(dir .. "/report"), "the caller decides what becomes of its report")
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 				helpers.assert_eq(Writer.diagnostic_pin_close_pending(), not case[3], name)
 			end)
 		end
@@ -318,12 +319,12 @@ helpers.describe("diagnostic pin: a stream or a descriptor that fails", function
 				return setvbuf()
 			end, close = function() closes = closes + 1; return true end }
 			with_writer({ open = function() return stream end }, function(Writer, dir)
-				local before = descriptors()
+				local before = Held.take()
 				local opened, failure, errno = Writer.open(dir .. "/report", "wx", true)
 				helpers.assert_eq({ opened, errno }, { nil, 5 }, name)
 				helpers.assert_contains(failure, "unbuffered")
 				helpers.assert_eq(closes, 1)
-				helpers.assert_eq(descriptors(), before)
+				helpers.assert_eq(Held.since(before), {})
 			end)
 		end
 	end)

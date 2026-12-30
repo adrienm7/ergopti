@@ -41,7 +41,7 @@ helpers.describe("Linux metrics ledger after a full disk at the first start", fu
 		local ports = Ledger.native_ports()
 		local function resolve()
 			return Ledger.resolve_identity({ metrics_dir = dir, host_signature = "machine", hostname = "box",
-				legacy_registered = function() return false end,
+				legacy_registered = function() return false end, recorded_id = function() return nil end,
 				random_bytes = function(n) return string.rep("\1", n) end, now_ts = "NOW",
 				list = ports.list, read = ports.read })
 		end

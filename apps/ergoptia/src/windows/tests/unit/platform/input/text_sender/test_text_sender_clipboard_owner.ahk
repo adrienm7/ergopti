@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_clipboard_owner.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_clipboard_owner.ahk
 
 ; ==============================================================================
 ; MODULE: TextSender Clipboard Ownership Tests

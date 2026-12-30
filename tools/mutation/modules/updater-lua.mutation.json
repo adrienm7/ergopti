@@ -1390,14 +1390,6 @@
 		},
 		{
 			"file": "{updater.package}/src/macos/engine/auto_check.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 4,
-			"reason": "start() has just cleared in_flight and every other caller discards the result."
-		},
-		{
-			"file": "{updater.package}/src/macos/engine/auto_check.lua",
 			"source": "if not answered then fail(\"no_connection\", ok_dispatch and \"the request was refused\" or tostring(sent)) end",
 			"original": "not answered",
 			"replacement": "true",
@@ -3224,6 +3216,14 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "The return value of the owned child's request_cancel is discarded."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
 			"source": "retained_installs[task] = true",
 			"original": "true",
 			"replacement": "false",
@@ -3355,34 +3355,10 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "cancelled = true",
-			"original": "cancelled = true",
+			"source": "if settled then pcall(listener) else listeners[#listeners + 1] = listener end",
+			"original": "pcall(listener)",
 			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "cancelled = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "if child then tick() end",
-			"original": "child",
-			"replacement": "true",
-			"reason": "Without a child the operation is settled before it is returned, and its owner cancels no settled operation."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/installer.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 7,
-			"reason": "The return value of the owned child's request_cancel is discarded."
+			"reason": "The one listener is the pump of install_owned, which registers it from inside its own run: that run refuses to start again, then looks at the settled child as soon as it goes on."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
@@ -3911,14 +3887,6 @@
 			"replacement": "and",
 			"occurrence": 2,
 			"reason": "The neutralized pair is backed: lease_settled() refuses a constructing or unknown record before any native call."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_output.lua",
-			"source": "if not lease_settled(record) or not readers_settled(record) or record.constructing or record.unknown then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "Differs only when exactly one of constructing and unknown holds after the lease and reader probes: constructing is set only during reserve (no reader yet) and unknown only there or by a failed adoption, which ended before any reader exists."
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/archive_output.lua",
@@ -5085,14 +5053,6 @@
 			"original": "not delay",
 			"replacement": "false",
 			"reason": "Without a delay the addition inside the guarded call below raises, so the function answers false all the same."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
-			"source": "fail(failure(\"file_read\"))",
-			"original": "\"file_read\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "The descriptor stays uncertain-close, so the reader never counts as settled and this receipt is never delivered."
 		},
 		{
 			"file": "{updater.package}/src/common/engine/channels.lua",
@@ -6559,6 +6519,53 @@
 			"original": "\".\"",
 			"replacement": "\"\"",
 			"reason": "cancel_path ends with a boot identifier of fixed length, so the path followed by the number still differs from the plain marker and from the one of every other dispatch."
+		},
+		{
+			"file": "{updater.package}/src/macos/engine/auto_check.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "start() has just cleared in_flight and every other caller discards the result."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "cancelled = true",
+			"original": "cancelled = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "cancelled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "In request_cancel, tick() runs next and the install consent is already false once the install is canceled. The tick and unarmed-timer assignments are tested."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/installer.lua",
+			"source": "if child then tick() end",
+			"original": "child",
+			"replacement": "true",
+			"reason": "Without a child the operation is settled before it is returned, and its owner cancels no settled operation."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/archive_output.lua",
+			"source": "if not lease_settled(record) or not readers_settled(record) or record.constructing or record.unknown then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Differs only when exactly one of constructing and unknown holds after the lease and reader probes: constructing is set only during reserve (no reader yet) and unknown only there or by a failed adoption, which ended before any reader exists."
+		},
+		{
+			"file": "{updater.package}/src/linux/engine/archive_tar_feeder.lua",
+			"source": "fail(failure(\"file_read\"))",
+			"original": "\"file_read\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The descriptor stays uncertain-close, so the reader never counts as settled and this receipt is never delivered."
 		}
 	]
 }

@@ -72,6 +72,25 @@ _SQRL_Watched() {
 }
 Test("shortcut sequences: a lone modifier trigger watches the keys until stop (sequences-lifecycle)", _SQRL_Watched)
 
+_SQRL_HeardAgain() {
+	Rows := Map("double-shift", "none_such")
+	_SQRW_With(Rows, Map("double_tap_window_ms", 60000), Body)
+	Body(World) {
+		global SHORTCUT_SEQUENCES_RUNTIME
+		Click := HookDispatcherConst.EVT_MS_LDOWN
+		HookDispatcher.Unregister(Click, _ShortcutSequencesOnPointer)
+		try {
+			ShortcutSequencesReload(Map(ConfigKey.SHORTCUTS_SEQUENCES, Rows))
+			_SQRW_Down("LShift"), HookDispatcher.Dispatch(Click), _SQRW_Up("LShift")
+			AssertEqual(0, SHORTCUT_SEQUENCES_RUNTIME["engine"].Counter.Count, "a click under a modifier is no tap of it")
+			_SQRW_Tap("LShift")
+			AssertEqual(1, SHORTCUT_SEQUENCES_RUNTIME["engine"].Counter.Count, "a tap alone still counts")
+		} finally HookDispatcher.Register(Click, _ShortcutSequencesOnPointer, "ShortcutSequences")
+	}
+}
+Test("shortcut sequences: a start hears the clicks again when they were taken away (sequences-lifecycle)",
+	_SQRL_HeardAgain)
+
 _SQRL_Refused() {
 	_SQRW_With(Map("double-secondary_k", "copy", "double-a", "cut", "double-shift", "none"), Map(), Body)
 	Body(World) {

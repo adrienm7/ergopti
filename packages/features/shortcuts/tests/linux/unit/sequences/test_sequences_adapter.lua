@@ -204,6 +204,23 @@ helpers.describe("shortcut sequences: Linux adapter: chords and sequences", func
 	end)
 end)
 
+helpers.describe("shortcut sequences: Linux adapter: an unknown second key", function()
+	helpers.it("(sequences-linux) a second key no sequence knows is reported, once asked for, with the keys typed", function()
+		-- X ends another sequence, so the adapter listens to it.
+		local Sequences, seen = fixture(
+			'[shortcuts.sequence_settings]\nunknown_continuation = "report"\n'
+			.. '[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n"seq-primary_j-x" = "select_line"\n')
+		Sequences.on_key(key("k", KEY_K, { ctrl = true }))
+		seen.advance(1200)
+		Sequences.on_key(key("x", KEY_X))
+		seen.advance(1201)
+		helpers.assert_eq(seen.executed, {})
+		helpers.assert_eq(seen.notices, { EN["menu.shortcuts.sequences"] .. "|"
+			.. (EN["shortcut_sequences.unknown"]:gsub("{keys}", "Ctrl + K, X")) })
+		restore()
+	end)
+end)
+
 helpers.describe("shortcut sequences: Linux adapter: two modifiers released together", function()
 	helpers.it("(sequences-linux) an empty configuration opens the hotstring search when left Ctrl and left Shift are let go", function()
 		local Sequences, seen = fixture("", { tap_actions = { left_shift = "copy", left_ctrl = "paste" } })

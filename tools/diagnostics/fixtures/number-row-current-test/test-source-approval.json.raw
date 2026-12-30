@@ -1,13 +1,13 @@
 {
   "causal_assertion_line": 339,
   "causal_method": "testActualFrozenProbeRefusesChangedFinalBytesOnSamePrivateDataObject",
-  "git_blob": "7b09f33223047361ed1d6bbfd2c6465574e8aa2b",
+  "git_blob": "157fee6c27d9640325db55bee2a404ecc39fcc53",
   "original_git_blob": "3bf755b30f2a8ab1a1669d387ac9289f0746a1e4",
   "original_sha256": "f0016539c49886ee5630754936a2df28c227bd5ed72aaef359c0b576900a2d9e",
   "path": "apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift",
-  "published_source_commit": "22e1017c6a041728c8c3480e3851d2e9476d98b7",
+  "published_source_commit": "056f3b2160ba1a3c1475483daaa856fe61a6a6c4",
   "role": "independently-reviewed-current-number-row-test",
   "schema": 1,
   "sha256": "844bdfaec841014ebb088cedfeb45313ff22d8396a7d47820db61979a57c9bd2",
-  "source_review_sha256": "97e0f6132438b2ed31e26bab10073ebe8aaeb71abe9c39453e12048c4da8566e"
+  "source_review_sha256": "8076fa328d35c66fa41103dd764bc05d78cd66cd51caba9d068de55d1991d0fa"
 }

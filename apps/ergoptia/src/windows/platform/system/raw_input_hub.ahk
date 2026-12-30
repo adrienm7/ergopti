@@ -132,8 +132,9 @@ class RawInputHub {
 
 	; A failing report is logged once per message, not once per frame.
 	static _ReportFailure(Err) {
-		static Last := ""
-		if (Err.Message == Last)
+		; Unset until the first one: a failure without a text is news too.
+		static Last
+		if IsSet(Last) && (Err.Message == Last)
 			return
 		Last := Err.Message
 		LoggerError("RawInput", "A digitizer report was refused: {1}.", Err.Message)

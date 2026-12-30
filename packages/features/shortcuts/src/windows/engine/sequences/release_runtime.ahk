@@ -33,12 +33,9 @@ global SHORTCUT_SEQUENCES_RELEASE_KEY_NAMES := Map("left_shift", "LShift", "righ
 ; =============================================
 
 ; A click or the wheel under a held modifier is a chord with it, never its tap.
-; The dispatcher keeps one subscription for the driver's life.
+; The dispatcher keeps one subscription for the driver's life: it ignores a
+; callback it already holds, so each start may ask again.
 _ShortcutSequencesWatchPointer() {
-	static Subscribed := false
-	if Subscribed
-		return
-	Subscribed := true
 	for Event in [HookDispatcherConst.EVT_MS_LDOWN, HookDispatcherConst.EVT_MS_RDOWN, HookDispatcherConst.EVT_MS_MDOWN,
 			HookDispatcherConst.EVT_MS_X1DOWN, HookDispatcherConst.EVT_MS_X2DOWN, HookDispatcherConst.EVT_MS_WUP,
 			HookDispatcherConst.EVT_MS_WDN]

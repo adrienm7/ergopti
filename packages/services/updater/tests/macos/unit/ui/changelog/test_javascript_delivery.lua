@@ -54,6 +54,24 @@ helpers.describe("changelog JavaScript delivery", function()
 		end)
 	end)
 
+	helpers.it("reports a page that takes no question, then asks again (changelog-js-delivery)", function()
+		with_changelog(function(changelog, state)
+			local logs = observe_logs()
+			helpers.assert_true(changelog.open())
+			local evaluate = state.view.evaluateJavaScript
+			for index, refusal in ipairs({ function() return nil end, function() error("PRIVATE_SCRIPT") end }) do
+				state.view.evaluateJavaScript = refusal
+				state.timers[#state.timers].callback()
+				helpers.assert_eq(#logs.errors, index)
+			end
+			helpers.assert_eq(logs.errors, { "Changelog page question: submission refused.",
+				"Changelog page question: submission raised." })
+			state.view.evaluateJavaScript = evaluate
+			state.timers[#state.timers].callback()
+			helpers.assert_eq(state.evaluations, { "typeof injectReleases" })
+		end)
+	end)
+
 	helpers.it("asks a page again after the view refused the question, and says why (changelog-js-delivery)", function()
 		with_changelog(function(changelog, state, post)
 			local logs = observe_logs()
