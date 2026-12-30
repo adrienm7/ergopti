@@ -3047,6 +3047,27 @@
 			"reason": "without an owner the release compares 0 with the writer of the store: it is an object, which stays, or already 0, which 0 replaces"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "|| Document[\"version\"] != KLAppCatConst.STORE_VERSION",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the next line compares the text of the version with the only one accepted: whatever these two questions let through is refused there with the same error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "_KL_AppCat_RenderStore(Categories, Model := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked whether it is a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/category_store.ahk",
+			"source": "Value := Model[\"categories\"].Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the next line only asks whether it is a Map, and neither text is one"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/apps/editor.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4114,6 +4135,36 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "SeenProperties[PropertyName] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read, with Has, never the value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "AdmissionError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked whether it is an object, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "if Owner.HasOwnProp(PropertyName)",
+			"original": "Owner.HasOwnProp(PropertyName)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "a rollback that finds the timer already gone gives unset to a missing property, which creates nothing and raises nothing: a test lets it go during the cancellation"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/shutdown.ahk",
+			"source": "if Owner.HasOwnProp(PropertyName)",
+			"original": "Owner.HasOwnProp(PropertyName)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "a stop that finds the timer already gone gives unset to a missing property, which creates nothing and raises nothing: a test lets it go during the cancellation"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4441,6 +4492,13 @@
 			"reason": "a stopped owner keeps nothing: going through the stop again finds an empty queue and answers the same"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/event_owner.ahk",
+			"source": "if !Accepted",
+			"original": "!Accepted",
+			"replacement": "(true)",
+			"reason": "the journal commits before it answers, so an accepted record already left the queue above, and the removal only takes the head when it is that very record"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/system/network.ahk",
 			"source": "signal_pct := sample.Get(\"signal_pct\", \"\")",
 			"original": "\"\"",
@@ -4495,6 +4553,27 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the type is asked first, and neither text is a number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "KL_LogSession(kind, duration_ms := unset, PublishCommit := 0, FrozenClose := unset, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number has a Call method nor is the commit function of a frozen close: both write a plain record and both refuse a frozen one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "_KL_SessionCloseAuthorityReceipt(Authority := unset, Kind := \"\", Duration := -1,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no owner of a close holds an interval under either name, so a call that names none is refused both ways"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/session_events.ahk",
+			"source": "_KL_SessionCloseAuthorityReceipt(Authority := unset, Kind := \"\", Duration := -1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a retained duration is never negative, so a call that gives none is refused with -1 as with -2"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
