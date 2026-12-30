@@ -15,7 +15,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVHDReportCapture.swift	21	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/OwnedVHDReportCapture.swift	21	uncovered	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/StoppedGuardian.swift	13	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/StoppedGuardian.swift	17	survived	statement	usleep($0)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift	173	uncovered	statement	presentUpdateFound( version: appcastItem.displayVersionString, stage: state.stage, userInitiated: state.userInitiated, informationOnly: appcastItem.isInformationOnlyUpdate, reply: reply)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CopyHandover.swift	40	uncovered	string	"/usr/bin/open"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/CopyHandover.swift	65	uncovered	statement	LauncherLog.write("copy handover: shell \(shell.processIdentifier) opens \(path) once this launcher has ended")	
@@ -607,195 +606,34 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift	1329	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	73	uncovered	return	LoginStartupService( state: { loginStartupState(service.status) }, enable: { try service.register() }, disable: { try service.unregister() }, requestApproval: { SMAppService.openSystemSettingsLoginItems() } )	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/LoginStartupWorker.swift	107	survived	statement	LauncherLog.write("login startup setting failed: \(error)")	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	24	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	24	survived	number	32	33
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	condition	String(cString: number.objCType) != "f"	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	condition	String(cString: number.objCType) != "d"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	56	survived	condition	number.stringValue == String(number.int64Value)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	string	"f"	"?"
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	55	survived	string	"d"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	94	survived	string	"127.0.0.1"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	111	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	survived	condition	host.hasPrefix("[")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	survived	condition	host.hasPrefix("[")	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	uncovered	condition	host.hasSuffix("]")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	uncovered	condition	host.hasSuffix("]")	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	survived	string	"["	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	uncovered	string	"]"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	113	uncovered	assignment	host = String(host.dropFirst().dropLast())	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	114	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	119	survived	string	""	"mutated"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	121	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	124	survived	condition	value.isEmpty	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	126	survived	condition	candidate == ManagedBootstrapAddress.parse(host)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	128	survived	condition	parsed.password == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	128	survived	condition	!target.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	132	survived	condition	target.hasPrefix("[")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	132	survived	condition	target.hasSuffix("]")	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	144	survived	number	16	17
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	145	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	153	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	155	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	176	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	190	survived	condition	frame.count <= ManagedHTTPFrame.maximumPayload + 4	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	190	survived	number	4	5
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	193	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	194	survived	condition	Int(length) == frame.count - 4	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	199	survived	condition	failure == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	199	uncovered	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	201	survived	condition	tag == 68	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	201	survived	condition	!redirectCancelled	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	202	survived	condition	Int64(payload.count) <= Int64.max - bytes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	202	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	268	survived	condition	failure == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	268	survived	condition	terminal	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	268	survived	condition	successfulTerminal	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	269	survived	condition	remaining() > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	269	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	291	survived	condition	!destination.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	293	survived	statement	free(resolved)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	295	survived	condition	directory >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	295	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	295	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	297	survived	condition	attributes.st_uid == geteuid()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	298	survived	condition	(attributes.st_mode & S_IFMT) == S_IFDIR	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	302	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	302	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	302	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	304	survived	condition	(identity.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	305	uncovered	statement	Darwin.close(descriptor)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	305	uncovered	statement	Darwin.close(directory)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	321	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	323	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	324	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	324	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	324	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	324	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	334	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	333	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	340	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	339	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	345	survived	condition	!closed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	345	survived	condition	remaining() > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	345	survived	condition	owns(name)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	346	survived	condition	before.st_size == bytes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	346	survived	condition	Darwin.fsync(descriptor) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	349	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	349	survived	number	65_536	65537
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	354	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	355	survived	condition	count >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	355	survived	condition	Int64(count) <= bytes - copied	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	355	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	361	survived	condition	copied == bytes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	361	survived	condition	remaining() > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	361	survived	condition	owns(name)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	362	survived	condition	after.st_size == before.st_size	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	362	survived	condition	after.st_dev == before.st_dev	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	362	survived	condition	after.st_ino == before.st_ino	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	363	survived	condition	after.st_mtimespec.tv_sec == before.st_mtimespec.tv_sec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	364	survived	condition	after.st_mtimespec.tv_nsec == before.st_mtimespec.tv_nsec	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	365	survived	condition	after.st_ctimespec.tv_sec == before.st_ctimespec.tv_sec	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	372	survived	condition	!closed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	372	survived	condition	!published	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	372	survived	condition	directoryIsCurrent()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	374	survived	condition	Darwin.fsync(descriptor) == 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	377	survived	condition	owns(destination)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	377	survived	condition	Darwin.fsync(directory) == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	382	survived	condition	!closed	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	385	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	386	survived	assignment	clean = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	390	survived	assignment	clean = Darwin.fsync(directory) == 0 && clean	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	393	survived	assignment	closed = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	393	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	424	survived	string	"--managed-bootstrap-download"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	425	survived	return	arguments.dropFirst().first == flag	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	441	survived	condition	remaining() > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	441	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	441	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	445	survived	string	"unavailable"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	450	uncovered	return	ManagedHTTPWorker.execute(native, maximumSelections: policy.maximumSelections, started: started, settingsProvider: settingsProvider, environment: environment, onDirectFallback: onDirectFallback, output: output)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	454	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	454	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	467	survived	condition	remaining() > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	467	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	467	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	467	uncovered	assignment	result = "deadline"	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	467	uncovered	string	"deadline"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	470	survived	condition	collector.terminal	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	470	survived	condition	!collector.successfulTerminal	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	471	survived	condition	collector.bytes == 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	479	survived	condition	collector.verified(digest: request.sha256, size: request.size)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	483	survived	condition	spool.verify(digest: request.sha256, bytes: collector.bytes, remaining: remaining)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	484	survived	assignment	result = "verify"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	484	survived	string	"verify"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	489	survived	condition	remaining() <= 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	489	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	489	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	489	uncovered	assignment	result = "deadline"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	489	uncovered	string	"deadline"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	511	survived	condition	arguments.count == 3	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	512	survived	condition	milliseconds <= Int(Int32.max)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	512	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	512	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	513	survived	arithmetic	/	*
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	513	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	515	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	515	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	517	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	518	survived	condition	remaining > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	518	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	518	uncovered	return	report("deadline")	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	518	uncovered	string	"deadline"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	519	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	520	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	520	survived	arithmetic	*	/
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	520	survived	number	1000	1001
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	survived	condition	ready < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	521	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	522	survived	condition	ready >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	522	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	522	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	522	uncovered	return	report("protocol")	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	522	uncovered	string	"protocol"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	523	survived	condition	ready == 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	525	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	526	survived	condition	count >= 0	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	536	uncovered	string	"Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	537	uncovered	return	try? Data(contentsOf: path)	nil
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	541	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedBootstrapDownload.swift	541	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	40	survived	condition	filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	40	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	46	survived	condition	descriptor >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	46	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	46	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	50	survived	condition	(identity.st_mode & S_IFMT) == S_IFREG	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	53	survived	condition	data.count == identity.st_size	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	61	survived	condition	!path.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	61	survived	condition	!path.utf8.contains(0)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	61	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	63	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	66	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	84	survived	condition	remaining.hasPrefix(opening)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	97	uncovered	condition	!certificates.isEmpty	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	97	uncovered	condition	!certificates.isEmpty	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	98	uncovered	condition	SecTrustSetAnchorCertificates(trust, certificates as CFArray) == errSecSuccess	true
@@ -808,16 +646,8 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	99	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	99	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedCertificateAuthorities.swift	100	uncovered	return	SecTrustEvaluateWithError(trust, nil)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	45	survived	return	["proxy"].contains(reason)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	45	survived	string	"proxy"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	46	survived	return	["unavailable"].contains(reason)	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	46	survived	string	"unavailable"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	73	survived	condition	!host.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	73	survived	condition	url.password == nil	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	78	survived	condition	idle.doubleValue.isFinite	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	85	survived	condition	value.doubleValue.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	114	survived	number	24	25
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	114	survived	number	255	256
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	123	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	125	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	130	uncovered	statement	managedHTTPFixtureStage("pac_callback")	
@@ -831,7 +661,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	135	uncovered	assignment	result.received = true	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	135	uncovered	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	170	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	171	survived	condition	!ManagedPACSource.hasDebt	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	173	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	173	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	175	uncovered	comparison	==	!=
@@ -884,23 +713,11 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	233	uncovered	statement	managedHTTPFixtureRoutes(routes)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	235	uncovered	condition	routes.isEmpty	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	235	uncovered	condition	routes.isEmpty	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	243	survived	condition	!dhcpOption.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	247	survived	condition	!host.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	248	survived	condition	endpoint.password == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	245	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	245	survived	number	33	34
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	272	uncovered	number	252	253
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	273	uncovered	assignment	option = native as Data	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	275	uncovered	string	"State:/Network/Global/DNS"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	277	uncovered	statement	domains.append(domain)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	284	survived	return	try? discoverStaged(url: url, deadline: deadline, maximumSelections: maximumSelections, certificates: certificates, metadataProvider: metadataProvider).get()	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	293	survived	condition	!ManagedPACSource.hasDebt	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	293	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	293	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	298	survived	condition	!endpoints.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	303	survived	condition	!ManagedPACSource.hasDebt	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	303	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	303	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	309	uncovered	condition	!result.isEmpty	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	309	uncovered	condition	!result.isEmpty	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	309	uncovered	condition	result.count <= maximumSelections	true
@@ -910,9 +727,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	309	uncovered	comparison	<=	>
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	310	uncovered	assignment	last = ManagedLookupFailure(stage: .proxyRoutes)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	318	survived	return	try? evaluateStaged(url: url, pacURL: pacURL, script: script, deadline: deadline, certificates: certificates).get()	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	325	survived	condition	!ManagedPACSource.hasDebt	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	325	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	325	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	334	survived	condition	pacURL == nil	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	336	uncovered	condition	ProcessInfo.processInfo.systemUptime < deadline	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	336	uncovered	condition	ProcessInfo.processInfo.systemUptime < deadline	false
@@ -949,32 +763,12 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	387	uncovered	statement	managedHTTPFixtureStage("pac_done")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	387	uncovered	string	"pac_done"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	390	uncovered	return	object as? [[String: Any]]	nil
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	406	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	406	survived	number	33	34
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	439	survived	condition	number.doubleValue >= Double(Int32.min)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	439	survived	condition	number.doubleValue <= Double(Int32.max)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"c"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"C"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"s"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"S"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"I"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"l"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"L"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	438	survived	string	"Q"	"?"
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	459	survived	condition	domain == "cfnetwork" || domain == "url"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	487	survived	statement	_ = fputs(fact + "\n", stderr)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	487	survived	string	"\n"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	502	survived	statement	_ = fputs("# native_http_certificate_code domain=NSURLErrorDomain code=\(code)\n", stderr)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	502	survived	string	"# native_http_certificate_code domain=NSURLErrorDomain code=\(code)\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	514	survived	statement	precondition(additionalAnchorCount >= 0)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	557	survived	string	"cfnetwork"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	569	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	578	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	579	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	580	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	581	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	582	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	585	survived	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	587	survived	return	failure == "connect" && proxyObserved && refusedTCPConnect && !receivedHeaders && !nativeResponseObserved && !deliveredBytes	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	588	survived	logic	&&	||
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	588	survived	logic	&&	||
@@ -989,53 +783,29 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	597	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	602	uncovered	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	608	survived	assignment	configuration.httpCookieStorage = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	609	survived	assignment	configuration.urlCache = nil	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	610	survived	assignment	configuration.requestCachePolicy = .reloadIgnoringLocalCacheData	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	611	survived	assignment	configuration.timeoutIntervalForRequest = request.idleTimeout	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	612	survived	assignment	configuration.timeoutIntervalForResource = timeout	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	613	survived	assignment	configuration.connectionProxyDictionary = proxy	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	617	survived	assignment	session = owned	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	619	survived	assignment	native.httpMethod = request.method	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	622	uncovered	statement	managedHTTPFixtureStage("session_resume")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	622	uncovered	string	"session_resume"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	626	uncovered	statement	managedHTTPFixtureStage("session_wait")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	626	uncovered	string	"session_wait"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	630	uncovered	statement	managedHTTPFixtureStage("session_done")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	630	uncovered	string	"session_done"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	632	survived	assignment	session = nil	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	633	survived	return	exitStatus	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	637	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	639	survived	condition	!success	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	639	survived	condition	ManagedHTTPFailureStage.sessionTerminal.permits(reason: failure)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	657	survived	condition	!receivedHeaders	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	658	survived	condition	(100...599).contains(response.statusCode)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	658	survived	number	100	101
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	658	survived	number	599	600
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	659	uncovered	assignment	failure = "protocol"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	659	uncovered	string	"protocol"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	659	uncovered	statement	completionHandler(.cancel)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	659	survived	assignment	failure = "protocol"	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	659	survived	statement	completionHandler(.cancel)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	666	survived	statement	completionHandler(.cancel)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	670	survived	assignment	failure = "protocol"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	670	survived	string	"protocol"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	670	survived	statement	completionHandler(.cancel)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	673	survived	statement	completionHandler(.allow)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	677	survived	condition	receivedHeaders	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	677	survived	condition	failure == nil	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	677	survived	statement	dataTask.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	678	survived	condition	!data.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	678	survived	condition	!data.isEmpty	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	678	survived	negation	!	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	678	survived	assignment	deliveredBytes = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	678	survived	boolean	true	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	681	survived	arithmetic	-	+
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	681	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	681	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	683	uncovered	assignment	failure = "protocol"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	683	uncovered	string	"protocol"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	683	uncovered	statement	dataTask.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	692	survived	condition	failure == "certificate"	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	692	survived	condition	failure == "certificate"	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	692	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	692	survived	string	"certificate"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	696	uncovered	statement	_ = fputs("# native_http_tls_failure \(text)\n", stderr)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	696	uncovered	string	"# native_http_tls_failure \(text)\n"	""
@@ -1071,14 +841,10 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	721	survived	condition	!receivedHeaders && failure == nil	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	721	uncovered	assignment	failure = "protocol"	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	721	uncovered	string	"protocol"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	726	survived	condition	failure == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	726	survived	condition	failure == nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	726	survived	comparison	==	!=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	726	uncovered	assignment	failure = managedHTTPFailure(error as NSError)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	728	uncovered	statement	managedHTTPFixtureStage("session_invalid")	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	728	uncovered	string	"session_invalid"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	730	survived	condition	failure == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	730	survived	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	736	uncovered	condition	transaction.isProxyConnection	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	736	uncovered	condition	transaction.isProxyConnection	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	736	uncovered	assignment	proxyObserved = true	
@@ -1123,66 +889,19 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	770	uncovered	string	"# native_http_extra_trust result=accepted\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	772	uncovered	statement	completionHandler(.useCredential, URLCredential(trust: trust))	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	774	uncovered	statement	completionHandler(.performDefaultHandling, nil)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	785	survived	condition	stage.permits(reason: reason)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	785	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	785	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	788	uncovered	return	74	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	788	uncovered	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	789	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	796	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	798	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	801	survived	condition	count > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	801	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	801	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	801	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	809	survived	condition	idle.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	809	survived	condition	idle > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	809	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	809	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	812	survived	condition	seconds.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	812	survived	condition	seconds > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	812	survived	comparison	>	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	814	survived	statement	_ = Darwin.signal(SIGPIPE, SIG_IGN)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	820	survived	number	20	21
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	822	survived	condition	getppid() != parent	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	822	uncovered	statement	Darwin._exit(74)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	822	uncovered	number	74	75
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	822	survived	number	74	75
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	823	survived	comparison	>=	>
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	826	survived	statement	watchdog.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	828	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	828	survived	number	4096	4097
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	survived	condition	count < 0 && errno == EINTR	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	survived	comparison	<	>=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	831	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	832	survived	condition	count >= 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	832	uncovered	return	74	0
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	832	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	834	survived	condition	count <= 65_536 - input.count	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	834	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	834	survived	number	65_536	65537
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	843	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	870	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	870	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	880	survived	condition	ManagedNetworkBootstrapPolicy.pacUnavailableFallbackStages.contains(failure.stage.rawValue)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	887	survived	statement	_ = fputs("# native_http_proxy_fallback route=direct reason=\(failure.stage.rawValue)\n", stderr)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	887	survived	string	"# native_http_proxy_fallback route=direct reason=\(failure.stage.rawValue)\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	893	uncovered	return	refuse(reason: "proxy", status: 78, stage: .proxyDictionary, output: output)	0
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	893	uncovered	string	"proxy"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	893	uncovered	number	78	79
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	895	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	895	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	902	survived	statement	_ = fputs("# native_http_route kind=\(managedHTTPRouteKind(route)) attempt=\(index + 1)/\(routes.count)\n", stderr)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	902	survived	string	"# native_http_route kind=\(managedHTTPRouteKind(route)) attempt=\(index + 1)/\(routes.count)\n"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	902	survived	arithmetic	+	-
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	902	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	904	survived	condition	status == 0 || !owned.permitsProxyFailover || index == routes.count - 1	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	904	survived	logic	||	&&
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift	904	survived	logic	||	&&
@@ -1433,118 +1152,29 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	405	survived	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	406	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedOllamaAPIWorker.swift	410	survived	condition	!connection.buffered.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	21	survived	condition	!host.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	22	survived	condition	url.password == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	23	survived	condition	!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	23	survived	logic	||	&&
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	23	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	23	survived	number	32	33
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	23	survived	number	127	128
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	71	survived	assignment	arguments = arguments.replacingOccurrences(of: "\u{2028}", with: "\\u2028") .replacingOccurrences(of: "\u{2029}", with: "\\u2029")	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	71	survived	string	"\u{2028}"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	71	survived	string	"\\u2028"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	72	survived	string	"\u{2029}"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	72	survived	string	"\\u2029"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	86	survived	statement	gate.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	92	survived	statement	gate.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	100	survived	statement	gate.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	108	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	109	survived	condition	ManagedNetworkBootstrapPolicy.pacSourceRoute == "direct"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	110	survived	condition	ManagedNetworkBootstrapPolicy.pacSourceCredentials == "native-default"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	111	survived	condition	ManagedNetworkBootstrapPolicy.pacSourceCredentialScope == "initial_authority"	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	112	survived	condition	ManagedNetworkBootstrapPolicy.pacSourceStrictDecoding	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	108	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	116	survived	condition	!hasDebt	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	116	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	116	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	118	survived	condition	retain(owner)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	122	survived	condition	hop < ManagedNetworkBootstrapPolicy.maximumPACRedirects	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	122	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	140	survived	boolean	false	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	143	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	156	survived	statement	state.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	157	survived	condition	failure == nil	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	162	survived	statement	state.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	164	survived	comparison	<	<=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	171	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	172	survived	assignment	request.httpMethod = "GET"	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	177	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	178	survived	condition	remaining > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	178	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	178	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	178	uncovered	statement	ManagedPACSource.retire(self)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	180	survived	assignment	configuration.connectionProxyDictionary = ManagedProxyLookup.dictionary(route: [kCFProxyTypeKey as String: kCFProxyTypeNone as String])	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	181	survived	assignment	configuration.urlCache = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	182	survived	assignment	configuration.urlCredentialStorage = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	183	survived	assignment	configuration.httpCookieStorage = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	184	survived	assignment	configuration.httpShouldSetCookies = false	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	184	survived	boolean	false	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	185	survived	assignment	configuration.timeoutIntervalForRequest = remaining	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	186	survived	assignment	configuration.timeoutIntervalForResource = remaining	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	188	survived	number	1	2
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	189	survived	assignment	queue.name = "ErgoptiPlus.PACSource"	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	189	survived	string	"ErgoptiPlus.PACSource"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	191	survived	assignment	self.session = session	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	193	survived	condition	active()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	194	uncovered	statement	refuse(.deadline)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	195	uncovered	statement	session.invalidateAndCancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	199	survived	assignment	self.task = task	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	200	survived	condition	active()	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	201	uncovered	statement	refuse(.deadline)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	202	uncovered	statement	session.invalidateAndCancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	206	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	207	survived	condition	wait > 0	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	207	survived	comparison	>	>=
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	207	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	208	uncovered	statement	refuse(.deadline)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	209	uncovered	statement	task.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	210	uncovered	statement	session.invalidateAndCancel()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	213	survived	statement	state.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	215	survived	statement	state.unlock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	216	survived	condition	ProcessInfo.processInfo.systemUptime < deadline	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	216	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	218	survived	condition	acceptedResponse	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	224	survived	condition	active()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	225	survived	assignment	redirectCancellation = true	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	225	survived	boolean	true	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	226	survived	statement	completionHandler(.cancel)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	229	survived	condition	active()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	231	survived	condition	response.expectedContentLength <= ManagedNetworkBootstrapPolicy.maximumPACSourceBytes	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	232	survived	condition	response.url == current	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	233	survived	statement	refuse(.status)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	234	survived	statement	completionHandler(.cancel)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	238	survived	statement	completionHandler(.allow)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	242	survived	condition	active()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	242	survived	condition	acceptedResponse	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	243	survived	condition	data.count <= ManagedNetworkBootstrapPolicy.maximumPACSourceBytes - body.count	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	243	survived	arithmetic	-	+
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	245	survived	statement	dataTask.cancel()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	253	survived	condition	active()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	257	survived	statement	refuse(.redirect)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	270	survived	condition	!challenge.protectionSpace.isProxy()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	271	survived	statement	refuse(.authentication)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	275	survived	condition	challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	276	uncovered	condition	certificates.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	276	uncovered	condition	certificates.isEmpty	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	276	uncovered	statement	completionHandler(.performDefaultHandling, nil)	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	276	survived	condition	certificates.isEmpty	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	278	uncovered	condition	ManagedCertificateAuthorities.evaluate(trust, adding: certificates)	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	278	uncovered	condition	ManagedCertificateAuthorities.evaluate(trust, adding: certificates)	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	279	uncovered	statement	refuse(.authentication)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	280	uncovered	statement	completionHandler(.cancelAuthenticationChallenge, nil)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	283	uncovered	statement	completionHandler(.useCredential, URLCredential(trust: trust))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	300	uncovered	statement	answer(challenge, completionHandler: completionHandler)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	305	uncovered	statement	answer(challenge, completionHandler: completionHandler)	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	survived	condition	!(redirectCancellation && nextURL != nil && error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	survived	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	uncovered	comparison	!=	==
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	310	uncovered	comparison	==	!=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	317	survived	condition	error != nil	false
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	317	uncovered	statement	refuse(.status)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	318	survived	statement	state.lock()	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	321	survived	assignment	self.task = nil	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPACSource.swift	322	survived	assignment	self.session = nil	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	25	survived	condition	pairs.count <= 6	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	25	survived	number	6	7
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	50	survived	condition	resolved.hasPrefix("/")	true
@@ -1933,16 +1563,6 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	645	survived	condition	sourceRefused	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	645	uncovered	number	0	1
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift	646	uncovered	number	74	75
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	22	survived	number	128	129
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	25	survived	number	78	79
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	26	survived	number	64	65
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	33	survived	comparison	<=	<
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	33	survived	number	253	254
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	52	survived	condition	CFGetTypeID(port) != CFBooleanGetTypeID()	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	52	survived	condition	port.doubleValue == Double(port.intValue)	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	53	survived	number	1	2
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	53	survived	number	65535	65536
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	62	survived	condition	budget.isFinite	true
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	62	survived	condition	budget.isFinite	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	62	survived	condition	budget > 0	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	63	survived	condition	number > 0	false
@@ -1966,26 +1586,11 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	82	uncovered	statement	lock.unlock()	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	83	uncovered	return	settled && reachable	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	83	uncovered	logic	&&	||
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	95	survived	condition	!routes.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	100	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	108	survived	comparison	<	<=
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	117	survived	condition	!host.isEmpty	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	118	survived	condition	url.user == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	118	survived	condition	url.password == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	118	survived	condition	url.fragment == nil	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	119	survived	number	32	33
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	119	survived	number	127	128
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	126	survived	condition	budget.isFinite	true
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	126	survived	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	126	survived	comparison	<=	<
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	127	survived	arithmetic	+	-
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	132	uncovered	statement	print("ROUTE " + route)	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	132	uncovered	string	"ROUTE "	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	133	uncovered	number	0	1
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	135	survived	statement	FileHandle.standardError.write(Data(("STAGE " + (decided.stage ?? "native_route_empty") + "\n").utf8))	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	135	survived	string	"STAGE "	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	135	uncovered	string	"native_route_empty"	""
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift	135	survived	string	"\n"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/MenuFontRegistration.swift	40	uncovered	return	"cannot read \(path)"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/MenuFontRegistration.swift	41	uncovered	return	"\(path) is not a menu face manifest"	""
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/MenuFontRegistration.swift	134	uncovered	condition	CTFontManagerRegisterFontsForURL(url as CFURL, .session, &error)	true
@@ -7965,4 +7570,4 @@ file	line	state	operator	original	replacement
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift	1690	uncovered	condition	InstalledPhysicalSourceBridge.handles(arguments: CommandLine.arguments)	false
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift	1691	uncovered	statement	Darwin.exit(InstalledPhysicalSourceBridge.run())	
 {ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift	1701	uncovered	assignment	app.delegate = delegate	
-{ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift	1702	uncovered	statement	app.run()	
+{ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift	1702	uncovered	statement	app.run()

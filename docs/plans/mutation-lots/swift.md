@@ -152,7 +152,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `RemapLeaseWorker.swift`                          | 74.75 % of 1865 | 322      | 149           | 2       | this run |
 | `OwnedAutomationQueryWorker.swift`                | 65.23 % of 1346 | 236      | 232           | 4       | this run |
 | `ManagedPTYWorker.swift`                          | 71.72 % of 1372 | 291      | 97            | 3       | this run |
-| `ManagedHTTPWorker.swift`                         | 64.53 % of 1091 | 179      | 208           | 6       | this run |
+| `ManagedHTTPWorker.swift`                         | 74.45 % of 1049 | 73       | 195           | 6       | 30 Dec   |
 | `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 68.19 % of 1185 | 311      | 66            | 0       | this run |
 | `OwnedVirtualHIDDaemonReportObserver.swift`       | 58.64 % of 880  | 260      | 104           | 0       | this run |
 | `main.swift`                                      | 62.06 % of 788  | 132      | 167           | 6       | this run |
@@ -163,7 +163,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 61.09 % of 496  | 167      | 26            | 0       | this run |
 | `ManagedOllamaAPIWorker.swift`                    | 77.78 % of 837  | 169      | 17            | 0       | this run |
 | `LoggerDatagramWorker.swift`                      | 81.00 % of 937  | 146      | 32            | 0       | this run |
-| `ManagedBootstrapDownload.swift`                  | 84.34 % of 1124 | 150      | 26            | 0       | this run |
+| `ManagedBootstrapDownload.swift`                  | 97.61 % of 1087 | 17       | 9             | 0       | 30 Dec   |
 | `OwnedRuntimeInstallJournal.swift`                | 79.20 % of 827  | 151      | 21            | 0       | this run |
 | `OwnedRuntimeCoreProvisionOwner.swift`            | 64.29 % of 462  | 123      | 42            | 0       | this run |
 | `OwnedRuntimeCoreServiceOwner.swift`              | 73.86 % of 612  | 108      | 52            | 0       | this run |
@@ -173,12 +173,12 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedRuntimeBootstrapStageOwner.swift`           | 56.81 % of 301  | 93       | 37            | 0       | this run |
 | `OwnedRuntimeCoreLaunchctl.swift`                 | 59.75 % of 323  | 92       | 38            | 0       | this run |
 | `OwnedRuntimeServiceLifecycleLock.swift`          | 64.46 % of 332  | 63       | 55            | 0       | this run |
-| `ManagedPACSource.swift`                          | 68.45 % of 355  | 90       | 22            | 0       | this run |
+| `ManagedPACSource.swift`                          | 92.70 % of 315  | 14       | 9             | 1       | 30 Dec   |
 | `OwnedRuntimeInstalledPeerOwner.swift`            | 77.72 % of 377  | 73       | 11            | 0       | this run |
 | `UninstallWorker.swift`                           | 78.68 % of 380  | 31       | 50            | 0       | this run |
 | `OwnedRuntimePublisherIdentity.swift`             | 83.85 % of 384  | 48       | 14            | 0       | this run |
 | `NumberRowSourceProbe.swift`                      | 65.12 % of 172  | 3        | 57            | 3       | this run |
-| `ManagedProxyRouteWorker.swift`                   | 67.88 % of 165  | 31       | 22            | 6       | this run |
+| `ManagedProxyRouteWorker.swift`                   | 82.61 % of 161  | 6        | 22            | 7       | 30 Dec   |
 | `ManagedImageAlias.swift`                         | 84.05 % of 326  | 51       | 1             | 0       | this run |
 | `ScreenVisionMatcher.swift`                       | 89.96 % of 468  | 47       | 0             | 0       | this run |
 | `OwnedVirtualHIDDaemonReportWorker.swift`         | 70.39 % of 152  | 34       | 11            | 0       | this run |
@@ -187,7 +187,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `OwnedRuntimeFirstInstallOwner.swift`             | 74.34 % of 152  | 36       | 3             | 0       | this run |
 | `OwnedRuntimeDownloadedHelper.swift`              | 81.03 % of 174  | 6        | 27            | 0       | this run |
 | `OwnedRuntimeBuildValidationEntry.swift`          | 76.42 % of 123  | 28       | 1             | 0       | this run |
-| `ManagedCertificateAuthorities.swift`             | 73.12 % of 93   | 13       | 12            | 0       | this run |
+| `ManagedCertificateAuthorities.swift`             | 84.27 % of 89   | 2        | 12            | 0       | 30 Dec   |
 | `EmbeddedProcessExitMonitor.swift`                | 58.93 % of 56   | 22       | 1             | 0       | this run |
 | `UserOwnedLocationRelocation.swift`               | 85.90 % of 156  | 20       | 2             | 0       | this run |
 | `FormerIdentityMigration.swift`                   | 83.49 % of 109  | 16       | 2             | 0       | this run |
@@ -211,7 +211,7 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 | `UpdaterCommandRouter.swift`                      | 97.55 % of 163  | 3        | 1             | 0       | this run |
 | `EmbeddedChildActivity.swift`                     | 70.00 % of 10   | 0        | 3             | 0       | this run |
 | `EmbeddedFatalReport.swift`                       | 95.31 % of 64   | 2        | 1             | 0       | this run |
-| `StoppedGuardian.swift`                           | 33.33 % of 3    | 2        | 0             | 0       | this run |
+| `StoppedGuardian.swift`                           | 66.67 % of 3    | 1        | 0             | 0       | 30 Dec   |
 | `LoginStartupWorker.swift`                        | 97.06 % of 68   | 1        | 1             | 0       | this run |
 | `CatalogUpdateUserDriver.swift`                   | 99.07 % of 107  | 0        | 1             | 0       | this run |
 | `LauncherConstants.swift`                         | 80.00 % of 5    | 1        | 0             | 0       | this run |
@@ -270,6 +270,43 @@ named after its sources. The counts are the lines of `swift.survivors.tsv`.
 - **Open**: all the rest. The largest gain is `OwnedSuspendedImageGuardian` (the
   local AI server): it needs its signature and image questions passed in, as the
   other owners have, so shipped code and a second Mac run.
+
+## Network, programs and the local AI (part 3 of the split)
+
+Tests only, in new files; two small faults found, told at the end. Every
+equivalent of the configuration was judged by a second reader who tried to refute it.
+The six network files are at 86.69 % (2,344 dead of 2,704 judged). Left on purpose,
+neither dead nor declared:
+
+- **`ManagedHTTPWorker`**: what the system answers about proxies (170 to 390), the
+  proof that a relay refused (578 to 588, 699 to 721, 904), certificate questions
+  (736 to 774) and the lifetime of a transfer (612) need a Mac. 85, 123, 125, 284,
+  318, 657 to 681 and 801 change nothing here but might there.
+- **`ManagedPACSource`**: the locks (156, 162, 213, 318) and the last look at the
+  clock (216) guard races no test provokes; 171, 178, 180, 185 and 207 depend on
+  Apple's network library; 276 to 283 need its certificates.
+- **`ManagedProxyRouteWorker`**: 62 to 83 and 127 to 135 need `NWConnection`.
+- **`ManagedBootstrapDownload`**: number kinds only a Mac gives (55), another user's
+  folder (297), file times that move within one tick (362 to 365), a folder taken
+  between two looks (334, 340, 377), waits one thousandth apart (513, 520).
+- **`ManagedCertificateAuthorities`**: 50 and 53 (a file changed during its read),
+  97 to 100 (Apple's trust).
+
+The name of the PAC queue (`ManagedPACSource`, 189) is only shown by a debugger; its two
+mutants stay open because an entry would quote the product's name.
+
+Learned here: Foundation for Linux keeps only the whole seconds of a timeout, so a
+transfer with less than one second left is refused at once and its test passes
+without a transfer. Give it more, and check the time it took.
+
+Two faults of the launcher, found by reading and measuring and not repaired here:
+
+- `ManagedPTYWorker.swift:632`: once 64 KiB of an installer's output wait for a reader, the guardian still
+  watches the terminal, which has more to give, so `poll` answers at once and a whole processor core is used
+  until somebody reads. Measured on Linux: 2.08 s of processor time for 2 s of an unread 3 MB output, 0.04 s for 1 KB.
+- `SuspendedImageProxyRelay.swift:240`: a refused relay gives its number back but stays marked as ended, so a
+  second `start` on the same object refuses a relay that is slow to say its line, and leaves it running. The
+  guardian makes a new object for each start, so nothing meets it today.
 
 ## Decisions taken
 

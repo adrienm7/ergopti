@@ -21,5 +21,905 @@
 			"reason": "Generated from the virtual keyboard driver's catalogue and never edited by hand: its generator owns every value."
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "number.int64Value >= 0, number.stringValue == String(number.int64Value)",
+			"original": "number.stringValue == String(number.int64Value)",
+			"replacement": "true",
+			"reason": "The kinds with decimals are refused on the line before, so a whole number is left, and one above Int64 reads as negative and is refused by the comparison with zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "networks.allSatisfy({ ManagedBootstrapAddress.networkContains($0, host: \"127.0.0.1\") != nil",
+			"original": "\"127.0.0.1\"",
+			"replacement": "\"\"",
+			"reason": "Only a network that cannot be read answers nil, and that is known before the host is looked at: any host answers something for a good network."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "for raw in values.split(separator: \",\", omittingEmptySubsequences: false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An empty entry is skipped by the loop itself (value.isEmpty), so leaving it out of the list first changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "if value.isEmpty { continue }",
+			"original": "value.isEmpty",
+			"replacement": "false",
+			"reason": "An empty entry is no network and no address, and its URL has no host: the guard further down skips it too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "parsed.user == nil, parsed.password == nil, var target = parsed.host?.lowercased(), !target.isEmpty,",
+			"original": "!target.isEmpty",
+			"replacement": "true",
+			"reason": "The last line of the loop asks again whether the host is empty before it compares."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: length)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "let length = frame.prefix(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Four shifts of eight bits push the first value out of the 32 bits."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard tag == 68, status == 200, !redirectCancelled,",
+			"original": "!redirectCancelled",
+			"replacement": "true",
+			"reason": "A redirect is canceled only for a status that is not 200, which the same line already refuses."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "Int64(payload.count) <= Int64.max - bytes else { failure = \"protocol\"; return false }",
+			"original": "Int64(payload.count) <= Int64.max - bytes",
+			"replacement": "true",
+			"reason": "A frame holds 64 KiB at most: the total would pass the largest Int64 only after eight exabytes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "Int64(payload.count) <= Int64.max - bytes else { failure = \"protocol\"; return false }",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A frame holds 64 KiB at most: the total never comes to exactly the largest Int64."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard failure == nil, status == 200, terminal, successfulTerminal,",
+			"original": "terminal",
+			"replacement": "true",
+			"reason": "successfulTerminal, on the same line, is set by a terminal frame alone, which sets terminal first."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard !destination.isEmpty, destination != \".\", destination != \"..\",",
+			"original": "!destination.isEmpty",
+			"replacement": "true",
+			"reason": "The last part is empty only for an empty path, whose folder is empty too: realpath refuses it on the next line."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "defer { free(resolved) }",
+			"original": "free(resolved)",
+			"replacement": "",
+			"reason": "It gives back the memory of one path in a process that ends after its download: nothing can observe it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard directory >= 0 else { return nil }",
+			"original": "directory >= 0",
+			"replacement": "true",
+			"reason": "fstat of -1 fails in the next guard and refuses the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "(attributes.st_mode & S_IFMT) == S_IFDIR,",
+			"original": "(attributes.st_mode & S_IFMT) == S_IFDIR",
+			"replacement": "true",
+			"reason": "The folder was opened with O_DIRECTORY, which refuses everything else."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard descriptor >= 0 else { Darwin.close(directory); return nil }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "fstat of -1 fails in the next guard, which closes the folder and refuses the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard descriptor >= 0 else { Darwin.close(directory); return nil }",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The folder opened just before holds a number, so the file never gets a lower one than 1."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard descriptor >= 0 else { Darwin.close(directory); return nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The folder opened just before holds a number, so the file never gets a lower one than 1."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard fstat(descriptor, &identity) == 0, (identity.st_mode & S_IFMT) == S_IFREG else {",
+			"original": "(identity.st_mode & S_IFMT) == S_IFREG",
+			"replacement": "true",
+			"reason": "openat with O_CREAT and O_EXCL makes a plain file or fails."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "A write of one byte or more to a plain file never answers zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A write of one byte or more to a plain file never answers zero, the only number that differs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard count > 0 else { return false }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A write of one byte or more to a plain file never answers zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "&& (attributes.st_mode & S_IFMT) == S_IFREG",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "When the look fails, the record stays zero and its device and number are compared below; when it succeeds, only the kind is skipped, which one inode never changes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "return Darwin.lstat(directoryPath, &attributes) == 0 && (attributes.st_mode & S_IFMT) == S_IFDIR",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "When the look fails, the record stays zero and its device and number are compared below; when it succeeds, only the kind is skipped, which one inode never changes."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "var buffer = [UInt8](repeating: 0, count: 65_536)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "after.st_size == before.st_size, after.st_dev == before.st_dev, after.st_ino == before.st_ino,",
+			"original": "after.st_dev == before.st_dev",
+			"replacement": "true",
+			"reason": "Both looks go through the same open descriptor, which never moves to another file."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "after.st_size == before.st_size, after.st_dev == before.st_dev, after.st_ino == before.st_ino,",
+			"original": "after.st_ino == before.st_ino",
+			"replacement": "true",
+			"reason": "Both looks go through the same open descriptor, which never moves to another file."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "var result = \"unavailable\"",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Every way out of the loop sets it, and a loop that never starts means no time is left: the line after the loop then says deadline."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard remaining() > 0 else { result = \"deadline\"; break }",
+			"original": "remaining() > 0",
+			"replacement": "true",
+			"reason": "Once the time is over, everything below refuses for its own reason, and the line after the loop replaces any reason by deadline."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard remaining() > 0 else { result = \"deadline\"; break }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At exactly the limit, everything below refuses for its own reason, and the line after the loop replaces any reason by deadline."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard status != 0, collector.terminal, !collector.successfulTerminal,",
+			"original": "collector.terminal",
+			"replacement": "true",
+			"reason": "terminalReason, compared on the next line, is given by the terminal frame alone."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "collector.terminalReason == \"protocol\", collector.bytes == 0,",
+			"original": "collector.bytes == 0",
+			"replacement": "true",
+			"reason": "Body frames are counted for the status 200 only, and a redirect has another one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "var buffer = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "guard remaining > 0 else { return report(\"deadline\") }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "var descriptor = pollfd(fd: input, events: Int16(POLLIN | POLLHUP), revents: 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "poll writes revents before it returns, and nothing reads it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "if ready < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "When poll answers zero the loop goes on two lines below too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedBootstrapDownload.swift",
+			"source": "if ready < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "When poll answers zero the loop goes on two lines below too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedCertificateAuthorities.swift",
+			"source": "guard !path.utf8.contains(0), filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles else { throw Refusal.certificate }",
+			"original": "filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles",
+			"replacement": "true",
+			"reason": "One named file is the first read, and a folder is refused as a whole when it holds more files than are left (entries.count, below)."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedCertificateAuthorities.swift",
+			"source": "guard !path.utf8.contains(0), filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles else { throw Refusal.certificate }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One named file is the first read, and a folder is refused as a whole when it holds more files than are left (entries.count, below)."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedCertificateAuthorities.swift",
+			"source": "guard descriptor >= 0 else { throw Refusal.certificate }",
+			"original": "descriptor >= 0",
+			"replacement": "true",
+			"reason": "fstat of -1 fails in the next guard and refuses the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedCertificateAuthorities.swift",
+			"source": "var directory = ObjCBool(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "fileExists sets it whenever it answers true, and it is read only then."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "let host = url.host, !host.isEmpty, url.user == nil, url.password == nil,",
+			"original": "url.password == nil",
+			"replacement": "true",
+			"reason": "A URL never has a password without a user, even an empty one, and the user is refused too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "UInt8((count >> 24) & 255), UInt8((count >> 16) & 255),",
+			"original": "24",
+			"replacement": "25",
+			"reason": "A frame holds at most 64 KiB, so its highest byte is zero either way."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "UInt8((count >> 24) & 255), UInt8((count >> 16) & 255),",
+			"original": "255",
+			"replacement": "256",
+			"occurrence": 1,
+			"reason": "A frame holds at most 64 KiB, so its highest byte is zero under any mask."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !dhcpOption.isEmpty,",
+			"original": "!dhcpOption.isEmpty",
+			"replacement": "true",
+			"reason": "An empty option gives an empty text, which is no URL: the same guard refuses it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "endpoint.user == nil, endpoint.password == nil, endpoint.fragment == nil",
+			"original": "endpoint.password == nil",
+			"replacement": "true",
+			"reason": "A URL never has a password without a user, even an empty one, and the user is refused too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !ManagedPACSource.hasDebt, ProcessInfo.processInfo.systemUptime < deadline else {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "!endpoints.isEmpty, endpoints.count <= maximumSelections else {",
+			"original": "!endpoints.isEmpty",
+			"replacement": "true",
+			"reason": "Without any address the loop does nothing, and the function ends with the same refusal, native_wpad_discovery."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !ManagedPACSource.hasDebt, ProcessInfo.processInfo.systemUptime < deadline else {",
+			"original": "!ManagedPACSource.hasDebt",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "evaluateStaged, called right after, begins with the same guard and the same refusal; the next turn or the end returns it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !ManagedPACSource.hasDebt, ProcessInfo.processInfo.systemUptime < deadline else {",
+			"original": "ProcessInfo.processInfo.systemUptime < deadline",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "evaluateStaged, called right after, begins with the same guard and the same refusal; the next turn or the end returns it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !ManagedPACSource.hasDebt, ProcessInfo.processInfo.systemUptime < deadline else {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard !ManagedPACSource.hasDebt, ProcessInfo.processInfo.systemUptime < deadline else {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 3,
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"C\"",
+			"replacement": "\"?\"",
+			"reason": "A number object keeps signed kinds only (c, s, i, q), so no number of either system says this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"S\"",
+			"replacement": "\"?\"",
+			"reason": "A number object keeps signed kinds only (c, s, i, q), so no number of either system says this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"I\"",
+			"replacement": "\"?\"",
+			"reason": "A number object keeps signed kinds only (c, s, i, q), so no number of either system says this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"l\"",
+			"replacement": "\"?\"",
+			"reason": "A 64-bit system stores a long as q, so no number says this kind."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"L\"",
+			"replacement": "\"?\"",
+			"reason": "A number object keeps signed kinds only (c, s, i, q), so no number of either system says this one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "[\"c\", \"C\", \"s\", \"S\", \"i\", \"I\", \"l\", \"L\", \"q\", \"Q\"].contains(String(cString: number.objCType)),",
+			"original": "\"Q\"",
+			"replacement": "\"?\"",
+			"reason": "Only a number above Int64 has this kind, and the next line refuses everything above Int32."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "number.doubleValue >= Double(Int32.min), number.doubleValue <= Double(Int32.max)",
+			"original": "number.doubleValue >= Double(Int32.min)",
+			"replacement": "true",
+			"reason": "Int32(exactly:) in the return answers nil for a number too low as well."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "private(set) var exitStatus: Int32 = 74",
+			"original": "74",
+			"replacement": "75",
+			"reason": "didBecomeInvalid always sets it before the wait ends, and nobody reads it earlier."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "configuration.urlCache = nil",
+			"original": "configuration.urlCache = nil",
+			"replacement": "",
+			"reason": "The session is new, keeps nothing on disk and serves one request: what it would keep is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "session = owned",
+			"original": "session = owned",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the system keeps a session alive until it is invalidated."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "session = nil",
+			"original": "session = nil",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the session is invalidated by then."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "let success = failure == nil && exitStatus == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "didBecomeInvalid gives the status zero exactly when there is no failure, and nothing changes either afterwards."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !success, let failure, ManagedHTTPFailureStage.sessionTerminal.permits(reason: failure) {",
+			"original": "!success",
+			"replacement": "true",
+			"reason": "A failure, unwrapped on the same line, already makes the transfer unsuccessful."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !success, let failure, ManagedHTTPFailureStage.sessionTerminal.permits(reason: failure) {",
+			"original": "ManagedHTTPFailureStage.sessionTerminal.permits(reason: failure)",
+			"replacement": "true",
+			"reason": "The shared table allows this stage every reason a session gives; a test holds the table and the code together."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard receivedHeaders, failure == nil else { dataTask.cancel(); return }",
+			"original": "receivedHeaders",
+			"replacement": "true",
+			"reason": "The network library gives a body only after the headers were allowed, and refused headers set the failure looked at next."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !data.isEmpty { deliveredBytes = true }",
+			"original": "!data.isEmpty",
+			"replacement": "true",
+			"reason": "A body comes after the headers only, and received headers already forbid another route: deliveredBytes adds nothing to that."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !data.isEmpty { deliveredBytes = true }",
+			"original": "!data.isEmpty",
+			"replacement": "false",
+			"reason": "A body comes after the headers only, and received headers already forbid another route: deliveredBytes adds nothing to that."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !data.isEmpty { deliveredBytes = true }",
+			"original": "!",
+			"replacement": "",
+			"reason": "A body comes after the headers only, and received headers already forbid another route: deliveredBytes adds nothing to that."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !data.isEmpty { deliveredBytes = true }",
+			"original": "deliveredBytes = true",
+			"replacement": "",
+			"reason": "A body comes after the headers only, and received headers already forbid another route: deliveredBytes adds nothing to that."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if !data.isEmpty { deliveredBytes = true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A body comes after the headers only, and received headers already forbid another route: deliveredBytes adds nothing to that."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if failure == nil, let error { failure = managedHTTPFailure(error as NSError) }",
+			"original": "failure == nil",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The session is only ever ended by finishTasksAndInvalidate, which gives this call no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if failure == nil, let error { failure = managedHTTPFailure(error as NSError) }",
+			"original": "failure == nil",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The session is only ever ended by finishTasksAndInvalidate, which gives this call no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if failure == nil, let error { failure = managedHTTPFailure(error as NSError) }",
+			"original": "==",
+			"replacement": "!=",
+			"occurrence": 2,
+			"reason": "The session is only ever ended by finishTasksAndInvalidate, which gives this call no error."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "exitStatus = failure == nil ? 0 : 74",
+			"original": "74",
+			"replacement": "75",
+			"reason": "The status of a session is only compared with zero: the exit code comes from publishTerminal."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard stage.permits(reason: reason) else { return 74 }",
+			"original": "stage.permits(reason: reason)",
+			"replacement": "true",
+			"reason": "Each call of this private function gives a constant reason that the shared table allows its stage."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "A write of one byte or more to a pipe never answers zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "if count < 0 && errno == EINTR { continue }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A write of one byte or more to a pipe never answers zero, the only number that differs."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "guard count > 0 else { Darwin._exit(74) }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A write of one byte or more to a pipe never answers zero."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "watchdog.schedule(deadline: .now(), repeating: .milliseconds(20))",
+			"original": "20",
+			"replacement": "21",
+			"reason": "It only spaces the looks of the watch by one thousandth of a second more."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "defer { watchdog.cancel() }",
+			"original": "watchdog.cancel()",
+			"replacement": "",
+			"reason": "The source has no other owner than this function: releasing it at the end cancels it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedHTTPWorker.swift",
+			"source": "var bytes = [UInt8](repeating: 0, count: 4096)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is written by the call that follows before anything reads it, and only its first bytes are used."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "url.user == nil, url.password == nil, url.fragment == nil,",
+			"original": "url.password == nil",
+			"replacement": "true",
+			"reason": "A URL never has a password without a user, even an empty one, and the user is refused too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })",
+			"original": "!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })",
+			"replacement": "true",
+			"reason": "A URL holds none of these characters: they are refused or percent-encoded when it is built."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A URL holds no space: it is refused or percent-encoded when it is built."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A URL holds none of these characters: they are refused or percent-encoded when it is built."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "!url.absoluteString.unicodeScalars.contains(where: { $0.value <= 32 || $0.value == 127 })",
+			"original": "127",
+			"replacement": "128",
+			"reason": "A URL holds neither character: both are refused or percent-encoded when it is built."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard deadline.isFinite, ProcessInfo.processInfo.systemUptime < deadline,",
+			"original": "ProcessInfo.processInfo.systemUptime < deadline",
+			"replacement": "true",
+			"reason": "The first turn of the loop asks the same before anything is started."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard deadline.isFinite, ProcessInfo.processInfo.systemUptime < deadline,",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "ManagedNetworkBootstrapPolicy.pacSourceRoute == \"direct\",",
+			"original": "ManagedNetworkBootstrapPolicy.pacSourceRoute == \"direct\"",
+			"replacement": "true",
+			"reason": "It compares a constant of the generated policy, which holds this value: another one would stop the launcher from being read as reviewed."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "ManagedNetworkBootstrapPolicy.pacSourceCredentials == \"native-default\",",
+			"original": "ManagedNetworkBootstrapPolicy.pacSourceCredentials == \"native-default\"",
+			"replacement": "true",
+			"reason": "It compares a constant of the generated policy, which holds this value."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "ManagedNetworkBootstrapPolicy.pacSourceCredentialScope == \"initial_authority\",",
+			"original": "ManagedNetworkBootstrapPolicy.pacSourceCredentialScope == \"initial_authority\"",
+			"replacement": "true",
+			"reason": "It compares a constant of the generated policy, which holds this value."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "ManagedNetworkBootstrapPolicy.pacSourceStrictDecoding,",
+			"original": "ManagedNetworkBootstrapPolicy.pacSourceStrictDecoding",
+			"replacement": "true",
+			"reason": "This constant of the generated policy is already true."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard !hasDebt, ProcessInfo.processInfo.systemUptime < deadline else { return nil }",
+			"original": "!hasDebt",
+			"replacement": "true",
+			"reason": "retain, two lines below, refuses a second owner under the same lock."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard !hasDebt, ProcessInfo.processInfo.systemUptime < deadline else { return nil }",
+			"original": "ProcessInfo.processInfo.systemUptime < deadline",
+			"replacement": "true",
+			"reason": "execute begins by refusing when no time is left, and gives the place back."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard !hasDebt, ProcessInfo.processInfo.systemUptime < deadline else { return nil }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard hop < ManagedNetworkBootstrapPolicy.maximumPACRedirects else { return nil }",
+			"original": "hop < ManagedNetworkBootstrapPolicy.maximumPACRedirects",
+			"replacement": "true",
+			"reason": "After the last turn the loop ends and the function answers nil as well, without another request."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard hop < ManagedNetworkBootstrapPolicy.maximumPACRedirects else { return nil }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "After the last turn the loop ends and the function answers nil as well, without another request."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "if failure == nil { failure = reason }",
+			"original": "failure == nil",
+			"replacement": "true",
+			"reason": "Only whether there is a failure is ever read, never which one."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "return failure == nil && !invalidated && ProcessInfo.processInfo.systemUptime < deadline",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "request.httpMethod = \"GET\"",
+			"original": "request.httpMethod = \"GET\"",
+			"replacement": "",
+			"reason": "GET is what a new request asks."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard remaining > 0 else { ManagedPACSource.retire(self); return nil }",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.urlCache = nil",
+			"original": "configuration.urlCache = nil",
+			"replacement": "",
+			"reason": "The session is new, keeps nothing on disk and serves one request: what it would keep is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.urlCredentialStorage = nil",
+			"original": "configuration.urlCredentialStorage = nil",
+			"replacement": "",
+			"reason": "The private store of a new session is empty, and the session serves one request."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.httpCookieStorage = nil",
+			"original": "configuration.httpCookieStorage = nil",
+			"replacement": "",
+			"reason": "The session has no cookie store and is told to send no cookie: either line alone keeps a cookie from ever being sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.httpShouldSetCookies = false",
+			"original": "configuration.httpShouldSetCookies = false",
+			"replacement": "",
+			"reason": "The session has no cookie store and is told to send no cookie: either line alone keeps a cookie from ever being sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.httpShouldSetCookies = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The session has no cookie store and is told to send no cookie: either line alone keeps a cookie from ever being sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "configuration.timeoutIntervalForResource = remaining",
+			"original": "configuration.timeoutIntervalForResource = remaining",
+			"replacement": "",
+			"reason": "The wait below ends the read at the same moment, whether or not the library also counts it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "self.session = session",
+			"original": "self.session = session",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the system keeps a session alive until it is invalidated."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard active() else {",
+			"original": "active()",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The other look at the same proof, just after or before the task is made, refuses the same read before anything is sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "self.task = task",
+			"original": "self.task = task",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the session keeps its tasks."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard active() else {",
+			"original": "active()",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The other look at the same proof, just after or before the task is made, refuses the same read before anything is sent."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard wait > 0, settled.wait(timeout: .now() + wait) == .success else {",
+			"original": "wait > 0",
+			"replacement": "true",
+			"reason": "A wait whose time is over ends at once with the same refusal."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard wait > 0, settled.wait(timeout: .now() + wait) == .success else {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "refuse(.deadline)",
+			"original": "refuse(.deadline)",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The deadline itself, looked at by every later call, already refuses what comes after."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "task.cancel()",
+			"original": "task.cancel()",
+			"replacement": "",
+			"reason": "invalidateAndCancel, on the next line, cancels every task of the session."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "session.invalidateAndCancel()",
+			"original": "session.invalidateAndCancel()",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "task.cancel(), on the line before, ends the only task, and the end of a task invalidates the session."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "guard admitted, ProcessInfo.processInfo.systemUptime < deadline else { return nil }",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a clock that gives exactly the limit tells them apart, and it moves between two readings."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "if active(), nextURL != nil {",
+			"original": "active()",
+			"replacement": "true",
+			"reason": "Both branches cancel the answer; and a read that failed or is out of time gives nothing, whichever is taken."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "self.task = nil",
+			"original": "self.task = nil",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the task is over."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedPACSource.swift",
+			"source": "self.session = nil",
+			"original": "self.session = nil",
+			"replacement": "",
+			"reason": "Nothing reads this property, and the session is over."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedProxyRouteWorker.swift",
+			"source": "guard !routes.isEmpty else { return (nil, ManagedHTTPFailureStage.routeEmpty.rawValue) }",
+			"original": "!routes.isEmpty",
+			"replacement": "true",
+			"reason": "Without any route the loop does nothing, and the function ends with the same stage, native_route_empty."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedProxyRouteWorker.swift",
+			"source": "url.user == nil, url.password == nil, url.fragment == nil,",
+			"original": "url.password == nil",
+			"replacement": "true",
+			"reason": "A URL never has a password without a user, even an empty one, and the user is refused too."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/ManagedProxyRouteWorker.swift",
+			"source": "budget.isFinite, budget > 0, budget <= maximumBudgetSeconds else { return usageExit }",
+			"original": "budget.isFinite",
+			"replacement": "true",
+			"reason": "Infinity is above the largest budget and a number that is none is above nothing: the two comparisons refuse both."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/StoppedGuardian.swift",
+			"source": "var status: Int32 = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call that follows writes it, or leaves it, and nothing reads it: only the number waitpid answers is given."
+		}
+	]
 }
