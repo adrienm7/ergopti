@@ -136,7 +136,9 @@ const STRING_READERS = Object.freeze({
 		}
 	},
 	autohotkey: {
-		ready: (text, index, rel) => IS_TEST.test(rel),
+		// A fixture is a script of its own, or a part of one: it holds only what that includes.
+		ready: (text, index, rel) =>
+			IS_TEST.test(rel) && (!/\/fixtures\//.test(rel) || /[\\/]repo_paths\.ahk/.test(text)),
 		edit: joined(' . ', (id) => `RepoPaths.Ids["${id}"]`)
 	},
 	shell: {

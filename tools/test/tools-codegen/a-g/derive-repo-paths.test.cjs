@@ -235,6 +235,11 @@ for (const [rel, before, after] of [
 	],
 	['prog/app/tests/a.ahk', 'F(R . "/prog/app/x")', 'F(R . "/" . RepoPaths.Ids["app"] . "/x")'],
 	[
+		'prog/app/tests/fixtures/a.ahk',
+		'#Include %D%\\_generated\\repo_paths.ahk\nF(R . "/prog/app/x")',
+		'#Include %D%\\_generated\\repo_paths.ahk\nF(R . "/" . RepoPaths.Ids["app"] . "/x")'
+	],
+	[
 		'kit/a.sh',
 		'. "$L/_generated/paths.env"\ncat "$ROOT/kit/test/x"',
 		'. "$L/_generated/paths.env"\ncat "$ROOT/${P_TOOLS_TEST}/x"'
