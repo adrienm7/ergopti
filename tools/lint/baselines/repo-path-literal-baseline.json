@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2031,
-		"total": 8156,
-		"slash": 6476,
+		"files": 2030,
+		"total": 8152,
+		"slash": 6473,
 		"rooted": 368,
-		"hop": 846,
+		"hop": 845,
 		"piecewise": 435,
 		"backslash": 31
 	},
@@ -2325,7 +2325,7 @@
 			"slash": 5
 		},
 		"tools/audit/structure/edits.cjs": {
-			"slash": 138
+			"slash": 137
 		},
 		"tools/audit/structure/plan.cjs": {
 			"hop": 1,
@@ -6704,7 +6704,7 @@
 			"slash": 12
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"slash": 8
+			"slash": 7
 		},
 		"tools/test/test-windows-hotstring-preview-shows.cjs": {
 			"hop": 1
@@ -6805,10 +6805,6 @@
 		"tools/test/test-windows-stable-signing-retirement.cjs": {
 			"hop": 1,
 			"piecewise": 2,
-			"slash": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {

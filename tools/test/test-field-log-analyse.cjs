@@ -590,7 +590,7 @@ check(
 			assert.match(markdown, /^## Slowest steps$/m);
 			assert.match(markdown, /Ergopti drivers at most at once: 2 \(start phase\)/);
 			assert.match(markdown, /No DEBUG record in the logs/);
-			assert.match(result.stdout, /!! multiple_drivers: 2 Ergopti drivers ran at once/);
+			assert.match(result.stdout, /!! multiple_drivers: 2 app drivers ran at once/);
 		} finally {
 			fs.rmSync(reports, { recursive: true, force: true });
 		}

@@ -16,17 +16,35 @@ struct KeyboardApp: App {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	@Published private(set) var layouts: [LayoutItem]
+	@Published var layouts: [LayoutItem]
 	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
+	let finder: SettingsFinder
 	/// What the keyboard learned from the user, and when it said so.
 	private(set) var known: (known: Store.Known, date: Date)?
+	/// What the keyboard counted, and when it said so.
+	@Published var counted: (statistics: Statistics, date: Date)?
+	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
 	}
+	/// What was asked of the words and of the addresses learned, which the keyboard does when it opens.
+	@Published var wishes: [String: Wish] {
+		didSet {
+			do { try Store.save(wishes) } catch { problem = "Demande non enregistrée : \(error.localizedDescription)" }
+		}
+	}
+	/// Which words may be added by hand.
+	let learnedRules: LearnedRules
 	@Published var problem: String?
+	/// The settings the user is asked about before they take the place of those in force.
+	@Published var replacement: Replacement?
+	/// Those before the last replacement, nil before the first one.
+	@Published var previous: Settings?
+	/// What was last asked of the learned words, to take it back.
+	@Published var done: Done?
 	/// What went well and is worth a word.
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
@@ -38,13 +56,19 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
+			finder = AppModel.finder(catalog, families)
 			known = try Store.known()
+			learnedRules = try Store.learnedRules()
+			// Those the keyboard has done are of no more use.
+			wishes = Wish.left(try Store.wishes(), since: known?.date, forgotten: nil)
+			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
 			#if DEBUG
-				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
+				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
+			previous = try Store.previous(catalog)
 			self.settings = settings
 			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
 			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
@@ -55,6 +79,7 @@ final class AppModel: ObservableObject {
 
 	#if DEBUG
 		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
+		/// They replace those of before as an import does, so that what a test chose over the keys ends with it.
 		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
 			guard let at = arguments.firstIndex(of: "-settings"), at + 1 < arguments.count else { return nil }
 			return try Settings(catalog, json: Data(arguments[at + 1].utf8))
@@ -103,19 +128,4 @@ final class AppModel: ObservableObject {
 	// ======= Backup =======
 
 	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
-
-	/// Replaces the settings by those of a file, read whole before anything is changed.
-	func restore(_ file: Data) {
-		do {
-			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
-			try Store.save(layouts: backup.layouts)
-			layouts = try Store.layouts()
-			settings = backup.settings
-			notice = backup.left == 0
-				? "Tous les réglages du fichier sont repris."
-				: "Réglages repris. \(backup.left) n’existent pas sur iOS : ils restent dans la prochaine sauvegarde."
-		} catch {
-			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
-		}
-	}
 }

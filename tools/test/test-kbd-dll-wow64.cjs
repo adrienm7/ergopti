@@ -8,7 +8,7 @@
  * (pe-writer.cjs, the one the site and CI build) follows Microsoft's WOW64
  * keyboard layout ABI: kbd.h's KBD_LONG_POINTER is 64 bits wide under
  * BUILD_WOW6432, for the table pointers and for KbdLayerDescriptor's return.
- * The reference is the MSVC + Windows SDK wow64 build of the registry Ergopti
+ * The reference is the MSVC + Windows SDK wow64 build of the registry the app
  * (kbdergop-wow64-msvc.dll, from the builder's own cl/rc/link steps) and the
  * .klc the same generator writes for it (kbdergop.klc, see the NOTICE).
  *

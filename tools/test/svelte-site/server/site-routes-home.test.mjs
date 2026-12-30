@@ -18,6 +18,13 @@ const calls =
 	(name) =>
 	(...args) => [name, ...args];
 const content = { counts: { hotstrings: 1, settings: 2, ui_languages: ['a', 'b', 'c'] } };
+/** The words of a feature name it, its system and the language they were asked in. */
+const features = {
+	shownFeatures: (ids, system, lang) =>
+		ids.map((id) => ({ id, summary: `${id} on ${system} in ${lang}.` }))
+};
+/** The features each page shows, in place of the site's own choice. */
+const shown = { home: { app: ['a', 'b'], lab: ['c'] }, app: ['d'] };
 const families = { hotstringFamilies: () => [{ count: 4 }, { count: 6 }] };
 const figures = { figures: 'figures' };
 const downloads = {
@@ -41,6 +48,8 @@ const software = (lang, path, name, description, systems = 'Windows, macOS, Linu
 test('the home page shows our layout, its ranking and three articles', async () => {
 	const { load } = await loadRoute(`${PAGES}/+page.server.js`, {
 		'../../../content/data/catalog/app_figures.json': figures,
+		'../../../content/data/catalog/shown_features.json': shown,
+		'#lib/server/features.server.js': features,
 		'#lib/server/data.server.js': {
 			betterOn: calls('betterOn'),
 			board: calls('board'),
@@ -71,6 +80,10 @@ test('the home page shows our layout, its ranking and three articles', async () 
 			version: '9',
 			main: ['main', lang],
 			homeRow: 'row',
+			tools: {
+				app: `a on windows in ${lang}. b on windows in ${lang}.`,
+				lab: `c on windows in ${lang}.`
+			},
 			expansion: ['hotstring', `${lang}:app.expansion.shown:1`],
 			french: ['ranking', FRENCH, RANKED, lang],
 			sfb: ['betterOn', FRENCH, 'sfb', RANKED],
@@ -91,10 +104,12 @@ test('the app page counts what it does and names each system', async () => {
 		...jsonld,
 		[importOf(`${PAGES}/${APP_ROUTE}/+page.server.js`, 'content/data/catalog/app_figures.json')]:
 			figures,
+		[importOf(`${PAGES}/${APP_ROUTE}/+page.server.js`, 'content/data/catalog/shown_features.json')]:
+			shown,
+		'#lib/server/features.server.js': features,
 		'#manifest/products.json': {
 			default: { products: { app: { current: { slug: 'tool' } } } }
 		},
-		'#lib/server/actions.server.js': { actionList: (lang) => ({ count: `actions ${lang}` }) },
 		'#lib/server/data.server.js': {
 			content,
 			hotstring: (trigger) => `typed ${trigger}`,
@@ -118,7 +133,7 @@ test('the app page counts what it does and names each system', async () => {
 		},
 		expansions: ['typed fr:app.expansion.shown:1', 'typed fr:app.expansion.shown:2'],
 		entries: 10,
-		actions: 'actions fr',
+		features: [{ id: 'd', summary: 'd on windows in fr.' }],
 		threshold: 'value of tap_hold.tool.default_activation_ms',
 		counts: { hotstrings: 1, settings: 2, languages: 3 },
 		figures: 'figures',

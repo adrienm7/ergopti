@@ -272,7 +272,7 @@ class DevManagedOllamaTests(unittest.TestCase):
         return code, stderr.getvalue(), target
 
     def test_unpublished_version_gets_a_catalogue_that_installs(self):
-        # dev-ollama-unpublished: no Ergopti release is asked for or needed.
+        # dev-ollama-unpublished: no app release is asked for or needed.
         code, output = self.stage()
         self.assertEqual(code, 0, output)
         policy = self.stager.load_policy(self.root)

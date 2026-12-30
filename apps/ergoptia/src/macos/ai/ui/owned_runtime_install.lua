@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime Install Offer
 --- DESCRIPTION:
---- Asks the user to install Ergopti's own Karabiner runtime (ADR 011, WP8),
+--- Asks the user to install the app's own Karabiner runtime (ADR 011, WP8),
 --- then says what happened and admits the runtime again in place after a
 --- success, so the owner admits it or names the driver approval macOS still
 --- waits for, without restarting the app.

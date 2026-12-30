@@ -78,7 +78,7 @@ helpers.describe("detached recommendation source admission", function()
 				package.loaded["core.fs.adapters.file_system"] = fs
 				package.loaded["keyboard.engine.runtime.config"] = nil
 				local actual = helpers.load_with_stubs("keyboard.engine.runtime.config")
-				-- A Mac on the shared runtime; Ergopti's own runtime is the product default.
+				-- A Mac on the shared runtime; the app's own runtime is the product default.
 				actual.RUNTIME_DEFAULT = "shared"
 				local receipts = {}
 				configured.load_user_config = actual.load_user_config

@@ -98,13 +98,17 @@ regenerates, runs the product-name ratchet and prints the manual checklist of
 
 ## Rename drill
 
-`tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder, moves
-every movable root whose baseline count is zero to a throwaway name with the
-mover, then builds the site and runs a fast subset. It runs in the Common
-integration lot `integration-generators-and-parity`. Its reach grows as the
-baseline shrinks. A root the public map serves moves inside the folder that
-serves it, so the generators that derive its URLs still resolve it. A module
-root (a folder with `module.json`) is never movable: its folder is its name.
+`tools/ci/drills/rename-drill.cjs` copies the tracked tree to a scratch folder and
+moves every movable root to a throwaway name with the mover: first those no file
+spells any more, with the manifest alone, then the others (the application) with
+their literals rewritten. It then builds the site and runs a fast subset.
+`--list` prints the roots it moves and, for each other one, why it stays: a module
+root (a folder with `module.json`) keeps its folder, which is its name. It runs in
+the Common integration lot `integration-generators-and-parity`. A root the public
+map serves moves inside the folder that serves it, so the generators that derive its
+URLs still resolve it. `npm run test:rename-drill:linux` runs it with the product
+rename on a Linux host; the pre-push hook does when the change touches what the
+workflow below runs for.
 
 `.github/workflows/rename-drill.yml` runs it in every complete run of CI and on every `dev` push
 that changes `manifest/`, the mover or the drill: a Linux job moves and

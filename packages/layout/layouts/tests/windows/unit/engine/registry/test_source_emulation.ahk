@@ -183,6 +183,7 @@ Test("layout source emulation: a layout's repeat and magic keys type from the te
 
 _LSE_ContextKeysCase() {
 	Vectors := JsonParse(FileRead(_LSE_CorpusDir() . "context_vectors.json", "UTF-8"))
+	AssertEqual("context_emulation.json", Vectors["table"], "the vectors are typed on the tables they were written for")
 	Tables := JsonParse(FileRead(_LSE_CorpusDir() . Vectors["table"], "UTF-8"))
 	Replayed := 0, Failures := []
 	for Platform in Vectors["platforms"] {

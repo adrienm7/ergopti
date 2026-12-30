@@ -20,6 +20,7 @@ const LISTS = {
 	'./web-generators.cjs': ['web-generators.cjs', 'WEB_GENERATORS'],
 	'./hotstring-generators.cjs': ['hotstring-generators.cjs', 'HOTSTRING_GENERATORS'],
 	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS'],
+	'./metrics-generators.cjs': ['metrics-generators.cjs', 'METRICS_GENERATORS'],
 	'./feature-generators.cjs': ['feature-generators.cjs', 'FEATURE_GENERATORS']
 };
 const SCRIPT = /^(?:build|codegen)(?:\/[a-z0-9-]+)+\.(?:cjs|js)$/;

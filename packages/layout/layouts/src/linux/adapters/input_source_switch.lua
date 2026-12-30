@@ -340,7 +340,7 @@ function M.plan(listing, id)
 				M.GNOME_SWITCH_PATH, "--method", M.GNOME_SWITCH_INTERFACE .. ".Activate", "'" .. id .. "'" },
 				expect = "(true,)",
 				missing = { markers = GNOME_MISSING_ERRORS, code = M.GNOME_EXTENSION_MISSING,
-					detail = "the Ergopti GNOME Shell extension (focus@ergopti.fr) is not running: it is installed "
+					detail = "the app's GNOME Shell extension (focus@ergopti.fr) is not running: it is installed "
 						.. "with the driver outside Flatpak and needs a new login after an install or an update" } },
 		}
 	end

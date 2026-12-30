@@ -65,7 +65,7 @@ M.F17_CYCLE_WINDOWS = 64
 
 --- F18 (keycode 79) — two roles that never meet. shortcuts/engine/actions/
 --- system.lua posts it itself as the keep-awake jiggler's OS-wake keystroke,
---- with Ergopti's provenance, which every sentinel reader refuses; Karabiner
+--- with the app's provenance, which every sentinel reader refuses; Karabiner
 --- emits it, tagged left_control + left_shift, as the sentinel of the right
 --- Option + Delete script-control slot, the fourth slot every driver shares
 --- since 2026-09-30, when F13–F17, F19 and F20 were all taken.

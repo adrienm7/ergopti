@@ -21,6 +21,9 @@
 ---    is not refused as an external edit.
 --- 4. Warned is offered. After boot, each entry the cleanup would offer is
 ---    named once in the log, as the Windows loader does at startup.
+--- 5. tap_hold.toml follows in the same window, for its one retired key only
+---    (tap_hold/engine/retired_integration.lua): old builds wrote it themselves,
+---    so its warning must have a remedy that is not a text editor (issue 122).
 --- ==============================================================================
 
 local M = {}
@@ -96,17 +99,27 @@ end
 -- ==============================
 
 --- Opens the shared cleanup page with trusted macOS ownership and file ports.
---- @param deps table|nil Test seams: path, host, preferences and file_adapter.
+--- @param deps table|nil Test seams: path, tap_hold_path, host, preferences and
+---   file_adapter.
 --- @return boolean opened
 function M.run_from_menu(deps)
 	deps = type(deps) == "table" and deps or {}
 	local preferences = deps.preferences or require("settings.engine.preferences.preferences")
-	local path = deps.path or require("settings.ui.menu.paths").get("ConfigTomlPath")
+	local paths = require("settings.ui.menu.paths")
+	local path = deps.path or paths.get("ConfigTomlPath")
+	local tap_hold_path = deps.tap_hold_path or paths.get("TapHoldConfigPath")
+	local file_adapter = deps.file_adapter or require("core.fs.adapters.file_system")
 	local host = deps.host or require("settings.ui.cleanup")
 	return host.open({
 		path = path, collect = M.collect,
 		whole_unread_roots = true,
-		file_adapter = deps.file_adapter or require("core.fs.adapters.file_system"),
+		file_adapter = file_adapter,
+		-- Every save reads tap_hold.toml again, so no owner holds its old bytes.
+		companions = { {
+			path = tap_hold_path,
+			collect = require("tap_hold.engine.retired_integration").collect,
+			file_adapter = file_adapter,
+		} },
 		on_removed = function(result)
 			if preferences.adopt_cleanup(path, result.previous, result.content) ~= true then
 				error("Preference baseline adoption refused after configuration cleanup", 0)

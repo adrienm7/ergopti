@@ -163,7 +163,7 @@ _MBPT_ChildSource(Directory) {
 	Owners := Map()
 	for Symbol in ["HotPath_Now", "t", "I18nGetLocale", "LLM_GetModelIndex", "LLM_Defaults_Load",
 		"LLM_DisplayIndentValues", "LLM_Option_TryNormalize", "_TrayRootErrorIsSilent",
-		"LLM_Menu_ApplySharedDefaults", "LLM_Engine_Init", "HotstringsLanguageCategories", "ReadTomlFile", "StarSlotPhysicalCatalogue", "NotifierSend", "MasterGateDesiredFeatures",
+		"LLM_Menu_ApplySharedDefaults", "LLM_Engine_Init", "HotstringsLanguageCategories", "MenuManifest_LoadHotstringGroups", "ReadTomlFile", "StarSlotPhysicalCatalogue", "NotifierSend", "MasterGateDesiredFeatures",
 		"MetricsFiltersApplyManifestDefaults", "MS_SaveBuiltToIni", "WPMWidget_Show",
 		"AppPicker_SelectionsEqual", "UpdateChannels_Ids", "UpdateSchedule_Timing",
 		"Updater_LoadChannel", "LLM_ModelBrowser_Show", "LLM_AuxInvalidate", "OllamaWV_Close", "LLM_Deps_Cancel",
@@ -177,7 +177,7 @@ _MBPT_ChildSource(Directory) {
 		if Symbol == "LLM_Defaults_Load"
 			Code .= "LLM_Defaults_Load()`n"
 	}
-	AssertEqual(30, Owners.Count, "All window, data, configuration, menu and runtime owners must be included")
+	AssertEqual(31, Owners.Count, "All window, data, configuration, menu and runtime owners must be included")
 	; Dependency cancellation restores this genuine entry-point constant. Borrow
 	; its unchanged declaration without executing the driver's auto-start graph.
 	EntrySource := _DriverSourceConcat()

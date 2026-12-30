@@ -12,7 +12,7 @@ local Fixture = require("tests.support.shortcuts.menu_utils_fixture")
 
 local FACADE_NAMES = {
 	"get_action_parameter_spec", "get_action_parameter", "parameter_prompt", "parameter_error", "send_vocabulary",
-	"llm_prompt_choices", "llm_prompt_default_count", "llm_vision_choices", "llm_language_choices",
+	"llm_prompt_choices", "llm_prompt_default_count", "llm_vision_choices",
 }
 
 local UNAVAILABLE = "platform_reason.program_runner_unavailable"
@@ -33,7 +33,6 @@ local function facade(over)
 		llm_prompt_choices = function() return "prompts" end,
 		llm_prompt_default_count = function() return 3 end,
 		llm_vision_choices = function() return "visions" end,
-		llm_language_choices = function() return "languages" end,
 		program_admission_available = function() return true end,
 		program_binding_supported = function(binding) return binding == "slot" end,
 	}
@@ -87,7 +86,7 @@ helpers.describe("action picker editor fields", function()
 			helpers.assert_eq(editor.prompt_choices, "prompts")
 			helpers.assert_eq(editor.default_count, 3)
 			helpers.assert_eq(editor.vision_choices, "visions")
-			helpers.assert_eq(editor.language_choices, "languages")
+			helpers.assert_nil(editor.language_choices, "the native prompt asks for a language")
 			helpers.assert_eq(editor.edit_current_label, "dialog.action_picker.edit_current")
 			local strings = editor.parameter_strings
 			local expected = {
@@ -100,16 +99,16 @@ helpers.describe("action picker editor fields", function()
 				visionModelLabel = "dialog.action_picker.vision_model_label",
 				visionModelDefault = "dialog.action_picker.vision_model_default",
 				visionModelRequired = "dialog.action_picker.vision_model_required",
-				languageLabel = "dialog.action_picker.language_label",
 				programExecutableLabel = "dialog.action_picker.program_executable",
 				programArgumentsLabel = "dialog.action_picker.program_arguments",
 				programAddLabel = "dialog.action_picker.program_add_argument",
 				programRemoveLabel = "dialog.action_picker.program_remove_argument",
 			}
 			for key, value in pairs(expected) do helpers.assert_eq(strings[key], value, key) end
+			helpers.assert_nil(strings.languageLabel, "a text the page does not read is not sent")
 			helpers.assert_eq(strings.prompts, {
 				send_text = "prompt type_text", send_key = "prompt press", send_shortcut = "prompt chord",
-				llm_prompt = "prompt ask", llm_vision = "prompt see", llm_language = "prompt speak",
+				llm_prompt = "prompt ask", llm_vision = "prompt see",
 				program = "prompt run_program",
 			}, "a kind the page does not edit gets no prompt")
 			helpers.assert_eq(strings.errors.send_text, "error type_text")

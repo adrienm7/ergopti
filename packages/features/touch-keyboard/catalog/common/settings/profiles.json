@@ -1,0 +1,73 @@
+{
+	"_comment": "The ready-made profiles of the phone keyboards, each a starting point: a name, what it is for, then what it sets, « setting=value ». A setting is called as in pages.json; one kept for each mode of the keyboard ends with the mode (Fold, Open, Whole), or with « * » for the three. A profile puts the settings that only the others name back to their usual value, so that nothing of one is left when another takes its place. The layout, the colors and the hotstrings are in none. A phone leaves out what it does not have.",
+	"profiles": [
+		{
+			"id": "simple",
+			"name": "Simple",
+			"help": "Peu de boutons et de signes, deux propositions",
+			"set": [
+				"tips=2",
+				"tipsFill=false",
+				"cornerShift=false",
+				"starStyle=plain",
+				"emojiTips=false",
+				"tool7=false",
+				"tool9=false",
+				"tool10=false"
+			]
+		},
+		{
+			"id": "complete",
+			"name": "Complet",
+			"help": "Tous les signes, tous les boutons, mots tracés du doigt",
+			"set": [
+				"tips=5",
+				"cornerAlt=true",
+				"cornerBoth=true",
+				"barStay=true",
+				"glideWords=true",
+				"tool0=true",
+				"tool1=true",
+				"tool2=true",
+				"tool3=true",
+				"tool5=true",
+				"beyondFold=undo,up,down,delete"
+			]
+		},
+		{
+			"id": "large",
+			"name": "Grandes touches",
+			"help": "Touches hautes, lettres grandes et grasses, appui long plus lent",
+			"set": [
+				"height*=72",
+				"text=120",
+				"heavy=true",
+				"digitsFold=false",
+				"cornerShift=false",
+				"tips=2",
+				"barHeight=58",
+				"hold=450",
+				"reach=50",
+				"padHeight=80",
+				"padText=140",
+				"rowFold=shift,star,space:4,back,enter"
+			]
+		},
+		{
+			"id": "developer",
+			"name": "Développeur",
+			"help": "Tab, Ctrl et Échap, signes d’AltGr visibles, rien n’est corrigé seul",
+			"set": [
+				"terminal*=true",
+				"cornerAlt=true",
+				"cornerBoth=true",
+				"correct=offer",
+				"caps=false",
+				"point=false",
+				"plainPaste=true",
+				"lastFold=show",
+				"font=monospace"
+			]
+		}
+	]
+}

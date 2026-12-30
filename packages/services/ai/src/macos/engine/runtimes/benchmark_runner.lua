@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One pair at a time: two models in memory at once would measure the
 ---    memory pressure, not the runtime.
---- 2. Only what Ergopti started is stopped: each server is the session
+--- 2. Only what the app started is stopped: each server is the session
 ---    runtimes/control returned, stopped through it (the exact process it
 ---    spawned); nothing is killed by name.
 --- 3. Cancel: cancel() ends the pair after the request in flight, stops its

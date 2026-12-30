@@ -1,7 +1,7 @@
 // Sources/Ergopti/main.swift
 
 // ==============================================================================
-// MODULE: Ergopti macOS Launcher
+// MODULE: The app's macOS Launcher
 // DESCRIPTION:
 // Tiny Cocoa app that wraps the bundled Hammerspoon binary. The user sees and
 // interacts with “Ergopti.app” — Hammerspoon never appears in the Dock, in
@@ -11,8 +11,8 @@
 //      MJConfigDir user-defaults key, isolated by our rebranded bundle id so
 //      it never collides with a stock Hammerspoon install the user may run.
 //   2. Launch the embedded Hammerspoon app through Launch Services; forward its
-//      lifecycle so quitting Ergopti cleanly terminates Hammerspoon, and a
-//      Hammerspoon shutdown terminates Ergopti.
+//      lifecycle so quitting the app cleanly terminates Hammerspoon, and a
+//      Hammerspoon shutdown terminates the app.
 //   3. Host Sparkle (SPUUpdater with a catalog-localized user driver) so the
 //      in-app updater can offer new releases from the configured appcast.
 //   4. Install a private inherited umask before Hammerspoon or a native helper
@@ -578,7 +578,7 @@ func seedEmbeddedHammerspoonConfig(initLuaPath: String) {
 		appId, user, host)
 
 	// Suppress the native Hammerspoon hammer menubar icon and Dock icon.
-	// Ergopti provides its own menubar item via hs.menubar; the HS default
+	// The app provides its own menubar item via hs.menubar; the HS default
 	// icons are redundant and reveal the underlying dependency.
 	for key in kHammerspoonHiddenIconKeys {
 		CFPreferencesSetValue(
@@ -993,7 +993,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 	/// Starts Hammerspoon without registering the remap guardian. The driver
 	/// registers it through the headless `--register-remap-guardian` role, and
-	/// only once it has read « Ergopti uses Karabiner » = on: while it is off
+	/// only once it has read « The app uses Karabiner » = on: while it is off
 	/// no new Background Item is registered. Turning it off later does not
 	/// unregister one registered earlier.
 	func startManagedHammerspoon(at hsBinary: String) {
@@ -1229,7 +1229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 		}
 
 		// Inherit our environment and add a marker the bundled Lua config can
-		// optionally read to know it is running under the Ergopti launcher.
+		// optionally read to know it is running under the app's launcher.
 		let keyboardGeometry: KeyboardGeometryMap
 		do {
 			keyboardGeometry = try KeyboardGeometryMap.capture()

@@ -754,7 +754,7 @@ const OPENS_SUBMENU = {
 			kind: 'compose',
 			native_sources: { hs: 'macos/tap_hold/ui/menu_tap_holds.lua' }
 		},
-		// Why Ergopti's own Karabiner runtime does not run (menu_tap_holds.lua BLOCK_ROWS).
+		// Why the app's own Karabiner runtime does not run (menu_tap_holds.lua BLOCK_ROWS).
 		{
 			menu: 'tap_hold_owned_not_installed_rows',
 			platforms: ['hs'],

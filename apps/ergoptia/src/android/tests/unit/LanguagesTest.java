@@ -365,10 +365,7 @@ public class LanguagesTest extends Bench {
 		Assert.assertNull(Languages.stored(c, "de"));
 		file = good;
 		// The network that comes back does not wait for the next try.
-		for (ConnectivityManager.NetworkCallback n : Shadows.shadowOf(
-			(ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE)
-		).getNetworkCallbacks())
-			n.onAvailable(null);
+		for (ConnectivityManager.NetworkCallback n : phone().getNetworkCallbacks()) n.onAvailable(null);
 		came();
 		Assert.assertNotNull(Languages.stored(c, "de"));
 		Assert.assertEquals("", Languages.status(c, "de"));
@@ -393,6 +390,50 @@ public class LanguagesTest extends Bench {
 		Languages.sync(c);
 		came();
 		Assert.assertEquals("Without the saver, a phone plan is good enough", 1, asked.size());
+	}
+
+	private ShadowConnectivityManager phone() {
+		return Shadows.shadowOf((ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE));
+	}
+
+	/** The network is only watched once the keyboard is drawn: a start has nothing else to wait for. */
+	@Test
+	public void theFirstDrawingComesBeforeTheNetwork() throws Exception {
+		start(1170);
+		Assert.assertEquals(0, phone().getNetworkCallbacks().size());
+		ShadowLooper.idleMainLooper(Downloads.LISTENS_AFTER, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertEquals("words and emojis", 2, phone().getNetworkCallbacks().size());
+	}
+
+	private static String refused(byte[] file) throws IOException {
+		File f = File.createTempFile("words", ".gz");
+		try {
+			Files.write(f.toPath(), file);
+			return Assert.assertThrows(IOException.class, () -> Languages.read(f)).getMessage();
+		} finally {
+			Assert.assertTrue(f.delete());
+		}
+	}
+
+	/** A file gives its two parts as they were written, and one that is damaged anywhere gives none. */
+	@Test
+	public void unpacked() throws Exception {
+		byte[] good = packed("3\nabcdefg".getBytes("UTF-8"));
+		File f = new File(c.getFilesDir(), "whole.gz");
+		Files.write(f.toPath(), good);
+		byte[][] parts = Languages.read(f);
+		Assert.assertEquals("abc|defg", new String(parts[0], "UTF-8") + "|" + new String(parts[1], "UTF-8"));
+		Assert.assertEquals("cut short", refused(packed("30\nabc".getBytes("UTF-8"))));
+		Assert.assertEquals("cut short", refused(packed("-3\nabc".getBytes("UTF-8"))));
+		Assert.assertEquals("no length", refused(packed("x\nabc".getBytes("UTF-8"))));
+		Assert.assertEquals("no length", refused(packed("0000000000003\nabc".getBytes("UTF-8"))));
+		Assert.assertEquals("too large", refused(packed(new byte[(16 << 20) + 1])));
+		byte[] shorter = good.clone(),
+			other = good.clone();
+		shorter[good.length - Integer.BYTES]--;
+		other[good.length - 2 * Integer.BYTES]++;
+		Assert.assertEquals("longer than it says", refused(shorter));
+		Assert.assertNotNull("another sum", refused(other));
 	}
 
 	/** Words another engine wrote, or cut short, leave the other languages at work. */
@@ -436,6 +477,7 @@ public class LanguagesTest extends Bench {
 		Predictor p = new Predictor(c);
 		Assert.assertFalse(p.ready() || p.knows("bonjour") || p.lists("bonjour"));
 		Assert.assertNull(p.joined("bon jour", "bon", Predictor.OPEN));
+		Assert.assertNull(p.unbroken("un ", "par", new float[2], "ing", Predictor.OPEN));
 		Assert.assertNull(p.correct("bonjuor", Predictor.END));
 		Assert.assertTrue(p.suggest("bonj").isEmpty() && p.alternatives("bonj", 2).isEmpty() && p.next("bonj").isEmpty());
 		p.keep("zorblax");

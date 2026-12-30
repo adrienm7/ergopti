@@ -101,7 +101,7 @@ helpers.describe("owned runtime owner: a named refusal", function()
 		end)
 	end
 
-	Scope.it("explains a Karabiner the user does not let Ergopti close", function(logs)
+	Scope.it("explains a Karabiner the user does not let the app close", function(logs)
 		local settled, owner, world = start(function(w) w.others = 1 end, false)
 		assert_refused(logs, settled, owner, { "unavailable", "other_karabiner_running",
 			"Another Karabiner is running and the option to close other Karabiner instances is off, "
@@ -139,7 +139,7 @@ helpers.describe("owned runtime owner: an incomplete install", function()
 			local label = owned()[name]
 			local settled, owner = start(function(world) world.jobs[label] = false end)
 			assert_refused(logs, settled, owner, { "unavailable", "runtime_job_not_loaded",
-				"The launchd job " .. label .. " is not loaded; reinstall the owned runtime." })
+				"The service repair brings back the launchd job " .. label .. " (not loaded)." })
 			logs.clear()
 			helpers.assert_eq(owner.release(), true)
 			settled, owner = start(function(world) world.jobs[label] = nil end)

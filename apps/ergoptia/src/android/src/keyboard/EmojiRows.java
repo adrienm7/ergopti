@@ -3,9 +3,11 @@ package keyboard;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.StateListDrawable;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,85 +39,112 @@ final class EmojiRows extends BaseAdapter {
 		}
 	}
 
+	/** What draws the emojis of a page, one for all its cells: only one of them draws at a time. */
+	static final class Brush {
+
+		private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG),
+			corner = new Paint(Paint.ANTI_ALIAS_FLAG);
+		private final Path shape = new Path();
+		private final Rect ink = new Rect();
+		private final StateListDrawable back = new StateListDrawable();
+		final float dp;
+
+		Brush(Context c, Palette colors) {
+			dp = c.getResources().getDisplayMetrics().density;
+			text.setColor(colors.contrastOnBack());
+			corner.setColor(colors.contrastOnBack());
+			back.addState(new int[] { android.R.attr.state_pressed }, Ui.shape(colors.pressed, Page.round(c)));
+			back.addState(new int[] { android.R.attr.state_focused }, Ui.shape(colors.special, Page.round(c)));
+			shape.moveTo(0, -CORNER * dp);
+			shape.lineTo(0, 0);
+			shape.lineTo(-CORNER * dp, 0);
+			shape.close();
+		}
+
+		int color() {
+			return text.getColor();
+		}
+
+		/** An emoji in the middle of a cell, from what is really drawn, smaller when it would not fit. */
+		private void whole(Canvas c, String written, Typeface face, int width, int height) {
+			Paint p = text;
+			float size = DRAWN * dp;
+			p.setTypeface(face);
+			p.setTextSize(size);
+			p.getTextBounds(written, 0, written.length(), ink);
+			float left = Math.min(0, ink.left),
+				right = Math.max(p.measureText(written), ink.right),
+				fits = Math.min(
+					1,
+					Math.min((width - 2 * AROUND * dp) / (right - left), (height - 2 * AROUND * dp) / Math.max(1, ink.height()))
+				);
+			p.setTextSize(size * fits);
+			c.drawText(written, width / 2f - ((left + right) / 2) * fits, height / 2f - ink.exactCenterY() * fits, p);
+		}
+
+		private void corner(Canvas c, int width, int height) {
+			c.save();
+			c.translate(width - CORNER * dp, height - CORNER * dp);
+			c.drawPath(shape, corner);
+			c.restore();
+		}
+	}
+
 	/**
 	 * One emoji, whole: a text cuts at its own width what some fonts draw beyond it, and at the cell what a phone without
-	 * that emoji writes as two. It is centered on what is really drawn, smaller when it would not fit. A small corner says
-	 * that it has skin tones.
+	 * that emoji writes as two. A small corner says that it has skin tones. A page shows dozens of cells: each is a plain
+	 * view, since a text brings an editor, a layout and a dozen objects of its own for one sign.
 	 */
-	static final class Cell extends TextView {
+	static final class Cell extends View {
 
 		Emoji emoji;
-		private final Paint corner = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final android.graphics.Path shape = new android.graphics.Path();
-		private final android.graphics.Rect ink = new android.graphics.Rect();
+		private final Brush brush;
+		private String written = "";
+		private Typeface face;
 
-		Cell(Context c, Palette colors) {
+		Cell(Context c, Brush brush) {
 			super(c);
-			float dp = getResources().getDisplayMetrics().density;
-			setGravity(Gravity.CENTER);
-			setIncludeFontPadding(false);
-			setTextSize(TypedValue.COMPLEX_UNIT_PX, DRAWN * dp);
-			setTextColor(colors.contrastOnBack());
-			StateListDrawable d = new StateListDrawable();
-			d.addState(new int[] { android.R.attr.state_pressed }, Ui.shape(colors.pressed, Page.round(c)));
-			d.addState(new int[] { android.R.attr.state_focused }, Ui.shape(colors.special, Page.round(c)));
-			setBackground(d);
-			corner.setColor(colors.contrastOnBack());
+			this.brush = brush;
+			setBackground(brush.back.getConstantState().newDrawable(getResources()));
 		}
 
 		void show(Emoji e, String written) {
 			emoji = e;
-			setTypeface(EmojiStyle.of(written));
-			setText(written);
+			write(written);
 			setContentDescription(e.named(written));
 		}
 
-		private void whole(Canvas c, String text) {
-			if (text.isEmpty()) return;
-			float dp = getResources().getDisplayMetrics().density,
-				size = DRAWN * dp;
-			Paint p = getPaint();
-			p.setTextSize(size);
-			p.setColor(getCurrentTextColor());
-			p.setTextAlign(Paint.Align.LEFT);
-			p.getTextBounds(text, 0, text.length(), ink);
-			float left = Math.min(0, ink.left),
-				right = Math.max(p.measureText(text), ink.right),
-				fits = Math.min(
-					1,
-					Math.min(
-						(getWidth() - 2 * AROUND * dp) / (right - left),
-						(getHeight() - 2 * AROUND * dp) / Math.max(1, ink.height())
-					)
-				);
-			p.setTextSize(size * fits);
-			c.drawText(text, getWidth() / 2f - ((left + right) / 2) * fits, getHeight() / 2f - ink.exactCenterY() * fits, p);
-			p.setTextSize(size);
+		/** Draws this, with the font the user chose when it has it. */
+		void write(String text) {
+			written = text;
+			face = EmojiStyle.of(text);
+			invalidate();
+		}
+
+		String written() {
+			return written;
+		}
+
+		int color() {
+			return brush.color();
 		}
 
 		@Override
 		protected void onDraw(Canvas c) {
-			whole(c, getText().toString());
-			if (emoji == null || !emoji.toned()) return;
-			float dp = getResources().getDisplayMetrics().density,
-				x = getWidth() - 5 * dp,
-				y = getHeight() - 5 * dp,
-				side = 5 * dp;
-			shape.rewind();
-			shape.moveTo(x, y - side);
-			shape.lineTo(x, y);
-			shape.lineTo(x - side, y);
-			shape.close();
-			c.drawPath(shape, corner);
+			if (!written.isEmpty()) brush.whole(c, written, face, getWidth(), getHeight());
+			if (emoji != null && emoji.toned()) brush.corner(c, getWidth(), getHeight());
 		}
 	}
 
 	/** What stays free around an emoji in its cell, in dp. */
-	private static final int AROUND = 2;
+	private static final int AROUND = 2,
+		/** The side of the corner that says there are skin tones, and how far from the edge it stays. */
+		CORNER = 5;
 
 	final int columns;
 	private final Context context;
 	private final Palette colors;
+	private final Brush brush;
 	private final EmojiUses uses;
 	private final View.OnClickListener tap;
 	private final View.OnLongClickListener hold;
@@ -133,10 +162,11 @@ final class EmojiRows extends BaseAdapter {
 	) {
 		context = c;
 		this.colors = colors;
+		brush = new Brush(c, colors);
 		this.uses = uses;
 		this.tap = tap;
 		this.hold = hold;
-		dp = c.getResources().getDisplayMetrics().density;
+		dp = brush.dp;
 		columns = Math.max(LEAST, Math.min(MOST, (int) (width / (CELL * dp))));
 	}
 
@@ -229,7 +259,7 @@ final class EmojiRows extends BaseAdapter {
 		if (l == null) {
 			l = new LinearLayout(context);
 			for (int k = 0; k < columns; k++) {
-				Cell c = new Cell(context, colors);
+				Cell c = new Cell(context, brush);
 				Ui.tap(c, tap);
 				c.setOnLongClickListener(hold);
 				l.addView(c, new LinearLayout.LayoutParams(0, (int) (CELL * dp), 1));

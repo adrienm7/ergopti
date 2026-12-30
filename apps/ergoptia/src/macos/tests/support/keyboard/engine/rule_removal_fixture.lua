@@ -21,10 +21,10 @@ M.TOKEN = "0123456789abcdef0123456789abcdef"
 --- The owner's name as the ownership marker and the log lines spell it.
 M.OWNER = LeaseContract.MANAGED_TAG_LABEL:match("^%S+")
 
---- The description of a rule Ergopti owns.
+--- The description of a rule the app owns.
 M.MANAGED_DESCRIPTION = LeaseContract.managed_description_prefix(M.TOKEN, "normal") .. "Caps"
 
---- One rule Ergopti owns, and one the user wrote.
+--- One rule the app owns, and one the user wrote.
 M.MANAGED = '{"description":"' .. M.MANAGED_DESCRIPTION .. '","manipulators":[]}'
 M.PERSONAL = '{ "description" : "Mine", "manipulators":[ 1.50 ] }'
 

@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Pictures Of The Android Keyboard
  * DESCRIPTION:
- * Draws the keyboard of this source for the website: tests/pictures/Pictures.java
- * types on the real one under Robolectric and photographs it, light and dark, then
+ * Draws the keyboard of this source for the website: the classes of tests/pictures
+ * type on the real one under Robolectric and photograph it, light and dark, then
  * this tool gives each picture to the site. Run it again when the look changes.
  *
  * FEATURES & RATIONALE:
@@ -26,8 +26,16 @@ const path = require('node:path');
 const sharp = require('sharp');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
-const { OUT, run } = require('./build-apk.cjs');
-const { CLASSES, WORDS, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
+const {
+	CLASSES,
+	PICTURES,
+	WORDS,
+	asJar,
+	classpath,
+	describeApp,
+	sdkFolder
+} = require('./run-tests.cjs');
+const { OUT, run } = require('./run-tool.cjs');
 
 const SHOTS = path.join(OUT, 'shots');
 /** The classes of the pictures, apart from those of the tests. */
@@ -35,18 +43,21 @@ const CLASSES_HERE = path.join(OUT, 'picture-classes');
 const SITE = repoPaths.abs('site_img', 'phone');
 /** What the name of a picture made for the site starts with. */
 const PREFIX = 'site-';
+/** What the pictures start and touch the keyboard with. */
+const BENCHES = ['Bench', 'BigBench'];
+const classOf = (file) => `keyboard.${path.basename(file, '.java')}`;
 const LOOKS = ['light', 'dark'];
 /** The best a palette does: its colors and the search for the smallest file. */
 const PNG = { palette: true, colours: 128, effort: 10, compressionLevel: 9 };
 
-/** The pictures Pictures.java left, each scene in both looks. */
+/** The pictures the classes left, each scene in both looks. */
 function drawn() {
 	const names = fs.readdirSync(SHOTS).filter((name) => name.startsWith(PREFIX));
 	const scenes = new Set(names.map((name) => name.replace(/-\w+\.png$/, '')));
 	const alone = [...scenes].filter((scene) =>
 		LOOKS.some((look) => !names.includes(`${scene}-${look}.png`))
 	);
-	if (scenes.size === 0) throw new Error('Pictures.java drew nothing for the site');
+	if (scenes.size === 0) throw new Error('tests/pictures drew nothing for the site');
 	if (alone.length > 0) throw new Error(`One look is missing: ${alone.join(', ')}`);
 	return names;
 }
@@ -61,13 +72,13 @@ async function main() {
 	run('javac', [
 		...['-nowarn', '-encoding', 'UTF-8', '-d', CLASSES_HERE],
 		...['-classpath', classpath(needed, api, CLASSES)],
-		path.join('tests', 'unit', 'Bench.java'),
-		path.join('tests', 'pictures', 'Pictures.java')
+		...BENCHES.map((name) => path.join('tests', 'unit', `${name}.java`)),
+		...PICTURES
 	]);
 	run('java', [
 		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
 		...[WORDS, '-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
-		...['org.junit.runner.JUnitCore', 'keyboard.Pictures']
+		...['org.junit.runner.JUnitCore', ...PICTURES.map(classOf)]
 	]);
 	const names = drawn();
 	fs.rmSync(SITE, { recursive: true, force: true });

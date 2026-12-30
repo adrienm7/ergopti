@@ -101,7 +101,9 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
-const { commonGeneratorToolProblems } = require('./lib/common-job-tools.cjs');
+const CommonJobTools = require('./lib/common-job-tools.cjs');
+const { commonGeneratorToolProblems } = CommonJobTools;
+const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY = repoPath(
@@ -2147,6 +2149,8 @@ function rootProblems(files) {
 			problems.push('Retained plan binding differs: ' + key);
 	if (bound.env.CI_OS_SELECTION !== "${{ inputs.os_lanes || 'all' }}")
 		problems.push('Retained plan selection differs.');
+	if (bound.env.CI_SCOPE !== "${{ inputs.scope || 'complete' }}")
+		problems.push('Retained plan scope differs.');
 	for (const [name, command] of COMMON_FORMAT_CHECKS) {
 		const matches = files.flatMap((entry) =>
 			pipeline.jobsOfText(entry.text, entry.rel).flatMap((job) =>
@@ -2329,6 +2333,7 @@ function callerInputProblems(id, inputs) {
 // publication secrets only on a push: the release job cannot run otherwise.
 const PUBLICATION_INPUTS = [
 	['os_lanes', "${{ inputs.os_lanes || 'all' }}"],
+	['scope', "${{ inputs.scope || 'complete' }}"],
 	['lane_results', '${{ toJSON(needs) }}']
 ];
 const PUBLICATION_SECRETS = [
@@ -3191,6 +3196,7 @@ function siteDeploymentProblems(source) {
 	return errors;
 }
 
+const commonChecks = loadInventory(repoPaths.REPO_ROOT).checks;
 function commonProblems(files) {
 	const problems = commonPlanProblems(files);
 	const entry = files.find((file) => file.rel === ENTRY);
@@ -3464,7 +3470,7 @@ function commonProblems(files) {
 		problems.push(
 			...commonSiteProblems(common.text),
 			...commonVerdictProblems(common.text),
-			...commonGeneratorToolProblems(common.text)
+			...commonGeneratorToolProblems(common.text, commonChecks)
 		);
 	return problems;
 }
@@ -3488,8 +3494,10 @@ for (const [label, from, to] of [
 	]
 ])
 	mustCatch(label, COMMON_BOX, from, to, (files) =>
-		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text)
+		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text, commonChecks)
 	);
+const commonBox = pipeline.files().find((file) => file.rel === COMMON_BOX);
+CommonJobTools.mustRefuseUnprovidedTools(commonBox.text, commonChecks);
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],
@@ -6416,6 +6424,7 @@ const MAC_REPORTER_CELLS = require('../ci/verdicts/macos-stage-roles.cjs')
 		run_id: '1',
 		event_name: 'push',
 		release: false,
+		complete: false,
 		scenarios: ['clean']
 	})
 	.filter((cell) => cell.role === 'launcher-native');
@@ -6854,6 +6863,7 @@ function manualLaneProblems(files) {
 		'CI_REF: ${{ github.ref }}',
 		'CI_RELEASE: ${{ steps.meta.outputs.release }}',
 		'CI_PR_BASE: ${{ github.event.pull_request.base.sha }}',
+		'CI_SCOPE: ${{ inputs.scope }} CI_BASE_BRANCH: ${{ inputs.base }}',
 		...['windows', 'macos', 'linux'].map(
 			(os) => `CI_LANE_${os.toUpperCase()}: \${{ steps.lanes.outputs.lane_${os} }}`
 		)
@@ -6895,7 +6905,7 @@ function manualLaneProblems(files) {
 				'node {tools.ci}/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json'
 			) ||
 		pipeline.stepField(check[0].body, 'env') !==
-			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
+			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_SCOPE: ${{ inputs.scope }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
 	) {
 		problems.push(
 			'the manual verdict must pass the actual complete needs receipt to the same selector owner'
@@ -6904,6 +6914,7 @@ function manualLaneProblems(files) {
 	if (
 		!caller ||
 		!caller.body.includes("      os_lanes: ${{ inputs.os_lanes || 'all' }}\n") ||
+		!caller.body.includes("      scope: ${{ inputs.scope || 'complete' }}\n") ||
 		!caller.body.includes('      lane_results: ${{ toJSON(needs) }}\n')
 	)
 		problems.push(
@@ -6917,6 +6928,9 @@ function manualLaneProblems(files) {
 errors.push(...manualLaneProblems(pipeline.files()));
 for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
+	['CI_SCOPE: ${{ inputs.scope }}', 'CI_SCOPE: changed'],
+	['CI_BASE_BRANCH: ${{ inputs.base }}', 'CI_BASE_BRANCH: main'],
+	["      scope: ${{ inputs.scope || 'complete' }}\n", '      scope: complete\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
 	[repoPath('node {tools.ci}/scope/manual-ci-lanes.cjs select'), 'echo lane_windows=true'],
 	[

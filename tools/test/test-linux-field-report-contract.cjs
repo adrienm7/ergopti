@@ -65,6 +65,8 @@ const APP_DIRS = repoPath('{ergoptia.shared}/core/fs/engine/app_dirs.lua');
 const LOG_SCRUB = repoPath('{tools}/dev/field-report/field-log-scrub.py');
 const REPORT_REDACT = repoPath('{tools}/dev/field-report/field-report-redact.py');
 const COLLISIONS = repoPath('{tools}/dev/field-report/hotstring-collisions.py');
+// The TOML reader the scrubber and the collisions share.
+const TOML_READER = repoPath('{tools}/dev/field-report/field_toml.py');
 // The collector's guided and probe steps, and the per-TODO-point summary.
 const GUIDED = repoPath('{tools}/dev/field-report/field-guided.py');
 const GUIDED_STEPS = repoPath('{ergoptia.linux}/diagnostics/data/field_guided_steps.json');
@@ -153,6 +155,7 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,
+		TOML_READER,
 		GUIDED,
 		GUIDED_STEPS,
 		TODO_SUMMARY,
@@ -356,10 +359,10 @@ runChecks(
 					/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/linux-field-run\.sh"$/m
 				);
 				assert.match(collector, /^field_linux_run "\$\{REPO_ROOT\}" "\$\{out\}"/m);
-				// The composer check needs Ergopti's Python: the collector installs it
+				// The composer check needs the app's Python: the collector installs it
 				// first, running it being the consent, said in one line before the download.
 				const ensure = collector.search(/^field_linux_ensure_python "\$\{REPO_ROOT\}"/m);
-				assert.ok(ensure >= 0, "the collector installs Ergopti's Python");
+				assert.ok(ensure >= 0, "the collector installs the app's Python");
 				assert.ok(
 					ensure < collector.search(/^field_linux_run /m),
 					'Python is installed before the field run asks the daemon'

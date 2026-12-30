@@ -448,7 +448,7 @@ KLR_CacheRetire(md) {
 }
 
 ; A killed worker cannot execute CacheSave's finally block. Only recognize
-; completed Ergopti images whose hidden producer window no longer exists.
+; completed the app's images whose hidden producer window no longer exists.
 ; Unknown/truncated files and SQLite recovery companions need separate review.
 KLR_CacheReapStages(md, logPath) {
 	Loop Files KLR_CachePath(md) . ".stage.*" {

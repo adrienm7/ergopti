@@ -30,6 +30,35 @@ const WRAPS_DATA = {
 	]
 };
 
+const STEPS = 'workflows/catalog/common/steps.json';
+const STEPS_DATA = {
+	schema_version: 1,
+	limits: { workflows_max: 2, steps_max: 3, name_bytes: 4 }
+};
+// The times of the statistics and of the workflows are those of the computers.
+const TIMING = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
+const TIMING_DATA = `[workflows]
+wait_max_ms = 5
+
+[keystats]
+think_pause_ms = 5
+wpm_window_ms = 6
+wpm_min_duration_ms = 7
+wpm_idle_reset_ms = 8
+wpm_chars_per_word = 9
+
+[hotstrings]
+shifted_signs_per_trigger = 10
+`;
+
+/** The two numbers a real tool packs the names of the emojis with: another width would read them wrong. */
+const TUNING = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/tuning.json'),
+		'utf8'
+	)
+);
+
 const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
@@ -41,13 +70,17 @@ const SHARED = {
 	braille: { cells: ['a'] },
 	emoji: { usual: 'a' },
 	gestures: { androidOnly: ['a'] },
+	tuning: { emojiNames: TUNING.emojiNames, hotstrings: { delay: 11 }, stats: { most: 0.5 } },
+	texts: { stats: { empty: 'Rien' } },
 	mail: { most: 1 },
 	chords: { least: 2 },
 	loops: { letters: ['a'] },
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
-	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
+	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
+	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
+	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
@@ -78,6 +111,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
+	json(STEPS, STEPS_DATA);
+	plant(TIMING, TIMING_DATA);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

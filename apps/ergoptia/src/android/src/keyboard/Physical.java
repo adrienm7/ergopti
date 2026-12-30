@@ -56,6 +56,10 @@ final class Physical implements Host, HomeRow.Host {
 	private int system;
 	/** The lock of capitals of Android, and ours when a tap is that key. */
 	private boolean caps, lock;
+	/** The modifiers under the fingers, when the first one fell, and whether nothing else was struck with them. */
+	private final Set<String> fingers = new HashSet<String>();
+	private long since;
+	private boolean only;
 	/** How many times the next key of the layer acts. */
 	private int times = 1;
 	private long last;
@@ -87,6 +91,7 @@ final class Physical implements Host, HomeRow.Host {
 	void field() {
 		if (engine == null) return;
 		play(engine.releaseAll());
+		fingers.clear();
 		down.clear();
 		hand.removeCallbacks(due);
 		if (row == null) return;
@@ -155,6 +160,7 @@ final class Physical implements Host, HomeRow.Host {
 		seen.put(name, e);
 		long at = now(e.getEventTime());
 		pass(at);
+		if (edge != Event.Type.REPEAT) together(name, edge == Event.Type.DOWN, at);
 		if (row != null && row.event(edge, name, at)) {
 			wake();
 			return true;
@@ -165,6 +171,32 @@ final class Physical implements Host, HomeRow.Host {
 		if (!same) play(out);
 		wake();
 		return ours;
+	}
+
+	/** Two modifiers pressed and released with nothing between them may have an action of their own. */
+	private void together(String name, boolean falls, long at) {
+		if (Places.state(name) == 0) {
+			only = false;
+			return;
+		}
+		if (falls) {
+			if (fingers.isEmpty()) {
+				since = at;
+				only = true;
+			}
+			fingers.add(name);
+			return;
+		}
+		boolean pair = only && fingers.size() == 2 && fingers.contains(name) && at - since <= TapHoldData.LONE_TAP_MAX_MS;
+		// The second release says nothing more.
+		only = false;
+		String[] both = fingers.toArray(new String[0]);
+		fingers.remove(name);
+		String action = pair ? Shortcuts.together(Store.prefs(k), both[0], both[1]) : null;
+		if (action == null) return;
+		// Neither of them was tapped alone: what the engine kept for that is let go.
+		play(engine.releaseAll());
+		act(action);
 	}
 
 	/**
@@ -279,6 +311,11 @@ final class Physical implements Host, HomeRow.Host {
 
 	private boolean here(String name, boolean again) {
 		int state = state();
+		String shortcut = commands(state) ? Shortcuts.struck(Store.prefs(k), name, state) : null;
+		if (shortcut != null) {
+			if (!again || Layers.repeats(shortcut)) act(shortcut);
+			return true;
+		}
 		if (k.picked(name, state, again)) return true;
 		if (commands(state)) return false;
 		if (name.equals("caps_lock") && engine.handles(name)) {

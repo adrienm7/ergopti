@@ -18,7 +18,8 @@
 ; 1. Asserts there is exactly ONE writer, rather than asserting both writers are
 ;    hardened — the latter is satisfiable by re-duplicating the hardened block,
 ;    which leaves the drift mechanism fully intact.
-; 2. Pins the writer's failure contract, so it cannot regress to a silent skip.
+; 2. Pins that every caller skips the reload when the write failed; what the
+;    writer then reports is checked by running it (unit/settings/ui/paths_editor).
 ;
 ; SCOPE: source introspection of ui/ via the move-resilient helper.
 ; ==============================================================================
@@ -53,37 +54,6 @@ _PFSW_OnlyOneWriter() {
 		"the shared writer _PathsFile_Write must exist and be the site both editors call")
 }
 
-; The writer must fail loudly. A silent skip here is indistinguishable from
-; success to every caller, because the Reload() that follows hides the evidence.
-_PFSW_WriterFailsLoudly() {
-	Body := _DriverFuncBody("_PathsFile_Write")
-	Assert(Body != "", "_PathsFile_Write() must exist")
-
-	Assert(InStr(Body, "ConfigTransitionAcquireLifecycleBundle(") > 0,
-		"_PathsFile_Write must acquire the process-wide transition owner before capturing old locator bytes")
-	Assert(InStr(Body, "ConfigTransitionCommitOwned(") > 0,
-		"_PathsFile_Write must publish paths.toml through the crash-recoverable transition")
-	Assert(InStr(Body,
-		'ConfigTransitionResultIs(CommitResult, "committed_new")') > 0,
-		"the journal commit result must be checked with the strict typed predicate")
-	Assert(InStr(Body, "ConfigTransitionLogFailure") > 0,
-		"a failed paths.toml transition must reach the log")
-	Assert(InStr(Body, "MsgBox") > 0,
-		"a failed paths.toml write must be shown to the user — they are standing in front of the dialog, and the following Reload() erases the evidence")
-	Assert(InStr(Body, "return false") > 0,
-		"_PathsFile_Write must report failure to its caller so the Reload() is skipped")
-	ReloadPos := InStr(Body, "ReloadPreservingSuspend(0, OwnerBundle,")
-	; One rollback helper serves a refused launch and a later refusal alike.
-	RollbackPos := InStr(Body, "_PathsFile_RollbackRefusedReload(OwnerBundle)")
-	ReleasePos := InStr(Body, "_ConfigWriteTerminalRelease(OwnerBundle)")
-	Assert(ReloadPos > 0 && RollbackPos > ReloadPos && ReleasePos > RollbackPos
-		&& InStr(_DriverFuncBody("_PathsFile_RollbackRefusedReload"),
-			"ConfigTransitionRollbackOwned(") > 0,
-		"a refused Reload must restore all-old while the same terminal owner is still held")
-	Assert(InStr(Body, "FileOpen(") == 0,
-		"the shared writer must not bypass its WAL with a raw FileOpen")
-}
-
 ; Both callers must honour that contract: reloading after a failed write is what
 ; puts the user back in the old directory with no explanation.
 _PFSW_CallersSkipReloadOnFailure() {
@@ -112,57 +82,5 @@ _PFSW_CallersSkipReloadOnFailure() {
 
 Test("meta paths: paths.toml has exactly one writer",
 	_PFSW_OnlyOneWriter)
-Test("meta paths: the shared writer fails loudly rather than skipping",
-	_PFSW_WriterFailsLoudly)
 Test("meta paths: every caller skips the reload when the write failed",
 	_PFSW_CallersSkipReloadOnFailure)
-
-; via SetTimer(-1), as onboarding/ui/webview.ahk already documents.
-; F-29  _PathsEdWeb_Save left FileOpen unprotected with no else on `if f`, so a
-; failed write was silent, the log claimed success, and Reload() dropped
-; The guarantee is unchanged — a failed config-directory write must be surfaced,
-; and must not be followed by a Reload() that hides it. Only its LOCATION moved:
-; the write block was extracted into the shared _PathsFile_Write after an
-; unhardened verbatim TWIN was found in the action picker's ConfirmPath, still
-; carrying the original unprotected FileOpen. Scoping this assertion to one
-; function body was what let that twin exist unnoticed.
-;
-; So this now follows the guarantee transitively, and asserts strictly MORE than
-; before: the caller must branch on the writer's result and skip the reload, AND
-; the writer itself must catch and log. See also
-; tests/meta/settings/persistence/test_paths_file_single_writer.ahk, which pins that exactly one
-; writer exists — re-duplicating the hardened block would satisfy this test but
-; fail that one.
-_A0720WV_PathsEditorSurfacesWriteFailure() {
-	Body := _DriverFuncBody("_PathsEdWeb_Save")
-	Assert(Body != "", "_PathsEdWeb_Save must exist in settings/ui/paths_editor/init.ahk")
-
-	GuardPos := InStr(Body, "if !_PathsFile_Write")
-	Assert(GuardPos > 0,
-		"_PathsEdWeb_Save must branch on the shared writer's result — a write that failed must not fall through")
-
-	; The original assertions, re-pointed at the code that now performs the write.
-	Writer := _DriverFuncBody("_PathsFile_Write")
-	Assert(Writer != "", "_PathsFile_Write must exist — it is the single writer both editors call")
-	CommitPos := InStr(Writer, "ConfigTransitionCommitOwned(")
-	StrictPos := InStr(Writer,
-		'ConfigTransitionResultIs(CommitResult, "committed_new")')
-	ReloadPos := InStr(Writer, "ReloadPreservingSuspend(0, OwnerBundle,")
-	; One rollback helper serves a refused launch and a later refusal alike.
-	RollbackPos := InStr(Writer, "_PathsFile_RollbackRefusedReload(OwnerBundle)")
-	RollbackBody := _DriverFuncBody("_PathsFile_RollbackRefusedReload")
-	Assert(ReloadPos > 0,
-		"the shared writer must own the success-path reload so its config lease cannot be released between paths.toml and Reload")
-	Assert(CommitPos > 0 && StrictPos > CommitPos && ReloadPos > StrictPos
-		&& RollbackPos > ReloadPos
-		&& InStr(RollbackBody, "ConfigTransitionRollbackOwned(") > 0,
-		"the paths editor must strictly commit its WAL before Reload and roll all-old on a refused Reload")
-	Assert(InStr(Writer, "ConfigTransitionLogFailure") > 0,
-		"a refused transition must be logged with its typed evidence")
-	Assert(InStr(Writer, "FileOpen(") == 0,
-		"the paths.toml writer must not bypass the crash-recoverable transition with raw I/O")
-	Assert(InStr(Writer, "return false") > 0,
-		"the writer must report failure to its callers, or the branch above cannot work")
-}
-Test("paths-editor: a failed config-directory write is surfaced (F-29)",
-	_A0720WV_PathsEditorSurfacesWriteFailure)

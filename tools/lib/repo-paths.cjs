@@ -5,8 +5,8 @@
  * MODULE: Repository Paths Resolver
  * DESCRIPTION:
  * Serves manifest/paths.json, the one definition of every repository path, to
- * the Node tools, gates and builds (`require('#paths')`, a package.json subpath
- * import, so no relative hop reaches it). Roots and anchors resolve to
+ * the Node tools, gates and builds (`require('#paths')`, a subpath import
+ * of the root manifest, so no relative hop reaches it). Roots and anchors resolve to
  * repository-relative POSIX paths; `{id}` templates in any string expand to the
  * same values.
  *

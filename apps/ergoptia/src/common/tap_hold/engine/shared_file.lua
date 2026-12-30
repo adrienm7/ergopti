@@ -51,6 +51,8 @@ M.FILE_NAME = "tap_hold.toml"
 M.TAP_HOLD = "tap_hold"
 M.COMBOS = LEAF.MOD_COMBOS
 M.KARABINER = "karabiner"
+-- Why the key a former build wrote in that section is not read (macos/engine/retired_integration.lua).
+M.RETIRED_INTEGRATION_DETAIL = "the retired integration key is ignored; integration_enabled owns consent"
 M.META = "_meta"
 
 -- The model's own section names (macos/keyboard/engine/runtime/config.lua).

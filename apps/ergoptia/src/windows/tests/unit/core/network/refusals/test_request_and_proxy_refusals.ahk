@@ -201,6 +201,51 @@ _ReqRef_Paused(Worker) {
 }
 Test("managed request: a pause ends what waits and answers nobody", () => _ReqEx_In(_ReqRef_Paused))
 
+; Runs Fn while the hotkeys are suspended by the boot's registration window, on the
+; process's own window, as the boot opens it; the window is put back afterwards.
+_ReqRef_InBootWindow(Fn) {
+	Window := _BootHotkeyWindowState(), Saved := Window.Clone()
+	Window["stage"] := "idle"
+	try {
+		BootHotkeyWindowOpen()
+		AssertTrue(A_IsSuspended, "the boot suspends the hotkeys")
+		Fn.Call()
+	} finally {
+		if BootHotkeyWindowIsOpen()
+			BootHotkeyWindowClose()
+		for Name, Value in Saved
+			Window[Name] := Value
+	}
+}
+
+; The start suspends the hotkeys while it registers them: nobody paused the driver.
+_ReqRef_BootWindow(Worker) {
+	Results := []
+	Early := _ReqEx_New(Worker)
+	AssertTrue(Early.Send(), "sent before the window opens")
+	Late := 0
+	During() {
+		Early._PollManagedAdmission()
+		AssertFalse(Early.Aborted, "the window ends no request under way")
+		Late := _ReqEx_New(Worker)
+		AssertTrue(Late.Send(), "a request sent meanwhile starts")
+		AssertFalse(Late.ManagedPauseRevoked, "and no pause is its cause")
+		HTTPPost("http://h/`n", 0, "", (Result) => Results.Push(Result))
+		AssertEqual(1, Results.Length, "a refused post is answered")
+		AssertTrue(_HTTP_ManagedWait({ Aborted: false, WaitForResponse: (*) => true, _Remaining: (*) => 5 }), "an answer is taken")
+	}
+	_ReqRef_InBootWindow(During)
+	AssertEqual(2, Worker.Spawns)
+	AssertTrue(Early._ManagedIsLive() && Late._ManagedIsLive(), "both go on once the keys are served")
+	; A pause after the window is the user's.
+	Suspend(true)
+	try AssertFalse(Late._ManagedIsLive(), "a pause still ends it")
+	finally Suspend(false)
+	AssertTrue(Late.ManagedPauseRevoked)
+	Early.Abort(), Late.Abort()
+}
+Test("managed request: the start's own suspension is no pause (boot-window-requests)", () => _ReqEx_In(_ReqRef_BootWindow))
+
 _ReqRef_ChildRow(Worker) {
 	Given := []
 	Request := 0

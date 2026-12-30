@@ -89,7 +89,7 @@ helpers.describe("screen vision service (macOS)", function()
 	end)
 
 	-- Every capture of a session stayed on disk for good (issue #112: 16 GB of
-	-- PNGs under the Ergopti folder); an anti-sleep workflow captures on each pass.
+	-- PNGs under the app's folder); an anti-sleep workflow captures on each pass.
 	helpers.it("screen vision: keeps only the newest captures on disk", function()
 		local Timings = require("core.timing.engine.timings")
 		local keep = Timings.count("screen_vision", "capture_keep_requests")

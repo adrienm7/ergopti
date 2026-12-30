@@ -68,6 +68,7 @@ childProcess.execFileSync = (command, ...rest) =>
 		env: {
 			...process.env,
 			ERGOPTI_DEV_RELEASE_RELEASE: 'false',
+			MACOS_STAGE_COMPLETE: 'false',
 			GITHUB_SHA: real.source_sha,
 			GITHUB_RUN_ID: real.run_id,
 			GITHUB_RUN_ATTEMPT: '1',
@@ -77,6 +78,31 @@ childProcess.execFileSync = (command, ...rest) =>
 		}
 	});
 	return { ...done, output: fs.readFileSync(output, 'utf8') };
+}
+
+/** Only a complete manual run adds the slow cells, and every run says which it is. */
+function aNarrowedManualRunLeavesTheSlowCellsOut() {
+	const manual = (complete) =>
+		command(['plan', 'e2e'], {
+			env: { GITHUB_EVENT_NAME: 'workflow_dispatch', MACOS_STAGE_COMPLETE: complete }
+		});
+	assert.match(manual('true').output, /Lease silence/);
+	const narrowed = manual('false');
+	assert.equal(narrowed.status, 0, narrowed.stderr);
+	assert.doesNotMatch(narrowed.output, /Lease silence|Archive update controls/);
+	assert.equal(manual('').status, 1, 'an unknown completeness is refused');
+	// The lane receives the answer of the plan, as the two others do.
+	const workflow = (name) =>
+		require('yaml').parse(
+			fs.readFileSync(path.join(REPO_ROOT, rel('github.workflows', name)), 'utf8')
+		);
+	assert.equal(
+		workflow('ci.yml').jobs.macos.with.complete,
+		"${{ needs.validate.outputs.complete == 'true' }}"
+	);
+	const lane = workflow('ci-macos.yml');
+	assert.equal(lane.on.workflow_call.inputs.complete.required, true);
+	assert.equal(lane.env.MACOS_STAGE_COMPLETE, '${{ inputs.complete }}');
 }
 
 function thePlanWritesEveryJobsLots() {
@@ -107,7 +133,11 @@ function thePlanWritesEveryJobsLots() {
 			release
 		);
 	const published = command(['plan', 'e2e'], {
-		env: { ERGOPTI_DEV_RELEASE_RELEASE: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch' }
+		env: {
+			ERGOPTI_DEV_RELEASE_RELEASE: 'true',
+			MACOS_STAGE_COMPLETE: 'true',
+			GITHUB_EVENT_NAME: 'workflow_dispatch'
+		}
 	});
 	// A release launches the scenarios of its own profile, which the build hands over.
 	const profile = execFileSync(
@@ -347,6 +377,7 @@ function theVerdictProvesTheFiveStages() {
 }
 
 try {
+	aNarrowedManualRunLeavesTheSlowCellsOut();
 	thePlanWritesEveryJobsLots();
 	aUnitCellIsSelectedByItsLot();
 	aCellAdmitsItsPredecessors();

@@ -194,6 +194,7 @@ function macRoleBody(body, role, expectedCount) {
 		run_id: '1',
 		event_name: 'push',
 		release: true,
+		complete: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
 	};
 	const rows = ['plan', 'applePlan']
@@ -2865,6 +2866,7 @@ assert.ok(
 		run_id: '1',
 		event_name: 'push',
 		release: true,
+		complete: true,
 		scenarios: ['clean', 'karabiner_config', 'upgraded']
 	}).some((row) => row.role === 'cold-bootstrap-native')
 );

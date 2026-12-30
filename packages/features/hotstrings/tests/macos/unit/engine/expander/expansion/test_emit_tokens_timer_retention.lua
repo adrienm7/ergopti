@@ -130,6 +130,7 @@ local function load_fixture()
 	}
 	package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 	package.loaded["core.timing.engine.timings"] = {
+		count = function() return 1 end,
 		sec = function(_section, key)
 			if key == "clipboard_paste_settle_ms" then return 0.05 end
 			return 0.15

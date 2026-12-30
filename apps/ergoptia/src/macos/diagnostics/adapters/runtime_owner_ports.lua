@@ -21,7 +21,7 @@
 ---    vendor/remap-runtime/manifest.json pins completely; an unpinned manifest is a
 ---    named refusal, never a guessed driver version.
 --- 5. One Command Runner: bounded commands reuse the field check's runner.
---- 6. Fetched Into Ergopti's Folder: the first admission downloads and verifies
+--- 6. Fetched Into the app's Folder: the first admission downloads and verifies
 ---    the pinned artifact through keyboard/adapters/runtime/artifact_fetch.lua,
 ---    then every later one reuses that copy without the network.
 --- 7. Driver-Only Update On Request: the pinned VirtualHIDDevice replaces an
@@ -52,6 +52,16 @@ local LOG = "remap.runtime_owner_ports"
 local COMMAND_TIMEOUT = 5
 -- launchctl's exit status for a service that is not loaded.
 local UNKNOWN_SERVICE_STATUS = 113
+
+--- Whether a loaded job's process runs, from its `launchctl print` text: the
+--- job's own fields stand one tab deep, those of its endpoints deeper.
+--- @param output string|nil The text of a successful print.
+--- @return boolean|nil running Nil when the text names no state of the job.
+local function job_running(output)
+	local state = ("\n" .. tostring(output or "")):match("\n\tstate = ([^\n]*)")
+	if state == nil then return nil end
+	return state == "running"
+end
 
 -- The runtime manifest, relative to this module's directory.
 local MANIFEST_RELATIVE = "../../vendor/remap-runtime/manifest.lua"
@@ -226,7 +236,7 @@ function M.repair_runtime(callback)
 	installer().repair(callback)
 end
 
---- The persisted record that Ergopti closed the user's own Karabiner.
+--- The persisted record that the app closed the user's own Karabiner.
 --- @return table marker { get, set, clear }.
 function M.marker()
 	local path = FileSystem.expand_path(require("keyboard.adapters.karabiner.ke_paths").OWNED.CLOSED_OTHER_MARKER)
@@ -272,7 +282,7 @@ function M.install_journal()
 	}
 end
 
---- Tells the user that Ergopti closed their Karabiner and when it comes back.
+--- Tells the user that the app closed their Karabiner and when it comes back.
 local function announce_closed()
 	local i18n = require("core.i18n.engine.i18n")
 	require("core.ui.engine.notifications").notify(i18n.get("notify.karabiner.user_closed"), nil, "info")
@@ -431,8 +441,8 @@ function M.new()
 		},
 		launchd = {
 			loaded = function(label, callback)
-				exec("/bin/launchctl", { "print", "system/" .. label }, COMMAND_TIMEOUT, function(code)
-					if code == 0 then return callback(true) end
+				exec("/bin/launchctl", { "print", "system/" .. label }, COMMAND_TIMEOUT, function(code, output)
+					if code == 0 then return callback(true, job_running(output)) end
 					if code == UNKNOWN_SERVICE_STATUS then return callback(false) end
 					callback(nil)
 				end)
