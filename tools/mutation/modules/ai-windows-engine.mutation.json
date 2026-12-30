@@ -9642,14 +9642,6 @@
 			"source": "Record[\"task\"] := 0",
 			"original": "0",
 			"replacement": "1",
-			"occurrence": 1,
-			"reason": "after the confirmed stop the record holds no task: every reader asks for an object, and 1 is none"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/install_files_port.ahk",
-			"source": "Record[\"task\"] := 0",
-			"original": "0",
-			"replacement": "1",
 			"occurrence": 2,
 			"reason": "the helper has ended by itself, so its task is forgotten: the publication only asks whether an object is still there"
 		},
@@ -12824,20 +12816,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the one more character is a separator, never the start of a field"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "pos := 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "this variable is never read: the characters are walked by the loop itself"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
-			"source": "pos := 1",
-			"original": "pos := 1",
-			"replacement": "",
-			"reason": "this variable is never read: the characters are walked by the loop itself"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/settings/profiles.ahk",
