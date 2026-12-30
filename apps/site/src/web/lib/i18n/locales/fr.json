@@ -85,8 +85,8 @@
 				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que AltGr (Option sur Mac) et Maj sont maintenues."
 			},
 			"command": {
-				"name": "Commande",
-				"caption": "La lettre de chaque raccourci quand Commande (Ctrl sur PC) est maintenue."
+				"name": "Ctrl ou ⌘",
+				"caption": "La lettre de chaque raccourci quand Ctrl (Commande sur Mac) est maintenue."
 			},
 			"all": {
 				"name": "Tout sur un dessin",

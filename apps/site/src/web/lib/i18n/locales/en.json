@@ -85,8 +85,8 @@
 				"caption": "What each key gives while Caps Lock is on, and AltGr (Option on a Mac) and Shift are held."
 			},
 			"command": {
-				"name": "Command",
-				"caption": "The letter of each shortcut while Command (Ctrl on a PC) is held."
+				"name": "Ctrl or ⌘",
+				"caption": "The letter of each shortcut while Ctrl (Command on a Mac) is held."
 			},
 			"all": {
 				"name": "All on one drawing",
