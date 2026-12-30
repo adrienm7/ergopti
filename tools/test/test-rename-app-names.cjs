@@ -43,7 +43,12 @@ const raw = (more = {}) => ({
 	steps: [
 		{ id: 'text', subject: 'docs: words', by_place: true },
 		{ id: 'code', subject: 'refactor: names' },
-		{ id: 'module', subject: 'refactor: folder', by_place: true, folders: [`lib/${OLD.file_stem}`] }
+		{
+			id: 'module',
+			subject: 'refactor: folder',
+			by_place: true,
+			moves: [`lib/${OLD.file_stem}`, `lib/${OLD.slug}_a.png`]
+		}
 	],
 	shipped: { path: ['app/**'], not_path: ['app/tests/**'] },
 	reviewed_literals: { why: 'read', names: [`${L.slug}_read\\w*`] },
@@ -115,6 +120,13 @@ function spellings() {
 		assert.match(dry, /^Dry run/);
 		for (const [file, text] of Object.entries(files)) assert.equal(read(file), text, 'a dry run');
 
+		assert.throws(() => printed(() => Codemod.main(['--check'], { root })), /left to rename/);
+		assert.equal(
+			printed(() => Codemod.main(['--step=code', '--subject'], { root })),
+			'refactor: names'
+		);
+		assert.equal(read('a.md'), files['a.md'], 'a check writes nothing');
+
 		printed(() => Codemod.main(['--step=text', '--apply'], { root }));
 		assert.equal(read('a.md'), `quit ${A.display}, on the ${L.display} layout\n`);
 		assert.equal(read('b.lua'), files['b.lua'], 'another step waits');
@@ -130,14 +142,18 @@ function spellings() {
 
 		const { texts, moves } = Codemod.plan({ root, raw: raw() });
 		assert.deepEqual([texts.size, moves.size], [0, 0], 'a second run changes nothing');
+		printed(() => Codemod.main(['--check'], { root }));
 	});
 }
 
-/** A former name of the application becomes its name, with the folders the step lists. */
-function folders() {
+/** A former name of the application becomes its name, with the paths the step lists. */
+function moves() {
 	const before = `lib/${OLD.file_stem}/main.txt`;
-	planted({ [before]: `import ${OLD.file_stem}\n` }, (root, read) => {
+	const picture = `lib/${OLD.slug}_a.png`;
+	planted({ [before]: `import ${OLD.file_stem}\n`, [picture]: 'x' }, (root, read) => {
 		printed(() => Codemod.main(['--apply'], { root }));
+		assert.equal(read(`lib/${A.slug}_a.png`), 'x', 'a file moves like a folder');
+		assert.ok(!fs.existsSync(path.join(root, picture)));
 		assert.equal(read(`lib/${A.file_stem}/main.txt`), `import ${A.file_stem}\n`);
 		assert.ok(!fs.existsSync(path.join(root, before)));
 		assert.equal(Codemod.plan({ root, raw: raw() }).moves.size, 0);
@@ -145,6 +161,33 @@ function folders() {
 		fs.writeFileSync(path.join(root, before), 'new\n');
 		spawnSync('git', ['add', '.'], { cwd: root });
 		assert.throws(() => Codemod.plan({ root, raw: raw() }), /both exist/);
+	});
+}
+
+/** An edit is made once, after the renames, in the one file it names; a lost text stops the run. */
+function edits() {
+	const edit = { file: 'deep/a.lua', from: `${A.slug}_x("^N")`, to: `${A.slug}_x("^NA?")` };
+	const withEdit = (more) =>
+		JSON.stringify(
+			raw({
+				steps: raw().steps.map((step) =>
+					step.id === 'code' ? { ...step, edits: [{ ...edit, ...more }] } : step
+				)
+			})
+		);
+	const files = { 'any/deep/a.lua': `${L.slug}_x("^N")\n`, 'b/a.lua': 'other\n' };
+	planted({ ...files, [RULES]: withEdit() }, (root, read) => {
+		printed(() => Codemod.main(['--step=text', '--apply'], { root }));
+		assert.equal(read('any/deep/a.lua'), files['any/deep/a.lua'], 'the edit waits for its step');
+		for (const run of ['first', 'second']) {
+			printed(() => Codemod.main(['--apply'], { root }));
+			assert.equal(read('any/deep/a.lua'), `${edit.to}\n`, run);
+		}
+		fs.writeFileSync(path.join(root, 'any/deep/a.lua'), 'rewritten\n');
+		assert.throws(() => Codemod.main([], { root }), /holds 0 times the text of an edit/);
+	});
+	planted({ ...files, [RULES]: withEdit({ file: 'a.lua' }) }, (root) => {
+		assert.throws(() => Codemod.main([], { root }), /2 tracked files end with/);
 	});
 }
 
@@ -259,7 +302,8 @@ function refusals() {
 
 for (const scenario of [
 	spellings,
-	folders,
+	moves,
+	edits,
 	heldBack,
 	reviews,
 	splitStrings,

@@ -20,11 +20,16 @@
  * 3. A name that shipped code writes between quotes can reach a user's disk, a
  *    service or another version. Each one is renamed only once a person listed
  *    it in `reviewed_literals`; a new one is held back and printed.
- * 4. The names of the files stay, but for the folders a step lists: a name that
+ * 4. The names of the files stay, but for the `moves` a step lists: a name that
  *    a tracked file carries is held back, so no text points at a missing file.
+ * 5. What the rules cannot read (a filter on a prefix, a list to complete) is in
+ *    the `edits` of its step. An edit that finds its text neither before nor
+ *    after stops the run: the file changed and a person must look.
  *
  * USAGE:
- *   node rename-app-names.cjs [--step=text] [--apply] [--verbose]
+ *   node rename-app-names.cjs [--step=text] [--apply|--check|--subject] [--verbose]
+ * --check fails when a step has something left to rename; --subject prints the
+ * commit subject of the steps.
  * rename-app-names.md, in the tooling pages, documents it.
  * ==============================================================================
  */
@@ -41,6 +46,7 @@ const { followDigests } = require('../lib/digest-follow.cjs');
 const { restampTranslations } = require('../lib/translation-prints.cjs');
 const inventory = require('../audit/product-name-occurrences.cjs');
 const rules = require('../audit/product-name-rules.cjs');
+const { applyEdits, pathMoves, renamed } = require('./renames/app-name-paths.cjs');
 
 /** What each hold-back reason means, as the report prints it. */
 const HELD = Object.freeze({
@@ -76,18 +82,6 @@ function replacements(manifest) {
 		for (const [field, value] of Object.entries(former))
 			if (typeof app.current[field] === 'string') pairs.set(value, app.current[field]);
 	return [...pairs].sort((a, b) => b[0].length - a[0].length);
-}
-
-/**
- * The new spelling of the name an occurrence starts with.
- * @param {string} segment The identifier from the hit to its end.
- * @param {[string, string][]} pairs What replacements() answers.
- * @returns {{from: string, to: string}}
- */
-function renamed(segment, pairs) {
-	const found = pairs.find(([from]) => segment.startsWith(from));
-	if (!found) throw new Error(`"${segment}" starts with no spelling of the application.`);
-	return { from: found[0], to: found[1] };
 }
 
 /** The names that patterns spell with an escaped dash, each with one place. */
@@ -349,26 +343,8 @@ function plan({ root = repoPaths.REPO_ROOT, steps = [], raw, manifest = products
 		pairs
 	);
 	for (const [key, entry] of strings) held.set(key, entry);
-	return { texts, originals, counts, held, moves: folderMoves(wanted, pairs, tracked, root) };
-}
-
-/**
- * The folders a step renames, from their path in the rules.
- * @returns {Map<string, string>} The new path of each folder that exists.
- */
-function folderMoves(steps, pairs, tracked, root) {
-	const moves = new Map();
-	for (const folder of steps.flatMap((step) => step.folders || [])) {
-		const from = rules.expandPath(folder);
-		if (!tracked.some((file) => file.startsWith(`${from}/`))) continue;
-		const base = path.posix.basename(from);
-		const { from: old, to } = renamed(base, pairs);
-		const target = path.posix.join(path.posix.dirname(from), to + base.slice(old.length));
-		if (fs.existsSync(path.join(root, target)))
-			throw new Error(`${from} and ${target} both exist: one of them must go first.`);
-		moves.set(from, target);
-	}
-	return moves;
+	applyEdits(wanted, { texts, originals, tracked, root });
+	return { texts, originals, counts, held, moves: pathMoves(wanted, pairs, tracked, root) };
 }
 
 /**
@@ -401,7 +377,7 @@ function report({ texts, counts, held, moves }, verbose) {
 	}
 }
 
-/** Writes the renamed texts, then moves the folders. */
+/** Writes the renamed texts, then moves the files and folders. */
 function apply({ texts, moves }, root) {
 	for (const [file, text] of texts) fs.writeFileSync(path.join(root, file), text);
 	for (const [from, to] of moves) {
@@ -411,13 +387,15 @@ function apply({ texts, moves }, root) {
 	}
 }
 
+const FLAGS = ['--apply', '--check', '--subject', '--verbose'];
+
 /** The steps and the flags of a command line. */
 function parseArguments(argv) {
 	const steps = [];
 	const flags = new Set();
 	for (const arg of argv) {
 		if (arg.startsWith('--step=')) steps.push(arg.slice('--step='.length));
-		else if (arg === '--apply' || arg === '--verbose') flags.add(arg);
+		else if (FLAGS.includes(arg)) flags.add(arg);
 		else throw new Error(`Unknown argument ${arg}.`);
 	}
 	return { steps, flags };
@@ -431,7 +409,16 @@ function parseArguments(argv) {
 function main(argv, { root = repoPaths.REPO_ROOT } = {}) {
 	const { steps, flags } = parseArguments(argv);
 	const raw = rules.readRules(root);
+	if (flags.has('--subject')) {
+		for (const { subject } of wantedSteps(raw, steps)) console.log(subject);
+		return;
+	}
 	const result = plan({ root, steps, raw });
+	if (flags.has('--check')) {
+		report(result, false);
+		if (result.texts.size || result.moves.size) throw new Error('something is left to rename.');
+		return;
+	}
 	console.log(flags.has('--apply') ? 'Renaming:' : 'Dry run (add --apply to act):');
 	if (result.texts.size) {
 		const originals = new Map([

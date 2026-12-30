@@ -1,5 +1,5 @@
 {
-	"_comment": "What each occurrence of the layout's name in the tree means, read by product-name-occurrences.cjs, beside this file. The first rule whose every condition holds names an occurrence. Conditions are regular expressions: segment (the name to the end of its identifier), whole (the identifier around it), span (the path or address around it), near (60 characters on each side, wrapped lines joined, the name between ⟦ and ⟧), line; path, not_path and not_span narrow a rule. {product.current.field}, {product.former.field} and {rdns} take the names of the products manifest, {APP} and the ids of the paths manifest the paths. An app rule names the step of rename-app-names.cjs that renames its occurrences, or says in defer why they keep their name. The names of reviewed_literals are written between quotes by shipped code and a person read each one; rename-app-names.md tells how to add one.",
+	"_comment": "What each occurrence of the layout's name in the tree means, read by product-name-occurrences.cjs, beside this file. The first rule whose every condition holds names an occurrence. Conditions are regular expressions: segment (the name to the end of its identifier), whole (the identifier around it), span (the path or address around it), near (60 characters on each side, wrapped lines joined, the name between ⟦ and ⟧), line; path, not_path and not_span narrow a rule. {product.current.field}, {product.former.field} and {rdns} take the names of the products manifest, {APP} and the ids of the paths manifest the paths. An app rule names the step of rename-app-names.cjs that renames its occurrences, or says in defer why they keep their name. The names of reviewed_literals are written between quotes by shipped code and a person read each one; rename-app-names.md tells how to add one. A step can also move files and folders (moves), and edit by hand-written pairs what its command cannot read (edits: the end of the path of one tracked file, the text after the renames, its new text).",
 	"schema": 1,
 	"exclude": [
 		"{tools}/audit/product-name-occurrences.cjs",
@@ -49,21 +49,188 @@
 		{
 			"id": "text",
 			"subject": "docs: give the application its own name in comments and pages",
-			"by_place": true
+			"by_place": true,
+			"edits": [
+				{
+					"file": "test_helper_refusals.lua",
+					"from": "local FORMER_NAME = Identifiers.macos_former.bundle:gsub(\"%.app$\", \"\")",
+					"to": "local OWNER_NAME = Identifiers.app.name"
+				},
+				{
+					"file": "test_ke_variables_refusals.lua",
+					"from": "local FORMER_NAME = Identifiers.macos_former.bundle:gsub(\"%.app$\", \"\")",
+					"to": "local OWNER_NAME = Identifiers.app.name"
+				},
+				{
+					"file": "test_rule_removal_publication.lua",
+					"from": "local OWNER = Fixture.OWNER",
+					"to": "local OWNER = require(\"core.text.engine.identifiers\").app.name"
+				},
+				{
+					"file": "test_helper_refusals.lua",
+					"from": "FORMER_NAME .. \" driver tree\"",
+					"to": "OWNER_NAME .. \" driver tree\""
+				},
+				{
+					"file": "test_helper_refusals.lua",
+					"from": "FORMER_NAME .. \" application bundle\"",
+					"to": "OWNER_NAME .. \" application bundle\""
+				},
+				{
+					"file": "test_ke_variables_refusals.lua",
+					"from": "FORMER_NAME .. \" runtime variable",
+					"to": "OWNER_NAME .. \" runtime variable"
+				},
+				{
+					"file": "cross-language-duplicate-baseline.json",
+					"from": "\"text:15558fb6c7135a54\": {\n\t\t\t\"sample\": \"the {app.former.file_stem} version\"",
+					"to": "\"text:f7a4ab7eabf19780\": {\n\t\t\t\"sample\": \"the {app.current.file_stem} version\""
+				}
+			]
+		},
+		{
+			"id": "images",
+			"subject": "refactor(repo): name the pictures of the application after it",
+			"by_place": true,
+			"moves": [
+				"{APP.shared}/tray/data/ergopti_tray.png",
+				"{APP.shared}/tray/data/ergopti_tray_paused.png",
+				"{APP.shared}/tray/data/ergopti_tray_black.png",
+				"{APP.shared}/tray/data/ergopti_tray_white.png",
+				"{site.lib}/images/{app.former.folder}_macos.jpg",
+				"{site.lib}/images/{app.former.folder}_windows.jpg",
+				"{site_media}/{app.former.folder}"
+			],
+			"edits": [
+				{
+					"file": "paths.json",
+					"from": "\t\t{\n\t\t\t\"url\": \"img\",\n\t\t\t\"from\": \"tools\",",
+					"to": "\t\t{\n\t\t\t\"url\": \"media/{app.former.folder}\",\n\t\t\t\"from\": \"site_media\",\n\t\t\t\"path\": \"{app.current.folder}\"\n\t\t},\n\t\t{\n\t\t\t\"url\": \"img\",\n\t\t\t\"from\": \"tools\","
+				},
+				{
+					"file": "video-fixtures.cjs",
+					"from": "const PUBLISHED_FOLDER = products.manifest.products.app.former[0].folder;",
+					"to": "const PUBLISHED_FOLDER = products.manifest.products.app.former[0].folder;\n/** The folder of the site media that holds the GIFs. */\nconst GIF_FOLDER = products.manifest.products.app.current.folder;"
+				},
+				{
+					"file": "video-fixtures.cjs",
+					"from": "\tPUBLISHED_FOLDER,\n",
+					"to": "\tPUBLISHED_FOLDER,\n\tGIF_FOLDER,\n"
+				},
+				{
+					"file": "video-gif-cases.cjs",
+					"from": "const { PUBLISHED_FOLDER } = require(",
+					"to": "const { GIF_FOLDER } = require("
+				},
+				{
+					"file": "video-gif-cases.cjs",
+					"from": "abs('site_media', PUBLISHED_FOLDER)",
+					"to": "abs('site_media', GIF_FOLDER)"
+				}
+			]
 		},
 		{
 			"id": "identifiers",
-			"subject": "refactor: name the internal identifiers after the application"
+			"subject": "refactor: name the internal identifiers after the application",
+			"edits": [
+				{
+					"file": "test_driver_pid_single_source.ahk",
+					"from": "if InStr(_StripFullLineComments(_DPSS_TextOf(Source)), \"A_Pid\")",
+					"to": "if RegExMatch(_StripFullLineComments(_DPSS_TextOf(Source)), \"i)\\bA_Pid\\b\")"
+				},
+				{
+					"file": "test_framework.ahk",
+					"from": "return \".ergopti_\" . Purpose",
+					"to": "return \".{app.current.folder}_\" . Purpose"
+				},
+				{
+					"file": "private-runners.cjs",
+					"from": "/^\\.ergopti_[a-z_]+_child_",
+					"to": "/^\\.{app.current.folder}?_[a-z_]+_child_"
+				},
+				{
+					"file": "ahk-startup-fixture.cjs",
+					"from": "/^\\.ergopti_/",
+					"to": "/^\\.{app.current.folder}?_/"
+				}
+			]
 		},
 		{
 			"id": "environment",
-			"subject": "refactor(tools): name the internal variables after the application"
+			"subject": "refactor(tools): name the internal variables after the application",
+			"edits": [
+				{
+					"file": "literal_loader_probe.lua",
+					"from": "name:sub(1, 8) == \"ERGOPTI_\"",
+					"to": "name:match(\"^{app.current.env_prefix}?_\")"
+				},
+				{
+					"file": "compositor_focus_native.lua",
+					"from": "\"^ERGOPTI_\"",
+					"to": "\"^{app.current.env_prefix}?_\""
+				},
+				{
+					"file": "launcher/Sources/{app.former.file_stem}/main.swift",
+					"from": "$0.hasPrefix(\"ERGOPTI_\")",
+					"to": "$0.hasPrefix(\"ERGOPTI_\") || $0.hasPrefix(\"{app.current.env_prefix}_\")"
+				},
+				{
+					"file": "launcher/Sources/{app.former.file_stem}/main.swift",
+					"from": "Sorted comma-separated `ERGOPTI_*` names",
+					"to": "Sorted comma-separated `{app.current.env_prefix}_*` and `ERGOPTI_*` names"
+				},
+				{
+					"file": "test_boot_journal.lua",
+					"from": "\"^ERGOPTI_[A-Z0-9_]+$\"",
+					"to": "\"^{app.current.env_prefix}?_[A-Z0-9_]+$\""
+				},
+				{
+					"file": "test_bundled_apps_mutation.lua",
+					"from": "pair[1]:sub(1, 8) == \"ERGOPTI_\"",
+					"to": "pair[1]:match(\"^{app.current.env_prefix}?_\")"
+				},
+				{
+					"file": "macos_cold_bootstrap.py",
+					"from": "(\"ERGOPTI_\", \"UV_\"",
+					"to": "(\"ERGOPTI_\", \"{app.current.env_prefix}_\", \"UV_\""
+				},
+				{
+					"file": "shell-identifiers.cjs",
+					"from": "/^(ERGOPTI_[A",
+					"to": "/^({app.current.env_prefix}?_[A"
+				},
+				{
+					"file": "shell-identifiers.cjs",
+					"from": "\\{?(ERGOPTI_[A",
+					"to": "\\{?({app.current.env_prefix}?_[A"
+				},
+				{
+					"file": "linux-launch-installation.cjs",
+					"from": "^(ERGOPTI_[A-Z_]+)=",
+					"to": "^({app.current.env_prefix}?_[A-Z_]+)="
+				},
+				{
+					"file": "test-linux-native-module-admission.cjs",
+					"from": "ERGOPTI_[A-Z_]+)=",
+					"to": "{app.current.env_prefix}?_[A-Z_]+)="
+				},
+				{
+					"file": "test-macos-bundle-layout.cjs",
+					"from": "(ERGOPTI_[A-Z_]+)",
+					"to": "({app.current.env_prefix}?_[A-Z_]+)"
+				},
+				{
+					"file": "identifiers.test.cjs",
+					"from": "^(ERGOPTI_\\w+)=",
+					"to": "^({app.current.env_prefix}?_\\w+)="
+				}
+			]
 		},
 		{
 			"id": "launcher",
 			"subject": "refactor(macos): name the launcher module after the application",
 			"by_place": true,
-			"folders": [
+			"moves": [
 				"{APP.macos}/launcher/Sources/{app.former.file_stem}",
 				"{APP.macos}/launcher/Tests/{app.former.file_stem}Tests",
 				"{APP.macos}/launcher/Tests/{app.former.file_stem}PackageTests"
@@ -160,20 +327,64 @@
 			"why": "The notes of releases already published, as the feed gives them."
 		},
 		{
+			"id": "images.tray",
+			"class": "app",
+			"step": "images",
+			"segment": "^ergopti_tray(?:_(?:paused|black|white))?$",
+			"why": "The logos the application shows in the menu bar and the notification area."
+		},
+		{
+			"id": "images.screens",
+			"class": "app",
+			"step": "images",
+			"segment": "^{app.former.folder}$",
+			"near": "media/⟦|'site_media', '⟦",
+			"why": "The folder of the moving pictures of the application; the public map keeps its former address."
+		},
+		{
+			"id": "images.saved",
+			"class": "app",
+			"step": "images",
+			"segment": "^ergopti_(?:win_|full_|reg_)?$",
+			"near": "⟦ergopti⟧_(?:%s_%s|win_|full_\"|reg_\"|\" \\.\\. case\\[2\\]|\" \\.\\. tag \\.\\. \"_\")",
+			"why": "The start of the name of a saved screenshot. No code looks for the ones saved before."
+		},
+		{
+			"id": "keep.karabiner_marker_named",
+			"class": "app",
+			"defer": "The marker of the application's rules in the user's karabiner.json, which it finds and removes its own rules by.",
+			"segment": "^{app.former.file_stem}$",
+			"near": "exact ⟦Ergopti⟧Plus marker",
+			"why": "The marker, where a page or a comment names it."
+		},
+		{
+			"id": "lab.compiled_by",
+			"class": "lab",
+			"segment": "^Ergopti$",
+			"near": "Compiled by ⟦",
+			"why": "The first line the Lab writes in the files it compiles."
+		},
+		{
+			"id": "repo.stable_release",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"near": "stable ⟦Ergopti⟧ release",
+			"why": "A release carries the name of the project."
+		},
+		{
+			"id": "layout.typed_in_tests",
+			"class": "layout",
+			"segment": "^Ergopti$",
+			"near": "refused in words and ⟦|no dvorak, ⟦|address, ⟦|starts from ⟦|library without ⟦|the ⟦Ergopti⟧ groups",
+			"why": "The layout a page of the Lab opens on, and the hotstring groups of the layout."
+		},
+		{
 			"id": "text.devices",
 			"class": "app",
 			"step": "text",
 			"segment": "^Ergopti$",
 			"near": "setFallbackMenu\\(\\\"⟦|⟦Ergopti⟧(?: (?:qwerty|azerty)\\\"| \\\" \\+ \\$EmDash| Roundtrip Touchpad| Pad\\b|'s Ollama\\b| [\\\"'] \\.\\. title)",
 			"why": "The virtual touchpads of the tests, and the owned Ollama as a label."
-		},
-		{
-			"id": "keep.saved_pictures",
-			"class": "app",
-			"defer": "The name of the screenshots in the user's own folder: theirs sort and are searched together with those an earlier version saved.",
-			"segment": "^ergopti_(?:win_|full_|reg_)?$",
-			"near": "⟦ergopti⟧_(?:%s_%s|win_|full_\\\"|reg_\\\")",
-			"why": "The start of the name of a saved screenshot."
 		},
 		{
 			"id": "layout.id_in_tests",

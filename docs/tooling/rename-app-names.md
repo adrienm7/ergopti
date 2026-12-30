@@ -17,53 +17,49 @@ node tools/maintainer/rename-app-names.cjs --verbose             # dry run, ever
 node tools/maintainer/rename-app-names.cjs --step=text --apply   # one step
 ```
 
-One step is one commit. After each step:
+One step is one commit. `tools/maintainer/renames/app-names.sh` takes them all,
+the launcher's excepted, each with its generators, its formatters and its
+commit. It starts from a clean checkout and can be run again. After it:
 
-1. run `npm run gen`, `npm run build:layouts-index`, `npm run sync:agent-skills`,
-   then `npm run format`;
-2. run the same step again without `--apply`: it must find nothing. A name that
-   comes back is in a generated file, and its source has another rule: correct
-   the rule first;
-3. run the gates of `verify-change`, then commit with the printed subject.
+1. `npm run record:check-scans`, for the files whose place or text a check
+   reads (about an hour), in a commit of its own;
+2. `tools/dev/install-cloud-host.sh` before the Windows suite under Wine: the
+   caches of the test hosts change folder;
+3. the gates of `verify-change`.
+
+It stops when a step finds something the second time: that name is in a
+generated file and its source has another rule, so correct the rule first.
+
+The counts of `test-product-name-literals.cjs` are written again in each commit
+(maintainer decision, 30 December 2026): the gate counts the application's own
+name but not « Ergopti », so each renamed place enters them for the first time.
 
 ## Steps
 
 | Step          | What it renames                                                      |
 | ------------- | -------------------------------------------------------------------- |
 | `text`        | comments, documentation, log lines and window titles                 |
+| `images`      | the application's pictures and the names of new screenshots          |
 | `identifiers` | functions, classes, variables and temporary names inside one version |
 | `environment` | the variables of the builds, the tests and CI                        |
 | `launcher`    | the Swift module of the macOS launcher, with its two folders         |
 
-### Edits by hand
+### Edits
 
 Some edits belong to the same commit as a step, because the command cannot read
-what code builds or compares:
+what code builds or compares: a filter on the prefix `ERGOPTI_`, which some
+names keep, or a test that builds a log line from the former name. They are in
+the `edits` of the step, in the rules file, and the command makes them. An edit
+whose text is found neither before nor after stops the run: the file changed, so
+write the edit again.
 
-- `text`: three tests of `packages/features/keyboard/tests/macos/unit/engine/`
-  build the expected log lines from the former name. `test_helper_refusals.lua`,
-  `test_ke_variables_refusals.lua` and `test_rule_removal_publication.lua` take
-  `Identifiers.app.name` there; the marker written in `karabiner.json` stays.
-- `identifiers`: `ergoptia_pid…` contains « a_pid », which
-  `test_driver_pid_single_source.ahk` looks for in every letter case. Make it
-  look for the whole word: `RegExMatch(…, "i)\bA_Pid\b")`.
-- `identifiers`: the caches of the test hosts change folder, so run
-  `tools/dev/install-cloud-host.sh` again before the Windows suite under Wine.
-- `environment`: some names keep `ERGOPTI_`, so a reader that filters on the
-  prefix must accept both (`^ERGOPTIA?_`):
-  - `main.swift` of the launcher, which lists the variables in the log;
-  - `tools/diagnostics/macos_cold_bootstrap.py`;
-  - `tools/lib/product/shell-identifiers.cjs`;
-  - the tests `linux-launch-installation.cjs`,
-    `test-linux-native-module-admission.cjs`, `test-macos-bundle-layout.cjs`,
-    `identifiers.test.cjs`, `literal_loader_probe.lua`,
-    `compositor_focus_native.lua`, `test_boot_journal.lua` and
-    `test_bundled_apps_mutation.lua`.
+### Pictures
 
-- every step: `npm run record:check-scans`, for the files whose place or text a
-  check reads; and the baseline of `test-product-name-literals.cjs`, which counts
-  the application's own name but not « Ergopti », so each renamed place enters
-  its count for the first time. That recount needs the maintainer's word.
+A picture of the layout keeps the layout's name. The pictures of the application
+move to its name, and `media/ergopti_plus/` still answers on the site: a static
+host cannot redirect a picture, so the `public` map of `manifest/paths.json`
+publishes the folder at both addresses. `test-site-public-map.cjs` holds the list
+of the former ones. Screenshots saved before keep their name on the user's disk.
 
 ### The launcher step needs a Mac
 
