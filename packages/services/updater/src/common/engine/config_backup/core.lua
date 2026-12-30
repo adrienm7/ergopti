@@ -63,7 +63,7 @@ end
 
 --- Validates the `config_backup` block of the shared updater defaults.
 --- @param defaults table Decoded defaults.json.
---- @return table|nil rules { folder, manifest, kinds, extensions, excluded }
+--- @return table|nil rules { folder, manifest, kinds, extensions, excluded, device_files }
 --- @return string|nil error Why the block is unusable.
 function M.rules(defaults)
 	local block = type(defaults) == "table" and defaults.config_backup or nil
@@ -99,12 +99,18 @@ function M.rules(defaults)
 	if not excluded[block.folder] then
 		return nil, "config_backup must exclude its own folder"
 	end
+	local device_files = {}
+	for _, file in ipairs(type(block.device_files) == "table" and block.device_files or {}) do
+		if not name(file) then return nil, "config_backup has an invalid device file" end
+		device_files[file] = true
+	end
 	return {
 		folder = block.folder,
 		manifest = block.manifest,
 		kinds = { pre_install = kinds.pre_install, pre_restore = kinds.pre_restore },
 		extensions = extensions,
 		excluded = excluded,
+		device_files = device_files,
 	}, nil
 end
 
@@ -186,7 +192,7 @@ end
 ---   json = { encode(value) -> string, decode(text) -> value|nil, err },
 ---   clock = function() -> { stamp = "YYYYMMDD-HHMMSS", iso = "YYYY-MM-DDTHH:MM:SSZ" },
 ---   logger, log }
---- @return table owner { create, latest, restore, folder }
+--- @return table owner { create, latest, restore, copy_out, bring_in, folder }
 function M.new(options)
 	assert(type(options) == "table" and type(options.rules) == "table", "config_backup needs its rules")
 	assert(type(options.roots) == "table" and #options.roots > 0, "config_backup needs its roots")
@@ -540,6 +546,42 @@ function M.new(options)
 		return nil
 	end
 
+	--- Writes the copies of a backup over the current configuration.
+	--- @param files table { { root, path } }
+	--- @param copies table Their contents, in the same order.
+	--- @param pre table The backup of what is replaced, named when a write fails.
+	--- @return boolean written
+	local function write_back(files, copies, pre)
+		for index, file in ipairs(files) do
+			local destination = target(file.root, file.path)
+			local written, write_err = false, nil
+			if type(destination) == "table" then
+				-- A native port: written back, and read back, through its owner.
+				written, write_err = destination.port.replace(copies[index])
+				if written and destination.port.read() ~= copies[index] then
+					written, write_err = false, "the native store does not hold the restored value"
+				end
+				destination = destination.id
+			else
+				local dir_ok, dir_err = io_port.make_dir(parent(destination))
+				write_err = dir_err
+				if dir_ok then written, write_err = io_port.replace(destination, copies[index]) end
+				-- POSIX renames by name and neither OS denies a same-user process the
+				-- staging name, so a swap before the rename cannot be refused. Reading
+				-- the file back is what keeps a substituted file from reporting success.
+				if written and io_port.read(destination) ~= copies[index] then
+					written, write_err = false, "the published file does not hold the restored bytes"
+				end
+			end
+			if not written then
+				Logger.error(LOG, "Restore failed writing %s: %s; the replaced configuration is in %s.",
+					destination, tostring(write_err), pre.path)
+				return false
+			end
+		end
+		return true
+	end
+
 	--- Puts a backup back: backs the current configuration up first, checks
 	--- every copy is present, then writes each file back.
 	--- @param id string Backup folder name.
@@ -568,34 +610,74 @@ function M.new(options)
 				tostring(pre_err))
 			return false, "backup", nil
 		end
-		for index, file in ipairs(record.files) do
-			local destination = target(file.root, file.path)
-			local written, write_err = false, nil
-			if type(destination) == "table" then
-				-- A native port: written back, and read back, through its owner.
-				written, write_err = destination.port.replace(copies[index])
-				if written and destination.port.read() ~= copies[index] then
-					written, write_err = false, "the native store does not hold the restored value"
-				end
-				destination = destination.id
-			else
-				local dir_ok, dir_err = io_port.make_dir(parent(destination))
-				write_err = dir_err
-				if dir_ok then written, write_err = io_port.replace(destination, copies[index]) end
-				-- POSIX renames by name and neither OS denies a same-user process the
-				-- staging name, so a swap before the rename cannot be refused. Reading
-				-- the file back is what keeps a substituted file from reporting success.
-				if written and io_port.read(destination) ~= copies[index] then
-					written, write_err = false, "the published file does not hold the restored bytes"
-				end
-			end
-			if not written then
-				Logger.error(LOG, "Restore failed writing %s: %s; the replaced configuration is in %s.",
-					destination, tostring(write_err), pre.path)
-				return false, "write", pre
-			end
-		end
+		if not write_back(record.files, copies, pre) then return false, "write", pre end
 		Logger.success(LOG, "Configuration restored from %s (%d file(s)).", record.path, #record.files)
+		return true, nil, pre
+	end
+
+	--- The files of a configuration folder another computer can use.
+	--- @param dir string This computer's configuration folder, or a copy made by copy_out().
+	--- @return table|nil files { { root, path } }
+	--- @return string|nil error
+	local function travelling(dir)
+		local files, err, skipped = walk({ id = roots[1].id, dir = dir })
+		if not files then return nil, err end
+		for _, path in ipairs(skipped) do
+			Logger.warn(LOG, "'%s' is left out: it is neither a file nor a folder of its own.", path)
+		end
+		local kept = {}
+		for _, file in ipairs(files) do
+			if not rules.device_files[file.path] then kept[#kept + 1] = file end
+		end
+		return kept, nil
+	end
+
+	--- Copies the configuration folder into a new folder, for a file that another computer
+	--- will read (common/settings/engine/backup/backup_job.lua).
+	--- @param destination string
+	--- @return integer|nil count
+	--- @return string|nil error
+	function owner.copy_out(destination)
+		local files, err = travelling(roots[1].dir)
+		if not files then return nil, err end
+		local made, make_err = io_port.make_dir(destination)
+		if not made then return nil, "cannot create " .. destination .. ": " .. tostring(make_err) end
+		for _, file in ipairs(files) do
+			local content, status = io_port.read(join(roots[1].dir, file.path))
+			if content == nil then return nil, "cannot read " .. file.path .. ": " .. tostring(status) end
+			local copy = join(destination, file.path)
+			local written, write_err = io_port.make_dir(parent(copy))
+			if written then written, write_err = io_port.create(copy, content) end
+			if not written then return nil, "cannot write " .. copy .. ": " .. tostring(write_err) end
+		end
+		return #files, nil
+	end
+
+	--- Replaces the configuration by what copy_out() gave, here or on another computer. The
+	--- current one is backed up first; a file the copy does not hold stays.
+	--- @param source string
+	--- @return boolean restored
+	--- @return string|nil reason "missing", "backup" or "write"
+	--- @return table|nil pre_restore The backup of the replaced configuration.
+	function owner.bring_in(source)
+		Logger.start(LOG, "Bringing in a saved configuration…")
+		local files, err = travelling(source)
+		local copies = {}
+		for index, file in ipairs(files or {}) do
+			copies[index], err = io_port.read(join(source, file.path))
+			if copies[index] == nil then files = nil; break end
+		end
+		if not files or #files == 0 then
+			Logger.error(LOG, "Saved configuration refused: %s.", tostring(err or "it holds no file"))
+			return false, "missing", nil
+		end
+		local pre, pre_err = owner.create("pre_restore", {})
+		if not pre then
+			Logger.error(LOG, "Saved configuration refused: the current one could not be backed up (%s).", tostring(pre_err))
+			return false, "backup", nil
+		end
+		if not write_back(files, copies, pre) then return false, "write", pre end
+		Logger.success(LOG, "Saved configuration brought in (%d file(s)).", #files)
 		return true, nil, pre
 	end
 

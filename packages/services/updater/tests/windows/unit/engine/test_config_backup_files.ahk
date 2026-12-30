@@ -120,6 +120,36 @@ _UpdBkf_Own(Folder, Rules) {
 }
 Test("Settings backup: the user's layouts and code are copied too (config-backup-files)", () => _UpdBkf_With(_UpdBkf_Own))
 
+_UpdBkf_Travel(Folder, Rules) {
+	Result := 0
+	SplitPath(Folder, , &Root)
+	Work := Root . "\work"
+	Read(Path) => FileExist(Path) ? FileRead(Path, "UTF-8") : ""
+	_UpdBkf_Write(Folder . "\config.toml", "a")
+	_UpdBkf_Write(Folder . "\layouts\mine.keylayout", "b")
+	_UpdBkf_Write(Folder . "\api_entries.json", "a key of this computer")
+	_UpdBkf_Write(Folder . "\metrics\by_device\x\device.json", "{}")
+	AssertEqual(2, ConfigBackup_CopyOut(Folder, Work, Rules))
+	AssertEqual("a", Read(Work . "\config.toml"))
+	AssertEqual("b", Read(Work . "\layouts\mine.keylayout"))
+	; A file made elsewhere brings neither its keys nor its own backups
+	_UpdBkf_Write(Work . "\api_entries.json", "a key of another computer")
+	_UpdBkf_Write(Work . "\backups\old\backup.json", "{}")
+	_UpdBkf_Write(Folder . "\config.toml", "what is here")
+	_UpdBkf_Write(Folder . "\only_here.toml", "stays")
+	_UpdBkf_Replacing(Folder, () => Result := ConfigBackup_BringIn(Folder, Work, Rules, _UpdBkf_Clock()))
+	AssertTrue(Result["ok"], Result["reason"])
+	AssertEqual("a", Read(Folder . "\config.toml"))
+	AssertEqual("stays", Read(Folder . "\only_here.toml"))
+	AssertEqual("a key of this computer", Read(Folder . "\api_entries.json"))
+	AssertEqual("", Read(Folder . "\backups\old\backup.json"))
+	AssertEqual("what is here", Read(Result["pre"]["path"] . "\config\config.toml"), "what is replaced is kept")
+	AssertEqual("missing", ConfigBackup_BringIn(Folder, Root . "\nowhere", Rules, _UpdBkf_Clock(1))["reason"])
+	AssertEqual("a", Read(Folder . "\config.toml"))
+}
+Test("Settings backup: another computer receives what it can use, and nothing else (config-travel)",
+	() => _UpdBkf_With(_UpdBkf_Travel))
+
 _UpdBkf_Empty(Folder, Rules) {
 	Record := ConfigBackup_Create(Folder, "pre_install", , , Rules, _UpdBkf_Clock())
 	AssertEqual(0, Record["files"].Length)

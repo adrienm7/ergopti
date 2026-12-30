@@ -40,7 +40,7 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 
 ; Reads and validates the config_backup block of the shared updater defaults.
 ; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
-; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map).
+; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map), device_files (Map).
 ; @throws {Error} When the block is missing or invalid.
 ConfigBackup_Rules(Defaults?) {
 	global _SharedDir
@@ -78,12 +78,21 @@ ConfigBackup_Rules(Defaults?) {
 			Excluded[Dir] := true
 		}
 	}
+	DeviceFiles := Map()
+	DeviceFiles.CaseSense := "Off"
+	if Block.Has("device_files") && Block["device_files"] is Array {
+		for _, File in Block["device_files"] {
+			if !_ConfigBackup_IsName(File)
+				throw Error("config_backup has an invalid device file")
+			DeviceFiles[File] := true
+		}
+	}
 	; Backing the backups up would copy every earlier backup into each new one.
 	if !Excluded.Has(Block["folder"])
 		throw Error("config_backup must exclude its own folder")
 	return Map("folder", Block["folder"], "manifest", Block["manifest"],
 		"kinds", Map("pre_install", Kinds["pre_install"], "pre_restore", Kinds["pre_restore"]),
-		"extensions", Extensions, "excluded", Excluded)
+		"extensions", Extensions, "excluded", Excluded, "device_files", DeviceFiles)
 }
 
 _ConfigBackup_IsName(Value) {
@@ -412,13 +421,79 @@ ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := Co
 		try LoggerError("ConfigBackup", "Restore refused: the current configuration could not be backed up ({1}).", Err.Message)
 		return Map("ok", false, "reason", "backup", "pre", 0)
 	}
-	for _, Relative in Record["files"] {
-		if !FSCopyReplaceAtomic(_ConfigBackup_Join(Record["path"], "config/" . Relative), ConfigDir, Relative, &Detail) {
+	if !_ConfigBackup_WriteBack(Record["path"] . "\config", Record["files"], ConfigDir, Pre)
+		return Map("ok", false, "reason", "write", "pre", Pre)
+	try LoggerSuccess("ConfigBackup", "Configuration restored from {1} ({2} file(s)).", Record["path"], Record["files"].Length)
+	return Map("ok", true, "reason", "", "pre", Pre)
+}
+
+; Writes the copies of a backup over the current configuration.
+; @param Pre {Map} The backup of what is replaced, named when a write fails.
+_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre) {
+	for _, Relative in Files {
+		if !FSCopyReplaceAtomic(_ConfigBackup_Join(Source, Relative), ConfigDir, Relative, &Detail) {
 			try LoggerError("ConfigBackup", "Restore failed writing '{1}': {2}; the replaced configuration is in {3}.",
 				Relative, Detail, Pre["path"])
-			return Map("ok", false, "reason", "write", "pre", Pre)
+			return false
 		}
 	}
-	try LoggerSuccess("ConfigBackup", "Configuration restored from {1} ({2} file(s)).", Record["path"], Record["files"].Length)
+	return true
+}
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 4/ Another Computer =======
+; ===================================
+; ===================================
+
+; The files of a configuration folder another computer can use.
+_ConfigBackup_Travelling(Dir, Rules) {
+	Files := []
+	for _, Relative in _ConfigBackup_Walk(Dir, Rules) {
+		if !Rules["device_files"].Has(Relative)
+			Files.Push(Relative)
+	}
+	return Files
+}
+
+; Copies the configuration into a new folder, for a file that another computer will read
+; (settings/engine/backup/backup_job.ahk).
+; @returns {Integer} The number of files.
+; @throws {Error} When any file cannot be read or copied.
+ConfigBackup_CopyOut(ConfigDir, Destination, Rules := ConfigBackup_Rules()) {
+	FSEnsureDirectoryStrict(Destination)
+	Files := _ConfigBackup_Travelling(ConfigDir, Rules)
+	for _, Relative in Files {
+		Copy := _ConfigBackup_Join(Destination, Relative)
+		SplitPath(Copy, , &CopyDir)
+		FSEnsureDirectoryStrict(CopyDir)
+		if !FSCopyCreateVerified(_ConfigBackup_Join(ConfigDir, Relative), Copy)
+			throw Error("Configuration backup failed copying '" . Relative . "' to '" . Copy . "'.")
+	}
+	return Files.Length
+}
+
+; Replaces the configuration by what ConfigBackup_CopyOut gave, here or on another computer.
+; The current one is backed up first; a file the copy does not hold stays.
+; @returns {Map} As ConfigBackup_Restore.
+ConfigBackup_BringIn(ConfigDir, Source, Rules := ConfigBackup_Rules(), ClockFn := ConfigBackup_Clock) {
+	try LoggerStart("ConfigBackup", "Bringing in a saved configuration…")
+	Files := DirExist(Source) ? _ConfigBackup_Travelling(Source, Rules) : []
+	if !Files.Length {
+		try LoggerError("ConfigBackup", "Saved configuration refused: it holds no file.")
+		return Map("ok", false, "reason", "missing", "pre", 0)
+	}
+	try Pre := ConfigBackup_Create(ConfigDir, "pre_restore", "", "", Rules, ClockFn)
+	catch as Err {
+		try LoggerError("ConfigBackup", "Saved configuration refused: the current one could not be backed up ({1}).", Err.Message)
+		return Map("ok", false, "reason", "backup", "pre", 0)
+	}
+	if !_ConfigBackup_WriteBack(Source, Files, ConfigDir, Pre)
+		return Map("ok", false, "reason", "write", "pre", Pre)
+	try LoggerSuccess("ConfigBackup", "Saved configuration brought in ({1} file(s)).", Files.Length)
 	return Map("ok", true, "reason", "", "pre", Pre)
 }

@@ -6937,6 +6937,8 @@
 				"check_state.list_storage_key": ["string"],
 				"check_state.storage_key": ["string"],
 				"config_backup": ["table"],
+				"config_backup.device_files": ["list"],
+				"config_backup.device_files[]": ["string"],
 				"config_backup.exclude_dirs": ["list"],
 				"config_backup.exclude_dirs[]": ["string"],
 				"config_backup.folder": ["string"],

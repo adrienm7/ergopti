@@ -22,8 +22,14 @@ helpers.describe("configuration backup rules", function()
 		local rules = assert(Core.rules(World.defaults()))
 		helpers.assert_eq(rules, { folder = "backups", manifest = "manifest.json",
 			kinds = { pre_install = "pre-install", pre_restore = "pre-restore" },
-			extensions = { ".toml", ".json" }, excluded = { backups = true, metrics = true } })
+			extensions = { ".toml", ".json" }, excluded = { backups = true, metrics = true }, device_files = {} })
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
+	end)
+
+	helpers.it("(backup-rules) names the files another computer cannot read", function()
+		local rules = assert(Core.rules(World.defaults(function(b) b.device_files = { "keys.json" } end)))
+		helpers.assert_eq(rules.device_files, { ["keys.json"] = true })
+		refused(function(b) b.device_files = { "a/keys.json" } end, "config_backup has an invalid device file")
 	end)
 
 	helpers.it("(backup-rules) refuses names that are not one folder entry", function()
