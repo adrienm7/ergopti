@@ -34,7 +34,7 @@ final class OwnedRuntimeInstallTreeDescriptorTests: XCTestCase {
 
 	/// A field report must say which step ran out, how many files were open and how many were allowed.
 	func testATreeWithoutRoomNamesTheStepThatRanOut() throws {
-		let parts = Array(root.pathComponents.dropFirst()), files = openFileCount()
+		let parts = Array(root.pathComponents.dropFirst()), files = steadyOpenFileCount()
 		var steps = [("source-root-open", "")] + parts.map { ("source-ancestor-open", "-" + $0) } + [("source-root-dup", "")]
 		// Reading a folder takes one number for a moment: twice, there is none for it.
 		steps += [("untraced", ""), ("untraced", ""), ("source-entry-open", "-main")]

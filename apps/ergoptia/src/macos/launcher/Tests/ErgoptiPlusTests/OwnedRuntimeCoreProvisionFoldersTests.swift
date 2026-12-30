@@ -129,7 +129,7 @@ final class OwnedRuntimeCoreProvisionFoldersTests: XCTestCase {
 	func testAFolderMadeForWantOfFilesIsPrivate() throws {
 		var left: Set<mode_t> = [], done = false
 		for count in 0..<200 where !done {
-			let parent = support.appendingPathComponent("Budget \(count)"), before = openFileCount()
+			let parent = support.appendingPathComponent("Budget \(count)"), before = steadyOpenFileCount()
 			try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: false)
 			var failure: Error?
 			try withFilesLeft(count) { do { try Provision.fixturePrepareDirectories(parent: parent); done = true } catch { failure = error } }

@@ -104,7 +104,7 @@ final class OwnedRuntimeCorePlistCustodySystemTests: XCTestCase {
 	/// Each folder of the custody holds its own numbers, and each is owed a farewell.
 	func testNoRemovalIsDoneWhileANumberIsNotClosed() throws {
 		try AdministratorRoom.run(as: .sameUser) { room in
-			let place = try folder(), before = openFileCount(), held = try open(place)
+			let place = try folder(), before = steadyOpenFileCount(), held = try open(place)
 			try held.prepare()
 			let numbers = openFileCount() - before
 			room.check(held.rollbackUnregistered(), "removed")

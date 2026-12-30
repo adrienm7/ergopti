@@ -163,7 +163,7 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 			("the same bytes elsewhere", last, foreign.appendingPathComponent("a").path),
 			("the folder of someone else's files", contents.path, foreign.path),
 		]
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		for (name, held, instead) in cases {
 			try fill()
 			try? FileManager.default.removeItem(at: foreign)
@@ -224,7 +224,7 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 	/// Too few numbers is the system's refusal: never told as a change of the copy, and nothing goes.
 	func testTooFewDescriptorsRemoveNothing() throws {
 		try fill()
-		let before = try everything(), files = openFileCount()
+		let before = try everything(), files = steadyOpenFileCount()
 		var former = rlimit()
 		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &former), 0)
 		let next = Darwin.dup(STDIN_FILENO)
@@ -249,7 +249,7 @@ final class OwnedRuntimeBootstrapStageCustodyTests: XCTestCase {
 
 	/// The file shrinks while it is read: it is refused, and its number is given back.
 	func testAFileThatShrinksWhileItIsReadIsRefusedAndClosed() throws {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		for _ in 0..<8 {
 			try fill(large: Self.largeSize)
 			let large = large, wanted = Self.identity(of: large)

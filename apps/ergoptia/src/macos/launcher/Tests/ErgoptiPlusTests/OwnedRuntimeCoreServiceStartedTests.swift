@@ -57,7 +57,7 @@ final class OwnedRuntimeCoreServiceStartedTests: XCTestCase {
 		for (name, change) in cases {
 			let (provision, owner) = try started()
 			change()
-			let files = openFileCount()
+			let files = steadyOpenFileCount()
 			XCTAssertFalse(try observed(owner, provision), name)
 			XCTAssertFalse(try givenBack(owner, provision), name)
 			XCTAssertEqual(openFileCount(), files, "\(name): everything is still held")

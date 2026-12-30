@@ -59,7 +59,7 @@ final class OwnedRuntimeInstalledPeerTurnsTests: XCTestCase {
 		reached.wait()
 		var seen = Meanwhile(), answered = false
 		for (index, call) in calls.enumerated() {
-			let files = openFileCount(), last = index == calls.count - 1, started = DispatchSemaphore(value: 0)
+			let files = steadyOpenFileCount(), last = index == calls.count - 1, started = DispatchSemaphore(value: 0)
 			Thread.detachNewThread { [turn] in
 				if last { Thread.current.name = "second" }
 				started.signal()

@@ -82,7 +82,7 @@ final class OwnedRuntimeCorePlistCustodyFaultTests: XCTestCase {
 		for adopt in [false, true] {
 			try renew()
 			if adopt { try scene.writePlist() }
-			let before = openFileCount(), output = Darwin.dup(STDOUT_FILENO)
+			let before = steadyOpenFileCount(), output = Darwin.dup(STDOUT_FILENO)
 			defer { Darwin.dup2(output, STDOUT_FILENO); Darwin.close(output) }
 			var custody: Custody?, refused = 0
 			while custody == nil && refused < 200 {

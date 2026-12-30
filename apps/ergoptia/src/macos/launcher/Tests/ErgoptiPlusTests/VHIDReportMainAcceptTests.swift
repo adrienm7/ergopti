@@ -71,7 +71,7 @@ final class VHIDReportMainAcceptTests: XCTestCase {
 		for (name, change) in changes {
 			let waiting = try VHIDReportEnd.connect(desk.channel.path)
 			try change()
-			let files = openFileCount()
+			let files = steadyOpenFileCount()
 			XCTAssertFalse(accept(), name)
 			XCTAssertEqual(openFileCount(), files, name)
 			XCTAssertFalse(desk.channel.failed(), name)
@@ -97,7 +97,7 @@ final class VHIDReportMainAcceptTests: XCTestCase {
 	func testTheHelperOfAnotherMeetingIsNotLetIn() throws {
 		let other = try desk.another()
 		XCTAssertTrue(other.current())
-		let waiting = try VHIDReportEnd.connect(other.path), files = openFileCount()
+		let waiting = try VHIDReportEnd.connect(other.path), files = steadyOpenFileCount()
 		XCTAssertFalse(desk.expectation.belongs(to: other))
 		XCTAssertFalse(desk.expectation.matches(desk.fixture.helperCode, channel: other))
 		XCTAssertFalse(other.accept(expected: desk.expectation))
@@ -110,7 +110,7 @@ final class VHIDReportMainAcceptTests: XCTestCase {
 
 	func testASecondHelperIsNotLetIn() throws {
 		let first = try desk.enter()
-		let second = try VHIDReportEnd.connect(desk.channel.path), files = openFileCount()
+		let second = try VHIDReportEnd.connect(desk.channel.path), files = steadyOpenFileCount()
 		XCTAssertFalse(accept())
 		XCTAssertEqual(openFileCount(), files)
 		XCTAssertFalse(desk.channel.failed())
@@ -138,7 +138,7 @@ final class VHIDReportMainAcceptTests: XCTestCase {
 			guard index == 0 else { continue }
 			desk.look = nil
 			XCTAssertEqual(Darwin.chmod(desk.place, 0o700), 0)
-			let waiting = try VHIDReportEnd.connect(desk.channel.path), files = openFileCount()
+			let waiting = try VHIDReportEnd.connect(desk.channel.path), files = steadyOpenFileCount()
 			XCTAssertFalse(accept())
 			XCTAssertEqual(openFileCount(), files, "nobody is let in any more")
 			waiting.close()

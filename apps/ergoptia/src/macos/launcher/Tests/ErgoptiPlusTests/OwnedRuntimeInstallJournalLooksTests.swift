@@ -33,7 +33,7 @@ final class OwnedRuntimeInstallJournalLooksTests: XCTestCase {
 	/// Looked at when it is asked for, before the file is made and before its first line is written.
 	func testAHelperThatLosesItsRightsBeginsNoJournal() throws {
 		for look in 1...3 {
-			let bed = try bed(), files = openFileCount()
+			let bed = try bed(), files = steadyOpenFileCount()
 			XCTAssertNil(bed.operate(losingRightsAt: look) { Journal.create(bed.site) }, "\(look)")
 			XCTAssertEqual(bed.state(), look < 3 ? ["no ledger"] : [".runtime-install-journal", ""], "\(look)")
 			XCTAssertEqual(openFileCount(), files, "\(look)")
@@ -48,7 +48,7 @@ final class OwnedRuntimeInstallJournalLooksTests: XCTestCase {
 		for look in 1...5 {
 			let bed = try bed()
 			do { _ = try bed.begin() }
-			let before = bed.state(), files = openFileCount()
+			let before = bed.state(), files = steadyOpenFileCount()
 			let taken = bed.operate(losingRightsAt: look) { Journal.acquire(bed.site) }
 			XCTAssertEqual(taken != nil, look == 5, "\(look)")
 			XCTAssertEqual(bed.state(), before, "\(look)")

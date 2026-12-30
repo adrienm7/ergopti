@@ -72,7 +72,7 @@ final class OwnedRuntimeLifecycleLockTurnsTests: XCTestCase {
 		var answer = false
 		Thread.detachNewThread { XCTAssertTrue(held.current(), "the first look finds everything in order"); over.signal() }
 		gate.reached.wait()
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		Thread.detachNewThread {
 			Thread.current.name = "second"
 			started.signal()

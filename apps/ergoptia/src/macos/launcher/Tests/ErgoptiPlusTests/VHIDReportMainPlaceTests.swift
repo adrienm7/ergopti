@@ -53,7 +53,7 @@ final class VHIDReportMainPlaceTests: XCTestCase {
 	}
 
 	func testNoPlaceIsMadeOnTheMainThreadOrForALostLauncher() throws {
-		let places = try desk.places(), files = openFileCount()
+		let places = try desk.places(), files = steadyOpenFileCount()
 		XCTAssertTrue(Channel.acquire(from: desk.issuer).failed())
 		desk.fixture.users = (0, 0)
 		XCTAssertTrue(try desk.another().failed())
@@ -89,7 +89,7 @@ final class VHIDReportMainPlaceTests: XCTestCase {
 
 	/// The system may give a new folder fewer rights than were asked: its socket is not even opened.
 	func testAFolderWithOtherRightsHasNoSocket() throws {
-		let files = openFileCount(), previous = umask(0o100)
+		let files = steadyOpenFileCount(), previous = umask(0o100)
 		let made = Result { try refusedPlace("rights") }
 		umask(previous)
 		_ = try made.get()

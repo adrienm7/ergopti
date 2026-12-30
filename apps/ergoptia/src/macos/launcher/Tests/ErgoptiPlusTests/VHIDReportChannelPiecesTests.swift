@@ -308,7 +308,7 @@ final class VHIDReportChannelPiecesTests: XCTestCase {
 	func testAReplacedSocketIsGivenNoWitness() throws {
 		let one = try socket(), other = try socket()
 		XCTAssertEqual(dup2(other.number, one.number), one.number)
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		XCTAssertFalse(one.retainSocketWitness())
 		XCTAssertEqual(openFileCount(), files)
 	}

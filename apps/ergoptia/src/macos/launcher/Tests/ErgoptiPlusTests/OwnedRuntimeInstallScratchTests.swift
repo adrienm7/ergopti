@@ -76,7 +76,7 @@ final class OwnedRuntimeInstallScratchTests: XCTestCase {
 
 	func testNumberZeroHoldsAFolderOrAFileLikeAnother() throws {
 		try withFree([0], below: 3) {
-			let scratch = try scratch(), files = openFileCount()
+			let scratch = try scratch(), files = steadyOpenFileCount()
 			try scratch.directory("lib")
 			XCTAssertEqual(fcntl(STDIN_FILENO, F_GETFD) & FD_CLOEXEC, FD_CLOEXEC)
 			XCTAssertEqual(openFileCount(), files + 1)

@@ -128,7 +128,7 @@ final class VHIDReportMainForeignTests: XCTestCase {
 	}
 
 	func testAPlaceThatEndedHoldsNoFile() throws {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		XCTAssertTrue(try desk.another().retire())
 		XCTAssertEqual(openFileCount(), files)
 	}

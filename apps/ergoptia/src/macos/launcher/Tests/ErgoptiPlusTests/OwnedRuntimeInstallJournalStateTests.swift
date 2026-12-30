@@ -124,7 +124,7 @@ final class OwnedRuntimeInstallJournalStateTests: XCTestCase {
 	}
 
 	func testARefusedFileOrFolderIsClosedAgain() throws {
-		var journal = try fixture.begin(), files = openFileCount()
+		var journal = try fixture.begin(), files = steadyOpenFileCount()
 		XCTAssertEqual(chmod(fixture.stageURL.path + "/App", 0o777), 0)
 		try fixture.makeFile("App/late")
 		assertJournalRefuses(.mutated, "a record in a folder that changed") { try fixture.record("App/late", in: journal) }
@@ -134,7 +134,7 @@ final class OwnedRuntimeInstallJournalStateTests: XCTestCase {
 			journal = try fixture.begin()
 			let path = try publish(journal).path + "/" + name
 			XCTAssertEqual(chmod(path, 0o666), 0)
-			files = openFileCount()
+			files = steadyOpenFileCount()
 			assertJournalRefuses(.mutated, name) { try journal.fixtureFinishPublished() }
 			XCTAssertEqual(openFileCount(), files, name)
 		}

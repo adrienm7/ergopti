@@ -232,7 +232,7 @@ final class OwnedRuntimeFirstInstallLooksTests: XCTestCase {
 
 	func testARolledBackInstallHoldsNothingMore() throws {
 		let publication = try publication(looks: { if $0 == 2 { throw OwnedRuntimeInstallFailure.principal } })
-		let before = openFileCount()
+		let before = steadyOpenFileCount()
 		assertStops(publication, .principal, .cleanupPending)
 		XCTAssertGreaterThan(openFileCount(), before)
 		XCTAssertTrue(publication.rollback())

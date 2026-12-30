@@ -131,7 +131,7 @@ final class OwnedRuntimePublisherCustodyTests: XCTestCase {
 	}
 
 	func testAnIdentityThatNobodyRetiredClosesItsFiles() throws {
-		let before = openFileCount()
+		let before = steadyOpenFileCount()
 		do {
 			let owner = try Identity.acquireLauncher(in: here).get()
 			XCTAssertGreaterThan(openFileCount(), before)
@@ -158,7 +158,7 @@ final class OwnedRuntimePublisherCustodyTests: XCTestCase {
 		arm { reached.signal(); go.wait() }
 		Thread.detachNewThread { XCTAssertTrue(look()); over.signal() }
 		reached.wait()
-		let before = openFileCount()
+		let before = steadyOpenFileCount()
 		Thread.detachNewThread { started.signal(); second(); over.signal() }
 		started.wait()
 		usleep(LauncherTimings.testLateRelaunchSettle.microseconds)

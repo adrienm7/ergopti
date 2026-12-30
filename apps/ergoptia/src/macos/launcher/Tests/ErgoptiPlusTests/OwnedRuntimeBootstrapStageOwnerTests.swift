@@ -93,7 +93,7 @@ final class OwnedRuntimeBootstrapStageOwnerTests: XCTestCase {
 
 	func testAHeldCopyThatIsGivenBackClosesEverything() throws {
 		let install = try published()
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		do { XCTAssertNotNil(Stage.acquire(afterPublication: install, fixture.site.helper)) }
 		XCTAssertEqual(openFileCount(), files)
 	}
