@@ -55,7 +55,10 @@ end
 --- @param identity string|nil The chord's physical identity.
 --- @return boolean lent False when a hotkey still holds the chord.
 function M.lend(bindings, identity)
-	if identity == nil then return false end
+	if identity == nil then
+		Logger.error(LOG, "A chord with no key on this layout cannot be lent.")
+		return false
+	end
 	local lent, loan = {}, {}
 	for _, entry in pairs(bindings) do
 		if entry.identity == identity and entry.enabled and entry.held ~= true and entry.native_deleted ~= true then
@@ -73,7 +76,10 @@ function M.lend(bindings, identity)
 	-- Read at the first loan: most sessions never lend a chord.
 	local seconds = require("core.timing.engine.timings").sec("adapters", "hotkey_lend_ms")
 	local _, armed = TimerScheduler.after(seconds, function() finish(lent, loan) end)
-	if armed ~= true then finish(lent, loan) end
+	if armed ~= true then
+		Logger.error(LOG, "No timer to end a loan: the chord is not lent.")
+		finish(lent, loan)
+	end
 	return armed == true
 end
 

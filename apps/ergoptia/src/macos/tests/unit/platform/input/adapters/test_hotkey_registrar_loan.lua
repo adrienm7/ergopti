@@ -112,7 +112,15 @@ helpers.describe("a chord macOS does not lend simply", function()
 		with_chord(function(registrar, native, _, timers)
 			timers.armed = false
 			assert_eq(registrar.lend(MODS, "space"), false)
+			assert_eq(native.logger.count("error", "the chord is not lent"), 1)
 			assert_eq(native.press(1), "ran")
+		end)
+	end)
+
+	helpers.it("says no to a key this layout does not have, and why", function()
+		with_chord(function(registrar, native)
+			assert_eq(registrar.lend(MODS, "no_such_key"), false)
+			assert_eq(native.logger.count("error", "cannot be lent"), 1)
 		end)
 	end)
 
