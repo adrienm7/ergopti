@@ -71,6 +71,9 @@ const NOT_SUITE_ENTRIES = new Set([
 	// Measures the Go tests, which gates of their own run; it needs Go and a module from
 	// the network. How it reads a profile is checked by test-coverage-measure.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'go.cjs'),
+	// Measures the macOS launcher's tests with a Swift toolchain, for minutes and by hand;
+	// its own tests are the folder coverage-swift of the tools tests.
+	path.posix.join(repoPaths.rel('tools.test'), 'coverage', 'swift.cjs'),
 	// Searches under Wine for minutes, on demand; its own test is test-find-order-culprit.cjs.
 	path.posix.join(repoPaths.rel('tools.test'), 'find-order-culprit.cjs'),
 	'tools/test/test-properties.cjs', // property + mutation pass, run under --full

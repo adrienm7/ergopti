@@ -61,11 +61,26 @@ says why the last one cannot run; the command fails on a statement without a tes
 reason, and on a reason that names nothing left. CI does not run it. The files only Windows
 or macOS builds are not in this figure.
 
+## The macOS launcher
+
+`npm run coverage:swift` compiles the launcher with counters on Linux, in the package and
+the cage of the Swift mutation lane, and runs every test that needs no Mac. It takes about
+ten minutes with Swift 6.1.2 (`ERGOPTI_SWIFT_TOOLCHAIN` names its `usr` folder). Pass
+`--lane=<checkout>` to measure another checkout: the lane is on the branch
+`mutation/swift-fin` until it joins `dev`.
+
+It prints the share of each file, then the lines no test runs. On 2026-12-30, at
+`f54a9118be` of that branch, its 2,398 tests run 20,802 of 22,624 lines (91.95 %) and
+3,435 of 3,836 functions (89.55 %) of the 85 files compiled there. 118 more tests need a
+Mac, so what they alone reach counts as not run. Four files are compiled only on a Mac,
+whole or in part, for 886 lines: they are listed under the table and are in no figure.
+There is no floor, and CI does not run it.
+
 ## What the measure does not see
 
 - **A check that is red** covers nothing. It is named under the table.
 - **A process killed by a signal**, or that ends in `os.exec`, leaves no JavaScript
-  report. Python writes each line as it runs and loses nothing.
+  report, unless it was forked and had answered its parent. Python writes each line as it runs and loses nothing.
 - **A check a recorder disturbs** (it forbids opening a file, or compares its whole
   environment) is run again without that recorder, to know that it is green. What the
   disturbed run executed counts. The check is named with the recorder it refuses.
