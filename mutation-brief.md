@@ -61,3 +61,18 @@ Send ONE message to the orchestrator's session (id in your prompt) when the lot 
 branch, full SHA, score with its command, bugs fixed (commit and one line each), bugs seen and not fixed, what to try on a
 real machine, what is left and why, lines for `TODO.md`. Then stop. Ask nothing interactively. Never write in `conversation.md`
 yourself, never touch another branch, `dev` or `main`, never touch another repository, and never add a signing key.
+
+## 5. The last pass (sessions started on 30 December)
+
+Until 29 December the tool did not list some statements of AutoHotkey and Lua. For a lot finished before that, only those
+mutants are left to judge, with the broad equivalents its configuration still holds.
+
+- The first branch to merge, in place of `tools-maintainer-mutation-end`, is the commit `6ff898be1f` of
+  `origin/mutation/tools-maintainer-mutation-fin`. The list is `docs/plans/mutation-lots/statement-hole.new-mutants.tsv`.
+- `git show origin/coordination:only-new-mutants.cjs > <outside the checkout>/only-new-mutants.cjs`, then
+  `node -r <that path> tools/mutation/run.cjs <configuration> --report=<json>`: it judges those mutants alone. A row « not in the
+  configuration » moved to the configuration of another lot: leave it. For Lua, add a second `-r` with `nearest-killers.cjs`.
+- Then the broad equivalents of your configurations: take the entry out, run its file, kill what survives, write back one
+  mutant per entry, with its `occurrence` and its own reason. `broad-equivalents.cjs` must list nothing of yours.
+- What you report is « new mutants: killed, equivalent, invalid » and « broad entries: judged », not a new score of the whole
+  lot: the rest keeps the verdicts its page gives.
