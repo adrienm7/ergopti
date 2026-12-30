@@ -26,7 +26,7 @@ session that writes the tests measures them too.
 Finished, their page kept for its notes and its equivalents:
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
-[hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
+[hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
 [updater-lua](updater-lua.md),
@@ -40,7 +40,8 @@ verdict), [web-hotstring-editor](web-hotstring-editor.md),
 The measuring tool missed some statements until 30 December; the mutants they add are in
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
-`process-windows` and `core-windows-fs-text`.
+`process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
+`hotstrings-common`, `hotstrings-macos` and `shared-dictionary`.
 
 ## Lots to finish
 
@@ -59,7 +60,6 @@ Most of their mutants are killed; the page lists what is left.
 | [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                           | `dev`          |
 | [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                         | `dev`          |
 | [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                   | `dev`          |
-| [hotstrings-linux](hotstrings-linux.md)       | linux           | the daemon entry; never judged: the windows and the daemon entry                               | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                     | `dev`          |
 | [metrics-windows](metrics-windows.md)         | windows         | see the page; its reader is done                                                               | `dev`          |
 | [swift](swift.md)                             | swift           | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes**    | **its branch** |
