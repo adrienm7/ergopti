@@ -353,7 +353,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
       before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
       languages, correction and completion on: type fast for a few minutes, no correction comes late, and
-      `words_host.exe` stays around 35 to 45 MB in the Task Manager.
+      `words_host.exe` stays around 35 to 45 MB in the Task Manager. (9) A new configuration, on a published
+      version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
+      languages of Windows and of its keyboards, which « Languages of this computer » names; gVim is left alone. With the network
+      off at first, nothing is said and the words come once it is back.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line

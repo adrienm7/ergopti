@@ -173,13 +173,11 @@ never predicted.
 
 ### The three computers
 
-Theme 7. The three ask the new engine once the words of every language written are there; until then the shipped
-dictionaries answer.
+Theme 7. The three ask the new engine once the words of every language written are there; until then nothing is
+corrected. The correction is on from the start, in the languages of the computer.
 
 - [ ] **Words of the statistics in the completion:** wait for `mutation/metrics-*`, then port the last commits of
       `keyboard-metrics-words` to `words/user_words.lua` and add its request to the Windows host.
-- [ ] **Retire the old engine** (`common/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
-      the word files and the new engine answers on the three.
 
 ## Small repairs on the computers
 

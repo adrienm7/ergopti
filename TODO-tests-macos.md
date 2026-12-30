@@ -466,7 +466,10 @@ Hands needed:
       Cmd+Return in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
       typed again. (4) In a password field, in Terminal and in a code editor: Enter leaves the text as typed. (5) «
       Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
-      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered.
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) A new configuration, on a published
+      version, touching no setting: the menu says the words are coming, then `je sius ` is corrected alone in the
+      languages of the system settings, which « Languages of this computer » names; MacVim is left alone. With the network
+      off at first, nothing is said and the words come once it is back.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In TextEdit (its own smart quotes off), Pages and Safari, type `L'important,
       c'est le "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the
