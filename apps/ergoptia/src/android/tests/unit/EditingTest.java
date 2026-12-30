@@ -189,8 +189,8 @@ public class EditingTest extends Bench {
 		k.value("★");
 		k.value("★");
 		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
-		write("a=");
-		Assert.assertEquals(":Annuler;:Sans le signe =;", bar());
+		write("a = b");
+		Assert.assertEquals(":Annuler;:Sans = entre deux espaces;", bar());
 		k.value("★");
 		Assert.assertEquals(mine, Store.mine(k));
 		tip("Annuler").run();

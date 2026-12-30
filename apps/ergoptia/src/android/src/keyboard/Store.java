@@ -385,28 +385,8 @@ final class Store {
 		} catch (IOException e) {
 			throw new IllegalStateException("hotstrings", e);
 		}
-		for (String s : mine(c).split("\n")) {
-			int i = s.indexOf('=');
-			if (
-				i > 0 &&
-				!s.substring(0, i).trim().isEmpty() &&
-				!s
-					.substring(i + 1)
-					.trim()
-					.isEmpty()
-			) {
-				String t = s.substring(0, i).trim();
-				h.add(
-					t,
-					s
-						.substring(i + 1)
-						.trim()
-						.replace("\\n", "\n"),
-					Hotstrings.WORD | (t.endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0),
-					50
-				);
-			}
-		}
+		for (String[] own : Mine.read(mine(c)))
+			h.add(own[0], own[1], Hotstrings.WORD | (own[0].endsWith(Hotstrings.MAGIC) ? Hotstrings.AUTO : 0), 50);
 		h.ready();
 		return h;
 	}
