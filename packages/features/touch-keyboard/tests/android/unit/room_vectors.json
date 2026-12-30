@@ -1,0 +1,28 @@
+{
+	"_comment": "Who gives way when room is missing. offers: what each offer of the bar would take, the first one the likeliest; the last ones are left out before the first one is cut or before any gets narrower than bar.leastOffer. A first one too long for the whole bar is cut whatever the others do, so it leaves them their place: what the short ones leave is shared by the long ones. whole: the places of those that are never cut, as a code. widths: the offers seen, among the first keyboard.shown. names: a name written on a key gets smaller to fit, until it takes less than keyboard.nameLeast of its usual width: the key then shows its sign.",
+	"offers": [
+		{ "natural": [100, 80, 90], "room": 282, "gap": 6, "widths": [100, 80, 90] },
+		{ "natural": [120, 90, 80], "room": 260, "gap": 6, "widths": [120, 90] },
+		{ "natural": [100, 100, 100], "room": 282, "gap": 6, "widths": [100, 100] },
+		{ "natural": [50, 200, 300], "room": 262, "gap": 6, "widths": [50, 100, 100] },
+		{ "natural": [300, 100, 90], "room": 320, "gap": 6, "widths": [300] },
+		{ "natural": [50, 300, 300], "room": 165, "gap": 6, "widths": [50, 109] },
+		{ "natural": [60, 60, 60, 400], "room": 200, "gap": 6, "widths": [60, 60, 60] },
+		{ "natural": [400, 50], "room": 240, "gap": 6, "widths": [184, 50] },
+		{ "natural": [400, 60, 300], "room": 300, "gap": 6, "widths": [114, 60, 114] },
+		{ "natural": [400, 300, 300], "room": 150, "gap": 6, "widths": [72, 72] },
+		{ "natural": [600, 76, 600], "whole": [1], "room": 208, "gap": 4, "widths": [62, 76, 62] },
+		{ "natural": [600, 76, 600], "whole": [1], "room": 160, "gap": 4, "widths": [80, 76] },
+		{ "natural": [600, 200], "whole": [1], "room": 190, "gap": 4, "widths": [190] },
+		{ "natural": [76, 600], "whole": [0], "room": 190, "gap": 4, "widths": [76, 110] },
+		{ "natural": [400], "room": 240, "gap": 6, "widths": [240] },
+		{ "natural": [], "room": 240, "gap": 6, "widths": [] }
+	],
+	"names": [
+		{ "width": 50, "room": 100, "written": true },
+		{ "width": 100, "room": 100, "written": true },
+		{ "width": 100, "room": 80, "written": true },
+		{ "width": 100, "room": 69, "written": false },
+		{ "width": 150, "room": 42, "written": false }
+	]
+}

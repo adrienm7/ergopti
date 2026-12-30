@@ -278,7 +278,7 @@ final class TipsBar: UIView {
 		if scroll.bounds.size != fitted { fitOffers() }
 	}
 
-	/// Keeps the first offers in sight: a long one is cut rather than the next ones pushed out.
+	/// Keeps the first offers in sight: the last ones leave their room before the first one is cut.
 	private func fitOffers() {
 		NSLayoutConstraint.deactivate(widths)
 		widths = []
@@ -289,7 +289,9 @@ final class TipsBar: UIView {
 		let height = fitted.height - CGFloat(choices.over)
 		guard fitted.width > 0, height > 0, !offers.isEmpty else { return }
 		let place = Double(fitted.width - 2 * TipsBar.inset)
-		let sizes = TipWidths.all(offers.map { Double($0.width(height)) }, width: place, gap: choices.gap, fills: choices.fills)
+		let whole = Set(offers.indices.filter { offers[$0].tip.isWhole })
+		let sizes = TipWidths.all(
+			offers.map { Double($0.width(height)) }, whole: whole, width: place, gap: choices.gap, fills: choices.fills)
 		if choices.centers, sizes.count == 1 {
 			let from = Double(scroll.frame.minX + TipsBar.inset)
 			stackStart.constant += CGFloat(TipWidths.start(of: sizes[0], from: from, place: place, bar: Double(bounds.width)))
@@ -327,7 +329,7 @@ final class TipsBar: UIView {
 		let isOn = kind == .quiet && isQuiet == true
 		if isShort { configuration.contentInsets = .zero }
 		if kind == .space, isShort {
-			configuration.title = "␣"
+			configuration.title = KeySign.space
 		} else if kind == .layouts, !isShort {
 			configuration.title = layoutName
 			configuration.titleLineBreakMode = .byTruncatingTail

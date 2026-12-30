@@ -143,9 +143,12 @@ it only shrinks.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
-- [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
-      key to letter and memory in a release build, with a picture behind the keys too: the run writes them in its
-      summary and in `figures.json`. Once two runs agree, hold them in a budget, as `tests/budgets.json` does for Android.
+- [ ] **[CI] A keyboard that did not come on iOS.** In run 52758717734, on a slow Mac, all 54 UI tests passed, then the
+      third opening of `testTypesForTheMeasures` left the field with the focus and without our keyboard for 20 s. The
+      picture, the log and the crash reports of such a moment are kept since: the next one says whether it is ours.
+- [ ] **[CI] The figures of `ios-keyboard.yml`:** key to letter and drawing are not measured yet; opening and memory are,
+      in `figures.json` and in the summary. Once two runs on the same kind of Mac agree, hold them in a budget, as
+      `tests/budgets.json` does for Android.
 
 - [ ] **Try on a real foldable iPhone,** which no one has done: the keyboard open and closed, upright and on its side,
       folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the

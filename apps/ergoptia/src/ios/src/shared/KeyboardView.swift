@@ -328,11 +328,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		} else if kind == .word || kind == .deleteWord {
 			drawWordEraser(in: frame, isForward: kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			if let language = shown?.language {
-				drawText(language.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.color(of: language))
-			} else {
-				drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
-			}
+			let (name, quiet) = shown?.language.map { ($0.name, palette.color(of: $0)) } ?? (model.typist.layout.name, palette.dim)
+			let isRead = NameRoom.isRead(Double(attributed(name, Size.name, UIColor(quiet)).size().width), in: Double(room))
+			drawText(isRead ? name : KeySign.space, center, isRead ? Size.name : Size.command, room, isLoose ? palette.inkOnBack : quiet)
 		}
 	}
 

@@ -81,6 +81,12 @@ public struct Tip: Equatable, Sendable {
 		}
 	}
 
+	/// Whether it is never cut: half a code is no use.
+	public var isWhole: Bool {
+		if case .copied(let text) = kind { return Clips.code(in: text) == text }
+		return false
+	}
+
 	/// The label in two: what is typed already, then what the key adds, which the bar shows in gray. Nothing is left for the
 	/// second part unless a key ends the word, nor when the label is not the letters typed and more.
 	public var parts: (typed: String, left: String) { taker == nil ? (label, "") : Tip.split(label, typed: removed) }

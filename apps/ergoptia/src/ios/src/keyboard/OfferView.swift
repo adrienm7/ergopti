@@ -21,8 +21,6 @@ final class OfferView: UIControl {
 		static let lit = CGFloat(Tuning.Bar.lit)
 	}
 
-	private static let space = "␣"
-
 	/// The offer was held.
 	var onHold: (() -> Void)? {
 		didSet {
@@ -39,7 +37,7 @@ final class OfferView: UIControl {
 
 	@objc private func held(_ gesture: UILongPressGestureRecognizer) { if gesture.state == .began { onHold?() } }
 
-	private let tip: Tip
+	let tip: Tip
 	private let look: Look
 	private let key: BarChoices.TipKey
 	/// Whether the star writes it, or Space; nil when only a tap does.
@@ -157,7 +155,7 @@ final class OfferView: UIControl {
 		} else {
 			center.x = Size.margin / 2 + side / 2
 		}
-		let sign = written(isStar ? Hotstrings.magic : OfferView.space, dress.ink)
+		let sign = written(isStar ? Hotstrings.magic : KeySign.space, dress.ink)
 		let box = sign.size()
 		sign.draw(at: CGPoint(x: center.x - box.width / 2, y: center.y - box.height / 2))
 	}
