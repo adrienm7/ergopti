@@ -256,10 +256,6 @@
 			"lines": 1,
 			"functions": 1
 		},
-		"{packages}/features/hotstrings/src/linux/engine/word_reset.lua": {
-			"lines": 4,
-			"functions": 4
-		},
 		"{packages}/features/hotstrings/src/macos/engine/catalogue/config.lua": {
 			"lines": 4,
 			"functions": 0

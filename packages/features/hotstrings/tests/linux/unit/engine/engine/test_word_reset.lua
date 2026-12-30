@@ -112,6 +112,10 @@ end
 -- The boolean leaves, each with its getter, setter and toggle of the same name.
 local SWITCHES = { "click_resets_word", "arrow_resets_word", "shortcut_resets_word", "tap_hold_resets_word" }
 
+-- The same, with the switches that decide what is typed after an expansion.
+local STORED_SWITCHES = { "magic_key_space_enabled", "typed_sums_enabled" }
+for index, key in ipairs(SWITCHES) do table.insert(STORED_SWITCHES, index, key) end
+
 helpers.describe("word reset: the settings", function()
 	helpers.it("word reset, reads the manifest defaults from an empty configuration", function()
 		with_settings(nil, function(subject)
@@ -140,21 +144,25 @@ helpers.describe("word reset: the settings", function()
 	helpers.it("word reset, persists, reloads and toggles every switch on its own", function()
 		with_settings('[hotstrings]\nunknown = "keep"\n', function(subject, _, path, reload, sandbox)
 			local Codec = require("core.text.engine.toml_codec")
-			for _, key in ipairs(SWITCHES) do
-				helpers.assert_true(subject["set_" .. key](false), key .. " is persisted")
+			local default = require("menu.engine.manifest_reader").default_for
+			for _, key in ipairs(STORED_SWITCHES) do
+				local other = not default("hotstrings." .. key)
+				helpers.assert_true(subject["set_" .. key](other), key .. " is persisted")
 				local stored = Codec.decode(sandbox.read_bytes(path)).hotstrings
-				helpers.assert_eq(stored[key], false, key .. " is written")
+				helpers.assert_eq(stored[key], other, key .. " is written")
 				helpers.assert_eq(stored.unknown, "keep", "a neighbor survives " .. key)
 			end
 			local fresh = reload()
-			for _, key in ipairs(SWITCHES) do helpers.assert_eq(fresh[key](), false, key .. " reads back") end
-			for _, key in ipairs(SWITCHES) do
+			for _, key in ipairs(STORED_SWITCHES) do
+				helpers.assert_eq(fresh[key](), not default("hotstrings." .. key), key .. " reads back")
+			end
+			for _, key in ipairs(STORED_SWITCHES) do
 				helpers.assert_true(fresh["toggle_" .. key](), key .. " toggles")
-				helpers.assert_eq(fresh[key](), true)
+				helpers.assert_eq(fresh[key](), default("hotstrings." .. key))
 				helpers.assert_eq(Codec.decode(sandbox.read_bytes(path)).hotstrings[key], nil,
 					key .. ": the default is written as an absent leaf")
 			end
-			for _, key in ipairs(SWITCHES) do
+			for _, key in ipairs(STORED_SWITCHES) do
 				helpers.assert_eq(fresh["set_" .. key]("no"), false, key .. " refuses a non-boolean")
 			end
 		end)
