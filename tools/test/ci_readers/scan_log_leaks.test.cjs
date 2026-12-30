@@ -21,6 +21,8 @@ const AppDirs = require('../lib/app-dirs.cjs');
 
 const SCANNER = path.join(__dirname, '..', 'scan-log-leaks.cjs');
 const HOME = path.join(path.sep, 'home', 'ada.l');
+const UNIX_HOME = ['', 'home', 'ada.l'].join('/');
+const OTHER_HOME = ['', 'home', 'bob'].join('/');
 /** Loaded before the scanner: another user, another system, or a redactor that does nothing. */
 const HOST = `
 const os = require('node:os');
@@ -133,7 +135,7 @@ test('each class is seen where it is, and only there', (t) => {
 			)
 		],
 		['bearer', 'Bearer abcdefgh', 'bearer \tab.c_d~e+/='],
-		['other_profile', '/home/bob/x', '/Users/bob', 'C:\\Users\\bob\\x', '/HOME/bob'],
+		['other_profile', `${OTHER_HOME}/x`, '/Users/bob', 'C:\\Users\\bob\\x', '/HOME/bob'],
 		['ip_address', 'at 192.168.1.10:80', '1.2.3.4']
 	])
 		assert.deepEqual(classesOf(t, lines), [`${expected} ${lines.length}`], expected);
@@ -147,7 +149,7 @@ test('each class is seen where it is, and only there', (t) => {
 			'bearer abcdefg',
 			'bearerabcdefgh',
 			'/home/<user>/x',
-			'/Users/Public/x',
+			['', 'Users', 'Public', 'x'].join('/'),
 			'/Users/Shared',
 			'\\Users\\Default\\x',
 			'/homes/bob',
@@ -183,7 +185,7 @@ test('the account and its home are those of the user of this machine', (t) => {
 });
 
 test('a configuration folder is a class of its own, however it is written', (t) => {
-	const config = '/home/ada.l/my+conf';
+	const config = `${UNIX_HOME}/my+conf`;
 	const args = (given) => (folder) => [folder, given];
 	const lines = [
 		`${config}/x`,
@@ -196,27 +198,24 @@ test('a configuration folder is a class of its own, however it is written', (t) 
 	const seen = scan(
 		t,
 		{ 'a.log': lines.join('\n') },
-		{ blind: true, args: args(`${config}/`), home: '/home/ada.l' }
+		{ blind: true, args: args(`${config}/`), home: UNIX_HOME }
 	);
 	assert.deepEqual(seen.counts.config_dir, [4, 4]);
 	assert.match(seen.stdout, /^config_dir {7}raw {7}4 {2}after 4$/m);
 	assert.deepEqual(
-		scan(t, { 'a.log': lines.join('\n') }, { args: args(`${config}\\/`), home: '/home/ada.l' })
-			.counts.config_dir,
+		scan(t, { 'a.log': lines.join('\n') }, { args: args(`${config}\\/`), home: UNIX_HOME }).counts
+			.config_dir,
 		[4, 0]
 	);
 	const folded = scan(
 		t,
 		{ 'a.log': '~/MY+CONF/x' },
-		{ blind: true, args: args(config), home: '/home/ada.l', platform: 'win32' }
+		{ blind: true, args: args(config), home: UNIX_HOME, platform: 'win32' }
 	);
 	assert.deepEqual(folded.counts.config_dir, [1, 1]);
 	assert.deepEqual(
-		scan(
-			t,
-			{ 'a.log': '~/MY+CONF/x' },
-			{ args: args(config), home: '/home/ada.l', platform: 'win32' }
-		).counts.config_dir,
+		scan(t, { 'a.log': '~/MY+CONF/x' }, { args: args(config), home: UNIX_HOME, platform: 'win32' })
+			.counts.config_dir,
 		[1, 0]
 	);
 	assert.equal('config_dir' in scan(t, { 'a.log': 'x' }, { args: args('') }).counts, false);

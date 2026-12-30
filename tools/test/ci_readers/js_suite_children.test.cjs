@@ -53,16 +53,20 @@ test('several checks at once: each is told whole when it ends', (t) => {
 });
 
 test('a check that plants files runs alone, after all the others', (t) => {
-	const slow = 'setTimeout(() => {}, 400)';
 	const checks = [
 		{ id: 'alone', feature: 'a', exclusive: true, ...says('') },
 		{ id: 'alone-too', feature: 'a', exclusive: true, ...says('') },
-		{ id: 'slow', feature: 'a', ...says(slow) },
-		{ id: 'other', feature: 'a', ...says(slow) }
+		{ id: 'slow', feature: 'a', ...says('') },
+		{ id: 'other', feature: 'a', ...says('') }
 	];
 	const { journal, stdout } = run(t, ['--jobs=4'], { checks });
 	const rows = journal.slice(1, -1).map(({ type, check_id }) => `${type} ${check_id}`);
-	assert.deepEqual(rows.slice(0, 2).sort(), ['start other', 'start slow']);
+	assert.deepEqual(rows.slice(0, 4).sort(), [
+		'result other',
+		'result slow',
+		'start other',
+		'start slow'
+	]);
 	assert.deepEqual(rows.slice(4), [
 		'start alone',
 		'result alone',

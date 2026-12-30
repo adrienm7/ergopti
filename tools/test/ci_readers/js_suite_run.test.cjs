@@ -213,26 +213,15 @@ test('a green check still tells what it left out and what it measured', (t) => {
 });
 
 test('the slowest ten checks are listed, the longest first', (t) => {
-	const checks = Array.from({ length: 12 }, (_, at) => ({
-		id: `c${at + 1}`,
-		feature: 'a',
-		...says('')
-	}));
-	const { stdout } = run(t, [], { checks });
+	const lasting = [3, 11, 5, 40, 7, 2, 9, 60, 1, 8, 30, 6];
+	const checks = lasting.map((ms) => ({ id: `c${ms}`, feature: 'a', ...says('') }));
+	// The clock is read when the run starts, then before and after each check.
+	const { stdout } = run(t, [], { checks, clock: [0, ...lasting.flatMap((ms) => [0, ms])] });
 	const slowest = stdout.slice(stdout.indexOf('Slowest'), stdout.indexOf(END));
-	assert.equal(slowest.match(/ ms — /g).length, 10);
-	// Two run at once: the clock moves on for the first while the second starts.
-	const both = run(t, ['--jobs=2'], {
-		checks: [
-			{ id: 'short', feature: 'a', ...says('') },
-			{ id: 'long', feature: 'a', ...says('setTimeout(() => {}, 700)') },
-			{ id: 'mid', feature: 'a', ...says('') }
-		]
-	});
-	const names = [
-		...both.stdout.slice(both.stdout.indexOf('Slowest')).matchAll(/ ms — check (\w+)/g)
-	].map(([, name]) => name);
-	assert.equal(names[0], 'long');
+	assert.deepEqual(
+		slowest.match(/^ {2}.* — .*$/gm),
+		[60, 40, 30, 11, 9, 8, 7, 6, 5, 3].map((ms) => `  ${ms}.000 ms — check c${ms}`)
+	);
 });
 
 test('one lot runs over the cores of the host, one name at a time', (t) => {

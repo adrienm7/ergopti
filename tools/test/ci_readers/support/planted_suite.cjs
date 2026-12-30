@@ -5,7 +5,7 @@
  * MODULE: Planted JavaScript Suite
  * DESCRIPTION:
  * Loaded before run-js-suite.cjs in its own process: the runner then finds the few checks
- * of PLANTED_SUITE instead of the repository's, and a clock that moves 5 ms a reading.
+ * of PLANTED_SUITE instead of the repository's, and a clock that moves 5 ms a reading, or as told.
  * ==============================================================================
  */
 
@@ -22,7 +22,8 @@ if (planted && /run-js-suite\.cjs$/.test(process.argv[1] ?? '')) {
 		jobs = 3,
 		refused = [],
 		guarded = false,
-		lose
+		lose,
+		clock = []
 	} = JSON.parse(planted);
 	delete process.env.PLANTED_SUITE;
 	Object.defineProperty(process, 'platform', { value: platform });
@@ -58,6 +59,6 @@ if (planted && /run-js-suite\.cjs$/.test(process.argv[1] ?? '')) {
 					refusalOf: ({ id }) => (refused.includes(id) ? `${id} opened another file` : null)
 				}
 			: null;
-	let clock = 0;
-	performance.now = () => (clock += 5.00049);
+	let time = 0;
+	performance.now = () => (time += clock.shift() ?? 5.00049);
 }
