@@ -51,7 +51,7 @@ assert.deepEqual(problems(floating), ['runner ubuntu-latest has no setup-python 
 const ON_THE_FLOOR = [
 	repoPaths.rel('ergoptia.linux', 'layouts'),
 	repoPaths.rel('generator', 'src/linux'),
-	repoPaths.rel('tools.dev', 'field-report')
+	repoPaths.rel('tools', 'dev', 'field-report')
 ];
 /** Path.write_text with « newline », over as many lines as the call takes. */
 const TOO_RECENT = /\.write_text\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\bnewline\s*=/;
