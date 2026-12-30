@@ -29,9 +29,6 @@ local TrayHints = require("menu.engine.tray_shortcut_hints")
 
 local LOG = "menu.ui.builder.shortcut_hint"
 
--- The locale template joining a row's label ({1}) to its chord ({2}).
-local TEMPLATE_KEY = "menu.global.shortcut_hint"
-
 -- A lookup that answers with the key itself has no catalogue behind it (the
 -- lookup already reported the raw key): the row keeps its hint, as
 -- core.i18n.engine.label_value does. All 21 locales hold the key.
@@ -43,10 +40,12 @@ local NO_CATALOGUE_TEMPLATE = "{1} ({2})"
 --- @param hint string The chord's name.
 --- @return string
 function M.compose(t, label, hint)
-	local template = t(TEMPLATE_KEY)
-	if template == TEMPLATE_KEY then template = NO_CATALOGUE_TEMPLATE end
+	-- The locale template joining a row's label ({1}) to its chord ({2}).
+	local key = "menu.global.shortcut_hint"
+	local template = t(key)
+	if template == key then template = NO_CATALOGUE_TEMPLATE end
 	if type(template) ~= "string" or not template:find("{1}", 1, true) or not template:find("{2}", 1, true) then
-		error("locale key " .. TEMPLATE_KEY .. " does not hold {1} and {2}: " .. tostring(template), 2)
+		error("locale key " .. key .. " does not hold {1} and {2}: " .. tostring(template), 2)
 	end
 	return (template:gsub("{([12])}", function(slot)
 		return slot == "1" and label or hint
