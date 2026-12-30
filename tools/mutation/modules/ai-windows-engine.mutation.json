@@ -1777,6 +1777,133 @@
 			"reason": "the start called above answers no while a stop runs or is unfinished, so both flags are down when the profile change looks at them again"
 		},
 		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !OwnersCurrent() || !PlainMap(Payload) || !PlainMap(Payload.Get(\"snapshot\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a payload without a snapshot gives a number here, and the plain-Map check around it refuses every number with the same error"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Snapshot := Payload[\"snapshot\"], State := Payload.Get(\"state\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a payload that names no composition state gives a number, and the next line refuses whatever is not a text"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Snapshot.Get(\"status\", -1) is Integer) || Snapshot[\"status\"] != 0",
+			"original": "-",
+			"replacement": "",
+			"reason": "the default only has to be an integer: the same line then reads the status itself, and a snapshot without one raises there"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Snapshot.Get(\"status\", -1) is Integer) || Snapshot[\"status\"] != 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number a missing status takes is only asked whether it is an integer, and the missing key raises on the read that follows"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !PlainMap(Snapshot.Get(\"event\", 0)) || !PlainMap(Snapshot.Get(\"composition_before\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a snapshot without an event is refused because a number is no plain Map, whichever number it is"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !PlainMap(Snapshot.Get(\"event\", 0)) || !PlainMap(Snapshot.Get(\"composition_before\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a snapshot without its earlier composition is refused for not being a plain Map, and 1 is none either"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Snapshot[\"composition_before\"].Get(\"dead_key_id\", -1) is Integer)",
+			"original": "-",
+			"replacement": "",
+			"reason": "a composition without a dead key passes this integer check with either sign, then raises on the next line, which reads the key itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| !(Snapshot[\"composition_before\"].Get(\"dead_key_id\", -1) is Integer)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default of a missing dead key is never compared: only its type is asked, and the next line raises on the missing key"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "Route := Snapshot.Get(\"route\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a step without a route is refused by the plain-Map check on the next line, which 1 fails as 0 does"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !PlainMap(Route) || Object.Prototype.HasOwnProp.Call(OriginalHistoricalValidate, \"Call\")",
+			"original": "\"Call\"",
+			"replacement": "\"\"",
+			"reason": "the validator is one of the owners the first line of this step has just checked for a replaced call, and only plain Maps are read in between"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "if !(Snapshot.Get(\"admission_stamp\", 0) is Integer) || Snapshot[\"admission_stamp\"] != Record.Stamp",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a receipt nobody stamped passes the integer check with any number, then raises when the same line reads the stamp itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Snapshot.Get(\"owner\", 0) != Record.Owner || Snapshot.Get(\"route_generation\", 0) != Record.Generation",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the typed identity loop above has already refused a snapshot without an owner, so this default is never taken"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Snapshot.Get(\"owner\", 0) != Record.Owner || Snapshot.Get(\"route_generation\", 0) != Record.Generation",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a snapshot without its route generation never gets this far: the loop over the four identity fields refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Snapshot.Get(\"route_layout_id\", 0) != Record.Layout || Payload.Get(\"state\", 0) != Record.Neutral",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the layout is the third field the identity loop requires, so it is always present when it is compared here"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Snapshot.Get(\"route_layout_id\", 0) != Record.Layout || Payload.Get(\"state\", 0) != Record.Neutral",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the state was required to be the neutral text at the start of the step, so the payload has it here"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Object.Prototype.HasOwnProp.Call(Record.Guard, \"Call\") || !Record.Guard.Call()",
+			"original": "\"Call\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "the guard of a row is bound inside the candidate witness and kept in this function alone: no caller of a step ever holds it to replace its call"
+		},
+		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "&& Entry.Exports.Get(Name, 0) == Entry.Address",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an export that left the table is compared with an address the loader returned, and no function of a library lies at 0 or at 1"
+		},
+		{
 			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
 			"source": "\"Int\", false, \"UInt\", 2, \"UInt\", 3, \"UInt\", 0, \"UInt\") != 0 || Size < 4 || Size > Table.Size",
 			"original": "4",
