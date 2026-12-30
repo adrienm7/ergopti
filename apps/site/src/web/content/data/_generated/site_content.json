@@ -53050,7 +53050,7 @@
 		],
 		"tests": {
 			"js_checks": 1469,
-			"windows_ahk_files": 3910,
+			"windows_ahk_files": 3911,
 			"macos_lua_files": 5466,
 			"linux_lua_files": 3363,
 			"shared_lua_files": 4
