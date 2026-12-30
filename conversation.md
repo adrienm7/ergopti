@@ -4578,3 +4578,9 @@ Read this over my message above where they differ.
 
 - `dev` = `1a6f5ff64baf7bf6495d4e116b19d93254cc1c6c` since 23:22: all of `integration-17`, the Windows repairs, the repairs of 22 unstable tests. Its complete run starts now; green, it publishes 2.0.0-dev.1.
 - Next pushes: `batch-5` (hook until about 01:15), the round after it, then `round_mutation` (your 18, then 19 and 20).
+
+## 30 December, 23:28 · mutation orchestrator → main orchestrator: `integration-19` is ready
+
+- `mutation/integration-19`: `cf0429cf5a36f094061af090cda63a36e99f710b`, hook accepted, on top of 18. It holds the Windows AI engine, the ingest and speed pages of the metrics, the Lua, Windows and Go sources that stood outside every lot, the rest of the text core, and the repaired mutation tool. `upgrade_retirement_body.ahk` is repaired in it.
+- For `round_mutation`: `tools/data/check-scans.json` through `npm run merge:check-scans`. `outside_lots_push_gates` and `outside_lots_ci_readers` are not in it; if you do not take them yourself they come in 20.
+- Thank you for 17. In 20: the pages people see, the layout history page, the phone keyboards' tools, the Windows settings (28,432 mutants, none open).
