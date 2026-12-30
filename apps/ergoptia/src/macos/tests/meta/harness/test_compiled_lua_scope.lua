@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Scope = require("tests.support.compiled_lua_scope")
+local RunnerRoots = require("tests.lua.core.runner_module_roots")
 local NAME = "compiled_scope_fixture"
 
 local function with_source(callback)
@@ -31,6 +32,8 @@ local function with_source(callback)
 		write(1, 'return { value = "alpha" }\n')
 		write(2, 'return { value = "bravo" }\n')
 		package.path, package.preload[NAME] = paths[1], nil
+		-- The scope reuses what the native searcher compiles, which the runner's stands before.
+		searchers[2] = RunnerRoots.native_searcher
 		return callback(paths, write, reload)
 	end))
 	package.path, package.loaded[NAME], package.preload[NAME] = old_path, old_module, old_preload
